@@ -1,0 +1,17 @@
+# Checked results
+
+**SOURCE.** An evaluated symbol receives checked arguments and its result is checked before use. A literal uses the result sort's literal check. A constructor term uses field-by-field admission. The checked action has five parts with distinct outcomes: admission of arguments, building the definition, running the body, checking its result, and the bounded run of any literal check that result check invokes. The manifest obligation covers the whole action. The literal-check allowance is separate from execution fuel, at proposed standing. Its amount and charging stay open. (L44, L45, L46)
+
+**PROPOSED · Supplied record.** A definition with a result map stands for an evaluated symbol with a checked result. For an ordinary evaluator helper without a map the result check is outside this trial. Use the supplied map by the obtained result's pooled reference. It gives accepted, rejected or exhausted. The record is a trial premise and does not determine the physical checking mechanism. An accepting record alone supplies no checked-action totality, literal-check execution or field-admission proof. (L47)
+
+## Transition before forwarding
+
+**PROPOSED · RC0.** Read a named map's record once the called body returns, before forwarding the reference for use. Reading this supplied record has no execution event, fragment, work debit or construction debit. The check's independent resources remain separate. A guard rejection or a failure or cut from the body prevents reaching this record. (L27, L46)
+
+- **Accepted.** Forward the obtained reference. Keep the private record of acceptance and continue the caller. (L27)
+- **Rejected · decision 2a.** Fail the run naming the result check. Under the chosen trial form RJ1 use (f, result, ⟨r⟩), where f is the checked definition and r is the checked result written in full. The held account is empty under the trial premises. Claude A chose RJ1 under the owner’s delegation for this revisable trial. The owner’s decision determines the outcomes and requires the report to name the check. Do not forward the rejected reference. (L48, L49)
+- **Exhausted · decision 2a.** Stop on the result check's own allowance. Report that axis separately from execution work. The execution pair remains the pair after the body's last event, and the result is not forwarded. (L48, L27)
+
+**SOURCE / PROPOSED · Observers.** The ordinary rejection is a failure slot with the above report. Exhaustion is a stop slot identifying that own allowance. The linked-exact observer adds the selected event debit and the settled execution pair according to [Case inputs](CASES-GUARDS.md). The check's own balance and private record stay out of both. The terminal outcomes leave earlier commits intact. Payload bytes, physical capacity and any additional execution tariff are open. (L04, L46, L24)
+
+**SOURCE / PROPOSED · Manifest.** The obligation to record the checked action's outcomes is adopted. In this trial a checked definition's manifest includes possible rejection of its result check, allowed by the bound, and a possible stop on that check's own allowance. Name the definition, check role and time after the body and before use. Part 5 describes only a bounded literal check actually invoked by the result check. The supplied map does not establish the narrow syntactic promise of totality and never refusing an obtainable result. The manifest entries are owed for this trial and remain outside the purchased projections. (L45, L48)

@@ -167,3 +167,48 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 
 **SOURCE · Evidence status.** All three row 07 comparisons are paper evidence on their fixed premises. Each executable outside emitter and independent same-capture comparison and decoding is **OPEN / NOT RUN**. Qualified project execution, physical evidence and the general adequacy of E remain separate obligations.
+
+## B13 · certificate and fueled evaluation
+
+**SOURCE / PROPOSED.** The certificate is a judgment on the selected definition and its ordered, resolved program. It uses the untagged syntactic equation and a proposed one-pass procedure. Its conclusion concerns only the body of the checked action. The separate `b13-pair` fueled evaluation uses E and actual-to-reference OC2 inclusion on fixed starts and purchases. It takes no certificate premise. The candidate (1,0) B2 reads and entry compose with ordered B3 calls and the scoped ordinary unary price. The trial's obtained-natural subtraction uses the installed formula in a proposed `b13-pair` instance. The earlier `sub-pair` outside result has its own capture and gives no composed execution evidence. [Certificate](CERTIFICATE.md) · [Fueled run and candidate subtraction row](FUELED-RUN.md) · [Fixed inputs and scoped events](CASES-CERTIFICATE-RUN.md)
+
+**SOURCE · Trial decision.** Claude A selected linked-exact sampling under the owner's delegation. Use the available pair after the selected Commit, including a later stop. If the selection committed nothing and the run stops, sample after cleanup. The sample on a return without a reached selection stays open. The choice applies to the revisable trial. [Observer rules](CASES-CERTIFICATE-RUN.md#observers)
+
+**PROPOSED · Open loop prices.** Reading A retains the reached prefix and any earlier sample at the unpriced turn and reasons conditionally on a fixed completion. Reading B requires a row for every written operation and refuses before entry on that added premise. The validator scope, the completion-dependent turn's exact prices and fragments, and the candidate numerical tariff retain their open or proposed standing. B13 supplies no literal-check mechanism. The admission envelope and the separate outcome of a reached result check retain their B16 and B15 scopes. [Open terms and outside evidence](B21-COVERAGE-REGISTER.md#b13-row08)
+
+**SOURCE · Installed dependencies.** The reader files carry the scoped clauses. Changes to governing bytes reopen the evidence that uses those clauses.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| SUB.md | `adda5da5f052415df843a55543db98237f0348593233e5d24395a7e62af386b4` |
+
+## B15 · guards, conditions and checked results
+
+**SOURCE / PROPOSED.** The `b4-pair` trial composes entry, reads and ordinary calls with the installed B14 match and unmatched transitions. The scoped reader checks a callee or test's whole head after the paid invocation. The B16 admission and evidence rules govern the supplied membership premises at their own scope. The trial takes those settlements and test definitions as inputs. The B16 hypothetical test establishes no B15 test contract. E gives the reference steps and OC2 compares bought fields at the same start, grant, schedule and observer. Event presence, origin and private evidence require separate checks. [Guards](GUARDS.md) · [Membership](MEMBERSHIP.md) · [Checked results](RESULT.md) · [Fixed inputs and scoped transitions](CASES-GUARDS.md)
+
+**SOURCE · Decisions.** The owner permits a build-inserted guard or check's failure within the fixed slice-1 bound (D324). Under 1a, only reached written-call quotes carry the run-wide injective prepayment assignment. An implicit test reusing already paid argument references retains its own price and body charges. Under 2a a rejected result check fails the run naming the check, and an exhausted check stops separately on its own allowance. Claude A chose RJ1 under the owner's delegation, with the checked definition, check and result in the logical failure payload. That payload form is revisable and scoped to the trial. The owner's U2 and free reference-report decision govern an unmatched call in the installed matching rule. [Decisions and evidence](B21-COVERAGE-REGISTER.md#b15-row08)
+
+**SOURCE / PROPOSED · Standing and gaps.** Adopted guard order and precedence, refusal with no specified test and build reporting keep their scope. The guarded quote placement GC1, the T1 test-call instance, the truth convention and RC0's reading of a supplied check record retain trial standing. Checked-action manifest duties remain adopted. The record supplies no proof of a literal-check invocation, its amount or its charging protocol. Test catalogue and index access, use-once handling, general check invocation, wire format and physical capacity remain open. [Rule index](CASES-GUARDS.md#guarded-dependencies)
+
+**SOURCE · Installed dependencies.** The reader graph uses scoped clauses from the applied packet. Match and admission evidence keep their installed edition bindings.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` |
+| UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` |
+| ADMISSION.md | `fde6e19a24a9ddb83015c37b31e55c8e7fc4f4a87476e6f31d59293ba072ff36` |
+| EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` |
+
+**SOURCE · Evidence status.** B13 and B15 have scoped paper comparisons. Both row 08 executable outside checks remain **OPEN / NOT RUN**. Actual-build comparison, physical qualification and the general adequacy of E remain separate.

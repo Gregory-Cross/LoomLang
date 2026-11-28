@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B4 has trial rules and a paper comparison. The B3 and B4 row 08 executable checks and whole-slice comparison remain open. All three B11, B14 and B16 trials have scoped paper comparisons, with row 08 OPEN / NOT RUN for each.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B4 has trial rules and a paper comparison. The B3 and B4 row 08 executable checks and whole-slice comparison remain open. All three B11, B14 and B16 trials have scoped paper comparisons, with row 08 OPEN / NOT RUN for each. B13 and B15 also have scoped paper comparisons and separate row 08 debts.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -30,9 +30,9 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B10 | Installed | [AND](#b10-and), [OR](#b10-or), [XOR](#b10-xor), [K-1 selection and pre-entry refusal](#b10-kind-admission) |
 | B11 | Draft trial · Row 08 OPEN / NOT RUN | [Tuple get in range](#b11-get), [Tuple get outside range](#b11-get_outside), [Tuple length](#b11-length), [Row 08 debt](#b11-row08) |
 | B12 | Open; byte slice and hash held | [Byte get in range](#b12-get), [Byte get outside range](#b12-get_outside), [Byte length](#b12-length), [Byte concatenation](#b12-concat), [Held byte slice](#b12-slice), [Held byte hash](#b12-hash) |
-| B13 | Open | [Syntactic totality](#b13-totality), [Bounded checker answer](#b13-checker) |
+| B13 | Draft trial · Row 08 OPEN / NOT RUN | [Syntactic totality](#b13-totality), [Bounded checker answer](#b13-checker), [Row 08 debt](#b13-row08) |
 | B14 | Draft trial · Row 08 OPEN / NOT RUN | [G-Ctx](#b14-context), [First-match G-Rule](#b14-first-match), [Unmatched-call failure](#b14-unmatched), [Row 08 debt](#b14-row08) |
-| B15 | Open | [Ordered membership guards](#b15-membership), [Ordered condition tests](#b15-conditions), [Evaluated-symbol result check](#b15-result) |
+| B15 | Draft trial · Row 08 OPEN / NOT RUN | [Ordered membership guards](#b15-membership), [Ordered condition tests](#b15-conditions), [Evaluated-symbol result check](#b15-result), [Row 08 debt](#b15-row08) |
 | B16 | Draft trial · Row 08 OPEN / NOT RUN | [Term and rule admission in context](#b16-admission), [Contextual membership obligation generation](#b16-obligations), [Direct evidence and status](#b16-status), [Row 08 debt](#b16-row08) |
 | B17 | Open | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) |
 | B18 | Open | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
@@ -1248,25 +1248,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B13.totality · Syntactic totality
 
-**Open.** Decide the body certificate in definition order.
+**Draft trial.** Check the syntactic body judgment in resolved definition order. [Certificate](CERTIFICATE.md) · [Outside evidence](#b13-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1026–1037, D1876–1880, D1933. The proposed §15.5 certificate is distinct from the decided reading of checker exhaustion. |
+| Governing edition / descriptor | DES D1026–1037, D1876–1880, D1933. The untagged equation and proposed one-pass reading supply this paper judgment. |
 | Prerequisites | B2 and B3 for composition; a supplied definition suffices for J. Supply counted loops, call targets and earlier certificates. |
 | Intended producer and observer | Outside certificate producer; observer reads loop count and earlier callees. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | Independent paper derivation and comparison on the fixed B13 premises. [Scope](#b13-row08) |
 | Case classes | Zero/one/two loops, earlier certified callee, self-call or later call. |
 | First separating case | A self-recursive definition returns on one input yet fails the syntactic certificate. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Certify one loop with calls only to earlier certified definitions. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Claim a certificate from the successful self-recursive run. |
-| Included | Open J scope: Decide the body certificate in definition order. |
+| Included | Included in the fixed B13 paper selection. Check the syntactic body judgment in resolved definition order. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Alternative recursion criterion remains open; the body certificate alone does not settle the whole checked action. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | A different recursion criterion and the other parts of the checked action stay open. |
+| NOT RUN | Executable judgment checks and production qualification. |
+| J · judgment | Paper judgments fix the selected body, reached definition prefix and failed clauses. [Scope](#b13-row08) |
+| E · execution | The certificate judgment has no evaluator event. Fueled run evidence stays separate. [Closure](#b13-row08) |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L68 · BASEPLAN L29 · DES D1026–1037, D1876–1880, D1933 · P6 L19–27 |
 
@@ -1274,27 +1274,37 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B13.checker · Bounded checker answer
 
-**Open.** Interpret a completed check or an exhausted grant.
+**Draft trial.** Interpret the reached end of an admitted fueled invocation. [Fueled run](FUELED-RUN.md) · [Outside evidence](#b13-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D994–1001, D1031–1037, D1876–1880. The proposed §15.5 certificate is distinct from the decided reading of checker exhaustion. |
+| Governing edition / descriptor | DES D994–1001, D1031–1037, D1876–1880. This b13-pair trial uses the fixed schedules and a separate certificate judgment. Exhaustion gives unknown. |
 | Prerequisites | B2 and B3 for composition; a supplied definition suffices for J. Supply checker, scoped input, grant and account for interpreting its result. |
 | Intended producer and observer | Bounded-check producer; evidence reader checks completion and cutoff. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | Independent paper derivation and comparison on the fixed B13 premises. [Scope](#b13-row08) |
 | Case classes | Completed acceptance/rejection, exhaustion, separately bounded admission check. |
 | First separating case | One allowance cuts before a judgment; another reaches the rejecting answer. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Read the scoped completed rejection from actual checking evidence. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Read no from exhaustion instead of unknown. |
-| Included | Open J scope: Interpret a completed check or an exhausted grant. |
+| Included | Included in the fixed B13 paper selection. Interpret the reached end of an admitted fueled invocation. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Literal-check amount/protocol and exhausted evaluated-result treatment remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Both loop readings are conditional. Validator scope, turn completion, the candidate tariff and mechanism remain open. The literal-check amount and protocol are tracked under B16. The reached result-check outcome is tracked under B15. |
+| NOT RUN | Executable outside run, same-capture comparison and decoding, unresolved loop completion and production checks. |
+| J · judgment | Paper derivations compare supplied reference paths and conditional ends. The repaired key restores the private before-Quote absence. [Scope](#b13-row08) |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure](#b13-row08) |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L68 · BASEPLAN L29 · DES D994–1001, D1031–1037, D1876–1880 · P6 L19–27 |
+
+<a id="b13-row08"></a>
+
+### B13 · executable outside evidence
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Row 07 compares 18 selected judgments and 22 run offers. The latter give 27 start-and-reading variants under the common and conditional premises and 54 offers across both run observers. The prior key finding at G34 concerned private attempted debit before Quote. The one-cell R3 correction restores its absence. The purchased zero selected debit and the cleanup sample stay as compared. The conditional positive turns have no executed turn fragments in `b13-pair`. Claude A's sampling choice under delegation at `2026-11-28T13:10:59-06:00` applies to this revisable trial. [Cases](CASES-CERTIFICATE-RUN.md)
+
+**PROPOSED · Closure.** Bind the exact outside run producer, build and invocation to the run inputs, resolved program order and identities, maps, descriptor, account, schedule, selection and observer. Check the syntactic judgment and its definition-order record separately. On each executable run preserve the emitted capture. Independently compare the bought end, reason, selected debit and sampled pair and the check reader’s answer. Independently decode provenance on the same capture, including prior commits, phases, holds, release, assignment origins and the support for a returned Eval claim at this build and input. Any executable claim about a loop turn needs its exact pricing completion and validator premise. Reading B's validator scope remains open.
+
+**PROPOSED / NOT RUN · Controls.** Reject a certificate that omits a written loop or accepts a later or uncertified callee. Reject a return claim from an exhausting check or from pre-entry refusal. Distinguish a paid selected Commit followed by a later cut from the cleanup sample for an unpaid selection. Reject an equal-reference witness from another occurrence or activation when the refused call uses its own earlier commit. Check width-only work refusal, funded exact sizing and release after ConstructionCheck. At a scheduled before-Quote stop reject a fabricated attempted debit while retaining the purchased zero selected debit. Keep scheduled physical causes separate from allowance axes. A literal-check contract, completed turn descriptor, actual build and backing claims need their own evidence.
 
 <a id="b14-context"></a>
 
@@ -1388,25 +1398,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B15.membership · Ordered membership guards
 
-**Open.** Run membership tests on obtained arguments in parameter order.
+**Draft trial.** Run supplied membership guards after the complete argument vector in parameter order. [Membership](MEMBERSHIP.md) · [Outside evidence](#b15-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1009–1024, D1087–1094, D1135–1139, D1446–1452, D2203. J on ordered guards or accepted result checks; guard-failure permission under the slice-1 bound remains open. |
+| Governing edition / descriptor | DES D1009–1024, D1087–1094, D1135–1139, D1446–1452, D2203. Owner D324 permits build-inserted guard failure. The paper grid takes its membership settlements and tests as premises. |
 | Prerequisites | B13 and B14 for composition; supply admitted checked-action premises. Join a B14 rule or B19 request only within the fixed bound. Supply applicable specified tests, values, instantiated parameters and run context. |
 | Intended producer and observer | Outside guarded-step producer; observer checks first reached rejection, holdings, semantic payload and separate diagnostic site. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | Independent paper derivation and comparison on the fixed B15 premises. [Scope](#b15-row08) |
 | Case classes | Argument stops/waits; multiple guards might reject; all pass; operation suppressed. |
 | First separating case | Contrast argument stop before any guard with two rejecting guards on obtained arguments. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Record only the first rejecting membership position and suppress later tests and the operation. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Move a guard before an argument finishes or begin the request after a rejection. |
-| Included | Open J scope: Run membership tests on obtained arguments in parameter order. |
+| Included | Included in the fixed B15 paper selection. Run supplied membership guards after the complete argument vector in parameter order. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Additional tests/index access, use-once handling and fixed-bound permission for build-inserted guard failure remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | The general test catalogue, reads of indices, use-once handling and report form remain open. |
+| NOT RUN | Executable outside run, same-capture comparison and decoding, and wider mechanism or production checks. |
+| J · judgment | Scoped paper agreement on reached transitions, ends and bought fields under the supplied premises. [Scope](#b15-row08) |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure](#b15-row08) |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L70 · BASEPLAN L31 · DES D1009–1024, D1087–1094, D1135–1139, D1446–1452, D2203 · P6 L19–27 |
 
@@ -1414,25 +1424,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B15.conditions · Ordered condition tests
 
-**Open.** After membership succeeds, test conditions in written order.
+**Draft trial.** Run written conditions after the membership checks succeed. [Guards](GUARDS.md) · [Outside evidence](#b15-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1022–1024, D1043–1063, D1135–1139, D1446–1452. J on ordered guards or accepted result checks; guard-failure permission under the slice-1 bound remains open. |
+| Governing edition / descriptor | DES D1022–1024, D1043–1063, D1135–1139, D1446–1452. The adopted order and precedence apply. GC1, T1 and truth-valued test results retain trial standing. |
 | Prerequisites | B13 and B14 for composition; supply admitted checked-action premises. Join a B14 rule or B19 request only within the fixed bound. Supply the signature tests, obtained values, passed membership and test-to-statement evidence. |
 | Intended producer and observer | Outside condition-step producer; observer checks first rejecting test or unsettled condition at cutoff. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | Independent paper derivation and comparison on the fixed B15 premises. [Scope](#b15-row08) |
 | Case classes | All pass, first of two rejects, membership rejects earlier, test is unpaid. |
 | First separating case | With membership passed, two tests would reject; the first listed rejection suppresses the second. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Proceed when all required tests pass, preserving each reached test. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Replace an unpaid test with rejection or omit a test solely because the proposition is true. |
-| Included | Open J scope: After membership succeeds, test conditions in written order. |
+| Included | Included in the fixed B15 paper selection. Run written conditions after the membership checks succeed. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Report encoding and some invocation charges remain open; no actual guarded operation may rely on ungranted failure permission. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Alternative invocation charges, memo hits, the distinction between condition truth and a test rejection, wire encoding and physical backing remain open. |
+| NOT RUN | Executable outside run, same-capture comparison and decoding, and wider mechanism or production checks. |
+| J · judgment | Scoped paper agreement on reached transitions, ends and bought fields under the supplied premises. [Scope](#b15-row08) |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure](#b15-row08) |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L70 · BASEPLAN L31 · DES D1022–1024, D1043–1063, D1135–1139, D1446–1452 · P6 L19–27 |
 
@@ -1440,27 +1450,37 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B15.result · Evaluated-symbol result check
 
-**Open.** Check an accepted literal or constructor result before use.
+**Draft trial.** Read the supplied result disposition after a checked body returns and before use. [Checked results](RESULT.md) · [Outside evidence](#b15-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D988–1001, D1026–1039, D1090–1092, D1213. J on ordered guards or accepted result checks; guard-failure permission under the slice-1 bound remains open. |
+| Governing edition / descriptor | DES D988–1001, D1026–1039, D1090–1092, D1213. Under 2a rejection fails naming the check and exhaustion stops on its own allowance. RJ1 and RC0 are scoped trial forms. |
 | Prerequisites | B13 and B14 for composition; supply admitted checked-action premises. Join a B14 rule or B19 request only within the fixed bound. Supply checked arguments, reached result, instantiated result sort, check and its allowance. |
 | Intended producer and observer | Outside result-check producer; reader verifies literal evidence or each constructor field. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | Independent paper derivation and comparison on the fixed B15 premises. [Scope](#b15-row08) |
 | Case classes | Accepted literal; accepted constructor; unchecked field; exhausted or refusing check. |
 | First separating case | Keep the result label and change one field; previous acceptance no longer supports the derivation. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Admit a result with the required completed literal check or field-by-field evidence. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Treat the label or totality of the body alone as admission. |
-| Included | Open J scope: Check an accepted literal or constructor result before use. |
+| Included | Included in the fixed B15 paper selection. Read the supplied result disposition after a checked body returns and before use. |
 | Excluded on authority | Evaluated symbols take and return no use-once values (DES D1029). |
-| Unresolved | Refused result and exhausted result-check outcomes and manifest entries remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Checked-result mechanism and allowance protocol, actual literal invocation, constructor admission and general check placement remain open. The adopted manifest duty stands. |
+| NOT RUN | Executable outside run, same-capture comparison and decoding, and wider mechanism or production checks. |
+| J · judgment | Scoped paper agreement on reached transitions, ends and bought fields under the supplied premises. [Scope](#b15-row08) |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure](#b15-row08) |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L70 · BASEPLAN L31 · DES D988–1001, D1026–1039, D1090–1092, D1213 · P6 L19–27 |
+
+<a id="b15-row08"></a>
+
+### B15 · executable outside evidence
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Row 07 compares 42 fixed starts and 84 ordinary and linked-exact offers. Each observer's paper traces contain 227 priced attempts and 6 supplied result-check records. The key's private `k_lit` shorthand for an exhausted record supplies no evidence of a literal-check invocation. The observed axis is the result check's own allowance. The revisable RJ1 payload choice was recorded by Claude A under the owner's delegation at `2026-11-28T13:10:59-06:00`. [Cases](CASES-GUARDS.md)
+
+**PROPOSED · Closure.** Bind the exact executable outside producer, build, invocation, `b4-pair` rules and installed imports, maps, fixed grants, order, schedule and both observers to one emitted capture. Independently compare terminal return, failure payload or stop axis and the bought debit and remainder. Independently decode that same capture to verify the ready argument vector, membership order, written condition order, and each implicit test's originating check, ordered reused references and own paid phases. Verify the injective written-quote assignments, ordered head attempts and substitution, preceding commits, refused or reached subsequent operations, and the recorded result disposition under its own allowance. Confirm checked-action manifest duties separately.
+
+**PROPOSED / NOT RUN · Controls.** Reject tests before the complete vector, a membership test after a condition, a duplicated payment assignment to an implicit test, a body entered at a refused quote, or a later result check reached after failure. Distinguish a test's own failure and original work cut from a guard rejection. At the supplied check map distinguish a named RJ1 rejection carrying the checked result from exhaustion on its own allowance. Reject a fabricated literal-check invocation, an execution debit for reading the supplied record under RC0 or a forwarded rejected result. Check pre-entry refusal without any priced witness. A separate proposed control after all tests accept refuses the written quote and retains its earlier argument assignment. Actual mechanism, qualification, physical access and wire encoding remain open.
 
 <a id="b16-admission"></a>
 
@@ -2256,8 +2276,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `386987454c047e1666d8c27f093cd0aae7abed020d0d327bcfa33467d206c02c` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `d0a654fedecba903ff86591302be44552f87d173abd92bdb53da432e967e7008` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `d816d71adbc2f8efb92a5df98cb9efa4df20a78296d4af57326e835747b61750` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `103fb95ad61a0772600777f4efc1c38b42c7d276b0373fa71f5d380ec373fac7` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2391,3 +2411,41 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B11 GET.md | repo/docs/spec/evaluator/GET.md | `15872fd5ee54a34a813db081846522a1d00a9f884e446b1eadad3f0fd20b50a9` |
 | B11 LENGTH.md | repo/docs/spec/evaluator/LENGTH.md | `323c7f3a6d44dcbc0de770071c63b0222bb65623e585b13ae17ff91ad4dbf994` |
 | B11 CASES-GET-LENGTH.md | repo/docs/spec/evaluator/CASES-GET-LENGTH.md | `48a38f7ed01a99ded7c91aa79b88f44e83cb0bbbc94f14c029a43effd2d72af1` |
+
+### B13 · reviewed source, reader and comparison bindings
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Applied source and repaired key seal | reviews/2026-11-28-CLAUDE-A-B13-RULES-R3-APPLIED/OUTPUT_BINDINGS.json | `d19dc4c4fc97b35bc2dd2574dbe8d1780b5311647ede9504590db2c80c0b94d2` |
+| Reader basis seal | reviews/2026-11-28-CODEX-C-B13-PACKET-CLEARANCE/OUTPUT_BINDINGS.json | `be9f831c4485485857efc1d76ff884f11e394fcd6334d09b603e4fba332f99f1` |
+| Row 04 recheck | reviews/2026-11-28-CODEX-Z-B13-PACKET-RECHECK/CLEARANCE.md | `6ed6e75d4cb3cc1e7fa7bd20efb9d0ba1a8613aef49d59200fd2c1b3bc0fe64b` |
+| Reader concordance | reviews/2026-11-28-CODEX-C-B13-PACKET-CLEARANCE/CONCORDANCE.md | `055746be95cb520d7ce04a34a04d3b088563b348f67a15544dff078fe2d6cc8a` |
+| Original row 07 comparison | reviews/2026-11-28-CODEX-D-B13-VECTOR-COMPARE/COMPARE.md | `90129f8665b1c10b236f4400bc3d1265b3b6b5ef0eba9210e7eb901148813385` |
+| Row 07 comparison seal | reviews/2026-11-28-CODEX-D-B13-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `958200fa529c0294993d6f674f933f79705e1b07b67321aaf1cc5a84d442a40b` |
+| Paper check receipt | reviews/2026-11-28-CODEX-D-B13-VECTOR-COMPARE/CHECKS.txt | `edfc6a2075cde406ed9e55fa3d5c848f02e4ecf56e6b4b3cc373e3eef2af639c` |
+| Repaired key | reviews/2026-11-28-CLAUDE-A-B13-RULES-R3-APPLIED/EXPECTED.md | `33cad25999b377e4b25d9b9e40db0cfc43c07959a2abfd0e41f00dc739cd1068` |
+| One-cell change record | reviews/2026-11-28-CLAUDE-A-B13-RULES-R3-APPLIED/APPLIED.md | `4adc4e4f345718a73819fd7eb776b1501bfd58f82fb342e20bc779d9ae7d1d93` |
+| Delegated sample | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b13-sampling-instant.json | `efbf1d9d9e398397e6c4a8c33e769f86ee950e3959f1d16b74de3e11f054343d` |
+| B13 CERTIFICATE.md | repo/docs/spec/evaluator/CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
+| B13 FUELED-RUN.md | repo/docs/spec/evaluator/FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
+| B13 CASES-CERTIFICATE-RUN.md | repo/docs/spec/evaluator/CASES-CERTIFICATE-RUN.md | `d6373866f6687ea84ee514c58c43047d5a75da5fa843cf43b123dce5e3fee2cd` |
+
+### B15 · reviewed source, reader and comparison bindings
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Applied source seal | reviews/2026-11-28-CLAUDE-A-B15-RULES-R2-APPLIED/OUTPUT_BINDINGS.json | `fe8461d30b8f2948f423515c6a8a9e4babe15b30546876720734f2bc6da3aa8d` |
+| Reader concordance seal | reviews/2026-11-28-CODEX-D-B15-PACKET-CLEARANCE/OUTPUT_BINDINGS.json | `d5d3b6e73f73f0a48779bfafe89e0fe05ea47572f08124911d5e4d87f4a685e0` |
+| Reader concordance | reviews/2026-11-28-CODEX-D-B15-PACKET-CLEARANCE/CONCORDANCE.md | `a67ba03e120c68a35a3f78754806209439c0e946b97a5a139e3362aa6d153a07` |
+| Final reader seal | reviews/2026-11-28-CODEX-Y-B15-PACKET-RECHECK/OUTPUT_BINDINGS.json | `699cfffdc2c49dd6806c741b15c7ff0c2cf8d949327a199188b65a77427c1572` |
+| Row 04 recheck | reviews/2026-11-28-CODEX-Y-B15-PACKET-RECHECK/CLEARANCE.md | `63816b959539aa092f3d0755d3980cbf5b65d78b273f913f1b0a4aec5308b86a` |
+| Row 07 comparison | reviews/2026-11-28-CODEX-B-B15-VECTOR-COMPARE/COMPARE.md | `e406cb34ee48f989c1dc375e6fe85ad2ddbe818f777f0b8ea853a218d1276a61` |
+| Row 07 comparison seal | reviews/2026-11-28-CODEX-B-B15-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `ea227883d98f7203e20b438c492a7bf377a319c846018d02cc48e5134d3013cf` |
+| Paper check receipt | reviews/2026-11-28-CODEX-B-B15-VECTOR-COMPARE/CHECKS.txt | `1c697009e1fbc4ebecbceb20b2458c9fbfcb2304113d905127ad97a53b9cd2ec` |
+| Applied key | reviews/2026-11-28-CLAUDE-A-B15-RULES-R2-APPLIED/EXPECTED.md | `15f5ba465cb6343cc1cbfaa3fb9b202cad5ca3e52d851e1b5d06deba9ec4253c` |
+| Delegated RJ1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b15-rj1-rejected-result-payload.json | `74a3c0313ad359962fa3c0f345e1f23c2be6ca16f3581db0fae4a9d006cf36ca` |
+| Owner D324, U2 and reference report | reviews/_relay/inputs/owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json | `77d05935ad19970fb925548f5b47794dcf3fcea67b8d59139afa1991e6d4914f` |
+| B15 GUARDS.md | repo/docs/spec/evaluator/GUARDS.md | `5d7c8a5ada33b3b4e48965f84d9a07c4cbceaa137cebfbb6ac8226abd2b7905e` |
+| B15 MEMBERSHIP.md | repo/docs/spec/evaluator/MEMBERSHIP.md | `304dc9b5b07195eb20202d20f38dc81e056b50cc04ed10526b64d314d8afb580` |
+| B15 RESULT.md | repo/docs/spec/evaluator/RESULT.md | `8e5035916e249b0bb0bcc367592c3d1b25266640c50ab31063bab2fee00bde92` |
+| B15 CASES-GUARDS.md | repo/docs/spec/evaluator/CASES-GUARDS.md | `f25289fb1d891ac6b412af6c3992169cdf754415fd7f1c81233a6b1a22842ce8` |
