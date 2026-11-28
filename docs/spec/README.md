@@ -8,6 +8,8 @@
 
 **More draft evaluator trials.** Batch 13 covers the [syntactic certificate](evaluator/CERTIFICATE.md) and [fueled evaluation](evaluator/FUELED-RUN.md) on [fixed inputs](evaluator/CASES-CERTIFICATE-RUN.md). Batch 15 covers [guards](evaluator/GUARDS.md), [membership](evaluator/MEMBERSHIP.md) and [checked results](evaluator/RESULT.md) on [fixed inputs](evaluator/CASES-GUARDS.md). Both have paper comparisons and open executable checks. [Coverage register](evaluator/B21-COVERAGE-REGISTER.md)
 
+**Counted loop trial.** Batch 7 covers [loop initialization and termination](evaluator/LOOP.md) and the [paid turn](evaluator/TURN.md) on [fixed inputs](evaluator/CASES-LOOP.md). The paper comparison and open executable checks are tracked in the [coverage register](evaluator/B21-COVERAGE-REGISTER.md).
+
 | File | Source package and file | SHA-256 | Positive review |
 |---|---|---|---|
 | `RULES-EVALUATOR.md` | `2026-11-12-CODEX-Y-EVALUATOR-RULES-R17-R2-IN-REPO\RULES-EVALUATOR.md` | `b974d98eec15b4458d1d94acce0509d039f0500aaf824fcea8b7eec2098f5868` | `2026-11-12-CODEX-O-EVALUATOR-R17-R2-WORDS-CHECK`: SOUND (evaluator rules R17-R2: Codex B's two wording repairs from `2026-11-12-CODEX-B-EVALUATOR-R17-R1-CRITIQUE-ADJUDICATION`. R-WIDEN: a later M-A profile carries no promise about admitted programs' charges until it is specified and reviewed. R-FRAME-WORDS: T is a once-per-search reservation, not the observed peak. No other byte changed). R17-R1 before it: `2026-11-12-CODEX-O-EVALUATOR-RULES-R17-R1-RECHECK`, SOUND for the changed lines |

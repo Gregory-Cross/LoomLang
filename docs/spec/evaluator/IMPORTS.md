@@ -212,3 +212,27 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` |
 
 **SOURCE · Evidence status.** B13 and B15 have scoped paper comparisons. Both row 08 executable outside checks remain **OPEN / NOT RUN**. Actual-build comparison, physical qualification and the general adequacy of E remain separate.
+
+## B7 · counted loop
+
+**SOURCE / PROPOSED.** The decided P-For relation orders the natural turns, returns the seed on a zero bound and gives the built-in none on a bound outside the naturals. The bound and seed are obtained in that order, including at the proposed paired non-natural edge. The M0 reader meter denotes `b7-pair`. Candidate entry, read, tuple and arithmetic rows keep their stated standing. Applying the decided ordinary-call work rate and run-wide prepayment check to the unary calls with zero construction is proposed. The trial extends the local read to the resolved loop binders. [Loop](LOOP.md) · [Turn](TURN.md) · [Fixed inputs](CASES-LOOP.md)
+
+**SOURCE · Trial choices.** Claude A chose Q0, WD and C1 under the owner’s delegation. All three are revisable in this descriptor. Q0 forwards already admitted none with the pair left by the seed and no edge event. WD prices the reached index i at (1+bits(i), bits(i)), with bits(0)=1. C1 treats the capped comparison’s bound-digit reads as auxiliary work outside both allowances. It needs a normalized count header and bounded sequential access. Its per-loop cap is bits(Wₛ), using work remaining at the first decision of that particular loop. WD uses the counter width and reads no bound payload. [Control](LOOP.md#loop-control) · [Evidence and scope](B21-COVERAGE-REGISTER.md#b07-row08)
+
+**SOURCE / INFERENCE · F6.** The definition list for `P08` keeps its entry `d0` before its callee `d1`. The call fails the earlier-callee condition, so the proposed B13 certificate judges the entry non-total. The run uses no certificate premise. B13 supplies the order, positive work and index-construction premises T1–T4 of its conditional reached-turn reading. T3 requires at least the index digits. The B7 trial uses the WD exact pair at its own scope and the existing Commit-or-cleanup convention. B13’s two conditional readings and its missing turn row in `b13-pair` retain their standing.
+
+**SOURCE · Installed dependencies.** The local case page carries the scoped rule clauses. The existing Add and wrong-kind receipts cover their own descriptors. Using those candidate rows in B7 supplies no composed execution evidence.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+| ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` |
+| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
+| CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
+| FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
+
+**SOURCE / PROPOSED · Comparison.** E is the proposed operation-specific instance. OC2 requires actual-to-reference inclusion at the same admitted start, effective grant, schedule, selected site and visit and observer. Private origins, reached phases and actual accesses require separate evidence. Both the outside emitter check and the loop-control implementation account remain **OPEN / NOT RUN**. D2808’s general turn rate and safe advance bound remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b07-row08)

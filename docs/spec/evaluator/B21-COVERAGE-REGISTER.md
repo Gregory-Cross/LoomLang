@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B4 has trial rules and a paper comparison. The B3 and B4 row 08 executable checks and whole-slice comparison remain open. All three B11, B14 and B16 trials have scoped paper comparisons, with row 08 OPEN / NOT RUN for each. B13 and B15 also have scoped paper comparisons and separate row 08 debts.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B4 has trial rules and a paper comparison. The B3 and B4 row 08 executable checks and whole-slice comparison remain open. All three B11, B14 and B16 trials have scoped paper comparisons, with row 08 OPEN / NOT RUN for each. B13 and B15 also have scoped paper comparisons and separate row 08 debts. B7 has a scoped paper comparison and an open executable and control-account debt.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -24,7 +24,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B4 | Draft rules and paper evidence. Row 08 open. | [Tuple construction](#b04-tuple), [Case construction](#b04-case), [Row 08 debt](#b04-row08) |
 | B5 | Open | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion) |
 | B6 | Draft trial · Row 08 OPEN / NOT RUN · foreign-else held | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else), [Row 08 debt](#b06-row08) |
-| B7 | Open | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural) |
+| B7 | Draft trial · Row 08 OPEN / NOT RUN | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural), [Row 08 debt](#b07-row08) |
 | B8 | Open | [Ordinary divmod](#b08-divmod), [Divmod by zero: selected values](#b08-zero_select), [Divmod by zero: constructed pair](#b08-zero_tuple), [Natural comparison](#b08-compare) |
 | B9 | Installed | [Left shift](#b09-shl), [Right shift](#b09-shr), [K-1 selection and pre-entry refusal](#b09-kind-admission) |
 | B10 | Installed | [AND](#b10-and), [OR](#b10-or), [XOR](#b10-xor), [K-1 selection and pre-entry refusal](#b10-kind-admission) |
@@ -614,25 +614,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B07.init · Loop initialization
 
-**Open.** Bound first, then seed once before the first turn.
+**Draft trial.** Obtain the bound, then the seed, using the remainder of the first evaluation. [Loop](LOOP.md) · [Outside evidence](#b07-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1868–1874,2050–2054. P-For and proposed Q-ForNone initializer sequencing. |
+| Governing edition / descriptor | DES D1868–1874,2050–2054. The natural order is decided and the paired non-natural sequencing is proposed. |
 | Prerequisites | B3; identified bound, seed, body, starting environment and observable initializer. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Independent paper reference comparison on the fixed B7 premises. [Scope](#b07-row08) |
 | Case classes | Zero/positive/non-natural bound; seed with visible event; initializer cutoff. |
 | First separating case | Compare zero and non-natural bounds with the same distinguishable seed. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify reached initializer order and paid prefix, including original seed-cut site. |
 | Negative, missing or unsuccessful controls | Planned: Reject dropping/rerunning the seed or entering a body before initialization. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the fixed counted-loop trial. Obtain the bound, then the seed, using the remainder of the first evaluation. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Record source standing for the non-natural sequencing; bind the initializer paths and observer. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Executable origin and first-refusal preservation are open. |
+| NOT RUN | Executable outside run, loop-control implementation account, independent same-capture comparison and decoding, actual-build comparison and physical qualification. |
+| J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b07-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L62 · BASEPLAN:L23 · DES:D1868–1874,2050–2054 · P6:L5–7,19–27 |
 
@@ -640,25 +640,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B07.turn · Paid loop turn
 
-**Open.** At index i<n, fund both axes before entering its body.
+**Draft trial.** Fund the work and exact index construction before entering the body. [Turn](TURN.md) · [Outside evidence](#b07-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1868–1874,1882,1935–1939. Positive W and logical index digits proposed; exact index-dependent schedule absent. |
+| Governing edition / descriptor | DES D1868–1874,1882,1935–1939. WD sets the trial pair (1+bits(i), bits(i)). The reached control’s capped reads follow C1. |
 | Prerequisites | B3; identified bound, seed, body, starting environment and observable initializer. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Independent paper reference comparison on the fixed B7 premises. [Scope](#b07-row08) |
 | Case classes | Indices 0,1,2; exact grant, W-short and C-short at width growth; body later cuts. |
 | First separating case | At the 1→2 index-width change, leave one component one short for the new turn. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify prior paid prefix, index width and body entry only after full payment. |
 | Negative, missing or unsuccessful controls | Planned: Reject fixed index width, late payment or an unpaid body witness. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the fixed counted-loop trial. Fund the work and exact index construction before entering the body. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Independently derive/review the turn schedule including growth and scratch bound before numerical E. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | D2808’s general tariff and safe advance bound, actual header/backing and other representation costs remain open. |
+| NOT RUN | Executable outside run, loop-control implementation account, independent same-capture comparison and decoding, actual-build comparison and physical qualification. |
+| J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b07-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L62 · BASEPLAN:L23 · DES:D1868–1874,1882,1935–1939 · P6:L5–7,19–27 |
 
@@ -666,25 +666,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B07.end · Natural loop termination
 
-**Open.** Return accumulator after precisely n turns; at n=0 return seed.
+**Draft trial.** Forward the seed at zero or the last accumulator after all natural turns and their bodies return. [Loop](LOOP.md) · [Outside evidence](#b07-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1868–1874,2050. Zero bound, zero turns and seed result decided. |
+| Governing edition / descriptor | DES D1868–1874,2050. Use the decided natural-bound relation and the proposed paired instance for b7-pair. |
 | Prerequisites | B3; identified bound, seed, body, starting environment and observable initializer. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Independent paper reference comparison on the fixed B7 premises. [Scope](#b07-row08) |
 | Case classes | n=0 versus n=1; two turns with ordered counters 0 and 1. |
 | First separating case | Compare zero bound and one turn with an observable accumulator change. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Check seed identity when n=0 and final accumulator for completed positive n. |
 | Negative, missing or unsuccessful controls | Planned: Reject an index/body at n or an invented index construction with no turns. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the fixed counted-loop trial. Forward the seed at zero or the last accumulator after all natural turns and their bodies return. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind descriptor when predecessor turns are part of the trial. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | An admitted return with an unreached selection has no fixed linked-exact sampling instant. |
+| NOT RUN | Executable outside run, loop-control implementation account, independent same-capture comparison and decoding, actual-build comparison and physical qualification. |
+| J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b07-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L62 · BASEPLAN:L23 · DES:D1868–1874,2050 · P6:L5–7,19–27 |
 
@@ -692,27 +692,41 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B07.non_natural · Non-natural loop bound
 
-**Open.** Completed non-natural bound yields none without turns.
+**Draft trial.** Forward admitted none after the completed bound and seed under the Q0 trial. [Loop](LOOP.md) · [Outside evidence](#b07-row08)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1868–1874,2051–2054. Result decided; performing the seed and preserving its effects is proposed Q-ForNone. |
+| Governing edition / descriptor | DES D1868–1874,2051–2054. The non-natural result is decided. Proposed Q-ForNone sequencing and the delegated Q0 record apply at trial scope. |
 | Prerequisites | B3; identified bound, seed, body, starting environment and observable initializer. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Independent paper reference comparison on the fixed B7 premises. [Scope](#b07-row08) |
 | Case classes | Non-natural/zero bound; successful seed or cutoff during seed. |
 | First separating case | Keep the seed fixed while changing zero to a non-natural value; compare value and paid initializer prefix. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify no turns and the completed wrong-bound result under the stated premises. |
 | Negative, missing or unsuccessful controls | Planned: Reject a counter event, or reporting none when the seed itself cut. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the fixed counted-loop trial. Forward admitted none after the completed bound and seed under the Q0 trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind proposed sequencing and priced initializer rows independently of any turn fee. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | The general edge tariff or refusal conditions remain open. Q1–Q4 were rejected within the trial. |
+| NOT RUN | Executable outside run, loop-control implementation account, independent same-capture comparison and decoding, actual-build comparison and physical qualification. |
+| J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b07-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L62 · BASEPLAN:L23 · DES:D1868–1874,2051–2054 · P6:L5–7,19–27 |
+
+<a id="b07-row08"></a>
+
+### B07 · executable outside evidence
+
+**SOURCE · Row 08 OPEN / NOT RUN.** The paper comparison covers 33 fixed starts and 66 observer offers. Each observer’s reference trace contains 229 event attempts, including 56 reached turns. The comparison carries the recorded private phase and origin qualifications and Q’s historical sample alternatives. Under the owner’s delegation Claude A chose Q0 and WD at `2026-11-28T13:15:04-06:00` and C1 at `2026-11-28T13:51:22-06:00`. These are revisable trial choices. [Cases](CASES-LOOP.md)
+
+**SOURCE / INFERENCE · F6.** The definition list for `P08` keeps its entry `d0` before its callee `d1`. The call fails the earlier-callee condition, so the proposed B13 certificate judges the entry non-total. The run uses no certificate premise. Preserve definition identities and their order in any future certificate comparison or replay.
+
+**PROPOSED · Closure.** Bind the exact outside producer, build and invocation to the installed rule editions and `b7-pair` descriptor, admitted inputs and headers, grants, root, schedule, selected site and visit and both observers. Preserve the actual capture. Independently compare bought output or stop, selected debit and sampled pair under the same indices. Independently decode the same capture for bound and seed order and origin, distinct nested activations, turn indices and widths, resolved counter and accumulator bindings, paid argument witnesses, both deficits, publication and terminal phases. Verify earlier Commit preservation, release after a funded Add sizing refusal, and the distinction between a turn’s after-hold and after-Commit stop. Check actual witness presence separately from projected-record inclusion.
+
+**PROPOSED · Control resources.** Bind the normalized binary width header, sequential access with a bounded end indicator, actual cursor and frame representation and logical cost of their accesses. For each natural loop execution record the work Wₛ at its first decision, the capped count-header reads, attempted and committed turns, returned bodies, bound digit positions read, counter digit flips and activation. Check the repaired account’s Theorem 2 against the actual trace. With b=bits(Wₛ), u=bits(n) and t committed turns, the header cap is bits(b) count digits and an end indicator. The wide branch u>b reads no bound payload. In the exact branch each bound digit is inspected at most once. For u≥2 lower-digit reads follow at least 2^(u−1) committed turns. Check at most min(b,1+t) bound-digit reads and 2t flips per loop execution. Across the run compare total reads to W₀ and total flips to 2W₀, with W₀ the initial work grant and the disjoint first paid seed-event premise of the account. Include controls for zero work and same-width bounds, oversized width, normalized header access, nested loop state and a stop before an increment. Physical backing, representation overhead and interrupted-control treatment require their own evidence.
+
+**PROPOSED / NOT RUN · Other controls.** Reject an early kind test that skips the seed, an added Q0 edge debit, swapped counter and accumulator, a repeated or unrelated argument witness, and a debit or stage fabricated on PairCheck refusal. Distinguish two-axis shortage and the two scheduled host-stop orders. Keep the failed-price record separate from an earlier selected Commit sample. Q1, Q2, Q3 price the edge under rejected alternatives and Q4 refuses it before entry. N1 through N6 stay proposed outside-grid price controls. The sample on a return with an unreached selection, simultaneous pre-entry fault order, broader physical qualification and D2808 remain open.
 
 <a id="b08-divmod"></a>
 
@@ -2276,8 +2290,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `d816d71adbc2f8efb92a5df98cb9efa4df20a78296d4af57326e835747b61750` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `103fb95ad61a0772600777f4efc1c38b42c7d276b0373fa71f5d380ec373fac7` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `c09789dcf9102ad12ca67924d2f3472599dcd40c61a060bc49bfecc5975ee120` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `bc66a7c907e1019e63ef5a4b70ac4b564c46f0d0f36306cc42553841a02a64bd` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2449,3 +2463,28 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B15 MEMBERSHIP.md | repo/docs/spec/evaluator/MEMBERSHIP.md | `304dc9b5b07195eb20202d20f38dc81e056b50cc04ed10526b64d314d8afb580` |
 | B15 RESULT.md | repo/docs/spec/evaluator/RESULT.md | `8e5035916e249b0bb0bcc367592c3d1b25266640c50ab31063bab2fee00bde92` |
 | B15 CASES-GUARDS.md | repo/docs/spec/evaluator/CASES-GUARDS.md | `f25289fb1d891ac6b412af6c3992169cdf754415fd7f1c81233a6b1a22842ce8` |
+
+### B7 · reviewed source, reader and comparison bindings
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Row 03 applied source seal | reviews/2026-11-28-CLAUDE-A-B7-RULES-R4-APPLIED/OUTPUT_BINDINGS.json | `d79fca966069fa44c6ec9c1ed32f3ea7f60fcfa806a8b2eab495e314000e2011` |
+| Row 03 applied changes | reviews/2026-11-28-CLAUDE-A-B7-RULES-R4-APPLIED/APPLIED.md | `b83e6269b233f2af1960073225fab539a101e7db83db4f7116aee255a7e741e2` |
+| R4 rule and program-order receipt | reviews/2026-11-28-CLAUDE-A-B7-RULES-R4-APPLIED/HANDOFF.template.md | `d929eec419a3f730126d5ed004e77bc272f52a7acbca95aff2a7de3a567cedfa` |
+| Repaired control account seal | reviews/2026-11-28-CLAUDE-A-B7-LOOP-CONTROL-R1-APPLIED/OUTPUT_BINDINGS.json | `a716f931324fd7136e32dd012512d2993c6aee39235b8a4fb035dde08b2f6a3b` |
+| Repaired control account | reviews/2026-11-28-CLAUDE-A-B7-LOOP-CONTROL-R1-APPLIED/ACCOUNT.md | `f7ae3fb6edd32aecd7c76277ea5c282f61cea3aa33ffce3a33441eca2005b4f7` |
+| Row 03 targeted recheck | reviews/2026-11-28-CODEX-C-B7-RECHECK-AND-READER-R1/RECHECK.md | `0bc33bf26a6909d785e1a8c71aed5977e28e04bd067e4d144225482d98f61322` |
+| Reader preparation seal | reviews/2026-11-28-CODEX-C-B7-RECHECK-AND-READER-R1/OUTPUT_BINDINGS.json | `0731340b82ef652ca1a93f9bbd5f3e3aa85a038f22e851b9210cc2669efaec7e` |
+| Reader concordance | reviews/2026-11-28-CODEX-C-B7-RECHECK-AND-READER-R1/CONCORDANCE.md | `74dfd8b519a7ffda19275d3b0bf72d66d99017aeeb2e5cda5033c9af6691343b` |
+| Row 04 final recheck | reviews/2026-11-28-CODEX-Z-B7-PACKET-RECHECK/CLEARANCE.md | `76553614e7f28a79d18b4873bd7bdb8b0363d8ad1edf22b3a76dc96bd6642c23` |
+| Row 04 dispatch iteration | reviews/_relay/inputs/b7-reader-r1/iteration.md | `2f10bcb700e4f6387da9c257b68504ee4db91e47fb96624178b7324653eb9083` |
+| Row 04 dispatch operations | reviews/_relay/inputs/b7-reader-r1/operations.md | `fbbc0917c5b8121996eb8858af364f85bc4f5e8a7eb1dedbebbaf091d1b0c028` |
+| Row 04 dispatch records | reviews/_relay/inputs/b7-reader-r1/records.md | `2d5e3967d74cda0b3551d441395b01f0d17d5b2a7bfd6d88a8b593d576b3ad61` |
+| Row 07 comparison seal | reviews/2026-11-28-CODEX-D-B7-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `beb75c0de32fb56737fec27d058f7f136d2952f3b566792762625ba61b81f212` |
+| Row 07 comparison | reviews/2026-11-28-CODEX-D-B7-VECTOR-COMPARE/COMPARE.md | `543608bb2ba46bd9dc57707ac7f82549d0bd2fbe074a89da503f7fbc5f70fd89` |
+| Paper checks | reviews/2026-11-28-CODEX-D-B7-VECTOR-COMPARE/CHECKS.txt | `b9dd0c21717b49dd42dad77c870c43780f0f9c3a51d6fdd8c42de592252997ac` |
+| Scoped Q0 and WD | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b7-edge-q0-turn-wd.json | `3c8e73e77fd19d5ff1fefdb7dc79a905733cd73329602aeb56ce4254c3bedfaa` |
+| Scoped C1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b7-c1-loop-control-auxiliary.json | `f7f311e0e0af7106f11db2e821973d8a0ac28243510cc2d826e80ff68d42e4cf` |
+| B7 LOOP.md | repo/docs/spec/evaluator/LOOP.md | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` |
+| B7 TURN.md | repo/docs/spec/evaluator/TURN.md | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` |
+| B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `9b69f023fc0f43900049c0d1d7a713e4e3dc90ec5a1a2d65d53b715f9343830a` |
