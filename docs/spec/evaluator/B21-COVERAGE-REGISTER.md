@@ -1,10 +1,10 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have installed trial specifications and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. Sub has reconciled paper results and an open execution debt. B3 is authorized to start. The other subjects below have only the evidence expressly listed. Whole-slice comparison remains open. Opening this register adopts nothing.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B3 row 08 remains open. Whole-slice comparison remains open.
 
-**Proposed installation path** — `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
+**Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
-For this edition, take REGISTER.json and GENERATE-REGISTER.py from the local reviews folder `2026-11-28-CODEX-D-B21-REGISTER-AND-SUB-DEBT-R1` and apply the substitutions in `2026-11-28-CODEX-G-B21-REGISTER-REVIEW/REVIEW.md` to a fresh copy of the JSON. References to 0617 identify the drafting inputs listed in that package. For later editions, record each changed row’s governing bytes, disposition and receipt, and regenerate the page. The index links to the individual subjects and edges.
+For the original register edition, take REGISTER.json and GENERATE-REGISTER.py from the local reviews folder `2026-11-28-CODEX-D-B21-REGISTER-AND-SUB-DEBT-R1` and apply the substitutions in `2026-11-28-CODEX-G-B21-REGISTER-REVIEW/REVIEW.md` to a fresh copy of the JSON. References to 0617 identify the drafting inputs listed in that package. For later editions, record each changed row’s governing bytes, disposition and receipt, and regenerate the page. The B9/B10 receipts and this B3 and Sub update supplement that edition. The source table binds their later receipts. The index links to the individual subjects and edges.
 
 ## How to read the register
 
@@ -17,10 +17,10 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 | Batch | Status in this snapshot | Subjects and edges |
 |---|---|---|
-| Baseline | Installed rule; see the edition-specific receipt | [Add · execution edition](#base-add), [Truncated subtraction · execution debt](#base-sub) |
+| Baseline | Installed rule; see the edition-specific receipt | [Add · execution edition](#base-add), [Truncated subtraction · outside debt closed](#base-sub) |
 | B1 | Installed | [Multiply](#b01-mul), [Admitted arithmetic wrong kind](#b01-kind) |
 | B2 | Installed | [Top entry](#b02-entry), [Literal read](#b02-literal), [Local read](#b02-local) |
-| B3 | Open; started | [Ordinary call](#b03-call), [Let binding and forwarding](#b03-let), [Ordered arguments](#b03-arguments), [Optional completed-result reuse](#b03-reuse) |
+| B3 | Draft rules and paper evidence. Row 08 open. | [Ordinary call](#b03-call), [Let binding and forwarding](#b03-let), [Ordered arguments](#b03-arguments), [Optional completed-result reuse](#b03-reuse), [Row 08 debt](#b03-row08), [Prepayment](#b03-prepayment) |
 | B4 | Open | [Tuple construction](#b04-tuple), [Case construction](#b04-case) |
 | B5 | Open | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion) |
 | B6 | Open | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else) |
@@ -72,29 +72,29 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 <a id="base-sub"></a>
 
-### BASE.sub · Truncated subtraction · execution debt
+### BASE.sub · Truncated subtraction · outside debt closed
 
-**Installed paper rule · execution debt OPEN.** Header-only work cut, width-certified versus unmeasured demand, funded measurement, construction refusal and commit.
+**SOURCE · Outside execution CLOSED for the named capture.** The installed paper rule covers header-only work cuts, width-certified versus unresolved demand, funded measurement, construction refusal and commit. The outside receipt is scoped to that fixed selection.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | sub-pair; paper derivations on ADD-HIST, fresh subject governed by SUB and current IMPORTS. |
-| Prerequisites | Reviewed subject-neutral harness, fixed started operands and scopes, clean emitter appointment by exposure, separate trace and decoder appointments. |
-| Intended producer and observer | Fresh outside emitter at paper-sub/sub.site, visit 1, export b. Ordinary buys the returned natural or primary allowance stop, with empty actions and later-readable state. Linked exact adds the pre-attempt pair, event debit and settled remainder. On refusal it buys requested work, known or symbolic construction demand, primary reason, deficits and reached pricing phase, including the width evidence on a work cut or measured demand on a construction cut. |
-| Actual producer and observer | S paper vectors and B’s locked derivation/disposition. Neither produced an actual event stream for this debt. |
-| Case classes | 28 fixed S01–S28 rows on obtained naturals, one occurrence each. Zero crossing, aliases, distinct width regimes, clipped deficits and grant boundaries. |
-| First separating case | Proposed S07 first, ordinary then linked exact: same reference in both slots. Width-only evidence must not be sharpened by evaluating the operands on a cut. |
-| Nominated evidence owner | Proposed: D maintains the rule; separate G trace and Q witness reviewers check the emitter. |
-| Positive controls | S and B independently derived the paper records. B reconciled all 28 starts and both projections per start after normalization. |
-| Negative, missing or unsuccessful controls | SUB-VERDICT L22 records five paper-comparison controls covering demand evidence, the deficit image, operand identity, balance timing, and zero versus a stop. Unpaid measurement, wrong bound substitution, debit on refusal and withholding an emitted witness remain proposed execution controls. The Sub emitter and its decoder are NOT RUN. |
-| Included | Installed rule and reconciled paper control; executable debt open. |
-| Excluded on authority | No separate authority exclusion for this row. |
-| Unresolved | Actual code, capture and two independent same-capture verdicts. |
-| NOT RUN | Fresh Sub subject emission, G comparison, Q origin, decoder and production execution. |
-| J · judgment | Paper agreement only. See SUB-VERDICT for normalization and retained identities. |
-| E · execution | NOT RUN. The bake-off and a prepared packet leave this debt open. |
+| Governing edition / descriptor | sub-pair. Paper derivations on ADD-HIST. Outside subject governed by SUB and IMPORTS. |
+| Prerequisites | Subject-neutral harness and prelaunch review, fixed operands and scopes, exposure declarations, reviewed invocation and protected runtime/source files. SUB-PRELAUNCH records its initial host hold. SUB-LAUNCH records the realized stable launch on the reviewed R1 bytes. |
+| Intended producer and observer | Fresh outside emitter, paper-sub, trial/sub.site, visit 1, export b, ordinary and linked-exact on fresh starts. |
+| Actual producer and observer | R1 outside Sub emitter SUB-PRODUCER, invoked by SUB-INVOCATION. G and Q checked the original SUB-CAPTURE under both observers. G-COMPARE binds the harness, entry, source, schedule, launch and exposures. Its comparison is CLEAR. Q-SUB-DECODE records decode PASS. Q-SUB-PARITY records original-stream parity PASS with copied scripts and the sealed interpreter at its original path. |
+| Case classes | S01–S28 on obtained naturals, ordered operands including aliases, zero crossing, width regimes, clipped deficits and grant boundaries. |
+| First separating case | S07 uses the same reference in both operand positions. Run ordinary and then linked-exact on fresh starts with the supplied grant. |
+| Nominated evidence owner | D maintains the rule. G compared the original stream and Q independently decoded it and checked backing access for the named producer. |
+| Positive controls | G joined the original events and projections. Q matched the genuine frames and checked funded size and emission access with no forbidden carrier read in the clean probe. G-LEDGER binds the per-offer counts and origins. |
+| Negative, missing or unsuccessful controls | G’s single-field controls and shared-error independence calibration rejected as intended. Q’s mutation and omission controls rejected as intended. Q’s first parity attempt failed because moving the interpreter changed the recorded path. Q-SUB-PARITY preserves the interpreter identity, reproduces the complete original stream and detects planted backing reads. |
+| Included | Reconciled Sub paper derivations and the fixed outside execution covered by G and Q. |
+| Excluded on authority | No separate authority exclusion within this selection. |
+| Unresolved | Reopen the affected receipts on a change to the actual producer, trial indices, evidence or observer. Untested edges, project execution and corpus coverage remain open. |
+| NOT RUN | Project evaluator and project decoder, controlled host interruption and production qualification. |
+| J · judgment | Paper agreement. SUB-VERDICT records normalization and retained identities. |
+| E · execution | **CLOSED** on SUB-CAPTURE SHA-256 `304d88ed3604e24d18f5b5a10c247207616e77b703bea46c7d7dd453ab110ce8`. G compare CLEAR, Q original decode PASS and Q original-stream parity rerun PASS on that subject. |
 | X · actual-build comparison | NOT RUN. |
-| Sources | SUB · pricing and projections · STARTS:S01–S28 · VECTORS · SUB-VERDICT · comparison and disposition · IMPORTS:L5–13 · PLAN · Baseline Sub debt |
+| Sources | SUB · STARTS · VECTORS · SUB-VERDICT · IMPORTS · SUB-PRELAUNCH · SUB-LAUNCH · SUB-PRODUCER · SUB-INVOCATION · SUB-CAPTURE · G-COMPARE · G-LEDGER · Q-SUB-DECODE · Q-SUB-PARITY |
 
 <a id="b01-mul"></a>
 
@@ -230,79 +230,97 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B03.call · Ordinary call
 
-**Open · subject work authorized.** After all arguments, consult memo and enter the body if ordinary entry is due.
+**Draft rule and paper evidence.** Obtain the ordered arguments before payment and transfer into a fresh callee with paid parameter bindings.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1848–1858,1962. Proposed P-Call; D1962 candidate (1,0) for ordinary entry. |
-| Prerequisites | B2; resolved program, lexical environment, ordered argument expressions, initial balances and memo. |
-| Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | B3 opened. No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Forward, self, mutual calls; marked miss; cutoff before/at entry. |
-| First separating case | Cut inside argument two versus a funded call entering the same body. |
-| Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check resolved target, reached occurrence and a single debit for call/body entry. |
-| Negative, missing or unsuccessful controls | Planned: Reject entry after an argument cuts, or a second charge when the body begins. |
-| Included | Included as an open subject or event edge. |
-| Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind arity, descriptor, actual selected start and export observer. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
-| X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L58 · BASEPLAN:L19 · DES:D1848–1858,1962 · P6:L5–7,19–27 |
+| Governing edition / descriptor | b3-pair under DES D1848–58, D1915–19, D1962 and FORM R7.1. B3-PRICE fixes the work rate for arity two or greater and requires the run-wide check. The existing unary rate continues. The paired transition and trial construction standing follow CALL. |
+| Prerequisites | B2 trial leaf rules, fixed resolved program, complete admission and binding maps, supplied grants, selection, schedule and sole serial root. The case page names the same fresh ordinary and linked-exact runs. |
+| Intended producer and observer | Executable outside emitter under each fixed observer, with an independent trace comparison and independent origin and witness decoding on its original capture. |
+| Actual producer and observer | S and F supplied independent paper derivations for both observers. D independently derived the R3 records and compared both readers’ results. Row 08 has no emitted capture. |
+| Case classes | G09–G17 vary the offered handle map, grant and resolved call graph, including self and mutual calls. |
+| First separating case | G09–G11 hold P01 and its argument order fixed across three work grants. Compare the independently derived records. |
+| Nominated evidence owner | Proposed outside emitter author with cleared inputs, separate G and Q appointments for same-capture trace and origin/decoder review. |
+| Positive controls | Paper comparison checks original resolved caller site, argument-to-paid-event links, one call debit and the callee’s own read. |
+| Negative, missing or unsuccessful controls | The paper control changes the origin of a nested argument’s witness while leaving it earlier and paid. Check same-activation and designated-event identity. The executable controls remain open. |
+| Included | Unmarked positive-arity call in the fixed trial, ordered staging and no separate charge for transfer into the same body. |
+| Excluded on authority | Nullary pricing and admission are outside the owner’s choice. Marked call and reuse conditions have separate subjects. |
+| Unresolved | Row 08, F1 wider graphs, F2 nested accounts, physical staging/backing and project qualification. |
+| NOT RUN | Outside emission and its origin/decoder controls, project execution and actual-build comparison. |
+| J · judgment | Math2 proof and Q CLEAR WITH CHANGES for the frozen prepayment premise. Row 07 papers agree on the trial records. See [prepayment](#b03-prepayment). |
+| E · execution | OPEN / NOT RUN, see the [row 08 debt](#b03-row08). |
+| X · actual-build comparison | NOT RUN. See the separate B21 obligations. |
+| Sources | CALL · B3-CASE-INPUTS · B3-STARTS · R3-SEAL · B3-SOURCE · B3-PACKET · B3-PRICE · B3-PRICE-LINE · B3-ROW07 · MATH2-CALL · Q-CALL · IMPORTS · PLAN L58 |
 
 <a id="b03-let"></a>
 
 ### B03.let · Let binding and forwarding
 
-**Open · subject work authorized.** Return an initializer’s obtained value to the body in the existing activation.
+**Draft rule and paper evidence.** Bind the obtained initializer reference in the existing activation and evaluate the body with the remainder.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1142,1850,1860,1946,2483. P-Let decided; source core let creates no activation. |
-| Prerequisites | B2; resolved program, lexical environment, ordered argument expressions, initial balances and memo. |
-| Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | B3 opened. No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Initializer used twice, unused, or cut; two separately written calls. |
-| First separating case | Bind one call and use its result twice versus writing the same call twice. |
-| Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Observe one initializer and separate variable-read occurrences; verify returned identity. |
-| Negative, missing or unsuccessful controls | Planned: Reject replay of the initializer at return or a new let activation. |
-| Included | Included as an open subject or event edge. |
-| Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind the read events and distinguish retained activations of any replaced call. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
-| X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L58 · BASEPLAN:L19 · DES:D1142,1850,1860,1946,2483 · P6:L5–7,19–27 |
+| Governing edition / descriptor | b3-pair under DES D1142, D1850, D1860, D1946 and D2483. P-Let is decided. LET gives the paired trial instance. |
+| Prerequisites | B2 trial leaf rules, fixed resolved program, complete admission and binding maps, supplied grants, selection, schedule and sole serial root. The case page names the same fresh ordinary and linked-exact runs. |
+| Intended producer and observer | Executable outside emitter under each fixed observer, with an independent trace comparison and independent origin and witness decoding on its original capture. |
+| Actual producer and observer | S and F supplied independent paper derivations for both observers. D independently derived the R3 records and compared both readers’ results. Row 08 has no emitted capture. |
+| Case classes | G18–G28 vary the number of written calls, uses of a bound reference, and the initial work grant. |
+| First separating case | G18–G21 contrast P04’s two written calls with P05’s initializer bound once and read twice on matched grants. |
+| Nominated evidence owner | Proposed outside emitter author with cleared inputs, separate G and Q appointments for same-capture trace and origin/decoder review. |
+| Positive controls | Paper comparison checks the initializer’s returned identity, distinct local reads and lexical scope in the existing activation. |
+| Negative, missing or unsuccessful controls | The fixed cuts separate initializer and body effects. Executable controls for initializer replay and a spurious new let activation remain open. |
+| Included | Core let at the resolved source site with lexical extension, discharge and forwarding at trial standing. |
+| Excluded on authority | The general lowering, inlining and use-once record are outside these trials. |
+| Unresolved | Row 08, backing and record qualification, and a direct let argument start beyond this grid. |
+| NOT RUN | Outside emission and its origin/decoder controls, project execution and actual-build comparison. |
+| J · judgment | Row 07 paper agreement for the fixed cases. In the proof a returned let forwards its body’s designated paid witness. |
+| E · execution | OPEN / NOT RUN, see the [row 08 debt](#b03-row08). |
+| X · actual-build comparison | NOT RUN. See the separate B21 obligations. |
+| Sources | LET · CALL · B3-CASE-INPUTS · B3-STARTS · R3-SEAL · B3-ROW07 · MATH2-CALL · Q-CALL · IMPORTS · PLAN L58 |
 
 <a id="b03-arguments"></a>
 
 ### B03.arguments · Ordered arguments
 
-**Open · subject work authorized.** Thread balances and state through each written child occurrence in order.
+**Draft rule and paper evidence.** Thread state and balances through each written position in order, preserving the first cut.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1848–1858,1925–1927. Ordered evaluation and first-cut propagation; no separate list price supplied. |
-| Prerequisites | B2; resolved program, lexical environment, ordered argument expressions, initial balances and memo. |
-| Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | B3 opened. No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Distinct/repeated children; second argument cuts; all arguments available. |
-| First separating case | Cut in the second argument after the first has committed. |
-| Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Retain the first debit and the original occurrence/visit of the second child’s stop. |
-| Negative, missing or unsuccessful controls | Planned: Reject an emitted body event, refund of the first debit, or collapsing equal children. |
-| Included | Included as an open subject or event edge. |
-| Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Fix schedule/prefix and identities of arguments and the callee. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
-| X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L58 · BASEPLAN:L19 · DES:D1848–1858,1925–1927 · P6:L5–7,19–27 |
+| Governing edition / descriptor | b3-pair under DES D1128, D1848–58 and D1866. ARGS gives the paired trial instance with structural list concatenation. |
+| Prerequisites | B2 trial leaf rules, fixed resolved program, complete admission and binding maps, supplied grants, selection, schedule and sole serial root. The case page names the same fresh ordinary and linked-exact runs. |
+| Intended producer and observer | Executable outside emitter under each fixed observer, with an independent trace comparison and independent origin and witness decoding on its original capture. |
+| Actual producer and observer | S and F supplied independent paper derivations for both observers. D independently derived the R3 records and compared both readers’ results. Row 08 has no emitted capture. |
+| Case classes | G01–G08 vary child order, repeated references and work grants. |
+| First separating case | G01 and G03 permute two child sites at equal grants. Compare the independently derived records in the supplied order. |
+| Nominated evidence owner | Proposed outside emitter author with cleared inputs, separate G and Q appointments for same-capture trace and origin/decoder review. |
+| Positive controls | Paper comparison checks ordered positions, reference identities, each earlier debit and the first unpaid site and visit. |
+| Negative, missing or unsuccessful controls | Paper mutations test reusing one witness for two positions or spending a nested witness twice. Executable omission, spurious-body and prefix checks remain open. |
+| Included | Written left-to-right argument evaluation and the run-wide witness rule on reached ordinary calls. |
+| Excluded on authority | Shared-node evaluation policy, marked calls and optional reuse are outside this selection. |
+| Unresolved | Row 08 and the F1 and F2 extensions. |
+| NOT RUN | Outside emission and its origin/decoder controls, project execution and actual-build comparison. |
+| J · judgment | Row 07 paper agreement on argument order and prepayment for the fixed cases, with separate proof scope in the prepayment record. |
+| E · execution | OPEN / NOT RUN, see the [row 08 debt](#b03-row08). |
+| X · actual-build comparison | NOT RUN. See the separate B21 obligations. |
+| Sources | ARGS · CALL · B3-CASE-INPUTS · B3-STARTS · R3-SEAL · B3-ROW07 · MATH2-CALL · Q-CALL · IMPORTS · PLAN L58 |
+
+<a id="b03-row08"></a>
+
+### B03 · executable outside check
+
+**SOURCE · Row 08 OPEN / NOT RUN.** The fixed b3-pair inputs use resolved programs, a sole serial root, no scheduled interruption and fresh starts under ordinary and linked-exact. Row 07 compared their paper results. [Case inputs](CASES-CALL-LET-ARGS.md)
+
+**PROPOSED · Closure.** Bind the fixed rules, starts and grants, descriptor, schedule, selected site and visit, observers, producer source, launch and exposure declarations. Have the outside producer emit at the actual transition. On that same capture require independent trace comparison and independent decoding, with exact origin, missing-event and projection checks. Cover the preserved paid prefix after a cut, wrong-site and wrong-visit cases, duplicate entry debits, spurious call or body events, and distinct earlier same-activation assignments at reached quotes, including the final refusal. Test altered and withheld witnesses. Verify access properties independently at their backing boundary when claimed. Count pre-entry reports separately from reached events and preserve each result on its bound bytes. Project execution, qualification and the whole-slice comparison retain separate gates. [Evaluator evidence and gaps](COVERAGE-GAPS.md)
+
+<a id="b03-prepayment"></a>
+
+### B03 · prepayment proof and open premises
+
+**INFERENCE.** MATH2-CALL proves the injective assignment for resolved finite body trees, ordered evaluation, positive arity, an uninterrupted serial root, unmarked calls, reuse off and positive work for paid events. Q-CALL is CLEAR WITH CHANGES. For each obtained position at a reached quote, a distinct paid event in its argument’s evaluation and caller activation comes strictly before the quote, including when the quote refuses. A returned call supplies its caller-site commit. A returned let forwards its body’s designated witness. The theorem also covers the obtained prefix of an argument list that cuts. [Rule](CALL.md#prepayment-check)
+
+**SOURCE / INFERENCE · Review disposition.** Q’s changes concern the proof report and handoff. Use the count of positions at reached quotes for the quote bound. Count all obtained positions separately when a list can cut first. After paid top entry the run-wide count can exclude that entry from the eligible commits. At a quote use commits strictly before it. For a single activation use the unshifted count. A refusal creates no parameter binding. Induction ranges over all returned evaluations, and charge crossing and return without crossing are distinct cases. Physical staging, cleanup and compiler qualification require separate evidence. [Call evidence](CALL.md#price-and-evidence)
+
+**PROPOSED · Follow-up.** F1 arises if a wider graph format is admitted. Sharing one evaluated child across distinct positions can make the assignment collide. Reevaluation per incoming edge can preserve injection with distinct dynamic visits. A policy for a wider format remains open. F2 arises with nested caps. A quote-only cap can lack the witnesses paid by its caller even when run-wide injection holds. A same-payer local bound needs its own fixed payer boundary, for example a body-entry cap. Both questions are outside the frozen serial-root evidence.
 
 <a id="b03-reuse"></a>
 
@@ -2144,11 +2162,11 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ## Historical receipts and changes
 
-**Add and Sub editions.** IMPORTS identifies historical DESIGN `e3536eba6a89fbd8296b1272212d043616e4fa567dbb18bec08dfb4081be9049` for the original Add run and Sub paper derivations. DES governs the refreshed account wording and this snapshot. A controlled stop in Add 21 distinguishes committed cumulative debit, last committed debit, event debit, held credit and settled remainder. Re-derive effects before moving a receipt across a changed edition. The paper Sub comparison reported 12 work refusals, six construction refusals and ten returns over 28 starts. These are paper outcomes only. Source: IMPORTS L5, PLAN-REVIEW, SUB-VERDICT and GAPS.
+**Add and Sub editions.** IMPORTS identifies historical DESIGN `e3536eba6a89fbd8296b1272212d043616e4fa567dbb18bec08dfb4081be9049` for the original Add run and Sub paper derivations. DES governs the refreshed account wording and this snapshot. A controlled stop in Add 21 distinguishes committed cumulative debit, last committed debit, event debit, held credit and settled remainder. Re-derive effects before moving a receipt across a changed edition. SUB-VERDICT records the historical paper comparison on the fixed starts. The separate outside execution is recorded under BASE.sub. Source: IMPORTS L5, PLAN-REVIEW, SUB-VERDICT and GAPS.
 **B9/B10.** The source pages for F’s R1 run were R7. The installed pages carry editorial and control links on the checked-out edition. The bound model producer is `e0c4efe153c8cc45bc7e4c97085792e0525fdd7ad66d5e53e06d740116216674` and the capture is `57bd1af103259f3590ae080c40f1946281854ca335d102a6371d4f7402e5c742`. The ledger separates 51 starts from 102 observer offers, 98 reached witnesses and 4 pre-entry reports. The earlier row 07 stopped on public allowance-axis and private K-1 cleanup differences. R7 clarified these; G7 and Q8 clear the named rerun. Amount visit order remains open. The source evidence for low-to-high and high-to-low visits and the scope of physical diagnostics is in GAPS, RULING and Q8.
 **Historical limits.** EV-114/115’s old scalar charge is a negative control for the paired profile. Historical RUN1 C01–C16, REC-010 C07–C09 and the 12 S-case execution statuses remain proposed or NOT RUN as GAPS records. Prior paper agreements, the language bake-off and earlier partial worksheets have no fresh Sub emitter receipt. A known mismatch remains actionable when a later event waits. Preserve any stopped, capped or failed check with the first differing field, last completed selection, bound and source edition. Missing evidence does not establish exclusion.
 **Update on change.** Maintain the reverse dependency from governing clause, descriptor, start/observer, representation, producer, capture, projection and decoder to each consuming row and join. Keep a single installation queue with destination sets. At dispatch and before installation check overlaps, hash-bound preimages, changed passages, standing and consumers. Preserve the historical result on its own bytes. Reopen the affected downstream check on fresh bytes. A navigation-only edit can be disposed of by exact comparison.
-**Sub closure.** A future update needs the fresh subject-neutral harness review, exact emitter/code/entry and immutable capture, exposure declarations, independent same-capture trace comparison and origin/decoder verdicts, controls and counted ledger. Only the fixed 28-start Sub outside execution changes status on joint clearance. The actual-build obligations, untested edges and corpus decision remain separately open.
+**Sub outside closure.** G-COMPARE, Q-SUB-DECODE and Q-SUB-PARITY clear the fixed outside execution on SUB-CAPTURE. Keep the earlier interpreter relocation parity failure as recorded in Q-SUB-DECODE. The actual-build obligations, untested edges and corpus decision remain open. See [Sub execution](#base-sub).
 **Release decision.** Report a supported subset with its cases, explicit exclusions, unresolved premises and NOT RUN items. Give the owner the uncovered subjects, edges and joins, the cost of extending them and the incomplete remainder. No numerical threshold has been chosen for the generated corpus. An isolated passing example, a complete worksheet or the count of installed batches does not close B21.
 
 ## Source editions
@@ -2180,8 +2198,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `e4ac17bb568ef7e4961f9a235f69fda0b27c9b92fc919b35c4a459229a4c1899` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `d4fd36dc96936eea9b848c3f5769ae9784b763455cc12a543bebe0bba4ee56c6` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `b910b31a351a02193f8254cac93b8a5e1a3daaee6a643f119b1b8f647bbf2ac3` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `af7a91026ab8f406951e42563780d1deb0b6313b1c156ee44dd1e7f93aad9184` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2198,3 +2216,25 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Q8 | reviews/2026-11-28-CODEX-Q-B9-B10-WITNESS-CHECK-R1/VERDICT.md | `d74bca5e4c5c17d62a6d98c8b4703bd467e499663381b3eea7bbc5e86480f64f` |
 | ADD-HIST | Earlier DESIGN edition, identified in IMPORTS L5 and PLAN-INPUTS.superseded_design_sha256 (historical identity only) | `e3536eba6a89fbd8296b1272212d043616e4fa567dbb18bec08dfb4081be9049` |
 | Q8-CHECKS | reviews/2026-11-28-CODEX-Q-B9-B10-WITNESS-CHECK-R1/CHECKS.txt | `ccc9c59fca286f03c7a87aed79bfeb45c679b016f82708c0cd924af367cd2043` |
+| R3-SEAL | reviews/2026-11-28-CLAUDE-A-B3-RULES-R3-APPLIED/OUTPUT_BINDINGS.json | `ac6bc31b902d9276bf18ff657bdcfdab6ba2d4ebb234f25c059eef3d02dcaa4a` |
+| B3-STARTS | reviews/2026-11-28-CLAUDE-A-B3-RULES-R3-APPLIED/STARTS.md | `f79ea4e39d990b37ac07392cdf2358d5fd93037ee366cb855e852da5633b9dec` |
+| B3-PRICE | reviews/_relay/inputs/owner-record-2026-11-28-call-price-a-plus-check.json | `5a309021ea37f0eff1c622ab43cbb1bdb3916717f77d9afe90fba84decace25c` |
+| B3-PRICE-LINE | reviews/_relay/inputs/owner-lines/owner-record-2026-11-28-call-price-a-plus-check.jsonl | `8f2f9ac0ec194970556450ee0303ed55d8ba2851147caab4ea8fefd6ffc47613` |
+| B3-SOURCE | reviews/2026-11-28-CODEX-G-B3-SOURCE-RECHECK/SOURCE.md | `095f6ad500dc365d650912a7e30a701b35ff4b3e2988759fe8a74647652695cb` |
+| B3-PACKET | reviews/2026-11-28-CODEX-D-B3-PACKET-RECHECK/CLEARANCE.md | `3571c4452a5c81a2fc350e54c977c311920b6e62d44abadbd0543ea4a7d0eb53` |
+| B3-ROW07 | reviews/2026-11-28-CODEX-D-B3-VECTOR-COMPARE/COMPARE.md | `417d68db7b4cc41cf92a8c6fba5e4efa62b0cd6bce5f15b11c73009445d0e894` |
+| MATH2-CALL | reviews/2026-11-28-CLAUDE-MATH2-CALL-PREPAYMENT-PROOF/PROOF.md | `12ab36682e2e909b1aaeef751da093ef58eafff73ad0ffc01aa63ecf33a975a2` |
+| Q-CALL | reviews/2026-11-28-CODEX-Q-CALL-PREPAYMENT-PROOF-REVIEW/REVIEW.md | `0415c275aae3258bc37d4e05adaf4ca83cb834c15580ca21b56f1a84e672f761` |
+| SUB-PRELAUNCH | reviews/2026-11-28-CODEX-C-SUB-PRELAUNCH-RECHECK/PRELAUNCH.md | `bf91e3b1ab5fa96d20f7f86a504efba65f4db74244db5082594d773cf8a3acc8` |
+| SUB-LAUNCH | reviews/2026-11-28-CLAUDE-A-SUB-EMITTER-LAUNCH-RECORD-R2/HANDOFF.md | `f8ebba2dbb984ec1559e644262e2ea0e5d8268afd7c0a8451e1bdd4c9fa6c62b` |
+| SUB-PRODUCER | reviews/2026-11-28-CODEX-FRESH-SUB-EMITTER-AUTHOR-R1/emitter.py | `aa80b24c14b6635d99e5eee530dee09ccfdc2e10233d7dc1e0c98cefcb17b421` |
+| SUB-INVOCATION | reviews/2026-11-28-CODEX-FRESH-SUB-EMITTER-AUTHOR-R1/INVOCATION.json | `b9dc8b3e7d8eb8b7acf3e05a5577ea7ac5fe5ccf2c3b8af464baf067c26bce60` |
+| SUB-CAPTURE | reviews/2026-11-28-CODEX-FRESH-SUB-EMITTER-CAPTURE/CAPTURE.bin | `304d88ed3604e24d18f5b5a10c247207616e77b703bea46c7d7dd453ab110ce8` |
+| G-COMPARE | reviews/2026-11-28-CODEX-G-OUTSIDE-SUB-COMPARE/COMPARE.md | `a70bbe345ae79e6de8bf0978d8cf8234b6dad90bd73ba032ad1eb4bac6a7967b` |
+| G-LEDGER | reviews/2026-11-28-CODEX-G-OUTSIDE-SUB-COMPARE/LEDGER.json | `9afdc4710af49cf9c5aadfaa8095b9f767972e8970d7e40f760c5f7e834c3d99` |
+| Q-SUB-DECODE | reviews/2026-11-28-CODEX-Q-OUTSIDE-SUB-DECODE/DECODE.md | `714eea2d78779fc6bbb5d657825de825fac361738c999fa7ad9c1d9d8642287c` |
+| Q-SUB-PARITY | reviews/2026-11-28-CODEX-Q-OUTSIDE-SUB-DECODE-R1/DECODE-R1.md | `9a567bf89f981fcce9763a12861675521dd1ce2517e211dc32acf7d92219c8a4` |
+| CALL | repo/docs/spec/evaluator/CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
+| LET | repo/docs/spec/evaluator/LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| ARGS | repo/docs/spec/evaluator/ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
+| B3-CASE-INPUTS | repo/docs/spec/evaluator/CASES-CALL-LET-ARGS.md | `65bffedca9c3cc25c22f913c266e1c940306349fc49d21e60d976942f07f6e10` |
