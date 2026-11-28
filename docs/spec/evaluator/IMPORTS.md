@@ -117,3 +117,53 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 **SOURCE · Trial domain.** Claude A chose program-only descriptor admission under the owner's delegation. This revisable B6 choice includes built-ins and refuses an offered descriptor outside the program's domain before entry. Independent admission was the rejected alternative for this trial. The [decision record in B21](B21-COVERAGE-REGISTER.md#b06-g05-decision) gives its scope and separating pair.
 
 **SOURCE · Evidence status.** Row 07 is paper agreement under like premises. The executable outside emitter, trace comparison and independent same-capture decoder are **OPEN / NOT RUN**. General O18 adequacy, actual-build comparison and physical qualification keep their separate evidence requirements. [Row 08 debt](B21-COVERAGE-REGISTER.md#b06-row08)
+
+## B16 · admission and evidence
+
+**SOURCE / PROPOSED.** Admission judges a resolved subject in its context before a run. Its purchases are Report and Record on each of the paper judgment and direct reading tracks. E and OC2 govern execution and supply no admission premise. The trials use supplied records with exact site, statement, context, sort account, manifest qualification and build origin. The separate admission allowance is decided, its paired reading is proposed, and the amount and charging of `k_lit` stay open. The tuple clause describes a supplied value present before execution. [Admission](ADMISSION.md) · [Evidence](EVIDENCE.md) · [Input maps and premises](CASES-ADMISSION.md)
+
+**SOURCE · Owner decisions.** Stop evidence reads at the first refusal with the refusal Report intact. The fixed slice-1 bound permits failure of a build-inserted guard or check (D324). The owner’s written-call prepayment check exempts an implicit guard test reusing already paid values (1a). The owner’s result-check decision (2a) concerns a reached result check. Rejection ends the run with a failure naming the check, and exhaustion is reported separately on the check’s own allowance. B16 reads supplied pre-entry evidence. It has no reached result check. The first missing prerequisite stops the B16 read with no decision under a *proposed trial* convention. The contract and applicability of `testEven` are hypothetical. [Admission disposition](ADMISSION.md#disposition-of-each-obligation) · [Evidence and binding](B21-COVERAGE-REGISTER.md#b16-row08)
+
+**SOURCE · Installed dependency.** The scoped tuple value convention appears in the case page. Evidence that uses an imported clause reopens when its governing bytes change.
+
+| Installed page | SHA-256 |
+|---|---|
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+
+## B14 · first match and unmatched call
+
+**SOURCE / PROPOSED.** E composes left-to-right argument evaluation, the paid ordinary call and structural first match in the guard-free runs on `b4-pair`. OC2 compares the ordinary and linked-exact observations at the same start, effective grant, schedule and observer by actual-to-reference inclusion. A reached event's origin and phase are verified separately. The candidate (1,0) entry and read rows extend to case input, pooled case literals and pattern-binder reads for this trial. The constructor shape and head checks use the scoped case premise. The descriptor enables the case-formation row. Inspecting a held case in a head is structural and uses no formation event. [Rules](MATCH.md) · [Failure](UNMATCHED.md) · [Input maps and scoped transitions](CASES-MATCH.md)
+
+**SOURCE · Decisions.** Under the owner's U2 decision a ready unmatched call pays one ordinary work unit before selection. Reporting the unmatched failure uses existing references at no construction charge. Under the owner's delegation Claude A chose a pre-entry report with the program as subject and the affected locus recorded separately, for this revisable trial. Configuration/admission fault order, general coverage of rule heads, guarded and use-once transitions, a separate matching fee, and the failure record's physical backing and wire encoding remain open. [Evidence and binding](B21-COVERAGE-REGISTER.md#b14-row08)
+
+**SOURCE · Installed dependencies.** The case page gives the scoped reader clauses. Changes to an imported rule reopen the interested evidence.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+
+## B11 · get and length
+
+**SOURCE / PROPOSED.** E and OC2 apply operation by operation at the same `b11-pair` descriptor, start, effective grant, occurrence, visit, phase, schedule and observer. The proposed operand rules compose top entry, literal and local, tuple and case formation and the B1 wrong-kind add on a tuple and a natural. The B4 case row remains enabled for this trial. Event presence, reference source and phase-specific backing access require private evidence apart from the two public projections. The converse and O18 stay open. [Get](GET.md) · [Length](LENGTH.md) · [Input maps and scoped transitions](CASES-GET-LENGTH.md)
+
+**SOURCE · Decisions.** Under the owner's delegation Claude A chose G1 for an in-range get at (2+bits(i), 0) and L1 for a tuple length at (1+bits(j), bits(j)), with bits(0)=1. Both choices apply to this trial and remain on the revisit list. Zero origin is the owner's existing answer for immutable rows. Wrong-kind and out-of-range edges use their proposed reference-selection prices. The branch-dependent preflight, a held arity reference as a general length route, a contribution for other cases, simultaneous pre-entry fault order and actual backing qualification remain open. [Evidence and binding](B21-COVERAGE-REGISTER.md#b11-row08)
+
+**SOURCE · Installed dependencies.** The case page gives the scoped reader clauses. The backing-read control is a conditional evidence dependency for any build claiming the discipline.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
+
+**SOURCE · Evidence status.** All three row 07 comparisons are paper evidence on their fixed premises. Each executable outside emitter and independent same-capture comparison and decoding is **OPEN / NOT RUN**. Qualified project execution, physical evidence and the general adequacy of E remain separate obligations.
