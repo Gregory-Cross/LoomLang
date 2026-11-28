@@ -91,3 +91,29 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 **PROPOSED · Imports.** The installed [Entry](ENTRY.md), [Literal](LITERAL.md) and [Local](LOCAL.md) pages supply the reached leaf events. For the composition table use the installed [Call](CALL.md) transition and its paid argument witness at Quote and the installed [Let](LET.md) structural transition. CALL.md SHA-256 `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` and LET.md SHA-256 `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` bind these imports. The B4 trial applies them to its value domain and uses its own schedule, selection and observers. A change to either imported page reopens the affected composition evidence. The tuple and case-input pages give the B4 composition clauses for blind derivation. The checked R4 reader views supply any B3 companion text for that packet.
 
 **SOURCE · Evidence status.** Row 07 records agreement across 41 fixed starts under ordinary and linked-exact on the R4 reader edition, including its conditional composition. Evidence from an executable outside emitter and the same-capture comparison and decoder are **OPEN / NOT RUN**. O18 general adequacy, project execution, physical qualification and actual-build comparison remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b04-row08)
+
+## B6 · choice admission and case analysis
+
+**SOURCE · Review basis.** The reviewed B6 choice and analysis rules use the R2 source edition and the R4 reader corrections. The [choice rule](CHOICE.md), [analysis rule](ANALYSIS.md) and [fixed Batch 6 trial inputs](CASES-ANALYSIS-CHOICE.md) give the scope and observer contracts. Their R labels refer to clauses presented in the checked B6 reader pages.
+
+| Import | B6 application |
+|---|---|
+| E · reference transition | PROPOSED instance of the governing case equations. Resolve choice identities and written branch positions before entry. Evaluate the subject first. Use the retained map for a payload binding or else on the same choice, and Q-CaseNone on a foreign subject. Reading A adds no analysis event. |
+| OC2 · reference inclusion at the selected observer | SOURCE / PROPOSED. Compare the actual purchased record to its reference at the same start, grant, schedule and observer. Ordinary sees the returned content or primary stop axis, with empty actions and later-readable state. Linked-exact also sees the selected tail read's debit and the available pair. A pre-entry refusal has no event projection. Verify the private evidence separately. |
+| Entry, literal and local | PROPOSED trial application. Quote (1,0) at each reached entry or read. Use the B6 pool and resolved parameter, let and branch binders. |
+| Let | The decided lexical sequencing rule and proposed paired record apply in the B6 value domain. Bind the initializer's obtained reference in the same activation and preserve its remainder or originating cut. |
+| Case formation | Use the installed B4 candidate row enabled for b4-pair. Quote the obtained payload's contribution plus two work units and construction two. Work-first PairCheck keeps both deficits and reserves no hold on refusal. Wider case payload contributions stay open. |
+
+**SOURCE · Installed dependencies.** These digests bind the composition evidence. The case inputs contain the scoped reader clauses. A change to an imported page reopens its affected evidence.
+
+| Installed page | SHA-256 |
+|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+
+**SOURCE · Trial domain.** Claude A chose program-only descriptor admission under the owner's delegation. This revisable B6 choice includes built-ins and refuses an offered descriptor outside the program's domain before entry. Independent admission was the rejected alternative for this trial. The [decision record in B21](B21-COVERAGE-REGISTER.md#b06-g05-decision) gives its scope and separating pair.
+
+**SOURCE · Evidence status.** Row 07 is paper agreement under like premises. The executable outside emitter, trace comparison and independent same-capture decoder are **OPEN / NOT RUN**. General O18 adequacy, actual-build comparison and physical qualification keep their separate evidence requirements. [Row 08 debt](B21-COVERAGE-REGISTER.md#b06-row08)

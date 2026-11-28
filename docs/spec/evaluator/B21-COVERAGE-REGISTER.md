@@ -23,7 +23,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B3 | Draft rules and paper evidence. Row 08 open. | [Ordinary call](#b03-call), [Let binding and forwarding](#b03-let), [Ordered arguments](#b03-arguments), [Optional completed-result reuse](#b03-reuse), [Row 08 debt](#b03-row08), [Prepayment](#b03-prepayment) |
 | B4 | Draft rules and paper evidence. Row 08 open. | [Tuple construction](#b04-tuple), [Case construction](#b04-case), [Row 08 debt](#b04-row08) |
 | B5 | Open | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion) |
-| B6 | Open | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else) |
+| B6 | Draft trial · Row 08 OPEN / NOT RUN · foreign-else held | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else), [Row 08 debt](#b06-row08) |
 | B7 | Open | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural) |
 | B8 | Open | [Ordinary divmod](#b08-divmod), [Divmod by zero: selected values](#b08-zero_select), [Divmod by zero: constructed pair](#b08-zero_tuple), [Natural comparison](#b08-compare) |
 | B9 | Installed | [Left shift](#b09-shl), [Right shift](#b09-shr), [K-1 selection and pre-entry refusal](#b09-kind-admission) |
@@ -492,25 +492,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B06.validity · Declaration and branch validity
 
-**Open.** Check program and nested input/literal cases before entry.
+**Draft trial judgment · Row 07 paper evidence.** Check the resolved declarations and branch maps and every case in the admission roots. [Choice rule](CHOICE.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1994–2004. Unique choice names decided; name/count/number and recursive validation proposed. |
 | Prerequisites | B3/4 for execution; complete declaration/branch tables and identified subject. |
 | Intended producer and observer | Independent derivation and outside judgment checker on the declared premises. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 paper comparison of the key and the two independent derivations under ordinary and linked-exact on the [38 fixed starts](CASES-ANALYSIS-CHOICE.md). Executable evidence remains [open](#b06-row08). |
 | Case classes | Duplicate number; unknown choice; out-of-range number; valid declaration and nested case. |
-| First separating case | Compare two branches for the same number with one branch for each of two numbers. |
+| First separating case | G01 and G05 hold the program, offer, grant, display name, ordinal and payload fixed and vary the input descriptor count. [Program-only decision](#b06-g05-decision) |
 | Nominated evidence owner | Proposed D/B for rule and independent premises, G for source check, Q for outside checker. |
-| Positive controls | Planned: Check complete declaration lookup, uniqueness and admitted valid control. |
-| Negative, missing or unsuccessful controls | Planned: Reject an invalid nested alternative or a selection witness fabricated for a pre-entry refusal. |
-| Included | Included as an open judgment. |
+| Positive controls | Compare the admitted control with the changed choice descriptor and with malformed nested cases in the fixed grid. |
+| Negative, missing or unsuccessful controls | Add a fabricated reached-event witness to a pre-entry refusal for the proposed decoder check. Execution is NOT RUN. |
+| Included | Trial declaration, branch and root admission, including program-only offered descriptors. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Freeze proposed checks, checked domain and pre-entry report scope. |
-| NOT RUN | Independent derivation with contrasting control; generated producer comparison. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Pre-entry or premise judgment only; no reached-event claim. |
+| Unresolved | The general outside-descriptor domain and any required diagnostic priority remain open. |
+| NOT RUN | Executable outside emission, same-capture trace and decoder checks, and project comparisons. [Row 08 debt](#b06-row08) |
+| J · judgment | Row 07 paper agreement on the fixed trial with explicit admission premises. Wider admission remains open. |
+| E · execution | Pre-entry judgment with no reached event. [Row 08](#b06-row08) must check refusal evidence and projection absence. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L61 · BASEPLAN:L22 · DES:D1994–2004 · P6:L5–7,19–27 |
 
@@ -518,25 +518,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B06.selection · In-choice case selection and binding
 
-**Open.** Select a present alternative and bind its payload; omitted same-choice alternative uses else.
+**Draft trial rule · Row 07 paper evidence.** Select a present alternative and bind its payload. An omitted same-choice alternative uses else. [Analysis rule](ANALYSIS.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1996–2012. Q-Case on a subject of the named choice. |
 | Prerequisites | B3/4 for execution; complete declaration/branch tables and identified subject. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Matching arm, missing alternative with else, exhaustive set of branches, unchosen effectful arm. |
-| First separating case | Keep the alternative ordinal fixed and vary choice identity across two declarations. |
+| Actual producer and observer | Row 07 paper comparison of the key and the two independent derivations under ordinary and linked-exact on the [38 fixed starts](CASES-ANALYSIS-CHOICE.md). Executable evidence remains [open](#b06-row08). |
+| Case classes | Fixed paper starts: matching arm, missing alternative with else, exhaustive set of branches. An unchosen arm with a semantic effect is planned and NOT RUN. |
+| First separating case | Hold the ordinal fixed and change the choice identity, or keep the subject of the same choice and remove its listed arm with else supplied. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify the chosen environment and payload and the absence of effects from unchosen branches. |
 | Negative, missing or unsuccessful controls | Planned: Reject choosing by ordinal alone or evaluating an unchosen arm. |
-| Included | Included as an open subject or event edge. |
+| Included | Structural selection and lexical binding in the proposed b4-pair trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind branch/effect identities, descriptor and observer for E. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Executable evidence at the fixed descriptor and observers, and general adequacy. |
+| NOT RUN | Executable outside emission, same-capture trace and decoder checks, and project comparisons. [Row 08 debt](#b06-row08) |
+| J · judgment | Fixed-grid paper derivations compared in Row 07. |
+| E · execution | Row 08 OPEN / NOT RUN. Requires executable same-capture trace and decoder receipts. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L61 · BASEPLAN:L22 · DES:D1996–2012 · P6:L5–7,19–27 |
 
@@ -544,25 +544,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B06.foreign · Current foreign-subject result
 
-**Open.** A subject of another kind or choice yields none and runs no branch.
+**Draft trial rule · Row 07 paper evidence.** An obtained subject of another kind or choice yields none with no arm or else executed. [Analysis rule](ANALYSIS.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D2006–2014. Q-CaseNone under the current rule. |
 | Prerequisites | B3/4 for execution; complete declaration/branch tables and identified subject. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 paper comparison of the key and the two independent derivations under ordinary and linked-exact on the [38 fixed starts](CASES-ANALYSIS-CHOICE.md). Executable evidence remains [open](#b06-row08). |
 | Case classes | Foreign alternative with matching ordinal; ordinary non-case; else present; same-choice omission. |
-| First separating case | Offer option.none to a truth case with an else whose branch has observable effects. |
+| First separating case | Keep a distinguishable else body and vary whether the obtained subject belongs to the named choice. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Check bare none and no branch effects for the foreign subject. |
 | Negative, missing or unsuccessful controls | Planned: Reject firing else for the foreign value under the current rule. |
-| Included | Included as an open subject or event edge. |
+| Included | Q-CaseNone for an obtained foreign subject in the fixed trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind mixed-input control and observer; leave possible owner change separate. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Executable evidence at the fixed observers. Widening else to a foreign subject remains an owner question. |
+| NOT RUN | Executable outside emission, same-capture trace and decoder checks, and project comparisons. [Row 08 debt](#b06-row08) |
+| J · judgment | Fixed-grid paper derivations compared in Row 07 under like domain premises. |
+| E · execution | Row 08 OPEN / NOT RUN. No executable same-capture trace and decoder receipts. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L61 · BASEPLAN:L22 · DES:D2006–2014 · P6:L5–7,19–27 |
 
@@ -591,6 +591,24 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | E · execution | Held; no actual capture. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L61 · BASEPLAN:L22 · DES:D2010–2014 · P6:L5–7,19–27 · BASEPLAN:L58 |
+
+<a id="b06-g05-decision"></a>
+
+### B06 · Program-only descriptor admission
+
+**SOURCE.** Claude A chose program-only admission under the owner's delegation for G05. The B6 trial domain consists of the program's declarations and built-ins. The decision is revisable. The general domain of external descriptors stays open. If the descriptor is outside this domain, there is a pre-entry refusal. Metadata validity against that descriptor is a separate premise.
+
+**INFERENCE.** G01 and G05 separate the two domains. They keep the program, handle, grant, display name, ordinal and payload fixed and vary the descriptor count. **PROPOSED · Rejected alternative.** Admit the external descriptor independently, validate its held cases and then dispatch by full identity if the case is obtained. [Choice rule](CHOICE.md)
+
+<a id="b06-row08"></a>
+
+### B06 · Executable outside evidence
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Row 07 compares the fixed source and reader selections under like premises. The selected B6 trial uses program-only admission. [Case inputs](CASES-ANALYSIS-CHOICE.md)
+
+**PROPOSED · Closure.** Bind the executable outside producer and invocation to the exact B6 rules, installed imports, descriptor, inputs, grants, schedule, selected site and visit, and both observers. Preserve the emitted capture of each fresh run. Independently compare the bought fields and decode private evidence on that same capture. Verify reached event origins and paired phases, retained choice and branch position, payload binding, subject cut, lexical origin and unchanged propagation. Require pre-entry evidence with no fabricated priced witness and check the entered analysis separately from a completed selection. Bind any claimed physical access to its actual capture boundary.
+
+**PROPOSED · Controls, NOT RUN.** Compare the in-domain and out-of-domain offered descriptors. Check the entered analysis with a subject cut and the selected branch whose body cuts. In a copy of a capture, remove a required analysis witness or change a payload binder's written position while preserving the bought fields. Independently reject the altered evidence. This debt has no executable receipt. General O18 adequacy, project execution, physical qualification and actual-build comparison retain their own gates.
 
 <a id="b07-init"></a>
 
@@ -2208,8 +2226,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `7ca30492aa0bebccb9adf400dd124dc15139f8dc37579be955242896684c7154` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a7609ff65a025a36f912f53a24f34867b35151f4e66bfe2ea7f44b511bcf323e` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `4bee0e559019f53a99642ebc2b9751332e33a38ce0f8086893a87957fc18eba8` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `5d128f90ed4bdc962fc9045bc8c7aa6f0eb20def71cc3a2b76b8c3215452d2ea` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2263,3 +2281,24 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B4-ROW07-CHECKS | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/CHECKS.txt | `aded61204f3ff7956941893cc00dfa1cae1ceb4f88587a9953d601bfff4b57ee` |
 | B4-ROW07-HANDOFF | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/HANDOFF.md | `a263ee36689b6e3fcb9f3fb43a2caea3ca38dc33f21087c485e27fdd48f64206` |
 | B4-ROW07-SEAL | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `3709679ee015930e351f9ac60a54159e92773658b4d07e2588ea49644a30b279` |
+
+### B6 · reviewed source, reader and comparison bindings
+
+**SOURCE.** These rows bind the rule, reader, independent review, comparison and decision evidence. The fixed input page and rule pages are the reader entry points. The coordinator evidence supplies provenance and reopening conditions.
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Delegated program-only decision | _relay/inputs/claude-a-delegated-decision-2026-11-28-b6-g05-program-only-admission.json | `01907e79c08fadb2f6191c327e54e4b8515e874ba718a7bb56e179d8ab34c491` |
+| Owner delegation | _relay/inputs/owner-record-2026-11-28-b15-test-exempt-result-check-fails-delegation.json | `e8cb241372ef2684542b4e6ec27ebe5d51f1be16d3e8e2e775f1929d069628f8` |
+| Reviewed-install preapproval | _relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| Row 03 source seal | 2026-11-28-CLAUDE-A-B6-RULES-R2-APPLIED/OUTPUT_BINDINGS.json | `84ac74071d13ca84e043d440e061525c7a2cd1907e8fba8c72d3d58fe1e63601` |
+| Row 03 source recheck | 2026-11-28-CODEX-G-B6-SOURCE-RECHECK/SOURCE.md | `8c26dff4897844eeacf06a09503663c9ec40e7fa81076ff9f5b5e7956ff37584` |
+| Row 04 reader seal | 2026-11-28-CLAUDE-A-B6-READER-R4-APPLIED/OUTPUT_BINDINGS.json | `87a4f4937b77f48610f4d2dad4813d6ee764de8cc6b0c490f9e6d567d778e661` |
+| Row 04 result-cue findings | 2026-11-28-CODEX-Q-B6-PACKET-CLEARANCE/CLEARANCE.md | `fb788c26016d72cdbd082b946632ede1e99fcc873d323834be7fc62fb4e68494` |
+| Row 04 locator findings | 2026-11-28-CODEX-C-B6-PACKET-RECHECK/CLEARANCE.md | `fc0a4ad4d68c97042c99effa016f9c3d36cc11c7c40796b1f2f210c75ec992ee` |
+| Row 04 final clearance | 2026-11-28-CODEX-B-B6-PACKET-RECHECK/CLEARANCE.md | `9b7efd9e5422f021e0f6f600c4ab1ef6fea40abf8b7128ce89248b030a026cda` |
+| Row 07 comparison | 2026-11-28-CODEX-B-B6-VECTOR-COMPARE/COMPARE.md | `4cf91ac02b9532e535308763d94fc9b880f092cc2973fdf7374840c24a7b3a68` |
+| Row 07 check receipt | 2026-11-28-CODEX-B-B6-VECTOR-COMPARE/CHECKS.txt | `a19a35a42da1316b7f51a235ae1d652808318691ca845f6f5cfb707e29048264` |
+| B6-ANALYSIS | repo/docs/spec/evaluator/ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` |
+| B6-CHOICE | repo/docs/spec/evaluator/CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` |
+| B6-CASE-INPUTS | repo/docs/spec/evaluator/CASES-ANALYSIS-CHOICE.md | `842f63cab9719a882aabf8275e2e5b2575237d54dd523da81055570a5a401af9` |
