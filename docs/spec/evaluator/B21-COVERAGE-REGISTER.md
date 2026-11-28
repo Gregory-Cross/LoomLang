@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B3 row 08 remains open. Whole-slice comparison remains open.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3 has trial rules, scoped prepayment evidence and a paper comparison. B4 has trial rules and a paper comparison. The B3 and B4 row 08 executable checks and whole-slice comparison remain open.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -21,7 +21,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B1 | Installed | [Multiply](#b01-mul), [Admitted arithmetic wrong kind](#b01-kind) |
 | B2 | Installed | [Top entry](#b02-entry), [Literal read](#b02-literal), [Local read](#b02-local) |
 | B3 | Draft rules and paper evidence. Row 08 open. | [Ordinary call](#b03-call), [Let binding and forwarding](#b03-let), [Ordered arguments](#b03-arguments), [Optional completed-result reuse](#b03-reuse), [Row 08 debt](#b03-row08), [Prepayment](#b03-prepayment) |
-| B4 | Open | [Tuple construction](#b04-tuple), [Case construction](#b04-case) |
+| B4 | Draft rules and paper evidence. Row 08 open. | [Tuple construction](#b04-tuple), [Case construction](#b04-case), [Row 08 debt](#b04-row08) |
 | B5 | Open | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion) |
 | B6 | Open | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else) |
 | B7 | Open | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural) |
@@ -352,53 +352,63 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B04.tuple · Tuple construction
 
-**Open.** Pay for the header and each obtained field position.
+**Draft trial rule · row 07 paper evidence.** Pay for the header and every obtained field position. [Rule](TUPLE.md) · [Case inputs](CASES-TUPLE-CASE.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1862–1866,1939–1946,1958–1963. Candidate W=s+j+1, C=j+1; s counts contributions with repetitions. |
-| Prerequisites | B2/3; obtained fields/payload, declaration identity, applicable field contributions. |
-| Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Empty, aliased fields, exact/one-short grant; identical fresh/interned result. |
-| First separating case | A repeated two-position tuple at C one cell short versus exact payment. |
-| Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check both slots on the paid result and equal logical cost on a fresh allocation and an intern hit. |
-| Negative, missing or unsuccessful controls | Planned: Reject deduplicating slots or paying one axis on a refused construction. |
-| Included | Included as an open subject or event edge. |
-| Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind the trial descriptor, admitted forms, quote/refusal evidence and observer. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
-| X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L59 · BASEPLAN:L20 · DES:D1862–1866,1939–1946,1958–1963 · P6:L5–7,19–27 |
+| Governing edition / descriptor | b4-pair. DES D1862, D1900, D1941, D1946, D1952–58 and D1963. Candidate (s+j+1,j+1), with contributions counted in written field order. |
+| Prerequisites | Admitted resolved program and references, B2 entry and reads, exact field contribution metadata and one serial root. The composition table imports the installed B3 transitions at the B4 trial scope. |
+| Intended producer and observer | Outside emitter at the reached transition, then an independent trace comparison and independent decoder on that capture. Ordinary and linked-exact at export b over fresh starts from the same grid. |
+| Actual producer and observer | Row 07 paper agreement on 41 fixed starts across B4 under both observers on the R4 reader edition. This is paper evidence. |
+| Case classes | Empty and nonempty tuples, repeated fields, nested construction, equal and unequal ordered content and lexical forwarding. |
+| First separating case | A repeated two-position tuple with construction allowance varied at fixed work. |
+| Nominated evidence owner | Proposed D/B for rules and derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
+| Positive controls | Paper comparison covers the paid rows, positional origins and full content identity. An executable check must bind the actual transitions and backing route for any claimed access property. |
+| Negative, missing or unsuccessful controls | Paper comparison covers both affordability axes and earlier child cuts. The proposed decoder changes are listed under [row 08](#b04-row08). |
+| Included | The tuple rows of the fixed trial, including the scoped tuple-valued let composition. |
+| Excluded on authority | Under this descriptor an ordinary case other than built-in none lacks an argument contribution. |
+| Unresolved | Executable evidence, the general argument contribution of other cases, physical storage and record representation. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, project execution and claimed backing-access or physical qualification. |
+| J · judgment | Row 07 paper agreement at the named indices. A separate J receipt is outside the requirements for this E batch. |
+| E · execution | OPEN / NOT RUN. See the [row 08 debt](#b04-row08). |
+| X · actual-build comparison | NOT RUN. See the separate B21 obligations. |
+| Sources | TUPLE · LET · B4-CASE-INPUTS · B4-STARTS · B4-RULE-SEAL · B4-READER-SEAL · B4-SOURCE · B4-PACKET-A · B4-PACKET-Q · B4-ROW07 · B4-ROW07-CHECKS · IMPORTS · PLAN L59 |
 
 <a id="b04-case"></a>
 
 ### B04.case · Case construction
 
-**Open.** Build a case of an admitted declaration/alternative around one obtained payload.
+**Draft trial rule · row 07 paper evidence.** Build an admitted declaration and alternative around an obtained payload. [Rule](CASE.md) · [Case inputs](CASES-TUPLE-CASE.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1864–1866,1939–1946,1958–1964,1994–2004. When enabled D1964 proposes W=payload contribution+2, C=2. |
-| Prerequisites | B2/3; obtained fields/payload, declaration identity, applicable field contributions. |
-| Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Already obtained tuple vs tuple expression as payload; fresh/interned content; insufficient construction. |
-| First separating case | Wrap an obtained tuple, then compare with a start that constructs the tuple before wrapping it. |
-| Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Verify one case header and one payload slot; identify any previous tuple event separately. |
-| Negative, missing or unsuccessful controls | Planned: Reject rebuilding a selected payload or eliding the logical case charge on an intern hit. |
-| Included | Included as an open subject or event edge. |
-| Excluded on authority | D1958 limits the candidate argument contributions to naturals, obtained tuples and built-in none; other payload forms require a row. |
-| Unresolved | Bind enabled profile and contribution for each supported payload form. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
-| X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L59 · BASEPLAN:L20 · DES:D1864–1866,1939–1946,1958–1964,1994–2004 · P6:L5–7,19–27 |
+| Governing edition / descriptor | b4-pair. The owner enabled candidate D1964 for this revisable trial, at (a(v)+2,2). DES D1864, D1935, D1942, D1958 and D2004 retain their individual standings. |
+| Prerequisites | Resolve the declaration and alternative before entry. Validate the supplied argument form in its actual context. Use obtained payloads and the sole serial root. The unary-call composition uses the installed CALL transition and its earlier paid witness. |
+| Intended producer and observer | Outside emitter at the reached transition, then an independent trace comparison and independent decoder on that capture. Ordinary and linked-exact at export b over fresh starts from the same grid. |
+| Actual producer and observer | Row 07 paper agreement on 41 fixed starts across B4 under both observers on the R4 reader edition. This is paper evidence. |
+| Case classes | Natural and tuple payloads, built-in and declared choices, nested forms, call forwarding, configuration and admission reports. |
+| First separating case | A fixed alternative with natural payload width or effective allowance varied. |
+| Nominated evidence owner | Proposed D/B for rules and derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
+| Positive controls | Paper comparison covers paid case construction on supported payload forms and follows the obtained reference from the preceding evaluation. |
+| Negative, missing or unsuccessful controls | Paper comparison checks undeclared choices, out-of-range alternatives and absent contributions before entry. The [row 08 debt](#b04-row08) retains the executable controls. |
+| Included | The case and pre-entry rows of the fixed trial and the trial application of the unary-call transition. |
+| Excluded on authority | General pricing of cases as operands other than built-in none remains outside this descriptor. Case analysis has its own rule. |
+| Unresolved | Executable evidence and representation of reached witnesses, wider argument contributions, physical qualification and the order of simultaneous pre-entry faults. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, project execution and claimed backing-access or physical qualification. |
+| J · judgment | Row 07 paper agreement at the named indices. A separate J receipt is outside the requirements for this E batch. |
+| E · execution | OPEN / NOT RUN. See the [row 08 debt](#b04-row08). |
+| X · actual-build comparison | NOT RUN. See the separate B21 obligations. |
+| Sources | CASE · CALL · B4-CASE-AUTH · B4-CASE-LINE · B4-CASE-INPUTS · B4-STARTS · B4-RULE-SEAL · B4-READER-SEAL · B4-SOURCE · B4-PACKET-A · B4-PACKET-Q · B4-ROW07 · B4-ROW07-CHECKS · IMPORTS · PLAN L59 |
+
+<a id="b04-row08"></a>
+
+### B04 · executable outside check
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Row 07 binds the fixed B4 paper agreement. The executable outside emitter, same-capture trace comparison and independent decoder remain outstanding. [Case inputs](CASES-TUPLE-CASE.md)
+
+**PROPOSED · Closure.** Bind the B4 rule and input editions, installed CALL and LET imports, descriptor, grants, selected site and visit, schedule, observers, executable producer and invocation. Emit each private witness at its actual reached transition. Independently compare the public records and decode the private records on that same capture. Recover both deficits, ordered sources, distinct occurrences and visits, actual hold and commit order, and the preserved prefix on refusal. Distinguish a pre-entry report from an unreached selection in an admitted run. Exercise missing and altered witnesses, and check any access claim at the relevant backing boundary. Keep project execution and qualification at their separate gates.
+
+**PROPOSED · Decoder controls.** Remove the second, construction deficit from G04. Swap the ordered source witnesses for the second inner tuple in G35. Keep the purchased fields fixed in each control. Require the independent decoder to reject the altered private evidence. B4-ROW07-CHECKS records the paper discriminators, and B4-ROW07-HANDOFF names the corresponding executable controls.
 
 <a id="b05-hit"></a>
 
@@ -2198,8 +2208,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `b910b31a351a02193f8254cac93b8a5e1a3daaee6a643f119b1b8f647bbf2ac3` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `af7a91026ab8f406951e42563780d1deb0b6313b1c156ee44dd1e7f93aad9184` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `7ca30492aa0bebccb9adf400dd124dc15139f8dc37579be955242896684c7154` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a7609ff65a025a36f912f53a24f34867b35151f4e66bfe2ea7f44b511bcf323e` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2238,3 +2248,18 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | LET | repo/docs/spec/evaluator/LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
 | ARGS | repo/docs/spec/evaluator/ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
 | B3-CASE-INPUTS | repo/docs/spec/evaluator/CASES-CALL-LET-ARGS.md | `65bffedca9c3cc25c22f913c266e1c940306349fc49d21e60d976942f07f6e10` |
+| TUPLE | repo/docs/spec/evaluator/TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+| CASE | repo/docs/spec/evaluator/CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| B4-CASE-INPUTS | repo/docs/spec/evaluator/CASES-TUPLE-CASE.md | `746959e64db795d85b1e58ad05ec2437305d1dc4bcab0a70d0696a13e3edbfc2` |
+| B4-CASE-AUTH | reviews/_relay/inputs/owner-record-2026-11-28-b4-case-row-enabled.json | `b83fa8c692b4b864bf4ce6707b52b0d4f79cb885736ff66896b769e97efead48` |
+| B4-CASE-LINE | reviews/_relay/inputs/owner-lines/owner-record-2026-11-28-b4-case-row-enabled.jsonl | `163f0be0c0efd9107a08305af1d8048412e0a55d67ed41d94b11c6c3830ce008` |
+| B4-STARTS | reviews/2026-11-28-CLAUDE-A-B4-RULES-R2-APPLIED/STARTS.md | `07ca0ebd3de9020264ccc67c3b9d4c523da2624274ce60cd5971d15f1bf3f387` |
+| B4-RULE-SEAL | reviews/2026-11-28-CLAUDE-A-B4-RULES-R2-APPLIED/OUTPUT_BINDINGS.json | `2a849727aa0624d23ca9dcff23869b67a24c733efed011570a04fa9f584532b2` |
+| B4-READER-SEAL | reviews/2026-11-28-CLAUDE-A-B4-READER-R4-APPLIED/OUTPUT_BINDINGS.json | `a4a5a70fc29a8e7059b850e04a2ccdb8e2ca625375079f9a3335297f58166dc5` |
+| B4-SOURCE | reviews/2026-11-28-CODEX-G-B4-SOURCE-RECHECK/SOURCE.md | `3287e219059daab17b4c70e9cb14874eaa7219c8902872df9399bb9e57405857` |
+| B4-PACKET-A | reviews/2026-11-28-CODEX-A-B4-PACKET-CLEARANCE/CLEARANCE.md | `edb59ad62c2dd96c311d87641427fb5fb501c5dcddb8e84c0883702b6f91689a` |
+| B4-PACKET-Q | reviews/2026-11-28-CODEX-Q-B4-PACKET-RECHECK/CLEARANCE.md | `a88fe7cec4e27d5621a99d6137365ad736a5474a7d07c90225ad2af68d68b694` |
+| B4-ROW07 | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/COMPARE.md | `5796c5890ff49cc10e629bd80458017c5eda0727d175f2fee85c594be3087ce0` |
+| B4-ROW07-CHECKS | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/CHECKS.txt | `aded61204f3ff7956941893cc00dfa1cae1ceb4f88587a9953d601bfff4b57ee` |
+| B4-ROW07-HANDOFF | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/HANDOFF.md | `a263ee36689b6e3fcb9f3fb43a2caea3ca38dc33f21087c485e27fdd48f64206` |
+| B4-ROW07-SEAL | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `3709679ee015930e351f9ac60a54159e92773658b4d07e2588ea49644a30b279` |
