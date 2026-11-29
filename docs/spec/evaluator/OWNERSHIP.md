@@ -34,7 +34,7 @@ The account records each consuming in run order, with its activation. In a run o
 
 ## Holding
 
-**SOURCE / PROPOSED.** When the run ends in a stop or a failure, each use-once value that it made or was given and never consumed is held, and the outcome names it (L26, decided; L25, decided). At a stop, a held value's holder is the one it had when the stop arose: a stop moves nothing. A failure hands on what its scope still holds (L18, decided), and handing a value on in a failure moves it (L27, decided). So each time a failure leaves an activation for the activation in which that activation's call stands, the values held by the activation it leaves move to the enclosing one. With no handler in these programs the failure reaches the outcome, where the values it carries are held by activation 0. Propagation adds no event (I04). At a call that no rule matches, the use-once argument positions are left out of the payload and are held instead (I04): the call's Commit made the callee's activation their holder, and the failure then hands them outward.
+**SOURCE / PROPOSED.** When the run ends in a stop or a failure, each use-once value that it made or was given and never consumed is held, and the outcome names it (L26, decided; L25, decided). At a stop, a held value's holder is the one it had when the stop arose: a stop moves nothing. A failure hands on what its scope still holds (L18, decided), and handing a value on in a failure moves it (L27, decided). So each time a failure leaves an activation for the activation in which that activation's call stands, the values held by the activation it leaves move to the enclosing one. With no handler in these programs the failure reaches the outcome, where the values it carries are held by activation 0. Under provisional N3, an unconsumed name whose last holder has returned keeps that Account holder and is still listed in the terminal held set. Propagation adds no event (I04). At a call that no rule matches, the use-once argument positions are left out of the payload (I04). A name from a left-out position is held only if the run has not consumed it, as for every other name; when it is held, the call's Commit made the callee's activation its holder, and the failure then hands it outward.
 
 ## Outcome states
 
@@ -58,18 +58,27 @@ A pre-entry refusal has no projection. The held names belong in the public slot,
 
 | Ownership act | Class in this trial | Source |
 |---|---|---|
-| Making | Absent row under this descriptor; it rides on the formation's Commit, priced by the candidate case row | L38: hold the full pair and all required private workspace, record capacity and ownership metadata before starting the operation (proposed); L39 (proposed) |
-| Moving, and the change of holder | Absent row under this descriptor; structural, with no event | L27 (decided); I02: parameter staging belongs to the call |
-| Consuming at a selected rule | Absent row under this descriptor; structural, as selection is | L29 (proposed); I04 |
-| Consuming at a case analysis | Absent row under this descriptor; structural, as the analysis is | L28 (decided); I05 |
-| Holding at a stop or failure | Absent row under this descriptor; part of the terminal record, reserved once | L40 (proposed); I04: the report of references already held has no construction charge |
-| Bookkeeping of names, holders and consumings | Absent row under this descriptor; storage in the memory ceiling's B, never in either price | L41 (proposed) |
+| Making | Structural, no separate price edge; it rides on the formation's Commit, priced by the candidate case row | L38: hold the full pair and all required private workspace, record capacity and ownership metadata before starting the operation (proposed); L39 (proposed) |
+| Moving, and the change of holder | Structural, no separate price edge and no event | L27 (decided); I02: parameter staging belongs to the call |
+| Consuming at a selected rule | Structural, no separate price edge, as selection is | L29 (proposed); I04 |
+| Consuming at a case analysis | Structural, no separate price edge, as the analysis is | L28 (decided); I05 |
+| Holding at a stop or failure | Structural, no separate price edge; part of the terminal record, reserved once | L40 (proposed); I04: the report of references already held has no construction charge |
+| Bookkeeping of names, holders and consumings | Structural, no separate price edge; storage in the memory ceiling's B, never in either price | L41 (proposed) |
 
-Ownership acts are structural in the owner's trial. Each belongs to its originating event or to the terminal record. The memory term bounds the bookkeeping.
+Ownership acts are structural in the owner's trial. Each belongs to its originating event or to the terminal record. The memory term bounds the bookkeeping. None is a required row missing from this descriptor, so no ownership act gives a pre-entry profile report.
 
 **PROPOSED · Memory term.** Each making costs at least the two construction cells of the case row, so a run with construction grant C₀ makes at most ⌊C₀/2⌋ values, and a making count has at most bits(⌊C₀/2⌋) digits. A consuming happens only after a committed call, or at an analysis whose subject reached an event. A run with work grant W₀ records at most h·W₀ consumings, where h is the largest number of constructor patterns in one head, taken as at least one so that it also covers a consuming at an analysis. Each consuming records an activation count of at most bits(W₀) digits, and each value's maker visit, maker activation and holder have at most bits(W₀) digits too, since each is bounded by the paid events or the committed calls. These bound the account's part of B (L41) by known terms in the grants and the program.
 
 **PROPOSED · Evidence.** Bind each making to its formation's Commit and name. Bind each change of holder to the call's Commit, the successful return, or the failure crossing from the activation it leaves to its enclosing activation. Bind each consuming to the call's Commit with the selected rule and head position, or to the analysis with its branch. Bind the held set to the terminal record. These correspond to the watch's three events: made, consumed and held, each with a name and an activation (L42).
+
+## Held watch
+
+**SOURCE · Provisional C1 (i).** At a failure, a stop or a fuel cut, the compiled watch reports one held event for each name made or given and still unconsumed at that end (D1275–D1276). Check that every report has an actual runtime act and each such act has exactly one report. The propagation crossings do not add held events.
+
+**Attribution.** The report gives the logical raising activation, where the failure or cut arose. For an unmatched call this is the new activation whose probe failed. A fuel refusal before an ordinary call commits belongs to its existing caller. The Account holder continues to record the last recipient.
+
+**Comparison.** At corresponding failure or stop ends, compare the names and their raising activations against the corresponding reference end. For a one-sided compiled resource cut, check the compiled reports, including their activation, against the actual cut. Compare the runs under D1260: the compiled requests form a prefix of the reference requests, and the compiled consumption count is at most the reference count for every name. Record the run as stopped for a resource. A checked violation establishes a mismatch under D1245. Otherwise the unfinished comparison remains incomplete under D1246. Actual watch and act correspondence still requires evidence (D1279). Revisit before another page depends on this convention or if evidence about actual acts or lowering requires a different attribution.
+
 
 ## Governing excerpts
 

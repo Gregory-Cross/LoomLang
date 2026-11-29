@@ -4,7 +4,7 @@
 
 | Primitive | Obtained operands | Rows |
 |---|---|---|
-| get | a tuple and a natural | [GET.md](GET.md): outside or inside |
+| get | a tuple and a natural | [GET.md](GET.md): out of range or in range |
 | get | a tuple and any other operand | [GET.md](GET.md): wrong kind |
 | get | a bytes value and any operand | [BYTE-GET.md](BYTE-GET.md) |
 | get | any other first operand | [GET.md](GET.md): wrong kind |

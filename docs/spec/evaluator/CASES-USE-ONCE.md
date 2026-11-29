@@ -294,7 +294,7 @@ Evaluate operands in written order. A stop or failure propagates with its origin
 
 At every reached call quote, bind each ordered argument position to a distinct earlier paid event belonging to that argument's evaluation. Use its committed read when a literal or local returns, the returned nested call's own caller-site Commit, or the body witness of a structural let. A refused call quote participates. Preserve the ordered witnesses even for aliased values and compare against all earlier assignments in the run. The record's association adds no price (I02, I03, I05).
 
-A paid ordinary call creates one fresh activation before trying any rule. Test heads in written order, each in parameter order. A variable matches and binds its reference. A constructor pattern tests the resolved choice, by name and count, and the case number. A pattern with no subpattern requires an empty tuple payload. With a subpattern, continue on the held reference. A failed head discards all its tentative bindings and consumes nothing. Use the first matching rule and its resolved bindings. For no match, the failure retains the failing definition and the arguments in parameter order except positions of a use-once sort, which are held with their names. The call's paid prefix stands. Trying, selecting, reporting and propagating add no fragment or debit (I04). [The run rules](OWNERSHIP.md) specify ownership across these boundaries.
+A paid ordinary call creates one fresh activation before trying any rule. Test heads in written order, each in parameter order. A variable matches and binds its reference. A constructor pattern tests the resolved choice, by name and count, and the case number. A pattern with no subpattern requires an empty tuple payload. With a subpattern, continue on the held reference. A failed head discards all its tentative bindings and consumes nothing. Use the first matching rule and its resolved bindings. For no match, the failure retains the failing definition and the arguments in parameter order except positions of a use-once sort, which it leaves out; a name from a left-out position is held only if the run has not consumed it. The call's paid prefix stands. Trying, selecting, reporting and propagating add no fragment or debit (I04). [The run rules](OWNERSHIP.md) specify ownership across these boundaries.
 
 An analysis evaluates its subject before selecting. Resolve its choice, branch numbers and else target before execution. When the subject has that choice and a listed number, bind the payload reference in the unique named branch of that number. If the number is unlisted, use its else with the incoming environment. A different choice or a non-case selects the admitted none without evaluating either a branch or else. Subject and arm events pay their own rows. Select, bind and forward structurally with no further event or debit (I05).
 
@@ -344,58 +344,58 @@ L14 places branch occurrences in the enclosing use-once scope.
 
 ## Source labels
 
-| Label | Local file and line |
+| Label | Local file and line (excerpt: a quoted passage; otherwise a local restatement or use, not a quotation) |
 |---|---|
 | I01 | CASES-USE-ONCE.md 283 |
 | I02 | OWNERSHIP.md 11 |
 | I03 | OWNERSHIP.md 15 |
-| I04 | OWNERSHIP.md 30 |
+| I04 | OWNERSHIP.md 30 and 37, restating MATCH.md and UNMATCHED.md |
 | I05 | OWNERSHIP.md 11 |
-| L01 | USE-ONCE.md 69, excerpt |
-| L02 | USE-ONCE.md 73, excerpt |
-| L03 | USE-ONCE.md 77, excerpt |
-| L04 | USE-ONCE.md 81, excerpt |
-| L06 | USE-ONCE.md 85, excerpt |
-| L07 | USE-ONCE.md 5 |
+| L01 | USE-ONCE.md 72, excerpt |
+| L02 | USE-ONCE.md 76, excerpt |
+| L03 | USE-ONCE.md 80, excerpt |
+| L04 | USE-ONCE.md 84, excerpt |
+| L06 | USE-ONCE.md 88, excerpt |
+| L07 | USE-ONCE.md 5, 94 and 96 |
 | L08 | CASES-USE-ONCE.md 333, excerpt |
-| L09 | USE-ONCE.md 95, excerpt |
+| L09 | USE-ONCE.md 98, excerpt |
 | L10 | CASES-USE-ONCE.md 315, excerpt |
 | L11 | CASES-USE-ONCE.md 325, excerpt |
-| L12 | OWNERSHIP.md 122, excerpt |
-| L13 | USE-ONCE.md 99, excerpt |
+| L12 | OWNERSHIP.md 131, excerpt |
+| L13 | USE-ONCE.md 102, excerpt |
 | L14 | CASES-USE-ONCE.md 337 |
-| L15 | USE-ONCE.md 89, excerpt |
-| L16 | USE-ONCE.md 101, excerpt |
+| L15 | USE-ONCE.md 92, excerpt |
+| L16 | USE-ONCE.md 104, excerpt |
 | L17 | CASES-USE-ONCE.md 307, excerpt |
-| L18 | USE-ONCE.md 87, excerpt |
-| L19 | USE-ONCE.md 71, excerpt |
+| L18 | USE-ONCE.md 90, excerpt |
+| L19 | USE-ONCE.md 74, excerpt |
 | L21 | CASES-USE-ONCE.md 335, excerpt |
-| L22 | USE-ONCE.md 47 |
-| L23 | OWNERSHIP.md 78, excerpt |
+| L22 | USE-ONCE.md 49 |
+| L23 | OWNERSHIP.md 87, excerpt |
 | L24 | OWNERSHIP.md 5 |
-| L25 | OWNERSHIP.md 80, excerpt |
-| L26 | OWNERSHIP.md 82, excerpt |
-| L27 | OWNERSHIP.md 92, excerpt |
-| L28 | OWNERSHIP.md 100, excerpt |
-| L29 | OWNERSHIP.md 102, excerpt |
-| L30 | OWNERSHIP.md 96, excerpt |
-| L31 | OWNERSHIP.md 86, excerpt |
-| L32 | OWNERSHIP.md 88, excerpt |
+| L25 | OWNERSHIP.md 89, excerpt |
+| L26 | OWNERSHIP.md 91, excerpt |
+| L27 | OWNERSHIP.md 101, excerpt |
+| L28 | OWNERSHIP.md 109, excerpt |
+| L29 | OWNERSHIP.md 111, excerpt |
+| L30 | OWNERSHIP.md 105, excerpt |
+| L31 | OWNERSHIP.md 95, excerpt |
+| L32 | OWNERSHIP.md 97, excerpt |
 | L33 | CASES-USE-ONCE.md 321, excerpt |
-| L34 | OWNERSHIP.md 116, excerpt |
-| L35 | OWNERSHIP.md 106, excerpt |
+| L34 | OWNERSHIP.md 125, excerpt |
+| L35 | OWNERSHIP.md 115, excerpt |
 | L36 | CASES-USE-ONCE.md 343, excerpt |
 | L37 | CASES-USE-ONCE.md 317, excerpt |
-| L38 | OWNERSHIP.md 110, excerpt |
+| L38 | OWNERSHIP.md 119, excerpt |
 | L39 | CASES-USE-ONCE.md 329, excerpt |
-| L40 | OWNERSHIP.md 114, excerpt |
-| L41 | OWNERSHIP.md 112, excerpt |
+| L40 | OWNERSHIP.md 123, excerpt |
+| L41 | OWNERSHIP.md 121, excerpt |
 | L42 | OWNERSHIP.md 72 |
-| L43 | OWNERSHIP.md 108, excerpt |
+| L43 | OWNERSHIP.md 117, excerpt |
 | L45 | CASES-USE-ONCE.md 319, excerpt |
 | L46 | CASES-USE-ONCE.md 323, excerpt |
 | L47 | CASES-USE-ONCE.md 327, excerpt |
-| L48 | USE-ONCE.md 105, excerpt |
-| L49 | OWNERSHIP.md 124, excerpt |
-| L50 | OWNERSHIP.md 126, excerpt |
-| L51 | OWNERSHIP.md 128, excerpt |
+| L48 | USE-ONCE.md 108, excerpt |
+| L49 | OWNERSHIP.md 133, excerpt |
+| L50 | OWNERSHIP.md 135, excerpt |
+| L51 | OWNERSHIP.md 137, excerpt |
