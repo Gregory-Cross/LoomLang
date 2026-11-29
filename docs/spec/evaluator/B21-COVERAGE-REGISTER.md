@@ -733,7 +733,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Negative, missing or unsuccessful controls | SOURCE / PROPOSED · A standalone witness with an index or body at n remains a proposed control, NOT RUN. [Controls](#b07-row08) |
 | Included | Included in the fixed counted-loop trial. Forward the seed at zero or the last accumulator after all natural turns and their bodies return. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | An admitted return with an unreached selection has no fixed linked-exact sampling instant. |
+| Unresolved | Execution evidence for the owner's trial end sample on a return with the selection unreached remains open. The case observer contract specifies zero selected debit and the final settled pair. |
 | NOT RUN | Project evaluator, physical backing and control representation qualification, actual-build and whole-slice comparison. [Scope](#b07-row08) |
 | J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
 | E · execution | Row 08 PARTIAL. [Closure and controls](#b07-row08) |
@@ -786,7 +786,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE · Logical control account.** Q checked the repaired account’s Theorem 2 bounds on 68 natural loop executions across both observers and cohorts. It tied the loop frame to site, activation and visit, and recovered first-decision work Wₛ, width limit b=bits(Wₛ), bound width u, header digits and end indicator, attempted and committed turns t, bodies, digit accesses and counter flips. The header reads at most bits(b) count digits and an end indicator. Exact payload positions are read at most once; for u≥2 lower reads follow at least 2^(u−1) committed turns. The checks bound reads by min(b,1+t) and flips by 2t per loop, with the distinct first paid seed-event premise giving run totals at most W₀ reads and 2W₀ flips. The genuine capture includes zero-work and same-width decisions, nesting and stops before increment. G checked eight supplemental starts under both observers, including a wide bound. Q’s separate G16 copy at W=3 exercised a capped width header without a bound payload read and rejected an inserted read. Both supplemental checks are outside the genuine grid and N1–N6.
 
-**SOURCE · Open / NOT RUN.** The Q1–Q4 alternative offers remain NOT RUN. Q1–Q3 use alternative Q0-edge prices and Q4 refuses the offer before entry. The genuine capture lacks an oversized bound, a positive-work same-width decision and a natural Add WorkCheck refusal. Physical backing, normalized production header and cursor representation, representation overhead, interrupted-control treatment, broader scope, actual-build comparison, project execution and the whole-slice comparison remain NOT RUN. General turn rate and safe advance bound, a normal return with unreached selection, simultaneous pre-entry fault order and D2808 remain open.
+**SOURCE · Open / NOT RUN.** The Q1–Q4 alternative offers remain NOT RUN. Q1–Q3 use alternative Q0-edge prices and Q4 refuses the offer before entry. The genuine capture lacks an oversized bound, a positive-work same-width decision and a natural Add WorkCheck refusal. Physical backing, normalized production header and cursor representation, representation overhead, interrupted-control treatment, broader scope, actual-build comparison, project execution and the whole-slice comparison remain NOT RUN. Execution evidence for the trial end sample on a return with the selection unreached remains NOT RUN. General turn rate and safe advance bound, simultaneous pre-entry fault order and D2808 remain open.
 
 **PROPOSED / NOT RUN · Further controls.** Add Q’s genuine oversized-bound start whose width count exceeds the header digit limit. G’s proposed reusable same-visit interruption fixture would assert reservation, committed debit, available pair and body entry together. Its two schedules are already exercised by G32/G33 on this grid. Q already ran the three producer alterations for wide-path payload access, release recorded as consumption and Add sizing before WorkHold.
 
@@ -1450,7 +1450,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B13 · executable outside evidence
 
-**SOURCE · Row 08 PARTIAL.** Row 07 compares 18 selected judgments and 22 run offers. The latter give 27 start-and-reading variants under the common and conditional premises and 54 offers across both run observers. The prior key finding at G34 concerned private attempted debit before Quote. The one-cell R3 correction restores its absence. The purchased zero selected debit and the cleanup sample stay as compared. The conditional positive turns have no executed turn fragments in `b13-pair`. Claude A's sampling choice under delegation at `2026-11-28T13:10:59-06:00` applies to this revisable trial. [Cases](CASES-CERTIFICATE-RUN.md)
+**SOURCE · Row 08 PARTIAL.** Row 07 compares 18 selected judgments and 22 run offers. The latter give 27 start-and-reading variants under the common and conditional premises and 54 offers across both run observers. The prior key finding at G34 concerned private attempted debit before Quote. The one-cell R3 correction restores its absence. The purchased zero selected debit and the cleanup sample stay as compared. The conditional positive turns have no executed turn fragments in `b13-pair`. The comparison used Claude A's delegated sampling choice at `2026-11-28T13:10:59-06:00`. The owner later chose the trial end sample for a return with the selection unreached. [Cases](CASES-CERTIFICATE-RUN.md)
 
 **SOURCE · Same capture.** The cumulative producer binds `2026-11-29-CODEX-PRODUCER-B13-EXTENSION-R1/OUTPUT_BINDINGS.json` at `053c9b761e8caf01547ba80589e68e5e3d40ee1f7be871a45b6a47746e4aa365`. Its source SHA-256 is `50cf0995c220c1e0949fe91f36d694f362feeaa18c6c3c50c481e1d303b57aca`. `CAPTURE.jsonl` SHA-256 `739ba63fd6a343ab030c955334c05f61c43a04608c589a930b8711ac0a81e46f` and index SHA-256 `9cc74755e7c780087c5c4aaf10e3ba8ed3c5ee4c4db790ec21fa5486c0341af5`. This subject occupies inclusive records 4715–5047 and byte interval [7271284,7654375), including line delimiters. The suffix covers 18 certificate judgments and 27 private passes. The 22 run starts give 27 variants and 54 observer offers, with 178 event witnesses, 18 structural records, four unpriced boundaries, 34 execution projections, 16 pre-entry reports and 38 reader records. The event count includes two before-Quote attempts. The earlier sealed capture is the exact prefix. The sealed RUN binds the invocation and rerun.
 
@@ -1464,7 +1464,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE · Controls run.** G rejected 29 altered copies across the two observers and the certificate judgment. Q ran 36 controls. Checks cover written loops, definition order and later or uncertified callees, an exhausting or pre-entry check with a fabricated return, exact earlier argument occurrences and activations, linked Commit versus cleanup samples, width-only refusal and funded sizing and release. The before-Quote control keeps attempted debit absent and the purchased zero selected debit, and rejects replacing the scheduled host cause by an allowance axis. The conditional controls reject executed fragments at an unpriced boundary, transferring A’s boundary to B, G22’s former first-turn-only answer, a shifted hypothetical cutoff visit and a collapsed axis set. Q’s withheld-all copy reports 265 missing, comprising 178 event witnesses, 22 run structural records including four frontiers, 27 certificate passes and 38 readers. It preserves the separate projection and pre-entry bytes. Its framing control rejects injecting the B13 run-reading field in a B16 index entry while preserving the B16 disposition reading.
 
-**SOURCE · Open / NOT RUN.** The literal-check contract, completed turn descriptor, broader validator scope, sampling on a normal return with an unreached selection, actual backing and capacity, project execution, actual-build checks and whole-slice comparison remain open. The scheduled stop evidence is from the outside capture. Its phase and cause bind that trial. Full acceptance and all B21 actual-build prerequisites remain open.
+**SOURCE · Open / NOT RUN.** The literal-check contract, completed turn descriptor, broader validator scope, execution evidence for the end-sample branch on a return with the selection unreached, actual backing and capacity, project execution, actual-build checks and whole-slice comparison remain open. The scheduled stop evidence is from the outside capture. Its phase and cause bind that trial. Full acceptance and all B21 actual-build prerequisites remain open.
 
 **PROPOSED / NOT RUN · Further controls.** Freeze G’s reduced (6,1) recursive start for both turn axes and a body cut after payment. Add G’s matched pair with fixed local affordability and a different continuation category, and the producer’s systematic pairs of payable first turn with cutting and returning continuations. Add Q’s cross-batch same-spelling fixture with two distinct field scopes. The existing B16 index injection already ran.
 
@@ -2490,8 +2490,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `320146deb63fb01afcd678796929adaedb8b2cf6a66c1ce1b5af50743192283c` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `cfdfdb27e464f6bfc78b7d76c4a10eddcbf65ff69fd565fac5ac633b69fc7d05` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `fdf1a83ef279fea01bbbe23e3344d534895a790223d0c5c647a10d37663ca50b` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a926cdeaa23d5192bbd137e0c74b2490d62e8c00774be91e4076f19c1922a070` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2646,7 +2646,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Delegated sample | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b13-sampling-instant.json | `efbf1d9d9e398397e6c4a8c33e769f86ee950e3959f1d16b74de3e11f054343d` |
 | B13 CERTIFICATE.md | repo/docs/spec/evaluator/CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
 | B13 FUELED-RUN.md | repo/docs/spec/evaluator/FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
-| B13 CASES-CERTIFICATE-RUN.md | repo/docs/spec/evaluator/CASES-CERTIFICATE-RUN.md | `d6373866f6687ea84ee514c58c43047d5a75da5fa843cf43b123dce5e3fee2cd` |
+| B13 CASES-CERTIFICATE-RUN.md | repo/docs/spec/evaluator/CASES-CERTIFICATE-RUN.md | `80e8a80ff616cb9f23950129fb630b909a76d7c10bf2eacf36058f1014171254` |
 
 ### B15 · reviewed source, reader and comparison bindings
 
@@ -2691,7 +2691,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Scoped C1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b7-c1-loop-control-auxiliary.json | `f7f311e0e0af7106f11db2e821973d8a0ac28243510cc2d826e80ff68d42e4cf` |
 | B7 LOOP.md | repo/docs/spec/evaluator/LOOP.md | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` |
 | B7 TURN.md | repo/docs/spec/evaluator/TURN.md | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` |
-| B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `9b69f023fc0f43900049c0d1d7a713e4e3dc90ec5a1a2d65d53b715f9343830a` |
+| B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `b7f864d233fbd3ac3ebd8203bd8788dc709228e260846e88e5800d0e5bf52cc4` |
 
 ### B5 · Reviewed source, decisions and paper evidence
 
