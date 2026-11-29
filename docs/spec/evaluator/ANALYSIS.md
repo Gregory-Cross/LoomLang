@@ -75,7 +75,7 @@ For each analysis, record privately that it was entered when its subject starts 
 
 **SOURCE / PROPOSED · Observable record.** R30 decides the default public behaviour, and R31 decides exposure per boundary. R32 gives the projection, and R29 the proposed private record. The exact fields bought at b and the fragment names are trial choices.
 - **Ordinary** at export b gives the returned value in [value notation](CASES-ANALYSIS-CHOICE.md#value-notation) or the allowance stop with its primary axis. Public actions and later-readable state are empty.
-- **Linked-exact** adds the debit of the selected event, the tail read d0.n0 at visit 1, and the available pair after its commit or after run-stop cleanup. In an admitted run whose selected event is refused or unreached, its debit is (0,0).
+- **Linked-exact** adds the debit of the selected event, the tail read d0.n0 at visit 1, and the available pair under [linked-exact sampling](LINKED-EXACT.md).
 
 A pre-entry refusal has no event projection under either observer. Which branch ran, the bindings and the first unpaid site stay private. [R30, R33, R31, R29, R25]
 

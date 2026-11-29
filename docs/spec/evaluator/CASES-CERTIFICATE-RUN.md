@@ -18,7 +18,7 @@ The certificate reader buys the selected definition’s judgment, its number of 
 
 Ordinary buys the natural in the result slot or the visible stop in the stop slot, with its primary allowance axis or scheduled physical cause. The other slot is absent. Public actions are empty and later-readable state is empty at b. Propagation preserves the original reason. (L04)
 
-Linked-exact adds the selected event’s paired debit and one available pair. The selected event is d0.n0, visit 1, the root of the entry definition. If it committed, sample immediately after its Commit, even if another event later stops the run. If it committed nothing and the run stops, use debit (0,0) and sample after stop cleanup. On an admitted return with the selection unreached, use debit (0,0) and the final settled pair. This is the trial end-sample rule under Observers in `MEMO-CONTRACT.md`. A pre-entry refusal has no event projection under either observer. Bind each observation separately from the private record. (L04, L05)
+Linked-exact adds the selected event’s paired debit and one available pair under [linked-exact sampling](LINKED-EXACT.md). The selected event is d0.n0, visit 1, the root of the entry definition. A pre-entry refusal has no event projection under either observer. Bind each observation separately from the private record. (L04, L05)
 
 The check reader reports the invocation’s answer under each observer and the claim its record supports. Use the statement and codes below. For a program with no statement, report a returned natural unchanged. See [FUELED-RUN.md](FUELED-RUN.md) for other ends and the rule for claims. (L06)
 

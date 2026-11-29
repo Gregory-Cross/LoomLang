@@ -45,7 +45,7 @@ The account records each consuming in run order, with its activation. In a run o
 **SOURCE / PROPOSED.** The observers are those that [the input grid](CASES-USE-ONCE.md) fixes.
 
 - Ordinary: the returned value, or the failure slot with its payload and the names held, or the stop slot with its visible primary axis and the names held. A value of a sort marked use-once is written with @ and its name.
-- Linked-exact: ordinary plus the selected event's debit, and the available pair after its commit or, when it is not committed, at the run's end after any stop cleanup. A failure has no cleanup, so its pair is the one left at the failure.
+- Linked-exact adds the selected event’s debit and the available pair to ordinary under [linked-exact sampling](LINKED-EXACT.md). A failure in this trial has no cleanup.
 - Account: ordinary plus one entry per value, in the order the run came to have the values. Each entry gives the name; the origin, either made with the maker's site, visit and activation, or given at entry; each consuming, with its activation; and the state at the outcome.
 
 A pre-entry refusal has no projection. The held names belong in the public slot, because the outcome of a stopped run names the values it holds (L26, decided). For this trial, the visible stops and failures of the default public behaviour (L50, L51, decided) include the names held.

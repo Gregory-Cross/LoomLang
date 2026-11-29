@@ -13,7 +13,7 @@
 
 ## Starts and results
 
-**SOURCE.** Every event requests (1,0). The reached events are listed in order with their terminal phases: Commit is a paid event and WorkCheck a refusal at work preflight. The body source is the parameter in P1 and the literal's pooled node in the other programs. *Shared* means that the literal and the input have equal content and share a pooled node; *own* means that the literal's node is distinct. Committed is the run account's cumulative debit and remaining the settled pair after the run. The last column gives the trial-exact additions, the selected body debit and then the available pair. **PROPOSED trial convention.** In an admitted execution where the selected body is refused or never reached, its debit in the trial-exact projection is (0,0). A pre-entry refusal has no event projection.
+**SOURCE.** Every event requests (1,0). The reached events are listed in order with their terminal phases: Commit is a paid event and WorkCheck a refusal at work preflight. The body source is the parameter in P1 and the literal's pooled node in the other programs. *Shared* means that the literal and the input have equal content and share a pooled node; *own* means that the literal's node is distinct. Committed is the run account's cumulative debit and remaining the settled pair after the run. The last column gives the trial-exact additions, the selected body debit and then the available pair. Use [linked-exact sampling](LINKED-EXACT.md) for those two fields. A pre-entry refusal has no event projection.
 
 | ID | Program | A0 entry for `i1` | W,C | Reached events | Body source | Committed | Remaining | Ordinary | Trial-exact additions |
 |---|---|---|---|---|---|---|---|---|---|

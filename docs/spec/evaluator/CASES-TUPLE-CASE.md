@@ -13,7 +13,7 @@ At the start both committed debit and outstanding hold are (0,0). The committed 
 The selected event is d0.n0, visit 1, for every start. It is the entry definition's tail construction: the root, or the body of the root let. Visits at a site are numbered from one over the run. Returning the selected event's value entails no further scheduled event.
 
 - Ordinary projects the returned value in the result slot, written as its full content using the notation below, or the visible primary allowance axis in the stop slot. It also projects public actions and later-readable state, both empty at this export. A stop carries its axis even when an enclosing expression propagates it.
-- Linked-exact projects ordinary plus the selected event's paired debit and the available pair after its commit or after run-stop cleanup. For an admitted run with a refused or unreached selection, the selected debit is (0,0). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
+- Linked-exact projects ordinary plus the selected event’s paired debit and the available pair under [linked-exact sampling](LINKED-EXACT.md). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
 
 The proposed b4-pair convention below gives the logical fragments of private evidence. Implementations may encode them differently. Quote the event when its prerequisite evaluations have produced their values. PairCheck tests both components of the quoted pair together (DESIGN §15.3, §15.12). A hold reserves available credit privately. A commit publishes the paired debit, binding, selection or constructed value, and the mandatory record, together.
 

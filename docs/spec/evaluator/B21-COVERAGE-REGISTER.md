@@ -741,7 +741,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Negative, missing or unsuccessful controls | SOURCE / PROPOSED · A standalone witness with an index or body at n remains a proposed control, NOT RUN. [Controls](#b07-row08) |
 | Included | Included in the fixed counted-loop trial. Forward the seed at zero or the last accumulator after all natural turns and their bodies return. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Execution evidence for the owner's trial end sample on a return with the selection unreached remains open. The case observer contract specifies zero selected debit and the final settled pair. |
+| Unresolved | Execution evidence for the owner's trial end sample on a return with the selection unreached remains open. The case observer contract follows [linked-exact sampling](LINKED-EXACT.md) for that branch. |
 | NOT RUN | Project evaluator, physical backing and control representation qualification, actual-build and whole-slice comparison. [Scope](#b07-row08) |
 | J · judgment | Paper observations and private records agree on the fixed starts under Q0, WD and C1. |
 | E · execution | Row 08 PARTIAL. [Closure and controls](#b07-row08) |
@@ -936,7 +936,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE.** The owner's reply at line 119485 on `2026-11-29T07:09:27.566Z`, raw SHA-256 `5a52746a44a879e3dff40dadd42265682ab664987d487c77091ec1189d930ed8`, accepted the initial B8 recommendations at trial scope. The reply at line 120496 on `2026-11-29T07:47:41.901Z`, raw SHA-256 `9e3d3c361890220a44b4e56a29f677044e9d2ea71abd13c6f5bf40d6e52838e9`, selects Za in place of Zr. The M implementation in the reviewed R2 uses bounded identity comparison with descriptor-fixed canonical zero, the coordinator clarification in the second question. The owner’s subsequent reply specifically selects Za. The other trial readings remain Ds, V, Cw, O2, WK and the frozen observer. [Record contract](B8-RECORDS.md)
 
-**SOURCE / PROPOSED.** The ordinary fields and linked sample follow the fixed trial. If the selected Commit exists, sample there even when a later event stops. For a stop without selected Commit, use zero selected debit and the post-cleanup pair. A successful return without a selected Commit has an unspecified sample here. Pre-entry reports supply subject, kind and cause before either observer obtains a projection. The two observers begin on separate copies. Memory-guard stages named in the inputs are trial interventions. A physical execution claim requires separately bound backing evidence.
+**SOURCE / PROPOSED.** The ordinary fields and linked sample follow the fixed trial. The B8 purchase uses [linked-exact sampling](LINKED-EXACT.md), including the final-pair branch for a return without selected Commit. Pre-entry reports supply subject, kind and cause before either observer obtains a projection. The two observers begin on separate copies. Memory-guard stages named in the inputs are trial interventions. A physical execution claim requires separately bound backing evidence.
 
 <a id="b08-row08"></a>
 
@@ -2507,14 +2507,16 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 **Sub outside closure.** G-COMPARE, Q-SUB-DECODE and Q-SUB-PARITY clear the fixed outside execution on SUB-CAPTURE. Keep the earlier interpreter relocation parity failure as recorded in Q-SUB-DECODE. The actual-build obligations, untested edges and corpus decision remain open. See [Sub execution](#base-sub).
 **Release decision.** Report a supported subset with its cases, explicit exclusions, unresolved premises and NOT RUN items. Give the owner the uncovered subjects, edges and joins, the cost of extending them and the incomplete remainder. No numerical threshold has been chosen for the generated corpus. An isolated passing example, a complete worksheet or the count of installed batches does not close B21.
 
-## Open composition and production prerequisites
+<a id="open-composition-and-production-prerequisites"></a>
 
-Each entry is PROPOSED. The installed trial rules and prices retain their named scopes.
+## Composition and production prerequisites
 
-| Finding and boundary | DESIGN | Alternatives and unresolved work |
+Each entry gives its standing. The installed trial rules and prices retain their named scopes.
+
+| Finding and boundary | DESIGN | Disposition and open work |
 |---|---|---|
 | F2 · Guard and memo composition | D1024, D1053, D1055, D1056 and D1915–1919 | **PROPOSED.** Keep guard-first order. Compare refusal of mixed profiles, ordinary-only tests, and a marked-test row. The last needs an earlier-witness exemption decision and a specified memo state for lookup after the tests. |
-| F3 · Shared linked sample | D643, D651 and D1927 | **PROPOSED.** Keep the local choices for an unreached selection on a return, including a final pair or an unspecified sample, or obtain a common sampling decision. Preserve sampling at the selected Commit when purchased, and retain Sub’s extra purchase. |
+| F3 · Shared linked sample | D643, D651, D658, D1925 and D1956 | **RESOLVED · SOURCE.** A with B’s composition rule and items 1–3 are adopted. [linked-exact sampling](LINKED-EXACT.md) governs the selected pair. Each scoped purchase retains its fields. [Owner decisions and scope](#f3-sampling-decision) |
 | F4 · Length component account | D1892, D1894 and D1980 | **PROPOSED.** Account for the tuple and byte trial invoices. Compare zero separately scheduled actions, work already covered by validated metadata transfer, and a separate emission action with an independently approved price. Keep the current trial invoices pending that account. |
 | F5 · Ordinary-case operand contributions | D1927, D1958 and D2052 | **PROPOSED.** For a possible ordinary-case operand, compare rejecting uncovered forms at admission, a diagnostic frontier, and approved contributions for additional forms. Bind the admitted forms before a numerical wrong-kind row applies. |
 | F6 · Production of a fresh same receipt | D1010, D1600, D1844, D1846 and D2012 | **PROPOSED.** Keep the installed receipt-reading track. For a fresh execution, compare holding production, an immutable-identity row, and admitting sequence identity. Obtain scope, result and price authority before adding a row. |
@@ -2547,25 +2549,25 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ADOPTION-AUTH | reviews/_relay/inputs/owner-record-2026-11-27-adopt-logi-p1-p6-and-b9-b10-price-route.json | `36bc9e25e4058cac5845da8a51d379ec1d216d8fd83aed116a5dc21f1028add6` |
 | ADOPTED | reviews/2026-11-27-CLAUDE-A-SLICE1-PLAN-AMENDMENT-P1-P6/ADOPTED.md | `bb09c702a2a2e440284ccbe579011bded8c2598f143f05741c290f1173a24879` |
 | P6 | reviews/2026-11-27-CODEX-Z-SLICE1-PLAN-REVIEW/PROPOSED-CHANGES.md | `ae1cc8b24836f23baa084de263ed22c5005ff2074e82075bd7183728a1785027` |
-| ADD | repo/docs/spec/evaluator/ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` |
-| SUB | repo/docs/spec/evaluator/SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` |
-| MUL | repo/docs/spec/evaluator/MUL.md | `d63b6dbca474c66ef26eecee0d4793fad84f61abb213a6e5d9713d27b24e6310` |
-| KIND | repo/docs/spec/evaluator/WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
-| ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `86b8c2585c0aa1856fc753b212c46d59c4233b07e8f2a9d82177b2fb4e624307` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `0f277c9d7ec378f503f64d92de5f6fe95c18797f0ed4fcb4c91c1ae91242ead3` |
+| ADD | repo/docs/spec/evaluator/ADD.md | `f1caaf8afb8e50858e33e9dc5077e15e83c500a24493d0843ef6d059a42bff82` |
+| SUB | repo/docs/spec/evaluator/SUB.md | `928c85d80c7ae9e46df48a2e2ccb0eb5661faced3f79afd085ecb6f8763ec0f0` |
+| MUL | repo/docs/spec/evaluator/MUL.md | `3b74a33bc2b07a0ec76eac3b649e90ca8415d43f849220bd3d571df41a2b54f7` |
+| KIND | repo/docs/spec/evaluator/WRONG-KIND.md | `9b6e653b8083368f89d6780aa5a569e608233d53f98281bc20affa5fca21ff0a` |
+| ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `34c640055fe227e87052056df33ade7786d109ee1f7767181e491d13543b3532` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `bf5ca1d83ed057d53e0fdefd26eb698df63776f6407187ae8b804bbdce2485f4` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
-| B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
+| B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
 | LEDGER | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/LEDGER.json | `737a95b77d0b34edc9d232408730867bc77e1832b7540e16eb8cf551d16ecec5` |
 | BASEPLAN | reviews/2026-11-27-CODEX-D-SLICE1-EVENT-PLAN/PLAN.md | `0bf8af1a2f95a98bd62d7a7f884db964311ec0631a2aa682751981ddbd4c420f` |
-| SH | repo/docs/spec/evaluator/SHIFT.md | `a0be02fa86786614b2497747b0822e79831d9264e7b5f37dbe62b74fe9ff87da` |
-| BIT | repo/docs/spec/evaluator/BITWISE.md | `b26f2ae7f003538266f231cc205b304a3cf4e3e4cbb062d54dd2876f7bb2b201` |
-| B910-CASES | repo/docs/spec/evaluator/CASES-SHIFT-BITWISE.md | `6b7d8c2c2a40368fbf0839f4c7f023b9374a8bc6b24bf8e610ac5efa3c58aa15` |
-| ADD-CASES | repo/docs/spec/evaluator/CASES-ADD.md | `718c37f3266d33d4f781b652261f16a870211e2a6ec4a2787c10606341aa3a31` |
-| B1-CASES | repo/docs/spec/evaluator/CASES-MUL-KIND.md | `2f285b813bd6fc8cbd71c5b5ab0ef309791f3b8ac8d8756c49ea01ee181cfae7` |
+| SH | repo/docs/spec/evaluator/SHIFT.md | `f420ea46239842f979a3ee08e04fdd8e6800b9f92083a6e9351644136a9e7b07` |
+| BIT | repo/docs/spec/evaluator/BITWISE.md | `46c426a3e0d9301847876d6723901bcc7a0af13f8cf3197ef3caafb31303aeec` |
+| B910-CASES | repo/docs/spec/evaluator/CASES-SHIFT-BITWISE.md | `314297d96003ad1ec746300316c733f4c054955dcbc65cb60c4f7a53db687f31` |
+| ADD-CASES | repo/docs/spec/evaluator/CASES-ADD.md | `d648c54d301ff6b9ac309c57feb4b7e756850f65b71ca276a038a5c034e75752` |
+| B1-CASES | repo/docs/spec/evaluator/CASES-MUL-KIND.md | `da59c39f925b6d33b51be3abc7334417e0ca6626dacf00f52c6cc8ed22acae4b` |
 | PATCH-INPUTS | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/INPUT_BINDINGS.json | `1cb6813f958789d943d1a4bad41940b86e0d076375f043c837d9149313d7fb6e` |
 | RULING | reviews/2026-11-28-CLAUDE-SPEC3-B9-B10-ROW07-RULING/RULING.md | `300c5530ffaac993404c6705685aebea93bc594bdceceb07c712e0d6d22765a5` |
 | G7 | reviews/2026-11-28-CODEX-G-B9-B10-TRACE-COMPARE-R1/COMPARE.md | `083fe9cbb19de40cec67ccd9e0ec5fa417c5f4a00b9a434267859a528e2d2b4c` |
@@ -2590,13 +2592,13 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | G-LEDGER | reviews/2026-11-28-CODEX-G-OUTSIDE-SUB-COMPARE/LEDGER.json | `9afdc4710af49cf9c5aadfaa8095b9f767972e8970d7e40f760c5f7e834c3d99` |
 | Q-SUB-DECODE | reviews/2026-11-28-CODEX-Q-OUTSIDE-SUB-DECODE/DECODE.md | `714eea2d78779fc6bbb5d657825de825fac361738c999fa7ad9c1d9d8642287c` |
 | Q-SUB-PARITY | reviews/2026-11-28-CODEX-Q-OUTSIDE-SUB-DECODE-R1/DECODE-R1.md | `9a567bf89f981fcce9763a12861675521dd1ce2517e211dc32acf7d92219c8a4` |
-| CALL | repo/docs/spec/evaluator/CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| LET | repo/docs/spec/evaluator/LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| ARGS | repo/docs/spec/evaluator/ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
-| B3-CASE-INPUTS | repo/docs/spec/evaluator/CASES-CALL-LET-ARGS.md | `65bffedca9c3cc25c22f913c266e1c940306349fc49d21e60d976942f07f6e10` |
-| TUPLE | repo/docs/spec/evaluator/TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+| CALL | repo/docs/spec/evaluator/CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` |
+| LET | repo/docs/spec/evaluator/LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` |
+| ARGS | repo/docs/spec/evaluator/ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` |
+| B3-CASE-INPUTS | repo/docs/spec/evaluator/CASES-CALL-LET-ARGS.md | `2386c2a2a32a545d045a09c099b451e3ac73428829dbfddc8df631f5fa039b2e` |
+| TUPLE | repo/docs/spec/evaluator/TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` |
 | CASE | repo/docs/spec/evaluator/CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
-| B4-CASE-INPUTS | repo/docs/spec/evaluator/CASES-TUPLE-CASE.md | `746959e64db795d85b1e58ad05ec2437305d1dc4bcab0a70d0696a13e3edbfc2` |
+| B4-CASE-INPUTS | repo/docs/spec/evaluator/CASES-TUPLE-CASE.md | `aa2fa9e6b1d392735ae37cfba27c80d11a6ebb5b247da9bd1f62aca9a1637b9e` |
 | B4-CASE-AUTH | reviews/_relay/inputs/owner-record-2026-11-28-b4-case-row-enabled.json | `b83fa8c692b4b864bf4ce6707b52b0d4f79cb885736ff66896b769e97efead48` |
 | B4-CASE-LINE | reviews/_relay/inputs/owner-lines/owner-record-2026-11-28-b4-case-row-enabled.jsonl | `163f0be0c0efd9107a08305af1d8048412e0a55d67ed41d94b11c6c3830ce008` |
 | B4-STARTS | reviews/2026-11-28-CLAUDE-A-B4-RULES-R2-APPLIED/STARTS.md | `07ca0ebd3de9020264ccc67c3b9d4c523da2624274ce60cd5971d15f1bf3f387` |
@@ -2631,9 +2633,9 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 04 final clearance | 2026-11-28-CODEX-B-B6-PACKET-RECHECK/CLEARANCE.md | `9b7efd9e5422f021e0f6f600c4ab1ef6fea40abf8b7128ce89248b030a026cda` |
 | Row 07 comparison | 2026-11-28-CODEX-B-B6-VECTOR-COMPARE/COMPARE.md | `4cf91ac02b9532e535308763d94fc9b880f092cc2973fdf7374840c24a7b3a68` |
 | Row 07 check receipt | 2026-11-28-CODEX-B-B6-VECTOR-COMPARE/CHECKS.txt | `a19a35a42da1316b7f51a235ae1d652808318691ca845f6f5cfb707e29048264` |
-| B6-ANALYSIS | repo/docs/spec/evaluator/ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` |
+| B6-ANALYSIS | repo/docs/spec/evaluator/ANALYSIS.md | `b533afb64ee3364779a58b24634d25bf4938e1022bf36c2d4a1ff5a520afef4f` |
 | B6-CHOICE | repo/docs/spec/evaluator/CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` |
-| B6-CASE-INPUTS | repo/docs/spec/evaluator/CASES-ANALYSIS-CHOICE.md | `842f63cab9719a882aabf8275e2e5b2575237d54dd523da81055570a5a401af9` |
+| B6-CASE-INPUTS | repo/docs/spec/evaluator/CASES-ANALYSIS-CHOICE.md | `4de7612e44af33f8a65c3eb2cd5fef01b9b60187d41920fdb262939038479c7c` |
 
 ### B16 · reviewed source, reader and comparison bindings
 
@@ -2670,9 +2672,9 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Applied key | reviews/2026-11-28-CLAUDE-A-B14-RULES-R2-APPLIED/EXPECTED.md | `2be58cd12b099733766ff804496100632365989aa70e12b2c8bb056d1f60ef2a` |
 | Delegated pre-entry convention | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b14-preentry-subject-and-locus.json | `a1acbb487cea765a8395bdb526d32db8502c48d48d26eb23fd921e6605c4e093` |
 | Owner U2 and reference report | reviews/_relay/inputs/owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json | `77d05935ad19970fb925548f5b47794dcf3fcea67b8d59139afa1991e6d4914f` |
-| B14 MATCH.md | repo/docs/spec/evaluator/MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` |
-| B14 UNMATCHED.md | repo/docs/spec/evaluator/UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` |
-| B14 CASES-MATCH.md | repo/docs/spec/evaluator/CASES-MATCH.md | `cf36b4bf32359420e58c9a38197fc252118433dbdbaed7827ae9480f662ed029` |
+| B14 MATCH.md | repo/docs/spec/evaluator/MATCH.md | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` |
+| B14 UNMATCHED.md | repo/docs/spec/evaluator/UNMATCHED.md | `62c523c86a8d56bb3fc9d50ea71f84798f2a2c3ae717f578b3c657d4203a886a` |
+| B14 CASES-MATCH.md | repo/docs/spec/evaluator/CASES-MATCH.md | `8e98301e796cf937d44cdd3f5dd89b3a4a715287135b0e4e3bdbe70f8c9a5391` |
 
 ### B11 · reviewed source, reader and comparison bindings
 
@@ -2690,9 +2692,9 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Scoped starts | reviews/_relay/inputs/b11-reader-r1/reader/STARTS.md | `6adb801e28ca0625ac9dc485491a34841b18552caf6df1f18e73cb7870af1876` |
 | Applied key | reviews/2026-11-28-CLAUDE-A-B11-RULES-R2-APPLIED/EXPECTED.md | `69348f556f51485e3c072c92ab6d775243a79a20b8994e689b2f5be4cec45245` |
 | Delegated G1 and L1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b11-get-length-prices.json | `534b226a0736a561fbaeda650b95a3b97b2cb3ce32103d56f7750350d6917d6a` |
-| Current GET.md | repo/docs/spec/evaluator/GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` |
+| Current GET.md | repo/docs/spec/evaluator/GET.md | `e094f3ac4d444087d3ece65a6aba8f63082fb040a732360b3b45109fe018bb35` |
 | Current LENGTH.md | repo/docs/spec/evaluator/LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` |
-| B11 CASES-GET-LENGTH.md | repo/docs/spec/evaluator/CASES-GET-LENGTH.md | `48a38f7ed01a99ded7c91aa79b88f44e83cb0bbbc94f14c029a43effd2d72af1` |
+| B11 CASES-GET-LENGTH.md | repo/docs/spec/evaluator/CASES-GET-LENGTH.md | `2c8b74331666139a5f2d519998d4bff5d9e799ef49024a44b916f01da10e150e` |
 
 ### B13 · reviewed source, reader and comparison bindings
 
@@ -2709,8 +2711,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | One-cell change record | reviews/2026-11-28-CLAUDE-A-B13-RULES-R3-APPLIED/APPLIED.md | `4adc4e4f345718a73819fd7eb776b1501bfd58f82fb342e20bc779d9ae7d1d93` |
 | Delegated sample | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b13-sampling-instant.json | `efbf1d9d9e398397e6c4a8c33e769f86ee950e3959f1d16b74de3e11f054343d` |
 | B13 CERTIFICATE.md | repo/docs/spec/evaluator/CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
-| B13 FUELED-RUN.md | repo/docs/spec/evaluator/FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
-| B13 CASES-CERTIFICATE-RUN.md | repo/docs/spec/evaluator/CASES-CERTIFICATE-RUN.md | `80e8a80ff616cb9f23950129fb630b909a76d7c10bf2eacf36058f1014171254` |
+| B13 FUELED-RUN.md | repo/docs/spec/evaluator/FUELED-RUN.md | `a83565dbeb0b8ea5db1b311816a144d65709e1a23b7f2420dafa3f4db59f047f` |
+| B13 CASES-CERTIFICATE-RUN.md | repo/docs/spec/evaluator/CASES-CERTIFICATE-RUN.md | `c73d41295dfcd07e18abe6c9cb9da0676d8e44c0f2653b1fa3c4b0b596f84048` |
 
 ### B15 · reviewed source, reader and comparison bindings
 
@@ -2729,8 +2731,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Owner D324, U2 and reference report | reviews/_relay/inputs/owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json | `77d05935ad19970fb925548f5b47794dcf3fcea67b8d59139afa1991e6d4914f` |
 | B15 GUARDS.md | repo/docs/spec/evaluator/GUARDS.md | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` |
 | B15 MEMBERSHIP.md | repo/docs/spec/evaluator/MEMBERSHIP.md | `304dc9b5b07195eb20202d20f38dc81e056b50cc04ed10526b64d314d8afb580` |
-| B15 RESULT.md | repo/docs/spec/evaluator/RESULT.md | `8e5035916e249b0bb0bcc367592c3d1b25266640c50ab31063bab2fee00bde92` |
-| B15 CASES-GUARDS.md | repo/docs/spec/evaluator/CASES-GUARDS.md | `f25289fb1d891ac6b412af6c3992169cdf754415fd7f1c81233a6b1a22842ce8` |
+| B15 RESULT.md | repo/docs/spec/evaluator/RESULT.md | `a6f6185ee9d93db47004fa72c4aa4d6199200dae71f759a8b0195e86450ce605` |
+| B15 CASES-GUARDS.md | repo/docs/spec/evaluator/CASES-GUARDS.md | `86ac684b45cf5d301abd8b86abb4838346120e7be41b0f44bc3bedd2109ac3de` |
 
 ### B7 · reviewed source, reader and comparison bindings
 
@@ -2755,7 +2757,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Scoped C1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b7-c1-loop-control-auxiliary.json | `f7f311e0e0af7106f11db2e821973d8a0ac28243510cc2d826e80ff68d42e4cf` |
 | B7 LOOP.md | repo/docs/spec/evaluator/LOOP.md | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` |
 | B7 TURN.md | repo/docs/spec/evaluator/TURN.md | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` |
-| B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `b7f864d233fbd3ac3ebd8203bd8788dc709228e260846e88e5800d0e5bf52cc4` |
+| B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `755f2e4771d27fcde96ca8e810e08d4bfaa2b7666d842637b148a47a1da8df61` |
 
 ### B5 · Reviewed source, decisions and paper evidence
 
@@ -2778,8 +2780,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B5 HIT.md | repo/docs/spec/evaluator/HIT.md | `755584e1b1cfa0b6b45c2a734e1c5e85aa863954c86401bb9acee72364480ae7` |
 | B5 MISS.md | repo/docs/spec/evaluator/MISS.md | `c2e4b8933068b0c3dcd786e04fff500fc875d8071c1659660a96906c3e9e1d8d` |
 | B5 COMPLETION.md | repo/docs/spec/evaluator/COMPLETION.md | `a3102bb0153ca14afd6d422965800da300777ee544eaf4a61744362be9f8eee3` |
-| B5 MEMO-CONTRACT.md | repo/docs/spec/evaluator/MEMO-CONTRACT.md | `64f0d29b823ee548d5d96b36253a83937762c0c99fb959bb49326841d3624cec` |
-| B5 CASES-MEMO.md | repo/docs/spec/evaluator/CASES-MEMO.md | `c93d9b250341f545c739dacbc26bf01bc40bb3c4a7764ae401524885c1fd5603` |
+| B5 MEMO-CONTRACT.md | repo/docs/spec/evaluator/MEMO-CONTRACT.md | `40c6d1dcf5abccce1814d33e23a09773dde88be5c2832ea0407953ba2e40f25c` |
+| B5 CASES-MEMO.md | repo/docs/spec/evaluator/CASES-MEMO.md | `2430d7b9ef2825270440817c7a87eb7eced6d455f4a7b316da2a6e95e9c30733` |
 
 ### B8 · Reviewed source, decisions and paper evidence
 
@@ -2804,12 +2806,12 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
 | Current specification README.md | repo/docs/spec/README.md | `050deec8c5c555c4a247b2fbedd16148accc80d6c826b805c9a276d96e06265a` |
-| B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `d16535b65c9c2574c46c9b4f18a47e5adf76676e8751275910d56f1c50bbc1f0` |
+| B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
 | B8 WRONG-KIND-B8.md | repo/docs/spec/evaluator/WRONG-KIND-B8.md | `e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8` |
-| B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `3aaf2382d62d0fb1552d368d6fe109337efdac0d00ca6f612b56a233db6154a3` |
-| B8 CASES-DIVMOD-COMPARE.md | repo/docs/spec/evaluator/CASES-DIVMOD-COMPARE.md | `f9f88bd4029cc929c02a93e8ae1f212d16f869c13395bf15ac5db440024a8aa5` |
+| B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `f9da8be6c10b68d48f0dc61cfb71e78a567ad5d3c0127d54b071667ec39692a7` |
+| B8 CASES-DIVMOD-COMPARE.md | repo/docs/spec/evaluator/CASES-DIVMOD-COMPARE.md | `d991d7712ccfcfe939db8be1fea07630eeb999227c65bf42cdae0ae96f0647ce` |
 
 <a id="b12-bindings"></a>
 
@@ -2830,10 +2832,10 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Independent recheck seal | reviews/2026-11-29-CODEX-Z-B12-RECHECK-AND-READER/OUTPUT_BINDINGS.json | `72a18980d5d5861de51bdb0b3e3126fa9179c75746b3b6a23b953800d5c8b08c` |
 | Row 04 reader clearance seal | reviews/2026-11-29-CODEX-C-B12-READER-CLEARANCE/OUTPUT_BINDINGS.json | `1aef2caddacf84a942b169ac4d57d8fb0d0d479dd28f03080e9012b4743b8c2b` |
 | Row 07 comparison seal | reviews/2026-11-29-CODEX-B-B12-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `f6b5e8270608d4c1576e39d740c5391d8970e9e875e40544669f2a4a01de210c` |
-| B12 BYTE-GET.md | repo/docs/spec/evaluator/BYTE-GET.md | `f0385f18fdb8b90560f0962f844c723144b515ef58c641bb362dc36a6b35939c` |
+| B12 BYTE-GET.md | repo/docs/spec/evaluator/BYTE-GET.md | `a42fed126d70f5c27b0ab2691a3cc7c725e534e5c5e76c8342de07a5f10c6620` |
 | B12 BYTE-LENGTH.md | repo/docs/spec/evaluator/BYTE-LENGTH.md | `abbdd86f4a0c26174a2cff388d4503f4d13404540ed8c8645a45050762f627f9` |
 | B12 CONCAT.md | repo/docs/spec/evaluator/CONCAT.md | `accaf148358d00739b3af27154eeea392f05e7491baead51612de20e6a26948a` |
-| B12 CASES-BYTES.md | repo/docs/spec/evaluator/CASES-BYTES.md | `44941872d24009764e765449928389e8d90d699aeb2c2407d74880404a03450d` |
+| B12 CASES-BYTES.md | repo/docs/spec/evaluator/CASES-BYTES.md | `b558da856f670676e68d087e74ac63b2d41a5aec5611a3c083418f43657fc90a` |
 | B12 DISPATCH.md | repo/docs/spec/evaluator/DISPATCH.md | `3220462d82a0c5d1d1516e8b6f1e075344c424e82061c63edfa5468b24ec68ca` |
 
 <a id="b17-bindings"></a>
@@ -2857,5 +2859,19 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 comparison seal | reviews/2026-11-29-CODEX-D-B17-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `0620b51b29c5577eff340c9c69cf74a329681c6e2f6b300a91c69a5e36c472d9` |
 | Row 07 R4 confirmation seal | reviews/2026-11-29-CODEX-D-B17-ROW07-CONFIRM/OUTPUT_BINDINGS.json | `bea7950b094fe288caebb19781dc72e184cfb178fd3ceab57beb64e89a554f12` |
 | B17 USE-ONCE.md | repo/docs/spec/evaluator/USE-ONCE.md | `ba66ec0a75d318e958e49b8646ec73924990fb595d2d2d07b3b805e0d9f176e4` |
-| B17 OWNERSHIP.md | repo/docs/spec/evaluator/OWNERSHIP.md | `45e4c6f50c48c579e2d63c79e300afffb91400572d4e9500e12c9d031f8be842` |
-| B17 CASES-USE-ONCE.md | repo/docs/spec/evaluator/CASES-USE-ONCE.md | `81c2f51989ec230e6243d5a2568c74f74f2e85388ed98ec82321f21320b41db6` |
+| B17 OWNERSHIP.md | repo/docs/spec/evaluator/OWNERSHIP.md | `87d3314b15a263b123e615367af5143d01e5d1f8a8a3394a213c0cc1b8ee0578` |
+| B17 CASES-USE-ONCE.md | repo/docs/spec/evaluator/CASES-USE-ONCE.md | `a2c311d615274bdaa0aad6a71e2ff73f505728f5d89d1c4b1f50504256f3af40` |
+
+<a id="f3-sampling-decision"></a>
+
+## F3 · linked-exact owner decisions
+
+**SOURCE · Resolved at rule scope.** The owner adopted A with B’s composition rule, item 1 for a B8 return without the selected Commit and item 3 for a host interruption of the selected attempt before Commit. A subsequent decision adopted item 2, admission refusal for a per-step selection of a structural site. See [linked-exact sampling](LINKED-EXACT.md). Preserve the corresponding purchases and private record duties. Existing trial, unavailable-profile and unissued records keep their source bounds. Actual-build verification of the sampler and wider compositions remains open.
+
+| Evidence | Bound file | SHA-256 |
+|---|---|---|
+| F3 A plus composition and items 1 and 3 | reviews/_relay/inputs/owner-record-2026-11-29-f3-and-b18a-leans.json | `52e1ffeb56e22b93f09fede96e2558cbb6b6ad9d2efd22fbae733f8c08953434` |
+| F3 raw owner reply for A plus composition and items 1 and 3 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-and-b18a-leans.jsonl | `c3dbedf494b5833a8d0e5ae42c54e318810534d27f48f1f347471b4ee99a7b01` |
+| F3 item 2 per-step admission refusal | reviews/_relay/inputs/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.json | `256052d1b8fd49401e98e10ed168410352d22bdc5305890ea68b6067580514ee` |
+| F3 raw owner reply for item 2 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.jsonl | `6a491c5bb4717494cd8253f88b390dc1ca327ba1c1e2cfb675bc263150c885f1` |
+| LINKED-EXACT sampler | repo/docs/spec/evaluator/LINKED-EXACT.md | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` |

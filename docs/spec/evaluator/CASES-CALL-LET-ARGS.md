@@ -13,7 +13,7 @@ At the start both committed debit and outstanding hold are (0,0). The committed 
 The selected event is d1.n0, visit 1, for every start. Use its written site in the resolved program. Visits at a site are numbered from one over the run. The selected local, if reached, is in tail position, so returning its value entails no further scheduled event.
 
 - Ordinary projects the returned natural in the result slot or the visible primary allowance axis in the stop slot. It also projects public actions and later-readable state, both empty at this export. A stop carries its axis even when an enclosing call or expression propagates it.
-- Linked-exact projects ordinary plus the selected event’s paired debit and the available pair after its commit or after run-stop cleanup. For an admitted run with a refused or unreached selection, the selected debit is (0,0). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
+- Linked-exact projects ordinary plus the selected event’s paired debit and the available pair under [linked-exact sampling](LINKED-EXACT.md). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
 
 The [B3 call rule](CALL.md#fragments-and-projections-for-this-trial) gives the private evidence and settlement used by these inputs.
 

@@ -41,7 +41,7 @@ Each row offers references in order. Its map supplies every handle-to-pool corre
 
 The selected occurrence is definition, site and one-based visit in the run. The entry site is written entry. Ordinary observes a returned natural in the result slot or the visible primary allowance axis in the stop slot, together with public actions and later-readable state. The latter two are empty at this export.
 
-Linked-exact adds the selected debit and available pair as specified by the [observer rules](MEMO-CONTRACT.md#observers). A refused or unreached selection in an admitted judgment has selected debit (0,0). A pre-entry refusal has no event projection under either observer.
+Linked-exact adds the selected debit and available pair under [linked-exact sampling](LINKED-EXACT.md), with the [scoped memo observers](MEMO-CONTRACT.md#observers) and paper judgment premises. A pre-entry refusal has no event projection under either observer.
 
 ## Resolved programs
 

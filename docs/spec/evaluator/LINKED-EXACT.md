@@ -1,0 +1,9 @@
+# Linked-exact sampling
+
+**SOURCE · F3, adopted.** A per-step linked-exact purchase binds one account and an event selection at that boundary. The selection identifies the resolved occurrence and its numbered visit, with any other identity fields the purchase requires. A structural site has no event of its own under the descriptor. Refuse a per-step offer selecting such a site at admission, before any event projection. A valid selected event can be refused during execution or can be unreached.
+
+- When the selected event commits, buy its committed debit and the selected account’s available pair immediately after that Commit. A later return, failure, fuel cut or resource stop leaves that sample in place.
+- In an admitted run that ends without the selected Commit, buy a selected debit of (0,0) and the same account’s final available pair after applicable cleanup. This covers returns, failures, allowance cuts and a host stop that interrupts the selected attempt before Commit. An observer’s zero debit does not supply a private attempt, quote, debit or event record that the run did not reach.
+- A pre-entry report supplies no event projection. A held offer or an unpriced frontier keeps its scoped disposition and supplies no final event projection.
+
+**Composition.** Before accepting offers under an advertised opt-in, an importing boundary binds its purchase identity, named account, event selection, sampler and exact purchased fields. Resolve each advertised opt-in at the importing boundary, including when it cites an inherited sampler. An unresolved opt-in cannot start a run under that option. Preserve each existing purchase identity and its scoped additional fields, including Add’s interruption supplement and Sub’s pre-attempt pair and refusal fields. An ordinary-only boundary need not advertise an exact purchase. Scope, admission, prices and private-record duties follow the corresponding descriptor.

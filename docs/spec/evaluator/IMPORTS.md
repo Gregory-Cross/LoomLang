@@ -1,6 +1,6 @@
 # Evaluator import register
 
-**SOURCE.** The operations below use DESIGN and the trial rules identified for each operation. A start fixes the admitted state, balances and preceding prefix. An observer projects an execution to the fields a caller purchases. Inclusion means that every actual projected record belongs to the reference records at the same indices. The following two passages from FORMAL R7.1 §3.10 are the only imports. L1180 marks the crossing proposed; L1188 and L2413 leave O18 open.
+**SOURCE.** The operations below use DESIGN and the trial rules identified for each operation. A start fixes the admitted state, balances and preceding prefix. An observer projects an execution to the fields a caller purchases. Read the per-step pair under [linked-exact sampling](LINKED-EXACT.md). Inclusion means that every actual projected record belongs to the reference records at the same indices. The following two passages from FORMAL R7.1 §3.10 are the only imports. L1180 marks the crossing proposed; L1188 and L2413 leave O18 open.
 
 Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457ba06a90cfea999b7535bf9ae063cd131bd18c2fa8870a` supplies the design basis for the B1 and B2 trials and the refreshed Add account wording. B2 proposes P-Top for this trial. The historical Add model receipts and Sub paper derivations bind DESIGN SHA-256 `e3536eba6a89fbd8296b1272212d043616e4fa567dbb18bec08dfb4081be9049`. The wording refresh supplies no new execution of those cases. FORMAL R7.1 SHA-256 `e35a4dcba94535868ff3d0a3d6176dc34b748a1cb8cf65efd73502cc1544bf0a`, package seal SHA-256 `c4a0d1b879eb5577a62fb0549a97090ec7dad6c34b355fbcd6736ab60742f281`.
 
@@ -106,7 +106,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | Constructor admission · D2004 (refusals proposed) | PROPOSED pre-run rule, owned by [CASE.md](CASE.md). An undeclared choice or a case number not below its count refuses the program before entry. | No step of E and no projection. A pre-run report cannot stand in for an emitted event record. |
 | Absent argument form · D1927, D1958 | PROPOSED pre-run rule on [CASE.md](CASE.md): a tuple field or case payload that is a case other than the built-in none has no contribution, so admission rejects the profile for that operation, classified statically only for these frozen programs and their call contexts. | The pre-entry report is outside E and supplies no reached-event witness. The general contribution stays open, an owner matter. |
 
-**PROPOSED · Imports.** The installed [Entry](ENTRY.md), [Literal](LITERAL.md) and [Local](LOCAL.md) pages supply the reached leaf events. For the composition table use the installed [Call](CALL.md) transition and its paid argument witness at Quote and the installed [Let](LET.md) structural transition. CALL.md SHA-256 `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` and LET.md SHA-256 `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` bind these imports. The B4 trial applies them to its value domain and uses its own schedule, selection and observers. A change to either imported page reopens the affected composition evidence. The tuple and case-input pages give the B4 composition clauses for blind derivation. The checked R4 reader views supply any B3 companion text for that packet.
+**PROPOSED · Imports.** The installed [Entry](ENTRY.md), [Literal](LITERAL.md) and [Local](LOCAL.md) pages supply the reached leaf events. For the composition table use the installed [Call](CALL.md) transition and its paid argument witness at Quote and the installed [Let](LET.md) structural transition. CALL.md SHA-256 `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` and LET.md SHA-256 `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` bind these imports. The B4 trial applies them to its value domain and uses its own schedule, selection and observers. A change to either imported page reopens the affected composition evidence. The tuple and case-input pages give the B4 composition clauses for blind derivation. The checked R4 reader views supply any B3 companion text for that packet.
 
 **SOURCE · Evidence status.** Row 07 compares the fixed R4 trials. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Actual backing access, wider argument contributions, simultaneous pre-entry fault order and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b04-row08)
 
@@ -126,10 +126,10 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 
 **SOURCE · Trial domain.** Claude A chose program-only descriptor admission under the owner's delegation. This revisable B6 choice includes built-ins and refuses an offered descriptor outside the program's domain before entry. Independent admission was the rejected alternative for this trial. The [decision record in B21](B21-COVERAGE-REGISTER.md#b06-g05-decision) gives its scope and separating pair.
@@ -146,7 +146,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` |
 
 **SOURCE · Evidence status.** Row 07 compares the paper judgments and supplied evidence on both tracks. Row 08 is **PARTIAL** for the named outside admission capture with independent comparison and decoding, including its listed premise variants. Live checks and guard execution, k_lit, testEven, production literal mapping, complete multiplicity, manifest authentication and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b16-row08)
 
@@ -160,12 +160,12 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 
 **SOURCE · Evidence status.** Row 07 compares the fixed paper starts. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Waiting contexts, wider guarded and use-once composition, simultaneous fault order, wire layout, backing and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b14-row08)
@@ -180,11 +180,11 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| WRONG-KIND.md | `9b6e653b8083368f89d6780aa5a569e608233d53f98281bc20affa5fca21ff0a` |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 | BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 
@@ -194,7 +194,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 **SOURCE / PROPOSED.** The certificate is a judgment on the selected definition and its ordered, resolved program. It uses the untagged syntactic equation and a proposed one-pass procedure. Its conclusion concerns only the body of the checked action. The separate `b13-pair` fueled evaluation uses E and actual-to-reference OC2 inclusion on fixed starts and purchases. It takes no certificate premise. The candidate (1,0) B2 reads and entry compose with ordered B3 calls and the scoped ordinary unary price. The trial's obtained-natural subtraction uses the installed formula in a proposed `b13-pair` instance. The earlier `sub-pair` outside result has its own capture and gives no composed execution evidence. [Certificate](CERTIFICATE.md) · [Fueled run and candidate subtraction row](FUELED-RUN.md) · [Fixed inputs and scoped events](CASES-CERTIFICATE-RUN.md)
 
-**SOURCE · Trial decision.** Claude A selected linked-exact sampling under the owner's delegation. Use the available pair after the selected Commit, including a later stop. If the selection committed nothing and the run stops, use zero selected debit and sample after cleanup. The owner chose the trial end sample for B7 and B13. A return with the selection unreached uses zero selected debit and the final settled pair under Observers in `MEMO-CONTRACT.md`. [Observer rules](CASES-CERTIFICATE-RUN.md#observers)
+**SOURCE · Trial decision.** Claude A set the earlier B13 sampler under the owner’s delegation. The owner later chose the end-sample branch for B7 and B13 on a return with the selection unreached. The scoped B13 purchase uses [linked-exact sampling](LINKED-EXACT.md). [Observer fields](CASES-CERTIFICATE-RUN.md#observers)
 
 **PROPOSED · Open loop prices.** Reading A retains the reached prefix and any earlier sample at the unpriced turn and reasons conditionally on a fixed completion. Reading B requires a row for every written operation and refuses before entry on that added premise. The validator scope, the completion-dependent turn's exact prices and fragments, and the candidate numerical tariff retain their open or proposed standing. B13 supplies no literal-check mechanism. The admission envelope and the separate outcome of a reached result check retain their B16 and B15 scopes. [Open terms and outside evidence](B21-COVERAGE-REGISTER.md#b13-row08)
 
@@ -202,13 +202,13 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` |
+| SUB.md | `928c85d80c7ae9e46df48a2e2ccb0eb5661faced3f79afd085ecb6f8763ec0f0` |
 
 **SOURCE · Evidence status.** Row 07 compares the certificate and run judgments at their paper scope. Row 08 is **PARTIAL** for the named R1 outside capture with independent comparison and decoding. The earlier capture’s STOP remains in the register. The two conditional readings retain their standing. Turn completion, the candidate tariff, wider validation, execution evidence for the trial end sample, literal checking and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b13-row08)
 
@@ -224,14 +224,14 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` |
-| UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` |
+| MATCH.md | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` |
+| UNMATCHED.md | `62c523c86a8d56bb3fc9d50ea71f84798f2a2c3ae717f578b3c657d4203a886a` |
 | ADMISSION.md | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` |
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` |
 
@@ -249,15 +249,15 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 |
 |---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
-| ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` |
-| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` |
+| ADD.md | `f1caaf8afb8e50858e33e9dc5077e15e83c500a24493d0843ef6d059a42bff82` |
+| WRONG-KIND.md | `9b6e653b8083368f89d6780aa5a569e608233d53f98281bc20affa5fca21ff0a` |
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
-| FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
+| FUELED-RUN.md | `a83565dbeb0b8ea5db1b311816a144d65709e1a23b7f2420dafa3f4db59f047f` |
 
 **SOURCE / PROPOSED · Comparison.** E is the proposed operation-specific instance. OC2 requires actual-to-reference inclusion at the same admitted start, effective grant, schedule, selected site and visit and observer. Private origins, reached phases and actual accesses require separate evidence.
 
@@ -269,17 +269,17 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 | Scoped application |
 |---|---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Admitted unary entry, explicit zero, candidate (1,0) and its source record. |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Paid selection of an admitted pooled reference. |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Paid selection by resolved binder, in the parameter or lexical environment. |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Ordered arguments and adopted one-work positive-arity transfer. The B5 joint earlier-paid assignment also covers reached hit quotes. |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Decided lexical sequencing and the trial’s empty structural fragment list. |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered obtained argument positions and propagation of the original cut. |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Candidate positional construction charge, known header demand and canonical identity at paid formation. |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Admitted unary entry, explicit zero, candidate (1,0) and its source record. |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Paid selection of an admitted pooled reference. |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Paid selection by resolved binder, in the parameter or lexical environment. |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Ordered arguments and adopted one-work positive-arity transfer. The B5 joint earlier-paid assignment also covers reached hit quotes. |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Decided lexical sequencing and the trial’s empty structural fragment list. |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | Ordered obtained argument positions and propagation of the original cut. |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Candidate positional construction charge, known header demand and canonical identity at paid formation. |
 
 **SOURCE / PROPOSED · Imported judgments.** E uses the readable trial composition with resolved target and argument identity, per-activation reservation and a single serial root. OC2 uses actual-to-reference inclusion at the same admissible start, grant and observer. Origin, ownership, phases and absent or altered evidence are checked separately from the public fields. The proof of joint prepayment is scoped to written body trees with reevaluation at each position. Sharing an argument graph needs separate optimizer evidence.
 
-**SOURCE · Decisions and standing.** The owner chose the revisable one-work, zero-construction hit with canonical argument identity fixed at admission or paid formation, one reservation per paid miss, atomic whole-body publication covered by the paid miss, joint prepayment, reuse off and the end sample. Candidate leaf and tuple prices and concrete lookup and reservation backing retain their stated scopes. The successful return with unreached selection takes zero selected debit and the final settled pair. Pending same-key re-entry takes ordinary transfer and preserves the original cause and site of any reached cut. Its cycle tag lives in the untrusted run diagnostic record. [Decision bindings](B21-COVERAGE-REGISTER.md#b05-decisions)
+**SOURCE · Decisions and standing.** The owner chose the revisable one-work, zero-construction hit with canonical argument identity fixed at admission or paid formation, one reservation per paid miss, atomic whole-body publication covered by the paid miss, joint prepayment, reuse off and the end sample. Candidate leaf and tuple prices and concrete lookup and reservation backing retain their stated scopes. The scoped memo purchase uses [linked-exact sampling](LINKED-EXACT.md), which includes the earlier B5 return choice. Pending same-key re-entry takes ordinary transfer and preserves the original cause and site of any reached cut. Its cycle tag lives in the untrusted run diagnostic record. [Decision bindings](B21-COVERAGE-REGISTER.md#b05-decisions)
 
 **SOURCE · J and E.** The 10 supplied nonempty-map starts are J only. The fresh descriptor has no memo-state field. If a caller attempts execution by offering it, the configuration refusal is an untrusted input diagnostic before a descriptor is formed. It supplies no execution witness or projection. Cross-run memo is for reconsideration at Batch 18.
 
@@ -289,7 +289,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 **SOURCE · Scope.** The reviewed source and reader edition support the [positive divisor](DIVMOD.md), [zero divisor](DIVMOD-ZERO.md), [natural comparison](COMPARE.md) and [wrong-kind](WRONG-KIND-B8.md) rows. The [record contract](B8-RECORDS.md) states the reached rules locally, with T0 the local name for b8-pair. The [fixed inputs](CASES-DIVMOD-COMPARE.md) preserve program, offers, grant, selected occurrence, schedule and observer. The tentative tariff and account retain their stated standing.
 
-**SOURCE / PROPOSED · Decisions.** The owner's trial uses M by bounded equality of the admitted divisor identity with the descriptor-fixed canonical zero when width is one. Width at least two establishes positivity. Za sets the zero-divisor quote to (a+b+4,3), including the widths, tuple reservation and assembly unit. Ds uses the short arm for a<b and funds the sizing pass for a≥b. V uses exact or sound enclosed shortfall evidence under the named check. Cw sets the width-dispatched work schedule. O2 forms the two-cell order case over the admitted empty tuple. WK selects admitted none when its non-natural domain applies. The frozen observer samples the selected Commit when present and samples after stop cleanup for an admitted stop without it. A return without selected Commit has an unspecified sample under this trial. [Decision bindings](B21-COVERAGE-REGISTER.md#b08-decisions)
+**SOURCE / PROPOSED · Decisions.** The owner's trial uses M by bounded equality of the admitted divisor identity with the descriptor-fixed canonical zero when width is one. Width at least two establishes positivity. Za sets the zero-divisor quote to (a+b+4,3), including the widths, tuple reservation and assembly unit. Ds uses the short arm for a<b and funds the sizing pass for a≥b. V uses exact or sound enclosed shortfall evidence under the named check. Cw sets the width-dispatched work schedule. O2 forms the two-cell order case over the admitted empty tuple. WK selects admitted none when its non-natural domain applies. The trial’s exact purchase uses [linked-exact sampling](LINKED-EXACT.md), including the final-pair branch for a return without selected Commit. [Decision bindings](B21-COVERAGE-REGISTER.md#b08-decisions)
 
 | Edge and governing loci | Trial E and evidence obligation |
 |---|---|
@@ -304,20 +304,20 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 | Use in the trial |
 |---|---|---|
-| ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` | Scheduled size and emission passes |
-| SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` | Work refusal and clipped symbolic deficit |
-| MUL.md | `d63b6dbca474c66ef26eecee0d4793fad84f61abb213a6e5d9713d27b24e6310` | Width bounds and multiplication account |
-| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` | Declared wrong-kind operation scope |
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Implicit entry |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Pooled literal |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Resolved local read |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Sequence precedent for obtained arguments |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Lexical let |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered operands |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Ordered tuple construction |
+| ADD.md | `f1caaf8afb8e50858e33e9dc5077e15e83c500a24493d0843ef6d059a42bff82` | Scheduled size and emission passes |
+| SUB.md | `928c85d80c7ae9e46df48a2e2ccb0eb5661faced3f79afd085ecb6f8763ec0f0` | Work refusal and clipped symbolic deficit |
+| MUL.md | `3b74a33bc2b07a0ec76eac3b649e90ca8415d43f849220bd3d571df41a2b54f7` | Width bounds and multiplication account |
+| WRONG-KIND.md | `9b6e653b8083368f89d6780aa5a569e608233d53f98281bc20affa5fca21ff0a` | Declared wrong-kind operation scope |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Implicit entry |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Pooled literal |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Resolved local read |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Sequence precedent for obtained arguments |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Lexical let |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | Ordered operands |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Ordered tuple construction |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Written case construction |
 | CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Choice identity and admission |
-| ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Resolved branch analysis |
+| ANALYSIS.md | `b533afb64ee3364779a58b24634d25bf4938e1022bf36c2d4a1ff5a520afef4f` | Resolved branch analysis |
 
 **SOURCE · Evidence.** Row 07 agrees at both observers on 51 starts and 102 offers at paper scope. Row 08 is **PARTIAL** on the same fixed outside capture, with G CLEAR and Q PASS. Additional copied reference controls have no genuine emitted traces. Native backing and capacity, project execution and B21 actual-build and whole-slice comparisons retain their separate prerequisites. [Evidence and controls](B21-COVERAGE-REGISTER.md#b08-row08)
 
@@ -337,13 +337,13 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 | Use in this descriptor |
 |---|---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Admit and bind the input reference. The bytes extension keeps (1,0). |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Select an already pooled literal reference. The bytes extension keeps (1,0). |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Select the resolved binder’s reference, including a bytes value, at (1,0). |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Bind the initializer’s obtained reference once and forward the body result. The scoped domain includes bytes values. |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Construct the header and ordered slots at the inherited price. A bytes field contributes one. |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Admit and bind the input reference. The bytes extension keeps (1,0). |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Select an already pooled literal reference. The bytes extension keeps (1,0). |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Select the resolved binder’s reference, including a bytes value, at (1,0). |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Bind the initializer’s obtained reference once and forward the body result. The scoped domain includes bytes values. |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Construct the header and ordered slots at the inherited price. A bytes field contributes one. |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Retain the inherited explicit constructor, including its payload domain. The bytes widening is for tuple fields. |
-| GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
+| GET.md | `e094f3ac4d444087d3ece65a6aba8f63082fb040a732360b3b45109fe018bb35` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 | LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 
 **SOURCE · Evidence.** Row 07 covers 98 fixed starts and 196 observer offers at paper scope. Row 08 is **PARTIAL** on the outside capture bound by G CLEAR and Q PASS. The fixed slice/hash offers carry pre-entry profile reports; their operation rows stay held. Additional executable funding controls, project execution, physical qualification and B21 actual-build comparison remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b12-row08)
@@ -360,18 +360,18 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 | Installed page | SHA-256 | B17 use |
 |---|---|---|
-| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Paid binding to the admitted reference. The scoped reference run also takes admitted case-valued inputs. |
-| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Paid selection of an already pooled literal. |
-| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Paid selection by resolved parameter, let, pattern or branch binder. |
-| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Earlier-paid argument witnesses, fresh activation at the call Commit and priced parameter staging. |
-| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Written evaluation order and propagation of the original terminal occurrence. |
-| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Structural binding and forwarding under the remaining pair. |
+| ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Paid binding to the admitted reference. The scoped reference run also takes admitted case-valued inputs. |
+| LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Paid selection of an already pooled literal. |
+| LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Paid selection by resolved parameter, let, pattern or branch binder. |
+| CALL.md | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Earlier-paid argument witnesses, fresh activation at the call Commit and priced parameter staging. |
+| ARGS.md | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | Written evaluation order and propagation of the original terminal occurrence. |
+| LET.md | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Structural binding and forwarding under the remaining pair. |
 | CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Enabled formation with PairCheck and committed header and payload slot. |
-| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | The shared equal-content and full logical construction rule applied by case formation. |
-| MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` | Ordered head probes, selected bindings, and separate use-once effects in the reference account. |
-| UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` | Retained ordered arguments and omission of use-once positions. The B17 holding rule keeps only unconsumed names in the held set. |
+| TUPLE.md | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | The shared equal-content and full logical construction rule applied by case formation. |
+| MATCH.md | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` | Ordered head probes, selected bindings, and separate use-once effects in the reference account. |
+| UNMATCHED.md | `62c523c86a8d56bb3fc9d50ea71f84798f2a2c3ae717f578b3c657d4203a886a` | Retained ordered arguments and omission of use-once positions. The B17 holding rule keeps only unconsumed names in the held set. |
 | CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Resolved choice identity and branch admission. |
-| ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Reading A for choice analysis. Selected analysis and its arm remain separate steps. |
+| ANALYSIS.md | `b533afb64ee3364779a58b24634d25bf4938e1022bf36c2d4a1ff5a520afef4f` | Reading A for choice analysis. Selected analysis and its arm remain separate steps. |
 | ADMISSION.md | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | Placement of binders at bound parameters. This trial supplies sorts and resolved applications as premises. |
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | The bound-argument admission premises used where a binder occurs in the static check. |
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |

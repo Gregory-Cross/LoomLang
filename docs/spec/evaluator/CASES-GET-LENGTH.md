@@ -13,7 +13,7 @@ At the start both committed debit and outstanding hold are (0,0). The committed 
 The selected event is d0.n0, visit 1, for every start. It is the entry definition's root, a get or a length. Visits at a site are numbered from one over the run. Returning the selected event's value entails no further scheduled event.
 
 - Ordinary projects the returned value in the result slot, written as its full content in value notation, or the visible primary allowance axis in the stop slot. A tuple is written ⟨…⟩ and a case name.j(payload); the built-in none is option.0(⟨⟩). Ordinary also projects public actions and later-readable state, both empty at this export. A stop carries its axis even when an enclosing expression propagates it.
-- Linked-exact projects ordinary plus the selected event's paired debit and the available pair after its commit or after run-stop cleanup. For an admitted run with a refused or unreached selection, the selected debit is (0,0). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
+- Linked-exact projects ordinary plus the selected event’s paired debit and the available pair under [linked-exact sampling](LINKED-EXACT.md). A pre-entry refusal has no event projection. Bind the private event record and the observation separately.
 
 A reached selected event records accesses at their actual phases and the source of any returned reference. Bind each access to the operand and phase where it occurred. The rules for recording accesses are in [GET.md](GET.md) and [LENGTH.md](LENGTH.md). These records belong to private evidence.
 

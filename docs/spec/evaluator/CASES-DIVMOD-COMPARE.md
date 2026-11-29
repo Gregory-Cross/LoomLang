@@ -15,7 +15,7 @@ The initial committed debit and outstanding hold are both (0,0). The committed p
 Select definition d0, site n0, visit 1. A visit counts reaches of the written site from one in its run.
 
 - Ordinary projects the returned value or the visible stop with its primary allowance axis or scheduled physical cause. The other slot is absent. Public actions and later-readable state are empty.
-- Linked-exact adds the selected debit and the available pair immediately after the selected Commit when present. On a stop before selected Commit it adds (0,0) and the pair after stop cleanup. A return without a selected Commit has an unspecified sample. A pre-entry report has no event projection under either observer.
+- Linked-exact adds the selected debit and available pair under [linked-exact sampling](LINKED-EXACT.md), including an admitted return without selected Commit. A pre-entry report has no event projection under either observer.
 
 The intervention column supplies any exogenous host stop. Its site, visit and stage condition the schedule. Stage after_full_hold means after the full paired reservation and before staging. Stage after_commit means immediately after publication. A dash supplies no intervention. Keep private record evidence separate from purchased fields.
 

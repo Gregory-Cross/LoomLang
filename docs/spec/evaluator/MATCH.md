@@ -35,7 +35,7 @@ Record the subject, occurrence, kind, definition, visit and activation. Record t
 
 For a reached call keep separate private matcher evidence. At refusal record that selection was unreached. At a match record the chosen rule, its substitution and the first failing position and discarded tentative bindings of each rejected earlier rule. At an inspected non-match record the failing definition and the obtained positions, with each inspected rule's failure. For a paid call, record the selection or inspected non-match after Commit. At a refused call quote, record that selection was unreached at the terminal WorkCheck. The ready vector and witness assignment belong to Quote. A pre-entry refusal has the subject, locus, cause and phase specified below. (L04, L12, L23)
 
-**SOURCE / PROPOSED · Projections.** Use the contracts in [Case inputs](CASES-MATCH.md). A failure is a public result. The selected event debit and available pair are purchased only by linked-exact. Rule selection, substitutions, sites of propagated stops and pre-entry reports stay in the private record. (L24, L25, L26, L27, L28, L29)
+**SOURCE / PROPOSED · Projections.** Use the contracts in [Case inputs](CASES-MATCH.md). A failure is a public result. Only linked-exact buys the selected event debit and available pair under [linked-exact sampling](LINKED-EXACT.md). Rule selection, substitutions, sites of propagated stops and pre-entry reports stay in the private record. (L24, L25, L26, L27, L28, L29)
 
 ## Admission of rule definitions
 
