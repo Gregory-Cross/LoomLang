@@ -20,6 +20,8 @@
 
 **Function values trial.** Batch 18A gives [bound-argument placement and certificates](evaluator/BOUND-ARGUMENTS.md), [formation, passage and application](evaluator/FUNCTION-APPLICATION.md) and [holdings and interruptions](evaluator/FUNCTION-HOLDINGS.md). The [fixed inputs and local clauses](evaluator/CASES-FUNCTION-VALUES.md) give the paper trial. [Evidence and open work](evaluator/B21-COVERAGE-REGISTER.md#b18a-row08)
 
+**Request, reply and resumption trial.** Batch 19 uses `evaluator/ASK.md`, `evaluator/REPLY.md`, `evaluator/RESUME.md` and the fixed inputs in `evaluator/CASES-ASK-REPLY.md`. The R3 paper comparison is scoped, with partial blind evidence for the installed meaning purchase. Row 08 remains OPEN / NOT RUN.
+
 **Inclusive span of one arrival.** `evaluator/SPAN.md` defines the reference reading at version R2 on the SP1 domain. It gives a phase tag and the committed pair in one arrival’s extent. The compiled purchase and export contract are separate open choices in the B21 reference-span section.
 
 | File | Source package and file | SHA-256 | Positive review |

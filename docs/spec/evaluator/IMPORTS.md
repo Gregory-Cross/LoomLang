@@ -29,6 +29,7 @@ Read each local label in its batch, using the cited clause table or rule page fo
 | B16 admission L labels | [Admission source passages](ADMISSION.md#governing-source-passages). |
 | B17 reference and ownership labels | [Local source label directory](CASES-USE-ONCE.md#source-labels). |
 | B18 store, meaning and artefact labels | `CASES-MANIFEST.md` carries the local source clauses used by the three B18 rule pages. See the scoped B18 import table below. |
+| B19 request, reply and resumption labels | The B19 clause directory below applies to the three B19 rules. |
 
 P1 in P6 lines 5–7 classifies each subject and edge by governing equation, trial price, candidate, absent row or scoped adopted rule. The [source editions](B21-COVERAGE-REGISTER.md#source-editions) bind P6. The [memo price and evidence clauses](MEMO-CONTRACT.md#domain-and-clauses) give a trial example and locate its untrusted-configuration boundary before executor entry. FORMAL leaves general adequacy O18 open. [The coverage register](B21-COVERAGE-REGISTER.md#how-to-read-the-register) defines J for judgment, E for execution and X for actual-build comparison. In the cumulative trials, Row 07 records the paper comparison and Row 08 records the status of the executable outside check and its controls. The earlier B9/B10 receipts use row 07 for outside trace comparison and row 08 for witness checking.
 
@@ -484,6 +485,78 @@ Line and column numbers are one-based, inclusive Unicode positions in the named 
 | `LINKED-EXACT.md` | 3–9 | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` | Selection admission, purchased post-Commit or end balances, and composition by named purchase. |
 
 **SOURCE / PROPOSED · Evidence.** Row 07 is the bound reference paper comparison. Row 08 needs the cumulative outside producer and independent comparison and decode on its bound capture. Use the B21 coverage register for the remaining terms, evidence requirements and Batch 19 revisits.
+
+## B19 · request, reply and resumption
+
+**SOURCE · Reading scope.** B19 uses `CASES-ASK-REPLY.md`, `ASK.md`, `REPLY.md` and `RESUME.md`. These are the prescribed reader files. The following locators bind inherited clauses without bringing earlier case pages into that set.
+
+**SOURCE · Owner standing.** The abstract rules retain the formed port binder. The verified B19 record adopts A1, B2, C1, D2, E1, F0, G0, H1, I1, J1, K1 and P1. The selected meaning purchase uses installed MANIFEST and STORE-IDENTITY. W, Borrow/Retain and CU are deferred comparisons.
+
+| Decision record | Owner timestamp | Raw-line SHA-256 |
+|---|---|---|
+| `owner-record-2026-11-29-b19-yes-contra-to-math3.json` | 2026-11-29T22:01:18.456Z | `876114d29b4c1cf7fda61282f13bb0b60f4c3bd61d8ab727a784bb7f71f5117b` |
+
+**SOURCE · Row 07 closure.** Codex C resolved the structural-site selection scope for the R3 paper comparison from the installed LINKED-EXACT, OWNERSHIP and DESIGN clauses. The refusal applies only to the linked-exact offer. Codex Y independently confirmed that scope. A shared admission defect still applies to each affected purchase. The 3 synthetic operand comparisons use the E0 empty-tuple body price as an explicit local premise. The CU2 repeated-acquisition counting unit remains open. The full manifest and uses derivation has partial blind support because those imported clauses were omitted from the comparison packets. The closure and its source are bound in the B19 register section.
+
+**SOURCE · DESIGN clauses.** `docs/design/DESIGN.md` SHA-256 `16dacfe7980c785156ef1b3b8907be04e3e29eb538a332255a3f29c3616b0825`. Local labels are scoped to B19. Line and column coordinates are one-based, inclusive Unicode positions. The S03 slices omit the schematic case and retain only the separately cited clauses and tag.
+
+| Local label | Exact line and columns |
+|---|---|
+| S01 | 140:18–274 |
+| S02 | 142:347–471 |
+| S03 | 211:148–603, 211:1013–1134, 211:1565–1576 |
+| S04 | 298:1–670 |
+| S05 | 299:1–211 |
+| S06 | 300:1–221 |
+| S07 | 1135:1–359 |
+| S08 | 1137:1–315 |
+| S09 | 1139:1–164 |
+| S10 | 1199:1–82 |
+| S11 | 1208:1–66 |
+| S12 | 1216:1–799 |
+| S13 | 1218:1–90 |
+| S14 | 1220:1–164 |
+| S15 | 1221:1–333 |
+| S16 | 1222:1–454 |
+| S17 | 1223:1–289 |
+| S18 | 1225:1–327 |
+| S19 | 1227:1–506 |
+| S20 | 1232:1–91 |
+| S21 | 1234:1–312 |
+| S22 | 1240:1–764 |
+| S23 | 1242:1–96, 1244:1–295, 1245:1–229, 1246:1–255 |
+| S24 | 1246:1–255 |
+| S25 | 1250:1–277 |
+| S26 | 1309:1–871 |
+| S27 | 1888:1–643 |
+| S28 | 1927:1–413 |
+| S32 | 1952:744–950, 1952:1479–1631 |
+| S33 | 1956:1–1620 |
+| S34 | 1976:1–1212 |
+| S35 | 1982:1–622 |
+| S36 | 2203:1–804 |
+| S37 | 2510:1–513 |
+| Boundary metering | 643:1–472 |
+
+**SOURCE · Installed receiving clauses.** The inherited rule slices carry their original standing. The E0 body price is scoped to the supplied-operand comparison.
+
+| Page | Exact line and columns | Bound SHA-256 | Inherited rule |
+|---|---|---|---|
+| `CALL.md` | 9:1–469, 11:1–1070, 17:1–684, 27:1–798 | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Written argument order, priced call Commit and earlier-paid witnesses. |
+| `LET.md` | 5:1–888, 7:1–426, 11:1–658, 13:1–794 | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Initializer, binding, pending caller body, forwarding and unreached structure. |
+| `OWNERSHIP.md` | 11:1–816, 15:1–424, 19:1–609, 33:1–265, 37:1–1198, 47:1–221, 49:1–273 | `87d3314b15a263b123e615367af5143d01e5d1f8a8a3394a213c0cc1b8ee0578` | Activation, holder, move, consuming, provisional N3 and separate Ordinary and Account. |
+| `LINKED-EXACT.md` | 3:1–473, 7:1–156, 9:1–664 | `ff83571b533738512c75ade829980ce524a8114a8585ab433a4c3cabac0934f8` | Adopted F3 per-purchase admission, event projection and composition. |
+| `TUPLE.md` | 11:1–1365, 15:1–378, 19:1–307 | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Obtained fields, price and check order. |
+| `CASE.md` | 23:1–225, 25:1–1278 | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Obtained payload and enabled formation phases. |
+| `ENTRY.md` | 7:1–233, 15:1–918, 16:1–123, 17:1–423, 18:1–508 | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Admitted input, priced entry and the associated grant boundary. |
+| `BOUND-ARGUMENTS.md` | 32:1–437 | `b7b6bdd564b999439f6e5c99547c95da26754f161288b950f6f1028f43900656` | C2-port and the declared bound parameter. |
+| `FUNCTION-APPLICATION.md` | 11:802–948, 17:1–388, 9:1–436, 19:1–969, 21:1–535, 25:1–387, 29:1–61, 31:1–294, 32:1–154, 33:1–708, 34:1–121, 35:1–190, 36:1–221, 44:1–568 | `46483aa32aedfd608269f9311d57d82381b83b3e61561b88a12472fe28add707` | F-C formation and ordinary application W-Env, K-0 and A-a. The exact E0 empty-tuple sentence supports only the named H02 body premise. |
+| `FUNCTION-HOLDINGS.md` | 9:1–463, 27:1–143, 28:1–185, 29:1–426, 30:1–145, 31:1–145, 37:1–728, 39:1–427, 47:1–48, 47:102–214, 47:333–435 | `6bc4077554ccfd7d18a137b44ab4bfbed8e7061bbc19d3915fe32ecea23ec755` | Inherited use-once ends, marker first reach and formation before the port request. |
+| `GUARDS.md` | 3:1–465, 9:1–297, 12:1–556, 17:1–635, 19:1–452, 10:1–323, 11:1–376, 11:440–572, 13:1–468 | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` | Tests run on the complete obtained vector before the written attempt, with their own scoped charge, payload and marker behavior. |
+| `MANIFEST.md` | 34:1–34, 35:1–251, 36:1–814, 37:1–398, 38:1–285, 39:1–343, 40:1–210, 41:1–616, 42:1–792, 44:1–366, 46:1–101, 47:1–286, 48:1–297, 49:1–304, 51:1–334, 53:1–195 | `eff0dc82e0b5fa1ccfd9c789dc7724e8c5ee5c5ba0340562ae3cb385e06f2007` | The scoped R-M2 to R-M4 manifest walk, uses and applicable first bound check. |
+| `STORE-IDENTITY.md` | 32:1–161, 33:1–112, 34:1–291, 35:1–168, 36:1–107, 37:1–345, 38:1–304 | `cbfd82a5c235c662845fc122e9aed0c27496d2d6af53a84b38946ad10976a5a7` | R-S2 logical record identity and supplied positions. |
+
+**SOURCE · Open work.** C1 fixes a finite attempt count per request. Its numeric allowance is an input and the frozen grid leaves it unbound. F0 defers resumption price and G0 defers the run end after unpaid preparation. Descriptor, frame and retry-capacity evidence belongs to the cumulative producer. The B19 register also carries the later comparisons and proposed controls.
 
 ## Inclusive span · SP1 reference version R2
 

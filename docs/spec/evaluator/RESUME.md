@@ -1,0 +1,41 @@
+# Resume: commitment of an accepted reply and the resumed continuation
+
+**Words.** The *asked state*, *saved continuation* E, *frame* and *request* are as in [ASK.md](ASK.md); an *attempt* and *accepted* are as in [REPLY.md](REPLY.md). *Preparation* is the work needed, after the check, to accept a reply and account for its values (S16). *Commitment* is the atomic step that transfers the reply's values exactly once and resumes E (S17). *Resumption* is the run's continuation from E with the reply's value bound to the continuation's variable. An *application* is the step that binds a function value's variables to ordered operands and runs its body in a fresh activation (FUNCTION-APPLICATION.md, Rule A). A *witness* of an operand position is an earlier paid event of that operand's evaluation. A *refused-quote ledger* is the private record, at a refused quote, of each position's attempted witness match and each deficit, kept without changing any later credit. A *scope exit* is the return of one activation to its caller. Labels: SOURCE, INFERENCE, PROPOSED.
+
+Use the abstract port and its formed, saved binder ([ASK.md](ASK.md)), and the addressed, checked offer ([REPLY.md](REPLY.md)). The resumption judgment is restricted to synthetic funded success.
+
+Local labels S followed by digits identify governing clauses.
+
+## Governing text
+
+**SOURCE.** "Preparation. After the check has passed, all preparation needed to accept $w$ and account for its values must succeed, and the charges required for that transition must be paid, before ownership changes. If a required charge cannot be paid before commitment, ownership has not passed: the values are still the host's and $H$ is as it was before the reply. What outcome the run then has is not chosen here; it waits on the charge protocol." (S16, proposed). "Commitment. $w$ is then admitted and ownership transferred exactly once, the values accounted for by the run before $E$ can use them." (S17, proposed). "One request takes one admitted reply (§8.9), so the caller resumes at most once; if no reply is committed, `h` stays held." (S03, proposed). "A function is use-once … when it is a continuation that holds use-once state (§3.12): in an environment, in a frame that waits with an argument already obtained, or in handler state." (S26, proposed: working rule). "Once a cut ends that evaluation its caller cannot resume the unpaid event repeatedly against the same grant." (S32, proposed). "Use: $r_c$ consumes each use-once value as $r_r$ does, value for value and activation for activation" (S21). Open: "request, reply-admission and resumption charges, their amounts and protocols, are unstated" (S19).
+
+**SOURCE · inherited.** Application quotes (1,0) at positive arity (W-Env), selects the saved environment at zero construction (K-0) and creates a fresh activation at Commit (A-a) (FUNCTION-APPLICATION.md). A failure or stop inside an applied body propagates and holds as FUNCTION-HOLDINGS.md *Ends* states.
+
+## Rule
+
+**Rule R1 · Empty done.** An accepted empty done supplies no external field. At funded Commit, bind the saved continuation’s single unit variable to ⟨⟩. The reference keeps the originally formed binder. This rule specifies no construction tariff or import mechanism for unit (S02, S19).
+
+**Rule R2 · Resumption.** Use Rule A on the saved binder and the one supplied unit position. At the request’s site and visit, distinguish the resumption from the earlier request event. On the funded premise, stage y ↦ ⟨⟩ over the saved environment and publish it atomically at Commit in the next fresh activation. Then evaluate the body there. A bare site-and-visit selection designates the request. A purchase selecting resumption specifies the resume discriminator.
+
+**Rule R3 · Funding boundary.** A successful synthetic preparation is a supplied premise. No numerical resumption price is specified. A subsequent balance can be expressed using the pair remaining at funded Commit. Account for the frame in B (S34). Neither the installed ordinary application tariff nor an entry in the value dictionary determines the missing resumption debit. Even a funded Commit does not establish that its remaining pair can pay for every subsequent body event.
+
+**Rule R4 · Unpaid preparation.** If the required charge cannot be paid, the accepted offer has not committed. Its values stay with the host and H is unchanged (S16). There is no new activation, binding or resumption debit. The disposition beyond that boundary, including any terminal outcome or retry protocol, is deferred.
+
+**Rule R5 · Commitment.** On funded preparation publish together the debit, unit binding, fresh activation, committed attempt and closing of the request. The reply transfers exactly once. Empty done brings no use-once name. The saved continuation itself has no name to consume. Restore E’s pending caller frames with their bindings and existing names. The request stays in the prefix. Handle later offers under [REPLY.md](REPLY.md) Y6.
+
+**Rule R6 · Once only.** At most one commitment per request. A second admissible offer is handled by [REPLY.md](REPLY.md) Y6. Checking alone never resumes (S14).
+
+**Rule R7 · After resumption.** The continuation body runs by the ordinary rules. Its return is the result of the port call in the activation that made the call, which then continues its own body; the frames return in order as ordinary calls return. A further port call makes the next request. A cut, failure or marker inside the resumed body keeps its own site, visit and activation and its usual end.
+
+**Rule R8 · Markers.** A before_attempt marker at the port call's site and visit fires at the request's first reach, not at the resumption. A marker at a later occurrence applies at that occurrence's first matching reach after resumption.
+
+## Comparisons with adoption deferred
+
+**PROPOSED · W Residual application work.** For synthetic supplied operand positions at an application: **Wa** (W-Env) quotes (1, 0) at positive arity; **Wb** (W-u) quotes (max(1, k − m), 0), with k the arity and m the positions covered by an unused earlier Commit debited in every active allowance. At a refused quote, both readings record a refused-quote ledger: each position's attempted witness and its result, k − m, the requested pair and the deficits. No debit, binding or activation arises. The work formulas coincide at unary arity. This comparison assigns no debit to reply preparation. Only a wider synthetic profile separates them, and it confers no permission for done to carry fields. For the synthetic supplied-operand profile H02 (paired descriptor E1), the body calculation assumes the empty-tuple row used in the E0 trial of FUNCTION-APPLICATION.md: Quote (1,1), check work before construction, retain both deficits on refusal, and debit only at Commit. This paper premise applies when the application has committed and the body reaches the empty tuple. It specifies only that body row. Descriptor bytes and any general inheritance between profiles remain open.
+
+**PROPOSED · CU Custody at a scope exit.** **CU1** (installed, provisional N3) a name whose last holder has returned keeps that holder, and is listed at the run's end. **CU2** each normal scope exit must account for every name its activation gained, by a move or a making, through one consumption or a named outgoing transfer (return, or binding at a call it made). A failing exit is recorded as a custody diagnostic naming the activation, the name and how it was gained, and the run falls outside qualified linked execution; the reference run itself continues unchanged. Each stopped exit instead supplies its live holdings. Repeated acquisition is open in CU2. The per-acquisition reading requires a discharge for every acquisition. The activation-wide reading allows at most one outgoing transfer per name and activation and diagnoses a duplicate at normal exit. Neither convention has been adopted. This comparison changes only the qualification diagnostic.
+
+## Observers
+
+**Rule · Observers.** Mark an accepted reply committed exactly at its funded Commit. The saved frames then show resumed with the attempt ordinal and fresh activation. Record any consuming in its actual activation. Earlier selections keep their Commit samples. An unpaid preparation supplies no final outcome beyond R4.

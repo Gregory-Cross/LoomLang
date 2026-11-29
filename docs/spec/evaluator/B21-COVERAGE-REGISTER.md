@@ -37,7 +37,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B17 | Draft trial · Row 08 PARTIAL · host boundary held | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) · [Row 08 debt](#b17-row08), [Choices and open interfaces](#b17-open) |
 | B18 | R11 paper trial · Row 08 OPEN / NOT RUN | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
 | B18A | R9 paper trial · Row 08 OPEN / NOT RUN | [Placement](#b18a-placement), [Formation and application](#b18a-application), [Holdings and continuations](#b18a-holdings), [Executable evidence debt](#b18a-row08) |
-| B19 | Open | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
+| B19 | R3 paper trial · Row 08 OPEN / NOT RUN | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
 | B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
 | Joins | Open composition boundary | [Entry → call → ordered arguments → let/body](#join-entry-calls), [Call/constructor → memo and case](#join-constructors), [Loop / arithmetic and data operations](#join-iter-primitives), [Admission and totality → guarded matching and Ask](#join-guards), [Ownership / manifests → request, reply and comparisons](#join-request-outcome) |
 | Change | Conditional reopening | [Shared work, holds, commit and projection](#change-funding), [Shared emitter, accessor, decoder or capture](#change-origin), [Resolution, store, locks and stage dependencies](#change-identity) |
@@ -2032,86 +2032,113 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE / PROPOSED · B19-INHERITS.** The next batch takes the declared continuation profile, narrower capture check, F-C formation before the request, captured holdings and before-attempt marker at the request's first reach. The whole saved continuation may include pending caller frames. Give all outstanding instances, frames and reply buffers their own checked capacity. B19 owns request price and saving, naming at that boundary, empty reply to unit binding, refusal, retry and wait, and resumption. Reusing A-a for resumption is a proposal. [Request](#b19-ask) · [Reply](#b19-reply-wait) · [Resumption](#b19-resume)
 
-- **W-u, open at B19.** Compare the residual call charge with W-Env using a refused-quote ledger. The separating shape has multiple offered reply positions without earlier paid witnesses. Include a refused quote with the attempted witness assignments and deficits available for the comparison.
-- **Borrow/Retain, open at B19 Ask or slice 2.** Compare a saved view proved to end within its forming activation's lifetime with priced formation. The separating shape holds a reference across a saved activation, with a within-activation control. Decide what suspension means for the lifetime argument before adopting a view row.
+- **W-u, open at B19.** Compare the residual call charge with W-Env using a refused-quote ledger. The synthetic application supplies multiple operand positions without earlier paid witnesses. Include a refused quote with the attempted witness assignments and deficits available for the comparison. B19 carries W-u and W-Env as a deferred comparison.
+- **Borrow/Retain, open at B19 Ask or slice 2.** Compare a saved view proved to end within its forming activation's lifetime with priced formation. The separating shape holds a reference across a saved activation, with a within-activation control. Decide what suspension means for the lifetime argument before adopting a view row. B19 carries the three lifetime readings for non-port functions and keeps the formed port binder. Adoption is deferred.
 
 <a id="b19-ask"></a>
 
 ### B19.ask · Ask/output suspension
 
-**Open.** Produce the output request and save the whole continuation and pending caller frames.
+**SOURCE · Draft B19 trial.** Produce the output request and save the whole continuation and pending caller frames. The scoped abstract port uses the formed binder. Guards follow formation and precede the request quote. A1 prices publication at (1,0), with the debit and asked record visible together at Commit. See `ASK.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D211, D298, D1128–1139, D1193–1216, D2203–2206. Abstract bytes/empty done under the fixed bound; amounts and host wire absent from this judgment. |
+| Governing edition / descriptor | R3 scoped B19 paper trial with the bound inputs in `CASES-ASK-REPLY.md` and governing slices in `IMPORTS.md`. Resumption uses supplied funding under F0. |
 | Prerequisites | B14, B17, B18 and applicable B15 guards; supply the admitted bytes, instantiated reply context, held values and funded synthetic success premises. Supply selected output site, observed byte argument, saved continuation, caller holdings and guard premises. |
 | Intended producer and observer | Outside G-Ask producer; observer reads bytes at that request, saved frames and separate holdings. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Helper asks with a caller-held value; guarded request under discharged premises; unanswered fork. |
-| First separating case | A helper reaches output while its caller holds h; h must still be present in the saved account. |
+| Actual producer and observer | The row 07 comparison reconciles separately derived paper records. The cumulative outside producer remains OPEN / NOT RUN. |
+| Case classes | A helper port call with a pending caller, guarded bytes output and request-side markers. |
+| First separating case | A caller’s let calls a helper whose body calls the output port with a bytes argument and a continuation binder. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Produce one request with the byte argument and the complete suspended call context. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Drop the caller frame or include the bound continuation as an observed output argument. |
-| Included | Open J scope: Produce the output request and save the whole continuation and pending caller frames. |
+| Included | R3 paper request reach, publication and saved frames, request prefix and ownership. The installed meaning purchase has its own scope. |
 | Excluded on authority | Real host wire and irreversible output are outside this abstract batch (BASEPLAN L35, L57). |
-| Unresolved | Exact output symbol/signature, host wire, system-call model and request price remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Source symbol, concrete signature, real host wire and system-call model, and independently checked storage and frame terms. Borrow/Retain is a deferred comparison. |
+| NOT RUN | Cumulative outside-producer capture and independent decode, proposed new controls, project execution and actual-build comparison. |
+| J · judgment | SOURCE · R3 Row 07 paper comparison on 23 starts in this input table. The imported meaning and uses records retain partial blind support. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
-| Sources | PLAN L74 · BASEPLAN L35 · DES D211, D298, D1128–1139, D1193–1216, D2203–2206 · P6 L19–27 · P6 L5–7 · BASEPLAN L55–57 |
+| Sources | PLAN L74 · BASEPLAN L35 and L55–57 · P6 L5–7 and L19–27 · B19 scoped source table in `IMPORTS.md`. |
 
 <a id="b19-reply-wait"></a>
 
 ### B19.reply-wait · Refused reply, retry or unanswered wait
 
-**Open.** Refuse a bad reply without commitment; preserve the asked state for a retry or wait.
+**SOURCE · Draft B19 trial.** Refuse a bad reply without commitment; preserve the asked state for a retry or wait. A separately supplied finite check allowance limits delivered attempts. The check changes no W or C and transfers no ownership. Wait covers outstanding requests with no accepted offer. The comparison retains any established prefix mismatch. See `REPLY.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1216–1227, D1244–1252, D2203. Abstract bytes/empty done under the fixed bound; amounts and host wire absent from this judgment. |
+| Governing edition / descriptor | R3 scoped B19 paper trial with the bound inputs in `CASES-ASK-REPLY.md` and governing slices in `IMPORTS.md`. Resumption uses supplied funding under F0. |
 | Prerequisites | B14, B17, B18 and applicable B15 guards; supply the admitted bytes, instantiated reply context, held values and funded synthetic success premises. Supply the pending request/continuation, same initial holdings and alternative reply schedules. |
 | Intended producer and observer | Outside reply-check producer; observer reads refused-attempt report, unchanged request and held account. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Bad reply then retry, unanswered request, earlier mismatch before wait. |
-| First separating case | Fork at the same asked state: attempt a bad reply on one branch and offer nothing on the other. |
+| Actual producer and observer | The row 07 comparison reconciles separately derived paper records. The cumulative outside producer remains OPEN / NOT RUN. |
+| Case classes | A scheduled reply tag or field mismatch, retry, an unanswered request, and a supplied paired request observation. |
+| First separating case | A supplied suspension with a schedule offering two nonempty done records, then an empty done record. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Retain the refused attempt separately and leave the same continuation able to receive a valid reply; unanswered branch waits. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Turn reply refusal into program failure, transfer ownership on checking, or erase an earlier mismatch at wait. |
-| Included | Open J scope: Refuse a bad reply without commitment; preserve the asked state for a retry or wait. |
+| Included | R3 paper offer checking, attempt recording, retry, waiting and the limited request-prefix comparison. |
 | Excluded on authority | Concrete wire and unpaid-preparation outcome lie outside the funded abstract batch (BASEPLAN L35, L57; P6 L7). |
-| Unresolved | Host completion, reply provenance, charges and unpaid-preparation outcome remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Numeric L is absent from these inputs. Authenticated completion, reply provenance, record encoding and real host interface remain open. Unpaid preparation follows the G0 boundary. |
+| NOT RUN | Cumulative outside-producer capture and independent decode, proposed new controls, project execution and actual-build comparison. |
+| J · judgment | SOURCE · R3 Row 07 paper comparison on 10 starts in this input table. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
-| Sources | PLAN L74 · BASEPLAN L35 · DES D1216–1227, D1244–1252, D2203 · P6 L19–27 · P6 L5–7 · BASEPLAN L55–57 |
+| Sources | PLAN L74 · BASEPLAN L35 and L55–57 · P6 L5–7 and L19–27 · B19 scoped source table in `IMPORTS.md`. |
 
 <a id="b19-resume"></a>
 
 ### B19.resume · Successful done continuation
 
-**Open.** Commit one admitted, fully prepared reply and resume the saved continuation once.
+**SOURCE · Draft B19 trial.** Commit one admitted, fully prepared reply and resume the saved continuation once. Under the funded premise an empty done binds unit at Commit in a fresh activation. F0 fixes no numeric resumption price. G0 retains host ownership on unpaid preparation and leaves the further disposition open. See `RESUME.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1216–1227, D1250, D2203. Abstract bytes/empty done under the fixed bound; amounts and host wire absent from this judgment. |
+| Governing edition / descriptor | R3 scoped B19 paper trial with the bound inputs in `CASES-ASK-REPLY.md` and governing slices in `IMPORTS.md`. Resumption uses supplied funding under F0. |
 | Prerequisites | B14, B17, B18 and applicable B15 guards; supply the admitted bytes, instantiated reply context, held values and funded synthetic success premises. Supply an already asked state, admitted empty done, successful preparation and funding. |
 | Intended producer and observer | Outside synthetic continuation producer; observer checks commit, once-only resumption and caller holdings. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Done on first attempt, bad offer followed by done, competing second reply, unpaid preparation. |
-| First separating case | After a refused offer, retry with empty done and contrast exactly one resumption with the still-waiting fork. |
+| Actual producer and observer | The row 07 comparison reconciles separately derived paper records. The cumulative outside producer remains OPEN / NOT RUN. |
+| Case classes | A scheduled empty done, later traffic, a supplied preparation premise, saved bindings and body markers. |
+| First separating case | A supplied suspension pairs a one-variable continuation binder with a scheduled empty done offer. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Commit once after preparation and preserve the caller’s live value across resumption. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Resume on checking alone or commit a second reply to the same request. |
-| Included | Open J scope: Commit one admitted, fully prepared reply and resume the saved continuation once. |
+| Included | R3 synthetic funded continuation, accepted but unpaid preparation boundary and observer rules. The W and CU comparisons retain deferred standing. |
 | Excluded on authority | Prices, actual wire and unpaid-preparation outcome are held outside synthetic success (BASEPLAN L35, L57; P6 L7). |
-| Unresolved | Unpaid preparation has no chosen run outcome; host interface, wire identity, reply/resume price and completion provenance remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | F0 resumption price, G0 unpaid outcome and retry protocol beyond that boundary, checking and host account capacities, wire identity and authenticated completion. CU2’s repeated-acquisition unit and W-u and CU adoption remain open. |
+| NOT RUN | Cumulative outside-producer capture and independent decode, proposed new controls, project execution and actual-build comparison. |
+| J · judgment | SOURCE · R3 Row 07 paper comparison on 16 starts in this input table. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
-| Sources | PLAN L74 · BASEPLAN L35 · DES D1216–1227, D1250, D2203 · P6 L19–27 · P6 L5–7 · BASEPLAN L55–57 |
+| Sources | PLAN L74 · BASEPLAN L35 and L55–57 · P6 L5–7 and L19–27 · B19 scoped source table in `IMPORTS.md`. |
+
+<a id="b19-row08"></a>
+
+### B19.row08 · Cumulative producer evidence
+
+**SOURCE · Row 07 paper.** The two blind readings were reconciled with R3 on 49 fixed starts and 148 ordered observer copies. The manifest and uses purchase retains partial blind support. A complete independent comparison for that purchase needs the approved MANIFEST and STORE-IDENTITY slices in each reader's packet.
+
+**PROPOSED · Row 08 OPEN / NOT RUN.** Bind the final rule and input digests, the descriptor, grants, complete admission and offered handles, exact local request address and schedule, per-purchase selection and observer order. Supply the attempt allowance and each synthetic preparation and funding premise for the captured scope. Bind the separate frame, holding, continuation, attempt and reply-buffer capacities, including supplied suspensions. Run the cumulative outside producer on that scope and retain the exact reached prefix and private record. Independently compare the grant, phase, public and private records, including request reach and Commit, saved frames, held names, ordered attempt fields, linked sample and resumed activation. Independently decode that same capture with scope, absent-field and wrong-field controls. Keep executable evidence separate from authenticated host, compiled watch and B21 X comparison.
+
+### B19 · Deferred readings, inheritance and controls
+
+- **SOURCE / PROPOSED · B19 open decisions.** F0 needs a resumption price and its descriptor when that choice is opened. G0 leaves the outcome and retry protocol after unpaid preparation open. C1 needs numeric L per request in a concrete capture. W-u, Borrow/Retain and CU are comparisons awaiting adoption. CU2 still needs the unit when one activation reacquires a name. Preserve provisional N3 and review-C1. Descriptor bytes, checked capacity terms, host interface, output symbol, concrete signature, wire identity and authenticated completion remain open.
+- **SOURCE / PROPOSED · B20 outcome and comparison.** B20 inherits the asked end, the committed request prefix without the continuation argument, saved frames, held names and remaining grant. Carry marker phase and any enclosing host end separately from the outstanding request. Refused attempts belong to the attempt observer. A wait is incomplete and keeps an established mismatch. B20 owes report encoding, matched-origin evidence for paired observations, and classification of return, failure, asked and cut records. The unpaid preparation boundary stays open.
+- **SOURCE / PROPOSED · B21 join and capacity.** For JOIN.request-outcome, independently compare the B18A-to-B19 seam through the formation and request boundaries and record the first differing field. Bind descriptor bytes, an outstanding-request and frame account, attempt records, ordered fields and buffers. Keep ordinary phase and ownership evidence alongside metering. The compiled watch, physical-stop comparison, corpus and production bindings remain B21 work.
+- **PROPOSED · Inherited-page follow-up.** A later scoped review can consider the request marker and naming locators in FUNCTION-HOLDINGS, the frame term and supplied unit position in FUNCTION-APPLICATION, the asked projection in OWNERSHIP and LINKED-EXACT, and the formed continuation position in GUARDS. These are reciprocal references or recorded boundary accounts from the B19 patch plan.
+
+**PROPOSED · Later controls, outside the frozen grid.** The control author must bind each new shape and its proposed premise before the comparison.
+
+| Batch and control | Input shape or changed premise |
+|---|---|
+| B19 request funding and seam | Match the prepared bytes, formed continuation and schedule across grants (12,8) and (13,8). At the separate seam use the adjacent grants (17,4) and (18,4), with controls for a request advanced before formation Commit and for an omitted pending caller frame. |
+| B19 attempt allowance versus preparation | Compare L=2 and L=3 on identical offered lists. Hold the admitted offer and L=1 fixed while varying preparation funding and the supplied post-Commit pair. |
+| B19 repeated custody acquisition | Use one name with more than one acquisition in a normal activation. Compare the counting conventions and, once the unit is chosen, add an input omitting the second transfer. Retain a comparable stopped branch. |
+| B19 Borrow/Retain and purchase | Pair uses on either side of an intervening suspension. Compare an explicitly priced application selector with a structural selection on its own purchase. |
+| B19 synthetic W and body | Compare two unwitnessed operand positions with the new neighboring grant (2,1) and include unary equality. Bind the named body price independently of either application quote. |
+| B19 marker reach | Hold a funded-resumption premise, compare post-Commit pairs (1,0) and (3,0), and vary the scheduled edge before a later event. Keep the earlier sample selectable. |
+| B19 imported meaning purchase | Supply the approved manifest and store clauses for a fresh independent derivation, including the same admission and selected observer premises. |
 
 <a id="b20-outcome"></a>
 
@@ -2631,8 +2658,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `008b1efa7e2f1a38add9f2d86055293efe2bf451d7cbd0ed55d9422a0aaf9f47` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `d59ffe89c9348e399841099331967994193c35e312000adabdb60d81db4537a5` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `0e77067d5f7126202af6ce47ceb3accaf6134bee297bc70c7e9869893239dfb6` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `ac972dffdd1763c47c7b34723115802779a2896632d2f03803a9f8f7523205d7` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2880,7 +2907,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `931a921cf6f1c69025c624e87b9dc41fe5cf87e15dbb4cac90e1189c4e956e11` |
+| Current specification README.md | repo/docs/spec/README.md | `3ba3a76a187d908bdb34436b1049bf5d74b7a253b2ab86ad320595e9bb736e8b` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2995,6 +3022,24 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B18A Exact price raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-prices-exact.jsonl | `999b3fd9419b47984653bb65a3c4dbfc5b8a572124b717ff0ba2411085c73a0f` |
 | B18A direct nullary refusal owner record | reviews/_relay/inputs/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.json | `79d6a9c90cfeaf384cac50958a2ac7a016894d9b2c8f16a3cc2c3e43b6524806` |
 | B18A direct nullary refusal raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.jsonl | `b82d302bbf6d8ff37601819e9a0dbd646671e9a436426a32ca55b6df10d96c94` |
+
+## B19 source bindings
+
+| Source or page | Exact path | SHA-256 |
+|---|---|---|
+| B19 ASK.md | repo/docs/spec/evaluator/ASK.md | `fc12716868be052d044ab11cccc478d757212369edcc4ced5348a2b71194d8fe` |
+| B19 REPLY.md | repo/docs/spec/evaluator/REPLY.md | `f5b97fdba84a4e25a78ff3f34ad7723058728bfcd58c2fd673e04e3b27332b59` |
+| B19 RESUME.md | repo/docs/spec/evaluator/RESUME.md | `8d54189387a188379242018963c6e29eff37d5b4edd9e779b18b382b95a3372e` |
+| B19 CASES-ASK-REPLY.md | repo/docs/spec/evaluator/CASES-ASK-REPLY.md | `3596290a152fa531d0911b1c1bc6658bc61ffabaca82a17102e1165018b06b42` |
+| B19 R3 rules and reader seal | reviews/2026-11-29-CODEX-C-B19-R3-PATCH/OUTPUT_BINDINGS.json | `f1804541c7707bccb0ddda68b40e2efec88163c85489293f55fad22450a8cb04` |
+| B19 R3 frozen inputs | reviews/2026-11-29-CODEX-C-B19-R3-PATCH/R3/reader/STARTS.md | `3596290a152fa531d0911b1c1bc6658bc61ffabaca82a17102e1165018b06b42` |
+| B19 Row 07 confirmation seal | reviews/2026-11-29-CODEX-Y-B19-R3-ROW07/OUTPUT_BINDINGS.json | `56e3ca73bc87a2b352991df64e5918c84f476f66aade28c9c8421a3559ee8b9d` |
+| B19 Row 07 confirmation | reviews/2026-11-29-CODEX-Y-B19-R3-ROW07/CLOSE.md | `0fc184d8edb4178f88d3f049837b543d2bc1f3034fdc412cd6d3cbe7337f402c` |
+| B19 R3 downstream inheritance | reviews/2026-11-29-CODEX-C-B19-R3-PATCH/R3/INHERITS.md | `e1858e29b2c155dd4c523605c9f96572d4bffc77e2b03cd90a53cb24d6d8dc8e` |
+| B19 R3 seam and bad carries | reviews/2026-11-29-CODEX-C-B19-R3-PATCH/R3/JOIN-CHECK.md | `e6e47ea2112282b179eab7d2339a53d7cde8167ee24f06164efa8e48988a95e7` |
+| B19 R3 patch plan | reviews/2026-11-29-CODEX-C-B19-R3-PATCH/R3/PATCH-PLAN.md | `a333d321ed3267334cecfa6d549b484896213626f81a1da9fc3751ba9938a837` |
+| B19 Owner B19 decision record | reviews/_relay/inputs/owner-record-2026-11-29-b19-yes-contra-to-math3.json | `0c94f4846434795786141975b4d4985c13220769f137f5e59f2f6faab7410eba` |
+| B19 Raw B19 owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b19-yes-contra-to-math3.jsonl | `59b2696f89615e63291a850db6bf0c9e2555bf48e0724b9394777b889c803fa2` |
 
 <a id="reference-span"></a>
 
