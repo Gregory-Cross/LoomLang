@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B11, B14 and B15 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7, B13 and B16 retain scoped paper evidence and open row 08 work. B7 also has a separate control-account debt. Project execution, physical qualification and the whole-slice comparison remain open.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B11, B14 and B15 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7, B13 and B16 retain scoped paper evidence and open row 08 work. B7 also has a separate control-account debt. Project execution, physical qualification and the whole-slice comparison remain open. B8 has reviewed trial rules and row 07 paper agreement. Its executable evidence remains open.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -25,7 +25,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B5 | Paper agreement · Row 08 OPEN / NOT RUN | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion), [Executable debt](#b05-row08) |
 | B6 | Draft trial · Row 08 PARTIAL · foreign-else held | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else), [Row 08 debt](#b06-row08) |
 | B7 | Draft trial · Row 08 OPEN / NOT RUN | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural), [Row 08 debt](#b07-row08) |
-| B8 | Open | [Ordinary divmod](#b08-divmod), [Divmod by zero: selected values](#b08-zero_select), [Divmod by zero: constructed pair](#b08-zero_tuple), [Natural comparison](#b08-compare) |
+| B8 | Draft trial · Row 08 OPEN / NOT RUN | [Ordinary divmod](#b08-divmod), [Divmod by zero: selected values](#b08-zero_select), [Divmod by zero: constructed pair](#b08-zero_tuple), [Natural comparison](#b08-compare), [Wrong-kind](#b08-kind), [Decisions](#b08-decisions), [Row 08 debt](#b08-row08) |
 | B9 | Installed | [Left shift](#b09-shl), [Right shift](#b09-shr), [K-1 selection and pre-entry refusal](#b09-kind-admission) |
 | B10 | Installed | [AND](#b10-and), [OR](#b10-or), [XOR](#b10-xor), [K-1 selection and pre-entry refusal](#b10-kind-admission) |
 | B11 | Draft trial · Row 08 PARTIAL | [Tuple get in range](#b11-get), [Tuple get outside range](#b11-get_outside), [Tuple length](#b11-length), [Row 08 debt](#b11-row08) |
@@ -784,105 +784,149 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B08.divmod · Ordinary divmod
 
-**Open.** For positive divisor, compute quotient and remainder and form their tuple.
+**Draft trial · row 07 paper evidence.** For a positive divisor, compute quotient and remainder and form their tuple in one event. [Rule](DIVMOD.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1837–1844,1890–1896,1939–1946,2035–2040. Governing relation; no reviewed per-edge paired work descriptor in evidence. |
-| Prerequisites | B1/4/6 for composition; obtained ordered natural operands and admitted result constructors. |
+| Governing edition / descriptor | b8-pair · Ds and V trial application. DES D1837–1844, D1890–96, D1939–46, D2035. |
+| Prerequisites | B2 leaf and B3 order/let rules, B4 formation and B6 choice/analysis where reached. Ordered obtained values and a sole serial root. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 compares the two sealed blind accounts and the R2 key under ordinary and linked-exact on the fixed starts. [Scope](#b08-row08) |
 | Case classes | Zero/nonzero remainder; computed zero already interned; compare equal-content zero-divisor result. |
-| First separating case | divmod(1,2) and divmod(1,0) have the same tuple contents but different construction histories. |
+| First separating case | Pair the ordered natural argument shapes divmod(7,8) and divmod(7,0) at fixed work, with construction grants 3 and 7. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Verify a=bq+r, 0≤r<b and construction of both naturals and their tuple. |
+| Positive controls | Retain the Euclidean relation n=dq+r, 0≤r<d, and the logical charge for both naturals and the tuple. |
 | Negative, missing or unsuccessful controls | Planned: Reject charging only the tuple on ordinary division or ignoring an interned result digit. |
-| Included | Included as an open subject or event edge. |
+| Included | The named B8 trial edge at the bound rule and input editions. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Derive edge W, result/scratch bounds, funded size pass and C before priced E. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Bind the exact descriptor and the bounded quote, funded-size and emission accounts for execution. A host implementation needs qualified digit access and scratch. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, and project or actual-build checks. A produced zero with independently witnessed prior zero interning and an unsized work refusal of the funded arm under V remain NOT RUN. |
+| J · judgment | Scoped paper derivation on the reviewed starts. General applicability and other premises require separate evidence. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b08-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L63 · BASEPLAN:L24 · DES:D1837–1844,1890–1896,1939–1946,2035–2040 · P6:L5–7,19–27 |
+| Sources | PLAN:L63 · DES:D1837–1844,1890–1896,1939–1946,2035 · P6:L5–7,19–27 · DIVMOD · B8-RECORDS · B8 row 07 |
 
 <a id="b08-zero_select"></a>
 
 ### B08.zero_select · Divmod by zero: selected values
 
-**Open.** The zero-divisor branch selects the admitted zero and the obtained dividend.
+**Draft trial · row 07 paper evidence.** The zero-divisor branch selects the admitted zero and the obtained dividend. [Rule](DIVMOD-ZERO.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1946,2035–2040,2056. Decided result; proposed granular construction account. |
-| Prerequisites | B1/4/6 for composition; obtained ordered natural operands and admitted result constructors. |
+| Governing edition / descriptor | b8-pair · M by the scoped identity route. DES D1846, D1946, D2035, D2056. The source instance and proposed selection origins keep their individual standings. |
+| Prerequisites | B2 leaf and B3 order/let rules, B4 formation and B6 choice/analysis where reached. Ordered obtained values and a sole serial root. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 compares the two sealed blind accounts and the R2 key under ordinary and linked-exact on the fixed starts. [Scope](#b08-row08) |
 | Case classes | Zero/nonzero dividend, alias at dividend zero, ordered constituents. |
-| First separating case | Use divmod(7,0): identify the first component as admitted zero, the second as the original argument. |
+| First separating case | A unary entry passes its natural argument and a written zero as the two operands of divmod. Compare an offered zero argument with an offered nonzero argument. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Verify both origins/positions and compare the equal-content ordinary branch. |
+| Positive controls | Keep quotient origin at the descriptor’s admitted zero and retain both operand producers even when the obtained references coincide. |
 | Negative, missing or unsuccessful controls | Planned: Reject constructing two result naturals or reversing the components. |
-| Included | Included as an open subject or event edge. |
+| Included | The named B8 trial edge at the bound rule and input editions. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | This and the pair-construction row describe one event. Bind edge pricing and identity evidence. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | One event with zero_tuple. Qualify the bounded canonical identity comparison and the separate admitted and obtained origins. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, and project or actual-build checks. The computed width-one divisor control, including the canonical identity comparison on a produced zero, remains NOT RUN. |
+| J · judgment | Scoped paper derivation on the reviewed starts. General applicability and other premises require separate evidence. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b08-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L63 · BASEPLAN:L24 · DES:D1946,2035–2040,2056 · P6:L5–7,19–27 |
+| Sources | PLAN:L63 · DES:D1946,2035,2056 · P6:L5–7,19–27 · DIVMOD-ZERO · B8-RECORDS · B8 row 07 |
 
 <a id="b08-zero_tuple"></a>
 
 ### B08.zero_tuple · Divmod by zero: constructed pair
 
-**Open.** The same event forms a tuple containing the two selected values.
+**Draft trial · row 07 paper evidence.** The same event forms one tuple header and two ordered slots. [Rule](DIVMOD-ZERO.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1939–1946,2035–2040,2056. Proposed construction comprises one header and both slots. |
-| Prerequisites | B1/4/6 for composition; obtained ordered natural operands and admitted result constructors. |
+| Governing edition / descriptor | b8-pair · Za, work a+b+4 and construction 3. DES D1939–46, D2035, D2054–56. |
+| Prerequisites | B2 leaf and B3 order/let rules, B4 formation and B6 choice/analysis where reached. Ordered obtained values and a sole serial root. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 compares the two sealed blind accounts and the R2 key under ordinary and linked-exact on the fixed starts. [Scope](#b08-row08) |
 | Case classes | Exact C=3 vs C=2, conditional on funded work; fresh and already interned tuple. |
-| First separating case | Once work is priced, compare three cells against one short while holding the chosen values fixed. |
+| First separating case | Use one written divmod of a natural and a zero literal with the work offer fixed and construction grants 3 and 2. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check only the tuple is new and its full logical shallow size is paid. |
+| Positive controls | Check the exact logical header and slots and the two-axis test. Compare against a free pair or two charged primitive events. |
 | Negative, missing or unsuccessful controls | Planned: Reject a free pair because both children are obtained, a duplicate primitive event or a partial debit. |
-| Included | Included as an open subject or event edge. |
+| Included | The named B8 trial edge at the bound rule and input editions. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Work allowance, quote/refusal phases and temporary bound require a descriptor. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Qualify quote-time metadata and bounds, paired refusal and one atomic publication. Retain both selected child origins. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, and project or actual-build checks. Forming the zero-divisor pair with an equal tuple already held remains NOT RUN. |
+| J · judgment | Scoped paper derivation on the reviewed starts. General applicability and other premises require separate evidence. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b08-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L63 · BASEPLAN:L24 · DES:D1939–1946,2035–2040,2056 · P6:L5–7,19–27 |
+| Sources | PLAN:L63 · DES:D1939–1946,2035,2056 · P6:L5–7,19–27 · DIVMOD-ZERO · B8-RECORDS · B8 row 07 |
 
 <a id="b08-compare"></a>
 
 ### B08.compare · Natural comparison
 
-**Open.** Compare two ordered natural operands into a proposed case of order.
+**Draft trial · row 07 paper evidence.** Compare two ordered natural operands into a proposed case of order. [Rule](COMPARE.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1844,1996–2004,2012,2027. Proposed order.less/equal/greater result; operation takes naturals only. |
-| Prerequisites | B1/4/6 for composition; obtained ordered natural operands and admitted result constructors. |
+| Governing edition / descriptor | b8-pair · Cw width-dispatched schedule and O2 two-cell order construction. DES D1844, D1996–2004, D2027, D2058. |
+| Prerequisites | B2 leaf and B3 order/let rules, B4 formation and B6 choice/analysis where reached. Ordered obtained values and a sole serial root. |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 compares the two sealed blind accounts and the R2 key under ordinary and linked-exact on the fixed starts. [Scope](#b08-row08) |
 | Case classes | Less/equal/greater; ordered positions with equal operands; wrong kind distinguished. |
-| First separating case | Compare equal naturals at two named positions, then reverse an unequal pair. |
+| First separating case | Use compare(1,8) with construction grant 2. For the work separator use root work 28 and the primitive with 25 work available after entry and two reads. Include equal natural values from a local and literal and from two written reads of one binding. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check exact order alternative and preservation of both operand references. |
+| Positive controls | Bind both operand origins and the admitted order values. Check the selected ordinal from widths or funded evidence and the full two-cell construction. |
 | Negative, missing or unsuccessful controls | Planned: Reject arbitrary cross-kind ordering through compare, or losing a position when values agree. |
-| Included | Included as an open subject or event edge. |
+| Included | The named B8 trial edge at the bound rule and input editions. |
 | Excluded on authority | D2027 restricts this primitive to naturals; internal ordering of other values is a different subject. |
-| Unresolved | Derive applicable W, result handling and temporary bounds before priced capture. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Qualify width or paid digit/identity witnesses, temporary bounds, selected payload and physical access. The payload-priced schedule and shared constants stay on the revisit list. |
+| NOT RUN | Outside emission, same-capture comparison and decoding, and project or actual-build checks. Reversing one unequal ordered pair at fixed operands remains NOT RUN. |
+| J · judgment | Scoped paper derivation on the reviewed starts. General applicability and other premises require separate evidence. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b08-row08) |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L63 · BASEPLAN:L24 · DES:D1844,1996–2004,2012,2027 · P6:L5–7,19–27 |
+| Sources | PLAN:L63 · DES:D1844,1996–2004,2012,2027 · P6:L5–7,19–27 · COMPARE · B8-RECORDS · B8 row 07 |
+
+<a id="b08-kind"></a>
+
+### B08.kind · Wrong-kind operand selection
+
+**Draft trial · row 07 paper evidence.** The proposed WK row selects admitted none with its worked rate and keeps the earlier ordered operands. [Rule](WRONG-KIND-B8.md)
+
+| P6 field | Disposition and evidence |
+|---|---|
+| Governing edition / descriptor | DES D2052–54. The decided none result and the owner’s chosen WK rate apply to the obtained forms named in b8-pair. The earlier arithmetic wrong-kind page is precedent at its own scope. |
+| Prerequisites | Both obtained positions and validated kind/contribution metadata. Entry, reads and written empty tuple formation use the installed scoped rows. |
+| Intended producer and observer | Outside emitter and independent same-capture comparison and decoder on the two fixed observers. |
+| Actual producer and observer | Row 07 paper agreement, with the applicable WK row at the identical observer indices. |
+| Case classes | A supplied non-natural operand with a natural peer. Retained ordered origins and no natural dispatch. |
+| First separating case | A divmod and a compare program each use a written empty tuple as first operand and a written natural literal as second operand. |
+| Nominated evidence owner | Cumulative producer under a bound descriptor. Separate trace comparison and independent decoder. |
+| Positive controls | Check earlier origins, kind-first quote and preservation of the admitted none reference. |
+| Negative, missing or unsuccessful controls | Check a supplied insufficient-work allowance and a spurious natural-classification step. |
+| Included | WK on the natural, tuple and admitted none forms with at least one non-natural, as specified in the trial. |
+| Excluded on authority | An unsupported operand form needs its own reviewed applicability. |
+| Unresolved | Bound metadata access, exact refusal record, guarded backing and trace evidence in the executable producer. |
+| NOT RUN | Genuine WK work-short control, same-capture trace and decoder checks, project and actual-build comparisons. |
+| J · judgment | Paper derivation on the named starts. |
+| E · execution | Row 08 OPEN / NOT RUN. [Closure and controls](#b08-row08) |
+| X · actual-build comparison | NOT RUN. Separate B21 obligations apply. |
+| Sources | DES D1844, D1927, D1946, D2052–54 · WRONG-KIND-B8 · B8-RECORDS · B8 row 07 |
+
+<a id="b08-decisions"></a>
+
+### B08 · Trial decisions and observation
+
+**SOURCE.** The owner's reply at line 119485 on `2026-11-29T07:09:27.566Z`, raw SHA-256 `5a52746a44a879e3dff40dadd42265682ab664987d487c77091ec1189d930ed8`, accepted the initial B8 recommendations at trial scope. The reply at line 120496 on `2026-11-29T07:47:41.901Z`, raw SHA-256 `9e3d3c361890220a44b4e56a29f677044e9d2ea71abd13c6f5bf40d6e52838e9`, selects Za in place of Zr. The M implementation in the reviewed R2 uses bounded identity comparison with descriptor-fixed canonical zero, the coordinator clarification in the second question. The owner’s subsequent reply specifically selects Za. The other trial readings remain Ds, V, Cw, O2, WK and the frozen observer. [Record contract](B8-RECORDS.md)
+
+**SOURCE / PROPOSED.** The ordinary fields and linked sample follow the fixed trial. If the selected Commit exists, sample there even when a later event stops. For a stop without selected Commit, use zero selected debit and the post-cleanup pair. A successful return without a selected Commit has an unspecified sample here. Pre-entry reports supply subject, kind and cause before either observer obtains a projection. The two observers begin on separate copies. Memory-guard stages named in the inputs are trial interventions. A physical execution claim requires separately bound backing evidence.
+
+<a id="b08-row08"></a>
+
+### B08 · Executable outside evidence
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Row 07 agrees on 51 fixed paper starts and 102 observer offers. The comparison preserves distinctions among a width-known construction demand, initial work request, measured demand and later hold. A successful ConstructionCheck and its guarded hold extension establish the same price boundary without an additional debit. Private equality witnesses, prior pool availability, pre-entry subject naming and entry activation labels retain their stated scopes. Numerical E needs matching reviewed descriptor bytes and outside emission. [Fixed inputs](CASES-DIVMOD-COMPARE.md)
+
+**PROPOSED · Closure.** Bind the executable cumulative producer, invocation, descriptor, fixed input bytes and ordered operand identities, full grant, account, selection, schedule and both observers. Retain earlier cumulative captures by exact prefix. Independently compare actual projections at their indices against the reference and decode private witnesses on the same capture. Check first refused event, both deficits, available pair, hold extension and terminal release or Commit. Count pre-entry reports separately. Bind the actual digit and metadata accesses, measured widths, ordered value origins and staged allocations independently of public agreement. Test malformed, altered and withheld witnesses, keeping private evidence and purchased fields distinct.
+
+**PROPOSED · Controls, NOT RUN.** Cover zero-identity comparison with a produced width-one divisor, including the encoded zero identity when the node is absent before production. Check computation of a zero when zero is already held, repeated zero-divisor tuple formation, and reordering an unequal pair. Include a funded-arm work refusal with a non-singleton V enclosure and a funded size pass at C=0. Check the primitive after an earlier cut remains unreached, retain the selected sample when a later event cuts, and distinguish scheduled stops after the full hold and after Commit. Test the WK work-short branch and a changed ordered origin even when operands alias. Verify a funded positive read route and a forbidden read route using actual access evidence. The fixed paper starts and proposed controls do not supply actual execution, physical backing or production wire qualification. Project execution and slice-wide X remain open. [Evidence and gaps](COVERAGE-GAPS.md)
 
 <a id="b09-shl"></a>
 
@@ -2372,8 +2416,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `c81afd6198ca983df1cfd83fe9e72e590dbe60dcf22714b308d25c25cc67051d` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `cc41e1c79ccef78955095de564fe51257976982e34bf974b81bd398b9a7df13c` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `ea9f3b34cf4b1e21df7a68fb907e5d14715fe85770dd0d27e21ac403d207482a` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `59a7867866206898069cf4b68613e3cd01f691dda15edaef47e0ebb59aee757d` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2594,3 +2638,33 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B5 COMPLETION.md | repo/docs/spec/evaluator/COMPLETION.md | `80a862b422b7aea5a7f32163eae29e4e0cc9efdb7daada5422b92a4eeebb2239` |
 | B5 MEMO-CONTRACT.md | repo/docs/spec/evaluator/MEMO-CONTRACT.md | `64f0d29b823ee548d5d96b36253a83937762c0c99fb959bb49326841d3624cec` |
 | B5 CASES-MEMO.md | repo/docs/spec/evaluator/CASES-MEMO.md | `c93d9b250341f545c739dacbc26bf01bc40bb3c4a7764ae401524885c1fd5603` |
+
+### B8 · Reviewed source, decisions and paper evidence
+
+**SOURCE.** These are the B8 authority, independent review and final page bindings. The installed B8 rule and case pages form the evaluator reader set. Receipts apply at their own scopes.
+
+| Item | Bound file | SHA-256 |
+|---|---|---|
+| Reviewed-install preapproval | _relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| Initial B8 readings | _relay/inputs/owner-record-2026-11-29-b5-suggestions-b8-all-recs.json | `b94bf6fde4e916d421971576ed656f65490b690c197943fbab0c101f9832b406` |
+| Za supersession | _relay/inputs/owner-record-2026-11-29-b8-f1-za.json | `6e80950b9a113377f2a1c54b614ac237306bd7a464054af698edaac3a5f5e5b4` |
+| Initial owner reply extract | _relay/inputs/owner-lines/owner-record-2026-11-29-b5-suggestions-b8-all-recs.jsonl | `75b2761e7a82e651819578382827606a0017459bdd97b8b8ecd8b084d1968f1a` |
+| Za owner reply extract | _relay/inputs/owner-lines/owner-record-2026-11-29-b8-f1-za.jsonl | `a0e6fc9cfccbcdb2863831794756a10b898e3d4969a9446a94caf527460e9909` |
+| R2 source seal | 2026-11-29-CLAUDE-A-B8-RULES-R2-APPLIED/OUTPUT_BINDINGS.json | `916afe418666cd0a0f1e67f7d09dee53d1a7464957b6b55b06b06683763e9144` |
+| R2 application receipt | 2026-11-29-CLAUDE-A-B8-RULES-R2-APPLIED/APPLIED.md | `e202c8764abff8d036d9eb1c292057781eb0891f0a2dba69c2ff973764125b9d` |
+| Cleared reader seal | 2026-11-29-CODEX-C-B8-READER-CLEARANCE/OUTPUT_BINDINGS.json | `2162774c46d6c2028c0affc4dede65c25349ceaafcab27c3e961638d2dbda964` |
+| Row 04 reader clearance | 2026-11-29-CODEX-C-B8-READER-CLEARANCE/CLEARANCE.md | `e21cb7eac5aff1f8440b436a649b193c4fc86d7d70f4018ad8a5225a01021f6c` |
+| Cleared localization | 2026-11-29-CODEX-C-B8-READER-CLEARANCE/CONCORDANCE.md | `9ea9193c6239b2e99779257d27be82d0fb2610577ca120ec0ed16ebbeebbf82d` |
+| Row 03 source check | 2026-11-29-CLAUDE-REV3-B8-SOURCE-CHECK/SOURCE.md | `b98d63e2d3f81a9b3a33218288a8a9c059121ecf4c7624169f21dc9484dbde78` |
+| Held P1–P6 repairs | 2026-11-29-CLAUDE-REV3-B8-CONFORMANCE/REPAIRS.md | `a352c71b3b54c5b8738cffa93e710ecc414f26875e89b8443258629141fce427` |
+| Z recheck and corrected P5 | 2026-11-29-CODEX-Z-B8-RECHECK-AND-READER/RECHECK.md | `3ebab27b8f9aa850e2b0ecc4597fb2996b9279d705e5036d5e845e73549bcfcc` |
+| Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
+| Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
+| Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
+| B8 README.md | repo/docs/spec/README.md | `23ffc856da6d0ad0099d10852ad3343cab88e0898205009e81809d89581ed52d` |
+| B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `c27190eb3379fc8084148bd9a191ffa4e1e50cc1fa09d300397ed4997efff2e0` |
+| B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
+| B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
+| B8 WRONG-KIND-B8.md | repo/docs/spec/evaluator/WRONG-KIND-B8.md | `e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8` |
+| B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `67041b4924c6320a3bfa4caee1b54152a34852752c9dad79991041789fa1e046` |
+| B8 CASES-DIVMOD-COMPARE.md | repo/docs/spec/evaluator/CASES-DIVMOD-COMPARE.md | `f9f88bd4029cc929c02a93e8ae1f212d16f869c13395bf15ac5db440024a8aa5` |

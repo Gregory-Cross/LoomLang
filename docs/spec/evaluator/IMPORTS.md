@@ -258,3 +258,39 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 **SOURCE · J and E.** The 10 supplied nonempty-map starts are J only. The fresh descriptor has no memo-state field. If a caller attempts execution by offering it, the configuration refusal is an untrusted input diagnostic before a descriptor is formed. It supplies no execution witness or projection. Cross-run memo is for reconsideration at Batch 18.
 
 **SOURCE · Evidence status.** Row 07 compares paper derivations on 51 starts at both observers. Numerical E, the executable cumulative producer, matched trace and independent decoding are Row 08 **OPEN / NOT RUN**. [Executable debt](B21-COVERAGE-REGISTER.md#b05-row08)
+
+## B8 · Natural division and comparison
+
+**SOURCE · Scope.** The reviewed source and reader edition support the [positive divisor](DIVMOD.md), [zero divisor](DIVMOD-ZERO.md), [natural comparison](COMPARE.md) and [wrong-kind](WRONG-KIND-B8.md) rows. The [record contract](B8-RECORDS.md) states the reached rules locally, with T0 the local name for b8-pair. The [fixed inputs](CASES-DIVMOD-COMPARE.md) preserve program, offers, grant, selected occurrence, schedule and observer. The tentative tariff and account retain their stated standing.
+
+**SOURCE / PROPOSED · Decisions.** The owner's trial uses M by bounded equality of the admitted divisor identity with the descriptor-fixed canonical zero when width is one. Width at least two establishes positivity. Za sets the zero-divisor quote to (a+b+4,3), including the widths, tuple reservation and assembly unit. Ds uses the short arm for a<b and funds the sizing pass for a≥b. V uses exact or sound enclosed shortfall evidence under the named check. Cw sets the width-dispatched work schedule. O2 forms the two-cell order case over the admitted empty tuple. WK selects admitted none when its non-natural domain applies. The frozen observer samples the selected Commit when present and samples after stop cleanup for an admitted stop without it. A return without selected Commit has an unspecified sample under this trial. [Decision bindings](B21-COVERAGE-REGISTER.md#b08-decisions)
+
+| Edge and governing loci | Trial E and evidence obligation |
+|---|---|
+| Ordered operands and state · DESIGN D1844, D1848–58, D1866 | Obtain the written positions first. The kind tags select an applicable row. A cut propagates at its originating event and preserves earlier debits. |
+| Identity and construction · DESIGN D1846, D1935–48, D2035, D2056 | Distinguish canonical identity from physical storage and the source zero equation from its proposed paired production. Retain each logical construction and the ordered source of each value. |
+| Price and settlement · DESIGN D1888–96, D1925–29, D1952–72, D2054 | Use separately bounded quote metadata, both deficits as applicable, the named funded size pass, paired hold, publication or release. Keep pre-entry refusal and scheduled physical cause distinct from allowance cuts. |
+| Order and domain · DESIGN D1996–2004, D2027, D2052–58 | Use the admitted choice and payload. Each applicable order witness is obtained under the prescribed hold. WK uses the two tags before natural-width classification. |
+| Composition · DESIGN D1860–66, D1963–64, D2006–14 | The installed entry and read rows, lexical let, ordered tuple/case forms and structural analysis give the reached composition. Their standing and operand contributions stay scoped. |
+| E and OC2 · FORMAL F1184, F1190 through DESIGN §§3.19, 15.9 and 15.12 | Use E as the supplied operational relation. For a later emitted record apply actual-to-reference inclusion at the exact admitted start, grant, schedule and observer. Check origin, access, phase and witness presence separately. An admission report supplies no event record. |
+
+**SOURCE · Installed predecessor bindings.** ADD, SUB, MUL and the earlier arithmetic wrong-kind account supply scoped precedents. The table gives the actual composition and precedent bytes at the bound base.
+
+| Installed page | SHA-256 | Use in the trial |
+|---|---|---|
+| ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` | Scheduled size and emission passes |
+| SUB.md | `adda5da5f052415df843a55543db98237f0348593233e5d24395a7e62af386b4` | Work refusal and clipped symbolic deficit |
+| MUL.md | `d63b6dbca474c66ef26eecee0d4793fad84f61abb213a6e5d9713d27b24e6310` | Width bounds and multiplication account |
+| WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` | Declared wrong-kind operation scope |
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Implicit entry |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Pooled literal |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Resolved local read |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Sequence precedent for obtained arguments |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Lexical let |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered operands |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Ordered tuple construction |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Written case construction |
+| CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Choice identity and admission |
+| ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Resolved branch analysis |
+
+**SOURCE · Evidence.** Row 07 agrees at both observers on 51 starts and 102 offers, at paper scope. Neither the reviewed rules nor agreement on the frozen projections supply an actual outside capture. Row 08 is **OPEN / NOT RUN**. Bind the exact executable and scoped descriptor, then reconcile comparison and decoding on the same sealed capture. Physical qualification, project execution and B21 actual-build work retain their separate gates. [Evidence and controls](B21-COVERAGE-REGISTER.md#b08-row08)

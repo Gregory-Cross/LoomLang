@@ -10,6 +10,8 @@
 
 **Counted loop trial.** Batch 7 covers [loop initialization and termination](evaluator/LOOP.md) and the [paid turn](evaluator/TURN.md) on [fixed inputs](evaluator/CASES-LOOP.md). The [memo hit](evaluator/HIT.md), [miss](evaluator/MISS.md) and [completion](evaluator/COMPLETION.md) trial has a [record contract](evaluator/MEMO-CONTRACT.md) and [fixed inputs](evaluator/CASES-MEMO.md). The paper comparison and open executable checks are tracked in the [coverage register](evaluator/B21-COVERAGE-REGISTER.md).
 
+**Natural division and comparison trial.** Batch 8 covers [positive divmod](evaluator/DIVMOD.md), the [zero-divisor edge](evaluator/DIVMOD-ZERO.md), [natural comparison](evaluator/COMPARE.md) and [wrong-kind dispatch](evaluator/WRONG-KIND-B8.md). The [record contract](evaluator/B8-RECORDS.md) gives the applicable charges and observer fields. See the [fixed inputs](evaluator/CASES-DIVMOD-COMPARE.md) and [evidence status](evaluator/B21-COVERAGE-REGISTER.md#b08-row08).
+
 | File | Source package and file | SHA-256 | Positive review |
 |---|---|---|---|
 | `RULES-EVALUATOR.md` | `2026-11-12-CODEX-Y-EVALUATOR-RULES-R17-R2-IN-REPO\RULES-EVALUATOR.md` | `b974d98eec15b4458d1d94acce0509d039f0500aaf824fcea8b7eec2098f5868` | `2026-11-12-CODEX-O-EVALUATOR-R17-R2-WORDS-CHECK`: SOUND (evaluator rules R17-R2: Codex B's two wording repairs from `2026-11-12-CODEX-B-EVALUATOR-R17-R1-CRITIQUE-ADJUDICATION`. R-WIDEN: a later M-A profile carries no promise about admitted programs' charges until it is specified and reviewed. R-FRAME-WORDS: T is a once-per-search reservation, not the observed peak. No other byte changed). R17-R1 before it: `2026-11-12-CODEX-O-EVALUATOR-RULES-R17-R1-RECHECK`, SOUND for the changed lines |
