@@ -13,6 +13,8 @@ Before proposing or endorsing a rule or fix that feels obvious, name its premise
 Primary materials need not cater to the owner: owner-facing summaries are far cheaper than missing formalism and precision on the thing itself
 At the start of a document, define each computer-science-only word in a few mathematical words if one definition fits all its uses (for example, "interface")
 
+**SkeinLab first, optimizer second** (owner, 2026-11-29): Loom's aim is new mathematics and computer science (SkeinLab), not a faster language. The exact reference semantics and the plain compiler come first; the optimizer is secondary. When exactness or precision of the reference semantics trades against optimizer freedom, prefer exactness. This never relaxes agreement between a compiled run and the reference run, and a choice that would rule an optimization out for good (not merely make it harder) goes to the owner with its cost.
+
 **Always be on the lookout for new ideas and better methods** (owner, 2026-11-23)
 A card's steps are a floor, not a ceiling: do them, and keep watching for ideas nobody asked for
 An idea need not concern your card: something seen while checking a proof may matter for the optimizer, the trusted checker, the explorer, the web-chat prompts or the team's tools; say where it would go
