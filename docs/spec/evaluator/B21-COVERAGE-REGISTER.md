@@ -41,6 +41,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
 | Joins | Open composition boundary | [Entry → call → ordered arguments → let/body](#join-entry-calls), [Call/constructor → memo and case](#join-constructors), [Loop / arithmetic and data operations](#join-iter-primitives), [Admission and totality → guarded matching and Ask](#join-guards), [Ownership / manifests → request, reply and comparisons](#join-request-outcome) |
 | Change | Conditional reopening | [Shared work, holds, commit and projection](#change-funding), [Shared emitter, accessor, decoder or capture](#change-origin), [Resolution, store, locks and stage dependencies](#change-identity) |
+| Reference span | R2 adopted on SP1 · compiled purchase deferred | [Inclusive span of one arrival](#reference-span), [Deferred choice](#span-purchase-open) |
 | B21 | Open release obligation | [Execution-record and replay judgment](#b21-replay), [Finish check 1 · independent evaluator agreement](#b21-x1), [Finish check 2 · compiled versus reference](#b21-x2), [Finish check 3 · narrower use-once check](#b21-x3), [Finish check 4 · root manifest names the actual tools](#b21-x4), [Corpus, incomplete remainder and owner decision](#b21-corpus) |
 
 ## Subject records
@@ -2613,8 +2614,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `4453ae1c0868e91ddb1e272c521cbec761a6400c80b7b5a38af6913d01a76be1` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a80864276c0700042681c43cdc753e7dc18c6178c303384723c04575b4752820` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `8c4a0ecbd971def2f6b3352c4fca2c8d666acde5299677e89d47580ea96c983b` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `37680da7c17917c09545807af70fd4cc5f7aea33f7a9c955bbd83e803b7e9346` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2862,7 +2863,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `b872fa977321f946c6c25a5e958fcd6a2bfac0c77bccaf91b531c252180a6c18` |
+| Current specification README.md | repo/docs/spec/README.md | `a3b651d591d30f9e7a91d54a148228f9afb8c1e061a8c79cca31cf41d07c77f9` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2949,3 +2950,38 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B18A Exact price raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-prices-exact.jsonl | `999b3fd9419b47984653bb65a3c4dbfc5b8a572124b717ff0ba2411085c73a0f` |
 | B18A direct nullary refusal owner record | reviews/_relay/inputs/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.json | `79d6a9c90cfeaf384cac50958a2ac7a016894d9b2c8f16a3cc2c3e43b6524806` |
 | B18A direct nullary refusal raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.jsonl | `b82d302bbf6d8ff37601819e9a0dbd646671e9a436426a32ca55b6df10d96c94` |
+
+<a id="reference-span"></a>
+
+## Inclusive span · SP1 reference version R2
+
+**SOURCE · Adopted reference reading.** `SPAN.md` defines the span for one arrival in an admitted, priced SP1 reference run. The selected written occurrence and arrival rank determine the extent. The numeric pair counts committed debits through forwarding or the original end and the phase tag identifies that arrival's end. Bind the reference version and the serial account. LINKED-EXACT retains the separate event purchase and its structural-site rule.
+
+| Field | Scoped disposition |
+|---|---|
+| Prerequisites | Fixed resolved start and descriptor, serial root account, a covered reached grammar and terminal form, and an empty starting logical memo. |
+| First separating case | A compound expression with an earlier operand, and schedules at the expression after hold and after Commit. A host interruption before a forwarding boundary. A structural let around a repeated written occurrence in distinct activations. |
+| Reference evidence | The private pilot and stage 2b reports together cover six captures, with 967 eligible observer offers and 5,382 reached arrivals counted across those offers. Codex D confirmed the pilot and gave stage 2b PARTLY on the worked B8 sample comparison. Codex Q corrected the comparison in the stage 2b R1 report. B9 and B10, a first WorkCheck refusal under the funded B8 division rule and a B13 subtraction refusal with more than one attainable exact deficit remain outside the reached evidence. |
+| X · actual-build comparison | NOT RUN for a span purchase. The owner decision selects only the reference reading. |
+| Existing contract | LINKED-EXACT, ordinary outcomes and the existing compiled agreement retain their stated scope. |
+
+<a id="span-purchase-open"></a>
+
+### Compiled span purchase · deferred
+
+**SOURCE / PROPOSED · Trigger.** Reopen for a named consumer's stated workload, or at the slice 2 or 4 design return if a use depends on it. Compare checked correspondence, proved summaries, endpoint instrumentation and a replay or hybrid route under the same proposed contract. Cost the trusted check, retained state and answer latency. The owner chooses exported selector vocabulary and timing, source-path contract, enclosing scope, stop mapping and fields, and partial-stop policy. Compiled metadata and new observations are outside the G decision.
+
+**INFERENCE · Limits of a future promise.** P1's universal cost claim is withdrawn. P2's information condition applies to the exact fields bought at a fixed version and scope. A checked aggregate may suffice. P3 requires evidence for a closed arrival at a compiled-only stop and preserves the existing comparison conclusion about the unexamined suffix. Its public policy is open. P4 concerns which private paths a new selector vocabulary would expose. Binding the vocabulary does not settle correspondence after source edits. The constraints and triggers are given in the reference page.
+
+### Inclusive span source bindings
+
+| Evidence | Bound page | SHA-256 |
+|---|---|---|
+| Installed SP1 reference reading | repo/docs/spec/evaluator/SPAN.md | `256f2ee5634c569177999d42bf41fbea9f2970093d4f1b3723c5bb29f2420d07` |
+| G reference-only owner decision | reviews/_relay/inputs/owner-record-2026-11-29-span-stage3-g.json | `a561c6377928adbffa7a5fa6dcac88945a6a37ab2f2bdf0bcfb0454679dc2e4b` |
+| G raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-span-stage3-g.jsonl | `97345c1294eebc441473b02ca139c88a3927547b689863f48fa2851d3034a14e` |
+| Source R2 rule seal | reviews/2026-11-29-CODEX-Q-SPAN-PILOT-DECODER/OUTPUT_BINDINGS.json | `8d65ac71df7635d0512109d1a391b8ed19af6213ab0f672d3cd61d99f527f730` |
+| G exact punctuation repair and brief check | reviews/2026-11-29-CODEX-G-SPAN-STAGE3-BRIEF-CHECK/CHECK.md | `8bdfd4de6d313d8c9df0f5c28fc571b4fccc8aec1ab9a0147c80f7dc564aec92` |
+| Decided brief scope and return trigger | reviews/2026-11-29-CODEX-E-STAGE3-BRIEF-R2/R2/BRIEF.md | `a42643437e18e7fe32e66561e5875f8cba0712564347669b6942d041e872b246` |
+| Private stage 2b report, with R1 correction | reviews/2026-11-29-CODEX-Q-SPAN-STAGE2B-R1/REPORT.md | `120110aed5e54002a4688bd108e00b4e8326ee9e00592de2f5015e9e441876c3` |
+| Independent stage 2b review | reviews/2026-11-29-CODEX-D-SPAN-STAGE2B-REVIEW/REVIEW.md | `52687cdef1852ca45a626fcdd8356a270617e640e3af10f6c7057074a1cc86ac` |

@@ -410,3 +410,27 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | `LINKED-EXACT.md` | 3–9 | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` | Selection admission, purchased post-Commit or end balances, and composition by named purchase. |
 
 **SOURCE / PROPOSED · Evidence.** Row 07 is the bound reference paper comparison. Row 08 needs the cumulative outside producer and independent comparison and decode on its bound capture. Use the B21 coverage register for the remaining terms, evidence requirements and Batch 19 revisits.
+
+## Inclusive span · SP1 reference version R2
+
+**SOURCE · Standing.** Owner G adopts the repaired R2 reference definition in `SPAN.md` for SP1. A selector names a written occurrence and its arrival rank. SPAN uses the ordered reference transitions to delimit the extent and uses the root account's committed debits for its pair. LINKED-EXACT supplies the distinct per-step purchase.
+
+**SOURCE · Bound receiving clauses.** These clauses at the receiving snapshot fix the reached steps and price or phase premises. They supply the existing reference rules within the declared domain.
+
+| Bound installed page | Clause lines | SHA-256 | Part used by the span definition |
+|---|---|---|---|
+| `ENTRY.md` | 7 and 15–18 | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Separate pre-entry admission from the reached priced entry. Entry is outside all expression extents. |
+| `LET.md` | 7, 11 and 13 | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | The initializer and body are ordered premises. Binding and forwarding have no separate event. |
+| `CALL.md` | 11, 17 and 27 | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Arguments run before the written attempt. Transfer, Commit and callee activation keep their existing rules. |
+| `LOOP.md` | 7–15 | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` | Distinguish loop evaluations, turn visits and body arrivals. Zero bound and Q0 have no body arrival. |
+| `TURN.md` | 3, 11 and 21 | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` | The turn is separately priced, and a stop at the turn precedes entry to its body. |
+| `MATCH.md` | 13, 17 and 19 | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` | After the paid call, select a complete head and enter only the selected body. Unmatched selection belongs to the call. |
+| `GUARDS.md` | 9–13 and 17–19 | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` | Ordered test calls, ready and verdict records, and guard rejection before the written call. |
+| `RESULT.md` | 9 and 13 | `a6f6185ee9d93db47004fa72c4aa4d6199200dae71f759a8b0195e86450ce605` | Returned body and structural result check before forwarding. The check’s allowance is separate. |
+| `ANALYSIS.md` | 3, 9–15 and 23 | `b533afb64ee3364779a58b24634d25bf4938e1022bf36c2d4a1ff5a520afef4f` | Subject and selected arm, or Q-CaseNone with no arm. |
+| `FUELED-RUN.md` | 9, 15 and 22 | `a83565dbeb0b8ea5db1b311816a144d65709e1a23b7f2420dafa3f4db59f047f` | Ordered composition and the reached unpriced turn under Reading A. |
+| `MEMO-CONTRACT.md` | 23, 27, 31, 39 and 46 | `40c6d1dcf5abccce1814d33e23a09773dde88be5c2832ea0407953ba2e40f25c` | Serial account, empty map, hit and miss extents, and evidence for reevaluated written positions. |
+| `B8-RECORDS.md` | 31 | `f9da8be6c10b68d48f0dc61cfb71e78a567ad5d3c0127d54b071667ec39692a7` | A controlled stop after hold or Commit keeps the corresponding settled prefix. |
+| `LINKED-EXACT.md` | 3–9 | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` | Separate per-step purchase and sampler. Structural selections, applicable terminal samples and composition retain their own contract. |
+
+**PROPOSED · Open.** Revisit the compiled purchase at a named consumer’s workload, or at the slice 2 or slice 4 design return if an actual use depends on it. The separately costed decision includes scope and source-path vocabulary, checked stop correspondence and any fields, and the treatment of partial answers. The private decoder is evidence for the reference reading.
