@@ -8,16 +8,16 @@
 
 ## Meaning
 
-**SOURCE / PROPOSED · Result.** Let t be the obtained operand. The two branches below are exhaustive and exclusive.
+**SOURCE / PROPOSED · Result.** Let t be the obtained operand. `DISPATCH.md` fixes which page's rows apply to the operand's kind; this page's rows apply when t is not a bytes value. For those operands the two branches below are exhaustive and exclusive.
 
-1. **Wrong kind.** If t is not a tuple, length gives the built-in none (L18, decided).
+1. **Wrong kind.** If t is neither a tuple nor a bytes value, length gives the built-in none (L18, decided).
 2. **Tuple.** If t is a tuple of arity j, length gives the natural j.
 
 **SOURCE · Operand kind.** Classification uses the kind of the obtained operand itself. A case and its held payload are distinct values. (L01, L05, L18, L04)
 
 ## Transition
 
-**PROPOSED · Paired instance, wrong kind.** Let the operand deliver a reference to t, with remaining pair K = (W,C), and read t's kind, and its width if it is a natural, from its validated header. If t is not a tuple, quote q = (a(t)+1, 0): the source's edge charge (L04, proposed), with zero construction for an edge that selects the admitted none (L26, proposed). WorkCheck tests a(t)+1 against W; the construction test 0 ≤ C holds for every admitted C.
+**PROPOSED · Paired instance, wrong kind.** Let the operand deliver a reference to t, with remaining pair K = (W,C), and read t's kind, and its width if it is a natural, from its validated header. If t is neither a tuple nor a bytes value, quote q = (a(t)+1, 0): the source's edge charge (L04, proposed), with zero construction for an edge that selects the admitted none (L26, proposed). WorkCheck tests a(t)+1 against W; the construction test 0 ≤ C holds for every admitted C.
 
 - If W < a(t)+1, the event is refused for work. The record keeps the checked kind, the width the quote used, the requested pair, the balances before the attempt and the deficits (a(t)+1−W, 0). Nothing is held, staged, debited or selected.
 - Otherwise hold q, stage the admitted none's reference, and commit q, that reference and the mandatory record together. Settle to (W−a(t)−1, C).
@@ -60,7 +60,7 @@
 
 | Item | Wrong kind | Tuple |
 |---|---|---|
-| Domain and prerequisites | One obtained operand with a contribution that is not a tuple | One obtained tuple of arity j |
+| Domain and prerequisites | One obtained operand with a contribution that is neither a tuple nor a bytes value | One obtained tuple of arity j |
 | Rate and unit | Work a(t)+1 units; construction 0 cells | Work 1+bits(j) units; construction bits(j) cells |
 | Quote-time inputs and bound | The operand's kind and, for a natural, its validated width, from the header; m+1 bits | The kind and the arity j from the header; bits(j) from j; at most max(bits(H)+1, m) bits per comparison |
 | Funded size pass | None | None: the header gives the exact size |

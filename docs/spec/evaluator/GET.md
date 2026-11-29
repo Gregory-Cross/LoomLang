@@ -14,9 +14,9 @@
 
 **SOURCE · Premises.** Evaluate the written operands in the current activation, first the tuple operand and then the position operand, including repeated occurrences (proposed). Each contributes its reference and the remaining allowance pair. An operand cut propagates at its original site and visit. Earlier charges stand and evaluation stops before the enclosing quote. (L14, L13, L16, L17, L11, L15)
 
-**SOURCE · Result.** Let t and i be the obtained operands. The three branches below are exhaustive and exclusive.
+**SOURCE · Result.** Let t and i be the obtained operands. `DISPATCH.md` fixes which page's rows apply to the operands' kinds; this page's rows apply when t is not a bytes value. For those operands the three branches below are exhaustive and exclusive.
 
-1. **Wrong kind.** If t is not a tuple or i is not a natural, get gives the built-in none (L18, decided).
+1. **Wrong kind.** If t is neither a tuple nor a bytes value, or t is a tuple and i is not a natural, get gives the built-in none (L18, decided).
 2. **Out of range.** If t is a tuple of arity j, i is a natural and i ≥ j, get gives a bare none (L19, decided).
 3. **In range.** If t is a tuple of arity j, i is a natural and i < j, get gives the field at position i: the reference in t's field slot at i.
 
@@ -53,7 +53,7 @@
 
 | Edge or rule | Class | Source |
 |---|---|---|
-| Get on a wrong kind: t not a tuple, or i not a natural, both operands with a contribution | Candidate awaiting review, used as the `b11-pair` trial price (a(t)+a(i)+1, 0) | L18 (result, decided); L04 edge charge and L26 zero construction (proposed); L09 contributions (proposed) |
+| Get on a wrong kind: t neither a tuple nor a bytes value, or t a tuple and i not a natural, both operands with a contribution | Candidate awaiting review, used as the `b11-pair` trial price (a(t)+a(i)+1, 0) | L18 (result, decided); L04 edge charge and L26 zero construction (proposed); L09 contributions (proposed) |
 | Get out of range: t a tuple of arity j, i a natural, i ≥ j | Candidate awaiting review, used as the trial price (a(t)+a(i)+1, 0) | L19 (result, decided); L04, L26, L09 (proposed) |
 | Get in range: i < j | Specified trial price (2+bits(i), 0), a delegated owner choice tracked for revisit | L08; L27 zero construction for a selected field (proposed) |
 | Get with an operand that is a case other than the built-in none | Absent row under this descriptor: a pre-entry profile report | L12, L09 (proposed); operand admission in [Case formation](CASES-GET-LENGTH.md#selector-case) by analogy |

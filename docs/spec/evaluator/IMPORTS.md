@@ -294,3 +294,30 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Resolved branch analysis |
 
 **SOURCE · Evidence.** Row 07 agrees at both observers on 51 starts and 102 offers, at paper scope. Neither the reviewed rules nor agreement on the frozen projections supply an actual outside capture. Row 08 is **OPEN / NOT RUN**. Bind the exact executable and scoped descriptor, then reconcile comparison and decoding on the same sealed capture. Physical qualification, project execution and B21 actual-build work retain their separate gates. [Evidence and controls](B21-COVERAGE-REGISTER.md#b08-row08)
+
+## B12 · bytes, get, length and concat
+
+**SOURCE / PROPOSED · Scope.** The admitted kind is a finite immutable octet sequence. The owner chose contribution one for every bytes value, bytes in tuple fields, bytes as admitted input and written literals, and full B[…] contents for a returned bytes value at this export. Existing D643 standing governs the ordinary result slot. The notation supplies its trial rendering. Larger exports remain on the revisit list. The owner adopted binary concatenation. The chosen prices and access account apply to the revisable trial descriptor b12-pair, called T0 in the [fixed inputs and common account](CASES-BYTES.md). See the [decision bindings](B21-COVERAGE-REGISTER.md#b12-decisions).
+
+| Subject | Scoped rule |
+|---|---|
+| [Kind dispatch](DISPATCH.md) | Obtain operands in written order before selecting the applicable rule. Tuple and bytes cases for get and length are distinct. Use the proposed edge work and zero construction where the result selects the admitted none. A missing row, including the held slice and hash rows, gives a pre-entry profile report. |
+| [Get on a bytes value](BYTE-GET.md) | The first work hold pays for the position check. An inside position reaches a second work request of eight. Only the inside route funded by both holds reads the selected octet for exact sizing. Record the reached bound or measured request, the applicable accesses, and each hold or release. |
+| [Length of a bytes value](BYTE-LENGTH.md) | The validated header gives the octet count j. Quote (a(t)+bits(j), bits(j)). Pay for the natural's construction, including on a pool hit. The operand needs no octet read. |
+| [Concatenation](CONCAT.md) | For bytes lengths jx and jy, c=1+jx+jy and the quote is (a(x)+a(y)+2c,c). A paid occurrence stages the header and its octets in written-operand order and pays the full construction. |
+| E and OC2 | Use the evaluator step relation and actual-to-reference inclusion at the exact start, effective grant, schedule, descriptor and observer. Assess private origins, reached witnesses, funding, access and release separately. Pre-entry reports are separate from execution projections. O18 remains open. |
+
+**SOURCE / PROPOSED · Installed dependencies.** These are the edition bindings for inherited rows. The local [account clauses](CASES-BYTES.md#account-and-dispatch) supply the relevant parts for derivation.
+
+| Installed page | SHA-256 | Use in this descriptor |
+|---|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Admit and bind the input reference. The bytes extension keeps (1,0). |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Select an already pooled literal reference. The bytes extension keeps (1,0). |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Select the resolved binder’s reference, including a bytes value, at (1,0). |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Bind the initializer’s obtained reference once and forward the body result. The scoped domain includes bytes values. |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Construct the header and ordered slots at the inherited price. A bytes field contributes one. |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Retain the inherited explicit constructor, including its payload domain. The bytes widening is for tuple fields. |
+| GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
+| LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
+
+**SOURCE · Evidence.** Row 07 covers 98 fixed starts and 196 observer offers at paper scope. Row 08 is **OPEN / NOT RUN** through the cumulative producer. It requires independent comparison and decoding of the same actual capture. Project execution, physical qualification and the B21 actual-build comparison remain open. [Closure criteria](B21-COVERAGE-REGISTER.md#b12-row08)

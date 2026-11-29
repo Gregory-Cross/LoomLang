@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B11, B14 and B15 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7, B13 and B16 retain scoped paper evidence and open row 08 work. B7 also has a separate control-account debt. Project execution, physical qualification and the whole-slice comparison remain open. B8 has reviewed trial rules and row 07 paper agreement. Its executable evidence remains open.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B11, B14 and B15 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7, B13 and B16 retain scoped paper evidence and open row 08 work. B7 also has a separate control-account debt. Project execution, physical qualification and the whole-slice comparison remain open. B8 has reviewed trial rules and row 07 paper agreement. Its executable evidence remains open. B12 has scoped paper agreement and open executable evidence. Slice and hash remain held.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -29,7 +29,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B9 | Installed | [Left shift](#b09-shl), [Right shift](#b09-shr), [K-1 selection and pre-entry refusal](#b09-kind-admission) |
 | B10 | Installed | [AND](#b10-and), [OR](#b10-or), [XOR](#b10-xor), [K-1 selection and pre-entry refusal](#b10-kind-admission) |
 | B11 | Draft trial · Row 08 PARTIAL | [Tuple get in range](#b11-get), [Tuple get outside range](#b11-get_outside), [Tuple length](#b11-length), [Row 08 debt](#b11-row08) |
-| B12 | Open; byte slice and hash held | [Byte get in range](#b12-get), [Byte get outside range](#b12-get_outside), [Byte length](#b12-length), [Byte concatenation](#b12-concat), [Held byte slice](#b12-slice), [Held byte hash](#b12-hash) |
+| B12 | Draft trial · Row 08 OPEN / NOT RUN · slice and hash held | [Byte get in range](#b12-get), [Byte get outside range](#b12-get_outside), [Byte length](#b12-length), [Byte concatenation](#b12-concat), [Held byte slice](#b12-slice), [Held byte hash](#b12-hash) · [Decisions](#b12-decisions), [Row 08 debt](#b12-row08) |
 | B13 | Draft trial · Row 08 OPEN / NOT RUN | [Syntactic totality](#b13-totality), [Bounded checker answer](#b13-checker), [Row 08 debt](#b13-row08) |
 | B14 | Draft trial · Row 08 PARTIAL | [G-Ctx](#b14-context), [First-match G-Rule](#b14-first-match), [Unmatched-call failure](#b14-unmatched), [Row 08 debt](#b14-row08) |
 | B15 | Draft trial · Row 08 PARTIAL | [Ordered membership guards](#b15-membership), [Ordered condition tests](#b15-conditions), [Evaluated-symbol result check](#b15-result), [Row 08 debt](#b15-row08) |
@@ -1212,131 +1212,131 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B12.get · Byte get in range
 
-**Open.** Select input octet by zero-based position and produce its number, 0 through 255.
+**SOURCE / PROPOSED · Trial.** Select input octet by zero-based position and produce its number, 0 through 255.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1838,1921,1939–1940,2041. Byte-position convention and result decided; paired access/price row outstanding. |
-| Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
+| Governing edition / descriptor | Trial descriptor `b12-pair`, BYTE-GET.md. Byte-position convention and result decided; trial price the owner's choices: contribution one for a bytes value, work in two stages (the arguments and one, then 8 after the position check finds the position inside), construction bits(octet) after a size pass. |
+| Prerequisites | Entry, literal and local reads, lexical let and tuple composition in the scoped descriptor. See the [fixed inputs and account](CASES-BYTES.md). |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | 00/ff, interior and last valid index, empty at zero. |
-| First separating case | One zero byte at offset zero returns natural zero; empty bytes give none. |
+| Actual producer and observer | Row 07 uses independent paper derivations under ordinary and linked-exact. No executable B12 subject capture is bound. |
+| Case classes | Header classes, last octet, endpoint, low and high octet widths, and value provenance. |
+| First separating case | get(x, 0) on the admitted input x, with x one zero byte against x empty. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check the interior example 61 62 63 hex at 1 gives 98 and bind its byte origin. |
+| Positive controls | Planned: Observe the funded position access, inside size pass, measured natural construction and ordered releases using the actual emitter. |
 | Negative, missing or unsuccessful controls | Planned: Reject a one-based access or treating zero as the absence result. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the scoped paper trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind byte access, natural production and work/space evidence for this edge. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Bind actual position and octet accesses and private construction evidence for this edge. |
+| NOT RUN | Cumulative emitter, same-capture comparison and decode, actual access controls, project and actual-build comparison. |
+| J · judgment | Scoped paper agreement on the frozen grid. New controls and wider claims remain open. |
+| E · execution | OPEN / NOT RUN. See [row 08 closure](#b12-row08). |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1838,1921,1939–1940,2041 · P6:L5–7,19–27 |
+| Sources | [BYTE-GET.md](BYTE-GET.md) · [common account](CASES-BYTES.md#account-and-dispatch) · [review and decision bindings](#b12-decisions) |
 
 <a id="b12-get_outside"></a>
 
 ### B12.get_outside · Byte get outside range
 
-**Open.** Outside the byte string, return the admitted none.
+**SOURCE / PROPOSED · Trial.** Outside the byte string, return the admitted none.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1921,1946,2041,2054–2056. Outside-range result decided; priced refusal and access paths outstanding. |
-| Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
+| Governing edition / descriptor | Trial descriptor `b12-pair`, BYTE-GET.md. Outside-range result decided; trial price the edge charge, the arguments and one, on every header class, by the owner's two-stage choice. |
+| Prerequisites | Entry, literal and local reads, lexical let and tuple composition in the scoped descriptor. See the [fixed inputs and account](CASES-BYTES.md). |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 uses independent paper derivations under ordinary and linked-exact. No executable B12 subject capture is bound. |
 | Case classes | Empty at 0 and nonempty at its length; distinct in-range zero value. |
-| First separating case | Compare empty input and one zero byte at the same offset zero. |
+| First separating case | get(x, 0) on the admitted input x, with x empty against x one zero byte. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check length/position and the returned none on the outside branch. |
+| Positive controls | Planned: Compare funded position-check origin and permission across the outside header routes. |
 | Negative, missing or unsuccessful controls | Planned: Reject manufacturing a zero octet or claiming a successful payload read beyond the length. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the scoped paper trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Review the branch work row and bound-read/control premises. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Observe the actual first-hold check and release or commit with header-only quote evidence. |
+| NOT RUN | Cumulative emitter, same-capture comparison and decode, actual access controls, project and actual-build comparison. |
+| J · judgment | Scoped paper agreement on the frozen grid. New controls and wider claims remain open. |
+| E · execution | OPEN / NOT RUN. See [row 08 closure](#b12-row08). |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1921,1946,2041,2054–2056 · P6:L5–7,19–27 |
+| Sources | [BYTE-GET.md](BYTE-GET.md) · [common account](CASES-BYTES.md#account-and-dispatch) · [review and decision bindings](#b12-decisions) |
 
 <a id="b12-length"></a>
 
 ### B12.length · Byte length
 
-**Open.** Return the count of octets as a natural.
+**SOURCE / PROPOSED · Trial.** Return the count of octets as a natural.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1838,1921,1939–1940. Length extends to bytes by decision; byte-length entry and charge explicitly open. |
-| Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
+| Governing edition / descriptor | Trial descriptor `b12-pair`, BYTE-LENGTH.md. Length extends to bytes by decision; the source's byte-length entry and charge stay open, and the trial price (a(t)+bits(j), bits(j)) is the owner's choice. |
+| Prerequisites | Entry, literal and local reads, lexical let and tuple composition in the scoped descriptor. See the [fixed inputs and account](CASES-BYTES.md). |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Empty, single zero byte, three-byte worked example, equal lengths with different contents. |
-| First separating case | Hold offset zero fixed in the get examples and compare byte lengths zero and one. |
+| Actual producer and observer | Row 07 uses independent paper derivations under ordinary and linked-exact. No executable B12 subject capture is bound. |
+| Case classes | Empty and nonempty bytes, equal lengths with different contents, and a tuple carrying bytes. |
+| First separating case | length(x) on the admitted input x, with x empty against x one zero byte. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Check length(61 62 63 hex)=3 and count only payload octets. |
-| Negative, missing or unsuccessful controls | Planned: Reject including the byte header or importing a tuple length price. |
-| Included | Included as an open subject or event edge. |
+| Positive controls | Planned: Check validated length provenance, header-only measurement and digit construction. |
+| Negative, missing or unsuccessful controls | Planned: Reject counting the header as an octet or charging only for reference selection. |
+| Included | Included in the scoped paper trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Derive work, temporary space and exact returned-natural accounting. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Bind actual header provenance, digit staging and physical resource evidence. |
+| NOT RUN | Cumulative emitter, same-capture comparison and decode, actual access controls, project and actual-build comparison. |
+| J · judgment | Scoped paper agreement on the frozen grid. New controls and wider claims remain open. |
+| E · execution | OPEN / NOT RUN. See [row 08 closure](#b12-row08). |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1838,1921,1939–1940 · P6:L5–7,19–27 |
+| Sources | [BYTE-LENGTH.md](BYTE-LENGTH.md) · [common account](CASES-BYTES.md#account-and-dispatch) · [review and decision bindings](#b12-decisions) |
 
 <a id="b12-concat"></a>
 
 ### B12.concat · Byte concatenation
 
-**Open.** Combine ordered byte inputs under a candidate equation and scoped descriptor.
+**SOURCE / PROPOSED · Trial.** Combine two ordered byte inputs under the owner's adopted equation and the scoped descriptor.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1838–1844,1890–1896,1935–1946. Primitive menu proposed; full concat equation and work/construction proof owed. |
-| Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
+| Governing edition / descriptor | Trial descriptor `b12-pair`, CONCAT.md. Primitive menu proposed; the equation concat(x, y) = x·y for two operands adopted by the owner, with a variable-arity row later; trial price (a(x)+a(y)+2(1+jx+jy), 1+jx+jy), always constructing, the owner's choice. |
+| Prerequisites | Entry, literal and local reads, lexical let and tuple composition in the scoped descriptor. See the [fixed inputs and account](CASES-BYTES.md). |
 | Intended producer and observer | Independent judgment derivation and checker; outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | Empty operands on either side; distinct nonempty operands in both orders. |
-| First separating case | Concatenate a nonempty byte string with empty bytes and inspect how the row accounts for equal content. |
+| Actual producer and observer | Row 07 uses independent paper derivations under ordinary and linked-exact. No executable B12 subject capture is bound. |
+| Case classes | Empty operands on either side, two empty operands, distinct inputs, aliasing and nested associations. |
+| First separating case | concat(x, B[]) on the admitted input x = B[61 62 63], at construction grant 16 against 0. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
-| Positive controls | Planned: Derive ordered contents and charge any construction specified by the reviewed row. |
+| Positive controls | Planned: Compare required stage reads by written role and the full charge even for pooled-equal content. |
 | Negative, missing or unsuccessful controls | Planned: Reject a free operation inferred from interning, or reversing ordered inputs. |
-| Included | Included as an open subject or event edge. |
+| Included | Included in the scoped paper trial. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Derive full equations, safe time/space and exact size; an intern hit alone cannot select a cost. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | Open; valid derivation and changed-premise/conclusion control outstanding. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | A variable-arity row; safe time/space and exact-size evidence; an intern hit alone cannot select a cost. |
+| NOT RUN | Cumulative emitter, same-capture comparison and decode, actual access controls, project and actual-build comparison. |
+| J · judgment | Scoped paper agreement on the frozen grid. New controls and wider claims remain open. |
+| E · execution | OPEN / NOT RUN. See [row 08 closure](#b12-row08). |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1838–1844,1890–1896,1935–1946 · P6:L5–7,19–27 |
+| Sources | [CONCAT.md](CONCAT.md) · [common account](CASES-BYTES.md#account-and-dispatch) · [review and decision bindings](#b12-decisions) |
 
 <a id="b12-slice"></a>
 
 ### B12.slice · Held byte slice
 
-**Held edge · unresolved.** Start/length worked case and outside-range none are settled; remaining range rules are held.
+**Held edge · unresolved.** The source settles part of the range behavior. The remaining contract and the priced row are held.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1921,1946,2042. Worked case and outside edge decided; full contract/descriptor unbound. |
+| Governing edition / descriptor | The source decides some range behavior. The full slice contract remains open, with no row in b12-pair. |
 | Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
 | Intended producer and observer | Independent rule/qualification derivers; future emitter and linked export observer if the held rule clears. |
 | Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
-| Case classes | 61 62 63 hex at start 1 length 2; wholly outside, partially overlapping and boundary requests. |
-| First separating case | At start 1 length 2 obtain 62 63 hex; keep a partial overlap out of that decided example. |
+| Case classes | Start and length, wholly outside, partially overlapping and boundary requests. |
+| First separating case | A bounded start and length within the operand, and a start and length spanning its boundary. |
 | Nominated evidence owner | Proposed D/B for alternatives, G for source review, Claude A for owner routing. |
-| Positive controls | Planned: Check the exact worked bytes and a wholly outside range yielding none. |
+| Positive controls | Planned: Check the independently derived range and outside behavior when this rule is qualified. |
 | Negative, missing or unsuccessful controls | Planned: Reject a rule extending either example to every partial overlap, or a cost inferred from a host view. |
-| Included | Held obligation in the B21 register. |
+| Included | Included in the paper trial as 2 pre-entry profile offers per observer. The operation has no row in b12-pair and remains held. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
 | Unresolved | Residual-range contract, paid arguments, complete meter entry and final spelling are open. |
 | NOT RUN | Held-rule qualification, priced trial and generated comparisons. |
-| J · judgment | Held or source-only; independent judgment receipt absent. |
-| E · execution | Held; no actual capture. |
+| J · judgment | Paper evidence is limited to the profile report. Rule qualification is held. |
+| E · execution | The operation is held. The pre-entry profile report has no executable B12 capture. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1921,1946,2042 · P6:L5–7,19–27 · BASEPLAN:L58 |
+| Sources | [Scoped profile and report](CASES-BYTES.md#values-and-admission) · [row 08 debt](#b12-row08) |
 
 <a id="b12-hash"></a>
 
@@ -1346,23 +1346,41 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1838,1921. sha3-256-fips202-2015-bytes-v1 proposed; adoption/qualification open. |
+| Governing edition / descriptor | The sha3-256-fips202-2015-bytes-v1 profile remains proposed. Adoption and qualification are open, with no row in b12-pair. |
 | Prerequisites | B2/4 for execution; admitted byte inputs and identified operations/positions. |
 | Intended producer and observer | Independent rule/qualification derivers; future emitter and linked export observer if the held rule clears. |
 | Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
 | Case classes | Exact empty and nonempty input bytes; corrupted same-length digest; named workload and competing profiles. |
-| First separating case | Keep a fixed input and digest width while changing a digest octet; width alone cannot verify the candidate. |
+| First separating case | Keep the input and claimed digest width fixed while changing one claimed octet. |
 | Nominated evidence owner | Proposed D/B for alternatives, G for source review, Claude A for owner routing. |
 | Positive controls | Planned: Compare with an independently computed candidate digest and measure the stated workload against BLAKE3 and SHA-512/256. |
 | Negative, missing or unsuccessful controls | Planned: Reject a changed 32-byte answer, or a claim of speed without independent measured controls. |
-| Included | Held obligation in the B21 register. |
+| Included | Included in the paper trial as 2 pre-entry profile offers per observer. The operation has no row in b12-pair and remains held. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
 | Unresolved | Adoption, inputs/result form and price, qualification, controls and reconsideration thresholds await resolution. |
 | NOT RUN | Held-rule qualification, priced trial and generated comparisons. |
-| J · judgment | Held or source-only; independent judgment receipt absent. |
-| E · execution | Held; no actual capture. |
+| J · judgment | Paper evidence is limited to the profile report. Rule qualification is held. |
+| E · execution | The operation is held. The pre-entry profile report has no executable B12 capture. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
-| Sources | PLAN:L67 · BASEPLAN:L28 · DES:D1838,1921 · P6:L5–7,19–27 · BASEPLAN:L58 |
+| Sources | [Scoped profile and report](CASES-BYTES.md#values-and-admission) · [row 08 debt](#b12-row08) |
+
+<a id="b12-decisions"></a>
+
+### B12 · decisions and paper scope
+
+**SOURCE · Owner readings.** The owner reply at 2026-11-29T08:24:58.694Z sets contribution one for bytes, admits bytes as tuple fields, admitted inputs and written literals, and chooses two work stages for byte get and the header-based account for byte length. It adopts the binary concat equation and chooses construction on each paid concat. F1 option C moves kind applicability to the [dispatch table](DISPATCH.md) and revises the existing get and length applicability text. O3 lists entry and literal kinds. Local read, let and tuple field composition use the inherited rows at their scoped prices. The owner reply at 2026-11-29T08:28:31.204Z keeps full B[…] byte contents at the trial export, with the larger-export question on the revisit list. See [edition bindings](#b12-bindings).
+
+**SOURCE · Row 07.** The paper comparison covers 98 starts under ordinary and linked-exact, with 196 separate offers. Pre-entry reports occupy a separate position from execution. The R3 correction reclassifies two private-record comparisons with both public projections equal and distinct private entry bindings. It preserves the individual observations and the frozen input rows. Physical access claims and wider domain and price choices are open. [Fixed inputs and record contract](CASES-BYTES.md)
+
+<a id="b12-row08"></a>
+
+### B12 · executable evidence debt
+
+**SOURCE · OPEN / NOT RUN.** A new cumulative-producer capture must bind the actual producer and executable edition, resolved programs and admitted state, b12-pair descriptor, grants, selected site and visit, schedule and both observers. Offer the frozen grid in order under each observer with independent starts. Preserve the sealed output stream, its index, reached event and report identities, and evidence of which capture each verifier consumed. Independently compare actual purchased projections with the allowed records at those indices, then independently decode the witnesses on that same capture. Check presence, terminal occurrence and phase, ordered origins, access and balances separately. Pre-entry configuration, admission and absent-profile reports have their own records and no reached-event witnesses.
+
+**PROPOSED · Controls.** Measure quote access, header provenance and cleanup along all reached byte-get paths. Check that the first hold precedes any required position read, that the header-outside access remains optional, and that the second work refusal releases the first hold without reading an octet. For both work cuts bind construction bounds, clipped shortfalls and status. On a measured construction refusal bind the selected octet and exact width, then check release of both work holds, preservation of the paid prefix and absence of staging. On the paid inside route check the selected octet, optional reread and natural construction even on a pool hit. For length bind the validated header and paid natural staging, with no backing read. For concat account by operand position, including aliasing, both empty-side roles and nested paid prefixes, with no backing read on refusal. Observe actual accesses and cleanup with controls capable of detecting fabricated, omitted, reordered or misattributed evidence. Check entry and literal pooling, lexical and tuple origins, and any held-row profile report separately. The controls and executable comparison are due at row 08.
+
+**SOURCE · Remaining scope.** Slice's remaining range contract and meter row, hash adoption and qualification, variable-arity concat, wider contributions, simultaneous pre-entry fault order and physical capacity stay open. Project execution and the B21 actual-build comparison are NOT RUN.
 
 <a id="b13-totality"></a>
 
@@ -2416,8 +2434,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `ea9f3b34cf4b1e21df7a68fb907e5d14715fe85770dd0d27e21ac403d207482a` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `59a7867866206898069cf4b68613e3cd01f691dda15edaef47e0ebb59aee757d` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `25629161f840607f3f0c806e3955cca1f5b3f2c2776015a9053d22382c38235e` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `c7622bd2adb5d4d817b725aa1c89b4c0b7a8b0b78fcfee2c2c7c05a07aa58c54` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2548,8 +2566,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Scoped starts | reviews/_relay/inputs/b11-reader-r1/reader/STARTS.md | `6adb801e28ca0625ac9dc485491a34841b18552caf6df1f18e73cb7870af1876` |
 | Applied key | reviews/2026-11-28-CLAUDE-A-B11-RULES-R2-APPLIED/EXPECTED.md | `69348f556f51485e3c072c92ab6d775243a79a20b8994e689b2f5be4cec45245` |
 | Delegated G1 and L1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b11-get-length-prices.json | `534b226a0736a561fbaeda650b95a3b97b2cb3ce32103d56f7750350d6917d6a` |
-| B11 GET.md | repo/docs/spec/evaluator/GET.md | `15872fd5ee54a34a813db081846522a1d00a9f884e446b1eadad3f0fd20b50a9` |
-| B11 LENGTH.md | repo/docs/spec/evaluator/LENGTH.md | `323c7f3a6d44dcbc0de770071c63b0222bb65623e585b13ae17ff91ad4dbf994` |
+| Current GET.md | repo/docs/spec/evaluator/GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` |
+| Current LENGTH.md | repo/docs/spec/evaluator/LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` |
 | B11 CASES-GET-LENGTH.md | repo/docs/spec/evaluator/CASES-GET-LENGTH.md | `48a38f7ed01a99ded7c91aa79b88f44e83cb0bbbc94f14c029a43effd2d72af1` |
 
 ### B13 · reviewed source, reader and comparison bindings
@@ -2661,10 +2679,35 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| B8 README.md | repo/docs/spec/README.md | `23ffc856da6d0ad0099d10852ad3343cab88e0898205009e81809d89581ed52d` |
+| Current specification README.md | repo/docs/spec/README.md | `cfc28b93ea50f5b14d4271c21c94325b0ee0791546789c801f0680f80a3f73d0` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `c27190eb3379fc8084148bd9a191ffa4e1e50cc1fa09d300397ed4997efff2e0` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
 | B8 WRONG-KIND-B8.md | repo/docs/spec/evaluator/WRONG-KIND-B8.md | `e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8` |
 | B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `67041b4924c6320a3bfa4caee1b54152a34852752c9dad79991041789fa1e046` |
 | B8 CASES-DIVMOD-COMPARE.md | repo/docs/spec/evaluator/CASES-DIVMOD-COMPARE.md | `f9f88bd4029cc929c02a93e8ae1f212d16f869c13395bf15ac5db440024a8aa5` |
+
+<a id="b12-bindings"></a>
+
+### B12 · authority, review and current page bindings
+
+**SOURCE.** The owner records bind the trial choices. The seals identify the review material kept by the coordinator. The [fixed inputs](CASES-BYTES.md) and their local rule pages are the reading set.
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Reviewed install preapproval | reviews/_relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| C1–C7, F1 C and O3 owner record | reviews/_relay/inputs/owner-record-2026-11-29-b12-recs-except-c8.json | `b75e1fcc56f0cbad18da313fe0e9c486551d21426cc23fb912fd0ff1468a34f3` |
+| C8 owner record | reviews/_relay/inputs/owner-record-2026-11-29-b12-c8-bytes-notation.json | `0581bbc3d7b2aee08eb0600f9a72eefd330284e193c2f2fb1e50fc512d991a90` |
+| Raw C1–C7, F1 C and O3 reply extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b12-recs-except-c8.jsonl | `a8f973c47b3758cec66d01acf0b32eb8e00c4ac440350c4ba958aaccfc7b8b53` |
+| Raw C8 reply extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b12-c8-bytes-notation.jsonl | `5c7146f1154403a81f643c5f02c99f8ead434f26922071dd240017b1357149b4` |
+| R3 source edition seal | reviews/2026-11-29-CLAUDE-A-B12-RULES-R3-APPLIED/OUTPUT_BINDINGS.json | `1503193b87a3a164f393cf7d3c3ff8caace916f4eb49328a9c00303d0329963b` |
+| Row 03 source check seal | reviews/2026-11-29-CLAUDE-REV2-B12-SOURCE-CHECK/OUTPUT_BINDINGS.json | `48dc421275aefa3389a2d201b2ba36400cc85aee162bac59cf7b0357bfd41df4` |
+| Rev2 conformance and whole-line repairs seal | reviews/2026-11-29-CLAUDE-REV2-B12-CONFORMANCE/OUTPUT_BINDINGS.json | `fe72450754698cb4550d40277b302d1b7846539789d47d9123435833cf01e068` |
+| Independent recheck seal | reviews/2026-11-29-CODEX-Z-B12-RECHECK-AND-READER/OUTPUT_BINDINGS.json | `72a18980d5d5861de51bdb0b3e3126fa9179c75746b3b6a23b953800d5c8b08c` |
+| Row 04 reader clearance seal | reviews/2026-11-29-CODEX-C-B12-READER-CLEARANCE/OUTPUT_BINDINGS.json | `1aef2caddacf84a942b169ac4d57d8fb0d0d479dd28f03080e9012b4743b8c2b` |
+| Row 07 comparison seal | reviews/2026-11-29-CODEX-B-B12-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `f6b5e8270608d4c1576e39d740c5391d8970e9e875e40544669f2a4a01de210c` |
+| B12 BYTE-GET.md | repo/docs/spec/evaluator/BYTE-GET.md | `f0385f18fdb8b90560f0962f844c723144b515ef58c641bb362dc36a6b35939c` |
+| B12 BYTE-LENGTH.md | repo/docs/spec/evaluator/BYTE-LENGTH.md | `abbdd86f4a0c26174a2cff388d4503f4d13404540ed8c8645a45050762f627f9` |
+| B12 CONCAT.md | repo/docs/spec/evaluator/CONCAT.md | `accaf148358d00739b3af27154eeea392f05e7491baead51612de20e6a26948a` |
+| B12 CASES-BYTES.md | repo/docs/spec/evaluator/CASES-BYTES.md | `44941872d24009764e765449928389e8d90d699aeb2c2407d74880404a03450d` |
+| B12 DISPATCH.md | repo/docs/spec/evaluator/DISPATCH.md | `a9a223ced6fd4424b39e83bbfc025fe112e9f80fa4b9344ed32c0c0b86b4f524` |
