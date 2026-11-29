@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B5, B6, B7, B8, B11, B12, B13, B14, B15, B16 and B17 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7 has a finite logical control-account check. B16 records admission purchases, and B13 keeps conditional turn boundaries separate from priced execution. Project execution, physical qualification and the whole-slice comparison remain open. B5 keeps supplied-map judgments separate from execution. B12 slice and hash remain held, with pre-entry profile reports on the fixed offers. B17 keeps the six host-boundary holds and its unresolved watch convention.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B5, B6, B7, B8, B11, B12, B13, B14, B15, B16 and B17 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7 has a finite logical control-account check. B16 records admission purchases, and B13 keeps conditional turn boundaries separate from priced execution. Project execution, physical qualification and the whole-slice comparison remain open. B5 keeps supplied-map judgments separate from execution. B12 slice and hash remain held, with pre-entry profile reports on the fixed offers. B17 keeps the six host-boundary holds and its unresolved watch convention. B18A has a scoped R9 paper trial. Its row 08 is **OPEN / NOT RUN**.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -36,6 +36,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B16 | Draft trial · Row 08 PARTIAL | [Term and rule admission in context](#b16-admission), [Contextual membership obligation generation](#b16-obligations), [Direct evidence and status](#b16-status), [Row 08 debt](#b16-row08) |
 | B17 | Draft trial · Row 08 PARTIAL · host boundary held | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) · [Row 08 debt](#b17-row08), [Choices and open interfaces](#b17-open) |
 | B18 | Open | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
+| B18A | R9 paper trial · Row 08 OPEN / NOT RUN | [Placement](#b18a-placement), [Formation and application](#b18a-application), [Holdings and continuations](#b18a-holdings), [Executable evidence debt](#b18a-row08) |
 | B19 | Open | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
 | B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
 | Joins | Open composition boundary | [Entry → call → ordered arguments → let/body](#join-entry-calls), [Call/constructor → memo and case](#join-constructors), [Loop / arithmetic and data operations](#join-iter-primitives), [Admission and totality → guarded matching and Ask](#join-guards), [Ownership / manifests → request, reply and comparisons](#join-request-outcome) |
@@ -1808,7 +1809,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Positive controls | PROPOSED / NOT RUN. Exercise a direct handoff, introductions in lexical and branch scopes and comparison of one changed declaration or one changed written site. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN. Check changed capture, repeated occurrence, misplaced once function and declaration-refusal controls. Reject a producer that merges private captures into Record. |
 | Included | Scoped paper judgment. Capture and analysis details stay in private evidence. |
-| Excluded on authority | The narrower trial rule restricts a binder’s use of an outside use-once value. Execution of a passed function is a later subject. |
+| Excluded on authority | The narrower trial rule restricts a binder’s use of an outside use-once value. Execution of a passed function is the subject of [B18A](#b18a-application). |
 | Unresolved | Wider capture and operational correspondence, generated corpus qualification and the built checker’s answer form. |
 | NOT RUN | Generated accepted-term controls, native checker evidence, wider forms and project and actual-build comparisons. [Controls](#b17-row08) |
 | J · judgment | Scoped paper agreement after the R4 observer clarification. Broader derivations and executable checks remain due. |
@@ -1829,13 +1830,13 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Intended producer and observer | Outside reference-account producer; independent observer reads per-value consumption, maker, handoff and holdings. |
 | Actual producer and observer | Row 07 paper histories and fixed outside execution under Ordinary, Linked-exact and Account. [Scope](#b17-row08) |
 | Case classes | Return, unmatched call, allowance refusal, equal-content makings, repeated consuming sites and selected structural branches. |
-| First separating case | B17-GRID P01, P03 and P12 under T01, as in [the check's row](#b17-source-check). P19 stays check-only pending a bound-argument execution row. The waiting-helper case moved to [the request-outcome join](#join-request-outcome) (B17-C6-C3). |
+| First separating case | A marked value made in one call, passed through another and taken apart in a third. A let slot read in two argument positions. A let slot read in each case branch. A binder at a parameter declared 1 whose body reads a marked slot. The waiting helper belongs to the [request-outcome join](#join-request-outcome) (B17-C6-C3). |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN. Check the ordered makers, selected effects, private causes and terminal holders against each actual observer. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN. Change maker provenance at equal content, move a holder at an unpaid call, or attribute a consuming to an unselected head. |
 | Included | The paper histories and pre-entry reports of the unheld run starts. |
 | Excluded on authority | C3 holds 6 starts at the host ownership boundary. A defined interface for passing named values in either direction is needed for release. |
-| Unresolved | Named-input and result ownership, bound arguments, backing and record capacity, actual watch and act correspondence. |
+| Unresolved | Named-input and result ownership, backing and record capacity, actual watch and act correspondence. The scoped bound-argument trial is [B18A](#b18a-holdings). |
 | NOT RUN | Actual watch/act controls, generated accepted-term evidence, production capacity, host transfer, project execution and actual-build and whole-slice comparison. [Controls](#b17-row08) |
 | J · judgment | Scoped paper reference histories and boundary dispositions. |
 | E · execution | Row 08 PARTIAL on the fixed unheld runs. See [row 08 closure](#b17-row08). |
@@ -1878,9 +1879,9 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE · Host hold (C3).** A named input or a marked entry result holds the frozen run offer. The host ownership interface is open. It needs to define transfer and observation of named values across entry, including values inside a supplied datum. See the [held-start rule](CASES-USE-ONCE.md#scope-premises).
 
-**SOURCE · Pending bound-argument batch (C6 and F-b).** C6 puts a small bound-argument batch before B19. F-b (iii) directs it toward a reference-run application row. At the new grid, Claude Arch must confirm that the supplying program is the reference run over source terms, separate from the first-order evaluator, and that the installed MATCH rule has that reading. The owner named (iv) as fallback. Its scope is the output continuation with user-written bound parameters deferred. The narrowed B17 check keeps the supplied application premises. Its binder programs remain check-only while the row is absent.
+**SOURCE · Earlier bound-argument routing (C6 and F-b).** C6 puts a small bound-argument batch before B19. F-b (iii) directs it toward a reference-run application row. The card for the new grid asked Claude Arch to confirm that the supplying program is the reference run over source terms, separate from the first-order evaluator, and that the installed MATCH rule has that reading. The owner named (iv) as fallback. Its scope is the output continuation with user-written bound parameters deferred. The narrowed B17 check keeps the supplied application premises. The B17 case set keeps those binder programs at check-only scope.
 
-**PROPOSED · Open batch work.** Specify binder and application admission, multiplicity and context obligations, formation and capture, the earlier-paid argument witness, application funding and activation, and terminal propagation and certificate treatment. Give creation, transfer, consumption, and ownership of held or uncalled functions and their captured values. Specify failure payload and linked-exact selection. Reconcile the application with B19’s one-reply continuation, and set the independent comparison and price review. The owner must adopt any new priced row. [B19 join](#join-request-outcome)
+**SOURCE / PROPOSED · Batch work in B18A.** The scoped paper trial gives binder and application admission, formation, passage, the application step, ownership, ends and the continuation's shape. The adopted Exact rows and A-a are in [B18A](#b18a-application). Descriptor bytes and the checked bookkeeping terms are open. The N3 and held-watch conventions stay provisional. Per-step selection uses the adopted LINKED-EXACT rule. The [B19 join](#join-request-outcome) keeps the saved-continuation and host boundary obligations.
 
 <a id="b18-store"></a>
 
@@ -1959,6 +1960,62 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | E · execution | No numerical E receipt for this judgment. |
 | X · actual-build comparison | NOT RUN; B21 check (4) needs the actual root manifest naming its reader, lowering and backend. |
 | Sources | PLAN L73 · BASEPLAN L34 · DES D288–299, D317–320, D921–943, D1602–1609, D2188–2190 · P6 L19–27 |
+
+<a id="b18a-placement"></a>
+
+### B18A.placement · Bound-argument declarations and source judgments
+
+| P6 field | Disposition and evidence |
+|---|---|
+| Governing edition and descriptor | R9 trial with the adopted M-a, Z-a, P-a, T-a and V-a readings. Positive arity also applies to direct binders under the raw owner decision. |
+| Prerequisites | Resolved program and declarations, bound profiles, chosen contexts and the pre-execution scope order. C2-port is a separate trial premise. |
+| First separating case | A bound-pattern application with an extra literal operand. A binder whose body reads an outer marked slot. A directly applied empty binder. |
+| J · paper judgment | The retained generation inventory and the read prefix are separate fields. The full decided D162 governs Record introduction. A local read supplies a site of the existing binding. |
+| E · executable judgment | OPEN / NOT RUN through the cumulative producer. [Evidence debt](#b18a-row08) |
+| Sources | [Placement](BOUND-ARGUMENTS.md) · [fixed inputs](CASES-FUNCTION-VALUES.md) · R9 comparison and the verified owner decisions below. |
+
+<a id="b18a-application"></a>
+
+### B18A.application · Formation, passage and application
+
+| P6 field | Disposition and evidence |
+|---|---|
+| Governing edition and descriptor | Owner-adopted Exact. Formation F-C quotes (1, 1 + r), records one PairCheck and pays at Commit after a successful check. Application uses W-Env and K-0 at (1,0) and A-a creates the activation at Commit. |
+| Prerequisites | E0 trial premise with case formation enabled, resolved binder and exact free-variable count, saved references, written operands with earlier witnesses or supplied positions, declared grant and selection. |
+| First separating case | A closed binder and a binder with a saved reference at a bound parameter. A directly applied binder and a forwarded bound-pattern operator. An application with supplied obtained operands and an empty paid prefix. |
+| J · paper trace | Reference application and call quotes use the joint paid-witness assignment at full entry. Supplied application premises use their initial account. Linked-exact uses its named selection and purchase. |
+| Unresolved | Reviewed descriptor bytes and checked W-Env and formation identity terms. The supplied positions and any copies in I02–I04 require separate initial-capacity terms. Metadata and retained formation identities need their own checked account. |
+| Sources | [Application](FUNCTION-APPLICATION.md) · [linked-exact](LINKED-EXACT.md) · R9 price recheck and comparison below. |
+
+<a id="b18a-holdings"></a>
+
+### B18A.holdings · Ownership, ends and the port frontier
+
+| P6 field | Disposition and evidence |
+|---|---|
+| Governing edition and descriptor | B17 account with B18A's N-b names at binding Commit and discharges at application Commit, X-a capture moves and Y-a payload selection. |
+| Prerequisites | Formation identity, ordered names and receipts, current holder, marker edge and its event occurrence. N3 and the held-watch activation convention remain provisional. |
+| First separating case | Two sibling binders share a captured marked reference. An application of a forwarded once-bound function. Schedules target an application before attempt, after its full hold and after its Commit. A schedule targets a port request at its first reach. |
+| J · paper records | Distinguish reached transitions, unpublished staging, paid bindings, terminal values and holdings. Observer comparison covers only the fields and phases given by the R9 rules. |
+| Unresolved | The host ownership interface, compiled promised-once watch and the later request and reply rules. [B19 frontier](#b18a-b19-frontier) |
+| Sources | [Holdings](FUNCTION-HOLDINGS.md) · [fixed inputs](CASES-FUNCTION-VALUES.md) · R9 comparison below. |
+
+<a id="b18a-row08"></a>
+
+### B18A.row08 · Cumulative producer evidence
+
+**SOURCE · Row 07, paper.** The bound comparison covers 56 starts, 32 fresh and 24 carried. The fixed inputs give 15 admission starts, 2 certificate starts and 39 run starts, with 164 observer offers. The coordinator's row 09 disposition resolves the marked-read Record finding by the full decided D162. The earlier comparison and chronology remain in the source bindings.
+
+**PROPOSED · Row 08 OPEN / NOT RUN.** Run the cumulative outside producer on these exact scoped starts. Bind the numerical descriptor and complete capture, including the origin and visit of each formation, the joint quote witnesses, the initial premise positions, the holds and cleanup, and name and activation changes. Independently compare the actual projections and reached event prefix against the reference at the same start, grant, selection, schedule and observer. Independently decode the private witnesses on that same capture, with absence and altered-field controls for the scoped fields. Use the trial's own dispositions at the pending port boundary. Keep the frame and identity checks in the evidence debt until independently checked. X and project execution remain **NOT RUN**.
+
+<a id="b18a-b19-frontier"></a>
+
+### B18A to B19 · Inheritance and open comparisons
+
+**SOURCE / PROPOSED · B19-INHERITS.** The next batch takes the declared continuation profile, narrower capture check, F-C formation before the request, captured holdings and before-attempt marker at the request's first reach. The whole saved continuation may include pending caller frames. Give all outstanding instances, frames and reply buffers their own checked capacity. B19 owns request price and saving, naming at that boundary, empty reply to unit binding, refusal, retry and wait, and resumption. Reusing A-a for resumption is a proposal. [Request](#b19-ask) · [Reply](#b19-reply-wait) · [Resumption](#b19-resume)
+
+- **W-u, open at B19.** Compare the residual call charge with W-Env using a refused-quote ledger. The separating shape has multiple offered reply positions without earlier paid witnesses. Include a refused quote with the attempted witness assignments and deficits available for the comparison.
+- **Borrow/Retain, open at B19 Ask or slice 2.** Compare a saved view proved to end within its forming activation's lifetime with priced formation. The separating shape holds a reference across a saved activation, with a within-activation control. Decide what suspension means for the lifetime argument before adopting a view row.
 
 <a id="b19-ask"></a>
 
@@ -2233,7 +2290,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Intended producer and observer | Reference execution and comparison in the same scope; track actual acts, returned values, holdings and published prefix. |
 | Actual producer and observer | No joined producer/observer capture is bound for this row. |
 | Case classes | Caller-held use-once value while helper awaits reply; bind manifest, continuation, cause and outcome. |
-| First separating case | Supply an alteration at the first emitted byte followed by a wait, and a comparison schedule ending before that emission. Compare a direct output continuation that uses an outer use-once binding with an output requested from a helper call whose caller retains the binding. Include the helper with its done continuation (DES D211; B17-C6-C3). |
+| First separating case | An output request with an altered offered byte and a waiting caller, paired with a schedule targeting its first reach. A direct continuation whose body uses an outer marked binding, paired with a request inside a helper while the caller retains that binding. A helper with a one-variable done continuation. |
 | Nominated evidence owner | Proposed B17–20 leads and independent reference/host observers. |
 | Positive controls | Plan: valid reply consumes the continuation once; correct held value survives refusal. |
 | Negative, missing or unsuccessful controls | Plan: accept duplicate resume or erase an established mismatch on a later wait. |
@@ -2556,8 +2613,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `34c640055fe227e87052056df33ade7786d109ee1f7767181e491d13543b3532` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `bf5ca1d83ed057d53e0fdefd26eb698df63776f6407187ae8b804bbdce2485f4` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `4453ae1c0868e91ddb1e272c521cbec761a6400c80b7b5a38af6913d01a76be1` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a80864276c0700042681c43cdc753e7dc18c6178c303384723c04575b4752820` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2805,7 +2862,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `050deec8c5c555c4a247b2fbedd16148accc80d6c826b805c9a276d96e06265a` |
+| Current specification README.md | repo/docs/spec/README.md | `b872fa977321f946c6c25a5e958fcd6a2bfac0c77bccaf91b531c252180a6c18` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2875,3 +2932,20 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | F3 item 2 per-step admission refusal | reviews/_relay/inputs/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.json | `256052d1b8fd49401e98e10ed168410352d22bdc5305890ea68b6067580514ee` |
 | F3 raw owner reply for item 2 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.jsonl | `6a491c5bb4717494cd8253f88b390dc1ca327ba1c1e2cfb675bc263150c885f1` |
 | LINKED-EXACT sampler | repo/docs/spec/evaluator/LINKED-EXACT.md | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` |
+
+## B18A source bindings
+
+| Evidence | Bound file | SHA-256 |
+|---|---|---|
+| B18A CASES-FUNCTION-VALUES.md | repo/docs/spec/evaluator/CASES-FUNCTION-VALUES.md | `4eced8a3a2207ed969e4b8f8909cc80e20d3f9606c06cb379f0ae076f00516a3` |
+| B18A BOUND-ARGUMENTS.md | repo/docs/spec/evaluator/BOUND-ARGUMENTS.md | `b7b6bdd564b999439f6e5c99547c95da26754f161288b950f6f1028f43900656` |
+| B18A FUNCTION-APPLICATION.md | repo/docs/spec/evaluator/FUNCTION-APPLICATION.md | `46483aa32aedfd608269f9311d57d82381b83b3e61561b88a12472fe28add707` |
+| B18A FUNCTION-HOLDINGS.md | repo/docs/spec/evaluator/FUNCTION-HOLDINGS.md | `6bc4077554ccfd7d18a137b44ab4bfbed8e7061bbc19d3915fe32ecea23ec755` |
+| B18A R9 rule and reader seal | reviews/2026-11-29-CODEX-C-B18A-R9-RECHECK-AND-READER/OUTPUT_BINDINGS.json | `8b41565d4b624f63d9ad9c36fdf5fd57a96246489bacb597f33b06cba538ee1e` |
+| B18A R9 row 07 comparison seal | reviews/2026-11-29-CODEX-Z-B18A-R9-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `14577facc9fa8d67faf1facee3c356205f7769c7a030034afc3fefc37b454805` |
+| B18A price recheck seal | reviews/2026-11-29-CODEX-B-B18A-PRICES-CHECK/OUTPUT_BINDINGS.json | `ece519d4e18cfe533be867656dd1808ce978624fdf84dd698b085da3f23fddd0` |
+| B18A C2-port, continuation inheritance and open revisits | reviews/2026-11-29-CODEX-C-B18A-R9-RECHECK-AND-READER/R9/B19-INHERITS.md | `fb383330d14637711fdfbc18ba59346ac5eb41df9e623812e5c70f1f0fb70805` |
+| B18A Exact price owner record | reviews/_relay/inputs/owner-record-2026-11-29-b18a-prices-exact.json | `34080cdc5533aa0f98dfbcf6b8b2969bbcc3a231065b6b854dcf07e1bfc3a86f` |
+| B18A Exact price raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-prices-exact.jsonl | `999b3fd9419b47984653bb65a3c4dbfc5b8a572124b717ff0ba2411085c73a0f` |
+| B18A direct nullary refusal owner record | reviews/_relay/inputs/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.json | `79d6a9c90cfeaf384cac50958a2ac7a016894d9b2c8f16a3cc2c3e43b6524806` |
+| B18A direct nullary refusal raw owner line | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18a-nullary-refuse-subtree-stage.jsonl | `b82d302bbf6d8ff37601819e9a0dbd646671e9a436426a32ca55b6df10d96c94` |

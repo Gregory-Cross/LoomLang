@@ -377,3 +377,36 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |
 
 **SOURCE · Evidence.** Row 07 reconciles 63 frozen starts at paper scope. Row 08 is **PARTIAL** on the same outside capture, with G’s fixed-start agreement and findings and Q’s PASS. The 26 check starts give 52 static observations and the 31 unheld run starts give 93 observer offers, including six pre-entry reports. G58–G63 are C3 host holds with no issued outcome. The watch raising-activation and returned-holder readings are provisional. Independent checking of the supplemental R1 controls, bound arguments, generated accepted-term evidence, physical backing and capacity, native watch and act correspondence, project execution and host evidence remain open. [Coverage and unresolved premises](B21-COVERAGE-REGISTER.md#b17-row08)
+
+## B18A · bound arguments and function values
+
+**SOURCE / PROPOSED · Closed reading set.** Use BOUND-ARGUMENTS.md, FUNCTION-APPLICATION.md, FUNCTION-HOLDINGS.md and CASES-FUNCTION-VALUES.md. The fixed inputs include the local source labels. The scope and standing of each inherited rule are carried in those pages. The wider DESIGN questions, existing specification and other case sets keep their original scope.
+
+**SOURCE / PROPOSED · Judgments.** The declaration, term and narrower use-once stages run in that order. Syntactic generation is retained when a reached test refuses. D162 supplies the complete introduction condition. A read of a marked binding supplies a site of that binding. The certificate retains its resolved-callee and loop tests and applies the B18A rule for applications through a bound-pattern variable.
+
+**SOURCE / PROPOSED · Prices and ownership.** The agreed trial uses F-C, W-Env, K-0 and A-a. The descriptor's formation and application bytes and the independently checked envelope terms are due. Admission and ownership judgments carry their stated standing. The call binding of a promised-once function names its formation at the first such Commit. Application consumes at Commit in its fresh activation. The B17 host boundary and provisional holder and watch conventions keep their standing.
+
+**SOURCE · Purchase.** The installed LINKED-EXACT sampler supplies the per-step selection and its composition rule. Bind its purchase and the exact fields at this importing boundary. The rule pages carry the relevant clauses locally. A request before-attempt marker uses the reached boundary. The request and reply rules are Batch 19 work.
+
+**SOURCE · Bound receiving clauses.** These are the governing ranges used for this trial. The broader pages and their fixed inputs are outside its reader closure.
+
+| Bound installed page | Clause lines | SHA-256 | Inherited part of the B18A trial |
+|---|---|---|---|
+| `ADMISSION.md` | 11–19 and 22–32 | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | Declaration and term judgments, member and literal rows, node identity, and refusal when the test is absent. B18A supplies the admitted additional forms locally. |
+| `USE-ONCE.md` | 9–42 | `ba66ec0a75d318e958e49b8646ec73924990fb595d2d2d07b3b805e0d9f176e4` | Scope order, the narrower capture rule, occurrence counts and the Record. B18A uses the full D162 introduction condition. |
+| `OWNERSHIP.md` | 9–41 | `87d3314b15a263b123e615367af5143d01e5d1f8a8a3394a213c0cc1b8ee0578` | Activation, making, holder, consuming, outward failure and end states. B18A extends the trial account to function references and their captures. |
+| `CALL.md` | 11, 17 and 27 | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Positive-arity price and earlier-paid witness assignment. The B18A joint assignment includes application quotes and yielded results. |
+| `ARGS.md` | 3–7 | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | Evaluate in written order and keep the original site at a cut. |
+| `MATCH.md` | 9, 11 and 13, except the two sentences linking to CASES-MATCH.md | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` | Use the earliest completely matching head and its resolved bindings. |
+| `UNMATCHED.md` | 3 and 11 | `62c523c86a8d56bb3fc9d50ea71f84798f2a2c3ae717f578b3c657d4203a886a` | Ordered retained payload fields and propagation. The B18A holding rule omits function positions. |
+| `CERTIFICATE.md` | 5–9 | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | Ordered resolved callees and written loop count. The B18A certificate adds the application-through-variable clause. |
+| `LET.md` | 7–13 | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Bind the obtained initializer once and forward the body with its designated witness. |
+| `LOCAL.md` | 7 and 15–17 | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Paid resolved reference selection and its Commit. |
+| `LITERAL.md` | 7 and 13–17 | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Paid selection from the literal pool and its Commit. |
+| `ENTRY.md` | 5–18 | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Pre-entry checks and paid binding of the admitted input. |
+| `CASE.md` | 21–27 and 41–47 | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Payload contribution, enabled construction and the paired check and settlement. |
+| `TUPLE.md` | 11–19 | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Header and slots, paired check and logical charge for equal contents. |
+| `B8-RECORDS.md` | 31 | `f9da8be6c10b68d48f0dc61cfb71e78a567ad5d3c0127d54b071667ec39692a7` | The full-hold release and paid after-Commit marker edges. |
+| `LINKED-EXACT.md` | 3–9 | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` | Selection admission, purchased post-Commit or end balances, and composition by named purchase. |
+
+**SOURCE / PROPOSED · Evidence.** Row 07 is the bound reference paper comparison. Row 08 needs the cumulative outside producer and independent comparison and decode on its bound capture. Use the B21 coverage register for the remaining terms, evidence requirements and Batch 19 revisits.

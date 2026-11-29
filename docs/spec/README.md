@@ -16,6 +16,8 @@
 
 **Use-once values trial.** Batch 17 includes the [narrower check](evaluator/USE-ONCE.md) and the [reference activation and ownership account](evaluator/OWNERSHIP.md). The [fixed inputs](evaluator/CASES-USE-ONCE.md) supply the check and run premises, observers and reached prices. See the [coverage register](evaluator/B21-COVERAGE-REGISTER.md#b17-row08) for the paper evidence, host-boundary hold and executable evidence debt.
 
+**Function values trial.** Batch 18A gives [bound-argument placement and certificates](evaluator/BOUND-ARGUMENTS.md), [formation, passage and application](evaluator/FUNCTION-APPLICATION.md) and [holdings and interruptions](evaluator/FUNCTION-HOLDINGS.md). The [fixed inputs and local clauses](evaluator/CASES-FUNCTION-VALUES.md) give the paper trial. [Evidence and open work](evaluator/B21-COVERAGE-REGISTER.md#b18a-row08)
+
 | File | Source package and file | SHA-256 | Positive review |
 |---|---|---|---|
 | `RULES-EVALUATOR.md` | `2026-11-12-CODEX-Y-EVALUATOR-RULES-R17-R2-IN-REPO\RULES-EVALUATOR.md` | `b974d98eec15b4458d1d94acce0509d039f0500aaf824fcea8b7eec2098f5868` | `2026-11-12-CODEX-O-EVALUATOR-R17-R2-WORDS-CHECK`: SOUND (evaluator rules R17-R2: Codex B's two wording repairs from `2026-11-12-CODEX-B-EVALUATOR-R17-R1-CRITIQUE-ADJUDICATION`. R-WIDEN: a later M-A profile carries no promise about admitted programs' charges until it is specified and reviewed. R-FRAME-WORDS: T is a once-per-search reservation, not the observed peak. No other byte changed). R17-R1 before it: `2026-11-12-CODEX-O-EVALUATOR-RULES-R17-R1-RECHECK`, SOUND for the changed lines |
