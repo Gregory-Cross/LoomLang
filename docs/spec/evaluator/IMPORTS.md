@@ -283,7 +283,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 
 **SOURCE · J and E.** The 10 supplied nonempty-map starts are J only. The fresh descriptor has no memo-state field. If a caller attempts execution by offering it, the configuration refusal is an untrusted input diagnostic before a descriptor is formed. It supplies no execution witness or projection. Cross-run memo is for reconsideration at Batch 18.
 
-**SOURCE · Evidence status.** Row 07 compares paper derivations on 51 starts at both observers. Numerical E, the executable cumulative producer, matched trace and independent decoding are Row 08 **OPEN / NOT RUN**. [Executable debt](B21-COVERAGE-REGISTER.md#b05-row08)
+**SOURCE · Evidence status.** Row 07 compares 51 starts at both observers at paper scope. Row 08 is **PARTIAL**. G’s CLEAR and Q’s PASS bind the same outside capture on the 41 empty-map starts; the 10 stipulated-map starts remain J only. Executable untrusted caller configuration, physical backing and capacity, project execution and actual-build comparison remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b05-row08)
 
 ## B8 · Natural division and comparison
 
@@ -319,7 +319,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Choice identity and admission |
 | ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Resolved branch analysis |
 
-**SOURCE · Evidence.** Row 07 agrees at both observers on 51 starts and 102 offers, at paper scope. Neither the reviewed rules nor agreement on the frozen projections supply an actual outside capture. Row 08 is **OPEN / NOT RUN**. Bind the exact executable and scoped descriptor, then reconcile comparison and decoding on the same sealed capture. Physical qualification, project execution and B21 actual-build work retain their separate gates. [Evidence and controls](B21-COVERAGE-REGISTER.md#b08-row08)
+**SOURCE · Evidence.** Row 07 agrees at both observers on 51 starts and 102 offers at paper scope. Row 08 is **PARTIAL** on the same fixed outside capture, with G CLEAR and Q PASS. Additional copied reference controls have no genuine emitted traces. Native backing and capacity, project execution and B21 actual-build and whole-slice comparisons retain their separate prerequisites. [Evidence and controls](B21-COVERAGE-REGISTER.md#b08-row08)
 
 ## B12 · bytes, get, length and concat
 
@@ -346,7 +346,7 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 | LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 
-**SOURCE · Evidence.** Row 07 covers 98 fixed starts and 196 observer offers at paper scope. Row 08 is **OPEN / NOT RUN** through the cumulative producer. It requires independent comparison and decoding of the same actual capture. Project execution, physical qualification and the B21 actual-build comparison remain open. [Closure criteria](B21-COVERAGE-REGISTER.md#b12-row08)
+**SOURCE · Evidence.** Row 07 covers 98 fixed starts and 196 observer offers at paper scope. Row 08 is **PARTIAL** on the outside capture bound by G CLEAR and Q PASS. The fixed slice/hash offers carry pre-entry profile reports; their operation rows stay held. Additional executable funding controls, project execution, physical qualification and B21 actual-build comparison remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b12-row08)
 
 ## B17 · narrower use-once check and reference ownership
 
@@ -376,4 +376,4 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | The bound-argument admission premises used where a binder occurs in the static check. |
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |
 
-**SOURCE · Evidence.** Row 07 reconciles 63 frozen starts at paper scope, with 26 check starts, 31 unheld run offers and 6 C3 host-boundary holds. Row 08 is **OPEN / NOT RUN** through the cumulative producer. The future bound-argument rule, actual watch and act correspondence, project execution and host evidence remain open. [Coverage and unresolved premises](B21-COVERAGE-REGISTER.md#b17-row08)
+**SOURCE · Evidence.** Row 07 reconciles 63 frozen starts at paper scope. Row 08 is **PARTIAL** on the same outside capture, with G’s fixed-start agreement and findings and Q’s PASS. The 26 check starts give 52 static observations and the 31 unheld run starts give 93 observer offers, including six pre-entry reports. G58–G63 are C3 host holds with no issued outcome. G49’s watch convention, independent checking of the supplemental R1 controls, bound arguments, generated accepted-term evidence, physical backing and capacity, native watch and act correspondence, project execution and host evidence remain open. [Coverage and unresolved premises](B21-COVERAGE-REGISTER.md#b17-row08)
