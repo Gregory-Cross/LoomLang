@@ -192,7 +192,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Positive controls | T04 selected literal’s pooled node; ordinary return agrees with T03 local. |
 | Negative, missing or unsuccessful controls | Decoder rejected the substituted equal input alias. |
 | Included | Installed B2 (P-Top and the (1,0) prices retain proposal standing). |
-| Excluded on authority | IMPORTS L31 limits B2 to reached natural literal occurrences in admitted programs. Pre-run literal checking and interning are outside the grant and the event relation. |
+| Excluded on authority | IMPORTS L49 limits B2 to reached natural literal occurrences in admitted programs. Pre-run literal checking and interning are outside the grant and the event relation. |
 | Unresolved | Configuration/admission order on a start with both faults; production layout and host interruption. |
 | NOT RUN | Project evaluator, compiled comparison and physical qualification. |
 | J · judgment | Source or paper support as cited; no separate whole-slice J clearance. |
@@ -218,7 +218,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Positive controls | T03 bound its reference to entry’s parameter, preserving private source identity. |
 | Negative, missing or unsuccessful controls | Substitution of the equal pooled node rejected; withholding T03 exact body witness left one missing. |
 | Included | Installed B2 (P-Top and the (1,0) prices retain proposal standing). |
-| Excluded on authority | IMPORTS L33 limits B2 to reads of the resolved parameter bound by a paid top entry. Let-bound locals follow P-Let in B3 (LOCAL L13, L23). |
+| Excluded on authority | IMPORTS L51 limits B2 to reads of the resolved parameter bound by a paid top entry. Let-bound locals follow P-Let in B3 (LOCAL L13, L23). |
 | Unresolved | Configuration/admission order on a start with both faults; production layout and host interruption. |
 | NOT RUN | Project evaluator, compiled comparison and physical qualification. |
 | J · judgment | Source or paper support as cited; no separate whole-slice J clearance. |
@@ -938,7 +938,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **PROPOSED · Closure.** Bind the executable cumulative producer, invocation, descriptor, fixed input bytes and ordered operand identities, full grant, account, selection, schedule and both observers. Retain earlier cumulative captures by exact prefix. Independently compare actual projections at their indices against the reference and decode private witnesses on the same capture. Check first refused event, both deficits, available pair, hold extension and terminal release or Commit. Count pre-entry reports separately. Bind the actual digit and metadata accesses, measured widths, ordered value origins and staged allocations independently of public agreement. Test malformed, altered and withheld witnesses, keeping private evidence and purchased fields distinct.
 
-**PROPOSED · Controls, NOT RUN.** Cover zero-identity comparison with a produced width-one divisor, including the encoded zero identity when the node is absent before production. Check computation of a zero when zero is already held, repeated zero-divisor tuple formation, and reordering an unequal pair. Include a funded-arm work refusal with a non-singleton V enclosure and a funded size pass at C=0. Check the primitive after an earlier cut remains unreached, retain the selected sample when a later event cuts, and distinguish scheduled stops after the full hold and after Commit. Test the WK work-short branch and a changed ordered origin even when operands alias. Verify a funded positive read route and a forbidden read route using actual access evidence. The fixed paper starts and proposed controls do not supply actual execution, physical backing or production wire qualification. Project execution and slice-wide X remain open. [Evidence and gaps](COVERAGE-GAPS.md)
+**PROPOSED · Controls, NOT RUN.** Cover zero-identity comparison with a produced width-one divisor, including the encoded zero identity when the node is absent before production. Check computation of a zero when zero is already held, repeated zero-divisor tuple formation, and reordering an unequal pair. Include funded-arm work refusals with width-exact and non-singleton V evidence, checking the symbolic binding in both. Include a funded size pass at C=0. Check the primitive after an earlier cut remains unreached, retain the selected sample when a later event cuts, and distinguish scheduled stops after the full hold and after Commit. Test the WK work-short branch and a changed ordered origin even when operands alias. Verify a funded positive read route and a forbidden read route using actual access evidence. The fixed paper starts and proposed controls do not supply actual execution, physical backing or production wire qualification. Project execution and slice-wide X remain open. [Evidence and gaps](COVERAGE-GAPS.md)
 
 <a id="b09-shl"></a>
 
@@ -1574,7 +1574,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D1009–1024, D1087–1094, D1135–1139, D1446–1452, D2203. Owner D324 permits build-inserted guard failure. The paper grid takes its membership settlements and tests as premises. |
+| Governing edition / descriptor | DES D1009–1024, D1087–1094, D1135–1139, D1446–1452, D2203. D324 records the question. The project owner grants the permission in reply 113429, bound below as Owner guard and check failure permission. The paper grid takes its membership settlements and tests as premises. |
 | Prerequisites | B13 and B14 for composition; supply admitted checked-action premises. Join a B14 rule or B19 request only within the fixed bound. Supply applicable specified tests, values, instantiated parameters and run context. |
 | Intended producer and observer | Outside guarded-step producer; observer checks first reached rejection, holdings, semantic payload and separate diagnostic site. |
 | Actual producer and observer | Paper comparison and PARTIAL outside evidence for the fixed B15 premises. [Scope](#b15-row08) |
@@ -2461,6 +2461,24 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 **Sub outside closure.** G-COMPARE, Q-SUB-DECODE and Q-SUB-PARITY clear the fixed outside execution on SUB-CAPTURE. Keep the earlier interpreter relocation parity failure as recorded in Q-SUB-DECODE. The actual-build obligations, untested edges and corpus decision remain open. See [Sub execution](#base-sub).
 **Release decision.** Report a supported subset with its cases, explicit exclusions, unresolved premises and NOT RUN items. Give the owner the uncovered subjects, edges and joins, the cost of extending them and the incomplete remainder. No numerical threshold has been chosen for the generated corpus. An isolated passing example, a complete worksheet or the count of installed batches does not close B21.
 
+## Open composition and production prerequisites
+
+Each entry is PROPOSED. The installed trial rules and prices retain their named scopes.
+
+| Finding and boundary | DESIGN | Alternatives and unresolved work |
+|---|---|---|
+| F2 · Guard and memo composition | D1024, D1053, D1055, D1056 and D1915–1919 | **PROPOSED.** Keep guard-first order. Compare refusal of mixed profiles, ordinary-only tests, and a marked-test row. The last needs an earlier-witness exemption decision and a specified memo state for lookup after the tests. |
+| F3 · Shared linked sample | D643, D651 and D1927 | **PROPOSED.** Keep the local choices for an unreached selection on a return, including a final pair or an unspecified sample, or obtain a common sampling decision. Preserve sampling at the selected Commit when purchased, and retain Sub’s extra purchase. |
+| F4 · Length component account | D1892, D1894 and D1980 | **PROPOSED.** Account for the tuple and byte trial invoices. Compare zero separately scheduled actions, work already covered by validated metadata transfer, and a separate emission action with an independently approved price. Keep the current trial invoices pending that account. |
+| F5 · Ordinary-case operand contributions | D1927, D1958 and D2052 | **PROPOSED.** For a possible ordinary-case operand, compare rejecting uncovered forms at admission, a diagnostic frontier, and approved contributions for additional forms. Bind the admitted forms before a numerical wrong-kind row applies. |
+| F6 · Production of a fresh same receipt | D1010, D1600, D1844, D1846 and D2012 | **PROPOSED.** Keep the installed receipt-reading track. For a fresh execution, compare holding production, an immutable-identity row, and admitting sequence identity. Obtain scope, result and price authority before adding a row. |
+| F7 · Memo reservation at matching, result checks and interruption | D1917 and D1919 | **PROPOSED.** Compare excluding uncovered forms, requiring check acceptance before publication, and keeping a private reservation until a separately specified completion point. Account for unmatched failure, rejected or exhausted result checks, and scheduled host cuts before enabling a combined descriptor. |
+| F8 · Constructor head payload shape | D1131, D1439 and D2004 | **PROPOSED.** Distinguish an unsupported longer subpattern list, an explicit tuple pattern inside the single payload, and lowering from a multiple-field data constructor. The latter two need their own semantic decision. |
+| F9 · Nullary transfer and memo-marked entry | D1832, D1833 and D1915–1919 | **PROPOSED.** Keep nullary admission and pricing separate from top-level marking. For entry compare exclusion, ordinary top binding with memo on later transfers, and a top-level reservation. Neither an empty argument vector nor the existing ordinary transfer sets a nullary price. |
+| F12 · Descriptor scope across families | D1896, D1927 and D2004 | **PROPOSED.** Compare retaining the current trial domains and rejecting uncovered combinations with an approved combined profile. Bind admitted forms, rows and observer before sharing a name. Preserve B6 admission and the B13 alternatives at their current scopes. |
+| F13 · Prepaid argument witness at a structural result | D1860, D1866 and D1952 | **PROPOSED.** For loop and analysis arguments, compare any valid injective witness, a designated forwarded child witness, and restricting the argument form. Check zero and positive loop bounds, foreign-subject and no-arm paths, and nested assignment freshness. A paid synthetic witness would need a tariff decision. |
+| F14 · Multiple pre-entry faults and normalized report fields | D654, D1927 and D2004 | **PROPOSED.** Compare single-ground trials, reporting any established ground, and a first-ground priority with a specified field set. Keep ordered evidence reading distinct from the order among export validation, admission and handle lookup. |
+
 ## Source editions
 
 Locators in each row use the identifiers below and the named lines, sections or cases of that exact edition. Paths begin at the repository or the local reviews directory. The earlier DESIGN identity is transcribed from the verified import register. Sealed historical evidence is distinct from the current checkout.
@@ -2484,14 +2502,14 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ADOPTED | reviews/2026-11-27-CLAUDE-A-SLICE1-PLAN-AMENDMENT-P1-P6/ADOPTED.md | `bb09c702a2a2e440284ccbe579011bded8c2598f143f05741c290f1173a24879` |
 | P6 | reviews/2026-11-27-CODEX-Z-SLICE1-PLAN-REVIEW/PROPOSED-CHANGES.md | `ae1cc8b24836f23baa084de263ed22c5005ff2074e82075bd7183728a1785027` |
 | ADD | repo/docs/spec/evaluator/ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` |
-| SUB | repo/docs/spec/evaluator/SUB.md | `adda5da5f052415df843a55543db98237f0348593233e5d24395a7e62af386b4` |
+| SUB | repo/docs/spec/evaluator/SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` |
 | MUL | repo/docs/spec/evaluator/MUL.md | `d63b6dbca474c66ef26eecee0d4793fad84f61abb213a6e5d9713d27b24e6310` |
 | KIND | repo/docs/spec/evaluator/WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `fdf1a83ef279fea01bbbe23e3344d534895a790223d0c5c647a10d37663ca50b` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `a926cdeaa23d5192bbd137e0c74b2490d62e8c00774be91e4076f19c1922a070` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `98da25759f907acb967f391ee3f5b01802e6208bd084c7df1a0a28269596fb1e` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `8dd472ebf27fd7d1cd66a920c2298231b6b59b92f474d7dc10cc0c31d146b831` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2500,7 +2518,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | SH | repo/docs/spec/evaluator/SHIFT.md | `a0be02fa86786614b2497747b0822e79831d9264e7b5f37dbe62b74fe9ff87da` |
 | BIT | repo/docs/spec/evaluator/BITWISE.md | `b26f2ae7f003538266f231cc205b304a3cf4e3e4cbb062d54dd2876f7bb2b201` |
 | B910-CASES | repo/docs/spec/evaluator/CASES-SHIFT-BITWISE.md | `6b7d8c2c2a40368fbf0839f4c7f023b9374a8bc6b24bf8e610ac5efa3c58aa15` |
-| ADD-CASES | repo/docs/spec/evaluator/CASES-ADD.md | `179989203d68b11c2f99cda9aabff31975cdd9a16b18f24aba50e583b1a65daf` |
+| ADD-CASES | repo/docs/spec/evaluator/CASES-ADD.md | `718c37f3266d33d4f781b652261f16a870211e2a6ec4a2787c10606341aa3a31` |
 | B1-CASES | repo/docs/spec/evaluator/CASES-MUL-KIND.md | `2f285b813bd6fc8cbd71c5b5ab0ef309791f3b8ac8d8756c49ea01ee181cfae7` |
 | PATCH-INPUTS | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/INPUT_BINDINGS.json | `1cb6813f958789d943d1a4bad41940b86e0d076375f043c837d9149313d7fb6e` |
 | RULING | reviews/2026-11-28-CLAUDE-SPEC3-B9-B10-ROW07-RULING/RULING.md | `300c5530ffaac993404c6705685aebea93bc594bdceceb07c712e0d6d22765a5` |
@@ -2530,8 +2548,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | LET | repo/docs/spec/evaluator/LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
 | ARGS | repo/docs/spec/evaluator/ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
 | B3-CASE-INPUTS | repo/docs/spec/evaluator/CASES-CALL-LET-ARGS.md | `65bffedca9c3cc25c22f913c266e1c940306349fc49d21e60d976942f07f6e10` |
-| TUPLE | repo/docs/spec/evaluator/TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
-| CASE | repo/docs/spec/evaluator/CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| TUPLE | repo/docs/spec/evaluator/TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+| CASE | repo/docs/spec/evaluator/CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 | B4-CASE-INPUTS | repo/docs/spec/evaluator/CASES-TUPLE-CASE.md | `746959e64db795d85b1e58ad05ec2437305d1dc4bcab0a70d0696a13e3edbfc2` |
 | B4-CASE-AUTH | reviews/_relay/inputs/owner-record-2026-11-28-b4-case-row-enabled.json | `b83fa8c692b4b864bf4ce6707b52b0d4f79cb885736ff66896b769e97efead48` |
 | B4-CASE-LINE | reviews/_relay/inputs/owner-lines/owner-record-2026-11-28-b4-case-row-enabled.jsonl | `163f0be0c0efd9107a08305af1d8048412e0a55d67ed41d94b11c6c3830ce008` |
@@ -2589,7 +2607,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | R5 corrected key | reviews/2026-11-28-CLAUDE-ARCH-B16-KEY-R5/EXPECTED.md | `f8949e58c2f404b5069b1920267771c806f59b938e79dc75e998ef28aa3d706a` |
 | Owner first refusal | reviews/_relay/inputs/owner-record-2026-11-28-b16-stop-at-first-refusal.json | `3554a37ea1bd07588910593513069177debb0a54ce9e405ec77fd11896636773` |
 | Owner guard and check failure permission | reviews/_relay/inputs/owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json | `77d05935ad19970fb925548f5b47794dcf3fcea67b8d59139afa1991e6d4914f` |
-| B16 ADMISSION.md | repo/docs/spec/evaluator/ADMISSION.md | `fde6e19a24a9ddb83015c37b31e55c8e7fc4f4a87476e6f31d59293ba072ff36` |
+| B16 ADMISSION.md | repo/docs/spec/evaluator/ADMISSION.md | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` |
 | B16 EVIDENCE.md | repo/docs/spec/evaluator/EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` |
 | B16 CASES-ADMISSION.md | repo/docs/spec/evaluator/CASES-ADMISSION.md | `f0da7f1363df9b82ed2b5fd679e17f3d058a70e5c083d6f92109174d639e63a0` |
 
@@ -2663,7 +2681,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Applied key | reviews/2026-11-28-CLAUDE-A-B15-RULES-R2-APPLIED/EXPECTED.md | `15f5ba465cb6343cc1cbfaa3fb9b202cad5ca3e52d851e1b5d06deba9ec4253c` |
 | Delegated RJ1 | reviews/_relay/inputs/claude-a-delegated-decision-2026-11-28-b15-rj1-rejected-result-payload.json | `74a3c0313ad359962fa3c0f345e1f23c2be6ca16f3581db0fae4a9d006cf36ca` |
 | Owner D324, U2 and reference report | reviews/_relay/inputs/owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json | `77d05935ad19970fb925548f5b47794dcf3fcea67b8d59139afa1991e6d4914f` |
-| B15 GUARDS.md | repo/docs/spec/evaluator/GUARDS.md | `5d7c8a5ada33b3b4e48965f84d9a07c4cbceaa137cebfbb6ac8226abd2b7905e` |
+| B15 GUARDS.md | repo/docs/spec/evaluator/GUARDS.md | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` |
 | B15 MEMBERSHIP.md | repo/docs/spec/evaluator/MEMBERSHIP.md | `304dc9b5b07195eb20202d20f38dc81e056b50cc04ed10526b64d314d8afb580` |
 | B15 RESULT.md | repo/docs/spec/evaluator/RESULT.md | `8e5035916e249b0bb0bcc367592c3d1b25266640c50ab31063bab2fee00bde92` |
 | B15 CASES-GUARDS.md | repo/docs/spec/evaluator/CASES-GUARDS.md | `f25289fb1d891ac6b412af6c3992169cdf754415fd7f1c81233a6b1a22842ce8` |
@@ -2712,8 +2730,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 paper comparison | 2026-11-29-CODEX-S-B5-VECTOR-COMPARE/COMPARE.md | `dc4ff9182e1232791991e9eee8299394d19324c532ee9c8d84bebfe7e3725d1f` |
 | Cycle assessment | 2026-11-29-CLAUDE-REV2-B5-CYCLE-DETECTION/ASSESSMENT.md | `eb7a7ce6d0d4060111cf8169d19f425d125801858911c88817015403282df161` |
 | B5 HIT.md | repo/docs/spec/evaluator/HIT.md | `755584e1b1cfa0b6b45c2a734e1c5e85aa863954c86401bb9acee72364480ae7` |
-| B5 MISS.md | repo/docs/spec/evaluator/MISS.md | `5e31429c1b6f1d5c50a004422b8c7f26e10de113ce10511d411687c54033622a` |
-| B5 COMPLETION.md | repo/docs/spec/evaluator/COMPLETION.md | `80a862b422b7aea5a7f32163eae29e4e0cc9efdb7daada5422b92a4eeebb2239` |
+| B5 MISS.md | repo/docs/spec/evaluator/MISS.md | `c2e4b8933068b0c3dcd786e04fff500fc875d8071c1659660a96906c3e9e1d8d` |
+| B5 COMPLETION.md | repo/docs/spec/evaluator/COMPLETION.md | `a3102bb0153ca14afd6d422965800da300777ee544eaf4a61744362be9f8eee3` |
 | B5 MEMO-CONTRACT.md | repo/docs/spec/evaluator/MEMO-CONTRACT.md | `64f0d29b823ee548d5d96b36253a83937762c0c99fb959bb49326841d3624cec` |
 | B5 CASES-MEMO.md | repo/docs/spec/evaluator/CASES-MEMO.md | `c93d9b250341f545c739dacbc26bf01bc40bb3c4a7764ae401524885c1fd5603` |
 
@@ -2739,12 +2757,12 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `39a250207b1b35efcdc8770662ca2fd188288a51e7d1ac3751bf93b0d90a9de1` |
-| B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `c27190eb3379fc8084148bd9a191ffa4e1e50cc1fa09d300397ed4997efff2e0` |
+| Current specification README.md | repo/docs/spec/README.md | `050deec8c5c555c4a247b2fbedd16148accc80d6c826b805c9a276d96e06265a` |
+| B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `d16535b65c9c2574c46c9b4f18a47e5adf76676e8751275910d56f1c50bbc1f0` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
 | B8 WRONG-KIND-B8.md | repo/docs/spec/evaluator/WRONG-KIND-B8.md | `e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8` |
-| B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `67041b4924c6320a3bfa4caee1b54152a34852752c9dad79991041789fa1e046` |
+| B8 B8-RECORDS.md | repo/docs/spec/evaluator/B8-RECORDS.md | `3aaf2382d62d0fb1552d368d6fe109337efdac0d00ca6f612b56a233db6154a3` |
 | B8 CASES-DIVMOD-COMPARE.md | repo/docs/spec/evaluator/CASES-DIVMOD-COMPARE.md | `f9f88bd4029cc929c02a93e8ae1f212d16f869c13395bf15ac5db440024a8aa5` |
 
 <a id="b12-bindings"></a>

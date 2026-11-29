@@ -44,7 +44,7 @@ The two internal results in the table describe the prefix. On the selected event
 | 09 | (5,3) | (32,4) | W | 33; widths {3,4} | work | (0,0) | (32,4) | 1, {0}, OK, e(5,3,4) |
 | 10 | (4,2) | (32,4) | W | 33; widths {3,4} | work | (0,0) | (32,4) | 1, {0}, OK, e(4,2,4) |
 | 11 | (3,3) | (28,2) | W | 29; widths {3} | work | (0,0) | (28,2) | 1, {1}, Sht, e(3,3,2) |
-| 12 | (5,3) | (33,4) | H | 33; c=4 | host(fixture-interrupt) | (0,0) | (33,4) | precommit staged, (33,4), (0,0) |
+| 12 | (5,3) | (33,4) | H | 33; c=4 | host(fixture-interrupt) | (0,0) | (33,4) | StagedBeforeCommit, (33,4), (0,0) |
 | 13 | (5,3) | (34,3) | C | 33; c=4 | construction | (0,0) | (34,3) | 1 |
 | 14 | (4,2) | (34,3) | K | 33; c=3 | 6 | (33,3) | (1,0) | — |
 | 15 | (1,0) | (23,1) | W | 24; widths {1,2} | work | (0,0) | (23,1) | 1, {0,1}, U, e(1,0,1) |

@@ -13,6 +13,24 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | **E** · §15.12 | SOURCE definition in a proposed application. DESIGN supplies the operational step relation, its starts, holds, phases, charges and ends. Add uses `pilot-pair` and its fixed interruption schedule. Sub uses `sub-pair`, obtained naturals and its three possible ends (return, work refusal, construction refusal). |
 | **OC2** · §§3.19, 15.9, 15.12 | SOURCE obligation applied at trial standing, dependent on E. Fix the start including ordered operands, effective grant, prefix, schedule and observer. For each actual record the selected projection must be in the governing reference relation at those indices. Each operation uses its own stated exact fields. The direction is inclusion only. |
 
+## Terms, evidence and local labels
+
+A **pricing fragment** is one phase in a reached event's quote, check, hold, staging, publication or cleanup record. A **trail fragment** belongs to the semantic trail. An earlier-paid **argument witness** names the paid event for an obtained argument position. An **event witness** identifies a reached event and its evidence, including a refusal. A **descriptor** fixes admitted forms, charged rows, scope and observers for a trial. Use those bindings when two trials share a short descriptor name.
+
+A **retention root** keeps a value reachable in an account such as the memo store. An **admission root** is an input to that walk, and an **expression root** is the starting term of a definition. A **root allowance scope** is the named charging boundary. A choice's identity is its name and count. An activation identifies an invocation and its bindings. A **reservation owner** is the activation that can complete or release the reservation. **Project owner** denotes the person who settles a design question assigned to them.
+
+Read each local label in its batch, using the cited clause table or rule page for its meaning and standing. A clause label can be shared by several pages of one batch.
+
+| Local family | Governing locator |
+|---|---|
+| B5 memo R01–R11 | [Memo clauses and decision standing](MEMO-CONTRACT.md#domain-and-clauses). |
+| B6 choice R labels | [Choice admission clauses](CHOICE.md#governing-clauses). |
+| B14 reader L labels | [Clause dependencies for first match](CASES-MATCH.md#trial-dependencies). |
+| B16 admission L labels | [Admission source passages](ADMISSION.md#governing-source-passages). |
+| B17 reference and ownership labels | [Local source label directory](CASES-USE-ONCE.md#source-labels). |
+
+P1 in P6 lines 5–7 classifies each subject and edge by governing equation, trial price, candidate, absent row or scoped adopted rule. The [source editions](B21-COVERAGE-REGISTER.md#source-editions) bind P6. The [memo price and evidence clauses](MEMO-CONTRACT.md#domain-and-clauses) give a trial example and locate its untrusted-configuration boundary before executor entry. FORMAL leaves general adequacy O18 open. [The coverage register](B21-COVERAGE-REGISTER.md#how-to-read-the-register) defines J for judgment, E for execution and X for actual-build comparison. In the cumulative trials, Row 07 records the paper comparison and Row 08 records the status of the executable outside check and its controls. The earlier B9/B10 receipts use row 07 for outside trace comparison and row 08 for witness checking.
+
 ## B1 · operation-specific applications
 
 | Entry and governing locus | Standing and live definitions | Domain, direction and outstanding evidence |
@@ -35,7 +53,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 
 **SOURCE · B2 scope.** Every B2 use fixes `b2-pair`, the admission state's entries, export `b`'s required limits, the pre-attempt grant, account and prefix, the selected site `top.body`, visit 1, the actual phase, the schedule and the observer. Event presence and the origin of private evidence are established apart from projection. P-Top and the (1,0) prices keep PROPOSED standing, and this register adopts nothing new. [Top entry](ENTRY.md) · [Literal read](LITERAL.md) · [Local read](LOCAL.md) · [Cases](CASES-ENTRY-READ.md)
 
-**SOURCE · evidence boundary.** Add has emitted records for its outside model and chosen starts. Sub has two reconciled paper derivations and a same-capture outside execution receipt for its fixed starts. B1 has outside-model evidence for the two scoped entries under each observer. B2 has outside-model evidence for its three scoped subjects under each observer. These checks leave open project execution, general adequacy under O18, converse inclusion or event presence merely from inclusion. No general evidence encoding, new mandatory export, held-value disposition or provider obligation is specified here. On a source revision, check the file and package digests, both quotations in context and the definitions each row uses. [Add](ADD.md) · [Subtraction](SUB.md) · [Sub evidence](B21-COVERAGE-REGISTER.md#base-sub)
+**SOURCE · Evidence boundary.** Add has outside-model evidence at the historical model edition and its bound starts. Sub has reconciled paper derivations and a CLOSED outside debt for its named capture. B1 and B2 have finite outside-model comparison and witness checks on their scoped starts. The register identifies the relevant editions, controls and limitations. Project execution, general adequacy under O18 and production evidence remain open. Use the named capture and its bound edition for each evidence claim. [Add](B21-COVERAGE-REGISTER.md#base-add) · [Sub](B21-COVERAGE-REGISTER.md#base-sub) · [B1 multiply](B21-COVERAGE-REGISTER.md#b01-mul) · [B1 wrong kind](B21-COVERAGE-REGISTER.md#b01-kind) · [B2 entry](B21-COVERAGE-REGISTER.md#b02-entry) · [B2 literal](B21-COVERAGE-REGISTER.md#b02-literal) · [B2 local](B21-COVERAGE-REGISTER.md#b02-local)
 
 ## B9 and B10 · operation-specific applications
 
@@ -52,7 +70,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 
 **SOURCE / PROPOSED · indices and purchase.** Fix the descriptor and work row, admitted identities and header bindings, pre-attempt grant, account and prefix, operation, site, visit, actual phase, schedule and linked export `b`. Ordinary buys the returned value or the visible stop in position, including its allowance axis or scheduled physical cause, together with the empty public actions and empty later-readable state. Trial-exact adds the selected event debit and the available pair after settlement or cut cleanup. The width set, deficit image, bound expression, access evidence and holdings stay private. Event presence and the origin of the private evidence require independent checks before projection. Converse inclusion and general adequacy under O18 remain open. [Shift](SHIFT.md) · [Bitwise](BITWISE.md)
 
-**SOURCE · trial receipts.** The R7 import register recorded priced E and OC2 as **NOT RUN** at page preparation. The later row 07 trace comparison and row 08 witness check applied the fixed rows to F's R1 outside-model capture under ordinary and trial-exact. Both concern producer SHA-256 `e0c4efe153c8cc45bc7e4c97085792e0525fdd7ad66d5e53e06d740116216674` and capture SHA-256 `57bd1af103259f3590ae080c40f1946281854ca335d102a6371d4f7402e5c742`. Admission reports were checked separately. DESIGN and FORMAL supply the cited clauses. Project execution and controlled host interruption remain **NOT RUN**. [Cases](CASES-SHIFT-BITWISE.md) · [Coverage and gaps](COVERAGE-GAPS.md)
+**SOURCE · trial receipts.** The R7 import register recorded priced E and OC2 as **NOT RUN** at page preparation. The later row 07 trace comparison and row 08 witness check applied the fixed rows to F's R1 outside-model capture under ordinary and trial-exact. Both concern producer SHA-256 `e0c4efe153c8cc45bc7e4c97085792e0525fdd7ad66d5e53e06d740116216674` and capture SHA-256 `57bd1af103259f3590ae080c40f1946281854ca335d102a6371d4f7402e5c742`. Admission reports were checked separately. DESIGN and FORMAL supply the cited clauses. Project execution and controlled host interruption remain **NOT RUN**. [Cases](CASES-SHIFT-BITWISE.md) · [Coverage and gaps](COVERAGE-GAPS.md) · [B9 receipt scope](B21-COVERAGE-REGISTER.md#b09-shl) · [B10 receipt scope](B21-COVERAGE-REGISTER.md#b10-and)
 
 ## B3 · ordinary call, let forwarding and ordered arguments
 
@@ -71,7 +89,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 
 **INFERENCE · Prepayment evidence.** Math2’s proof and Q’s CLEAR WITH CHANGES review discharge the premise for positive arity under the frozen finite body trees with one uninterrupted serial root, unmarked calls, reuse off and positive work on every committed event. Each returned argument has a designated paid event in its caller activation. Each reached quote, including a refusal, uses strictly earlier distinct witnesses, disjoint across the run. Returned positions in a list that cuts are covered by the theorem’s separate count of all obtained positions. They supply no quote for the enclosing call. In a run with a paid top entry, the stronger root bound excludes that entry from the eligible commits. A single activation uses the unshifted bound. A refused quote stages no parameter bindings. [Proof scope, report corrections and open items](B21-COVERAGE-REGISTER.md#b03-prepayment)
 
-**SOURCE · Evidence status.** Row 07 compares paper derivations on the fixed R3 inputs under both observers. The executable outside emitter and origin/decoder checks are **NOT RUN**. The proof and paper comparison have their named scope. O18 general adequacy, project execution and production backing and evidence layout remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b03-row08)
+**SOURCE · Evidence status.** Row 07 compares the fixed R3 inputs under both observers. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. The earlier prepayment proof stays scoped. Further let controls, wider graph admission, nested-account bounds, physical backing and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b03-row08)
 
 ## B4 · tuple and case formation
 
@@ -90,7 +108,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 
 **PROPOSED · Imports.** The installed [Entry](ENTRY.md), [Literal](LITERAL.md) and [Local](LOCAL.md) pages supply the reached leaf events. For the composition table use the installed [Call](CALL.md) transition and its paid argument witness at Quote and the installed [Let](LET.md) structural transition. CALL.md SHA-256 `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` and LET.md SHA-256 `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` bind these imports. The B4 trial applies them to its value domain and uses its own schedule, selection and observers. A change to either imported page reopens the affected composition evidence. The tuple and case-input pages give the B4 composition clauses for blind derivation. The checked R4 reader views supply any B3 companion text for that packet.
 
-**SOURCE · Evidence status.** Row 07 records agreement across 41 fixed starts under ordinary and linked-exact on the R4 reader edition, including its conditional composition. Evidence from an executable outside emitter and the same-capture comparison and decoder are **OPEN / NOT RUN**. O18 general adequacy, project execution, physical qualification and actual-build comparison remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b04-row08)
+**SOURCE · Evidence status.** Row 07 compares the fixed R4 trials. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Actual backing access, wider argument contributions, simultaneous pre-entry fault order and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b04-row08)
 
 ## B6 · choice admission and case analysis
 
@@ -112,23 +130,25 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 
 **SOURCE · Trial domain.** Claude A chose program-only descriptor admission under the owner's delegation. This revisable B6 choice includes built-ins and refuses an offered descriptor outside the program's domain before entry. Independent admission was the rejected alternative for this trial. The [decision record in B21](B21-COVERAGE-REGISTER.md#b06-g05-decision) gives its scope and separating pair.
 
-**SOURCE · Evidence status.** Row 07 is paper agreement under like premises. The executable outside emitter, trace comparison and independent same-capture decoder are **OPEN / NOT RUN**. General O18 adequacy, actual-build comparison and physical qualification keep their separate evidence requirements. [Row 08 debt](B21-COVERAGE-REGISTER.md#b06-row08)
+**SOURCE · Evidence status.** Row 07 compares paper records at like premises. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Foreign-else remains held. Effectful unchosen-arm, physical backing and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b06-row08)
 
 ## B16 · admission and evidence
 
-**SOURCE / PROPOSED.** Admission judges a resolved subject in its context before a run. Its purchases are Report and Record on each of the paper judgment and direct reading tracks. E and OC2 govern execution and supply no admission premise. The trials use supplied records with exact site, statement, context, sort account, manifest qualification and build origin. The separate admission allowance is decided, its paired reading is proposed, and the amount and charging of `k_lit` stay open. The tuple clause describes a supplied value present before execution. [Admission](ADMISSION.md) · [Evidence](EVIDENCE.md) · [Input maps and premises](CASES-ADMISSION.md)
+**SOURCE / PROPOSED.** Admission judges a resolved subject in its context before a run. Its purchases are Report and Record on each of the paper judgment and direct reading tracks. E and OC2 govern execution and supply no admission premise. The trials use supplied records with exact site, statement, context, sort account, manifest qualification and build origin. The separate admission allowance is decided, its paired reading is proposed, and the amount and charging of `k_lit` stay open. The tuple clause describes a supplied value present before execution. [Admission](ADMISSION.md) · [Evidence](EVIDENCE.md) · [Input maps](CASES-ADMISSION.md) · [Inputs the grid leaves open](CASES-ADMISSION.md#inputs-the-grid-leaves-open)
 
-**SOURCE · Owner decisions.** Stop evidence reads at the first refusal with the refusal Report intact. The fixed slice-1 bound permits failure of a build-inserted guard or check (D324). The owner’s written-call prepayment check exempts an implicit guard test reusing already paid values (1a). The owner’s result-check decision (2a) concerns a reached result check. Rejection ends the run with a failure naming the check, and exhaustion is reported separately on the check’s own allowance. B16 reads supplied pre-entry evidence. It has no reached result check. The first missing prerequisite stops the B16 read with no decision under a *proposed trial* convention. The contract and applicability of `testEven` are hypothetical. [Admission disposition](ADMISSION.md#disposition-of-each-obligation) · [Evidence and binding](B21-COVERAGE-REGISTER.md#b16-row08)
+**SOURCE · Owner decisions.** Stop evidence reads at the first refusal with the refusal Report intact. D324 asks whether the fixed slice-1 bound permits a build-inserted guard or check to fail. The project owner’s reply 113429 in `owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json` grants the permission. The owner’s written-call prepayment check exempts an implicit guard test reusing already paid values (1a). The owner’s result-check decision (2a) concerns a reached result check. Rejection ends the run with a failure naming the check, and exhaustion is reported separately on the check’s own allowance. B16 reads supplied pre-entry evidence. It has no reached result check. The first missing prerequisite stops the B16 read with no decision under a *proposed trial* convention. The contract and applicability of `testEven` are hypothetical. [Admission disposition](ADMISSION.md#disposition-of-each-obligation) · [Evidence and binding](B21-COVERAGE-REGISTER.md#b16-row08)
 
 **SOURCE · Installed dependency.** The scoped tuple value convention appears in the case page. Evidence that uses an imported clause reopens when its governing bytes change.
 
 | Installed page | SHA-256 |
 |---|---|
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+
+**SOURCE · Evidence status.** Row 07 compares the paper judgments and supplied evidence on both tracks. Row 08 is **PARTIAL** for the named outside admission capture with independent comparison and decoding, including its listed premise variants. Live checks and guard execution, k_lit, testEven, production literal mapping, complete multiplicity, manifest authentication and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b16-row08)
 
 ## B14 · first match and unmatched call
 
@@ -146,7 +166,9 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
 | ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
+
+**SOURCE · Evidence status.** Row 07 compares the fixed paper starts. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Waiting contexts, wider guarded and use-once composition, simultaneous fault order, wire layout, backing and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b14-row08)
 
 ## B11 · get and length
 
@@ -162,11 +184,11 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
 | WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` |
 | BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 
-**SOURCE · Evidence status.** All three row 07 comparisons are paper evidence on their fixed premises. Each executable outside emitter and independent same-capture comparison and decoding is **OPEN / NOT RUN**. Qualified project execution, physical evidence and the general adequacy of E remain separate obligations.
+**SOURCE · Evidence status.** Row 07 compares the fixed paper starts. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. Actual backing-read probes, controlled interruption, wider contributions and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b11-row08)
 
 ## B13 · certificate and fueled evaluation
 
@@ -186,13 +208,15 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
 | ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
-| SUB.md | `adda5da5f052415df843a55543db98237f0348593233e5d24395a7e62af386b4` |
+| SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` |
+
+**SOURCE · Evidence status.** Row 07 compares the certificate and run judgments at their paper scope. Row 08 is **PARTIAL** for the named R1 outside capture with independent comparison and decoding. The earlier capture’s STOP remains in the register. The two conditional readings retain their standing. Turn completion, the candidate tariff, wider validation, execution evidence for the trial end sample, literal checking and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b13-row08)
 
 ## B15 · guards, conditions and checked results
 
 **SOURCE / PROPOSED.** The `b4-pair` trial composes entry, reads and ordinary calls with the installed B14 match and unmatched transitions. The scoped reader checks a callee or test's whole head after the paid invocation. The B16 admission and evidence rules govern the supplied membership premises at their own scope. The trial takes those settlements and test definitions as inputs. The B16 hypothetical test establishes no B15 test contract. E gives the reference steps and OC2 compares bought fields at the same start, grant, schedule and observer. Event presence, origin and private evidence require separate checks. [Guards](GUARDS.md) · [Membership](MEMBERSHIP.md) · [Checked results](RESULT.md) · [Fixed inputs and scoped transitions](CASES-GUARDS.md)
 
-**SOURCE · Decisions.** The owner permits a build-inserted guard or check's failure within the fixed slice-1 bound (D324). Under 1a, only reached written-call quotes carry the run-wide injective prepayment assignment. An implicit test reusing already paid argument references retains its own price and body charges. Under 2a a rejected result check fails the run naming the check, and an exhausted check stops separately on its own allowance. Claude A chose RJ1 under the owner's delegation, with the checked definition, check and result in the logical failure payload. That payload form is revisable and scoped to the trial. The owner's U2 and free reference-report decision govern an unmatched call in the installed matching rule. [Decisions and evidence](B21-COVERAGE-REGISTER.md#b15-row08)
+**SOURCE · Decisions.** D324 asks whether the fixed slice-1 bound permits a build-inserted guard or check to fail. The project owner’s reply 113429 in `owner-record-2026-11-28-unmatched-pay-first-guard-failure-yes-report-free.json` grants the permission. Under 1a, only reached written-call quotes carry the run-wide injective prepayment assignment. An implicit test reusing already paid argument references retains its own price and body charges. Under 2a a rejected result check fails the run naming the check, and an exhausted check stops separately on its own allowance. Claude A chose RJ1 under the owner's delegation, with the checked definition, check and result in the logical failure payload. That payload form is revisable and scoped to the trial. The owner's U2 and free reference-report decision govern an unmatched call in the installed matching rule. [Decisions and evidence](B21-COVERAGE-REGISTER.md#b15-row08)
 
 **SOURCE / PROPOSED · Standing and gaps.** Adopted guard order and precedence, refusal with no specified test and build reporting keep their scope. The guarded quote placement GC1, the T1 test-call instance, the truth convention and RC0's reading of a supplied check record retain trial standing. Checked-action manifest duties remain adopted. The record supplies no proof of a literal-check invocation, its amount or its charging protocol. Test catalogue and index access, use-once handling, general check invocation, wire format and physical capacity remain open. [Rule index](CASES-GUARDS.md#guarded-dependencies)
 
@@ -208,10 +232,10 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` |
 | MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` |
 | UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` |
-| ADMISSION.md | `fde6e19a24a9ddb83015c37b31e55c8e7fc4f4a87476e6f31d59293ba072ff36` |
+| ADMISSION.md | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` |
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` |
 
-**SOURCE · Evidence status.** B13 and B15 have scoped paper comparisons. Both row 08 executable outside checks remain **OPEN / NOT RUN**. Actual-build comparison, physical qualification and the general adequacy of E remain separate.
+**SOURCE · Evidence status.** Row 07 compares paper records at the fixed trials. Row 08 is **PARTIAL** for the named cumulative outside capture with independent comparison and decoding. The written-quote control evidence has its own scope. A genuine scheduled written-quote boundary, live checking and allowance protocol, payload layout, backing and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b15-row08)
 
 ## B7 · counted loop
 
@@ -229,13 +253,15 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` |
 | ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` |
 | WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` |
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` |
 | FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
 
-**SOURCE / PROPOSED · Comparison.** E is the proposed operation-specific instance. OC2 requires actual-to-reference inclusion at the same admitted start, effective grant, schedule, selected site and visit and observer. Private origins, reached phases and actual accesses require separate evidence. Both the outside emitter check and the loop-control implementation account remain **OPEN / NOT RUN**. D2808’s general turn rate and safe advance bound remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b07-row08)
+**SOURCE / PROPOSED · Comparison.** E is the proposed operation-specific instance. OC2 requires actual-to-reference inclusion at the same admitted start, effective grant, schedule, selected site and visit and observer. Private origins, reached phases and actual accesses require separate evidence.
+
+**SOURCE · Evidence status.** Row 07 is the paper comparison. Row 08 is **PARTIAL** for the named cumulative outside capture, with independent comparison and reissued decoding. The finite logical loop-control check covers its own captured executions. Execution evidence for the trial end sample, physical implementation accounting, outstanding control coverage, general turn rate, safe advance bound and project execution remain open. [Scope and controls](B21-COVERAGE-REGISTER.md#b07-row08)
 
 ## B5 · Memo completion
 
@@ -249,7 +275,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Ordered arguments and adopted one-work positive-arity transfer. The B5 joint earlier-paid assignment also covers reached hit quotes. |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Decided lexical sequencing and the trial’s empty structural fragment list. |
 | ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered obtained argument positions and propagation of the original cut. |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Candidate positional construction charge, known header demand and canonical identity at paid formation. |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Candidate positional construction charge, known header demand and canonical identity at paid formation. |
 
 **SOURCE / PROPOSED · Imported judgments.** E uses the readable trial composition with resolved target and argument identity, per-activation reservation and a single serial root. OC2 uses actual-to-reference inclusion at the same admissible start, grant and observer. Origin, ownership, phases and absent or altered evidence are checked separately from the public fields. The proof of joint prepayment is scoped to written body trees with reevaluation at each position. Sharing an argument graph needs separate optimizer evidence.
 
@@ -279,7 +305,7 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | Installed page | SHA-256 | Use in the trial |
 |---|---|---|
 | ADD.md | `6320f0b52fc5245b6a2a37b40f37c29fa92e6eefcb509fc2b1f8f71658c7f39f` | Scheduled size and emission passes |
-| SUB.md | `adda5da5f052415df843a55543db98237f0348593233e5d24395a7e62af386b4` | Work refusal and clipped symbolic deficit |
+| SUB.md | `d1267b206d1b3cfe7f4af849902e3123a8d6b3816b1b51ed49de745598057f97` | Work refusal and clipped symbolic deficit |
 | MUL.md | `d63b6dbca474c66ef26eecee0d4793fad84f61abb213a6e5d9713d27b24e6310` | Width bounds and multiplication account |
 | WRONG-KIND.md | `27a08bebf699fe6966357b5d1067e45190250bc7bc56186bdc740b4aadff7d84` | Declared wrong-kind operation scope |
 | ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Implicit entry |
@@ -288,8 +314,8 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Sequence precedent for obtained arguments |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Lexical let |
 | ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered operands |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Ordered tuple construction |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Written case construction |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Ordered tuple construction |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Written case construction |
 | CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Choice identity and admission |
 | ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Resolved branch analysis |
 
@@ -315,8 +341,8 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Select an already pooled literal reference. The bytes extension keeps (1,0). |
 | LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Select the resolved binder’s reference, including a bytes value, at (1,0). |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Bind the initializer’s obtained reference once and forward the body result. The scoped domain includes bytes values. |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Construct the header and ordered slots at the inherited price. A bytes field contributes one. |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Retain the inherited explicit constructor, including its payload domain. The bytes widening is for tuple fields. |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | Construct the header and ordered slots at the inherited price. A bytes field contributes one. |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Retain the inherited explicit constructor, including its payload domain. The bytes widening is for tuple fields. |
 | GET.md | `d5d7f040b4668094a411d01280af234cbee787347acaa66ba1146f9a7377b9e4` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 | LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 
@@ -340,13 +366,13 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Earlier-paid argument witnesses, fresh activation at the call Commit and priced parameter staging. |
 | ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Written evaluation order and propagation of the original terminal occurrence. |
 | LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Structural binding and forwarding under the remaining pair. |
-| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Enabled formation with PairCheck and committed header and payload slot. |
-| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | The shared equal-content and full logical construction rule applied by case formation. |
+| CASE.md | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Enabled formation with PairCheck and committed header and payload slot. |
+| TUPLE.md | `7f62227d42c65409db072096ff9477aa2d3aa8541abbfa2ce3297f0a60e288a4` | The shared equal-content and full logical construction rule applied by case formation. |
 | MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` | Ordered head probes, selected bindings, and separate use-once effects in the reference account. |
 | UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` | Retained ordered arguments, omission of use-once positions and a failure holding those names. |
 | CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Resolved choice identity and branch admission. |
 | ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Reading A for choice analysis. Selected analysis and its arm remain separate steps. |
-| ADMISSION.md | `fde6e19a24a9ddb83015c37b31e55c8e7fc4f4a87476e6f31d59293ba072ff36` | Placement of binders at bound parameters. This trial supplies sorts and resolved applications as premises. |
+| ADMISSION.md | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | Placement of binders at bound parameters. This trial supplies sorts and resolved applications as premises. |
 | EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | The bound-argument admission premises used where a binder occurs in the static check. |
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |
 

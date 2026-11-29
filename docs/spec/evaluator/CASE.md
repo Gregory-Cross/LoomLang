@@ -20,7 +20,7 @@
 
 ## Transition
 
-**SOURCE · Premises.** Evaluate the payload in the current activation; it contributes its obtained reference and the updated pair. A cut in the payload propagates from its original site and visit. [D1862, D1864, D1898]
+**SOURCE · Premises.** Evaluate the payload in the current activation; it contributes its obtained reference and the updated pair. A cut in the payload propagates from its original site and visit. [D1862, D1864, D1866, D1898]
 
 **PROPOSED · Paired instance of P-Con.** Let the payload deliver v with remaining pair K = (W,C). Its argument contribution a(v) is the validated width of a natural, one for a tuple, and one for the built-in none (above). Quote q = (a(v)+2, 2). PairCheck is one recorded fragment that runs DESIGN's order: first the work test against W; then, with the exact construction size the header gives, the construction test against C; and only when both pass, the hold. No hold is taken before both tests pass. If the work test fails, the event is refused with work as the primary axis; if only the construction test fails, it is refused on construction. On either refusal nothing is held, staged, debited or built, and the record keeps both deficits, max(0, a(v)+2−W) and max(0, 2−C). If both pass, hold q, stage the case header, which refers to the admitted declaration and alternative as one identified tag, and one payload slot referring to v's node, and commit q, the value and the mandatory record together. The returned reference is the node holding `name.j(v)`. The quote reads a(v) from validated size metadata and the size 2 from the header: no digit or payload read and no size pass. [D1846, D1848, D1864, D1888, D1927, D1935, D1942, D1952, D1956, D1958, D1964, D1972, D2054]
 
