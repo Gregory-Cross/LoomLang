@@ -1,6 +1,6 @@
 # Slice 1 coverage register · B21
 
-**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B7, B11, B13, B14, B15 and B16 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7 has a finite logical control-account check. B16 records admission purchases, and B13 keeps conditional turn boundaries separate from priced execution. Project execution, physical qualification and the whole-slice comparison remain open. B8 has reviewed trial rules and row 07 paper agreement. Its executable evidence remains open. B12 has scoped paper agreement and open executable evidence. Slice and hash remain held.
+**PROPOSED · Register open.** B1, B2, B9 and B10 have trial rules and finite outside-model evidence. Add has an earlier, edition-specific execution receipt. The outside Sub debt is closed for its named capture. B3, B4, B6, B7, B11, B13, B14, B15 and B16 have **PARTIAL** row 08 evidence from a cumulative outside producer and separate comparison and decode of each bound capture. B3 retains its scoped prepayment proof. B7 has a finite logical control-account check. B16 records admission purchases, and B13 keeps conditional turn boundaries separate from priced execution. Project execution, physical qualification and the whole-slice comparison remain open. B8 has reviewed trial rules and row 07 paper agreement. Its executable evidence remains open. B12 has scoped paper agreement and open executable evidence. Slice and hash remain held. B17 has scoped paper agreement with the host-boundary holds. Its executable evidence is open.
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
@@ -34,7 +34,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B14 | Draft trial · Row 08 PARTIAL | [G-Ctx](#b14-context), [First-match G-Rule](#b14-first-match), [Unmatched-call failure](#b14-unmatched), [Row 08 debt](#b14-row08) |
 | B15 | Draft trial · Row 08 PARTIAL | [Ordered membership guards](#b15-membership), [Ordered condition tests](#b15-conditions), [Evaluated-symbol result check](#b15-result), [Row 08 debt](#b15-row08) |
 | B16 | Draft trial · Row 08 PARTIAL | [Term and rule admission in context](#b16-admission), [Contextual membership obligation generation](#b16-obligations), [Direct evidence and status](#b16-status), [Row 08 debt](#b16-row08) |
-| B17 | Open | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) |
+| B17 | Draft trial · Row 08 OPEN / NOT RUN · host boundary held | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) · [Row 08 debt](#b17-row08), [Choices and open interfaces](#b17-open) |
 | B18 | Open | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
 | B19 | Open | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
 | B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
@@ -1766,53 +1766,75 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B17.source-check · Narrower use-once check
 
-**Open.** Accept a scope or refuse it at an identified clause and place.
+**SOURCE / PROPOSED · Trial.** Accept a scope or refuse it at an identified clause and place.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D162–180, D209–213, D2215–2223. §1.30 narrower source rule and §19.6 one-way comparison under the slice-1 bound. |
-| Prerequisites | B14 and B16 for composition; supply an admitted context with each variable’s use-once standing. Supply binder positions, admitted graph and use-once standing of free values. |
+| Governing edition / descriptor | [Trial check](USE-ONCE.md) on supplied sort and declaration premises. The use-once count, checked scope and one-way run comparison retain their source standing. |
+| Prerequisites | A resolved program, declaration set, supplied sort premises and binder identities. Declaration admission precedes the per-scope check. |
 | Intended producer and observer | Outside source checker; observer reads the static verdict and independently justified controls. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Eligible handoff; actual misuse; unsupported but dynamically correct capture; eligible waiting helper. |
-| First separating case | Direct output continuation consumes an outside value; a helper asks without capturing the value its caller retains. |
+| Actual producer and observer | Row 07 independent paper Verdict and Record, with scope context and evidence separate. |
+| Case classes | Eligible handoff; actual misuse; unsupported but dynamically correct capture. The eligible waiting helper moved with the output forms to [the request-outcome join](#join-request-outcome). |
+| First separating case | B17-GRID P01, P03, P12 and P19 under T01: a value made in one call, passed through a second and taken apart in a third; one let-bound value read at two argument positions; one let-bound value read once in each branch of a case analysis; and a binder at a parameter declared 1 whose body reads a let-bound value of its rule. The output forms are now the first separating case of [the request-outcome join](#join-request-outcome) (B17-C6-C3). |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
-| Positive controls | PROPOSED / NOT RUN: Accept the eligible helper and pass(x)=x; count the refused-but-right capture separately. |
-| Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Refuse a true double consumption, and expose an indiscriminate accept-all or refuse-all checker. |
-| Included | Open J scope: Accept a scope or refuse it at an identified clause and place. |
-| Excluded on authority | The narrower rule refuses binders consuming an outside use-once value (DES D209–213). |
-| Unresolved | Wider capture rules, whole-language census and generated corpus qualification remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Positive controls | PROPOSED / NOT RUN. Exercise a direct handoff, introductions in lexical and branch scopes and comparison of one changed declaration or one changed written site. |
+| Negative, missing or unsuccessful controls | PROPOSED / NOT RUN. Check changed capture, repeated occurrence, misplaced once function and declaration-refusal controls. Reject a producer that merges private captures into Record. |
+| Included | Scoped paper judgment. Capture and analysis details stay in private evidence. |
+| Excluded on authority | The narrower trial rule restricts a binder’s use of an outside use-once value. Execution of a passed function is a later subject. |
+| Unresolved | Wider capture and operational correspondence, generated corpus qualification and the built checker’s answer form. |
+| NOT RUN | Actual checker evidence, fresh changed-premise controls and production comparisons. |
+| J · judgment | Scoped paper agreement after the R4 observer clarification. Broader derivations and executable checks remain due. |
+| E · execution | The check is an admission judgment outside execution fuel. No actual B17 checker receipt is bound. |
 | X · actual-build comparison | NOT RUN; B21 check (3) needs each generated accepted term/input plus independently justified positives, true misuses and refused-right cases. |
-| Sources | PLAN L72 · BASEPLAN L33 · DES D162–180, D209–213, D2215–2223 · P6 L19–27 |
+| Sources | [Narrower check](USE-ONCE.md) · [fixed inputs and local clauses](CASES-USE-ONCE.md) · B17-GRID · B17-C6-C3 · [review bindings](#b17-bindings) |
 
 <a id="b17-reference-account"></a>
 
 ### B17.reference-account · Reference activation and ownership account
 
-**Open.** Count each value’s consumptions, handoffs and holdings across logical activations.
+**SOURCE / PROPOSED · Trial.** Count each value’s consumptions, handoffs and holdings across logical activations.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D182–186, D211, D1216–1225, D1232–1238, D1271–1283, D2215–2223, D2502–2524. §1.30 narrower source rule and §19.6 one-way comparison under the slice-1 bound. |
-| Prerequisites | B14 and B16 for composition; supply an admitted context with each variable’s use-once standing. Supply inputs, maker occurrence and visit, value names, activations and reached exits. |
+| Governing edition / descriptor | [Trial account](OWNERSHIP.md), b4-pair with case formation enabled. Use the supplied declaration set and resolved names. |
+| Prerequisites | Inherited reached events, admitted inputs and checked grants, maker occurrence and visit, fresh activation counts, ordered argument witnesses and observations. |
 | Intended producer and observer | Outside reference-account producer; independent observer reads per-value consumption, maker, handoff and holdings. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Return; failure, cut or wait with retained values; equal-payload productions; accepted double consumption. |
-| First separating case | A waiting helper leaves h held by its caller; after done it may hand on or finish h exactly once. |
+| Actual producer and observer | Row 07 independent paper histories under Ordinary, Linked-exact and Account. No actual B17 capture is bound. |
+| Case classes | Return, unmatched call, allowance refusal, equal-content makings, repeated consuming sites and selected structural branches. |
+| First separating case | B17-GRID P01, P03 and P12 under T01, as in [the check's row](#b17-source-check). P19 stays check-only pending a bound-argument execution row. The waiting-helper case moved to [the request-outcome join](#join-request-outcome) (B17-C6-C3). |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
-| Positive controls | PROPOSED / NOT RUN: Check per-value at-most-once and complete handoff on return or retained holdings at another exit. |
-| Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Accepting a run that consumes h twice is a counterexample; swapping equal-payload makers defeats a total-only observer. |
-| Included | Open J scope: Count each value’s consumptions, handoffs and holdings across logical activations. |
-| Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Maker projection, promised-once function events and actual watch/act correspondence remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Positive controls | PROPOSED / NOT RUN. Check the ordered makers, selected effects, private causes and terminal holders against each actual observer. |
+| Negative, missing or unsuccessful controls | PROPOSED / NOT RUN. Change maker provenance at equal content, move a holder at an unpaid call, or attribute a consuming to an unselected head. |
+| Included | The paper histories and pre-entry reports of the unheld run starts. |
+| Excluded on authority | C3 holds 6 starts at the host ownership boundary. A defined interface for passing named values in either direction is needed for release. |
+| Unresolved | Named-input and result ownership, bound arguments, backing and record capacity, actual watch and act correspondence. |
+| NOT RUN | Cumulative execution, same-capture comparison and decode, actual watch and act controls and production comparisons. |
+| J · judgment | Scoped paper reference histories and boundary dispositions. |
+| E · execution | OPEN / NOT RUN through the cumulative producer. See [row 08 closure](#b17-row08). |
 | X · actual-build comparison | NOT RUN; check (3) concerns reference counts, while compiled/reference check (2) requires independent evidence of actual use at matching activations. |
-| Sources | PLAN L72 · BASEPLAN L33 · DES D182–186, D211, D1216–1225, D1232–1238, D1271–1283, D2215–2223, D2502–2524 · P6 L19–27 |
+| Sources | [Reference ownership](OWNERSHIP.md) · [fixed inputs and local clauses](CASES-USE-ONCE.md) · B17-GRID · B17-C6-C3 · [review bindings](#b17-bindings) |
+
+<a id="b17-row08"></a>
+
+### B17 · paper evidence and executable debt
+
+**SOURCE · Row 07.** The independent comparison and R4 confirmation cover 63 starts at paper scope. The 26 check starts supply 120 scope answers and 1 declaration refusal. The run table yields 29 paper execution histories and 2 pre-entry reports; 6 further starts stay frozen and held under C3. The R4 confirmation puts captures and refused analyses in private evidence and preserves the individual verdicts and value/site records. The earlier conditional tariffs, check gates and failure-holder account retain their historical standing. [Inputs](CASES-USE-ONCE.md) · [Bindings](#b17-bindings)
+
+**SOURCE · Row 08 OPEN / NOT RUN.** Use the cumulative producer to bind the executable identity, scoped descriptor, declarations, check contexts, admitted inputs, grants, prefixes, schedule and selected occurrence and visit. Offer the applicable starts under each observer using fresh state. Keep a sealed actual capture and index that identify reports separately from reached events. Independently compare the purchased fields at those same indices and independently decode the witnesses from the same capture. Check presence, exact phase, ordered resolved origins, earlier-paid argument witnesses, first terminal site, paired settlement and reached cleanup. The check comparison also needs each declaration and scope verdict with the required private evidence. Held host starts remain subject to C3.
+
+**PROPOSED · Ownership controls.** Detect exchanged equal-content names, publication from a refused making, premature activation or holder transfer at a refused call, and consuming during a failed head probe. Check selected structural consuming and both successful and terminal outward transfer causes. Bind the capacity term and the recording of the same paid prefix independently of the visible result. Test a resource stop with the holder at the stop site and a failure with multiple activation crossings. At failure, compare each watch held activation with the reference outcome holder; the D1275 event convention needs an explicit account. A supplemental control can exercise a name still held by an already-returned activation when a different activation fails, as the recheck observes. Check (2) needs independently identified actual acts and matching activations. Check (3) requires generated accepted terms and premises with reference consumption evidence. Host, physical and actual-build claims remain open.
+
+<a id="b17-open"></a>
+
+### B17 · owner choices and open interfaces
+
+**SOURCE · Scoped readings.** C1 a-prime gives structural ownership and a separate memory term. C2 a keeps the names beside the reference. C4 c makes declaration admission precede the check. C5 a retains the analysis restriction, with the proposed variant on the revisit list. C7 c gives the structural bound and C9 a answers each scope for the paper trial. R-H moves unconsumed held names outward at each failure crossing and keeps holders on a resource stop. C8 a includes held names in the ordinary trial slot. The proposed DESIGN D643/D644 wording is open for Claude A to route to the owner. See [owner records and reviews](#b17-bindings).
+
+**SOURCE · Host hold (C3).** A named input or a marked entry result holds the frozen run offer. The host ownership interface is open. It needs to define transfer and observation of named values across entry, including values inside a supplied datum. See the [held-start rule](CASES-USE-ONCE.md#scope-premises).
+
+**SOURCE · Pending bound-argument batch (C6 and F-b).** C6 puts a small bound-argument batch before B19. F-b (iii) directs it toward a reference-run application row. At the new grid, Claude Arch must confirm that the supplying program is the reference run over source terms, separate from the first-order evaluator, and that the installed MATCH rule has that reading. The owner named (iv) as fallback. Its scope is the output continuation with user-written bound parameters deferred. The narrowed B17 check keeps the supplied application premises. Its binder programs remain check-only while the row is absent.
+
+**PROPOSED · Open batch work.** Specify binder and application admission, multiplicity and context obligations, formation and capture, the earlier-paid argument witness, application funding and activation, and terminal propagation and certificate treatment. Give creation, transfer, consumption, and ownership of held or uncalled functions and their captured values. Specify failure payload and linked-exact selection. Reconcile the application with B19’s one-reply continuation, and set the independent comparison and price review. The owner must adopt any new priced row. [B19 join](#join-request-outcome)
 
 <a id="b18-store"></a>
 
@@ -2165,7 +2187,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Intended producer and observer | Reference execution and comparison in the same scope; track actual acts, returned values, holdings and published prefix. |
 | Actual producer and observer | No joined producer/observer capture is bound for this row. |
 | Case classes | Caller-held use-once value while helper awaits reply; bind manifest, continuation, cause and outcome. |
-| First separating case | Damage the first emitted byte, then wait. Compare with a run that merely stopped before the distinguishing byte. |
+| First separating case | Supply an alteration at the first emitted byte followed by a wait, and a comparison schedule ending before that emission. Compare a direct output continuation that uses an outer use-once binding with an output requested from a helper call whose caller retains the binding. Include the helper with its done continuation (DES D211; B17-C6-C3). |
 | Nominated evidence owner | Proposed B17–20 leads and independent reference/host observers. |
 | Positive controls | Plan: valid reply consumes the continuation once; correct held value survives refusal. |
 | Negative, missing or unsuccessful controls | Plan: accept duplicate resume or erase an established mismatch on a later wait. |
@@ -2176,7 +2198,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | J · judgment | No independent joined judgment receipt supplied. |
 | E · execution | No joined outside-event capture bound. |
 | X · actual-build comparison | NOT RUN. |
-| Sources | PLAN:L52–76 · PLAN-REVIEW · reference semantics and judgments · BASEPLAN · dependencies · P6:P1/P6 |
+| Sources | PLAN:L52–76 · PLAN-REVIEW · reference semantics and judgments · BASEPLAN · dependencies · P6:P1/P6 · DES D211 · B17-C6-C3 |
 
 <a id="change-funding"></a>
 
@@ -2468,8 +2490,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `25629161f840607f3f0c806e3955cca1f5b3f2c2776015a9053d22382c38235e` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `b0e31ea08c10265220d3e23c7fb639a1a8e7b4d1f7c1f939f8f490a7b5f02bf8` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `320146deb63fb01afcd678796929adaedb8b2cf6a66c1ce1b5af50743192283c` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `cfdfdb27e464f6bfc78b7d76c4a10eddcbf65ff69fd565fac5ac633b69fc7d05` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2523,6 +2545,10 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B4-ROW07-CHECKS | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/CHECKS.txt | `aded61204f3ff7956941893cc00dfa1cae1ceb4f88587a9953d601bfff4b57ee` |
 | B4-ROW07-HANDOFF | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/HANDOFF.md | `a263ee36689b6e3fcb9f3fb43a2caea3ca38dc33f21087c485e27fdd48f64206` |
 | B4-ROW07-SEAL | reviews/2026-11-28-CODEX-D-B4-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `3709679ee015930e351f9ac60a54159e92773658b4d07e2588ea49644a30b279` |
+| B17-GRID | reviews/2026-11-29-CLAUDE-MATH3-B17-INPUT-TABLE/GRID.md | `87e0e668ae9e36d10174722d3952805dd53bf7acc108cb98b6e91c42bf41edcc` |
+| B17-GRID-SEAL | reviews/2026-11-29-CLAUDE-MATH3-B17-INPUT-TABLE/OUTPUT_BINDINGS.json | `848cc1bb65ad5fbc74970d9e3c3ae03de1cc35209259e983d59124f4ab9891bb` |
+| B17-C6-C3 | reviews/_relay/inputs/owner-record-2026-11-29-b17-c6-new-batch-c3-hold.json | `7aaf08dec34b4809eb5b47ddda3c0ad02fcfe68016119ffafb84007800a9547a` |
+| B17-C6-C3-LINE | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b17-c6-new-batch-c3-hold.jsonl | `a0b1dd184cd1aab39b3cba3c8abd5996126c85cf2473ad3dac1454c0c1fb03ec` |
 
 ### B6 · reviewed source, reader and comparison bindings
 
@@ -2713,7 +2739,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `cfc28b93ea50f5b14d4271c21c94325b0ee0791546789c801f0680f80a3f73d0` |
+| Current specification README.md | repo/docs/spec/README.md | `39a250207b1b35efcdc8770662ca2fd188288a51e7d1ac3751bf93b0d90a9de1` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `c27190eb3379fc8084148bd9a191ffa4e1e50cc1fa09d300397ed4997efff2e0` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2745,3 +2771,25 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B12 CONCAT.md | repo/docs/spec/evaluator/CONCAT.md | `accaf148358d00739b3af27154eeea392f05e7491baead51612de20e6a26948a` |
 | B12 CASES-BYTES.md | repo/docs/spec/evaluator/CASES-BYTES.md | `44941872d24009764e765449928389e8d90d699aeb2c2407d74880404a03450d` |
 | B12 DISPATCH.md | repo/docs/spec/evaluator/DISPATCH.md | `a9a223ced6fd4424b39e83bbfc025fe112e9f80fa4b9344ed32c0c0b86b4f524` |
+
+<a id="b17-bindings"></a>
+
+### B17 · authority, review and current pages
+
+**SOURCE.** B17-C6-C3 and its raw line bind the host hold, future batch and register move. The bindings below identify the other owner choice and the paper and reader receipts. The installed rule pages and input grid form the reading set.
+
+| Item | File | SHA-256 |
+|---|---|---|
+| Reviewed batch install preapproval | reviews/_relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| B17 choices and F-b owner record | reviews/_relay/inputs/owner-record-2026-11-29-b17-choices-and-fb.json | `416ff525dc046e6e2603bcc9db25eab9c41327a2ea51588a6f027ceb410eb1ee` |
+| Raw choices and F-b reply extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b17-choices-and-fb.jsonl | `e0195b5a2e301f3725895335e0c1e3034e3bccc88aba4a1d40eda17adf8dfae1` |
+| R4 source edition seal | reviews/2026-11-29-CLAUDE-A-B17-RULES-R4-APPLIED/OUTPUT_BINDINGS.json | `94bbec5defe8d02ace270b2a70c7d12047bdd5a2e87ad18d2c049ad318da7d69` |
+| Row 03 source check seal | reviews/2026-11-29-CLAUDE-REV4-B17-SOURCE-CHECK/OUTPUT_BINDINGS.json | `ddc73ad4babe4b813e96ddc9b521285cabf2af3f04d8f8324876c459decb62ae` |
+| Conformance repair seal | reviews/2026-11-29-CLAUDE-MATH3-B17-CONFORMANCE/OUTPUT_BINDINGS.json | `29c60c7823b86ebce9c10dea8860f437c732e8042ba067b8bd18686ba23c753c` |
+| Recheck seal | reviews/2026-11-29-CLAUDE-REV4-B17-RECHECK/OUTPUT_BINDINGS.json | `ba9b3025bc4aacaf78a0d710d6fe2fe132fd4d443d2c32c8c106f7d3d682a629` |
+| Row 04 clearance seal | reviews/2026-11-29-CODEX-C-B17-PACKET-RECHECK-R1/OUTPUT_BINDINGS.json | `850bde997069c8ae05b5961c6047f5a355dbdd54319809e87d94b26e109a72e9` |
+| Row 07 comparison seal | reviews/2026-11-29-CODEX-D-B17-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `0620b51b29c5577eff340c9c69cf74a329681c6e2f6b300a91c69a5e36c472d9` |
+| Row 07 R4 confirmation seal | reviews/2026-11-29-CODEX-D-B17-ROW07-CONFIRM/OUTPUT_BINDINGS.json | `bea7950b094fe288caebb19781dc72e184cfb178fd3ceab57beb64e89a554f12` |
+| B17 USE-ONCE.md | repo/docs/spec/evaluator/USE-ONCE.md | `30a10c2dd32726568410215c0c000c915387c9cd32c935903653e977fcc36634` |
+| B17 OWNERSHIP.md | repo/docs/spec/evaluator/OWNERSHIP.md | `0b513258810776cd2659e6ff59d23dfe00dab97dc9b926866a223c7840e0779d` |
+| B17 CASES-USE-ONCE.md | repo/docs/spec/evaluator/CASES-USE-ONCE.md | `5bee9337603be37df752f4a11a108abf7435d716c11ba773b42a86542313512b` |

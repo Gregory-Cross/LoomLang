@@ -14,6 +14,8 @@
 
 **Byte operations trial.** Batch 12 covers [byte get](evaluator/BYTE-GET.md), [byte length](evaluator/BYTE-LENGTH.md) and [binary concatenation](evaluator/CONCAT.md). The [kind dispatch table](evaluator/DISPATCH.md) selects rows by the kinds of obtained operands and shows entry and literal scope. The [fixed inputs and common account](evaluator/CASES-BYTES.md) give the two observations. The paper comparison is complete for the grid. Find the executable evidence debt in the [coverage register](evaluator/B21-COVERAGE-REGISTER.md#b12-row08).
 
+**Use-once values trial.** Batch 17 includes the [narrower check](evaluator/USE-ONCE.md) and the [reference activation and ownership account](evaluator/OWNERSHIP.md). The [fixed inputs](evaluator/CASES-USE-ONCE.md) supply the check and run premises, observers and reached prices. See the [coverage register](evaluator/B21-COVERAGE-REGISTER.md#b17-row08) for the paper evidence, host-boundary hold and executable evidence debt.
+
 | File | Source package and file | SHA-256 | Positive review |
 |---|---|---|---|
 | `RULES-EVALUATOR.md` | `2026-11-12-CODEX-Y-EVALUATOR-RULES-R17-R2-IN-REPO\RULES-EVALUATOR.md` | `b974d98eec15b4458d1d94acce0509d039f0500aaf824fcea8b7eec2098f5868` | `2026-11-12-CODEX-O-EVALUATOR-R17-R2-WORDS-CHECK`: SOUND (evaluator rules R17-R2: Codex B's two wording repairs from `2026-11-12-CODEX-B-EVALUATOR-R17-R1-CRITIQUE-ADJUDICATION`. R-WIDEN: a later M-A profile carries no promise about admitted programs' charges until it is specified and reviewed. R-FRAME-WORDS: T is a once-per-search reservation, not the observed peak. No other byte changed). R17-R1 before it: `2026-11-12-CODEX-O-EVALUATOR-RULES-R17-R1-RECHECK`, SOUND for the changed lines |

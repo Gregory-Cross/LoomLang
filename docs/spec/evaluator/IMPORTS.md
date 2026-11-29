@@ -321,3 +321,33 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | LENGTH.md | `ce0cd437f6846db3ef4988d87f531c8f7b9895190f17b1b0c7609c8d802648d2` | Use the inherited tuple and non-bytes wrong-kind rows with the scoped contributions. |
 
 **SOURCE · Evidence.** Row 07 covers 98 fixed starts and 196 observer offers at paper scope. Row 08 is **OPEN / NOT RUN** through the cumulative producer. It requires independent comparison and decoding of the same actual capture. Project execution, physical qualification and the B21 actual-build comparison remain open. [Closure criteria](B21-COVERAGE-REGISTER.md#b12-row08)
+
+## B17 · narrower use-once check and reference ownership
+
+**SOURCE / PROPOSED · Scope.** The [narrower check](USE-ONCE.md) judges each scope under the supplied resolved program and declaration set. C4 puts declaration admission before any scope answer. C7 supplies the structural tree bound. C9 selects all scopes for this paper trial. The accepted analysis form and the narrower binder restriction retain their standing. The [reference account](OWNERSHIP.md) uses the b4-pair rows with case formation enabled, called E0 in the [fixed inputs](CASES-USE-ONCE.md). Its pre-entry premises apply to the run independently of the static check.
+
+**SOURCE / PROPOSED · Ownership and purchase.** C1 attaches structural ownership acts to their causing event or terminal record with a separate memory term. C2 keeps each name beside the reference, including the names inside the referred value. A committed formation of a marked choice makes a fresh name. Paid call transfer, selected consuming, successful return and outward failure propagation preserve each identity. A resource stop preserves the current holder. C8 places held names in the visible stop or failure slot for this trial. Account adds the ordered per-value origin, consuming activations and terminal state. Record for the check buys Verdict plus per-scope values, introductions and sites. Captures and refused analyses remain private evidence. [Owner records and source bindings](B21-COVERAGE-REGISTER.md#b17-bindings)
+
+**SOURCE / PROPOSED · J, E and OC2.** In J bind declared marks, resolved sites, context and scope to each answer. In E fix the executable edition, declaration set, admitted identities, descriptor, grant, prefix, schedule, selected occurrence and visit, and observer. Check actual-to-reference inclusion at the same indices. Compare argument witnesses, event presence, ownership effects and private reference origins separately. Check the relation to consumption and any compiled watch or act correspondence at their own scopes. O18 remains open. [Local execution rules](CASES-USE-ONCE.md#execution-rules)
+
+**SOURCE · Bound installed dependencies.** The named editions provide the inherited rows and supporting premises below. Recheck the applicable starts if a dependency changes.
+
+| Installed page | SHA-256 | B17 use |
+|---|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Paid binding to the admitted reference. The scoped reference run also takes admitted case-valued inputs. |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Paid selection of an already pooled literal. |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Paid selection by resolved parameter, let, pattern or branch binder. |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Earlier-paid argument witnesses, fresh activation at the call Commit and priced parameter staging. |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Written evaluation order and propagation of the original terminal occurrence. |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Structural binding and forwarding under the remaining pair. |
+| CASE.md | `ef70d43c359e6c12f7ba2efe313efa63378cfdf9545d9defd45066caa0e0204e` | Enabled formation with PairCheck and committed header and payload slot. |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | The shared equal-content and full logical construction rule applied by case formation. |
+| MATCH.md | `d623c78c29588644d154c4591e1f770809e40b784fe099ac8b52e222f6e15e19` | Ordered head probes, selected bindings, and separate use-once effects in the reference account. |
+| UNMATCHED.md | `21936c2525ab4fd96c6e9d91f66d8c8ae47d978900c14ea3988a525c6dbbb3cf` | Retained ordered arguments, omission of use-once positions and a failure holding those names. |
+| CHOICE.md | `4903164c2a37ef879b95a2aa53e06665e368e954e2760d7e89630aee4bf4a42a` | Resolved choice identity and branch admission. |
+| ANALYSIS.md | `69912093bf4bb85cb5a8ed0f2a87b8fed40ca45e78987e0d497f73c620c8d18a` | Reading A for choice analysis. Selected analysis and its arm remain separate steps. |
+| ADMISSION.md | `fde6e19a24a9ddb83015c37b31e55c8e7fc4f4a87476e6f31d59293ba072ff36` | Placement of binders at bound parameters. This trial supplies sorts and resolved applications as premises. |
+| EVIDENCE.md | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | The bound-argument admission premises used where a binder occurs in the static check. |
+| CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |
+
+**SOURCE · Evidence.** Row 07 reconciles 63 frozen starts at paper scope, with 26 check starts, 31 unheld run offers and 6 C3 host-boundary holds. Row 08 is **OPEN / NOT RUN** through the cumulative producer. The future bound-argument rule, actual watch and act correspondence, project execution and host evidence remain open. [Coverage and unresolved premises](B21-COVERAGE-REGISTER.md#b17-row08)
