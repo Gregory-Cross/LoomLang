@@ -22,7 +22,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B2 | Installed | [Top entry](#b02-entry), [Literal read](#b02-literal), [Local read](#b02-local) |
 | B3 | Draft trials · Row 08 PARTIAL | [Ordinary call](#b03-call), [Let binding and forwarding](#b03-let), [Ordered arguments](#b03-arguments), [Optional completed-result reuse](#b03-reuse), [Row 08 debt](#b03-row08), [Prepayment](#b03-prepayment) |
 | B4 | Draft trials · Row 08 PARTIAL | [Tuple construction](#b04-tuple), [Case construction](#b04-case), [Row 08 debt](#b04-row08) |
-| B5 | Open | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion) |
+| B5 | Paper agreement · Row 08 OPEN / NOT RUN | [Completed memo hit](#b05-hit), [Memo miss and tentative key](#b05-miss), [Memo completion](#b05-completion), [Executable debt](#b05-row08) |
 | B6 | Draft trial · Row 08 PARTIAL · foreign-else held | [Declaration and branch validity](#b06-validity), [In-choice case selection and binding](#b06-selection), [Current foreign-subject result](#b06-foreign), [Foreign-else extension](#b06-foreign_else), [Row 08 debt](#b06-row08) |
 | B7 | Draft trial · Row 08 OPEN / NOT RUN | [Loop initialization](#b07-init), [Paid loop turn](#b07-turn), [Natural loop termination](#b07-end), [Non-natural loop bound](#b07-non_natural), [Row 08 debt](#b07-row08) |
 | B8 | Open | [Ordinary divmod](#b08-divmod), [Divmod by zero: selected values](#b08-zero_select), [Divmod by zero: constructed pair](#b08-zero_tuple), [Natural comparison](#b08-compare) |
@@ -438,25 +438,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B05.hit · Completed memo hit
 
-**Open.** After evaluating the argument, a matching completed entry supplies an existing result.
+**Draft trial · Row 07 paper evidence.** A matching completed entry selects a rooted result after the written argument supplies its canonical node. [Rule](HIT.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1850–1858,1915–1919,1962. Unary state-free restriction decided; run-local (1,0) paired hit proposed. |
 | Prerequisites | B3/4; unary state-free marked definition, obtained argument identity and fixed run-local memo prefix. |
 | Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 comparison of the key and independent paper derivations for 51 fixed starts at ordinary and linked-exact. |
 | Case classes | Completed/pending/absent key; wrong argument identity; insufficient hit allowance. |
-| First separating case | Use the identical definition and argument with a completed entry in one cache, pending in the other. |
+| First separating case | J: identical unary marked definition and argument, with supplied complete, pending and empty maps. Empty-map trial: a two-call let with equal canonical arguments, toggling only the callee mark at fixed grant and selection. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Check completed result identity and absence of ordinary body execution on hit. |
 | Negative, missing or unsuccessful controls | Planned: Reject hit on a pending or different key, or a body debit on top of a paid hit. |
-| Included | Included as an open subject or event edge. |
+| Included | Trial one-work hit, exact key identity fixed at admission or paid formation, and the selected observer fields. |
 | Excluded on authority | A mark on zero- or multiargument definitions is refused before entry under D1915. |
-| Unresolved | Bind cache prefix, key identities and observer; separate retained/resumed cache choices. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | A funded hit must reserve record and reference capacity. The quote needs bounded metadata evidence at the first refusal. |
+| NOT RUN | Cumulative outside emission, same-capture comparison and independent decoding, actual-build comparison. [Row 08](#b05-row08) |
+| J · judgment | Row 07 scoped paper agreement. The 10 supplied nonempty-map starts are J only. |
+| E · execution | OPEN / NOT RUN. Requires matching reviewed descriptor and envelope evidence plus the same-capture checks. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L60 · BASEPLAN:L21 · DES:D1850–1858,1915–1919,1962 · P6:L5–7,19–27 |
 
@@ -464,25 +464,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B05.miss · Memo miss and tentative key
 
-**Open.** Ordinary paid call reserves bounded metadata while body is active.
+**Draft trial · Row 07 paper evidence.** A paid miss uses ordinary transfer and reserves one record owned by its activation. [Rule](MISS.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1850–1858,1915–1919. An unfinished matching key cannot suppress recursion; private reservation proposed. |
 | Prerequisites | B3/4; unary state-free marked definition, obtained argument identity and fixed run-local memo prefix. |
 | Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 comparison of the key and independent paper derivations for 51 fixed starts at ordinary and linked-exact. |
 | Case classes | Fresh absent key, matching private key, recursive re-entry with finite grant. |
-| First separating case | Re-enter the same pending key; compare with access to the same completed key. |
+| First separating case | Empty-map trial: a unary marked call on an absent key with adjacent work grants around its call quote, and a unary marked self-call on its unchanged parameter. J: equal-key pending and completed supplied maps. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify ordinary entry and bounded private metadata for the new call. |
 | Negative, missing or unsuccessful controls | Planned: Reject treating a private pending key as completed or publishing a cached result prematurely. |
-| Included | Included as an open subject or event edge. |
+| Included | Per-activation reference ownership on absent and pending keys. The cycle tag belongs to the untrusted diagnostic. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Bind reserved capacity, scope and release behavior of the named call row. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Qualify backing for frames, reservations and release and compare the diagnostic separately from observer fields. |
+| NOT RUN | Cumulative outside emission, same-capture comparison and independent decoding, actual-build comparison. [Row 08](#b05-row08) |
+| J · judgment | Row 07 scoped paper agreement. The 10 supplied nonempty-map starts are J only. |
+| E · execution | OPEN / NOT RUN. Requires matching reviewed descriptor and envelope evidence plus the same-capture checks. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L60 · BASEPLAN:L21 · DES:D1850–1858,1915–1919 · P6:L5–7,19–27 |
 
@@ -490,27 +490,45 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B05.completion · Memo completion
 
-**Open.** Successful return installs once; an earlier body cut abandons its unfilled entry.
+**Draft trial · Row 07 paper evidence.** Whole-body return publishes the exact key and result atomically under the covered miss. A cut discharges the unpublished owned record. [Rule](COMPLETION.md)
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1915–1919. Paired successful installation and abort cleanup proposed. |
 | Prerequisites | B3/4; unary state-free marked definition, obtained argument identity and fixed run-local memo prefix. |
 | Intended producer and observer | outside emitter, same-capture trace comparer and decoder, and the observer named by the export. |
-| Actual producer and observer | No subject-specific derivation, trial producer or observer receipt supplied in 0617. |
+| Actual producer and observer | Row 07 comparison of the key and independent paper derivations for 51 fixed starts at ordinary and linked-exact. |
 | Case classes | Return followed by another call; interrupted/cut body before return; retained earlier charges. |
-| First separating case | Stop immediately before return versus allow that same call to complete and repeat its key. |
+| First separating case | Empty-map two-call let on a unary marked definition whose body forms a tuple then reads its parameter. Both calls use the same argument. The grant varies across the final read of the first body and then the second quote. |
 | Nominated evidence owner | Proposed D/B for rule and independent derivation, S/F for paper and emission, G/Q for trace comparison and decoding. |
 | Positive controls | Planned: Verify only the completed fork supplies the matching entry and that result remains rooted. |
 | Negative, missing or unsuccessful controls | Planned: Reject duplicate installation or a phantom hit from the interrupted fork. |
-| Included | Included as an open subject or event edge. |
+| Included | Covered publication and original-cut unwind, with intact committed prefix and rooted completions. |
 | Excluded on authority | No authority-based exclusion recorded within this edge. |
-| Unresolved | Qualify successful return and cutoff at identified phases, including visibility of the prefix. |
-| NOT RUN | Subject starts and controls, same-capture trace and decoder review, project comparisons. |
-| J · judgment | No separate subject J receipt required for this E batch. |
-| E · execution | Open; no matched trace and decoder receipts on a subject capture. |
+| Unresolved | Qualify bounded transfer and release, including overlap. Successful overlapping owners at one key would need a separate rule. |
+| NOT RUN | Cumulative outside emission, same-capture comparison and independent decoding, actual-build comparison. [Row 08](#b05-row08) |
+| J · judgment | Row 07 scoped paper agreement. The 10 supplied nonempty-map starts are J only. |
+| E · execution | OPEN / NOT RUN. Requires matching reviewed descriptor and envelope evidence plus the same-capture checks. |
 | X · actual-build comparison | NOT RUN; requires qualified real producers and generated comparisons at B21. |
 | Sources | PLAN:L60 · BASEPLAN:L21 · DES:D1915–1919 · P6:L5–7,19–27 |
+
+<a id="b05-decisions"></a>
+
+### B05 · Trial choices and execution domain
+
+**SOURCE.** The owner chose the revisable b5-pair readings for the exact hit rate and canonical identity, empty starting memo, one reserved record per paid miss, atomic publication on successful whole-body return, joint earlier-paid witnesses, reuse off and the end sample. The 10 stipulated-map starts require J. An execution input carrying a memo-state field is subject to caller-side configuration refusal in the untrusted layer before an executable descriptor exists. The executor has no corresponding field or transition. Cross-run memo has its own future descriptor and Batch 18 revisit. [Record contract](MEMO-CONTRACT.md)
+
+**SOURCE.** Same-key re-entry with an ancestor owner keeps ordinary transfer in the serial slice-1 trial. A reached work refusal keeps its original work stop and site. Put the cycle tag in the untrusted layer's run diagnostic record, outside both observers. An abstract supplied pending tag establishes no active owner. Exact optimizer acceleration is later work. Defer the semantic cycle stop until slice 2 handlers or catchable stops, input effects or concurrency prompt reconsideration. [Miss rule](MISS.md)
+
+<a id="b05-row08"></a>
+
+### B05 · Cumulative outside producer
+
+**SOURCE · OPEN / NOT RUN.** The paper comparison supports the fixed J derivations and admitted empty-map premises. The rebased register keeps separate J, execution and actual-build obligations. [Fixed inputs](CASES-MEMO.md)
+
+**PROPOSED · Closure.** Bind a reviewed b5-pair execution descriptor, cumulative producer and invocation to the exact eligible starts, ordered program and imports, grant, scope, selection and observer. Establish the metadata and backing envelopes for exact-key lookup including first refusal, paid-miss reservation, whole-body publication and owned unwind. Capture each admitted execution with its original site and visit. Compare public fields by actual-to-reference inclusion and independently decode the private events, earlier-paid assignments, ownership, phases, publication and release on that same capture. The supplied-map J cases stay out of the execution denominator. Check attempted external memo state at the untrusted configuration boundary.
+
+**PROPOSED · Controls, NOT RUN.** Vary active ancestor ownership while keeping the exact key fixed. Remove a required owned-release record, alter a completion's whole-body witness or swap a selected Commit sample for a later pair. Include the two-call let with work reaching its first body's final read and ending at the next argument. Check publication in its private terminal ledger. The decoder must reject private defects independently of matching purchased fields. Check the cycle diagnostic outside the bought fields and preserve the original first refusal. General adequacy, real backing qualification and actual-build comparison have separate evidence requirements.
 
 <a id="b06-validity"></a>
 
@@ -2354,8 +2372,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `c09789dcf9102ad12ca67924d2f3472599dcd40c61a060bc49bfecc5975ee120` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `bc66a7c907e1019e63ef5a4b70ac4b564c46f0d0f36306cc42553841a02a64bd` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `c81afd6198ca983df1cfd83fe9e72e590dbe60dcf22714b308d25c25cc67051d` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `cc41e1c79ccef78955095de564fe51257976982e34bf974b81bd398b9a7df13c` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `b699705cb2803d9efd169dfa3bfe25358fa341641b4f3f6a07d6075c774d8f8b` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2552,3 +2570,27 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B7 LOOP.md | repo/docs/spec/evaluator/LOOP.md | `b92db1d38fc7079b90c2a0ab88b41fb8c1c7f2c5c4646fe0eaef0d579b8953d0` |
 | B7 TURN.md | repo/docs/spec/evaluator/TURN.md | `5cef55d884a9009c34bf25aef85bd90753dfa3887f93f43f19d81e9fd585ac03` |
 | B7 CASES-LOOP.md | repo/docs/spec/evaluator/CASES-LOOP.md | `9b69f023fc0f43900049c0d1d7a713e4e3dc90ec5a1a2d65d53b715f9343830a` |
+
+### B5 · Reviewed source, decisions and paper evidence
+
+**SOURCE.** These are authority, review and final page bindings for the B5 trial. The installed rule and case pages give the closed reader set.
+
+| Item | Bound file | SHA-256 |
+|---|---|---|
+| Reviewed-install preapproval | _relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| Initial trial choices | _relay/inputs/owner-record-2026-11-29-b5-choices-1-4-7-accepted-2-3-5-6-asked.json | `2e320dae8a86ab7b4afad0981a073634a46c2ae51c3c6869b7220654605b4ba0` |
+| Confirmed scope and choice | _relay/inputs/owner-record-2026-11-29-b5-suggestions-b8-all-recs.json | `b94bf6fde4e916d421971576ed656f65490b690c197943fbab0c101f9832b406` |
+| Fresh input shape | _relay/inputs/owner-record-2026-11-29-b5-fresh-descriptor-no-memo-field.json | `e8880c533733dfafda223003507f267cc282746428faa09692308a6aba23a506` |
+| Cycle diagnostic decision | _relay/inputs/owner-record-2026-11-29-b5-cycle-diagnostic-tag.json | `d3279612ece0e233cca4b64c2cf45a8419f1d03b2a505282c24d902bb5bf87e1` |
+| R2 source seal | 2026-11-29-CLAUDE-A-B5-RULES-R2-APPLIED/OUTPUT_BINDINGS.json | `4ffbc65dde35844d6ba6797d93ef221f60edef102aa042eff91d23d278e6b3aa` |
+| R2 application receipt | 2026-11-29-CLAUDE-A-B5-RULES-R2-APPLIED/APPLIED.md | `62c08f4806dc8066c967395968d36490b341e24ccb10bec01f7eea81a64b730f` |
+| Row 03 source check and P1–P3 | 2026-11-29-CLAUDE-REV2-B5-SOURCE-CHECK/SOURCE.md | `a1b5f8461de5c22e7d9e1a52b3e310acdc571718fbe3e05477008c6e2ac6e49f` |
+| Row 04 reader clearance | 2026-11-29-CODEX-C-B5-READER-CLEARANCE/CLEARANCE.md | `29bae983bc65d692391f21ce14471c381f9d771352614a2d5c5fed59ca996ec5` |
+| Cleared reader seal | 2026-11-29-CODEX-C-B5-READER-CLEARANCE/OUTPUT_BINDINGS.json | `05c01193dd9d9af0019fe2fde0783a9695e53c3259d77c3845aa21614249970f` |
+| Row 07 paper comparison | 2026-11-29-CODEX-S-B5-VECTOR-COMPARE/COMPARE.md | `dc4ff9182e1232791991e9eee8299394d19324c532ee9c8d84bebfe7e3725d1f` |
+| Cycle assessment | 2026-11-29-CLAUDE-REV2-B5-CYCLE-DETECTION/ASSESSMENT.md | `eb7a7ce6d0d4060111cf8169d19f425d125801858911c88817015403282df161` |
+| B5 HIT.md | repo/docs/spec/evaluator/HIT.md | `755584e1b1cfa0b6b45c2a734e1c5e85aa863954c86401bb9acee72364480ae7` |
+| B5 MISS.md | repo/docs/spec/evaluator/MISS.md | `5e31429c1b6f1d5c50a004422b8c7f26e10de113ce10511d411687c54033622a` |
+| B5 COMPLETION.md | repo/docs/spec/evaluator/COMPLETION.md | `80a862b422b7aea5a7f32163eae29e4e0cc9efdb7daada5422b92a4eeebb2239` |
+| B5 MEMO-CONTRACT.md | repo/docs/spec/evaluator/MEMO-CONTRACT.md | `64f0d29b823ee548d5d96b36253a83937762c0c99fb959bb49326841d3624cec` |
+| B5 CASES-MEMO.md | repo/docs/spec/evaluator/CASES-MEMO.md | `c93d9b250341f545c739dacbc26bf01bc40bb3c4a7764ae401524885c1fd5603` |

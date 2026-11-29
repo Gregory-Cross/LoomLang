@@ -236,3 +236,25 @@ Current governing [DESIGN](../../design/DESIGN.md) SHA-256 `6439d9cfb70cfb02457b
 | FUELED-RUN.md | `62d2b2a32f74c822d6329fc8b984f055077c277748d657585fa7d6aa4cae182a` |
 
 **SOURCE / PROPOSED · Comparison.** E is the proposed operation-specific instance. OC2 requires actual-to-reference inclusion at the same admitted start, effective grant, schedule, selected site and visit and observer. Private origins, reached phases and actual accesses require separate evidence. Both the outside emitter check and the loop-control implementation account remain **OPEN / NOT RUN**. D2808’s general turn rate and safe advance bound remain open. [Row 08 debt](B21-COVERAGE-REGISTER.md#b07-row08)
+
+## B5 · Memo completion
+
+**SOURCE · Scope.** The reviewed R2 trial uses a [completed hit](HIT.md), [owned miss](MISS.md), [completion](COMPLETION.md), [record contract](MEMO-CONTRACT.md) and [fixed inputs](CASES-MEMO.md). The B5 reader pages state the applicable transitions locally. The installed bindings below establish the provenance of their composition.
+
+| Installed page | SHA-256 | Scoped application |
+|---|---|---|
+| ENTRY.md | `606cff106bf4265f9e785f853a818e0e9a2a36627f3cd8ca44f39a4bf09e5c87` | Admitted unary entry, explicit zero, candidate (1,0) and its source record. |
+| LITERAL.md | `c59d43b93c3dc1a7c320017fa29819783849c5bef7d3f75d43154584bcab891e` | Paid selection of an admitted pooled reference. |
+| LOCAL.md | `7251177581b062b1c363a0375a76627322e5ad2b3b8af348e0db780719d350b5` | Paid selection by resolved binder, in the parameter or lexical environment. |
+| CALL.md | `0995257be207611cf1ccf7055d8a6ef78ba1b3e3458a09cbdabe5995d656d15b` | Ordered arguments and adopted one-work positive-arity transfer. The B5 joint earlier-paid assignment also covers reached hit quotes. |
+| LET.md | `63999982d5500c5dbb32d781b421cdfc5b238e7bd2a62c99e73c3554854cd93f` | Decided lexical sequencing and the trial’s empty structural fragment list. |
+| ARGS.md | `f6ffdbcfd647fe7f2f46d65357d429bd5b2d5b25475491628ac23b77120bed28` | Ordered obtained argument positions and propagation of the original cut. |
+| TUPLE.md | `1b0b9e453e66f559b9a3ae3f6b10a6358933c0ec5c5ed73e1fbdb0791decfbb9` | Candidate positional construction charge, known header demand and canonical identity at paid formation. |
+
+**SOURCE / PROPOSED · Imported judgments.** E uses the readable trial composition with resolved target and argument identity, per-activation reservation and a single serial root. OC2 uses actual-to-reference inclusion at the same admissible start, grant and observer. Origin, ownership, phases and absent or altered evidence are checked separately from the public fields. The proof of joint prepayment is scoped to written body trees with reevaluation at each position. Sharing an argument graph needs separate optimizer evidence.
+
+**SOURCE · Decisions and standing.** The owner chose the revisable one-work, zero-construction hit with canonical argument identity fixed at admission or paid formation, one reservation per paid miss, atomic whole-body publication covered by the paid miss, joint prepayment, reuse off and the end sample. Candidate leaf and tuple prices and concrete lookup and reservation backing retain their stated scopes. The successful return with unreached selection takes zero selected debit and the final settled pair. Pending same-key re-entry takes ordinary transfer and preserves the original cause and site of any reached cut. Its cycle tag lives in the untrusted run diagnostic record. [Decision bindings](B21-COVERAGE-REGISTER.md#b05-decisions)
+
+**SOURCE · J and E.** The 10 supplied nonempty-map starts are J only. The fresh descriptor has no memo-state field. If a caller attempts execution by offering it, the configuration refusal is an untrusted input diagnostic before a descriptor is formed. It supplies no execution witness or projection. Cross-run memo is for reconsideration at Batch 18.
+
+**SOURCE · Evidence status.** Row 07 compares paper derivations on 51 starts at both observers. Numerical E, the executable cumulative producer, matched trace and independent decoding are Row 08 **OPEN / NOT RUN**. [Executable debt](B21-COVERAGE-REGISTER.md#b05-row08)
