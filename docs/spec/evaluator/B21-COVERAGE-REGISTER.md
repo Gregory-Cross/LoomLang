@@ -35,7 +35,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B15 | Draft trial · Row 08 PARTIAL | [Ordered membership guards](#b15-membership), [Ordered condition tests](#b15-conditions), [Evaluated-symbol result check](#b15-result), [Row 08 debt](#b15-row08) |
 | B16 | Draft trial · Row 08 PARTIAL | [Term and rule admission in context](#b16-admission), [Contextual membership obligation generation](#b16-obligations), [Direct evidence and status](#b16-status), [Row 08 debt](#b16-row08) |
 | B17 | Draft trial · Row 08 PARTIAL · host boundary held | [Narrower use-once check](#b17-source-check), [Reference activation and ownership account](#b17-reference-account) · [Row 08 debt](#b17-row08), [Choices and open interfaces](#b17-open) |
-| B18 | Open | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
+| B18 | R11 paper trial · Row 08 OPEN / NOT RUN | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
 | B18A | R9 paper trial · Row 08 OPEN / NOT RUN | [Placement](#b18a-placement), [Formation and application](#b18a-application), [Holdings and continuations](#b18a-holdings), [Executable evidence debt](#b18a-row08) |
 | B19 | Open | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
 | B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
@@ -1888,79 +1888,96 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B18.store · Store/content identity and dependencies
 
-**Open.** Read resolved nodes and their actual dependency references under the named profile.
+**SOURCE · Draft B18 trial.** Read resolved nodes and their actual dependency references under the named profile. Store reads use the scoped owner readings for declared and content identity, digest-only premises and collision refusal. R-S3 defines separate direct occurrence and transitive first-reach lists. See `STORE-IDENTITY.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D217–219, D317–320, D459–505, D2188. §§2.1–2.7 and §6.4; named store/profile and the slice-1 bound. Schema and record proposals retain their standing. |
+| Governing edition / descriptor | R11 scoped paper trial with the bound inputs in `CASES-MANIFEST.md` and the label ranges in the B18 section of `IMPORTS.md`. Clause tags and owner readings retain their recorded scope. |
 | Prerequisites | B15–17 for composition; local J can use supplied resolved records with a named profile and bound. Supply immutable theory, declarations, terms, rules and explicit references. |
 | Intended producer and observer | Outside store reader; observer follows declaration identity and provenance to the referenced entries. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Same spelling at different declaration positions, shared content, indexed family, recursive group. |
-| First separating case | Two declarations in one theory share a name but a reference selects only one position. |
+| Actual producer and observer | Independent paper Record and Provenance readings, compared at row 07. Cumulative outside producer OPEN / NOT RUN. |
+| Case classes | Declared positions, repeated content, digest-only and collision records, indexed families, recursive groups and store-read interruptions. |
+| First separating case | A theory supplies two declarations with one spelling and a lookup reference to a declaration position. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Read the exact referenced declaration and its reached rules and evidence. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Swap equal-name declarations or accept another profile’s digest without migration evidence. |
-| Included | Open J scope: Read resolved nodes and their actual dependency references under the named profile. |
+| Included | Paper store reads, resolved identities, selected-read relations and provenance under the named profile. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | External identity, theory identity across versions, canonical bytes and some record fields remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | External identity contract, D497 theory/version identity and bridge, D505 group and canonical bytes, display-name field and cross-order identity of individual group members. |
+| NOT RUN | Cumulative outside-producer capture and its controls, actual-build comparison and project execution. |
+| J · judgment | SOURCE · R11 row 07 paper confirmation on 19 store starts. R10 blind readings supply the field witnesses. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. The paper judgment spends no execution grant. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
-| Sources | PLAN L73 · BASEPLAN L34 · DES D217–219, D317–320, D459–505, D2188 · P6 L19–27 |
+| Sources | PLAN L73 · BASEPLAN L34 · P6 L19–27 · B18 scoped sources in `IMPORTS.md`. |
 
 <a id="b18-meaning"></a>
 
 ### B18.meaning · Meaning manifest plus uses
 
-**Open.** Compute the stated term’s manifest and uses and check it against the bound.
+**SOURCE · Draft B18 trial.** Compute the stated term’s manifest and uses and check it against the bound. R-M1 decides node identity before using supplied settlements and refuses a by-name opt-in in slice 1. R-M2 keeps origin paths and applies the owner’s M-S (a) classification to contributed checked-action records. R-M4 uses M-R (c) for outcome entries whose form D1037 leaves open. See `MANIFEST.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D288–300, D317–325, D921–942, D1602–1609, D2206. §§2.1–2.7 and §6.4; named store/profile and the slice-1 bound. Schema and record proposals retain their standing. |
+| Governing edition / descriptor | R11 scoped paper trial with the bound inputs in `CASES-MANIFEST.md` and the label ranges in the B18 section of `IMPORTS.md`. Clause tags and owner readings retain their recorded scope. |
 | Prerequisites | B15–17 for composition; local J can use supplied resolved records with a named profile and bound. Supply source admission evidence, reached signatures/rules, effects, actual evidence dependencies and bound. |
 | Intended producer and observer | Outside manifest computer; observer checks uses, roles, acting times and first bound result. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Guard retained at admission; reached checked action; first bound passes or fails; artefact-only addition. |
-| First separating case | Add a guard dependency belonging only to the artefact: the same stated term keeps its original meaning manifest and uses. |
+| Actual producer and observer | Independent paper Record and Provenance readings, compared at row 07. Cumulative outside producer OPEN / NOT RUN. |
+| Case classes | Situated membership and settlements, checked actions, reached operation uses, changes to an enclosing artefact offer and a first-check interruption. |
+| First separating case | Two starts share the resolved term and admission context. One adds a guard to its actual direct dependencies and root offer. The guard references a tool. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Return the uses and check the manifest with the evidence actually used for admission. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Drop a possible source failure on the strength of later representation evidence or omit the uses result. |
-| Included | Open J scope: Compute the stated term’s manifest and uses and check it against the bound. |
+| Included | Paper admission, meaning manifest and uses, and the applicable first-check record. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Precise record fields and aspects of fixed-bound scope remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | D1037 outcome forms and the M-S revisit at that brief in B19 or B21, exact record fields, wider tool/target/resource scope, the literal-check allowance protocol and admission’s own comparison-build entry. The next B18 row 00 revision carries the F-Other guard and evidence controls. |
+| NOT RUN | Cumulative outside-producer capture and its controls, actual-build comparison and project execution. |
+| J · judgment | SOURCE · R11 row 07 paper confirmation on 18 meaning starts. R10 blind readings supply the field witnesses. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. The paper judgment spends no execution grant. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
-| Sources | PLAN L73 · BASEPLAN L34 · DES D288–300, D317–325, D921–942, D1602–1609, D2206 · P6 L19–27 |
+| Sources | PLAN L73 · BASEPLAN L34 · P6 L19–27 · B18 scoped sources in `IMPORTS.md`. |
 
 <a id="b18-artefact"></a>
 
 ### B18.artefact · Artefact manifest check
 
-**Open.** Join actual artefact dependencies to the meaning manifest and perform the second check.
+**SOURCE · Draft B18 trial.** Join actual artefact dependencies to the meaning manifest and perform the second check. On the supplied graph, compare the root offer before the join and the second check. Report the root comparison with the applicable second-check evidence. The join uses the owner-confirmed TP-INS (a) working premise. See `ARTEFACT-MANIFEST.md`.
 
 | P6 field | Disposition and evidence |
 |---|---|
-| Governing edition / descriptor | DES D288–299, D317–320, D921–943, D1602–1609, D2188–2190. §§2.1–2.7 and §6.4; named store/profile and the slice-1 bound. Schema and record proposals retain their standing. |
+| Governing edition / descriptor | R11 scoped paper trial with the bound inputs in `CASES-MANIFEST.md` and the label ranges in the B18 section of `IMPORTS.md`. Clause tags and owner readings retain their recorded scope. |
 | Prerequisites | B15–17 for composition; local J can use supplied resolved records with a named profile and bound. Supply first check, artefact-only checks/resources, named reader/lowering/backend and fixed bound. |
 | Intended producer and observer | Outside artefact-manifest producer; observer checks newly added dependencies, second check and root provenance. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
-| Case classes | Both checks fit; extra artefact-only dependency; missing root entry; first fits but second fails. |
-| First separating case | Under a fitting meaning manifest, add an artefact-only entry the bound forbids; the second check fails. |
+| Actual producer and observer | Independent paper Record and Provenance readings, compared at row 07. Cumulative outside producer OPEN / NOT RUN. |
+| Case classes | Artefact dependency additions, root offers with omitted or substituted dependencies, a reachable open choice and scheduled cuts at either check. |
+| First separating case | A term with a supplied artefact check whose dependency references include an open choice. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Retain the reader, lowering, backend and applicable checks and resources in a fitting root. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Reuse the first check for the second or omit the backend at the root. |
-| Included | Open J scope: Join actual artefact dependencies to the meaning manifest and perform the second check. |
+| Included | Paper root agreement, actual-dependency join on the supplied graph and applicable second bound check. |
 | Excluded on authority | Slice 1 uses the plain path with no planner (DES D942, D2190). |
-| Unresolved | Actual five stage records, lock bindings, plain machine path and physical stack-stop qualification remain outstanding. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | Actual five-stage records, lock bindings, the plain machine path, physical stack-stop qualification and the TP-INS insertion-origin revisit at the next B18 row 00 revision. |
+| NOT RUN | Cumulative outside-producer capture and its controls, actual-build comparison and project execution. |
+| J · judgment | SOURCE · R11 row 07 paper confirmation on 13 artefact starts. R10 blind readings supply the field witnesses. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. The paper judgment spends no execution grant. |
 | X · actual-build comparison | NOT RUN; B21 check (4) needs the actual root manifest naming its reader, lowering and backend. |
-| Sources | PLAN L73 · BASEPLAN L34 · DES D288–299, D317–320, D921–943, D1602–1609, D2188–2190 · P6 L19–27 |
+| Sources | PLAN L73 · BASEPLAN L34 · P6 L19–27 · B18 scoped sources in `IMPORTS.md`. |
+
+<a id="b18-row08"></a>
+
+### B18.row08 · Cumulative producer evidence
+
+**SOURCE · Row 07 paper.** The R11 comparison confirms 50 starts with 100 separate Record and Provenance offers. The two R10 derivations supply field evidence under the R11 clarification. The three J sections give the paper scope.
+
+**PROPOSED · Row 08 OPEN / NOT RUN.** Bind the installed page digests, exact starts and descriptor, including the named profile, bound, any enclosing grants, selection, observers and schedule. Capture the cumulative outside producer on that scope. Compare each selected public record and its reached prefix with the reference at identical inputs. Independently decode the private record on that same capture. Check the offered reads, dependency identities and paths, manifest entries, uses, root comparison, reached predicates and retained interruption boundary where applicable. Use positive, absent-field and altered-field controls on the scoped records, including a scope or selection mismatch and a cut before a reached check. Record results and nonpasses separately for each control. Keep executable judgment evidence distinct from an actual-build comparison. Compiled stops and actual stage, lock and root records require B21 X evidence.
+
+### B18 follow-ups and downstream premises
+
+- **PROPOSED · Next B18 row 00.** Revise the cover so a listed settlement supplies a candidate record and R-M1 decides when it applies. Add one F-Other guard input and one F-Other evidence input. Each new start needs its own G disposition. The cover needs its C disposition and unchanged source bindings. The guard needs a specified test contract. Add an insertion-origin field to artefact dependency input and revisit TP-INS (a). Bind actual origins for an actual build.
+- **SOURCE / PROPOSED · D1037 at B19 or B21.** Settle the refused-result and exhausted-literal-check outcome forms and entry classification. The affected first-check judgments remain unanswered where the form is needed. Revisit M-S (a) separately in the same brief and recheck each judgment that consumed a changed rule. The checked-action records and the still-unclassified outcomes are distinct.
+- **SOURCE / PROPOSED · B19.** Inherit position identity for declared operations, the slice-1 first-check predicate, R-M1 admission and R-M2 origin and checked-action rules, R-M5 independence from execution offers and the interrupted meaning record where reached. B19 must specify its own supplied guard premises, the output identity and signature, Ask and reply checking, the saved continuation, resumption and prices. The B18/B18A join also owes a separate manifest substitution trial for bound arguments.
+- **SOURCE / PROPOSED · B21.** The replay row takes profile qualification and named CR(H) and holds the cross-run memo revisit. The x3 row takes node identity, occurrence separation and both dependency-reference lists. Its count index (maker, visit or logical activation) remains its own choice. The x4 manifest kernel inherits the paper dependency and check rules. It still needs actual stage and lock bindings, a plain machine path and the C-route stack-stop qualification. The request/outcome join inherits manifest independence and the check order.
+- **PROPOSED · B18 and B21 identity changes.** Write the external identity contract and return to S-A. Revisit the checked version bridge when D497 is decided. The theory/declaration identity device is open. Revisit S-D when the canonical encoding and D505 bytes are chosen. Equality of position-written group content leaves cross-order member identity open. Hold and recheck consumers of changed identity under CHANGE.identity. An index-only change need not reopen those rows. The display-name field of defined-symbol content also remains open.
+- **SOURCE / PROPOSED · Related design work.** The admission comparison’s own evidence-build entry, exact record identity and fields, and the wider fixed-bound scope and literal-check allowance protocol remain open. The installed guard/check permission is the owner’s answer. Its outstanding DESIGN wording in D298, D324, D1087, D2203 and D2700 belongs to the separate owner/writer route.
 
 <a id="b18a-placement"></a>
 
@@ -2614,8 +2631,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `8c4a0ecbd971def2f6b3352c4fca2c8d666acde5299677e89d47580ea96c983b` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `37680da7c17917c09545807af70fd4cc5f7aea33f7a9c955bbd83e803b7e9346` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `008b1efa7e2f1a38add9f2d86055293efe2bf451d7cbd0ed55d9422a0aaf9f47` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `d59ffe89c9348e399841099331967994193c35e312000adabdb60d81db4537a5` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2863,7 +2880,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `a3b651d591d30f9e7a91d54a148228f9afb8c1e061a8c79cca31cf41d07c77f9` |
+| Current specification README.md | repo/docs/spec/README.md | `931a921cf6f1c69025c624e87b9dc41fe5cf87e15dbb4cac90e1189c4e956e11` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2933,6 +2950,34 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | F3 item 2 per-step admission refusal | reviews/_relay/inputs/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.json | `256052d1b8fd49401e98e10ed168410352d22bdc5305890ea68b6067580514ee` |
 | F3 raw owner reply for item 2 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.jsonl | `6a491c5bb4717494cd8253f88b390dc1ca327ba1c1e2cfb675bc263150c885f1` |
 | LINKED-EXACT sampler | repo/docs/spec/evaluator/LINKED-EXACT.md | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` |
+
+## B18 source bindings
+
+| Source or installed page | Exact path | SHA-256 |
+|---|---|---|
+| B18 STORE-IDENTITY.md | repo/docs/spec/evaluator/STORE-IDENTITY.md | `cbfd82a5c235c662845fc122e9aed0c27496d2d6af53a84b38946ad10976a5a7` |
+| B18 MANIFEST.md | repo/docs/spec/evaluator/MANIFEST.md | `eff0dc82e0b5fa1ccfd9c789dc7724e8c5ee5c5ba0340562ae3cb385e06f2007` |
+| B18 ARTEFACT-MANIFEST.md | repo/docs/spec/evaluator/ARTEFACT-MANIFEST.md | `1b55fb2fe145f0a34ccedd975b5dda8e72ec1d670d61834c7489a61ffe16e7b4` |
+| B18 CASES-MANIFEST.md | repo/docs/spec/evaluator/CASES-MANIFEST.md | `e4e3dfc990ac0d8e5d624a45027dc8e3a5aca4f410dcac8a3084a9eb55226ced` |
+| B18 R11 source and released reader seal | reviews/2026-11-29-CODEX-C-B18-R11-LINES/OUTPUT_BINDINGS.json | `473a2cdca45f394f21c1cc036510ec272a01bae58fb33450143fd3d174c7a00b` |
+| B18 Frozen input grid | reviews/2026-11-29-CODEX-C-B18-R11-LINES/R11/STARTS.md | `6a068b3e6841c0debff2c18696dd2d77c8284f8fb02e01c565cd7deb47361a1f` |
+| B18 Released reader grid | reviews/2026-11-29-CODEX-C-B18-R11-LINES/R11/reader/GRID.md | `bd5c6beb47cfa2b181e6110bd0d93d9bb8ffbef6d9e4c6ae8e85d373ee44230d` |
+| B18 Row 07 R11 comparison seal | reviews/2026-11-29-CODEX-Y-B18-R11-ROW07-CONFIRM/OUTPUT_BINDINGS.json | `82595b728327d63647ffe6646cb8e30578e805b1b4ca0d4b70e6147f4694be03` |
+| B18 Row 07 R11 confirmation | reviews/2026-11-29-CODEX-Y-B18-R11-ROW07-CONFIRM/CONFIRM.md | `c5c01e45b3a34113cc61eb8c0e8b6e43b0afb8f985578edce5366b27085ae9c1` |
+| B18 Row 07 R10 field comparison seal | reviews/2026-11-29-CODEX-Y-B18-R10-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `d6e439359d37b96165fccf6c33219dd1db86df1049c4c5907ce978731245a940` |
+| B18 Named open inheritance | reviews/2026-11-29-CODEX-C-B18-R11-LINES/R11/INHERITS.md | `f6204faf7e7bed19e6d28f0bb961c5c935794c5f1100e8cf2b7123294edd60db` |
+| B18 Next row 00 proposal | reviews/2026-11-29-CODEX-C-B18-R11-LINES/R11/ROW00-PROPOSAL.md | `d9eb84a3de44d603c534ceee5542667908db61ede994a8bdd194d0206d86e75a` |
+| B18 Receiving patch plan | reviews/2026-11-29-CODEX-C-B18-R11-LINES/R11/PATCH-PLAN.md | `febc7ae748960c1d166744f7fd1464626e45a2f30741e957156b0c079988c5f4` |
+| B18 owner-record-2026-11-27-restart-b1-bakeoff-batch-installs | reviews/_relay/inputs/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.json | `658cf2675a77f5f29a510b505ea2a03be06b700ebd1ec29c5e148b6bbe68cdb8` |
+| B18 owner-record-2026-11-27-restart-b1-bakeoff-batch-installs raw owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-27-restart-b1-bakeoff-batch-installs.jsonl | `e8bc911346c54e45d4f78ccb22ee9462a1c7656240194c7d022724426420e15a` |
+| B18 owner-record-2026-11-29-b18-all-leans-stip-b | reviews/_relay/inputs/owner-record-2026-11-29-b18-all-leans-stip-b.json | `d4f240cd7899e7d9a963627129bb4e64625ab457715c8de9b16c828f362b7f12` |
+| B18 owner-record-2026-11-29-b18-all-leans-stip-b raw owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18-all-leans-stip-b.jsonl | `99433a60cbad1c1bfcc4aade3f5e4d2d24a01d84ef6b6a1fbd6012f4235eec6a` |
+| B18 owner-record-2026-11-29-b18-mn-b-ao-b-mr-c | reviews/_relay/inputs/owner-record-2026-11-29-b18-mn-b-ao-b-mr-c.json | `f0d12ba5fcdf2a23740ab709d40c5cf8c3081ef3908eb18f6c95ab310acc7311` |
+| B18 owner-record-2026-11-29-b18-mn-b-ao-b-mr-c raw owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18-mn-b-ao-b-mr-c.jsonl | `bbdac2246186b2c69347b58e3cb12230052b16d4bc0e0715405ce13521885418` |
+| B18 owner-record-2026-11-29-b18-ms-a-tpins-a | reviews/_relay/inputs/owner-record-2026-11-29-b18-ms-a-tpins-a.json | `9a6c890beac09f61ef357e0fe87f39cf8bd05a26679976f735fe892a4ad1385c` |
+| B18 owner-record-2026-11-29-b18-ms-a-tpins-a raw owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18-ms-a-tpins-a.jsonl | `fc52148a7eef8f6302fc5ebeeb9fcaa6564e00cdb73ab31d0e89af3a4b75c5a4` |
+| B18 owner-record-2026-11-29-b18-ms-a-kept | reviews/_relay/inputs/owner-record-2026-11-29-b18-ms-a-kept.json | `dc41018e31174485c5f4a675cde04bdecd17d66829f3f6ab2adafe2d38c4bb52` |
+| B18 owner-record-2026-11-29-b18-ms-a-kept raw owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b18-ms-a-kept.jsonl | `1394ea3f4145ae8eba229fdaa549143d1a9606d7a88146629305b20d9f16c49c` |
 
 ## B18A source bindings
 

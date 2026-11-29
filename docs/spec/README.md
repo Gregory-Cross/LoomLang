@@ -16,6 +16,8 @@
 
 **Use-once values trial.** Batch 17 includes the [narrower check](evaluator/USE-ONCE.md) and the [reference activation and ownership account](evaluator/OWNERSHIP.md). The [fixed inputs](evaluator/CASES-USE-ONCE.md) supply the check and run premises, observers and reached prices. See the [coverage register](evaluator/B21-COVERAGE-REGISTER.md#b17-row08) for the paper evidence, host-boundary hold and executable evidence debt.
 
+**Store and manifest trial.** Batch 18 uses `evaluator/STORE-IDENTITY.md` for store and content identity, `evaluator/MANIFEST.md` for the meaning manifest and uses, and `evaluator/ARTEFACT-MANIFEST.md` for the root and second check. `evaluator/CASES-MANIFEST.md` supplies fixed inputs and local clauses for the R11 paper trial. Its cumulative outside-producer evidence is Row 08 OPEN / NOT RUN.
+
 **Function values trial.** Batch 18A gives [bound-argument placement and certificates](evaluator/BOUND-ARGUMENTS.md), [formation, passage and application](evaluator/FUNCTION-APPLICATION.md) and [holdings and interruptions](evaluator/FUNCTION-HOLDINGS.md). The [fixed inputs and local clauses](evaluator/CASES-FUNCTION-VALUES.md) give the paper trial. [Evidence and open work](evaluator/B21-COVERAGE-REGISTER.md#b18a-row08)
 
 **Inclusive span of one arrival.** `evaluator/SPAN.md` defines the reference reading at version R2 on the SP1 domain. It gives a phase tag and the committed pair in one arrival’s extent. The compiled purchase and export contract are separate open choices in the B21 reference-span section.

@@ -28,6 +28,7 @@ Read each local label in its batch, using the cited clause table or rule page fo
 | B14 reader L labels | [Clause dependencies for first match](CASES-MATCH.md#trial-dependencies). |
 | B16 admission L labels | [Admission source passages](ADMISSION.md#governing-source-passages). |
 | B17 reference and ownership labels | [Local source label directory](CASES-USE-ONCE.md#source-labels). |
+| B18 store, meaning and artefact labels | `CASES-MANIFEST.md` carries the local source clauses used by the three B18 rule pages. See the scoped B18 import table below. |
 
 P1 in P6 lines 5–7 classifies each subject and edge by governing equation, trial price, candidate, absent row or scoped adopted rule. The [source editions](B21-COVERAGE-REGISTER.md#source-editions) bind P6. The [memo price and evidence clauses](MEMO-CONTRACT.md#domain-and-clauses) give a trial example and locate its untrusted-configuration boundary before executor entry. FORMAL leaves general adequacy O18 open. [The coverage register](B21-COVERAGE-REGISTER.md#how-to-read-the-register) defines J for judgment, E for execution and X for actual-build comparison. In the cumulative trials, Row 07 records the paper comparison and Row 08 records the status of the executable outside check and its controls. The earlier B9/B10 receipts use row 07 for outside trace comparison and row 08 for witness checking.
 
@@ -377,6 +378,79 @@ P1 in P6 lines 5–7 classifies each subject and edge by governing equation, tri
 | CERTIFICATE.md | `a25ee8d3c2e01393e6164c8bbdb66145cbc4d28222017e7ed88abe07fb8e71ef` | A residual call cycle lacks the syntactic certificate. The reference run reads no certificate in its steps. |
 
 **SOURCE · Evidence.** Row 07 reconciles 63 frozen starts at paper scope. Row 08 is **PARTIAL** on the same outside capture, with G’s fixed-start agreement and findings and Q’s PASS. The 26 check starts give 52 static observations and the 31 unheld run starts give 93 observer offers, including six pre-entry reports. G58–G63 are C3 host holds with no issued outcome. The watch raising-activation and returned-holder readings are provisional. Independent checking of the supplemental R1 controls, bound arguments, generated accepted-term evidence, physical backing and capacity, native watch and act correspondence, project execution and host evidence remain open. [Coverage and unresolved premises](B21-COVERAGE-REGISTER.md#b17-row08)
+
+## B18 · store, meaning and artefact manifests
+
+**SOURCE · Reading scope.** The closed reading set is `CASES-MANIFEST.md` and the three rule pages it names. Each local label carries only the excerpt below. The source pages supply provenance for the excerpts.
+
+| Bound source | SHA-256 | Inherited part |
+|---|---|---|
+| `repo/docs/design/DESIGN.md` | `f20bc722415918fba0049f00c2a9cec74c33c539ae8c6665800cd6e40527d194` | Clause tag and governing statement, on the lines and columns below. |
+| `reviews/2026-11-25-CODEX-FRESH-FORMAL-R7-1/FORMAL-R7.1.md` | `e35a4dcba94535868ff3d0a3d6176dc34b748a1cb8cf65efd73502cc1544bf0a` | Digest premise, grant and checking allowance, store obligation and artefact definition. |
+| `repo/docs/spec/evaluator/ADMISSION.md` | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | Build-inserted guard/check permission, situated statements and the yes-membership row. |
+| `repo/docs/spec/evaluator/GUARDS.md` | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` | Build-inserted guard/check permission in the fixed slice-1 bound. |
+| `repo/docs/spec/evaluator/EVIDENCE.md` | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | Ground-sort identity premise on the paper track and the qualification boundary. |
+
+Line and column numbers are one-based, inclusive Unicode positions in the named bytes. Each segment is limited to the copied clause.
+
+| Label | Source | Line and columns |
+|---|---|---|
+| L01 | DESIGN.md | 218:1–773 |
+| L02 | DESIGN.md | 219:95–208 |
+| L03 | DESIGN.md | 283:1–389 |
+| L04 | DESIGN.md | 284:1–316 |
+| L05 | DESIGN.md | 285:1–171 |
+| L06 | DESIGN.md | 288:1–348 |
+| L07 | DESIGN.md | 289:1–327 |
+| L08 | DESIGN.md | 294:1–568, 294:570–697 |
+| L09 | DESIGN.md | 297:310–457 |
+| L10 | DESIGN.md | 298:1–342, 298:458–670 |
+| L11 | DESIGN.md | 299:1–211 |
+| L12 | DESIGN.md | 318:1–561 |
+| L13 | DESIGN.md | 319:1–667 |
+| L14 | DESIGN.md | 320:1–346 |
+| L15 | DESIGN.md | 325:1–754 |
+| L16 | DESIGN.md | 483:1–314 |
+| L17 | DESIGN.md | 487:1–369, 487:371–422 |
+| L18 | DESIGN.md | 495:4–81, 495:252–384, 495:495–554 |
+| L19 | DESIGN.md | 497:1–194, 497:196–340 |
+| L20 | DESIGN.md | 499:1–352, 501:1–144, 503:1–586 |
+| L21 | DESIGN.md | 505:1–248 |
+| L22 | DESIGN.md | 885:1–666 |
+| L23 | DESIGN.md | 922:1–272 |
+| L24 | DESIGN.md | 926:1–89 |
+| L25 | DESIGN.md | 942:1–712 |
+| L26 | DESIGN.md | 997:1–580, 999:1–482 |
+| L28 | DESIGN.md | 1031:1–484 |
+| L29 | DESIGN.md | 1601:30–335 |
+| L30 | DESIGN.md | 2190:223–302, 2190:339–444 |
+| L31 | DESIGN.md | 1010:1–284, 1012:1–183, 1014:1–79, 1016:1–162, 1017:1–27 |
+| L32 | DESIGN.md | 1019:1–36, 1019:92–109 |
+| L33 | DESIGN.md | 489:1–37, 491:1–98 |
+| L34 | DESIGN.md | 494:1–462 |
+| L35 | DESIGN.md | 1037:1–155 |
+| L36 | DESIGN.md | 1075:320–493 |
+| L37 | DESIGN.md | 1033:1–188, 1034:1–69, 1035:1–77 |
+| F1 | FORMAL-R7.1.md | 616:17–167 |
+| F2 | FORMAL-R7.1.md | 1172:103–325 |
+| F3 | FORMAL-R7.1.md | 2421:55–139 |
+| F4 | FORMAL-R7.1.md | 619:1–82, 620:1–33, 621:1–101, 622:1–106, 623:1–152 |
+| L38 | ADMISSION.md | 62:32–109 |
+| L39 | GUARDS.md | 5:52–142 |
+| L40 | EVIDENCE.md | 5:169–273, 5:462–548 |
+| L41 | ADMISSION.md | 3:84–194 |
+| L42 | ADMISSION.md | 38:1–22 |
+
+**SOURCE · Decision standing.** The following records bind the scoped owner readings. Their raw lines omit the line terminator for hashing.
+
+| Owner record | Timestamp of owner line | Raw line SHA-256 | Scope |
+|---|---|---|---|
+| `owner-record-2026-11-29-b18-all-leans-stip-b.json` | 2026-11-29T14:18:24.251Z | `66df6dda2d3b216346b4733763cb3bd35865f3d5f3a9b0263f630d63624fafa9` | Node identity first (STIP (b)); the recorded store, meaning and artefact leans; the memo revisit at B21 replay; F-Other guard and evidence starts for the next row 00 revision. |
+| `owner-record-2026-11-29-b18-mn-b-ao-b-mr-c.json` | 2026-11-29T14:50:49.199Z | `a980f279c63b9193e57f70ff292fee1ad189ab68118129fce84a572220e91a15` | By-name refusal at admission (M-N (b)); root comparison before the second check (A-O (b)); outcome records and an unanswered check where D1037 is needed (M-R (c)). |
+| `owner-record-2026-11-29-b18-ms-a-tpins-a.json` | 2026-11-29T16:34:19.923Z | `788bc429542bcb416de447ce0debfd2b6be673fd0b33bdbdf7e2e2d963b76ab8` | Source (iii) on contributed classified direct-call checked-action records (M-S (a)); TP-INS (a) as a working premise. The D1037 brief and next row 00 revision carry the named revisits. |
+| `owner-record-2026-11-29-b18-ms-a-kept.json` | 2026-11-29T16:51:50.936Z | `8a3904f2a9d110dec95d7e8715bd666b36a1f852eef013c85af47b43dae48b55` | M-S (a) kept after the corrected cost comparison. |
+
+**SOURCE · Row 07 dispositions.** Claude A made both dispositions under the owner’s delegation for the B18 paper comparison. R-S2 compares group content in supplied order with in-group references written by position. Cross-order member identity stays open. R-M4 lists reached memory and stack resource actions outside the bound’s limited classes and lists the possible compiled stops separately. The bound’s stop permissions are at L10. The row 07 R11 confirmation and its precise source bindings are in the B18 section of `B21-COVERAGE-REGISTER.md`.
 
 ## B18A · bound arguments and function values
 
