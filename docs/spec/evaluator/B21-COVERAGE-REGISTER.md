@@ -2374,6 +2374,18 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | X · actual-build comparison | NOT RUN. |
 | Sources | IMPORTS; GAPS; PLAN · Baseline Sub debt |
 
+#### Add, Sub and Mul work-refusal records · OPEN
+
+**SOURCE · Owner decision (c).** The size-event and emit-event split is deferred. Revisit before a second evaluator or the compiled route implements work-refusal records. The proposal remains open under `owner-record-2026-11-29-math3-leans-take-all.json`.
+
+**PROPOSED · Reopening scope.** If the split is chosen, reopen ADD.md, SUB.md and MUL.md and compare the reached size and emit events, committed balances and refusal records. Reopen the 47-start PARTIAL OCaml increment 1 R2 receipt at `reference/ocaml/README.md` line 26 for its Add and Sub scope. Also reopen the second control in FORMAL R7.1 §3.10 (FORM lines 1198–1201). The existing arithmetic rows and receipts retain their present scope while this choice is open.
+
+**SOURCE · New-price rule.** The current DESIGN §15.12 rule at D1952 is bound below. It uses the owner’s item (b) for new prices.
+
+| Current rule | Bound page | SHA-256 |
+|---|---|---|
+| Quote locality, D1952 | repo/docs/design/DESIGN.md | `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9` |
+
 <a id="change-origin"></a>
 
 ### CHANGE.origin · Shared emitter, accessor, decoder or capture
