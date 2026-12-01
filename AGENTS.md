@@ -73,7 +73,7 @@ Route a required review to a peer agent with its own context, or to Claude A if 
 Avoid approving your own work; testing will catch what slips through
 Preserve existing archives, evidence and acceptance boundaries. These workflow rules override older packaging and web-review defaults in skills and lane instructions, not authority or verification requirements
 
-State scope and verification profile before editing; use `rust-change-gates` (in the archive; see ARCHIVE.md) for edit, review and read-only freeze-check planning
+For edits, reviews and read-only freeze checks, state the scope and verification profile up front. Name the checks, controls and pass criteria from the active card and the affected implementation's contract. Consult `compiler/README.md` for the build bootstrap, `compiler/CONFORMANCE.md` for milestone B driver comparisons, and `reference/ocaml/README.md` for the reference evaluator's runner and observer choices, as applicable.
 Owner preference: **targeted verification is the default, including implementation review checkpoints**
 Skip whole-suite and every-configuration runs (for Rust, `cargo test --all-targets` and `--all-features`) unless shared semantics, production reachability, feature interactions, cross-cutting changes or unexplained results warrant them; say why. This overrides older skill, policy and lane defaults
 Run relevant owning regressions, meaningful negative and resource controls, and applicable compile, formatting and preservation checks
@@ -86,7 +86,7 @@ Searches and inspection inventories identify candidates, not complete closure; r
 After name resolution, compiler phases must not look declarations up again by display name
 Don't use floating point for foundational exact semantic identity, or substitute physical representation for semantic authority
 
-Load only task-relevant skills from `.agents/skills/<name>/SKILL.md`; each one's description says when to use it. `loom-architecture` routes authority, `rust-change-gates` plans verification; `loom-delegation-records` and `loom-review-package` are for explicit requests only; these four are in the archive (see ARCHIVE.md). No skill or package grants approval, a freeze, a permission or a settings change
+Load only task-relevant skills from `.agents/skills/<name>/SKILL.md`; each one's description says when to use it. `loom-architecture` routes authority; `loom-delegation-records` and `loom-review-package` are for explicit requests only; these three are in the archive (see ARCHIVE.md), as is old Loom's `rust-change-gates`, kept as method only. No skill or package grants approval, a freeze, a permission or a settings change
 Scoped snapshots and caches (`loom_dev.py context delta`; rules in `loom-architecture`; both in the archive) replace no verification, source review, approval or freeze gate; an unchanged hash proves byte equality only
 Keep private source local, and logs, receipts, scratch and archives outside the repository
 Alternate-source builds follow `docs/tooling/LOOM_MUTATION_BUILD_ISOLATION.md` (in the archive; see ARCHIVE.md)
