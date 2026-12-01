@@ -19,7 +19,7 @@ python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out $bin
 python -B run.py run --build $bin --out $capture
 ~~~
 
-The default run writes both observers’ canonical records to `records.jsonl` in the capture directory. Use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program and driver in that order.
+The default run writes both observers’ canonical records to `records.jsonl` in the capture directory. Use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program, admission and driver in that order.
 
 ## Suites
 
@@ -34,8 +34,11 @@ The default run writes both observers’ canonical records to `records.jsonl` in
 | `b4` | 41 | 82 | program | ordinary, linked-exact |
 | `b6` | 38 | 76 | program | ordinary, linked-exact |
 | `b14` | 43 | 86 | program | ordinary, linked-exact |
+| `b16` | 32 (33 mapping variants) | 132 | admission | report, record on each track |
 
 `--observer` selects within the baseline suite only. The probe image's diagnostics are bound for the baseline suite and for the five program suites, where they are the ordered reads of stored values and the ordered steps that prepare or change what a run keeps; `add-grid` has no probe binding. The `add-grid` rows are the rows of the [Add case grid](../../docs/spec/evaluator/CASES-ADD.md) that the baseline does not already hold. The program suites run resolved programs with top entry, local and literal reads, ordered arguments, ordinary call, let, and tuple and case formation; `b6` adds choice admission over the roots and case analysis, and `b14` definitions by rules with first complete match and paid unmatched failure. [Program start format](PROGRAM-INPUT.md)
+
+The B16 admission suite reads situated obligations on the paper and direct tracks. Its probe stream records binder reads, generated ordinals and full visits, candidate lookups and rejection stages, evidence inspection, guard selection and the first stop. The fixture, start document and stream replay are described in the [admission input guide](ADMISSION-INPUT.md).
 
 ## Receipt and standing
 

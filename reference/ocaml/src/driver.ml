@@ -43,6 +43,8 @@ let () =
   if Array.length Sys.argv = 2 && Sys.argv.(1) = "stale-control" then begin
     if not (Core.stale_control () && check_call_bindings Arithmetic.add && check_call_bindings Arithmetic.sub) then failwith "stale view accepted";
     emit stdout ["control",s "stale-equally-funded";"outcome",s "rejected";"int_size",i Sys.int_size]
+  end else if Array.length Sys.argv = 5 && Sys.argv.(3) = "admission" then begin
+    Admission.main ~key:Sys.argv.(1) ~observer:Sys.argv.(2) (bytes Sys.argv.(4))
   end else if Array.length Sys.argv = 5 && Sys.argv.(3) = "program" then begin
     (* A resolved program start: key, observer, "program", hex of the start
        document (PROGRAM-INPUT.md). Program writes its records. The probe

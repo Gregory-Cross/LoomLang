@@ -17,8 +17,8 @@ import time
 
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("nat", "json", "json_in", "probe_switch", "core", "resolved_graph", "arithmetic", "program", "driver")
-INTERFACES = ("nat", "json", "json_in", "core", "resolved_graph", "arithmetic", "program")
+MODULES = ("nat", "json", "json_in", "probe_switch", "core", "resolved_graph", "arithmetic", "program", "admission", "driver")
+INTERFACES = ("nat", "json", "json_in", "core", "resolved_graph", "arithmetic", "program", "admission")
 OBSERVERS = ("ordinary", "trial-exact")
 PROGRAM_OBSERVERS = ("ordinary", "linked-exact")
 MINGW = Path("msys64/mingw64")
@@ -257,11 +257,13 @@ e74bf777fef384dcc9a18ac4cb124a48856029d7ae633c25a66e0bfee41db781 1206 ocaml/lib/
 
 # SHA-256, byte count and staged name of each source.
 SOURCE_LOCK = """\
+b35747ea99b18c599f9be37cd7e7fdfa3ca7d4fdcce04ed771769d27fee7b83d 28773 admission.ml
+5f5c1654ac39708aa2e5989de43ace26878cf8f68372f4b6f542674a6154b072 126 admission.mli
 f2a4d441926e4cd706523f6ec518334443843a27c11673d6b33af33451e2cce0 11808 arithmetic.ml
 1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0 651 arithmetic.mli
 fc7c6ef898d7a30c700158be1c05b6b004579a0464cd1451b2a5a6470953d58e 9081 core.ml
 f54612b01179e2eb8e0d11d00c9eedea64728f3ff6b79f321c92584a21b7bdb3 1224 core.mli
-3396bdaa3eb0580b8d2759f4431b6ef10824a930a1e623c1804a452ba1e57c5f 14027 driver.ml
+699afa8262d535523d4cb901e97de52755e6196acd405b7d0d5130324f6f3251 14189 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 05ccbfaed4b0a8b1c6ee59c5d1c89eef973d51b66cb9cbac5cf34b3d1f1298d8 2722 json_in.ml
@@ -274,17 +276,18 @@ c86aaa0217de5261119aaa0b7ecd9f057509734b69ed46c6a5b135fd825adb0b 2796 program.ml
 15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62 718 resolved_graph.mli
 """
 SWITCH_LOCKS = {
-    "regular": "bd8948790a6c99566a96d0114e68ba1f6ec059140086735cdd3b69fa395f30e1 20 probe_switch.ml",
-    "probe": "05b67a35f726d9433beb5747d5e01ac5a0d28f75a0204e3b3fe069f8f59cc2dd 19 probe_switch.ml",
+    "regular": "aad95d521ecee847a931eb003d4a7590f73eb3c1e0409d8186f6a7673aefbcf1 1158 probe_switch.ml",
+    "probe": "59c88f5e120c0ca796363afe629349e9c2b12579f2a361179e5baad4c0ae0ab6 2495 probe_switch.ml",
 }
 
 # Output identities as (byte count, SHA-256). The records are bound per suite; within a suite None selects
 # all its runs. The baseline suite is the 47 starts of the installed increment 1, unchanged.
 REFERENCE_IMAGES = {
-    "regular": (4263923, "1e7deebeebcb195b61aa9a057d6c5f9e13251675ef7eabf83e571c07c3c2becb"),
-    "probe": (4270204, "48004e384a7225192fc3a6492522ebc909781384689c7d2a7b73816ea0c8ce78"),
+    "regular": (4357692, "0477efb613ea5a8e4d05cb1be97ef072b6198c9a847dd7123fc104e465a90f20"),
+    "probe": (4383875, "4f24b836e468001f7252c3910035c6086402cc6718ffb43c467fdb9d46f1c6ea"),
 }
 REFERENCE_RECORDS = {
+    "b16": {None: (404566, 'bbe24c3be73ce6f48c85e0fc9190185a069433aabd22eeb925141fb68d5853ae')},
     "baseline": {
         None: (188182, "7134001b89cdfa34838427d224f06ea224096e6227d7d3bdb4d22a3c74360b50"),
         "ordinary": (87324, "1a33ba3d699e6c5abe05ba5555417006841e83a5105cfb0059ed6f23ebf772d1"),
@@ -310,6 +313,7 @@ REFERENCE_DIAGNOSTICS = {
 # The probe image's stderr over a program suite: every read of a stored value and every step that
 # prepares or changes what a run keeps, in order.
 PROGRAM_DIAGNOSTICS = {
+    "b16": (420580, "b61fb5a82fb7088473f4367194934bd1189c266e52ebfb7ff2db9b64b3c0f473"),
     "b2": (12302, "ca9ff4eaf77361bfd4f2d35667e8ae4a016d4faf88168642ae4051ccc4ba1986"),
     "b3": (22920, "834f34b66bb3f25c7dda88af7c1d6db29c07d1d91a0424300c9966638c7926a5"),
     "b4": (109362, "81cb6227bb6896ea10b1b7effbcbd955ead413807cde47877c705a230cadd661"),
@@ -450,7 +454,8 @@ def stage_sources(out, probe):
                    + [f"{module}.mli" for module in INTERFACES])
     for name in names:
         if name == "probe_switch.ml":
-            data = b"let enabled = true\n" if probe else b"let enabled = false\n"
+            switch = "probe_switch_probe.ml" if probe else "probe_switch_regular.ml"
+            data = (HERE / "src" / switch).read_bytes()
         else:
             data = (HERE / "src" / name).read_bytes()
         (out / name).write_bytes(data)
@@ -549,7 +554,7 @@ def build(args):
     toolchain = verify_inputs(root, lock_entries(TOOLCHAIN_LOCK, 191))
     link_inputs = verify_inputs(root, lock_entries(LINK_INPUT_LOCK, 25))
     profile = "probe" if args.probe else "regular"
-    expected_sources = lock_entries(SOURCE_LOCK + SWITCH_LOCKS[profile], 16)
+    expected_sources = lock_entries(SOURCE_LOCK + SWITCH_LOCKS[profile], 18)
     reference_sources = [expected_sources[path] for path in sorted(expected_sources, key=Path.as_posix)]
     out = fresh_output(args.out, root)
     receipt_path = out / "build.json"
@@ -699,8 +704,31 @@ def program_arguments(name):
     return arguments
 
 
+def admission_arguments(inputs):
+    data, binding_ = load_fixture(inputs, "b16-admission-starts.json")
+    if binding_["sha256"] != "70f9563bd7ca3250f307bade4f1c6be24437ad68e03495b909f69bbb9e4f2d2a":
+        raise ValueError("B16 fixture differs from its cases-page transcription")
+    fixture = json.loads(data)
+    for row in fixture["case_rows"]:
+        program = fixture["programs"][row["program"]]
+        for track in row["tracks"]:
+            key = "/".join([row["edition"], row["family"], row["id"], row["variant"], track])
+            document = {k: fixture[k] for k in ("common", "sorts", "signatures",
+                                                "membership_tests", "index_symbols")}
+            store = fixture["stores"][row["store"]]
+            document.update(edition=row["edition"], family=row["family"], start=row["id"],
+                            variant=row["variant"], track=track, program_id=row["program"],
+                            program=program, context=fixture["contexts"].get(program.get("context"), []),
+                            tuple_mapping="supplied" if row["tuple_mapping"] else "absent",
+                            manifest_qualifications={i: "supplied-premise" for i in store},
+                            store=[[i, fixture["evidence_records"][i]] for i in store])
+            encoded = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8").hex()
+            yield key, row["purchases"], "admission", encoded
+
+
 # Each suite: its start generator and its run count over all observers.
 SUITES = {
+    "b16": (admission_arguments, 132),
     "baseline": (fixture_arguments, 94),
     "add-grid": (grid_arguments, 36),
     "b2": (program_arguments("b2-program-starts.json"), 36),
@@ -740,10 +768,14 @@ def run(args):
         "matches_reference_executable": image == reference_image,
     }
     toolchain_path = Path(manifest["toolchain_root"])
-    if not receipt["matches_reference_executable"] or image != manifest.get("executable"):
+    build_image = manifest.get("executable")
+    # The path and digest in image are strings. The byte count must be an integer.
+    matches_build_image = (isinstance(build_image, dict)
+                           and type(build_image.get("bytes")) is int and build_image == image)
+    if not receipt["matches_reference_executable"] or not matches_build_image:
         out = fresh_output(args.out, build_dir, toolchain_path.resolve())
         receipt_path = out / "capture.json"
-        receipt["build_executable"] = manifest.get("executable")
+        receipt["build_executable"] = build_image
         receipt["runs"] = []
         save_json(receipt_path, receipt)
         if not receipt["matches_reference_executable"]:
