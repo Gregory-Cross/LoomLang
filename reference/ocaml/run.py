@@ -261,15 +261,15 @@ f2a4d441926e4cd706523f6ec518334443843a27c11673d6b33af33451e2cce0 11808 arithmeti
 1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0 651 arithmetic.mli
 fc7c6ef898d7a30c700158be1c05b6b004579a0464cd1451b2a5a6470953d58e 9081 core.ml
 f54612b01179e2eb8e0d11d00c9eedea64728f3ff6b79f321c92584a21b7bdb3 1224 core.mli
-78b366a2d7d27540d025f2088eb0c53e5373086d745d727cb009faa1e3b3ff50 13110 driver.ml
+3396bdaa3eb0580b8d2759f4431b6ef10824a930a1e623c1804a452ba1e57c5f 14027 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
-2d84488e8b89bc3611c2a7a7a32d7d1930aa2d1f4e5120fe8c135cf270f41009 2583 json_in.ml
-6fa34600390153c1040fd041741209588a0054f02c3192b763e4fd43e60a65b8 631 json_in.mli
+05ccbfaed4b0a8b1c6ee59c5d1c89eef973d51b66cb9cbac5cf34b3d1f1298d8 2722 json_in.ml
+db29af88d7cbadda4e971ba5a7c79a94cc190af480de0adedd616147e30f0129 631 json_in.mli
 98a5e9e351832bf4c72604ff39e2f9c1aba363751692e3144ee3d40aaad06f79 5923 nat.ml
 744b4a11bdedbcef8fcdf7a82fabd8bd966676e77c3ffcffddc768e15d4882e2 1810 nat.mli
-d51b6a843d94aa1cdb7cca291dc34099cec35dc36a3403021ad073ae13a1a9a2 42278 program.ml
-45db3b5d02d5e751902d94f34e64c5c6c833a0d327c9b510cdbb9497c28a4beb 1080 program.mli
+e79b332e4560a06aa723faeb51547b741d5ddf112ea0622693060f0e8b7239aa 122025 program.ml
+c86aaa0217de5261119aaa0b7ecd9f057509734b69ed46c6a5b135fd825adb0b 2796 program.mli
 73f51f28ec35d170e4ef0505344fe803da02985421d414df673363ae00c05893 3976 resolved_graph.ml
 15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62 718 resolved_graph.mli
 """
@@ -281,8 +281,8 @@ SWITCH_LOCKS = {
 # Output identities as (byte count, SHA-256). The records are bound per suite; within a suite None selects
 # all its runs. The baseline suite is the 47 starts of the installed increment 1, unchanged.
 REFERENCE_IMAGES = {
-    "regular": (4114929, "7e324e6a59fca0b8ef16ceedd73abf5380c23a21668c09a373daab88c3c23de9"),
-    "probe": (4118919, "5655196d278cf1b273da61d0e1b296976a54c456f66a0c4df7f6ce27589d73db"),
+    "regular": (4263923, "1e7deebeebcb195b61aa9a057d6c5f9e13251675ef7eabf83e571c07c3c2becb"),
+    "probe": (4270204, "48004e384a7225192fc3a6492522ebc909781384689c7d2a7b73816ea0c8ce78"),
 }
 REFERENCE_RECORDS = {
     "baseline": {
@@ -294,6 +294,8 @@ REFERENCE_RECORDS = {
     "b2": {None: (93332, "8d284af2086edc74d72e4abb9cb04af3ab68b1ad1394411ac4fbc091ce356092")},
     "b3": {None: (457474, "59143aa92b232dfdf6ea0ed33ca7708c5a7b9120063e59f51d5f55df0e0f0fff")},
     "b4": {None: (706346, "59e5330d3644d52b15686097e17f65c3b1bd0b8f1048525602b8553d96986ca9")},
+    "b6": {None: (477960, "c840d2b327578a2ca025c2b3b44de36fa50aa737daa51b33b99645a448a7f5be")},
+    "b14": {None: (841304, "aff4f7760bbcab3e8ae29300168c77312dd84c13965f96a9a90aaa77c19f327c")},
 }
 REFERENCE_DIAGNOSTICS = {
     "regular": dict.fromkeys((None, *OBSERVERS), (
@@ -304,6 +306,15 @@ REFERENCE_DIAGNOSTICS = {
         "ordinary": (175397, "b4e08a00be5e787297027e1fc9dfbb09f4b76c0a964b87c50095ade67ddcde6e"),
         "trial-exact": (179681, "990ff7dfa739bc8137fdd29ad325ecc9adda3b122e80b1f89fda1452d3ebc127"),
     },
+}
+# The probe image's stderr over a program suite: every read of a stored value and every step that
+# prepares or changes what a run keeps, in order.
+PROGRAM_DIAGNOSTICS = {
+    "b2": (12302, "ca9ff4eaf77361bfd4f2d35667e8ae4a016d4faf88168642ae4051ccc4ba1986"),
+    "b3": (22920, "834f34b66bb3f25c7dda88af7c1d6db29c07d1d91a0424300c9966638c7926a5"),
+    "b4": (109362, "81cb6227bb6896ea10b1b7effbcbd955ead413807cde47877c705a230cadd661"),
+    "b6": (132988, "06ad5f9d73e4f11fa775a7af561851690a5f21257716bdad557db53ea53ef9f5"),
+    "b14": (178274, "0fbc90cef77c42f71d362f144b2e74ebab91bdb3a60a1a5fbafb59d18a5f98e8"),
 }
 
 
@@ -695,6 +706,8 @@ SUITES = {
     "b2": (program_arguments("b2-program-starts.json"), 36),
     "b3": (program_arguments("b3-program-starts.json"), 56),
     "b4": (program_arguments("b4-program-starts.json"), 82),
+    "b6": (program_arguments("b6-program-starts.json"), 76),
+    "b14": (program_arguments("b14-program-starts.json"), 86),
 }
 
 
@@ -747,8 +760,8 @@ def run(args):
     if args.suite != "baseline":
         if args.observer is not None:
             raise ValueError("--observer selects within the baseline suite only")
-        if profile != "regular":
-            raise ValueError("probe diagnostics are bound for the baseline suite only")
+        if profile != "regular" and args.suite not in PROGRAM_DIAGNOSTICS:
+            raise ValueError("probe diagnostics are bound for the baseline and program suites only")
     fixtures = {}
     plan = [
         (name + "/" + observer, [str(exe), name, observer, *arguments])
@@ -803,7 +816,11 @@ def run(args):
     records_file = binding(out / "records.jsonl", "records.jsonl")
     diagnostic_file = binding(out / "diagnostic.jsonl", "diagnostic.jsonl")
     reference_records = expected_binding("records.jsonl", REFERENCE_RECORDS[args.suite][args.observer])
-    reference_diagnostic = expected_binding("diagnostic.jsonl", REFERENCE_DIAGNOSTICS[profile][args.observer])
+    if profile != "regular" and args.suite in PROGRAM_DIAGNOSTICS:
+        diagnostic_identity = PROGRAM_DIAGNOSTICS[args.suite]
+    else:
+        diagnostic_identity = REFERENCE_DIAGNOSTICS[profile][args.observer]
+    reference_diagnostic = expected_binding("diagnostic.jsonl", diagnostic_identity)
     receipt.update({
         "fixtures": [file for _, file in fixtures.values()],
         "records": records_file,

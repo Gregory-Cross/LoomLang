@@ -76,6 +76,9 @@ let parse text =
       (match Nat.of_decimal (String.sub text start (!pos - start)) with
        | Some x -> Json.Num x
        | None -> fail "noncanonical natural")
+    | 'n' ->
+      if !pos + 4 <= n && String.sub text !pos 4 = "null" then (pos := !pos + 4; Json.Null)
+      else fail "unexpected byte"
     | _ -> fail "unexpected byte"
   in
   let v = value 0 in

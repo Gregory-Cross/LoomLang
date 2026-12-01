@@ -43,11 +43,28 @@ let () =
   if Array.length Sys.argv = 2 && Sys.argv.(1) = "stale-control" then begin
     if not (Core.stale_control () && check_call_bindings Arithmetic.add && check_call_bindings Arithmetic.sub) then failwith "stale view accepted";
     emit stdout ["control",s "stale-equally-funded";"outcome",s "rejected";"int_size",i Sys.int_size]
-  end else if Array.length Sys.argv = 5 && Sys.argv.(3) = "program" then
+  end else if Array.length Sys.argv = 5 && Sys.argv.(3) = "program" then begin
     (* A resolved program start: key, observer, "program", hex of the start
-       document (PROGRAM-INPUT.md). Program writes its records. *)
-    Program.main ~key:Sys.argv.(1) ~observer:Sys.argv.(2) (bytes Sys.argv.(4)) stdout
-  else begin
+       document (PROGRAM-INPUT.md). Program writes its records. The probe
+       image also writes to stderr, in one order, every read of a stored
+       value and every step that prepares or changes what the run keeps, and
+       closes the stream with its count. A tool error exits inside
+       Program.main: the stream then ends at the diagnostic, unclosed. The
+       stream's run key and its counter are made for the probe image alone:
+       the regular image goes from its arguments to Program.main. *)
+    let main () = Program.main ~key:Sys.argv.(1) ~observer:Sys.argv.(2) (bytes Sys.argv.(4)) stdout in
+    if Probe_switch.enabled then begin
+      let run = Sys.argv.(1) ^ "/" ^ Sys.argv.(2) and seq = ref 0 in
+      Program.on_read (fun read ->
+        incr seq;
+        emit stderr ["run",s run;"seq",i !seq;"read",read]);
+      Program.on_step (fun step ->
+        incr seq;
+        emit stderr ["run",s run;"seq",i !seq;"step",step]);
+      main ();
+      emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq]
+    end else main ()
+  end else begin
     let arg k = Sys.argv.(k) in
     let case = arg 1 and observer = arg 2 and descriptor = arg 3 in
     let scheduled = arg 4 and offered = arg 5 and mode = arg 6 in
