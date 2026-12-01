@@ -6,8 +6,9 @@ Facets are our "dimensions" of what was Type; Loom has no types: say sort, theor
 
 Lesson (owner): a well-made spec is easy to treat as dogma. Team spent a day engineering around an arbitrary limit nobody had derived
 When a rule, number or limit blocks progress, ask where it came from, whether it is derived or a placeholder, and what changing it would cost; take that to Claude A before building around it
-Sunk costs are SUNK, don't let them influence your thinking or decisions
+Sunk costs are SUNK, don't let them influence your thinking or decisions. Old Loom is one: the new Loom starts from scratch, so never argue for or against an option because the prior iteration used it (owner, 2026-11-28)
 Before proposing or endorsing a rule or fix that feels obvious, name its premise, try to break it with the smallest case, and write at least three other answers (refuse the case; it does not arise; question the terms) before giving a lean; a finding and its fix are separate claims
+When you offer choices, prefer the better, harder option unless its cost in work or time is huge; take the easier one only where fixing it later costs little more, with a note naming what triggers the revisit. Price both sides (cost now, cost later, the first work that depends on it), say which design lines each option departs from, and look for better options nobody listed (owner, 2026-11-29)
 
 **Formalism first** (owner, 2026-11-23)
 Primary materials need not cater to the owner: owner-facing summaries are far cheaper than missing formalism and precision on the thing itself
@@ -74,7 +75,7 @@ Preserve existing archives, evidence and acceptance boundaries. These workflow r
 
 State scope and verification profile before editing; use `rust-change-gates` (in the archive; see ARCHIVE.md) for edit, review and read-only freeze-check planning
 Owner preference: **targeted verification is the default, including implementation review checkpoints**
-Skip `cargo test --all-targets` and `--all-features` unless shared semantics, production reachability, feature interactions, cross-cutting changes or unexplained results warrant them; say why. This overrides older skill, policy and lane defaults
+Skip whole-suite and every-configuration runs (for Rust, `cargo test --all-targets` and `--all-features`) unless shared semantics, production reachability, feature interactions, cross-cutting changes or unexplained results warrant them; say why. This overrides older skill, policy and lane defaults
 Run relevant owning regressions, meaningful negative and resource controls, and applicable compile, formatting and preservation checks
 Enumerate selected tests; missing or zero selections fail
 Mark omissions and proposed controls NOT RUN; keep historical nonpasses
