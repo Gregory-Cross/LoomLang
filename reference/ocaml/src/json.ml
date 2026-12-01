@@ -2,6 +2,7 @@
 
 type t =
   | Null
+  | Bool of bool
   | Str of string
   | Num of Nat.t
   | Num_ref of string (* Immutable natural identity, expanded only by the serializer. *)
@@ -28,6 +29,7 @@ let rec check_names = function
 
 let rec add_to_buffer b = function
   | Null -> Buffer.add_string b "null"
+  | Bool flag -> Buffer.add_string b (if flag then "true" else "false")
   | Str s -> add_string b s
   | Num n -> Buffer.add_string b (Nat.to_decimal n)
   | Num_ref id ->

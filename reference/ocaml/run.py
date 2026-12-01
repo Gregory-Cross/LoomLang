@@ -17,9 +17,10 @@ import time
 
 
 HERE = Path(__file__).resolve().parent
-MODULES = ("nat", "json", "probe_switch", "core", "resolved_graph", "arithmetic", "driver")
-INTERFACES = ("nat", "json", "core", "resolved_graph", "arithmetic")
+MODULES = ("nat", "json", "json_in", "probe_switch", "core", "resolved_graph", "arithmetic", "program", "driver")
+INTERFACES = ("nat", "json", "json_in", "core", "resolved_graph", "arithmetic", "program")
 OBSERVERS = ("ordinary", "trial-exact")
+PROGRAM_OBSERVERS = ("ordinary", "linked-exact")
 MINGW = Path("msys64/mingw64")
 OCAML_BIN = Path("ocaml/bin")
 STDLIB = Path("ocaml/lib/ocaml")
@@ -254,17 +255,21 @@ e74bf777fef384dcc9a18ac4cb124a48856029d7ae633c25a66e0bfee41db781 1206 ocaml/lib/
 3c38289120ce777e0d4a4b5c45ac01deb4f6830c8c2cfd75411e1c310660ddb0 2240832 ocaml/lib/ocaml/stdlib.a
 """
 
-# SHA-256, byte count and staged name from the sealed R2 build inputs.
+# SHA-256, byte count and staged name of each source.
 SOURCE_LOCK = """\
-f8aa0e2845a1712859d1baaa14aab913cf6b4b524d40543b828ef02d6de1724d 11700 arithmetic.ml
-cdbf18be1806be2e50fcfeb575233fe06893e75db4c7682ef9c03162e76b87fc 513 arithmetic.mli
-c35451f392516c3f2dcd7832576215ad5d707d8f4eb776be01bfadc7a76a1ba0 8863 core.ml
-dac13608a6a0b91d8a0d38e9742892ae2ed30155a9e01b73a7143ea2dba89827 1068 core.mli
-944e4cdef6987bd2a55145f722265eb5705ae2dbb2fb57241f6ef697ae9d0145 12811 driver.ml
-f39875cd5a956851497e1fc5c5574d7c722ff8623f013f5652276f10913a4110 1717 json.ml
-cda11498f299a470c2d23fe5567a3dd8984096f37f1d133f82ab1402ba89173c 844 json.mli
+f2a4d441926e4cd706523f6ec518334443843a27c11673d6b33af33451e2cce0 11808 arithmetic.ml
+1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0 651 arithmetic.mli
+fc7c6ef898d7a30c700158be1c05b6b004579a0464cd1451b2a5a6470953d58e 9081 core.ml
+f54612b01179e2eb8e0d11d00c9eedea64728f3ff6b79f321c92584a21b7bdb3 1224 core.mli
+78b366a2d7d27540d025f2088eb0c53e5373086d745d727cb009faa1e3b3ff50 13110 driver.ml
+194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
+caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
+2d84488e8b89bc3611c2a7a7a32d7d1930aa2d1f4e5120fe8c135cf270f41009 2583 json_in.ml
+6fa34600390153c1040fd041741209588a0054f02c3192b763e4fd43e60a65b8 631 json_in.mli
 98a5e9e351832bf4c72604ff39e2f9c1aba363751692e3144ee3d40aaad06f79 5923 nat.ml
 744b4a11bdedbcef8fcdf7a82fabd8bd966676e77c3ffcffddc768e15d4882e2 1810 nat.mli
+d51b6a843d94aa1cdb7cca291dc34099cec35dc36a3403021ad073ae13a1a9a2 42278 program.ml
+45db3b5d02d5e751902d94f34e64c5c6c833a0d327c9b510cdbb9497c28a4beb 1080 program.mli
 73f51f28ec35d170e4ef0505344fe803da02985421d414df673363ae00c05893 3976 resolved_graph.ml
 15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62 718 resolved_graph.mli
 """
@@ -273,18 +278,25 @@ SWITCH_LOCKS = {
     "probe": "05b67a35f726d9433beb5747d5e01ac5a0d28f75a0204e3b3fe069f8f59cc2dd 19 probe_switch.ml",
 }
 
-# Sealed R2 output identities as (byte count, SHA-256). None selects all runs.
+# Output identities as (byte count, SHA-256). The records are bound per suite; within a suite None selects
+# all its runs. The baseline suite is the 47 starts of the installed increment 1, unchanged.
 REFERENCE_IMAGES = {
-    "regular": (3970924, "c6f7411dd411962cd7d46e43d32293518a5fe78a2eb84a887167cfb735255120"),
-    "probe": (3974402, "be45ee3b8308c154863f5ecf44547290eb707ffd03971045606e80129a49837e"),
+    "regular": (4114929, "7e324e6a59fca0b8ef16ceedd73abf5380c23a21668c09a373daab88c3c23de9"),
+    "probe": (4118919, "5655196d278cf1b273da61d0e1b296976a54c456f66a0c4df7f6ce27589d73db"),
 }
 REFERENCE_RECORDS = {
-    None: (188182, "7134001b89cdfa34838427d224f06ea224096e6227d7d3bdb4d22a3c74360b50"),
-    "ordinary": (87324, "1a33ba3d699e6c5abe05ba5555417006841e83a5105cfb0059ed6f23ebf772d1"),
-    "trial-exact": (100858, "bb08244da1062286d407840d7cb2cd9a20dfe35fb890825d4a3e6f80eab0bc92"),
+    "baseline": {
+        None: (188182, "7134001b89cdfa34838427d224f06ea224096e6227d7d3bdb4d22a3c74360b50"),
+        "ordinary": (87324, "1a33ba3d699e6c5abe05ba5555417006841e83a5105cfb0059ed6f23ebf772d1"),
+        "trial-exact": (100858, "bb08244da1062286d407840d7cb2cd9a20dfe35fb890825d4a3e6f80eab0bc92"),
+    },
+    "add-grid": {None: (54009, "02021a31868d00d30faa61fba87a3533db0526e15fedcd072246197aabfb8580")},
+    "b2": {None: (93332, "8d284af2086edc74d72e4abb9cb04af3ab68b1ad1394411ac4fbc091ce356092")},
+    "b3": {None: (457474, "59143aa92b232dfdf6ea0ed33ca7708c5a7b9120063e59f51d5f55df0e0f0fff")},
+    "b4": {None: (706346, "59e5330d3644d52b15686097e17f65c3b1bd0b8f1048525602b8553d96986ca9")},
 }
 REFERENCE_DIAGNOSTICS = {
-    "regular": dict.fromkeys(REFERENCE_RECORDS, (
+    "regular": dict.fromkeys((None, *OBSERVERS), (
         0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     )),
     "probe": {
@@ -526,7 +538,7 @@ def build(args):
     toolchain = verify_inputs(root, lock_entries(TOOLCHAIN_LOCK, 191))
     link_inputs = verify_inputs(root, lock_entries(LINK_INPUT_LOCK, 25))
     profile = "probe" if args.probe else "regular"
-    expected_sources = lock_entries(SOURCE_LOCK + SWITCH_LOCKS[profile], 12)
+    expected_sources = lock_entries(SOURCE_LOCK + SWITCH_LOCKS[profile], 16)
     reference_sources = [expected_sources[path] for path in sorted(expected_sources, key=Path.as_posix)]
     out = fresh_output(args.out, root)
     receipt_path = out / "build.json"
@@ -643,6 +655,49 @@ def fixture_arguments(inputs):
             )
 
 
+def load_fixture(inputs, name):
+    relative = Path(name).as_posix()
+    if relative not in inputs:
+        data = (HERE / name).read_bytes()
+        inputs[relative] = (data, {"path": relative, "bytes": len(data), "sha256": sha256(data)})
+    return inputs[relative]
+
+
+def grid_arguments(inputs):
+    """The Add grid rows that the baseline does not hold, in the obtained-start protocol."""
+    _, descriptor = load_fixture(inputs, "add-descriptor.json")
+    for start in json.loads(load_fixture(inputs, "add-grid-starts.json")[0]):
+        canonical = json.dumps(start, sort_keys=True, separators=(",", ":")) + "\n"
+        digest = sha256(canonical.encode("utf-8"))
+        arguments = [start["events"][-1]["site"]]
+        for event in start["events"]:
+            arguments.extend([event["site"], event["op"], event["left"], event["right"],
+                              "interrupt" if event["interrupt"] is True else "none"])
+        yield (
+            start["case"], OBSERVERS, descriptor["sha256"], digest, digest,
+            "obtained", "0", *map(str, start["grant"]), "normal", *arguments,
+        )
+
+
+def program_arguments(name):
+    """Resolved-program starts (PROGRAM-INPUT.md): each start document travels whole, as hex."""
+    def arguments(inputs):
+        for start in json.loads(load_fixture(inputs, name)[0]):
+            document = json.dumps(start, ensure_ascii=False, separators=(",", ":"))
+            yield (start["batch"] + "/" + start["start"], PROGRAM_OBSERVERS, "program", document.encode("utf-8").hex())
+    return arguments
+
+
+# Each suite: its start generator and its run count over all observers.
+SUITES = {
+    "baseline": (fixture_arguments, 94),
+    "add-grid": (grid_arguments, 36),
+    "b2": (program_arguments("b2-program-starts.json"), 36),
+    "b3": (program_arguments("b3-program-starts.json"), 56),
+    "b4": (program_arguments("b4-program-starts.json"), 82),
+}
+
+
 def read_stream(stream, name):
     stream.seek(0)
     data = stream.read(STREAM_LIMIT + 1)
@@ -663,6 +718,7 @@ def run(args):
     reference_image = expected_binding(exe.name, REFERENCE_IMAGES[profile])
     receipt = {
         "profile": profile,
+        "suite": args.suite,
         "observer": args.observer,
         "runner": binding(HERE / "run.py", "run.py"),
         "build": binding(manifest_path, "build.json"),
@@ -687,14 +743,20 @@ def run(args):
     }
     verify_inputs(root, runtime_dlls)
 
+    starts, suite_runs = SUITES[args.suite]
+    if args.suite != "baseline":
+        if args.observer is not None:
+            raise ValueError("--observer selects within the baseline suite only")
+        if profile != "regular":
+            raise ValueError("probe diagnostics are bound for the baseline suite only")
     fixtures = {}
     plan = [
         (name + "/" + observer, [str(exe), name, observer, *arguments])
-        for name, allowed, *arguments in fixture_arguments(fixtures)
+        for name, allowed, *arguments in starts(fixtures)
         for observer in allowed
         if args.observer is None or args.observer == observer
     ]
-    expected_runs = 94 if args.observer is None else 47
+    expected_runs = suite_runs if args.observer is None else suite_runs // 2
     if len(plan) != expected_runs or len({name for name, _ in plan}) != expected_runs:
         raise ValueError(f"expected {expected_runs} distinct fixture runs")
     out = fresh_output(args.out, build_dir, root)
@@ -740,7 +802,7 @@ def run(args):
                 break
     records_file = binding(out / "records.jsonl", "records.jsonl")
     diagnostic_file = binding(out / "diagnostic.jsonl", "diagnostic.jsonl")
-    reference_records = expected_binding("records.jsonl", REFERENCE_RECORDS[args.observer])
+    reference_records = expected_binding("records.jsonl", REFERENCE_RECORDS[args.suite][args.observer])
     reference_diagnostic = expected_binding("diagnostic.jsonl", REFERENCE_DIAGNOSTICS[profile][args.observer])
     receipt.update({
         "fixtures": [file for _, file in fixtures.values()],
@@ -774,7 +836,9 @@ def main():
     runner = commands.add_parser("run", help="capture the installed fixtures in a fresh directory")
     runner.add_argument("--build", type=Path, required=True)
     runner.add_argument("--out", type=Path, required=True)
-    runner.add_argument("--observer", choices=OBSERVERS, help="select one observer")
+    runner.add_argument("--suite", choices=sorted(SUITES), default="baseline",
+                        help="the starts to run (default: the 47 baseline starts)")
+    runner.add_argument("--observer", choices=OBSERVERS, help="select one observer of the baseline suite")
     args = parser.parse_args()
     try:
         if os.name != "nt":

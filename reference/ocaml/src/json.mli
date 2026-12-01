@@ -4,6 +4,7 @@
 
 type t =
   | Null
+  | Bool of bool
   | Str of string
   | Num of Nat.t
   | Num_ref of string (* Immutable natural identity, expanded only by the serializer. *)

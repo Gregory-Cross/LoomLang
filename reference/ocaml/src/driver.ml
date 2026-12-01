@@ -43,7 +43,11 @@ let () =
   if Array.length Sys.argv = 2 && Sys.argv.(1) = "stale-control" then begin
     if not (Core.stale_control () && check_call_bindings Arithmetic.add && check_call_bindings Arithmetic.sub) then failwith "stale view accepted";
     emit stdout ["control",s "stale-equally-funded";"outcome",s "rejected";"int_size",i Sys.int_size]
-  end else begin
+  end else if Array.length Sys.argv = 5 && Sys.argv.(3) = "program" then
+    (* A resolved program start: key, observer, "program", hex of the start
+       document (PROGRAM-INPUT.md). Program writes its records. *)
+    Program.main ~key:Sys.argv.(1) ~observer:Sys.argv.(2) (bytes Sys.argv.(4)) stdout
+  else begin
     let arg k = Sys.argv.(k) in
     let case = arg 1 and observer = arg 2 and descriptor = arg 3 in
     let scheduled = arg 4 and offered = arg 5 and mode = arg 6 in
@@ -120,7 +124,7 @@ let () =
             "holds",Json.Arr [pair one];"released",pair zero]) in
           let answer = Ok value,detail,[] in
           Core.phase "commit";
-          Core.commit v hold event_site value (fun () -> prepare value detail);
+          Core.commit v hold event_site (fun () -> value, prepare value detail);
           answer
         end) in
     let binary kind event_site interrupt left right =

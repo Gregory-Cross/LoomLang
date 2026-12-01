@@ -1,6 +1,9 @@
 (* Add under the paired tariff. An argument reference names its admitted
    immutable value. Only Core.bit reads an operand digit. *)
 
+(* The record an arithmetic account keeps for each committed event. *)
+type record = Core.value * Json.t
+
 let number x = Json.Num x
 let integer x = number (Nat.of_int x)
 let pair (w, c) = Json.Arr [number w; number c]
@@ -129,7 +132,7 @@ let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
         Core.phase "commit";
         let detail = witness (Nat.zero, Nat.zero) "Committed" staged_evidence in
         let result = Ok staged, detail, [] in
-        Core.commit view hold site staged (fun () -> prepare staged detail);
+        Core.commit view hold site (fun () -> staged, prepare staged detail);
         result
       end
     end
@@ -264,7 +267,7 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
       let detail = witness (Nat.zero, Nat.zero) "Commit" (pre @ evidence @
         ["staged", Json.Str (Core.id staged); "full_hold", pair live]) in
       let result = Ok staged, detail, pre in
-      Core.commit view hold site staged (fun () -> prepare staged detail);
+      Core.commit view hold site (fun () -> staged, prepare staged detail);
       result
     end
   end

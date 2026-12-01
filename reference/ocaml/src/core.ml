@@ -50,18 +50,21 @@ let of_bits input =
     done;
     make_value (Nat.to_decimal !n) bits
 
-type settled = {
+(* 'r is the record an account keeps for each committed event. The arithmetic
+   driver keeps a value with its witness; the program evaluator keeps the event
+   record. The ledger never inspects it. *)
+type 'r settled = {
   remaining : pair;
   total : pair;
   latest : pair;
-  reversed_entries : (string * (value * Json.t)) list;
+  reversed_entries : (string * 'r) list;
 }
 
-type account = { grant : pair; mutable current : state }
-and state = { ledger : settled; mutable status : status }
-and status = Idle | Open of view | Held of hold | Preparing of hold | Terminal
-and view = { run : account; event : string; operands : value list }
-and hold = { owner : view; work : Nat.t; mutable construction : Nat.t option }
+type 'r account = { grant : pair; mutable current : 'r state }
+and 'r state = { ledger : 'r settled; mutable status : 'r status }
+and 'r status = Idle | Open of 'r view | Held of 'r hold | Preparing of 'r hold | Terminal
+and 'r view = { run : 'r account; event : string; operands : value list }
+and 'r hold = { owner : 'r view; work : Nat.t; mutable construction : Nat.t option }
 
 let zero_pair = Nat.zero, Nat.zero
 let account grant =
@@ -142,7 +145,7 @@ let stop v =
   | Terminal -> ()
   | _ -> invalid_arg "Core.stop: inactive view"
 
-let commit v h site value prepare =
+let commit v h site prepare =
   require_live v h;
   if site <> v.event then invalid_arg "Core.commit: site differs from event";
   let c = match h.construction with
@@ -156,7 +159,7 @@ let commit v h site value prepare =
       (* The witness may inspect the live reservation and previous prefix.
          It cannot mutate the reservation or open another event. *)
       before.status <- Preparing h;
-      let record = value, prepare () in
+      let record = prepare () in
       let grant_w, grant_c = a.grant and total_w, total_c = before.ledger.total in
       let next_w = Nat.add total_w w and next_c = Nat.add total_c c in
       let ledger = {
@@ -245,7 +248,7 @@ let stale_control () =
   let stale = rejected (read next hu) && rejected (read u fresh) in
   reserve next fresh Nat.one;
   let live = bit next fresh 1 0 in
-  commit next fresh "same-event" one (fun () -> Json.Null);
+  commit next fresh "same-event" (fun () -> one, Json.Null);
   let closed = rejected (read next fresh) in
   release v hv;
   positives && foreign && released && stale && live && closed

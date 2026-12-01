@@ -1,11 +1,14 @@
+(* The account's committed record: the staged natural with its witness. *)
+type record = Core.value * Json.t
+
 val add :
   definition:string -> descriptor:string -> site:string -> interrupt:bool ->
   prepare:(Core.value -> Json.t -> Json.t) ->
-  Core.account -> Core.view -> Core.value -> Core.value ->
+  record Core.account -> record Core.view -> Core.value -> Core.value ->
   (Core.value, string) result * Json.t * (string * Json.t) list
 
 val sub :
   definition:string -> descriptor:string -> site:string -> interrupt:bool ->
   prepare:(Core.value -> Json.t -> Json.t) ->
-  Core.account -> Core.view -> Core.value -> Core.value ->
+  record Core.account -> record Core.view -> Core.value -> Core.value ->
   (Core.value, string) result * Json.t * (string * Json.t) list
