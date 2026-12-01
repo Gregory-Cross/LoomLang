@@ -22,6 +22,8 @@
 
 **Request, reply and resumption trial.** Batch 19 uses `evaluator/ASK.md`, `evaluator/REPLY.md`, `evaluator/RESUME.md` and the fixed inputs in `evaluator/CASES-ASK-REPLY.md`. The R3 paper comparison is scoped, with partial blind evidence for the installed meaning purchase. Row 08 remains OPEN / NOT RUN.
 
+**Outcome, observation and comparison trial.** Batch 20 uses `evaluator/OUTCOME.md`, `evaluator/OBSERVATION.md`, `evaluator/COMPARISON.md` and the 49 fixed inputs in `evaluator/CASES-OUTCOME-COMPARE.md`. The R4 paper comparison, the Row 07 closure and the owner’s C5 field choice cover these finite inputs. Row 08 remains OPEN / NOT RUN.
+
 **Inclusive span of one arrival.** `evaluator/SPAN.md` defines the reference reading at version R2 on the SP1 domain. It gives a phase tag and the committed pair in one arrival’s extent. The compiled purchase and export contract are separate open choices in the B21 reference-span section.
 
 | File | Source package and file | SHA-256 | Positive review |

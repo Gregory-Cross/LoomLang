@@ -558,6 +558,106 @@ Line and column numbers are one-based, inclusive Unicode positions in the named 
 
 **SOURCE · Open work.** C1 fixes a finite attempt count per request. Its numeric allowance is an input and the frozen grid leaves it unbound. F0 defers resumption price and G0 defers the run end after unpaid preparation. Descriptor, frame and retry-capacity evidence belongs to the cumulative producer. The B19 register also carries the later comparisons and proposed controls.
 
+## B20 · Outcome, observation and comparison
+
+**SOURCE · Reading scope.** B20 uses `CASES-OUTCOME-COMPARE.md`, `OUTCOME.md`, `OBSERVATION.md` and `COMPARISON.md`. The case page supplies the inputs. Coordinator keys, private accounting and register evidence stay with the coordinator. The inherited premises are confined to the cited clauses at `36e5e6d`.
+
+**SOURCE · Owner standing.** OC1 E3 keeps the logical run tuple and ordered linked subjects. E2 linked bytes are for lossless B21 replay. OC2 R1 uses separate result-refusal and check-allowance fields with enclosing evidence for bypass. OC3 Q1 is the prepared memory pilot with independent guard, retained prefix and account evidence. Stack needs its own qualification and cleanup proof. OC4 T2 sets the per-class corpus conditions. OC5 M1 requires independently linked origin at the checked fields. OC6 X checks explicit failure holdings in scope and withdraws the affected field on malformed or inconsistent evidence. OC7 H1 keeps one asked record with a linked runner end and a separate attempt ledger.
+
+**SOURCE · C5 field.** The owner adopted the common published-request extent as a finite-input descriptor. The first differing position stays in the existing C1.1 witness. The named extent leaves the required proof of a mismatch confined to its sufficient witness. B21 replay must bind the field version and recover both the extent and the witness.
+
+| Decision record | Owner timestamp | Raw-line SHA-256 |
+|---|---|---|
+| `owner-record-2026-11-30-b20-take-all-leans.json` | 2026-11-30T15:36:43.764Z | `4fe39e00e45088a918f242b24ad5c83aa481a2b7853117ed880377c2e1840d91` |
+| `owner-record-2026-11-30-b20-c11-lean-and-measure.json` | 2026-12-01T02:43:34.803Z | `e3265f3118c4b051618f9d26f0fbe64ca96a842ce1eec2c357d3f9d59c74fa92` |
+
+**SOURCE · Row 07 paper scope.** The R4 closure confirms the reconciled key with one reserved C5 field. The later owner line supplies its rule. Q covers all 49 rows. D covers 42 eligible rows and E derives the 7 separately routed rows for the reference with the unscheduled port call. The comparison of supplied records retains each producer’s attribution.
+
+**INFERENCE · S04.** On the same grant and scope, the committed prefix leaves (51,5) and S04 supplies the funded post-pair (32,6). The implied debit is (19,−1). The frozen schedule supplies no added credit. The 8 conditional record-pair rows keep their results attributed to the supplied records. A start-derived Ordinary end across this transition remains conditional.
+
+**SOURCE · DESIGN clauses.** `docs/design/DESIGN.md`, edition SHA-256 `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9`. These local labels follow the released R4 reader. Line and column bounds are one-based inclusive Unicode positions. Standing follows the cited tags and DESIGN D13.
+
+| Local label | Exact line and columns |
+|---|---|
+| L01 “grant” | 654:1–1508 |
+| L02 “action parts” | 1031:1–484, 1033:1–188, 1034:1–69, 1035:1–77 |
+| L03 “outcome” | 1199:1–82, 1200:1–114, 1203:1–282 |
+| L04 “reported subjects” | 1205:1–416 |
+| L05 “refusal” | 1207:1–101, 1208:1–66 |
+| L06 “build report” | 1209:1–295 |
+| L07 “physical interruption” | 1211:1–720 |
+| L08 “open report entries” | 1213:1–232 |
+| L09 “effect of refusal” | 1221:1–333 |
+| L10 “observed fields” | 1232:1–91, 1233:1–154, 1234:1–312 |
+| L11 “failure payload” | 1236:1–366 |
+| L12 “checked use” | 1238:1–290 |
+| L13 “persistent witnesses” | 1240:1–764, 1242:1–96 |
+| L14 “verdict conditions” | 1244:1–295, 1245:1–229, 1246:1–255 |
+| L15 “persistence” | 1248:1–400 |
+| L16 “host wait” | 1250:1–277 |
+| L17 “holdings and stop” | 1260:1–719 |
+| L18 “stop record” | 1262:1–686 |
+| L19 “record bytes open” | 1264:1–45 |
+| L20 “first-call build class open” | 1266:1–115 |
+| L21 “fault evidence” | 1268:1–826 |
+| L22 “stack” | 631:1–256, 632:1–317 |
+| L23 “boundary purchase” | 643:1–472, 644:1–483, 650:1–443 |
+| L24 “reporting outside fuel” | 1898:558–680, 1898:887–917 |
+| L25 “quote locality” | 1952:1633–1990 |
+| L26 “once-check” | 2218:1–719, 2218:1166–1177, 2218:1179–1227 |
+| L28 “comparison scope” | 1293:458–595, 1293:1037–1048 |
+| L32 “ordinary none” | 2054:1–61, 2054:209–219 |
+| L33 “unpaid and physical stop” | 1927:1–938, 1929:1–730 |
+| L34 “slice 2 build” | 1558:1–121 |
+| L35 “failed build” | 2583:1–191 |
+| L36 “build and held account open” | 2793:1–102 |
+| L37 “reference-event allowance” | 1954:564–658, 1956:521–623 |
+| L38 “result entries open” | 1037:1–155 |
+| S04 funding | 1888:486–567, 1888:410–445 |
+| T2 corpus protocol | 2221:1–1315 |
+
+**SOURCE · FORMAL R7.1.** The released R4 FORMAL excerpt binds the observer, publication, interruption, safety and progress definitions used here. Excerpt SHA-256 `993993b541de28739dc059e4e6c109a129ae2fba041741b55615badb4e55f4de`. The positions below are within that excerpt.
+
+| Local label | Exact excerpt line and columns |
+|---|---|
+| L29 · observer, quiescence and open prefix | 5:1–242, 7:1–54, 9:1–291, 11:1–100, 13:1–99, 15:1–101, 17:1–68, 19:1–42 |
+| L30 · occurrences and interruption | 23:1–115, 25:1–51, 27:1–198 |
+| L31 · safety and progress | 31:1–118, 33:1–282 |
+
+**SOURCE · Installed clauses.** Page names are relative to `docs/spec/evaluator/` at `36e5e6d`. Read the named slices in their existing scope.
+
+| Installed page | Exact line and columns | Page SHA-256 | Part used |
+|---|---|---|---|
+| `ADMISSION.md` | 9:1–566, 11:1–138, 13:1–287, 14:1–102, 15:1–77, 16:1–260, 17:1–124, 18:1–176, 26:1–337, 34:1–416, 36:1–35, 37:1–9 | `ed3838b9d3439c5de67daf98011668d1d47ad8c1ea333cd48fc1c85a2955587d` | Admitted subject, resolved application positions, complete check before entry. |
+| `ARGS.md` | 7:1–690, 9:1–642, 13:1–564 | `116d56624f82015b53c3a70dfb5b89ea18119cee1afe02240cf22814051d570a` | Written argument order, obtained references and propagation at the original locus. |
+| `ASK.md` | 19:1–343, 21:1–293, 23:1–425, 25:1–226, 26:1–223, 27:1–313, 29:1–267, 31:1–52, 33:1–127, 34:1–266, 35:1–115, 37:1–98, 39:1–315, 41:1–472 | `fc12716868be052d044ab11cccc478d757212369edcc4ced5348a2b71194d8fe` | Formation and request reach, publication, the saved continuation, holdings and markers. |
+| `B8-RECORDS.md` | 27:1–944, 29:1–611, 31:1–556, 33:1–546 | `f9da8be6c10b68d48f0dc61cfb71e78a567ad5d3c0127d54b071667ec39692a7` | Attempt and cleanup account and purchased projections at scheduled boundaries. |
+| `BOUND-ARGUMENTS.md` | 29:1–126, 30:1–164, 31:1–135, 32:1–437, 33:1–159, 34:1–51, 40:1–810, 42:1–435, 43:1–209, 44:1–67, 45:1–185 | `b7b6bdd564b999439f6e5c99547c95da26754f161288b950f6f1028f43900656` | Declared port placement, multiplicity and the bound body. |
+| `CALL.md` | 11:1–1070, 17:1–684, 27:1–798 | `039066c69bc89e5ddbc73e2be8a4272c04161abb2ae119725d6be4cea9e6c5f2` | Ordinary positive-arity call after the written arguments, with the prior paid witness. |
+| `CASE.md` | 9:1–355, 23:1–225, 25:1–1278, 31:1–31, 43:1–349, 45:1–55, 47:1–111 | `550932f0da01fbe14fb0f0595d61d12071abc5bdcde766e45d9e0e00f0eae993` | Constructor admission, obtained payload, enabled paired charge and settlement. |
+| `ENTRY.md` | 7:1–233, 15:1–918, 16:1–123, 17:1–423, 18:1–508 | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` | Admitted input and grant, the reached entry payment and the first binding. |
+| `EVIDENCE.md` | 9:1–270, 11:1–575, 15:1–858, 35:1–448, 37:1–299 | `cda92c9b2148931275b8a518d177e360b2534978bc92ec99c51ec89bfe1bc2d6` | Evidence for admission, literal checks and distinct evidence bindings. |
+| `FUNCTION-APPLICATION.md` | 9:1–436, 17:1–437, 19:1–969, 25:1–387, 29:1–61, 31:1–294, 32:1–154, 33:1–708, 34:1–121, 35:1–190, 36:1–221, 44:1–568 | `46483aa32aedfd608269f9311d57d82381b83b3e61561b88a12472fe28add707` | Formation price, saved environment and ordinary application on the enabled trial. |
+| `FUNCTION-HOLDINGS.md` | 9:1–463, 27:1–143, 28:1–185, 29:1–426, 30:1–145, 31:1–145, 37:1–728, 39:1–427 | `6bc4077554ccfd7d18a137b44ab4bfbed8e7061bbc19d3915fe32ecea23ec755` | Role of names and live holders, interruption reach and cleanup. |
+| `GUARDS.md` | 13:49–175 | `78801e83793bb1cf491773a2e8ee61ea7e8e04fe172bf6bfe29efdbebb06a423` | The empty guard vector reaches the written call without a test event. |
+| `LET.md` | 7:1–426, 11:1–658, 13:1–794 | `f85154e863abee44387811cc703e2debc51e05c8c442b605bed01b57d6d17081` | Read the initializer once, bind its reference and forward the body. |
+| `LINKED-EXACT.md` | 3:1–473, 5:1–211, 7:1–156, 9:1–664 | `ff83571b533738512c75ade829980ce524a8114a8585ab433a4c3cabac0934f8` | Installed F3: purchased debit and available pair under the selected boundary. |
+| `LITERAL.md` | 7:1–239, 13:1–315, 15:1–92, 17:1–241 | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` | Selection of a pooled reference and its paid read. |
+| `LOCAL.md` | 7:1–237, 15:1–115, 17:1–215 | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` | Selection of a resolved local reference and its paid read. |
+| `MANIFEST.md` | 34:1–34, 35:1–251, 36:1–814, 37:1–398, 38:1–285, 39:1–343, 40:1–210, 41:1–616, 42:1–792, 44:1–366, 46:1–101, 47:1–286, 48:1–297, 49:1–304, 51:1–334, 53:1–195 | `eff0dc82e0b5fa1ccfd9c789dc7724e8c5ee5c5ba0340562ae3cb385e06f2007` | Conservative scoped manifest and uses, first bound check and open result entries. |
+| `MATCH.md` | 9:1–255, 9:322–404, 11:1–567, 13:1–423, 13:532–780, 19:1–574 | `d4f3e360b04a735dbcbdd04dbf52b723c69b62a73837a19edef53588ad7ded3e` | Resolved head profiles, earliest complete match and the body or unmatched branch. |
+| `OWNERSHIP.md` | 11:1–816, 15:1–424, 19:1–609, 21:1–147, 24:1–111, 28:1–130, 30:1–450, 33:1–265, 37:1–1198, 41:1–339 | `87d3314b15a263b123e615367af5143d01e5d1f8a8a3394a213c0cc1b8ee0578` | Names, makers, holders, counts and outward accounts. |
+| `REPLY.md` | 15:1–286, 17:1–660, 19:1–324, 21:1–261, 23:1–348, 25:1–234, 27:1–362, 34:1–134 | `f5b97fdba84a4e25a78ff3f34ad7723058728bfcd58c2fd673e04e3b27332b59` | Offered and delivered attempts, waiting and prefix comparison. REPLY retains its own projection. |
+| `RESULT.md` | 9:1–358, 11:1–116, 12:1–464, 13:1–230 | `a6f6185ee9d93db47004fa72c4aa4d6199200dae71f759a8b0195e86450ce605` | The installed trial lookup, distinct rejected and exhausted forms, and the bypass boundary. |
+| `RESUME.md` | 17:1–286, 19:1–467, 21:1–481, 23:1–324, 25:1–435 | `8d54189387a188379242018963c6e29eff37d5b4edd9e779b18b382b95a3372e` | Supplied funded preparation, unpaid boundary, commit and frame restoration. |
+| `SPAN.md` | 5:1–319, 102:1–649 | `256f2ee5634c569177999d42bf41fbea9f2970093d4f1b3723c5bb29f2420d07` | Standing of installed SP1 and its distinction from linked-exact per-step sampling. |
+| `STORE-IDENTITY.md` | 32:1–161, 33:1–112, 34:1–291, 35:1–168, 36:1–107, 37:1–345, 38:1–304, 63:1–315 | `cbfd82a5c235c662845fc122e9aed0c27496d2d6af53a84b38946ad10976a5a7` | Resolved records and their scoped identity or supplied positional relation. |
+| `TUPLE.md` | 11:1–1365, 13:1–512, 15:1–378, 31:1–278, 32:1–267, 33:1–186, 49:1–1427 | `98beac3aa5769636a8781efa0890b4028b5fe88e3494f717aa1c69b6f76cf8f1` | Empty-tuple construction, trial reads and calls in the descriptor, premise order. |
+| `UNMATCHED.md` | 3:1–551, 5:1–278, 9:1–357, 11:1–563 | `62c523c86a8d56bb3fc9d50ea71f84798f2a2c3ae717f578b3c657d4203a886a` | Attempt after the call event and the ordered retained failure payload. |
+| `USE-ONCE.md` | 31:1–159, 33:1–480, 34:1–429, 35:1–629, 37:1–655, 38:1–237, 48:1–170 | `ba66ec0a75d318e958e49b8646ec73924990fb595d2d2d07b3b805e0d9f176e4` | Source once-check and its distinct relation to reference counts. |
+
+**SOURCE / PROPOSED · Deferred scope.** B20 OC8 retains actual Ordinary Ask publications and attributed offer logs. OC9 keeps both failed-build accounts conditional with build-before-Quote as the labelled paper premise. PR1 keeps B18’s conservative manifest and B15’s result check, with no new phase-account purchase. PR2 keeps F3 and installed SPAN scope, with no new window projection or price. The B20 section of `B21-COVERAGE-REGISTER.md` carries exact reuse requirements and the open producer evidence.
+
 ## Inclusive span · SP1 reference version R2
 
 **SOURCE · Standing.** Owner G adopts the repaired R2 reference definition in `SPAN.md` for SP1. A selector names a written occurrence and its arrival rank. SPAN uses the ordered reference transitions to delimit the extent and uses the root account's committed debits for its pair. LINKED-EXACT supplies the distinct per-step purchase.

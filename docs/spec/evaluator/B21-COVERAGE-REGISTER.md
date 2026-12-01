@@ -38,7 +38,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B18 | R11 paper trial · Row 08 OPEN / NOT RUN | [Store/content identity and dependencies](#b18-store), [Meaning manifest plus uses](#b18-meaning), [Artefact manifest check](#b18-artefact) |
 | B18A | R9 paper trial · Row 08 OPEN / NOT RUN | [Placement](#b18a-placement), [Formation and application](#b18a-application), [Holdings and continuations](#b18a-holdings), [Executable evidence debt](#b18a-row08) |
 | B19 | R3 paper trial · Row 08 OPEN / NOT RUN | [Ask/output suspension](#b19-ask), [Refused reply, retry or unanswered wait](#b19-reply-wait), [Successful done continuation](#b19-resume) |
-| B20 | Open | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
+| B20 | Draft trial · Row 08 OPEN / NOT RUN | [Outcome and report classification](#b20-outcome), [Result, failure and physical-stop observation](#b20-observation), [Comparison verdict](#b20-comparison) |
 | Joins | Open composition boundary | [Entry → call → ordered arguments → let/body](#join-entry-calls), [Call/constructor → memo and case](#join-constructors), [Loop / arithmetic and data operations](#join-iter-primitives), [Admission and totality → guarded matching and Ask](#join-guards), [Ownership / manifests → request, reply and comparisons](#join-request-outcome) |
 | Change | Conditional reopening | [Shared work, holds, commit and projection](#change-funding), [Shared emitter, accessor, decoder or capture](#change-origin), [Resolution, store, locks and stage dependencies](#change-identity) |
 | Reference span | R2 adopted on SP1 · compiled purchase deferred | [Inclusive span of one arrival](#reference-span), [Deferred choice](#span-purchase-open) |
@@ -2144,25 +2144,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B20.outcome · Outcome and report classification
 
-**Open.** Classify the subject and phase with the enclosing run’s outcome separately.
+**Draft B20 trial.** Classify the run’s end and each subject’s phase under `OUTCOME.md` O1–O8. The logical report, separate check fields, linked asked record and prepared-memory qualification apply in scope. The failed-build charge order is deferred.
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D619–631, D1193–1213, D1259–1268. §§8.8–8.12 under the named observation, bound and tracking claim; J on supplied records. |
 | Prerequisites | B14 and B17–19 for composition; supply records with their phase, producer, observer and matched start. Supply return/failure/asked/cut records, pre-entry admission status, runner cause, prefix and holdings. |
 | Intended producer and observer | Outside report-classification producer; observer distinguishes subject/phase and the runner or build report. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | R4 paper derivation on the frozen inputs, including attributed runner, build and result-check records. Row 08 has no cumulative outside-producer capture. |
 | Case classes | Ordinary none, failed(payload,held), asked, W/C cut, pre-run refusal, clean host-stop, uncontrolled fault. |
-| First separating case | Compare an allowance cut with a runner interruption preserving the same committed prefix. |
+| First separating case | A unary definition reads its natural parameter into a let and reads the same binding in its body. Use the grant (2,0) with and without a before-attempt marker at the first visit to the body read. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Classify the allowance cut and clean runner stop under their distinct rules; retain recorded evidence. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Recast a killed process or missing record as a clean permitted resource stop, or admission refusal as a returned value. |
-| Included | Open J scope: Classify the subject and phase with the enclosing run’s outcome separately. |
+| Included | The fixed-input classification, subject/run distinction, purchased report and private logical record under O1–O8. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Precise report encoding, result-check outcomes and qualification of clean C stack stops remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | B20 OC9 general failed-build order and possible resource classification, PR1 broader phase-account purchase, independently qualified stack cleanup and B21 replay bytes. |
+| NOT RUN | Cumulative outside producer and independent decode, further runtime qualification, project execution and production comparison. |
+| J · judgment | SOURCE · R4 Row 07 paper evidence on 18 fixed inputs. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L75 · BASEPLAN L36 · DES D619–631, D1193–1213, D1259–1268 · P6 L19–27 |
 
@@ -2170,25 +2170,25 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B20.observation · Result, failure and physical-stop observation
 
-**Open.** Compare returned values, failure payload/holdings, ordered requests and resource-stop evidence.
+**Draft B20 trial.** Apply `OBSERVATION.md` V1–V9 to values, failure payloads and holdings, published requests, per-activation use and resource-stop parts (a)–(d). Paid windows remain an open comparison.
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D623–631, D1199–1211, D1229–1248, D1259–1268. §§8.8–8.12 under the named observation, bound and tracking claim; J on supplied records. |
 | Prerequisites | B14 and B17–19 for composition; supply records with their phase, producer, observer and matched start. Supply tracking claim, per-value evidence, observed payloads, stop cause and manifest/bound permission. |
 | Intended producer and observer | Outside paired-record observer; intended real producers later are the reference, compiled machine/watch and runner. |
-| Actual producer and observer | DES D1260 and D2639 report 28 historical comparisons after excluding a run with an invalid reference. The independent check used 56 replays and 246 instructions. It found five agreements, four resource stops, 17 refusals and two inconclusive cases. No resource stop counted as agreement. The bound inputs supply no current B20 subject-comparison receipt. |
+| Actual producer and observer | DES D1260 and D2639 report 28 historical comparisons after excluding a run with an invalid reference. The independent check used 56 replays and 246 instructions. It found five agreements, four resource stops, 17 refusals and two inconclusive cases. No resource stop counted as agreement. B20 adds the R4 scoped paper receipt on supplied records. |
 | Case classes | Related return; equal failure and holdings; permitted resource stop with ordered prefix and value-wise counts; fault. |
-| First separating case | Keep requests equal through a resource stop but increase one compiled value’s count beyond the reference. |
+| First separating case | Use a program that makes a use-once value, calls a port with a saved binder and then passes the value as an argument. Keep the supplied request byte, occurrence and prepared memory-guard inputs fixed. Vary the compiled count of that name between zero and two while the reference count is one. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Validate permission, ordered prefix and per-value consumption inequality for a permitted stop; record incomplete. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Accept matching prefixes without checking the consumption inequality, or treat missing permission evidence as permission. |
-| Included | Open J scope: Compare returned values, failure payload/holdings, ordered requests and resource-stop evidence. |
+| Included | The fixed-input record normalization and field evidence under V1–V9 and the deferred PR2 behaviour. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Physical origin, permitted-stop qualification and clean C stack guard need independent runtime evidence. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | B20 PR2 paid-window scope, actual matched origin, permitted-stop qualification and a separate C stack guard and cleanup. |
+| NOT RUN | Cumulative outside producer and independent decode, further runtime qualification, project execution and production comparison. |
+| J · judgment | SOURCE · R4 Row 07 paper evidence on 16 fixed inputs with the S04 qualification on the affected comparisons. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; separate B21 production bindings and generated comparisons required. |
 | Sources | PLAN L75 · BASEPLAN L36 · DES D623–631, D1199–1211, D1229–1248, D1259–1268 · P6 L19–27 |
 
@@ -2196,27 +2196,69 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B20.comparison · Comparison verdict
 
-**Open.** Decide agreement, established mismatch or incomplete from checked observations.
+**Draft B20 trial.** Apply `COMPARISON.md` C1–C6 to the purchased comparison. It gives ordered witnesses and reasons, a persistent verdict, and the named common extent of the published-request input.
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES D1229–1254, D1256–1268, D1271–1293, D2190, D2218–2223. §§8.8–8.12 under the named observation, bound and tracking claim; J on supplied records. |
 | Prerequisites | B14 and B17–19 for composition; supply records with their phase, producer, observer and matched start. Supply comparable starts, ordered requests, related outcomes, failure holdings, per-activation use and checked origins. |
 | Intended producer and observer | Outside comparison producer; independent observer checks each requirement against matched records. |
-| Actual producer and observer | No actual observer/producer receipt for this open subject in the bound inputs. |
+| Actual producer and observer | R4 paper comparison with supplied checker facts attributed by matched start, producer and checked field. Row 08 has no cumulative outside-producer capture. |
 | Case classes | Completed agreement; mismatch before waiting; wait without mismatch, fuel cut, permitted stop or unchecked use. |
-| First separating case | Change the first observed output byte and then wait; a separate equal-return pair lacking checked compiled use stays incomplete. |
+| First separating case | Use the byte argument and unit binder of one port call with supplied suspension records on both sides. Keep the occurrence fixed. Supply byte [0] in the reference publication and [0] or [1] in the compiled publication. |
 | Nominated evidence owner | PROPOSED: separate rule author and premise deriver; paper reader and outside producer; G for reconciliation and Q for independent checking of the same derivation/capture. |
 | Positive controls | PROPOSED / NOT RUN: Recognize complete agreement only with all required observations and corresponding activations checked. |
 | Negative, missing or unsuccessful controls | PROPOSED / NOT RUN: Reject an agreement verdict on equal results with unchecked use, and any incomplete verdict that erases an established byte mismatch. |
-| Included | Open J scope: Decide agreement, established mismatch or incomplete from checked observations. |
+| Included | The C1–C6 verdict on fixed-input purchases and the owner’s C5 extent field beside the existing first witness. |
 | Excluded on authority | No explicit exclusion for this edge. |
-| Unresolved | Actual production bindings, wrong-lowering and damaged-watch controls, corpus threshold and acceptable incomplete remainder remain open. |
-| NOT RUN | Subject J derivation, positive and negative controls, independent checks and production comparisons. |
-| J · judgment | Open; no subject J receipt. |
-| E · execution | No numerical E receipt for this judgment. |
+| Unresolved | B20 OC8 pre-publication harness, B21 C5 field version and linked bytes, actual production bindings, wrong-lowering and damaged-watch controls and T2 corpus evidence including owner sign-off on the enumerated incomplete remainder. |
+| NOT RUN | Cumulative outside producer and independent decode, generated production comparison, proposed corpus and watch controls. |
+| J · judgment | SOURCE · R4 Row 07 paper evidence on 15 fixed inputs, with the later owner choice of the C5 field. |
+| E · execution | Row 08 OPEN / NOT RUN through the cumulative outside producer. |
 | X · actual-build comparison | NOT RUN; B21 check (2) requires generated reference/compiled runs, independent actual-act observation, wrong lowering and damaged-watch controls. |
 | Sources | PLAN L75 · BASEPLAN L36 · DES D1229–1254, D1256–1268, D1271–1293, D2190, D2218–2223 · P6 L19–27 |
+
+<a id="b20-row08"></a>
+
+### B20.row08 · Cumulative producer evidence
+
+**SOURCE · Row 07 paper.** The R4 rules and the Row 07 closure cover 49 fixed inputs. Q derives all rows, D derives its 42 eligible rows and E derives the other 7. The 21 O5 pairs retain their purchased verdicts and field checks under the owner’s C5 field choice. Each supplied record covers only its named producer, observer, matched start and fields.
+
+**PROPOSED · Row 08 OPEN / NOT RUN.** Bind the rule and case digests, the cumulative producer’s build and descriptor, one exact start per purchase, the grant and admitted values, the local schedule and reached fragments, reply allowance and funding premises, runner/build/check records, resource permissions and matched-origin evidence. Bind separate capacities for the retained prefix, saved frames and continuations, held names and attempts, and the subject and checker records. Capture the cumulative outside producer on those inputs. Preserve each reached edge, prefix, reservation and release, both purchase and private account, occurrence and record bindings, and first status and cleanup. Independently compare the records on that capture and independently decode the same bytes with absent-field and wrong-field controls. Use independently evidenced guard, prefix and account inputs for a physical qualification claim. This row leaves project execution and comparison of actual builds to their own B21 receipts.
+
+### B20 · Deferred readings, inheritance and controls
+
+- **SOURCE · B20 OC8 deferred.** Ordinary Ask counts actual publications. Candidate offers stay attributed diagnostics. Keep offers, publications and any independent derivation of a fresh reference separate. A fair pre-publication harness requires its own contract.
+- **SOURCE · B20 OC9 deferred.** Retain the conditional accounts for build before call Quote and paid call before build. Build before Quote is the labelled paper premise. Any additional Commit needs its own evidence. General charge order and resource class remain open.
+- **SOURCE · B20 PR1 open.** Keep the B18 conservative manifest and installed B15 result-check form under defer. Diagnostic phase lists and a scoped relation with exclusion certificates are comparison readings. Neither is a new phase-account purchase. A translation needs separate authority.
+- **SOURCE · B20 PR2 open.** Keep the installed linked-exact F3 sample and SPAN scope under defer. No residual, window status or partition field is purchased. Ordered disjoint partitions and independent extents are comparison readings. A price or consumer contract needs a separate choice.
+- **INFERENCE · B20 S04.** On the same grant and scope, the committed prefix leaves (51,5) and S04 supplies the funded post-pair (32,6). The implied debit is (19,−1). The frozen schedule supplies no added credit. The 8 conditional record-pair rows keep their results attributed to the supplied records. A start-derived Ordinary end across this transition remains conditional. A repaired pair would be a new bound input and require rederivation.
+- **SOURCE / INFERENCE · B19 inheritance.** Preserve the asked end, published arguments without the continuation, saved frames, held names, remaining grant, separate runner end and separate attempt ledger. F0 resumption price and G0 unpaid preparation, concrete allowances, authenticated host and capacity evidence remain due at their existing boundaries. A checker for C1.2b’s finite reference bound is open. The fixed inputs supply no checked bound.
+
+**INFERENCE · B21 consumers.** The following are dependencies from R4 INHERITS at the named receiving snapshot.
+
+| Consumer or change | B20 item carried |
+|---|---|
+| JOIN.request-outcome | Bind manifest, continuation, cause and outcome. O3 and O7–O8 preserve the asked and enclosing ends. C4 retains the checked mismatch across a longer observation of the same pair. |
+| CHANGE.funding and CHANGE.identity | Recheck funding and projection rules on changes to their premises. Reindex affected starts and evidence when an identity input changes. |
+| CHANGE.origin | Preserve the observer and capture versions. C5 limits each verdict to its named start, producers and checker evidence. A change record alone supplies no matched-origin receipt. |
+| B21.replay | Bind the concrete E2 bytes and lossless reconstruction of the E3 logical tuple and ordered subjects, including private fields before projection. Preserve scope, first unpaid edge, reservation and release and visible outcome. Fix the C5 field version here. Recover the minimum publication count from supplied length evidence and recover the existing witness separately. The field does not specify traversal, offset encoding or a general stream protocol. |
+| B21.x1 | Preserve the first unpaid locus in O2 and the committed prefix. Use C4 for persistence under unchanged pair and checker bindings. |
+| B21.x2 | Compare generated machine acts and watches with independently linked M1 evidence, per-field checks V3, failure holdings V5, use V7 and the four stop parts under V8. Bind the C1–C5 verdict. Q1 still needs independent route-specific control evidence and separate stack qualification. |
+| B21.x3 | C6 keeps the narrower source judgment separate. Read the V7 per-value counts for the comparison with the source judgment, including transfer and handoff. |
+| B21.corpus | Count pre-run refusals apart from comparisons under O1. Preserve C3 reasons and C4 persistence. T2 needs per-class coverage, seeded wrong lowerings and enumerated incomplete cases with owner sign-off. |
+
+**PROPOSED · Later B20 controls, NOT RUN.** These require their own inputs and capture.
+
+| Control family | Shape or input change |
+|---|---|
+| Funding | Check that each funded post-pair fits the reached pre-pair in the same scope. Keep the S04 inconsistency distinct from the two affordable S05 transitions. Supply a separate grant for any added credit. A symbolic balance can carry an open price and its conditional continuation. |
+| Reader isolation | Check prior independent derivation and prior key exposure separately before routing overlapping inputs. |
+| Asked and enclosing end | Round-trip an outstanding request with and without an after-Commit interruption. Cross the committed request and refused reply with a closed finite wait δ and an open observation ∘. Preserve the binder, frames, paid edge, runner link and attempt ledger. |
+| Private and purchased report | Vary WorkCheck refusal, before-Quote interruption and a reached hold with release. Compare the conditional build order accounts and the distinct check acceptance, refusal, allowance exhaustion and bypass inputs. Include a runner loss of the final account beside an explicit empty account. |
+| Holdings, use and resource | Add only an explicit empty compiled account against a retained name on a paired failure. Keep absence on the baseline. Remove the compiled retention claim under a resource stop separately. Cover checked and unchecked use, equal totals across distinct activations, repeated consumption with a stop violation, allowed and missing permission, established denial and uncontrolled stack. |
+| Verdict and replay | Extend the same bound pair to a later fault or wait after a first differing request. Label the request and argument positions and byte offset when serializing the witness. Keep the supplied offer log, repeated publications and fresh reference observations distinct. Exercise C1.2b with an independently checked finite bound. Recover the named extent separately from the first witness. |
+| Windows | Use a reached zero-debit window and an unreached one. Compare a gap with a shared event. Remove the prospective partition certificate with the run held fixed to distinguish the PW-A readings. Neither reading buys a window field under defer. |
 
 <a id="join-entry-calls"></a>
 
@@ -2670,8 +2712,8 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | ENTRY | repo/docs/spec/evaluator/ENTRY.md | `06759dede08fb9793665e0ad4ac4f542d363d70785c713d208c6e5553d099df3` |
 | LITERAL | repo/docs/spec/evaluator/LITERAL.md | `62aa4ffa19303570d647059fc54f53fcb7c53f4944bd4eecacc526fe91ecd27d` |
 | LOCAL | repo/docs/spec/evaluator/LOCAL.md | `f1e5ec5ef6499594b11d5ca4fd42cafd875da9efb93610fc65ec5df1e6206314` |
-| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `0e77067d5f7126202af6ce47ceb3accaf6134bee297bc70c7e9869893239dfb6` |
-| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `ac972dffdd1763c47c7b34723115802779a2896632d2f03803a9f8f7523205d7` |
+| IMPORTS | repo/docs/spec/evaluator/IMPORTS.md | `a6536d1494f5eff22ba2b7f21844489b58362b29432531c1251915a68109bd80` |
+| GAPS | repo/docs/spec/evaluator/COVERAGE-GAPS.md | `aea4c4c771f387772317e2bc2898a19434ad0bf21f565a909649069d2292a8a7` |
 | READ-CONTROL | repo/docs/spec/evaluator/BACKING-READ-CONTROL.md | `b5a1c9c511ffc06975b32729a48d5cb83b99fbdbcb7b5a787a8b719deca8c481` |
 | B2-CASES | repo/docs/spec/evaluator/CASES-ENTRY-READ.md | `8d51e2cc81994f53e00c9039e2286b475d4add9c5b78a060a5abadcb14d321de` |
 | PATCH-SEAL | reviews/2026-11-28-CODEX-D-B9-B10-SPEC-PATCH/OUTPUT_BINDINGS.json | `7340440982b58e49942f2a9bebd8f0e14929192c509dd1f01f6c4a2cd08b4dce` |
@@ -2919,7 +2961,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `3ba3a76a187d908bdb34436b1049bf5d74b7a253b2ab86ad320595e9bb736e8b` |
+| Current specification README.md | repo/docs/spec/README.md | `f9788104668faa1387156cbc12d39a45cca98fff20cf7b7b24dbf463c1be5a49` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |
@@ -2988,7 +3030,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | F3 raw owner reply for A plus composition and items 1 and 3 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-and-b18a-leans.jsonl | `c3dbedf494b5833a8d0e5ae42c54e318810534d27f48f1f347471b4ee99a7b01` |
 | F3 item 2 per-step admission refusal | reviews/_relay/inputs/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.json | `256052d1b8fd49401e98e10ed168410352d22bdc5305890ea68b6067580514ee` |
 | F3 raw owner reply for item 2 | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-f3-item2-refuse-and-optimizer-secondary.jsonl | `6a491c5bb4717494cd8253f88b390dc1ca327ba1c1e2cfb675bc263150c885f1` |
-| LINKED-EXACT sampler | repo/docs/spec/evaluator/LINKED-EXACT.md | `02349678cd828a8c651d32518e85dff78dac97794d4491d1e3850c2049cac81c` |
+| LINKED-EXACT sampler | repo/docs/spec/evaluator/LINKED-EXACT.md | `ff83571b533738512c75ade829980ce524a8114a8585ab433a4c3cabac0934f8` |
 
 ## B18 source bindings
 
@@ -3054,6 +3096,30 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | B19 Raw B19 owner extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-29-b19-yes-contra-to-math3.jsonl | `59b2696f89615e63291a850db6bf0c9e2555bf48e0724b9394777b889c803fa2` |
 
 <a id="reference-span"></a>
+
+## B20 source bindings
+
+**SOURCE.** B20 inherited clauses use the sealed `36e5e6d` snapshot and the editions in the B20 section of `IMPORTS.md`. The register preimage supplies the B19 handoff (L2127) and the B20 subjects (L2145–2219), in coordinator scope. The following bindings identify the installed B20 reader pages and the outside records for the paper trial.
+
+| Binding | Exact path | SHA-256 |
+|---|---|---|
+| B20 OUTCOME.md | repo/docs/spec/evaluator/OUTCOME.md | `5f295d85285b89953a9c4c1a18d47ed8805a07464be1e6cd76cafbc645b5f745` |
+| B20 OBSERVATION.md | repo/docs/spec/evaluator/OBSERVATION.md | `d4c9a50110b08e1ef5fddb4bd359bf0134a7d263928cf375ba9e45e9a7707fd5` |
+| B20 COMPARISON.md | repo/docs/spec/evaluator/COMPARISON.md | `60201dd387af9074c0ef7c8c47664d7dace89b4f393abbbb072b0714cc5374c0` |
+| B20 CASES-OUTCOME-COMPARE.md | repo/docs/spec/evaluator/CASES-OUTCOME-COMPARE.md | `7d4f2a664842fb6e3db286c1318c36eabbbebb98bedc4fcb064d6c47c1cd8ed7` |
+| B20 receiving snapshot | reviews/_relay/inputs/spec-36e5e6d/SNAPSHOT.json | `868a08eab5362f031d0b6df11404af173bc25845b63fb1500fa0518b0c7a0052` |
+| B20 R4 binding | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/OUTPUT_BINDINGS.json | `919a1f8ae0cdf380ae978d0e9d98fe007691e3716d19fe641d631da6fe69d212` |
+| B20 frozen inputs | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/R4/STARTS.md | `7d4f2a664842fb6e3db286c1318c36eabbbebb98bedc4fcb064d6c47c1cd8ed7` |
+| B20 R4 source selections | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/R4/IMPORTS.md | `9e6e564e39a5e20512020d6eae4197d8d42348500e735017ac72a5bc6a83ba36` |
+| B20 R4 choices | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/R4/CHOICES.md | `77d5ad5ea7abb17bf10da00d7910a99674c9b33dcb697c36a112682854401da9` |
+| B20 R4 inheritance | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/R4/INHERITS.md | `de062d43c40388f80d28580af36e3ae6d336a96250aa75928c8a60b3a94dd9bd` |
+| B20 R4 later controls | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/R4/HANDOFF.md | `e313c473d9203abaad3d813030dc27b6ff038dc62c1e6ae6ea8fe239fedf505d` |
+| B20 Row 07 binding | reviews/2026-11-30-CODEX-Y-B20-R4-ROW07/OUTPUT_BINDINGS.json | `75ac65b8b3e76d4973216a39d8a6591ae86732ef3b2ae22b0ca2d927f50c93e4` |
+| B20 Row 07 closure | reviews/2026-11-30-CODEX-Y-B20-R4-ROW07/CLOSE.md | `0786de079de219f0725b2b126a302910a85f598e0dd274be9ad8e590bf100f9b` |
+| B20 owner leans | reviews/_relay/inputs/owner-record-2026-11-30-b20-take-all-leans.json | `5a02233a2357a46a38dfb532410179c85d1701b13b96e9866a8c5fb1dd58a6d7` |
+| B20 owner leans raw extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-30-b20-take-all-leans.jsonl | `ef2ce777195ec883aaa1d34e4dcb3465f1797b29efc24bb907f8b031dc55f93d` |
+| B20 owner extent choice | reviews/_relay/inputs/owner-record-2026-11-30-b20-c11-lean-and-measure.json | `1ca47f46a80b30665d1bdc275d35f270cc31584c0251de0e2162c3738752f069` |
+| B20 owner extent choice raw extract | reviews/_relay/inputs/owner-lines/owner-record-2026-11-30-b20-c11-lean-and-measure.jsonl | `f006a17333b24bcaa5756dd25972e68d90792285b8b0be28b2f0eb6b213d8435` |
 
 ## Inclusive span · SP1 reference version R2
 
