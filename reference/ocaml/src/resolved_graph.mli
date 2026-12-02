@@ -8,4 +8,4 @@ type refusal = Off_schedule | Malformed | Unknown_profile | Missing_row
 
 (** The operation names are Entry, Local, Literal, Add and Sub. *)
 val operation_allowed : descriptor:string -> string -> bool
-val admit : descriptor:string -> scheduled_bytes:string -> string -> (t, refusal) result
+val admit : (* probe only *)observe:(string -> int -> string -> bool -> unit) -> (* end probe only *)descriptor:string -> scheduled_bytes:string -> string -> (t, refusal) result

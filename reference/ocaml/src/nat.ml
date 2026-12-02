@@ -130,20 +130,31 @@ let mul_add_small (x : t) m a : t =
 
 let is_digit c = c >= '0' && c <= '9'
 
-let of_decimal s =
+type decimal_error = Empty | Non_digit of int | Leading_zero
+
+let decode_decimal s =
   let n = String.length s in
-  if n = 0 || (not (String.for_all is_digit s)) || (n > 1 && s.[0] = '0') then None
-  else begin
-    let acc = ref zero and i = ref 0 in
-    while !i < n do
-      let k = Stdlib.min 9 (n - !i) in
-      let chunk = ref 0 in
-      for j = !i to !i + k - 1 do chunk := (!chunk * 10) + (Char.code s.[j] - 48) done;
-      acc := mul_add_small !acc pow10.(k) !chunk;
-      i := !i + k
-    done;
-    Some !acc
-  end
+  let rec first_non_digit i =
+    if i = n || not (is_digit s.[i]) then i else first_non_digit (i + 1)
+  in
+  if n = 0 then Error Empty
+  else if n > 1 && s.[0] = '0' && is_digit s.[1] then Error Leading_zero
+  else
+    let i = first_non_digit 0 in
+    if i < n then Error (Non_digit i)
+    else begin
+      let acc = ref zero and i = ref 0 in
+      while !i < n do
+        let k = Stdlib.min 9 (n - !i) in
+        let chunk = ref 0 in
+        for j = !i to !i + k - 1 do chunk := (!chunk * 10) + (Char.code s.[j] - 48) done;
+        acc := mul_add_small !acc pow10.(k) !chunk;
+        i := !i + k
+      done;
+      Ok !acc
+    end
+
+let of_decimal s = Result.to_option (decode_decimal s)
 
 (* (q, r) with x = q*d + r and 0 <= r < d, for 1 <= d <= 10^9: each partial dividend is below d * 2^30 < 2^60. *)
 let divmod_small (x : t) d =

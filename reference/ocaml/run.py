@@ -257,36 +257,61 @@ e74bf777fef384dcc9a18ac4cb124a48856029d7ae633c25a66e0bfee41db781 1206 ocaml/lib/
 
 # SHA-256, byte count and staged name of each source.
 SOURCE_LOCK = """\
-b35747ea99b18c599f9be37cd7e7fdfa3ca7d4fdcce04ed771769d27fee7b83d 28773 admission.ml
-5f5c1654ac39708aa2e5989de43ace26878cf8f68372f4b6f542674a6154b072 126 admission.mli
-f2a4d441926e4cd706523f6ec518334443843a27c11673d6b33af33451e2cce0 11808 arithmetic.ml
-1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0 651 arithmetic.mli
-fc7c6ef898d7a30c700158be1c05b6b004579a0464cd1451b2a5a6470953d58e 9081 core.ml
-f54612b01179e2eb8e0d11d00c9eedea64728f3ff6b79f321c92584a21b7bdb3 1224 core.mli
-699afa8262d535523d4cb901e97de52755e6196acd405b7d0d5130324f6f3251 14189 driver.ml
+55cdfdc7caa2ca9c952ac25276cc8ba08d3a25dd086ed03ddb682467cc28b823 54280 admission.ml
+7d29e230d7f482ece183bb603c8edddbb4c324f25c9550963201ea467bef9301 151 admission.mli
+4c2da02d655313ddbf678b3aff9627b3cb3ece7964b725144cd7b95b86cf4e39 14373 arithmetic.ml
+f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
+f07ed9a840be59765034f8a754fa178ce10e9a83abd1215fdabfaef3f496ec68 9977 core.ml
+cf384f1d73bfdab4dd367cf3aba2081bc43355d8f834d7a75ef4178713ba4cf4 1260 core.mli
+8bf4b61206c87b117adb4838582985558880cac935e81c2430250eb30257f83c 24862 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
-05ccbfaed4b0a8b1c6ee59c5d1c89eef973d51b66cb9cbac5cf34b3d1f1298d8 2722 json_in.ml
-db29af88d7cbadda4e971ba5a7c79a94cc190af480de0adedd616147e30f0129 631 json_in.mli
-98a5e9e351832bf4c72604ff39e2f9c1aba363751692e3144ee3d40aaad06f79 5923 nat.ml
-744b4a11bdedbcef8fcdf7a82fabd8bd966676e77c3ffcffddc768e15d4882e2 1810 nat.mli
-e79b332e4560a06aa723faeb51547b741d5ddf112ea0622693060f0e8b7239aa 122025 program.ml
-c86aaa0217de5261119aaa0b7ecd9f057509734b69ed46c6a5b135fd825adb0b 2796 program.mli
-73f51f28ec35d170e4ef0505344fe803da02985421d414df673363ae00c05893 3976 resolved_graph.ml
-15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62 718 resolved_graph.mli
+980d12e8e813839bbb8353a590a43daace35c46a53fa73a02e43f9f7b0071e42 5557 json_in.ml
+944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
+aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
+636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
+b6c4e3e5bb7ea8f583ac75c3cf6f86a655d45cd9cf6fa0318032502b9f510afa 185402 program.ml
+a52618f09cfa002dbf4ab085aa38c708ae41951bd71ddb85620c1395a9068756 2832 program.mli
+768efdbf6e699195dcbc83a98cbc4804251382eabdf762e95441d318addfa74a 7814 resolved_graph.ml
+c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
 """
-SWITCH_LOCKS = {
-    "regular": "aad95d521ecee847a931eb003d4a7590f73eb3c1e0409d8186f6a7673aefbcf1 1158 probe_switch.ml",
-    "probe": "59c88f5e120c0ca796363afe629349e9c2b12579f2a361179e5baad4c0ae0ab6 2495 probe_switch.ml",
-}
+SWITCH_LOCKS = {'probe': '9d3dde01485f19350cdc4216a517a810708253ac26eaeb5ea59c252e88353a16 7042 probe_switch.ml',
+ 'regular': '970e3da5a9427963cbf9203a7a576c579d31de97f755704e3bac3a90e42a9751 1130 probe_switch.ml'}
 
 # Output identities as (byte count, SHA-256). The records are bound per suite; within a suite None selects
 # all its runs. The baseline suite is the 47 starts of the installed increment 1, unchanged.
+# The regular compiler receives exactly the production expression at each tap.
+# Keep separate counts for errors such as nested or unpaired marks.
+READ_REGIONS = {'admission.ml': 129,
+ 'arithmetic.ml': 42,
+ 'arithmetic.mli': 1,
+ 'core.ml': 5,
+ 'core.mli': 1,
+ 'driver.ml': 39,
+ 'json_in.ml': 5,
+ 'json_in.mli': 2,
+ 'program.ml': 210,
+ 'program.mli': 1,
+ 'resolved_graph.ml': 16,
+ 'resolved_graph.mli': 1}
+REGULAR_SOURCES = {'admission.ml': (40029, 'dc357f0c03f6cd2947068915ca74bf4ad82af51fe7c794aa066fea28d372c6ce'),
+ 'arithmetic.ml': (11569, '73b7d3c634190440e9b8bcf6c3d753074996639a4d2682fc6dd8acd68af6fa08'),
+ 'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
+ 'core.ml': (8437, 'bee2489f56c8184d0361e0416bf6fcc1e064bedb8166c9635a2b3ac34565d410'),
+ 'core.mli': (1077, 'cafd117a9a249e4f988e05a1b9f3e786b9fd87349f0e56f145c613378c2e3b47'),
+ 'driver.ml': (14852, '8d167a4988f161ff0b7d13e5219997f3e6b06cdc342f76b27c5ebc82dc97160c'),
+ 'json_in.ml': (5279, '59bd9e82fc0d526ee58759c8f2d65a9bd3efa375b703f24ed98b375a40230ecc'),
+ 'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
+ 'program.ml': (154904, '4735a456296c7a88abea4993c543b3b09200c3a8e92b4970c9b3b15434527a65'),
+ 'program.mli': (1208, 'b20728cc72a75a6c7520a682314a75c5b1841a2dc7625336cd3053b8241d93ac'),
+ 'resolved_graph.ml': (5063, 'b09a87f14fed6e39c4750aa1b50003d336f0945a83fa4e10e53ef7169c8c54ef'),
+ 'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (4357692, "0477efb613ea5a8e4d05cb1be97ef072b6198c9a847dd7123fc104e465a90f20"),
-    "probe": (4383875, "4f24b836e468001f7252c3910035c6086402cc6718ffb43c467fdb9d46f1c6ea"),
+    "regular": (4480332, "7116f771730798ef3a7c1228fae12da9474fb9d301c95da77df207df331fe07e"),
+    "probe": (5009319, "15013d013d9462f7a4a38f89ab44be4b041b1f3083f5e140e5bfab12331bb783"),
 }
 REFERENCE_RECORDS = {
+    "b15": {None: (1486854, '38c64d03225fb3ad6027e72f393108ad9ac9ddbe078287775c1e7514f622dbb6')},
     "b16": {None: (404566, 'bbe24c3be73ce6f48c85e0fc9190185a069433aabd22eeb925141fb68d5853ae')},
     "baseline": {
         None: (188182, "7134001b89cdfa34838427d224f06ea224096e6227d7d3bdb4d22a3c74360b50"),
@@ -305,20 +330,22 @@ REFERENCE_DIAGNOSTICS = {
         0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     )),
     "probe": {
-        None: (355078, "62b6c6bc9b91c35f9a4a20cc97cd904a858fb3f0f075fab8ce2e9e84dad2960f"),
-        "ordinary": (175397, "b4e08a00be5e787297027e1fc9dfbb09f4b76c0a964b87c50095ade67ddcde6e"),
-        "trial-exact": (179681, "990ff7dfa739bc8137fdd29ad325ecc9adda3b122e80b1f89fda1452d3ebc127"),
+        None: (2594338, "f5decc7c14fa801323ff2f9d6df983806880a3a9621466ef0a405959b3e07446"),
+        "ordinary": (1280514, "7005ca2f481b7b4b5c9ef8b6b2f3968858e22cd557d75c8d2b0f828ee303d5ae"),
+        "trial-exact": (1313824, "0af094ae5f364582752c91dc5671a365c2068afdc4e3a3bd077895f6cb892fc1"),
     },
 }
 # The probe image's stderr over a program suite: every read of a stored value and every step that
 # prepares or changes what a run keeps, in order.
 PROGRAM_DIAGNOSTICS = {
-    "b16": (420580, "b61fb5a82fb7088473f4367194934bd1189c266e52ebfb7ff2db9b64b3c0f473"),
-    "b2": (12302, "ca9ff4eaf77361bfd4f2d35667e8ae4a016d4faf88168642ae4051ccc4ba1986"),
-    "b3": (22920, "834f34b66bb3f25c7dda88af7c1d6db29c07d1d91a0424300c9966638c7926a5"),
-    "b4": (109362, "81cb6227bb6896ea10b1b7effbcbd955ead413807cde47877c705a230cadd661"),
-    "b6": (132988, "06ad5f9d73e4f11fa775a7af561851690a5f21257716bdad557db53ea53ef9f5"),
-    "b14": (178274, "0fbc90cef77c42f71d362f144b2e74ebab91bdb3a60a1a5fbafb59d18a5f98e8"),
+    "add-grid": (740796, "99b7babc251b0d1ba1d64e12c9cdf8da6f2b57980e2c5cc27ed9639aea714e69"),
+    "b15": (44740432, "149925d8ece5149712089734f0cc4bb5aff9efe3b1df05e826c189670f544ec0"),
+    "b16": (25407596, "f51cf9c3089537fd13e18ccdb762d7b98b0fb5f413f456dddf4ee0666c63ebd7"),
+    "b2": (3814903, "68104d556cb9b80df19d222814a687c2682760b7f2af0e07261b731a9a532cc7"),
+    "b3": (12037572, "564435fa179d76cc506ec56ba89d2fae46506c30f5d1d2f94d9fa67c889c4718"),
+    "b4": (14429304, "fb9d7a238727f1133f90199e437d76be844aa147e52b118fae4d5c45ed70716f"),
+    "b6": (27700632, "db62c95628384f17edceba3afaee292a6b8f3c9699a6ca6a806d2a696da87573"),
+    "b14": (35212407, "413d48ccbebd2c9fb043b3b9d41dbc9cd50e305ac01a9b9d6b5ed8e57eb26f5b"),
 }
 
 
@@ -449,7 +476,304 @@ class BuildSteps:
         return log
 
 
-def stage_sources(out, probe):
+def program_profile(data, probe, source, name="program.ml"):
+    """Select diagnostic expressions before OCaml captures their free variables."""
+    if len(data) != source["bytes"] or sha256(data) != source["sha256"]:
+        raise ValueError(f"{name} differs from its source lock")
+    read_begin, read_end = b"(* probe only *)", b"(* end probe only *)"
+    parts = data.split(read_begin)
+    if len(parts) != READ_REGIONS[name] + 1 or read_end in parts[0]:
+        raise ValueError(f"{name}: incomplete pre-entry probe regions")
+    regular = [parts[0]]
+    for part in parts[1:]:
+        if part.count(read_end) != 1:
+            raise ValueError(f"{name}: nested or unpaired pre-entry probe region")
+        regular.append(part.split(read_end, 1)[1])
+    if name != "program.ml":
+        return data if probe else b"".join(regular)
+    if not probe:
+        data = b"".join(regular)
+    begin = b"(* B15 probe *)"
+    end = b"(* end probe *)"
+    span = re.compile(re.escape(begin) + rb"(?:(?!" + re.escape(begin) + rb").)*?" + re.escape(end), re.DOTALL)
+    if data.count(begin) != 28 or data.count(end) != 28 or len(span.findall(data)) != 28:
+        raise ValueError("incomplete B15 probe regions in guarded program source")
+    if probe:
+        return data
+
+    def omit(match):
+        # The complete diagnostic expression becomes unit. Preserve source
+        # positions on both LF and CRLF inputs for native location records.
+        return b"()" + re.sub(rb"[^\r\n]", b" ", match[0][2:])
+    return span.sub(omit, data)
+
+
+def program_site_call(data, item):
+    """Stage a source observation without passing the input collection or its iterator to a reporter."""
+    site = item["id"]
+    form = item["form"]
+    views = item["views"]
+    renderers = {"text": "text", "integer": "integer", "natural": "natural",
+                 "boolean": "boolean", "json": "of_json"}
+
+    def value(view, var):
+        if view == "reached":
+            return "None"
+        return f"(Some (Probe_switch.Seen.{renderers[view]} {var}))"
+
+    def wrap(fn):
+        return ("((" + fn + ") (").encode("utf-8")
+
+    if form == "arm":
+        fields = []
+        for key, view, var in item["bindings"]:
+            if not re.fullmatch(r"[a-z][a-zA-Z0-9_']*", var) or not re.fullmatch(r"[a-zA-Z0-9_'-]+", key):
+                raise ValueError("invalid source arm binding")
+            fields.append(f'"{key}",Probe_switch.Seen.{renderers[view]} {var}')
+        return f'(let () = Intake_site.arm {site} [{";".join(fields)}] in ('.encode()
+    if len(views) != (2 if form == "scan_two" else 1):
+        raise ValueError("incorrect source-site view count")
+    x = "_loom_x"
+    witness = value(views[0], x)
+    if form == "read_at":
+        return wrap(f"fun {x} -> Intake_site.value {site} {witness}; {x}")
+
+    operators = {"scan": ("List.map", "List.iter", "List.concat_map", "List.filter_map"),
+                 "scan_predicate": ("List.exists", "List.filter", "List.find_opt", "List.find", "List.for_all"),
+                 "scan_indexed": ("List.iteri", "List.mapi", "List.filteri"),
+                 "scan_fold": ("List.fold_left",), "scan_two": ("List.map2",),
+                 "optional_use": ("Option.map", "Option.iter")}
+    operator = data[item["start"]:item["end"]].decode("ascii")
+    if operator not in operators[form]:
+        raise ValueError("unexpected source-site iterator")
+    if form == "optional_use":
+        empty, found = ("None", "Some (f _loom_x)") if operator == "Option.map" else ("()", "f _loom_x")
+        # The option is inspected once at its semantic elimination.
+        return wrap(f"fun _original f -> function None -> Intake_site.option {site} false None; {empty}"
+                    f" | Some {x} -> Intake_site.option {site} true {witness}; {found}")
+    observe = f"Intake_site.item {site} n {witness}"
+    if form == "scan_indexed":
+        return wrap(f"fun visit f -> visit (fun n {x} -> {observe}; f n {x})")
+    args, apply = x, f"f {x}"
+    if form == "scan_two":
+        args += " _loom_y"
+        apply += " _loom_y"
+        observe = f"Intake_site.pair {site} n {witness} {value(views[1], '_loom_y')}"
+    elif form == "scan_fold":
+        args = "acc " + x
+        apply = f"f acc {x}"
+    # Allocate the position at full traversal application. A partially applied
+    # iterator may be reused for several collections.
+    rest = "acc xs" if form == "scan_fold" else "xs ys" if form == "scan_two" else "xs"
+    return wrap(f"fun visit f {rest} -> let position = ref 0 in visit (fun {args} -> "
+                f"let n = !position in incr position; {observe}; {apply}) {rest}")
+
+
+def instrument_sites(data, table, module):
+    """Wrap bound, nested expression spans without evaluating an operand twice."""
+    if sha256(data) != table["source_sha256"]:
+        raise ValueError("program read sites do not match the source")
+    if module not in ("program", "admission"):
+        raise ValueError("unexpected read-site module")
+    opens, closes = {}, {}
+    entries = table["sites"]
+    if not 0 < len(entries) < 200_000:
+        raise ValueError("empty or capped program read-site list")
+    functions = {"read_at", "scan", "scan_predicate", "scan_indexed", "scan_fold", "scan_two", "optional_use", "arm"}
+    # Sites keep their original IDs when a redundant read disappears.
+    retired = table.get("retired_ids", [])
+    limit = len(entries) + len(retired)
+    if limit >= 200_000 or any(type(n) is not int or not 1 <= n <= limit for n in retired):
+        raise ValueError("invalid retired site ID")
+    skipped = set(retired)
+    if len(skipped) != len(retired):
+        raise ValueError("duplicate retired site ID")
+    active = (i for i in range(1, limit + 1) if i not in skipped)
+    for expected, item in zip(active, entries, strict=True):
+        a, b = item["start"], item["end"]
+        if item["id"] != expected or not 0 <= a < b <= len(data) or item["form"] not in functions:
+            raise ValueError("invalid typed program read site")
+        if module == "program":
+            call = program_site_call(data,item)
+        elif item["form"] == "arm":
+            call = f'(let () = site_arm {expected} in ('.encode()
+        elif item["form"] == "read_at" and item["printer"] in {
+                "Seen_text", "Seen_bool", "Seen_json", "Seen_optional", "Seen_presence"}:
+            call = f'(site_value {expected} {item["printer"]} ('.encode()
+        else:
+            raise ValueError("unexpected admission source-site projection")
+        opens.setdefault(a, []).append((b, call))
+        closes.setdefault(b, []).append(a)
+    chunks, stack, last = [], [], 0
+    for pos in sorted(opens.keys() | closes.keys()):
+        chunks.append(data[last:pos])
+        for start in sorted(closes.get(pos, ()), reverse=True):
+            if not stack or stack.pop() != (start, pos):
+                raise ValueError("crossing program read-site spans")
+            chunks.append(b"))")
+        for end, call in sorted(opens.get(pos, ()), reverse=True):
+            chunks.append(call)
+            stack.append((pos, end))
+        last = pos
+    if stack:
+        raise ValueError("unterminated program read sites")
+    chunks.append(data[last:])
+    return b"".join(chunks)
+
+SITE_TABLES = {'program': (223692, '23376880da390bc8eb662e8524a14ec540adc22e560412f11cdabbe95ef6de64'),
+ 'admission': (30369, '986f3488f50a9439130333ac77440282e31880c80e02961ed4d83f1f27a0983f')}
+PROBE_SOURCES = {'admission.ml': (64405, '9e37079f0f4810eaceb7d058f195f2633aac8c1ba2078616dee083badc6b471d'),
+ 'arithmetic.ml': (14417, 'c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474'),
+ 'core.ml': (10195, '887e1afc4be0d46cf2d456a0d0b897452c415e9120af4dbc485a7fce5793fd51'),
+ 'driver.ml': (26090, 'e500fb663a20e09031c5e232b1615a9b925e592529888349e5eb6e0c72cbad11'),
+ 'program.ml': (313799, 'a1e1a5ea45f51116bbc08700e56f06f26c8de7a2478fcc2b579bd025e6843a70'),
+ 'resolved_graph.ml': (8421, '6063f0fb857a92ec03c29888dcfd03bd8bdb3cc683f80109f46a0d64d9771d7c')}
+
+
+def guard_markers(data):
+    """Yield only reserved comments in OCaml code, skipping lexical literals."""
+    token = re.compile(rb'\(\*|\*\)|"(?:\\.|[^"\\])*"|'
+                       rb"'(?:\\(?:[0-9]{3}|x[0-9a-fA-F]{2}|o[0-7]{3}|.)|[^'\\])'|"
+                       rb'\{(?:%%?[a-zA-Z_][a-zA-Z0-9_.]*[ \t]*)?([a-z_][a-z_0-9]*|)\||"', re.DOTALL)
+    marker = re.compile(rb"\(\* (guard ([A-Za-z_]+) ([$a-zA-Z0-9_.-]+)|compare|with|end guard) \*\)")
+    pos, depth, states = 0, 0, 0
+    while hit := token.search(data, pos):
+        states += 1
+        if states >= 200_000:
+            raise ValueError("capped guard marker scan")
+        pos = hit.end()
+        chunk = hit[0]
+        if chunk == b'"':
+            raise ValueError("unterminated OCaml string")
+        if chunk == b"(*":
+            if depth == 0:
+                mark = marker.match(data, hit.start())
+                if mark is not None:
+                    pos = mark.end()
+                    yield mark
+                    continue
+                if data.startswith(b"(* guard ", hit.start()):
+                    raise ValueError("malformed guard header")
+            depth += 1
+        elif chunk == b"*)":
+            if depth == 0:
+                raise ValueError("orphan OCaml comment close")
+            depth -= 1
+        elif hit[1] is not None:
+            close = b"|" + hit[1] + b"}"
+            end = data.find(close, pos)
+            if end < 0:
+                raise ValueError("unterminated OCaml quoted string")
+            pos = end + len(close)
+    if depth:
+        raise ValueError("unterminated OCaml comment")
+
+
+def guard_profile(data, probe):
+    """Project each marked binary comparison from its single pair of operands."""
+    relations = {b"=": b"Eq", b"<>": b"Ne", b"<": b"Lt", b"<=": b"Le",
+                 b">": b"Gt", b">=": b"Ge"}
+    sorts = {b"Int", b"Byte", b"Text", b"Octets", b"Bool", b"Natural", b"Optional_text", b"Optional_int", b"Optional_bool"}
+    stack, chunks, last = [], [], 0
+    for mark in guard_markers(data):
+        chunks.append(data[last:mark.start()])
+        token = mark[1]
+        if mark[2] is not None:
+            if mark[2] not in sorts:
+                raise ValueError("unknown comparison operand sort")
+            site = mark[3]
+            if site.startswith(b"$"):
+                if not re.fullmatch(rb"\$[a-z][a-zA-Z0-9_']*", site):
+                    raise ValueError("invalid comparison site variable")
+                site = site[1:]
+            else:
+                site = b'"' + site + b'"'
+            stack.append((chunks, site, mark[2], []))
+            chunks = []
+        else:
+            if not stack:
+                raise ValueError("orphan comparison delimiter")
+            outer, site, sort, fields = stack[-1]
+            if token != (b"compare", b"with", b"end guard")[len(fields)]:
+                raise ValueError("misordered comparison delimiters")
+            fields.append(b"".join(chunks).strip())
+            chunks = []
+            if token == b"end guard":
+                left, op, right = fields
+                if not left or not right or op not in relations:
+                    raise ValueError("invalid guarded comparison")
+                if probe:
+                    expr = (b"Probe_switch.Guard.test " + site + b" Probe_switch.Guard." + sort
+                            + b" Probe_switch.Guard." + relations[op] + b" (" + left + b") (" + right + b")")
+                elif sort == b"Natural" and op not in (b"=", b"<>"):
+                    expr = b"Nat.compare (" + left + b") (" + right + b") " + op + b" 0"
+                else:
+                    expr = b"(" + left + b") " + op + b" (" + right + b")"
+                chunks = outer
+                chunks.append(b"(" + expr + b")")
+                stack.pop()
+        last = mark.end()
+    chunks.append(data[last:])
+    if stack:
+        raise ValueError("malformed or unterminated comparison")
+    return b"".join(chunks)
+
+
+def instrument_guard_sites(data, spec):
+    """Enclose compiler-resolved scalar operands with the same comparison marker."""
+    if sha256(data) != spec["source_sha256"]:
+        raise ValueError("guard sites belong to different source bytes")
+    sites = spec["sites"]
+    if len(sites) >= 200_000:
+        raise ValueError("capped guard-site table")
+    opens, closes, operators = {}, {}, {}
+    for row in sites:
+        start, op, stop, end = row["range"]
+        sort, site = row["sort"], row["site"]
+        if (not 0 <= start < op < stop < end <= len(data)
+                or data[op:stop].decode("ascii") != row["operator"]
+                or not re.fullmatch(r"[a-z0-9_.-]+", site)
+                or sort not in {"Int", "Text", "Byte", "Bool", "Optional_text"}
+                or op in operators):
+            raise ValueError("invalid scalar guard-site binding")
+        opens.setdefault(start, []).append((end, sort, site))
+        closes.setdefault(end, []).append(start)
+        operators[op] = stop
+    chunks, stack, last = [], [], 0
+    for pos in sorted(opens.keys() | closes.keys() | operators.keys()):
+        if pos < last:
+            raise ValueError("overlapping scalar guard operators")
+        chunks.append(data[last:pos])
+        for start in sorted(closes.get(pos, []), reverse=True):
+            if not stack or stack.pop() != (start, pos):
+                raise ValueError("crossing scalar guard sites")
+            chunks.append(b"(* end guard *))")
+        for end, sort, site in sorted(opens.get(pos, []), reverse=True):
+            chunks.append(f"((* guard {sort} {site} *)".encode("ascii"))
+            stack.append((pos, end))
+        if pos in operators:
+            stop = operators[pos]
+            chunks.extend((b"(* compare *)", data[pos:stop], b"(* with *)"))
+            last = stop
+        else:
+            last = pos
+    if stack:
+        raise ValueError("unterminated scalar guard site")
+    chunks.append(data[last:])
+    return b"".join(chunks)
+
+
+GUARD_SITES = (17303, '8034d086c3382942eb1ca1358237c7c993c7b383d35cd33a0d503e658f2b3a41')
+
+
+def stage_sources(out, probe, source_locks):
+    guards = {}
+    if probe:
+        table = (HERE / "src/guard-sites.json").read_bytes()
+        if (len(table), sha256(table)) != GUARD_SITES:
+            raise ValueError("scalar guard-site table differs from its binding")
+        guards = json.loads(table)["modules"]
+
     names = sorted([f"{module}.ml" for module in MODULES]
                    + [f"{module}.mli" for module in INTERFACES])
     for name in names:
@@ -458,6 +782,17 @@ def stage_sources(out, probe):
             data = (HERE / "src" / switch).read_bytes()
         else:
             data = (HERE / "src" / name).read_bytes()
+        if name in READ_REGIONS:
+            data = program_profile(data, probe, source_locks[Path(name)], name)
+        if probe and name in ("admission.ml", "program.ml"):
+            module = Path(name).stem
+            table = (HERE / "src" / (module + "-sites.json")).read_bytes()
+            if (len(table), sha256(table)) != SITE_TABLES[module]:
+                raise ValueError(f"{module} read-site inventory differs from its binding")
+            data = instrument_sites(data, json.loads(table), module)
+        if name in guards:
+            data = instrument_guard_sites(data, guards[name])
+        data = guard_profile(data, probe)
         (out / name).write_bytes(data)
     return names
 
@@ -555,10 +890,18 @@ def build(args):
     link_inputs = verify_inputs(root, lock_entries(LINK_INPUT_LOCK, 25))
     profile = "probe" if args.probe else "regular"
     expected_sources = lock_entries(SOURCE_LOCK + SWITCH_LOCKS[profile], 18)
+    program_input = expected_sources[Path("program.ml")]
+    source_locks = expected_sources.copy()
+    if args.probe:
+        for name, bound in PROBE_SOURCES.items():
+            expected_sources[Path(name)] = expected_binding(name, bound)
+    else:
+        for name, bound in REGULAR_SOURCES.items():
+            expected_sources[Path(name)] = expected_binding(name, bound)
     reference_sources = [expected_sources[path] for path in sorted(expected_sources, key=Path.as_posix)]
     out = fresh_output(args.out, root)
     receipt_path = out / "build.json"
-    names = stage_sources(out, args.probe)
+    names = stage_sources(out, args.probe, source_locks)
     source_inputs = [binding(out / name, name) for name in names]
     receipt = {
         "profile": profile,
@@ -566,6 +909,10 @@ def build(args):
         "toolchain_root": str(root),
         "toolchain": list(toolchain.values()),
         "link_inputs": list(link_inputs.values()),
+        "program_input": program_input,
+        "probe_sites": [expected_binding("src/" + module + "-sites.json", bound)
+                        for module, bound in SITE_TABLES.items()] if args.probe else [],
+        "guard_sites": expected_binding("src/guard-sites.json", GUARD_SITES) if args.probe else None,
         "source_inputs": source_inputs,
         "reference_source_inputs": reference_sources,
         "matches_reference_sources": source_inputs == reference_sources,
@@ -698,9 +1045,13 @@ def grid_arguments(inputs):
 def program_arguments(name):
     """Resolved-program starts (PROGRAM-INPUT.md): each start document travels whole, as hex."""
     def arguments(inputs):
-        for start in json.loads(load_fixture(inputs, name)[0]):
+        data, source = load_fixture(inputs, name)
+        if name == "b15-program-starts.json" and source["sha256"] != "8d5eba22e0b4bca2526817e1ec947ad63b754370b78e03c8050d77bb7349f4a4":
+            raise ValueError("B15 fixture differs from its cases-page transcription")
+        for start in json.loads(data):
             document = json.dumps(start, ensure_ascii=False, separators=(",", ":"))
-            yield (start["batch"] + "/" + start["start"], PROGRAM_OBSERVERS, "program", document.encode("utf-8").hex())
+            key = start["fixture_key"] if name == "b15-program-starts.json" else start["batch"] + "/" + start["start"]
+            yield (key, PROGRAM_OBSERVERS, "program", document.encode("utf-8").hex())
     return arguments
 
 
@@ -735,6 +1086,7 @@ SUITES = {
     "b3": (program_arguments("b3-program-starts.json"), 56),
     "b4": (program_arguments("b4-program-starts.json"), 82),
     "b6": (program_arguments("b6-program-starts.json"), 76),
+    "b15": (program_arguments("b15-program-starts.json"), 84),
     "b14": (program_arguments("b14-program-starts.json"), 86),
 }
 
@@ -793,7 +1145,7 @@ def run(args):
         if args.observer is not None:
             raise ValueError("--observer selects within the baseline suite only")
         if profile != "regular" and args.suite not in PROGRAM_DIAGNOSTICS:
-            raise ValueError("probe diagnostics are bound for the baseline and program suites only")
+            raise ValueError("the selected suite has no bound probe diagnostics")
     fixtures = {}
     plan = [
         (name + "/" + observer, [str(exe), name, observer, *arguments])

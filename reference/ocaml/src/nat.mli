@@ -13,6 +13,11 @@ val of_int : int -> t
 (** [of_int n] is n, for a machine int n >= 0 (used for small constants and bit counts only).
     Raises [Invalid_argument] on a negative n. *)
 
+type decimal_error = Empty | Non_digit of int | Leading_zero
+val decode_decimal : string -> (t, decimal_error) result
+(** [Empty] faults at EOF (byte 0), [Leading_zero] at the second digit (byte 1),
+    and [Non_digit i] at byte [i]. The first decisive fault wins. *)
+
 val of_decimal : string -> t option
 (** [of_decimal s] is the natural that [s] spells when [s] is a nonempty string of ASCII decimal digits with no
     leading zero (except "0" itself), and [None] for any other string. *)

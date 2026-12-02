@@ -6,7 +6,6 @@ let error why = invalid_arg ("admission: " ^ why)
 let str x = Str x
 let num i = Num (Nat.of_int i)
 let fields = function Dict f -> f | _ -> error "expected object"
-let array = function Arr xs -> xs | _ -> error "expected array"
 let text = function Str s -> s | _ -> error "expected string"
 let object_ f = Dict (List.sort (fun (a,_) (b,_) -> String.compare a b) f)
 let rec sorted = function
@@ -17,27 +16,125 @@ let find o k = List.assoc_opt k (fields o)
 let get o k = match find o k with Some v -> v | None -> error ("missing " ^ k)
 let string o k = text (get o k)
 let kind k = "kind", Str k
-let index = function
-  | Num n -> (match int_of_string_opt (Nat.to_decimal n) with
-      | Some i -> i | None -> error "position outside local tool range")
-  | _ -> error "expected position"
-let natural x = match Nat.of_decimal x with Some n -> Num n | None -> error "invalid natural literal"
-let value spelling =
+let natural (* probe only *)~source(* end probe only *) x = match Nat.decode_decimal x with
+  | Ok n -> (* probe only *)Probe_switch.admission_step ("decoded-use",object_ ["path",Str source;"site",Str "literal-natural";"value",Num n]);(* end probe only *) Num n
+  | Error _cause ->
+      (* probe only *)let reason,offset = match _cause with Nat.Empty -> "empty",0 | Nat.Leading_zero -> "leading zero",1 | Nat.Non_digit i -> "non-digit",i in
+      Probe_switch.admission_step ("rejecting-operand",object_ ["sink",Str "Admission.natural";"guard",Str "decimal rejected";
+        "operand",Str source;"facts",object_ ["chunk",Str x;"reason",Str reason;"byte",num offset];
+        "phase",Str "admission/resolve";"first_suppressed",Str "continue digit validation or conversion";"context",Str source]);(* end probe only *)
+      error "invalid natural literal"
+let value (* probe only *)~source(* end probe only *) spelling =
   let left = "⟨" and right = "⟩" in
   if String.starts_with ~prefix:left spelling && String.ends_with ~suffix:right spelling then
     let body = String.sub spelling (String.length left)
       (String.length spelling - String.length left - String.length right) in
     let parts = if body = "" then [] else String.split_on_char ',' body in
-    object_ ["tuple", Arr (List.map natural parts)]
-  else natural spelling
+    object_ ["tuple", Arr (List.map (* probe only *)( (* end probe only *)natural (* probe only *)~source)(* end probe only *) parts)]
+  else natural (* probe only *)~source(* end probe only *) spelling
 let write chan json =
   let buf = Buffer.create 256 in
   Json.add_to_buffer buf json;
   Buffer.add_char buf '\n';
   output_string chan (Buffer.contents buf)
-let keyed keys vs = if List.length keys <> List.length vs then error "arity mismatch" else List.combine keys vs
-let require_unique keys =
-  if List.length (List.sort_uniq compare keys) <> List.length keys then error "duplicate resolved identity"
+exception Unavailable_argument of string
+
+(* Structural equality of the finite JSON values used by admission. A
+   failed constructor, key or scalar test stops before the next field.
+   Positional list witnesses cover one spine cell at a time. *)
+let equal_supplied operation left right =
+  let constructor = function
+    | Null -> "null" | Bool _ -> "boolean" | Str _ -> "string"
+    | Num _ -> "number" | Num_ref _ -> "number-reference"
+    | Arr _ -> "array" | Dict _ -> "object" in
+  let empty = function [] -> true | _ :: _ -> false in
+  let rec same left right =
+    ((* guard Text json-constructor *)constructor left (* compare *)=(* with *) constructor right(* end guard *)) &&
+    (match left,right with
+     | Null,Null -> true
+     | Bool a,Bool b -> ((* guard Bool $operation *)a (* compare *)=(* with *) b(* end guard *))
+     | Str a,Str b | Num_ref a,Num_ref b -> ((* guard Text $operation *)a (* compare *)=(* with *) b(* end guard *))
+     | Num a,Num b -> ((* guard Natural $operation *)a (* compare *)=(* with *) b(* end guard *))
+     | Arr a,Arr b -> items same a b
+     | Dict a,Dict b -> items field a b
+     | _ -> assert false)
+  and field (key,value) (expected_key,expected_value) =
+    ((* guard Text json-field-key *)key (* compare *)=(* with *) expected_key(* end guard *)) &&
+    same value expected_value
+  and items : 'a. ('a -> 'a -> bool) -> 'a list -> 'a list -> bool =
+    fun compare left right ->
+      ((* guard Bool json-list-end *)empty left (* compare *)=(* with *) empty right(* end guard *)) &&
+      (match left,right with
+       | [],[] -> true
+       | x :: xs,y :: ys -> compare x y && items compare xs ys
+       | _ -> assert false)
+  in same left right
+
+type supplied = { path : string; json : Json.t }
+
+(* probe only *)
+type _ observed_sort =
+  | Seen_bool : bool observed_sort
+  | Seen_text : string observed_sort
+  | Seen_json : Json.t observed_sort
+  | Seen_optional : Json.t option observed_sort
+  | Seen_presence : 'a option observed_sort
+(* end probe only *)
+
+let segment key =
+  let key = if String.contains key '~' then String.concat "~0" (String.split_on_char '~' key) else key in
+  if String.contains key '/' then String.concat "~1" (String.split_on_char '/' key) else key
+
+let field_path input key = input.path ^ "/" ^ segment key
+let item_path input i = input.path ^ "/" ^ string_of_int i
+let field_item input key json = { path = field_path input key; json }
+let item input i json = { path = item_path input i; json }
+let supplied_error path why = error ((if path = "" then "document" else path) ^ ": " ^ why)
+(* probe only *)
+let fault sink guard operand facts phase suppressed context =
+  Probe_switch.admission_step ("rejecting-operand",object_ ["sink",Str sink;"guard",Str guard;
+    "operand",operand;"facts",object_ facts;"phase",Str phase;"first_suppressed",Str suppressed;
+    "context",Str context])
+(* end probe only *)
+(* probe only *)
+let use_value site path witness =
+  Probe_switch.admission_step ("decoded-use",object_ ["site",Str site;"path",Str path;"value",Probe_switch.Seen.wire witness])
+(* end probe only *)
+let decoded (* probe only *)~site(* end probe only *) input =
+  let value = input.json in
+  (* probe only *)use_value site input.path (Probe_switch.Seen.of_json value);(* end probe only *)
+  value
+let at_error input = supplied_error input.path
+let entries input = match (decoded (* probe only *)~site:"entries"(* end probe only *) input) with Dict f -> f | _ -> at_error input "expected object"
+let sequence input = match (decoded (* probe only *)~site:"sequence"(* end probe only *) input) with Arr xs -> xs | _ -> at_error input "expected array"
+let as_text input = match (decoded (* probe only *)~site:"text"(* end probe only *) input) with Str s -> s | _ -> at_error input "expected string"
+let as_index input = match (decoded (* probe only *)~site:"index"(* end probe only *) input) with
+  | Num n -> (match int_of_string_opt (Nat.to_decimal n) with
+      | Some i -> i | None -> at_error input "position outside local tool range")
+  | _ -> at_error input "expected position"
+let as_value input = let spelling = as_text input in match value (* probe only *)~source:input.path(* end probe only *) spelling with
+  | v -> v
+  | exception Invalid_argument _ -> at_error input "invalid natural literal"
+let parts input size =
+  let xs = sequence input in
+  let count = List.length xs in
+  if ((* guard Int array-arity *)count (* compare *)<>(* with *) size(* end guard *)) then begin
+    let boundary = min count size in
+    let path = item_path input boundary in
+    (* probe only *)fault "Admission.parts" "count <> size" (Str input.path)
+      ["count",num count;"expected",num size;"boundary",num boundary]
+      "admission/shape" "construct situated array elements" path;(* end probe only *)
+    supplied_error path "wrong array length"
+  end;
+  List.mapi (item input) xs
+let pair_inputs at (* probe only *)left_input right_input(* end probe only *) left right =
+  let right_count = List.length right in
+  let left_count = List.length left in
+  let match_arity = ((* guard Int paired-arity *)left_count (* compare *)=(* with *) right_count(* end guard *)) in
+  if not match_arity then
+    supplied_error (item_path at (min left_count right_count)) "arity mismatch";
+  List.combine left right
+let unexpected_tag input why = supplied_error (item_path input 0) why
 let site k occurrence more = object_ (kind k :: ("occurrence", Str occurrence) :: more)
 let variable id = object_ [kind "variable"; "binder", Str id]
 let literal v sort = object_ [kind "literal"; "sort",sort; "value",v]
@@ -47,154 +144,357 @@ let context base bindings = object_ ["base",base; "bindings",object_ bindings]
 (* Within one context, free variables retain their resolved identity. When
    a substituted term contains a binder, compare its locals by depth and
    position, irrespective of their labels or the occurrence used to print it. *)
-let same_node left right =
+let same_node (* probe only *)?source(* end probe only *) left right =
+  (* probe only *)
+  let path_field path field = path ^ "/" ^ segment field in
+  let path_item path i = path ^ "/" ^ string_of_int i in
+  let trace path value = match source with
+    | None -> ()
+    | Some (_,read) -> match value with
+        | Some value -> read path "present" (Probe_switch.Seen.of_json value)
+        | None -> read path "absent" Probe_switch.Seen.absent in
+  (* end probe only *)
+  let compare_counts operation value expected =
+    ((* guard Int $operation *)value (* compare *)=(* with *) expected(* end guard *)) in
+  let right_field (* probe only *)path(* end probe only *) obj field =
+    let result = find obj field in
+    (* probe only *)trace (path_field path field) result;(* end probe only *)
+    result in
   let rec bound_position id depth = function
     | [] -> None
     | names::outer ->
         let rec find_position pos = function
           | [] -> bound_position id (depth+1) outer
-          | n::rest -> if n = id then Some (depth,pos) else find_position (pos+1) rest
+          | n::rest ->
+              if equal_supplied "bound-position-match" n id then Some (depth,pos)
+              else find_position (pos+1) rest
         in find_position 0 names
   in
-  let rec equivalent lscope rscope a b =
+  let rec equivalent (* probe only *)path(* end probe only *) lscope rscope a b =
     match a,b with
     | Dict left, Dict right ->
-        (match find a "kind", find b "kind" with
+        (match find a "kind", right_field (* probe only *)path(* end probe only *) b "kind" with
          | Some (Str "abstraction"), Some (Str "abstraction") ->
-             (match find a "parameters", find b "parameters", find a "body", find b "body" with
+             (match find a "parameters", right_field (* probe only *)path(* end probe only *) b "parameters",
+                    find a "body", right_field (* probe only *)path(* end probe only *) b "body" with
               | Some (Arr ls), Some (Arr rs), Some lbody, Some rbody ->
-                  List.length left = 3 && List.length right = 3 && List.length ls = List.length rs &&
-                  List.for_all (function Str _ -> true | _ -> false) rs &&
-                  List.length (List.sort_uniq compare rs) = List.length rs &&
-                  equivalent (ls::lscope) (rs::rscope) lbody rbody
+                  let rec strings (* probe only *)i(* end probe only *) = function
+                    | [] -> true
+                    | p::ps ->
+                        (* probe only *)trace (path_item (path_field path "parameters") i) (Some p);(* end probe only *)
+                        (match p with Str _ -> strings (* probe only *)(i+1)(* end probe only *) ps | _ -> false) in
+                  compare_counts "abstraction-expected-object-arity" (List.length left) 3 &&
+                  compare_counts "abstraction-compared-object-counts" (List.length right) 3 &&
+                  compare_counts "abstraction-parameter-counts" (List.length rs) (List.length ls) &&
+                  strings (* probe only *)0(* end probe only *) rs &&
+                  (compare_counts "bound-name-counts"
+                      (List.length (List.sort_uniq compare rs)) (List.length rs)) &&
+                  equivalent (* probe only *)(path_field path "body")(* end probe only *)
+                    (ls::lscope) (rs::rscope) lbody rbody
               | _ -> false)
          | Some (Str "variable"), Some (Str "variable") ->
-             (match find a "binder",find b "binder" with
+             (match find a "binder",right_field (* probe only *)path(* end probe only *) b "binder" with
               | Some (Str _ as l), Some (Str _ as r) ->
-                  List.length left = 2 && List.length right = 2 &&
-                  (match bound_position l 0 lscope, bound_position r 0 rscope with
-                   | None,None -> l = r | Some i,Some j -> i = j | _ -> false)
+                  compare_counts "variable-expected-object-arity" (List.length left) 2 &&
+                  compare_counts "variable-compared-object-counts" (List.length right) 2 &&
+                  (match bound_position l 0 lscope,
+                         bound_position r 0 rscope with
+                   | None,None -> equal_supplied "free-binder" l r
+                   | Some (ld,lp),Some (rd,rp) -> ((* guard Int binder-depth *)ld (* compare *)=(* with *) rd(* end guard *)) && ((* guard Int binder-position *)lp (* compare *)=(* with *) rp(* end guard *))
+                   | _ -> false)
               | _ -> false)
-         | _ -> List.length left = List.length right &&
-                List.for_all2 (fun (k,v) (other,w) -> k = other && equivalent lscope rscope v w) left right)
-    | Arr ls, Arr rs -> List.length ls = List.length rs && List.for_all2 (equivalent lscope rscope) ls rs
-    | _ -> a = b
-  in left = right || equivalent [] [] left right
+         | _ -> compare_counts "object-counts" (List.length right) (List.length left) &&
+                List.for_all2 (fun (k,v) (other,w) ->
+                  (* probe only *)trace (path_field path other) (Some w);(* end probe only *)
+                  k = other && equivalent (* probe only *)(path_field path other)(* end probe only *) lscope rscope v w) left right)
+    | Arr ls, Arr rs ->
+        let rec pairwise (* probe only *)i(* end probe only *) ls rs = match ls,rs with
+          | [],[] -> true
+          | v::ls,w::rs ->
+              (* probe only *)trace (path_item path i) (Some w);(* end probe only *)
+              equivalent (* probe only *)(path_item path i)(* end probe only *) lscope rscope v w &&
+              pairwise (* probe only *)(i+1)(* end probe only *) ls rs
+          | _ -> false in
+        compare_counts "array-counts" (List.length rs) (List.length ls) &&
+        pairwise (* probe only *)0(* end probe only *) ls rs
+    | _ -> equal_supplied "node-scalar" a b
+  in equal_supplied "same-node" left right || equivalent (* probe only *)(match source with Some (path,_) -> path | None -> "")(* end probe only *) [] [] left right
 
 type item =
   | Placement
   | Literal of Json.t * Json.t (* value, target *)
-  | Member of Json.t * Json.t (* checked sort, target *)
-type entry = { visit:int list; item:item; loc:Json.t; ctx:Json.t; generated:(string * Json.t) list }
+  | Member of Json.t * Json.t * Json.t (* checked sort, target, statement *)
+type entry = { ordinal:Nat.t; visit:int list; item:item; loc:Json.t; ctx:Json.t; generated:(string * Json.t) list }
 type checked = {term:Json.t; sort:Json.t option}
-let evaluate ~key ~observer bytes =
-  let doc = sorted (Json_in.parse bytes) in
-  let start = string doc "start" and track = string doc "track" and variant = string doc "variant" in
-  let paper = match track with "paper" -> true | "direct" -> false | _ -> error "track" in
-  if observer <> "record" && observer <> "report" then error "observer";
-  if string doc "family" <> "B16" || key <> String.concat "/" [string doc "edition";"B16";start;variant;track]
-  then error "purchase key";
-  let common = get doc "common" in
-  if string common "mode" <> "admission-only" || string common "build" <> "B0" ||
-     string common "theory" <> "T1" || get common "slice" <> num 1 ||
-     string common "schedule" <> "admission-only-no-interruption" then error "admission domain";
-  let build = string common "build" and theory = get common "theory" in
-  let prog = get doc "program" and program_id = get doc "program_id" in
-  let root = string prog "root" and nodes = get prog "nodes" in
-  let sorts = get doc "sorts" and signatures = get doc "signatures" in
-  let tests = get doc "membership_tests"  in
-  let mapping = match string doc "tuple_mapping" with "supplied" -> true | "absent" -> false | _ -> error "tuple mapping" in
+let evaluate ~route:_route ~key ~observer bytes =
+  (* probe only *)
+  let early = ref false in
+  let start_probe () =
+    if not !early then begin
+      Probe_switch.admission_enter (key,observer);
+      early := true;
+      match _route with
+      | None -> ()
+      | Some (argc,selector) ->
+          Probe_switch.admission_step ("admission-supplied-read",
+            object_ ["path",Str "argv[3]";"result",Str "present";"value",Str selector;"argc",num argc])
+    end in
+  let site_value : type a. int -> a observed_sort -> a -> a = fun site sort value ->
+    let open Probe_switch.Seen in
+    let witness = match sort with
+      | Seen_bool -> boolean value | Seen_text -> text value
+      | Seen_json -> of_json value
+      | Seen_presence -> boolean (Option.is_some value)
+      | Seen_optional -> (match value with Some v -> of_json v | None -> absent) in
+    Probe_switch.admission_step ("admission-source-site",object_ ["site",num site;"result",wire witness]);
+    value in
+  let site_arm site =
+    Probe_switch.admission_step ("admission-source-arm",object_ ["site",num site]) in
+  let _ = site_value, site_arm in
+  start_probe ();
+  let report_field table key outcome witness =
+    Option.iter (fun name -> Probe_switch.admission_step ("pre-entry-read",
+      object_ ["table",Str name;"field",Str key;"result",Str outcome;
+               "value",Probe_switch.Seen.wire witness])) table in
+  let observe path result witness =
+    start_probe ();
+    Probe_switch.admission_step ("admission-supplied-read",
+      object_ ["path",Str path;"result",Str result;"value",Probe_switch.Seen.wire witness]) in
+(* end probe only *)
+  let doc = { path = ""; json = sorted (Json_in.parse (* probe only *)~observe:(fun path value -> observe path "decoded" (Probe_switch.Seen.of_json value)) (* end probe only *)bytes) } in
+  let lookup (* probe only *)?table(* end probe only *) input k =
+    let path = field_path input k in
+    match List.assoc_opt k (entries input) with
+    | Some json ->
+        (* probe only *)let witness = Probe_switch.Seen.of_json json in
+        observe path "present" witness; report_field table k "present" witness;(* end probe only *)
+        Some {path;json}
+    | None ->
+        (* probe only *)observe path "absent" Probe_switch.Seen.absent;
+        report_field table k "absent" Probe_switch.Seen.absent;(* end probe only *)
+        None in
+  let required (* probe only *)?table(* end probe only *) input k = match lookup (* probe only *)?table(* end probe only *) input k with
+    | Some value -> value | None -> supplied_error (field_path input k) "missing field" in
+  let read = required and section = required and optional = lookup in
+  let contents input k = (decoded (* probe only *)~site:"contents"(* end probe only *) (read input k)) in
+  let name (* probe only *)?table(* end probe only *) input k = as_text (read (* probe only *)?table(* end probe only *) input k) in
+  let inspect input =
+    let value = input.json in
+    (* probe only *)let witness = Probe_switch.Seen.of_json value in
+    observe input.path "present" witness;
+    use_value "inspect" input.path witness;(* end probe only *)
+    value in
+  let slot_text input = ignore (inspect input); as_text input in
+  let slot_value input = ignore (inspect input); as_value input in
+  let tag input = match sequence input with
+    | head::_ -> slot_text (item input 0 head)
+    | [] -> supplied_error (* probe only *)((fun _seen -> fault "Admission.tag" "empty sequence" (Str input.path) (["count",num 0;"head_exists",Bool false]) "admission/shape" "decode slot 0 as tag" _seen; _seen) ((* end probe only *)(item_path input 0)(* probe only *)))(* end probe only *) "missing array tag" in
+  let is_profile input = match (decoded (* probe only *)~site:"profile"(* end probe only *) input) with
+    | Arr (head::_) -> inspect (item input 0 head) = Str "profile"
+    | Arr [] ->
+        (* probe only *)observe (item_path input 0) "absent" Probe_switch.Seen.absent;(* end probe only *)
+        false
+    | _ -> false in
+  let matches input operation expected = equal_supplied operation (inspect input) expected in
+  let equivalent input expected =
+    same_node (* probe only *)~source:(input.path,observe)(* end probe only *) expected (inspect input) in
+  let elements input = List.mapi (item input) (sequence input) in
+  let unique_bindings outer bindings =
+    let seen = Hashtbl.create 16 in
+    List.iter (fun (id,_) -> Hashtbl.add seen id id) outer;
+    let fresh = List.map (fun (source,(id,sort)) ->
+      if ((* guard Optional_text resolved-identity-duplicate *)Hashtbl.find_opt seen id (* compare *)=(* with *) Some id(* end guard *)) then
+        at_error source "duplicate resolved identity";
+      Hashtbl.add seen id id;
+      id,sort) bindings in
+    outer @ fresh in
+  let expect_text (* probe only *)?table(* end probe only *) input k expected =
+    if name (* probe only *)?table(* end probe only *) input k <> expected then supplied_error (field_path input k) ("expected " ^ expected) in
+  let start = name (* probe only *)~table:"document"(* end probe only *) doc "start"
+  and track = name (* probe only *)~table:"document"(* end probe only *) doc "track"
+  and variant = name (* probe only *)~table:"document"(* end probe only *) doc "variant" in
+  let paper = match track with "paper" -> true | "direct" -> false | _ -> supplied_error "/track" "expected paper or direct" in
+  if observer <> "record" && observer <> "report" then supplied_error "argv[2]" "expected record or report";
+  expect_text (* probe only *)~table:"document"(* end probe only *) doc "family" "B16";
+  let edition = name (* probe only *)~table:"document"(* end probe only *) doc "edition" in
+  if key <> String.concat "/" [edition;"B16";start;variant;track] then
+    supplied_error "argv[1]" "purchase key disagrees with /edition, /start, /variant or /track";
+  let common = section (* probe only *)~table:"document"(* end probe only *) doc "common" in
+  let domain = name (* probe only *)~table:"context"(* end probe only *) in
+  expect_text (* probe only *)~table:"context"(* end probe only *) common "mode" "admission-only";
+  expect_text (* probe only *)~table:"context"(* end probe only *) common "build" "B0";
+  expect_text (* probe only *)~table:"context"(* end probe only *) common "theory" "T1";
+  let slice = read (* probe only *)~table:"context"(* end probe only *) common "slice" in
+  if (decoded (* probe only *)~site:"slice"(* end probe only *) slice) <> num 1 then at_error slice "expected slice 1";
+  expect_text (* probe only *)~table:"context"(* end probe only *) common "schedule" "admission-only-no-interruption";
+  let build = domain common "build" and theory = (decoded (* probe only *)~site:"theory"(* end probe only *) ((read (* probe only *)~table:"context"(* end probe only *) common "theory"))) in
+  let prog = section (* probe only *)~table:"document"(* end probe only *) doc "program"
+  and program_id = (decoded (* probe only *)~site:"program-id"(* end probe only *) ((read (* probe only *)~table:"document"(* end probe only *) doc "program_id"))) in
+  let root = name (* probe only *)~table:"program"(* end probe only *) prog "root"
+  and nodes = section (* probe only *)~table:"program"(* end probe only *) prog "nodes" in
+  let root_ref = field_item prog "root" (Str root) in
+  let sorts = section (* probe only *)~table:"document"(* end probe only *) doc "sorts"
+  and signatures = section (* probe only *)~table:"document"(* end probe only *) doc "signatures" in
+  let tests = section (* probe only *)~table:"document"(* end probe only *) doc "membership_tests" in
+  let mapping = match name (* probe only *)~table:"document"(* end probe only *) doc "tuple_mapping" with
+    | "supplied" -> true | "absent" -> false | _ -> supplied_error "/tuple_mapping" "expected supplied or absent" in
   if start = "G30" &&
      ((variant = "mapping-present" && not mapping) || (variant = "mapping-absent" && mapping))
-  then error "G30 variant contradicts tuple_mapping";
-  let decl def = object_ ["theory",theory;"position",get def "position"] in
-  require_unique (List.map (fun (_,d) -> index (get d "position")) (fields sorts @ fields signatures));
-  let sort_id sort = List.find (fun (_,d) -> decl d = get sort "declaration") (fields sorts) |> fst in
-  if Probe_switch.enabled then Probe_switch.admission_start (key,observer);
-  let rec resolve earlier = function
-    | Str id | Arr [Str "sort"; Str id] -> family id []
-    | Arr [Str "apply"; Str id; Arr args] -> family id (List.map (expression earlier) args)
-    | _ -> error "unsupported resolved sort"
-  and family id indices =
-    let d = get sorts id in
-    if index (get d "indices") <> List.length indices then error "sort arity";
+  then supplied_error "/tuple_mapping" "G30 variant contradicts tuple_mapping";
+  let position = read (* probe only *)~table:"declaration"(* end probe only *) in
+  let decl def = object_ ["theory",theory;"position",(decoded (* probe only *)~site:"declaration-position"(* end probe only *) (position def "position"))] in
+  let definitions input = List.map (fun (id,d) -> id,field_item input id d) (entries input) in
+  let seen = Hashtbl.create 16 in
+  List.iter (fun (_,d) ->
+    let pos = position d "position" in
+    let n = as_index pos in
+    if ((* guard Optional_int declaration-position-duplicate *)Hashtbl.find_opt seen n (* compare *)=(* with *) Some n(* end guard *)) then
+      at_error pos "duplicate resolved identity";
+    Hashtbl.add seen n n) (definitions sorts @ definitions signatures);
+  let sort_id sort = List.find (fun (_,d) ->
+    let declaration = get sort "declaration" in
+    (* probe only *)report_field (Some "sort") "declaration" "present" (Probe_switch.Seen.of_json declaration);(* end probe only *)
+    let pos = position d "position" in
+    equal_supplied "sort-declaration-match" (object_ ["theory",theory;"position",(decoded (* probe only *)~site:"sort-position"(* end probe only *) pos)]) declaration)
+    (definitions sorts) |> fst in
+  (* On exhaustion the residual index and original request give the reached
+     count without a second walk of the prefix. *)
+  let rec earlier_at remaining = function
+    | [] -> Error remaining
+    | head :: tail -> if ((* guard Int earlier-position *)remaining (* compare *)=(* with *) 0(* end guard *)) then Ok head
+        else earlier_at (remaining - 1) tail in
+  let rec resolve earlier input = match inspect input with
+    | Str id -> family (* probe only *)(input.path,None)(* end probe only *) id []
+    | _ ->
+        match tag input with
+        | "sort" -> (match parts input 2 with
+            | [_;id] -> family (* probe only *)(id.path,None)(* end probe only *) (slot_text id) [] | _ -> assert false)
+        | "apply" -> (match parts input 3 with
+            | [_;id;args] -> family (* probe only *)(id.path,Some args.path)(* end probe only *) (slot_text id) (List.map (expression earlier) (elements args))
+            | _ -> assert false)
+        | _ -> unexpected_tag input "unsupported resolved sort"
+  and family (* probe only *)(_sort_path,_args_path)(* end probe only *) id indices =
+    let d = read (* probe only *)~table:"sorts"(* end probe only *) sorts id in
+    let arity = read d "indices" in
+    let count = List.length indices in
+    let declared = as_index arity in
+    if not ((* guard Int sort-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.family" "declared indices <> supplied count" (Str _seen.path) (["declared",num declared;"count",num count;"sort_path",Str _sort_path;"arguments",(match _args_path with None -> Null | Some p -> Str p)]) "admission/resolve" "read declaration position" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "sort arity";
     object_ ["declaration",decl d;"indices",Arr indices]
-  and expression earlier = function
-    | Arr [Str "arg"; n] -> (match List.nth_opt earlier (index n) with
-        | Some (Some t) -> t | Some None -> raise Not_found | None -> error "forward parameter reference")
-    | Arr [Str "lit"; Str v; sort] -> literal (value v) (resolve earlier sort)
-    | Arr [Str "app"; Str id; Arr args] ->
-        if index (get (get (get doc "index_symbols") id) "arity") <> List.length args then error "index arity";
-        object_ [kind "index-application";"symbol",object_ ["theory",theory;"index_symbol",Str id];
-          "arguments",Arr (List.map (expression earlier) args)]
-    | _ -> error "unsupported index term"
+  and expression earlier input =
+    ignore (inspect input);
+    match tag input with
+    | "arg" -> (match parts input 2 with
+        | [_;n] -> (let requested = as_index n in match earlier_at requested earlier with
+            | Ok slot ->
+                if ((* guard Bool earlier-argument-available *)Option.is_some slot (* compare *)=(* with *) true(* end guard *)) then Option.get slot
+                else raise (Unavailable_argument n.path)
+            | Error _remaining ->
+                let path = n.path in
+                (* probe only *)fault "resolve.argument" "earlier argument lookup outside list" (Str path)
+                  ["position",num requested;"earlier_count",num (requested - _remaining);"exists",Bool false]
+                  "admission/resolve" "read earlier argument value" path;(* end probe only *)
+                supplied_error path "forward parameter reference")
+        | _ -> assert false)
+    | "lit" -> (match parts input 3 with
+        | [_;v;sort] -> literal (slot_value v) (resolve earlier sort)
+        | _ -> assert false)
+    | "app" -> (match parts input 3 with
+        | [_;symbol;args] ->
+            (* probe only *)let arg_path = args.path in(* end probe only *)
+            let id = slot_text symbol and args = elements args in
+            let arity = read (section (section doc "index_symbols") id) "arity" in
+            let count = List.length args in
+            let declared = as_index arity in
+            if not ((* guard Int index-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.expression" "declared arity <> argument count" (Str _seen.path) (["declared",num declared;"count",num count;"arguments",Str arg_path;"symbol",Str id]) "admission/resolve" "evaluate index argument expressions" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "index arity";
+            object_ [kind "index-application";"symbol",object_ ["theory",theory;"index_symbol",Str id];
+              "arguments",Arr (List.map (expression earlier) args)]
+        | _ -> assert false)
+    | _ -> unexpected_tag input "unsupported index term"
   in
   (* An unformable earlier argument can leave a dependent target unknown.
      Keep walking other positions: they may still generate situated rows. *)
-  let target earlier expr = try Some (resolve earlier expr) with Not_found -> None in
+  let target earlier expr = try Some (resolve earlier expr) with Unavailable_argument _ -> None in
   let inventory = ref [] and ordinal = ref 0 and profiles = ref [] in
   let emit visit scope loc item body =
     let ctx = Probe_switch.scope_context scope in
     incr ordinal;
-    let generated = ["ordinal",num !ordinal;"context",ctx;"site",loc] @ body in
-    inventory := {visit;item;ctx;loc;generated} :: !inventory;
+    let number = Nat.of_int !ordinal in
+    let generated = ["context",ctx;"site",loc] @ body in
+    inventory := {ordinal=number;visit;item;ctx;loc;generated} :: !inventory;
     if Probe_switch.enabled then Probe_switch.admission_step ("inventory-append",
-      object_ (("visit",Arr (List.rev_map num visit)) :: generated))
+      object_ [ "ordinal",Num number ])
   in
   let generate_member visit ctx loc term checked target =
     match checked,target with
     | Some actual, Some expected ->
-        emit visit ctx loc (Member(actual,expected))
-          ["statement",member term expected;"checked_sort",actual]
+        let statement = member term expected in
+        emit visit ctx loc (Member(actual,expected,statement))
+          ["statement",statement;"checked_sort",actual]
     | _ -> ()
   in
   let visits = ref 0 in
-  let rec walk path visit scope id =
+  let rec walk path visit scope reference =
+    let id = slot_text reference in
     let ctx = Probe_switch.scope_context scope in
     incr visits;
-    if !visits > 200_000 || List.length path > 128 then error "CAPPED occurrence walk";
-    if List.mem id path then error "cyclic occurrence";
+    if !visits > 200_000 ||
+       (let depth = List.length path in
+        ((* guard Int occurrence-depth *)depth (* compare *)>(* with *) 128(* end guard *)))
+    then at_error reference "CAPPED occurrence walk";
+    if List.mem id path then at_error reference "cyclic occurrence";
     let path = id :: path in
-    match get nodes id with
-    | Arr [Str "var"; Str binder] ->
-        let sort = get (get ctx "bindings") binder in
+    let node = read (* probe only *)~table:"nodes"(* end probe only *) nodes id in
+    match tag node with
+    | "var" -> (match parts node 2 with [_;parameter] ->
+        let binder = slot_text parameter in
+        let bindings = get ctx "bindings" in
+        let binding = find bindings binder in
+        let sort = match binding with
+          | Some sort -> sort | None -> at_error (* probe only *)((fun _seen -> fault "walk.var" "binder absent from current bindings" (Str _seen.path) (["key",Str binder;"bindings",bindings;"exists",Bool false]) "admission/walk" "use resolved sort" _seen.path; _seen) ((* end probe only *)parameter(* probe only *)))(* end probe only *) "unresolved binder" in
         if Probe_switch.enabled then Probe_switch.scoped_step (scope,fun origins ->
           "binder-read",object_ ["site",Str id;"binder",Str binder;"context",ctx;"sort",sort;"origin",get origins binder]);
-        Some {term=variable binder;sort=Some sort}
-    | Arr [Str "lit"; Str v; expr] ->
-        let sort = resolve [] expr and v = value v in
+        Some {term=variable binder;sort=Some sort} | _ -> assert false)
+    | "lit" -> (match parts node 3 with [_;value;expr] ->
+        let sort = resolve [] expr and v = slot_value value in
         let term = literal v sort in
         emit visit scope (site "literal" id []) (Literal(v,sort))
           ["statement",term];
-        Some {term;sort=Some sort}
-    | Arr [Str "bind";_;_] ->
+        Some {term;sort=Some sort} | _ -> assert false)
+    | "bind" ->
+        ignore (parts node 3);
         emit visit scope (site "binder" id []) Placement ["placement",Str "binder-outside-permitted-place"];
         None
-    | Arr [Str "app"; Str f; Arr ids] ->
-        let signature = get signatures f in
-        let arguments = keyed (array (get signature "parameters")) ids in
+    | "app" -> (match parts node 3 with [_;symbol;ids] ->
+        let signature = read (* probe only *)~table:"signatures"(* end probe only *) signatures (slot_text symbol) in
+        let parameters = section signature "parameters" in
+        let arguments = pair_inputs ids (* probe only *)parameters ids(* end probe only *) (elements parameters) (elements ids) in
         let rec children earlier terms position = function
           | [] ->
               if List.for_all Option.is_some terms then
                 Some {term=object_ [kind "application";"symbol",decl signature;
                       "arguments",Arr (List.rev_map Option.get terms)];
-                      sort=target earlier (get signature "result")}
+                      sort=target earlier (read signature "result")}
               else None
           | (param,child)::rest ->
-              let child_id = text child and expr = get param "sort" in
-              let term = match expr,get nodes child_id with
-                | Arr [Str "profile"; Arr parameters; result], Arr [Str "bind"; Arr locals; Str body] ->
-                    if List.mem child_id path then error "cyclic binder occurrence";
-                    let bound = List.map (fun (name,par) ->
-                      child_id ^ "." ^ text name, resolve earlier (get par "sort")) (keyed locals parameters) in
-                    let bindings = fields (get ctx "bindings") @ bound in
-                    require_unique (List.map fst bindings);
+              let child_id = slot_text child and expr = read param "sort" in
+              let child_node = read (* probe only *)~table:"nodes"(* end probe only *) nodes child_id in
+              let term = if is_profile expr then
+                (match parts expr 3 with [_;parameters;result] ->
+                    if tag child_node <> "bind" then unexpected_tag child_node "expected bound argument";
+                    let locals,body = match parts child_node 3 with
+                      | [_;locals;body] -> locals,body | _ -> assert false in
+                    let body_id = slot_text body in
+                    if List.mem child_id path then at_error child "cyclic binder occurrence";
+                    let bound = List.map (fun (local,par) ->
+                       local,(child_id ^ "." ^ slot_text local, resolve earlier (read par "sort")))
+                       (pair_inputs locals (* probe only *)locals parameters(* end probe only *) (elements locals) (elements parameters)) in
+                    let bindings = unique_bindings (fields (get ctx "bindings")) bound in
                     let view = context (get ctx "base") bindings in
                     let inner = if Probe_switch.enabled then Probe_switch.child_scope (view,scope,fun origins ->
-                      let locals = List.mapi (fun i (wire,_) ->
-                        wire,object_ [kind "profile";"site",child;"position",num (i+1)]) bound in
+                       let locals = List.mapi (fun i (_,(wire,_)) ->
+                         wire,object_ [kind "profile";"site",child.json;"position",num (i+1)]) bound in
                       object_ (fields origins @ locals)) else Probe_switch.plain_scope view in
-                    let profile = object_ ["multiplicity",Str "unspecified";"site",child;
+                    let profile = object_ ["multiplicity",Str "unspecified";"site",(decoded (* probe only *)~site:"profile-site"(* end probe only *) child);
                                             "subject",Str "bound-parameter-profile"] in
                     profiles := profile :: !profiles;
                     if Probe_switch.enabled then Probe_switch.scoped_step (inner,fun origins ->
@@ -202,77 +502,100 @@ let evaluate ~key ~observer bytes =
                     (match walk (child_id::path) (0::position::visit) inner body with
                      | None -> None
                      | Some b ->
-                         generate_member (0::position::visit) inner (site "bound-body" body ["binder_site",child])
+                         generate_member (0::position::visit) inner (site "bound-body" body_id ["binder_site",(decoded (* probe only *)~site:"bound-body-site"(* end probe only *) child)])
                            b.term b.sort (target earlier result);
-                         Some (object_ [kind "abstraction";"parameters",Arr (List.map (fun (id,_) -> Str id) bound);
-                                        "body",b.term]))
-                | Arr (Str "profile"::_), _ -> error "expected bound argument"
-                | _ -> match walk path (position::visit) scope child_id with
+                         Some (object_ [kind "abstraction";"parameters",Arr (List.map (fun (_,(id,_)) -> Str id) bound);
+                                         "body",b.term])) | _ -> assert false)
+                else match walk path (position::visit) scope child with
                     | None -> None
                     | Some c ->
-                        generate_member (position::visit) scope (site "argument" id ["position",num position;"argument_site",child])
+                        generate_member (position::visit) scope (site "argument" id ["position",num position;"argument_site",(decoded (* probe only *)~site:"argument-site"(* end probe only *) child)])
                           c.term c.sort (target earlier expr);
                         Some c.term
               in children (earlier @ [term]) (term::terms) (position+1) rest
-        in children [] [] 1 arguments
-    | _ -> error "unsupported occurrence"
+        in children [] [] 1 arguments | _ -> assert false)
+    | _ -> unexpected_tag node "unsupported occurrence"
   in
   let enter scope =
     if Probe_switch.enabled then Probe_switch.scoped_step (scope,fun origins ->
       "context-enter",object_ ["context",Probe_switch.scope_context scope;"origins",origins])
   in
-  (match string prog "form" with
+  let form = read prog "form" in
+  (match as_text form with
    | "term" ->
-       let bindings = List.map (fun b -> "ctx." ^ string b "binder", resolve [] (get b "sort"))
-           (array (get doc "context")) in
-       require_unique (List.map fst bindings);
-       let base = get prog "context" in
-       let view = context base bindings in
+       let bindings = List.map (fun b ->
+         let binder = read b "binder" in
+         binder,("ctx." ^ as_text binder, resolve [] (read b "sort")))
+           (elements (section doc "context")) in
+       let base = contents prog "context" in
+       let view = context base (unique_bindings [] bindings) in
        let scope = if Probe_switch.enabled then Probe_switch.initial_scope (view,fun () ->
-         object_ (List.map (fun b -> let id = get b "binder" in
-           "ctx." ^ text id,object_ [kind "context-entry";"base",base;"binder",id])
-           (array (get doc "context")))) else Probe_switch.plain_scope view in
+         object_ (List.map (fun (binder,(id,_)) ->
+           id,object_ [kind "context-entry";"base",base;"binder",binder.json]) bindings))
+         else Probe_switch.plain_scope view in
        enter scope;
-       ignore (walk [] [] scope root)
+       ignore (walk [] [] scope root_ref)
    | "rule" ->
-       let rule = get prog "rule" in
-       let signature = get signatures (string rule "symbol") in
+       let rule = section prog "rule" in
+       let signature = read (* probe only *)~table:"signatures"(* end probe only *) signatures (name rule "symbol") in
+       let pattern_input = section rule "patterns" in
+       let patterns = elements pattern_input in
        let bindings, terms = List.fold_left (fun (bindings,terms) (p,par) ->
-         let id = text p in
-         (match get nodes id with Arr [Str "pvar"; Str _] -> () | _ -> error "pattern form");
-         (id,resolve terms (get par "sort"))::bindings, terms @ [Some (variable id)])
-         ([],[]) (keyed (array (get rule "patterns")) (array (get signature "parameters"))) in
-       require_unique (List.map fst bindings);
-       let view = context (object_ ["rule_of",decl signature]) bindings in
+         let id = slot_text p in
+         let pattern = read (* probe only *)~table:"nodes"(* end probe only *) nodes id in
+         let actual = tag pattern in
+          if ((* guard Text walk-pattern-tag *)actual (* compare *)<>(* with *) "pvar"(* end guard *)) then begin
+            (* probe only *)fault "walk.pattern" "tag <> pvar" (Str (item_path pattern 0)) ["value",Str actual;"expected",Str "pvar"] "admission/walk" "unpack pattern" (item_path pattern 0);(* end probe only *)
+            unexpected_tag pattern "pattern form"
+          end;
+         (match parts pattern 2 with [_;display] -> ignore (as_text display) | _ -> assert false);
+         (p,(id,resolve terms (read par "sort")))::bindings, terms @ [Some (variable id)])
+          ([],[]) (let parameters = section signature "parameters" in
+                   pair_inputs pattern_input (* probe only *)pattern_input parameters(* end probe only *) patterns (elements parameters)) in
+       let bindings = List.rev bindings in
+       let context_bindings = unique_bindings [] bindings in
+       let declaration = decl signature in
+       let view = context (object_ ["rule_of",declaration]) context_bindings in
        let ctx = if Probe_switch.enabled then Probe_switch.initial_scope (view,fun () ->
-         object_ (List.mapi (fun i pattern -> text pattern,
-           object_ [kind "pattern";"definition",decl signature;"site",pattern;"position",num (i+1)])
-           (array (get rule "patterns")))) else Probe_switch.plain_scope view in
+         object_ (List.mapi (fun i (pattern,(id,_)) -> id,
+           object_ [kind "pattern";"definition",declaration;"site",pattern.json;"position",num (i+1)])
+           bindings)) else Probe_switch.plain_scope view in
        enter ctx;
-       (match walk [] [] ctx root with None -> () | Some c ->
-          generate_member [] ctx (site "rule-result" root []) c.term c.sort (target terms (get signature "result")))
-   | _ -> error "subject form");
+       (match walk [] [] ctx root_ref with None -> () | Some c ->
+          generate_member [] ctx (site "rule-result" root []) c.term c.sort (target terms (read signature "result")))
+   | _ -> at_error form "subject form");
   let inventory = List.rev !inventory in
   let base_fields = ["batch",Str "B16";"start",Str start;"observer",Str observer;
     "variant",Str variant;"track",Str track] in
   let output k fields = write stdout (object_ (kind k :: base_fields @ fields)) in
   let private_row transition row = output "private-admission" (("transition",Str transition)::row) in
-  List.iter (fun entry -> private_row "generate" entry.generated) inventory;
-  let records = List.map (function Arr [Str id;r] -> id,r | _ -> error "store entry")
-      (array (get doc "store")) in
-  require_unique (List.map fst records);
+  List.iter (fun entry -> private_row "generate" (("ordinal",Num entry.ordinal)::entry.generated)) inventory;
+  let store = section doc "store" in
+  let records = List.map (fun entry ->
+    ignore (inspect entry);
+    match parts entry 2 with
+    | [id;r] -> id,(slot_text id,r)
+    | _ -> assert false) (elements store) in
+  let records = unique_bindings [] records in
   let owned r =
-    let origin = get r "origin" in
-    get r "build" = get origin "made_by" &&
-      (string origin "made_by" = build || List.mem (Str build) (array (get origin "replayed_by")))
+    let origin = section r "origin" in
+    let recorded_build = read r "build" and made_by = read origin "made_by" in
+    equal_supplied "record-build-match" ((decoded (* probe only *)~site:"record-build"(* end probe only *) recorded_build)) ((decoded (* probe only *)~site:"origin-build"(* end probe only *) made_by)) &&
+      (((* guard Text current-build-match *)as_text made_by (* compare *)=(* with *) build(* end guard *)) ||
+        List.exists (fun item -> matches item "replayed-by-match" (Str build))
+          (elements (section origin "replayed_by")))
   in
-  let manifest_premises = get doc "manifest_qualifications" in
-  let qualified id = match find manifest_premises id with
-    | Some (Str "supplied-premise") -> true
-    | None | Some (Str "unavailable") -> false | _ -> error "manifest qualification" in
+  let manifest_premises = section doc "manifest_qualifications" in
+  let qualified id = match optional manifest_premises id with
+    | None -> false
+    | Some value ->
+        let spelling = as_text value in
+        if ((* guard Text manifest-qualified *)spelling (* compare *)=(* with *) "supplied-premise"(* end guard *)) then true
+        else if ((* guard Text manifest-unavailable *)spelling (* compare *)=(* with *) "unavailable"(* end guard *)) then false
+        else at_error (* probe only *)((fun _seen -> fault "qualified" "unsupported qualification" (Str _seen.path) (["value",Str spelling]) "admission/evidence" "use qualification for evidence" _seen.path; _seen) ((* end probe only *)value(* probe only *)))(* end probe only *) "manifest qualification" in
   let evidence id r role counted extra =
     let qualification = if qualified id then "supplied-premise" else "unavailable" in
-    object_ (fields r @
+    object_ (entries r @
       ["id",Str id;"manifest",Str ("M(" ^ id ^ ")");"manifest_qualification",Str qualification;
        "role",Str role;"counted",Bool counted] @ extra)
   in
@@ -282,17 +605,18 @@ let evaluate ~key ~observer bytes =
      usable only when the other scoped locator components select one visit. *)
   let visit_route e loc =
     let open Probe_switch in
-    match find loc "visit" with
+    match optional loc "visit" with
     | Some path ->
-        if path = Arr (List.rev_map num e.visit) then Selected else (if enabled then Visit else Miss)
+        if matches path "explicit-visit-match" (Arr (List.rev_map num e.visit))
+        then Selected else (if enabled then Visit else Miss)
     | None ->
-        let context = find loc "context" in
+        let context = optional loc "context" in
         let rec first_competitor = function
           | [] -> Selected
           | other::rest ->
               if other.loc = e.loc && other.visit <> e.visit &&
-                 (match context with None -> true | Some ctx -> same_node other.ctx ctx)
-              then (if enabled then Ambiguous_visit (List.assoc "ordinal" other.generated) else Miss)
+                 (match context with None -> true | Some ctx -> equivalent ctx other.ctx)
+              then (if enabled then Ambiguous_visit ((Num other.ordinal)) else Miss)
               else first_competitor rest
         in first_competitor inventory
   in
@@ -300,24 +624,24 @@ let evaluate ~key ~observer bytes =
     List.filter_map (fun (id,r) ->
       let open Probe_switch in
       let route =
-        if string r "kind" <> "same-run" then (if enabled then Evidence_kind else Miss)
-        else if string r "method" <> "same" then (if enabled then Method else Miss)
-        else let loc = get r "locator" in
-          if string loc "kind" <> "member" then (if enabled then Locator_kind else Miss)
-          else if get loc "program" <> program_id then (if enabled then Program_id else Miss)
-          else if get loc "site" <> e.loc then (if enabled then Site else Miss)
-          else if not (same_node e.ctx (get loc "context")) then (if enabled then Context else Miss)
+        if name r "kind" <> "same-run" then (if enabled then Evidence_kind else Miss)
+        else if name r "method" <> "same" then (if enabled then Method else Miss)
+        else let loc = section r "locator" in
+          if name loc "kind" <> "member" then (if enabled then Locator_kind else Miss)
+          else if not (matches (read loc "program") "program-match" program_id) then (if enabled then Program_id else Miss)
+          else if not (matches (read loc "site") "site-match" e.loc) then (if enabled then Site else Miss)
+          else if not (equivalent (read loc "context") e.ctx) then (if enabled then Context else Miss)
           else let visit = visit_route e loc in
           if visit <> Selected then visit
-          else if not (same_node checked (get loc "checked_sort")) then (if enabled then Checked_sort else Miss)
-          else if not (same_node target (get loc "sort")) then (if enabled then Target_sort else Miss)
-          else if not (same_node (List.assoc "statement" e.generated) (get loc "statement"))
+          else if not (equivalent (read loc "checked_sort") checked) then (if enabled then Checked_sort else Miss)
+          else if not (equivalent (read loc "sort") target) then (if enabled then Target_sort else Miss)
+          else if not (equivalent (read loc "statement") (List.assoc "statement" e.generated))
           then (if enabled then Statement else Miss)
           else Selected
       in
-      if enabled then admission_candidate (id,e.generated,e.visit,route);
+      if enabled then admission_candidate (id,e.ordinal,route);
       if route <> Selected then None else
-        let counted = owned r && qualified id && string (get r "end") "kind" = "affirmative" in
+        let counted = owned r && qualified id && name (section r "end") "kind" = "affirmative" in
         let row = if counted then evidence id r "membership-same" true ["reading",Str "yes"]
           else evidence id r "nonqualifying-run" false [] in
         if Probe_switch.enabled then Probe_switch.admission_step ("evidence-inspected",
@@ -325,29 +649,32 @@ let evaluate ~key ~observer bytes =
         Some row) records
   in
   let read_literal e v sort account =
-    let account_kind = string account "kind" in
+    let account_kind = name account "kind" in
     let inspect (id,r) =
       let open Probe_switch in
-      let check = string r "kind" = "check-run" in
+      let check = name r "kind" = "check-run" in
       let route =
-        if check && find account "check" = None ||
-           not check && (string r "kind" <> "finite-comparison" || find account "values" = None)
+        if check && optional account "check" = None ||
+           not check && (name r "kind" <> "finite-comparison" || optional account "values" = None)
         then (if enabled then Evidence_kind else Miss)
-        else if check && find account "check" <> Some (get r "method") then (if enabled then Method else Miss)
-        else let loc = get r "locator" in
-          if string loc "kind" <> "literal" then (if enabled then Locator_kind else Miss)
-          else if get loc "program" <> program_id then (if enabled then Program_id else Miss)
-          else if get loc "site" <> get e.loc "occurrence" then (if enabled then Site else Miss)
-          else let located_sort = match get loc "sort" with
-            | Dict _ as resolved -> resolved | expr -> resolve [] expr in
-            if not (same_node sort located_sort) then (if enabled then Target_sort else Miss)
-            else if not (Option.fold ~none:true ~some:(same_node v) (find loc "value"))
+        else if check && not (matches (read r "method") "account-check-match" (contents account "check"))
+        then (if enabled then Method else Miss)
+        else let loc = section r "locator" in
+          if name loc "kind" <> "literal" then (if enabled then Locator_kind else Miss)
+          else if not (matches (read loc "program") "program-match" program_id) then (if enabled then Program_id else Miss)
+          else if not (matches (read loc "site") "site-match" (get e.loc "occurrence")) then (if enabled then Site else Miss)
+          else let source = read loc "sort" in
+            let equal = match (decoded (* probe only *)~site:"locator-sort-variant"(* end probe only *) source) with
+              | Dict _ -> same_node (* probe only *)~source:(source.path,observe)(* end probe only *) sort (decoded (* probe only *)~site:"locator-sort"(* end probe only *) source)
+              | _ -> same_node sort (resolve [] source) in
+            if not (equal) then (if enabled then Target_sort else Miss)
+            else if not (Option.fold ~none:true ~some:(fun input -> equivalent input v) (optional loc "value"))
             then (if enabled then Value else Miss)
-            else if not (Option.fold ~none:true ~some:(same_node e.ctx) (find loc "context"))
+            else if not (Option.fold ~none:true ~some:(fun input -> equivalent input e.ctx) (optional loc "context"))
             then (if enabled then Context else Miss)
             else visit_route e loc
       in
-      if enabled then admission_candidate (id,e.generated,e.visit,route);
+      if enabled then admission_candidate (id,e.ordinal,route);
       if route <> Selected then None else
         let owned_run = owned r and admissible = qualified id in
         let row = if check && account_kind = "finite-and-check" then
@@ -355,17 +682,20 @@ let evaluate ~key ~observer bytes =
               "owned_or_replayed",Bool owned_run]
           else if not (admissible && owned_run) then evidence id r "nonqualifying-run" false []
           else
-            let ending = get r "end" in
-            let reading,missing = match check,string ending "kind" with
+            let ending = section r "end" in
+            let end_kind = read ending "kind" in
+            let ending_spelling = as_text end_kind in
+            let reading,missing = match check,ending_spelling with
               | true,"accepted" -> "yes",None | true,"rejected" -> "no",None
               | true,"allowance-stop" ->
-                  let axis = string ending "axis" in
-                  if axis <> "work" && axis <> "construction" then error "allowance axis";
+                  let axis = name ending "axis" in
+                  if axis <> "work" && axis <> "construction" then supplied_error (field_path ending "axis") "allowance axis";
                   "unknown",Some (object_ ["reason",Str "cutoff";"axis",Str axis])
               | false,"completed" ->
-                  (if List.mem v (array (get account "values")) then "yes" else "no"),None
+                  (if List.exists (fun item -> matches item "finite-value-match" v)
+                        (elements (section account "values")) then "yes" else "no"),None
               | false,"unfinished" -> "unknown",Some (reason "comparison unfinished")
-              | _ -> error "invalid end for account" in
+              | _ -> at_error (* probe only *)((fun _seen -> fault "read_literal.end" "unsupported check/end combination" (Str _seen.path) (["end_kind",Str ending_spelling;"check",Bool check;"account_kind",Str account_kind;"record_kind_path",Str (field_path r "kind")]) "admission/evidence" "construct literal evidence" _seen.path; _seen) ((* end probe only *)end_kind(* probe only *)))(* end probe only *) "invalid end for account" in
             evidence id r "literal-membership" true (("reading",Str reading)::
               (match missing with Some x -> ["missing",x] | None -> [])) in
         if Probe_switch.enabled then Probe_switch.admission_step ("evidence-inspected",
@@ -387,10 +717,11 @@ let evaluate ~key ~observer bytes =
   let decide e = match e.item with
     | Placement -> ["condition",Str "binder-outside-permitted-place";"disposition",Str "refused";"evidence",Arr []]
     | Literal (v,sort) ->
-        let account = get (get sorts (sort_id sort)) "account" in
+        let account = section (read (* probe only *)~table:"sorts"(* end probe only *) sorts (sort_id sort)) "account" in
+        let account_kind = read account "kind" in
         let form condition = ["mark",Str "excluded by form";"condition",Str condition;
           "disposition",Str "refused";"evidence",Arr []] in
-        (match string account "kind" with
+        (let account_spelling = as_text account_kind in match account_spelling with
          | "none" -> form "no account: admits no literal"
          | "data" -> form "data sort: never a literal"
          | "check" | "finite" | "finite-and-check" ->
@@ -402,8 +733,8 @@ let evaluate ~key ~observer bytes =
                   let reading,missing,ev = read_literal e v sort account in
                   read_fields reading missing ev @ (if reading = "yes" then ["disposition",Str "continue"]
                     else ["disposition",Str "refused";"condition",Str ("literal reads " ^ reading)]))
-         | _ -> error "unknown literal account")
-    | Member (checked,target) ->
+         | _ -> at_error (* probe only *)((fun _seen -> fault "project.account" "unsupported literal account kind" (Str _seen.path) (["value",Str account_spelling]) "admission/project" "construct projected literal fields" _seen.path; _seen) ((* end probe only *)account_kind(* probe only *)))(* end probe only *) "unknown literal account")
+    | Member (checked,target,statement) ->
         let equal = same_node checked target in
         let evidence = if not equal then [] else if paper then
           [object_ ["role",Str "identity-premise";"context",e.ctx;"sort",target]]
@@ -412,38 +743,49 @@ let evaluate ~key ~observer bytes =
         then read_fields "yes" [] evidence @ ["disposition",Str "continue"] else
         let missing = if equal then "no qualified same receipt" else "node identity alone" in
         let at_argument = string e.loc "kind" = "argument" in
-        let test = find tests (sort_id target) in
-        if Probe_switch.enabled then Probe_switch.admission_step ("test-lookup",
-          (object_ ["site",e.loc;"context",e.ctx;"statement",List.assoc "statement" e.generated;
-                    "applicable",(match test with None -> Null | Some t -> get t "test")]));
+        let test = optional tests (sort_id target) in
+        (* probe only *)let report_test_lookup applicable =
+          Probe_switch.admission_step ("test-lookup",
+            object_ ["site",e.loc;"context",e.ctx;"statement",statement;
+                     "applicable",applicable]) in(* end probe only *)
         let detail = match at_argument,test with
           | true,Some spec ->
-              if string spec "contract" <> "hypothetical" then error "unsupported test contract";
-              let guard = object_ ["site",e.loc;"context",e.ctx;"statement",List.assoc "statement" e.generated;
-                "test",get spec "test";"contract",Str "hypothetical-test-contract";
+              let actual = name spec "contract" in
+          if ((* guard Text project-contract *)actual (* compare *)<>(* with *) "hypothetical"(* end guard *)) then begin
+            (* probe only *)fault "project.contract" "contract <> hypothetical" (Str (field_path spec "contract")) ["value",Str actual;"expected",Str "hypothetical"] "admission/project" "read test for selected guard" (field_path spec "contract");(* end probe only *)
+            supplied_error (field_path spec "contract") "unsupported test contract"
+          end;
+              let selected_test = contents spec "test" in
+              (* probe only *)report_test_lookup selected_test;(* end probe only *)
+              let guard = object_ ["site",e.loc;"context",e.ctx;"statement",statement;
+                "test",selected_test;"contract",Str "hypothetical-test-contract";
                 "charge_rule",Str "actual test work on the existing meter after arguments and before the operation"] in
               ["disposition",Str "guard-selected";"test_considered",guard]
           | _ ->
-              let assumed = at_argument && (match find prog "assumption" with None -> false | Some a ->
-                get a "call" = get e.loc "occurrence" && get a "position" = get e.loc "position") in
+              let assumed = at_argument && (match optional prog "assumption" with None -> false | Some a ->
+                matches (read a "call") "assumption-call-match" (get e.loc "occurrence") &&
+                matches (read a "position") "assumption-position-match" (get e.loc "position")) in
               let condition = if not at_argument then "unknown result membership has no guard site"
                 else if assumed then "assumption by name is refused in slice 1"
                 else "unknown membership with no specified test" in
+              let applicable = Option.map (fun spec -> contents spec "test") test in
+              (* probe only *)report_test_lookup (Option.value applicable ~default:Null);(* end probe only *)
               ["disposition",Str "refused";"condition",Str condition;
-               "applicable_test",(match test with None -> Str "no specified test" | Some t -> get t "test")]
+                "applicable_test",(match applicable with None -> Str "no specified test" | Some test_value -> test_value)]
         in read_fields "unknown" [reason missing] evidence @ detail
   in
   let stop = ref None and guards = ref [] in
-  let settle e =
+  let settle ({ ordinal; _ } as e) =
+    let generated = ("ordinal",Num ordinal)::e.generated in
     let disposition = match !stop with
       | Some _ ->
-          if Probe_switch.enabled then Probe_switch.admission_step ("unvisited", (List.assoc "ordinal" e.generated));
+          if Probe_switch.enabled then Probe_switch.admission_step ("unvisited", (Num ordinal));
           ["mark",Str "unvisited after stop"]
       | None ->
           let disposition = decide e in
-          private_row "disposition" (e.generated @ disposition);
+          private_row "disposition" (generated @ disposition);
           if Probe_switch.enabled then Probe_switch.admission_step ("disposition",
-            (object_ (("ordinal",List.assoc "ordinal" e.generated)::disposition)));
+            (object_ (("ordinal",(Num ordinal))::disposition)));
           (match List.assoc "disposition" disposition with
            | Str "refused" | Str "awaiting" as d ->
                let first = object_ (("site",e.loc)::List.filter
@@ -457,10 +799,10 @@ let evaluate ~key ~observer bytes =
            | Str "continue" -> () | _ -> error "disposition");
           disposition
     in
-    match e.item with Placement -> None | _ -> Some (object_ (e.generated @ disposition))
+    match e.item with Placement -> None | _ -> Some (object_ (generated @ disposition))
   in
   let settled = List.filter_map settle inventory and subject = object_ ["program",program_id;
-    "root",Str root;"form",get prog "form"] in
+    "root",Str root;"form",(decoded (* probe only *)~site:"readout-form"(* end probe only *) form)] in
   let guards = List.rev !guards in
   let decision,status,more = match !stop,guards with
     | Some (d,first),_ -> d,"considered-not-put-in",["first_stop",first]
@@ -478,7 +820,7 @@ let evaluate ~key ~observer bytes =
     Probe_switch.admission_finish ()
   end
 
-let main ~key ~observer bytes =
-  try evaluate ~key ~observer bytes with
+let main ?route ~key ~observer bytes =
+  try evaluate ~route ~key ~observer bytes with
   | Invalid_argument msg | Json_in.Malformed msg -> prerr_endline msg; exit 2
-  | Not_found -> prerr_endline "admission: unresolved parameter or declaration"; exit 2
+  | Unavailable_argument path -> prerr_endline ("admission: " ^ path ^ ": unresolved parameter or declaration"); exit 2

@@ -9,7 +9,14 @@ let integer x = number (Nat.of_int x)
 let pair (w, c) = Json.Arr [number w; number c]
 let double n = Nat.add n n
 
-let work_price a b m =
+(* probe only *)(* Installed only for a positional purchase whose first event is arithmetic. *)
+let first_quote : (string -> Json.t -> unit) option ref = ref None
+let on_first_quote report = first_quote := Some report
+let quote_read check encode value =
+  Option.iter (fun report -> report check (encode value)) !first_quote;
+  value
+
+(* end probe only *)let work_price a b m =
   let inputs = Nat.add (Nat.of_int a) (Nat.of_int b) in
   let p = Nat.bits (double (Nat.add inputs (Nat.of_int 2))) in
   let r = Nat.add (Nat.of_int m) Nat.one in
@@ -73,20 +80,22 @@ let stage_sum view hold m c =
   Core.of_bits result
 
 let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =
-  Core.phase "quote";
-  let a = Core.width left and b = Core.width right in
-  let operands = Json.Arr [Json.Str (Core.id left); Json.Str (Core.id right)] in
+  (* probe only *)Core.phase "quote";(* end probe only *)
+  let a = (* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *) and b = (* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *) in
+  let operands = Json.Arr [Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *)); Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))] in
   let m = max a b in
-  let price = work_price a b m in
-  let (w, c) as grant = Core.settled account in
+  let price = (* probe only *)(quote_read "work-invoice" number ((* end probe only *)work_price a b m(* probe only *)))(* end probe only *) in
+  let (w, c) as grant = (* probe only *)(quote_read "grant" pair ((* end probe only *)Core.settled account(* probe only *)))(* end probe only *) in
   let witness final_hold phase extra =
     Json.Dict (["row", Json.Str "Add"; "operands", operands;
                 "widths", Json.Arr [integer a; integer b];
                 "work_invoice", number price; "reached", Json.Str phase;
                 "final_hold", pair final_hold] @ extra)
   in
-  if Nat.compare w price < 0 then begin
-    Core.phase "work-refusal";
+  let work_short = ((* guard Natural add-first-work *)w (* compare *)<(* with *) price(* end guard *)) in
+  (* probe only *)first_quote := None;(* end probe only *)
+  if work_short then begin
+    (* probe only *)Core.phase "work-refusal";(* end probe only *)
     let evidence, supplement =
       work_refusal ~definition ~descriptor ~site operands a b m grant price
     in
@@ -95,23 +104,23 @@ let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
   end else begin
     let hold = Core.hold_work view price in
     let work_hold = Core.outstanding account in
-    Core.phase "size";
+    (* probe only *)Core.phase "size";(* end probe only *)
     let width = sum_width view hold m in
     let measured = Nat.of_int width in
     let evidence = ["work_hold", pair work_hold; "measured_c", number measured;
                     "requested", pair (price, measured)] in
     if Nat.compare c measured < 0 then begin
-      Core.phase "construction-refusal";
+      (* probe only *)Core.phase "construction-refusal";(* end probe only *)
       let supplement = ["construction_deficit", number (Nat.sub_trunc measured c)] in
       let released = Core.outstanding account in
-      Core.phase "cleanup";
+      (* probe only *)Core.phase "cleanup";(* end probe only *)
       Core.stop view;
       Error "construction",
       witness (Core.outstanding account) "ConstructionRefusalAfterSize"
         (evidence @ ["released", pair released] @ supplement), supplement
     end else begin
       Core.reserve view hold measured;
-      Core.phase "stage";
+      (* probe only *)Core.phase "stage";(* end probe only *)
       let staged = stage_sum view hold m width in
       let live = Core.outstanding account in
       let staged_evidence =
@@ -122,14 +131,14 @@ let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
         let free = Core.available account in
         let supplement = ["phase", Json.Str "StagedBeforeCommit";
                           "outstanding", pair live; "prior_committed", pair prior] in
-        Core.phase "cleanup";
+        (* probe only *)Core.phase "cleanup";(* end probe only *)
         Core.stop view;
         Error "fixture-interrupt",
         witness (Core.outstanding account) "StagedBeforeCommit"
           (staged_evidence @ ["free_at_interrupt", pair free; "released", pair live;
                               "staging", Json.Str "discarded"] @ supplement), supplement
       end else begin
-        Core.phase "commit";
+        (* probe only *)Core.phase "commit";(* end probe only *)
         let detail = witness (Nat.zero, Nat.zero) "Committed" staged_evidence in
         let result = Ok staged, detail, [] in
         Core.commit view hold site (fun () -> staged, prepare staged detail);
@@ -214,11 +223,11 @@ let stage_difference view hold a b width =
 
 let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =
   if interrupt then invalid_arg "Sub has no scheduled interruption";
-  Core.phase "quote";
-  let a = Core.width left and b = Core.width right in
-  let operands = Json.Arr [Json.Str (Core.id left); Json.Str (Core.id right)] in
-  let price = sub_work_price a b (max a b) in
-  let (w, c) as grant = Core.settled account in
+  (* probe only *)Core.phase "quote";(* end probe only *)
+  let a = (* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *) and b = (* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *) in
+  let operands = Json.Arr [Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *)); Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))] in
+  let price = (* probe only *)(quote_read "work-invoice" number ((* end probe only *)sub_work_price a b (max a b)(* probe only *)))(* end probe only *) in
+  let (w, c) as grant = (* probe only *)(quote_read "grant" pair ((* end probe only *)Core.settled account(* probe only *)))(* end probe only *) in
   let pre = ["pre", pair grant] in
   let witness final_hold phase extra =
     Json.Dict (["row", Json.Str "Sub"; "operands", operands;
@@ -226,8 +235,10 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
                 "work_invoice", number price; "reached", Json.Str phase;
                 "final_hold", pair final_hold] @ extra)
   in
-  if Nat.compare w price < 0 then begin
-    Core.phase "work-refusal";
+  let work_short = ((* guard Natural sub-first-work *)w (* compare *)<(* with *) price(* end guard *)) in
+  (* probe only *)first_quote := None;(* end probe only *)
+  if work_short then begin
+    (* probe only *)Core.phase "work-refusal";(* end probe only *)
     let supplement = pre @
       sub_work_refusal ~definition ~descriptor ~site operands a b grant price in
     Core.stop view;
@@ -235,7 +246,7 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
   end else begin
     let hold = Core.hold_work view price in
     let work_hold = Core.outstanding account in
-    Core.phase "size";
+    (* probe only *)Core.phase "size";(* end probe only *)
     let width = difference_width view hold a b in
     let measured = Nat.of_int width in
     let evidence =
@@ -244,7 +255,7 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
        "free_during_size", pair (Core.available account)]
     in
     if Nat.compare c measured < 0 then begin
-      Core.phase "construction-refusal";
+      (* probe only *)Core.phase "construction-refusal";(* end probe only *)
       let supplement =
         pre @ ["phase", Json.Str "ConstructionCheck"; "primary", Json.Str "construction";
                "requested_work", number price; "requested_construction", number measured;
@@ -252,7 +263,7 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
                "construction_deficit", number (Nat.sub_trunc measured c)]
       in
       let released = Core.outstanding account in
-      Core.phase "cleanup";
+      (* probe only *)Core.phase "cleanup";(* end probe only *)
       Core.stop view;
       Error "construction",
       witness (Core.outstanding account) "ConstructionCheck"
@@ -260,10 +271,10 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
       supplement
     end else begin
       Core.reserve view hold measured;
-      Core.phase "stage";
+      (* probe only *)Core.phase "stage";(* end probe only *)
       let staged = stage_difference view hold a b width in
       let live = Core.outstanding account in
-      Core.phase "commit";
+      (* probe only *)Core.phase "commit";(* end probe only *)
       let detail = witness (Nat.zero, Nat.zero) "Commit" (pre @ evidence @
         ["staged", Json.Str (Core.id staged); "full_hold", pair live]) in
       let result = Ok staged, detail, pre in

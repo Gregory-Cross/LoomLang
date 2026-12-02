@@ -7,7 +7,7 @@ external admission_step : string * Json.t -> unit = "%ignore"
 external admission_finish : unit -> unit = "%ignore"
 
 type candidate = Selected | Miss | Evidence_kind | Method | Locator_kind | Program_id | Site | Context | Visit | Checked_sort | Target_sort | Statement | Value | Ambiguous_visit of Json.t
-external admission_candidate : string * (string * Json.t) list * int list * candidate -> unit = "%ignore"
+external admission_candidate : string * Nat.t * candidate -> unit = "%ignore"
 
 (* A regular scope is the semantic context itself. Field projection discards
    the probe builder and its captured values before native code generation. *)

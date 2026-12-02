@@ -18,7 +18,7 @@ val main : key:string -> observer:string -> string -> out_channel -> unit
     multiple established pre-entry faults gives a tool diagnostic on stderr
     and exit code 2, with no record. *)
 
-val on_read : (Json.t -> unit) -> unit
+(* probe only *)val on_read : (Json.t -> unit) -> unit
 (** [on_read f] makes every later read of a stored value - its header, a slot,
     its argument contribution or a natural's payload - call [f] with the read's
     phase, kind and reference, in the order the evaluator reads. It changes no
@@ -43,4 +43,4 @@ val on_step : (Json.t -> unit) -> unit
     A tool error ends the process at its diagnostic. A probe image has by
     then written the lines of the steps already taken, so its stderr holds
     those lines, then the diagnostic as its last line, and no closing count;
-    the regular image's stderr holds the diagnostic alone. *)
+    the regular image's stderr holds the diagnostic alone. *)(* end probe only *)

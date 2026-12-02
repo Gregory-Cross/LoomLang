@@ -85,18 +85,12 @@ let emit out record =
    write reports before it inserts. These lines are a diagnostic of this
    text, not an encoding of values.
 
-   The regular image installs no hook, and then nothing is prepared for these
-   lines: step reporting uses [if probing ()] or the probe build switch, so no member, no
-   list and no function value is made, and the table that gives a token's
-   tag back (it serves the lines' keys alone) does not exist. Nor is anything
-   formatted on the way to a step site: what a caller passes for a line alone
-   is a constant or a name the document already holds, and a text such as a
-   site's joined name is made under the test. What a step site costs the
-   regular image is that one test. The hook must therefore be installed
-   before the document is decoded. *)
+   Staging removes hook state, registration, tests and diagnostic-only
+   arguments from the regular profile. The probe installs its hook before
+   decoding the document so each reached preparation can be observed. *)
 (* The probe carries one pending marker on the installed hook. Its next
    Admission value-write consumes it before the callback receives the line. *)
-type step_sink = { report : Json.t -> unit; mutable tag_inserted : bool }
+(* probe only *)type step_sink = { report : Json.t -> unit; mutable tag_inserted : bool }
 let step_hook : step_sink option ref = ref None
 let on_step report = step_hook := Some { report; tag_inserted = false }
 let probing () = match !step_hook with None -> false | Some _ -> true
@@ -112,7 +106,7 @@ let step kind members =
       end else members in
     sink.report (obj (("step", str kind) :: members))
 
-(* ---- the start document ------------------------------------------------ *)
+(* end probe only *)(* ---- the start document ------------------------------------------------ *)
 
 (* One choice of this program: a built-in or a declaration. *)
 type choice = { c_token : int; c_name : string; c_count : Nat.t }
@@ -159,20 +153,20 @@ type binder =
    own name serves the step line alone, and is joined only for that line. *)
 module Branch_map : sig
   type t
-  val prepare : definition:string -> occurrence:string -> (Nat.t * string) list -> t
+  val prepare : (* probe only *)definition:string -> occurrence:string -> (* end probe only *)(Nat.t * string) list -> t
   val entries : t -> (int * Nat.t * string) list
   val find : t -> Nat.t -> (int * string) option
 end = struct
   type t = (int * Nat.t * string) list
-  let prepare ~definition ~occurrence branches =
+  let prepare (* probe only *)~definition ~occurrence (* end probe only *)branches =
     let map = List.mapi (fun position (alternative, body) -> position, alternative, body) branches in
-    if probing () then
+(* probe only *)    if probing () then
       step "branch-map-prepare"
         [ "branches", i (List.length map);
           "entries", Json.Arr (List.map (fun (position, alternative, body) ->
             Json.Arr [i position; Json.Num alternative; str body]) map);
           "site", str (definition ^ "." ^ occurrence) ];
-    map
+(* end probe only *)    map
   let entries map = map
   let rec find map alternative =
     match map with
@@ -197,9 +191,25 @@ type rule = { patterns : pattern list; body : string }
 
 type shape = Plain of string | Ruled of rule list  (* a root site, or rules in written order *)
 
+type result_disposition = Accept | Reject | Exhaust
+type check_tag = Membership of int | Condition of int | Result_check
+
+let check_name = function
+  | Membership index -> Printf.sprintf "membership(%d)" (index + 1)
+  | Condition index -> Printf.sprintf "condition(%d)" (index + 1)
+  | Result_check -> "result"
+
+let check_json = function
+  | Membership n -> obj ["kind", str "membership"; "position", i (n + 1)]
+  | Condition n -> obj ["kind", str "condition"; "position", i (n + 1)]
+  | Result_check -> obj ["kind", str "result"]
+
 type 'b definition = {
   name : string;
   parameters : string list;
+  memberships : (string * (int * string option) list) list;
+  conditions : (string * int list) list;
+  result_check : (string * (string * result_disposition) list) option;
   shape : shape;
   sites : (string * 'b node) list;
 }
@@ -224,14 +234,69 @@ type 'b start = {
   admissions : (string * string) list;
   offered : string list;
   grant : (string * Nat.t) list;     (* the members present among W and C *)
+  guard_mode : bool;
+  fixture_key : string option;
+  result_maps : (string * (string * result_disposition) list) list;
+  truth_choice : choice;
   declarations : (string * Nat.t) list;
+  declaration_list : bool;
   tag_of : choice -> Nat.t -> admitted_tag;
-  by_token : (int, admitted_tag) Hashtbl.t option;  (* a token's tag, for step lines; None without a step hook *)
+  (* probe only *)by_token : (int, admitted_tag) Hashtbl.t option;(* end probe only *)  (* a token's tag, for step lines; None without a step hook *)
   none_tag : admitted_tag;
   entry : string;
   definitions : 'b definition list;
   selection : string * string * Nat.t;
 }
+
+(* probe only *)
+(* Logical intake observations in the probe. Operations keep the supplied identity
+   and result at the read site, including the last read of a refused input. *)
+let pre_read operation fields =
+  step "pre-entry-read" (("operation", str operation) :: fields)
+
+let read_count label (n:int) =
+  pre_read label ["count",i n]; n
+let read_optional_int label (result:int option) =
+  pre_read label ["value",(match result with None -> Json.Null | Some n -> i n)]; result
+let strings xs = Json.Arr (List.map str xs)
+let optional f = function Some x -> f x | None -> Json.Null
+let resolution_json = function
+  | Resolved c -> obj ["choice", str c.c_name; "count", Json.Num c.c_count; "token", i c.c_token]
+  | Undeclared -> str "undeclared"
+  | Unavailable -> str "unavailable"
+let entry_json = function
+  | Nat_entry v -> Json.Num_ref (Core.id v)
+  | Tuple_entry slots -> Json.Arr [str "tuple"; strings slots]
+  | Case_entry (name, count, alternative, payload, _) ->
+      Json.Arr [str "case"; str name; Json.Num count; Json.Num alternative; str payload]
+let entry_kind = function
+  | Nat_entry _ -> "natural" | Tuple_entry _ -> "tuple" | Case_entry _ -> "case"
+let conditions_json conditions = Json.Arr (List.map (fun (name, positions) ->
+  obj ["test", str name; "on", Json.Arr (List.map i positions)]) conditions)
+
+(* end probe only *)(* probe only *)
+(* Source observations contain only scalars available at this expression.
+   A compound result is identified by the reached site; its fields are
+   observed separately when the evaluator consumes them. *)
+let intake_open = ref false
+module Intake_site = struct
+  let payload = function
+    | None -> []
+    | Some seen -> ["value",Probe_switch.Seen.wire seen]
+  let value site seen =
+    if !intake_open then pre_read "source-site" (("site",i site)::payload seen)
+  let arm site bindings =
+    if !intake_open then pre_read "source-arm" ["site",i site;"bindings",
+      obj (List.map (fun (k,seen) -> k,Probe_switch.Seen.wire seen) bindings)]
+  let item site position seen =
+    if !intake_open then pre_read "source-scan" (["site",i site;"position",i position] @ payload seen)
+  let pair site position left right =
+    if !intake_open then pre_read "source-pair" ["site",i site;"position",i position;
+      "left",obj (payload left);"right",obj (payload right)]
+  let option site present seen =
+    if !intake_open then pre_read "source-option" (["site",i site;"present",Json.Bool present] @ payload seen)
+end
+(* end probe only *)
 
 let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_int 2]
 
@@ -243,85 +308,266 @@ let rows = function
   | "b4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "analysis"]
   | _ -> []
 
-let fields = function Json.Dict kvs -> kvs | _ -> bad "expected an object"
-let items = function Json.Arr xs -> xs | _ -> bad "expected an array"
-let text = function Json.Str x -> x | _ -> bad "expected a string"
-let natural = function Json.Num n -> n | _ -> bad "expected a natural"
+(* A location is a JSON Pointer from the root purchase. It remains attached
+   to a field or element even when another value has identical contents. *)
+module Input = struct
+  type t = { path : string; raw : Json.t }
 
-let member name j =
-  match List.assoc_opt name (fields j) with
-  | Some v -> v
-  | None -> bad "missing member %s" name
+  let path parent key =
+    let escape ch = match ch with '~' -> "~0" | '/' -> "~1" | _ -> String.make 1 ch in
+    parent ^ "/" ^ String.concat "" (List.map escape (List.of_seq (String.to_seq key)))
 
-let only names j =
-  List.iter (fun (k, _) -> if not (List.mem k names) then bad "unknown member %s" k) (fields j)
+  let fail at fmt =
+    Printf.ksprintf (fun message -> bad "%s at %s" message (if at = "" then "<document>" else at)) fmt
+
+  (* probe only *)
+  let fault sink guard operand facts phase suppressed context =
+    pre_read "rejecting-operand" ["sink",str sink;"guard",str guard;"operand",operand;
+      "facts",obj facts;"phase",str phase;"first_suppressed",str suppressed;"context",str context]
+
+  let use_value site at value =
+    let value = match value with Json.Dict _ -> obj ["kind",str "object"]
+      | Json.Arr _ -> obj ["kind",str "array"] | scalar -> scalar in
+    pre_read "decoded-use" ["site",str site;"path",str at;"value",value]
+
+  let report check at result =
+    pre_read "input-read" ["check", str check; "path", str at; "result", result]
+  (* end probe only *)
+
+  let dictionary j = match (* probe only *)((fun _seen -> use_value "dictionary" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+    | Json.Dict members -> members
+    | _ -> fail j.path "expected an object"
+
+  let fields j =
+    let members = dictionary j in
+    List.map (fun (k,raw) ->
+      let at = path j.path k in
+      (* probe only *)report "field" at (str k);(* end probe only *)
+      k,{path=at;raw}) members
+
+  let items j = match (* probe only *)((fun _seen -> use_value "items" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+    | Json.Arr values ->
+        List.mapi (fun n raw ->
+          let at = path j.path (string_of_int n) in
+          (* probe only *)report "element" at (i n);(* end probe only *)
+          {path=at;raw}) values
+    | _ -> fail j.path "expected an array"
+
+  let optional_field name j =
+    let at = path j.path name in
+    let found = List.assoc_opt name (dictionary j) in
+    match found with
+    | None -> (* probe only *)report "optional-field" at (obj ["present",Json.Bool false]);(* end probe only *) None
+    | Some raw ->
+        (* probe only *)let witness = Probe_switch.Seen.of_json raw in
+        report "optional-field" at (obj ["present",Json.Bool true;"value",Probe_switch.Seen.wire witness]);(* end probe only *)
+        Some {path=at;raw}
+
+  let member name j = match optional_field name j with
+    | Some field -> field
+    | None ->
+        (* probe only *)pre_read "missing-input-field" ["field", str name; "present", Json.Bool false];(* end probe only *)
+        fail (path j.path name) "missing member %s" name
+
+  let only names j =
+    List.iter (fun (k, _) ->
+      if not (List.mem k names) then begin
+        (* probe only *)pre_read "unknown-input-field" ["field", str k; "allowed", strings names];(* end probe only *)
+        fail (path j.path k) "unknown member %s" k
+      end) (dictionary j)
+
+  let text j = match (* probe only *)((fun _seen -> use_value "text" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+    | Json.Str x -> (* probe only *)report "string" j.path (str x);(* end probe only *) x
+    | _ -> fail j.path "expected a string"
+
+  let natural j = match (* probe only *)((fun _seen -> use_value "natural" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+    | Json.Num n -> (* probe only *)report "natural" j.path (Json.Num n);(* end probe only *) n
+    | _ -> fail j.path "expected a natural"
+
+  let arity j expected xs =
+    let count = List.length xs in
+    if ((* guard Int array-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then fail (* probe only *)((fun _seen -> fault "Input.arity" "count <> expected" (str j.path) (["count",i count;"expected",i expected;"boundary",i (min count expected)]) "program/decode" "unpack requested form operands" _seen; _seen) ((* end probe only *)(path j.path (string_of_int (min count expected)))(* probe only *)))(* end probe only *)
+      "expected %d elements, found %d" expected count
+
+  (* A shape describes the spine needed to bind a form's fields. Successful
+     unpacking returns those same fields without a second traversal. The
+     existing arity failure measures the full length only on a mismatch. *)
+  type _ slots = End : unit slots | Next : 'a slots -> (t * 'a) slots
+  let two = Next (Next End)
+  let three = Next two
+  let four = Next three
+  let five = Next four
+
+  let unpack : type a. t -> a slots -> t list -> a =
+    fun input requested_shape cells ->
+      let rec length : type b. b slots -> int = function End -> 0 | Next tail -> 1 + length tail in
+      let rec take : type b. b slots -> t list -> b = fun shape rest ->
+        let want_cell = match shape with End -> false | Next _ -> true in
+        let have_cell = match rest with [] -> false | _ :: _ -> true in
+        if ((* guard Bool form-spine *)have_cell (* compare *)=(* with *) want_cell(* end guard *)) then
+          match shape,rest with
+          | End,[] -> ()
+          | Next tail,x::xs -> x,take tail xs
+          | _ -> assert false
+        else (arity input (length requested_shape) cells; assert false)
+      in take requested_shape cells
+
+  let tag j xs = match xs with
+    | x :: _ -> text x
+    | [] -> fail (* probe only *)((fun _seen -> fault "Input.tag" "empty sequence" (str j.path) (["count",i 0;"head_exists",Json.Bool false]) "program/decode" "decode slot 0 as tag" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "missing form"
+end
+
+open Input
 
 let name_ok x = x <> "" && not (String.contains x '.')
 
-let rec distinct = function
+(* These searches bind each examined key before deciding to advance. *)
+let lookup_key operation key pairs =
+  let rec search = function
+    | [] -> None
+    | (actual,value)::rest ->
+        if ((* guard Text $operation *)actual (* compare *)=(* with *) key(* end guard *)) then Some value else search rest
+  in search pairs
+
+let has_key operation key pairs =
+  List.exists (fun (actual,_) -> ((* guard Text $operation *)actual (* compare *)=(* with *) key(* end guard *))) pairs
+
+let has_text operation key values =
+  List.exists (fun actual -> ((* guard Text $operation *)actual (* compare *)=(* with *) key(* end guard *))) values
+
+let equal_domain left right =
+  let tail = function [] -> true | _::_ -> false in
+  let rec same xs ys =
+    ((* guard Bool domain-spine *)tail xs (* compare *)=(* with *) tail ys(* end guard *)) &&
+    match xs,ys with
+    | [],[] -> true
+    | x::xs,y::ys -> ((* guard Text domain-key *)x (* compare *)=(* with *) y(* end guard *)) && same xs ys
+    | _ -> assert false
+  in same left right
+
+let prefix_matches prefix text =
+  let size = String.length prefix in
+  let rec bytes i =
+    ((* guard Int prefix-end *)i (* compare *)=(* with *) size(* end guard *)) ||
+    (((* guard Byte prefix-byte *)prefix.[i] (* compare *)=(* with *) text.[i](* end guard *)) && bytes (i+1)) in
+  ((* guard Int prefix-fit *)size (* compare *)<=(* with *) String.length text(* end guard *)) && bytes 0
+
+let rec distinct_at operation = function
   | [] -> true
-  | x :: rest -> not (List.mem x rest) && distinct rest
+  | x :: rest ->
+      not (List.exists (fun other -> ((* guard Text $operation *)x (* compare *)=(* with *) other(* end guard *))) rest)
+      && distinct_at operation rest
 
 let rec pattern resolve j =
-  match items j with
-  | [Json.Str "var"; Json.Str x] -> Var x
-  | [Json.Str "con"; Json.Str choice; Json.Num alternative; Json.Arr subpatterns] ->
-    Con (choice, alternative, resolve choice alternative, List.map (pattern resolve) subpatterns)
-  | _ -> bad "unknown pattern form"
+  let xs = items j in
+  match tag j xs with
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "var"(* end guard *)) ->
+      let (_,(x,())) = unpack j two xs in Var (text x)
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "con"(* end guard *)) ->
+      let (_,(choice,(alternative,(subpatterns,())))) = unpack j four xs in
+      let name = text choice and n = natural alternative in
+      Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns))
+  | _ -> fail (path j.path "0") "unknown pattern form"
 
-let node ~definition ~occurrence resolve resolve_choice j =
-  match items j with
-  | [Json.Str "local"; Json.Str binder] -> Local binder
-  | [Json.Str "literal"; Json.Str reference] -> Literal reference
-  | [Json.Str "call"; Json.Str target; Json.Arr arguments] -> Call (target, List.map text arguments)
-  | [Json.Str "let"; Json.Str initializer_; Json.Str body] -> Let (initializer_, body)
-  | [Json.Str "tuple"; Json.Arr members] -> Tuple (List.map text members)
-  | [Json.Str "case"; Json.Str choice; Json.Num alternative; Json.Str payload] ->
-    Case (choice, alternative, resolve choice alternative, payload)
-  | [Json.Str "case_of"; Json.Str subject; Json.Str choice; Json.Arr branches; otherwise] ->
-    let branch = function
-      | Json.Arr [Json.Num alternative; Json.Str body] -> alternative, body
-      | _ -> bad "a branch is [alternative, body site]"
-    in
-    let otherwise =
-      match otherwise with
-      | Json.Null -> None
-      | Json.Str body -> Some body
-      | _ -> bad "an else is a site or null"
-    in
-    (* The branch map is prepared here, once, and retained in the site. *)
-    Case_of (subject, choice, resolve_choice choice,
-             Branch_map.prepare ~definition ~occurrence (List.map branch branches), otherwise)
-  | _ -> bad "unknown site form"
+let node ~guard_mode ~definition ~occurrence resolve resolve_choice j =
+  let xs = items j in
+  let tag = tag j xs in
+  match tag with
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "local"(* end guard *)) ->
+      let (_,(binder,())) = unpack j two xs in Local (text binder)
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "literal"(* end guard *)) ->
+      let (_,(reference,())) = unpack j two xs in Literal (text reference)
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "call"(* end guard *)) && ((* guard Bool form-guard-mode *)guard_mode (* compare *)=(* with *) true(* end guard *)) ->
+      let (_,(target,(arguments,(positions,())))) = unpack j four xs in
+      ignore (dictionary positions);
+      Call (text target, List.map text (items arguments))
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "call"(* end guard *)) && ((* guard Bool form-guard-mode *)guard_mode (* compare *)=(* with *) false(* end guard *)) ->
+      let (_,(target,(arguments,()))) = unpack j three xs in
+      Call (text target, List.map text (items arguments))
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "let"(* end guard *)) ->
+      let (_,(initializer_,(body,()))) = unpack j three xs in
+      Let (text initializer_, text body)
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "tuple"(* end guard *)) ->
+      let (_,(members,())) = unpack j two xs in Tuple (List.map text (items members))
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
+      let (_,(choice,(alternative,(payload,())))) = unpack j four xs in
+      let name = text choice and n = natural alternative in
+      Case (name, n, resolve name n, text payload)
+  | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case_of"(* end guard *)) ->
+      let (_,(subject,(choice,(branches,(otherwise,()))))) = unpack j five xs in
+      let branch entry =
+        let pair = items entry in
+        let (number,(body,())) = unpack entry two pair in
+            let n = natural number in
+            let body = text body in
+            (* probe only *)report "branch" entry.path (Json.Arr [Json.Num n; str body]);(* end probe only *)
+            n, body in
+      let otherwise = match (* probe only *)((fun _seen -> use_value "case-else" otherwise.path _seen; _seen) ((* end probe only *)otherwise.raw(* probe only *)))(* end probe only *) with
+        | Json.Null -> None | Json.Str _ -> Some (text otherwise)
+        | _ -> fail (* probe only *)((fun _seen -> fault "node.else" "not a string or null" (str _seen) (["value",otherwise.raw]) "program/decode" "read choice string" _seen; _seen) ((* end probe only *)otherwise.path(* probe only *)))(* end probe only *) "an else is a site or null" in
+      let name = text choice in
+      Case_of (text subject, name, resolve_choice name,
+               Branch_map.prepare (* probe only *)~definition ~occurrence (* end probe only *)(List.map branch (items branches)), otherwise)
+  | _ -> fail (path j.path "0") "unknown site form"
+
 
 let decode document =
   let doc =
-    try Json_in.parse document with Json_in.Malformed m -> bad "start document: %s" m
+    try {path = ""; raw = Json_in.parse (* probe only *)~observe:(fun path value -> pre_read "json-value" ["path",str path;"value",(match value with Json.Dict _ -> obj ["kind",str "object"] | Json.Arr _ -> obj ["kind",str "array"] | scalar -> scalar)]) (* end probe only *)document} with Json_in.Malformed m -> bad "start document: %s" m
   in
   only ["batch"; "start"; "context"; "pool"; "admissions"; "offered"; "grant";
-        "declarations"; "program"; "selection"; "admission_mode"; "rule_mode"] doc;
+        "declarations"; "program"; "selection"; "admission_mode"; "rule_mode"; "guard_mode"; "result_maps"; "fixture_key"] doc;
   let context = member "context" doc in
   only ["admission"; "admission_map"; "build"; "descriptors"; "export"; "program";
         "schedule"; "scope"] context;
   let descriptors = member "descriptors" context in
   only ["canonical"; "hash"; "profile"] descriptors;
-  let word j name = text (member name j) in
+  let word j name = (text (member name j)) in
   let mode name value =
-    match List.assoc_opt name (fields doc) with
+    match (optional_field name doc) with
     | None -> false
-    | Some (Json.Str x) when x = value -> true
-    | Some _ -> bad "%s, when present, is %S" name value
+    | Some {raw = Json.Str x; _} when x = value -> true
+    | Some j -> fail j.path "%s, when present, is %S" name value
+  in
+  let guard_mode = mode "guard_mode" "supplied-membership" in
+  let position at spelling =
+    (* probe only *)let conversions = ref (Json.Null,Json.Null) in(* end probe only *)
+    match (* probe only *)((fun _seen -> let natural,machine = _seen in Option.iter (fun n -> use_value "parameter-position" at (Json.Num n)) natural; conversions := (optional (fun n -> Json.Num n) natural, optional (fun z -> str (string_of_int z)) machine); _seen) ((* end probe only *)Nat.of_decimal spelling, int_of_string_opt spelling(* probe only *)))(* end probe only *) with
+    | Some _, Some n when n >= 0 -> n
+    | _ -> fail (* probe only *)((fun _seen -> fault "decode.position" "natural and nonnegative machine integer required" (str _seen) (["key",str spelling;"nat",fst !conversions;"machine",snd !conversions]) "program/decode" "no unique next supplied read; position conversion failed" _seen; _seen) ((* end probe only *)at(* probe only *)))(* end probe only *) "invalid parameter position %s" spelling
+  in
+  let guard_member name =
+    match (optional_field name doc), guard_mode with
+    | Some j, true -> Some j
+    | None, false -> None
+    | _ -> fail (path doc.path name) "%s belongs to a supplied-membership start" name
+  in
+  let result_maps = match guard_member "result_maps" with
+    | None -> []
+    | Some j -> List.map (fun (name, records) ->
+        let entries = List.map (fun (reference, v) ->
+          let spelling = text v in
+          let value = match spelling with
+            | actual when ((* guard Text accepted-reading *)actual (* compare *)=(* with *) "accepted"(* end guard *)) -> Accept
+            | actual when ((* guard Text rejected-reading *)actual (* compare *)=(* with *) "rejected"(* end guard *)) -> Reject
+            | actual when ((* guard Text exhausted-reading *)actual (* compare *)=(* with *) "exhausted"(* end guard *)) -> Exhaust
+            | _ -> fail v.path "unknown result record in %s" name in
+          reference, value) (fields records) in
+        (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-prepared"
+          ["map", str name; "entries", Json.Arr (List.map (fun (reference, value) ->
+            obj ["reference", str reference; "disposition", str (match value with
+              | Accept -> "accepted" | Reject -> "rejected" | Exhaust -> "exhausted")]) entries)] (* end probe *);
+        name, entries) (fields j)
   in
   let program = member "program" doc in
   only ["entry"; "definitions"] program;
-  let declarations =
-    match member "declarations" doc with
-    | Json.Dict members -> List.map (fun (choice, count) -> choice, natural count) members
-    | Json.Arr pairs ->
-      List.map (function
-        | Json.Arr [Json.Str choice; Json.Num count] -> choice, count
-        | _ -> bad "a declaration is [name, count]") pairs
-    | _ -> bad "declarations is an object or a list of pairs"
+  let declarations, declaration_list =
+    let input = (member "declarations" doc) in
+    match (* probe only *)((fun _seen -> use_value "declarations" input.path _seen; _seen) ((* end probe only *)input.raw(* probe only *)))(* end probe only *) with
+    | Json.Dict _ -> List.map (fun (choice, count) -> choice, natural count) (fields input), false
+    | Json.Arr _ ->
+        List.map (fun decl -> let pair = items decl in let (choice,(count,())) = unpack decl two pair in text choice, natural count ) (items input), true
+    | _ -> fail input.path "declarations is an object or a list of pairs"
   in
   (* Resolution: every written choice name is replaced here, once, by the
      choice it denotes. Nothing after this function looks a choice up by name. *)
@@ -331,20 +577,20 @@ let decode document =
       declarations
   in
   let resolve_choice spelling =
-    match List.filter (fun c -> c.c_name = spelling) built_in,
-          List.filter (fun c -> c.c_name = spelling) declared with
+    (match List.filter (fun c -> ((* guard Text resolve-choice *)c.c_name (* compare *)=(* with *) spelling(* end guard *))) built_in,
+          List.filter (fun c -> ((* guard Text resolve-choice *)c.c_name (* compare *)=(* with *) spelling(* end guard *))) declared with
     | [c], [] | [], [c] -> Resolved c
     | [], [] -> Undeclared
-    | _ -> Unavailable
-  in
+    | _ -> Unavailable)  in
   let option_choice = List.find (fun c -> c.c_name = "option") built_in in
   let tags = Hashtbl.create 8 in
   (* From a token back to its tag: kept for the step lines' keys alone, so it
      exists only when a step hook is installed. *)
-  let by_token = if probing () then Some (Hashtbl.create 8) else None in
+  (* probe only *)let by_token = if probing () then Some (Hashtbl.create 8) else None in(* end probe only *)
   let tag_of choice alternative =
     let key = choice.c_token, Nat.to_decimal alternative in
-    match Hashtbl.find_opt tags key with
+    let previous = Hashtbl.find_opt tags key in
+    let tag = match previous with
     | Some tag -> tag
     | None ->
       let tag = {
@@ -354,8 +600,12 @@ let decode document =
         fields = ["alternative", Json.Num alternative; "choice", str choice.c_name; "count", Json.Num choice.c_count]
       } in
       Hashtbl.add tags key tag;
-      (match by_token with Some table -> Hashtbl.add table tag.token tag | None -> ());
-      tag
+      (* probe only *)(match by_token with Some table -> Hashtbl.add table tag.token tag | None -> ());(* end probe only *)
+      tag in
+    (* B15 probe *) if Probe_switch.enabled && guard_mode then step "b15-tag-resolution"
+      ["choice_token", i choice.c_token; "alternative", Json.Num alternative; "tag_token", i tag.token;
+       "inserted", Json.Bool (Option.is_none previous)] (* end probe *);
+    tag
   in
   let resolve spelling alternative =
     match resolve_choice spelling with
@@ -364,37 +614,85 @@ let decode document =
     | Unavailable -> No_count
   in
   let definition (name, j) =
-    only ["parameters"; "root"; "rules"; "sites"] j;
+    only (["parameters"; "root"; "rules"; "sites"] @
+      (if guard_mode then ["conditions"; "result_check"] else [])) j;
+    let sites = fields (member "sites" j) in
+    let memberships = List.filter_map (fun (occurrence, form) -> match (* probe only *)((fun _seen -> use_value "membership-form" form.path _seen; _seen) ((* end probe only *)form.raw(* probe only *)))(* end probe only *) with
+      | Json.Arr [Json.Str "call"; _; _; Json.Dict positions] when guard_mode ->
+        let positions_path = path form.path "3" in
+        let checks = List.map (fun (p, raw) -> let test = {path = path positions_path p; raw} in(* probe only *)
+            pre_read "decode-membership" ["definition", str name; "occurrence", str occurrence; "position", str p; "test", test.raw];(* end probe only *)
+          position test.path p, (match (* probe only *)((fun _seen -> use_value "membership-test" test.path _seen; _seen) ((* end probe only *)test.raw(* probe only *)))(* end probe only *) with Json.Null -> None | _ -> Some (text test))) positions in
+        Some (occurrence, List.sort (fun (left, _) (right, _) -> compare left right) checks)
+      | _ -> None) sites in
+    let conditions = if not guard_mode then [] else
+      List.map (fun condition ->(* probe only *)
+        pre_read "decode-condition" ["definition", str name; "input", condition.raw];(* end probe only *)
+        only ["test"; "on"] condition;
+        text (member "test" condition),
+        List.map (fun n -> position n.path (Nat.to_decimal (natural n))) (items (member "on" condition)))
+        (items (member "conditions" j)) in
+    (* B15 probe *) if Probe_switch.enabled && guard_mode then step "b15-check-inputs"
+      ["definition", str name;
+       "memberships", Json.Arr (List.map (fun (site, entries) ->
+         obj ["occurrence", str site; "entries", Json.Arr (List.map (fun (position, test) ->
+           obj ["position", i position; "test", (match test with Some t -> str t | None -> Json.Null)]) entries)]) memberships);
+       "conditions", Json.Arr (List.map (fun (test, positions) ->
+         obj ["test", str test; "on", Json.Arr (List.map i positions)]) conditions)] (* end probe *);
+    let result_check = Option.map (fun field ->(* probe only *)
+      pre_read "result-binding-input" ["definition", str name; "name", field.raw];(* end probe only *)
+      let id = text field in
+      (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-binding"
+        ["definition", str name; "map", str id] (* end probe *);
+      let found = List.find_opt (fun (candidate, _) ->
+        let matched = String.equal id candidate in
+        (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-binding-candidate"
+          ["definition", str name; "map", str id; "candidate", str candidate; "matched", Json.Bool matched] (* end probe *);
+        matched) result_maps in
+      match found with
+      | Some bound -> bound
+      | None -> fail field.path "unknown result map %s" id) (optional_field "result_check" j) in
     let shape =
-      match List.assoc_opt "root" (fields j), List.assoc_opt "rules" (fields j) with
-      | Some (Json.Str root), None -> Plain root
-      | None, Some (Json.Arr rules) ->
+      match (* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.root" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "root" j(* probe only *)))(* end probe only *), (* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.rules" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "rules" j(* probe only *)))(* end probe only *) with
+      | Some ({raw = Json.Str _; _} as root), None -> Plain (text root)
+      | None, Some ({raw = Json.Arr _; _} as input) ->
         Ruled (List.map (fun rule ->
           only ["patterns"; "body"] rule;
           { patterns = List.map (pattern resolve) (items (member "patterns" rule));
-            body = word rule "body" }) rules)
-      | _ -> bad "definition %s has either a root site or a list of rules" name
+            body = word rule "body" }) (items input))
+      | root, rules ->
+          let at = match root,rules with Some x, None | None, Some x -> x.path
+            | _,_ -> path j.path "root" ^ " and " ^ path j.path "rules" in
+          fail at "definition %s has either a root site or a list of rules" name
     in
-    { name;
+    { name; memberships; conditions; result_check;
       parameters = List.map text (items (member "parameters" j));
       shape;
       sites = List.map (fun (occurrence, form) ->
-          occurrence, node ~definition:name ~occurrence resolve resolve_choice form)
-          (fields (member "sites" j)) }
+          occurrence, node ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites }
   in
-  let pool_entry = function
-    | Json.Num n -> Nat_entry (Core.value (Nat.to_decimal n))
-    | Json.Arr [Json.Str "tuple"; Json.Arr slots] -> Tuple_entry (List.map text slots)
-    | Json.Arr [Json.Str "case"; Json.Str choice; Json.Num count; Json.Num alternative; Json.Str payload] ->
-      Case_entry (choice, count, alternative, payload, resolve_choice choice)
-    | _ -> bad "unknown pool entry form"
+  let pool_entry j = match (* probe only *)((fun _seen -> use_value "pool-entry" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
+    | Json.Num _ -> Nat_entry (Core.value (Nat.to_decimal (natural j)))
+    | Json.Arr _ ->
+        let xs = items j in
+        let spelling = tag j xs in
+        (match spelling with
+         | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "tuple"(* end guard *)) ->
+             let (_,(slots,())) = unpack j two xs in Tuple_entry (List.map text (items slots))
+         | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
+             let (_,(choice,(count,(alternative,(payload,()))))) = unpack j five xs in
+             let name = text choice in
+             Case_entry (name, natural count, natural alternative, text payload, resolve_choice name)
+         | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.tag" "tag outside tuple/case" (str _seen) (["value",str spelling]) "program/decode" "decode descriptor fields" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "unknown pool entry form")
+    | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.variant" "neither natural nor sequence" (str _seen) (["value",j.raw]) "program/decode" "decode descriptor payload" _seen; _seen) ((* end probe only *)j.path(* probe only *)))(* end probe only *) "unknown pool entry form"
   in
-  let grant = member "grant" doc in
+
+  let grant = (member "grant" doc) in
   only ["W"; "C"] grant;
   let selection =
-    match items (member "selection" doc) with
-    | [Json.Str d; Json.Str occurrence; Json.Num visit] -> d, occurrence, visit
-    | _ -> bad "selection is [definition, occurrence, visit]"
+    let selection = member "selection" doc in
+    let (d,(occurrence,(visit,()))) = unpack selection three (items selection) in
+        text d, text occurrence, natural visit
   in
   { batch = word doc "batch";
     id = word doc "start";
@@ -412,29 +710,41 @@ let decode document =
     profile = word descriptors "profile";
     program = word context "program";
     scope = word context "scope";
+     guard_mode; result_maps;
+     fixture_key = Option.map text (guard_member "fixture_key");
+     truth_choice = List.find (fun c -> c.c_name = "truth") built_in;
     admission_mode = mode "admission_mode" "program-choice-roots";
     rule_mode = mode "rule_mode" "guard-free-first-match";
-    pool = List.map (fun (r, v) -> r, pool_entry v) (fields (member "pool" doc));
-    admissions = List.map (fun (handle, r) -> handle, text r) (fields (member "admissions" doc));
-    offered = List.map text (items (member "offered" doc));
-    grant = List.map (fun (limit, v) -> limit, natural v) (fields grant);
-    declarations;
+    pool = List.map (fun (r, v) -> r,(* probe only *) (pre_read "decode-pool" ["reference", str r];(* end probe only *) (pool_entry v)(* probe only *))(* end probe only *)) (fields (member "pool" doc));
+    admissions = List.map (fun (handle, r) ->(* probe only *) pre_read "decode-admission" ["handle", str handle; "reference", r.raw];(* end probe only *) handle, text r) (fields (member "admissions" doc));
+    offered = List.map text ((items (member "offered" doc)));
+    grant = List.map (fun (limit, v) ->(* probe only *) pre_read "decode-limit" ["key", str limit; "value", v.raw];(* end probe only *) limit, natural v) (fields grant);
+    declarations; declaration_list;
     tag_of;
-    by_token;
+(* probe only *)    by_token;(* end probe only *)
     none_tag = tag_of option_choice Nat.zero;
     entry = word program "entry";
     definitions = List.map definition (fields (member "definitions" program));
     selection }
 
+let definition_path name = Input.path "/program/definitions" name
+let site_path name occurrence = Input.path (definition_path name ^ "/sites") occurrence
+let indexed_path at n = at ^ "/" ^ string_of_int n
+let first_duplicate xs =
+  let rec find seen n = function
+    | [] -> assert false
+    | x :: rest -> if List.mem x seen then n else find (x :: seen) (n + 1) rest in
+  find [] 0 xs
+
 let find_definition s name =
   match List.find_opt (fun d -> d.name = name) s.definitions with
   | Some d -> d
-  | None -> bad "unknown definition %s" name
+  | None -> fail (definition_path name) "unknown definition %s" name
 
 let site_node d occurrence =
   match List.assoc_opt occurrence d.sites with
   | Some n -> n
-  | None -> bad "unknown site %s.%s" d.name occurrence
+  | None -> fail (site_path d.name occurrence) "unknown site %s.%s" d.name occurrence
 
 let site_id definition occurrence = definition ^ "." ^ occurrence
 
@@ -471,66 +781,126 @@ let walk_bound = 100_000
    not a start: it is a tool error, never a report. The answer is the start
    with every written local replaced by the binder it names. *)
 let structure s =
-  let context name = match List.assoc name s.context with Json.Str x -> x | _ -> "" in
-  if context "export" <> "b" then bad "this increment defines export b only";
+  let context name = match ((match lookup_key "context-check" name s.context with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
+  if context "export" <> "b" then fail "/context/export" "this increment defines export b only";
   if context "schedule" <> "no-external-interruption" then
-    bad "this increment defines the schedule with no external interruption only";
-  if s.scope <> "serial-root" then bad "this increment defines the serial root scope only";
-  if s.rule_mode && not s.admission_mode then bad "rule_mode needs admission_mode";
+    fail "/context/schedule" "this increment defines the schedule with no external interruption only";
+  if (((* guard Text scope-check *)s.scope (* compare *)<>(* with *) "serial-root"(* end guard *))) then fail "/context/scope" "this increment defines the serial root scope only";
+  if s.rule_mode && not s.admission_mode then fail "/rule_mode" "rule_mode needs admission_mode";
+  if s.guard_mode && not s.rule_mode then fail "/guard_mode" "supplied membership needs resolved programs and rules";
+  if s.guard_mode then begin
+    let pool_keys =
+      match s.result_maps with
+      | [] -> []
+      | _ -> List.sort String.compare (List.map fst s.pool) in
+    List.iter (fun (name, records) ->
+      let keys = List.sort String.compare (List.map fst records) in
+      let complete = equal_domain keys pool_keys in
+      (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-coverage"
+        ["map", str name] (* end probe *);
+      if not complete then fail (* probe only *)((fun _seen -> fault "structure.result_map" "sorted key domains differ" (str _seen) (["keys",strings keys;"pool_keys",strings pool_keys;"pool_path",str "/pool"]) "program/structure" "next map or implicit-test validation" _seen; _seen) ((* end probe only *)(Input.path "/result_maps" name)(* probe only *)))(* end probe only *) "a result map must give one supplied record for every pool reference") s.result_maps;
+    let test_arity name count supplied reference =
+      let test = try (* probe only *)(fun lookup s name -> match lookup s name with
+        | answer -> pre_read "implicit-test-definition" ["test", str name; "found", Json.Bool true]; answer
+        | exception (Malformed _ as error) -> pre_read "implicit-test-definition" ["test", str name; "found", Json.Bool false]; raise error) (* end probe only *)find_definition s name with Malformed _ -> fail (reference ()) "unknown definition %s" name in
+
+      if ((((* guard Int implicit-test-minimum *)count (* compare *)<(* with *) 1(* end guard *))) ||
+        ((((* guard Int implicit-test-maximum *)count (* compare *)>(* with *) 2(* end guard *))) ||
+         (let length = List.length test.parameters in
+
+          ((* guard Int implicit-test-count *)length (* compare *)<>(* with *) count(* end guard *))))) then
+        fail (if count < 1 || count > 2 then supplied () else definition_path name ^ "/parameters") "unpriced or inconsistent test arity at %s" name;
+      let conditions = test.conditions in
+      if (((* guard Bool implicit-test-conditions *)(match conditions with [] -> false | _::_ -> true) (* compare *)=(* with *) true(* end guard *))) then
+        fail (definition_path name ^ "/conditions") "conditions on an implicitly invoked test (%s) are outside this trial" name in
+    List.iter (fun d ->
+      if d.name = s.entry && ((((* guard Bool entry-conditions *)(match d.conditions with [] -> false | _::_ -> true) (* compare *)=(* with *) true(* end guard *))) || (((* guard Bool entry-result-check *)Option.is_some d.result_check (* compare *)=(* with *) true(* end guard *)))) then
+        fail (definition_path d.name ^ (if d.conditions <> [] then "/conditions" else "/result_check")) "the trial's top entry has no inserted condition or result check";
+      List.iter (function
+        | _, (Local _ | Literal _ | Let _ | Call _) -> ()
+        | site, _ -> fail (site_path d.name site ^ "/0") "the guarded program uses a form outside the B15 grammar") d.sites;
+      List.iteri (fun index (name, positions) ->
+        List.iteri (fun position n ->
+          let count = List.length d.parameters in
+          (* probe only *)if position = 0 then pre_read "condition-positions"
+            ["definition", str d.name; "test", str name; "positions", Json.Arr (List.map i positions); "parameters", i count];(* end probe only *)
+          if ((* guard Int condition-position *)n (* compare *)>=(* with *) count(* end guard *)) then
+            fail (indexed_path (indexed_path (definition_path d.name ^ "/conditions") index ^ "/on") position) "condition outside parameter vector") positions;
+        test_arity name (List.length positions) (fun () -> indexed_path (definition_path d.name ^ "/conditions") index ^ "/on") (fun () -> indexed_path (definition_path d.name ^ "/conditions") index ^ "/test")) d.conditions;
+      List.iter (fun (site, checks) ->
+        let count = match site_node d site with Call (_, args) -> List.length args | _ -> assert false in
+        List.iter (fun (n, name) ->(* probe only *)
+          pre_read "membership-position" ["definition", str d.name; "site", str site; "position", i n; "arity", i count; "test", optional str name; "in_range", Json.Bool (n < count)];(* end probe only *)
+          if n >= count then fail (indexed_path (site_path d.name site ^ "/3") n) "membership outside parameter vector at %s.%s" d.name site;
+          Option.iter (fun test -> let source () = indexed_path (site_path d.name site ^ "/3") n in test_arity test 1 source source) name) checks) d.memberships) s.definitions
+  end;
   (* Choice admission, case analysis and rules are trial rules of the b4-pair
      descriptor only; no other descriptor has a page for them. *)
-  if s.admission_mode && s.profile <> "b4-pair" then
-    bad "admission_mode is defined for the b4-pair trial descriptor only";
+  if (((* guard Bool admission-mode *)s.admission_mode (* compare *)=(* with *) true(* end guard *)) && ((* guard Text admission-profile *)s.profile (* compare *)<>(* with *) "b4-pair"(* end guard *))) then
+    fail "/context/descriptors/profile" "admission_mode is defined for the b4-pair trial descriptor only";
   (* The catalogue is a finite acyclic graph, and it is interned by content:
      no two references hold one value. Written descriptors are compared here,
      in the document, before any run. *)
   let classes : (written, int) Hashtbl.t = Hashtbl.create 16 in
   let class_of : (string, int) Hashtbl.t = Hashtbl.create 16 in
-  let rec classify path r =
-    match Hashtbl.find_opt class_of r with
+  let edge_path path r = match path with
+    | [] -> Input.path "/pool" r
+    | parent :: _ ->
+        let at = Input.path "/pool" parent in
+        (match List.assoc parent s.pool with
+         | Tuple_entry slots -> indexed_path (at ^ "/1") (Option.get (List.find_index (String.equal r) slots))
+         | Case_entry _ -> at ^ "/4"
+         | Nat_entry _ -> at) in
+  let rec classify path (* probe only *)_edge(* end probe only *) r =
+    match ((* probe only *)read_optional_int "catalogue-class" (* end probe only *)(Hashtbl.find_opt class_of r)) with
     | Some c -> c
     | None ->
-      if List.mem r path then bad "pool reference %s holds itself" r;
+      if (has_text "catalogue-cycle" r path) then fail (* probe only *)((fun _seen -> fault "catalogue.cycle" "member of active ancestor list" (str _edge) (["key",str r;"ancestors",strings (List.rev path);"member",Json.Bool true]) "program/catalogue" "descriptor lookup for this edge" _seen; _seen) ((* end probe only *)(edge_path path r)(* probe only *)))(* end probe only *) "pool reference %s holds itself" r;
       let inner = classify (r :: path) in
       let content =
-        match List.assoc_opt r s.pool with
-        | None -> bad "unknown pool reference %s" r
+        match (lookup_key "catalogue-descriptor" r s.pool) with
+        | None -> fail (* probe only *)((fun _seen -> fault "catalogue.lookup" "descriptor lookup returned None" (str _edge) (["key",str r;"domain",str "/pool";"exists",Json.Bool false]) "program/catalogue" "inspect descriptor from this lookup" _seen; _seen) ((* end probe only *)(edge_path path r)(* probe only *)))(* end probe only *) "unknown pool reference %s" r
         | Some (Nat_entry v) -> Written_natural (Core.id v)
-        | Some (Tuple_entry slots) -> Written_tuple (List.map inner slots)
+        | Some (Tuple_entry slots) -> Written_tuple ((* probe only *)(fun map f xs -> let index = ref 0 in map (fun x -> let at = Input.path "/pool" r ^ "/1/" ^ string_of_int !index in incr index; f at x) xs) (* end probe only *)List.map inner slots)
         | Some (Case_entry (choice, count, alternative, payload, _)) ->
-          Written_case (choice, Nat.to_decimal count, Nat.to_decimal alternative, inner payload)
+          Written_case (choice, Nat.to_decimal count, Nat.to_decimal alternative, inner (* probe only *)(Input.path "/pool" r ^ "/4")(* end probe only *) payload)
       in
-      (match Hashtbl.find_opt classes content, content with
-       | Some _, Written_natural _ -> bad "two pool references hold one natural: the pool is interned by content"
-       | Some _, _ -> bad "two pool references hold one value: the pool is interned by content"
+      (match ((* probe only *)read_optional_int "catalogue-unique" (* end probe only *)(Hashtbl.find_opt classes content)), content with
+       | Some _, Written_natural _ -> fail (Input.path "/pool" r) "two pool references hold one natural: the pool is interned by content"
+       | Some _, _ -> fail (Input.path "/pool" r) "two pool references hold one value: the pool is interned by content"
        | None, _ -> ());
-      let c = Hashtbl.length classes in
+      let c = Hashtbl.length classes in(* probe only *)
+      pre_read "catalogue-classified" ["reference", str r; "class", i c];(* end probe only *)
       Hashtbl.add classes content c;
       Hashtbl.add class_of r c;
       c
   in
-  if not (distinct (List.map fst s.pool)) then bad "a pool reference is written twice";
-  List.iter (fun (r, _) -> ignore (classify [] r)) s.pool;
-  List.iter (fun (_, r) -> if not (List.mem_assoc r s.pool) then bad "admission to an unknown pool reference %s" r)
+  if not (distinct_at "catalogue-domain" (List.map fst s.pool)) then fail "/pool" "a pool reference is written twice";
+  List.iter (fun (r, _) -> ignore (classify [] (* probe only *)(Input.path "/pool" r)(* end probe only *) r)) s.pool;
+  List.iter (fun (handle, r) -> if not ((has_key "admission-target" r s.pool)) then fail (Input.path "/admissions" handle) "admission to an unknown pool reference %s" r)
     s.admissions;
-  if not (distinct s.offered) then bad "a handle is offered twice";
+  if not (distinct_at "offer-domain" s.offered) then fail (indexed_path "/offered" (first_duplicate s.offered)) "a handle is offered twice";
   if not s.admission_mode then begin
     List.iter (fun (r, e) ->
-      match e with Nat_entry _ -> () | _ -> bad "the compound pool entry %s needs admission_mode" r) s.pool;
-    if not (distinct (List.map fst s.declarations)) then bad "a choice is declared twice";
-    List.iter (fun (choice, _) -> if List.mem_assoc choice builtins then bad "declaration %s repeats a built-in choice" choice)
+      let kind = match e with Nat_entry _ -> "natural" | Tuple_entry _ -> "tuple" | Case_entry _ -> "case" in
+      (* probe only *)pre_read "catalogue-profile-kind" ["reference", str r; "kind", str kind];(* end probe only *)
+      if ((* guard Text catalogue-profile *)kind (* compare *)<>(* with *) "natural"(* end guard *)) then
+        fail (Input.path "/pool" r) "the compound pool entry %s needs admission_mode" r) s.pool;
+    if not (distinct_at "declaration-domain" (List.map fst s.declarations)) then
+      fail (indexed_path "/declarations" (first_duplicate (List.map fst s.declarations)) ^ "/0") "a choice is declared twice";
+    List.iteri (fun index (choice, _) -> if (has_key "declaration-builtin" choice builtins) then fail (if s.declaration_list then indexed_path "/declarations" index ^ "/0" else Input.path "/declarations" choice) "declaration %s repeats a built-in choice" choice)
       s.declarations
   end;
-  if s.definitions = [] then bad "no definition";
-  if not (distinct (List.map (fun d -> d.name) s.definitions)) then bad "a definition is written twice";
+  if s.definitions = [] then fail "/program/definitions" "no definition";
+  if not (distinct_at "definition-domain" (List.map (fun d -> d.name) s.definitions)) then fail "/program/definitions" "a definition is written twice";
   let definitions = List.map (fun d ->
-    if not (name_ok d.name) then bad "definition name %S" d.name;
-    if not (distinct d.parameters) then bad "repeated parameter in %s" d.name;
-    List.iter (fun p ->
-      if not (name_ok p) || p = "entry" || List.mem_assoc p d.sites then bad "parameter name %S in %s" p d.name)
+    if not (name_ok d.name) then fail (definition_path d.name) "definition name %S" d.name;
+    if not (distinct_at "parameter-domain" d.parameters) then fail (indexed_path (definition_path d.name ^ "/parameters") (first_duplicate d.parameters)) "repeated parameter in %s" d.name;
+    List.iteri (fun index p ->
+      if not (name_ok p) || p = "entry" || List.mem_assoc p d.sites then fail (indexed_path (definition_path d.name ^ "/parameters") index) "parameter name %S in %s" p d.name)
       d.parameters;
     List.iter (fun (occurrence, _) ->
-      if not (name_ok occurrence) || occurrence = "entry" then bad "site name %S in %s" occurrence d.name)
+      if not (name_ok occurrence) || occurrence = "entry" then fail (site_path d.name occurrence) "site name %S in %s" occurrence d.name)
       d.sites;
     (* First the tree: every site has one parent, and a root reaches it. A
        written local is resolved on the way against the binders in scope. It
@@ -539,21 +909,23 @@ let structure s =
     let seen = Hashtbl.create 16 in
     let resolved : (string, binder) Hashtbl.t = Hashtbl.create 16 in
     let rec walk scope occurrence =
-      if Hashtbl.mem seen occurrence then bad "site %s.%s has two parents" d.name occurrence;
+      if Hashtbl.mem seen occurrence then fail (site_path d.name occurrence) "site %s.%s has two parents" d.name occurrence;
       Hashtbl.add seen occurrence ();
       let n = site_node d occurrence in
       match n with
       | Local written ->
         (match List.sort_uniq compare (List.filter (fun binder -> spelling binder = written) scope) with
          | [binder] -> Hashtbl.add resolved occurrence binder
-         | [] -> bad "unbound local %s at %s.%s" written d.name occurrence
+         | [] -> fail (site_path d.name occurrence ^ "/1") "unbound local %s at %s.%s" written d.name occurrence
          | _ ->
-           bad "the local %s at %s.%s is the written name of two binders in scope, a branch binder and a rule variable: the written form does not tell them apart"
+           fail (site_path d.name occurrence ^ "/1") "the local %s at %s.%s is the written name of two binders in scope, a branch binder and a rule variable: the written form does not tell them apart"
              written d.name occurrence)
-      | Literal r -> if not (List.mem_assoc r s.pool) then bad "literal outside the pool at %s.%s" d.name occurrence
+      | Literal r -> if not ((has_key "literal-target" r s.pool)) then fail (site_path d.name occurrence ^ "/1") "literal outside the pool at %s.%s" d.name occurrence
       | Call (target, arguments) ->
-        if List.length arguments <> List.length (find_definition s target).parameters then
-          bad "argument count at %s.%s" d.name occurrence;
+        let expected = List.length (find_definition s target).parameters in
+        let count = List.length arguments in
+        if ((* guard Int call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
+          fail (site_path d.name occurrence ^ "/2") "argument count at %s.%s" d.name occurrence;
         List.iter (walk scope) arguments
       | Let (initializer_, body) ->
         walk scope initializer_;
@@ -561,7 +933,7 @@ let structure s =
       | Tuple members -> List.iter (walk scope) members
       | Case (_, _, _, payload) -> walk scope payload
       | Case_of (subject, _, _, branches, otherwise) ->
-        if not s.admission_mode then bad "the case analysis at %s.%s needs admission_mode" d.name occurrence;
+        if not s.admission_mode then fail (site_path d.name occurrence ^ "/0") "the case analysis at %s.%s needs admission_mode" d.name occurrence;
         walk scope subject;
         List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: scope) body)
           (Branch_map.entries branches);
@@ -570,20 +942,27 @@ let structure s =
     (match d.shape with
      | Plain root -> walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
      | Ruled rules ->
-       if not s.rule_mode then bad "the definition %s by rules needs rule_mode" d.name;
+       if not s.rule_mode then fail (definition_path d.name ^ "/rules") "the definition %s by rules needs rule_mode" d.name;
        List.iteri (fun index rule ->
-         let rec grammar = function
-           | Var x -> if not (name_ok x) then bad "pattern variable name %S in %s" x d.name
+         let rec grammar at = function
+           | Var x -> if not (name_ok x) then fail (* probe only *)((fun _seen -> fault "grammar.variable" "empty or contains dot" (str _seen) (["value",str x]) "program/structure" "next pattern or rule-body walk" _seen; _seen) ((* end probe only *)(at ^ "/1")(* probe only *)))(* end probe only *) "pattern variable name %S in %s" x d.name
            | Con (_, _, _, subpatterns) ->
-             if List.length subpatterns > 1 then bad "a constructor pattern in %s holds more than one subpattern" d.name;
-             List.iter grammar subpatterns
+             let count = List.length subpatterns in
+             if ((* guard Int subpattern-count *)count (* compare *)>(* with *) 1(* end guard *)) then
+               fail (* probe only *)((fun _seen -> fault "grammar.children" "subpattern count > 1" (str (at ^ "/3")) (["count",i count;"limit",i 1]) "program/structure" "visit first child pattern" _seen; _seen) ((* end probe only *)(at ^ "/3/1")(* probe only *)))(* end probe only *) "a constructor pattern in %s holds more than one subpattern" d.name;
+             List.iteri (fun i p -> grammar (indexed_path (at ^ "/3") i) p) subpatterns
          in
-         List.iter grammar rule.patterns;
+         List.iteri (fun i p -> grammar (indexed_path (indexed_path (definition_path d.name ^ "/rules") index ^ "/patterns") i) p) rule.patterns;
          (* A rule body sees its own head's variables and nothing else. *)
          walk (List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))
            rule.body)
          rules);
-    if Hashtbl.length seen <> List.length d.sites then bad "unreachable site in %s" d.name;
+    let expected = List.length d.sites in
+    let count = Hashtbl.length seen in
+    if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin
+      let occurrence, _ = List.find (fun (k,_) -> not (Hashtbl.mem seen k)) d.sites in
+      fail (site_path d.name occurrence) "unreachable site in %s" d.name
+    end;
     { d with sites =
         List.map (fun (occurrence, n) ->
           occurrence,
@@ -602,14 +981,20 @@ let structure s =
   let resolved name =
     match List.find_opt (fun d -> d.name = name) definitions with
     | Some d -> d
-    | None -> bad "unknown definition %s" name
+    | None -> fail (definition_path name) "unknown definition %s" name
   in
-  let entry = resolved s.entry in
+  let entry = try resolved s.entry with Malformed _ -> fail "/program/entry" "unknown definition %s" s.entry in
   (match entry.shape with
    | Plain _ -> ()
-   | Ruled _ -> bad "the entry must be a definition with a root, not one by rules");
-  if List.length entry.parameters <> 1 || List.length s.offered <> 1 then
-    bad "this increment defines a unary entry with one offered handle only";
+   | Ruled _ -> fail (definition_path entry.name ^ "/rules") "the entry must be a definition with a root, not one by rules");
+  let parameters = entry.parameters in
+  let entry_count = List.length parameters in
+  let wrong_entry_arity = ((* guard Int entry-arity *)entry_count (* compare *)<>(* with *) 1(* end guard *)) in
+  if wrong_entry_arity ||
+    (let offered = s.offered in
+     let count = ((* probe only *)read_count "entry-offer-count" (* end probe only *)(List.length offered)) in
+     ((* guard Int entry-offer-arity *)count (* compare *)<>(* with *) 1(* end guard *)))
+  then fail (if wrong_entry_arity then definition_path entry.name ^ "/parameters" else "/offered") "this increment defines a unary entry with one offered handle only";
   { s with definitions }
 
 (* ---- the sites a run can reach ----------------------------------------- *)
@@ -629,9 +1014,11 @@ let structure s =
    form pass and the two limits below): they ask what a run could demand.
    Admission reads every written head and body, live or not. *)
 let unconditional d rule =
-  List.length rule.patterns = List.length d.parameters
+  let expected = List.length d.parameters in
+  let count = List.length rule.patterns in
+  (((* guard Int unconditional-head-arity *)count (* compare *)=(* with *) expected(* end guard *)))
   && List.for_all (function Var _ -> true | Con _ -> false) rule.patterns
-  && distinct (List.concat_map pattern_variables rule.patterns)
+  && distinct_at "pattern-variable-domain" (List.concat_map pattern_variables rule.patterns)
 
 let rec selectable d = function
   | [] -> []
@@ -671,7 +1058,14 @@ let live_sites d =
    They bind only live sites of reached definitions. A definition is reached
    when a call at a live site leads to it from the entry; a definition that
    no such call reaches runs nothing. *)
-let pending_limits s =
+(* probe only *)let pre_entry_admission_lookup operation lookup handle admissions =
+  let reference = lookup handle admissions in
+  if Probe_switch.enabled then pre_read operation
+    ["handle", str handle; "found", Json.Bool (Option.is_some reference);
+     "reference", (match reference with Some r -> str r | None -> Json.Null)];
+  reference
+
+(* end probe only *)let pending_limits s =
   let resolved = find_definition s in
   let entry = resolved s.entry in
   let live = List.map (fun d -> d.name, live_sites d) s.definitions in
@@ -699,7 +1093,7 @@ let pending_limits s =
     List.iter (fun (parent, n) ->
       let witnessed child =
         if may_return_none child then
-          bad "site %s.%s takes %s.%s, which may return the constant none of an analysis: no witness rule covers it"
+          fail (site_path d.name child) "site %s.%s takes %s.%s, which may return the constant none of an analysis: no witness rule covers it"
             d.name parent d.name child
       in
       match n with
@@ -744,48 +1138,89 @@ let pending_limits s =
       reached_definitions
   in
   let fixed d occurrence =
-    match site_node d occurrence with
+(* probe only *)    let reference =
+(* end probe only *)    match site_node d occurrence with
     | Literal r -> Some r
     | Local (Parameter_of (definition, _)) when definition = entry.name && not entry_is_called ->
-      List.assoc_opt (List.hd s.offered) s.admissions
+(* probe only *)      pre_entry_admission_lookup "limits-fixed-admission"
+(* end probe only *)      List.assoc_opt (List.hd s.offered) s.admissions
     | _ -> None
-  in
+(* probe only *)    in
+    if Probe_switch.enabled then pre_read "limits-fixed-result"
+      ["definition", str d.name; "occurrence", str occurrence;
+       "reference", (match reference with Some r -> str r | None -> Json.Null)];
+    reference
+(* end probe only *)  in
   (* One pattern against one catalogue value. [None]: a tag that did not
      resolve, which admission reports, so nothing is decided here. *)
   let rec fits p r =
-    match p, List.assoc r s.pool with
+(* probe only *)    let outcome =
+(* end probe only *)    match p, (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+        if Probe_switch.enabled then pre_read "limits-fits-pool" ["reference", str r];
+        descriptor)(* end probe only *) with
     | Var _, _ -> Some true
     | Con (_, _, Tag expected, subpatterns), Case_entry (_, _, alternative, payload, Resolved choice) ->
       if expected.choice_token <> choice.c_token || not (Nat.equal expected.alternative alternative) then Some false
       else
         (match subpatterns with
-         | [] -> Some (match List.assoc payload s.pool with Tuple_entry [] -> true | _ -> false)
+         | [] -> Some (match (* probe only *)(let descriptor = (* end probe only *)List.assoc payload s.pool(* probe only *) in
+        if Probe_switch.enabled then pre_read "limits-fits-empty-payload" ["reference", str payload];
+        descriptor)(* end probe only *) with Tuple_entry [] -> true | _ -> false)
          | [sub] -> fits sub payload
          | _ -> None)
     | Con (_, _, Tag _, _), (Nat_entry _ | Tuple_entry _) -> Some false
     | Con _, _ -> None
-  in
+(* probe only *)    in
+    if Probe_switch.enabled then begin
+      pre_read "limits-fits-result"
+        ["reference", str r;
+         "result", (match outcome with Some fits -> Json.Bool fits | None -> Json.Null)]
+    end;
+    outcome
+(* end probe only *)  in
   (* The body a call selects when the catalogue decides it; [Some None] when
      every head fails. *)
-  let selected d target arguments =
-    match (resolved target).shape with
+  let selected d target arguments(* probe only *) occurrence(* end probe only *) =
+(* probe only *)    let outcome =
+(* end probe only *)    match (resolved target).shape with
     | Plain _ -> None
     | Ruled rules ->
       let values = List.filter_map (fixed d) arguments in
-      if List.length values <> List.length arguments then None
+      let expected = List.length arguments in
+      let count = List.length values in
+      if ((* guard Int limits-fixed-count *)count (* compare *)<>(* with *) expected(* end guard *)) then None
       else
         let rec first = function
           | [] -> Some None
           | rule :: rest ->
-            if List.length rule.patterns <> List.length values then None
+            let expected = count in
+            let count = List.length rule.patterns in
+            if ((* guard Int limits-head-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then None
             else
-              let verdicts = List.map2 fits rule.patterns values in
-              if List.mem None verdicts then None
-              else if List.mem (Some false) verdicts then first rest
+              let verdicts = List.map2 (fun pattern value ->
+                (* probe only *)pre_read "limits-rule-argument" ["reference", str value];(* end probe only *)
+                fits pattern value) rule.patterns values in
+              if List.exists (fun verdict ->
+                ((* guard Optional_bool limits-rule-undecided *)verdict (* compare *)=(* with *) None(* end guard *))) verdicts then None
+              else if List.exists (fun verdict ->
+                ((* guard Optional_bool limits-rule-miss *)verdict (* compare *)=(* with *) (Some false)(* end guard *))) verdicts then first rest
               else Some (Some rule.body)
         in
         first rules
-  in
+(* probe only *)    in
+    if Probe_switch.enabled then begin
+      let status, body =
+        match outcome with
+        | None -> "undecided", Json.Null
+        | Some None -> "unmatched", Json.Null
+        | Some (Some body) -> "selected", str body
+      in
+      pre_read "limits-selected-result"
+        ["definition", str d.name; "occurrence", str occurrence; "target", str target;
+         "status", str status; "body", body]
+    end;
+    outcome
+(* end probe only *)  in
   let reaches d occurrence =
     (* The selected bodies already under judgement. Meeting one again adds
        nothing: a failure has a first cause, and that body is being searched. *)
@@ -795,7 +1230,7 @@ let pending_limits s =
       | Local _ | Literal _ -> false
       | Call (target, arguments) ->
         List.exists (reaches d) arguments
-        || (match selected d target arguments with
+        || (match selected d target arguments(* probe only *) occurrence(* end probe only *) with
             | None -> Hashtbl.mem may_fail target
             | Some None -> true
             | Some (Some body) ->
@@ -816,13 +1251,13 @@ let pending_limits s =
   List.iter (fun d ->
     let operand occurrence child =
       if reaches d child then
-        bad "the operand %s.%s of the formation at %s.%s may end in an unmatched call: the pages give no record of a failure under a pending formation"
+        fail (site_path d.name child) "the operand %s.%s of the formation at %s.%s may end in an unmatched call: the pages give no record of a failure under a pending formation"
           d.name child d.name occurrence
     in
     List.iter (fun (occurrence, n) ->
       match n with
       | Case_of (subject, _, _, _, _) when reaches d subject ->
-        bad "the subject of the analysis at %s.%s may end in an unmatched call: the pages name no propagation through an analysis subject"
+        fail (site_path d.name occurrence ^ "/1") "the subject of the analysis at %s.%s may end in an unmatched call: the pages name no propagation through an analysis subject"
           d.name occurrence
       | Tuple members -> List.iter (operand occurrence) members
       | Case (_, _, _, payload) -> operand occurrence payload
@@ -927,7 +1362,64 @@ let site_json definition occurrence =
 let report category detail extra =
   obj (["category", str category; "detail", str detail] @ extra)
 
-let selection_faults s observer =
+(* Resolve the supplied call obligations once for this start. Positions in
+   these tables belong to the complete argument vector of this site. *)
+let prepare_guard_calls s =
+  if not s.guard_mode then [] else
+  let by_id = Hashtbl.create (List.length s.definitions) in
+  List.iter (fun d ->
+    Hashtbl.add by_id d.name d;
+    (* B15 probe *) if Probe_switch.enabled then step "b15-plan-definition-index"
+      ["definition", str d.name] (* end probe *)) s.definitions;
+  List.concat_map (fun d -> List.map (fun (occurrence, entries) ->
+    let resolve name =
+      let resolved = Hashtbl.find by_id name in
+      (* B15 probe *) if Probe_switch.enabled then step "b15-plan-definition-read"
+        ["definition", str d.name; "occurrence", str occurrence; "resolved", str resolved.name] (* end probe *);
+      resolved in
+    let target = match site_node d occurrence with Call (name, _) -> resolve name | _ -> assert false in
+    let membership = List.filter_map (fun (n, test) -> match test with
+      | Some name -> Some (Membership n, resolve name, [n])
+      | None -> None) entries in
+    let conditions = List.mapi (fun n (test, positions) ->
+      Condition n, resolve test, positions) target.conditions in
+    let checks = membership @ conditions in
+    (* B15 probe *) if Probe_switch.enabled then step "b15-plan-prepared"
+      ["definition", str d.name; "occurrence", str occurrence; "target", str target.name;
+       "checks", Json.Arr (List.map (fun (tag, test, positions) ->
+         obj ["check", str (check_name tag); "test", str test.name;
+              "positions", Json.Arr (List.map i positions)]) checks)] (* end probe *);
+    (d.name, occurrence), (target, checks)) d.memberships) s.definitions
+
+(* A written occurrence has no dot. Use the very plans that dispatch uses:
+   a spelled suffix alone cannot establish a paid event. Result records
+   identify a structural step at either a written call or an implicit test. *)
+let selected_call_step plans definition occurrence =
+  match String.index_opt occurrence '.' with
+  | None -> None
+  | Some dot ->
+    let site = String.sub occurrence 0 dot in
+    let suffix = String.sub occurrence (dot + 1) (String.length occurrence - dot - 1) in
+    let plan = Hashtbl.find_opt plans (definition, site) in
+    (* B15 probe *) if Probe_switch.enabled then step "b15-selector-plan-read"
+      ["definition", str definition; "call", str site; "occurrence", str occurrence;
+       "found", Json.Bool (Option.is_some plan)] (* end probe *);
+    match plan with
+    | None -> None
+    | Some (target, checks) ->
+      if suffix = "result" && Option.is_some target.result_check then Some `Structural
+      else List.find_map (fun (tag, test, _) ->
+        let name = check_name tag in
+        let found =
+          if suffix = name then Some `Priced
+          else if suffix = name ^ ".result" && Option.is_some test.result_check then Some `Structural
+          else None in
+        (* B15 probe *) if Probe_switch.enabled then step "b15-selector-check"
+          ["definition", str definition; "call", str site; "occurrence", str occurrence;
+           "candidate", str name; "matched", Json.Bool (Option.is_some found)] (* end probe *);
+        found) checks
+
+let selection_faults s plans observer =
   if observer = "ordinary" then []
   else
     let definition, occurrence, visit = s.selection in
@@ -936,24 +1428,37 @@ let selection_faults s observer =
     let structural () = [report "admission" "structural-selection" selection] in
     (* Two independent grounds: the visit, and the selected occurrence. Each
        is established on its own; a selection with both has two faults. *)
+    let occurrence_ok () =
+      (* probe only *)pre_read "selection-occurrence" ["definition",str definition;"occurrence",str occurrence;"ground",str "valid"];(* end probe only *)
+      [] in
+    let unknown_occurrence () =
+      (* probe only *)pre_read "selection-occurrence" ["definition",str definition;"occurrence",str occurrence;"ground",str "unknown-selected-occurrence"];(* end probe only *)
+      configuration "unknown-selected-occurrence" in
+    let structural_occurrence () =
+      (* probe only *)pre_read "selection-occurrence" ["definition",str definition;"occurrence",str occurrence;"ground",str "structural-selection"];(* end probe only *)
+      structural () in
     let visit_ground =
-      if Nat.equal visit Nat.zero then configuration "selection-visit-out-of-range" else []
+      if ((* guard Natural selection-visit-zero *)visit (* compare *)=(* with *) Nat.zero(* end guard *)) then configuration "selection-visit-out-of-range" else []
     in
     let occurrence_ground =
-      match List.find_opt (fun d -> d.name = definition) s.definitions with
-      | None -> configuration "unknown-selected-occurrence"
-      | Some _ when occurrence = "entry" ->
-        if definition = s.entry then [] else structural ()
+      match List.find_opt (fun d -> ((* guard Text selection-definition *)d.name (* compare *)=(* with *) definition(* end guard *))) s.definitions with
+      | None -> unknown_occurrence ()
+      | Some _ when ((* guard Text selection-entry *)occurrence (* compare *)=(* with *) "entry"(* end guard *)) ->
+        if ((* guard Text selection-entry-owner *)definition (* compare *)=(* with *) s.entry(* end guard *)) then occurrence_ok () else structural_occurrence ()
       | Some d ->
         match List.assoc_opt occurrence d.sites with
-        | None -> configuration "unknown-selected-occurrence"
-        | Some (Let _ | Case_of _) -> structural ()
-        | Some _ -> []
+        | None when s.guard_mode ->
+          (match selected_call_step plans definition occurrence with
+           | Some `Priced -> occurrence_ok () | Some `Structural -> structural_occurrence ()
+           | None -> unknown_occurrence ())
+        | None -> unknown_occurrence ()
+        | Some (Let _ | Case_of _) -> structural_occurrence ()
+        | Some _ -> occurrence_ok ()
     in
     visit_ground @ occurrence_ground
 
 let profile_faults s =
-  match rows s.profile with
+  match (rows s.profile) with
   | [] -> [report "configuration" "unknown-profile" ["profile", str s.profile]]
   | available ->
     let missing =
@@ -972,13 +1477,13 @@ let profile_faults s =
 
 (* The rule trial prices an ordinary call of any positive arity at (1,0). *)
 let check_call_scope s =
-  if List.mem "call" (rows s.profile) then
+  if (has_text "call-profile" "call" (rows s.profile)) then
     List.iter (fun d ->
       List.iter (function
         | occurrence, Call (_, []) ->
-          bad "nullary call at %s.%s is outside the priced trial" d.name occurrence
+          fail (site_path d.name occurrence ^ "/2") "nullary call at %s.%s is outside the priced trial" d.name occurrence
         | occurrence, Call (_, _ :: _ :: _) when s.profile = "b4-pair" && not s.rule_mode ->
-          bad "non-unary call at %s.%s is outside the B4 trial" d.name occurrence
+          fail (site_path d.name occurrence ^ "/2") "non-unary call at %s.%s is outside the B4 trial" d.name occurrence
         | _ -> ())
         d.sites)
       s.definitions
@@ -999,28 +1504,34 @@ let check_call_scope s =
    diagnostic. *)
 let frozen_missing_contribution s =
   let program =
-    match s.entry, s.definitions, s.declarations with
-    | "d0", [d], [("ch0", count)]
-      when d.name = "d0" && d.parameters = ["p0"] && d.shape = Plain "n0"
-           && List.length d.sites = 3 && Nat.equal count (Nat.of_int 2) ->
-      (match List.assoc_opt "n0" d.sites, List.assoc_opt "n1" d.sites, List.assoc_opt "n2" d.sites with
-       | Some (Case ("ch0", outer, _, "n1")), Some (Case ("ch0", inner, _, "n2")),
-         Some (Local (Parameter_of ("d0", "p0")))
-         when Nat.equal outer Nat.zero && Nat.equal inner Nat.one -> Some ("n0", "n1")
+    match s.entry, s.definitions with
+    | "d0", [d] when d.name = "d0" && d.parameters = ["p0"] && d.shape = Plain "n0"
+                     && (let count = List.length d.sites in
+                         ((* guard Int g28-site-count *)count (* compare *)=(* with *) 3(* end guard *))) ->
+        (match List.assoc_opt "n0" d.sites, List.assoc_opt "n1" d.sites, List.assoc_opt "n2" d.sites with
+         | Some (Case ("ch0", outer, _, "n1")), Some (Case ("ch0", inner, _, "n2")),
+           Some (Local (Parameter_of ("d0", "p0")))
+           when Nat.equal outer Nat.zero && Nat.equal inner Nat.one -> Some ("n0", "n1")
+         | _ -> None)
+    | _ -> None in
+  match program with
+  | Some _ when (((* guard Text g28-profile *)s.profile (* compare *)=(* with *) "b4-pair"(* end guard *))) ->
+      (match (s.declarations) with
+       | [("ch0", count)] when Nat.equal count (Nat.of_int 2) ->
+           let handle = List.hd s.offered in
+           (match (lookup_key "g28-admission" handle s.admissions) with
+            | Some r ->
+                (match ((match lookup_key "g28-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
+                 | Nat_entry _ -> program
+                 | Tuple_entry _ | Case_entry _ -> None)
+            | None -> None)
        | _ -> None)
-    | _ -> None
-  in
-  let natural_offered =
-    match Option.map (fun r -> List.assoc r s.pool) (List.assoc_opt (List.hd s.offered) s.admissions) with
-    | Some (Nat_entry _) -> true
-    | Some (Tuple_entry _ | Case_entry _) | None -> false
-  in
-  if s.profile = "b4-pair" && natural_offered then program else None
+  | _ -> None
 
 (* P1. The established grounds, each from the document alone, with no
    priority among them. *)
-let grounds s observer =
-  let context name = match List.assoc name s.context with Json.Str x -> x | _ -> "" in
+let grounds s plans observer =
+  let context name = match ((match lookup_key "ground-context" name s.context with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
   let located category cause locus extra =
     obj ([ "category", str category; "cause", str cause; "detail", str cause; "locus", obj locus;
            "phase", str "pre-entry";
@@ -1028,14 +1539,14 @@ let grounds s observer =
   in
   let located_only cause locus extra = { flat = None; located = Some (located "admission" cause locus extra) } in
   let configuration =
-    if List.mem_assoc "W" s.grant && List.mem_assoc "C" s.grant then []
+    if (has_key "grant-presence" "W" s.grant) && (has_key "grant-presence" "C" s.grant) then []
     else [{ flat = Some (obj ["category", str "configuration"; "detail", str "missing-required-grant"]);
             located = Some (located "configuration" "missing-required-grant"
                               ["export", str (context "export"); "kind", str "export"] []) }]
   in
   let handles =
     List.filter_map (fun handle ->
-      if List.mem_assoc handle s.admissions then None
+      if (has_key "offered-handle" handle s.admissions) then None
       else Some { flat = Some (obj ["category", str "admission"; "detail", str "unadmitted-handle"]);
                   located = Some (located "admission" "unadmitted-handle"
                                     [ "admission_map", str (context "admission_map"); "kind", str "handle";
@@ -1052,8 +1563,8 @@ let grounds s observer =
                            "detail", str detail; "program", str s.program ])
         in
         let earlier = List.filteri (fun n _ -> n < position) s.declarations in
-        (if List.mem_assoc choice builtins then [fault "built-in-choice-redeclared"] else [])
-        @ (if List.mem_assoc choice earlier then [fault "duplicate-choice-declaration"] else []))
+        (if (has_key "ground-declaration-builtin" choice builtins) then [fault "built-in-choice-redeclared"] else [])
+        @ (if (has_key "ground-declaration-duplicate" choice earlier) then [fault "duplicate-choice-declaration"] else []))
         s.declarations)
   in
   (* CHOICE: every case at any depth of a root - the admitted input and each
@@ -1066,9 +1577,9 @@ let grounds s observer =
       let steps = ref 0 in
       let rec check root path r =
         incr steps;
-        if !steps > walk_bound then bad "the walk of the admitted roots reached its bound of %d entries" walk_bound;
+        if !steps > walk_bound then fail (* probe only *)((fun _seen -> fault "grounds.check" "steps > walk_bound" (Json.Null) (["counter",str "steps";"value",i !steps;"limit",i walk_bound;"member_read",Json.Bool false]) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "the walk of the admitted roots reached its bound of %d entries" walk_bound;
         let path = path @ [r] in
-        match List.assoc r s.pool with
+        match ((match lookup_key "root-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
         | Nat_entry _ -> []
         | Tuple_entry slots -> List.concat_map (check root path) slots
         | Case_entry (choice, count, alternative, payload, resolution) ->
@@ -1087,12 +1598,13 @@ let grounds s observer =
           let range =
             if Nat.compare alternative count >= 0 then [fault "root-case-number-out-of-range"] else []
           in
-          domain @ range @ check root path payload
+(* probe only *)           pre_read "root-case" ["root", root; "path", strings path; "reference", str r; "choice", str choice; "count", Json.Num count; "resolution", resolution_json resolution; "alternative", Json.Num alternative; "payload", str payload; "domain_fault", Json.Bool (domain <> []); "range_fault", Json.Bool (range <> [])];
+(* end probe only *)          domain @ range @ check root path payload
       in
       let inputs =
         List.filter_map (fun handle ->
           Option.map (fun r -> obj ["handle", str handle; "kind", str "input"; "reference", str r], r)
-            (List.assoc_opt handle s.admissions))
+            ((lookup_key "root-admission" handle s.admissions)))
           s.offered
       in
       let literals =
@@ -1175,7 +1687,10 @@ let grounds s observer =
                     (List.map (fun (_, alternative, _) -> alternative) numbered))
              in
              let coverage =
-               if otherwise = None && Nat.compare (Nat.of_int (List.length covered)) choice.c_count < 0
+               if otherwise = None &&
+                  (let count = Nat.of_int (List.length covered) in
+                   let expected = choice.c_count in
+                   ((* guard Natural branch-coverage-count *)count (* compare *)<(* with *) expected(* end guard *)))
                then [flat_only (obj (base @ count @ [ "covered", Json.Arr (List.map (fun a -> Json.Num a) covered);
                                                       "detail", str "incomplete-branch-coverage" ]))]
                else []
@@ -1196,10 +1711,14 @@ let grounds s observer =
       | Ruled rules ->
         List.concat (List.mapi (fun index rule ->
           let head extra = ["definition", str d.name; "kind", str "rule-head"; "rule", i index] @ extra in
+          let parameters = d.parameters in
+          let expected = List.length parameters in
+          let patterns = rule.patterns in
+          let count = List.length patterns in
           let arity =
-            if List.length rule.patterns = List.length d.parameters then []
+            if ((* guard Int rule-head-arity *)count (* compare *)=(* with *) expected(* end guard *)) then []
             else [located_only "rule-head-arity" (head [])
-                    [ "expected", i (List.length d.parameters); "observed", i (List.length rule.patterns) ]]
+                    [ "expected", i expected; "observed", i count ]]
           in
           let bound = ref [] in
           let rec check position depth p =
@@ -1236,8 +1755,26 @@ let grounds s observer =
          "operand", site_json s.entry operand; "operation", site_json s.entry operation;
          "position", i 1; "profile", str s.profile; "program", str s.program ])]
   in
-  configuration @ List.map flat_only (selection_faults s observer) @ handles @ declarations @ roots
-  @ constructors @ analyses @ heads @ List.map flat_only (profile_faults s) @ frozen
+  let missing_tests = List.concat_map (fun d ->
+    List.concat_map (fun (site, checks) ->
+      let target, arguments = match site_node d site with Call (f, children) -> f, children | _ -> assert false in
+      List.mapi (fun position _ ->
+        let supplied = List.assoc_opt position checks in(* probe only *)
+          pre_read "membership-premise" ["definition", str d.name; "occurrence", str site; "position", i position; "supplied", Json.Bool (Option.is_some supplied); "test", optional (optional str) supplied];(* end probe only *)
+        (* B15 probe *) if Probe_switch.enabled then step "b15-admission-settlement"
+          ["definition", str d.name; "occurrence", str site; "target", str target;
+           "parameter_position", i position;
+           "settlement", str (match supplied with None -> "sufficient-evidence"
+             | Some None -> "missing-test" | Some (Some _) -> "guard");
+           "test", (match supplied with Some (Some test) -> str test | _ -> Json.Null)] (* end probe *);
+        match supplied with None | Some (Some _) -> None | Some None ->
+          Some (located_only "missing-membership-test"
+            ["definition", str d.name; "kind", str "call"; "occurrence", str site;
+             "parameter_position", i (position + 1); "site", str (site_id d.name site); "target", str target]
+            ["check", check_json (Membership position)])) arguments |> List.filter_map Fun.id) d.memberships)
+    s.definitions in
+  configuration @ List.map flat_only (selection_faults s plans observer) @ handles @ declarations @ roots
+  @ missing_tests @ constructors @ analyses @ heads @ List.map flat_only (profile_faults s) @ frozen
 
 (* The bound on the context evaluations of P2 and P3. A context that lies on
    no cycle of calls is evaluated once; one on a cycle is evaluated again on
@@ -1289,7 +1826,10 @@ let operand_forms s =
       List.exists (function _, (Tuple _ | Case _) -> true | _ -> false) d.sites)
       s.definitions
   in
-  if s.profile <> "b4-pair" || not has_formation then no_forms
+  if (* probe only *)(let profile = (* end probe only *)s.profile(* probe only *) in
+        if Probe_switch.enabled then pre_read "forms-profile"
+          ["profile", str profile; "has_formation", Json.Bool has_formation];
+        profile)(* end probe only *) <> "b4-pair" || not has_formation then no_forms
   else begin
     (* A root's form is read from the catalogue only where admission holds the
        root: each case in it, at every depth, names one choice of the program
@@ -1299,13 +1839,26 @@ let operand_forms s =
        with admission_mode, so the test asks nothing outside that trial. It
        reads the catalogue and writes nothing: none is option's alternative
        zero. *)
-    let held = Hashtbl.create 16 in
+(* probe only *)    let form_json = function
+      | Natural -> str "natural"
+      | Empty_tuple -> str "empty-tuple"
+      | Full_tuple -> str "full-tuple"
+      | None_case -> str "none-case"
+      | Other_case -> str "other-case"
+      | Any_case -> str "any-case"
+      | Unknown -> str "unknown"
+    in
+(* end probe only *)    let held = Hashtbl.create 16 in
     let rec holds r =
-      match Hashtbl.find_opt held r with
+(* probe only *)      let answer =
+(* end probe only *)      match Hashtbl.find_opt held r with
       | Some answer -> answer
       | None ->
         let answer =
-          match List.assoc r s.pool with
+          match (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+        if Probe_switch.enabled then pre_read "forms-holds-pool"
+          ["reference", str r; "descriptor", entry_json descriptor];
+        descriptor)(* end probe only *) with
           | Nat_entry _ -> true
           | Tuple_entry slots -> List.for_all holds slots
           | Case_entry (_, count, alternative, payload, Resolved choice) ->
@@ -1314,19 +1867,34 @@ let operand_forms s =
         in
         Hashtbl.add held r answer;
         answer
-    in
+(* probe only *)      in
+      if Probe_switch.enabled then pre_read "forms-holds-result"
+        ["reference", str r; "held", Json.Bool answer];
+      answer
+(* end probe only *)    in
     let root_form r =
-      if not (holds r) then Unknown
+(* probe only *)      let form =
+(* end probe only *)      if not (holds r) then Unknown
       else
-        match List.assoc r s.pool with
+        match (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+        if Probe_switch.enabled then pre_read "forms-root-pool"
+          ["reference", str r; "descriptor", entry_json descriptor];
+        descriptor)(* end probe only *) with
         | Nat_entry _ -> Natural
         | Tuple_entry [] -> Empty_tuple
         | Tuple_entry _ -> Full_tuple
         | Case_entry (_, _, alternative, payload, Resolved choice)
           when choice.c_token = s.none_tag.choice_token && Nat.equal alternative Nat.zero ->
-          (match List.assoc payload s.pool with Tuple_entry [] -> None_case | _ -> Other_case)
+          (match (* probe only *)(let descriptor = (* end probe only *)List.assoc payload s.pool(* probe only *) in
+        if Probe_switch.enabled then pre_read "forms-root-option-payload"
+          ["reference", str payload; "descriptor", entry_json descriptor];
+        descriptor)(* end probe only *) with Tuple_entry [] -> None_case | _ -> Other_case)
         | Case_entry _ -> Other_case
-    in
+(* probe only *)      in
+      if Probe_switch.enabled then pre_read "forms-root-result"
+        ["reference", str r; "form", form_json form];
+      form
+(* end probe only *)    in
     (* The first diagnostic of either kind and the first of an uncovered
        operand, in the walk's order. The frozen ground's own operand is P1's,
        in the entry's own context, and is no diagnostic here. *)
@@ -1341,15 +1909,21 @@ let operand_forms s =
     let classify context d operation operand position form =
       if context = [] && d.name = s.entry && frozen = Some (operation, operand) then ()
       else
-        match operand_kind form with
+        match (* probe only *)(let kind = (* end probe only *)operand_kind form(* probe only *) in
+          if Probe_switch.enabled then pre_read "forms-operand-result"
+            ["definition", str d.name; "formation", str operation; "operand", str operand;
+             "position", i position; "context", str (context_text context); "form", form_json form;
+             "kind", str (match kind with Covered -> "covered" | Uncovered -> "uncovered"
+                                        | Not_established -> "not-established")];
+          kind)(* end probe only *) with
         | Covered -> ()
         | Uncovered ->
           note [first; uncovered]
-            "uncovered argument contribution at %s.%s, operand %s.%s (position %d), call context %s"
-            d.name operation d.name operand position (context_text context)
+            "uncovered argument contribution at %s.%s, operand %s.%s (position %d), call context %s at %s"
+            d.name operation d.name operand position (context_text context) (site_path d.name operand)
         | Not_established ->
-          note [first] "argument form not established at %s.%s, operand %s.%s (position %d), call context %s"
-            d.name operation d.name operand position (context_text context)
+          note [first] "argument form not established at %s.%s, operand %s.%s (position %d), call context %s at %s"
+            d.name operation d.name operand position (context_text context) (site_path d.name operand)
     in
     (* The form of one site. [context] is the call sites from the entry, for
        the diagnostics; [call] answers what a call returns. *)
@@ -1415,9 +1989,12 @@ let operand_forms s =
     let rec enter path context d forms =
       let key = d.name, forms in
       if List.mem key path then begin
-        if not s.rule_mode then
-          note [first] "unresolved argument forms at recursive definition %s, call context %s"
-            d.name (context_text context);
+        if not (* probe only *)(let rule_mode = (* end probe only *)s.rule_mode(* probe only *) in
+            if Probe_switch.enabled then pre_read "forms-recursion-mode"
+              ["definition", str d.name; "enabled", Json.Bool rule_mode];
+            rule_mode)(* end probe only *) then
+          note [first] "unresolved argument forms at recursive definition %s, call context %s at %s"
+            d.name (context_text context) (definition_path d.name);
         Unknown, [], [key]
       end
       else
@@ -1426,7 +2003,7 @@ let operand_forms s =
         | _ ->
           incr evaluations;
           if !evaluations > form_bound then
-            bad "the argument forms reached their bound of %d context evaluations" form_bound;
+            fail (* probe only *)((fun _seen -> fault "operand_forms.enter" "evaluations > form_bound" (Json.Null) (["counter",str "evaluations";"value",i !evaluations;"limit",i form_bound;"member_read",Json.Bool false]) "program/forms" "returned call context d forms" _seen; _seen) ((* end probe only *)(definition_path d.name)(* probe only *)))(* end probe only *) "the argument forms reached their bound of %d context evaluations (evaluations=%d > form_bound; phase=forms; first suppressed=returned; member read=false)" form_bound !evaluations;
           let read = ref [key] and met = ref [] in
           let call context target forms =
             let form, r, m = enter (key :: path) context target forms in
@@ -1445,12 +2022,16 @@ let operand_forms s =
        natural for it, and holds an uncovered contribution only where one
        stands whatever is offered. *)
     let offered =
-      match List.assoc_opt (List.hd s.offered) s.admissions with
+      match (* probe only *)pre_entry_admission_lookup "forms-entry-admission" (* end probe only *)List.assoc_opt (List.hd s.offered) s.admissions with
       | Some r -> root_form r
       | None -> Unknown
     in
     ignore (enter [] [] entry [offered]);
-    { first = !first; uncovered = !uncovered }
+    (* probe only *)let result = (* end probe only *){ first = !first; uncovered = !uncovered }(* probe only *) in
+    if Probe_switch.enabled then pre_read "forms-result"
+      ["first", (match result.first with Some diagnostic -> str diagnostic | None -> Json.Null);
+       "uncovered", (match result.uncovered with Some diagnostic -> str diagnostic | None -> Json.Null)];
+    result(* end probe only *)
   end
 
 (* ---- the run ----------------------------------------------------------- *)
@@ -1496,48 +2077,48 @@ let header_json = function
 module Values : sig
   type t
   val create : unit -> t
-  val on_read : (Json.t -> unit) -> unit
-  val add : t -> phase:string -> reference -> stored -> unit
+(* probe only *)  val on_read : (Json.t -> unit) -> unit(* end probe only *)
+  val add : t -> (* probe only *)phase:string -> (* end probe only *)reference -> stored -> unit
   val holds : t -> reference -> bool
-  val header : t -> phase:string -> reference -> header
-  val slot : t -> phase:string -> reference -> int -> reference
-  val contribution : t -> phase:string -> reference -> int option * bool
-  val payload : t -> phase:string -> reference -> string
+  val header : t -> (* probe only *)phase:string -> (* end probe only *)reference -> header
+  val slot : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int -> reference
+  val contribution : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int option * bool
+  val payload : t -> (* probe only *)phase:string -> (* end probe only *)reference -> string
 end = struct
   type t = (reference, stored) Hashtbl.t
   let create () = Hashtbl.create 16
-  let hook : (Json.t -> unit) option ref = ref None
+(* probe only *)  let hook : (Json.t -> unit) option ref = ref None
   let on_read f = hook := Some f
-  let add values ~phase reference stored =
-    if probing () then
+(* end probe only *)  let add values (* probe only *)~phase (* end probe only *)reference stored =
+(* probe only *)    if probing () then
       step "value-write"
         ([ "header", header_json stored.header; "phase", str phase; "reference", reference_json reference;
            "slots", Json.Arr (List.map reference_json stored.slots) ]
          @ (match stored.payload with Some v -> ["natural", Json.Num_ref (Core.id v)] | None -> []));
-    Hashtbl.add values reference stored
+(* end probe only *)    Hashtbl.add values reference stored
   let holds = Hashtbl.mem
   (* [position] is a slot's position, or 0 for a read that has none: the
      line's members are made only when the read hook is installed. *)
-  let read values phase access reference position =
-    (match !hook with
+  let read values (* probe only *)phase access (* end probe only *)reference(* probe only *) position(* end probe only *) =
+(* probe only *)    (match !hook with
      | None -> ()
      | Some report ->
        report (obj ([ "access", str access; "phase", str phase; "reference", reference_json reference ]
                     @ (if position > 0 then ["position", i position] else []))));
-    Hashtbl.find values reference
-  let header values ~phase reference = (read values phase "header" reference 0).header
-  let slot values ~phase reference position =
-    List.nth (read values phase "slot" reference position).slots (position - 1)
-  let contribution values ~phase reference =
-    let v = read values phase "contribution" reference 0 in
+(* end probe only *)    Hashtbl.find values reference
+  let header values (* probe only *)~phase (* end probe only *)reference = (read values (* probe only *)phase "header" (* end probe only *)reference(* probe only *) 0(* end probe only *)).header
+  let slot values (* probe only *)~phase (* end probe only *)reference position =
+    List.nth (read values (* probe only *)phase "slot" (* end probe only *)reference(* probe only *) position(* end probe only *)).slots (position - 1)
+  let contribution values (* probe only *)~phase (* end probe only *)reference =
+    let v = read values (* probe only *)phase "contribution" (* end probe only *)reference(* probe only *) 0(* end probe only *) in
     v.contribution, v.empty
-  let payload values ~phase reference =
-    match (read values phase "natural-payload" reference 0).payload with
+  let payload values (* probe only *)~phase (* end probe only *)reference =
+    match (read values (* probe only *)phase "natural-payload" (* end probe only *)reference(* probe only *) 0(* end probe only *)).payload with
     | Some v -> Core.id v
     | None -> failwith "Program: payload read of a value that is no natural"
 end
 
-let on_read = Values.on_read
+(* probe only *)let on_read = Values.on_read(* end probe only *)
 
 (* The content index: tuples and cases by header and slot references, so that
    equal content has one reference. Admission uses [find] and [admit] while
@@ -1550,7 +2131,7 @@ let on_read = Values.on_read
    inserts, both with the key as [key_json] renders it from [tags], the
    decoder's table from a token to its tag, which exists only when a step
    hook is installed. *)
-let key_json tags (header, slots) =
+(* probe only *)let key_json tags (header, slots) =
   let tag_at token =
     match tags with
     | None -> failwith "Program: a step line without the step hook's table of tags"
@@ -1564,43 +2145,44 @@ let key_json tags (header, slots) =
                                | Case_header token -> Case_node (tag_at token));
         "slots", Json.Arr (List.map reference_json slots) ]
 
-module Index : sig
+(* end probe only *)module Index : sig
   type t
   type key = key_header * reference list
-  val create : tags:(int, admitted_tag) Hashtbl.t option -> t
+  val create : (* probe only *)tags:(int, admitted_tag) Hashtbl.t option -> (* end probe only *)unit -> t
   val find : t -> key -> reference option
   val admit : t -> key -> reference -> unit
   val close : t -> unit
   val intern : t -> key -> fresh:(unit -> reference) -> bool * reference
 end = struct
   type key = key_header * reference list
-  type t = { table : (key, reference) Hashtbl.t; tags : (int, admitted_tag) Hashtbl.t option; mutable closed : bool }
-  let create ~tags = { table = Hashtbl.create 16; tags; closed = false }
-  let query index phase key =
+  type t = { table : (key, reference) Hashtbl.t; (* probe only *)tags : (int, admitted_tag) Hashtbl.t option;(* end probe only *) mutable closed : bool }
+  let create (* probe only *)~tags(* end probe only *) () = { table = Hashtbl.create 16; (* probe only *)tags;(* end probe only *) closed = false }
+  let query index (* probe only *)phase (* end probe only *)key =
     let found = Hashtbl.find_opt index.table key in
-    if probing () then
+(* probe only *)    if probing () then
       step "index-lookup"
         [ "found", (match found with Some reference -> reference_json reference | None -> Json.Null);
           "key", key_json index.tags key; "phase", str phase ];
-    found
-  let write index phase key reference =
-    if probing () then
+(* end probe only *)    found
+  let write index (* probe only *)phase (* end probe only *)key reference =
+(* probe only *)    if probing () then
       step "index-write" ["key", key_json index.tags key; "phase", str phase; "reference", reference_json reference];
-    Hashtbl.replace index.table key reference
+(* end probe only *)    Hashtbl.replace index.table key reference
   let find index key =
     if index.closed then failwith "Program: an admission lookup in the content index after admission";
-    query index "Admission" key
+    query index (* probe only *)"Admission" (* end probe only *)key
   let admit index key reference =
     if index.closed then failwith "Program: an admission write to the content index after admission";
-    write index "Admission" key reference
-  let close index = index.closed <- true
+    write index (* probe only *)"Admission" (* end probe only *)key reference
+  let close index = (* probe only *)let previous = index.closed in (* end probe only *)index.closed <- true(* probe only *);
+    step "index-close" ["phase", str "Admission"; "previous", Json.Bool previous; "closed", Json.Bool index.closed](* end probe only *)
   let intern index key ~fresh =
     if not index.closed then failwith "Program: a formation's lookup in the content index before entry";
-    match query index "Stage" key with
+    match query index (* probe only *)"Stage" (* end probe only *)key with
     | Some reference -> true, reference
     | None ->
       let reference = fresh () in
-      write index "Stage" key reference;
+      write index (* probe only *)"Stage" (* end probe only *)key reference;
       false, reference
 end
 
@@ -1617,6 +2199,16 @@ type witness = Paid of paid | Structural of Json.t
 
 type obtained = { reference : reference; witness : witness }
 
+(* Evidence for a reached implicit invocation. Commit supplies the fresh
+   activation. The checked body's own origin is retained before forwarding. *)
+type test_record = {
+  source_fields : (string * Json.t) list;
+  state_fields : (string * Json.t) list;
+  reused_arguments : Json.t;
+  mutable committed_test : (int * paid) option;
+  mutable body_origin : witness option;
+}
+
 type binding =
   | Parameter of reference * int            (* bound by the commit with this ordinal *)
   | Let_bound of reference * witness * string * int * int  (* let site, activation, prefix at the binding *)
@@ -1630,7 +2222,9 @@ type env = {
   pending_construction : Json.t list;   (* outermost first *)
 }
 
-type ending = Returned of reference | Cut of string | Failure of string * reference list
+type ending = Returned of reference | Cut of string | Failure of string * check_tag option * reference list
+exception Rejected_check of string * check_tag * reference list
+
 
 let paid_json p =
   obj [ "activation", i p.p_activation; "commit_ordinal", i p.p_ordinal;
@@ -1664,23 +2258,24 @@ let tag_triple tag = Json.Arr [str tag.display_name; Json.Num tag.count; Json.Nu
    empty tuple makes a node. *)
 let starting_pool s =
   let values = Values.create () in
-  let index = Index.create ~tags:s.by_token in
-  let phase = "Admission" in
-  List.iter (fun (r, e) ->
+  let index = Index.create (* probe only *)~tags:s.by_token(* end probe only *) () in
+  (* probe only *)let phase = "Admission" in(* end probe only *)
+  List.iter (fun (r, e) ->(* probe only *)
+    pre_read "natural-installation" ["reference", str r; "kind", str (entry_kind e); "install", Json.Bool (match e with Nat_entry _ -> true | _ -> false)];(* end probe only *)
     match e with
     | Nat_entry v ->
-      Values.add values ~phase (Pool r)
+      Values.add values (* probe only *)~phase (* end probe only *)(Pool r)
         { header = Natural_node; slots = []; contribution = Some (Core.width v); empty = false; payload = Some v }
     | Tuple_entry _ | Case_entry _ -> ())
     s.pool;
   let rec root r =
-    if not (Values.holds values (Pool r)) then
-      match List.assoc r s.pool with
+    if not ((((* guard Bool stored-membership *)Values.holds values (Pool r) (* compare *)=(* with *) true(* end guard *)))) then
+      match ((match lookup_key "installation-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
       | Nat_entry _ -> ()
       | Tuple_entry slots ->
         List.iter root slots;
         let slots = List.map (fun x -> Pool x) slots in
-        Values.add values ~phase (Pool r)
+        Values.add values (* probe only *)~phase (* end probe only *)(Pool r)
           { header = Tuple_node (List.length slots); slots; contribution = Some 1; empty = slots = []; payload = None };
         Index.admit index (Tuple_header, slots) (Pool r)
       | Case_entry (_, _, alternative, payload, Resolved choice) ->
@@ -1688,22 +2283,22 @@ let starting_pool s =
         (* Tokens start at zero and are never removed. The probe's reverse
            table has one entry per tag, so its old size is the next fresh
            token. Both tests fold away in the regular build. *)
-        let next_tag =
+(* probe only *)        let next_tag =
           if Probe_switch.enabled then
             (match s.by_token with Some tags -> Hashtbl.length tags | None -> -1)
           else -1 in
-        let tag = s.tag_of choice alternative in
-        let none = tag.option_zero && (match List.assoc payload s.pool with Tuple_entry [] -> true | _ -> false) in
+(* end probe only *)        let tag = s.tag_of choice alternative in
+        let none = tag.option_zero && (match ((match lookup_key "installation-option-payload" payload s.pool with Some found -> found | None -> raise Not_found)) with Tuple_entry [] -> true | _ -> false) in
         let stored =
           { header = Case_node tag; slots = [Pool payload]; contribution = (if none then Some 1 else None);
             empty = false; payload = None } in
-        (if Probe_switch.enabled && tag.token = next_tag then
+(* probe only *)        (if Probe_switch.enabled && tag.token = next_tag then
            match !step_hook with Some sink -> sink.tag_inserted <- true | None -> ());
-        Values.add values ~phase (Pool r) stored;
+(* end probe only *)        Values.add values (* probe only *)~phase (* end probe only *)(Pool r) stored;
         Index.admit index (Case_header tag.token, [Pool payload]) (Pool r)
       | Case_entry _ -> failwith "Program: an unresolved case passed admission"
   in
-  List.iter (fun handle -> root (List.assoc handle s.admissions)) s.offered;
+  List.iter (fun handle -> root (((match lookup_key "installation-admission" handle s.admissions with Some found -> found | None -> raise Not_found)))) s.offered;
   List.iter (fun d -> List.iter (function _, Literal r -> root r | _ -> ()) d.sites) s.definitions;
   let constants =
     if not s.admission_mode then None
@@ -1712,7 +2307,7 @@ let starting_pool s =
         match Index.find index key with
         | Some reference -> reference
         | None ->
-          Values.add values ~phase reserved stored;
+          Values.add values (* probe only *)~phase (* end probe only *)reserved stored;
           Index.admit index key reserved;
           reserved
       in
@@ -1730,21 +2325,30 @@ let starting_pool s =
   Index.close index;
   values, index, constants
 
-let run s observer out =
-  let grant = List.assoc "W" s.grant, List.assoc "C" s.grant in
+let check_fields (tag, test, positions) =
+  ["charging_rule", str "T1"; "check", check_json tag;
+   "on", Json.Arr (List.map (fun n -> i (n + 1)) positions); "test", str test.name]
+
+let run s guard_calls call_plans observer out =
+  let grant = List.assoc "W" s.grant, List.assoc "C" s.grant in(* probe only *)
+  pre_read "account-grant" ["W", Json.Num (fst grant); "C", Json.Num (snd grant)];(* end probe only *)
   let a : paid Core.account = Core.account grant in
+  (* probe only *)pre_read "account-created" ["remaining",pair grant;"status",str "idle"];(* end probe only *)
   let run_token = ref () in
   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
   let values, index, constants = starting_pool s in
-  let header_of phase reference = Values.header values ~phase reference in
-  let slot_of phase reference position = Values.slot values ~phase reference position in
-  let contribution_of phase reference = Values.contribution values ~phase reference in
-  let payload_of phase reference = Values.payload values ~phase reference in
+  let header_of (* probe only *)phase (* end probe only *)reference = Values.header values (* probe only *)~phase (* end probe only *)reference in
+  let slot_of (* probe only *)phase (* end probe only *)reference position = Values.slot values (* probe only *)~phase (* end probe only *)reference position in
+  let contribution_of (* probe only *)phase (* end probe only *)reference = Values.contribution values (* probe only *)~phase (* end probe only *)reference in
+  let payload_of (* probe only *)phase (* end probe only *)reference = Values.payload values (* probe only *)~phase (* end probe only *)reference in
   let sample = ref None in
   let selected_definition, selected_occurrence, selected_visit = s.selection in
   let choices = s.declarations @ builtins in
+  let ready_visits = Hashtbl.create 8 in
+  let checked_definitions = List.filter_map (fun d ->
+    Option.map (fun record -> d.name, record) (d.result_check)) s.definitions in
   let manifest =
     if not s.rule_mode then []
     else
@@ -1760,9 +2364,22 @@ let run s observer out =
       let effects =
         if List.exists (fun (_, c) -> c = "coverage-unestablished") coverage then [str "unmatched-call"] else []
       in
-      [ "meaning_manifest",
-        obj [ "head_coverage", obj (List.map (fun (d, c) -> d, str c) coverage);
-              "possible_effects", Json.Arr effects ] ]
+      let inserted_guards =
+        List.concat_map (fun ((definition, site), (_, checks)) ->
+          List.filter_map (fun ((tag, _, _) as check) -> match tag with
+            | Membership _ -> Some (obj (("call", site_json definition site) :: check_fields check))
+            | Condition _ | Result_check -> None) checks) guard_calls in
+      let checked_actions = List.map (fun (definition, (name, _)) -> obj [
+        "definition", str definition; "check", str "result"; "map", str name;
+        "timing", str "after-body-before-use"; "possible", Json.Arr [str "rejected"; str "exhausted"]
+      ]) checked_definitions in
+      let has_tests = List.exists (fun (_, (_, checks)) -> checks <> []) guard_calls in
+      let effects = effects @ (if has_tests then [str "guard-rejection"] else [])
+        @ (if checked_actions = [] then [] else [str "result-rejection"; str "result-check-exhaustion"]) in
+      ["meaning_manifest", obj (["head_coverage", obj (List.map (fun (d, c) -> d, str c) coverage);
+                                "possible_effects", Json.Arr effects] @
+        (if s.guard_mode then ["checked_actions", Json.Arr checked_actions;
+                               "inserted_guards", Json.Arr inserted_guards] else []))]
   in
   let start_context =
     obj (s.context
@@ -1773,15 +2390,37 @@ let run s observer out =
             else [])
          @ manifest)
   in
-  let common = ["batch", str s.batch; "observer", str observer; "start", str s.id] in
+(* probe only *)  pre_read "start-context" ["offered", strings s.offered; "selection", Json.Arr [str selected_definition; str selected_occurrence; Json.Num selected_visit]; "rule_mode", Json.Bool s.rule_mode];
+(* end probe only *)  let common = ["batch", str s.batch; "observer", str observer; "start", str s.id] in
 
   (* A structural line: evidence of a step that has no event and no price. *)
   let structure_line transition members =
-    emit out (obj (common @ [ "kind", str "private-structure"; "start_context", start_context;
-                              "transition", str transition ] @ members))
+    let record = obj (common @ ["kind", str "private-structure"; "start_context", start_context;
+                                "transition", str transition] @ members) in
+    emit out record;
+    (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-structural-record" ["record", record] (* end probe *)
   in
   let ledger () = ["available", pair (Core.available a); "committed_prefix", i !commits] in
 
+  let guard_state test state members =
+    let entry = match test.committed_test with
+      | None -> []
+      | Some (fresh, paid) -> ["test_activation", i fresh; "test_call_commit", paid_json paid] in
+    let fields = ledger () @ test.state_fields @ entry @ members in
+    structure_line "guard-test" (("state", str state) :: fields);
+    (* B15 probe *) if Probe_switch.enabled then step "b15-state"
+      (("disposition", str state) :: fields) (* end probe *)
+  in
+  (* A test remains pending only until its own return. CPS continuations
+     may run the rest of the program before returning to OCaml. *)
+  let pending_tests = ref [] in
+  let propagate cause original =
+    List.iter (fun test ->
+      let state = if cause = "failure" then "propagated-failure"
+        else if Option.is_some test.body_origin then "result-check-exhausted"
+        else if Option.is_some test.committed_test then "body-cut" else "unpaid-quote" in
+      guard_state test state [cause, original]) !pending_tests
+  in
   (* One reached event: quote, check, and on payment hold, stage and commit.
      [activation] is None for the top entry, whose paid event belongs to
      activation 1. [stage] runs only on payment, with the commit's ordinal. *)
@@ -1789,7 +2428,8 @@ let run s observer out =
       ~pending_construction ~q ~quote ~pair_check ~stage =
     let site = site_id definition occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
-    Hashtbl.replace visits site visit;
+    Hashtbl.replace visits site visit;(* probe only *)
+    if !intake_open then pre_read "visit-write" ["site",str site;"previous",i (visit-1);"visit",i visit];(* end probe only *)
     let (bw, bc) as before = Core.available a in
     let qw, qc = q in
     let prefix_before = !commits in
@@ -1832,7 +2472,8 @@ let run s observer out =
         @ (if pending_construction = [] then []
            else ["pending_construction", Json.Arr pending_construction]))
     in
-    let work_ok = Nat.compare qw bw <= 0 in
+    let work_ok = ((* guard Natural program-first-work *)qw (* compare *)<=(* with *) bw(* end guard *)) in
+    (* probe only *)intake_open := false;(* end probe only *)
     let construction_ok = work_ok && (not pair_check || Nat.compare qc bc <= 0) in
     let check =
       if pair_check then
@@ -1852,7 +2493,10 @@ let run s observer out =
               "occurrence", str occurrence; "phase", str phase; "site", str site; "visit", i visit ]
       in
       Core.stop view;
-      emit out (record false ~phase ~fragments:[quoted; check] ~terminal:(obj ["stop", stop]));
+      let refused = record false ~phase ~fragments:[quoted; check] ~terminal:(obj ["stop", stop]) in
+      emit out refused;
+      (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-event"
+        ["record", refused] (* end probe *);
       raise (Stopped (axis, stop, visit))
     end else begin
       let hold = Core.hold_work view qw in
@@ -1879,6 +2523,8 @@ let run s observer out =
       paid.ticket <- Available paid;
       commits := ordinal;
       emit out !line;
+      (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-event"
+        ["record", !line] (* end probe *);
       (* Linked-exact sampling: the selected commit's debit and the pair
          available right after it. *)
       if definition = selected_definition && occurrence = selected_occurrence
@@ -1961,156 +2607,21 @@ let run s observer out =
         let bound = Let_bound (o.reference, o.witness, occurrence, env.activation, prefix) in
         eval { env with bindings = (Let_of (env.d.name, occurrence), bound) :: env.bindings } body k)
     | Call (target, arguments) ->
-      let callee = find_definition s target in
-      arguments_in_order env arguments 1 []
+       arguments_in_order env arguments 1 []
         (fun position completed child ->
            obj [ "activation", i env.activation; "child", str child;
                  "completed", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed);
                  "definition", str env.d.name; "occurrence", str occurrence; "position", i position;
                  "site", str (site_id env.d.name occurrence); "target", str target ])
         (fun completed ->
-           List.iter (fun (_, o) -> assign (paid_of o)) completed;
-           let prepayment = List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed in
-           (* The private matcher line of a call to a definition by rules. *)
-           let selection visit members =
-             structure_line "rule-selection"
-               (ledger ()
-                @ [ "activation", i env.activation; "definition", str env.d.name; "occurrence", str occurrence;
-                    "ready_arguments", Json.Arr prepayment; "site", str (site_id env.d.name occurrence);
-                    "target", str target; "visit", i visit ]
-                @ members)
-           in
-           let paid, fresh =
-             try
-               event ~definition:env.d.name ~occurrence ~kind:"call" ~activation:(Some env.activation)
-                 ~source:(obj [ "child_sites", Json.Arr (List.map str arguments);
-                                "formals", Json.Arr (List.map (fun p -> str (site_id target p)) callee.parameters);
-                                "target", str target ])
-                 ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
-                 ~q:one ~quote:["prepayment", Json.Arr prepayment] ~pair_check:false
-                 ~stage:(fun ordinal ->
-                   incr activations;
-                   [ "activation", i !activations;
-                     "bindings", Json.Arr (List.map2 (fun p (_, o) ->
-                       obj [ "binder", str (site_id target p); "bound_by_commit", i ordinal;
-                             "reference", reference_json o.reference ]) callee.parameters completed);
-                     "definition", str target ], !activations)
-             with Stopped (_, _, visit) as stop ->
-               (* An unaffordable quote leaves selection unreached. *)
-               (match callee.shape with
-                | Ruled _ -> selection visit ["phase", str "WorkCheck"; "selection", str "unreached"]
-                | Plain _ -> ());
-               raise stop
-           in
-           (* The body runs in the fresh activation; the call's own commit is
-              the witness of what it returns. *)
-           let return o = k { reference = o.reference; witness = Paid paid } in
-           match callee.shape with
-           | Plain root ->
-             let bindings =
-               List.map2 (fun p (_, o) -> Parameter_of (target, p), Parameter (o.reference, paid.p_ordinal))
-                 callee.parameters completed
-             in
-             eval { activation = fresh; d = callee; bindings;
-                    pending_arguments = env.pending_arguments;
-                    pending_construction = env.pending_construction }
-               root return
-           | Ruled rules ->
-             let arguments = List.map snd completed in
-             let reached members =
-               selection paid.p_visit
-                 ([ "call_commit_ordinal", i paid.p_ordinal; "callee_activation", i fresh;
-                    "phase", str "RuleSelection" ] @ members)
-             in
-             let rec attempt index rejected = function
-               | [] ->
-                 let references = List.map (fun o -> o.reference) arguments in
-                 if env.pending_construction <> [] then
-                   failwith "Program: a failure under a pending formation passed the document check";
-                 reached [ "failure", obj [ "argument_references", Json.Arr (List.map reference_json references);
-                                            "definition", str target; "held", Json.Arr [] ];
-                           "rejected", Json.Arr (List.rev rejected); "selection", str "unmatched" ];
-                 raise (Failed (target, references))
-               | rule :: rest ->
-                 let accesses = ref [] and bound = ref [] in
-                 let access name position depth reference extra =
-                   accesses :=
-                     obj ([ "access", str name; "parameter_position", i position; "payload_depth", i depth;
-                            "phase", str "RuleSelection"; "reference", reference_json reference ] @ extra)
-                     :: !accesses
-                 in
-                 (* One pattern against one reference: None when it matches. *)
-                 let rec matches position depth p argument reference =
-                   match p with
-                   | Var x ->
-                     let binder = Variable_of (target, index, x) in
-                     let evidence =
-                       obj [ "activation", i fresh; "argument_paid_event", paid_json (paid_of argument);
-                             "argument_reference", reference_json argument.reference; "binder", str (spelling binder);
-                             "bound_at_prefix", i paid.p_ordinal; "parameter_position", i position;
-                             "payload_depth", i depth; "reference", reference_json reference; "rule", i index ]
-                     in
-                     bound := (binder, reference, evidence) :: !bound;
-                     None
-                   | Con (_, _, resolved, subpatterns) ->
-                     let expected =
-                       match resolved with
-                       | Tag tag -> tag
-                       | No_choice | No_count -> failwith "Program: an unresolved pattern passed admission"
-                     in
-                     let header = header_of "RuleSelection" reference in
-                     access "pattern-header" position depth reference ["header", header_json header];
-                     (match header with
-                      | Case_node tag when tag.token = expected.token ->
-                        let payload = slot_of "RuleSelection" reference 1 in
-                        access "pattern-payload-reference" position depth reference
-                          ["obtained_reference", reference_json payload];
-                        (match subpatterns with
-                         | [] ->
-                           (* A constructor that holds nothing: its case holds the empty tuple. *)
-                           let inner = header_of "RuleSelection" payload in
-                           access "empty-payload-header" position (depth + 1) payload ["header", header_json inner];
-                           (match inner with
-                            | Tuple_node 0 -> None
-                            | _ -> Some (obj ["payload_depth", i (depth + 1); "reason", str "non-empty-payload"]))
-                         | [sub] -> matches position (depth + 1) sub argument payload
-                         | _ -> failwith "Program: a malformed pattern passed the document check")
-                      | Case_node tag ->
-                        Some (obj [ "expected", tag_triple expected; "observed", tag_triple tag;
-                                    "payload_depth", i depth; "reason", str "different-tag" ])
-                      | Natural_node | Tuple_node _ ->
-                        Some (obj ["payload_depth", i depth; "reason", str "non-case"]))
-                 in
-                 (* The whole head, in parameter order, to the first failing position. *)
-                 let rec head position patterns arguments =
-                   match patterns, arguments with
-                   | p :: later, argument :: others ->
-                     (match matches position 0 p argument argument.reference with
-                      | None -> head (position + 1) later others
-                      | Some failure -> Some (position, failure))
-                   | _ -> None
-                 in
-                 let outcome = head 1 rule.patterns arguments in
-                 let bound = List.rev !bound and accesses = Json.Arr (List.rev !accesses) in
-                 let evidence = Json.Arr (List.map (fun (_, _, e) -> e) bound) in
-                 (match outcome with
-                  | Some (position, failure) ->
-                    attempt (index + 1)
-                      (obj [ "accesses", accesses; "discarded_bindings", evidence;
-                             "failing_position", i position; "failure", failure; "rule", i index ] :: rejected)
-                      rest
-                  | None ->
-                    reached [ "rejected", Json.Arr (List.rev rejected);
-                              "selected", obj [ "accesses", accesses; "body", site_json target rule.body;
-                                                "rule", i index; "substitution", evidence ];
-                              "selection", str "matched" ];
-                    eval { activation = fresh; d = callee;
-                           bindings = List.map (fun (binder, reference, e) -> binder, Selected (reference, e)) bound;
-                           pending_arguments = env.pending_arguments;
-                           pending_construction = env.pending_construction }
-                      rule.body return)
-             in
-             attempt 0 [] rules)
+           if s.guard_mode then
+             let callee, checks = Hashtbl.find call_plans (env.d.name, occurrence) in
+             (* B15 probe *) if Probe_switch.enabled then step "b15-plan-read"
+               ["definition", str env.d.name; "occurrence", str occurrence; "target", str callee.name;
+                "activation", i env.activation; "check_count", i (List.length checks)] (* end probe *);
+             run_checks env occurrence callee completed checks k
+           else invoke env occurrence (find_definition s target) arguments completed None None k)
+
     | Tuple members ->
       construct env occurrence "tuple" members Tuple_header
         ["arity", i (List.length members); "kind", str "tuple"] []
@@ -2148,7 +2659,7 @@ let run s observer out =
         pending_subjects := List.tl !pending_subjects;
         let origin = paid_json (paid_of o) in
         let subject_reference = reference_json o.reference in
-        let header = header_of "AnalysisSelection" o.reference in
+        let header = header_of (* probe only *)"AnalysisSelection" (* end probe only *)o.reference in
         let read_header =
           obj ["access", str "subject-header"; "phase", str "AnalysisSelection"; "reference", subject_reference]
         in
@@ -2164,7 +2675,7 @@ let run s observer out =
              number's written position and body. Nothing is prepared here. *)
           (match Branch_map.find branches tag.alternative, otherwise with
            | Some (position, body), _ ->
-             let payload = slot_of "AnalysisSelection" o.reference 1 in
+             let payload = slot_of (* probe only *)"AnalysisSelection" (* end probe only *)o.reference 1 in
              let binder = Branch_of (env.d.name, occurrence, position) in
              let evidence =
                obj [ "activation", i env.activation; "analysis_site", site_json env.d.name occurrence;
@@ -2197,8 +2708,282 @@ let run s observer out =
                                           "occurrence", str occurrence; "origin", str "Q-CaseNone";
                                           "site", str site; "visit", i visit ]) })
 
-  (* Children in written order, each in the current activation. [frame] is the
-     pending entry shown while the child at [position] is evaluated. *)
+  and run_checks env occurrence callee completed checks k =
+    let site = site_id env.d.name occurrence in
+    let visit = 1 + Option.value (Hashtbl.find_opt ready_visits site) ~default:0 in
+    Hashtbl.replace ready_visits site visit;
+    let ready = Array.of_list completed in
+    let origin = ["activation", i env.activation; "definition", str env.d.name; "occurrence", str occurrence;
+                  "site", str site; "target", str callee.name; "visit", i visit] in
+    let ready_fields = ["checks", Json.Arr (List.map (fun c -> obj (check_fields c)) checks);
+      "ready_arguments", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed)] in
+    let facts = ledger () @ origin @ ready_fields in
+    structure_line "call-ready" facts;
+    (* B15 probe *) if Probe_switch.enabled then step "b15-state"
+      (("disposition", str "arguments-ready") :: facts) (* end probe *);
+    let rec next = function
+      | [] -> invoke env occurrence callee (List.map fst completed) completed None (Some visit) k
+      | (tag, test, positions) :: later ->
+        let check = check_name tag in
+        let supplied = List.map (fun n ->
+          let child, obtained = ready.(n) in
+          (* B15 probe *) if Probe_switch.enabled then step "b15-vector-read"
+            (["check", str check; "position", i n; "source_site", str child;
+              "reference", reference_json obtained.reference] @ origin) (* end probe *);
+          child, obtained) positions in
+        let test_occurrence = occurrence ^ "." ^ check in
+        let test_site = site_id env.d.name test_occurrence in
+        let test_visit = 1 + Option.value (Hashtbl.find_opt visits test_site) ~default:0 in
+        let reused = Json.Arr (List.mapi (fun index (position, (_, o)) ->
+          obj ["position", i (index + 1); "guarded_position", i (position + 1);
+               "origin", paid_json (paid_of o); "reference", reference_json o.reference])
+          (List.combine positions supplied)) in
+        let source_fields = ["check", check_json tag; "test", str test.name; "trigger", obj origin;
+                             "reused_arguments", reused] in
+        let identity = ["definition", str env.d.name; "occurrence", str test_occurrence; "site", str test_site;
+                        "visit", i test_visit; "activation", i env.activation] @ source_fields in
+        let invocation = { source_fields; state_fields = identity; reused_arguments = reused;
+                           committed_test = None; body_origin = None } in
+        pending_tests := invocation :: !pending_tests;
+        guard_state invocation "invoked" [];
+        invoke env test_occurrence test [] supplied (Some invocation) None (fun returned ->
+          pending_tests := List.tl !pending_tests;
+          let reference = returned.reference in
+          let header = header_of (* probe only *)"GuardVerdict" (* end probe only *)reference in
+          (* B15 probe *) if Probe_switch.enabled then step "b15-truth-choice"
+            (["returned", reference_json reference; "header", header_json header] @ identity) (* end probe *);
+          let yes, accesses = match header with
+            | Case_node tag when tag.choice_token = s.truth_choice.c_token &&
+                (Nat.equal tag.alternative Nat.zero || Nat.equal tag.alternative Nat.one) ->
+              let payload = slot_of (* probe only *)"GuardVerdict" (* end probe only *)reference 1 in
+              let inner = header_of (* probe only *)"GuardVerdict" (* end probe only *)payload in
+              (* B15 probe *) if Probe_switch.enabled then step "b15-truth-payload"
+                (["payload", reference_json payload; "header", header_json inner] @ identity) (* end probe *);
+              (match inner with Tuple_node 0 ->
+                 let read name reference fields = obj (["access", str name; "phase", str "GuardVerdict";
+                   "reference", reference_json reference] @ fields) in
+                 Nat.equal tag.alternative Nat.one, [
+                   read "truth-header" reference ["header", header_json header];
+                   read "truth-payload-reference" reference ["obtained_reference", reference_json payload];
+                   read "truth-payload-header" payload ["header", header_json inner]]
+
+               | _ -> bad "a supplied test returned truth with a nonempty payload")
+            | _ -> bad "a supplied test returned outside the two trial truth cases" in
+          let result_origin = match invocation.body_origin with
+            | Some (Paid p) -> paid_json p | Some (Structural origin) -> origin
+            | None -> failwith "Program: test returned without its result origin" in
+          guard_state invocation (if yes then "accepted" else "rejected")
+            ["accesses", Json.Arr accesses; "result_reference", reference_json reference; "result_origin", result_origin];
+          if yes then next later
+          else raise (Rejected_check (callee.name, tag, List.map (fun (_, o) -> o.reference) completed))) in
+    next checks
+
+  and invoke env occurrence callee arguments completed implicit written_visit k =
+    let target = callee.name in
+    let ready_field, quote_field = match implicit with
+      | Some test ->
+        ("reused_arguments", test.reused_arguments), ("reused_arguments", test.reused_arguments)
+      | None ->
+        let witnesses = Json.Arr (List.mapi (fun n (_, obtained) ->
+          let ticket = paid_of obtained in
+          assign ticket;
+          (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-witness-assigned"
+            ["definition", str env.d.name; "occurrence", str occurrence; "activation", i env.activation;
+             "position", i n; "witness", paid_json ticket] (* end probe *);
+          completed_argument (n + 1) obtained) completed) in
+        ("ready_arguments", witnesses), ("prepayment", witnesses)
+    in
+    (* The private matcher line of a call to a definition by rules. *)
+    let selection visit members =
+      structure_line "rule-selection"
+        (ledger ()
+         @ [ "activation", i env.activation; "definition", str env.d.name; "occurrence", str occurrence;
+             ready_field;
+             "site", str (site_id env.d.name occurrence);
+             "target", str target; "visit", i visit ]
+         @ members)
+    in
+    let paid, fresh =
+      try
+        event ~definition:env.d.name ~occurrence ~kind:(if Option.is_none implicit then "call" else "test-call") ~activation:(Some env.activation)
+          ~source:(obj (match implicit with
+            | Some test -> test.source_fields
+            | None -> ["child_sites", Json.Arr (List.map str arguments);
+                       "formals", Json.Arr (List.map (fun p -> str (site_id target p)) callee.parameters);
+                       "target", str target] @
+                      (match written_visit with None -> [] | Some v -> ["ready_visit", i v])))
+          ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+          ~q:one ~quote:[quote_field] ~pair_check:false
+          ~stage:(fun ordinal ->
+            incr activations;
+            [ "activation", i !activations;
+              "bindings", Json.Arr (List.map2 (fun p (_, o) ->
+                obj [ "binder", str (site_id target p); "bound_by_commit", i ordinal;
+                      "reference", reference_json o.reference ]) callee.parameters completed);
+              "definition", str target ], !activations)
+      with Stopped (_, _, visit) as stop ->
+        (* An unaffordable quote leaves selection unreached. *)
+        (match callee.shape with
+         | Ruled _ -> selection visit ["phase", str "WorkCheck"; "selection", str "unreached"]
+         | Plain _ -> ());
+        raise stop
+    in
+    (* The body runs in the fresh activation; the call's own commit is
+       the witness of what it returns. *)
+    (match implicit with None -> () | Some test ->
+       test.committed_test <- Some (fresh, paid);
+       (* B15 probe *) if Probe_switch.enabled then step "b15-state"
+         (["disposition", str "test-committed"; "test_activation", i fresh; "test_call_commit", paid_json paid]
+          @ ["committed_prefix", i paid.p_ordinal] @ test.state_fields) (* end probe *));
+    let return o =
+      (* Only this invocation has returned. Outer pending tests can still
+         be inside their bodies when this result's own allowance runs out. *)
+      Option.iter (fun test -> test.body_origin <- Some o.witness) implicit;
+      let forward () = k { reference = o.reference; witness = Paid paid } in
+      match callee.result_check with
+      | None -> forward ()
+      | Some (map, records) ->
+        let record = match o.reference with
+          | Pool r ->
+            let rec lookup = function
+              | [] -> bad "incomplete result map %s" map
+              | (candidate, record) :: rest ->
+                let found = String.equal r candidate in
+                (* B15 probe *) if Probe_switch.enabled then step "b15-result-candidate"
+                  ["definition", str target; "map", str map; "candidate_pool_id", str candidate;
+                   "reference", reference_json o.reference; "matched", Json.Bool found; "activation", i fresh] (* end probe *);
+                if found then record else lookup rest in
+            lookup records
+          | _ -> bad "the result map has no record for a non-pooled result" in
+        let outcome = match record with Accept -> "accepted" | Reject -> "rejected" | Exhaust -> "exhausted" in
+        let result_occurrence = occurrence ^ ".result" in
+        let result_origin = match o.witness with Paid p -> paid_json p | Structural origin -> origin in
+        let evidence = ["definition", str env.d.name; "occurrence", str result_occurrence;
+          "site", str (site_id env.d.name result_occurrence); "activation", i env.activation;
+          "visit", i paid.p_visit; "target", str target; "phase", str "ResultCheck";
+          "call", paid_json paid; "check", check_json Result_check; "map", str map;
+          "result_reference", reference_json o.reference; "result_origin", result_origin; "verdict", str outcome] in
+        let result_fields = ledger () @ evidence in
+        structure_line "result-check" result_fields;
+        (* B15 probe *) if Probe_switch.enabled then step "b15-state"
+          (("disposition", str "result-record") :: result_fields) (* end probe *);
+        match record with
+        | Accept -> forward ()
+        | Reject -> raise (Rejected_check (target, Result_check, [o.reference]))
+        | Exhaust ->
+          let stop = obj (("axis", str "result-check") :: evidence) in
+          raise (Stopped ("result-check", stop, paid.p_visit))
+    in
+    match callee.shape with
+    | Plain root ->
+      let bindings =
+        List.map2 (fun p (_, o) -> Parameter_of (target, p), Parameter (o.reference, paid.p_ordinal))
+          callee.parameters completed
+      in
+      eval { activation = fresh; d = callee; bindings;
+             pending_arguments = env.pending_arguments;
+             pending_construction = env.pending_construction }
+        root return
+    | Ruled rules ->
+      let arguments = List.map snd completed in
+      let reached members =
+        selection paid.p_visit
+          ([ "call_commit_ordinal", i paid.p_ordinal; "callee_activation", i fresh;
+             "phase", str "RuleSelection" ] @ members)
+      in
+      let rec attempt index rejected = function
+        | [] ->
+          let references = List.map (fun o -> o.reference) arguments in
+          if env.pending_construction <> [] then
+            failwith "Program: a failure under a pending formation passed the document check";
+          reached [ "failure", obj [ "argument_references", Json.Arr (List.map reference_json references);
+                                     "definition", str target; "held", Json.Arr [] ];
+                    "rejected", Json.Arr (List.rev rejected); "selection", str "unmatched" ];
+          raise (Failed (target, references))
+        | rule :: rest ->
+          let accesses = ref [] and bound = ref [] in
+          let access name position depth reference extra =
+            accesses :=
+              obj ([ "access", str name; "parameter_position", i position; "payload_depth", i depth;
+                     "phase", str "RuleSelection"; "reference", reference_json reference ] @ extra)
+              :: !accesses
+          in
+          (* One pattern against one reference: None when it matches. *)
+          let rec matches position depth p argument reference =
+            match p with
+            | Var x ->
+              let binder = Variable_of (target, index, x) in
+              let evidence =
+                obj [ "activation", i fresh; "argument_paid_event", paid_json (paid_of argument);
+                      "argument_reference", reference_json argument.reference; "binder", str (spelling binder);
+                      "bound_at_prefix", i paid.p_ordinal; "parameter_position", i position;
+                      "payload_depth", i depth; "reference", reference_json reference; "rule", i index ]
+              in
+              bound := (binder, reference, evidence) :: !bound;
+              None
+            | Con (_, _, resolved, subpatterns) ->
+              let expected =
+                match resolved with
+                | Tag tag -> tag
+                | No_choice | No_count -> failwith "Program: an unresolved pattern passed admission"
+              in
+              let header = header_of (* probe only *)"RuleSelection" (* end probe only *)reference in
+              access "pattern-header" position depth reference ["header", header_json header];
+              (match header with
+               | Case_node tag when tag.token = expected.token ->
+                 let payload = slot_of (* probe only *)"RuleSelection" (* end probe only *)reference 1 in
+                 access "pattern-payload-reference" position depth reference
+                   ["obtained_reference", reference_json payload];
+                 (match subpatterns with
+                  | [] ->
+                    (* A constructor that holds nothing: its case holds the empty tuple. *)
+                    let inner = header_of (* probe only *)"RuleSelection" (* end probe only *)payload in
+                    access "empty-payload-header" position (depth + 1) payload ["header", header_json inner];
+                    (match inner with
+                     | Tuple_node 0 -> None
+                     | _ -> Some (obj ["payload_depth", i (depth + 1); "reason", str "non-empty-payload"]))
+                  | [sub] -> matches position (depth + 1) sub argument payload
+                  | _ -> failwith "Program: a malformed pattern passed the document check")
+               | Case_node tag ->
+                 Some (obj [ "expected", tag_triple expected; "observed", tag_triple tag;
+                             "payload_depth", i depth; "reason", str "different-tag" ])
+               | Natural_node | Tuple_node _ ->
+                 Some (obj ["payload_depth", i depth; "reason", str "non-case"]))
+          in
+          (* The whole head, in parameter order, to the first failing position. *)
+          let rec head position patterns arguments =
+            match patterns, arguments with
+            | p :: later, argument :: others ->
+              (match matches position 0 p argument argument.reference with
+               | None -> head (position + 1) later others
+               | Some failure -> Some (position, failure))
+            | _ -> None
+          in
+          let outcome = head 1 rule.patterns arguments in
+          let bound = List.rev !bound and accesses = Json.Arr (List.rev !accesses) in
+          let evidence = Json.Arr (List.map (fun (_, _, e) -> e) bound) in
+          (match outcome with
+           | Some (position, failure) ->
+             let candidate = obj ["accesses", accesses; "discarded_bindings", evidence;
+                  "failing_position", i position; "failure", failure; "rule", i index] in
+              (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-rule-rejection"
+                ["definition", str target; "activation", i fresh; "candidate", candidate;
+                 "call", paid_json paid] (* end probe *);
+              attempt (index + 1) (candidate :: rejected) rest
+           | None ->
+             reached [ "rejected", Json.Arr (List.rev rejected);
+                       "selected", obj [ "accesses", accesses; "body", site_json target rule.body;
+                                         "rule", i index; "substitution", evidence ];
+                       "selection", str "matched" ];
+             eval { activation = fresh; d = callee;
+                    bindings = List.map (fun (binder, reference, e) -> binder, Selected (reference, e)) bound;
+                    pending_arguments = env.pending_arguments;
+                    pending_construction = env.pending_construction }
+               rule.body return)
+      in
+      attempt 0 [] rules
+  (* Children run in written order in the caller's activation. [frame] records
+     the enclosing argument while that child runs. *)
   and arguments_in_order env children position done_ frame k =
     match children with
     | [] -> k (List.rev done_)
@@ -2220,7 +3005,7 @@ let run s observer out =
         in
         let inner = { env with pending_construction = env.pending_construction @ [pending] } in
         eval inner child (fun o ->
-          let width, empty = contribution_of "OperandObtained" o.reference in
+          let width, empty = contribution_of (* probe only *)"OperandObtained" (* end probe only *)o.reference in
           match width with
           | None -> failwith "Program: operand without admitted contribution"
           | Some width ->
@@ -2248,7 +3033,7 @@ let run s observer out =
                let interned, reference =
                  Index.intern index key ~fresh:(fun () -> incr formed; Formed !formed)
                in
-               if not interned then Values.add values ~phase:"Stage" reference (content slots empty_payload);
+               if not interned then Values.add values (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
                [ "header", obj header; "interned", Json.Bool interned;
                  "reference", reference_json reference; "slots", slot_json ], reference)
          in
@@ -2274,7 +3059,8 @@ let run s observer out =
       let binder = Parameter_of (entry.name, List.hd entry.parameters) in
       let parameter = spelling binder in
       let handle = List.hd s.offered in
-      let reference = Pool (List.assoc handle s.admissions) in
+      let reference = Pool (List.assoc handle s.admissions) in(* probe only *)
+      pre_read "entry-admission" ["handle", str handle; "reference", reference_json reference; "binder", str parameter];(* end probe only *)
       let paid, first =
         event ~definition:entry.name ~occurrence:"entry" ~kind:"entry" ~activation:None
           ~source:(obj ["binder", str parameter; "handle", str handle; "reference", reference_json reference])
@@ -2296,11 +3082,18 @@ let run s observer out =
        | None -> failwith "Program: the body returned no value")
     with
     | Stopped (axis, stop, _) ->
+      propagate "stop" stop;
       subjects_cut ("stop", stop);
       Cut axis
     | Failed (definition, arguments) ->
       if !pending_subjects <> [] then failwith "Program: a failure under a pending analysis subject passed the document check";
-      Failure (definition, arguments)
+      propagate "failure" (obj ["definition", str definition; "argument_references", Json.Arr (List.map reference_json arguments);
+                                "held", Json.Arr []]);
+      Failure (definition, None, arguments)
+    | Rejected_check (definition, tag, arguments) ->
+      propagate "failure" (obj ["definition", str definition; "check", check_json tag;
+                                "argument_references", Json.Arr (List.map reference_json arguments); "held", Json.Arr []]);
+      Failure (definition, Some tag, arguments)
   in
 
   (* The boundary reads what it shows: a natural's payload, and a tuple's or
@@ -2310,10 +3103,10 @@ let run s observer out =
     accesses := obj (["observer", str observer; "phase", str "Projection"] @ members @ extra) :: !accesses
   in
   let rec view extra reference =
-    match header_of "Projection" reference with
+    match header_of (* probe only *)"Projection" (* end probe only *)reference with
     | Natural_node ->
       access extra ["access", str "natural-payload"; "reference", reference_json reference];
-      `Natural (payload_of "Projection" reference)
+      `Natural (payload_of (* probe only *)"Projection" (* end probe only *)reference)
     | Tuple_node arity ->
       access extra ["access", str "construction-header"; "reference", reference_json reference];
       let rec each position =
@@ -2326,7 +3119,7 @@ let run s observer out =
       let shown = slot extra reference 1 in
       `Text (tag.display_name ^ "." ^ Nat.to_decimal tag.alternative ^ "(" ^ shown ^ ")")
   and slot extra reference position =
-    let inner = slot_of "Projection" reference position in
+    let inner = slot_of (* probe only *)"Projection" (* end probe only *)reference position in
     access extra [ "access", str "construction-slot"; "obtained_reference", reference_json inner;
                    "position", i position; "reference", reference_json reference ];
     match view extra inner with
@@ -2343,10 +3136,11 @@ let run s observer out =
     match result with
     | Cut axis -> ["stop", obj ["axis", str axis]]
     | Returned reference -> ["result", shown [] reference]
-    | Failure (definition, arguments) ->
+    | Failure (definition, check, arguments) ->
       let arguments = List.mapi (fun n reference -> shown ["failure_argument", i (n + 1)] reference) arguments in
       [ "failure", obj [ "held", Json.Arr [];
-                         "payload", obj ["arguments", Json.Arr arguments; "definition", str definition] ] ]
+                         "payload", obj (["arguments", Json.Arr arguments; "definition", str definition]
+                            @ (match check with None -> [] | Some tag -> ["check", check_json tag])) ] ]
   in
   let exact =
     if observer = "ordinary" then []
@@ -2363,22 +3157,38 @@ let run s observer out =
     "start", str s.id ])
 
 let main ~key ~observer document out =
+  (* probe only *)intake_open := true;(* end probe only *)
   try
-    if observer <> "ordinary" && observer <> "linked-exact" then bad "unknown observer %s" observer;
+    if observer <> "ordinary" && observer <> "linked-exact" then fail "argv[2]" "unknown observer %s" observer;
     let written = decode document in
-    if key <> written.batch ^ "/" ^ written.id then bad "the key differs from the document's batch and start";
+    let expected_key = written.batch ^ "/" ^ written.id in
+    Option.iter (fun k ->
+      let prefix = expected_key ^ "@" in
+      if (not (prefix_matches prefix k) ||
+           (let expected = String.length prefix in
+            let count = String.length k in
+            ((* guard Int purchase-family-suffix *)count (* compare *)=(* with *) expected(* end guard *)))) then
+        fail "/fixture_key" "the family or edition of the fixture key is missing or inconsistent") written.fixture_key;
+    if (((* guard Text purchase-key *)key (* compare *)<>(* with *) Option.value written.fixture_key ~default:expected_key(* end guard *))) then fail "argv[1]" "the key differs from the document's batch and start";
     let s = structure written in
     check_call_scope s;
     (* P1, then P2 and P3: neither reads the other's answer. A diagnostic of
        P3 is no ground: it says this text could not settle the offer. P4
        weighs the two. *)
-    let established = grounds s observer in
-    let forms = operand_forms s in
+    let guard_calls = prepare_guard_calls s in
+    let call_plans = Hashtbl.create (List.length guard_calls) in
+    List.iter (fun ((definition, occurrence) as key, plan) ->
+      Hashtbl.replace call_plans key plan;
+      (* B15 probe *) if Probe_switch.enabled then step "b15-plan-installed"
+        ["definition", str definition; "occurrence", str occurrence] (* end probe *)) guard_calls;
+    let established = grounds s call_plans observer in
+    let forms = operand_forms s in(* probe only *)
+    pre_read "admission-decision-input" ["grounds", i (List.length established); "first_form_diagnostic", optional str forms.first; "uncovered_diagnostic", optional str forms.uncovered];(* end probe only *)
     match decide established forms with
     | Enter ->
       (* No ground: only now do the limits on what may run apply. *)
       pending_limits s;
-      run s observer out
+      run s guard_calls call_plans observer out
     | Unsettled diagnostic ->
       (* No ground, and no entry either. Which of this text's own limits is
          named carries no meaning; one on what may run is named first. *)
@@ -2390,10 +3200,12 @@ let main ~key ~observer document out =
       let report =
         match (if s.rule_mode then ground.located else ground.flat) with
         | Some report -> report
-        | None -> bad "the pages define no report of this pre-entry fault for this trial's record convention"
+        | None -> fail "/rule_mode" "the pages define no report of this pre-entry fault for this trial's record convention"
       in
-      emit out (obj [ "batch", str s.batch; "kind", str "pre-entry"; "observer", str observer;
-                      "report", report; "start", str s.id ])
+      let refused = obj ["batch", str s.batch; "kind", str "pre-entry"; "observer", str observer;
+                         "report", report; "start", str s.id] in
+      emit out refused;
+      (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-pre-entry" ["record", refused] (* end probe *)
     | Several count ->
       bad "the start has %d pre-entry faults; the pages fix no order among them, so no report is defined" count
   with Malformed m ->

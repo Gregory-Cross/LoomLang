@@ -1,7 +1,9 @@
 (* The account's committed record: the staged natural with its witness. *)
 type record = Core.value * Json.t
 
-val add :
+(* probe only *)val on_first_quote : (string -> Json.t -> unit) -> unit
+
+(* end probe only *)val add :
   definition:string -> descriptor:string -> site:string -> interrupt:bool ->
   prepare:(Core.value -> Json.t -> Json.t) ->
   record Core.account -> record Core.view -> Core.value -> Core.value ->

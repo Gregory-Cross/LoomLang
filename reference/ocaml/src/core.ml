@@ -18,22 +18,25 @@ let make_value digits bits =
 
 let value digits =
   let n = String.length digits in
-  if n = 0 || (n > 1 && digits.[0] = '0')
-     || not (String.for_all (fun d -> d >= '0' && d <= '9') digits)
+  if ((* guard Int empty-spelling *)n (* compare *)=(* with *) 0(* end guard *)) ||
+     (((* guard Int multiple-digits *)n (* compare *)>(* with *) 1(* end guard *)) &&
+      ((* guard Byte literal-leading-digit *)digits.[0] (* compare *)=(* with *) '0'(* end guard *)))
+     || not (String.for_all (fun d -> ((* guard Byte literal-digit-min *)d (* compare *)>=(* with *) '0'(* end guard *)) &&
+          ((* guard Byte literal-digit-max *)d (* compare *)<=(* with *) '9'(* end guard *))) digits)
   then invalid_arg "Core.value: expected canonical decimal";
-  if digits = "0" then make_value digits empty_bits
+  if ((* guard Text literal-zero *)digits (* compare *)=(* with *) "0"(* end guard *)) then make_value digits empty_bits
   else
     let quotient = Bytes.of_string digits in
     let first = ref 0 and bits_reversed = ref [] in
-    while !first < n do
+    while ((* guard Int quotient-end *)!first (* compare *)<(* with *) n(* end guard *)) do
       let remainder = ref 0 in
       for i = !first to n - 1 do
         let d = 10 * !remainder + Char.code (Bytes.get quotient i) - 48 in
         Bytes.set quotient i (Char.chr (48 + d / 2));
         remainder := d mod 2
       done;
-      bits_reversed := (!remainder = 1) :: !bits_reversed;
-      if Bytes.get quotient !first = '0' then incr first
+      bits_reversed := (((* guard Int quotient-bit *)!remainder (* compare *)=(* with *) 1(* end guard *))) :: !bits_reversed;
+      if ((* guard Byte quotient-zero *)Bytes.get quotient !first (* compare *)=(* with *) '0'(* end guard *)) then incr first
     done;
     make_value digits (Array.of_list (List.rev !bits_reversed))
 
@@ -113,7 +116,7 @@ let hold_work v work =
   (match v.run.current.status with
    | Open active when active == v -> ()
    | _ -> invalid_arg "Core.hold_work: inactive view");
-  if Nat.compare work (fst (available v.run)) > 0 then
+  if ((* guard Natural hold-work *)work (* compare *)>(* with *) fst (available v.run)(* end guard *)) then
     invalid_arg "Core.hold_work: insufficient credit";
   let h = { owner = v; work; construction = None } in
   v.run.current.status <- Held h;
@@ -175,7 +178,7 @@ let commit v h site prepare =
   in
   a.current <- next
 
-let probe = ref (fun (_ : string) (_ : int) (_ : string) (_ : string) (_ : int) -> ())
+(* probe only *)let probe = ref (fun (_ : string) (_ : int) (_ : string) (_ : string) (_ : int) -> ())
 let current_phase = ref "admission"
 let on_probe f = probe := f
 let phase p =
@@ -187,7 +190,7 @@ let phase p =
 let observe slot v operation index =
   if Probe_switch.enabled then !probe !current_phase slot v.reference operation index
 
-let operand v slot =
+(* end probe only *)let operand v slot =
   match slot, v.operands with
   | 1, first :: _ -> first
   | 2, _ :: second :: _ -> second
@@ -197,17 +200,17 @@ let operand v slot =
    points. The physical array may be shared. Attribution follows the use. *)
 let extract slot v =
   let a = Sys.opaque_identity v.payload in
-  observe slot v "extract" (-1);
+  (* probe only *)observe slot v "extract" (-1);(* end probe only *)
   a
 
 let length slot v a =
   let n = Array.length a in
-  observe slot v "length" (-1);
+  (* probe only *)observe slot v "length" (-1);(* end probe only *)
   n
 
 let load slot v a index =
   let b = Array.unsafe_get a index in
-  observe slot v "load" index;
+  (* probe only *)observe slot v "load" index;(* end probe only *)
   b
 
 let bit v h slot index =
@@ -220,14 +223,14 @@ let bit v h slot index =
     let n = length slot x a in
     if index < n then load slot x a index else false
 
-let calibration_read v slot =
+(* probe only *)let calibration_read v slot =
   if not Probe_switch.enabled then invalid_arg "Core: calibration requires probe build";
   let x = operand v slot in
   let a = extract slot x in
   let n = length slot x a in
   if n > 0 then ignore (Sys.opaque_identity (load slot x a 0))
 
-let stale_control () =
+(* end probe only *)let stale_control () =
   let grant = Nat.of_int 8, Nat.of_int 8 in
   let a = account grant and b = account grant in
   let one = value "1" in

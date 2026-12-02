@@ -30,7 +30,7 @@ val stop : 'r view -> unit
 val commit : 'r view -> 'r hold -> string -> (unit -> 'r) -> unit
 val bit : 'r view -> 'r hold -> int -> int -> bool
 
-val calibration_read : 'r view -> int -> unit
+(* probe only *)val calibration_read : 'r view -> int -> unit
 val phase : string -> unit
 val on_probe : (string -> int -> string -> string -> int -> unit) -> unit
-val stale_control : unit -> bool
+(* end probe only *)val stale_control : unit -> bool
