@@ -74,3 +74,11 @@ Constructor admission follows the [case formation clause](CASES-ANALYSIS-CHOICE.
 > R04 · Refused before the run: a constructor, a `case` or a branch that names a choice not declared; a case number not below its count; two branches for one number. Every case in a literal, the input or the starting state is checked against its own name, count and number, to every depth.
 
 > R11 · `else` may be left out when every case of $a$ has a branch. `[decided]`
+
+## Identity of a rooted content defect
+
+In the rooted-content trial that buys defect identity, count one defect for a failed content predicate on one scoped catalogue node. Retain all relevant paths from admitted roots to that failure in a finite recoverable account. Two paths to the same node and the same failed predicate give one defect with both origins. Distinct nodes, distinct failed predicates, and distinct situated placement obligations remain distinct. A catalogue node with no path from an admission root supplies no ground. This equivalence imposes no order on witnessing paths. [Situated obligations](ADMISSION.md) · [Manifest origins](MANIFEST.md)
+
+## Several grounds in a program purchase
+
+The installed program record edition retains its tool diagnostic when several grounds are established. In an edition explicitly purchasing a mixed report, a refusal may identify any independently established sufficient ground with a checkable locus for that same offer. Keep the purchased subject, phase and other fixed fields. Compare the reported cause and locus by membership in the set of grounds established on their own premises. Two different verified members satisfy this mixed-ground comparison. A missing unique declaration count cannot establish a range violation that needs that count. This comparison gives no precedence to the order of discovery. B16 keeps its first situated refusal and its purchased prefix of reads. [B16 admission](ADMISSION.md)

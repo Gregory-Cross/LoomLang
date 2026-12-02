@@ -63,3 +63,9 @@
 > D2004 · Refused before the run: a constructor, a `case` or a branch that names a choice not declared; a case number not below its count; two branches for one number.
 
 > D2054 · `none` is the built-in `option.none` holding the empty tuple.
+
+## Missing contribution outside the frozen report domain
+
+An established ordinary case other than the built-in none has no contribution in this descriptor. This rejects the profile for the enclosing operation. Outside the named frozen report domain it supplies neither a new price nor an exact profile-report form. The program reader gives its tool diagnostic for the uncovered operand alone or beside one otherwise reportable ground. With several independently established grounds it gives the several-ground diagnostic. A form that has not been established supplies no uncovered-contribution ground. A sole independently established reportable ground may still give its report in that case. [Program admission](CHOICE.md)
+
+For B4/G28 the located report belongs to the named P09 graph on `b4-pair`, with its single `ch0` declaration of count two, unary entry `d0(p0)` and an admitted natural argument. In the entry context the outer operation `d0.n0` forms `ch0.0` from the inner operand `d0.n1`, which forms `ch0.1` from the parameter read at `d0.n2`. Identify the descriptor, outer operation and inner operand in the pre-entry profile report. The natural's numerical value may vary. A consistently renamed inner site or a change to an offered non-natural leaves this named-report premise. Check each change separately. [Frozen program and start](CASES-TUPLE-CASE.md)

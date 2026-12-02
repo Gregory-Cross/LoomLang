@@ -3153,3 +3153,40 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Decided brief scope and return trigger | reviews/2026-11-29-CODEX-E-STAGE3-BRIEF-R2/R2/BRIEF.md | `a42643437e18e7fe32e66561e5875f8cba0712564347669b6942d041e872b246` |
 | Private stage 2b report, with R1 correction | reviews/2026-11-29-CODEX-Q-SPAN-STAGE2B-R1/REPORT.md | `120110aed5e54002a4688bd108e00b4e8326ee9e00592de2f5015e9e441876c3` |
 | Independent stage 2b review | reviews/2026-11-29-CODEX-D-SPAN-STAGE2B-REVIEW/REVIEW.md | `52687cdef1852ca45a626fcdd8356a270617e640e3af10f6c7057074a1cc86ac` |
+
+## Purchase byte lookup
+
+For a family whose case evidence is added or revised, bind the full case-page SHA-256, row locator and SHA-256 of the row bytes, fixture identity and SHA-256, and the complete purchase key. Include the family, start and edition, observer, event selection and intervention schedule. Include the variant, track, reading, cohort or judgment domain whenever the purchase distinguishes them. A key using an older reader spelling also names that spelling and the exact fixture to which it resolves.
+
+Bind the SHA-256 of the raw capture file, the zero-based byte offset of the purchase, its byte length and the SHA-256 of those bytes. Verify the page and row, resolve the input and key to precisely one purchase, and check the whole capture and its interval before using that record. Verify the envelope and purchase boundaries as well as the digest. A lookup displaced by one byte or selecting a sibling track fails. Recompute the binding when an input edition changes. Apply this join when a family is touched. The byte comparison authenticates the named reference receipt. Compiled observations keep their existing agreement rule.
+
+The following parent purchases support the expectations in the [early-selection supplement](CASES-EARLY-LINKED.md). Each base selection is (d0,n0,1) with no intervention. B6 and B14 have a single reading here. The records and purchase offsets are in `2026-12-01-CODEX-Y-TEXT-FIRST-I3A-INSTALL`, `smoke/<suite>/records.jsonl` and `smoke/PURCHASES.json`. The fixture files are `reference/ocaml/b6-program-starts.json` and `reference/ocaml/b14-program-starts.json`.
+
+| Family and base key | Case page SHA-256 | Row line and SHA-256 | Fixture file SHA-256 | Supplied program document SHA-256 |
+|---|---|---|---|---|
+| B6/G01@4de7612e44af | `4de7612e44af33f8a65c3eb2cd5fef01b9b60187d41920fdb262939038479c7c` | 102 · `eab6f2a036d9f0e3da6dc850959ffb2c6e46dd7df32df6a15ae5bf278b4cc403` | `afadb03b0178c73e6796f31f6dd6076937a566c0588791ddf1b9f79cbe637e20` | `57387262338d6b68735c5d77a85c6b981dba4a25cd129af78ee0bef619907058` |
+| B14/G08@8e98301e796c | `8e98301e796cf937d44cdd3f5dd89b3a4a715287135b0e4e3bdbe70f8c9a5391` | 121 · `ba6b93708d5d3c4ca1dd513f2ff9fc171062688cc6f108b2cf399f081f93e59f` | `dd5cc858d1d5be9b9bee627d3aeb0582fd658ae4a194d0ef1d3a5c9faec92cfa` | `97f03dfff2f3b0476be0e47528be741aa11805464df19756bbd6cf6899f1bc6a` |
+
+| Base run | Capture SHA-256 | Offset | Bytes | Interval SHA-256 |
+|---|---|---:|---:|---|
+| B6/G01/ordinary | `c840d2b327578a2ca025c2b3b44de36fa50aa737daa51b33b99645a448a7f5be` | 0 | 9732 | `232af73f0912edfdd70bc439b55f2dedcecd6a067e2b020d554830cf84907ba4` |
+| B6/G01/linked-exact | `c840d2b327578a2ca025c2b3b44de36fa50aa737daa51b33b99645a448a7f5be` | 9732 | 9809 | `005a9e80a8549e335f8e5abe56b5cc8c72d843d24271d0c870e7d3199d16c4be` |
+| B14/G08/ordinary | `aff4f7760bbcab3e8ae29300168c77312dd84c13965f96a9a90aaa77c19f327c` | 0 | 15226 | `2aacc7a45bd62c5bedc6da74e06e5d9089450af9193fe53ce33e48d1e5a19405` |
+| B14/G08/linked-exact | `aff4f7760bbcab3e8ae29300168c77312dd84c13965f96a9a90aaa77c19f327c` | 15226 | 15315 | `1ac53e185795cfb6ea56a13070b7cffd408956fc57cb653d4b3231d4a4a1b40c` |
+
+The supplement page has SHA-256 `0f1a000745b575d43d571f63c8a4851f319685f0cc4876511cef0d6361de1f92`. Its B6/G39 and B14/G44 row digests are `401d3e372e29fbdc4f7c24bf35b399053c2aa55750e0d46c6e259554c459f4f1` and `fc6ff46eb87bee175efa357eadb1203e22ecbc37c3a8fd50eb6b77405e29e187` respectively. The ordinary and linked-exact purchases of those two rows await independently replayed intervals.
+
+### Governing pages and receipt standing
+
+These page digests identify the rules and starts added by the decision sheet. The existing coverage rows retain the scope of their named source bytes and receipts. A check of an earlier program or a parent purchase supplies its stated evidence. Each new semantic purchase awaits its own comparison.
+
+| Scope | Governing page | SHA-256 | Disposition and receipt |
+|---|---|---|---|
+| B6/B14 · Q17 | [CASES-EARLY-LINKED.md](CASES-EARLY-LINKED.md) | `0f1a000745b575d43d571f63c8a4851f319685f0cc4876511cef0d6361de1f92` | New purchases NOT RUN. Four base intervals above supply the expectation. |
+| B8 · Q06 | [B8-RECORDS.md](B8-RECORDS.md) | `5c1730574f5a074983173d11fec36e9630cb01aed4204d46d3690170c6fefe64` | Invalid-offer extension NOT RUN. The original G01 purchase selects visit 1. |
+| Program domains · Q09/Q14/Q20 | [IMPORTS.md](IMPORTS.md) | `0f7a37bb6efb1e47d9b2bcd4aa51b6270ec32a62219e055540db69860ad13d79` | The installed call-domain and B16 rules and the I3b-R6 guarded-program receipts have their existing scope. The first new wrapper summary needs a check. |
+| B14 composition · Q03 | [UNMATCHED.md](UNMATCHED.md) | `7e2cc187ce4d26ca06e03bff0347bf00e21dedb44908dabb47e6fb51e60cdf4b` | Nested-failure terminal evidence NOT RUN for the extension. |
+| B6/B14 composition · Q04/Q01 | [ANALYSIS.md](ANALYSIS.md) | `eb69d493686f67c70e3096796e0a23f3e88553c494ce6619b12fa47db786db92` | Separate existing binder control inputs are bound on the page. New structural joins and colliding tagged input have no emitted receipt here. |
+| B14 · Q05/Q19 | [MATCH.md](MATCH.md) | `d5662dc949639079f631f466d3e6c00e6bbb893b61764f573a61aaac7a7934d8` | New constructor-locus report NOT RUN. Recorded matcher reads remain finite controls. |
+| B6/B14 · Q07/Q08 | [CHOICE.md](CHOICE.md) | `890105efdf43ea9bf148bb024b469b3c88ed53a907b265c502a6f3dc66476d38` | New rooted grouping and opted-in mixed comparison NOT RUN. B16 keeps its own purchase. |
+| B4 · Q11/Q12 | [CASE.md](CASE.md) | `0f6b0bff8589e1ec124d089e368cac2e5ab0925f3bb913c9872f763ff9ba724c` | G28 retains its named report. The original frozen receipt applies to that edition. |

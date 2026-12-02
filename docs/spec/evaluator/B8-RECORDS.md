@@ -39,3 +39,9 @@ A *start* fixes the resolved program, ordered offers, complete admission map, gr
 **SOURCE / PROPOSED.** The local composition above applies the installed entry, literal, local, ordered argument and let rules. The stated tuple and written case charges apply the installed candidate formation rows on their admitted contributions. Resolved choice, branch selection and payload binding apply the installed admission and analysis rules. This trial gives each imported row its existing standing.
 
 [Positive division](DIVMOD.md) · [Zero divisor](DIVMOD-ZERO.md) · [Natural comparison](COMPARE.md) · [Wrong-kind operands](WRONG-KIND-B8.md) · [Fixed inputs](CASES-DIVMOD-COMPARE.md)
+
+## B8 invalid observation offers
+
+For this extension, inspect a linked-exact offer's selection as supplied. An unknown occurrence as the only defect gives a pre-entry configuration report containing the offered (definition, occurrence, visit). Visit zero at an otherwise valid event as the only defect gives a configuration report containing that selection. A resolved structural site as the only defect gives a pre-entry admission report. Each report precedes entry and has no event projection.
+
+A valid positive visit to a selectable event may go unreached. Admit the offer when its other premises hold. If the run ends without the selected Commit, linked-exact buys (0,0) debit and the selected account's final available pair after cleanup, including on a successful return. Ordinary disregards the event selection when deciding the purchase. Two independent defects in the same offer have no single prescribed report in this extension. [Linked-exact](LINKED-EXACT.md)

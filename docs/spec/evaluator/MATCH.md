@@ -44,3 +44,13 @@ For a reached call keep separate private matcher evidence. At refusal record tha
 **PROPOSED · Head checks.** Require one pattern per declared parameter, distinct variables over the entire head, and a declared or built-in choice at each constructor pattern, with the number in range for that choice. Refuse before execution at the affected definition and rule when a check fails. Arity and variable use come from the rule grammar. Resolving and checking constructor identities in rule heads extends the proposed constructor checks. Use [Entry](CASES-MATCH.md#match-entry) for the separate configuration and handle premises and the shape of a pre-entry report. (L34, L02, L04, L08)
 
 **SOURCE · Pre-entry record.** Claude A chose a revisable trial convention under the owner’s delegation. The resolved program is the subject of the pre-entry refusal. A separate locus identifies the affected definition, rule head, handle in its admission map, or export. Record the cause and pre-entry phase with them.
+
+## Located constructor refusal
+
+In the B14 record edition that adds a constructor locus, issue a pre-entry admission report if the only defect is a written constructor whose choice is neither declared nor built in or whose ordinal lies outside its resolved choice. The subject is the resolved program. The locus is (constructor, resolved definition ID, resolved occurrence ID) of the written constructor. Report the failed condition and pre-entry phase. There is no event projection. Other locus forms keep their existing scopes. [Constructor admission](CASE.md#admission-of-constructors) · [Situated admission](ADMISSION.md)
+
+## Evidence for an unselectable body
+
+Keep matcher and supplied-read traces as controls bound to the edition, input and purchase that produced them. When a provider relies on a body being unselectable, require a separately checked proposition that the resolved ordered heads and stated input domain exclude selection of that body. The provider may attach the proposition and its checked evidence to the consuming transformation. A valid unconditional first head can establish the exclusion for the later body under first-complete matching. Replacing it by a conditional head requires checking the premise again. A finite trace with no visit to the body does not establish the proposition for all inputs.
+
+The reference meaning manifest continues to record possible unmatched failure when coverage is unproved. Purchased observations have the scope given by their observer. Check a provider's dependency when that provider uses it. [Meaning manifest](MANIFEST.md)

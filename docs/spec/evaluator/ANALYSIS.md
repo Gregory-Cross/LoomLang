@@ -98,3 +98,24 @@ A pre-entry refusal has no event projection under either observer. Which branch 
 > R25 · A missing row rejects the profile for that operation before execution.
 
 > R18 · (P-Let) If $e_1 \Downarrow^{k \to k_1} v_1$ and $\eta[x := v_1] \vdash e_2 \Downarrow^{k_1 \to k'} r$, then `let x = e1; e2` $\Downarrow^{k \to k'} r$. `[decided]`
+
+## Using a structural return
+
+When Q-CaseNone returns the admitted none, the result carries its held reference, validated contribution of one and structural origin at the resolved analysis. A tuple field or case payload can use that reference and contribution. An enclosing analysis can use it as its obtained subject. Record the structural origin and the reached subject evidence. Forwarding contributes no new debit.
+
+At a reached written ordinary-call or application quote, each obtained argument position requires a designated earlier Commit of that argument's evaluation. Verify an injective assignment across all such positions in the run, including nested quotes and the final refused quote. Any assignment satisfying these obligations may witness the quote. Equality of references alone cannot discharge an assignment. A separately paid local that reads the held reference may supply its own Commit. A bare structural return and an implicit guard's reuse supply no new paid event. Where the required assignment cannot be verified, the offer at that quote stays outside this trial. [Earlier payment](CALL.md#prepayment-check) · [Application](FUNCTION-APPLICATION.md) · [Guard reuse](GUARDS.md)
+
+## Rule and analysis binders with one spelling
+
+A local denotes one resolved binder by its kind and components. A rule variable uses (definition, rule position, variable). An analysis payload binder uses (definition, analysis site, written arm position). Preserve that identity through the local read. If a mixed-binder input edition needs to distinguish the two for another reader, it may label their kinds and carry those components. The current untagged program reader diagnoses a spelling with two in-scope resolutions.
+
+Use two separately keyed controls on the same graph. A rule of `d1` binds variable `b0` at rule position 0 to `option.1(3)`. Its analysis at `r0` reads that whole case as subject and enters the number-1 branch at written position 0. Only the branch local differs. Both possible identities print as `d1.r0.b0`.
+
+| Control | Resolved branch local | Returned content |
+|---|---|---|
+| outer-rule-variable | rule-variable(d1,0,b0) | option.1(3) |
+| inner-analysis-payload | analysis-arm(d1,r0,0) | 3 |
+
+Bind each control to its resolved alternative when exchanging it. A display string cannot substitute for that binding. [Rule variables](MATCH.md#patterns)
+
+The unambiguous replay inputs for these alternatives are in `2026-12-01-CODEX-C-TEXT-FIRST-I2-R1-SOURCE-RECHECK/cases`. In both, the rule variable is spelled `whole`. The branch local selects the rule variable in `10-outer-local.json` (SHA-256 `cfba4c0331c608bad2b3054747529ab5c1f4eb6907693f823cd3dac9392e6658`) and the analysis arm in `11-branch-local.json` (SHA-256 `c842e7bb44d6ca3d96b38c9caa82d7d2a4e3ebaa03a34bfcfc2774e279474d07`). The ambiguous-spelling input `09-ambiguous-local.json` (SHA-256 `4932866ab37c2c056e61e0f0717564bff46de243a9e1497ffd011ce79b4a0bdc`) exercises the current reader diagnostic.
