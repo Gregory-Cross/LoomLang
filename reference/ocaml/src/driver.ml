@@ -79,8 +79,8 @@ let () =
        the regular image goes from its arguments to Program.main. *)
     let key = Sys.argv.(1) and observer = Sys.argv.(2) in
     let main () = Program.main ~key ~observer (bytes 4 Sys.argv.(4)) stdout in
-    (* probe only *)if Probe_switch.enabled then begin
-      let run = key ^ "/" ^ observer and seq = ref 0 in
+    (* probe only *)let run = key ^ "/" ^ observer and seq = ref 0 in
+    if Probe_switch.enabled then begin
       Probe_switch.Guard.listen (fun row ->
         incr seq; emit stderr ["run",s run;"seq",i !seq;"step",obj ["operation",s "guard";"detail",Probe_switch.Guard.fields row]]);
       Program.on_read (fun read ->
@@ -92,9 +92,10 @@ let () =
       incr seq;
       emit stderr ["run",s run;"seq",i !seq;"step",obj ["step",s "pre-entry-read";"operation",s "driver-route";
           "argc",i argc;"position",i 3;"selector",s _selector]];
-      Fun.protect ~finally:Probe_switch.Guard.clear main;
-      emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq]
-    end else (* end probe only *)main ()
+    end;(* end probe only *)
+    (try main () with exn -> (* probe only *)Probe_switch.Guard.clear ();(* end probe only *)raise exn)
+    (* probe only *); Probe_switch.Guard.clear ();
+    if Probe_switch.enabled then emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq](* end probe only *)
   end
   | `Positional _selector -> begin
     let argument k =
@@ -353,7 +354,8 @@ let () =
       let rec run_events = function
         | [] -> argument_error 12 "empty schedule"
         | (site,op,l,r,intervention)::rest ->
-          match binary op site (intervention = "interrupt") l r,rest with
+          let result = if intervention = "interrupt" then binary op site true l r else binary op site false l r in
+          match result,rest with
           | Ok _,(_::_) -> run_events rest | result,_ -> result in
       project (run_events events)
       end

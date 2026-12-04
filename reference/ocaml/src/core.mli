@@ -3,6 +3,7 @@ type value
 
 val value : string -> value
 val of_bits : bool array -> value
+val of_b8_bits : bool array -> value
 val id : value -> string
 val width : value -> int
 

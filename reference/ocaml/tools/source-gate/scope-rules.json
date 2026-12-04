@@ -1,0 +1,470 @@
+{
+    "rules":  [
+                  {
+                      "rule":  "design-e-nat",
+                      "file":  "nat.ml",
+                      "baseline_witness_lines":  [
+                                                     115,
+                                                     157
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      115,
+                                                      157
+                                                  ],
+                      "first_line":  "let pow10 = [| 1; 10; 100; 1_000; 10_000; 100_000; 1_000_000; 10_000_000; 100_000_000; 1_000_000_000 |]",
+                      "witness_sha256":  "2fa85e44ba5082541ad99744a2183d1828286a287960ff61c2aa5cdf42528540",
+                      "whole_file_dependencies":  {
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85"
+                                                  },
+                      "reason":  "of_decimal delegates to decode_decimal; digit scanning and conversion are decoder internals. The shared normalize body and caller-side use of the result are outside this interval.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "nat.ml",
+                                                 "line":  129,
+                                                 "source":  "  normalize r"
+                                             },
+                                             {
+                                                 "file":  "nat.ml",
+                                                 "line":  157,
+                                                 "source":  "let of_decimal s = Result.to_option (decode_decimal s)"
+                                             },
+                                             {
+                                                 "file":  "nat.mli",
+                                                 "line":  17,
+                                                 "source":  "val decode_decimal : string -\u003e (t, decimal_error) result"
+                                             },
+                                             {
+                                                 "file":  "admission.ml",
+                                                 "line":  19,
+                                                 "source":  "let natural (* probe only *)~source(* end probe only *) x = match Nat.decode_decimal x with"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "design-e-json-reader",
+                      "file":  "json_in.ml",
+                      "baseline_witness_lines":  [
+                                                     1,
+                                                     156
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      27,
+                                                      156
+                                                  ],
+                      "first_line":  "(* json_in.ml - a strict reader for start documents. See json_in.mli. *)",
+                      "witness_sha256":  "980d12e8e813839bbb8353a590a43daace35c46a53fa73a02e43f9f7b0071e42",
+                      "whole_file_dependencies":  {
+                                                      "json_in.ml":  "980d12e8e813839bbb8353a590a43daace35c46a53fa73a02e43f9f7b0071e42",
+                                                      "json_in.mli":  "944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f"
+                                                  },
+                      "reason":  "scan and parse own cursor, byte, shape, and error decisions. Probe callback sites and cursor-to-reporter path encoding stay open. Caller inspection stays open.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "json_in.ml",
+                                                 "line":  141,
+                                                 "source":  "    let () = observe (pointer path) decoded in"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  533,
+                                                 "source":  "    try {path = \"\"; raw = Json_in.parse (* probe only *)~observe:(fun path value -\u003e pre_read \"json-value\" [\"path\",str path;\"value\",(match value with Json.Dict _ -\u003e obj [\"kind\",str \"object\"] | Json.Arr _ -\u003e obj [\"kind\",str \"array\"] | scalar -\u003e scalar)]) (* end probe only *)document} with Json_in.Malformed m -\u003e (let () = Intake_site.arm 77 (fun () -\u003e [\"m\", Intake_site.string m]) in (bad \"start document: %s\" m))"
+                                             },
+                                             {
+                                                 "file":  "admission.ml",
+                                                 "line":  285,
+                                                 "source":  "  let doc = { path = \"\"; json = sorted (Json_in.parse (* probe only *)~observe:(fun path value -\u003e observe path \"decoded\" (shape value)) (* end probe only *)bytes) } in"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "wire-serializer-scalars",
+                      "file":  "json.ml",
+                      "baseline_witness_lines":  [
+                                                     14,
+                                                     41
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      14,
+                                                      24
+                                                  ],
+                      "first_line":  "let add_string b s =",
+                      "witness_sha256":  "ee5c7255c79326aa965476be9c2f6715ae172df9b340992cb4accf6efa6c58bd",
+                      "whole_file_dependencies":  {
+                                                      "json.ml":  "194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051",
+                                                      "json.mli":  "caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66"
+                                                  },
+                      "reason":  "add_string formats a scalar already handed to it. Dispatch on a generic tree and reporter paths entering that tree stay open until the supplied payload has a caller proof.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "json.ml",
+                                                 "line":  17,
+                                                 "source":  "    (fun c -\u003e"
+                                             },
+                                             {
+                                                 "file":  "json.ml",
+                                                 "line":  33,
+                                                 "source":  "  | Str s -\u003e add_string b s"
+                                             },
+                                             {
+                                                 "file":  "json.ml",
+                                                 "line":  44,
+                                                 "source":  "    Buffer.add_char b \u0027]\u0027"
+                                             },
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  67,
+                                                 "source":  "  Json.add_to_buffer buf (Json.Dict fields);"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "wire-serializer-identity",
+                      "file":  "json.ml",
+                      "baseline_witness_lines":  [
+                                                     26,
+                                                     50
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      36,
+                                                      40
+                                                  ],
+                      "first_line":  "let rec check_names = function",
+                      "witness_sha256":  "24e56663dedc260d8faff82216c0791282a8411eae39275cd15348b837818507",
+                      "whole_file_dependencies":  {
+                                                      "json.ml":  "194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051",
+                                                      "json.mli":  "caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66"
+                                                  },
+                      "reason":  "The Num_ref arm expands an immutable natural identity already bound as the arm argument. Transitive reporter paths and semantic Nat.to_decimal uses stay open.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "json.ml",
+                                                 "line":  8,
+                                                 "source":  "  | Num_ref of string (* Immutable natural identity, expanded only by the serializer. *)"
+                                             },
+                                             {
+                                                 "file":  "json.ml",
+                                                 "line":  35,
+                                                 "source":  "  | Num_ref id -\u003e"
+                                             },
+                                             {
+                                                 "file":  "driver.ml",
+                                                 "line":  30,
+                                                 "source":  "  | Ok v -\u003e \"return\",Json.Num_ref (Core.id v)"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  610,
+                                                 "source":  "    let key = (Intake_site.read_at 144 Intake_site.integer (choice.c_token)), (Intake_site.read_at 145 Intake_site.string (Nat.to_decimal alternative)) in"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "wire-guard-operands",
+                      "file":  "probe_switch.ml",
+                      "baseline_witness_lines":  [
+                                                     7,
+                                                     67
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      27,
+                                                      45
+                                                  ],
+                      "first_line":  "module Guard : sig",
+                      "witness_sha256":  "04596df69111a2417d8131d6d53e534d9421e5eb4d89e1491c55cda15476b347",
+                      "whole_file_dependencies":  {
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "The private formatter receives exactly the immutable operands passed into Guard.test. Numeric order and the actual comparison remain in scope.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  27,
+                                                 "source":  "  let integer n ="
+                                             },
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  46,
+                                                 "source":  "  let test : type a. string -\u003e a sort -\u003e relation -\u003e a -\u003e a -\u003e bool ="
+                                             },
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  61,
+                                                 "source":  "        \"left\", encode sort left; \"right\", encode sort right;"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "wire-seen-value",
+                      "file":  "probe_switch.ml",
+                      "baseline_witness_lines":  [
+                                                     68,
+                                                     95
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      89,
+                                                      95
+                                                  ],
+                      "first_line":  "module Seen : sig",
+                      "witness_sha256":  "c813e7fda2349334cab3c506962c0847097126a1a59d8e34d866c3be25c0a470",
+                      "whole_file_dependencies":  {
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "The abstract Seen witness contains scalars or nullary constructor tags. Its wire elimination cannot read the supplied container or a collection field.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  68,
+                                                 "source":  "module Seen : sig"
+                                             },
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  89,
+                                                 "source":  "  let wire = function"
+                                             },
+                                             {
+                                                 "file":  "probe_switch.ml",
+                                                 "line":  93,
+                                                 "source":  "    | Object -\u003e Json.Dict [\"kind\",Json.Str \"object\"]"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-add",
+                      "file":  "arithmetic.ml",
+                      "baseline_witness_lines":  [
+                                                     82,
+                                                     149
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      96,
+                                                      149
+                                                  ],
+                      "first_line":  "let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =",
+                      "witness_sha256":  "29cd6d56ca5d5e51577fdaf3e1653507149e2fe051455d576e2721f1ee9e7d2b",
+                      "whole_file_dependencies":  {
+                                                      "arithmetic.ml":  "c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474",
+                                                      "arithmetic.mli":  "f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "Both continuations follow the completed comparison of available work and the invoice. The call that emits that comparison is retained.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  82,
+                                                 "source":  "let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right ="
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  95,
+                                                 "source":  "  let work_short = ((Probe_switch.Guard.test \"add-first-work\" Probe_switch.Guard.Natural Probe_switch.Guard.Lt (w) (price))) in"
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  97,
+                                                 "source":  "  if work_short then begin"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-add-private",
+                      "file":  "arithmetic.ml",
+                      "baseline_witness_lines":  [
+                                                     27,
+                                                     81
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      27,
+                                                      81
+                                                  ],
+                      "first_line":  "let work_refusal ~definition ~descriptor ~site operands a b m (w, c) price =",
+                      "witness_sha256":  "cebaefaf17253a5f6c342cbc5dd4a420373ceacf07d653d9a398a521b840f32c",
+                      "whole_file_dependencies":  {
+                                                      "arithmetic.ml":  "c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474",
+                                                      "arithmetic.mli":  "f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "Every occurrence of these unexported helpers is in this private group or after its owning add affordability comparison. Shared callees require their own rule.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  27,
+                                                 "source":  "let work_refusal ~definition ~descriptor ~site operands a b m (w, c) price ="
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  81,
+                                                 "source":  ""
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-sub",
+                      "file":  "arithmetic.ml",
+                      "baseline_witness_lines":  [
+                                                     224,
+                                                     285
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      239,
+                                                      285
+                                                  ],
+                      "first_line":  "let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =",
+                      "witness_sha256":  "ab71f30da247247c058d7c17cd3226f7fab8fdf744a3424059ca410dd5d88dbb",
+                      "whole_file_dependencies":  {
+                                                      "arithmetic.ml":  "c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474",
+                                                      "arithmetic.mli":  "f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "Both continuations follow the completed comparison of available work and the invoice. The call that emits that comparison is retained.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  224,
+                                                 "source":  "let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right ="
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  238,
+                                                 "source":  "  let work_short = ((Probe_switch.Guard.test \"sub-first-work\" Probe_switch.Guard.Natural Probe_switch.Guard.Lt (w) (price))) in"
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  240,
+                                                 "source":  "  if work_short then begin"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-sub-private",
+                      "file":  "arithmetic.ml",
+                      "baseline_witness_lines":  [
+                                                     160,
+                                                     223
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      160,
+                                                      223
+                                                  ],
+                      "first_line":  "let sub_work_refusal ~definition ~descriptor ~site operands a b (w, c) price =",
+                      "witness_sha256":  "9a1a4c33b002d5c6b094fd4d973501b35d75440c2b89896d873bbe4303ec2119",
+                      "whole_file_dependencies":  {
+                                                      "arithmetic.ml":  "c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474",
+                                                      "arithmetic.mli":  "f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "Every occurrence of these unexported helpers is in this private group or after its owning sub affordability comparison. Shared callees require their own rule.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  160,
+                                                 "source":  "let sub_work_refusal ~definition ~descriptor ~site operands a b (w, c) price ="
+                                             },
+                                             {
+                                                 "file":  "arithmetic.ml",
+                                                 "line":  223,
+                                                 "source":  ""
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-positional-reference",
+                      "file":  "driver.ml",
+                      "baseline_witness_lines":  [
+                                                     206,
+                                                     225
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      211,
+                                                      225
+                                                  ],
+                      "first_line":  "    let reference event_site kind binding select =",
+                      "witness_sha256":  "d3feb81f4e6473eb6d87b2bd7e93601ac1e0ade286e67d4f1c525898b00032e1",
+                      "whole_file_dependencies":  {
+                                                      "driver.ml":  "e500fb663a20e09031c5e232b1615a9b925e592529888349e5eb6e0c72cbad11",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "The reference-event continuation starts after comparing the available work with one. The comparator and shared callees remain in scope.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "driver.ml",
+                                                 "line":  206,
+                                                 "source":  "    let reference event_site kind binding select ="
+                                             },
+                                             {
+                                                 "file":  "driver.ml",
+                                                 "line":  210,
+                                                 "source":  "        let short = ((Probe_switch.Guard.test \"reference-first-work\" Probe_switch.Guard.Natural Probe_switch.Guard.Lt (fst before) (Nat.one))) in"
+                                             },
+                                             {
+                                                 "file":  "driver.ml",
+                                                 "line":  211,
+                                                 "source":  "        (* probe only *)before_entry := false;(* end probe only *)"
+                                             },
+                                             {
+                                                 "file":  "driver.ml",
+                                                 "line":  225,
+                                                 "source":  "        end) in"
+                                             }
+                                         ]
+                  },
+                  {
+                      "rule":  "post-first-program-event",
+                      "file":  "program.ml",
+                      "baseline_witness_lines":  [
+                                                     2433,
+                                                     2542
+                                                 ],
+                      "baseline_selected_lines":  [
+                                                      2482,
+                                                      2542
+                                                  ],
+                      "first_line":  "  let event ~definition ~occurrence ~kind ~activation ~source ~pending_arguments",
+                      "witness_sha256":  "1b8d5e66238c963f9398e57ac62e11ef8c7375dc946cd12caa38df76c1489f09",
+                      "whole_file_dependencies":  {
+                                                      "program.ml":  "fc801b8b3642e2da65b430be8226340dbc6d80a3a6fc5cd4b85a04c80eaf9e9b",
+                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+                                                      "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85",
+                                                      "probe_switch.ml":  "e7cf841c5cd854a1c302b81ebff7c711db8a5902dff6f24ce0fca79fd7324859"
+                                                  },
+                      "reason":  "Both branches of the event are sequenced after its comparison of work invoice and grant. Earlier callback creation and shared definitions remain in scope.",
+                      "source_anchors":  [
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  2433,
+                                                 "source":  "  let event ~definition ~occurrence ~kind ~activation ~source ~pending_arguments"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  2481,
+                                                 "source":  "    let work_ok = ((Probe_switch.Guard.test \"program-first-work\" Probe_switch.Guard.Natural Probe_switch.Guard.Le (qw) (bw))) in"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  2482,
+                                                 "source":  "    (* probe only *)intake_open := false;(* end probe only *)"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  2483,
+                                                 "source":  "    let construction_ok = work_ok \u0026\u0026 (not pair_check || Nat.compare qc bc \u003c= 0) in"
+                                             },
+                                             {
+                                                 "file":  "program.ml",
+                                                 "line":  2540,
+                                                 "source":  "    end"
+                                             }
+                                         ]
+                  }
+              ]
+}

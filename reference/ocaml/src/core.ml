@@ -40,10 +40,10 @@ let value digits =
     done;
     make_value digits (Array.of_list (List.rev !bits_reversed))
 
-let of_bits input =
+let of_bits_with_zero zero_bits input =
   let count = ref (Array.length input) in
   while !count > 0 && not input.(!count - 1) do decr count done;
-  if !count = 0 then make_value "0" empty_bits
+  if !count = 0 then make_value "0" zero_bits
   else
     let bits = Array.sub input 0 !count in
     let n = ref Nat.zero in
@@ -52,6 +52,11 @@ let of_bits input =
       n := if bits.(i) then Nat.add doubled Nat.one else doubled
     done;
     make_value (Nat.to_decimal !n) bits
+
+(* The B8 digit protocol exposes digit zero even for zero. Earlier arithmetic
+   keeps empty backing for a computed zero. Both have the same natural value. *)
+let of_bits = of_bits_with_zero empty_bits
+let of_b8_bits = of_bits_with_zero [|false|]
 
 (* 'r is the record an account keeps for each committed event. The arithmetic
    driver keeps a value with its witness; the program evaluator keeps the event

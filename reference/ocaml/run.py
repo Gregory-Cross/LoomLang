@@ -261,16 +261,16 @@ SOURCE_LOCK = """\
 7d29e230d7f482ece183bb603c8edddbb4c324f25c9550963201ea467bef9301 151 admission.mli
 4c2da02d655313ddbf678b3aff9627b3cb3ece7964b725144cd7b95b86cf4e39 14373 arithmetic.ml
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
-f07ed9a840be59765034f8a754fa178ce10e9a83abd1215fdabfaef3f496ec68 9977 core.ml
-cf384f1d73bfdab4dd367cf3aba2081bc43355d8f834d7a75ef4178713ba4cf4 1260 core.mli
-8bf4b61206c87b117adb4838582985558880cac935e81c2430250eb30257f83c 24862 driver.ml
+c2f0e70623eca8b24b95dbef48fb4b42d1c30841cf5a108c1f2b2ae135b04ae7 10244 core.ml
+5a381f330df09b9e41986be544302bae85956328033da9950ace75b8594bcd06 1297 core.mli
+22f3cdfd24860d4d9364121652d38139f6e69be42a956623e453a79b36cacd8e 25066 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 980d12e8e813839bbb8353a590a43daace35c46a53fa73a02e43f9f7b0071e42 5557 json_in.ml
 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
 aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
-b6c4e3e5bb7ea8f583ac75c3cf6f86a655d45cd9cf6fa0318032502b9f510afa 185402 program.ml
+6e69ca8e5deb71ed4fc000274029e2e964674eda93c3a4253d535b043c433b4b 225929 program.ml
 a52618f09cfa002dbf4ab085aa38c708ae41951bd71ddb85620c1395a9068756 2832 program.mli
 768efdbf6e699195dcbc83a98cbc4804251382eabdf762e95441d318addfa74a 7814 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
@@ -287,30 +287,31 @@ READ_REGIONS = {'admission.ml': 129,
  'arithmetic.mli': 1,
  'core.ml': 5,
  'core.mli': 1,
- 'driver.ml': 39,
+ 'driver.ml': 41,
  'json_in.ml': 5,
  'json_in.mli': 2,
- 'program.ml': 210,
+ 'program.ml': 239,
  'program.mli': 1,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
 REGULAR_SOURCES = {'admission.ml': (40029, 'dc357f0c03f6cd2947068915ca74bf4ad82af51fe7c794aa066fea28d372c6ce'),
  'arithmetic.ml': (11569, '73b7d3c634190440e9b8bcf6c3d753074996639a4d2682fc6dd8acd68af6fa08'),
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
- 'core.ml': (8437, 'bee2489f56c8184d0361e0416bf6fcc1e064bedb8166c9635a2b3ac34565d410'),
- 'core.mli': (1077, 'cafd117a9a249e4f988e05a1b9f3e786b9fd87349f0e56f145c613378c2e3b47'),
- 'driver.ml': (14852, '8d167a4988f161ff0b7d13e5219997f3e6b06cdc342f76b27c5ebc82dc97160c'),
+ 'core.ml': (8704, '138f3b6b0a09378ad7d5a59e66101789aeebfafb2833e81312837b59025ffaa5'),
+ 'core.mli': (1114, 'f6d795c3e26a05dd7cc0c1a39833e58b07421ea601907d6c768a3d4b1597d185'),
+ 'driver.ml': (14964, '07cda62cc202f8b2e839a222bc28e5058b811f15b981d954c1d4b4519f4b59b8'),
  'json_in.ml': (5279, '59bd9e82fc0d526ee58759c8f2d65a9bd3efa375b703f24ed98b375a40230ecc'),
  'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
- 'program.ml': (154904, '4735a456296c7a88abea4993c543b3b09200c3a8e92b4970c9b3b15434527a65'),
+ 'program.ml': (190358, '938dead94a1fb91944c8c665b2d0f685ba52c134aa04fb4b95572dc3727f9472'),
  'program.mli': (1208, 'b20728cc72a75a6c7520a682314a75c5b1841a2dc7625336cd3053b8241d93ac'),
  'resolved_graph.ml': (5063, 'b09a87f14fed6e39c4750aa1b50003d336f0945a83fa4e10e53ef7169c8c54ef'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (4480332, "7116f771730798ef3a7c1228fae12da9474fb9d301c95da77df207df331fe07e"),
-    "probe": (5009319, "15013d013d9462f7a4a38f89ab44be4b041b1f3083f5e140e5bfab12331bb783"),
+    "regular": (4589828, "5adf96309e72381350ccd02f2f3cbaecd14a03e8b066da41e556ae6a282ae5bb"),
+    "probe": (5134683, "4def492ce64a275ed42188c6e2760dd1ea190523fc7caed80584d461c22ebd8f"),
 }
 REFERENCE_RECORDS = {
+    "b8": {None: (1178170, "d5aaba74773fdc1394aa5c0401d27f9acc65bd2e6c0a676d863afa3ee45e6ace")},
     "b15": {None: (1486854, '38c64d03225fb3ad6027e72f393108ad9ac9ddbe078287775c1e7514f622dbb6')},
     "b16": {None: (404566, 'bbe24c3be73ce6f48c85e0fc9190185a069433aabd22eeb925141fb68d5853ae')},
     "baseline": {
@@ -338,6 +339,7 @@ REFERENCE_DIAGNOSTICS = {
 # The probe image's stderr over a program suite: every read of a stored value and every step that
 # prepares or changes what a run keeps, in order.
 PROGRAM_DIAGNOSTICS = {
+    "b8": (33222505, "8d6688a0042539fba3ca213965e8922ee104d7657512beae70742e9dd0109029"),
     "add-grid": (740796, "99b7babc251b0d1ba1d64e12c9cdf8da6f2b57980e2c5cc27ed9639aea714e69"),
     "b15": (44740432, "149925d8ece5149712089734f0cc4bb5aff9efe3b1df05e826c189670f544ec0"),
     "b16": (25407596, "f51cf9c3089537fd13e18ccdb762d7b98b0fb5f413f456dddf4ee0666c63ebd7"),
@@ -537,10 +539,16 @@ def program_site_call(data, item):
     witness = value(views[0], x)
     if form == "read_at":
         return wrap(f"fun {x} -> Intake_site.value {site} {witness}; {x}")
+    if form == "condition":
+        # Emit the same reached observation while keeping the boolean's
+        # binding visible to the condition that consumes it.
+        if views != ["reached"]:
+            raise ValueError("condition sites record reach only")
+        return b"(let _loom_x = ("
 
     operators = {"scan": ("List.map", "List.iter", "List.concat_map", "List.filter_map"),
-                 "scan_predicate": ("List.exists", "List.filter", "List.find_opt", "List.find", "List.for_all"),
-                 "scan_indexed": ("List.iteri", "List.mapi", "List.filteri"),
+                 "scan_predicate": ("List.exists", "List.filter", "List.find_opt", "List.find", "List.for_all", "List.find_map"),
+                 "scan_indexed": ("List.iteri", "List.mapi", "List.filteri", "List.filter_mapi"),
                  "scan_fold": ("List.fold_left",), "scan_two": ("List.map2",),
                  "optional_use": ("Option.map", "Option.iter")}
     operator = data[item["start"]:item["end"]].decode("ascii")
@@ -580,6 +588,8 @@ def instrument_sites(data, table, module):
     if not 0 < len(entries) < 200_000:
         raise ValueError("empty or capped program read-site list")
     functions = {"read_at", "scan", "scan_predicate", "scan_indexed", "scan_fold", "scan_two", "optional_use", "arm"}
+    if module == "program":
+        functions.add("condition")
     # Sites keep their original IDs when a redundant read disappears.
     retired = table.get("retired_ids", [])
     limit = len(entries) + len(retired)
@@ -602,31 +612,33 @@ def instrument_sites(data, table, module):
             call = f'(site_value {expected} {item["printer"]} ('.encode()
         else:
             raise ValueError("unexpected admission source-site projection")
-        opens.setdefault(a, []).append((b, call))
+        end_call = (f") in Intake_site.value {expected} None; _loom_x)".encode()
+                    if item["form"] == "condition" else b"))")
+        opens.setdefault(a, []).append((b, call, end_call))
         closes.setdefault(b, []).append(a)
     chunks, stack, last = [], [], 0
     for pos in sorted(opens.keys() | closes.keys()):
         chunks.append(data[last:pos])
         for start in sorted(closes.get(pos, ()), reverse=True):
-            if not stack or stack.pop() != (start, pos):
+            if not stack or stack[-1][:2] != (start, pos):
                 raise ValueError("crossing program read-site spans")
-            chunks.append(b"))")
-        for end, call in sorted(opens.get(pos, ()), reverse=True):
+            chunks.append(stack.pop()[2])
+        for end, call, end_call in sorted(opens.get(pos, ()), reverse=True):
             chunks.append(call)
-            stack.append((pos, end))
+            stack.append((pos, end, end_call))
         last = pos
     if stack:
         raise ValueError("unterminated program read sites")
     chunks.append(data[last:])
     return b"".join(chunks)
 
-SITE_TABLES = {'program': (223692, '23376880da390bc8eb662e8524a14ec540adc22e560412f11cdabbe95ef6de64'),
+SITE_TABLES = {'program': (223953, 'b217ea45628a68b641727f4627c1cf84f13caa70e2b6030d15126f8fa12bb3fd'),
  'admission': (30369, '986f3488f50a9439130333ac77440282e31880c80e02961ed4d83f1f27a0983f')}
 PROBE_SOURCES = {'admission.ml': (64405, '9e37079f0f4810eaceb7d058f195f2633aac8c1ba2078616dee083badc6b471d'),
  'arithmetic.ml': (14417, 'c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474'),
- 'core.ml': (10195, '887e1afc4be0d46cf2d456a0d0b897452c415e9120af4dbc485a7fce5793fd51'),
- 'driver.ml': (26090, 'e500fb663a20e09031c5e232b1615a9b925e592529888349e5eb6e0c72cbad11'),
- 'program.ml': (313799, 'a1e1a5ea45f51116bbc08700e56f06f26c8de7a2478fcc2b579bd025e6843a70'),
+ 'core.ml': (10462, '2ac8ab4ee148f6526e1d9c1ddde18fa30f7af45521c56259f9a5c236d52802dc'),
+ 'driver.ml': (26294, 'ecdf20dbb2ab082acfd8f1b3270c690ff99f9e290091c55f653e34b53762950a'),
+ 'program.ml': (355090, 'fe941452b3e0eefbe6e6a6c9e9f3ec60d33ebe6f9205a00f031b5c1998bbc0fc'),
  'resolved_graph.ml': (8421, '6063f0fb857a92ec03c29888dcfd03bd8bdb3cc683f80109f46a0d64d9771d7c')}
 
 
@@ -763,7 +775,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17303, '8034d086c3382942eb1ca1358237c7c993c7b383d35cd33a0d503e658f2b3a41')
+GUARD_SITES = (17303, 'e3a6c47c40f3d2acd3c6862a6507595e85fcdf7edae6a2988d3a117bd312312b')
 
 
 def stage_sources(out, probe, source_locks):
@@ -1048,9 +1060,11 @@ def program_arguments(name):
         data, source = load_fixture(inputs, name)
         if name == "b15-program-starts.json" and source["sha256"] != "8d5eba22e0b4bca2526817e1ec947ad63b754370b78e03c8050d77bb7349f4a4":
             raise ValueError("B15 fixture differs from its cases-page transcription")
+        if name == "b8-program-starts.json" and source["sha256"] != "e22557232b22d2e49bbf1307c7a35560f91d8e63e5d9c91744e878dfdd198d40":
+            raise ValueError("B8 fixture differs from its cases-page transcription")
         for start in json.loads(data):
             document = json.dumps(start, ensure_ascii=False, separators=(",", ":"))
-            key = start["fixture_key"] if name == "b15-program-starts.json" else start["batch"] + "/" + start["start"]
+            key = start["fixture_key"] if name in {"b8-program-starts.json", "b15-program-starts.json"} else start["batch"] + "/" + start["start"]
             yield (key, PROGRAM_OBSERVERS, "program", document.encode("utf-8").hex())
     return arguments
 
@@ -1079,6 +1093,7 @@ def admission_arguments(inputs):
 
 # Each suite: its start generator and its run count over all observers.
 SUITES = {
+    "b8": (program_arguments("b8-program-starts.json"), 102),
     "b16": (admission_arguments, 132),
     "baseline": (fixture_arguments, 94),
     "add-grid": (grid_arguments, 36),

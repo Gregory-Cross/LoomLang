@@ -103,3 +103,105 @@ PROPOSED. These ranges assume the same reporter family can reuse a proven caller
 | Total | 8–14.5 | Earlier estimated author effort, before pricing the R16 guard sites. Independent source and account reviews are additional. |
 
 The source gate tool is not installed in this commit. It remains under separate review in Codex C's R17 recheck (2026-12-02-CODEX-C-TEXT-FIRST-I3B-R17-SOURCE-RECHECK/REVIEW.md) and must clear before I4 code is judged against it.
+
+## R18 staged source-gate inventory
+
+SOURCE. Full mode on the 18 probe sources staged from the installed I3b evaluator at f8f4ae694950d4d25ac09b51eccba11c028e91f2 retained 10,704 candidates. The table counts findings by kind. Multiple findings may refer to the same source expression. The full machine-readable candidate list and source coordinates are in the review packet 2026-12-02-CODEX-Y-TEXT-FIRST-GATE-R18, evidence/v6-full.json.gz.
+
+| Candidate kind | Count |
+| --- | ---: |
+| indirect-guard-reference | 12 |
+| reporter-access | 143 |
+| reporter-callee-access | 5710 |
+| reporter-callee-pattern | 590 |
+| reporter-dynamic-callee | 12 |
+| reporter-only-binding-access | 552 |
+| unclassified-condition | 241 |
+| uncovered-comparison-helper-call | 549 |
+| uncovered-pattern-arm | 924 |
+| uncovered-pattern-selector | 344 |
+| uncovered-pattern-test | 901 |
+| uncovered-primitive | 329 |
+| uncovered-short-circuit-operand | 280 |
+| unproven-guard-consumer | 117 |
+
+SOURCE. Changed mode against the same edition returned zero. Replaying the earlier installed-source staging baseline also returned zero. These comparisons do not discharge the full-mode candidates. Resolve their consuming expressions and source dependencies area by area before I10 under the existing hybrid decision. Independent review of this gate is still required before I4 code is judged against it.
+
+## R19 staged source gate
+
+SOURCE. The probe sources restaged from installed I3b at f8f4ae694950d4d25ac09b51eccba11c028e91f2 retain 10,704 full-mode candidates. Changed mode against the identical edition retains zero. The table compares full inventories on these installed sources. Multiple findings may refer to one expression.
+
+| Finding | R18 | R19 |
+| --- | ---: | ---: |
+| indirect-guard-reference | 12 | 12 |
+| reporter-access | 143 | 143 |
+| reporter-callee-access | 5710 | 5710 |
+| reporter-callee-pattern | 590 | 590 |
+| reporter-dynamic-callee | 12 | 12 |
+| reporter-only-binding-access | 552 | 552 |
+| unclassified-condition | 241 | 241 |
+| uncovered-comparison-helper-call | 549 | 549 |
+| uncovered-pattern-arm | 924 | 924 |
+| uncovered-pattern-selector | 344 | 344 |
+| uncovered-pattern-test | 901 | 901 |
+| uncovered-primitive | 329 | 329 |
+| uncovered-short-circuit-operand | 280 | 280 |
+| unproven-guard-consumer | 117 | 117 |
+
+SOURCE. The full coordinate inventory is in 2026-12-02-CODEX-Y-TEXT-FIRST-GATE-R19/evidence/installed-full.json.gz. The nested-module, ordinary-consumer and metadata checks concern the gate. They do not resolve the inherited I3b evaluator backlog. Under the hybrid decision, consuming expressions and source dependencies still require area-by-area closure before I10. Independent gate recheck is required before using this candidate to judge I4.
+
+
+## Gate R20 · guard-flow zero rule from I4
+
+**SOURCE.** The owner adopted the narrowed hybrid rule. Changed mode counts
+guard-flow findings for the zero requirement from I4 onward. Probe-read,
+comparison-coverage and reporting candidates stay listed with an open-item
+disposition. Their areas must be closed before I10. The full inventory stays
+available. The installed I3b backlog and earlier raw evidence retain their
+original dispositions.
+
+**SOURCE.** R20 uses all eighteen staged units as the conservative consumer
+and supply closure. Different source bytes reopen inherited guard-flow rows.
+An identical edition gives zero changes. Metadata names are reported
+conservatively when they can name a guard member in the enclosing scope.
+
+**SOURCE.** On the exact I4-R2 staged probe, 130 guard-flow findings
+remain in scope. The report also carries 2,850 open-item candidates. The guard
+rows span six units. They require source disposition before the I4 zero
+condition can hold. A conservative reopening alone does not establish a
+discard. Independent recheck of the gate and the I4 disposition remain open.
+
+## Gate R21 · scope correction
+
+**SOURCE.** The I4-R2 changed comparison has 117 guard-flow findings.
+Ten fully applied reporting helpers and three lexical opens of the enclosing
+probe module leave the guard-flow count. The same 2,850 carried candidates
+remain due for area closure before I10. The preceding R20 entry records the
+earlier measurement. Independent R21 recheck and the I4-R2 disposition are
+open.
+
+## Gate R22 · current guard inventory
+
+**SOURCE.** Changed mode applies conservative reopening to retained findings
+in the current full report. The current comparison contributes a row when its
+use still produces a finding. The earlier open consumer supplies scope evidence
+for a current row.
+
+**SOURCE.** I4-R2 and the R4 feasibility witness each report 115 guard-flow findings
+when compared with installed I3b. Each full report omits the two comparison-only
+rows recorded by R21 at the already-branching sites. Both changed reports carry
+2,850 probe and reporting candidates. The R21 counts above document that edition.
+Independent R22 recheck and the remaining I4 dispositions are open.
+
+## I4-R5 ? inherited guard-flow disposition
+
+**SOURCE.** The I4-R5 comparison with installed I3b carries 77 guard-flow findings
+in class (i). Their comparisons, immediate staged source lines and consumer uses
+match the R4 witness. The comparison reports zero rows in class (ii), the edited
+consumers, and zero rows in class (iii), consumers of a producer changed by I4.
+
+**INFERENCE.** Under L4 of the 2026-12-03 lighter-review decision, the 77 class (i)
+rows remain in this open item until full acceptance. The CARRIED.json evidence
+in the sealed 2026-12-03-CODEX-Y-TEXT-FIRST-I4-R5 package names each row and binds
+the original CLASSES.json classification from I4-R3. The independent install
+review checks this disposition along with the I4 source and the R22 gate.
