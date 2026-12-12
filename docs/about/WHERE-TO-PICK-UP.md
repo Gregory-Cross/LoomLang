@@ -1,6 +1,6 @@
 # Where to pick up
 
-Loom stopped in December 2026, partway through its first slice. This page is for anyone who wants to continue it, fork it, or take one part of it.
+Active development of Loom ends in December 2026, partway through its first slice. This page is for anyone who wants to continue it, fork it, or take one part of it.
 
 ## Make it runnable for others (small, and most useful first)
 
