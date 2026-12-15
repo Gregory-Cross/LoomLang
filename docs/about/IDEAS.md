@@ -2,13 +2,13 @@
 
 ## What this page is
 
-Loom is an unfinished research language and compiler. Its design lives in one long document, [DESIGN.md](../design/DESIGN.md). This page picks out ten ideas from that design that seem useful on their own, and explains them for readers who have not met Loom's vocabulary or the mathematics behind it.
+Loom is an unfinished research language and compiler. Its design lives in one long document, [DESIGN.md](../design/DESIGN.md). This page picks out ten ideas from that design that seem useful on their own, and explains them for readers who have not met Loom's vocabulary or the mathematics behind it. Its long companion, [Design and specification, explained](DESIGN-EXPLAINED.md), goes through the whole design in order, then the specification and the code that runs.
 
 Keep four things in mind while reading.
 
 - **Loom is unfinished, and active development is ending.** A reference evaluator runs, and a first native-compiler slice compiles five tiny test programs. Most of what follows exists only on paper.
 - **Nothing is proved.** DESIGN.md says so plainly: "Nothing is proved in Loom" (D:1705). The two main theorems the design relies on are still owed.
-- **There is no surface syntax.** Programs today are written as JSON graphs. Every code snippet on this page is invented for illustration and has never run, unless the text says otherwise.
+- **There is no chosen surface syntax.** The reference evaluator reads programs as JSON graphs, and the milestone B driver reads a small provisional notation. Every code snippet on this page is invented for illustration and has never run, unless the text says otherwise.
 - **Every statement in DESIGN.md carries a standing tag**: decided, proposed or open. *Decided* means settled for the design as it stands, though a decision "may be provisional, concern only a direction, or still await a test" (D:17). *Proposed* means a candidate awaiting adoption. *Open* means not settled. Each idea below gives the standing of its parts as the design tags them.
 
 A citation such as D:1430 means line 1430 of DESIGN.md. Where this page simplifies, it says so.

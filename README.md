@@ -12,12 +12,12 @@ Loom is the work of one person, Gregory Cross, directing AI agents. No human wro
 |---|---|
 | Design ([DESIGN.md](docs/design/DESIGN.md)) | Large and detailed. Every item is tagged `[decided]`, `[proposed]` or `[open]`. |
 | Specification ([docs/spec](docs/spec/README.md)) | Evaluator rules written batch by batch, with fixed test cases. Draft. |
-| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL. |
+| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL: its README says which edition and starts were independently reviewed and which suites are the author's evidence only. |
 | Native compiler, first slice ([compiler/m1](compiler/m1/README.md)) | Compiles five tiny test programs into Windows x64 programs, whose output matches the reference byte for byte. PARTIAL, with open items. |
-| Surface syntax | **None yet.** Programs are written as resolved JSON graphs. The syntax below is invented for illustration and has never run. |
+| Surface syntax | **None chosen yet.** The reference evaluator reads programs as resolved JSON graphs, and the milestone B driver reads a small provisional notation. The syntax below is invented for illustration and has never run. |
 | Proofs | "Nothing is proved in Loom" (DESIGN.md §14). The two main theorems are still owed. |
 
-PARTIAL means the milestone passed its required measurements and an independent review, and it lists explicitly what it does not claim. No part of Loom has full acceptance.
+PARTIAL is the project's word for an intermediate milestone: its required measurements passed, an independent review of a stated scope found no open fault, and it lists explicitly what it does not claim. The reviewed scope can be narrow. No part of Loom has full acceptance.
 
 ## A taste
 
@@ -93,9 +93,10 @@ The project then restarted from a clean slate, with a written design and specifi
 ## Reading guide
 
 - [Ideas worth taking](docs/about/IDEAS.md): ten design ideas that stand on their own, explained in plain language with worked examples, plus a glossary of Loom's terms. **Start here if you're new.**
+- [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour of the whole design, the specification and the code that runs today, in plain language, with notes for experts.
 - [Front page](docs/design/FRONT-PAGE.md): a short worked introduction to representations ("gauge" and "loss").
 - [DESIGN.md](docs/design/DESIGN.md): the full design. Start with §0 (reading guide) and §1 (the constructs).
-- [How we specify](docs/design/HOW-WE-SPECIFY.md) and [docs/spec](docs/spec/README.md): how the design became executable rules.
+- [docs/spec](docs/spec/README.md): the specification, draft evaluator rules with fixed test cases. [How we specify](docs/design/HOW-WE-SPECIFY.md) is one author's proposal for the method, never reviewed or adopted.
 - [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md): the AI-agent process, with numbers and lessons.
 - [Where to pick up](docs/about/WHERE-TO-PICK-UP.md): open items and next steps.
 - `AGENTS.md`, `.agents/`, `.claude/` and `.codex/`: the instructions the agents worked under.
