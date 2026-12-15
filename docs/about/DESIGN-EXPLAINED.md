@@ -54,7 +54,7 @@ Unpacked, that is five commitments.
 4. **A plain way to run always exists.** Every accepted program can run slowly, with every safety check in place, without the optimizer.
 5. **Speed must be justified where it is used.** A faster version of some code is allowed only with evidence that it gives answers the original allows, at that place in the program.
 
-The owner's standing instruction is that "Loom's aim is new mathematics and computer science (SkeinLab), not a faster language" (AGENTS.md). So the exact reference semantics and the plain compiler come first, and the optimizer second. The long-term research client, **SkeinLab**, would use the same machinery that finds cheaper data representations to look for mathematical structure in hard problems (D:32). It is not part of the compiler.
+The owner's standing instruction is that "Loom's aim is new mathematics and computer science (SkeinLab), not a faster language" (AGENTS.md). So the exact reference semantics and the plain compiler come first, and the optimizer second. The long-term research client, **SkeinLab**, would use the same representation machinery to a different end: fitting hard problems to other structures, such as a geometry, and looking for the mathematical signals and connections a fit reveals (D:32; the design lists embeddings and approximate fits into a geometry among representations, D:367-368). Such a fit need not be cheaper or exact: "A fit can have value in its own right" (D:32, decided). It is not part of the compiler.
 
 ### What exists and what does not
 

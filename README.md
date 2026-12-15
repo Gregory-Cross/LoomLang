@@ -2,7 +2,7 @@
 
 Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
 
-The longer-term aim, called **SkeinLab**, is to use the same machinery that finds cheaper data representations to look for new mathematical connections in hard problems. Exact reference semantics come first, the plain compiler second, and the optimizer last.
+The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
 
 Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 
