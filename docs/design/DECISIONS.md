@@ -642,6 +642,7 @@ SOURCE: the four formerly unrecorded turn reasons are now recorded by `owner-rec
 ### R-56. The SRE's entry is open (TURN-09)
 
 - **Disposition (SOURCE):** SRE entry remains open; owner reason recorded. **Update (SOURCE, 2026-11-18).** The present compiler slice order stands. There is no early SRE build. Its later placement remains open. Source `owner-record-2026-11-18-no-early-sre-loss02-deferred-forward-gpt2.json`.
+- **Update (SOURCE, owner in chat, 2026-12-15).** A standalone SkeinLab prototype, outside the compiler and in its own repository (https://github.com/Gregory-Cross/SkeinLab), may be built now. The no-early-SRE rule still holds for the compiler, and the slice order is unchanged.
 - **Reason (SOURCE, owner's verbatim raw-line reason):** "I think makes sense, having SRE as the goal too early might give Arch and you blinders where every decision is made for the SRE/LL sake and not what's best generally."
 - **Where it lands (SOURCE for current clauses; PROPOSED for new design):** D-SL-8.
 - **Source (SOURCE):** `owner-record-2026-11-16-four-turns.json` (SHA-256 `d78458ce8491429d080b18db1b33d423d5052d731100ff63feee20bf88319960`; raw-line SHA-256 `20f002b9432be73461080c82cf9e48709ca43a4f8cf17b36106d979afd4820fc`).
