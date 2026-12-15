@@ -6,7 +6,7 @@ Loom is an unfinished research language and compiler. Its design lives in one lo
 
 Keep four things in mind while reading.
 
-- **Loom is unfinished, and active development is ending.** A reference evaluator runs, and a first native-compiler slice compiles five tiny test programs. Most of what follows exists only on paper.
+- **Loom is unfinished.** A reference evaluator runs, and a first native-compiler slice compiles five tiny test programs. Most of what follows exists only on paper.
 - **Nothing is proved.** DESIGN.md says so plainly: "Nothing is proved in Loom" (D:1705). The two main theorems the design relies on are still owed.
 - **There is no chosen surface syntax.** The reference evaluator reads programs as JSON graphs, and the milestone B driver reads a small provisional notation. Every code snippet on this page is invented for illustration and has never run, unless the text says otherwise.
 - **Every statement in DESIGN.md carries a standing tag**: decided, proposed or open. *Decided* means settled for the design as it stands, though a decision "may be provisional, concern only a direction, or still await a test" (D:17). *Proposed* means a candidate awaiting adoption. *Open* means not settled. Each idea below gives the standing of its parts as the design tags them.

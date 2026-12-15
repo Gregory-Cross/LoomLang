@@ -59,7 +59,7 @@ There were more lanes for shorter periods. Over thirty lane labels appear in the
 - **One blocker per round.** Integration work often went author, then refusal, then a fix, then the next refusal. Getting the first compiled programs to load took six author rounds. Asking up front for "report every remaining refusal in one pass" would have saved most of them.
 - **Specification weight.** The design and specification documents grew to several hundred kilobytes each. They are precise, and also hard for a newcomer to enter. The code and the documents also cite work folders outside the repository by local path, so many links go nowhere for a reader.
 - **Tool friction.** The OpenAI side sometimes flagged ordinary software-quality work as a security concern when certain words appeared, so cards avoided a list of words. Usage limits on both sides shaped the schedule. Windows-specific pitfalls (shell quoting, line endings, encodings) cost real time until they were written down.
-- **Cost.** It ran on two consumer subscriptions, with a few web chats. Active work ends with them, in December 2026.
+- **Cost.** It ran on two consumer subscriptions, with a few web chats.
 
 ## If you try this
 
