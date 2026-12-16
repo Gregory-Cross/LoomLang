@@ -237,9 +237,13 @@ On the malformed controls, the first message could change while stdout
 stayed empty and the exit code stayed 2. A failed probe could also issue
 different tag requests even when the message stayed the same.
 
-**PROPOSED.** Review the rest of `program.ml` from original line 895
-(`definition_path`) separately. The owner's form-first check still
-awaits implementation. Keep the order gate on the follow-up list.
+**SOURCE.** Stage four sets written order for 110 groups in `program.ml`
+from `definition_path` through `operand_forms`. The expressions at
+stage-four input lines 1180 and 2361 remain excluded. Moving either
+one adds observations before a failure.
+
+**PROPOSED.** Stage five covers the runtime section separately. The
+owner's form-first check also awaits separate implementation.
 Revisit before changing the OCaml toolchain, comparing probe streams
 from a second reference build or accepting the next milestone, whichever
 comes first.

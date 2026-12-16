@@ -983,7 +983,9 @@ let first_duplicate xs =
   find [] 0 xs
 
 let find_definition s name =
-  match List.find_map (fun d -> if d.name = name then Some d else None) s.definitions with
+  match List.find_map (fun d -> if (let _loom_ord4_57883_0 = (d.name) in
+                                    let _loom_ord4_57883_1 = (name) in
+                                    (_loom_ord4_57883_0) = (_loom_ord4_57883_1)) then Some d else None) s.definitions with
   | Some d -> d
   | None -> fail (definition_path name) "unknown definition %s" name
 
@@ -1011,9 +1013,13 @@ let first_callee s = match s.first_callee with
   | None -> failwith "Program: a start that the document check has not seen"
 
 let site_node d occurrence =
-  match List.assoc_opt occurrence d.sites with
+  match (let _loom_ord4_59029_0 = (occurrence) in
+         let _loom_ord4_59029_1 = (d.sites) in
+         List.assoc_opt (_loom_ord4_59029_0) (_loom_ord4_59029_1)) with
   | Some n -> n
-  | None -> fail (site_path d.name occurrence) "unknown site %s.%s" d.name occurrence
+  | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
+             let _loom_ord4_59096_1 = (d.name) in
+             fail (_loom_ord4_59096_0) "unknown site %s.%s" (_loom_ord4_59096_1) occurrence)
 
 let site_id definition occurrence = definition ^ "." ^ occurrence
 
@@ -1027,8 +1033,12 @@ let spelling = function
   | Parameter_of (definition, parameter) -> site_id definition parameter
   | Let_of (definition, occurrence) -> site_id definition occurrence
   | Branch_of (definition, occurrence, position) ->
-    site_id definition occurrence ^ ".b" ^ string_of_int position
-  | Variable_of (definition, index, x) -> definition ^ ".r" ^ string_of_int index ^ "." ^ x
+    (let _loom_ord4_59901_0 = (site_id definition occurrence) in
+     let _loom_ord4_59901_1 = (".b" ^ string_of_int position) in
+     (_loom_ord4_59901_0) ^ (_loom_ord4_59901_1))
+  | Variable_of (definition, index, x) -> definition ^ ".r" ^ (let _loom_ord4_60025_0 = (string_of_int index) in
+                                                             let _loom_ord4_60025_1 = ("." ^ x) in
+                                                             (_loom_ord4_60025_0) ^ (_loom_ord4_60025_1))
   | Counter_of (definition, occurrence) -> site_id definition occurrence ^ ".x"
   | Accumulator_of (definition, occurrence) -> site_id definition occurrence ^ ".y"
 
@@ -1054,7 +1064,9 @@ let walk_bound = 100_000
    not a start: it is a tool error, never a report. The answer is the start
    with every written local replaced by the binder it names. *)
 let structure s =
-  let context name = match ((match lookup_key "context-check" name s.context with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
+  let context name = match ((match (let _loom_ord4_61117_0 = (name) in
+                                    let _loom_ord4_61117_1 = (s.context) in
+                                    lookup_key "context-check" (_loom_ord4_61117_0) (_loom_ord4_61117_1)) with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
   if context "export" <> "b" then fail "/context/export" "this increment defines export b only";
   if Option.is_none s.intervention && context "schedule" <> "no-external-interruption" then
     fail "/context/schedule" "this increment defines the schedule with no external interruption only";
@@ -1087,8 +1099,12 @@ let structure s =
       if (((* guard Bool implicit-test-conditions *)(match conditions with [] -> false | _::_ -> true) (* compare *)=(* with *) true(* end guard *))) then
         fail (definition_path name ^ "/conditions") "conditions on an implicitly invoked test (%s) are outside this trial" name in
     List.iter (fun d ->
-      if d.name = s.entry && ((((* guard Bool entry-conditions *)(match d.conditions with [] -> false | _::_ -> true) (* compare *)=(* with *) true(* end guard *))) || (((* guard Bool entry-result-check *)Option.is_some d.result_check (* compare *)=(* with *) true(* end guard *)))) then
-        fail (definition_path d.name ^ (if d.conditions <> [] then "/conditions" else "/result_check")) "the trial's top entry has no inserted condition or result check";
+      if (let _loom_ord4_64216_0 = (d.name) in
+          let _loom_ord4_64216_1 = (s.entry) in
+          (_loom_ord4_64216_0) = (_loom_ord4_64216_1)) && ((((* guard Bool entry-conditions *)(match d.conditions with [] -> false | _::_ -> true) (* compare *)=(* with *) true(* end guard *))) || (((* guard Bool entry-result-check *)Option.is_some d.result_check (* compare *)=(* with *) true(* end guard *)))) then
+        fail (let _loom_ord4_64508_0 = (definition_path d.name) in
+              let _loom_ord4_64508_1 = ((if d.conditions <> [] then "/conditions" else "/result_check")) in
+              ((_loom_ord4_64508_0) ^ (_loom_ord4_64508_1))) "the trial's top entry has no inserted condition or result check";
       List.iter (function
         | _, (Local _ | Literal _ | Let _ | Call _) -> ()
         | site, _ -> fail (site_path d.name site ^ "/0") "the guarded program uses a form outside the B15 grammar") d.sites;
@@ -1096,15 +1112,24 @@ let structure s =
         List.iteri (fun position n ->
           let count = List.length d.parameters in
           (* probe only *)if position = 0 then pre_read "condition-positions"
-            ["definition", str d.name; "test", str name; "positions", Json.Arr (List.map i positions); "parameters", i count];(* end probe only *)
+            (let _loom_ord4_65102_0 = ("positions", Json.Arr (List.map i positions)) in
+             let _loom_ord4_65102_1 = ("parameters", i count) in
+             ["definition", str d.name; "test", str name; (_loom_ord4_65102_0); (_loom_ord4_65102_1)]);(* end probe only *)
           if ((* guard Int condition-position *)n (* compare *)>=(* with *) count(* end guard *)) then
             fail (indexed_path (indexed_path (definition_path d.name ^ "/conditions") index ^ "/on") position) "condition outside parameter vector") positions;
         test_arity name (List.length positions) (fun () -> indexed_path (definition_path d.name ^ "/conditions") index ^ "/on") (fun () -> indexed_path (definition_path d.name ^ "/conditions") index ^ "/test")) d.conditions;
       List.iter (fun (site, checks) ->
         let count = match site_node d site with Call (_, args) -> List.length args | _ -> assert false in
         List.iter (fun (n, name) ->(* probe only *)
-          pre_read "membership-position" ["definition", str d.name; "site", str site; "position", i n; "arity", i count; "test", optional str name; "in_range", Json.Bool (n < count)];(* end probe only *)
-          if n >= count then fail (indexed_path (site_path d.name site ^ "/3") n) "membership outside parameter vector at %s.%s" d.name site;
+          pre_read "membership-position" (let _loom_ord4_65963_0 = ("position", i n) in
+                                          let _loom_ord4_65963_1 = ("arity", i count) in
+                                          let _loom_ord4_65963_2 = ("test", optional str name) in
+                                          ["definition", str d.name; "site", str site; (_loom_ord4_65963_0); (_loom_ord4_65963_1); (_loom_ord4_65963_2); "in_range", Json.Bool (n < count)]);(* end probe only *)
+          if (let _loom_ord4_66139_0 = (n) in
+              let _loom_ord4_66139_1 = (count) in
+              (_loom_ord4_66139_0) >= (_loom_ord4_66139_1)) then (let _loom_ord4_66155_0 = ((indexed_path (site_path d.name site ^ "/3") n)) in
+                              let _loom_ord4_66155_1 = (d.name) in
+                              fail (_loom_ord4_66155_0) "membership outside parameter vector at %s.%s" (_loom_ord4_66155_1) site);
           Option.iter (fun test -> let source () = indexed_path (site_path d.name site ^ "/3") n in test_arity test 1 source source) name) checks) d.memberships) s.definitions
   end;
   (* A B13 start: unary definitions over naturals with entry, reads, call, let,
@@ -1161,8 +1186,12 @@ let structure s =
     | [] -> Input.path "/pool" r
     | parent :: _ ->
         let at = Input.path "/pool" parent in
-        (match List.assoc parent s.pool with
-         | Tuple_entry slots -> indexed_path (at ^ "/1") (Option.get (List.find_index (String.equal r) slots))
+        (match (let _loom_ord4_70012_0 = (parent) in
+                let _loom_ord4_70012_1 = (s.pool) in
+                List.assoc (_loom_ord4_70012_0) (_loom_ord4_70012_1)) with
+         | Tuple_entry slots -> (let _loom_ord4_70074_0 = ((at ^ "/1")) in
+                                 let _loom_ord4_70074_1 = ((Option.get (List.find_index (String.equal r) slots))) in
+                                 indexed_path (_loom_ord4_70074_0) (_loom_ord4_70074_1))
          | Case_entry _ -> at ^ "/4"
          | Nat_entry _ -> at) in
   let rec classify path (* probe only *)_edge(* end probe only *) r =
@@ -1172,10 +1201,14 @@ let structure s =
       if (has_text "catalogue-cycle" r path) then fail (* probe only *)((fun _seen -> fault "catalogue.cycle" "member of active ancestor list" (str _edge) (["key",str r;"ancestors",strings (List.rev path);"member",Json.Bool true]) "program/catalogue" "descriptor lookup for this edge" _seen; _seen) ((* end probe only *)(edge_path path r)(* probe only *)))(* end probe only *) "pool reference %s holds itself" r;
       let inner = classify (r :: path) in
       let content =
-        match (lookup_key "catalogue-descriptor" r s.pool) with
+        match (let _loom_ord4_70933_0 = (r) in
+               let _loom_ord4_70933_1 = (s.pool) in
+               (lookup_key "catalogue-descriptor" (_loom_ord4_70933_0) (_loom_ord4_70933_1))) with
         | None -> fail (* probe only *)((fun _seen -> fault "catalogue.lookup" "descriptor lookup returned None" (str _edge) (["key",str r;"domain",str "/pool";"exists",Json.Bool false]) "program/catalogue" "inspect descriptor from this lookup" _seen; _seen) ((* end probe only *)(edge_path path r)(* probe only *)))(* end probe only *) "unknown pool reference %s" r
         | Some (Nat_entry v) -> Written_natural (Core.id v)
-        | Some (Tuple_entry slots) -> Written_tuple ((* probe only *)(fun map f xs -> let index = ref 0 in map (fun x -> let at = Input.path "/pool" r ^ "/1/" ^ string_of_int !index in incr index; f at x) xs) (* end probe only *)List.map inner slots)
+        | Some (Tuple_entry slots) -> Written_tuple ((* probe only *)(fun map f xs -> let index = ref 0 in map (fun x -> let at = (let _loom_ord4_71540_0 = (Input.path "/pool" r) in
+                                                             let _loom_ord4_71540_1 = ("/1/" ^ string_of_int !index) in
+                                                             (_loom_ord4_71540_0) ^ (_loom_ord4_71540_1)) in incr index; f at x) xs) (* end probe only *)List.map inner slots)
         | Some (Case_entry (choice, count, alternative, payload, _)) ->
           Written_case (choice, Nat.to_decimal count, Nat.to_decimal alternative, inner (* probe only *)(Input.path "/pool" r ^ "/4")(* end probe only *) payload)
       in
@@ -1191,7 +1224,9 @@ let structure s =
   in
   if not (distinct_at "catalogue-domain" (List.map fst s.pool)) then fail "/pool" "a pool reference is written twice";
   List.iter (fun (r, _) -> ignore (classify [] (* probe only *)(Input.path "/pool" r)(* end probe only *) r)) s.pool;
-  List.iter (fun (handle, r) -> if not ((has_key "admission-target" r s.pool)) then fail (Input.path "/admissions" handle) "admission to an unknown pool reference %s" r)
+  List.iter (fun (handle, r) -> if not (let _loom_ord4_72833_0 = (r) in
+                                        let _loom_ord4_72833_1 = (s.pool) in
+                                        ((has_key "admission-target" (_loom_ord4_72833_0) (_loom_ord4_72833_1)))) then fail (Input.path "/admissions" handle) "admission to an unknown pool reference %s" r)
     s.admissions;
   if not (distinct_at "offer-domain" s.offered) then fail (indexed_path "/offered" (first_duplicate s.offered)) "a handle is offered twice";
   if not s.admission_mode then begin
@@ -1208,13 +1243,25 @@ let structure s =
   if s.definitions = [] then fail "/program/definitions" "no definition";
   if not (distinct_at "definition-domain" (List.map (fun d -> d.name) s.definitions)) then fail "/program/definitions" "a definition is written twice";
   let definitions = List.map (fun d ->
-    if not (name_ok d.name) then fail (definition_path d.name) "definition name %S" d.name;
-    if not (distinct_at "parameter-domain" d.parameters) then fail (indexed_path (definition_path d.name ^ "/parameters") (first_duplicate d.parameters)) "repeated parameter in %s" d.name;
+    if not (name_ok d.name) then (let _loom_ord4_74415_0 = ((definition_path d.name)) in
+                                  let _loom_ord4_74415_1 = (d.name) in
+                                  fail (_loom_ord4_74415_0) "definition name %S" (_loom_ord4_74415_1));
+    if not (distinct_at "parameter-domain" d.parameters) then (let _loom_ord4_74536_0 = ((let _loom_ord4_74541_0 = ((definition_path d.name ^ "/parameters")) in
+                                                             let _loom_ord4_74541_1 = ((first_duplicate d.parameters)) in
+                                                             (indexed_path (_loom_ord4_74541_0) (_loom_ord4_74541_1)))) in
+                                                             let _loom_ord4_74536_1 = (d.name) in
+                                                             fail (_loom_ord4_74536_0) "repeated parameter in %s" (_loom_ord4_74536_1));
     List.iteri (fun index p ->
-      if not (name_ok p) || p = "entry" || List.mem_assoc p d.sites then fail (indexed_path (definition_path d.name ^ "/parameters") index) "parameter name %S in %s" p d.name)
+      if not (name_ok p) || p = "entry" || (let _loom_ord4_74737_0 = (p) in
+                                            let _loom_ord4_74737_1 = (d.sites) in
+                                            List.mem_assoc (_loom_ord4_74737_0) (_loom_ord4_74737_1)) then (let _loom_ord4_74767_0 = ((indexed_path (definition_path d.name ^ "/parameters") index)) in
+                                                             let _loom_ord4_74767_1 = (d.name) in
+                                                             fail (_loom_ord4_74767_0) "parameter name %S in %s" p (_loom_ord4_74767_1)))
       d.parameters;
     List.iter (fun (occurrence, _) ->
-      if not (name_ok occurrence) || occurrence = "entry" then fail (site_path d.name occurrence) "site name %S in %s" occurrence d.name)
+      if not (name_ok occurrence) || occurrence = "entry" then (let _loom_ord4_74991_0 = ((site_path d.name occurrence)) in
+                                                             let _loom_ord4_74991_1 = (d.name) in
+                                                             fail (_loom_ord4_74991_0) "site name %S in %s" occurrence (_loom_ord4_74991_1)))
       d.sites;
     (* First the tree: every site has one parent, and a root reaches it. A
        written local is resolved on the way against the binders in scope. It
@@ -1237,28 +1284,42 @@ let structure s =
         Hashtbl.replace checked (occurrence,scope) ()
       end
     and walk_site scope occurrence =
-      if Option.is_none s.builtin_pool && Hashtbl.mem seen occurrence then fail (site_path d.name occurrence) "site %s.%s has two parents" d.name occurrence;
+      if Option.is_none s.builtin_pool && Hashtbl.mem seen occurrence then (let _loom_ord4_76457_0 = ((site_path d.name occurrence)) in
+                                                             let _loom_ord4_76457_1 = (d.name) in
+                                                             fail (_loom_ord4_76457_0) "site %s.%s has two parents" (_loom_ord4_76457_1) occurrence);
       Hashtbl.replace seen occurrence ();
       let n = site_node d occurrence in
       match n with
       | Local written ->
-        (match List.sort_uniq compare (List.filter_map (fun binder -> if spelling binder = written then Some binder else None) scope) with
+        (match List.sort_uniq compare (List.filter_map (fun binder -> if (let _loom_ord4_76739_0 = (spelling binder) in
+                                                             let _loom_ord4_76739_1 = (written) in
+                                                             (_loom_ord4_76739_0) = (_loom_ord4_76739_1)) then Some binder else None) scope) with
          | [binder] ->
            (match Hashtbl.find_opt resolved occurrence with
             | Some prior when prior <> binder -> fail (site_path d.name occurrence ^ "/1") "shared local has incompatible binders"
             | _ -> Hashtbl.replace resolved occurrence binder)
-         | [] -> fail (site_path d.name occurrence ^ "/1") "unbound local %s at %s.%s" written d.name occurrence
+         | [] -> (let _loom_ord4_77099_0 = ((site_path d.name occurrence ^ "/1")) in
+                  let _loom_ord4_77099_1 = (d.name) in
+                  fail (_loom_ord4_77099_0) "unbound local %s at %s.%s" written (_loom_ord4_77099_1) occurrence)
          | _ ->
-           fail (site_path d.name occurrence ^ "/1") "the local %s at %s.%s is the written name of two binders in scope, a branch binder and a rule variable: the written form does not tell them apart"
-             written d.name occurrence)
-      | Literal r -> if not ((has_key "literal-target" r s.pool)) then fail (site_path d.name occurrence ^ "/1") "literal outside the pool at %s.%s" d.name occurrence
+           (let _loom_ord4_77222_0 = ((site_path d.name occurrence ^ "/1")) in
+            let _loom_ord4_77222_1 = (d.name) in
+            fail (_loom_ord4_77222_0) "the local %s at %s.%s is the written name of two binders in scope, a branch binder and a rule variable: the written form does not tell them apart"
+             written (_loom_ord4_77222_1) occurrence))
+      | Literal r -> if not (let _loom_ord4_77480_0 = (r) in
+                             let _loom_ord4_77480_1 = (s.pool) in
+                             ((has_key "literal-target" (_loom_ord4_77480_0) (_loom_ord4_77480_1)))) then (let _loom_ord4_77523_0 = ((site_path d.name occurrence ^ "/1")) in
+                                                             let _loom_ord4_77523_1 = (d.name) in
+                                                             fail (_loom_ord4_77523_0) "literal outside the pool at %s.%s" (_loom_ord4_77523_1) occurrence)
       | Call (target, arguments) ->
         let found = (find_definition s target) in
         let expected = List.length found.parameters in
         Hashtbl.replace targets occurrence (place_of s.definitions found);
         let count = List.length arguments in
         if ((* guard Int call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
-          fail (site_path d.name occurrence ^ "/2") "argument count at %s.%s" d.name occurrence;
+          (let _loom_ord4_77990_0 = ((site_path d.name occurrence ^ "/2")) in
+           let _loom_ord4_77990_1 = (d.name) in
+           fail (_loom_ord4_77990_0) "argument count at %s.%s" (_loom_ord4_77990_1) occurrence);
         List.iter (walk scope) arguments
       | Let (initializer_, body) ->
         walk scope initializer_;
@@ -1271,7 +1332,9 @@ let structure s =
       | Tuple members -> List.iter (walk scope) members
       | Case (_, _, _, payload) -> walk scope payload
       | Case_of (subject, _, _, branches, otherwise) ->
-        if not s.admission_mode then fail (site_path d.name occurrence ^ "/0") "the case analysis at %s.%s needs admission_mode" d.name occurrence;
+        if not s.admission_mode then (let _loom_ord4_78772_0 = ((site_path d.name occurrence ^ "/0")) in
+                                      let _loom_ord4_78772_1 = (d.name) in
+                                      fail (_loom_ord4_78772_0) "the case analysis at %s.%s needs admission_mode" (_loom_ord4_78772_1) occurrence);
         walk scope subject;
         List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: scope) body)
           (Branch_map.entries branches);
@@ -1280,20 +1343,30 @@ let structure s =
     (match d.shape with
      | Plain root -> walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
      | Ruled rules ->
-       if not s.rule_mode then fail (definition_path d.name ^ "/rules") "the definition %s by rules needs rule_mode" d.name;
+       if not s.rule_mode then (let _loom_ord4_79279_0 = ((definition_path d.name ^ "/rules")) in
+                                let _loom_ord4_79279_1 = (d.name) in
+                                fail (_loom_ord4_79279_0) "the definition %s by rules needs rule_mode" (_loom_ord4_79279_1));
        List.iteri (fun index rule ->
          let rec grammar at = function
-           | Var x -> if not (name_ok x) then fail (* probe only *)((fun _seen -> fault "grammar.variable" "empty or contains dot" (str _seen) (["value",str x]) "program/structure" "next pattern or rule-body walk" _seen; _seen) ((* end probe only *)(at ^ "/1")(* probe only *)))(* end probe only *) "pattern variable name %S in %s" x d.name
+           | Var x -> if not (name_ok x) then (let _loom_ord4_79495_0 = ((* probe only *)((fun _seen -> fault "grammar.variable" "empty or contains dot" (str _seen) (["value",str x]) "program/structure" "next pattern or rule-body walk" _seen; _seen) ((* end probe only *)(at ^ "/1")(* probe only *)))(* end probe only *)) in
+                                               let _loom_ord4_79495_1 = (d.name) in
+                                               fail (_loom_ord4_79495_0) "pattern variable name %S in %s" x (_loom_ord4_79495_1))
            | Con (_, _, _, subpatterns) ->
              let count = List.length subpatterns in
              if ((* guard Int subpattern-count *)count (* compare *)>(* with *) 1(* end guard *)) then
-               fail (* probe only *)((fun _seen -> fault "grammar.children" "subpattern count > 1" (str (at ^ "/3")) (["count",i count;"limit",i 1]) "program/structure" "visit first child pattern" _seen; _seen) ((* end probe only *)(at ^ "/3/1")(* probe only *)))(* end probe only *) "a constructor pattern in %s holds more than one subpattern" d.name;
+               (let _loom_ord4_80003_0 = ((* probe only *)((fun _seen -> fault "grammar.children" "subpattern count > 1" (str (at ^ "/3")) (let _loom_ord4_80105_0 = ("count",i count) in
+                                                             let _loom_ord4_80105_1 = ("limit",i 1) in
+                                                             ([(_loom_ord4_80105_0);(_loom_ord4_80105_1)])) "program/structure" "visit first child pattern" _seen; _seen) ((* end probe only *)(at ^ "/3/1")(* probe only *)))(* end probe only *)) in
+                let _loom_ord4_80003_1 = (d.name) in
+                fail (_loom_ord4_80003_0) "a constructor pattern in %s holds more than one subpattern" (_loom_ord4_80003_1));
              List.iteri (fun i p -> grammar (indexed_path (at ^ "/3") i) p) subpatterns
          in
          List.iteri (fun i p -> grammar (indexed_path (indexed_path (definition_path d.name ^ "/rules") index ^ "/patterns") i) p) rule.patterns;
          (* A rule body sees its own head's variables and nothing else. *)
-         walk (List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))
-           rule.body)
+         (let _loom_ord4_80671_0 = ((List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))) in
+          let _loom_ord4_80671_1 = (rule.body) in
+          walk (_loom_ord4_80671_0)
+           (_loom_ord4_80671_1)))
          rules);
     let d = if Option.is_none s.builtin_pool then d else
       {d with sites=List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites} in
@@ -1301,7 +1374,9 @@ let structure s =
     let count = Hashtbl.length seen in
     if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin
       let occurrence, _ = List.find (fun (k,_) -> not (Hashtbl.mem seen k)) d.sites in
-      fail (site_path d.name occurrence) "unreachable site in %s" d.name
+      (let _loom_ord4_81243_0 = ((site_path d.name occurrence)) in
+       let _loom_ord4_81243_1 = (d.name) in
+       fail (_loom_ord4_81243_0) "unreachable site in %s" (_loom_ord4_81243_1))
     end;
     { d with sites =
         List.map (fun (occurrence, n) ->
@@ -1322,7 +1397,9 @@ let structure s =
     s.definitions
   in
   let resolved name =
-    match List.find_map (fun d -> if d.name = name then Some d else None) definitions with
+    match List.find_map (fun d -> if (let _loom_ord4_82300_0 = (d.name) in
+                                      let _loom_ord4_82300_1 = (name) in
+                                      (_loom_ord4_82300_0) = (_loom_ord4_82300_1)) then Some d else None) definitions with
     | Some d -> d
     | None -> fail (definition_path name) "unknown definition %s" name
   in
@@ -1425,7 +1502,9 @@ let live_sites d =
   let resolved = definition_of s in
   let first = first_callee s in
   let entry = resolved first s.entry in
-  let live = List.map (fun d -> d.name, live_sites d) s.definitions in
+  let live = List.map (fun d -> (let _loom_ord4_87826_0 = (d.name) in
+                                 let _loom_ord4_87826_1 = (live_sites d) in
+                                 (_loom_ord4_87826_0), (_loom_ord4_87826_1))) s.definitions in
   let live_of d = List.assoc d.name live in
   let reached : (string, unit) Hashtbl.t = Hashtbl.create 16 in
   let rec reach = function
@@ -1450,8 +1529,11 @@ let live_sites d =
     List.iter (fun (parent, n) ->
       let witnessed child =
         if may_return_none child then
-          fail (site_path d.name child) "site %s.%s takes %s.%s, which may return the constant none of an analysis: no witness rule covers it"
-            d.name parent d.name child
+          (let _loom_ord4_89017_0 = ((site_path d.name child)) in
+           let _loom_ord4_89017_1 = (d.name) in
+           let _loom_ord4_89017_2 = (d.name) in
+           fail (_loom_ord4_89017_0) "site %s.%s takes %s.%s, which may return the constant none of an analysis: no witness rule covers it"
+            (_loom_ord4_89017_1) parent (_loom_ord4_89017_2) child)
       in
       match n with
       | Call (_, arguments) -> List.iter witnessed arguments
@@ -1493,16 +1575,22 @@ let live_sites d =
   done;
   let entry_is_called =
     List.exists (fun d ->
-      (Option.is_some (List.find_map (function _, Call ({ label = target; _ }, _) -> if target = entry.name then Some () else None | _ -> None) (live_of d))))
+      (Option.is_some (List.find_map (function _, Call ({ label = target; _ }, _) -> if (let _loom_ord4_91601_0 = (target) in
+                                                             let _loom_ord4_91601_1 = (entry.name) in
+                                                             (_loom_ord4_91601_0) = (_loom_ord4_91601_1)) then Some () else None | _ -> None) (live_of d))))
       reached_definitions
   in
   let fixed d occurrence =
 (* probe only *)    let reference =
 (* end probe only *)    match site_node d occurrence with
     | Literal r -> Some r
-    | Local (Parameter_of (definition, _)) when definition = entry.name && not entry_is_called ->
-(* probe only *)      pre_entry_admission_lookup "limits-fixed-admission"
-(* end probe only *)      List.assoc_opt (List.hd s.offered) s.admissions
+    | Local (Parameter_of (definition, _)) when (let _loom_ord4_91898_0 = (definition) in
+                                                 let _loom_ord4_91898_1 = (entry.name) in
+                                                 (_loom_ord4_91898_0) = (_loom_ord4_91898_1)) && not entry_is_called ->
+(let _loom_ord4_91948_0 = ((List.hd s.offered)) in
+ let _loom_ord4_91948_1 = (s.admissions) in
+ (* probe only *)      pre_entry_admission_lookup "limits-fixed-admission"
+(* end probe only *)      List.assoc_opt (_loom_ord4_91948_0) (_loom_ord4_91948_1))
     | _ -> None
 (* probe only *)    in
     if Probe_switch.enabled then pre_read "limits-fixed-result"
@@ -1514,15 +1602,23 @@ let live_sites d =
      resolve, which admission reports, so nothing is decided here. *)
   let rec fits p r =
 (* probe only *)    let outcome =
-(* end probe only *)    match p, (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+(* end probe only *)    match p, (* probe only *)(let descriptor = (* end probe only *)(let _loom_ord4_92667_0 = (r) in
+                                                             let _loom_ord4_92667_1 = (s.pool) in
+                                                             List.assoc (_loom_ord4_92667_0) (_loom_ord4_92667_1))(* probe only *) in
         if Probe_switch.enabled then pre_read "limits-fits-pool" ["reference", str r];
         descriptor)(* end probe only *) with
     | Var _, _ -> Some true
     | Con (_, _, Tag expected, subpatterns), Case_entry (_, _, alternative, payload, Resolved choice) ->
-      if expected.choice_token <> choice.c_token || not (Nat.equal expected.alternative alternative) then Some false
+      if (let _loom_ord4_92980_0 = (expected.choice_token) in
+          let _loom_ord4_92980_1 = (choice.c_token) in
+          (_loom_ord4_92980_0) <> (_loom_ord4_92980_1)) || not (let _loom_ord4_93027_0 = (expected.alternative) in
+                                                         let _loom_ord4_93027_1 = (alternative) in
+                                                         (Nat.equal (_loom_ord4_93027_0) (_loom_ord4_93027_1))) then Some false
       else
         (match subpatterns with
-         | [] -> Some (match (* probe only *)(let descriptor = (* end probe only *)List.assoc payload s.pool(* probe only *) in
+         | [] -> Some (match (* probe only *)(let descriptor = (* end probe only *)(let _loom_ord4_93214_0 = (payload) in
+                                                             let _loom_ord4_93214_1 = (s.pool) in
+                                                             List.assoc (_loom_ord4_93214_0) (_loom_ord4_93214_1))(* probe only *) in
         if Probe_switch.enabled then pre_read "limits-fits-empty-payload" ["reference", str payload];
         descriptor)(* end probe only *) with Tuple_entry [] -> true | _ -> false)
          | [sub] -> fits sub payload
@@ -1596,7 +1692,9 @@ let live_sites d =
               not (Hashtbl.mem judged (target, body))
               && begin
                 Hashtbl.add judged (target, body) ();
-                reaches (resolved callee target) body
+                (let _loom_ord4_96869_0 = ((resolved callee target)) in
+                 let _loom_ord4_96869_1 = (body) in
+                 reaches (_loom_ord4_96869_0) (_loom_ord4_96869_1))
               end)
       | Let (initializer_, body) -> reaches d initializer_ || reaches d body
       | Primitive (_, (left,right)) | Subtract (left,right) -> List.exists (reaches d) [left;right]
@@ -1612,14 +1710,19 @@ let live_sites d =
   List.iter (fun d ->
     let operand occurrence child =
       if reaches d child then
-        fail (site_path d.name child) "the operand %s.%s of the formation at %s.%s may end in an unmatched call: the pages give no record of a failure under a pending formation"
-          d.name child d.name occurrence
+        (let _loom_ord4_97664_0 = ((site_path d.name child)) in
+         let _loom_ord4_97664_1 = (d.name) in
+         let _loom_ord4_97664_2 = (d.name) in
+         fail (_loom_ord4_97664_0) "the operand %s.%s of the formation at %s.%s may end in an unmatched call: the pages give no record of a failure under a pending formation"
+          (_loom_ord4_97664_1) child (_loom_ord4_97664_2) occurrence)
     in
     List.iter (fun (occurrence, n) ->
       match n with
       | Case_of (subject, _, _, _, _) when reaches d subject ->
-        fail (site_path d.name occurrence ^ "/1") "the subject of the analysis at %s.%s may end in an unmatched call: the pages name no propagation through an analysis subject"
-          d.name occurrence
+        (let _loom_ord4_98011_0 = ((site_path d.name occurrence ^ "/1")) in
+         let _loom_ord4_98011_1 = (d.name) in
+         fail (_loom_ord4_98011_0) "the subject of the analysis at %s.%s may end in an unmatched call: the pages name no propagation through an analysis subject"
+          (_loom_ord4_98011_1) occurrence)
       | Primitive (_, (left,right)) -> List.iter (operand occurrence) [left;right]
       | Tuple members -> List.iter (operand occurrence) members
       | Case (_, _, _, payload) -> operand occurrence payload
@@ -1749,8 +1852,10 @@ let prepare_guard_calls s =
     (* B15 probe *) if Probe_switch.enabled then step "b15-plan-prepared"
       ["definition", str d.name; "occurrence", str occurrence; "target", str target.name;
        "checks", Json.Arr (List.map (fun (tag, test, positions) ->
-         obj ["check", str (check_name tag); "test", str test.name;
-              "positions", Json.Arr (List.map i positions)]) checks)] (* end probe *);
+         obj (let _loom_ord4_105287_0 = ("check", str (check_name tag)) in
+              let _loom_ord4_105287_1 = ("positions", Json.Arr (List.map i positions)) in
+              [(_loom_ord4_105287_0); "test", str test.name;
+              (_loom_ord4_105287_1)])) checks)] (* end probe *);
     (d.name, occurrence), (target, checks)) d.memberships) s.definitions
 
 (* A written occurrence has no dot. Use the very plans that dispatch uses:
@@ -1761,7 +1866,9 @@ let selected_call_step plans definition occurrence =
   | None -> None
   | Some dot ->
     let site = String.sub occurrence 0 dot in
-    let suffix = String.sub occurrence (dot + 1) (String.length occurrence - dot - 1) in
+    let suffix = (let _loom_ord4_105923_0 = ((dot + 1)) in
+                  let _loom_ord4_105923_1 = ((String.length occurrence - dot - 1)) in
+                  String.sub occurrence (_loom_ord4_105923_0) (_loom_ord4_105923_1)) in
     let plan = Hashtbl.find_opt plans (definition, site) in
     (* B15 probe *) if Probe_switch.enabled then step "b15-selector-plan-read"
       ["definition", str definition; "call", str site; "occurrence", str occurrence;
@@ -1773,8 +1880,12 @@ let selected_call_step plans definition occurrence =
       else List.find_map (fun (tag, test, _) ->
         let name = check_name tag in
         let found =
-          if suffix = name then Some `Priced
-          else if suffix = name ^ ".result" && Option.is_some test.result_check then Some `Structural
+          if (let _loom_ord4_106560_0 = (suffix) in
+              let _loom_ord4_106560_1 = (name) in
+              (_loom_ord4_106560_0) = (_loom_ord4_106560_1)) then Some `Priced
+          else if (let _loom_ord4_106610_0 = (suffix) in
+                   let _loom_ord4_106610_1 = (name ^ ".result") in
+                   (_loom_ord4_106610_0) = (_loom_ord4_106610_1)) && Option.is_some test.result_check then Some `Structural
           else None in
         (* B15 probe *) if Probe_switch.enabled then step "b15-selector-check"
           ["definition", str definition; "call", str site; "occurrence", str occurrence;
@@ -1804,7 +1915,9 @@ let selection_faults s plans observer =
     in
     let selected = match s.reading with
       | Some _ -> Option.map (definition_at s) s.selected_callee
-      | None -> List.find_map (fun d -> if ((* guard Text selection-definition *)d.name (* compare *)=(* with *) definition(* end guard *)) then Some d else None) s.definitions in
+      | None -> List.find_map (fun d -> if (let _loom_ord4_108569_0 = (d.name) in
+                                            let _loom_ord4_108569_1 = (definition) in
+                                            ((* guard Text selection-definition *)(_loom_ord4_108569_0) (* compare *)=(* with *) (_loom_ord4_108569_1)(* end guard *))) then Some d else None) s.definitions in
     let occurrence_ground =
       match selected with
       | None -> unknown_occurrence ()
@@ -1814,9 +1927,13 @@ let selection_faults s plans observer =
            let first = first_callee s in
            if ((* guard Int b13-selection-entry *)callee.position (* compare *)=(* with *) first.position(* end guard *)) then occurrence_ok () else structural_occurrence ()
          | None ->
-        if ((* guard Text selection-entry-owner *)definition (* compare *)=(* with *) s.entry(* end guard *)) then occurrence_ok () else structural_occurrence ())
+        if (let _loom_ord4_109223_0 = (definition) in
+            let _loom_ord4_109223_1 = (s.entry) in
+            ((* guard Text selection-entry-owner *)(_loom_ord4_109223_0) (* compare *)=(* with *) (_loom_ord4_109223_1)(* end guard *))) then occurrence_ok () else structural_occurrence ())
       | Some d ->
-        match List.assoc_opt occurrence d.sites with
+        match (let _loom_ord4_109407_0 = (occurrence) in
+               let _loom_ord4_109407_1 = (d.sites) in
+               List.assoc_opt (_loom_ord4_109407_0) (_loom_ord4_109407_1)) with
         | None when s.guard_mode ->
           (match selected_call_step plans definition occurrence with
            | Some `Priced -> occurrence_ok () | Some `Structural -> structural_occurrence ()
@@ -1842,7 +1959,9 @@ let profile_faults s =
     in
     List.map (fun operation ->
       report "profile" "missing-operation-row"
-        ["profile", str s.profile; "program", str s.program; "operations", Json.Arr [operation]])
+        (let _loom_ord4_110453_0 = ("profile", str s.profile) in
+         let _loom_ord4_110453_1 = ("program", str s.program) in
+         [(_loom_ord4_110453_0); (_loom_ord4_110453_1); "operations", Json.Arr [operation]]))
       missing
 
 (* The rule trial prices an ordinary call of any positive arity at (1,0). *)
@@ -1851,9 +1970,13 @@ let check_call_scope s =
     List.iter (fun d ->
       List.iter (function
         | occurrence, Call (_, []) ->
-          fail (site_path d.name occurrence ^ "/2") "nullary call at %s.%s is outside the priced trial" d.name occurrence
+          (let _loom_ord4_110818_0 = ((site_path d.name occurrence ^ "/2")) in
+           let _loom_ord4_110818_1 = (d.name) in
+           fail (_loom_ord4_110818_0) "nullary call at %s.%s is outside the priced trial" (_loom_ord4_110818_1) occurrence)
         | occurrence, Call (_, _ :: _ :: _) when s.profile = "b4-pair" && not s.rule_mode ->
-          fail (site_path d.name occurrence ^ "/2") "non-unary call at %s.%s is outside the B4 trial" d.name occurrence
+          (let _loom_ord4_111033_0 = ((site_path d.name occurrence ^ "/2")) in
+           let _loom_ord4_111033_1 = (d.name) in
+           fail (_loom_ord4_111033_0) "non-unary call at %s.%s is outside the B4 trial" (_loom_ord4_111033_1) occurrence)
         | _ -> ())
         d.sites)
       s.definitions
@@ -1874,11 +1997,16 @@ let check_call_scope s =
    diagnostic. *)
 let frozen_missing_contribution s =
   let program =
-    match s.entry, s.definitions with
+    match (let _loom_ord4_112262_0 = (s.entry) in
+           let _loom_ord4_112262_1 = (s.definitions) in
+           (_loom_ord4_112262_0), (_loom_ord4_112262_1)) with
     | "d0", [d] when d.name = "d0" && d.parameters = ["p0"] && d.shape = Plain "n0"
                      && (let count = List.length d.sites in
                          ((* guard Int g28-site-count *)count (* compare *)=(* with *) 3(* end guard *))) ->
-        (match List.assoc_opt "n0" d.sites, List.assoc_opt "n1" d.sites, List.assoc_opt "n2" d.sites with
+        (match (let _loom_ord4_112558_0 = (List.assoc_opt "n0" d.sites) in
+                let _loom_ord4_112558_1 = (List.assoc_opt "n1" d.sites) in
+                let _loom_ord4_112558_2 = (List.assoc_opt "n2" d.sites) in
+                (_loom_ord4_112558_0), (_loom_ord4_112558_1), (_loom_ord4_112558_2)) with
          | Some (Case ("ch0", outer, _, "n1")), Some (Case ("ch0", inner, _, "n2")),
            Some (Local (Parameter_of ("d0", "p0")))
            when Nat.equal outer Nat.zero && Nat.equal inner Nat.one -> Some ("n0", "n1")
@@ -1887,11 +2015,17 @@ let frozen_missing_contribution s =
   match program with
   | Some _ when (((* guard Text g28-profile *)s.profile (* compare *)=(* with *) "b4-pair"(* end guard *))) ->
       (match (s.declarations) with
-       | [("ch0", count)] when Nat.equal count (Nat.of_int 2) ->
+       | [("ch0", count)] when (let _loom_ord4_113114_0 = (count) in
+                                let _loom_ord4_113114_1 = ((Nat.of_int 2)) in
+                                Nat.equal (_loom_ord4_113114_0) (_loom_ord4_113114_1)) ->
            let handle = List.hd s.offered in
-           (match (lookup_key "g28-admission" handle s.admissions) with
+           (match (let _loom_ord4_113211_0 = (handle) in
+                   let _loom_ord4_113211_1 = (s.admissions) in
+                   (lookup_key "g28-admission" (_loom_ord4_113211_0) (_loom_ord4_113211_1))) with
             | Some r ->
-                (match ((match lookup_key "g28-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
+                (match ((match (let _loom_ord4_113320_0 = (r) in
+                                let _loom_ord4_113320_1 = (s.pool) in
+                                lookup_key "g28-descriptor" (_loom_ord4_113320_0) (_loom_ord4_113320_1)) with Some found -> found | None -> raise Not_found)) with
                  | Nat_entry _ -> program
                  | Tuple_entry _ | Case_entry _ -> None)
             | None -> None)
@@ -1901,7 +2035,9 @@ let frozen_missing_contribution s =
 (* P1. The established grounds, each from the document alone, with no
    priority among them. *)
 let grounds ~written s plans observer =
-  let context name = match ((match lookup_key "ground-context" name s.context with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
+  let context name = match ((match (let _loom_ord4_113749_0 = (name) in
+                                    let _loom_ord4_113749_1 = (s.context) in
+                                    lookup_key "ground-context" (_loom_ord4_113749_0) (_loom_ord4_113749_1)) with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
   let located category cause locus extra =
     obj ([ "category", str category; "cause", str cause; "detail", str cause; "locus", obj locus;
            "phase", str "pre-entry";
@@ -1916,11 +2052,15 @@ let grounds ~written s plans observer =
   in
   let handles =
     List.filter_map (fun handle ->
-      if (has_key "offered-handle" handle s.admissions) then None
+      if (let _loom_ord4_114722_0 = (handle) in
+          let _loom_ord4_114722_1 = (s.admissions) in
+          (has_key "offered-handle" (_loom_ord4_114722_0) (_loom_ord4_114722_1))) then None
       else Some { flat = Some (obj ["category", str "admission"; "detail", str "unadmitted-handle"]);
                   located = Some (located "admission" "unadmitted-handle"
-                                    [ "admission_map", str (context "admission_map"); "kind", str "handle";
-                                      "offered", Json.Arr (List.map str s.offered) ] []) })
+                                    (let _loom_ord4_114991_0 = ("admission_map", str (context "admission_map")) in
+                                     let _loom_ord4_114991_1 = ("offered", Json.Arr (List.map str s.offered)) in
+                                     [ (_loom_ord4_114991_0); "kind", str "handle";
+                                      (_loom_ord4_114991_1) ]) []) })
       s.offered
   in
   (* CHOICE: declaration names differ from each other and from the built-ins. *)
@@ -1929,12 +2069,18 @@ let grounds ~written s plans observer =
     else
       List.concat (List.mapi (fun position (choice, _) ->
         let fault detail =
-          flat_only (obj [ "category", str "admission"; "choice", str choice; "declaration_position", i position;
-                           "detail", str detail; "program", str s.program ])
+          flat_only (obj (let _loom_ord4_115433_0 = ("declaration_position", i position) in
+                          let _loom_ord4_115433_1 = ("program", str s.program) in
+                          [ "category", str "admission"; "choice", str choice; (_loom_ord4_115433_0);
+                           "detail", str detail; (_loom_ord4_115433_1) ]))
         in
-        let earlier = List.filter_mapi (fun n item -> if n < position then Some item else None) s.declarations in
-        (if (has_key "ground-declaration-builtin" choice builtins) then [fault "built-in-choice-redeclared"] else [])
-        @ (if (has_key "ground-declaration-duplicate" choice earlier) then [fault "duplicate-choice-declaration"] else []))
+        let earlier = List.filter_mapi (fun n item -> if (let _loom_ord4_115667_0 = (n) in
+                                                          let _loom_ord4_115667_1 = (position) in
+                                                          (_loom_ord4_115667_0) < (_loom_ord4_115667_1)) then Some item else None) s.declarations in
+        (let _loom_ord4_115732_0 = ((if (has_key "ground-declaration-builtin" choice builtins) then [fault "built-in-choice-redeclared"] else [])) in
+         let _loom_ord4_115732_1 = ((if (has_key "ground-declaration-duplicate" choice earlier) then [fault "duplicate-choice-declaration"] else [])) in
+         (_loom_ord4_115732_0)
+        @ (_loom_ord4_115732_1)))
         s.declarations)
   in
   (* CHOICE: every case at any depth of a root - the admitted input and each
@@ -1947,21 +2093,31 @@ let grounds ~written s plans observer =
       let steps = ref 0 in
       let rec check root path r =
         incr steps;
-        if !steps > walk_bound then fail (* probe only *)((fun _seen -> fault "grounds.check" "steps > walk_bound" (Json.Null) (["counter",str "steps";"value",i !steps;"limit",i walk_bound;"member_read",Json.Bool false]) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "the walk of the admitted roots reached its bound of %d entries" walk_bound;
+        if (let _loom_ord4_116447_0 = (!steps) in
+            let _loom_ord4_116447_1 = (walk_bound) in
+            (_loom_ord4_116447_0) > (_loom_ord4_116447_1)) then fail (* probe only *)((fun _seen -> fault "grounds.check" "steps > walk_bound" (Json.Null) (let _loom_ord4_116563_0 = ("value",i !steps) in
+                                                             let _loom_ord4_116563_1 = ("limit",i walk_bound) in
+                                                             (["counter",str "steps";(_loom_ord4_116563_0);(_loom_ord4_116563_1);"member_read",Json.Bool false])) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "the walk of the admitted roots reached its bound of %d entries" walk_bound;
         let path = path @ [r] in
-        match ((match lookup_key "root-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
+        match ((match (let _loom_ord4_116933_0 = (r) in
+                       let _loom_ord4_116933_1 = (s.pool) in
+                       lookup_key "root-descriptor" (_loom_ord4_116933_0) (_loom_ord4_116933_1)) with Some found -> found | None -> raise Not_found)) with
         | Nat_entry _ -> []
         | Tuple_entry slots -> List.concat_map (check root path) slots
         | Case_entry (choice, count, alternative, payload, resolution) ->
           let fault detail =
-            flat_only (obj [ "alternative", Json.Num alternative; "catalogue_reference", str r;
+            flat_only (obj (let _loom_ord4_117258_0 = ("path", Json.Arr (List.map str path)) in
+                            let _loom_ord4_117258_1 = ("program", str s.program) in
+                            [ "alternative", Json.Num alternative; "catalogue_reference", str r;
                              "category", str "admission"; "choice", str choice; "count", Json.Num count;
-                             "detail", str detail; "path", Json.Arr (List.map str path);
-                             "program", str s.program; "root", root ])
+                             "detail", str detail; (_loom_ord4_117258_0);
+                             (_loom_ord4_117258_1); "root", root ]))
           in
           let domain =
             match resolution with
-            | Resolved c when Nat.equal c.c_count count -> []
+            | Resolved c when (let _loom_ord4_117692_0 = (c.c_count) in
+                               let _loom_ord4_117692_1 = (count) in
+                               Nat.equal (_loom_ord4_117692_0) (_loom_ord4_117692_1)) -> []
             | Unavailable -> []
             | Resolved _ | Undeclared -> [fault "choice-descriptor-outside-program"]
           in
@@ -1974,15 +2130,19 @@ let grounds ~written s plans observer =
       let inputs =
         List.filter_map (fun handle ->
           Option.map (fun r -> obj ["handle", str handle; "kind", str "input"; "reference", str r], r)
-            ((lookup_key "root-admission" handle s.admissions)))
+            (let _loom_ord4_118583_0 = (handle) in
+             let _loom_ord4_118583_1 = (s.admissions) in
+             ((lookup_key "root-admission" (_loom_ord4_118583_0) (_loom_ord4_118583_1)))))
           s.offered
       in
       let literals =
         List.concat_map (fun d ->
           List.filter_map (function
             | occurrence, Literal r ->
-              Some (obj [ "definition", str d.name; "kind", str "literal"; "occurrence", str occurrence;
-                          "reference", str r; "site", str (site_id d.name occurrence) ], r)
+              Some (obj (let _loom_ord4_118819_0 = ("definition", str d.name) in
+                         let _loom_ord4_118819_1 = ("site", str (site_id d.name occurrence)) in
+                         [ (_loom_ord4_118819_0); "kind", str "literal"; "occurrence", str occurrence;
+                          "reference", str r; (_loom_ord4_118819_1) ]), r)
             | _ -> None)
             d.sites)
           s.definitions
@@ -1996,10 +2156,13 @@ let grounds ~written s plans observer =
         match n with
         | Case (choice, alternative, resolved, _) ->
           let report detail extra =
-            Some (flat_only (obj ([ "alternative", Json.Num alternative; "category", str "admission";
-                                    "choice", str choice; "definition", str d.name; "detail", str detail;
-                                    "occurrence", str occurrence; "program", str s.program;
-                                    "site", str (site_id d.name occurrence) ] @ extra)))
+            Some (flat_only (obj ((let _loom_ord4_119402_0 = ("definition", str d.name) in
+                                   let _loom_ord4_119402_1 = ("program", str s.program) in
+                                   let _loom_ord4_119402_2 = ("site", str (site_id d.name occurrence)) in
+                                   [ "alternative", Json.Num alternative; "category", str "admission";
+                                    "choice", str choice; (_loom_ord4_119402_0); "detail", str detail;
+                                    "occurrence", str occurrence; (_loom_ord4_119402_1);
+                                    (_loom_ord4_119402_2) ]) @ extra)))
           in
           (match resolved with
            | No_choice -> report "undeclared-choice" []
@@ -2021,8 +2184,11 @@ let grounds ~written s plans observer =
         match n with
         | Case_of (_, written, resolution, branches, otherwise) ->
           let base =
-            [ "category", str "admission"; "choice", str written; "definition", str d.name;
-              "occurrence", str occurrence; "program", str s.program; "site", str (site_id d.name occurrence) ]
+            (let _loom_ord4_120702_0 = ("definition", str d.name) in
+             let _loom_ord4_120702_1 = ("program", str s.program) in
+             let _loom_ord4_120702_2 = ("site", str (site_id d.name occurrence)) in
+             [ "category", str "admission"; "choice", str written; (_loom_ord4_120702_0);
+              "occurrence", str occurrence; (_loom_ord4_120702_1); (_loom_ord4_120702_2) ])
           in
           let numbered = Branch_map.entries branches in
           (* An unresolved choice leaves its count out of the fault. *)
@@ -2037,7 +2203,11 @@ let grounds ~written s plans observer =
           in
           let repeated =
             List.filter_map (fun (position, alternative, _) ->
-              if (Option.is_some (List.find_map (fun (p, a, _) -> if p < position && Nat.equal a alternative then Some () else None) numbered))
+              if (Option.is_some (List.find_map (fun (p, a, _) -> if (let _loom_ord4_121613_0 = (p) in
+                                                             let _loom_ord4_121613_1 = (position) in
+                                                             (_loom_ord4_121613_0) < (_loom_ord4_121613_1)) && (let _loom_ord4_121629_0 = (a) in
+                                                             let _loom_ord4_121629_1 = (alternative) in
+                                                             Nat.equal (_loom_ord4_121629_0) (_loom_ord4_121629_1)) then Some () else None) numbered))
               then Some (at "duplicate-branch-number" (position, alternative)) else None)
               numbered
           in
@@ -2083,22 +2253,32 @@ let grounds ~written s plans observer =
       | Ruled [] -> [located_only "empty-rule-definition" ["definition", str d.name; "kind", str "definition"] []]
       | Ruled rules ->
         List.concat (List.mapi (fun index rule ->
-          let head extra = ["definition", str d.name; "kind", str "rule-head"; "rule", i index] @ extra in
+          let head extra = (let _loom_ord4_124037_0 = ("definition", str d.name) in
+                            let _loom_ord4_124037_1 = ("rule", i index) in
+                            [(_loom_ord4_124037_0); "kind", str "rule-head"; (_loom_ord4_124037_1)]) @ extra in
           let parameters = d.parameters in
           let expected = List.length parameters in
           let patterns = rule.patterns in
           let count = List.length patterns in
           let arity =
             if ((* guard Int rule-head-arity *)count (* compare *)=(* with *) expected(* end guard *)) then []
-            else [located_only "rule-head-arity" (head [])
-                    [ "expected", i expected; "observed", i count ]]
+            else [(let _loom_ord4_124450_0 = ((head [])) in
+                   let _loom_ord4_124450_1 = ((let _loom_ord4_124511_0 = ("expected", i expected) in
+                     let _loom_ord4_124511_1 = ("observed", i count) in
+                     [ (_loom_ord4_124511_0); (_loom_ord4_124511_1) ])) in
+                   located_only "rule-head-arity" (_loom_ord4_124450_0)
+                    (_loom_ord4_124450_1))]
           in
           let bound = ref [] in
           let rec check position depth p =
-            let locus = head ["parameter_position", i position; "payload_depth", i depth] in
+            let locus = head (let _loom_ord4_124677_0 = ("parameter_position", i position) in
+                              let _loom_ord4_124677_1 = ("payload_depth", i depth) in
+                              [(_loom_ord4_124677_0); (_loom_ord4_124677_1)]) in
             match p with
             | Var x ->
-              if List.mem x !bound then [located_only "duplicate-pattern-variable" locus ["variable", str x]]
+              if (let _loom_ord4_124806_0 = (x) in
+                  let _loom_ord4_124806_1 = (!bound) in
+                  List.mem (_loom_ord4_124806_0) (_loom_ord4_124806_1)) then [located_only "duplicate-pattern-variable" locus ["variable", str x]]
               else begin bound := x :: !bound; [] end
             | Con (written, alternative, resolved, subpatterns) ->
               let here =
@@ -2123,17 +2303,24 @@ let grounds ~written s plans observer =
     match frozen_missing_contribution s with
     | None -> []
     | Some (operation, operand) ->
-      [flat_only (report "profile" "absent-argument-contribution" [
+      [flat_only (report "profile" "absent-argument-contribution" (let _loom_ord4_126080_0 = ("operand", site_json s.entry operand) in
+                                                             let _loom_ord4_126080_1 = ("operation", site_json s.entry operation) in
+                                                             let _loom_ord4_126080_2 = ("position", i 1) in
+                                                             let _loom_ord4_126080_3 = ("profile", str s.profile) in
+                                                             let _loom_ord4_126080_4 = ("program", str s.program) in
+                                                             [
          "call_context", Json.Arr [];
-         "operand", site_json s.entry operand; "operation", site_json s.entry operation;
-         "position", i 1; "profile", str s.profile; "program", str s.program ])]
+         (_loom_ord4_126080_0); (_loom_ord4_126080_1);
+         (_loom_ord4_126080_2); (_loom_ord4_126080_3); (_loom_ord4_126080_4) ]))]
   in
   let missing_tests = List.concat_map (fun d ->
     List.concat_map (fun (site, checks) ->
       let target, arguments = match site_node d site with Call ({ label = f; _ }, children) -> f, children | _ -> assert false in
       List.mapi (fun position _ ->
         let supplied = List.assoc_opt position checks in(* probe only *)
-          pre_read "membership-premise" ["definition", str d.name; "occurrence", str site; "position", i position; "supplied", Json.Bool (Option.is_some supplied); "test", optional (optional str) supplied];(* end probe only *)
+          pre_read "membership-premise" (let _loom_ord4_126664_0 = ("position", i position) in
+                                         let _loom_ord4_126664_1 = ("test", optional (optional str) supplied) in
+                                         ["definition", str d.name; "occurrence", str site; (_loom_ord4_126664_0); "supplied", Json.Bool (Option.is_some supplied); (_loom_ord4_126664_1)]);(* end probe only *)
         (* B15 probe *) if Probe_switch.enabled then step "b15-admission-settlement"
           ["definition", str d.name; "occurrence", str site; "target", str target;
            "parameter_position", i position;
@@ -2141,10 +2328,15 @@ let grounds ~written s plans observer =
              | Some None -> "missing-test" | Some (Some _) -> "guard");
            "test", (match supplied with Some (Some test) -> str test | _ -> Json.Null)] (* end probe *);
         match supplied with None | Some (Some _) -> None | Some None ->
-          Some (located_only "missing-membership-test"
-            ["definition", str d.name; "kind", str "call"; "occurrence", str site;
-             "parameter_position", i (position + 1); "site", str (site_id d.name site); "target", str target]
-            ["check", check_json (Membership position)])) arguments |> List.filter_map Fun.id) d.memberships)
+          Some (let _loom_ord4_127408_0 = ((let _loom_ord4_127460_0 = ("definition", str d.name) in
+             let _loom_ord4_127460_1 = ("parameter_position", i (position + 1)) in
+             let _loom_ord4_127460_2 = ("site", str (site_id d.name site)) in
+             [(_loom_ord4_127460_0); "kind", str "call"; "occurrence", str site;
+             (_loom_ord4_127460_1); (_loom_ord4_127460_2); "target", str target])) in
+                let _loom_ord4_127408_1 = (["check", check_json (Membership position)]) in
+                (located_only "missing-membership-test"
+            (_loom_ord4_127408_0)
+            (_loom_ord4_127408_1)))) arguments |> List.filter_map Fun.id) d.memberships)
     s.definitions in
   let selection_report flat =
     if Option.is_none s.builtin_pool && Option.is_none s.reading then flat_only flat else
@@ -2155,13 +2347,16 @@ let grounds ~written s plans observer =
           | "selection-visit-out-of-range" -> "visit-zero"
           | "unknown-selected-occurrence" -> "unknown-occurrence"
           | detail -> detail in
-        {flat = Some flat; located = Some (located (text "category") cause
-          ["kind",str "selection"; "selection",List.assoc "selection" fields] [])}
+        {flat = Some flat; located = Some (let _loom_ord4_128287_0 = ((text "category")) in
+                                           let _loom_ord4_128287_1 = (["kind",str "selection"; "selection",List.assoc "selection" fields]) in
+                                           (located (_loom_ord4_128287_0) cause
+          (_loom_ord4_128287_1) []))}
       | _ -> assert false in
-  configuration @ List.map selection_report
+  configuration @ (let _loom_ord4_128450_0 = (List.map selection_report
     (match s.builtin_pool with
      | None -> selection_faults s plans observer
-     | Some _ -> selection_faults written plans observer) @ handles @ declarations @ roots
+     | Some _ -> selection_faults written plans observer)) in
+                   let _loom_ord4_128450_1 = (handles @ declarations @ roots
   @ missing_tests @ constructors @ analyses @ heads @
     (match s.builtin_pool with
      | None when Option.is_some s.reading ->
@@ -2181,12 +2376,15 @@ let grounds ~written s plans observer =
          List.map (fun flat ->
            match flat with
            | Json.Dict fields ->
-               {flat = Some flat; located = Some (located "profile" "missing-operation-row"
-                 ["kind", str "profile"; "profile", str s.profile; "export", str (context "export")]
-                 ["operations", List.assoc "operations" fields])}
+               {flat = Some flat; located = Some (let _loom_ord4_129882_0 = (["kind", str "profile"; "profile", str s.profile; "export", str (context "export")]) in
+                                                  let _loom_ord4_129882_1 = (["operations", List.assoc "operations" fields]) in
+                                                  (located "profile" "missing-operation-row"
+                 (_loom_ord4_129882_0)
+                 (_loom_ord4_129882_1)))}
            | _ -> assert false) (profile_faults s)
      | Some _ -> [{flat=None; located=Some (located "configuration" "unresolvable-profile"
-         ["kind",str "profile";"profile",str s.profile;"export",str (context "export")] [])}]) @ frozen
+         ["kind",str "profile";"profile",str s.profile;"export",str (context "export")] [])}]) @ frozen) in
+                   (_loom_ord4_128450_0) @ (_loom_ord4_128450_1))
 
 (* The bound on the context evaluations of P2 and P3. A context that lies on
    no cycle of calls is evaluated once; one on a cycle is evaluated again on
@@ -2267,14 +2465,18 @@ let operand_forms s =
       | Some answer -> answer
       | None ->
         let answer =
-          match (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+          match (* probe only *)(let descriptor = (* end probe only *)(let _loom_ord4_134795_0 = (r) in
+                                                             let _loom_ord4_134795_1 = (s.pool) in
+                                                             List.assoc (_loom_ord4_134795_0) (_loom_ord4_134795_1))(* probe only *) in
         if Probe_switch.enabled then pre_read "forms-holds-pool"
           ["reference", str r; "descriptor", entry_json descriptor];
         descriptor)(* end probe only *) with
           | Nat_entry _ -> true
           | Tuple_entry slots -> List.for_all holds slots
           | Case_entry (_, count, alternative, payload, Resolved choice) ->
-            Nat.equal choice.c_count count && (if Nat.compare alternative count < 0 then holds payload else false)
+            (let _loom_ord4_135191_0 = (choice.c_count) in
+             let _loom_ord4_135191_1 = (count) in
+             Nat.equal (_loom_ord4_135191_0) (_loom_ord4_135191_1)) && (if Nat.compare alternative count < 0 then holds payload else false)
           | Case_entry (_, _, _, _, (Undeclared | Unavailable)) -> false
         in
         Hashtbl.add held r answer;
@@ -2288,7 +2490,9 @@ let operand_forms s =
 (* probe only *)      let form =
 (* end probe only *)      if not (holds r) then Unknown
       else
-        match (* probe only *)(let descriptor = (* end probe only *)List.assoc r s.pool(* probe only *) in
+        match (* probe only *)(let descriptor = (* end probe only *)(let _loom_ord4_135804_0 = (r) in
+                                                             let _loom_ord4_135804_1 = (s.pool) in
+                                                             List.assoc (_loom_ord4_135804_0) (_loom_ord4_135804_1))(* probe only *) in
         if Probe_switch.enabled then pre_read "forms-root-pool"
           ["reference", str r; "descriptor", entry_json descriptor];
         descriptor)(* end probe only *) with
@@ -2296,8 +2500,12 @@ let operand_forms s =
         | Tuple_entry [] -> Empty_tuple
         | Tuple_entry _ -> Full_tuple
         | Case_entry (_, _, alternative, payload, Resolved choice)
-          when choice.c_token = s.none_tag.choice_token && Nat.equal alternative Nat.zero ->
-          (match (* probe only *)(let descriptor = (* end probe only *)List.assoc payload s.pool(* probe only *) in
+          when (let _loom_ord4_136214_0 = (choice.c_token) in
+                let _loom_ord4_136214_1 = (s.none_tag.choice_token) in
+                (_loom_ord4_136214_0) = (_loom_ord4_136214_1)) && Nat.equal alternative Nat.zero ->
+          (match (* probe only *)(let descriptor = (* end probe only *)(let _loom_ord4_136363_0 = (payload) in
+                                                             let _loom_ord4_136363_1 = (s.pool) in
+                                                             List.assoc (_loom_ord4_136363_0) (_loom_ord4_136363_1))(* probe only *) in
         if Probe_switch.enabled then pre_read "forms-root-option-payload"
           ["reference", str payload; "descriptor", entry_json descriptor];
         descriptor)(* end probe only *) with Tuple_entry [] -> None_case | _ -> Other_case)
@@ -2319,23 +2527,35 @@ let operand_forms s =
     in
     let frozen = frozen_missing_contribution s in
     let classify context d operation operand position form =
-      if context = [] && d.name = s.entry && frozen = Some (operation, operand) then ()
+      if context = [] && (let _loom_ord4_137563_0 = (d.name) in
+                          let _loom_ord4_137563_1 = (s.entry) in
+                          (_loom_ord4_137563_0) = (_loom_ord4_137563_1)) && frozen = Some (operation, operand) then ()
       else
         match (* probe only *)(let kind = (* end probe only *)operand_kind form(* probe only *) in
           if Probe_switch.enabled then pre_read "forms-operand-result"
-            ["definition", str d.name; "formation", str operation; "operand", str operand;
-             "position", i position; "context", str (context_text context); "form", form_json form;
+            (let _loom_ord4_137819_0 = ("position", i position) in
+             let _loom_ord4_137819_1 = ("context", str (context_text context)) in
+             ["definition", str d.name; "formation", str operation; "operand", str operand;
+             (_loom_ord4_137819_0); (_loom_ord4_137819_1); "form", form_json form;
              "kind", str (match kind with Covered -> "covered" | Uncovered -> "uncovered"
-                                        | Not_established -> "not-established")];
+                                        | Not_established -> "not-established")]);
           kind)(* end probe only *) with
         | Covered -> ()
         | Uncovered ->
-          note [first; uncovered]
+          (let _loom_ord4_138268_0 = (d.name) in
+           let _loom_ord4_138268_1 = (d.name) in
+           let _loom_ord4_138268_2 = ((context_text context)) in
+           let _loom_ord4_138268_3 = ((site_path d.name operand)) in
+           note [first; uncovered]
             "uncovered argument contribution at %s.%s, operand %s.%s (position %d), call context %s at %s"
-            d.name operation d.name operand position (context_text context) (site_path d.name operand)
+            (_loom_ord4_138268_0) operation (_loom_ord4_138268_1) operand position (_loom_ord4_138268_2) (_loom_ord4_138268_3))
         | Not_established ->
-          note [first] "argument form not established at %s.%s, operand %s.%s (position %d), call context %s at %s"
-            d.name operation d.name operand position (context_text context) (site_path d.name operand)
+          (let _loom_ord4_138541_0 = (d.name) in
+           let _loom_ord4_138541_1 = (d.name) in
+           let _loom_ord4_138541_2 = ((context_text context)) in
+           let _loom_ord4_138541_3 = ((site_path d.name operand)) in
+           note [first] "argument form not established at %s.%s, operand %s.%s (position %d), call context %s at %s"
+            (_loom_ord4_138541_0) operation (_loom_ord4_138541_1) operand position (_loom_ord4_138541_2) (_loom_ord4_138541_3))
     in
     (* The form of one site. [context] is the call sites from the entry, for
        the diagnostics; [call] answers what a call returns. *)
@@ -2345,7 +2565,9 @@ let operand_forms s =
       | Literal r -> root_form r
       | Call ({ label = target; _ } as callee, arguments) ->
         let forms = in_order call context d env arguments in
-        call ((d.name, occurrence) :: context) (definition_of s callee target) forms
+        (let _loom_ord4_139201_0 = (((d.name, occurrence) :: context)) in
+         let _loom_ord4_139201_1 = ((definition_of s callee target)) in
+         call (_loom_ord4_139201_0) (_loom_ord4_139201_1) forms)
       | Let (initializer_, body) ->
         let bound = expression call context d env initializer_ in
         expression call context d ((Let_of (d.name, occurrence), bound) :: env) body
@@ -2412,8 +2634,11 @@ let operand_forms s =
             if Probe_switch.enabled then pre_read "forms-recursion-mode"
               ["definition", str d.name; "enabled", Json.Bool rule_mode];
             rule_mode)(* end probe only *) then
-          note [first] "unresolved argument forms at recursive definition %s, call context %s at %s"
-            d.name (context_text context) (definition_path d.name);
+          (let _loom_ord4_142881_0 = (d.name) in
+           let _loom_ord4_142881_1 = ((context_text context)) in
+           let _loom_ord4_142881_2 = ((definition_path d.name)) in
+           note [first] "unresolved argument forms at recursive definition %s, call context %s at %s"
+            (_loom_ord4_142881_0) (_loom_ord4_142881_1) (_loom_ord4_142881_2));
         Unknown, [], [key]
       end
       else
@@ -2421,8 +2646,14 @@ let operand_forms s =
         | Some (form, read) when not (List.exists (fun k -> List.mem k path) read) -> form, read, []
         | _ ->
           incr evaluations;
-          if !evaluations > form_bound then
-            fail (* probe only *)((fun _seen -> fault "operand_forms.enter" "evaluations > form_bound" (Json.Null) (["counter",str "evaluations";"value",i !evaluations;"limit",i form_bound;"member_read",Json.Bool false]) "program/forms" "returned call context d forms" _seen; _seen) ((* end probe only *)(definition_path d.name)(* probe only *)))(* end probe only *) "the argument forms reached their bound of %d context evaluations (evaluations=%d > form_bound; phase=forms; first suppressed=returned; member read=false)" form_bound !evaluations;
+          if (let _loom_ord4_143290_0 = (!evaluations) in
+              let _loom_ord4_143290_1 = (form_bound) in
+              (_loom_ord4_143290_0) > (_loom_ord4_143290_1)) then
+            (let _loom_ord4_143333_0 = ((* probe only *)((fun _seen -> fault "operand_forms.enter" "evaluations > form_bound" (Json.Null) (let _loom_ord4_143436_0 = ("value",i !evaluations) in
+                                                             let _loom_ord4_143436_1 = ("limit",i form_bound) in
+                                                             (["counter",str "evaluations";(_loom_ord4_143436_0);(_loom_ord4_143436_1);"member_read",Json.Bool false])) "program/forms" "returned call context d forms" _seen; _seen) ((* end probe only *)(definition_path d.name)(* probe only *)))(* end probe only *)) in
+             let _loom_ord4_143333_1 = (!evaluations) in
+             fail (_loom_ord4_143333_0) "the argument forms reached their bound of %d context evaluations (evaluations=%d > form_bound; phase=forms; first suppressed=returned; member read=false)" form_bound (_loom_ord4_143333_1));
           let read = ref [key] and met = ref [] in
           let call context target forms =
             let form, r, m = enter (key :: path) context target forms in
@@ -2435,13 +2666,17 @@ let operand_forms s =
           if above = [] then Hashtbl.replace kept key (form, !read);
           form, !read, above
     in
-    let entry = definition_of s (first_callee s) s.entry in
+    let entry = (let _loom_ord4_144412_0 = ((first_callee s)) in
+                 let _loom_ord4_144412_1 = (s.entry) in
+                 definition_of s (_loom_ord4_144412_0) (_loom_ord4_144412_1)) in
     (* An unadmitted handle is a ground of P1's. No input is known then, so
        the entry's parameter has no established form: the text invents no
        natural for it, and holds an uncovered contribution only where one
        stands whatever is offered. *)
     let offered =
-      match (* probe only *)pre_entry_admission_lookup "forms-entry-admission" (* end probe only *)List.assoc_opt (List.hd s.offered) s.admissions with
+      match (let _loom_ord4_144748_0 = ((List.hd s.offered)) in
+             let _loom_ord4_144748_1 = (s.admissions) in
+             (* probe only *)pre_entry_admission_lookup "forms-entry-admission" (* end probe only *)List.assoc_opt (_loom_ord4_144748_0) (_loom_ord4_144748_1)) with
       | Some r -> root_form r
       | None -> Unknown
     in
