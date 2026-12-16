@@ -2747,8 +2747,11 @@ end = struct
 (* end probe only *)  let add values (* probe only *)~phase (* end probe only *)reference stored =
 (* probe only *)    if probing () then
       step "value-write"
-        ([ "header", header_json stored.header; "phase", str phase; "reference", reference_json reference;
-           "slots", Json.Arr (List.map reference_json stored.slots) ]
+        ((let _loom_ord5_167557_0 = ("header", header_json stored.header) in
+          let _loom_ord5_167557_1 = ("reference", reference_json reference) in
+          let _loom_ord5_167557_2 = ("slots", Json.Arr (List.map reference_json stored.slots)) in
+          [ (_loom_ord5_167557_0); "phase", str phase; (_loom_ord5_167557_1);
+           (_loom_ord5_167557_2) ])
          @ (match stored.payload with Some v -> ["natural", Json.Num_ref (Core.id v)] | None -> []));
 (* end probe only *)    Hashtbl.add values reference stored
   let holds = Hashtbl.mem
@@ -2758,8 +2761,10 @@ end = struct
 (* probe only *)    (match !hook with
      | None -> ()
      | Some report ->
-       report (obj ([ "access", str access; "phase", str phase; "reference", reference_json reference ]
-                    @ (if position > 0 then ["position", i position] else []))));
+       report (obj (let _loom_ord5_168277_0 = ([ "access", str access; "phase", str phase; "reference", reference_json reference ]) in
+                    let _loom_ord5_168277_1 = ((if position > 0 then ["position", i position] else [])) in
+                    ((_loom_ord5_168277_0)
+                    @ (_loom_ord5_168277_1)))));
 (* end probe only *)    Hashtbl.find values reference
   let header values (* probe only *)~phase (* end probe only *)reference = (read values (* probe only *)phase "header" (* end probe only *)reference(* probe only *) 0(* end probe only *)).header
   let slot values (* probe only *)~phase (* end probe only *)reference position =
@@ -2795,10 +2800,12 @@ end
        | Some tag -> tag
        | None -> failwith "Program: a token that names no tag")
   in
-  obj [ "header", header_json (match header with
+  obj (let _loom_ord5_170682_0 = ("header", header_json (match header with
                                | Tuple_header -> Tuple_node (List.length slots)
-                               | Case_header token -> Case_node (tag_at token));
-        "slots", Json.Arr (List.map reference_json slots) ]
+                               | Case_header token -> Case_node (tag_at token))) in
+       let _loom_ord5_170682_1 = ("slots", Json.Arr (List.map reference_json slots)) in
+       [ (_loom_ord5_170682_0);
+        (_loom_ord5_170682_1) ])
 
 (* end probe only *)module Index : sig
   type t
@@ -2816,12 +2823,16 @@ end = struct
     let found = Hashtbl.find_opt index.table key in
 (* probe only *)    if probing () then
       step "index-lookup"
-        [ "found", (match found with Some reference -> reference_json reference | None -> Json.Null);
-          "key", key_json index.tags key; "phase", str phase ];
+        (let _loom_ord5_171872_0 = ("found", (match found with Some reference -> reference_json reference | None -> Json.Null)) in
+         let _loom_ord5_171872_1 = ("key", key_json index.tags key) in
+         [ (_loom_ord5_171872_0);
+          (_loom_ord5_171872_1); "phase", str phase ]);
 (* end probe only *)    found
   let write index (* probe only *)phase (* end probe only *)key reference =
 (* probe only *)    if probing () then
-      step "index-write" ["key", key_json index.tags key; "phase", str phase; "reference", reference_json reference];
+      step "index-write" (let _loom_ord5_172200_0 = ("key", key_json index.tags key) in
+                          let _loom_ord5_172200_1 = ("reference", reference_json reference) in
+                          [(_loom_ord5_172200_0); "phase", str phase; (_loom_ord5_172200_1)]);
 (* end probe only *)    Hashtbl.replace index.table key reference
   let find index key =
     if index.closed then failwith "Program: an admission lookup in the content index after admission";
@@ -2869,16 +2880,22 @@ module B8 = struct
     if n land 1 = 0 then half else Nat.add half x
 
   let price operation right a b naturals =
-    let alpha = Nat.add (Nat.of_int a) (Nat.of_int b) in
+    let alpha = (let _loom_ord5_174754_0 = ((Nat.of_int a)) in
+                 let _loom_ord5_174754_1 = ((Nat.of_int b)) in
+                 Nat.add (_loom_ord5_174754_0) (_loom_ord5_174754_1)) in
     let make route c bound temporary gamma fields =
       let work = Nat.add (Nat.add alpha (Nat.of_int bound)) (Nat.add temporary gamma) in
       {route;work;construction=c;bound;
        formula=obj (["route",str (name route);"alpha",Json.Num alpha;"R",i bound;
                      "T",Json.Num temporary;"gamma",Json.Num gamma] @ fields)} in
-    if not naturals then make Wrong_kind (Some 0) 0 Nat.zero Nat.one ["contributions",Json.Arr [i a;i b]]
+    if not naturals then make Wrong_kind (Some 0) 0 Nat.zero Nat.one ["contributions",Json.Arr (let _loom_ord5_175235_0 = (i a) in
+                                                             let _loom_ord5_175235_1 = (i b) in
+                                                             [(_loom_ord5_175235_0);(_loom_ord5_175235_1)])]
     else
       let p = Nat.bits (scale 2 (Nat.add alpha (Nat.of_int 2))) in
-      let common = ["a",i a;"b",i b;"p",Json.Num p] in
+      let common = (let _loom_ord5_175341_0 = ("a",i a) in
+                    let _loom_ord5_175341_1 = ("b",i b) in
+                    [(_loom_ord5_175341_0);(_loom_ord5_175341_1);"p",Json.Num p]) in
       match operation with
       | Compare ->
         let gamma = if ((* guard Int b8-compare-equal-width *)a (* compare *)=(* with *) b(* end guard *))
@@ -2888,17 +2905,23 @@ module B8 = struct
         let width_positive = ((* guard Int b8-wide-divisor *)b (* compare *)>=(* with *) 2(* end guard *)) in
         let zero = if width_positive then false else
           let canonical = match right with Canonical_zero -> true | _ -> false in
-          (* probe only *)step "b8-divisor-identity" ["reference",reference_json right;
-            "canonical_zero",reference_json Canonical_zero;"equals",Json.Bool canonical];(* end probe only *)
+          (* probe only *)step "b8-divisor-identity" (let _loom_ord5_175994_0 = ("reference",reference_json right) in
+                                                      let _loom_ord5_175994_1 = ("canonical_zero",reference_json Canonical_zero) in
+                                                      [(_loom_ord5_175994_0);
+            (_loom_ord5_175994_1);"equals",Json.Bool canonical]);(* end probe only *)
           canonical in
-        let classification = obj (["method",str (if width_positive then "validated-width" else "canonical-identity");
-          "reference",reference_json right;"classification",str (if zero then "zero" else "positive")]
-          @ if width_positive then [] else ["canonical_zero",reference_json Canonical_zero;"equals_zero",Json.Bool zero]) in
+        let classification = obj (let _loom_ord5_176195_0 = (["method",str (if width_positive then "validated-width" else "canonical-identity");
+          "reference",reference_json right;"classification",str (if zero then "zero" else "positive")]) in
+                                  let _loom_ord5_176195_1 = (if width_positive then [] else ["canonical_zero",reference_json Canonical_zero;"equals_zero",Json.Bool zero]) in
+                                  ((_loom_ord5_176195_0)
+          @ (_loom_ord5_176195_1))) in
         let common = ("divisor_classification",classification)::common in
         if zero then make Zero_divisor (Some 3) 3 Nat.zero Nat.one common else
           let k = max 1 (a-b+1) and low = min a b in
           let bound = 3+k+low in
-          let common = ("K",i k)::("L",i low)::common in
+          let common = (let _loom_ord5_176770_0 = (("K",i k)) in
+                        let _loom_ord5_176770_1 = (("L",i low)::common) in
+                        (_loom_ord5_176770_0)::(_loom_ord5_176770_1)) in
           let twice = scale 2 (Nat.of_int bound) in
           if ((* guard Int b8-short-division *)a (* compare *)<(* with *) b(* end guard *))
           then make Short (Some (a+4)) bound (scale 8 p) twice common
@@ -2907,7 +2930,9 @@ module B8 = struct
               (Nat.add (scale 8 (scale a span)) twice) common
 
   type pass = {qwidth:int; rwidth:int; digits:(bool array * bool array) option}
-  let widths x = obj ["quotient",i x.qwidth;"remainder",i x.rwidth]
+  let widths x = obj (let _loom_ord5_177290_0 = ("quotient",i x.qwidth) in
+                      let _loom_ord5_177290_1 = ("remainder",i x.rwidth) in
+                      [(_loom_ord5_177290_0);(_loom_ord5_177290_1)])
   let construction x = 3+x.qwidth+x.rwidth
 
   (* Only the emitting pass allocates quotient backing. The same accessor
@@ -2926,7 +2951,9 @@ module B8 = struct
         let divisor = read 2 j "compare" in
         if ((* guard Int b8-division-equal-prefix *)!relation (* compare *)=(* with *) 0(* end guard *))
         then relation := remainder.(j)-divisor;
-        (* probe only *)step "b8-division-prefix" ["column",i column;"index",i j;"relation",str (string_of_int !relation)];(* end probe only *)()
+        (* probe only *)step "b8-division-prefix" (let _loom_ord5_178334_0 = ("column",i column) in
+                                                   let _loom_ord5_178334_1 = ("index",i j) in
+                                                   [(_loom_ord5_178334_0);(_loom_ord5_178334_1);"relation",str (string_of_int !relation)]);(* end probe only *)()
       done;
       if ((* guard Int b8-division-subtract *)!relation (* compare *)>=(* with *) 0(* end guard *)) then begin
         let borrow = ref 0 in
@@ -2936,20 +2963,31 @@ module B8 = struct
           let diff = remainder.(j)-divisor- !borrow in
           remainder.(j) <- diff land 1;
           borrow := if ((* guard Int b8-division-borrow *)diff (* compare *)<(* with *) 0(* end guard *)) then 1 else 0;
-          (* probe only *)step "b8-subtract-cell" ["column",i column;"index",i j;"difference",str (string_of_int diff);
-            "borrow",i !borrow;"bit",i remainder.(j)];(* end probe only *)()
+          (* probe only *)step "b8-subtract-cell" (let _loom_ord5_179028_0 = ("column",i column) in
+                                                   let _loom_ord5_179028_1 = ("index",i j) in
+                                                   let _loom_ord5_179028_2 = ("borrow",i !borrow) in
+                                                   let _loom_ord5_179028_3 = ("bit",i remainder.(j)) in
+                                                   [(_loom_ord5_179028_0);(_loom_ord5_179028_1);"difference",str (string_of_int diff);
+            (_loom_ord5_179028_2);(_loom_ord5_179028_3)]);(* end probe only *)()
         done;
         qw := max !qw (column+1);
         Option.iter (fun bits -> bits.(column) <- true) quotient;
-        (* probe only *)step "b8-column" ["column",i column;"subtracted",Json.Bool true;"quotient_width",i !qw];(* end probe only *)()
+        (* probe only *)step "b8-column" (let _loom_ord5_179330_0 = ("column",i column) in
+                                          let _loom_ord5_179330_1 = ("quotient_width",i !qw) in
+                                          [(_loom_ord5_179330_0);"subtracted",Json.Bool true;(_loom_ord5_179330_1)]);(* end probe only *)()
       end else begin
-        (* probe only *)step "b8-column" ["column",i column;"subtracted",Json.Bool false;"quotient_width",i !qw];(* end probe only *)()
+        (* probe only *)step "b8-column" (let _loom_ord5_179486_0 = ("column",i column) in
+                                          let _loom_ord5_179486_1 = ("quotient_width",i !qw) in
+                                          [(_loom_ord5_179486_0);"subtracted",Json.Bool false;(_loom_ord5_179486_1)]);(* end probe only *)()
       end
     done;
     let rw = ref 1 in
     for j=0 to min a b-1 do
       if ((* guard Int b8-remainder-set *)remainder.(j) (* compare *)=(* with *) 1(* end guard *)) then rw := j+1;
-      (* probe only *)step "b8-remainder-width" ["index",i j;"bit",i remainder.(j);"width",i !rw];(* end probe only *)()
+      (* probe only *)step "b8-remainder-width" (let _loom_ord5_179814_0 = ("index",i j) in
+                                                 let _loom_ord5_179814_1 = ("bit",i remainder.(j)) in
+                                                 let _loom_ord5_179814_2 = ("width",i !rw) in
+                                                 [(_loom_ord5_179814_0);(_loom_ord5_179814_1);(_loom_ord5_179814_2)]);(* end probe only *)()
     done;
     let digits = Option.map (fun bits -> bits,
       Array.init !rw (fun j -> remainder.(j) <> 0)) quotient in
@@ -2957,12 +2995,18 @@ module B8 = struct
 
   let compare_bits ~a ~b read =
     if ((* guard Int b8-order-width *)a (* compare *)<>(* with *) b(* end guard *)) then
-      (if ((* guard Int b8-width-order *)a (* compare *)<(* with *) b(* end guard *)) then 0 else 2),["method",str "width";"widths",Json.Arr [i a;i b]]
+      (let _loom_ord5_180173_0 = ((if ((* guard Int b8-width-order *)a (* compare *)<(* with *) b(* end guard *)) then 0 else 2)) in
+       let _loom_ord5_180173_1 = (["method",str "width";"widths",Json.Arr (let _loom_ord5_180308_0 = (i a) in
+                                                             let _loom_ord5_180308_1 = (i b) in
+                                                             [(_loom_ord5_180308_0);(_loom_ord5_180308_1)])]) in
+       (_loom_ord5_180173_0),(_loom_ord5_180173_1))
     else let rec visit j =
       if ((* guard Int b8-order-end *)j (* compare *)<(* with *) 0(* end guard *)) then 1,Json.Null
       else let left = read 1 j "compare" in let right = read 2 j "compare" in
         if ((* guard Int b8-order-digits *)left (* compare *)=(* with *) right(* end guard *)) then visit (j-1)
-        else (if ((* guard Int b8-digit-order *)left (* compare *)<(* with *) right(* end guard *)) then 0 else 2),i j in
+        else (let _loom_ord5_180649_0 = ((if ((* guard Int b8-digit-order *)left (* compare *)<(* with *) right(* end guard *)) then 0 else 2)) in
+              let _loom_ord5_180649_1 = (i j) in
+              (_loom_ord5_180649_0),(_loom_ord5_180649_1)) in
       let order,difference = visit (a-1) in order,["method",str "digits";"first_difference",difference]
 end
 
@@ -3001,8 +3045,11 @@ module Difference = struct
       let digit = cell land 1 in
       keep index digit;
       if ((* guard Int b13-digit-set *)digit (* compare *)=(* with *) 1(* end guard *)) then highest := index;
-      (* probe only *)step "b13-difference-cell" ["index",i index;"digit",i digit;"borrow",i !borrow;
-        "highest",str (string_of_int !highest)];(* end probe only *)()
+      (* probe only *)step "b13-difference-cell" (let _loom_ord5_182910_0 = ("index",i index) in
+                                                  let _loom_ord5_182910_1 = ("digit",i digit) in
+                                                  let _loom_ord5_182910_2 = ("borrow",i !borrow) in
+                                                  [(_loom_ord5_182910_0);(_loom_ord5_182910_1);(_loom_ord5_182910_2);
+        "highest",str (string_of_int !highest)]);(* end probe only *)()
     done;
     if ((* guard Int b13-final-borrow *)!borrow (* compare *)=(* with *) 1(* end guard *)) then 1, true
     else if ((* guard Int b13-no-digit *)!highest (* compare *)<(* with *) 0(* end guard *)) then 1, true
@@ -3163,9 +3210,13 @@ exception Rejected_check of string * check_tag * reference list
 
 
 let paid_json p =
-  obj [ "activation", i p.p_activation; "commit_ordinal", i p.p_ordinal;
+  obj (let _loom_ord5_191290_0 = ("activation", i p.p_activation) in
+       let _loom_ord5_191290_1 = ("commit_ordinal", i p.p_ordinal) in
+       let _loom_ord5_191290_2 = ("site", str (site_id p.p_definition p.p_occurrence)) in
+       let _loom_ord5_191290_3 = ("visit", i p.p_visit) in
+       [ (_loom_ord5_191290_0); (_loom_ord5_191290_1);
         "definition", str p.p_definition; "occurrence", str p.p_occurrence;
-        "site", str (site_id p.p_definition p.p_occurrence); "visit", i p.p_visit ]
+        (_loom_ord5_191290_2); (_loom_ord5_191290_3) ])
 
 let paid_of o =
   match o.witness with
@@ -3212,7 +3263,9 @@ let starting_pool s =
         List.iter root slots;
         let slots = List.map (fun x -> Pool x) slots in
         Values.add values (* probe only *)~phase (* end probe only *)(Pool r)
-          { header = Tuple_node (List.length slots); slots; contribution = Some 1; empty = slots = []; payload = None };
+          (let _loom_ord5_194198_0 = (Tuple_node (List.length slots)) in
+           let _loom_ord5_194198_1 = (slots = []) in
+           { header = (_loom_ord5_194198_0); slots; contribution = Some 1; empty = (_loom_ord5_194198_1); payload = None });
         Index.admit index (Tuple_header, slots) (Pool r)
       | Case_entry (_, _, alternative, payload, Resolved choice) ->
         root payload;
@@ -3228,13 +3281,17 @@ let starting_pool s =
         let stored =
           { header = Case_node tag; slots = [Pool payload]; contribution = (if none then Some 1 else None);
             empty = false; payload = None } in
-(* probe only *)        (if Probe_switch.enabled && tag.token = next_tag then
+(* probe only *)        (if Probe_switch.enabled && (let _loom_ord5_195354_0 = (tag.token) in
+                                                     let _loom_ord5_195354_1 = (next_tag) in
+                                                     (_loom_ord5_195354_0) = (_loom_ord5_195354_1)) then
            match !step_hook with Some sink -> sink.tag_inserted <- true | None -> ());
 (* end probe only *)        Values.add values (* probe only *)~phase (* end probe only *)(Pool r) stored;
         Index.admit index (Case_header tag.token, [Pool payload]) (Pool r)
       | Case_entry _ -> failwith "Program: an unresolved case passed admission"
   in
-  List.iter (fun handle -> root (((match lookup_key "installation-admission" handle s.admissions with Some found -> found | None -> raise Not_found)))) s.offered;
+  List.iter (fun handle -> root (((match (let _loom_ord5_195774_0 = (handle) in
+                                          let _loom_ord5_195774_1 = (s.admissions) in
+                                          lookup_key "installation-admission" (_loom_ord5_195774_0) (_loom_ord5_195774_1)) with Some found -> found | None -> raise Not_found)))) s.offered;
   List.iter (fun d -> List.iter (function _, Literal r -> root r | _ -> ()) d.sites) s.definitions;
   let constants =
     if not s.admission_mode then None
@@ -3252,8 +3309,10 @@ let starting_pool s =
           { header = Tuple_node 0; slots = []; contribution = Some 1; empty = true; payload = None }
       in
       let c_none =
-        constant (Case_header s.none_tag.token, [c_empty]) Builtin_none
-          { header = Case_node s.none_tag; slots = [c_empty]; contribution = Some 1; empty = false; payload = None }
+        (let _loom_ord5_196569_0 = ((Case_header s.none_tag.token, [c_empty])) in
+         let _loom_ord5_196569_1 = ({ header = Case_node s.none_tag; slots = [c_empty]; contribution = Some 1; empty = false; payload = None }) in
+         constant (_loom_ord5_196569_0) Builtin_none
+          (_loom_ord5_196569_1))
       in
       Some { c_empty; c_none }
     end
@@ -3322,11 +3381,16 @@ let starting_b8 s reserved =
   (values,index,Some {c_empty;c_none}),p
 
 let check_fields (tag, test, positions) =
-  ["charging_rule", str "T1"; "check", check_json tag;
-   "on", Json.Arr (List.map (fun n -> i (n + 1)) positions); "test", str test.name]
+  (let _loom_ord5_200422_0 = ("check", check_json tag) in
+   let _loom_ord5_200422_1 = ("on", Json.Arr (List.map (fun n -> i (n + 1)) positions)) in
+   let _loom_ord5_200422_2 = ("test", str test.name) in
+   ["charging_rule", str "T1"; (_loom_ord5_200422_0);
+   (_loom_ord5_200422_1); (_loom_ord5_200422_2)])
 
 let run s guard_calls call_plans observer out =
-  let grant = List.assoc "W" s.grant, List.assoc "C" s.grant in(* probe only *)
+  let grant = (let _loom_ord5_200622_0 = (List.assoc "W" s.grant) in
+               let _loom_ord5_200622_1 = (List.assoc "C" s.grant) in
+               (_loom_ord5_200622_0), (_loom_ord5_200622_1)) in(* probe only *)
   pre_read "account-grant" ["W", Json.Num (fst grant); "C", Json.Num (snd grant)];(* end probe only *)
   let a : paid Core.account = Core.account grant in
   (* probe only *)pre_read "account-created" ["remaining",pair grant;"status",str "idle"];(* end probe only *)
@@ -3362,7 +3426,9 @@ let run s guard_calls call_plans observer out =
           | Plain _ -> None
           | Ruled rules ->
             let all_variables rule = List.for_all (function Var _ -> true | Con _ -> false) rule.patterns in
-            Some (d.name, if List.exists all_variables rules then "all-variable-head" else "coverage-unestablished"))
+            Some (let _loom_ord5_203030_0 = (d.name) in
+                  let _loom_ord5_203030_1 = (if List.exists all_variables rules then "all-variable-head" else "coverage-unestablished") in
+                  ((_loom_ord5_203030_0), (_loom_ord5_203030_1))))
           s.definitions
       in
       let effects =
@@ -3371,40 +3437,58 @@ let run s guard_calls call_plans observer out =
       let inserted_guards =
         List.concat_map (fun ((definition, site), (_, checks)) ->
           List.filter_map (fun ((tag, _, _) as check) -> match tag with
-            | Membership _ -> Some (obj (("call", site_json definition site) :: check_fields check))
+            | Membership _ -> Some (obj (let _loom_ord5_203512_0 = (("call", site_json definition site)) in
+                                         let _loom_ord5_203512_1 = (check_fields check) in
+                                         ((_loom_ord5_203512_0) :: (_loom_ord5_203512_1))))
             | Condition _ | Result_check -> None) checks) guard_calls in
       let checked_actions = List.map (fun (definition, (name, _)) -> obj [
         "definition", str definition; "check", str "result"; "map", str name;
         "timing", str "after-body-before-use"; "possible", Json.Arr [str "rejected"; str "exhausted"]
       ]) checked_definitions in
       let has_tests = List.exists (fun (_, (_, checks)) -> checks <> []) guard_calls in
-      let effects = effects @ (if has_tests then [str "guard-rejection"] else [])
-        @ (if checked_actions = [] then [] else [str "result-rejection"; str "result-check-exhaustion"]) in
-      ["meaning_manifest", obj (["head_coverage", obj (List.map (fun (d, c) -> d, str c) coverage);
-                                "possible_effects", Json.Arr effects] @
-        (if s.guard_mode then ["checked_actions", Json.Arr checked_actions;
-                               "inserted_guards", Json.Arr inserted_guards] else []))]
+      let effects = effects @ (let _loom_ord5_204051_0 = ((if has_tests then [str "guard-rejection"] else [])) in
+                               let _loom_ord5_204051_1 = ((if checked_actions = [] then [] else [str "result-rejection"; str "result-check-exhaustion"])) in
+                               (_loom_ord5_204051_0)
+        @ (_loom_ord5_204051_1)) in
+      ["meaning_manifest", obj (let _loom_ord5_204242_0 = (["head_coverage", obj (List.map (fun (d, c) -> d, str c) coverage);
+                                "possible_effects", Json.Arr effects]) in
+                                let _loom_ord5_204242_1 = ((if s.guard_mode then ["checked_actions", Json.Arr checked_actions;
+                               "inserted_guards", Json.Arr inserted_guards] else [])) in
+                                ((_loom_ord5_204242_0) @
+        (_loom_ord5_204242_1)))]
   in
   let start_context =
-    obj (s.context
-         @ [ "offered", Json.Arr (List.map str s.offered);
-             "selection", Json.Arr [str selected_definition; str selected_occurrence; Json.Num selected_visit] ]
-         @ (if List.mem "case" (rows s.profile)
+    obj (let _loom_ord5_204581_0 = (s.context) in
+         let _loom_ord5_204581_1 = ((let _loom_ord5_204603_0 = ([ "offered", Json.Arr (List.map str s.offered);
+             "selection", Json.Arr [str selected_definition; str selected_occurrence; Json.Num selected_visit] ]) in
+            let _loom_ord5_204603_1 = ((let _loom_ord5_204775_0 = ((if List.mem "case" (rows s.profile)
             then ["choices", obj (List.map (fun (choice, count) -> choice, Json.Num count) choices)]
-            else [])
-         @ (match b8_pool with None -> [] | Some _ ->
-             ["entry",str s.entry; "grant",obj (List.map (fun (n,v) -> n,Json.Num v) s.grant);
-              "canonical_zero", reference_json Canonical_zero;
-              "admitted_input", reference_json (reference_of (List.assoc (List.hd s.offered) s.admissions))])
-         @ (match s.reading with None -> [] | Some reading ->
+            else [])) in
+            let _loom_ord5_204775_1 = ((let _loom_ord5_204945_0 = ((match b8_pool with None -> [] | Some _ ->
+             (let _loom_ord5_205001_0 = ("canonical_zero", reference_json Canonical_zero) in
+              let _loom_ord5_205001_1 = ("admitted_input", reference_json (reference_of (List.assoc (List.hd s.offered) s.admissions))) in
+              ["entry",str s.entry; "grant",obj (List.map (fun (n,v) -> n,Json.Num v) s.grant);
+              (_loom_ord5_205001_0);
+              (_loom_ord5_205001_1)]))) in
+            let _loom_ord5_204945_1 = ((match s.reading with None -> [] | Some reading ->
              ["reading", str (reading_name reading); "entry", str s.entry;
               "grant", obj (List.map (fun (n, v) -> n, Json.Num v) s.grant);
               "admitted_input", reference_json (reference_of (List.assoc (List.hd s.offered) s.admissions))])
-         @ manifest)
+         @ manifest) in
+            (_loom_ord5_204945_0)
+         @ (_loom_ord5_204945_1))) in
+            (_loom_ord5_204775_0)
+         @ (_loom_ord5_204775_1))) in
+            (_loom_ord5_204603_0)
+         @ (_loom_ord5_204603_1))) in
+         ((_loom_ord5_204581_0)
+         @ (_loom_ord5_204581_1)))
   in
 (* probe only *)  pre_read "start-context" ["offered", strings s.offered; "selection", Json.Arr [str selected_definition; str selected_occurrence; Json.Num selected_visit]; "rule_mode", Json.Bool s.rule_mode];
 (* end probe only *)  let reading_field = match s.reading with None -> [] | Some reading -> ["reading", str (reading_name reading)] in
-  let common = ["batch", str s.batch; "observer", str observer; "start", str s.id] @ reading_field in
+  let common = (let _loom_ord5_205966_0 = ("batch", str s.batch) in
+                let _loom_ord5_205966_1 = ("start", str s.id) in
+                [(_loom_ord5_205966_0); "observer", str observer; (_loom_ord5_205966_1)]) @ reading_field in
 
   (* A structural line: evidence of a step that has no event and no price. *)
   let structure_line transition members =
@@ -3418,7 +3502,9 @@ let run s guard_calls call_plans observer out =
   let guard_state test state members =
     let entry = match test.committed_test with
       | None -> []
-      | Some (fresh, paid) -> ["test_activation", i fresh; "test_call_commit", paid_json paid] in
+      | Some (fresh, paid) -> (let _loom_ord5_206730_0 = ("test_activation", i fresh) in
+                               let _loom_ord5_206730_1 = ("test_call_commit", paid_json paid) in
+                               [(_loom_ord5_206730_0); (_loom_ord5_206730_1)]) in
     let fields = ledger () @ test.state_fields @ entry @ members in
     structure_line "guard-test" (("state", str state) :: fields);
     (* B15 probe *) if Probe_switch.enabled then step "b15-state"
@@ -3447,9 +3533,11 @@ let run s guard_calls call_plans observer out =
   let host_stop definition occurrence visit after_commit cause =
       let site = site_id definition occurrence in
       let after,stage = if after_commit then "commit","after_commit" else "hold","after_full_hold" in
-      obj ["after",str after;"scheduled_stage",str stage;"cause",str cause;"phase",str "HostStop";
-           "site",str site;"definition",str definition;"occurrence",str occurrence;"visit",i visit;
-           "committed_prefix",i !commits;"committed_pair",pair (Core.committed a);"outstanding_at_stop",pair (Core.outstanding a)] in
+      obj (let _loom_ord5_208704_0 = ("visit",i visit) in
+           let _loom_ord5_208704_1 = ("committed_prefix",i !commits) in
+           ["after",str after;"scheduled_stage",str stage;"cause",str cause;"phase",str "HostStop";
+           "site",str site;"definition",str definition;"occurrence",str occurrence;(_loom_ord5_208704_0);
+           (_loom_ord5_208704_1);"committed_pair",pair (Core.committed a);"outstanding_at_stop",pair (Core.outstanding a)]) in
   (* The scheduled stop before a quote (FUELED-RUN.md, "Private evidence"): the
      visit is reached, and the attempted event has no quote, hold, stage or
      debit. Its record keeps the committed prefix and the enclosing frames. *)
@@ -3461,15 +3549,21 @@ let run s guard_calls call_plans observer out =
            ((* guard Natural b13-timer-visit *)v (* compare *)=(* with *) Nat.of_int visit(* end guard *)) ->
       let site = site_id definition occurrence in
       let balance = pair (Core.available a) and committed = pair (Core.committed a) in
-      let stop = obj [ "after", str "before-quote"; "cause", str cause; "committed_pair", committed;
-                       "committed_prefix", i !commits; "definition", str definition; "occurrence", str occurrence;
+      let stop = obj (let _loom_ord5_209934_0 = ("committed_prefix", i !commits) in
+                      let _loom_ord5_209934_1 = ("visit", i visit) in
+                      [ "after", str "before-quote"; "cause", str cause; "committed_pair", committed;
+                       (_loom_ord5_209934_0); "definition", str definition; "occurrence", str occurrence;
                        "outstanding_at_stop", pair (Core.outstanding a); "phase", str "HostStop"; "site", str site;
-                       "visit", i visit ] in
+                       (_loom_ord5_209934_1) ]) in
       Core.stop (Core.view a site []);
-      emit out (obj (common @ [
-        "activation", (match activation with Some n -> i n | None -> Json.Null); "attempted_debit", Json.Null;
-        "balances_before", balance; "committed_pair", committed; "committed_prefix_after", i !commits;
-        "committed_prefix_before", i !commits; "debit_attempted", Json.Bool false; "deficits", Json.Null;
+      emit out (obj (common @ (let _loom_ord5_210359_0 = ("activation", (match activation with Some n -> i n | None -> Json.Null)) in
+                               let _loom_ord5_210359_1 = ("committed_prefix_after", i !commits) in
+                               let _loom_ord5_210359_2 = ("committed_prefix_before", i !commits) in
+                               let _loom_ord5_210359_3 = ("visit", i visit) in
+                               [
+        (_loom_ord5_210359_0); "attempted_debit", Json.Null;
+        "balances_before", balance; "committed_pair", committed; (_loom_ord5_210359_1);
+        (_loom_ord5_210359_2); "debit_attempted", Json.Bool false; "deficits", Json.Null;
         "definition", str definition; "event", str kind; "event_debit", pair zero; "fragments", Json.Arr [];
         "held_account", Json.Arr []; "holds_consumed", Json.Arr []; "holds_reached", Json.Arr [];
         "holds_released", Json.Arr []; "initial", pair grant; "kind", str "private-event";
@@ -3478,7 +3572,7 @@ let run s guard_calls call_plans observer out =
         "pending_primitives", Json.Arr (List.rev !primitive_frames); "phase", str "HostStop";
         "request_prefix", Json.Arr []; "requested", Json.Null; "settled", pair (Core.settled a); "site", str site;
         "source", source; "start_context", start_context; "terminal", obj ["stop", stop];
-        "trail_prefix", Json.Arr []; "visit", i visit ]));
+        "trail_prefix", Json.Arr []; (_loom_ord5_210359_3) ])));
       raise (Boundary (cause, stop))
     | _ -> ()
   in
@@ -3487,7 +3581,9 @@ let run s guard_calls call_plans observer out =
     let site = site_id definition occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
     Hashtbl.replace visits site visit;(* probe only *)
-    if !intake_open then pre_read "visit-write" ["site",str site;"previous",i (visit-1);"visit",i visit];(* end probe only *)
+    if !intake_open then pre_read "visit-write" (let _loom_ord5_211986_0 = ("previous",i (visit-1)) in
+                                                 let _loom_ord5_211986_1 = ("visit",i visit) in
+                                                 ["site",str site;(_loom_ord5_211986_0);(_loom_ord5_211986_1)]);(* end probe only *)
     before_quote ~definition ~occurrence ~kind ~visit ~activation ~source ~pending_arguments;
     let (bw, bc) as before = Core.available a in
     let qw, qc = q in
@@ -3495,18 +3591,32 @@ let run s guard_calls call_plans observer out =
     let record ?(released=[]) paid ~phase ~fragments ~terminal =
       let held = if paid then [pair q] else [] in
       let cw, cc = Core.committed a in
-      obj (common @ [
-        "activation", (match activation with Some n -> i n | None -> Json.Null);
-        "attempted_debit", (if paid then pair q else Json.Null);
+      obj (common @ (let _loom_ord5_212439_0 = ((let _loom_ord5_212439_0 = ("activation", (match activation with Some n -> i n | None -> Json.Null)) in
+                     let _loom_ord5_212439_1 = ("attempted_debit", (if paid then pair q else Json.Null)) in
+                     let _loom_ord5_212439_2 = ("committed_pair", pair (if paid then (let _loom_ord5_212672_0 = (Nat.add cw qw) in
+                                              let _loom_ord5_212672_1 = (Nat.add cc qc) in
+                                              ((_loom_ord5_212672_0), (_loom_ord5_212672_1))) else (cw, cc))) in
+                     let _loom_ord5_212439_3 = ("committed_prefix_after", i (if paid then prefix_before + 1 else prefix_before)) in
+                     let _loom_ord5_212439_4 = ("committed_prefix_before", i prefix_before) in
+                     let _loom_ord5_212439_5 = ("deficits", pair (if paid then zero else (let _loom_ord5_212952_0 = (Nat.sub_trunc qw bw) in
+                                                  let _loom_ord5_212952_1 = (Nat.sub_trunc qc bc) in
+                                                  ((_loom_ord5_212952_0), (_loom_ord5_212952_1))))) in
+                     let _loom_ord5_212439_6 = ("event_debit", pair (if paid then q else zero)) in
+                     let _loom_ord5_212439_7 = ("latest_debit", pair (if paid then q else Core.last a)) in
+                     let _loom_ord5_212439_8 = ("settled", pair (Core.available a)) in
+                     let _loom_ord5_212439_9 = ("visit", i visit) in
+                     [
+        (_loom_ord5_212439_0);
+        (_loom_ord5_212439_1);
         "balances_before", pair before;
-        "committed_pair", pair (if paid then (Nat.add cw qw, Nat.add cc qc) else (cw, cc));
-        "committed_prefix_after", i (if paid then prefix_before + 1 else prefix_before);
-        "committed_prefix_before", i prefix_before;
+        (_loom_ord5_212439_2);
+        (_loom_ord5_212439_3);
+        (_loom_ord5_212439_4);
         "debit_attempted", Json.Bool paid;
-        "deficits", pair (if paid then zero else (Nat.sub_trunc qw bw, Nat.sub_trunc qc bc));
+        (_loom_ord5_212439_5);
         "definition", str definition;
         "event", str kind;
-        "event_debit", pair (if paid then q else zero);
+        (_loom_ord5_212439_6);
         "fragments", Json.Arr fragments;
         "held_account", Json.Arr [];
         "holds_consumed", Json.Arr held;
@@ -3514,24 +3624,30 @@ let run s guard_calls call_plans observer out =
         "holds_released", Json.Arr released;
         "initial", pair grant;
         "kind", str "private-event";
-        "latest_debit", pair (if paid then q else Core.last a);
+        (_loom_ord5_212439_7);
         "occurrence", str occurrence;
         "outstanding", pair zero;
         "pending_arguments", Json.Arr pending_arguments;
         "phase", str phase;
         "request_prefix", Json.Arr [];
         "requested", pair q;
-        "settled", pair (Core.available a);
+        (_loom_ord5_212439_8);
         "site", str site;
         "source", source;
         "start_context", start_context;
         "terminal", terminal;
         "trail_prefix", Json.Arr [];
-        "visit", i visit ]
-        @ (match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])
-        @ (match !loop_frames with [] -> [] | stack -> ["pending_loops",Json.Arr (List.rev stack)])
-        @ (if pending_construction = [] then []
-           else ["pending_construction", Json.Arr pending_construction]))
+        (_loom_ord5_212439_9) ])) in
+                     let _loom_ord5_212439_1 = ((let _loom_ord5_213932_0 = ((match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])) in
+           let _loom_ord5_213932_1 = ((let _loom_ord5_214042_0 = ((match !loop_frames with [] -> [] | stack -> ["pending_loops",Json.Arr (List.rev stack)])) in
+           let _loom_ord5_214042_1 = ((if pending_construction = [] then []
+           else ["pending_construction", Json.Arr pending_construction])) in
+           (_loom_ord5_214042_0)
+        @ (_loom_ord5_214042_1))) in
+           (_loom_ord5_213932_0)
+        @ (_loom_ord5_213932_1))) in
+                     (_loom_ord5_212439_0)
+        @ (_loom_ord5_212439_1)))
     in
     let prepare_check work_ok =
       (* probe only *)intake_open := false;(* end probe only *)
@@ -3628,8 +3744,11 @@ let run s guard_calls call_plans observer out =
   in
 
   let contribution_read position reference width =
-    obj [ "access", str "argument-contribution"; "contribution", i width;
-          "phase", str "OperandObtained"; "position", i position; "reference", reference_json reference ]
+    obj (let _loom_ord5_219174_0 = ("contribution", i width) in
+         let _loom_ord5_219174_1 = ("position", i position) in
+         let _loom_ord5_219174_2 = ("reference", reference_json reference) in
+         [ "access", str "argument-contribution"; (_loom_ord5_219174_0);
+          "phase", str "OperandObtained"; (_loom_ord5_219174_1); (_loom_ord5_219174_2) ])
   in
   let assign p =
     match p.ticket with
@@ -3639,11 +3758,18 @@ let run s guard_calls call_plans observer out =
     | _ -> failwith "Program: invalid or reused argument witness at call Quote"
   in
   let completed_argument position o =
-    obj ["paid_event", paid_json (paid_of o); "position", i position; "reference", reference_json o.reference]
+    obj (let _loom_ord5_219684_0 = ("paid_event", paid_json (paid_of o)) in
+         let _loom_ord5_219684_1 = ("position", i position) in
+         let _loom_ord5_219684_2 = ("reference", reference_json o.reference) in
+         [(_loom_ord5_219684_0); (_loom_ord5_219684_1); (_loom_ord5_219684_2)])
   in
   let completed_operand definition position (child, o) =
-    obj [ "paid_event", paid_json (paid_of o); "position", i position;
-          "reference", reference_json o.reference; "site", site_json definition child ]
+    obj (let _loom_ord5_219857_0 = ("paid_event", paid_json (paid_of o)) in
+         let _loom_ord5_219857_1 = ("position", i position) in
+         let _loom_ord5_219857_2 = ("reference", reference_json o.reference) in
+         let _loom_ord5_219857_3 = ("site", site_json definition child) in
+         [ (_loom_ord5_219857_0); (_loom_ord5_219857_1);
+          (_loom_ord5_219857_2); (_loom_ord5_219857_3) ])
   in
 
   (* The analyses whose subject is running, innermost first: the identity each
@@ -3663,14 +3789,18 @@ let run s guard_calls call_plans observer out =
     k { reference; witness = Paid paid }
   in
   let run_primitive env occurrence op left right source =
-    let p = Option.get b8_pool and constants = Option.get constants in
+    (let _loom_ord5_220962_0 = (Option.get b8_pool) in
+     let _loom_ord5_220962_1 = (Option.get constants) in
+     let p = (_loom_ord5_220962_0) and constants = (_loom_ord5_220962_1) in
     let kind = primitive_name op and definition = env.d.name in
     let site = site_id definition occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
     Hashtbl.replace visits site visit;
     (* probe only *)Core.on_probe (fun phase position identity access address ->
-      step "b8-backing" ["phase",str phase;"site",str site;"visit",i visit;"position",i position;
-                         "identity",str identity;"access",str access;"index",str (string_of_int address)]);(* end probe only *)
+      step "b8-backing" (let _loom_ord5_221363_0 = ("visit",i visit) in
+                         let _loom_ord5_221363_1 = ("position",i position) in
+                         ["phase",str phase;"site",str site;(_loom_ord5_221363_0);(_loom_ord5_221363_1);
+                         "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
     let left_tag = header_of (* probe only *)"Quote" (* end probe only *)left in
     let right_tag = header_of (* probe only *)"Quote" (* end probe only *)right in
     let header position reference h =
@@ -3680,8 +3810,11 @@ let run s guard_calls call_plans observer out =
         | Natural_node -> true,["kind",str "natural";"width",i amount]
         | Tuple_node _ -> false,["kind",str "tuple"]
         | Case_node _ -> false,["kind",str "case";"builtin_none",Json.Bool true] in
-      let evidence = obj (["position",i position;"reference",reference_json reference;
-                           "phase",str "Quote";"access",str "operand-header";"contribution",i amount] @ fields) in
+      let evidence = obj ((let _loom_ord5_222238_0 = ("position",i position) in
+                           let _loom_ord5_222238_1 = ("reference",reference_json reference) in
+                           let _loom_ord5_222238_2 = ("contribution",i amount) in
+                           [(_loom_ord5_222238_0);(_loom_ord5_222238_1);
+                           "phase",str "Quote";"access",str "operand-header";(_loom_ord5_222238_2)]) @ fields) in
       (* probe only *)step "b8-quote-operand" ["site",str site;"visit",i visit;"metadata",evidence];(* end probe only *)
       natural,amount,evidence in
     let lx,x,hx = header 1 left left_tag in
@@ -3690,8 +3823,11 @@ let run s guard_calls call_plans observer out =
     let plan = B8.price op right x y natural_domain in
     let body reference (* probe only *)position (* end probe only *)=
       let value = Hashtbl.find p.bodies reference in
-      (* probe only *)step "b8-backing-reference" ["phase",str "Quote";"site",str site;"visit",i visit;
-        "position",i position;"reference",reference_json reference];(* end probe only *)
+      (* probe only *)step "b8-backing-reference" (let _loom_ord5_222923_0 = ("visit",i visit) in
+                                                   let _loom_ord5_222923_1 = ("position",i position) in
+                                                   let _loom_ord5_222923_2 = ("reference",reference_json reference) in
+                                                   ["phase",str "Quote";"site",str site;(_loom_ord5_222923_0);
+        (_loom_ord5_222923_1);(_loom_ord5_222923_2)]);(* end probe only *)
       value in
     let operands = if natural_domain then
       let first = body left (* probe only *)1(* end probe only *) in
@@ -3712,19 +3848,23 @@ let run s guard_calls call_plans observer out =
     let record phase primitive dw dc paid terminal =
       let debit = match paid with Some q -> q | None -> zero in
       let consumed = match paid with Some q -> [pair q] | None -> [] in
-      let row = obj (common @ [
-        "start_context",start_context;"kind",str "private-event";"activation",i env.activation;
-        "definition",str definition;"occurrence",str occurrence;"site",str site;"event",str kind;"visit",i visit;
+      let row = obj (common @ (let _loom_ord5_224388_0 = ("activation",i env.activation) in
+                               let _loom_ord5_224388_1 = ("visit",i visit) in
+                               let _loom_ord5_224388_2 = ("committed_prefix_before",i prefix) in
+                               let _loom_ord5_224388_3 = ("committed_prefix_after",i !commits) in
+                               [
+        "start_context",start_context;"kind",str "private-event";(_loom_ord5_224388_0);
+        "definition",str definition;"occurrence",str occurrence;"site",str site;"event",str kind;(_loom_ord5_224388_1);
         "source",source;"phase",str phase;"requested",request ();
         "deficits",Json.Arr [Json.Num dw;nullable dc];"balances_before",pair before;"initial",pair grant;
         "settled",pair (Core.settled a);"committed_pair",pair (Core.committed a);
-        "committed_prefix_before",i prefix;"committed_prefix_after",i !commits;
+        (_loom_ord5_224388_2);(_loom_ord5_224388_3);
         "latest_debit",pair (Core.last a);"outstanding",pair (Core.outstanding a);
         "debit_attempted",Json.Bool (Option.is_some paid);"attempted_debit",(match paid with None -> Json.Null | Some q -> pair q);
         "event_debit",pair debit;"fragments",Json.Arr (List.rev !fragments);
         "holds_reached",Json.Arr (List.rev !holds);"holds_released",Json.Arr (List.rev !releases);
         "holds_consumed",Json.Arr consumed;"held_account",Json.Arr [];"request_prefix",Json.Arr [];"trail_prefix",Json.Arr [];
-        "pending_arguments",Json.Arr env.pending_arguments;"terminal",obj terminal;"primitive",primitive]
+        "pending_arguments",Json.Arr env.pending_arguments;"terminal",obj terminal;"primitive",primitive])
         @ pending @ (match env.pending_construction with [] -> [] | fields -> ["pending_construction",Json.Arr fields])) in
       emit out row in
     let unreached = obj ["route",str "unreached";"position_check",str "unreached";"result_source",str "unreached"] in
@@ -3740,7 +3880,9 @@ let run s guard_calls call_plans observer out =
      | None when not affordable ->
        let lo,hi = if ((* guard Int b8-unit-divisor-width *)y (* compare *)=(* with *) 1(* end guard *))
          then x+4,x+4 else 5,plan.bound in
-       let low = Nat.of_int lo and high = Nat.of_int hi in
+       (let _loom_ord5_226627_0 = (Nat.of_int lo) in
+        let _loom_ord5_226627_1 = (Nat.of_int hi) in
+        let low = (_loom_ord5_226627_0) and high = (_loom_ord5_226627_1) in
        let lower = deficit low and upper = deficit high in
        let classification = if ((* guard Natural b8-upper-zero *)upper (* compare *)=(* with *) Nat.zero(* end guard *)) then "sufficient"
          else if ((* guard Natural b8-lower-zero *)lower (* compare *)=(* with *) Nat.zero(* end guard *)) then "undetermined" else "short" in
@@ -3750,7 +3892,7 @@ let run s guard_calls call_plans observer out =
          "exact_construction",nullable !requested;"exact_deficit",nullable dc;
          "demand_enclosure",range low high;"deficit_image",range lower upper] in
        fragment "WorkCheck" ["affordable",Json.Bool false;"size_pass",str "unreached";"width_evidence",evidence];
-       Core.stop view; refuse "WorkCheck" "work" dc
+       Core.stop view; refuse "WorkCheck" "work" dc)
      | None -> fragment "WorkCheck" ["affordable",Json.Bool true]
      | Some count ->
        let c = Nat.of_int count in
@@ -3769,7 +3911,11 @@ let run s guard_calls call_plans observer out =
       let reference = if position=1 then left else right in
       (* probe only *)Core.phase phase;(* end probe only *)
       let bit = if Core.bit view hold position address then 1 else 0 in
-      let row = obj ["digit",i bit;"index",i address;"position",i position;"reference",reference_json reference;"sweep",str sweep] in
+      let row = obj (let _loom_ord5_228756_0 = ("digit",i bit) in
+                     let _loom_ord5_228756_1 = ("index",i address) in
+                     let _loom_ord5_228756_2 = ("position",i position) in
+                     let _loom_ord5_228756_3 = ("reference",reference_json reference) in
+                     [(_loom_ord5_228756_0);(_loom_ord5_228756_1);(_loom_ord5_228756_2);(_loom_ord5_228756_3);"sweep",str sweep]) in
       reads := row :: !reads;
       (* probe only *)step "b8-digit" ["site",str site;"visit",i visit;"phase",str phase;"read",row];(* end probe only *)
       bit in
@@ -3782,7 +3928,9 @@ let run s guard_calls call_plans observer out =
         let measured = B8.division ~quotient_width:None ~a:x ~b:y (digit "SizePass") in
         let cost = Nat.of_int (B8.construction measured) in
         requested := Some cost;
-        fragment "SizePass" ["widths",B8.widths measured;"digit_reads",take_reads ();"construction",Json.Num cost];
+        fragment "SizePass" (let _loom_ord5_229591_0 = ("widths",B8.widths measured) in
+                             let _loom_ord5_229591_1 = ("digit_reads",take_reads ()) in
+                             [(_loom_ord5_229591_0);(_loom_ord5_229591_1);"construction",Json.Num cost]);
         if ((* guard Natural b8-measured-short *)cost (* compare *)>(* with *) snd before(* end guard *)) then begin
           fragment "ConstructionCheck" ["affordable",Json.Bool false;"deficit",Json.Num (deficit cost)];
           let released = pair (Core.outstanding a) in
@@ -3808,27 +3956,41 @@ let run s guard_calls call_plans observer out =
     let formation key slots header content extras =
       let hit,result = Index.intern index (key,slots) ~fresh in
       if not hit then Values.add values (* probe only *)~phase:"Stage" (* end probe only *)result content;
-      result,["header",header;"slots",Json.Arr (List.map reference_json slots);"interned",Json.Bool hit;
-              "reference",reference_json result;"construction",Json.Num c] @ extras in
+      result,(let _loom_ord5_231324_0 = ("slots",Json.Arr (List.map reference_json slots)) in
+              let _loom_ord5_231324_1 = ("reference",reference_json result) in
+              ["header",header;(_loom_ord5_231324_0);"interned",Json.Bool hit;
+              (_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
     let tuple slots extras = formation Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
       {header=Tuple_node 2; slots; contribution=Some 1;empty=false;payload=None} extras in
     let result,publication,primitive_fields = match plan.route with
       | B8.Wrong_kind ->
-        let r = constants.c_none in r,["construction",i 0;"reference",reference_json r],
-          ["position_check",str "unreached";"result_source",result_source "admitted-none" r]
+        let r = constants.c_none in (let _loom_ord5_231820_0 = ((let _loom_ord5_231822_0 = ("construction",i 0) in
+                                       let _loom_ord5_231822_1 = ("reference",reference_json r) in
+                                       [(_loom_ord5_231822_0);(_loom_ord5_231822_1)])) in
+                                     let _loom_ord5_231820_1 = (["position_check",str "unreached";"result_source",result_source "admitted-none" r]) in
+                                     r,(_loom_ord5_231820_0),
+          (_loom_ord5_231820_1))
       | B8.Zero_divisor ->
         let origin src ref_ = obj ["reference",reference_json ref_;"source",str src] in
-        let r,fields = tuple [Canonical_zero;left] ["slot_origins",Json.Arr [
-          origin "descriptor-canonical-zero" Canonical_zero; origin "obtained-dividend" left]] in
+        let r,fields = tuple [Canonical_zero;left] ["slot_origins",Json.Arr (let _loom_ord5_232157_0 = (origin "descriptor-canonical-zero" Canonical_zero) in
+                                                             let _loom_ord5_232157_1 = (origin "obtained-dividend" left) in
+                                                             [
+          (_loom_ord5_232157_0); (_loom_ord5_232157_1)])] in
         r,fields,["result_source",result_source "formed-tuple" r]
       | B8.Order ->
         let ordinal,witness = B8.compare_bits ~a:x ~b:y (digit "Stage") in
-        let tag = s.tag_of (Option.get s.order_choice) (Nat.of_int ordinal) and empty = constants.c_empty in
+        let tag = (let _loom_ord5_232436_0 = ((Option.get s.order_choice)) in
+                   let _loom_ord5_232436_1 = ((Nat.of_int ordinal)) in
+                   s.tag_of (_loom_ord5_232436_0) (_loom_ord5_232436_1)) and empty = constants.c_empty in
         let slots = [empty] in
-        let r,fields = formation (Case_header tag.token) slots (header_json (Case_node tag))
+        let r,fields = (let _loom_ord5_232581_0 = ((header_json (Case_node tag))) in
+                        let _loom_ord5_232581_1 = ((let _loom_ord5_232745_0 = ("order_witness",obj (("digit_reads",take_reads ())::witness)) in
+           let _loom_ord5_232745_1 = ("payload_source",result_source "admitted-empty-tuple" empty) in
+           [(_loom_ord5_232745_0);
+           (_loom_ord5_232745_1)])) in
+                        formation (Case_header tag.token) slots (_loom_ord5_232581_0)
           {header=Case_node tag; slots; contribution=None;empty=false;payload=None}
-          ["order_witness",obj (("digit_reads",take_reads ())::witness);
-           "payload_source",result_source "admitted-empty-tuple" empty] in
+          (_loom_ord5_232581_1)) in
         r,fields,["result_source",result_source "order-case" r]
       | B8.Short | B8.Funded ->
         let pass = match plan.route with
@@ -3859,12 +4021,16 @@ let run s guard_calls call_plans observer out =
                 {header=Natural_node;slots=[];contribution=Some (Core.width value);empty=false;payload=Some value};
               false,r in
           let binary = String.init (Array.length bits) (fun k -> if bits.(Array.length bits-1-k) then '1' else '0') in
-          r,obj ["role",str role;"reference",reference_json r;"natural",Json.Num_ref key;
-                 "width",i (Core.width value);"binary_digits",str binary;"interned",Json.Bool hit;
-                 "alias_of_staged_child",Json.Bool duplicate] in
+          r,obj (let _loom_ord5_234908_0 = ("reference",reference_json r) in
+                 let _loom_ord5_234908_1 = ("width",i (Core.width value)) in
+                 ["role",str role;(_loom_ord5_234908_0);"natural",Json.Num_ref key;
+                 (_loom_ord5_234908_1);"binary_digits",str binary;"interned",Json.Bool hit;
+                 "alias_of_staged_child",Json.Bool duplicate]) in
         let qr,qs = stage_natural "quotient" qbits in let rr,rs = stage_natural "remainder" rbits in
-        let r,fields = tuple [qr;rr] ["widths",B8.widths pass;"natural_stages",Json.Arr [qs;rs];
-                                     "emission_digit_reads",take_reads ()] in
+        let r,fields = tuple [qr;rr] (let _loom_ord5_235284_0 = ("widths",B8.widths pass) in
+                                      let _loom_ord5_235284_1 = ("emission_digit_reads",take_reads ()) in
+                                      [(_loom_ord5_235284_0);"natural_stages",Json.Arr [qs;rs];
+                                     (_loom_ord5_235284_1)]) in
         r,fields,["result_source",result_source "formed-tuple" r] in
     let paid = {p_activation=env.activation;p_ordinal=prefix+1;p_definition=definition;p_occurrence=occurrence;
                 p_visit=visit; run_token;ticket=Uncommitted} in
@@ -3881,7 +4047,7 @@ let run s guard_calls call_plans observer out =
        record "Commit" primitive Nat.zero (Some Nat.zero) (Some q) ["commit",where;"stop",stop];
        raise (Boundary (cause,stop))
      | None -> record "Commit" primitive Nat.zero (Some Nat.zero) (Some q) ["commit",where]);
-    {reference=result;witness=Paid paid}
+    {reference=result;witness=Paid paid})
   in
   (* Truncated subtraction on the run's own account. The quote reads the two
      headers only. At a work refusal nothing is held and no digit is read. On
@@ -3897,8 +4063,10 @@ let run s guard_calls call_plans observer out =
     before_quote ~definition ~occurrence ~kind:"sub" ~visit ~activation:(Some env.activation) ~source
       ~pending_arguments:env.pending_arguments;
     (* probe only *)Core.on_probe (fun phase position identity access address ->
-      step "b13-backing" ["phase",str phase;"site",str site;"visit",i visit;"position",i position;
-                          "identity",str identity;"access",str access;"index",str (string_of_int address)]);(* end probe only *)
+      step "b13-backing" (let _loom_ord5_237520_0 = ("visit",i visit) in
+                          let _loom_ord5_237520_1 = ("position",i position) in
+                          ["phase",str phase;"site",str site;(_loom_ord5_237520_0);(_loom_ord5_237520_1);
+                          "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
     let header position reference =
       (match header_of (* probe only *)"Quote" (* end probe only *)reference with
        | Natural_node -> ()
@@ -3906,8 +4074,12 @@ let run s guard_calls call_plans observer out =
       match contribution_of (* probe only *)"Quote" (* end probe only *)reference with
       | None, _ -> failwith "Program: a natural without its validated width"
       | Some width, _ ->
-        width, obj ["access",str "operand-header";"contribution",i width;"kind",str "natural";"phase",str "Quote";
-                    "position",i position;"reference",reference_json reference;"width",i width] in
+        width, obj (let _loom_ord5_238178_0 = ("contribution",i width) in
+                    let _loom_ord5_238178_1 = ("position",i position) in
+                    let _loom_ord5_238178_2 = ("reference",reference_json reference) in
+                    let _loom_ord5_238178_3 = ("width",i width) in
+                    ["access",str "operand-header";(_loom_ord5_238178_0);"kind",str "natural";"phase",str "Quote";
+                    (_loom_ord5_238178_1);(_loom_ord5_238178_2);(_loom_ord5_238178_3)]) in
     let left_width, left_header = header 1 left in
     let right_width, right_header = header 2 right in
     let price = Difference.price left_width right_width in
@@ -3922,16 +4094,24 @@ let run s guard_calls call_plans observer out =
     let construction_short c = Nat.sub_trunc c available_construction in
     let work_short = Nat.sub_trunc work available_work in
     fragment "Quote"
-      ["natural_sub_price",obj ["R",i left_width;"T",Json.Num price.Difference.t;"left_width",i left_width;"m",i price.Difference.m;
-                                "p",Json.Num price.Difference.p;"right_width",i right_width;"work",Json.Num work];
+      ["natural_sub_price",obj (let _loom_ord5_239323_0 = ("R",i left_width) in
+                                let _loom_ord5_239323_1 = ("left_width",i left_width) in
+                                let _loom_ord5_239323_2 = ("m",i price.Difference.m) in
+                                let _loom_ord5_239323_3 = ("right_width",i right_width) in
+                                [(_loom_ord5_239323_0);"T",Json.Num price.Difference.t;(_loom_ord5_239323_1);(_loom_ord5_239323_2);
+                                "p",Json.Num price.Difference.p;(_loom_ord5_239323_3);"work",Json.Num work]);
        "operand_headers",Json.Arr [left_header;right_header];
        "requested",Json.Arr [Json.Num work;Json.Null]];
     let record phase ~requested ~deficits ~reached ~released ~paid ~primitive ~terminal =
       let consumed = match paid with None -> [] | Some q -> [pair q] in
-      emit out (obj (common @ [
-        "activation",i env.activation;"attempted_debit",(match paid with None -> Json.Null | Some q -> pair q);
+      emit out (obj (common @ (let _loom_ord5_239850_0 = ("activation",i env.activation) in
+                               let _loom_ord5_239850_1 = ("committed_prefix_after",i !commits) in
+                               let _loom_ord5_239850_2 = ("committed_prefix_before",i prefix) in
+                               let _loom_ord5_239850_3 = ("visit",i visit) in
+                               [
+        (_loom_ord5_239850_0);"attempted_debit",(match paid with None -> Json.Null | Some q -> pair q);
         "balances_before",pair before;"committed_pair",pair (Core.committed a);
-        "committed_prefix_after",i !commits;"committed_prefix_before",i prefix;
+        (_loom_ord5_239850_1);(_loom_ord5_239850_2);
         "debit_attempted",Json.Bool (Option.is_some paid);
         "deficits",Json.Arr [Json.Num (fst deficits);nullable (snd deficits)];
         "definition",str definition;"event",str "sub";
@@ -3942,7 +4122,7 @@ let run s guard_calls call_plans observer out =
         "pending_arguments",Json.Arr env.pending_arguments;"phase",str phase;"primitive",primitive;
         "request_prefix",Json.Arr [];"requested",Json.Arr [Json.Num work;nullable requested];
         "settled",pair (Core.settled a);"site",str site;"source",source;"start_context",start_context;
-        "terminal",obj terminal;"trail_prefix",Json.Arr [];"visit",i visit ]
+        "terminal",obj terminal;"trail_prefix",Json.Arr [];(_loom_ord5_239850_3) ])
         @ (match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])
         @ (match !loop_frames with [] -> [] | stack -> ["pending_loops",Json.Arr (List.rev stack)]))) in
     (* Called once the account is terminal: no hold is outstanding. *)
@@ -3957,17 +4137,23 @@ let run s guard_calls call_plans observer out =
       let interval low high = obj ["kind",str "interval";"lower",Json.Num low;"upper",Json.Num high] in
       let widths, low, high, image = match Difference.possible left_width right_width with
         | Difference.Range (low, high) ->
-          let low = Nat.of_int low and high = Nat.of_int high in
-          interval low high, low, high, interval (construction_short low) (construction_short high)
+          (let _loom_ord5_242280_0 = (Nat.of_int low) in
+           let _loom_ord5_242280_1 = (Nat.of_int high) in
+           let low = (_loom_ord5_242280_0) and high = (_loom_ord5_242280_1) in
+          interval low high, low, high, interval (construction_short low) (construction_short high))
         | Difference.Either (low, high) ->
-          let low = Nat.of_int low and high = Nat.of_int high in
+          (let _loom_ord5_242488_0 = (Nat.of_int low) in
+           let _loom_ord5_242488_1 = (Nat.of_int high) in
+           let low = (_loom_ord5_242488_0) and high = (_loom_ord5_242488_1) in
           let members = function
             | first, second when Nat.equal first second -> [Json.Num first]
             | first, second -> [Json.Num first;Json.Num second] in
           let set pair = obj ["kind",str "set";"members",Json.Arr (members pair)] in
-          set (low,high), low, high, set (construction_short low,construction_short high) in
+          set (low,high), low, high, set (construction_short low,construction_short high)) in
       let least = construction_short low and most = construction_short high in
-      let exact_width = singleton low high and exact_deficit = singleton least most in
+      (let _loom_ord5_242982_0 = (singleton low high) in
+       let _loom_ord5_242982_1 = (singleton least most) in
+       let exact_width = (_loom_ord5_242982_0) and exact_deficit = (_loom_ord5_242982_1) in
       let classification =
         if ((* guard Natural b13-widths-sufficient *)most (* compare *)=(* with *) Nat.zero(* end guard *)) then "sufficient"
         else if ((* guard Natural b13-widths-open *)least (* compare *)=(* with *) Nat.zero(* end guard *)) then "undetermined"
@@ -3976,12 +4162,16 @@ let run s guard_calls call_plans observer out =
         "width_evidence",obj ["classification",str classification;"deficit_image",image;
           "exact_deficit",nullable exact_deficit;"exact_width",nullable exact_width;"minimum",Json.Num least;
           "possible_widths",widths;
-          "symbolic_deficit",obj ["C",Json.Num available_construction;"definition",str definition;
+          "symbolic_deficit",obj (let _loom_ord5_243722_0 = ("operands",Json.Arr (let _loom_ord5_243913_0 = (reference_json left) in
+                                 let _loom_ord5_243913_1 = (reference_json right) in
+                                 [(_loom_ord5_243913_0);(_loom_ord5_243913_1)])) in
+                                  let _loom_ord5_243722_1 = ("visit",i visit) in
+                                  ["C",Json.Num available_construction;"definition",str definition;
             "expression",str "max(0,bits(max(left-right,0))-C)";"occurrence",str occurrence;
-            "operands",Json.Arr [reference_json left;reference_json right];"price_row",str "sub";
-            "profile",str s.profile;"site",str site;"visit",i visit]]];
+            (_loom_ord5_243722_0);"price_row",str "sub";
+            "profile",str s.profile;"site",str site;(_loom_ord5_243722_1)])]];
       Core.stop view;
-      refuse "WorkCheck" "work" ~requested:exact_width ~deficits:(work_short,exact_deficit) ~reached:[] ~released:[]
+      refuse "WorkCheck" "work" ~requested:exact_width ~deficits:(work_short,exact_deficit) ~reached:[] ~released:[])
     end;
     fragment "WorkCheck" ["affordable",Json.Bool true];
     let hold = Core.hold_work view work in
@@ -3991,7 +4181,11 @@ let run s guard_calls call_plans observer out =
     let digit position index =
       let bit = if Core.bit view hold position index then 1 else 0 in
       let reference = if ((* guard Int b13-digit-operand *)position (* compare *)=(* with *) 1(* end guard *)) then left else right in
-      reads := obj ["digit",i bit;"index",i index;"position",i position;"reference",reference_json reference] :: !reads;
+      reads := obj (let _loom_ord5_244704_0 = ("digit",i bit) in
+                    let _loom_ord5_244704_1 = ("index",i index) in
+                    let _loom_ord5_244704_2 = ("position",i position) in
+                    let _loom_ord5_244704_3 = ("reference",reference_json reference) in
+                    [(_loom_ord5_244704_0);(_loom_ord5_244704_1);(_loom_ord5_244704_2);(_loom_ord5_244704_3)]) :: !reads;
       bit in
     (* probe only *)Core.phase "SizePass";(* end probe only *)
     let width, _ = Difference.scan left_width right_width digit (fun _ _ -> ()) in
@@ -4032,12 +4226,20 @@ let run s guard_calls call_plans observer out =
         Values.add values (* probe only *)~phase:"Stage" (* end probe only *)reference
           { header = Natural_node; slots = []; contribution = Some width; empty = false; payload = Some value };
         reference in
-    let access position reference = obj ["access",str "natural-payload";"phase",str "Stage";"position",i position;
-                                        "reference",reference_json reference] in
-    let publication = ["accesses",Json.Arr [access 1 left;access 2 right];
-      "binary_digits",str (String.init width (fun k -> if cells.(width - 1 - k) then '1' else '0'));
-      "interned",Json.Bool (Option.is_some found);"natural",Json.Num_ref key;"reference",reference_json reference;
-      "width",i width] in
+    let access position reference = obj (let _loom_ord5_247375_0 = ("position",i position) in
+                                         let _loom_ord5_247375_1 = ("reference",reference_json reference) in
+                                         ["access",str "natural-payload";"phase",str "Stage";(_loom_ord5_247375_0);
+                                        (_loom_ord5_247375_1)]) in
+    let publication = (let _loom_ord5_247553_0 = ("accesses",Json.Arr (let _loom_ord5_247574_0 = (access 1 left) in
+                                            let _loom_ord5_247574_1 = (access 2 right) in
+                                            [(_loom_ord5_247574_0);(_loom_ord5_247574_1)])) in
+                       let _loom_ord5_247553_1 = ("binary_digits",str (String.init width (fun k -> if cells.(width - 1 - k) then '1' else '0'))) in
+                       let _loom_ord5_247553_2 = ("reference",reference_json reference) in
+                       let _loom_ord5_247553_3 = ("width",i width) in
+                       [(_loom_ord5_247553_0);
+      (_loom_ord5_247553_1);
+      "interned",Json.Bool (Option.is_some found);"natural",Json.Num_ref key;(_loom_ord5_247553_2);
+      (_loom_ord5_247553_3)]) in
     fragment "Stage" publication;
     let paid = { p_activation = env.activation; p_ordinal = prefix + 1; p_definition = definition;
                  p_occurrence = occurrence; p_visit = visit; run_token; ticket = Uncommitted } in
@@ -4116,9 +4318,17 @@ let run s guard_calls call_plans observer out =
       | None when all_refuse -> ["available", pair balance; "selected_debit", pair zero]
       | None -> [] in
     Core.stop (Core.view a site []);
-    emit out (obj (common @ [
-      "activation", i env.activation; "available", pair balance; "bound", bound;
-      "committed_pair", pair (Core.committed a);
+    emit out (obj (common @ (let _loom_ord5_252962_0 = ("activation", i env.activation) in
+                             let _loom_ord5_252962_1 = ("committed_pair", pair (Core.committed a)) in
+                             let _loom_ord5_252962_2 = ("earlier_prefix", Json.Arr (List.map paid_json (Core.records a))) in
+                             let _loom_ord5_252962_3 = ("earlier_selection", (match !sample with
+        | Some (debit, available) -> Json.Arr [pair debit; pair available] | None -> Json.Null)) in
+                             let _loom_ord5_252962_4 = ("latest_debit", pair (Core.last a)) in
+                             let _loom_ord5_252962_5 = ("outstanding", pair (Core.outstanding a)) in
+                             let _loom_ord5_252962_6 = ("visit", i visit) in
+                             [
+      (_loom_ord5_252962_0); "available", pair balance; "bound", bound;
+      (_loom_ord5_252962_1);
       "conditional", obj ([
         "construction_deficit_minimum", Json.Num (Nat.sub_trunc construction_minimum construction);
         "construction_short_under_every_completion", Json.Bool construction_is_short;
@@ -4132,21 +4342,23 @@ let run s guard_calls call_plans observer out =
         "work_deficit_minimum", Json.Num (Nat.sub_trunc Nat.one work) ] @ refusal @ continuation);
       "conditional_purchase", obj (purchase @ exact);
       "definition", str definition;
-      "earlier_prefix", Json.Arr (List.map paid_json (Core.records a));
-      "earlier_selection", (match !sample with
-        | Some (debit, available) -> Json.Arr [pair debit; pair available] | None -> Json.Null);
+      (_loom_ord5_252962_2);
+      (_loom_ord5_252962_3);
       "event", str "turn"; "held_account", Json.Arr []; "index", Json.Num index; "kind", str "unpriced-boundary";
-      "latest_debit", pair (Core.last a); "occurrence", str turn_occurrence; "outstanding", pair (Core.outstanding a);
-      "seed", seed; "site", str site; "start_context", start_context; "visit", i visit ]));
+      (_loom_ord5_252962_4); "occurrence", str turn_occurrence; (_loom_ord5_252962_5);
+      "seed", seed; "site", str site; "start_context", start_context; (_loom_ord5_252962_6) ])));
     raise (Unpriced_turn reader)
   in
   let rec eval env occurrence (k : obtained -> unit) : unit =
     match site_node env.d occurrence with
     | Primitive (op, (first,second)) ->
       let obtain position child completed consume =
-        let frame = obj ["activation",i env.activation;"definition",str env.d.name;"occurrence",str occurrence;
-          "site",str (site_id env.d.name occurrence);"event",str (primitive_name op);
-          "position",i position;"child",str child;"completed",Json.Arr completed] in
+        let frame = obj (let _loom_ord5_254862_0 = ("activation",i env.activation) in
+                         let _loom_ord5_254862_1 = ("site",str (site_id env.d.name occurrence)) in
+                         let _loom_ord5_254862_2 = ("position",i position) in
+                         [(_loom_ord5_254862_0);"definition",str env.d.name;"occurrence",str occurrence;
+          (_loom_ord5_254862_1);"event",str (primitive_name op);
+          (_loom_ord5_254862_2);"child",str child;"completed",Json.Arr completed]) in
         let previous = !primitive_frames in
         primitive_frames := frame :: previous;
         eval env child (fun value -> primitive_frames := previous; consume value) in
@@ -4158,9 +4370,12 @@ let run s guard_calls call_plans observer out =
           k (run_primitive env occurrence op left.reference right.reference source)))
     | Subtract (first, second) ->
       let obtain position child completed consume =
-        let frame = obj ["activation",i env.activation;"definition",str env.d.name;"occurrence",str occurrence;
-          "site",str (site_id env.d.name occurrence);"event",str "sub";
-          "position",i position;"child",str child;"completed",Json.Arr completed] in
+        let frame = obj (let _loom_ord5_255812_0 = ("activation",i env.activation) in
+                         let _loom_ord5_255812_1 = ("site",str (site_id env.d.name occurrence)) in
+                         let _loom_ord5_255812_2 = ("position",i position) in
+                         [(_loom_ord5_255812_0);"definition",str env.d.name;"occurrence",str occurrence;
+          (_loom_ord5_255812_1);"event",str "sub";
+          (_loom_ord5_255812_2);"child",str child;"completed",Json.Arr completed]) in
         let previous = !primitive_frames in
         primitive_frames := frame :: previous;
         eval env child (fun value -> primitive_frames := previous; consume value) in
@@ -4176,10 +4391,14 @@ let run s guard_calls call_plans observer out =
       let site = site_id env.d.name occurrence in
       let visit = 1 + Option.value (Hashtbl.find_opt loop_visits site) ~default:0 in
       Hashtbl.replace loop_visits site visit;
-      let identity = ["activation",i env.activation;"body_site",str body;"bound_site",str bound;
-        "definition",str env.d.name;"loop_visit",i visit;"occurrence",str occurrence;"seed_site",str seed;
-        "site",str site] in
-      let origin o = obj ["origin",paid_json (paid_of o);"reference",reference_json o.reference] in
+      let identity = (let _loom_ord5_257004_0 = ("activation",i env.activation) in
+                      let _loom_ord5_257004_1 = ("loop_visit",i visit) in
+                      [(_loom_ord5_257004_0);"body_site",str body;"bound_site",str bound;
+        "definition",str env.d.name;(_loom_ord5_257004_1);"occurrence",str occurrence;"seed_site",str seed;
+        "site",str site]) in
+      let origin o = obj (let _loom_ord5_257240_0 = ("origin",paid_json (paid_of o)) in
+                          let _loom_ord5_257240_1 = ("reference",reference_json o.reference) in
+                          [(_loom_ord5_257240_0);(_loom_ord5_257240_1)]) in
       structure_line "loop-enter" (ledger () @ identity);
       let previous = !loop_frames in
       loop_frames := obj (("premise",str "bound") :: identity) :: previous;
@@ -4200,16 +4419,23 @@ let run s guard_calls call_plans observer out =
               Some (if ((* guard Text b13-bound-zero *)content (* compare *)=(* with *) "nat:0"(* end guard *)) then 0 else 1) in
           let positive = low_digit <> Some 0 in
           structure_line "loop-bound-decision"
-            (ledger () @ identity @ ["bound",bound_json;"bound_kind",str "natural";"bound_width",i width;
-              "one_bit_bound_digit",(match low_digit with None -> Json.Null | Some digit -> i digit);
-              "positive",Json.Bool positive;"seed",seed_json]);
+            (let _loom_ord5_258708_0 = (ledger ()) in
+             let _loom_ord5_258708_1 = (identity @ (let _loom_ord5_258732_0 = ("bound_width",i width) in
+                                     let _loom_ord5_258732_1 = ("one_bit_bound_digit",(match low_digit with None -> Json.Null | Some digit -> i digit)) in
+                                     ["bound",bound_json;"bound_kind",str "natural";(_loom_ord5_258732_0);
+              (_loom_ord5_258732_1);
+              "positive",Json.Bool positive;"seed",seed_json])) in
+             ((_loom_ord5_258708_0) @ (_loom_ord5_258708_1)));
           if positive then unpriced_turn env occurrence bound_json seed_json
           else k obtained_seed))
     | Local binder ->
       (match List.assoc binder env.bindings with
        | Parameter (reference, ordinal) ->
          read env occurrence "local"
-           (obj ["binder", str (spelling binder); "bound_by_commit", i ordinal; "reference", reference_json reference])
+           (obj (let _loom_ord5_259245_0 = ("binder", str (spelling binder)) in
+                 let _loom_ord5_259245_1 = ("bound_by_commit", i ordinal) in
+                 let _loom_ord5_259245_2 = ("reference", reference_json reference) in
+                 [(_loom_ord5_259245_0); (_loom_ord5_259245_1); (_loom_ord5_259245_2)]))
            reference k
        | Let_bound (reference, witness, let_site, activation, prefix) ->
          let origin =
@@ -4218,9 +4444,15 @@ let run s guard_calls call_plans observer out =
            | Structural origin -> "initializer_origin", origin
          in
          read env occurrence "local"
-           (obj ([ "activation", i activation; "binder", str (spelling binder); origin;
-                   "let_site", site_json env.d.name let_site; "reference", reference_json reference ]
-                 @ (if s.admission_mode then ["bound_at_prefix", i prefix] else [])))
+           (obj (let _loom_ord5_259686_0 = ((let _loom_ord5_259687_0 = ("activation", i activation) in
+                  let _loom_ord5_259687_1 = ("binder", str (spelling binder)) in
+                  let _loom_ord5_259687_2 = ("let_site", site_json env.d.name let_site) in
+                  let _loom_ord5_259687_3 = ("reference", reference_json reference) in
+                  [ (_loom_ord5_259687_0); (_loom_ord5_259687_1); origin;
+                   (_loom_ord5_259687_2); (_loom_ord5_259687_3) ])) in
+                 let _loom_ord5_259686_1 = ((if s.admission_mode then ["bound_at_prefix", i prefix] else [])) in
+                 ((_loom_ord5_259686_0)
+                 @ (_loom_ord5_259686_1))))
            reference k
        | Selected (reference, evidence) -> read env occurrence "local" evidence reference k)
     | Literal r ->
@@ -4231,29 +4463,44 @@ let run s guard_calls call_plans observer out =
         let prefix = !commits in
         if s.admission_mode then
           structure_line "let-extension"
-            (ledger ()
-             @ [ "activation", i env.activation; "binder", str (site_id env.d.name occurrence);
-                 "bound_at_prefix", i prefix; "definition", str env.d.name;
-                 (match o.witness with
+            (let _loom_ord5_260424_0 = (ledger ()) in
+             let _loom_ord5_260424_1 = ((let _loom_ord5_260450_0 = ("activation", i env.activation) in
+                let _loom_ord5_260450_1 = ("binder", str (site_id env.d.name occurrence)) in
+                let _loom_ord5_260450_2 = ("bound_at_prefix", i prefix) in
+                let _loom_ord5_260450_3 = ((match o.witness with
                   | Paid p -> "initializer_paid_event", paid_json p
-                  | Structural origin -> "initializer_origin", origin);
-                 "let_site", site_json env.d.name occurrence; "occurrence", str occurrence;
-                 "reference", reference_json o.reference; "site", str (site_id env.d.name occurrence) ]);
+                  | Structural origin -> "initializer_origin", origin)) in
+                let _loom_ord5_260450_4 = ("let_site", site_json env.d.name occurrence) in
+                let _loom_ord5_260450_5 = ("reference", reference_json o.reference) in
+                let _loom_ord5_260450_6 = ("site", str (site_id env.d.name occurrence)) in
+                [ (_loom_ord5_260450_0); (_loom_ord5_260450_1);
+                 (_loom_ord5_260450_2); "definition", str env.d.name;
+                 (_loom_ord5_260450_3);
+                 (_loom_ord5_260450_4); "occurrence", str occurrence;
+                 (_loom_ord5_260450_5); (_loom_ord5_260450_6) ])) in
+             ((_loom_ord5_260424_0)
+             @ (_loom_ord5_260424_1)));
         let bound = Let_bound (o.reference, o.witness, occurrence, env.activation, prefix) in
         eval { env with bindings = (Let_of (env.d.name, occurrence), bound) :: env.bindings } body k)
     | Call ({ label = target; _ } as callee, arguments) ->
        arguments_in_order env arguments 1 []
         (fun position completed child ->
-           obj [ "activation", i env.activation; "child", str child;
-                 "completed", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed);
-                 "definition", str env.d.name; "occurrence", str occurrence; "position", i position;
-                 "site", str (site_id env.d.name occurrence); "target", str target ])
+           obj (let _loom_ord5_261340_0 = ("activation", i env.activation) in
+                let _loom_ord5_261340_1 = ("completed", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed)) in
+                let _loom_ord5_261340_2 = ("position", i position) in
+                let _loom_ord5_261340_3 = ("site", str (site_id env.d.name occurrence)) in
+                [ (_loom_ord5_261340_0); "child", str child;
+                 (_loom_ord5_261340_1);
+                 "definition", str env.d.name; "occurrence", str occurrence; (_loom_ord5_261340_2);
+                 (_loom_ord5_261340_3); "target", str target ]))
         (fun completed ->
            if s.guard_mode then
              let callee, checks = Hashtbl.find call_plans (env.d.name, occurrence) in
              (* B15 probe *) if Probe_switch.enabled then step "b15-plan-read"
-               ["definition", str env.d.name; "occurrence", str occurrence; "target", str callee.name;
-                "activation", i env.activation; "check_count", i (List.length checks)] (* end probe *);
+               (let _loom_ord5_261928_0 = ("activation", i env.activation) in
+                let _loom_ord5_261928_1 = ("check_count", i (List.length checks)) in
+                ["definition", str env.d.name; "occurrence", str occurrence; "target", str callee.name;
+                (_loom_ord5_261928_0); (_loom_ord5_261928_1)]) (* end probe *);
              run_checks env occurrence callee completed checks k
            else invoke env occurrence (definition_of s callee target) arguments completed None None k)
 
@@ -4284,9 +4531,13 @@ let run s guard_calls call_plans observer out =
       let visit = 1 + Option.value (Hashtbl.find_opt analysis_visits site) ~default:0 in
       Hashtbl.replace analysis_visits site visit;
       let identity =
-        [ "activation", i env.activation; "choice", Json.Arr [str choice.c_name; Json.Num choice.c_count];
+        (let _loom_ord5_263620_0 = ("activation", i env.activation) in
+         let _loom_ord5_263620_1 = ("subject_prefix_before", i !commits) in
+         let _loom_ord5_263620_2 = ("subject_site", site_json env.d.name subject) in
+         let _loom_ord5_263620_3 = ("visit", i visit) in
+         [ (_loom_ord5_263620_0); "choice", Json.Arr [str choice.c_name; Json.Num choice.c_count];
           "definition", str env.d.name; "occurrence", str occurrence; "site", str site;
-          "subject_prefix_before", i !commits; "subject_site", site_json env.d.name subject; "visit", i visit ]
+          (_loom_ord5_263620_1); (_loom_ord5_263620_2); (_loom_ord5_263620_3) ])
       in
       structure_line "analysis-enter" (ledger () @ identity);
       pending_subjects := identity :: !pending_subjects;
@@ -4300,9 +4551,11 @@ let run s guard_calls call_plans observer out =
         in
         let select accesses selection =
           structure_line "analysis-select"
-            (ledger () @ identity
+            (let _loom_ord5_264590_0 = (ledger ()) in
+             let _loom_ord5_264590_1 = (identity
              @ [ "accesses", Json.Arr accesses; "selection", obj selection; "subject_header", header_json header;
-                 "subject_origin", origin; "subject_reference", subject_reference ])
+                 "subject_origin", origin; "subject_reference", subject_reference ]) in
+             ((_loom_ord5_264590_0) @ (_loom_ord5_264590_1)))
         in
         match header with
         | Case_node tag when tag.choice_token = choice.c_token ->
@@ -4313,17 +4566,28 @@ let run s guard_calls call_plans observer out =
              let payload = slot_of (* probe only *)"AnalysisSelection" (* end probe only *)o.reference 1 in
              let binder = Branch_of (env.d.name, occurrence, position) in
              let evidence =
-               obj [ "activation", i env.activation; "analysis_site", site_json env.d.name occurrence;
-                     "analysis_visit", i visit; "binder", str (spelling binder); "bound_at_prefix", i !commits;
-                     "branch_position", i position; "reference", reference_json payload;
-                     "subject_origin", origin; "subject_reference", subject_reference ]
+               obj (let _loom_ord5_265415_0 = ("activation", i env.activation) in
+                    let _loom_ord5_265415_1 = ("analysis_site", site_json env.d.name occurrence) in
+                    let _loom_ord5_265415_2 = ("analysis_visit", i visit) in
+                    let _loom_ord5_265415_3 = ("binder", str (spelling binder)) in
+                    let _loom_ord5_265415_4 = ("bound_at_prefix", i !commits) in
+                    let _loom_ord5_265415_5 = ("branch_position", i position) in
+                    let _loom_ord5_265415_6 = ("reference", reference_json payload) in
+                    [ (_loom_ord5_265415_0); (_loom_ord5_265415_1);
+                     (_loom_ord5_265415_2); (_loom_ord5_265415_3); (_loom_ord5_265415_4);
+                     (_loom_ord5_265415_5); (_loom_ord5_265415_6);
+                     "subject_origin", origin; "subject_reference", subject_reference ])
              in
-             select
-               [ read_header;
+             (let _loom_ord5_265817_0 = ([ read_header;
                  obj [ "access", str "payload-reference"; "obtained_reference", reference_json payload;
-                       "phase", str "AnalysisSelection"; "reference", subject_reference ] ]
-               [ "binding", evidence; "body", site_json env.d.name body; "kind", str "branch";
-                 "position", i position ];
+                       "phase", str "AnalysisSelection"; "reference", subject_reference ] ]) in
+              let _loom_ord5_265817_1 = ((let _loom_ord5_266065_0 = ("body", site_json env.d.name body) in
+                let _loom_ord5_266065_1 = ("position", i position) in
+                [ "binding", evidence; (_loom_ord5_266065_0); "kind", str "branch";
+                 (_loom_ord5_266065_1) ])) in
+              select
+               (_loom_ord5_265817_0)
+               (_loom_ord5_265817_1));
              eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings } body k
            | None, Some body ->
              select [read_header] ["body", site_json env.d.name body; "kind", str "else"];
@@ -4339,19 +4603,25 @@ let run s guard_calls call_plans observer out =
           in
           select [read_header] ["kind", str "Q-CaseNone"; "reference", reference_json reference];
           k { reference;
-              witness = Structural (obj [ "activation", i env.activation; "definition", str env.d.name;
+              witness = Structural (obj (let _loom_ord5_267126_0 = ("activation", i env.activation) in
+                                         let _loom_ord5_267126_1 = ("visit", i visit) in
+                                         [ (_loom_ord5_267126_0); "definition", str env.d.name;
                                           "occurrence", str occurrence; "origin", str "Q-CaseNone";
-                                          "site", str site; "visit", i visit ]) })
+                                          "site", str site; (_loom_ord5_267126_1) ])) })
 
   and run_checks env occurrence callee completed checks k =
     let site = site_id env.d.name occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt ready_visits site) ~default:0 in
     Hashtbl.replace ready_visits site visit;
     let ready = Array.of_list completed in
-    let origin = ["activation", i env.activation; "definition", str env.d.name; "occurrence", str occurrence;
-                  "site", str site; "target", str callee.name; "visit", i visit] in
-    let ready_fields = ["checks", Json.Arr (List.map (fun c -> obj (check_fields c)) checks);
-      "ready_arguments", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed)] in
+    let origin = (let _loom_ord5_267671_0 = ("activation", i env.activation) in
+                  let _loom_ord5_267671_1 = ("visit", i visit) in
+                  [(_loom_ord5_267671_0); "definition", str env.d.name; "occurrence", str occurrence;
+                  "site", str site; "target", str callee.name; (_loom_ord5_267671_1)]) in
+    let ready_fields = (let _loom_ord5_267871_0 = ("checks", Json.Arr (List.map (fun c -> obj (check_fields c)) checks)) in
+                        let _loom_ord5_267871_1 = ("ready_arguments", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed)) in
+                        [(_loom_ord5_267871_0);
+      (_loom_ord5_267871_1)]) in
     let facts = ledger () @ origin @ ready_fields in
     structure_line "call-ready" facts;
     (* B15 probe *) if Probe_switch.enabled then step "b15-state"
@@ -4363,20 +4633,28 @@ let run s guard_calls call_plans observer out =
         let supplied = List.map (fun n ->
           let child, obtained = ready.(n) in
           (* B15 probe *) if Probe_switch.enabled then step "b15-vector-read"
-            (["check", str check; "position", i n; "source_site", str child;
-              "reference", reference_json obtained.reference] @ origin) (* end probe *);
+            ((let _loom_ord5_268665_0 = ("position", i n) in
+              let _loom_ord5_268665_1 = ("reference", reference_json obtained.reference) in
+              ["check", str check; (_loom_ord5_268665_0); "source_site", str child;
+              (_loom_ord5_268665_1)]) @ origin) (* end probe *);
           child, obtained) positions in
         let test_occurrence = occurrence ^ "." ^ check in
         let test_site = site_id env.d.name test_occurrence in
         let test_visit = 1 + Option.value (Hashtbl.find_opt visits test_site) ~default:0 in
         let reused = Json.Arr (List.mapi (fun index (position, (_, o)) ->
-          obj ["position", i (index + 1); "guarded_position", i (position + 1);
-               "origin", paid_json (paid_of o); "reference", reference_json o.reference])
+          obj (let _loom_ord5_269158_0 = ("position", i (index + 1)) in
+               let _loom_ord5_269158_1 = ("guarded_position", i (position + 1)) in
+               let _loom_ord5_269158_2 = ("origin", paid_json (paid_of o)) in
+               let _loom_ord5_269158_3 = ("reference", reference_json o.reference) in
+               [(_loom_ord5_269158_0); (_loom_ord5_269158_1);
+               (_loom_ord5_269158_2); (_loom_ord5_269158_3)]))
           (List.combine positions supplied)) in
         let source_fields = ["check", check_json tag; "test", str test.name; "trigger", obj origin;
                              "reused_arguments", reused] in
-        let identity = ["definition", str env.d.name; "occurrence", str test_occurrence; "site", str test_site;
-                        "visit", i test_visit; "activation", i env.activation] @ source_fields in
+        let identity = (let _loom_ord5_269545_0 = ("visit", i test_visit) in
+                        let _loom_ord5_269545_1 = ("activation", i env.activation) in
+                        ["definition", str env.d.name; "occurrence", str test_occurrence; "site", str test_site;
+                        (_loom_ord5_269545_0); (_loom_ord5_269545_1)]) @ source_fields in
         let invocation = { source_fields; state_fields = identity; reused_arguments = reused;
                            committed_test = None; body_origin = None } in
         pending_tests := invocation :: !pending_tests;
@@ -4386,21 +4664,28 @@ let run s guard_calls call_plans observer out =
           let reference = returned.reference in
           let header = header_of (* probe only *)"GuardVerdict" (* end probe only *)reference in
           (* B15 probe *) if Probe_switch.enabled then step "b15-truth-choice"
-            (["returned", reference_json reference; "header", header_json header] @ identity) (* end probe *);
+            ((let _loom_ord5_270380_0 = ("returned", reference_json reference) in
+              let _loom_ord5_270380_1 = ("header", header_json header) in
+              [(_loom_ord5_270380_0); (_loom_ord5_270380_1)]) @ identity) (* end probe *);
           let yes, accesses = match header with
             | Case_node tag when tag.choice_token = s.truth_choice.c_token &&
                 (Nat.equal tag.alternative Nat.zero || Nat.equal tag.alternative Nat.one) ->
               let payload = slot_of (* probe only *)"GuardVerdict" (* end probe only *)reference 1 in
               let inner = header_of (* probe only *)"GuardVerdict" (* end probe only *)payload in
               (* B15 probe *) if Probe_switch.enabled then step "b15-truth-payload"
-                (["payload", reference_json payload; "header", header_json inner] @ identity) (* end probe *);
+                ((let _loom_ord5_270998_0 = ("payload", reference_json payload) in
+                  let _loom_ord5_270998_1 = ("header", header_json inner) in
+                  [(_loom_ord5_270998_0); (_loom_ord5_270998_1)]) @ identity) (* end probe *);
               (match inner with Tuple_node 0 ->
                  let read name reference fields = obj (["access", str name; "phase", str "GuardVerdict";
                    "reference", reference_json reference] @ fields) in
-                 Nat.equal tag.alternative Nat.one, [
-                   read "truth-header" reference ["header", header_json header];
-                   read "truth-payload-reference" reference ["obtained_reference", reference_json payload];
-                   read "truth-payload-header" payload ["header", header_json inner]]
+                 Nat.equal tag.alternative Nat.one, (let _loom_ord5_271368_0 = (read "truth-header" reference ["header", header_json header]) in
+                                                     let _loom_ord5_271368_1 = (read "truth-payload-reference" reference ["obtained_reference", reference_json payload]) in
+                                                     let _loom_ord5_271368_2 = (read "truth-payload-header" payload ["header", header_json inner]) in
+                                                     [
+                   (_loom_ord5_271368_0);
+                   (_loom_ord5_271368_1);
+                   (_loom_ord5_271368_2)])
 
                | _ -> bad "a supplied test returned truth with a nonempty payload")
             | _ -> bad "a supplied test returned outside the two trial truth cases" in
@@ -4423,39 +4708,56 @@ let run s guard_calls call_plans observer out =
           let ticket = paid_of obtained in
           assign ticket;
           (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-witness-assigned"
-            ["definition", str env.d.name; "occurrence", str occurrence; "activation", i env.activation;
-             "position", i n; "witness", paid_json ticket] (* end probe *);
+            (let _loom_ord5_272952_0 = ("activation", i env.activation) in
+             let _loom_ord5_272952_1 = ("position", i n) in
+             let _loom_ord5_272952_2 = ("witness", paid_json ticket) in
+             ["definition", str env.d.name; "occurrence", str occurrence; (_loom_ord5_272952_0);
+             (_loom_ord5_272952_1); (_loom_ord5_272952_2)]) (* end probe *);
           completed_argument (n + 1) obtained) completed) in
         ("ready_arguments", witnesses), ("prepayment", witnesses)
     in
     (* The private matcher line of a call to a definition by rules. *)
     let selection visit members =
       structure_line "rule-selection"
-        (ledger ()
-         @ [ "activation", i env.activation; "definition", str env.d.name; "occurrence", str occurrence;
+        (let _loom_ord5_273406_0 = (ledger ()) in
+         let _loom_ord5_273406_1 = ((let _loom_ord5_273428_0 = ("activation", i env.activation) in
+            let _loom_ord5_273428_1 = ("site", str (site_id env.d.name occurrence)) in
+            let _loom_ord5_273428_2 = ("visit", i visit) in
+            [ (_loom_ord5_273428_0); "definition", str env.d.name; "occurrence", str occurrence;
              ready_field;
-             "site", str (site_id env.d.name occurrence);
-             "target", str target; "visit", i visit ]
-         @ members)
+             (_loom_ord5_273428_1);
+             "target", str target; (_loom_ord5_273428_2) ])
+         @ members) in
+         ((_loom_ord5_273406_0)
+         @ (_loom_ord5_273406_1)))
     in
     let paid, fresh =
       try
         event ~definition:env.d.name ~occurrence ~kind:(if Option.is_none implicit then "call" else "test-call") ~activation:(Some env.activation)
           ~source:(obj (match implicit with
             | Some test -> test.source_fields
-            | None -> ["child_sites", Json.Arr (List.map str arguments);
+            | None -> (let _loom_ord5_273978_0 = (["child_sites", Json.Arr (List.map str arguments);
                        "formals", Json.Arr (List.map (fun p -> str (site_id target p)) callee.parameters);
-                       "target", str target] @
-                      (match written_visit with None -> [] | Some v -> ["ready_visit", i v])))
+                       "target", str target]) in
+                       let _loom_ord5_273978_1 = ((match written_visit with None -> [] | Some v -> ["ready_visit", i v])) in
+                       (_loom_ord5_273978_0) @
+                      (_loom_ord5_273978_1))))
           ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
           ~q:one ~quote:[quote_field] ~pair_check:false
           ~stage:(fun ordinal ->
             incr activations;
-            [ "activation", i !activations;
-              "bindings", Json.Arr (List.map2 (fun p (_, o) ->
-                obj [ "binder", str (site_id target p); "bound_by_commit", i ordinal;
-                      "reference", reference_json o.reference ]) callee.parameters completed);
-              "definition", str target ], !activations)
+            (let _loom_ord5_274507_0 = ((let _loom_ord5_274507_0 = ("activation", i !activations) in
+             let _loom_ord5_274507_1 = ("bindings", Json.Arr (List.map2 (fun p (_, o) ->
+                obj (let _loom_ord5_274622_0 = ("binder", str (site_id target p)) in
+                     let _loom_ord5_274622_1 = ("bound_by_commit", i ordinal) in
+                     let _loom_ord5_274622_2 = ("reference", reference_json o.reference) in
+                     [ (_loom_ord5_274622_0); (_loom_ord5_274622_1);
+                      (_loom_ord5_274622_2) ])) callee.parameters completed)) in
+             [ (_loom_ord5_274507_0);
+              (_loom_ord5_274507_1);
+              "definition", str target ])) in
+             let _loom_ord5_274507_1 = (!activations) in
+             (_loom_ord5_274507_0), (_loom_ord5_274507_1)))
       with Stopped (_, _, visit) as stop ->
         (* An unaffordable quote leaves selection unreached. *)
         (match callee.shape with
@@ -4468,8 +4770,12 @@ let run s guard_calls call_plans observer out =
     (match implicit with None -> () | Some test ->
        test.committed_test <- Some (fresh, paid);
        (* B15 probe *) if Probe_switch.enabled then step "b15-state"
-         (["disposition", str "test-committed"; "test_activation", i fresh; "test_call_commit", paid_json paid]
-          @ ["committed_prefix", i paid.p_ordinal] @ test.state_fields) (* end probe *));
+         (let _loom_ord5_275420_0 = ((let _loom_ord5_275421_0 = ("test_activation", i fresh) in
+           let _loom_ord5_275421_1 = ("test_call_commit", paid_json paid) in
+           ["disposition", str "test-committed"; (_loom_ord5_275421_0); (_loom_ord5_275421_1)])) in
+          let _loom_ord5_275420_1 = (["committed_prefix", i paid.p_ordinal] @ test.state_fields) in
+          ((_loom_ord5_275420_0)
+          @ (_loom_ord5_275420_1))) (* end probe *));
     let return o =
       (* Only this invocation has returned. Outer pending tests can still
          be inside their bodies when this result's own allowance runs out. *)
@@ -4485,19 +4791,27 @@ let run s guard_calls call_plans observer out =
               | (candidate, record) :: rest ->
                 let found = String.equal r candidate in
                 (* B15 probe *) if Probe_switch.enabled then step "b15-result-candidate"
-                  ["definition", str target; "map", str map; "candidate_pool_id", str candidate;
-                   "reference", reference_json o.reference; "matched", Json.Bool found; "activation", i fresh] (* end probe *);
+                  (let _loom_ord5_276404_0 = ("reference", reference_json o.reference) in
+                   let _loom_ord5_276404_1 = ("activation", i fresh) in
+                   ["definition", str target; "map", str map; "candidate_pool_id", str candidate;
+                   (_loom_ord5_276404_0); "matched", Json.Bool found; (_loom_ord5_276404_1)]) (* end probe *);
                 if found then record else lookup rest in
             lookup records
           | _ -> bad "the result map has no record for a non-pooled result" in
         let outcome = match record with Accept -> "accepted" | Reject -> "rejected" | Exhaust -> "exhausted" in
         let result_occurrence = occurrence ^ ".result" in
         let result_origin = match o.witness with Paid p -> paid_json p | Structural origin -> origin in
-        let evidence = ["definition", str env.d.name; "occurrence", str result_occurrence;
-          "site", str (site_id env.d.name result_occurrence); "activation", i env.activation;
-          "visit", i paid.p_visit; "target", str target; "phase", str "ResultCheck";
-          "call", paid_json paid; "check", check_json Result_check; "map", str map;
-          "result_reference", reference_json o.reference; "result_origin", result_origin; "verdict", str outcome] in
+        let evidence = (let _loom_ord5_277071_0 = ("site", str (site_id env.d.name result_occurrence)) in
+                        let _loom_ord5_277071_1 = ("activation", i env.activation) in
+                        let _loom_ord5_277071_2 = ("visit", i paid.p_visit) in
+                        let _loom_ord5_277071_3 = ("call", paid_json paid) in
+                        let _loom_ord5_277071_4 = ("check", check_json Result_check) in
+                        let _loom_ord5_277071_5 = ("result_reference", reference_json o.reference) in
+                        ["definition", str env.d.name; "occurrence", str result_occurrence;
+          (_loom_ord5_277071_0); (_loom_ord5_277071_1);
+          (_loom_ord5_277071_2); "target", str target; "phase", str "ResultCheck";
+          (_loom_ord5_277071_3); (_loom_ord5_277071_4); "map", str map;
+          (_loom_ord5_277071_5); "result_origin", result_origin; "verdict", str outcome]) in
         let result_fields = ledger () @ evidence in
         structure_line "result-check" result_fields;
         (* B15 probe *) if Probe_switch.enabled then step "b15-state"
@@ -4523,8 +4837,10 @@ let run s guard_calls call_plans observer out =
       let arguments = List.map snd completed in
       let reached members =
         selection paid.p_visit
-          ([ "call_commit_ordinal", i paid.p_ordinal; "callee_activation", i fresh;
-             "phase", str "RuleSelection" ] @ members)
+          ((let _loom_ord5_278628_0 = ("call_commit_ordinal", i paid.p_ordinal) in
+            let _loom_ord5_278628_1 = ("callee_activation", i fresh) in
+            [ (_loom_ord5_278628_0); (_loom_ord5_278628_1);
+             "phase", str "RuleSelection" ]) @ members)
       in
       let rec attempt index rejected = function
         | [] ->
@@ -4539,8 +4855,11 @@ let run s guard_calls call_plans observer out =
           let accesses = ref [] and bound = ref [] in
           let access name position depth reference extra =
             accesses :=
-              obj ([ "access", str name; "parameter_position", i position; "payload_depth", i depth;
-                     "phase", str "RuleSelection"; "reference", reference_json reference ] @ extra)
+              obj ((let _loom_ord5_279560_0 = ("parameter_position", i position) in
+                    let _loom_ord5_279560_1 = ("payload_depth", i depth) in
+                    let _loom_ord5_279560_2 = ("reference", reference_json reference) in
+                    [ "access", str name; (_loom_ord5_279560_0); (_loom_ord5_279560_1);
+                     "phase", str "RuleSelection"; (_loom_ord5_279560_2) ]) @ extra)
               :: !accesses
           in
           (* One pattern against one reference: None when it matches. *)
@@ -4549,10 +4868,19 @@ let run s guard_calls call_plans observer out =
             | Var x ->
               let binder = Variable_of (target, index, x) in
               let evidence =
-                obj [ "activation", i fresh; "argument_paid_event", paid_json (paid_of argument);
-                      "argument_reference", reference_json argument.reference; "binder", str (spelling binder);
-                      "bound_at_prefix", i paid.p_ordinal; "parameter_position", i position;
-                      "payload_depth", i depth; "reference", reference_json reference; "rule", i index ]
+                obj (let _loom_ord5_280077_0 = ("activation", i fresh) in
+                     let _loom_ord5_280077_1 = ("argument_paid_event", paid_json (paid_of argument)) in
+                     let _loom_ord5_280077_2 = ("argument_reference", reference_json argument.reference) in
+                     let _loom_ord5_280077_3 = ("binder", str (spelling binder)) in
+                     let _loom_ord5_280077_4 = ("bound_at_prefix", i paid.p_ordinal) in
+                     let _loom_ord5_280077_5 = ("parameter_position", i position) in
+                     let _loom_ord5_280077_6 = ("payload_depth", i depth) in
+                     let _loom_ord5_280077_7 = ("reference", reference_json reference) in
+                     let _loom_ord5_280077_8 = ("rule", i index) in
+                     [ (_loom_ord5_280077_0); (_loom_ord5_280077_1);
+                      (_loom_ord5_280077_2); (_loom_ord5_280077_3);
+                      (_loom_ord5_280077_4); (_loom_ord5_280077_5);
+                      (_loom_ord5_280077_6); (_loom_ord5_280077_7); (_loom_ord5_280077_8) ])
               in
               bound := (binder, reference, evidence) :: !bound;
               None
@@ -4599,16 +4927,22 @@ let run s guard_calls call_plans observer out =
           let evidence = Json.Arr (List.map (fun (_, _, e) -> e) bound) in
           (match outcome with
            | Some (position, failure) ->
-             let candidate = obj ["accesses", accesses; "discarded_bindings", evidence;
-                  "failing_position", i position; "failure", failure; "rule", i index] in
+             let candidate = obj (let _loom_ord5_283247_0 = ("failing_position", i position) in
+                                  let _loom_ord5_283247_1 = ("rule", i index) in
+                                  ["accesses", accesses; "discarded_bindings", evidence;
+                  (_loom_ord5_283247_0); "failure", failure; (_loom_ord5_283247_1)]) in
               (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-rule-rejection"
-                ["definition", str target; "activation", i fresh; "candidate", candidate;
-                 "call", paid_json paid] (* end probe *);
+                (let _loom_ord5_283509_0 = ("activation", i fresh) in
+                 let _loom_ord5_283509_1 = ("call", paid_json paid) in
+                 ["definition", str target; (_loom_ord5_283509_0); "candidate", candidate;
+                 (_loom_ord5_283509_1)]) (* end probe *);
               attempt (index + 1) (candidate :: rejected) rest
            | None ->
              reached [ "rejected", Json.Arr (List.rev rejected);
-                       "selected", obj [ "accesses", accesses; "body", site_json target rule.body;
-                                         "rule", i index; "substitution", evidence ];
+                       "selected", obj (let _loom_ord5_283829_0 = ("body", site_json target rule.body) in
+                                        let _loom_ord5_283829_1 = ("rule", i index) in
+                                        [ "accesses", accesses; (_loom_ord5_283829_0);
+                                         (_loom_ord5_283829_1); "substitution", evidence ]);
                        "selection", str "matched" ];
              eval { activation = fresh; d = callee;
                     bindings = List.map (fun (binder, reference, e) -> binder, Selected (reference, e)) bound;
@@ -4632,11 +4966,15 @@ let run s guard_calls call_plans observer out =
     let rec obtain position reversed reads total empty_payload = function
       | child :: rest ->
         let pending =
-          obj [ "activation", i env.activation; "child", str child;
-                "completed", Json.Arr (shown (List.rev reversed));
+          obj (let _loom_ord5_285249_0 = ("activation", i env.activation) in
+               let _loom_ord5_285249_1 = ("completed", Json.Arr (shown (List.rev reversed))) in
+               let _loom_ord5_285249_2 = ("position", i position) in
+               let _loom_ord5_285249_3 = ("site", str (site_id env.d.name occurrence)) in
+               [ (_loom_ord5_285249_0); "child", str child;
+                (_loom_ord5_285249_1);
                 "contribution_reads", Json.Arr (List.rev reads);
                 "definition", str env.d.name; "event", str kind; "occurrence", str occurrence;
-                "position", i position; "site", str (site_id env.d.name occurrence) ]
+                (_loom_ord5_285249_2); (_loom_ord5_285249_3) ])
         in
         let inner = { env with pending_construction = env.pending_construction @ [pending] } in
         eval inner child (fun o ->
@@ -4650,14 +4988,18 @@ let run s guard_calls call_plans observer out =
       | [] ->
          let completed = List.rev reversed and j = position - 1 in
          let q =
-           if kind = "tuple" then Nat.add total (Nat.of_int (j + 1)), Nat.of_int (j + 1)
+           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1))) in
+                                   let _loom_ord5_286342_1 = (Nat.of_int (j + 1)) in
+                                   (_loom_ord5_286342_0), (_loom_ord5_286342_1))
            else Nat.add total (Nat.of_int 2), Nat.of_int 2
          in
          let paid, reference =
-           event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation)
-             ~source:(obj (tag @ ["operands", Json.Arr (shown completed)]))
+           (let _loom_ord5_286510_0 = ((obj (tag @ ["operands", Json.Arr (shown completed)]))) in
+            let _loom_ord5_286510_1 = (["arity", i j; "contribution_reads", Json.Arr (List.rev reads)]) in
+            event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation)
+             ~source:(_loom_ord5_286510_0)
              ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
-             ~q ~quote:["arity", i j; "contribution_reads", Json.Arr (List.rev reads)] ~pair_check:true
+             ~q ~quote:(_loom_ord5_286510_1) ~pair_check:true
              ~stage:(fun _ ->
                let slots = List.map (fun (_, o) -> o.reference) completed in
                let slot_json = Json.Arr (List.map reference_json slots) in
@@ -4670,7 +5012,7 @@ let run s guard_calls call_plans observer out =
                in
                if not interned then Values.add values (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
                [ "header", obj header; "interned", Json.Bool interned;
-                 "reference", reference_json reference; "slots", slot_json ], reference)
+                 "reference", reference_json reference; "slots", slot_json ], reference))
          in
          k { reference; witness = Paid paid }
     in
@@ -4685,27 +5027,39 @@ let run s guard_calls call_plans observer out =
   in
   let result =
     try
-      let entry = definition_of s (first_callee s) s.entry in
+      let entry = (let _loom_ord5_288176_0 = ((first_callee s)) in
+                   let _loom_ord5_288176_1 = (s.entry) in
+                   definition_of s (_loom_ord5_288176_0) (_loom_ord5_288176_1)) in
       let root =
         match entry.shape with
         | Plain root -> root
         | Ruled _ -> failwith "Program: an entry by rules passed the document check"
       in
-      let binder = Parameter_of (entry.name, List.hd entry.parameters) in
+      let binder = (let _loom_ord5_288410_0 = (entry.name) in
+                    let _loom_ord5_288410_1 = (List.hd entry.parameters) in
+                    Parameter_of ((_loom_ord5_288410_0), (_loom_ord5_288410_1))) in
       let parameter = spelling binder in
       let handle = List.hd s.offered in
-      let reference = reference_of (List.assoc handle s.admissions) in(* probe only *)
+      let reference = reference_of (let _loom_ord5_288581_0 = (handle) in
+                                    let _loom_ord5_288581_1 = (s.admissions) in
+                                    (List.assoc (_loom_ord5_288581_0) (_loom_ord5_288581_1))) in(* probe only *)
       pre_read "entry-admission" ["handle", str handle; "reference", reference_json reference; "binder", str parameter];(* end probe only *)
       let paid, first =
-        event ~definition:entry.name ~occurrence:"entry" ~kind:"entry" ~activation:None
-          ~source:(obj ["binder", str parameter; "handle", str handle; "reference", reference_json reference])
+        (let _loom_ord5_288806_0 = (entry.name) in
+         let _loom_ord5_288806_1 = ((obj ["binder", str parameter; "handle", str handle; "reference", reference_json reference])) in
+         event ~definition:(_loom_ord5_288806_0) ~occurrence:"entry" ~kind:"entry" ~activation:None
+          ~source:(_loom_ord5_288806_1)
           ~pending_arguments:[] ~pending_construction:[] ~q:one ~quote:[] ~pair_check:false
           ~stage:(fun ordinal ->
             incr activations;
-            [ "activation", i !activations;
-              "bindings", Json.Arr [obj [ "binder", str parameter; "bound_by_commit", i ordinal;
-                                          "reference", reference_json reference ]];
-              "definition", str entry.name ], !activations)
+            (let _loom_ord5_289164_0 = ("activation", i !activations) in
+             let _loom_ord5_289164_1 = ("bindings", Json.Arr [obj (let _loom_ord5_289236_0 = ("bound_by_commit", i ordinal) in
+                                         let _loom_ord5_289236_1 = ("reference", reference_json reference) in
+                                         [ "binder", str parameter; (_loom_ord5_289236_0);
+                                          (_loom_ord5_289236_1) ])]) in
+             [ (_loom_ord5_289164_0);
+              (_loom_ord5_289164_1);
+              "definition", str entry.name ]), !activations))
       in
       let final = ref None in
       eval { activation = first; d = entry;
@@ -4728,8 +5082,10 @@ let run s guard_calls call_plans observer out =
                                 "held", Json.Arr []]);
       Failure (definition, None, arguments)
     | Rejected_check (definition, tag, arguments) ->
-      propagate "failure" (obj ["definition", str definition; "check", check_json tag;
-                                "argument_references", Json.Arr (List.map reference_json arguments); "held", Json.Arr []]);
+      propagate "failure" (obj (let _loom_ord5_290576_0 = ("check", check_json tag) in
+                                let _loom_ord5_290576_1 = ("argument_references", Json.Arr (List.map reference_json arguments)) in
+                                ["definition", str definition; (_loom_ord5_290576_0);
+                                (_loom_ord5_290576_1); "held", Json.Arr []]));
       Failure (definition, Some tag, arguments)
   in
 
@@ -4757,8 +5113,11 @@ let run s guard_calls call_plans observer out =
       `Text (tag.display_name ^ "." ^ Nat.to_decimal tag.alternative ^ "(" ^ shown ^ ")")
   and slot extra reference position =
     let inner = slot_of (* probe only *)"Projection" (* end probe only *)reference position in
-    access extra [ "access", str "construction-slot"; "obtained_reference", reference_json inner;
-                   "position", i position; "reference", reference_json reference ];
+    access extra (let _loom_ord5_292187_0 = ("obtained_reference", reference_json inner) in
+                  let _loom_ord5_292187_1 = ("position", i position) in
+                  let _loom_ord5_292187_2 = ("reference", reference_json reference) in
+                  [ "access", str "construction-slot"; (_loom_ord5_292187_0);
+                   (_loom_ord5_292187_1); (_loom_ord5_292187_2) ]);
     match view extra inner with
     | `Natural id -> String.sub id 4 (String.length id - 4)
     | `Text shown -> shown
@@ -4837,7 +5196,9 @@ let main ~key ~observer document out =
   try
     if observer <> "ordinary" && observer <> "linked-exact" then fail "argv[2]" "unknown observer %s" observer;
     let written = decode document in
-    let expected_key = written.batch ^ "/" ^ written.id in
+    let expected_key = (let _loom_ord5_296717_0 = (written.batch) in
+                        let _loom_ord5_296717_1 = ("/" ^ written.id) in
+                        (_loom_ord5_296717_0) ^ (_loom_ord5_296717_1)) in
     Option.iter (fun k ->
       let prefix = expected_key ^ "@" in
       if (not (prefix_matches prefix k) ||
@@ -4860,7 +5221,10 @@ let main ~key ~observer document out =
         ["definition", str definition; "occurrence", str occurrence] (* end probe *)) guard_calls;
     let established = grounds ~written s call_plans observer in
     let forms = operand_forms s in(* probe only *)
-    pre_read "admission-decision-input" ["grounds", i (List.length established); "first_form_diagnostic", optional str forms.first; "uncovered_diagnostic", optional str forms.uncovered];(* end probe only *)
+    pre_read "admission-decision-input" (let _loom_ord5_298299_0 = ("grounds", i (List.length established)) in
+                                         let _loom_ord5_298299_1 = ("first_form_diagnostic", optional str forms.first) in
+                                         let _loom_ord5_298299_2 = ("uncovered_diagnostic", optional str forms.uncovered) in
+                                         [(_loom_ord5_298299_0); (_loom_ord5_298299_1); (_loom_ord5_298299_2)]);(* end probe only *)
     match decide established forms with
     | Enter ->
       (* No ground: only now do the limits on what may run apply. *)
@@ -4879,8 +5243,10 @@ let main ~key ~observer document out =
         | Some report -> report
         | None -> fail "/rule_mode" "the pages define no report of this pre-entry fault for this trial's record convention"
       in
-      let refused = obj (["batch", str s.batch; "kind", str "pre-entry"; "observer", str observer;
-                          "report", report; "start", str s.id]
+      let refused = obj ((let _loom_ord5_299406_0 = ("batch", str s.batch) in
+                          let _loom_ord5_299406_1 = ("start", str s.id) in
+                          [(_loom_ord5_299406_0); "kind", str "pre-entry"; "observer", str observer;
+                          "report", report; (_loom_ord5_299406_1)])
                          @ (match s.reading with None -> [] | Some reading -> ["reading", str (reading_name reading)])) in
       emit out refused;
       (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-pre-entry" ["record", refused] (* end probe *)
