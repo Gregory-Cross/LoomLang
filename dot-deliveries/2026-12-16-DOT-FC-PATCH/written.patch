@@ -1,0 +1,268 @@
+diff --git a/reference/ocaml/src/admission.ml b/reference/ocaml/src/admission.ml
+index b6ea0b3..73f4252 100644
+--- a/reference/ocaml/src/admission.ml
++++ b/reference/ocaml/src/admission.ml
+@@ -239,6 +239,184 @@ type item =
+   | Member of Json.t * Json.t * Json.t (* checked sort, target, statement *)
+ type entry = { ordinal:Nat.t; visit:int list; item:item; loc:Json.t; ctx:Json.t; generated:(string * Json.t) list }
+ type checked = {term:Json.t; sort:Json.t option}
++
++(* Check local grammar only, including unused declarations and unreachable
++   nodes. Do not resolve names, compare premises or instrument field reads. *)
++let form_check json =
++  let fail path why =
++    if Probe_switch.enabled then Probe_switch.admission_step
++      ("form-check",object_ ["result",Str "fail";"path",Str path]);
++    supplied_error path why in
++  let members input = match input.json with
++    | Dict fields -> fields | _ -> fail input.path "expected object" in
++  let array input = match input.json with
++    | Arr xs -> xs | _ -> fail input.path "expected array" in
++  let string input = match input.json with
++    | Str s -> s | _ -> fail input.path "expected string" in
++  let field input name =
++    match List.assoc_opt name (members input) with
++    | Some v -> field_item input name v
++    | None -> fail (field_path input name) "missing field" in
++  let optional input name check =
++    match List.assoc_opt name (members input) with
++    | Some v -> check (field_item input name v)
++    | None -> () in
++  let conditional required input name check =
++    if required then check (field input name) else optional input name check in
++  let table check input =
++    List.iter (fun (name,v) -> check (field_item input name v)) (members input) in
++  let each check input =
++    List.iteri (fun i v -> check (item input i v)) (array input) in
++  let tuple input checks =
++    let xs = array input in
++    let count = List.length xs in
++    let size = List.length checks in
++    if count <> size then fail (item_path input (min count size)) "wrong array length";
++    let slots = List.mapi (item input) xs in
++    List.iter2 (fun check slot -> check slot) checks slots in
++  let tag input = match array input with
++    | [] -> fail (item_path input 0) "missing array tag"
++    | head::_ -> string (item input 0 head) in
++  let text input = ignore (string input) in
++  let one_of allowed why input =
++    let s = string input in
++    if not (List.mem s allowed) then fail input.path why in
++  let fixed input name expected =
++    let value = field input name in
++    one_of [expected] ("expected " ^ expected) value in
++  let key input =
++    if String.contains (string input) '/' then fail input.path "slash in key field" in
++  let limit = Nat.of_int max_int in
++  let position input = match input.json with
++    | Num n -> if Nat.compare n limit > 0 then fail input.path "position outside local tool range"
++    | _ -> fail input.path "expected position" in
++  let natural input = match input.json with
++    | Num _ -> () | _ -> fail input.path "expected natural" in
++  let spelling input =
++    let s = string input in
++    let decimal part = match Nat.decode_decimal part with
++      | Ok _ -> () | Error _ -> fail input.path "invalid natural literal" in
++    if String.starts_with ~prefix:"⟨" s && String.ends_with ~suffix:"⟩" s then begin
++      let first = String.length "⟨" in
++      let length = String.length s in
++      let last = length - String.length "⟩" in
++      if last > first then
++        let body = String.sub s first (last - first) in
++        List.iter decimal (String.split_on_char ',' body)
++    end else decimal s in
++  let rec sort input = match input.json with
++    | Str _ -> ()
++    | _ -> (match tag input with
++        | "sort" -> tuple input [ignore;text]
++        | "apply" -> tuple input [ignore;text;each index]
++        | _ -> fail (item_path input 0) "unsupported resolved sort")
++  and index input = match tag input with
++    | "arg" -> tuple input [ignore;position]
++    | "lit" -> tuple input [ignore;spelling;sort]
++    | "app" -> tuple input [ignore;text;each index]
++    | _ -> fail (item_path input 0) "unsupported index term" in
++  let local input = sort (field input "sort") in
++  let parameter input =
++    let expr = field input "sort" in
++    match expr.json with
++    | Arr (Str "profile"::_) -> tuple expr [ignore;each local;sort]
++    | _ -> sort expr in
++  let node input = match tag input with
++    | "var" | "pvar" -> tuple input [ignore;text]
++    | "lit" -> tuple input [ignore;spelling;sort]
++    | "bind" -> tuple input [ignore;each text;text]
++    | "app" -> tuple input [ignore;text;each text]
++    | _ -> fail (item_path input 0) "unsupported occurrence" in
++  let account input =
++    one_of ["none";"data";"check";"finite";"finite-and-check"]
++      "unknown literal account" (field input "kind");
++    optional input "values" (fun xs -> ignore (array xs)) in
++  let sort_entry input =
++    position (field input "position");
++    optional input "indices" position;
++    optional input "account" account in
++  let signature input =
++    position (field input "position");
++    optional input "parameters" (each parameter);
++    optional input "result" sort in
++  let test input =
++    ignore (field input "test");
++    optional input "contract" (one_of ["hypothetical"] "unsupported test contract") in
++  let binding input =
++    text (field input "binder");
++    local input in
++  let rule input =
++    text (field input "symbol");
++    each text (field input "patterns") in
++  let locator record_kind input =
++    let locator_kind = string (field input "kind") in
++    match record_kind,locator_kind with
++    | "same-run","member" -> optional input "visit" (each natural)
++    | ("check-run" | "finite-comparison"),"literal" ->
++        optional input "sort" (fun expr -> match expr.json with Dict _ -> () | _ -> sort expr);
++        optional input "visit" (each natural)
++    | _ -> () in
++  let origin input =
++    text (field input "made_by");
++    optional input "replayed_by" (fun xs -> ignore (array xs)) in
++  let ending record_kind input =
++    let kind = field input "kind" in
++    let end_kind = string kind in
++    match record_kind,end_kind with
++    | "same-run",_ | "check-run",("accepted" | "rejected")
++    | "finite-comparison",("completed" | "unfinished") -> ()
++    | "check-run","allowance-stop" ->
++        one_of ["work";"construction"] "allowance axis" (field input "axis")
++    | _ -> fail kind.path "invalid end for account" in
++  let reserved = ["agreement_claim";"counted";"id";"manifest";"manifest_qualification";
++                  "missing";"owned_or_replayed";"reading";"role"] in
++  let record input =
++    let record_kind = string (field input "kind") in
++    List.iter (fun (name,_) ->
++      if List.mem name reserved then fail (field_path input name) "reserved name") (members input);
++    match record_kind with
++    | "same-run" | "check-run" | "finite-comparison" ->
++        if record_kind = "same-run" then text (field input "method");
++        optional input "locator" (locator record_kind);
++        optional input "origin" origin;
++        optional input "end" (ending record_kind)
++    | _ -> () in
++  let doc = {path="";json} in
++  key (field doc "start");
++  one_of ["paper";"direct"] "expected paper or direct" (field doc "track");
++  key (field doc "variant");
++  fixed doc "family" "B16";
++  key (field doc "edition");
++  let common = field doc "common" in
++  fixed common "mode" "admission-only";
++  fixed common "build" "B0";
++  fixed common "theory" "T1";
++  let slice = field common "slice" in
++  (match slice.json with Num n when Nat.equal n Nat.one -> () | _ -> fail slice.path "expected slice 1");
++  fixed common "schedule" "admission-only-no-interruption";
++  let program = field doc "program" in
++  ignore (members program);
++  ignore (field doc "program_id");
++  text (field program "root");
++  table node (field program "nodes");
++  table sort_entry (field doc "sorts");
++  table signature (field doc "signatures");
++  table test (field doc "membership_tests");
++  one_of ["supplied";"absent"] "expected supplied or absent" (field doc "tuple_mapping");
++  let form = field program "form" in
++  let term = match string form with
++    | "term" -> true | "rule" -> false | _ -> fail form.path "subject form" in
++  conditional term doc "context" (each binding);
++  if term then ignore (field program "context");
++  conditional (not term) program "rule" rule;
++  optional program "assumption" (fun a -> ignore (field a "call"));
++  optional doc "index_symbols" (table (fun def -> position (field def "arity")));
++  each (fun pair -> tuple pair [text;record]) (field doc "store");
++  let qualification = one_of ["supplied-premise";"unavailable"] "manifest qualification" in
++  table qualification (field doc "manifest_qualifications");
++  if Probe_switch.enabled then Probe_switch.admission_step
++    ("form-check",object_ ["result",Str "pass"])
++
+ let evaluate ~route:_route ~key ~observer bytes =
+   (* probe only *)
+   let early = ref false in
+@@ -275,6 +453,7 @@ let evaluate ~route:_route ~key ~observer bytes =
+       object_ ["path",Str path;"result",Str result;"value",Probe_switch.Seen.wire witness]) in
+ (* end probe only *)
+   let doc = { path = ""; json = sorted (Json_in.parse (* probe only *)~observe:(fun path value -> observe path "decoded" (Probe_switch.Seen.of_json value)) (* end probe only *)bytes) } in
++  let () = form_check doc.json in
+   let lookup (* probe only *)?table(* end probe only *) input k =
+     let path = field_path input k in
+     match List.assoc_opt k (entries input) with
+@@ -387,7 +566,11 @@ let evaluate ~route:_route ~key ~observer bytes =
+         | "sort" -> (match parts input 2 with
+             | [_;id] -> family (* probe only *)(id.path,None)(* end probe only *) (slot_text id) [] | _ -> assert false)
+         | "apply" -> (match parts input 3 with
+-            | [_;id;args] -> family (* probe only *)(id.path,Some args.path)(* end probe only *) (slot_text id) (List.map (expression earlier) (elements args))
++            | [_;id;args] ->
++                let name = slot_text id in
++                let arguments = elements args in
++                let indices = List.map (expression earlier) arguments in
++                family (* probe only *)(id.path,Some args.path)(* end probe only *) name indices
+             | _ -> assert false)
+         | _ -> unexpected_tag input "unsupported resolved sort"
+   and family (* probe only *)(_sort_path,_args_path)(* end probe only *) id indices =
+@@ -417,7 +600,10 @@ let evaluate ~route:_route ~key ~observer bytes =
+                 supplied_error path "forward parameter reference")
+         | _ -> assert false)
+     | "lit" -> (match parts input 3 with
+-        | [_;v;sort] -> literal (slot_value v) (resolve earlier sort)
++        | [_;v;sort] ->
++            let value = slot_value v in
++            let target = resolve earlier sort in
++            literal value target
+         | _ -> assert false)
+     | "app" -> (match parts input 3 with
+         | [_;symbol;args] ->
+@@ -480,9 +666,8 @@ let evaluate ~route:_route ~key ~observer bytes =
+           "binder-read",object_ ["site",Str id;"binder",Str binder;"context",ctx;"sort",sort;"origin",get origins binder]);
+         Some {term=variable binder;sort=Some sort} | _ -> assert false)
+     | "lit" -> (match parts node 3 with [_;value;expr] ->
+-        (let _loom_order_29345_0 = (resolve [] expr) in
+-         let _loom_order_29345_1 = (slot_value value) in
+-         let sort = (_loom_order_29345_0) and v = (_loom_order_29345_1) in
++        (let v = slot_value value in
++        let sort = resolve [] expr in
+         let term = literal v sort in
+         emit visit scope (site "literal" id []) (Literal(v,sort))
+           ["statement",term];
+@@ -520,13 +705,18 @@ let evaluate ~route:_route ~key ~observer bytes =
+                       | [_;locals;body] -> locals,body | _ -> assert false in
+                     let body_id = slot_text body in
+                     if List.mem child_id path then at_error child "cyclic binder occurrence";
+-                    let bound = List.map (fun (local,par) ->
++                    let resolve_locals () = List.map (fun (local,par) ->
+                        local,(let _loom_order_31322_0 = (child_id ^ "." ^ slot_text local) in
+                               let _loom_order_31322_1 = (resolve earlier (read par "sort")) in
+                               ((_loom_order_31322_0), (_loom_order_31322_1))))
+                        (let _loom_order_31416_0 = ((elements locals)) in
+                         let _loom_order_31416_1 = ((elements parameters)) in
+                         (pair_inputs locals (* probe only *)locals parameters(* end probe only *) (_loom_order_31416_0) (_loom_order_31416_1))) in
++                    (* An empty dependency holds this scope, not its siblings.
++                       Do not catch errors from the body or its result. *)
++                    let locals = try Some (resolve_locals ()) with Unavailable_argument _ -> None in
++                    if Option.is_none locals then None else
++                    let bound = Option.get locals in
+                     let bindings = unique_bindings (fields (get ctx "bindings")) bound in
+                     let view = context (get ctx "base") bindings in
+                     let inner = if Probe_switch.enabled then Probe_switch.child_scope (view,scope,fun origins ->
+@@ -642,9 +832,12 @@ let evaluate ~route:_route ~key ~observer bytes =
+         if ((* guard Text manifest-qualified *)spelling (* compare *)=(* with *) "supplied-premise"(* end guard *)) then true
+         else if ((* guard Text manifest-unavailable *)spelling (* compare *)=(* with *) "unavailable"(* end guard *)) then false
+         else at_error (* probe only *)((fun _seen -> fault "qualified" "unsupported qualification" (Str _seen.path) (["value",Str spelling]) "admission/evidence" "use qualification for evidence" _seen.path; _seen) ((* end probe only *)value(* probe only *)))(* end probe only *) "manifest qualification" in
++  let record_members = ["build";"end";"kind";"locator";"method";"origin"] in
+   let evidence id r role counted extra =
+     let qualification = if qualified id then "supplied-premise" else "unavailable" in
+-    object_ (entries r @
++    let supplied = entries r in
++    let known = List.filter (fun (name,_) -> List.mem name record_members) supplied in
++    object_ (known @
+       ["id",Str id;"manifest",Str ("M(" ^ id ^ ")");"manifest_qualification",Str qualification;
+        "role",Str role;"counted",Bool counted] @ extra)
+   in
