@@ -4,7 +4,7 @@
 
 **Register path** · `docs/spec/evaluator/B21-COVERAGE-REGISTER.md`. Original register snapshot `29b352c3d759e0272daa66b2853af6d507b0f389`.
 
-For the original register edition, take REGISTER.json and GENERATE-REGISTER.py from the local reviews folder `2026-11-28-CODEX-D-B21-REGISTER-AND-SUB-DEBT-R1` and apply the substitutions in `2026-11-28-CODEX-G-B21-REGISTER-REVIEW/REVIEW.md` to a fresh copy of the JSON. References to 0617 identify the drafting inputs listed in that package. For later editions, record each changed row’s governing bytes, disposition and receipt, and regenerate the page. The B9/B10 receipts and this B3 and Sub update supplement that edition. The source table binds their later receipts. The index links to the individual subjects and edges.
+For the original register edition, take REGISTER.json and GENERATE-REGISTER.py from the local reviews folder `2026-11-28-CODEX-D-B21-REGISTER-AND-SUB-DEBT-R1` and apply the substitutions in `2026-11-28-CODEX-G-B21-REGISTER-REVIEW/REVIEW.md` to a fresh copy of the JSON. References to 0617 identify the drafting inputs listed in that package. For later editions, record each changed row’s governing bytes, disposition and receipt, and regenerate the page. The B9/B10 receipts and this B3 and Sub update supplement that edition. The source table binds their later receipts. The index links to the individual subjects and edges. The [corpus rule edition](#corpus-rule-edition) binds the later T2 refinement.
 
 ## How to read the register
 
@@ -2246,7 +2246,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | B21.x1 | Preserve the first unpaid locus in O2 and the committed prefix. Use C4 for persistence under unchanged pair and checker bindings. |
 | B21.x2 | Compare generated machine acts and watches with independently linked M1 evidence, per-field checks V3, failure holdings V5, use V7 and the four stop parts under V8. Bind the C1–C5 verdict. Q1 still needs independent route-specific control evidence and separate stack qualification. |
 | B21.x3 | C6 keeps the narrower source judgment separate. Read the V7 per-value counts for the comparison with the source judgment, including transfer and handoff. |
-| B21.corpus | Count pre-run refusals apart from comparisons under O1. Preserve C3 reasons and C4 persistence. T2 needs per-class coverage, seeded wrong lowerings and enumerated incomplete cases with owner sign-off. |
+| B21.corpus | Count pre-run refusals apart from comparisons under O1. Preserve C3 reasons and C4 persistence. The [T2 corpus rule](COMPARISON.md#numbers-and-limits) requires pre-generation eligible starts and purchases \(W(e)\) and genuine agreement exercising each required positive obligation \(e\). Keep the predeclared boundary and negative dispositions, seeded wrong lowerings and enumerated incomplete cases with owner sign-off. |
 
 **PROPOSED · Later B20 controls, NOT RUN.** These require their own inputs and capture.
 
@@ -2422,11 +2422,11 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **PROPOSED · Reopening scope.** If the split is chosen, reopen ADD.md, SUB.md and MUL.md and compare the reached size and emit events, committed balances and refusal records. Reopen the 47-start PARTIAL OCaml increment 1 R2 receipt at `reference/ocaml/README.md` line 26 for its Add and Sub scope. Also reopen the second control in FORMAL R7.1 §3.10 (FORM lines 1198–1201). The existing arithmetic rows and receipts retain their present scope while this choice is open.
 
-**SOURCE · New-price rule.** The current DESIGN §15.12 rule at D1952 is bound below. It uses the owner’s item (b) for new prices.
+**SOURCE · New-price rule.** The current DESIGN §15.12 rule at D1952 is bound below. It uses the owner’s item (b) for new prices. D1952 is unchanged from the prior DESIGN edition `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9`.
 
 | Current rule | Bound page | SHA-256 |
 |---|---|---|
-| Quote locality, D1952 | repo/docs/design/DESIGN.md | `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9` |
+| Quote locality, D1952 | repo/docs/design/DESIGN.md | `ddbf2442cfb8bb21b5c47e7cd7314a1f19f364c655b5f8407ec1948e76be5ecf` |
 
 <a id="change-origin"></a>
 
@@ -2614,22 +2614,22 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 ### B21.corpus · Corpus, incomplete remainder and owner decision
 
-**Open release obligation.** Report generated, admitted, refused, compared, mismatched and incomplete cases with causes, per subject, edge and join.
+**Open release obligation.** Use the [T2 corpus rule](COMPARISON.md#numbers-and-limits). The concrete corpus and eligibility map remain due. Report generated, admitted, refused, compared, mismatched and incomplete cases with causes, per subject, edge and join. Identify admitted members with missing comparisons separately.
 
 | P6 field | Disposition and evidence |
 |---|---|
 | Governing edition / descriptor | DES and FORM R7.1 as pinned; PLAN and adopted P6. A composite descriptor and build identity must be supplied at execution. |
-| Prerequisites | Pin generator, seed, grammar/domain, input and schedule space and size bounds before interpretation. Include held byte rows and every uncovered class or subset exclusion. |
+| Prerequisites | Pin generator, seed, grammar/domain, input and schedule space and size bounds before interpretation. Before generation, fix a nonempty justified \(W(e)\) for each required positive release obligation \(e\) and the expected disposition of every boundary and negative test. Record held byte rows and every uncovered class or subset exclusion. |
 | Intended producer and observer | Each genuine producer above. Keep corpus bookkeeping separate from control runs and per-outcome observations. |
 | Actual producer and observer | No joined producer/observer capture is bound for this row. |
-| Case classes | Report generated, admitted, refused, compared, mismatched and incomplete cases with causes, per subject, edge and join. |
+| Case classes | Record each required positive obligation, its eligible set and which compared members exercised it. Keep boundary and negative cases with their declared dispositions. Report generated, admitted, refused, compared, mismatched and incomplete cases with causes, per subject, edge and join. Report admitted members with missing comparisons separately. |
 | First separating case | A later wait cannot undo an earlier mismatch. A deliberate faulty lowering is a control with an expected rejection. |
 | Nominated evidence owner | Proposed: test-data lead B, G comparison, Q control verifier; owner sets the quantitative bar and acceptable incomplete remainder. |
-| Positive controls | Plan: justified positive controls and enumerated coverage, independent of implementation selection. |
+| Positive controls | Plan: justified positive controls and enumerated coverage, independent of implementation selection. For each \(e\), produce genuine agreement that exercised \(e\) on an admitted and compared member of \(W(e)\). |
 | Negative, missing or unsuccessful controls | Plan: expose a seeded fault; retain missing/incomplete cases and their reasons. A reached search bound is CAPPED. |
 | Included | Required boundary in the proposed coverage register. |
 | Excluded on authority | No authority exclusion recorded for this boundary. |
-| Unresolved | Threshold, cost of further exploration, uncovered cases and tolerated incomplete remainder go to the owner. |
+| Unresolved | Concrete eligibility lists, generator coverage and bounds, cost of further exploration, uncovered obligations and tolerated incomplete remainder go to the owner. |
 | NOT RUN | Joined execution and whole-slice comparison. |
 | J · judgment | No independent joined judgment receipt supplied. |
 | E · execution | No joined outside-event capture bound. |
@@ -2652,16 +2652,16 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Two manifest checks; semantic and operational lock parts | Manifest and replay owners | Check meaning and uses, then artifact-only dependencies; bind L_s and L_o and replay without a new search. | X2, X4 |
 | Checked low-level, uniform boxed/reference-counted plain AOT path | Compiler and backend owners | Bind checked representation, low-level form, lowering, machine bytes, target decoder and tool identities. Generated C is the route to qualify for the first demo; it does not itself qualify a backend. | X2, X4 |
 | Scoped host, machine acts and independent watches | Runtime/host and independent diagnostic owners | Pin host permissions, requests/replies, machine decoder, real watch origin, per-activation uses and stop evidence. Require wrong-lowering and damaged-watch controls. | X2, X3 |
-| Generated corpus, controls, threshold and remainder | Generator/data lead and independent reviewers; owner decides threshold and incomplete remainder | Pin generator, seed, grammar/domain/size, selections and coverage across subjects/edges/joins. Report generated, admitted, refused, compared, mismatched and incomplete with causes, first discrepancy and extension cost. | X1–X3 |
+| Generated corpus, controls, threshold and remainder | Generator/data lead and independent reviewers; owner decides threshold and incomplete remainder | Pin generator, seed, grammar/domain/size, selections and coverage across subjects/edges/joins. Bind \(W(e)\) and the expected boundary and negative dispositions before generation. Report generated, admitted, refused, compared, mismatched and incomplete with causes, missing comparisons separately, first discrepancy and extension cost. | X1–X3 |
 
 ## Historical receipts and changes
 
 **Add and Sub editions.** IMPORTS identifies historical DESIGN `e3536eba6a89fbd8296b1272212d043616e4fa567dbb18bec08dfb4081be9049` for the original Add run and Sub paper derivations. DES governs the refreshed account wording and this snapshot. A controlled stop in Add 21 distinguishes committed cumulative debit, last committed debit, event debit, held credit and settled remainder. Re-derive effects before moving a receipt across a changed edition. SUB-VERDICT records the historical paper comparison on the fixed starts. The separate outside execution is recorded under BASE.sub. Source: IMPORTS L5, PLAN-REVIEW, SUB-VERDICT and GAPS.
 **B9/B10.** The source pages for F’s R1 run were R7. The installed pages carry editorial and control links on the checked-out edition. The bound model producer is `e0c4efe153c8cc45bc7e4c97085792e0525fdd7ad66d5e53e06d740116216674` and the capture is `57bd1af103259f3590ae080c40f1946281854ca335d102a6371d4f7402e5c742`. The ledger separates 51 starts from 102 observer offers, 98 reached witnesses and 4 pre-entry reports. The earlier row 07 stopped on public allowance-axis and private K-1 cleanup differences. R7 clarified these; G7 and Q8 clear the named rerun. Amount visit order remains open. The source evidence for low-to-high and high-to-low visits and the scope of physical diagnostics is in GAPS, RULING and Q8.
 **Historical limits.** EV-114/115’s old scalar charge is a negative control for the paired profile. Historical RUN1 C01–C16, REC-010 C07–C09 and the 12 S-case execution statuses remain proposed or NOT RUN as GAPS records. Prior paper agreements, the language bake-off and earlier partial worksheets have no fresh Sub emitter receipt. A known mismatch remains actionable when a later event waits. Preserve any stopped, capped or failed check with the first differing field, last completed selection, bound and source edition. Missing evidence does not establish exclusion.
-**Update on change.** Maintain the reverse dependency from governing clause, descriptor, start/observer, representation, producer, capture, projection and decoder to each consuming row and join. Keep a single installation queue with destination sets. At dispatch and before installation check overlaps, hash-bound preimages, changed passages, standing and consumers. Preserve the historical result on its own bytes. Reopen the affected downstream check on fresh bytes. A navigation-only edit can be disposed of by exact comparison.
+**Update on change.** Maintain the reverse dependency from governing clause, descriptor, start/observer, representation, producer, capture, projection and decoder to each consuming row and join. Keep a single installation queue with destination sets. At dispatch and before installation check overlaps, hash-bound preimages, changed passages, standing and consumers. Preserve the historical result on its own bytes. Reopen the affected downstream check on fresh bytes. A navigation-only edit can be disposed of by exact comparison. The [corpus rule edition](#corpus-rule-edition) records the current B21.corpus inputs, consumers, disposition and receipt.
 **Sub outside closure.** G-COMPARE, Q-SUB-DECODE and Q-SUB-PARITY clear the fixed outside execution on SUB-CAPTURE. Keep the earlier interpreter relocation parity failure as recorded in Q-SUB-DECODE. The actual-build obligations, untested edges and corpus decision remain open. See [Sub execution](#base-sub).
-**Release decision.** Report a supported subset with its cases, explicit exclusions, unresolved premises and NOT RUN items. Give the owner the uncovered subjects, edges and joins, the cost of extending them and the incomplete remainder. No numerical threshold has been chosen for the generated corpus. An isolated passing example, a complete worksheet or the count of installed batches does not close B21.
+**Release decision.** Report a supported subset with its cases, explicit exclusions, unresolved premises and NOT RUN items. Give the owner the uncovered subjects, edges and joins, the cost of extending them and the incomplete remainder. The adopted rule fixes eligibility and exercise. The eligibility map, generated corpus size and bounds remain open. An isolated passing example, a complete worksheet or the count of installed batches does not close B21.
 
 <a id="open-composition-and-production-prerequisites"></a>
 
@@ -3099,13 +3099,13 @@ Locators in each row use the identifiers below and the named lines, sections or 
 
 ## B20 source bindings
 
-**SOURCE.** B20 inherited clauses use the sealed `36e5e6d` snapshot and the editions in the B20 section of `IMPORTS.md`. The register preimage supplies the B19 handoff (L2127) and the B20 subjects (L2145–2219), in coordinator scope. The following bindings identify the installed B20 reader pages and the outside records for the paper trial.
+**SOURCE.** B20 inherited clauses use the sealed `36e5e6d` snapshot and the editions in the B20 section of `IMPORTS.md`. The register preimage supplies the B19 handoff (L2127) and the B20 subjects (L2145–2219), in coordinator scope. The following bindings identify the B20 reader pages on the paper-trial edition and the outside records for that trial. See [corpus rule edition](#corpus-rule-edition) for the current T2 comparison text.
 
 | Binding | Exact path | SHA-256 |
 |---|---|---|
 | B20 OUTCOME.md | repo/docs/spec/evaluator/OUTCOME.md | `5f295d85285b89953a9c4c1a18d47ed8805a07464be1e6cd76cafbc645b5f745` |
 | B20 OBSERVATION.md | repo/docs/spec/evaluator/OBSERVATION.md | `d4c9a50110b08e1ef5fddb4bd359bf0134a7d263928cf375ba9e45e9a7707fd5` |
-| B20 COMPARISON.md | repo/docs/spec/evaluator/COMPARISON.md | `60201dd387af9074c0ef7c8c47664d7dace89b4f393abbbb072b0714cc5374c0` |
+| B20 COMPARISON.md (paper-trial edition) | repo/docs/spec/evaluator/COMPARISON.md | `60201dd387af9074c0ef7c8c47664d7dace89b4f393abbbb072b0714cc5374c0` |
 | B20 CASES-OUTCOME-COMPARE.md | repo/docs/spec/evaluator/CASES-OUTCOME-COMPARE.md | `7d4f2a664842fb6e3db286c1318c36eabbbebb98bedc4fcb064d6c47c1cd8ed7` |
 | B20 receiving snapshot | reviews/_relay/inputs/spec-36e5e6d/SNAPSHOT.json | `868a08eab5362f031d0b6df11404af173bc25845b63fb1500fa0518b0c7a0052` |
 | B20 R4 binding | reviews/2026-11-30-CODEX-C-B20-R4-PATCH/OUTPUT_BINDINGS.json | `919a1f8ae0cdf380ae978d0e9d98fe007691e3716d19fe641d631da6fe69d212` |
@@ -3178,15 +3178,27 @@ The supplement page has SHA-256 `0f1a000745b575d43d571f63c8a4851f319685f0cc48765
 
 ### Governing pages and receipt standing
 
-These page digests identify the rules and starts added by the decision sheet. The existing coverage rows retain the scope of their named source bytes and receipts. A check of an earlier program or a parent purchase supplies its stated evidence. Each new semantic purchase awaits its own comparison.
+These historical page digests identify the editions of the rules and starts added by the decision sheet. The existing coverage rows retain the scope of their named source bytes and receipts. A check of an earlier program or a parent purchase supplies its stated evidence. Each new semantic purchase awaits its own comparison.
 
 | Scope | Governing page | SHA-256 | Disposition and receipt |
 |---|---|---|---|
 | B6/B14 · Q17 | [CASES-EARLY-LINKED.md](CASES-EARLY-LINKED.md) | `0f1a000745b575d43d571f63c8a4851f319685f0cc4876511cef0d6361de1f92` | New purchases NOT RUN. Four base intervals above supply the expectation. |
 | B8 · Q06 | [B8-RECORDS.md](B8-RECORDS.md) | `5c1730574f5a074983173d11fec36e9630cb01aed4204d46d3690170c6fefe64` | Invalid-offer extension NOT RUN. The original G01 purchase selects visit 1. |
-| Program domains · Q09/Q14/Q20 | [IMPORTS.md](IMPORTS.md) | `0f7a37bb6efb1e47d9b2bcd4aa51b6270ec32a62219e055540db69860ad13d79` | The installed call-domain and B16 rules and the I3b-R6 guarded-program receipts have their existing scope. The first new wrapper summary needs a check. |
+| Program domains · Q09/Q14/Q20 | `docs/spec/evaluator/IMPORTS.md` (decision-sheet edition) | `0f7a37bb6efb1e47d9b2bcd4aa51b6270ec32a62219e055540db69860ad13d79` | The installed call-domain and B16 rules and the I3b-R6 guarded-program receipts have their existing scope. The first new wrapper summary needs a check. |
 | B14 composition · Q03 | [UNMATCHED.md](UNMATCHED.md) | `7e2cc187ce4d26ca06e03bff0347bf00e21dedb44908dabb47e6fb51e60cdf4b` | Nested-failure terminal evidence NOT RUN for the extension. |
 | B6/B14 composition · Q04/Q01 | [ANALYSIS.md](ANALYSIS.md) | `eb69d493686f67c70e3096796e0a23f3e88553c494ce6619b12fa47db786db92` | Separate existing binder control inputs are bound on the page. New structural joins and colliding tagged input have no emitted receipt here. |
 | B14 · Q05/Q19 | [MATCH.md](MATCH.md) | `d5662dc949639079f631f466d3e6c00e6bbb893b61764f573a61aaac7a7934d8` | New constructor-locus report NOT RUN. Recorded matcher reads remain finite controls. |
 | B6/B14 · Q07/Q08 | [CHOICE.md](CHOICE.md) | `890105efdf43ea9bf148bb024b469b3c88ed53a907b265c502a6f3dc66476d38` | New rooted grouping and opted-in mixed comparison NOT RUN. B16 keeps its own purchase. |
 | B4 · Q11/Q12 | [CASE.md](CASE.md) | `0f6b0bff8589e1ec124d089e368cac2e5ab0925f3bb913c9872f763ff9ba724c` | G28 retains its named report. The original frozen receipt applies to that edition. |
+
+## Corpus rule edition
+
+**SOURCE · B21.corpus.** These governing bytes bind the T2 revision. The original B20 trials, OC4 and the released R4 locators keep their original bindings. [Owner decision](<C:/Users/grego/.codex/reviews/_relay/inputs/owner-record-2026-12-15-release-rule-eligible-tests-and-coff-split.json>)
+
+| Governing page | SHA-256 | Relevant scope |
+|---|---|---|
+| [DESIGN.md](../../design/DESIGN.md#ch-19) | `ddbf2442cfb8bb21b5c47e7cd7314a1f19f364c655b5f8407ec1948e76be5ecf` | §19.7 governing wording and the remaining coverage question |
+| [COMPARISON.md](COMPARISON.md#numbers-and-limits) | `be564cadde195bfc5462baa3cfcec38656d636b3b2a70111020473244fe6f1a7` | T2 eligibility and exercise, comparison, accounting and remainder |
+| [IMPORTS.md](IMPORTS.md#b20--outcome-observation-and-comparison) | `29720e7ba45549f3a91f39cbecec277264254a454589754015b6745ae042d906` | OC4 history and the current T2 standing |
+
+**INFERENCE · Disposition and receipt.** Recheck B21.corpus (P6), the B21 release evidence routing row and the subject, edge and join selection and reporting that consume them. The positive eligibility sets, exercise evidence, boundary and negative dispositions, incomplete-remainder accounting and owner sign-off are open for the release corpus. Earlier trials retain their named scopes. The document review covered the prior patch and required timing, independence, COFF evidence wording and current-edition corrections. Revised text awaits independent review. [Review of the prior patch](<C:/Users/grego/.codex/reviews/2026-12-16-CODEX-Z-DECISION-TEXT-REVIEW/REVIEW.md>) [Review seal](<C:/Users/grego/.codex/reviews/2026-12-16-CODEX-Z-DECISION-TEXT-REVIEW/OUTPUT_BINDINGS.json>) `7daf69e4442568b6321b05b15afc8bae6af179388a13fdb60bf154e4288cadba`

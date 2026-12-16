@@ -2,7 +2,7 @@
 
 **Words.** A *comparison* is a function from a pair of observations of one start, a reference observation and a compiled observation, together with the set F of checked fields, to a *verdict*. A *verdict* is one of three values: agreement, established mismatch, incomplete. A *witness* is a finite part of the two observations that shows a violation. A *continuation* of an unfinished run is any run of which it is a prefix. A violation is *irremovable* when every continuation of both runs keeps it. A run is *finished* when it returned or failed; *unfinished* when it waits, was cut, stopped or ended in a fault. A *safety* property is one whose every violation has a finite bad prefix; *progress* says on every fair maximal run every duty is discharged [L31].
 
-**Standing.** SOURCE identifies governing text, INFERENCE its consequences and PROPOSED additional candidate clauses. Ordinary publication and the per-class corpus bar below govern this batch.
+**Standing.** SOURCE identifies governing text, INFERENCE its consequences and PROPOSED additional candidate clauses. Ordinary publication and the corpus rule below govern this batch.
 
 ## Governing text
 
@@ -67,7 +67,7 @@ Distinguish (i) C2’s completed ordinary comparison, (ii) safety of the publish
 
 ## Numbers and limits
 
-**Corpus rule.** On the exhaustive-to-size and then sampled corpus, report the generated, admitted, refused, compared, mismatched and incomplete counts per subject, edge and join. Require at least one agreement in every case class of every subject. Each seeded wrong lowering must produce its expected mismatch. Enumerate the incomplete remainder by reason and obtain owner sign-off on that remainder. A single start cannot establish corpus coverage. Witness and reason orders are display conventions and preserve their sets.
+**Corpus rule (T2).** For every required positive release obligation \(e\), fix before test generation a nonempty set \(W(e)\) of starts and purchases eligible to demonstrate it. Require at least one member of \(W(e)\) to be admitted, compared and in genuine agreement under C2 with all required fields, with evidence that it exercised \(e\). A listed member that misses the required edge cannot satisfy it. Missing or unjustified eligibility leaves the obligation open. Record why any required obligation lacks an eligible completing case and obtain the owner's decision. A result can support multiple obligations only when its evidence checks each one. Count it once in the totals. Boundary and negative tests have their own predeclared expected dispositions. The candidate must have no established mismatch, and each seeded wrong lowering must establish its expected mismatch. Separately require the independently justified positive source controls and the use-once misuse controls of [DESIGN §19.6](../../design/DESIGN.md#19-the-first-five-slices) to have their declared outcomes. Count refused right source terms. On the exhaustive-to-size and then sampled corpus, report generated, admitted, refused, compared, mismatched and incomplete counts per subject, edge and join. Report admitted members with missing comparisons separately from incomplete verdicts. Enumerate the incomplete remainder by reason and obtain owner sign-off on it. Witness and reason orders are display conventions and preserve their sets. [Owner decision](<C:/Users/grego/.codex/reviews/_relay/inputs/owner-record-2026-12-15-release-rule-eligible-tests-and-coff-split.json>)
 
 ## Rule standing by subject and edge
 

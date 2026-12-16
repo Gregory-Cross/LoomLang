@@ -562,7 +562,7 @@ Line and column numbers are one-based, inclusive Unicode positions in the named 
 
 **SOURCE · Reading scope.** B20 uses `CASES-OUTCOME-COMPARE.md`, `OUTCOME.md`, `OBSERVATION.md` and `COMPARISON.md`. The case page supplies the inputs. Coordinator keys, private accounting and register evidence stay with the coordinator. The inherited premises are confined to the cited clauses at `36e5e6d`.
 
-**SOURCE · Owner standing.** OC1 E3 keeps the logical run tuple and ordered linked subjects. E2 linked bytes are for lossless B21 replay. OC2 R1 uses separate result-refusal and check-allowance fields with enclosing evidence for bypass. OC3 Q1 is the prepared memory pilot with independent guard, retained prefix and account evidence. Stack needs its own qualification and cleanup proof. OC4 T2 sets the per-class corpus conditions. OC5 M1 requires independently linked origin at the checked fields. OC6 X checks explicit failure holdings in scope and withdraws the affected field on malformed or inconsistent evidence. OC7 H1 keeps one asked record with a linked runner end and a separate attempt ledger.
+**SOURCE · Owner standing.** OC1 E3 keeps the logical run tuple and ordered linked subjects. E2 linked bytes are for lossless B21 replay. OC2 R1 uses separate result-refusal and check-allowance fields with enclosing evidence for bypass. OC3 Q1 is the prepared memory pilot with independent guard, retained prefix and account evidence. Stack needs its own qualification and cleanup proof. OC4 T2 records the original per-class corpus conditions. The later owner decision fixes eligible starts and purchases before generation and requires evidence of actual exercise under the current [T2 corpus rule](COMPARISON.md#numbers-and-limits). OC5 M1 requires independently linked origin at the checked fields. OC6 X checks explicit failure holdings in scope and withdraws the affected field on malformed or inconsistent evidence. OC7 H1 keeps one asked record with a linked runner end and a separate attempt ledger.
 
 **SOURCE · C5 field.** The owner adopted the common published-request extent as a finite-input descriptor. The first differing position stays in the existing C1.1 witness. The named extent leaves the required proof of a mismatch confined to its sufficient witness. B21 replay must bind the field version and recover both the extent and the witness.
 
@@ -570,12 +570,13 @@ Line and column numbers are one-based, inclusive Unicode positions in the named 
 |---|---|---|
 | `owner-record-2026-11-30-b20-take-all-leans.json` | 2026-11-30T15:36:43.764Z | `4fe39e00e45088a918f242b24ad5c83aa481a2b7853117ed880377c2e1840d91` |
 | `owner-record-2026-11-30-b20-c11-lean-and-measure.json` | 2026-12-01T02:43:34.803Z | `e3265f3118c4b051618f9d26f0fbe64ca96a842ce1eec2c357d3f9d59c74fa92` |
+| [owner-record-2026-12-15-release-rule-eligible-tests-and-coff-split.json](<C:/Users/grego/.codex/reviews/_relay/inputs/owner-record-2026-12-15-release-rule-eligible-tests-and-coff-split.json>) | 2026-12-16T05:40:46.554Z | `8058e4de094eed7a980707d41d6dd5245e083a3d8f721021863d0dae6df917b7` |
 
 **SOURCE · Row 07 paper scope.** The R4 closure confirms the reconciled key with one reserved C5 field. The later owner line supplies its rule. Q covers all 49 rows. D covers 42 eligible rows and E derives the 7 separately routed rows for the reference with the unscheduled port call. The comparison of supplied records retains each producer’s attribution.
 
 **INFERENCE · S04.** On the same grant and scope, the committed prefix leaves (51,5) and S04 supplies the funded post-pair (32,6). The implied debit is (19,−1). The frozen schedule supplies no added credit. The 8 conditional record-pair rows keep their results attributed to the supplied records. A start-derived Ordinary end across this transition remains conditional.
 
-**SOURCE · DESIGN clauses.** `docs/design/DESIGN.md`, edition SHA-256 `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9`. These local labels follow the released R4 reader. Line and column bounds are one-based inclusive Unicode positions. Standing follows the cited tags and DESIGN D13.
+**SOURCE · Historical R4 DESIGN clauses.** `docs/design/DESIGN.md`, edition SHA-256 `d1702d1902a947c0441f3c031115edc82b9fa9ea952e988bf30727fc0f86a2a9`. These local labels refer to the released R4 reader and its edition. Line and column bounds are one-based inclusive Unicode positions. Standing follows the cited tags and DESIGN D13. The [current corpus rule](COMPARISON.md#numbers-and-limits) and [DESIGN chapter 19](../../design/DESIGN.md#ch-19), §19.7, give the adopted eligibility wording. The register binds the current governing bytes and affected checks. [Corpus rule edition](B21-COVERAGE-REGISTER.md#corpus-rule-edition)
 
 | Local label | Exact line and columns |
 |---|---|
@@ -614,7 +615,7 @@ Line and column numbers are one-based, inclusive Unicode positions in the named 
 | L37 “reference-event allowance” | 1954:564–658, 1956:521–623 |
 | L38 “result entries open” | 1037:1–155 |
 | S04 funding | 1888:486–567, 1888:410–445 |
-| T2 corpus protocol | 2221:1–1315 |
+| T2 corpus protocol (R4 wording) | 2221:1–1315 |
 
 **SOURCE · FORMAL R7.1.** The released R4 FORMAL excerpt binds the observer, publication, interruption, safety and progress definitions used here. Excerpt SHA-256 `993993b541de28739dc059e4e6c109a129ae2fba041741b55615badb4e55f4de`. The positions below are within that excerpt.
 
