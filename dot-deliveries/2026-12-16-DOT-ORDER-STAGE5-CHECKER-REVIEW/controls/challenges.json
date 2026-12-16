@@ -1,0 +1,517 @@
+{
+  "description": "SOURCE: actual process results. Reviewer sites are not checker diagnostics. Trace file paths normalized.",
+  "new_flags": {
+    "regular": "P\tprogram.ml\t281737\t281774\t4954\t22\tapply\tfalse\t281737,281744,0,false\t281745,281759,1,false\t281760,281774,1,false",
+    "probe": "P\tprogram.ml\t458570\t458607\t5258\t22\tapply\tfalse\t458570,458577,0,false\t458578,458592,1,false\t458593,458607,1,false"
+  },
+  "cases": [
+    {
+      "case": "restore_nested",
+      "site_given_by_reviewer": "Program:2883-2885 B8.price alpha",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "91e76afad90abb7077a4c0e21bfce3bdc502cc870bbfa4f664d63d34518726de",
+          "changed_first_byte": 175501,
+          "line": 2883,
+          "column": 17
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 360, in verify\n    raise ValueError(('unreviewed source',path))\nValueError: ('unreviewed source', 'src/program.ml')\n",
+      "diagnostic": "ValueError: ('unreviewed source', 'src/program.ml')"
+    },
+    {
+      "case": "swap_shared_reads",
+      "site_given_by_reviewer": "Program:3560-3561 before_quote, two snapshots of !commits",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "5bbba25fb2867020b061bfab63f4ac9fce4bc70291f3992f3c5b96b5260b4a3a",
+          "changed_first_byte": 217740,
+          "line": 3560,
+          "column": 54
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 360, in verify\n    raise ValueError(('unreviewed source',path))\nValueError: ('unreviewed source', 'src/program.ml')\n",
+      "diagnostic": "ValueError: ('unreviewed source', 'src/program.ml')"
+    },
+    {
+      "case": "add_nested",
+      "site_given_by_reviewer": "Program:EOF, new function _review_0002",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "4ad91d495286584b1e3a43d8dee8ef17afb9c89c8773cc73f8d23a8a016e9f8b",
+          "changed_first_byte": 328316,
+          "line": 5258,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 360, in verify\n    raise ValueError(('unreviewed source',path))\nValueError: ('unreviewed source', 'src/program.ml')\n",
+      "diagnostic": "ValueError: ('unreviewed source', 'src/program.ml')"
+    },
+    {
+      "case": "edit_flag_line",
+      "site_given_by_reviewer": "edition5.check.flags.probe retained Program 4087:33 changed to 4086:33",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "ca1faaa6351451116bd2b563c4625758567c90981be1a690e768b5027b3deea8",
+          "changed_first_byte": 319986,
+          "line": 15797,
+          "column": 22
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$CASE/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$CASE/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$CASE/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 14, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 14, 14)"
+    },
+    {
+      "case": "unreviewed_runner",
+      "site_given_by_reviewer": "run.py EOF extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/run.py",
+          "sha256_before": "00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1",
+          "sha256_after": "a5d56243475b99c0198edcd1048ee8c27562977046f21fc5500d8097e64c1c62",
+          "changed_first_byte": 74950,
+          "line": 1302,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 360, in verify\n    raise ValueError(('unreviewed source',path))\nValueError: ('unreviewed source', 'run.py')\n",
+      "diagnostic": "ValueError: ('unreviewed source', 'run.py')"
+    },
+    {
+      "case": "edit_active_boolean_type",
+      "site_given_by_reviewer": "edition5.check.flags.probe retained ghost false replaced by integer 0",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "449f9255ea54c6186da8e159c21d3aac7afe79cc38c7999be23a5e21d7cbfdbe",
+          "changed_first_byte": 320058,
+          "line": 15800,
+          "column": 20
+        }
+      ],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "stderr": "",
+      "diagnostic": ""
+    },
+    {
+      "case": "unused_result",
+      "site_given_by_reviewer": "edition5.result.src/program.ml digest first nibble",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "4be6ff7e9e7945351c0e7155243327a4766b9dd6afa75d11adbc07e5ebe8bbd2",
+          "changed_first_byte": 325199,
+          "line": 15970,
+          "column": 24
+        }
+      ],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "stderr": "",
+      "diagnostic": ""
+    },
+    {
+      "case": "used_result",
+      "site_given_by_reviewer": "edition5.result.src/program.ml digest first nibble",
+      "mode": "rewrite",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "4be6ff7e9e7945351c0e7155243327a4766b9dd6afa75d11adbc07e5ebe8bbd2",
+          "changed_first_byte": 325199,
+          "line": 15970,
+          "column": 24
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$CASE/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$CASE/tools/stage5.py\", line 401, in main\n    raise ValueError('result drift')\nValueError: result drift\n",
+      "diagnostic": "ValueError: result drift"
+    },
+    {
+      "case": "missing_runner_entry",
+      "site_given_by_reviewer": "edition5.check.sources.run.py key removed; exact runner",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "d587bd1dbfffdbefbb92cbcf83be2ef52392553c497a39141f878ced348fe521",
+          "changed_first_byte": 288233,
+          "line": 14333,
+          "column": 8
+        }
+      ],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "stderr": "",
+      "diagnostic": ""
+    },
+    {
+      "case": "missing_runner_entry_and_drift",
+      "site_given_by_reviewer": "previous omission plus extra LF in run.py",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "5dad14ea6a58e0b64085397dad14fdc7cf19dd9bbf5262c976c48751d1c13d1a",
+          "sha256_after": "d587bd1dbfffdbefbb92cbcf83be2ef52392553c497a39141f878ced348fe521",
+          "changed_first_byte": 288233,
+          "line": 14333,
+          "column": 8
+        },
+        {
+          "path": "root/run.py",
+          "sha256_before": "00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1",
+          "sha256_after": "a5d56243475b99c0198edcd1048ee8c27562977046f21fc5500d8097e64c1c62",
+          "changed_first_byte": 74950,
+          "line": 1302,
+          "column": 1
+        }
+      ],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "stderr": "",
+      "diagnostic": ""
+    },
+    {
+      "case": "staged_only",
+      "site_given_by_reviewer": "probe/program.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "typed/probe/program.ml",
+          "sha256_before": "873fc975bf4f97c0c7fe586e782cae320c4173f5662a878eb42e97bf06f867d6",
+          "sha256_after": "0f05b82c4d447cf9c852673e71c4784ed200d70a631dbc94247cad39b7207da1",
+          "changed_first_byte": 458549,
+          "line": 5258,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 366, in verify\n    raise ValueError(('staged mismatch',pr,name))\nValueError: ('staged mismatch', 'probe', 'program.ml')\n",
+      "diagnostic": "ValueError: ('staged mismatch', 'probe', 'program.ml')"
+    },
+    {
+      "case": "inventory_non_flag",
+      "site_given_by_reviewer": "regular.tsv extra nonposition line",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "38d984076d336fc69346c5940f359b4b1896baae2786919cafba0be3e5c538d5",
+          "changed_first_byte": 995602,
+          "line": 10609,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 372, in verify\n    raise ValueError(('inventory drift',pr))\nValueError: ('inventory drift', 'regular')\n",
+      "diagnostic": "ValueError: ('inventory drift', 'regular')"
+    },
+    {
+      "case": "missing_cmt",
+      "site_given_by_reviewer": "Staged source files only; no annotations",
+      "mode": "check",
+      "options": [],
+      "mutations": [],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "stderr": "",
+      "diagnostic": ""
+    },
+    {
+      "case": "wrong_root",
+      "site_given_by_reviewer": "Program Stage 4 base presented for Stage 5 check",
+      "mode": "check",
+      "options": [],
+      "mutations": [],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 360, in verify\n    raise ValueError(('unreviewed source',path))\nValueError: ('unreviewed source', 'run.py')\n",
+      "diagnostic": "ValueError: ('unreviewed source', 'run.py')"
+    },
+    {
+      "case": "optimised",
+      "site_given_by_reviewer": "checker assertions disabled",
+      "mode": "check",
+      "options": [
+        "-O"
+      ],
+      "mutations": [],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 353, in verify\n    raise ValueError('Assertions required')\nValueError: Assertions required\n",
+      "diagnostic": "ValueError: Assertions required"
+    },
+    {
+      "case": "scan_limit",
+      "site_given_by_reviewer": "250001 harmless records",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "499aeab688c0e4245a1fd14d579f61e48b48a1099626e107daaa064ae6d65c12",
+          "changed_first_byte": 1,
+          "line": 1,
+          "column": 2
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 367, in verify\n    actual=[r for r in rows(tsvs[pr]) if flagged(r)]\n                       ^^^^^^^^^^^^^^\n  File \"$FRESH/tools/stage5.py\", line 21, in rows\n    raise ValueError('CAPPED tree inventory')\nValueError: CAPPED tree inventory\n",
+      "diagnostic": "ValueError: CAPPED tree inventory"
+    },
+    {
+      "case": "public_scanner_change",
+      "site_given_by_reviewer": "scan2.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/scan2.ml",
+          "sha256_before": "fab6c638b2001e94ef729577d88820855e02bfd9b1185681a57b7415e4124cef",
+          "sha256_after": "79e1a37dcba59452f3d599d15c7f36648180a33ab9df7fade43decd1284c504b",
+          "changed_first_byte": 11797,
+          "line": 195,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$CASE/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$CASE/tools/stage5.py\", line 387, in main\n    raise ValueError(('tool drift',k))\nValueError: ('tool drift', 'scan2.ml')\n",
+      "diagnostic": "ValueError: ('tool drift', 'scan2.ml')"
+    },
+    {
+      "case": "control_change",
+      "site_given_by_reviewer": "controls2.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/controls2.ml",
+          "sha256_before": "24e4267f1774c9683c6df790739e6a9d8d5503547e0f3602f7c6f7f6e36886f8",
+          "sha256_after": "6e4c5501be6436dae8fd53a3eeee813e49df29f51d2a9a389be4aa2230150562",
+          "changed_first_byte": 1615,
+          "line": 34,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$CASE/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$CASE/tools/stage5.py\", line 387, in main\n    raise ValueError(('tool drift',k))\nValueError: ('tool drift', 'controls2.ml')\n",
+      "diagnostic": "ValueError: ('tool drift', 'controls2.ml')"
+    },
+    {
+      "case": "checker_change",
+      "site_given_by_reviewer": "stage5.py extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/stage5.py",
+          "sha256_before": "351e812398a3b8e05bb2987d13b85a3befdb4d19d20d3ca85721b5f71ebb43fd",
+          "sha256_after": "a0e0921c8668948fc89cfff5fc3c2de1512909d685a72e51f006d268dbb664c4",
+          "changed_first_byte": 18027,
+          "line": 409,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$CASE/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$CASE/tools/stage5.py\", line 387, in main\n    raise ValueError(('tool drift',k))\nValueError: ('tool drift', 'stage5.py')\n",
+      "diagnostic": "ValueError: ('tool drift', 'stage5.py')"
+    },
+    {
+      "case": "inventory_drop",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "596d2aa931bd39d75f1e7cbb1e8c63b14378bf04ca45abfc1e278d78a524e4a3",
+          "changed_first_byte": 3056,
+          "line": 41,
+          "column": 18
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 13, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 13, 14)"
+    },
+    {
+      "case": "inventory_insert",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "a8e6f773822f2ef86587b209ce59a81a32d87839d41ffdcfe933f2bcad876b8c",
+          "changed_first_byte": 3149,
+          "line": 42,
+          "column": 18
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 15, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 15, 14)"
+    },
+    {
+      "case": "inventory_swap",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "552e587f7e9b3fd4a670353d37d5d7b9cbdbf93ccbf066444a515a766a0f35db",
+          "changed_first_byte": 3050,
+          "line": 41,
+          "column": 12
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 14, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 14, 14)"
+    },
+    {
+      "case": "inventory_replace",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "bda5e2111c0c9a16d81d5994cbc4f3e863b5e8c2698a030a784a9a789f0f3092",
+          "changed_first_byte": 3050,
+          "line": 41,
+          "column": 12
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 14, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 14, 14)"
+    },
+    {
+      "case": "new_position_only_regular",
+      "site_given_by_reviewer": "P\tprogram.ml\t281737\t281774\t4954\t22\tapply\tfalse\t281737,281744,0,false\t281745,281759,1,false\t281760,281774,1,false",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "60b0270b6a683933657b021d43a018f2141997d97728d54d3dae7a3b77e7594b",
+          "changed_first_byte": 6,
+          "line": 1,
+          "column": 7
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'regular', 13, 12)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'regular', 13, 12)"
+    },
+    {
+      "case": "new_position_only_probe",
+      "site_given_by_reviewer": "P\tprogram.ml\t458570\t458607\t5258\t22\tapply\tfalse\t458570,458577,0,false\t458578,458592,1,false\t458593,458607,1,false",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "d4613512eafc9b435128878162fbc42cc3ea89fe1d43559c1d29976128b87ddc",
+          "changed_first_byte": 6,
+          "line": 1,
+          "column": 7
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"$FRESH/tools/stage5.py\", line 408, in <module>\n    main()\n  File \"$FRESH/tools/stage5.py\", line 389, in main\n    verify(contract,a.root,a.typed,scans,a.mode)\n  File \"$FRESH/tools/stage5.py\", line 370, in verify\n    raise ValueError(('unreviewed positions',pr,len(actual),len(expected)))\nValueError: ('unreviewed positions', 'probe', 15, 14)\n",
+      "diagnostic": "ValueError: ('unreviewed positions', 'probe', 15, 14)"
+    }
+  ]
+}
