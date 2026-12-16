@@ -1,0 +1,97 @@
+"""G2 overlay. The independent plan must bind the entire new edition."""
+from pathlib import Path
+from importlib.util import spec_from_file_location, module_from_spec
+from image import GateError, agree, digest, require, checked_file, read_json
+
+_original = Path(__file__).resolve().parents[2] / "m1/machine/production_profile.py"
+_spec = spec_from_file_location("_registered_m1", _original)
+_m1 = module_from_spec(_spec)
+_spec.loader.exec_module(_m1)
+PROFILE = _m1.PROFILE
+MANIFEST_LEAF = _m1.MANIFEST_LEAF
+MANIFEST_OBJECT = _m1.MANIFEST_OBJECT
+resolved_import = _m1.resolved_import
+SECTIONS = _m1.SECTIONS
+FAULT_BUILDS = _m1.FAULT_BUILDS
+
+MAPPING = "d86b7772968c54de579f8bee47458f7d658456e98a34fc58c57ac415082c77f2"
+ARCHIVE = "01e4068969a84354d15c596bc00c1c322d141d90a06f46a3b002bf846ff05369"
+
+def edition(plan):
+    g = plan["g2"]
+    agree(g["image_sha256"], plan["image"]["sha256"], "G2 approved image")
+    manifest = read_json(checked_file(g["manifest"]))
+    agree(manifest["edition"], "M2-live-1", "G2 live edition")
+    agree(manifest["mapping"], MAPPING, "G2 non-author mapping")
+    agree(manifest["archive"], ARCHIVE, "G2 M1 archive")
+    report = read_json(checked_file(plan["build"]))
+    agree(plan["subject"]["sha256"], manifest["subject"], "G2 registered subject")
+    agree(plan.get("fault_twin"), manifest["fault_twin"], "registered M1 image variant")
+    agree(report["outputs"]["program.exe"], plan["image"], "G2 final executable")
+    bound = manifest["sources"]
+    for unit in ("program", "m1_nat", "m1_admission", "m1_runtime", "m1_records", "child", "live"):
+        item = report["inputs"][unit]
+        agree(item["sha256"], bound[unit + ".c"], "G2 translation unit", unit=unit)
+        checked_file(item)
+        deps = report["units"][unit]["dependencies"]
+        require(len(deps) < 200000, "CAPPED G2 dependencies")
+        for dep in deps:
+            name = Path(dep["path"]).name
+            if name in bound:
+                agree(dep["sha256"], bound[name], "G2 local dependency", name=name)
+                checked_file(dep)
+    agree(manifest["control"], g["control"], "G2 control identity")
+    agree(manifest["arm"], g["arm"], "G2 control arm")
+    if g["control"] == "19b":
+        agree(manifest["counter_offset"], g["arm"], "G2 bound counter offset")
+    return manifest
+
+
+def decide(plan, pe):
+    """Return the common receipt or raise at the first differing directory."""
+    def refuse(check, **detail):
+        decision = dict(status="MISMATCH", check=check, **detail)
+        raise GateError("MISMATCH", check, directory_decision=decision, **detail)
+
+    subject = plan["subject"]["sha256"]
+    if plan["profile"] != PROFILE or subject not in SECTIONS:
+        refuse("unapproved production subject or profile", subject=subject)
+    # M1 section and fault-image digests cannot certify changed code.
+    # Retain the M1 roster, variant registration and manifest leaf. Select
+    # exact replacement extents and digests only from the approved plan.
+    g = plan["g2"]
+    agree(digest(pe.data), g["image_sha256"], "G2 exact approved executable")
+    sections = {name: tuple(g["sections"][name]) for name in (".rsrc", ".pdata", ".xdata")}
+    twin = None
+    if "fault_twin" in plan:
+        variant = plan["fault_twin"]
+        if not isinstance(variant, str) or (subject, variant) not in FAULT_BUILDS:
+            refuse("unknown fault twin", subject=subject)
+        twin = {"variant": variant, "control": FAULT_BUILDS[subject, variant][0],
+                "image_sha256": g["image_sha256"]}
+    for index in range(16):
+        rva, size = pe.dirs[index]
+        if index not in (1, 2, 3, 5, 12):
+            if (rva, size) != (0, 0):
+                refuse("unexpected production directory", index=index, rva=rva, size=size)
+            continue
+        if not rva or not size:
+            refuse("missing production directory", index=index)
+        if index not in (2, 3):
+            continue
+        names = (".rsrc",) if index == 2 else (".pdata", ".xdata")
+        if (rva, size) != sections[names[0]][:2]:
+            refuse("production directory extent", index=index, rva=rva, size=size)
+        if index == 2 and digest(pe.read(rva + 88, 710)) != MANIFEST_LEAF:
+            refuse("default manifest leaf bytes", index=index)
+        for name in names:
+            start, length, expected = sections[name]
+            sec = pe.section(start, length)
+            if (sec["name"], sec["rva"], sec["size"]) != (name, start, length):
+                refuse("production section extent", index=index, section=name)
+            if digest(pe.read(start, length)) != expected:
+                refuse("production section bytes", index=index, section=name)
+    return {**({"fault_twin": twin} if twin else {}), "status": "MATCH", "profile": PROFILE, "subject": subject,
+            "g2": g, "directories": [list(pair) for pair in pe.dirs],
+            "manifest_leaf_sha256": MANIFEST_LEAF, "manifest_object": MANIFEST_OBJECT,
+            "sections": {name: list(fields) for name, fields in sections.items()}}
