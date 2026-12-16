@@ -152,7 +152,8 @@ def parse_all(inputs, ocaml_root=None, providers=None, coverage=None, unresolved
                               "other-binding-pattern", "wildcard-binding", "ignore-argument",
                               "sequence-statement", "unread-binding", "exported-binding",
                               "cyclic-binding", "binding-with-unproven-read", "partial-guard-application",
-                              "escaping-guard-function"}:
+                              "escaping-guard-function", "eager-fold-default",
+                              "partial-call-without-full-call", "tuple-column-with-refutable-sibling"}:
                 raise ValueError("unexpected unproven consumer reason")
             sites = []
             for location in locations:

@@ -310,9 +310,9 @@ let evaluate ~route:_route ~key ~observer bytes =
     outer @ fresh in
   let expect_text (* probe only *)?table(* end probe only *) input k expected =
     if name (* probe only *)?table(* end probe only *) input k <> expected then supplied_error (field_path input k) ("expected " ^ expected) in
-  let start = name (* probe only *)~table:"document"(* end probe only *) doc "start"
-  and track = name (* probe only *)~table:"document"(* end probe only *) doc "track"
-  and variant = name (* probe only *)~table:"document"(* end probe only *) doc "variant" in
+  let start = name (* probe only *)~table:"document"(* end probe only *) doc "start" in
+  let track = name (* probe only *)~table:"document"(* end probe only *) doc "track" in
+  let variant = name (* probe only *)~table:"document"(* end probe only *) doc "variant" in
   let paper = match track with "paper" -> true | "direct" -> false | _ -> supplied_error "/track" "expected paper or direct" in
   if observer <> "record" && observer <> "report" then supplied_error "argv[2]" "expected record or report";
   expect_text (* probe only *)~table:"document"(* end probe only *) doc "family" "B16";
@@ -327,14 +327,14 @@ let evaluate ~route:_route ~key ~observer bytes =
   let slice = read (* probe only *)~table:"context"(* end probe only *) common "slice" in
   if (decoded (* probe only *)~site:"slice"(* end probe only *) slice) <> num 1 then at_error slice "expected slice 1";
   expect_text (* probe only *)~table:"context"(* end probe only *) common "schedule" "admission-only-no-interruption";
-  let build = domain common "build" and theory = (decoded (* probe only *)~site:"theory"(* end probe only *) ((read (* probe only *)~table:"context"(* end probe only *) common "theory"))) in
-  let prog = section (* probe only *)~table:"document"(* end probe only *) doc "program"
-  and program_id = (decoded (* probe only *)~site:"program-id"(* end probe only *) ((read (* probe only *)~table:"document"(* end probe only *) doc "program_id"))) in
-  let root = name (* probe only *)~table:"program"(* end probe only *) prog "root"
-  and nodes = section (* probe only *)~table:"program"(* end probe only *) prog "nodes" in
+  let build = domain common "build" in let theory = (decoded (* probe only *)~site:"theory"(* end probe only *) ((read (* probe only *)~table:"context"(* end probe only *) common "theory"))) in
+  let prog = section (* probe only *)~table:"document"(* end probe only *) doc "program" in
+  let program_id = (decoded (* probe only *)~site:"program-id"(* end probe only *) ((read (* probe only *)~table:"document"(* end probe only *) doc "program_id"))) in
+  let root = name (* probe only *)~table:"program"(* end probe only *) prog "root" in
+  let nodes = section (* probe only *)~table:"program"(* end probe only *) prog "nodes" in
   let root_ref = field_item prog "root" (Str root) in
-  let sorts = section (* probe only *)~table:"document"(* end probe only *) doc "sorts"
-  and signatures = section (* probe only *)~table:"document"(* end probe only *) doc "signatures" in
+  let sorts = section (* probe only *)~table:"document"(* end probe only *) doc "sorts" in
+  let signatures = section (* probe only *)~table:"document"(* end probe only *) doc "signatures" in
   let tests = section (* probe only *)~table:"document"(* end probe only *) doc "membership_tests" in
   let mapping = match name (* probe only *)~table:"document"(* end probe only *) doc "tuple_mapping" with
     | "supplied" -> true | "absent" -> false | _ -> supplied_error "/tuple_mapping" "expected supplied or absent" in
@@ -579,7 +579,7 @@ let evaluate ~route:_route ~key ~observer bytes =
   let records = unique_bindings [] records in
   let owned r =
     let origin = section r "origin" in
-    let recorded_build = read r "build" and made_by = read origin "made_by" in
+    let recorded_build = read r "build" in let made_by = read origin "made_by" in
     equal_supplied "record-build-match" ((decoded (* probe only *)~site:"record-build"(* end probe only *) recorded_build)) ((decoded (* probe only *)~site:"origin-build"(* end probe only *) made_by)) &&
       (((* guard Text current-build-match *)as_text made_by (* compare *)=(* with *) build(* end guard *)) ||
         List.exists (fun item -> matches item "replayed-by-match" (Str build))
@@ -676,26 +676,26 @@ let evaluate ~route:_route ~key ~observer bytes =
       in
       if enabled then admission_candidate (id,e.ordinal,route);
       if route <> Selected then None else
-        let owned_run = owned r and admissible = qualified id in
+        let owned_run = owned r in let admissible = qualified id in
         let row = if check && account_kind = "finite-and-check" then
             evidence id r "checker-output-only" false ["agreement_claim",Str "owed";
-              "owned_or_replayed",Bool owned_run]
+              "owned_or_replayed",Bool (if owned_run then true else false)]
           else if not (admissible && owned_run) then evidence id r "nonqualifying-run" false []
           else
             let ending = section r "end" in
             let end_kind = read ending "kind" in
             let ending_spelling = as_text end_kind in
-            let reading,missing = match check,ending_spelling with
-              | true,"accepted" -> "yes",None | true,"rejected" -> "no",None
-              | true,"allowance-stop" ->
+            let reading,missing = match ending_spelling with
+              | "accepted" when check -> "yes",None | "rejected" when check -> "no",None
+              | "allowance-stop" when check ->
                   let axis = name ending "axis" in
                   if axis <> "work" && axis <> "construction" then supplied_error (field_path ending "axis") "allowance axis";
                   "unknown",Some (object_ ["reason",Str "cutoff";"axis",Str axis])
-              | false,"completed" ->
+              | "completed" when not check ->
                   (if List.exists (fun item -> matches item "finite-value-match" v)
                         (elements (section account "values")) then "yes" else "no"),None
-              | false,"unfinished" -> "unknown",Some (reason "comparison unfinished")
-              | _ -> at_error (* probe only *)((fun _seen -> fault "read_literal.end" "unsupported check/end combination" (Str _seen.path) (["end_kind",Str ending_spelling;"check",Bool check;"account_kind",Str account_kind;"record_kind_path",Str (field_path r "kind")]) "admission/evidence" "construct literal evidence" _seen.path; _seen) ((* end probe only *)end_kind(* probe only *)))(* end probe only *) "invalid end for account" in
+              | "unfinished" when not check -> "unknown",Some (reason "comparison unfinished")
+              | _ -> at_error (* probe only *)((fun _seen -> fault "read_literal.end" "unsupported check/end combination" (Str _seen.path) (["end_kind",Str ending_spelling;"check",Bool (if check then true else false);"account_kind",Str account_kind;"record_kind_path",Str (field_path r "kind")]) "admission/evidence" "construct literal evidence" _seen.path; _seen) ((* end probe only *)end_kind(* probe only *)))(* end probe only *) "invalid end for account" in
             evidence id r "literal-membership" true (("reading",Str reading)::
               (match missing with Some x -> ["missing",x] | None -> [])) in
         if Probe_switch.enabled then Probe_switch.admission_step ("evidence-inspected",
@@ -705,7 +705,7 @@ let evaluate ~route:_route ~key ~observer bytes =
     let rows = List.filter_map inspect records in
     let counted = List.filter (fun row -> get row "counted" = Bool true) rows in
     let has status = List.exists (fun row -> string row "reading" = status) counted in
-    let reading,missing = match has "yes",has "no" with
+    let has_yes = has "yes" in let reading,missing = match has_yes,has "no" with
       | true,true -> "conflict",[] | true,false -> "yes",[] | false,true -> "no",[]
       | false,false -> "unknown",(if counted = [] then [reason "no counted run"]
                                   else List.filter_map (fun row -> find row "missing") counted) in
@@ -748,8 +748,8 @@ let evaluate ~route:_route ~key ~observer bytes =
           Probe_switch.admission_step ("test-lookup",
             object_ ["site",e.loc;"context",e.ctx;"statement",statement;
                      "applicable",applicable]) in(* end probe only *)
-        let detail = match at_argument,test with
-          | true,Some spec ->
+        let detail = match test with
+          | Some spec when at_argument ->
               let actual = name spec "contract" in
           if ((* guard Text project-contract *)actual (* compare *)<>(* with *) "hypothetical"(* end guard *)) then begin
             (* probe only *)fault "project.contract" "contract <> hypothetical" (Str (field_path spec "contract")) ["value",Str actual;"expected",Str "hypothetical"] "admission/project" "read test for selected guard" (field_path spec "contract");(* end probe only *)

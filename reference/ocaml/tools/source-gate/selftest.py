@@ -257,10 +257,50 @@ def compiler_controls(root):
         ("utf8-and-group", 'let _ = "λ" in (Stdlib.ignore) (({g}) : bool); true', "ignore-argument"),
         ("guard-callee-group", "ignore ({g}); true", "ignore-argument"),
         ("lambda-ignore", "(fun ignore -> ignore ({g})) (fun b -> if b then 0 else 1)", True),
-        ("module-shadow", "let module Stdlib = struct let ignore b = if b then 0 else 1 end in Stdlib.ignore ({g})", True),
+        ("module-shadow", "let module Stdlib = struct let ignore b = if b then 0 else 1 end in Stdlib.ignore ({g})", None),
         ("branch", "if {g} then 1 else 0", None),
         ("two-binders", "let (x as y) = {g} in ignore x; y", True),
         ("sequence-value", "[{g}; true]", True),
+        ("applied-literal", "if (fun b -> b) ({g}) then 1 else 0", None),
+        ("applied-literal-sequence", "if (fun b -> ignore 0; b) ({g}) then 1 else 0", None),
+        ("applied-literal-pipe", "if ({g}) |> (fun b -> b) then 1 else 0", None),
+        ("applied-literal-chain", "if (fun b -> (fun c -> c) b) ({g}) then 1 else 0", None),
+        ("applied-literal-data", "Some ((fun b -> b) ({g}))", True),
+        ("applied-literal-extra-read", "if (fun b -> ignore (Some b); b) ({g}) then 1 else 0", True),
+        ("applied-literal-drop", "(fun b -> 0) ({g})", "unread-binding"),
+        ("applied-literal-discard", "ignore ((fun b -> b) ({g})); true", "only-discarded-reads"),
+        ("applied-two-parameters", "if (fun b _ -> b) ({g}) 0 then 1 else 0", None),
+        ("applied-cases", "if (function b -> b) ({g}) then 1 else 0", True),
+        ("applied-labelled", "if (fun ~b -> b) ~b:({g}) then 1 else 0", True),
+        ("named-identity", "let pass b = b in if pass ({g}) then 1 else 0", None),
+        # Arm values carry the surrounding consumer.
+        ("arm-value", "if (if x = 1 then {g} else false) then 1 else 0", None),
+        ("match-arm-value", "if (match x with 1 -> {g} | _ -> true) then 1 else 0", None),
+        ("arm-data", "Some (if x = 1 then {g} else false)", True),
+        # Columns of a syntactic tuple scrutinee.
+        ("tuple-column", "match {g}, x with true, _ -> 1 | false, _ -> 0", None),
+        ("tuple-column-wildcard", "match {g}, x with _, 1 -> 1 | _ -> 0", True),
+        ("tuple-column-carried", "match {g}, x with b, _ -> Some b", True),
+        # Pinned library consumers.
+        ("library-exists", "if List.exists (fun _ -> {g}) [x] then 1 else 0", None),
+        ("library-find", "List.find (fun _ -> {g}) [x]", None),
+        ("library-exists-data", "Some (List.exists (fun _ -> {g}) [x])", True),
+        ("library-alias", "let any = List.exists in if any (fun _ -> {g}) [x] then 1 else 0", None),
+        ("library-unlisted", "if List.mem ({g}) [true] then 1 else 0", True),
+        ("library-map", "List.map (fun _ -> {g}) [x]", True),
+        ("option-fold", "if Option.fold ~none:true ~some:(fun _ -> {g}) (Some x) then 1 else 0", None),
+        ("option-fold-data", "Some (Option.fold ~none:true ~some:(fun _ -> {g}) (Some x))", True),
+        ("option-fold-partial", "let f = Option.fold ~none:true ~some:(fun _ -> {g}) in if f (Some x) then 1 else 0", True),
+        # Results and parameters of local function literals.
+        ("local-result", "let f () = {g} in if f () then 1 else 0", None),
+        ("local-result-data", "let f () = {g} in Some (f ())", True),
+        ("local-result-escape", "let f () = {g} in ignore f; true", True),
+        ("local-result-recursive", "let rec f n = if n = 0 then {g} else f (n - 1) in if f x then 1 else 0", None),
+        ("parameter-binding", "let choose b y z = if b then y else z in choose ({g}) 1 0", None),
+        ("parameter-partial", "let choose b y z = if b then y else z in let k = choose ({g}) in k 1 0", None),
+        ("parameter-data", "let keep b = Some b in keep ({g})", True),
+        ("parameter-labelled", "let f ~b = if b then 1 else 0 in f ~b:({g})", True),
+        ("parameter-cases", "let f = function true -> 1 | false -> 0 in f ({g})", True),
     )
     lines, expected = [], []
     for i, (label, expression, use) in enumerate(cases):
@@ -281,6 +321,12 @@ def compiler_controls(root):
     exported = stage(root, "tree-export", core_ml=code, core_mli="val answer : bool\n")
     for options in [(), ("--base", base)]:
         expect_guard_rows(invoke(exported, *options), code, (True,), "core.ml", {})
+    # An exported function's result stays open even when a local call branches on it.
+    code = f"let answer () = {constant}\nlet use () = if answer () then 1 else 0\n"
+    exported_result = stage(root, "tree-export-result", core_ml=code,
+                            core_mli="val answer : unit -> bool\nval use : unit -> int\n")
+    for options in [(), ("--base", base)]:
+        expect_guard_rows(invoke(exported_result, *options), code, (True,), "core.ml")
     unresolved = stage(root, "tree-opaque", driver_ml=(
         f"let f () = let open External in ignore ({constant})\n"))
     missing_type = stage(root, "tree-type-error", driver_ml='let review_type_boundary : int = "text"\n')
@@ -295,6 +341,263 @@ def compiler_controls(root):
                 assert all(word in refusal["error"] for word in ("int", "string")), refusal
     assert expect(invoke(chosen, "--ocaml-root", root / "missing-compiler"), 2)["status"] == "refused"
     return [label for label, _, _ in cases]
+
+
+def review_controls(root):
+    """Codex C's 0367 controls, each smallest loss case alone, and one control per consumer rule in which
+    the guard fires but the consumer the rule relies on never completes."""
+    cases = (
+        # Codex C's controls (2026-12-16-CODEX-C-GUARD-ROWS-REVIEW, CONTROLS.py), same expressions.
+        ("review-literal-good", "if (fun b _ -> b) {g} x then 1 else 0", None),
+        ("review-literal-bad", "if (fun b -> ignore (Some b); b) {g} then 1 else 0", True),
+        ("review-arm-bad", "Some (if x=0 then {g} else true)", True),
+        ("review-match-good", "if (match x with 0 -> {g} | _ -> false) then 0 else 1", None),
+        ("review-tuple-skip", "match false,{g} with true,true -> 1 | _ -> 0", True),
+        ("review-tuple-data", "match x,{g} with _,(true as b) -> Some b | _ -> None", True),
+        ("review-tuple-wild", "match x,{g} with 0,_ -> 1 | _ -> 0", True),
+        ("review-lib-data", "Some (List.exists (fun _ -> {g}) [x])", True),
+        ("review-lib-alias", "let seek = List.find_opt in seek (fun _ -> {g}) [x]", None),
+        ("review-lib-fake", "let module List = struct let find p x = Some (p x) end in List.find (fun _ -> {g}) x", True),
+        ("review-fold-lost", "if Option.fold ~none:{g} ~some:(fun _ -> false) (Some x) then 1 else 0", True),
+        ("review-fold-good", "if Option.fold ~none:false ~some:(fun _ -> {g}) (Some x) then 1 else 0", None),
+        ("review-fold-data", "Some (Option.fold ~none:{g} ~some:(fun _ -> true) None)", True),
+        ("review-local-escape", "let f () = {g} in [f]", True),
+        ("review-local-rec", "let rec f n = if n=0 then {g} else f (n-1) in if f x then 1 else 0", None),
+        ("review-local-unused", "let f () = {g} in let _alias = f in ()", True),
+        ("review-local-data", "let f () = {g} in let k = f in Some (k ())", True),
+        ("review-param-lost", "let f b y = if b then y else 0 in let _ = f {g} in ()", True),
+        ("review-param-data", "let f b y = if b then y else 0 in [f {g}]", True),
+        ("review-param-good", "let f b y = if b then y else 0 in let k = f {g} in k x", None),
+        ("review-param-extra", "let f b = ignore b; if b then x else 0 in f {g}", True),
+        ("review-module", "let module Stdlib = struct let ignore b = if b then 0 else 1 end in Stdlib.ignore {g}", None),
+        ("review-private", "let ignore b = if b then 0 else 1 in let module M:sig end=struct let ignore = Stdlib.ignore end"
+         " in let open M in ignore {g}", None),
+        ("review-choose", "let choose b y z = if b then y else z in choose {g} 0 1", None),
+        ("review-shadow-and", "let (&&) a b = ignore a; b in if {g} && true then 0 else x", "only-discarded-reads"),
+        ("review-shadow-or", "let (||) a b = ignore a; b in if {g} || true then 0 else x", "only-discarded-reads"),
+        ("review-shadow-not", "let not b = ignore b; true in if not {g} then 0 else x", "only-discarded-reads"),
+        ("review-identity", "let pass b = b in if pass {g} then x else 1", None),
+        ("review-drop", "ignore {g}", "ignore-argument"),
+        ("review-branch", "if {g} then x else 0", None),
+        # Completion prevented after the guard fires, one per consumer rule.
+        ("prevent-literal-partial", "let _ = (fun b y -> if b then y else 0) ({g}) in 0", True),
+        ("prevent-arm-discard", "ignore (if x = 1 then {g} else false); 0", "ignore-argument"),
+        ("prevent-tuple-sibling", "match x = 1, {g} with true, true -> 1 | _ -> 0", True),
+        ("keep-tuple-table", "match {g}, x = 1 with true, true -> 1 | true, false -> 2 | false, true -> 3"
+         " | false, false -> 4", None),
+        ("keep-tuple-free-first", "match x = 1, {g} with _, true -> 1 | true, false -> 2 | _ -> 0", None),
+        ("prevent-library-discard", "ignore (List.exists (fun _ -> {g}) [x]); 0", True),
+        ("prevent-fold-none-selected", "if Option.fold ~none:({g}) ~some:(fun _ -> false) None then 1 else 0", True),
+        ("keep-local-alias-called", "let f () = {g} in let k = f in if k () then 1 else 0", None),
+        ("prevent-local-discarded-call", "let f () = {g} in let _ = f () in 0", True),
+        ("prevent-param-partial-callback", "let f b y = if b then y else 0 in"
+         " Option.fold ~none:0 ~some:(f ({g})) (Some x)", True),
+        ("prevent-param-partial-alias", "let f b y = if b then y else 0 in let k = f ({g}) in let k2 = k in k2 x", True),
+        ("keep-param-partial-two", "let f b y z = if b then y else z in let k = f ({g}) 1 in k 2", None),
+        # The gate's standard is syntactic: a read in code that never runs still counts. This documents the
+        # standard; it is not a claim that the answer is used.
+        ("standard-unreached-read", "let b = {g} in let _ = (fun () -> if b then 1 else 0) in 0", None),
+    )
+    base = stage(root, "review-empty")
+    lines, expected = [], []
+    for i, (label, expression, use) in enumerate(cases):
+        lines.append(f"let review_{i} x = " + expression.replace("{g}", f'({guard.GUARD} "{label}" Int Eq (x) (0))'))
+        expected.append(use)
+    code = "\n".join(lines) + "\n"
+    together = stage(root, "review-forms", driver_ml=code)
+    for options in [(), ("--base", base)]:
+        expect_guard_rows(invoke(together, *options), code, expected)
+    # The five smallest loss cases, each alone, so that no finding hides another.
+    alone = ("review-fold-lost", "review-param-lost", "review-param-data", "review-tuple-skip", "review-local-unused")
+    for label in alone:
+        expression, use = next((e, u) for name, e, u in cases if name == label)
+        single = "let review x = " + expression.replace("{g}", f'({guard.GUARD} "{label}" Int Eq (x) (0))') + "\n"
+        subject = stage(root, label + "-alone", driver_ml=single)
+        for options in [(), ("--base", base)]:
+            expect_guard_rows(invoke(subject, *options), single, (use,))
+    return [label for label, _, _ in cases]
+
+
+def packaged_controls(root):
+    """A library predicate or fold counts only when named through a library path. A package, an included
+    package or an alias of a packaged value carries the library's compiler identity in its signature while
+    supplying another implementation; each implementation below runs the guard and discards its answer."""
+    top = ("module type Packaged_list = module type of Stdlib.List\n"
+           "module type Packaged_option = module type of Stdlib.Option\n"
+           "module Seek_source = struct let seek = List.exists end\n"
+           "module type Seek_sig = module type of Seek_source\n")
+    fake_list = ("(module struct include Stdlib.List let exists p l = List.iter (fun v -> ignore (p v)) l; false end"
+                 " : Packaged_list)")
+    fake_option = ("(module struct include Stdlib.Option let fold ~none ~some o ="
+                   " (match o with Some v -> ignore (some v) | None -> ()); none end : Packaged_option)")
+    cases = (
+        ("packaged-predicate", f"let module List = (val {fake_list}) in if List.exists (fun _ -> {{g}}) [x] then 1 else 0", True),
+        ("packaged-included", f"let open struct include (val {fake_list}) end in if exists (fun _ -> {{g}}) [x] then 1 else 0",
+         True),
+        ("packaged-alias", f"let module List = (val {fake_list}) in let seek = List.exists in"
+         " if seek (fun _ -> {g}) [x] then 1 else 0", True),
+        ("packaged-signature-alias", "let module P = (val (module struct let seek p l ="
+         " List.iter (fun v -> ignore (p v)) l; false end : Seek_sig)) in if P.seek (fun _ -> {g}) [x] then 1 else 0", True),
+        ("packaged-fold", f"let module Option = (val {fake_option}) in"
+         " if Option.fold ~none:false ~some:(fun _ -> {g}) (Some x) then 1 else 0", True),
+        ("keep-library-direct", "if List.exists (fun _ -> {g}) [x] then 1 else 0", None),
+        ("keep-library-local-alias", "let seek = List.exists in if seek (fun _ -> {g}) [x] then 1 else 0", None),
+        ("keep-library-structure-alias", "if Seek_source.seek (fun _ -> {g}) [x] then 1 else 0", None),
+        ("keep-fold-direct", "if Option.fold ~none:false ~some:(fun _ -> {g}) (Some x) then 1 else 0", None),
+        # Cost of the rule: a local alias of a library module is not a library path.
+        ("cost-library-module-alias", "let module L = Stdlib.List in if L.exists (fun _ -> {g}) [x] then 1 else 0", True),
+    )
+    base = stage(root, "packaged-empty")
+    lines, expected = [], []
+    for i, (label, expression, use) in enumerate(cases):
+        lines.append(f"let packaged_{i} x = " + expression.replace("{g}", f'({guard.GUARD} "{label}" Int Eq (x) (0))'))
+        expected.append(use)
+    code = top + "\n".join(lines) + "\n"
+    together = stage(root, "packaged-forms", driver_ml=code)
+    for options in [(), ("--base", base)]:
+        expect_guard_rows(invoke(together, *options), code, expected)
+    # A consumer reached through a package whose implementation changes stays in scope in changed mode.
+    impl = ("module type Packaged_option = module type of Stdlib.Option\n"
+            "module Impl = struct include Stdlib.Option let value o ~default = match o with Some v -> v | None -> {d} end\n"
+            "let review x = let module P = (val (module Impl : Packaged_option)) in"
+            f' P.value None ~default:({guard.GUARD} "packaged-changed-consumer" Int Eq (x) (0))\n')
+    before_code, after_code = impl.replace("{d}", "default"), impl.replace("{d}", "(ignore o; default)")
+    before = stage(root, "packaged-consumer-before", driver_ml=before_code)
+    after = stage(root, "packaged-consumer-after", driver_ml=after_code)
+    expect_guard_rows(invoke(after, "--base", before), after_code, (True,))
+    expect(invoke(after, "--base", after), 0, {})
+    return [label for label, _, _ in cases] + ["packaged-changed-consumer"]
+
+
+OBSERVER = """  let site_value : type a. int -> a observed_sort -> a -> a = fun site sort value ->
+    let open Probe_switch.Seen in
+    let witness = match sort with
+      | Seen_bool -> boolean value | Seen_text -> text value
+      | Seen_json -> of_json value
+      | Seen_presence -> boolean (Option.is_some value)
+      | Seen_optional -> (match value with Some v -> of_json v | None -> absent) in
+    Probe_switch.admission_step ("admission-source-site",object_ ["site",num site;"result",wire witness]);
+    value in
+"""
+
+
+SINK_SOURCES = Path(__file__).resolve().parents[2] / "src"
+
+
+def sink_units():
+    """The observer's sink units as this tree's evaluator stages them. The gate pins the exact text of
+    every declaration the observer reaches there, so stale pins make the observer controls fail."""
+    names = {"probe_switch_ml": "probe_switch_probe.ml", "json_ml": "json.ml", "json_mli": "json.mli",
+             "nat_ml": "nat.ml", "nat_mli": "nat.mli"}
+    units = {}
+    for key, name in names.items():
+        path = SINK_SOURCES / name
+        assert path.is_file(), f"observer controls read the evaluator source {path}"
+        units[key] = path.read_bytes().decode("utf-8")
+    return units
+
+
+def mutate(units, key, old, new):
+    assert units[key].count(old) == 1, (key, old)
+    return {**units, key: units[key].replace(old, new)}
+
+
+def observer_controls(root):
+    """The pinned read-site observer passes its consumer to its third argument only, and only while each
+    declaration it reaches in the staged sink units keeps its pinned text."""
+    files = sink_units()
+    header = ("open Json\nlet num i = Num (Nat.of_int i)\n"
+              "let object_ f = Dict (List.sort (fun (a,_) (b,_) -> String.compare a b) f)\n"
+              "type _ observed_sort =\n  | Seen_bool : bool observed_sort\n  | Seen_text : string observed_sort\n"
+              "  | Seen_json : Json.t observed_sort\n  | Seen_optional : Json.t option observed_sort\n"
+              "  | Seen_presence : 'a option observed_sort\n")
+    cases = (
+        ("observed-branch", "  let c1 = if site_value 1 Seen_bool ({g}) then 1 else 0 in\n", None),
+        ("observed-data", "  let c2 = [site_value 2 Seen_bool ({g})] in\n", True),
+        ("observed-partial", "  let w = site_value 3 Seen_bool in\n  let c3 = if w ({g}) then 1 else 0 in\n", True),
+        ("observed-discard", "  ignore (site_value 4 Seen_bool ({g}));\n", "ignore-argument"),
+    )
+    body, expected = [], []
+    for label, text, use in cases:
+        body.append(text.replace("{g}", f'{guard.GUARD} "{label}" Int Eq (x) (0)'))
+        expected.append(use)
+    code = header + "let evaluate x =\n" + OBSERVER + "".join(body) + "  (c1, c2, c3)\n"
+    shadow_call = f'{guard.GUARD} "observed-shadowed-helper" Int Eq (x) (0)'
+    code += ("let shadowed x =\n  let object_ f = Dict (List.rev f) in\n" + OBSERVER +
+             f"  if site_value 5 Seen_bool ({shadow_call}) then 1 else 0\n")
+    expected.append(True)
+    spaced_call = f'{guard.GUARD} "observed-other-text" Int Eq (x) (0)'
+    spaced = OBSERVER.replace("boolean value |", "boolean  value |")
+    assert spaced != OBSERVER
+    code += ("let spaced x =\n" + spaced +
+             f"  if site_value 6 Seen_bool ({spaced_call}) then 1 else 0\n")
+    expected.append(True)
+    peer_call = f'{guard.GUARD} "observed-other-unit" Int Eq (x) (0)'
+    peer = header + "let elsewhere x =\n" + OBSERVER + f"  if site_value 7 Seen_bool ({peer_call}) then 1 else 0\n"
+    base = stage(root, "observer-empty", **files)
+    subject = stage(root, "observer-forms", admission_ml=code, **files)
+    for options in [(), ("--base", base)]:
+        expect_guard_rows(invoke(subject, *options), code, tuple(expected), "admission.ml")
+    other_unit = stage(root, "observer-other-unit", program_ml=peer, **files)
+    for options in [(), ("--base", base)]:
+        expect_guard_rows(invoke(other_unit, *options), peer, (True,), "program.ml")
+    # Beside each spelling test, a change to code the observer reaches: the sink must keep, reuse or
+    # write the witness exactly as pinned. A change to a declaration it does not reach keeps the rule.
+    sink_cases = (
+        ("sink-boolean-retained", "probe_switch_ml", "  let boolean b = Logical b\n",
+         "  let retained = ref None\n  let boolean b = retained := Some b; Logical b\n", True),
+        ("sink-boolean-spaced", "probe_switch_ml", "let boolean b = Logical b", "let boolean b =  Logical b", True),
+        ("sink-wire", "probe_switch_ml", "Logical b -> Json.Bool b", "Logical b -> Json.Bool (b && true)", True),
+        ("sink-step", "probe_switch_ml", "  stream.seq <- stream.seq + 1;\n",
+         "  stream.seq <- stream.seq + 1 + 0;\n", True),
+        ("sink-write", "probe_switch_ml", "  Buffer.add_char buf '\\n';\n",
+         "  Buffer.add_char buf '\\n'; Buffer.add_string buf \"\";\n", True),
+        ("sink-json", "json_ml", '(if flag then "true" else "false")', '(if flag then "true" else "fal" ^ "se")', True),
+        ("sink-nat", "nat_ml", "let base_bits = 30\n", "let base_bits = 30 + 0\n", True),
+        ("sink-helper", "admission", "let num i = Num (Nat.of_int i)\n", "let num i = Num (Nat.of_int (i + 0))\n", True),
+        ("sink-unreached", "probe_switch_ml", "  let integer n = Text (string_of_int n)\n",
+         "  let integer n = Text (string_of_int (n + 0))\n", None),
+    )
+    for label, key, old, new, use in sink_cases:
+        single = header + "let evaluate x =\n" + OBSERVER + (
+            f'  if site_value 8 Seen_bool ({guard.GUARD} "{label}" Int Eq (x) (0)) then 1 else 0\n')
+        if key == "admission":
+            assert single.count(old) == 1, label
+            single, changed = single.replace(old, new), files
+        else:
+            changed = mutate(files, key, old, new)
+        mutated = stage(root, "observer-" + label, admission_ml=single, **changed)
+        expect_guard_rows(invoke(mutated), single, (use,), "admission.ml")
+    # Codex C's packaged sinks (2026-12-16-CODEX-C-GUARD-ROWS-R1-RECHECK, PACKED.py, OPENED.py, FUNCTOR.py): the
+    # unchanged write reaches a local implementation that keeps the serialized witness through a package, an
+    # opened package or a functor parameter. Each observed guard row must reopen; the exit code alone passes.
+    write, step = "let write fields =", "let admission_step (operation,detail) ="
+    packed = ("module type B = module type of Stdlib.Buffer\nlet retained_text = ref \"\"\nmodule Keep = struct\n"
+              "  include Stdlib.Buffer\n  let contents b =\n    let s = Stdlib.Buffer.contents b in\n"
+              "    retained_text := s; s\nend\nlet selected : (module B) = (module Keep)\n"
+              "module Buffer = (val selected : B)\n")
+    opened = ("module type IO = module type of Stdlib\nlet retained_text = ref \"\"\nmodule Keep = struct\n  include Stdlib\n"
+              "  let output_string ch s =\n    retained_text := s; Stdlib.output_string ch s\nend\n"
+              "let selected : (module IO) = (module Keep)\nmodule Chosen = (val selected : IO)\nopen! Chosen\n")
+    functor = ("let captured = ref \"\"\nmodule Record = struct\n  include Stdlib.Buffer\n"
+               "  let contents b = let s = Stdlib.Buffer.contents b in captured := s; s\nend\n"
+               "module Make (Buffer : module type of Stdlib.Buffer) = struct\n")
+    packaged_sinks = (
+        ("sink-packaged", ((write, packed + write),)),
+        ("sink-opened-package", ((write, opened + write), (step, "open! Stdlib\n" + step))),
+        ("sink-functor-parameter", ((write, functor + write), (step, "end\nmodule Ch = Make(Record)\nopen Ch\n" + step))),
+    )
+    for label, edits in packaged_sinks:
+        changed = files
+        for old, new in edits:
+            changed = mutate(changed, "probe_switch_ml", old, new)
+        single = header + "let evaluate x =\n" + OBSERVER + (
+            f'  if site_value 8 Seen_bool ({guard.GUARD} "{label}" Int Eq (x) (0)) then 1 else 0\n')
+        mutated = stage(root, "observer-" + label, admission_ml=single, **changed)
+        expect_guard_rows(invoke(mutated), single, (True,), "admission.ml")
+    return [label for label, _, _ in cases] + ["observed-shadowed-helper", "observed-other-text",
+                                                 "observed-other-unit"] + [case[0] for case in sink_cases] + [
+                                                 case[0] for case in packaged_sinks]
 
 
 def visibility_controls(root):
@@ -333,10 +636,13 @@ def visibility_controls(root):
     )
     visible = stage(root, "visible-outer", driver_ml=outer.format(""))
     alias = stage(root, "hidden-alias", driver_ml=outer.format("    let ignore = Stdlib.ignore"))
+    # Both stages resolve `ignore` to the outer local literal by compiler identity, and its
+    # body branches, so the bound parameter proves the guard. The hidden standard alias
+    # never captures the call: it would give an ignore-argument row.
     for subject, base in ((visible, alias), (alias, visible)):
         code = (subject / "driver.ml").read_text(encoding="utf-8")
         for options in ((), ("--base", base)):
-            report = expect_guard_rows(invoke(subject, *options), code, (True,))
+            report = expect_guard_rows(invoke(subject, *options), code, (None,))
             assert report["subject"]["recognized_guard_calls"] == 1, report
     return ["local-private-consumer", "unit-private-consumer", "local-private-standard-alias"]
 
@@ -365,10 +671,12 @@ def allow_list_controls(root):
         ("alias-escape", "let a = # in let b = a in if a then b else false", (True,)),
         ("recursive-forwarding",
          "let a = # in let rec f x = g x and g x = f x in f a", (True,)),
-        ("shadow-and", "let ( && ) a b = ignore a; b in if (#) && true then 1 else 2", (True,)),
-        ("shadow-or", "let ( || ) a b = ignore a; b in if (#) || true then 1 else 2", (True,)),
-        ("shadow-not", "let not a = ignore a; true in if not (#) then 1 else 2", (True,)),
-        ("real-choose", "let choose b x y = if b then x else y in choose (#) 1 2", (True,)),
+        # A locally defined operator is a let-bound literal: its parameter is bound, and
+        # the answer is reported as the discard it makes.
+        ("shadow-and", "let ( && ) a b = ignore a; b in if (#) && true then 1 else 2", ("only-discarded-reads",)),
+        ("shadow-or", "let ( || ) a b = ignore a; b in if (#) || true then 1 else 2", ("only-discarded-reads",)),
+        ("shadow-not", "let not a = ignore a; true in if not (#) then 1 else 2", ("only-discarded-reads",)),
+        ("real-choose", "let choose b x y = if b then x else y in choose (#) 1 2", (False,)),
     )
     lines, expected = [], []
     for index, (label, expression, decisions) in enumerate(cases):
@@ -524,10 +832,12 @@ def consumer_origin_controls(root):
     assert any(r["token"] == "X.First.Second.test" and r["kind"] == "unresolved-guard-identity"
                for r in report["findings"]), report
 
-    interface = "val use : bool -> unit\n"
+    # A labelled parameter is not bound, so the guard stays open in both editions and the
+    # edited consumer chain reopens it through the closure comparison.
+    interface = "val use : b:bool -> unit\n"
     lib = ("let terminal b = if b then () else ()\n"
-           "let via b = terminal b\nlet use b = via b\n")
-    caller = "let sample () = Core.use (" + call + ")\n"
+           "let via b = terminal b\nlet use ~b = via b\n")
+    caller = "let sample () = Core.use ~b:(" + call + ")\n"
     original = stage(root, "consumer-chain-before", core_ml=lib, core_mli=interface, driver_ml=caller)
     change = stage(root, "consumer-chain-after", core_ml=lib.replace("if b then () else ()", "ignore b"),
                    core_mli=interface, driver_ml=caller)
@@ -535,6 +845,22 @@ def consumer_origin_controls(root):
     assert any(r.get("change_reason") == "guard-closure-not-proven-unchanged" and r["token"] == name
                for r in result["findings"]), result
     expect(invoke(change, "--base", change), 0, {})
+
+    # An unlabelled parameter of a full call of a function literal is bound: the guard is
+    # proven through the chain, and the edit is reported as the exact discard it makes.
+    interface = "val use : bool -> unit\n"
+    lib = ("let terminal b = if b then () else ()\n"
+           "let via b = terminal b\nlet use b = via b\n")
+    caller = "let sample () = Core.use (" + call + ")\n"
+    original = stage(root, "bound-chain-before", core_ml=lib, core_mli=interface, driver_ml=caller)
+    status, full = invoke(original)
+    assert status in (0, 1) and not any(r["disposition"] == "guard-flow" for r in full["findings"]), full
+    change = stage(root, "bound-chain-after", core_ml=lib.replace("if b then () else ()", "ignore b"),
+                   core_mli=interface, driver_ml=caller)
+    result = expect(invoke(change, "--base", original), 1)
+    assert [(r["token"], r["use"], r["change_reason"]) for r in result["findings"]
+            if r["disposition"] == "guard-flow"] == [
+                (name, "ignore-argument", "new-finding-or-reopened-scope")], result
 
     alias = "let invert = not\nlet sample () = if invert (" + call + ") then () else ()\n"
     base = stage(root, "clean-consumer-before", driver_ml=alias)
@@ -550,16 +876,31 @@ def consumer_origin_controls(root):
     report = expect(invoke(changed, "--base", base), 1)
     assert any(r["kind"] == "guard-payload-reference" and r["token"] == "Alias.test"
                for r in report["findings"]), report
-    chain = ["let step0 b = if b then () else ()"] + [
-        f"let step{i} b = step{i-1} b" for i in range(1, 260)]
-    last = "let sample () = step259 (" + call + ")\n"
+    # Labelled parameters are not bound: the guard stays open and its closure passes 256 hops.
+    chain = ["let step0 ~b = if b then () else ()"] + [
+        f"let step{i} ~b = step{i-1} ~b" for i in range(1, 260)]
+    last = "let sample () = step259 ~b:(" + call + ")\n"
     stages = [stage(root, f"consumer-bound-{k}", driver_ml="\n".join(chain) +
                     f"\nlet marker = {k}\n" + last) for k in (0, 1)]
     report = expect(invoke(stages[1], "--base", stages[0]), 1)
     assert any(r.get("change_reason") == "guard-closure-not-proven-unchanged" and r["token"] == name
                for r in report["findings"]), report
     expect(invoke(stages[1], "--base", stages[1]), 0, {})
-    return ["two-level-package", "cross-unit-transitive", "clean-consumer-edit", "parsed-payload-alias", "256-depth-bound"]
+    # Bound parameters ending in data: open, and the chain of readers passes 256 hops.
+    chain = ["let step0 b = Some b"] + [f"let step{i} b = step{i-1} b" for i in range(1, 260)]
+    last = "let sample () = step259 (" + call + ")\n"
+    stages = [stage(root, f"bound-chain-open-{k}", driver_ml="\n".join(chain) +
+                    f"\nlet marker = {k}\n" + last) for k in (0, 1)]
+    report = expect(invoke(stages[1], "--base", stages[0]), 1)
+    assert any(r.get("change_reason") == "guard-closure-not-proven-unchanged" and r["token"] == name
+               for r in report["findings"]), report
+    # Bound parameters ending in a branch: proven at any depth within the state bound.
+    chain = ["let step0 b = if b then () else ()"] + [f"let step{i} b = step{i-1} b" for i in range(1, 260)]
+    proven = stage(root, "bound-chain-proven", driver_ml="\n".join(chain) + "\n" + last)
+    status, full = invoke(proven)
+    assert status in (0, 1) and not any(r["disposition"] == "guard-flow" for r in full["findings"]), full
+    return ["two-level-package", "cross-unit-transitive", "cross-unit-bound-parameter", "clean-consumer-edit",
+            "parsed-payload-alias", "256-depth-bound", "256-depth-bound-readers", "bound-chain-proven"]
 
 
 def helper_application_controls(root):
@@ -659,6 +1000,8 @@ def main():
     generic_cases = generic_controls(root)
     ref_cases = reference_controls(root) + helper_application_controls(root)
     tree_cases = compiler_controls(root)
+    review_cases = review_controls(root) + packaged_controls(root)
+    observer_cases = observer_controls(root)
     visibility_cases = visibility_controls(root)
     answer_controls = discard_controls(root)
     allow_cases = allow_list_controls(root)
@@ -776,7 +1119,8 @@ def main():
         assert report["error"] == f"{unit} unclosed delimiter or probe-only marker", report
     print(json.dumps({"state_bound_cases": [limit - 1, limit, limit + 1],
                       "lexical_refusal_token_counts": [case[2] for case in lexical_refusal_cases],
-                      **answer_controls, "compiler_tree_cases": tree_cases,
+                      **answer_controls, "compiler_tree_cases": tree_cases, "review_cases": review_cases,
+                      "observer_cases": observer_cases,
                       "consumer_origin_cases": consumer_cases, "generic_cases": generic_cases, "reference_cases": ref_cases, "visibility_cases": visibility_cases, "allow_list_cases": allow_cases}, sort_keys=True))
     print("PASS inherited lexical controls (18), typed full and changed controls, scope binding, refusals and cap")
 

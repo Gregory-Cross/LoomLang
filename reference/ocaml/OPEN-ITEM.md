@@ -200,8 +200,29 @@ in class (i). Their comparisons, immediate staged source lines and consumer uses
 match the R4 witness. The comparison reports zero rows in class (ii), the edited
 consumers, and zero rows in class (iii), consumers of a producer changed by I4.
 
-**INFERENCE.** Under L4 of the 2026-12-03 lighter-review decision, the 77 class (i)
-rows remain in this open item until full acceptance. The CARRIED.json evidence
-in the sealed 2026-12-03-CODEX-Y-TEXT-FIRST-I4-R5 package names each row and binds
-the original CLASSES.json classification from I4-R3. The independent install
-review checks this disposition along with the I4 source and the R22 gate.
+**SOURCE.** I4 carried those rows under L4 of the lighter-review decision.
+The sealed 2026-12-03-CODEX-Y-TEXT-FIRST-I4-R5 package lists them in
+`CARRIED.json` and binds the I4-R3 classification in `CLASSES.json`.
+
+## I5 guard-flow closure
+
+**SOURCE.** Codex C reviewed the gate rules and evaluator edits (0367-R2).
+The rules clear 58 of the 77 inherited rows. Thirteen identity edits
+(F1 through F13) close the remaining 19. The patched stage has zero
+in-scope guard-flow rows against both I4 and I5. The other candidates
+remain open, 8,815 against I4 and 2,073 against I5.
+
+**SOURCE.** The evaluator now uses written order at O1 through O14 for
+input reads, paired tests, calls and let bindings. This is an implementation
+choice. First-reported error order stays OPEN in the design. When several
+faults are present, comparers accept any one of them.
+
+**PROPOSED.** A follow-up card will cover about 220 probe-stream positions
+with a mechanical rewriter, a gate rule and re-sealed probe captures.
+Revisit before changing the OCaml toolchain, comparing probe streams
+from a second reference build or accepting the next milestone, whichever
+comes first.
+
+**SOURCE.** The B3 repair pins 24 staged declarations, including 13 in
+`nat.ml` arithmetic. Revisit the pins at the first renewal and retain
+the library-origin check.

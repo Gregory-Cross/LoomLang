@@ -22,7 +22,7 @@ Loom is partway through its first slice. This page is for anyone who wants to co
 
 The evaluator specification (`docs/spec/`) is written in batches. The OCaml reference text ("text-first" pilots I1 to I4) has ported batches B2 to B4, B6, B8 and B14 to B16. The other batches are specified but not yet in the OCaml text.
 
-`reference/ocaml/OPEN-ITEM.md` records an inherited backlog from a source-coverage gate. It lists candidate rows in pilot I3b's code, plus 77 guard-flow findings, which were planned to be closed area by area. Most of these are candidates, not confirmed bugs.
+The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-closure) still tracks the I3b candidates. Codex C reviewed the gate rules and identity edits that closed the 77 inherited guard-flow findings. The patched stage has zero guard-flow rows against both I4 and I5. First-reported error order remains open despite the evaluator's local use of written order.
 
 ## Open design questions
 

@@ -25,7 +25,7 @@ let permitted site operation = List.exists (fun candidate ->
 let operation_allowed ~descriptor operation =
   match rows descriptor with
   | None -> false
-  | Some allowed -> permitted "descriptor-permits" operation allowed
+  | Some allowed -> (if permitted "descriptor-permits" operation allowed then true else false)
 
 let node_row = function
   | Local_parameter -> "Local"
@@ -143,12 +143,12 @@ let admit (* probe only *)~observe (* end probe only *)~descriptor ~scheduled_by
           (* probe only *)observe "descriptor-profile" 0 descriptor true;(* end probe only *)
           let graph = decode (* probe only *)~observe (* end probe only *)offered_bytes in
           let entry = permitted "descriptor-entry" "Entry" allowed in
-          (* probe only *)observe "descriptor-entry" 0 "Entry" entry;
+          (* probe only *)observe "descriptor-entry" 0 "Entry" (if entry then true else false);
           let position = ref 0 in(* end probe only *)
           if entry && List.for_all (fun node ->
             let row = node_row node in
             let permitted = permitted "descriptor-node" row allowed in
-            (* probe only *)observe "descriptor-node" !position row permitted; incr position;(* end probe only *)
+            (* probe only *)observe "descriptor-node" !position row (if permitted then true else false); incr position;(* end probe only *)
             permitted) graph.nodes
           then Ok graph else Error Missing_row
         with Invalid_graph -> Error Malformed

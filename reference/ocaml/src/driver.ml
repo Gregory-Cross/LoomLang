@@ -131,8 +131,8 @@ let () =
       (* probe only *)diag ["operation",s "positional-read"; "check",s "argument";
             "position",i k; "value",s value];(* end probe only *)
       value in
-    let _case = arg 1 and observer = arg 2 and descriptor = arg 3 in
-    let scheduled = arg 4 and offered = arg 5 and mode = arg 6 in
+    let _case = arg 1 in let observer = arg 2 in let descriptor = arg 3 in
+    let scheduled = arg 4 in let offered = arg 5 in let mode = arg 6 in
     let grant_component k =
       let value = nat k (arg k) in
       (* probe only *)diag ["operation",s "decoded-use";"consumer",s "grant-component";
@@ -141,10 +141,10 @@ let () =
     let grant = grant_component 8,grant_component 9 in
     let calibration = arg 10 in
     let plant = ((* guard Text calibration *)calibration (* compare *)=(* with *) "calibrate"(* end guard *)) in
-    (* probe only *)diag ["operation",s "positional-read";"check",s "calibration";"value",s calibration;"answer",Json.Bool plant];(* end probe only *)
+    (* probe only *)diag ["operation",s "positional-read";"check",s "calibration";"value",s calibration;"answer",Json.Bool (if plant then true else false)];(* end probe only *)
     if plant && not Probe_switch.enabled then argument_error 10 "calibration needs probe";
     let supported = ((* guard Text ordinary-observer *)observer (* compare *)=(* with *) "ordinary"(* end guard *)) || ((* guard Text exact-observer *)observer (* compare *)=(* with *) "trial-exact"(* end guard *)) in
-    (* probe only *)diag ["operation",s "positional-read";"check",s "observer";"value",s observer;"supported",Json.Bool supported];(* end probe only *)
+    (* probe only *)diag ["operation",s "positional-read";"check",s "observer";"value",s observer;"supported",Json.Bool (if supported then true else false)];(* end probe only *)
     if not supported then argument_error 2 "observer";
     let output typ fields =
       (* probe only *)if typ = "start" then diag ["operation",s "positional-read"; "check",s "start-record"; "fields",obj fields];(* end probe only *)
@@ -196,11 +196,11 @@ let () =
             let count = List.length operands in
             let answer = count = 2 in
             if !before_entry || prefix_before = [] then diag ["operation",s "positional-read";"check",s "calibration-operand-count";
-              "site_id",s event_site;"calibrating",Json.Bool plant;"left",i count;"right",i 2;"answer",Json.Bool answer];
+              "site_id",s event_site;"calibrating",Json.Bool (if plant then true else false);"left",i count;"right",i 2;"answer",Json.Bool answer];
             if answer then Core.calibration_read v 1
           end else if !before_entry || prefix_before = [] then
             diag ["operation",s "positional-read";"check",s "calibration-operand-count";
-              "site_id",s event_site;"calibrating",Json.Bool plant;"answer",Json.Bool false];(* end probe only *)
+              "site_id",s event_site;"calibrating",Json.Bool (if plant then true else false);"answer",Json.Bool false];(* end probe only *)
           execute v prepare
         with exn -> Core.stop v; raise exn in
       let debit,witness = match result with
@@ -266,7 +266,7 @@ let () =
         ((* guard Text handle-nonempty *)handle (* compare *)<>(* with *) ""(* end guard *)) &&
         ((* guard Text handle-equality *)handle (* compare *)=(* with *) admitted_handle(* end guard *)) in(* probe only *)
       diag ["operation",s "pre-entry-read"; "check",s "input-handle"; "handle",s handle;
-            "admitted_handle",s admitted_handle; "bound",Json.Bool bound];(* end probe only *)
+            "admitted_handle",s admitted_handle; "bound",Json.Bool (if bound then true else false)];(* end probe only *)
       header ["input_handle",s handle;"input_ref",(if bound then s ("nat:"^arg 7) else Json.Null);"schedule",s "uninterrupted"];
 (* probe only *)      let observe_graph admit ~descriptor ~scheduled_bytes offered_bytes =
         let observe check position value result =

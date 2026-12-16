@@ -19,6 +19,8 @@ type target = Known of role | Binding of Uid.t | Lambda of string * int * int | 
 type site = string * int
 type proof = Branch | Callee | Argument of proof | Through of target * proof | Unproven of string | Readers of binder list
            | Pattern of bool * binder list
+           | Returns of binder list | Called of proof | Invoked of proof
+           | Completes of proof * proof
 and binder = { uid: Uid.t; file: string; at: int; mutable live: bool;
                mutable exported: bool; mutable sinks: int list; mutable reads: (site * proof) list }
 type consumer = Live | Drop of string * int | Bound of binder list
@@ -141,8 +143,23 @@ let register file uid at =
    bodies. A fingerprint is taken from the corresponding exact staged range
    only after every implementation and interface has been loaded. *)
 let definitions = Table.create 257
+(* The typed declaration behind each binder, and each unit's resolver, for
+   the observer's sink check. *)
+let declarations = Table.create 257
+let unit_targets = Hashtbl.create 23
 let lambda_definitions = Hashtbl.create 127
 let staged_units = Hashtbl.create 23
+(* A value comes from an unstaged library only when its path starts at a
+   compilation unit that is not staged. The type check's load path holds only
+   the staged units and the pinned toolchain's library, so such a unit is the
+   library's own. The compiler identity of a value reached through a local
+   module, an unpacked package, an opened local module or a functor parameter
+   is the identity in its signature, which does not say which implementation
+   supplies the value; such a reference never counts as library code. *)
+let rec library_path = function
+  | Path.Pident id -> Ident.persistent id && not (Hashtbl.mem staged_units (Ident.name id))
+  | Path.Pdot (p,_) -> library_path p
+  | _ -> false
 let consumer_target target e =
   let fn,_,_ = spine target e in
   match identifier fn with
@@ -170,7 +187,147 @@ let returns_argument e = match e.exp_desc with
         | _ -> false in result body
   | _ -> false
 
+(* The admission read-site observer. Staging wraps a read in
+   [site_value ID PRINTER (e)]. The rule names the observer by compiler
+   identity and requires these exact staged declaration texts: its value is
+   its third argument, and its other use of that argument is a witness that
+   the pinned helper [object_] places in a Probe_switch stream step, which
+   returns unit. Every declaration the observer reaches, in any staged unit,
+   is pinned too (sink_pins below), so no reached code can keep or reuse the
+   witness; a library value counts only through a library path. Any other
+   text, or a reference that resolves elsewhere, leaves the call an ordinary
+   application. *)
+let observer_pin = {pin|let site_value : type a. int -> a observed_sort -> a -> a = fun site sort value ->
+    let open Probe_switch.Seen in
+    let witness = match sort with
+      | Seen_bool -> boolean value | Seen_text -> text value
+      | Seen_json -> of_json value
+      | Seen_presence -> boolean (Option.is_some value)
+      | Seen_optional -> (match value with Some v -> of_json v | None -> absent) in
+    Probe_switch.admission_step ("admission-source-site",object_ ["site",num site;"result",wire witness]);
+    value|pin}
+let helper_pins = [
+  {pin|let num i = Num (Nat.of_int i)|pin};
+  {pin|let object_ f = Dict (List.sort (fun (a,_) (b,_) -> String.compare a b) f)|pin}]
+let observers = Table.create 3
+let staged_text = Hashtbl.create 23
+let text_of file loc =
+  let raw = match Hashtbl.find_opt staged_text file with
+    | Some raw -> raw
+    | None ->
+        let raw = In_channel.with_open_bin file In_channel.input_all in
+        Hashtbl.replace staged_text file raw; raw in
+  let a = start loc and b = finish loc in
+  if loc.Location.loc_ghost || a < 0 || b < a || b > String.length raw then None
+  else Some (String.sub raw a (b-a))
+(* The observer's sink. Every staged declaration that the observer reaches
+   by reference, directly or through another reached declaration, must be a
+   helper above or have one of these exact staged texts, recorded as the
+   BLAKE2b-256 of its bytes (OCaml's Digest.BLAKE256). Identity is by
+   compiler UID and exact text; the names in the comments are for readers. *)
+let sink_pins = [
+  (* probe_switch.ml of_json *) "e0b66851bdfa217c6a5c36f7d24abb2b5ccfa65a4b6cbd18bfa20edf875a1abc";
+  (* probe_switch.ml absent *) "065e381f88f8de2bf4099ae9721fedf85374c0dfa14c9c2f35774da9ef82e35e";
+  (* probe_switch.ml text *) "204d08b268fb502443bfb631db06acbead80aeca3973a44de858c9e6ae3936bd";
+  (* probe_switch.ml boolean *) "b79ba83fbbed7ab7037d2eb48f49294907b6eb784587ce319770ff3e8babee42";
+  (* probe_switch.ml wire *) "fc86948ce4e9649414e4feb67942d24876b9e60333b4139f127505d58fe3b658";
+  (* probe_switch.ml current *) "c7f7c66e5af51d516e119eed34eeef65f5296c68aff79152f203deb6da7ddbc0";
+  (* probe_switch.ml write *) "b547c68c6aab7cb2f0824e77cdd898481f7c9990d79b79b48cf1c89f4449fd0e";
+  (* probe_switch.ml admission_step *) "fae1b6829e8e8d11473158e4e7f6668236807d3e40135b66b60922cf032d9094";
+  (* json.ml add_string *) "3b42537c38eb9e8b264b58a27884d06546ecdc642a57fb3a337bd2826adceb41";
+  (* json.ml check_names *) "525aacce8114fd8c4999425f43ebc4d14607fa09dcd72a62055e57c619abd56c";
+  (* json.ml add_to_buffer *) "c49b2d9a95c6f601d672c0ae3b2035b064b28404f0b8b27181fcef81819371fb";
+  (* nat.ml base_bits *) "83e2738217d37527e42fd2d08c8f1c7a340e53b0a715443d8f67f221e929c90a";
+  (* nat.ml base *) "716755a6911b980e99ef9536086eb7f0a3032f1c52e4b06bf251ea8c95532be0";
+  (* nat.ml mask *) "f103d8d9954d5379c6128ae2880023cbd394f7c6113cde4c27e48df43d28ab8f";
+  (* nat.ml zero *) "84cca6963486092ef7c9323b406ea5bcf514bdda970482cbde2212ebe0ab64f2";
+  (* nat.ml normalize *) "c3387d713e23155bd0025005a0a66690ea8dd0cad962aa0b807d922332fd100e";
+  (* nat.ml of_int *) "c0adcecc86379ae36cef467d04cb74e0cadb0fa9095728e0e9d897ad051d77d3";
+  (* nat.ml pow10 *) "03cc1a0b61028ae2a657f9f73a7275d871f2dd029c5b57ff4902fcbd63f483bd";
+  (* nat.ml mul_add_small *) "b9351c5ffe08e60db68425da0caf00c4c811a42d357e10a9b6b9166182e60a86";
+  (* nat.ml is_digit *) "f37fa316f838f62adbaa5a6c1259719c3ac5b3880b5930c4271f6725f32dec8a";
+  (* nat.ml decode_decimal *) "b528e2560700018bfccd90e6d086245110548fc92b820fe4690c201285bf3471";
+  (* nat.ml of_decimal *) "70484d04d3f66e07f24fdb3d80d4a31e64d37cf4afc6ff451c24e84256bc7cde";
+  (* nat.ml divmod_small *) "3d2c6884b4632d0c3a69424969dacfeacf535d0a87d947f349f7b5e375072ab2";
+  (* nat.ml to_decimal *) "a305a5ec56ced17a01ffa61e7a39a9a45b14b64d0c71b56b26366a903c18e159"]
+let pinned text = List.mem text helper_pins ||
+  List.mem (Digest.BLAKE256.to_hex (Digest.BLAKE256.string text)) sink_pins
+(* Called after every unit's declarations are collected, since the sink
+   spans units. A reference that resolves to no reached declaration must
+   name an unstaged library value through a library path. *)
+let observer_binding file vb =
+  let visited = Hashtbl.create 31 and closed = ref true in
+  let rec walk file target vb =
+    let key = (file,start vb.vb_loc,finish vb.vb_loc) in
+    if not (Hashtbl.mem visited key) then begin
+      Hashtbl.replace visited key ();
+      let local = ref Uid.Set.empty and loops = ref [] in
+      let pat : type k. Tast_iterator.iterator -> k general_pattern -> unit = fun self p ->
+        tick ();
+        (match p.pat_desc with
+         | Tpat_var (_,_,uid) | Tpat_alias (_,_,_,uid,_) -> local := Uid.Set.add uid !local
+         | _ -> ());
+        super.pat self p in
+      (* A [for] index is bound by an identifier, not a pattern. *)
+      let loop self e =
+        (match e.exp_desc with Texp_for (id,_,_,_,_,_) -> loops := id :: !loops | _ -> ());
+        super.expr self e in
+      let binders = {super with pat; expr=loop} in
+      binders.expr binders vb.vb_expr;
+      let references = {super with expr=(fun self e ->
+        tick ();
+        (match e.exp_desc with
+         | Texp_ident (Path.Pident id,_,_) when List.exists (Ident.same id) !loops -> ()
+         | Texp_ident (path,loc,desc) -> (match target loc.loc desc with
+             | Known _ -> ()
+             | Binding uid when Uid.Set.mem uid !local -> ()
+             | Binding uid -> (match Table.find_opt declarations uid,uid with
+                 | Some (unit,d),_ ->
+                     (match text_of unit d.vb_loc,Hashtbl.find_opt unit_targets unit with
+                      | Some text,Some t when pinned text -> walk unit t d
+                      | _ -> closed := false)
+                 | None,(Uid.Item {comp_unit;_})
+                   when not (Hashtbl.mem staged_units comp_unit) && library_path path -> ()
+                 | None,Uid.Predef _ -> ()
+                 | None,_ -> closed := false)
+             | _ -> (match desc.Types.val_uid with
+                 | Uid.Item {comp_unit;_}
+                   when not (Hashtbl.mem staged_units comp_unit) && library_path path -> ()
+                 | _ -> closed := false))
+         | _ -> ());
+        super.expr self e)} in
+      references.expr references vb.vb_expr
+    end in
+  file = "admission.ml" && text_of file vb.vb_loc = Some observer_pin &&
+  (match Hashtbl.find_opt unit_targets file with
+   | Some target -> walk file target vb; !closed
+   | None -> false)
+let observer_candidates = ref []
+
+(* Pinned standard-library predicate consumers, OCaml 5.5.2 sources. [Carry]:
+   the predicate's answer is an operand of [&&] or [||] whose value is the
+   call's value (List.exists, for_all, for_all2). [Decide]: the answer is an
+   [if] condition inside the library (List.find, find_opt, filter, find_all;
+   String.exists and for_all through Bytes). *)
+type library = Carry | Decide
+let predicates = Table.create 11
+let predicate_aliases = Table.create 31
+let library_table = [
+  "List","exists",Carry; "List","for_all",Carry; "List","for_all2",Carry;
+  "List","find",Decide; "List","find_opt",Decide; "List","filter",Decide; "List","find_all",Decide;
+  "String","exists",Decide; "String","for_all",Decide]
+(* [Option.fold ~none ~some], OCaml 5.5.2 option.ml: [function Some v -> some v
+   | None -> none]. The value of [none] and the result of [some] are each the
+   call's value. *)
+let folds = Table.create 3
+let fold_table = ["Option","fold"]
+(* Parameter binders of a let-bound function literal with unlabelled
+   parameters, keyed by the function's binder. A case-list body adds one
+   unnamed final parameter. *)
+let function_params = Table.create 127
+
 let collect_definitions file target str =
+  Hashtbl.replace unit_targets file target;
   let current = ref None in
   let add t = Option.iter (fun edges -> edges := t :: !edges) !current in
   let it = {super with
@@ -178,7 +335,8 @@ let collect_definitions file target str =
       let outer = !current and edges = ref [] in
       let bound = pat_bound_idents_full vb.vb_pat in
       List.iter (fun (_,_,_,uid) ->
-        Table.replace definitions uid (file,vb.vb_loc,edges)) bound;
+        Table.replace definitions uid (file,vb.vb_loc,edges);
+        Table.replace declarations uid (file,vb)) bound;
       current := Some edges;
       (match identifier vb.vb_expr with Some _ -> add (consumer_target target vb.vb_expr) | _ -> ());
       super.value_binding self vb; current := outer;
@@ -234,6 +392,25 @@ let prepare file target str =
       Table.replace binders uid {uid;file;at;live=false;exported=false;sinks=[];reads=[]};
       Option.iter (fun (_,loc,desc) -> Table.replace aliases uid (target loc desc))
         (identifier vb.vb_expr))) (names vb.vb_pat);
+    (match names vb.vb_pat with
+     | Some [uid,_] when file = "admission.ml" && text_of file vb.vb_loc = Some observer_pin ->
+         observer_candidates := (file,vb,uid) :: !observer_candidates
+     | _ -> ());
+    (match names vb.vb_pat,vb.vb_expr.exp_desc with
+     | Some [uid,_],Texp_function (params,body) when List.for_all (fun fp ->
+         fp.fp_arg_label = Asttypes.Nolabel && (match fp.fp_kind with Tparam_pat _ -> true | _ -> false)) params ->
+         let named = List.map (fun fp -> match fp.fp_kind with
+           | Tparam_pat p -> (match names p with
+               | Some [puid,at] -> register file puid at; Table.find_opt binders puid
+               | _ -> None)
+           | _ -> None) params in
+         Table.replace function_params uid
+           (named @ (match body with Tfunction_cases _ -> [None] | Tfunction_body _ -> []))
+     | _ -> ());
+    (match names vb.vb_pat,identifier vb.vb_expr with
+     | Some bs,Some (path,_,desc) when library_path path && Table.mem predicates desc.Types.val_uid ->
+         List.iter (fun (uid,_) -> Table.replace predicate_aliases uid desc.Types.val_uid) bs
+     | _ -> ());
     super.value_binding self vb)} in
   it.structure it str
 
@@ -494,6 +671,15 @@ let scan file target occurrence info =
     try match Types.get_desc (Ctype.expand_head env e.exp_type) with
       | Tarrow _ | Tvar _ | Tunivar _ -> true | _ -> false
     with Env.Error _ | Not_found -> true in
+  (* A library predicate consumer is named by compiler identity through a
+     library path, or through an immutable name bound once to it and
+     resolved by the compiler to that binder; the identity in a signature
+     alone names no implementation. *)
+  let library_role path loc desc =
+    let alias uid = Option.bind (Table.find_opt predicate_aliases uid) (Table.find_opt predicates) in
+    match (if library_path path then Table.find_opt predicates desc.Types.val_uid else None) with
+    | Some role -> Some role
+    | None -> (match target loc desc with Binding uid -> alias uid | _ -> None) in
   (* Count declared argument slots. An omitted argument remains a partial
      application. Inspect the declaration before instantiation, since an
      applied polymorphic helper can itself return a function. *)
@@ -630,25 +816,89 @@ let scan file target occurrence info =
              (Unproven "sequence-statement") left;
         expr legacy proof right
     | Texp_let (_,defs,body) -> List.iter binding defs; expr legacy proof body
+    (* By OCaml's evaluation rule the value of a conditional or of a match
+       is the value of the selected arm, so each arm's value has the
+       surrounding consumer. Effect handlers keep the ordinary context. *)
     | Texp_ifthenelse (condition,yes,no) ->
-        expr Live Branch condition; expr Live other yes; Option.iter (expr Live other) no
+        expr Live Branch condition; expr legacy proof yes; Option.iter (expr legacy proof) no
     | Texp_while (condition,body) -> expr Live Branch condition; expr Live other body
     | Texp_match (scrutinee,cases,effects,_) ->
-        let carried_by_arm = List.concat_map (fun c -> match fst (split_pattern c.c_lhs) with
-          | None -> []
-          | Some p -> List.map (fun (uid,at) ->
-              register file uid at; Table.find binders uid) (carried p)) cases in
-        let single_binding = match cases with
-          | [c] when c.c_guard = None -> (match fst (split_pattern c.c_lhs) with
-              | Some p -> (match names p with Some (_::_) -> true | _ -> false)
-              | _ -> false)
-          | _ -> false in
-        let selected = match tests_boolean cases || single_binding,carried_by_arm with
+        (* A column holds, per case, the value pattern applied to one value,
+           whether the case has a [when] condition, and whether every other
+           component of a tuple scrutinee is matched there by a pattern that
+           cannot fail. *)
+        let select column =
+          let carried_by_arm = List.concat_map (fun (p,_,_) -> match p with
+            | None -> []
+            | Some p -> List.map (fun (uid,at) ->
+                register file uid at; Table.find binders uid) (carried p)) column in
+          let single_binding = match column with
+            | [Some p,false,_] -> (match names p with Some (_::_) -> true | _ -> false)
+            | _ -> false in
+          let tests p = let mask = booleans p in mask = 1 || mask = 2 in
+          let rec first_tests = function
+            | [] -> false
+            | (None,_,_) :: rest -> first_tests rest
+            | (Some p,_,_) :: _ -> tests p in
+          (* The selected case examines the value on every path when each
+             case up to the first one that tests the value with no other
+             refutable component tests it too. That case is always tried
+             when reached, and a case selected before it tested the value. *)
+          let rec covered = function
+            | [] -> true
+            | (None,_,_) :: rest -> covered rest
+            | (Some p,_,free) :: rest -> tests p && (free || covered rest) in
+          let examined = first_tests column && covered column in
+          match examined || single_binding,carried_by_arm with
           | true,[] -> Branch
+          | false,[] when first_tests column -> Unproven "tuple-column-with-refutable-sibling"
           | false,[] -> Unproven "match-without-boolean-test"
           | discriminates,bs -> Pattern (discriminates,bs) in
-        expr Live selected scrutinee;
-        List.iter case cases; List.iter case effects
+        let whole = List.map (fun c -> fst (split_pattern c.c_lhs),c.c_guard <> None) cases in
+        (* A syntactic tuple matched only by unlabelled tuple patterns of its
+           width, or by wildcards, is matched component by component. A case
+           that tests a component may fail on another component first, so
+           a later case can be selected with the component unexamined
+           ([covered] above). *)
+        let rec irrefutable p = match p.pat_desc with
+          | Tpat_any | Tpat_var _ -> true
+          | Tpat_alias (q,_,_,_,_) -> irrefutable q
+          | _ -> false in
+        let columns = match scrutinee.exp_desc with
+          | Texp_tuple components when List.for_all (fun (l,_) -> l = None) components ->
+              let width = List.length components in
+              let row (p,guarded) = match p with
+                | None -> Some (List.init width (fun _ -> None,guarded))
+                | Some ({pat_desc=Tpat_tuple parts;_}) when List.length parts = width &&
+                    List.for_all (fun (l,_) -> l = None) parts ->
+                    Some (List.map (fun (_,q) -> Some q,guarded) parts)
+                | Some ({pat_desc=Tpat_any;_} as q) -> Some (List.init width (fun _ -> Some q,guarded))
+                | Some _ -> None in
+              let rows = List.map row whole in
+              if List.for_all Option.is_some rows then
+                let rows = List.map Option.get rows in
+                Some (List.mapi (fun i (_,e) ->
+                  e,List.map (fun r ->
+                    let free = List.for_all Fun.id (List.mapi (fun j (p,_) ->
+                      j = i || (match p with Some q -> irrefutable q | None -> true)) r) in
+                    let p,guarded = List.nth r i in p,guarded,free) rows) components)
+              else None
+          | _ -> None in
+        (match columns with
+         | Some parts -> List.iter (fun (e,column) -> expr Live (select column) e) parts
+         | None -> expr Live (select (List.map (fun (p,g) -> p,g,true) whole)) scrutinee);
+        List.iter (case_with legacy proof) cases; List.iter case effects
+    (* A function literal bound to names: its body's value is the value of
+       each full call through those names. *)
+    | Texp_function (params,body) when (match proof with Readers (_::_) -> true | _ -> false) ->
+        let bs = match proof with Readers bs -> bs | _ -> [] in
+        let it = iterator () in
+        List.iter (fun fp -> match fp.fp_kind with
+          | Tparam_pat p -> it.pat it p
+          | Tparam_optional_default (p,default) -> it.pat it p; expr Live other default) params;
+        (match body with
+         | Tfunction_body b -> expr Live (Returns bs) b
+         | Tfunction_cases {cases;_} -> List.iter (case_with Live (Returns bs)) cases)
     | Texp_apply (callee,arguments) ->
         let fn,args,operators = spine target e in
         if operators = [] then applied_member (List.length args) fn;
@@ -676,8 +926,125 @@ let scan file target occurrence info =
              let proof = Through (consumer_target target fn,proof) in
              visit_callees other; expr Live proof a; expr Live proof b
          | _, Known Boolean1, [a] -> visit_callees other; expr Live (Through (consumer_target target fn,proof)) a
-         | _ ->
+         (* By OCaml's evaluation rule, applying a function literal with n
+            unlabelled parameters to n arguments evaluates the arguments,
+            binds them and yields the body's value, as nested [let]s do. *)
+         | None, _, _ when (match fn.exp_desc with
+             | Texp_function (params,Tfunction_body _) ->
+                 List.length params = List.length args &&
+                 List.for_all (fun fp -> fp.fp_arg_label = Asttypes.Nolabel &&
+                   (match fp.fp_kind with Tparam_pat _ -> true | _ -> false)) params
+             | _ -> false) ->
+             (match fn.exp_desc with
+              | Texp_function (params,Tfunction_body body) ->
+                  List.iter (expr Live other) operators;
+                  let it = iterator () in
+                  List.iter2 (fun fp arg -> match fp.fp_kind with
+                    | Tparam_pat p ->
+                        it.pat it p;
+                        let inner_legacy,inner_proof = match names p with
+                          | Some [] -> Drop ("wildcard-binding",start p.pat_loc),Unproven "wildcard-binding"
+                          | Some bs ->
+                              let bs = List.map (fun (uid,at) -> register file uid at; Table.find binders uid) bs in
+                              (match identifier arg with
+                               | Some (path,_,desc) when library_path path && Table.mem predicates desc.Types.val_uid ->
+                                   List.iter (fun b -> Table.replace predicate_aliases b.uid desc.Types.val_uid) bs
+                               | _ -> ());
+                              Bound bs,Readers bs
+                          | None -> Live,Unproven "other-binding-pattern" in
+                        expr inner_legacy inner_proof arg
+                    | _ -> assert false) params args;
+                  expr legacy proof body
+              | _ -> assert false)
+         (* A full call of the pinned admission read-site observer yields its
+            third argument. *)
+         | Some (_,loc,desc), _, [site; sort; value] when
+             (match target loc desc with Binding uid -> Table.mem observers uid | _ -> false) ->
+             visit_callees other;
+             expr Live other site; expr Live other sort;
+             expr legacy (Through (consumer_target target fn,proof)) value
+         (* A full call of the pinned [Option.fold] with both labelled
+            arguments: the [some] result is the call's value whenever [some]
+            runs. The [none] argument is evaluated before the choice and is
+            discarded when the option holds a value, so an answer there
+            stays open. The fold is named through a library path. *)
+         | None, _, _ when not (callable e) &&
+             (match identifier callee with
+              | Some (path,_,desc) -> library_path path && Table.mem folds desc.Types.val_uid
+              | None -> false) &&
+             List.for_all (function _,Arg _ -> true | _,Omitted _ -> false) arguments ->
              expr Live other callee;
+             List.iter (function
+               | Asttypes.Labelled "none", Arg a -> expr Live (Unproven "eager-fold-default") a
+               | Asttypes.Labelled "some", Arg ({exp_desc = Texp_function ([fp],Tfunction_body b);_})
+                 when fp.fp_arg_label = Asttypes.Nolabel ->
+                   let it = iterator () in
+                   (match fp.fp_kind with
+                    | Tparam_pat p -> it.pat it p
+                    | Tparam_optional_default (p,default) -> it.pat it p; expr Live other default);
+                   expr legacy proof b
+               | Asttypes.Labelled "some", Arg a -> expr Live (Invoked proof) a
+               | _, Arg a -> expr Live (Through (consumer_target target callee,Argument proof)) a
+               | _, Omitted _ -> ()) arguments
+         (* A full call of a pinned library predicate consumer: the
+            predicate's answer is decided inside the library or carried to
+            the call's value. *)
+         | Some (path,loc,desc), _, predicate :: rest when operators = [] &&
+             library_role path loc desc <> None ->
+             let answer = match library_role path loc desc with
+               | Some Decide -> Branch
+               | _ -> Through (Known Boolean2,proof) in
+             visit_callees other;
+             (match predicate.exp_desc with
+              | Texp_function (params,body) when List.for_all (fun fp -> fp.fp_arg_label = Asttypes.Nolabel) params ->
+                  let it = iterator () in
+                  List.iter (fun fp -> match fp.fp_kind with
+                    | Tparam_pat p -> it.pat it p
+                    | Tparam_optional_default (p,default) -> it.pat it p; expr Live other default) params;
+                  (match body with
+                   | Tfunction_body b -> expr Live answer b
+                   | Tfunction_cases {cases;_} -> List.iter (case_with Live answer) cases)
+              | _ -> expr Live (Invoked answer) predicate);
+             List.iter (expr Live (Through (consumer_target target fn,Argument proof))) rest
+         (* A full call through a local name: the read records the call's
+            consumer, and an argument reaches the matching parameter of a
+            let-bound function literal as a binding does. *)
+         | Some (_,loc,desc), _, _ when operators = [] && not (callable e) &&
+             (match target loc desc with Binding uid -> Table.mem binders uid | _ -> false) ->
+             let uid = match target loc desc with Binding uid -> uid | _ -> assert false in
+             expr Live (Called proof) fn;
+             let through = Through (consumer_target target fn,Argument proof) in
+             (match Table.find_opt function_params uid with
+              | Some ps when List.length ps = List.length args ->
+                  List.iter2 (fun p arg -> match p with
+                    | Some b -> expr (Bound [b]) (Through (consumer_target target fn,Readers [b])) arg
+                    | None -> expr Live through arg) ps args
+              | _ -> List.iter (expr Live through) args)
+         (* A partial application of a let-bound function literal is that
+            function with its first parameters bound: its value has the
+            surrounding context. The body, and so each parameter's reads,
+            runs only when that value is fully called, so an argument
+            reaches its parameter only when the value's consumer shows a
+            full call (Completes in [assessment]). *)
+         | Some (_,loc,desc), _, _ :: _ when operators = [] && callable e &&
+             (match target loc desc with
+              | Binding uid -> (match Table.find_opt function_params uid with
+                  | Some ps -> List.length args < List.length ps | None -> false)
+              | _ -> false) ->
+             let uid = match target loc desc with Binding uid -> uid | _ -> assert false in
+             expr Live proof fn;
+             let ps = Table.find function_params uid in
+             List.iteri (fun i arg -> match List.nth ps i with
+               | Some b -> expr (Bound [b]) (Through (consumer_target target fn,Completes (proof,Readers [b]))) arg
+               | None -> expr Live (Through (consumer_target target fn,Argument proof)) arg) args
+         | _ ->
+             (* A full call with labelled or omitted arguments through a local
+                name still records the call's consumer at the read. *)
+             let callee_proof = match identifier callee with
+               | Some (_,cloc,cdesc) when not (callable e) &&
+                   (match target cloc cdesc with Binding uid -> Table.mem binders uid | _ -> false) -> Called proof
+               | _ -> other in
+             expr Live callee_proof callee;
              List.iter (function _,Arg arg -> expr Live (Through (consumer_target target fn,Argument proof)) arg
                                | _,Omitted _ -> ()) arguments)
     | _ -> super.expr (iterator ()) e
@@ -689,10 +1056,11 @@ let scan file target occurrence info =
           Bound binders,Readers binders
       | None -> Live,Unproven "other-binding-pattern" in
     expr legacy proof vb.vb_expr
-  and case : type k. k case -> unit = fun c ->
+  and case_with : type k. consumer -> proof -> k case -> unit = fun legacy proof c ->
     let it = iterator () in it.pat it c.c_lhs;
     Option.iter (expr Live Branch) c.c_guard;
-    expr Live other c.c_rhs
+    expr legacy proof c.c_rhs
+  and case : type k. k case -> unit = fun c -> case_with Live other c
   and iterator () : Tast_iterator.iterator =
     let note_path path loc =
       match resolved loc (path_origin path) with
@@ -955,12 +1323,30 @@ let scan file target occurrence info =
    in a branch on every path and must have at least one read. *)
 let assessment proof =
   let evidence = ref [] and done_ids = ref Uid.Set.empty in
+  let open_functions = ref Uid.Set.empty and done_functions = ref Uid.Set.empty in
   let reason = ref None in
   let fail why = if !reason = None then reason := Some why in
   let rec inspect active = function
     | Branch | Callee -> ()
     | Argument _ -> fail "function-argument"
-    | Through (_,p) -> inspect active p
+    | Through (_,p) | Called p | Invoked p -> inspect active p
+    (* A partial call's value must reach only full calls through names it
+       is bound to; a callback that a library may never call, a discard or
+       any other use leaves the bound parameters unread. *)
+    | Completes (value,p) ->
+        (match value with
+         | Readers (_::_ as ks) ->
+             if not (List.exists (fun k -> k.reads <> []) ks) then fail "partial-call-without-full-call";
+             List.iter (fun k ->
+               tick (); evidence := (k.file,k.at) :: !evidence;
+               if k.exported then fail "exported-binding";
+               List.iter (fun (site,use) -> evidence := site :: !evidence;
+                 match use with Called _ -> () | _ -> fail "partial-call-without-full-call") k.reads) ks
+         | _ -> fail "partial-call-without-full-call");
+        inspect active p
+    | Returns bs ->
+        if not (List.exists (fun b -> b.reads <> []) bs) then fail "unread-binding";
+        List.iter (function_result active) bs
     | Unproven why -> fail why
     | Pattern (discriminates,bs) ->
         if not discriminates then fail "match-without-boolean-test";
@@ -975,11 +1361,32 @@ let assessment proof =
             let active = Uid.Set.add b.uid active in
             List.iter (fun (site,use) -> tick (); evidence := site :: !evidence; inspect active use) b.reads;
             done_ids := Uid.Set.add b.uid !done_ids
-          end) bs in
+          end) bs
+  (* A function's result reaches the consumers of the full calls through its
+     names, including names it is passed to. A call that returns into a
+     function already under inspection adds no new consumer, so the greatest
+     fixed point accepts it: every finished evaluation returns to an outside
+     call, and that call is inspected. *)
+  and function_result active b =
+    tick (); evidence := (b.file,b.at) :: !evidence;
+    if b.exported then fail "exported-binding"
+    else if not (Uid.Set.mem b.uid !open_functions || Uid.Set.mem b.uid !done_functions) then begin
+      open_functions := Uid.Set.add b.uid !open_functions;
+      List.iter (fun (site,use) -> tick (); evidence := site :: !evidence;
+        match use with
+        | Called p | Invoked p -> inspect active p
+        | Readers qs | Through (_,Readers qs) ->
+            (* A forwarded name needs a read of its own, as the first does. *)
+            if not (List.exists (fun q -> q.reads <> []) qs) then fail "unread-binding";
+            List.iter (function_result active) qs
+        | other -> inspect active other) b.reads;
+      open_functions := Uid.Set.remove b.uid !open_functions;
+      done_functions := Uid.Set.add b.uid !done_functions
+    end in
   inspect Uid.Set.empty proof;
   match !reason,proof with
   | None,_ -> None
-  | Some why,(Readers _ | Pattern _) ->
+  | Some why,(Readers _ | Pattern _ | Returns _) ->
       let category = match why with
         | "unread-binding" | "exported-binding" | "cyclic-binding" -> why
         | _ -> "binding-with-unproven-read" in
@@ -1027,9 +1434,10 @@ let emit_dependencies file at proof =
             | Uid.Item {comp_unit;_} when not (Hashtbl.mem staged_units comp_unit) -> ()
             | Uid.Predef _ -> () | _ -> unresolved := true)) in
   let rec follow = function
-    | Argument next -> follow next
+    | Argument next | Called next | Invoked next -> follow next
+    | Completes (value,next) -> follow value; follow next
     | Through (target,next) -> visit target; follow next
-    | Readers bs | Pattern (_,bs) -> List.iter (fun b ->
+    | Readers bs | Pattern (_,bs) | Returns bs -> List.iter (fun b ->
         if not (Uid.Set.mem b.uid !readers) then advance (fun () ->
           readers := Uid.Set.add b.uid !readers;
           List.iter (fun (_,p) -> follow p) b.reads)) bs
@@ -1065,7 +1473,17 @@ let main () =
   let count = List.length files in
   if count < 1 || count > 18 then failwith "invalid compilation unit count";
   Compmisc.init_path ~dir:"." ();
-  ignore (Compmisc.initial_env ());
+  let initial = Compmisc.initial_env () in
+  List.iter (fun (m,v,role) ->
+    let lid = Longident.Ldot ({txt=Longident.Lident m; loc=Location.none},{txt=v; loc=Location.none}) in
+    match Env.lookup_value ~use:false ~loc:Location.none lid initial with
+    | _,d -> Table.replace predicates d.Types.val_uid role
+    | exception (Env.Error _ | Not_found) -> failwith "pinned library predicate not found") library_table;
+  List.iter (fun (m,v) ->
+    let lid = Longident.Ldot ({txt=Longident.Lident m; loc=Location.none},{txt=v; loc=Location.none}) in
+    match Env.lookup_value ~use:false ~loc:Location.none lid initial with
+    | _,d -> Table.replace folds d.Types.val_uid ()
+    | exception (Env.Error _ | Not_found) -> failwith "pinned library fold not found") fold_table;
   let units = List.map (fun file ->
     let intf = Filename.check_suffix file ".mli" in
     let stem = Filename.remove_extension file in
@@ -1101,6 +1519,8 @@ let main () =
      | Interface _ -> ()
      | _ -> failwith "incomplete typing annotation");
     file,name,info,reduce,target,occurrence) units in
+  List.iter (fun (file,vb,uid) ->
+    if observer_binding file vb then Table.replace observers uid ()) !observer_candidates;
   let public_uid legacy uid = Option.iter (fun b -> b.exported <- true; if legacy then b.live <- true) (Table.find_opt binders uid) in
   List.iter (fun (file,name,info,reduce,_,_) ->
     (match shape name with

@@ -35,7 +35,7 @@ let value digits =
         Bytes.set quotient i (Char.chr (48 + d / 2));
         remainder := d mod 2
       done;
-      bits_reversed := (((* guard Int quotient-bit *)!remainder (* compare *)=(* with *) 1(* end guard *))) :: !bits_reversed;
+      bits_reversed := (if ((* guard Int quotient-bit *)!remainder (* compare *)=(* with *) 1(* end guard *)) then true else false) :: !bits_reversed;
       if ((* guard Byte quotient-zero *)Bytes.get quotient !first (* compare *)=(* with *) '0'(* end guard *)) then incr first
     done;
     make_value digits (Array.of_list (List.rev !bits_reversed))

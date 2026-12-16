@@ -533,13 +533,13 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "call"(* end guard *)) && ((* guard Bool form-guard-mode *)guard_mode (* compare *)=(* with *) true(* end guard *)) ->
       let (_,(target,(arguments,(positions,())))) = unpack j four xs in
       ignore (dictionary positions);
-      Call (text target, List.map text (items arguments))
+      let callee = text target in Call (callee, List.map text (items arguments))
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "call"(* end guard *)) && ((* guard Bool form-guard-mode *)guard_mode (* compare *)=(* with *) false(* end guard *)) ->
       let (_,(target,(arguments,()))) = unpack j three xs in
-      Call (text target, List.map text (items arguments))
+      let callee = text target in Call (callee, List.map text (items arguments))
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "let"(* end guard *)) ->
       let (_,(initializer_,(body,()))) = unpack j three xs in
-      Let (text initializer_, text body)
+      let bound = text initializer_ in Let (bound, text body)
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "tuple"(* end guard *)) ->
       let (_,(members,())) = unpack j two xs in Tuple (List.map text (items members))
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
@@ -669,7 +669,7 @@ let decode document =
       declarations
   in
   let resolve_choice spelling =
-    (match List.filter (fun c -> ((* guard Text resolve-choice *)c.c_name (* compare *)=(* with *) spelling(* end guard *))) built_in,
+    let in_built = List.filter (fun c -> ((* guard Text resolve-choice *)c.c_name (* compare *)=(* with *) spelling(* end guard *))) built_in in (match in_built,
           List.filter (fun c -> ((* guard Text resolve-choice *)c.c_name (* compare *)=(* with *) spelling(* end guard *))) declared with
     | [c], [] | [], [c] -> Resolved c
     | [], [] -> Undeclared
@@ -688,7 +688,7 @@ let decode document =
       let tag = {
         token = Hashtbl.length tags; choice_token = choice.c_token; display_name = choice.c_name;
         alternative; count = choice.c_count;
-        option_zero = choice.c_token = option_choice.c_token && Nat.equal alternative Nat.zero;
+        option_zero = (if choice.c_token = option_choice.c_token then Nat.equal alternative Nat.zero else false);
         fields = ["alternative", Json.Num alternative; "choice", str choice.c_name; "count", Json.Num choice.c_count]
       } in
       Hashtbl.add tags key tag;
@@ -1405,7 +1405,7 @@ let live_sites d =
     changed := false;
     List.iter (fun d ->
       if not (Hashtbl.mem may_fail d.name) then begin
-        let own = match d.shape with Ruled rules -> not (List.exists (unconditional d) rules) | Plain _ -> false in
+        let own = match d.shape with Ruled rules -> (if (List.exists (unconditional d) rules) then false else true) | Plain _ -> false in
         let calls = List.exists (fun (_, n) -> match n with Call ({ label = target; _ }, _) -> Hashtbl.mem may_fail target | _ -> false) (live_of d) in
         if own || calls then begin Hashtbl.add may_fail d.name (); changed := true end
       end) s.definitions
