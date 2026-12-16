@@ -257,21 +257,21 @@ e74bf777fef384dcc9a18ac4cb124a48856029d7ae633c25a66e0bfee41db781 1206 ocaml/lib/
 
 # SHA-256, byte count and staged name of each source.
 SOURCE_LOCK = """\
-55cdfdc7caa2ca9c952ac25276cc8ba08d3a25dd086ed03ddb682467cc28b823 54280 admission.ml
-7d29e230d7f482ece183bb603c8edddbb4c324f25c9550963201ea467bef9301 151 admission.mli
+306c9f62f23335a0a7222bdd5ac5c6de0de221f4d57989773cff44a2d2b9f27c 66940 admission.ml
+2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037 759 admission.mli
 4c2da02d655313ddbf678b3aff9627b3cb3ece7964b725144cd7b95b86cf4e39 14373 arithmetic.ml
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
 c2f0e70623eca8b24b95dbef48fb4b42d1c30841cf5a108c1f2b2ae135b04ae7 10244 core.ml
 5a381f330df09b9e41986be544302bae85956328033da9950ace75b8594bcd06 1297 core.mli
-22f3cdfd24860d4d9364121652d38139f6e69be42a956623e453a79b36cacd8e 25066 driver.ml
+d5c73c66fd551d074863f04cc14f7c1c8a7073be26fd0820ebc6019af8d073b9 25713 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 980d12e8e813839bbb8353a590a43daace35c46a53fa73a02e43f9f7b0071e42 5557 json_in.ml
 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
 aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
-6e69ca8e5deb71ed4fc000274029e2e964674eda93c3a4253d535b043c433b4b 225929 program.ml
-a52618f09cfa002dbf4ab085aa38c708ae41951bd71ddb85620c1395a9068756 2832 program.mli
+689657a63efa7fda409b2b4c794d05b5f560530c223adcf67b411784da621831 274528 program.ml
+f5e658e065cd6930c371d57d7dfd2d47b51128e43133edd9d385099227a08130 3304 program.mli
 768efdbf6e699195dcbc83a98cbc4804251382eabdf762e95441d318addfa74a 7814 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
 """
@@ -282,35 +282,39 @@ SWITCH_LOCKS = {'probe': '9d3dde01485f19350cdc4216a517a810708253ac26eaeb5ea59c25
 # all its runs. The baseline suite is the 47 starts of the installed increment 1, unchanged.
 # The regular compiler receives exactly the production expression at each tap.
 # Keep separate counts for errors such as nested or unpaired marks.
-READ_REGIONS = {'admission.ml': 129,
+READ_REGIONS = {'admission.mli': 1,
+ 'admission.ml': 137,
  'arithmetic.ml': 42,
  'arithmetic.mli': 1,
  'core.ml': 5,
  'core.mli': 1,
- 'driver.ml': 41,
+ 'driver.ml': 43,
  'json_in.ml': 5,
  'json_in.mli': 2,
- 'program.ml': 239,
+ 'program.ml': 250,
  'program.mli': 1,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
-REGULAR_SOURCES = {'admission.ml': (40029, 'dc357f0c03f6cd2947068915ca74bf4ad82af51fe7c794aa066fea28d372c6ce'),
+REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811d7ebd1608b6ff4b23e5f3c6ec8a'),
+ 'admission.ml': (51276, '0dcb66592328264b94fd1ac414173b761f7052158fdfcd801ed7096b0c69b658'),
  'arithmetic.ml': (11569, '73b7d3c634190440e9b8bcf6c3d753074996639a4d2682fc6dd8acd68af6fa08'),
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
  'core.ml': (8704, '138f3b6b0a09378ad7d5a59e66101789aeebfafb2833e81312837b59025ffaa5'),
  'core.mli': (1114, 'f6d795c3e26a05dd7cc0c1a39833e58b07421ea601907d6c768a3d4b1597d185'),
- 'driver.ml': (14964, '07cda62cc202f8b2e839a222bc28e5058b811f15b981d954c1d4b4519f4b59b8'),
+ 'driver.ml': (15467, '3ab97758c71681754b0048adee5804d85bf165e860ed36e7f630525e79590f02'),
  'json_in.ml': (5279, '59bd9e82fc0d526ee58759c8f2d65a9bd3efa375b703f24ed98b375a40230ecc'),
  'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
- 'program.ml': (190358, '938dead94a1fb91944c8c665b2d0f685ba52c134aa04fb4b95572dc3727f9472'),
- 'program.mli': (1208, 'b20728cc72a75a6c7520a682314a75c5b1841a2dc7625336cd3053b8241d93ac'),
+ 'program.ml': (234829, '7b8f16f33c069b51faf3658389b9bd49ff672ea07125253da9e67b1bde242956'),
+ 'program.mli': (1680, '424ba9764ca3e0f3cb9ad7e35c5e4357282ebe42ba16f998543b6272a2e07796'),
  'resolved_graph.ml': (5063, 'b09a87f14fed6e39c4750aa1b50003d336f0945a83fa4e10e53ef7169c8c54ef'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (4589828, "5adf96309e72381350ccd02f2f3cbaecd14a03e8b066da41e556ae6a282ae5bb"),
-    "probe": (5134683, "4def492ce64a275ed42188c6e2760dd1ea190523fc7caed80584d461c22ebd8f"),
+    "regular": (4746618, "61d1017635ceecc6c8f220f782a8aeb332eb3c69c52a46149a62cc3779e96d0d"),
+    "probe": (5308836, "84f596fa40d8bb9dfc6678dea1d72d5ab5b25315441c13f5115f3b5523ec6051"),
 }
 REFERENCE_RECORDS = {
+    "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
+    "b13-author": {None: (323633, "02106965ba8e6dee3ad48b7df5ab9dd9148cd745ea1c441cd08be2ba1b34596a")},
     "b8": {None: (1178170, "d5aaba74773fdc1394aa5c0401d27f9acc65bd2e6c0a676d863afa3ee45e6ace")},
     "b15": {None: (1486854, '38c64d03225fb3ad6027e72f393108ad9ac9ddbe078287775c1e7514f622dbb6')},
     "b16": {None: (404566, 'bbe24c3be73ce6f48c85e0fc9190185a069433aabd22eeb925141fb68d5853ae')},
@@ -339,6 +343,8 @@ REFERENCE_DIAGNOSTICS = {
 # The probe image's stderr over a program suite: every read of a stored value and every step that
 # prepares or changes what a run keeps, in order.
 PROGRAM_DIAGNOSTICS = {
+    "b13": (12392604, "d5e806febdfa2e899828db327364e080671a359009dddffe161aaea6b901199a"),
+    "b13-author": (14803326, "5182e0e1f87191a4c2e504404b190ed8cb8668360c2607874e54f2b9e843f5b5"),
     "b8": (33222505, "8d6688a0042539fba3ca213965e8922ee104d7657512beae70742e9dd0109029"),
     "add-grid": (740796, "99b7babc251b0d1ba1d64e12c9cdf8da6f2b57980e2c5cc27ed9639aea714e69"),
     "b15": (44740432, "149925d8ece5149712089734f0cc4bb5aff9efe3b1df05e826c189670f544ec0"),
@@ -632,13 +638,14 @@ def instrument_sites(data, table, module):
     chunks.append(data[last:])
     return b"".join(chunks)
 
-SITE_TABLES = {'program': (223953, 'b217ea45628a68b641727f4627c1cf84f13caa70e2b6030d15126f8fa12bb3fd'),
- 'admission': (30369, '986f3488f50a9439130333ac77440282e31880c80e02961ed4d83f1f27a0983f')}
-PROBE_SOURCES = {'admission.ml': (64405, '9e37079f0f4810eaceb7d058f195f2633aac8c1ba2078616dee083badc6b471d'),
+SITE_TABLES = {'program': (224286, '2473a15900956b3c236540a413284f998e7bee001a39a2fd46a6618ad6cba8f7'),
+ 'admission': (30369, 'f714afef1a4feeb4523128fc54e50d85541c4a348995bedd27fed8ffe86b64cd')}
+PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
+ 'admission.ml': (77193, '8d4ac3dd78dfeb9471f7f224229a2d66bbbcc8eec933d6bbf7323e51fe2bff98'),
  'arithmetic.ml': (14417, 'c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474'),
  'core.ml': (10462, '2ac8ab4ee148f6526e1d9c1ddde18fa30f7af45521c56259f9a5c236d52802dc'),
- 'driver.ml': (26294, 'ecdf20dbb2ab082acfd8f1b3270c690ff99f9e290091c55f653e34b53762950a'),
- 'program.ml': (355090, 'fe941452b3e0eefbe6e6a6c9e9f3ec60d33ebe6f9205a00f031b5c1998bbc0fc'),
+ 'driver.ml': (26941, '0ba283b652f10a7bc3cd97d6908a131e0e75f687da58acf6221123aa7fede26d'),
+ 'program.ml': (404761, '01a1d511cdb2acb247065b2430c0043170da035366274a420f96035e3fb152b7'),
  'resolved_graph.ml': (8421, '6063f0fb857a92ec03c29888dcfd03bd8bdb3cc683f80109f46a0d64d9771d7c')}
 
 
@@ -775,7 +782,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17303, 'e3a6c47c40f3d2acd3c6862a6507595e85fcdf7edae6a2988d3a117bd312312b')
+GUARD_SITES = (17315, '048e1ab4727812a1b4a143b03bd459d13149ecf81f4ea8851c07bb554f444ba0')
 
 
 def stage_sources(out, probe, source_locks):
@@ -1091,6 +1098,27 @@ def admission_arguments(inputs):
             yield key, row["purchases"], "admission", encoded
 
 
+def b13_arguments(inputs, files=(("b13-certificate-starts.json", "8780f2f60a39295b9bbc78b502b0368bfe1a1f5643c4a38c2bed2dfe93ef0e80"),
+                                 ("b13-program-starts.json", "ee8bea85ebfeae1082d479b82b85b5bfa78837e58808f0242b4cf7107c351a6f"))):
+    """Certificate starts, then the bounded runs. A start with a counted loop appears once under each reading."""
+    for name, digest in files:
+        data, source = load_fixture(inputs, name)
+        if source["sha256"] != digest:
+            raise ValueError(f"{name} differs from its bound transcription")
+        for start in json.loads(data):
+            document = json.dumps(start, ensure_ascii=False, separators=(",", ":")).encode("utf-8").hex()
+            if name == "b13-certificate-starts.json":
+                yield start["fixture_key"], ("certificate",), "certificate", document
+            else:
+                yield start["fixture_key"] + "/" + start["reading"], PROGRAM_OBSERVERS, "program", document
+
+
+def b13_author_arguments(inputs):
+    """Starts that are on no cases page: wider subtractions, reading A
+    where no conditional answer is defined, and the selected definition."""
+    return b13_arguments(inputs, (("b13-author-starts.json", "aee9ae293bebcd04ce81dcc9eba84bfc0da100a25134dedf784efab8a54783e7"),))
+
+
 # Each suite: its start generator and its run count over all observers.
 SUITES = {
     "b8": (program_arguments("b8-program-starts.json"), 102),
@@ -1102,6 +1130,8 @@ SUITES = {
     "b4": (program_arguments("b4-program-starts.json"), 82),
     "b6": (program_arguments("b6-program-starts.json"), 76),
     "b15": (program_arguments("b15-program-starts.json"), 84),
+    "b13": (b13_arguments, 72),
+    "b13-author": (b13_author_arguments, 32),
     "b14": (program_arguments("b14-program-starts.json"), 86),
 }
 

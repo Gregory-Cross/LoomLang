@@ -56,6 +56,7 @@ let () =
     | 5 -> (match Sys.argv.(3) with
         | "admission" as selector -> `Admission selector
         | "program" as selector -> `Program selector
+        | "certificate" as selector -> `Certificate selector
         | selector -> `Positional (Some selector))
     | _ -> `Positional None in
   match route with
@@ -96,6 +97,15 @@ let () =
     (try main () with exn -> (* probe only *)Probe_switch.Guard.clear ();(* end probe only *)raise exn)
     (* probe only *); Probe_switch.Guard.clear ();
     if Probe_switch.enabled then emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq](* end probe only *)
+  end
+  | `Certificate _selector -> begin
+    (* A certificate start: key, "certificate", "certificate", hex of the start
+       document. The judgment stands with the admission reader and shares no
+       state with a run. The probe image writes its steps on the same stream
+       as an admission. *)
+    let key = Sys.argv.(1) and observer = Sys.argv.(2) in
+    (* probe only *)Probe_switch.admission_transport (key,observer);(* end probe only *)
+    Admission.Certificate.main (* probe only *)~route:(argc,_selector) (* end probe only *)~key ~observer (bytes 4 Sys.argv.(4)) stdout
   end
   | `Positional _selector -> begin
     let argument k =

@@ -6,7 +6,7 @@ A *start document* fixes one start of the program mode: the resolved program, th
 evaluator.exe <purchase-key> <observer> program <hexadecimal encoding of the document bytes in UTF-8>
 ~~~
 
-The observer is `ordinary` or `linked-exact`. Use the document's `fixture_key` as the first argument when it is present. Otherwise join `batch` and `start` with `/`.
+The observer is `ordinary` or `linked-exact`. Use the document's `fixture_key` as the first argument when it is present; a start with a `reading` adds `/` and the reading. Otherwise join `batch` and `start` with `/`.
 
 **Words.** A *site* is an occurrence of an expression in a definition, named `<definition>.<occurrence>`. A *binder* is a parameter, `<definition>.<parameter>`; a let, named by the let's own site; the branch at written position i of a case analysis, `<analysis site>.b<i>`; or the variable x of the rule at written position i of a definition, `<definition>.r<i>.<x>`. These written names are not injective. A name has no dot, so a written binder has two parts or three. With two, a parameter and a let at an occurrence of the same name would share one, and the document check refuses a parameter that has the name of a site of its definition. With three, branch 0 of an analysis at the occurrence `r0` and the variable `b0` of rule 0 are both written `<definition>.r0.b0`. The evaluator identifies a binder by its kind and parts, never by this name. A *choice* is a name with a count n of cases, numbered 0 to n − 1; the pair (name, count) is its *descriptor*. A *pool reference* names an entry of the *catalogue*, the finite set of values the document writes: naturals, tuples and cases. A *root* is a value the program can reach without forming it: the admitted input or a literal. A *handle* is the name under which the caller offers an input. A *pattern* is a variable or a constructor (a choice, a case number and at most one subpattern); a *rule* is a list of patterns, one per parameter, with a body site. A *resolved* program has every name already replaced by what it denotes: a local names its binder, a call its definition, a literal its pool reference.
 
@@ -128,3 +128,35 @@ A B8 start uses the `program` transport and the `b8-pair` profile. The start car
 The `builtin_pool` list identifies the supplied pool roots from which admission resolves the empty tuple and the option none. Offered handles and written literals introduce their own roots. A primitive occurrence has the form `["prim","divmod",[left,right]]` or `["prim","compare",[left,right]]`. Each member names an occurrence in the same definition. Each position evaluates separately, even when both name the same occurrence.
 
 The selection is a definition, occurrence and visit. The ordinary purchase and the linked-exact purchase start separately. The schedule is either `"no-external-interruption"` or an object with `selection`, `after` and `cause`. The `after` value `"hold"` selects the full paired reservation before staging. The value `"commit"` selects the published event before its continuation. The cause is the supplied physical cause. The fixture file contains the 51 complete starts in sheet order. [B8 cases](../../docs/spec/evaluator/CASES-DIVMOD-COMPARE.md)
+
+## B13 fueled runs
+
+A start with the member `reading` uses the `program` transport and the `b13-pair` profile. Its rules are in [Fueled runs](../../docs/spec/evaluator/FUELED-RUN.md), its cases in [B13 cases](../../docs/spec/evaluator/CASES-CERTIFICATE-RUN.md). Every definition is unary and has a root. The forms are `local`, `literal`, `call`, `let` and the two below; any other form is a tool error. It has none of the modes `admission_mode`, `rule_mode`, the guarded forms or `builtin_pool`.
+
+| Node | Meaning |
+|---|---|
+| `["prim", "sub", [left, right]]` | Evaluate the left site, then the right site, then subtract, stopping at zero. |
+| `["for", bound, seed, body]` | Evaluate the bound site, then the seed site, each once. The body site would run once for each index below the bound, with the binders `<site>.x` (the index) and `<site>.y` (the value so far). |
+
+| Member | Value |
+|---|---|
+| `reading` | `metered` for a program that writes no counted loop. `A` or `B` for a program that writes one: the profile gives a turn, one pass through a loop's body, no price, and the two readings of that gap are two starts. The evaluator refuses a reading that its program does not call for, so neither stands in for the other. |
+| `fixture_key` | Required: the qualified key. The first argument is this key, `/` and the reading. |
+| `statement` | `null`, or `{"text": …, "accept": n, "reject": m}` with two distinct naturals: the statement whose answer the returned natural codes. |
+| `context.schedule` | `"no-external-interruption"`, or `{"selection": [definition, occurrence, visit], "after": "before-quote", "cause": …}`: the visit is reached and the run is interrupted before its quote. The selection must be a priced site of the program. |
+
+*Subtraction* quotes its work from the two operand widths alone. With enough work it holds that work, reads the digits once to find the width of the result, and only then decides the construction. A work refusal reads no digit and records what the two widths allow the construction to be.
+
+*Reading A* runs the program. A zero bound returns the seed. A reached turn ends the records with an `unpriced-boundary` line, which holds what the run established and, beside it, what holds under every price the assumptions T1 to T4 allow. There is then no public projection. Where the turn itself may be paid, the line also gives the stop of the least such price. If under that least price the run returns or meets the scheduled stop, a higher price still cuts at the turn, and the pages define no conditional answer. The boundary line then keeps everything the run established, its `continuation` and `conditional_purchase` have the status `conditional answer undecided`, and the `check-reader` line has that status and a null `answer`. The search for that stop counts its events. Past 4,004 it gives up, and the same three places have the status `CAPPED` and the bound instead. Neither status is an answer. The exit code is 0 in both cases, because the records are complete: read the status.
+
+*Reading B* asks for a price row of every written operation before entry, so a program that writes a loop is refused as a missing configuration row.
+
+A run that ends in a return, a refusal or an interruption has one public projection, then one `check-reader` line: what a reader of the run may conclude. An exhausted grant gives `unknown`, never a negative answer.
+
+## Certificate starts
+
+~~~
+evaluator.exe <fixture-key> certificate certificate <hexadecimal encoding of the document bytes in UTF-8>
+~~~
+
+A certificate start asks for the [syntactic-totality judgment](../../docs/spec/evaluator/CERTIFICATE.md) on one definition. It has exactly the members `batch`, `start`, `fixture_key`, `build`, `program_id`, `program` and `selected`, so it has no grant, pool or input. The definitions' positions are their written order. The judgment stands with the admission reader in `src/admission.ml`; the evaluator of programs never asks for it. A program under judgment may call any definition it writes, at any position, which a certificate then reports.

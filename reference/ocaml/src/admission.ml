@@ -824,3 +824,219 @@ let main ?route ~key ~observer bytes =
   try evaluate ~route ~key ~observer bytes with
   | Invalid_argument msg | Json_in.Malformed msg -> prerr_endline msg; exit 2
   | Unavailable_argument path -> prerr_endline ("admission: " ^ path ^ ": unresolved parameter or declaration"); exit 2
+
+(* The syntactic-totality certificate (CERTIFICATE.md): another judgment this
+   reader makes without running anything. It reads a resolved program and one
+   selected definition. It has no grant, account, pool or input, the bounded
+   evaluator never asks for it, and it never asks for a run.
+
+   A definition is certified total when its body writes at most one counted
+   loop and every definition it calls stands at an earlier position and is
+   itself certified. The definitions are judged in increasing position, so
+   each judgment reads only settled ones. The test is a sufficient condition
+   on the written text: a failure says nothing about any particular run. *)
+module Certificate : sig
+  val main : (* probe only *)route:int * string -> (* end probe only *)key:string -> observer:string -> string -> out_channel -> unit
+end = struct
+  exception Malformed of string
+  let fail at fmt = Printf.ksprintf (fun why -> raise (Malformed (why ^ " at " ^ (if at = "" then "<document>" else at)))) fmt
+
+  let str x = Json.Str x
+  let i n = Json.Num (Nat.of_int n)
+  let obj fields = Json.Dict (List.sort (fun (a, _) (b, _) -> String.compare a b) fields)
+
+  (* probe only *)let step operation detail = Probe_switch.admission_step (operation, obj detail)
+  (* end probe only *)
+  (* A child's location is a JSON Pointer from the document's root. *)
+  type input = { at : string; raw : Json.t }
+
+  let child j key raw =
+    let escape = function '~' -> "~0" | '/' -> "~1" | c -> String.make 1 c in
+    { at = j.at ^ "/" ^ String.concat "" (List.map escape (List.of_seq (String.to_seq key))); raw }
+
+  let fields j = match j.raw with
+    | Json.Dict members -> List.map (fun (name, raw) -> name, child j name raw) members
+    | _ -> fail j.at "expected an object"
+
+  let items j = match j.raw with
+    | Json.Arr values -> List.mapi (fun n raw -> child j (string_of_int n) raw) values
+    | _ -> fail j.at "expected an array"
+
+  let text j = match j.raw with Json.Str x -> x | _ -> fail j.at "expected a string"
+
+  (* An object with exactly these members. *)
+  let record names j =
+    let members = fields j in
+    List.iter (fun (name, found) -> if not (List.mem name names) then fail found.at "unknown member %s" name) members;
+    fun name -> match List.assoc_opt name members with
+      | Some found -> found
+      | None -> fail j.at "missing member %s" name
+
+  (* What the judgment reads of a body: the sites of its counted loops and the
+     definitions it calls, each in the order the body evaluates them. *)
+  type body = { loops : string list; calls : int list }  (* a call by its target's position *)
+
+  type definition = { name : string; position : int; body : body }
+
+  let name_ok x = x <> "" && not (String.contains x '.')
+
+  (* The sites form one tree under the root, every local names one binder in
+     scope, and every call has as many arguments as its target has parameters.
+     A binder is written as its parameter or its site, so the two must not
+     share a spelling, and no parameter is written twice: the same names are
+     refused as in a program start. [resolve] gives a written definition's
+     position and parameter count. *)
+  let read_body ~resolve definition j =
+    let part = record ["parameters"; "root"; "sites"] j in
+    let sites = fields (part "sites") in
+    List.iter (fun (occurrence, form) ->
+      if not (name_ok occurrence) || occurrence = "entry" then fail form.at "site name %S in %s" occurrence definition) sites;
+    let parameters = List.rev (List.fold_left (fun earlier parameter ->
+      let written = text parameter in
+      if List.mem written earlier then fail parameter.at "repeated parameter in %s" definition;
+      if not (name_ok written) || written = "entry" || List.mem_assoc written sites then
+        fail parameter.at "parameter name %S in %s" written definition;
+      written :: earlier) [] (items (part "parameters"))) in
+    let seen = Hashtbl.create 16 in
+    let loops = ref [] and calls = ref [] in
+    let site occurrence = definition ^ "." ^ occurrence in
+    let rec walk scope from =
+      let occurrence = text from in
+      let form = match List.assoc_opt occurrence sites with
+        | Some form -> form | None -> fail from.at "unknown site %s" (site occurrence) in
+      if Hashtbl.mem seen occurrence then fail from.at "site %s has two parents" (site occurrence);
+      Hashtbl.add seen occurrence ();
+      let parts = items form in
+      match List.map (fun part -> part.raw) parts, parts with
+      | [Json.Str "local"; _], [_; binder] ->
+        let written = text binder in
+        (match List.filter (String.equal written) scope with
+         | [_] -> ()
+         | [] -> fail binder.at "unbound local %s" written
+         | _ -> fail binder.at "the local %s names two binders in scope" written)
+      | [Json.Str "literal"; _], [_; reference] -> ignore (text reference)
+      | [Json.Str "call"; _; _], [_; target; arguments] ->
+        let callee, expected = resolve target in
+        let arguments = items arguments in
+        let count = List.length arguments in
+        if ((* guard Int certificate-call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
+          fail form.at "argument count at %s" (site occurrence);
+        List.iter (walk scope) arguments;
+        calls := callee :: !calls
+      | [Json.Str "prim"; Json.Str "sub"; _], [_; _; arguments] ->
+        (match items arguments with
+         | [left; right] -> walk scope left; walk scope right
+         | _ -> fail arguments.at "subtraction takes two operands")
+      | [Json.Str "let"; _; _], [_; initializer_; body] ->
+        walk scope initializer_;
+        walk (site occurrence :: scope) body
+      | [Json.Str "for"; _; _; _], [_; bound; seed; body] ->
+        loops := occurrence :: !loops;
+        walk scope bound;
+        walk scope seed;
+        walk ((site occurrence ^ ".x") :: (site occurrence ^ ".y") :: scope) body
+      | _ -> fail form.at "unknown site form"
+    in
+    walk (List.map site parameters) (part "root");
+    List.iter (fun (occurrence, form) ->
+      if not (Hashtbl.mem seen occurrence) then fail form.at "unreachable site %s" (site occurrence)) sites;
+    { loops = List.rev !loops; calls = List.rev !calls }
+
+  (* Why a definition is not certified, in clause order. *)
+  type failure =
+    | Loop_count
+    | Not_earlier of definition
+    | Not_total of definition
+
+  let failure_json = function
+    | Loop_count -> obj ["cause", str "more-than-one-written-loop"; "clause", str "loop-count"]
+    | Not_earlier d -> obj ["cause", str "callee-not-earlier"; "clause", str "callee"; "definition", str d.name; "position", i d.position]
+    | Not_total d -> obj ["cause", str "earlier-callee-not-total"; "clause", str "callee"; "definition", str d.name; "position", i d.position]
+
+  (* [callees] holds each called definition once, by position. [certified]
+     answers for the positions already judged. *)
+  let judge d callees certified =
+    let loops = List.length d.body.loops in
+    let loop_failures =
+      if ((* guard Int certificate-loop-count *)loops (* compare *)>(* with *) 1(* end guard *)) then [Loop_count] else [] in
+    let callee_failures = List.filter_map (fun callee ->
+      let position = callee.position in
+      if ((* guard Int certificate-callee-position *)position (* compare *)>=(* with *) d.position(* end guard *)) then Some (Not_earlier callee)
+      else if certified position then None else Some (Not_total callee)) callees in
+    loop_failures @ callee_failures
+
+  let run ~key ~observer document out =
+    if observer <> "certificate" then fail "argv[2]" "unknown observer %s" observer;
+    let root = { at = ""; raw = (try Json_in.parse (* probe only *)~observe:(fun path value ->
+        step "certificate-input" ["path", str path; "value", (match value with
+          | Json.Dict _ -> str "object" | Json.Arr _ -> str "array" | scalar -> scalar)]) (* end probe only *)document
+      with Json_in.Malformed why -> raise (Malformed ("start document: " ^ why))) } in
+    let part = record ["batch"; "start"; "fixture_key"; "build"; "program_id"; "program"; "selected"] root in
+    let word name = text (part name) in
+    let batch = word "batch" and start = word "start" and fixture_key = word "fixture_key" in
+    if not (String.starts_with ~prefix:(batch ^ "/" ^ start ^ "@") fixture_key) then
+      fail "/fixture_key" "the key is not an edition of the document's batch and start";
+    if ((* guard Text certificate-key *)key (* compare *)<>(* with *) fixture_key(* end guard *)) then
+      fail "argv[1]" "the key differs from the document's fixture key";
+    let program = record ["entry"; "definitions"] (part "program") in
+    let written = fields (program "definitions") in
+    (* Positions are fixed here, once. Each written name is resolved to one
+       where it is read, and everything after that goes by position. *)
+    let resolve j =
+      let name = text j in
+      let rec find position = function
+        | [] -> fail j.at "unknown definition %s" name
+        | (found, definition) :: _ when String.equal found name ->
+          (match definition.raw with
+           | Json.Dict members -> (match List.assoc_opt "parameters" members with
+               | Some (Json.Arr parameters) -> position, List.length parameters
+               | _ -> fail definition.at "missing parameters")
+           | _ -> fail definition.at "expected an object")
+        | _ :: rest -> find (position + 1) rest in
+      find 1 written in
+    ignore (resolve (program "entry"));
+    let selected, _ = resolve (part "selected") in
+    let definitions = List.mapi (fun n (name, j) ->
+      if not (name_ok name) then fail j.at "definition name %S" name;
+      { name; position = n + 1; body = read_body ~resolve name j }) written in
+    let at_position position = List.nth definitions (position - 1) in
+    let selected = at_position selected in
+    let resolved = List.map (fun d ->
+      d, List.map at_position (List.sort_uniq Int.compare d.body.calls)) definitions in
+    let build = word "build" and program_id = word "program_id" in
+    let certified = Array.make (List.length definitions + 1) false in
+    let emit fields =
+      let b = Buffer.create 512 in
+      Json.add_to_buffer b (obj (["batch", str batch; "observer", str observer; "start", str start] @ fields));
+      Buffer.add_char b '\n';
+      output_string out (Buffer.contents b) in
+    List.iter (fun (d, callees) ->
+      let position = d.position in
+      if ((* guard Int certificate-selected-position *)position (* compare *)<=(* with *) selected.position(* end guard *)) then begin
+        let failures = judge d callees (fun earlier ->
+          let total = certified.(earlier) in
+          (* probe only *)step "certificate-callee" ["definition", str d.name; "callee_position", i earlier; "total", Json.Bool total];(* end probe only *)
+          total) in
+        let total = match failures with [] -> true | _ :: _ -> false in
+        certified.(position) <- total;
+        let judgment = str (if total then "total" else "not-total") in
+        let called = Json.Arr (List.map (fun c -> obj ["definition", str c.name; "position", i c.position]) callees) in
+        let loop_count = i (List.length d.body.loops) in
+        (* probe only *)step "certificate-judged" ["definition", str d.name; "position", i position; "total", Json.Bool total];(* end probe only *)
+        emit ["build", str build; "callees", called; "definition", str d.name;
+              "failures", Json.Arr (List.map failure_json failures); "judgment", judgment;
+              "kind", str "certificate-pass"; "loop_count", loop_count; "loops", Json.Arr (List.map str d.body.loops);
+              "manifest_effects", Json.Arr (if total then [] else [str "possible-nontermination"]);
+              "position", i position; "program", str program_id; "selected", str selected.name];
+        if ((* guard Int certificate-projected *)position (* compare *)=(* with *) selected.position(* end guard *)) then
+          emit ["kind", str "certificate-projection";
+                "projection", obj ["callees", called; "judgment", judgment; "loop_count", loop_count]]
+      end) resolved
+
+  let main (* probe only *)~route:(argc, selector) (* end probe only *)~key ~observer document out =
+    (* probe only *)Probe_switch.admission_enter (key, observer);
+    step "driver-route" ["argc", i argc; "position", i 3; "selector", str selector];(* end probe only *)
+    match run ~key ~observer document out with
+    | () -> (* probe only *)Probe_switch.admission_finish ();(* end probe only *) ()
+    | exception Malformed why -> prerr_endline ("certificate: " ^ why); exit 2
+end

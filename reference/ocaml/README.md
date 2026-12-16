@@ -36,6 +36,8 @@ The default run writes both observers’ canonical records to `records.jsonl` in
 | `b14` | 43 | 86 | program | ordinary, linked-exact |
 | `b15` | 42 | 84 | program | ordinary, linked-exact |
 | `b16` | 32 (33 mapping variants) | 132 | admission | report, record on each track |
+| `b13` | 18 certificates, 22 runs (27 with both loop readings) | 72 | certificate; program | certificate; ordinary, linked-exact |
+| `b13-author` | 16 runs that are on no cases page | 32 | program | ordinary, linked-exact |
 
 `--observer` selects within the baseline suite only. The probe image's diagnostics are bound for the baseline, supplemental Add, B16 admission and resolved-program suites. Program-mode diagnostics include supplied-data reads before entry and the content index's close transition. The `add-grid` rows are the rows of the [Add case grid](../../docs/spec/evaluator/CASES-ADD.md) that the baseline does not already hold. The program suites run resolved programs with top entry, local and literal reads, ordered arguments, ordinary call, let, and tuple and case formation; `b6` adds choice admission over the roots and case analysis, and `b14` definitions by rules with first complete match and paid unmatched failure. [Program start format](PROGRAM-INPUT.md)
 
@@ -62,3 +64,11 @@ The receipt is limited to these graphs, operations, observers and grants. Whole-
 ## Text-first I4 candidate
 
 The B8 program starts exercise zero and positive divisors, natural comparison and wrong-kind operands. The regular and probe images consume the same complete program documents. Run the 51 starts under both observers with `run.py run --suite b8 --build BUILD --out FRESH_OUTPUT`. The program input contract describes binary backing, operand positions and the two interruption boundaries. [Program start format](PROGRAM-INPUT.md)
+
+## Text-first I5 candidate
+
+**PARTIAL, author evidence only.** The B13 starts exercise the syntactic-totality certificate and bounded runs with calls, truncated subtraction, a stop before a quote and the two readings of the missing turn price. Run the 72 purchases with `run.py run --suite b13 --build BUILD --out FRESH_OUTPUT`. Each program that writes a counted loop runs once under reading A and once under reading B, as separate starts. Their records are not merged. [Program start format](PROGRAM-INPUT.md#b13-fueled-runs)
+
+The suite `b13-author` adds the author's own starts: subtractions of wider numbers (X01 to X08), and reading A where the pages define no conditional answer (X09 to X11) or the search for one is capped (X12). Four starts are about the selected definition, which the document check resolves to its place: the start of a review control (SELECTED-ENTRY), a site that is priced in one definition and not in the other (X14), the entry of a definition that is not the program's entry (X15), and an unknown definition (X16). Its identities bind the evaluator's own output. They show a change, not conformance to a page.
+
+The least completion of a turn's price is searched for at most 4,004 events. The largest B13 search, G22, takes 1,001 events, and the limit is four times that. Memory does not set it: the search stays near 7 MB up to 32,003 events. The probe image does. It writes about 640 bytes for each event of a plain loop, and `run.py` reads at most 8,000,000 bytes of a run's error stream, which such a search would fill at about 12,000 events. Measure again if a larger case is added or the probe writes more for an event.
