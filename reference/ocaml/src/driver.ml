@@ -32,10 +32,14 @@ let outcome = function
 let check_call_bindings fn =
   let grant = Nat.of_int 50, Nat.of_int 5 in
   let a = Core.account grant and b = Core.account grant in
-  let x = Core.value "2" and y = Core.value "3" in
+  (let _loom_order_1666_0 = (Core.value "2") in
+   let _loom_order_1666_1 = (Core.value "3") in
+   let x = (_loom_order_1666_0) and y = (_loom_order_1666_1) in
   let site = "same-site" in
   let old = Core.view a site [x;y] in
-  let v = Core.view a site [x;y] and foreign = Core.view b site [x;y] in
+  (let _loom_order_1783_0 = (Core.view a site [x;y]) in
+   let _loom_order_1783_1 = (Core.view b site [x;y]) in
+   let v = (_loom_order_1783_0) and foreign = (_loom_order_1783_1) in
   let call view name l r =
     fn ~definition:"control" ~descriptor:"control" ~site:name
        ~interrupt:false ~prepare:(fun _ detail -> detail) a view l r in
@@ -46,7 +50,7 @@ let check_call_bindings fn =
   refused foreign site x y && refused old site x y &&
   refused v "other-site" x y && refused v site y x &&
   Core.available a = grant && Core.available b = grant &&
-  (match call v site x y with Ok _,_,_ -> true | _ -> false)
+  (match call v site x y with Ok _,_,_ -> true | _ -> false)))
 
 let () =
   set_binary_mode_out stdout true; set_binary_mode_out stderr true;
@@ -64,12 +68,16 @@ let () =
     if not (Core.stale_control () && check_call_bindings Arithmetic.add && check_call_bindings Arithmetic.sub) then failwith "stale view accepted";
     emit stdout ["control",s "stale-equally-funded";"outcome",s "rejected";"int_size",i Sys.int_size]
   end
-  | `Admission selector -> begin
-    let key = Sys.argv.(1) and observer = Sys.argv.(2) in
+  | `Admission selector -> (let _loom_order_3238_0 = (Sys.argv.(1)) in
+                            let _loom_order_3238_1 = (Sys.argv.(2)) in
+                            begin
+    let key = (_loom_order_3238_0) and observer = (_loom_order_3238_1) in
     (* probe only *)Probe_switch.admission_transport (key,observer);(* end probe only *)
     Admission.main ~route:(argc,selector) ~key ~observer (bytes 4 Sys.argv.(4))
-  end
-  | `Program _selector -> begin
+  end)
+  | `Program _selector -> (let _loom_order_3503_0 = (Sys.argv.(1)) in
+                           let _loom_order_3503_1 = (Sys.argv.(2)) in
+                           begin
     (* A resolved program start: key, observer, "program", hex of the start
        document (PROGRAM-INPUT.md). Program writes its records. The probe
        image also writes to stderr, in one order, every read of a stored
@@ -78,7 +86,7 @@ let () =
        Program.main: the stream then ends at the diagnostic, unclosed. The
        stream's run key and its counter are made for the probe image alone:
        the regular image goes from its arguments to Program.main. *)
-    let key = Sys.argv.(1) and observer = Sys.argv.(2) in
+    let key = (_loom_order_3503_0) and observer = (_loom_order_3503_1) in
     let main () = Program.main ~key ~observer (bytes 4 Sys.argv.(4)) stdout in
     (* probe only *)let run = key ^ "/" ^ observer and seq = ref 0 in
     if Probe_switch.enabled then begin
@@ -91,28 +99,36 @@ let () =
         incr seq;
         emit stderr ["run",s run;"seq",i !seq;"step",step]);
       incr seq;
-      emit stderr ["run",s run;"seq",i !seq;"step",obj ["step",s "pre-entry-read";"operation",s "driver-route";
-          "argc",i argc;"position",i 3;"selector",s _selector]];
+      emit stderr (let _loom_order_4781_0 = ("seq",i !seq) in
+                   let _loom_order_4781_1 = ("step",obj (let _loom_order_4818_0 = ("argc",i argc) in
+                                                        let _loom_order_4818_1 = ("position",i 3) in
+                                                        ["step",s "pre-entry-read";"operation",s "driver-route";
+          (_loom_order_4818_0);(_loom_order_4818_1);"selector",s _selector])) in
+                   ["run",s run;(_loom_order_4781_0);(_loom_order_4781_1)]);
     end;(* end probe only *)
     (try main () with exn -> (* probe only *)Probe_switch.Guard.clear ();(* end probe only *)raise exn)
     (* probe only *); Probe_switch.Guard.clear ();
     if Probe_switch.enabled then emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq](* end probe only *)
-  end
-  | `Certificate _selector -> begin
+  end)
+  | `Certificate _selector -> (let _loom_order_5281_0 = (Sys.argv.(1)) in
+                               let _loom_order_5281_1 = (Sys.argv.(2)) in
+                               begin
     (* A certificate start: key, "certificate", "certificate", hex of the start
        document. The judgment stands with the admission reader and shares no
        state with a run. The probe image writes its steps on the same stream
        as an admission. *)
-    let key = Sys.argv.(1) and observer = Sys.argv.(2) in
+    let key = (_loom_order_5281_0) and observer = (_loom_order_5281_1) in
     (* probe only *)Probe_switch.admission_transport (key,observer);(* end probe only *)
     Admission.Certificate.main (* probe only *)~route:(argc,_selector) (* end probe only *)~key ~observer (bytes 4 Sys.argv.(4)) stdout
-  end
+  end)
   | `Positional _selector -> begin
     let argument k =
       let missing = ((* guard Int argument-bounds *)k (* compare *)>=(* with *) argc(* end guard *)) in
       if missing then argument_error k "missing argument";
       Sys.argv.(k) in
-    let run = argument 1 ^ "/" ^ argument 2 in
+    let run = (let _loom_order_6092_0 = (argument 1) in
+               let _loom_order_6092_1 = ("/" ^ argument 2) in
+               (_loom_order_6092_0) ^ (_loom_order_6092_1)) in
     (* probe only *)let site = ref "before-entry" and seq = ref 0 in
     let diag fields =
       if Probe_switch.enabled then begin
@@ -138,7 +154,9 @@ let () =
       (* probe only *)diag ["operation",s "decoded-use";"consumer",s "grant-component";
         "path",s (Printf.sprintf "argv[%d]" k);"value",Json.Num value];(* end probe only *)
       value in
-    let grant = grant_component 8,grant_component 9 in
+    let grant = (let _loom_order_7528_0 = (grant_component 8) in
+                 let _loom_order_7528_1 = (grant_component 9) in
+                 (_loom_order_7528_0),(_loom_order_7528_1)) in
     let calibration = arg 10 in
     let plant = ((* guard Text calibration *)calibration (* compare *)=(* with *) "calibrate"(* end guard *)) in
     (* probe only *)diag ["operation",s "positional-read";"check",s "calibration";"value",s calibration;"answer",Json.Bool (if plant then true else false)];(* end probe only *)
@@ -150,8 +168,10 @@ let () =
       (* probe only *)if typ = "start" then diag ["operation",s "positional-read"; "check",s "start-record"; "fields",obj fields];(* end probe only *)
       emit stdout (["kind",s typ;"run",s run] @ fields) in
     (* probe only *)Core.on_probe (fun phase slot refid operation index ->
-      diag ["phase",s phase;"slot",i slot;"ref",s refid;"operation",s operation;
-            "index",(if index < 0 then Json.Null else i index)]);
+      diag (let _loom_order_8755_0 = ("slot",i slot) in
+            let _loom_order_8755_1 = ("index",(if index < 0 then Json.Null else i index)) in
+            ["phase",s phase;(_loom_order_8755_0);"ref",s refid;"operation",s operation;
+            (_loom_order_8755_1)]));
     diag ["operation",s "pre-entry-read"; "check",s "account-grant"; "descriptor",s descriptor;
           "scheduled",s scheduled; "offered",s offered; "mode",s mode; "grant",pair grant];
 (* end probe only *)    let a = Core.account grant in
@@ -195,8 +215,10 @@ let () =
           (* probe only *)if plant then begin
             let count = List.length operands in
             let answer = count = 2 in
-            if !before_entry || prefix_before = [] then diag ["operation",s "positional-read";"check",s "calibration-operand-count";
-              "site_id",s event_site;"calibrating",Json.Bool (if plant then true else false);"left",i count;"right",i 2;"answer",Json.Bool answer];
+            if !before_entry || prefix_before = [] then diag (let _loom_order_12728_0 = ("left",i count) in
+                                                             let _loom_order_12728_1 = ("right",i 2) in
+                                                             ["operation",s "positional-read";"check",s "calibration-operand-count";
+              "site_id",s event_site;"calibrating",Json.Bool (if plant then true else false);(_loom_order_12728_0);(_loom_order_12728_1);"answer",Json.Bool answer]);
             if answer then Core.calibration_read v 1
           end else if !before_entry || prefix_before = [] then
             diag ["operation",s "positional-read";"check",s "calibration-operand-count";
@@ -259,9 +281,13 @@ let () =
         "scheduled",s scheduled;"offered",s offered;"export",s "b";"scope",s scope;
         "grant",pair grant;"prior_debit",pair zero;"selected",s selected;"visit",i 1;
         "prior_prefix",names [];"memo",names []] @ fields) in
-    if ((* guard Text graph-mode *)mode (* compare *)=(* with *) "graph"(* end guard *)) then begin
-      let scheduled_bytes=bytes 11 (arg 11) and offered_bytes=bytes 12 (arg 12) in
-      let handle=arg 14 and admitted_handle=arg 15 in
+    if ((* guard Text graph-mode *)mode (* compare *)=(* with *) "graph"(* end guard *)) then (let _loom_order_17250_0 = (bytes 11 (arg 11)) in
+                                                             let _loom_order_17250_1 = (bytes 12 (arg 12)) in
+                                                             begin
+      let scheduled_bytes=(_loom_order_17250_0) and offered_bytes=(_loom_order_17250_1) in
+      (let _loom_order_17345_0 = (arg 14) in
+       let _loom_order_17345_1 = (arg 15) in
+       let handle=(_loom_order_17345_0) and admitted_handle=(_loom_order_17345_1) in
       let bound =
         ((* guard Text handle-nonempty *)handle (* compare *)<>(* with *) ""(* end guard *)) &&
         ((* guard Text handle-equality *)handle (* compare *)=(* with *) admitted_handle(* end guard *)) in(* probe only *)
@@ -314,28 +340,39 @@ let () =
             | Resolved_graph.Literal _ ->
               let value = Option.get literals.(k) in
               reference site "Literal" (obj ["literal_occurrence",s site;"pooled_ref",s (Core.id value)]) (fun ()->value)
-            | Resolved_graph.Add (l,r) -> binary "Add" site false (get l) (get r)
-            | Resolved_graph.Sub (l,r) -> binary "Sub" site false (get l) (get r) in
+            | Resolved_graph.Add (l,r) -> (let _loom_order_21327_0 = ((get l)) in
+                                           let _loom_order_21327_1 = ((get r)) in
+                                           binary "Add" site false (_loom_order_21327_0) (_loom_order_21327_1))
+            | Resolved_graph.Sub (l,r) -> (let _loom_order_21409_0 = ((get l)) in
+                                           let _loom_order_21409_1 = ((get r)) in
+                                           binary "Sub" site false (_loom_order_21409_0) (_loom_order_21409_1)) in
           match result with
           | Ok v when k<graph.body -> values.(k)<-Some v; body bound (k+1)
           | _ -> result in
         let entry = reference "top.entry" "Entry" (obj ["parameter_position",i 1;"input_handle",s handle]) (fun ()->input) in
-        project (match entry with Error _ as e -> e | Ok bound -> body bound 0)
-    end else if ((* guard Text obtained-mode *)mode (* compare *)=(* with *) "obtained"(* end guard *)) then begin
+        project (match entry with Error _ as e -> e | Ok bound -> body bound 0))
+    end) else if ((* guard Text obtained-mode *)mode (* compare *)=(* with *) "obtained"(* end guard *)) then begin
       (* Ordered private preparation occurrences are supplied as start data,
          independently of the arithmetic evaluator. Admission interns them all. *)
       let rec prepare j acc =
         if ((* guard Int schedule-end *)j (* compare *)=(* with *) argc(* end guard *)) then List.rev acc else
         let label,op,l,r,intervention =
-          arg j,arg (j+1),intern_arg (j+2),intern_arg (j+3),arg (j+4) in
+          (let _loom_order_22254_0 = (arg j) in
+           let _loom_order_22254_1 = (arg (j+1)) in
+           let _loom_order_22254_2 = (intern_arg (j+2)) in
+           let _loom_order_22254_3 = (intern_arg (j+3)) in
+           let _loom_order_22254_4 = (arg (j+4)) in
+           (_loom_order_22254_0),(_loom_order_22254_1),(_loom_order_22254_2),(_loom_order_22254_3),(_loom_order_22254_4)) in
         let item = label,op,l,r,intervention in
         (* probe only *)diag ["operation",s "pre-entry-read"; "check",s "schedule-item"; "site_id",s label;
               "operator",s op; "operands",names [Core.id l;Core.id r]; "intervention",s intervention];(* end probe only *)
         prepare (j+5) (item::acc) in
       let events=prepare 12 [] in
-      header ((if ((* guard Text header-trial *)def (* compare *)=(* with *) "trial"(* end guard *)) then ["program",s "paper-sub";"meter",s "sub-pair";"admission",s "A0";"canonical_descriptor",s "K0";"hash_descriptor",s "H0"] else []) @ ["schedule",Json.Arr (List.map (fun (site,op,l,r,intervention) -> obj
+      header (let _loom_order_22680_0 = ((if ((* guard Text header-trial *)def (* compare *)=(* with *) "trial"(* end guard *)) then ["program",s "paper-sub";"meter",s "sub-pair";"admission",s "A0";"canonical_descriptor",s "K0";"hash_descriptor",s "H0"] else [])) in
+              let _loom_order_22680_1 = (["schedule",Json.Arr (List.map (fun (site,op,l,r,intervention) -> obj
         ["site",s site;"operation",s op;"operands",names [Core.id l;Core.id r];
-         "intervention",s (if ((* guard Text header-intervention *)intervention (* compare *)=(* with *) "interrupt"(* end guard *)) then "StagedBeforeCommit" else intervention)]) events)]);
+         "intervention",s (if ((* guard Text header-intervention *)intervention (* compare *)=(* with *) "interrupt"(* end guard *)) then "StagedBeforeCommit" else intervention)]) events)]) in
+              ((_loom_order_22680_0) @ (_loom_order_22680_1)));
       let seen = Hashtbl.create (List.length events) in
       let contains site label =
         let prior = Hashtbl.find_opt seen label in

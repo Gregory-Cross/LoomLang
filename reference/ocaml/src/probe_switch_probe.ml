@@ -57,10 +57,12 @@ end = struct
         | Eq -> "=", left = right | Ne -> "<>", left <> right
         | Lt -> "<", left < right | Le -> "<=", left <= right
         | Gt -> ">", left > right | Ge -> ">=", left >= right in
-      Option.iter (fun write -> write (Json.Dict [
+      Option.iter (fun write -> write (Json.Dict (let _loom_order_3080_0 = ("left", encode sort left) in
+                                                  let _loom_order_3080_1 = ("right", encode sort right) in
+                                                  [
         "check", Json.Str site; "relation", Json.Str symbol;
-        "left", encode sort left; "right", encode sort right;
-        "result", Json.Bool answer])) !sink;
+        (_loom_order_3080_0); (_loom_order_3080_1);
+        "result", Json.Bool answer]))) !sink;
       answer
 end
 

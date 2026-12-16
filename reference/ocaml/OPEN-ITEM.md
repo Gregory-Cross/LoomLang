@@ -219,13 +219,19 @@ faults are present, comparers accept any one of them.
 
 **SOURCE.** In `admission.ml`, 34 edits make written order explicit as
 an implementation choice. First-reported error order stays OPEN. Two
-positions (original lines 373 and 399, now 390 and 420) still await a
-rule for competing faults because one exception can be recovered and
-the other escapes.
+positions (original lines 373 and 399, now 390 and 420) remain deferred
+until the evaluator implements the owner's ruling to check input form
+before judging the document.
 
-**PROPOSED.** Continue module by module with the rewriter, a gate rule
-and re-sealed probe captures. The remaining estimates of 194 regular
-and 421 probe candidates each include the two deferred Admission sites.
+**SOURCE.** Stage two makes written order explicit at 29 sites in
+`arithmetic.ml`, `core.ml`, `driver.ml` and `probe_switch_probe.ml`.
+On the malformed inputs reviewed, the first failing field could change
+in both index and reason. Stdout, `Invalid_argument` and exit 2 stayed
+the same. Partial probe output could differ. The form check is still
+pending.
+
+**PROPOSED.** Handle `program.ml` separately, with its own review and
+re-sealed probe captures. Keep the order gate on the follow-up list.
 Revisit before changing the OCaml toolchain, comparing probe streams
 from a second reference build or accepting the next milestone, whichever
 comes first.

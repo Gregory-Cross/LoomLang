@@ -17,7 +17,9 @@ let quote_read check encode value =
   value
 
 (* end probe only *)let work_price a b m =
-  let inputs = Nat.add (Nat.of_int a) (Nat.of_int b) in
+  let inputs = (let _loom_order_774_0 = ((Nat.of_int a)) in
+                let _loom_order_774_1 = ((Nat.of_int b)) in
+                Nat.add (_loom_order_774_0) (_loom_order_774_1)) in
   let p = Nat.bits (double (Nat.add inputs (Nat.of_int 2))) in
   let r = Nat.add (Nat.of_int m) Nat.one in
   Nat.add (Nat.add inputs r) (Nat.add (double (double p)) (double r))
@@ -81,14 +83,20 @@ let stage_sum view hold m c =
 
 let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =
   (* probe only *)Core.phase "quote";(* end probe only *)
-  let a = (* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *) and b = (* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *) in
-  let operands = Json.Arr [Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *)); Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))] in
+  (let _loom_order_3210_0 = ((* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *)) in
+   let _loom_order_3210_1 = ((* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *)) in
+   let a = (_loom_order_3210_0) and b = (_loom_order_3210_1) in
+  let operands = Json.Arr (let _loom_order_3505_0 = (Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *))) in
+                           let _loom_order_3505_1 = (Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))) in
+                           [(_loom_order_3505_0); (_loom_order_3505_1)]) in
   let m = max a b in
   let price = (* probe only *)(quote_read "work-invoice" number ((* end probe only *)work_price a b m(* probe only *)))(* end probe only *) in
   let (w, c) as grant = (* probe only *)(quote_read "grant" pair ((* end probe only *)Core.settled account(* probe only *)))(* end probe only *) in
   let witness final_hold phase extra =
     Json.Dict (["row", Json.Str "Add"; "operands", operands;
-                "widths", Json.Arr [integer a; integer b];
+                "widths", Json.Arr (let _loom_order_4264_0 = (integer a) in
+                                    let _loom_order_4264_1 = (integer b) in
+                                    [(_loom_order_4264_0); (_loom_order_4264_1)]);
                 "work_invoice", number price; "reached", Json.Str phase;
                 "final_hold", pair final_hold] @ extra)
   in
@@ -145,7 +153,7 @@ let add_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
         result
       end
     end
-  end
+  end)
 
 let sub_work_price a b m =
   let left = Nat.of_int a in
@@ -169,7 +177,9 @@ let sub_work_refusal ~definition ~descriptor ~site operands a b (w, c) price =
     else Json.Dict [(if interval then "interval" else "set"),
                     Json.Arr [number lo; number hi]]
   in
-  let lower = Nat.of_int lower and upper = Nat.of_int upper in
+  (let _loom_order_8103_0 = (Nat.of_int lower) in
+   let _loom_order_8103_1 = (Nat.of_int upper) in
+   let lower = (_loom_order_8103_0) and upper = (_loom_order_8103_1) in
   let low = Nat.sub_trunc lower c and high = Nat.sub_trunc upper c in
   let status =
     if Nat.equal high Nat.zero then "sufficient"
@@ -192,7 +202,7 @@ let sub_work_refusal ~definition ~descriptor ~site operands a b (w, c) price =
    "work_deficit", number (Nat.sub_trunc price w);
    "possible_widths", encode lower upper; "deficit_image", encode low high;
    "minimum_deficit", number low; "status", Json.Str status;
-   "expression", term "max(0,bits(max(x-y,0))-C)"]
+   "expression", term "max(0,bits(max(x-y,0))-C)"])
 
 (* Each pass reads all and only the in-range digits of both ordered slots.
    The outgoing borrow at the top marks underflow for truncated subtraction. *)
@@ -224,14 +234,20 @@ let stage_difference view hold a b width =
 let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =
   if interrupt then invalid_arg "Sub has no scheduled interruption";
   (* probe only *)Core.phase "quote";(* end probe only *)
-  let a = (* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *) and b = (* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *) in
-  let operands = Json.Arr [Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *)); Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))] in
+  (let _loom_order_10532_0 = ((* probe only *)(quote_read "left-width" integer ((* end probe only *)Core.width left(* probe only *)))(* end probe only *)) in
+   let _loom_order_10532_1 = ((* probe only *)(quote_read "right-width" integer ((* end probe only *)Core.width right(* probe only *)))(* end probe only *)) in
+   let a = (_loom_order_10532_0) and b = (_loom_order_10532_1) in
+  let operands = Json.Arr (let _loom_order_10827_0 = (Json.Str ((* probe only *)(quote_read "left-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id left)(* probe only *)))(* end probe only *))) in
+                           let _loom_order_10827_1 = (Json.Str ((* probe only *)(quote_read "right-reference" (fun s -> Json.Str s) ((* end probe only *)(Core.id right)(* probe only *)))(* end probe only *))) in
+                           [(_loom_order_10827_0); (_loom_order_10827_1)]) in
   let price = (* probe only *)(quote_read "work-invoice" number ((* end probe only *)sub_work_price a b (max a b)(* probe only *)))(* end probe only *) in
   let (w, c) as grant = (* probe only *)(quote_read "grant" pair ((* end probe only *)Core.settled account(* probe only *)))(* end probe only *) in
   let pre = ["pre", pair grant] in
   let witness final_hold phase extra =
     Json.Dict (["row", Json.Str "Sub"; "operands", operands;
-                "widths", Json.Arr [integer a; integer b];
+                "widths", Json.Arr (let _loom_order_11612_0 = (integer a) in
+                                    let _loom_order_11612_1 = (integer b) in
+                                    [(_loom_order_11612_0); (_loom_order_11612_1)]);
                 "work_invoice", number price; "reached", Json.Str phase;
                 "final_hold", pair final_hold] @ extra)
   in
@@ -281,7 +297,7 @@ let sub_event ~definition ~descriptor ~site ~interrupt ~prepare account view lef
       Core.commit view hold site (fun () -> staged, prepare staged detail);
       result
     end
-  end
+  end)
 
 let dispatch event ~definition ~descriptor ~site ~interrupt ~prepare account view left right =
   Core.require_event account view site left right;

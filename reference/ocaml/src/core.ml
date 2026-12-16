@@ -35,7 +35,9 @@ let value digits =
         Bytes.set quotient i (Char.chr (48 + d / 2));
         remainder := d mod 2
       done;
-      bits_reversed := (if ((* guard Int quotient-bit *)!remainder (* compare *)=(* with *) 1(* end guard *)) then true else false) :: !bits_reversed;
+      bits_reversed := (let _loom_order_1743_0 = ((if ((* guard Int quotient-bit *)!remainder (* compare *)=(* with *) 1(* end guard *)) then true else false)) in
+                        let _loom_order_1743_1 = (!bits_reversed) in
+                        (_loom_order_1743_0) :: (_loom_order_1743_1));
       if ((* guard Byte quotient-zero *)Bytes.get quotient !first (* compare *)=(* with *) '0'(* end guard *)) then incr first
     done;
     make_value digits (Array.of_list (List.rev !bits_reversed))
@@ -240,8 +242,12 @@ let bit v h slot index =
   let a = account grant and b = account grant in
   let one = value "1" in
   let open_event a = view a "same-event" [one; one] in
-  let u = open_event a and v = open_event b in
-  let hu = hold_work u Nat.one and hv = hold_work v Nat.one in
+  (let _loom_order_9429_0 = (open_event a) in
+   let _loom_order_9429_1 = (open_event b) in
+   let u = (_loom_order_9429_0) and v = (_loom_order_9429_1) in
+  (let _loom_order_9476_0 = (hold_work u Nat.one) in
+   let _loom_order_9476_1 = (hold_work v Nat.one) in
+   let hu = (_loom_order_9476_0) and hv = (_loom_order_9476_1) in
   let rejected f =
     try ignore (f ()); false with
     | Invalid_argument reason -> reason = "Core: inactive or foreign capability"
@@ -259,4 +265,4 @@ let bit v h slot index =
   commit next fresh "same-event" (fun () -> one, Json.Null);
   let closed = rejected (read next fresh) in
   release v hv;
-  positives && foreign && released && stale && live && closed
+  positives && foreign && released && stale && live && closed))
