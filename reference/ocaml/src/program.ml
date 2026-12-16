@@ -171,10 +171,12 @@ end = struct
     let map = List.mapi (fun position (alternative, body) -> position, alternative, body) branches in
 (* probe only *)    if probing () then
       step "branch-map-prepare"
-        [ "branches", i (List.length map);
-          "entries", Json.Arr (List.map (fun (position, alternative, body) ->
-            Json.Arr [i position; Json.Num alternative; str body]) map);
-          "site", str (definition ^ "." ^ occurrence) ];
+        (let _loom_order_9395_0 = ("branches", i (List.length map)) in
+         let _loom_order_9395_1 = ("entries", Json.Arr (List.map (fun (position, alternative, body) ->
+            Json.Arr [i position; Json.Num alternative; str body]) map)) in
+         [ (_loom_order_9395_0);
+          (_loom_order_9395_1);
+          "site", str (definition ^ "." ^ occurrence) ]);
 (* end probe only *)    map
   let entries map = map
   let rec find map alternative =
@@ -330,10 +332,14 @@ module Intake_site = struct
     if !intake_open then pre_read "source-arm" ["site",i site;"bindings",
       obj (List.map (fun (k,seen) -> k,Probe_switch.Seen.wire seen) bindings)]
   let item site position seen =
-    if !intake_open then pre_read "source-scan" (["site",i site;"position",i position] @ payload seen)
+    if !intake_open then pre_read "source-scan" ((let _loom_order_16940_0 = ("site",i site) in
+                                                  let _loom_order_16940_1 = ("position",i position) in
+                                                  [(_loom_order_16940_0);(_loom_order_16940_1)]) @ payload seen)
   let pair site position left right =
-    if !intake_open then pre_read "source-pair" ["site",i site;"position",i position;
-      "left",obj (payload left);"right",obj (payload right)]
+    if !intake_open then pre_read "source-pair" (let _loom_order_17080_0 = ("site",i site) in
+                                                 let _loom_order_17080_1 = ("position",i position) in
+                                                 [(_loom_order_17080_0);(_loom_order_17080_1);
+      "left",obj (payload left);"right",obj (payload right)])
   let option site present seen =
     if !intake_open then pre_read "source-option" (["site",i site;"present",Json.Bool present] @ payload seen)
 end
@@ -429,7 +435,10 @@ module Input = struct
 
   let arity j expected xs =
     let count = List.length xs in
-    if ((* guard Int array-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then fail (* probe only *)((fun _seen -> fault "Input.arity" "count <> expected" (str j.path) (["count",i count;"expected",i expected;"boundary",i (min count expected)]) "program/decode" "unpack requested form operands" _seen; _seen) ((* end probe only *)(path j.path (string_of_int (min count expected)))(* probe only *)))(* end probe only *)
+    if ((* guard Int array-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then fail (* probe only *)((fun _seen -> fault "Input.arity" "count <> expected" (str j.path) (let _loom_order_22047_0 = ("count",i count) in
+                                                             let _loom_order_22047_1 = ("expected",i expected) in
+                                                             let _loom_order_22047_2 = ("boundary",i (min count expected)) in
+                                                             ([(_loom_order_22047_0);(_loom_order_22047_1);(_loom_order_22047_2)])) "program/decode" "unpack requested form operands" _seen; _seen) ((* end probe only *)(path j.path (string_of_int (min count expected)))(* probe only *)))(* end probe only *)
       "expected %d elements, found %d" expected count
 
   (* A shape describes the spine needed to bind a form's fields. Successful
@@ -501,7 +510,9 @@ let prefix_matches prefix text =
   let size = String.length prefix in
   let rec bytes i =
     if ((* guard Int prefix-end *)i (* compare *)=(* with *) size(* end guard *)) then true
-    else if ((* guard Byte prefix-byte *)prefix.[i] (* compare *)=(* with *) text.[i](* end guard *)) then bytes (i+1)
+    else if (let _loom_order_25367_0 = (prefix.[i]) in
+             let _loom_order_25367_1 = (text.[i]) in
+             ((* guard Byte prefix-byte *)(_loom_order_25367_0) (* compare *)=(* with *) (_loom_order_25367_1)(* end guard *))) then bytes (i+1)
     else false in
   if ((* guard Int prefix-fit *)size (* compare *)<=(* with *) String.length text(* end guard *)) then bytes 0 else false
 
@@ -518,8 +529,10 @@ let rec pattern resolve j =
       let (_,(x,())) = unpack j two xs in Var (text x)
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "con"(* end guard *)) ->
       let (_,(choice,(alternative,(subpatterns,())))) = unpack j four xs in
-      let name = text choice and n = natural alternative in
-      Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns))
+      (let _loom_order_26261_0 = (text choice) in
+       let _loom_order_26261_1 = (natural alternative) in
+       let name = (_loom_order_26261_0) and n = (_loom_order_26261_1) in
+      Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns)))
   | _ -> fail (path j.path "0") "unknown pattern form"
 
 let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
@@ -544,8 +557,12 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
       let (_,(members,())) = unpack j two xs in Tuple (List.map text (items members))
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
       let (_,(choice,(alternative,(payload,())))) = unpack j four xs in
-      let name = text choice and n = natural alternative in
-      Case (name, n, resolve name n, text payload)
+      (let _loom_order_28289_0 = (text choice) in
+       let _loom_order_28289_1 = (natural alternative) in
+       let name = (_loom_order_28289_0) and n = (_loom_order_28289_1) in
+      (let _loom_order_28349_0 = (resolve name n) in
+       let _loom_order_28349_1 = (text payload) in
+       Case (name, n, (_loom_order_28349_0), (_loom_order_28349_1))))
   | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case_of"(* end guard *)) ->
       let (_,(subject,(choice,(branches,(otherwise,()))))) = unpack j five xs in
       let branch entry =
@@ -559,8 +576,11 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
         | Json.Null -> None | Json.Str _ -> Some (text otherwise)
         | _ -> fail (* probe only *)((fun _seen -> fault "node.else" "not a string or null" (str _seen) (["value",otherwise.raw]) "program/decode" "read choice string" _seen; _seen) ((* end probe only *)otherwise.path(* probe only *)))(* end probe only *) "an else is a site or null" in
       let name = text choice in
-      Case_of (text subject, name, resolve_choice name,
-               Branch_map.prepare (* probe only *)~definition ~occurrence (* end probe only *)(List.map branch (items branches)), otherwise)
+      (let _loom_order_29485_0 = (text subject) in
+       let _loom_order_29485_1 = (resolve_choice name) in
+       let _loom_order_29485_2 = (Branch_map.prepare (* probe only *)~definition ~occurrence (* end probe only *)(List.map branch (items branches))) in
+       Case_of ((_loom_order_29485_0), name, (_loom_order_29485_1),
+               (_loom_order_29485_2), otherwise))
   | spelling when is_b8 && ((* guard Text b8-primitive-form *)spelling (* compare *)=(* with *) "prim"(* end guard *)) ->
       let _, (operation, (arguments, ())) = unpack j three xs in
       let op = match text operation with
@@ -618,13 +638,20 @@ let decode document =
   let mode name value =
     match (optional_field name doc) with
     | None -> false
-    | Some {raw = Json.Str x; _} when x = value -> true
-    | Some j -> fail j.path "%s, when present, is %S" name value
+    | Some {raw = Json.Str x; _} when (let _loom_order_33125_0 = (x) in
+                                       let _loom_order_33125_1 = (value) in
+                                       (_loom_order_33125_0) = (_loom_order_33125_1)) -> true
+    | Some j -> (let _loom_order_33159_0 = (j.path) in
+                 let _loom_order_33159_1 = (name) in
+                 let _loom_order_33159_2 = (value) in
+                 fail (_loom_order_33159_0) "%s, when present, is %S" (_loom_order_33159_1) (_loom_order_33159_2))
   in
   let guard_mode = mode "guard_mode" "supplied-membership" in
   let position at spelling =
     (* probe only *)let conversions = ref (Json.Null,Json.Null) in(* end probe only *)
-    match (* probe only *)((fun _seen -> let natural,machine = _seen in Option.iter (fun n -> use_value "parameter-position" at (Json.Num n)) natural; conversions := (optional (fun n -> Json.Num n) natural, optional (fun z -> str (string_of_int z)) machine); _seen) ((* end probe only *)Nat.of_decimal spelling, int_of_string_opt spelling(* probe only *)))(* end probe only *) with
+    match (* probe only *)((fun _seen -> let natural,machine = _seen in Option.iter (fun n -> use_value "parameter-position" at (Json.Num n)) natural; conversions := (let _loom_order_33557_0 = (optional (fun n -> Json.Num n) natural) in
+                                                             let _loom_order_33557_1 = (optional (fun z -> str (string_of_int z)) machine) in
+                                                             ((_loom_order_33557_0), (_loom_order_33557_1))); _seen) ((* end probe only *)Nat.of_decimal spelling, int_of_string_opt spelling(* probe only *)))(* end probe only *) with
     | Some _, Some n when n >= 0 -> n
     | _ -> fail (* probe only *)((fun _seen -> fault "decode.position" "natural and nonnegative machine integer required" (str _seen) (["key",str spelling;"nat",fst !conversions;"machine",snd !conversions]) "program/decode" "no unique next supplied read; position conversion failed" _seen; _seen) ((* end probe only *)at(* probe only *)))(* end probe only *) "invalid parameter position %s" spelling
   in
@@ -658,7 +685,9 @@ let decode document =
     match (* probe only *)((fun _seen -> use_value "declarations" input.path _seen; _seen) ((* end probe only *)input.raw(* probe only *)))(* end probe only *) with
     | Json.Dict _ -> List.map (fun (choice, count) -> choice, natural count) (fields input), false
     | Json.Arr _ ->
-        List.map (fun decl -> let pair = items decl in let (choice,(count,())) = unpack decl two pair in text choice, natural count ) (items input), true
+        List.map (fun decl -> let pair = items decl in let (choice,(count,())) = unpack decl two pair in (let _loom_order_36164_0 = (text choice) in
+                                                             let _loom_order_36164_1 = (natural count) in
+                                                             (_loom_order_36164_0), (_loom_order_36164_1)) ) (items input), true
     | _ -> fail input.path "declarations is an object or a list of pairs"
   in
   (* Resolution: every written choice name is replaced here, once, by the
@@ -680,23 +709,37 @@ let decode document =
      exists only when a step hook is installed. *)
   (* probe only *)let by_token = if probing () then Some (Hashtbl.create 8) else None in(* end probe only *)
   let tag_of choice alternative =
-    let key = choice.c_token, Nat.to_decimal alternative in
+    let key = (let _loom_order_37530_0 = (choice.c_token) in
+               let _loom_order_37530_1 = (Nat.to_decimal alternative) in
+               (_loom_order_37530_0), (_loom_order_37530_1)) in
     let previous = Hashtbl.find_opt tags key in
     let tag = match previous with
     | Some tag -> tag
     | None ->
-      let tag = {
-        token = Hashtbl.length tags; choice_token = choice.c_token; display_name = choice.c_name;
-        alternative; count = choice.c_count;
-        option_zero = (if choice.c_token = option_choice.c_token then Nat.equal alternative Nat.zero else false);
-        fields = ["alternative", Json.Num alternative; "choice", str choice.c_name; "count", Json.Num choice.c_count]
-      } in
+      let tag = (let _loom_order_37710_0 = (Hashtbl.length tags) in
+                 let _loom_order_37710_1 = (choice.c_token) in
+                 let _loom_order_37710_2 = (choice.c_name) in
+                 let _loom_order_37710_3 = (choice.c_count) in
+                 let _loom_order_37710_4 = ((if (let _loom_order_37881_0 = (choice.c_token) in
+                           let _loom_order_37881_1 = (option_choice.c_token) in
+                           (_loom_order_37881_0) = (_loom_order_37881_1)) then Nat.equal alternative Nat.zero else false)) in
+                 let _loom_order_37710_5 = ((let _loom_order_37986_0 = ("choice", str choice.c_name) in
+                  let _loom_order_37986_1 = ("count", Json.Num choice.c_count) in
+                  ["alternative", Json.Num alternative; (_loom_order_37986_0); (_loom_order_37986_1)])) in
+                 {
+        token = (_loom_order_37710_0); choice_token = (_loom_order_37710_1); display_name = (_loom_order_37710_2);
+        alternative; count = (_loom_order_37710_3);
+        option_zero = (_loom_order_37710_4);
+        fields = (_loom_order_37710_5)
+      }) in
       Hashtbl.add tags key tag;
       (* probe only *)(match by_token with Some table -> Hashtbl.add table tag.token tag | None -> ());(* end probe only *)
       tag in
     (* B15 probe *) if Probe_switch.enabled && guard_mode then step "b15-tag-resolution"
-      ["choice_token", i choice.c_token; "alternative", Json.Num alternative; "tag_token", i tag.token;
-       "inserted", Json.Bool (Option.is_none previous)] (* end probe *);
+      (let _loom_order_38362_0 = ("choice_token", i choice.c_token) in
+       let _loom_order_38362_1 = ("tag_token", i tag.token) in
+       [(_loom_order_38362_0); "alternative", Json.Num alternative; (_loom_order_38362_1);
+       "inserted", Json.Bool (Option.is_none previous)]) (* end probe *);
     tag
   in
   let resolve spelling alternative =
@@ -714,30 +757,40 @@ let decode document =
         let positions_path = path form.path "3" in
         let checks = List.map (fun (p, raw) -> let test = {path = path positions_path p; raw} in(* probe only *)
             pre_read "decode-membership" ["definition", str name; "occurrence", str occurrence; "position", str p; "test", test.raw];(* end probe only *)
-          position test.path p, (match (* probe only *)((fun _seen -> use_value "membership-test" test.path _seen; _seen) ((* end probe only *)test.raw(* probe only *)))(* end probe only *) with Json.Null -> None | _ -> Some (text test))) positions in
+          (let _loom_order_39577_0 = (position test.path p) in
+           let _loom_order_39577_1 = ((match (* probe only *)((fun _seen -> use_value "membership-test" test.path _seen; _seen) ((* end probe only *)test.raw(* probe only *)))(* end probe only *) with Json.Null -> None | _ -> Some (text test))) in
+           (_loom_order_39577_0), (_loom_order_39577_1))) positions in
         Some (occurrence, List.sort (fun (left, _) (right, _) -> compare left right) checks)
       | _ -> None) sites in
     let conditions = if not guard_mode then [] else
       List.map (fun condition ->(* probe only *)
         pre_read "decode-condition" ["definition", str name; "input", condition.raw];(* end probe only *)
         only ["test"; "on"] condition;
-        text (member "test" condition),
-        List.map (fun n -> position n.path (Nat.to_decimal (natural n))) (items (member "on" condition)))
+        (let _loom_order_40194_0 = (text (member "test" condition)) in
+         let _loom_order_40194_1 = (List.map (fun n -> (let _loom_order_40253_0 = (n.path) in
+                            let _loom_order_40253_1 = ((Nat.to_decimal (natural n))) in
+                            position (_loom_order_40253_0) (_loom_order_40253_1))) (items (member "on" condition))) in
+         (_loom_order_40194_0),
+        (_loom_order_40194_1)))
         (items (member "conditions" j)) in
     (* B15 probe *) if Probe_switch.enabled && guard_mode then step "b15-check-inputs"
-      ["definition", str name;
-       "memberships", Json.Arr (List.map (fun (site, entries) ->
+      (let _loom_order_40468_0 = ("memberships", Json.Arr (List.map (fun (site, entries) ->
          obj ["occurrence", str site; "entries", Json.Arr (List.map (fun (position, test) ->
-           obj ["position", i position; "test", (match test with Some t -> str t | None -> Json.Null)]) entries)]) memberships);
-       "conditions", Json.Arr (List.map (fun (test, positions) ->
-         obj ["test", str test; "on", Json.Arr (List.map i positions)]) conditions)] (* end probe *);
+           obj ["position", i position; "test", (match test with Some t -> str t | None -> Json.Null)]) entries)]) memberships)) in
+       let _loom_order_40468_1 = ("conditions", Json.Arr (List.map (fun (test, positions) ->
+         obj ["test", str test; "on", Json.Arr (List.map i positions)]) conditions)) in
+       ["definition", str name;
+       (_loom_order_40468_0);
+       (_loom_order_40468_1)]) (* end probe *);
     let result_check = Option.map (fun field ->(* probe only *)
       pre_read "result-binding-input" ["definition", str name; "name", field.raw];(* end probe only *)
       let id = text field in
       (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-binding"
         ["definition", str name; "map", str id] (* end probe *);
       let found = List.find_opt (fun (candidate, _) ->
-        let matched = String.equal id candidate in
+        let matched = (let _loom_order_41367_0 = (id) in
+                       let _loom_order_41367_1 = (candidate) in
+                       String.equal (_loom_order_41367_0) (_loom_order_41367_1)) in
         (* B15 probe *) if Probe_switch.enabled then step "b15-result-map-binding-candidate"
           ["definition", str name; "map", str id; "candidate", str candidate; "matched", Json.Bool matched] (* end probe *);
         matched) result_maps in
@@ -745,23 +798,31 @@ let decode document =
       | Some bound -> bound
       | None -> fail field.path "unknown result map %s" id) (optional_field "result_check" j) in
     let shape =
-      match (* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.root" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "root" j(* probe only *)))(* end probe only *), (* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.rules" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "rules" j(* probe only *)))(* end probe only *) with
+      match (let _loom_order_41822_0 = ((* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.root" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "root" j(* probe only *)))(* end probe only *)) in
+             let _loom_order_41822_1 = ((* probe only *)((fun _seen -> Option.iter (fun node -> use_value "definition.rules" node.path node.raw) _seen; _seen) ((* end probe only *)optional_field "rules" j(* probe only *)))(* end probe only *)) in
+             (_loom_order_41822_0), (_loom_order_41822_1)) with
       | Some ({raw = Json.Str _; _} as root), None -> Plain (text root)
       | None, Some ({raw = Json.Arr _; _} as input) ->
         Ruled (List.map (fun rule ->
           only ["patterns"; "body"] rule;
-          { patterns = List.map (pattern resolve) (items (member "patterns" rule));
-            body = word rule "body" }) (items input))
+          (let _loom_order_42448_0 = (List.map (pattern resolve) (items (member "patterns" rule))) in
+           let _loom_order_42448_1 = (word rule "body") in
+           { patterns = (_loom_order_42448_0);
+            body = (_loom_order_42448_1) })) (items input))
       | root, rules ->
           let at = match root,rules with Some x, None | None, Some x -> x.path
-            | _,_ -> path j.path "root" ^ " and " ^ path j.path "rules" in
+            | _,_ -> (let _loom_order_42699_0 = (path j.path "root") in
+                      let _loom_order_42699_1 = (" and " ^ path j.path "rules") in
+                      (_loom_order_42699_0) ^ (_loom_order_42699_1)) in
           fail at "definition %s has either a root site or a list of rules" name
     in
-    { name; memberships; conditions; result_check;
-      parameters = List.map text (items (member "parameters" j));
+    (let _loom_order_42845_0 = (List.map text (items (member "parameters" j))) in
+     let _loom_order_42845_1 = (List.map (fun (occurrence, form) ->
+          occurrence, node ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
+     { name; memberships; conditions; result_check;
+      parameters = (_loom_order_42845_0);
       shape;
-      sites = List.map (fun (occurrence, form) ->
-          occurrence, node ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites }
+      sites = (_loom_order_42845_1) })
   in
   let binary_natural j xs =
     let _, (width_input, (payload_input, ())) = unpack j three xs in
@@ -774,7 +835,9 @@ let decode document =
       fail width_input.path "width differs from the supplied digit extent";
     let bits = Array.init length (fun index ->
       let digit = digits.[index] in
-      (* probe only *)pre_read "b8-admission-digit" ["path", str payload_input.path; "digit_index", i index; "byte", i (Char.code digit)];(* end probe only *)
+      (* probe only *)pre_read "b8-admission-digit" (let _loom_order_43841_0 = ("digit_index", i index) in
+                                                     let _loom_order_43841_1 = ("byte", i (Char.code digit)) in
+                                                     ["path", str payload_input.path; (_loom_order_43841_0); (_loom_order_43841_1)]);(* end probe only *)
       match digit with '0' -> false | '1' -> true
       | _ -> fail (path payload_input.path (string_of_int index)) "expected a binary digit") in
     if ((* guard Int b8-long-backing *)length (* compare *)>(* with *) 1(* end guard *)) &&
@@ -793,7 +856,11 @@ let decode document =
          | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
              let (_,(choice,(count,(alternative,(payload,()))))) = unpack j five xs in
              let name = text choice in
-             Case_entry (name, natural count, natural alternative, text payload, resolve_choice name)
+             (let _loom_order_45245_0 = (natural count) in
+              let _loom_order_45245_1 = (natural alternative) in
+              let _loom_order_45245_2 = (text payload) in
+              let _loom_order_45245_3 = (resolve_choice name) in
+              Case_entry (name, (_loom_order_45245_0), (_loom_order_45245_1), (_loom_order_45245_2), (_loom_order_45245_3)))
          | name when is_b8 && ((* guard Text b8-natural-form *)name (* compare *)=(* with *) "natural"(* end guard *)) ->
              binary_natural j xs
          | _ -> fail (* probe only *)((fun _seen -> fault "pool_entry.tag" "tag outside tuple/case" (str _seen) (["value",str spelling]) "program/decode" "decode descriptor fields" _seen; _seen) ((* end probe only *)(path j.path "0")(* probe only *)))(* end probe only *) "unknown pool entry form")
@@ -805,7 +872,10 @@ let decode document =
   let selection =
     let selection = member "selection" doc in
     let (d,(occurrence,(visit,()))) = unpack selection three (items selection) in
-        text d, text occurrence, natural visit
+        (let _loom_order_46297_0 = (text d) in
+         let _loom_order_46297_1 = (text occurrence) in
+         let _loom_order_46297_2 = (natural visit) in
+         (_loom_order_46297_0), (_loom_order_46297_1), (_loom_order_46297_2))
   in
   let intervention, schedule =
     if is_b8 || is_fueled then
@@ -860,16 +930,27 @@ let decode document =
     batch = word doc "batch";
     id = word doc "start";
     context =
-      [ "admission", str (word context "admission");
-        "admission_map", str (word context "admission_map");
-        "build", str (word context "build");
-        "descriptors", obj [ "canonical", str (word descriptors "canonical");
-                             "hash", str (word descriptors "hash");
-                             "profile", str (word descriptors "profile") ];
-        "export", str (word context "export");
-        "program", str (word context "program");
-        "schedule", (if is_b8 || is_fueled then schedule else str (word context "schedule"));
-        "scope", str (word context "scope") ];
+      (let _loom_order_49337_0 = ("admission", str (word context "admission")) in
+       let _loom_order_49337_1 = ("admission_map", str (word context "admission_map")) in
+       let _loom_order_49337_2 = ("build", str (word context "build")) in
+       let _loom_order_49337_3 = ("descriptors", obj (let _loom_order_49517_0 = ("canonical", str (word descriptors "canonical")) in
+                            let _loom_order_49517_1 = ("hash", str (word descriptors "hash")) in
+                            let _loom_order_49517_2 = ("profile", str (word descriptors "profile")) in
+                            [ (_loom_order_49517_0);
+                             (_loom_order_49517_1);
+                             (_loom_order_49517_2) ])) in
+       let _loom_order_49337_4 = ("export", str (word context "export")) in
+       let _loom_order_49337_5 = ("program", str (word context "program")) in
+       let _loom_order_49337_6 = ("schedule", (if is_b8 || is_fueled then schedule else str (word context "schedule"))) in
+       let _loom_order_49337_7 = ("scope", str (word context "scope")) in
+       [ (_loom_order_49337_0);
+        (_loom_order_49337_1);
+        (_loom_order_49337_2);
+        (_loom_order_49337_3);
+        (_loom_order_49337_4);
+        (_loom_order_49337_5);
+        (_loom_order_49337_6);
+        (_loom_order_49337_7) ]);
     profile = word descriptors "profile";
     program = word context "program";
     scope = word context "scope";

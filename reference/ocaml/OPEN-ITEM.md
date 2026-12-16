@@ -230,8 +230,16 @@ in both index and reason. Stdout, `Invalid_argument` and exit 2 stayed
 the same. Partial probe output could differ. The form check is still
 pending.
 
-**PROPOSED.** Handle `program.ml` separately, with its own review and
-re-sealed probe captures. Keep the order gate on the follow-up list.
+**SOURCE.** Stage three sets written order for 32 groups in `program.ml`
+through `decode`. It excludes the expressions at original lines 522 and
+851. Moving either one changed the tag assigned to an unchanged request.
+On the malformed controls, the first message could change while stdout
+stayed empty and the exit code stayed 2. A failed probe could also issue
+different tag requests even when the message stayed the same.
+
+**PROPOSED.** Review the rest of `program.ml` from original line 895
+(`definition_path`) separately. The owner's form-first check still
+awaits implementation. Keep the order gate on the follow-up list.
 Revisit before changing the OCaml toolchain, comparing probe streams
 from a second reference build or accepting the next milestone, whichever
 comes first.
