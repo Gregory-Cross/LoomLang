@@ -13,6 +13,7 @@ import stat
 import sys
 
 import source_guard as guard
+from compiler_tree import StateLimit, check_state_count
 
 
 class Refused(guard.ScanError):
@@ -121,7 +122,7 @@ def nonempty_text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def validate_rules(rows):
+def validate_rules(rows, state_counts=None):
     require(isinstance(rows, list) and len(rows) <= 12, "invalid scope rule sequence")
     indexed = {}
     for rule in rows:
@@ -139,7 +140,8 @@ def validate_rules(rows):
                 all(name in SOURCE_NAMES and digest(sha) for name, sha in dependencies.items()),
                 f"invalid scope dependencies: {key}")
         anchors = rule["source_anchors"]
-        require(isinstance(anchors, list) and 0 < len(anchors) < guard.MAX_STATES, f"invalid anchors: {key}")
+        require(isinstance(anchors, list) and anchors, f"invalid anchors: {key}")
+        check_state_count(state_counts, "scope_anchors", len(anchors), key)
         for anchor in anchors:
             require(isinstance(anchor, dict) and set(anchor) == {"file", "line", "source"} and
                     isinstance(anchor["file"], str) and anchor["file"] in SOURCE_NAMES and
@@ -149,10 +151,10 @@ def validate_rules(rows):
     return indexed
 
 
-def load_rules(path, expected_sha, manifest):
+def load_rules(path, expected_sha, manifest, state_counts=None):
     builtin = json_object(read_file(Path(__file__).with_name("scope-rules.json")))
     require(set(builtin) == {"rules"}, "invalid built-in scope rules")
-    defaults = validate_rules(builtin["rules"])
+    defaults = validate_rules(builtin["rules"], state_counts)
     require(len(defaults) == 12, "incomplete built-in scope rules")
     if path is None:
         return defaults, {}, None
@@ -162,7 +164,7 @@ def load_rules(path, expected_sha, manifest):
     require(set(current) in ({"manifest", "rules"}, {"manifest", "rules", "private_callers"}) and
             current["manifest"] == manifest, "scope rules do not bind this probe manifest")
     require(isinstance(current.get("private_callers", []), list), "invalid private caller notes")
-    replacements = validate_rules(current["rules"])
+    replacements = validate_rules(current["rules"], state_counts)
     require(replacements and replacements.keys() <= defaults.keys(), "empty or unknown scope rule replacement")
     for key, rule in replacements.items():
         previous = defaults[key]
@@ -257,8 +259,8 @@ class Edition:
     summary: dict
 
 
-def classify(inputs, rules, strict, ocaml_root=None):
-    report, units = guard.indexed_inventory(inputs, ocaml_root=ocaml_root)
+def classify(inputs, rules, strict, ocaml_root=None, state_counts=None):
+    report, units = guard.indexed_inventory(inputs, ocaml_root=ocaml_root, state_counts=state_counts)
     sites = {name: {(tok.line, tok.column): i for i, tok in enumerate(unit.tokens)}
              for name, unit in units.items()}
     regions, audit = active_regions(rules, strict, inputs, units)
@@ -454,24 +456,37 @@ def changed_entries(base, subject):
 
 
 
-def edition(directory, manifest, rule_path, rule_sha, ocaml_root=None):
+def edition(directory, manifest, rule_path, rule_sha, ocaml_root=None, *, state_counts=None):
     inputs, manifest_sha = load_stage(directory, manifest or directory / "build.json")
-    rules, strict, rules_sha = load_rules(rule_path, rule_sha, manifest_sha)
-    result = classify(inputs, rules, strict, ocaml_root)
+    rules, strict, rules_sha = load_rules(rule_path, rule_sha, manifest_sha, state_counts)
+    result = classify(inputs, rules, strict, ocaml_root, state_counts)
     result.summary.update(manifest_sha256=manifest_sha, current_rules_sha256=rules_sha)
     return result
 
 
-def run(args):
+def state_report(state_counts):
+    return {
+        "state_limit": guard.MAX_STATES,
+        "state_count": max((count for edition_counts in state_counts.values()
+                            for count in edition_counts.values()), default=0),
+        "state_counts": state_counts,
+    }
+
+
+def run(args, state_counts=None):
+    if state_counts is None:
+        state_counts = {}
     require((args.rules is None) == (args.rules_sha256 is None), "provide both --rules and --rules-sha256")
     require((args.base_rules is None) == (args.base_rules_sha256 is None),
             "provide both --base-rules and --base-rules-sha256")
     require(args.base is not None or (args.base_manifest is None and args.base_rules is None),
             "base options require --base")
-    subject = edition(args.sources, args.manifest, args.rules, args.rules_sha256, args.ocaml_root)
+    subject = edition(args.sources, args.manifest, args.rules, args.rules_sha256, args.ocaml_root,
+                      state_counts=state_counts.setdefault("subject", {}))
     report = {"mode": "changed" if args.base else "full", "subject": subject.summary}
     if args.base:
-        base = edition(args.base, args.base_manifest, args.base_rules, args.base_rules_sha256, args.ocaml_root)
+        base = edition(args.base, args.base_manifest, args.base_rules, args.base_rules_sha256, args.ocaml_root,
+                       state_counts=state_counts.setdefault("base", {}))
         report["base"] = base.summary
         findings = list(changed_entries(base, subject))
     else:
@@ -492,6 +507,7 @@ def run(args):
         report["status"] = "open-guard-flow" if in_scope else "no-in-scope-guard-flow"
     else:
         report["status"] = "open" if findings else "no-retained-findings-in-mode"
+    report.update(state_report(state_counts))
     return report
 
 
@@ -507,12 +523,19 @@ def main(argv=None):
     parser.add_argument("--base-rules-sha256", help="independently pinned SHA-256 of --base-rules")
     parser.add_argument("--ocaml-root", type=Path, help="distribution containing ocaml/bin and ocaml/lib/ocaml")
     args = parser.parse_args(argv)
+    state_counts = {}
     try:
-        report = run(args)
+        report = run(args, state_counts)
     except (OSError, ValueError, KeyError, RecursionError, MemoryError) as error:
         message = str(error) or type(error).__name__
         report = {"exit": 2, "status": "capped" if message.startswith("CAPPED") else "refused",
                   "error": message}
+        if isinstance(error, StateLimit):
+            side = next(reversed(state_counts))
+            counters = state_counts[side]
+            counters[error.counter] = max(error.count, counters.get(error.counter, 0))
+            report["limited_counter"] = {"edition": side, "counter": error.counter, "count": error.count}
+        report.update(state_report(state_counts))
     encoder = json.JSONEncoder(ensure_ascii=True, sort_keys=True)
     for chunk in encoder.iterencode(report):
         sys.stdout.write(chunk)

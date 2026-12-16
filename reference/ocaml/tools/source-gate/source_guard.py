@@ -10,9 +10,9 @@ from pathlib import Path
 import re
 
 import compiler_tree
+from compiler_tree import STATE_LIMIT as MAX_STATES, StateLimit, check_state_count
 
 
-MAX_STATES = 200_000
 MAX_FILE_BYTES = 2_000_000
 IMPLEMENTATIONS = (
     "admission.ml", "arithmetic.ml", "core.ml", "driver.ml", "json.ml",
@@ -83,7 +83,7 @@ class ScanError(ValueError):
     pass
 
 
-def reachable_count(start, successors):
+def reachable_count(start, successors, state_counts=None):
     """Count distinct reachable states and refuse before reaching the bound."""
     seen = {start}
     queue = deque([start])
@@ -91,10 +91,11 @@ def reachable_count(start, successors):
         for _, target in successors(queue.popleft()):
             if target in seen:
                 continue
+            if len(seen) + 1 >= MAX_STATES:
+                raise StateLimit("reporter_search", len(seen) + 1)
             seen.add(target)
-            if len(seen) >= MAX_STATES:
-                raise ScanError("CAPPED reporter search states")
             queue.append(target)
+    check_state_count(state_counts, "reporter_search", len(seen))
     return len(seen)
 
 
@@ -179,7 +180,7 @@ def read_bytes(path: Path) -> bytes:
     return data
 
 
-def lex(name: str, data: bytes, token_budget: int = MAX_STATES) -> Unit:
+def lex(name: str, data: bytes, tokens_before: int = 0, *, state_counts=None) -> Unit:
     source = data.decode("utf-8")
     tokens = []
     pairs = []
@@ -187,10 +188,15 @@ def lex(name: str, data: bytes, token_budget: int = MAX_STATES) -> Unit:
     offset = 0
     line = 1
     column = 1
+
+    def refuse(message):
+        check_state_count(state_counts, "source_tokens", tokens_before + len(tokens))
+        raise ScanError(message)
+
     while offset < len(source):
         match = TOKEN.match(source, offset)
         if not match:
-            raise ScanError(f"{name}:{line}:{column} unsupported token {source[offset:offset+24]!r}")
+            refuse(f"{name}:{line}:{column} unsupported token {source[offset:offset+24]!r}")
         kind = match.lastgroup
         end = match.end()
         if kind == "comment":
@@ -201,25 +207,26 @@ def lex(name: str, data: bytes, token_budget: int = MAX_STATES) -> Unit:
                     end = frag.end()
                     break
             else:
-                raise ScanError(f"{name}:{line}:{column} unclosed comment")
+                refuse(f"{name}:{line}:{column} unclosed comment")
             comment = source[offset + 2:end - 2].strip()
             if comment == "probe only":
                 probe_depth += 1
             if comment == "end probe only":
                 probe_depth -= 1
                 if probe_depth < 0:
-                    raise ScanError(f"{name}:{line}:{column} unmatched probe-only marker")
+                    refuse(f"{name}:{line}:{column} unmatched probe-only marker")
         elif kind == "quoted":
             close = "|" + match["quote"] + "}"
             found = source.find(close, end)
             if found < 0:
-                raise ScanError(f"{name}:{line}:{column} unclosed quoted string")
+                refuse(f"{name}:{line}:{column} unclosed quoted string")
             end = found + len(close)
             kind = "string"
         value = source[offset:end]
         if kind not in {"space", "comment"}:
-            if len(tokens) + 1 >= token_budget:
-                raise ScanError(f"CAPPED aggregate source tokens while reading {name}")
+            aggregate = tokens_before + len(tokens) + 1
+            if aggregate >= MAX_STATES:
+                raise StateLimit("source_tokens", aggregate, name)
             token = Token(value, kind, line, column, bool(probe_depth))
             token.parent = pairs[-1] if pairs else -1
             index = len(tokens)
@@ -228,7 +235,7 @@ def lex(name: str, data: bytes, token_budget: int = MAX_STATES) -> Unit:
                 pairs.append(index)
             elif value in CLOSE:
                 if not pairs or OPEN[tokens[pairs[-1]].text] != value:
-                    raise ScanError(f"{name}:{line}:{column} mismatched delimiter {value!r}")
+                    refuse(f"{name}:{line}:{column} mismatched delimiter {value!r}")
                 opener = pairs.pop()
                 token.mate = opener
                 token.parent = tokens[opener].parent
@@ -241,7 +248,7 @@ def lex(name: str, data: bytes, token_budget: int = MAX_STATES) -> Unit:
             column += len(value)
         offset = end
     if pairs or probe_depth:
-        raise ScanError(f"{name} unclosed delimiter or probe-only marker")
+        refuse(f"{name} unclosed delimiter or probe-only marker")
     return Unit(name, sha(data), tokens, source.splitlines())
 
 
@@ -502,15 +509,16 @@ def resolve(units: dict[str, Unit], unit: Unit, index: int) -> tuple[str, int] |
     return None
 
 
-def expand_module_aliases(unit: Unit) -> None:
+def expand_module_aliases(unit: Unit, state_counts=None) -> None:
     aliases = unit.module_aliases.copy()
     for name, target in aliases.items():
         seen = {name}
         while target in aliases and target not in seen:
             seen.add(target)
             if len(seen) >= MAX_STATES:
-                raise ScanError(f"CAPPED module-alias chain in {unit.name}")
+                raise StateLimit("module_alias_chain", len(seen), unit.name)
             target = aliases[target]
+        check_state_count(state_counts, "module_alias_chain", len(seen))
         if target in seen:
             continue  # `module String = String` reaches the outer binding.
         unit.module_aliases[name] = target
@@ -666,7 +674,7 @@ def guard_findings(unit: Unit) -> list[dict]:
     return out
 
 
-def uncovered_helper_calls(units: dict[str, Unit], comparisons: list[dict]) -> list[dict]:
+def uncovered_helper_calls(units: dict[str, Unit], comparisons: list[dict], state_counts=None) -> list[dict]:
     owners = {}
     for unit in units.values():
         owners[unit.name] = {(token.line, token.column): unit.owner[index]
@@ -696,18 +704,24 @@ def uncovered_helper_calls(units: dict[str, Unit], comparisons: list[dict]) -> l
             findings.append({"kind": "uncovered-comparison-helper-call", **unit.src(index),
                              "comparison_sites": uncovered[destination]})
             if len(findings) >= MAX_STATES:
-                raise ScanError("CAPPED helper call findings")
+                raise StateLimit("helper_findings", len(findings))
+    check_state_count(state_counts, "helper_findings", len(findings))
     return findings
 
 
-def reporter_findings(units: dict[str, Unit], unit: Unit) -> tuple[list[dict], int]:
+def reporter_findings(units: dict[str, Unit], unit: Unit, state_counts=None) -> tuple[list[dict], int]:
     out = []
     explored = 0
     roots = defaultdict(list)
+
+    def emit(row):
+        check_state_count(state_counts, "reporter_findings", len(out) + 1, unit.name)
+        out.append(row)
+
     for index, reason in unit.reporter.items():
         effect = access(unit, index)
         if effect:
-            out.append({"kind": "reporter-access", "access": effect, "reporter": reason, **unit.src(index)})
+            emit({"kind": "reporter-access", "access": effect, "reporter": reason, **unit.src(index)})
         destination = resolve(units, unit, index)
         if destination is None:
             name = unit.text(index)
@@ -718,13 +732,13 @@ def reporter_findings(units: dict[str, Unit], unit: Unit) -> tuple[list[dict], i
                        unit.tokens[next_index].kind in {"name", "string", "number", "char"} and
                        unit.text(next_index) not in KEYWORDS)
             if start and argument and any(lo <= index < hi for lo, hi in shadows):
-                out.append({"kind": "reporter-dynamic-callee", "reporter": reason, **unit.src(index)})
+                emit({"kind": "reporter-dynamic-callee", "reporter": reason, **unit.src(index)})
             continue
         callee = units[destination[0]].bindings[destination[1]]
         if callee.alias or callee.eq > callee.start + 2 or units[destination[0]].text(callee.eq + 1) in {"fun", "function"}:
             roots[destination].append(index)
 
-    lost_values, explored_value_uses = reporter_only_bindings(units, unit)
+    lost_values, explored_value_uses = reporter_only_bindings(units, unit, state_counts)
     explored += explored_value_uses
     for definition, sites in lost_values.items():
         roots[definition].extend(sites)
@@ -743,9 +757,8 @@ def reporter_findings(units: dict[str, Unit], unit: Unit) -> tuple[list[dict], i
                     predecessors[target] = state, location
                     yield location, target
 
-        explored += reachable_count(root, successors)
-        if explored >= MAX_STATES:
-            raise ScanError(f"CAPPED reporter reachability in {unit.name}")
+        explored += reachable_count(root, successors, state_counts)
+        check_state_count(state_counts, "reporter_unit_states", explored, unit.name)
         for target, location, effect in effects:
             path = [units[target[0]].location(location)]
             current = target
@@ -760,11 +773,9 @@ def reporter_findings(units: dict[str, Unit], unit: Unit) -> tuple[list[dict], i
                     kind = "reporter-only-binding-access"
                 else:
                     kind = "reporter-callee-access"
-                out.append({"kind": kind, "access": effect,
-                            "path": list(reversed(path)), "reporter": unit.reporter.get(point, "reporter-only value"),
-                            **unit.src(point)})
-                if len(out) >= MAX_STATES:
-                    raise ScanError(f"CAPPED reporter findings in {unit.name}")
+                emit({"kind": kind, "access": effect,
+                      "path": list(reversed(path)), "reporter": unit.reporter.get(point, "reporter-only value"),
+                      **unit.src(point)})
 
     tokens = unit.tokens
     for index in unit.reporter:
@@ -796,12 +807,13 @@ def reporter_findings(units: dict[str, Unit], unit: Unit) -> tuple[list[dict], i
                     unit.text(point) in KEYWORDS or unit.text(point - 1) == "as"):
                 continue
             if any(unit.text(used) == unit.text(point) for lo, hi in sinks for used in range(lo, hi)):
-                out.append({"kind": "reporter-pattern-projection", "binding": unit.text(point),
-                            "reporter": unit.reporter[index], **unit.src(point)})
+                emit({"kind": "reporter-pattern-projection", "binding": unit.text(point),
+                      "reporter": unit.reporter[index], **unit.src(point)})
+    check_state_count(state_counts, "reporter_unit_states", explored, unit.name)
     return out, explored
 
 
-def reporter_only_bindings(units: dict[str, Unit], unit: Unit) -> tuple[dict, int]:
+def reporter_only_bindings(units: dict[str, Unit], unit: Unit, state_counts=None) -> tuple[dict, int]:
     """Find value initializers used only by instrumentation or another alias."""
     uses = defaultdict(list)
     for index, token in enumerate(unit.tokens):
@@ -832,43 +844,45 @@ def reporter_only_bindings(units: dict[str, Unit], unit: Unit) -> tuple[dict, in
                 else:
                     semantic_uses.add(use)
 
-        explored += reachable_count(start, successors)
-        if explored >= MAX_STATES:
-            raise ScanError(f"CAPPED reporter-only value uses in {unit.name}")
+        explored += reachable_count(start, successors, state_counts)
+        check_state_count(state_counts, "reporter_value_use_states", explored, unit.name)
         if diagnostic_uses and not semantic_uses:
             lost[start] = sorted(diagnostic_uses)
     return lost, explored
 
 
-def _index_units(inputs: dict[str, bytes]) -> tuple[dict[str, Unit], int]:
+def _index_units(inputs: dict[str, bytes], state_counts=None) -> tuple[dict[str, Unit], int]:
     units = {}
     state_count = 0
     for name, raw in inputs.items():
-        unit = lex(name, raw, MAX_STATES - state_count)
+        unit = lex(name, raw, state_count, state_counts=state_counts)
         units[name] = unit
         state_count += len(unit.tokens)
+        check_state_count(state_counts, "source_tokens", state_count)
     for unit in units.values():
         binding_index(unit)
-        expand_module_aliases(unit)
+        expand_module_aliases(unit, state_counts)
         reporter_index(unit)
     graph_index(units)
     return units, state_count
 
 
-def _inventory_report(units, state_count, rows, exceptions):
+def _inventory_report(units, state_count, rows, exceptions, state_counts=None):
     reporter_states = 0
+    check_state_count(state_counts, "finding_rows", len(rows))
     for name, unit in units.items():
         if name.endswith(".mli"):
             continue
         rows.extend(guard_findings(unit))
-        findings, count = reporter_findings(units, unit)
+        check_state_count(state_counts, "finding_rows", len(rows))
+        findings, count = reporter_findings(units, unit, state_counts)
         reporter_states += count
+        check_state_count(state_counts, "reporter_states", reporter_states)
+        check_state_count(state_counts, "finding_rows", len(rows) + len(findings))
         rows.extend(findings)
-        if len(rows) >= MAX_STATES or reporter_states >= MAX_STATES:
-            raise ScanError("CAPPED aggregate findings or reporter reachability")
-    rows.extend(uncovered_helper_calls(units, rows))
-    if len(rows) >= MAX_STATES:
-        raise ScanError("CAPPED aggregate findings")
+    helpers = uncovered_helper_calls(units, rows, state_counts)
+    check_state_count(state_counts, "finding_rows", len(rows) + len(helpers))
+    rows.extend(helpers)
     leftovers = sorted(rows, key=lambda row: (row["file"], row["line"], row["column"], row["kind"]))
     used = []
     for exception in exceptions:
@@ -895,10 +909,11 @@ def _inventory_report(units, state_count, rows, exceptions):
     return report
 
 
-def indexed_inventory(inputs: dict[str, bytes], exceptions=(), ocaml_root=None) -> tuple[dict, dict[str, Unit]]:
-    units, state_count = _index_units(inputs)
-    typed_rows = compiler_tree.findings(inputs, units, ocaml_root)
-    return _inventory_report(units, state_count, typed_rows, exceptions), units
+def indexed_inventory(inputs: dict[str, bytes], exceptions=(), ocaml_root=None, *,
+                      state_counts=None) -> tuple[dict, dict[str, Unit]]:
+    units, state_count = _index_units(inputs, state_counts)
+    typed_rows = compiler_tree.findings(inputs, units, ocaml_root, state_counts=state_counts)
+    return _inventory_report(units, state_count, typed_rows, exceptions, state_counts), units
 
 
 def inventory(inputs: dict[str, bytes], exceptions=()) -> dict:

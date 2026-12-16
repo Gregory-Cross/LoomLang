@@ -55,7 +55,14 @@ def invoke(subject, *options):
 def expect(got, status, kinds=None):
     actual, report = got
     assert actual == status, (actual, status, report)
+    assert report["state_limit"] == guard.MAX_STATES, report
+    assert report["state_count"] == max(
+        (value for counts in report["state_counts"].values() for value in counts.values()), default=0), report
     if status != 2:
+        expected_editions = {"subject", "base"} if report["mode"] == "changed" else {"subject"}
+        assert set(report["state_counts"]) == expected_editions, report
+        assert all(counts["typed_traversal"] < guard.MAX_STATES
+                   for counts in report["state_counts"].values()), report
         guard_count = sum(row["disposition"] == "guard-flow" for row in report["findings"])
         assert report["open_item_count"] == len(report["findings"]) - guard_count
         expected = guard_count if report["mode"] == "changed" else len(report["findings"])
@@ -748,10 +755,28 @@ def main():
     (base / "program.ml").write_bytes(b"stale")
     expect(invoke(base), 2)
 
-    capped = stage(root, "capped", program_ml="x " * guard.MAX_STATES)
-    report = expect(invoke(capped), 2)
-    assert report["status"] == "capped", report
-    print(json.dumps({**answer_controls, "compiler_tree_cases": tree_cases,
+    limit = guard.MAX_STATES
+    assert len(guard.lex("program.ml", b"x " * (limit - 1)).tokens) == limit - 1
+    for tokens in (limit, limit + 1):
+        capped = stage(root, f"capped-{tokens}", program_ml="x " * tokens, probe_switch_ml="")
+        report = expect(invoke(capped), 2)
+        assert report["status"] == "capped" and report["state_count"] == limit, report
+        assert report["limited_counter"] == {"edition": "subject", "counter": "source_tokens",
+                                             "count": limit}, report
+    lexical_refusal_cases = (
+        ("first-unit-unclosed", "admission.ml", 6, {"admission_ml": "x x x x x ("}),
+        ("later-unit-unclosed", "program.ml", 10,
+         {"admission_ml": "let earlier = 0\n", "program_ml": "x x x x x ("}),
+    )
+    for label, unit, tokens, files in lexical_refusal_cases:
+        subject = stage(root, label, probe_switch_ml="", **files)
+        report = expect(invoke(subject), 2)
+        assert report["status"] == "refused" and report["state_count"] == tokens, report
+        assert report["state_counts"]["subject"]["source_tokens"] == tokens, report
+        assert report["error"] == f"{unit} unclosed delimiter or probe-only marker", report
+    print(json.dumps({"state_bound_cases": [limit - 1, limit, limit + 1],
+                      "lexical_refusal_token_counts": [case[2] for case in lexical_refusal_cases],
+                      **answer_controls, "compiler_tree_cases": tree_cases,
                       "consumer_origin_cases": consumer_cases, "generic_cases": generic_cases, "reference_cases": ref_cases, "visibility_cases": visibility_cases, "allow_list_cases": allow_cases}, sort_keys=True))
     print("PASS inherited lexical controls (18), typed full and changed controls, scope binding, refusals and cap")
 

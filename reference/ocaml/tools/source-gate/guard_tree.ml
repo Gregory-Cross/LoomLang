@@ -4,10 +4,13 @@ module Uid = Shape.Uid
 module Table = Uid.Tbl
 module Names = Set.Make(String)
 
+exception State_limit of string * int
+
+let state_limit = ref 0
 let states = ref 0
 let tick () =
   incr states;
-  if !states >= 200_000 then failwith "CAPPED typed-tree traversal"
+  if !states >= !state_limit then raise (State_limit ("typed_traversal", !states))
 let start l = l.Location.loc_start.Lexing.pos_cnum
 let finish l = l.Location.loc_end.Lexing.pos_cnum
 
@@ -730,7 +733,7 @@ let scan file target occurrence info =
      The explicit path fields below also cover syntax with no Shape occurrence. *)
   let scopes = ref [] and counts = Array.make 8 0 in
   let count i = counts.(i) <- counts.(i)+1;
-    if counts.(i) >= 200_000 then failwith "CAPPED typed inventory" in
+    if counts.(i) >= !state_limit then raise (State_limit ("typed_inventory", counts.(i))) in
   let region loc env =
     if not loc.Location.loc_ghost then scopes := (start loc,finish loc,env) :: !scopes in
   let path p l =
@@ -1053,7 +1056,12 @@ let output (file,at,use,proof) =
 let main () =
   if Sys.ocaml_version <> "5.5.2" then failwith ("unsupported compiler " ^ Sys.ocaml_version);
   set_binary_mode_out stdout true;
-  let files = List.tl (Array.to_list Sys.argv) in
+  let files = match List.tl (Array.to_list Sys.argv) with
+    | limit :: files ->
+        (match int_of_string_opt limit with
+         | Some limit when limit > 0 -> state_limit := limit; files
+         | _ -> failwith "invalid state limit")
+    | [] -> failwith "missing state limit" in
   let count = List.length files in
   if count < 1 || count > 18 then failwith "invalid compilation unit count";
   Compmisc.init_path ~dir:"." ();
@@ -1160,5 +1168,6 @@ let main () =
   Printf.printf "END\t%d\t%d\n" count !states
 
 let () = try main () with
+  | State_limit (counter, count) -> Printf.eprintf "CAPPED\t%s\t%d\n" counter count; exit 2
   | Stack_overflow -> prerr_endline "CAPPED typed-tree stack"; exit 2
   | exn -> Location.report_exception Format.err_formatter exn; exit 2

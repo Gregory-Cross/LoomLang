@@ -212,11 +212,27 @@ baseline has a reviewed rule file of its own.
 
 ## Bounds and controls
 
-The scanner bounds each input file at 2,000,000 bytes and each edition's tokens,
-findings, and reporter exploration at 200,000 states. It returns exit 2 when
-these state limits are reached. Run checks under the host's hard memory cap.
+The scanner bounds each input file at 2,000,000 bytes. Its exclusive state
+limit is 845,297, defined in `compiler_tree.py` and passed to the OCaml
+helper. The maximum admitted count is four times the 211,324 typed traversal
+steps observed on the I5 trial. The memory evidence for that bound binds the
+I4 and I5 staged subjects and the approach to the limit under a 1 GiB process
+tree cap.
 
-Run `selftest.py` under the same cap. Its fixtures use a fresh directory under
+The same limit applies independently to the staged token total, typed traversal,
+each typed inventory category in a unit, typed response lines, scope anchors
+per rule, module-alias chains, reporter searches and their visit totals, and
+finding rows. Reaching it returns exit 2. Each JSON report gives `state_limit`,
+`state_count` (the largest observed counter) and `state_counts` by edition
+and counter. A counted stop also gives `limited_counter` with the edition,
+counter and count. On lexical refusal, the source-token counter includes tokens
+already counted in the failing unit and in earlier units. Other early refusals
+report the counters recorded before stopping. A refusal before any observation
+can report zero. Keep the host memory cap when running the scanner.
+
+Run `selftest.py` under the same cap. The token controls check one below the
+limit, exactly at the limit and one past it. They also check counts when the
+first or a later unit refuses on a delimiter. Fixtures use a fresh directory under
 the system temporary directory or the directory passed to `--scratch`. The controls cover the inherited lexical cases, the
 `Optional_bool` guard, malformed or stale bindings, scope rule drift and replacement,
 same-edition equality, shifts, changed and deleted findings, changed and removed

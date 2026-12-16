@@ -9,11 +9,26 @@ import subprocess
 from tempfile import mkdtemp, TemporaryDirectory
 
 
-BOUND = 200_000
+STATE_LIMIT = 845_297
 DEFAULT_ROOT = Path(r"C:\LoomBuild\toolchains\ocaml-check-20261117-1500")
 HELPER = Path(__file__).with_name("guard_tree.ml").resolve()
 USES = {"ignore-argument", "wildcard-binding", "sequence-statement",
         "unread-binding", "only-discarded-reads"}
+
+
+class StateLimit(ValueError):
+    def __init__(self, counter, count, detail=None):
+        self.counter = counter
+        self.count = count
+        message = f"CAPPED {counter.replace('_', ' ')}"
+        super().__init__(message if detail is None else f"{message} in {detail}")
+
+
+def check_state_count(counts, counter, count, detail=None):
+    if counts is not None:
+        counts[counter] = max(count, counts.get(counter, 0))
+    if count >= STATE_LIMIT:
+        raise StateLimit(counter, count, detail)
 
 
 def compile_tree(inputs, ocaml_root):
@@ -45,6 +60,11 @@ def compile_tree(inputs, ocaml_root):
                 raise ValueError(f"CAPPED OCaml {step} time") from error
             if proc.returncode:
                 detail = proc.stderr.decode("utf-8", errors="replace").strip()[:2000]
+                reached = re.fullmatch(r"CAPPED\t(typed_traversal|typed_inventory)\t([0-9]+)", detail)
+                if step == "typed tree" and proc.returncode == 2 and reached:
+                    counter, observed = reached.groups()
+                    if int(observed) == STATE_LIMIT:
+                        raise StateLimit(counter, int(observed))
                 prefix = "CAPPED" if "CAPPED" in detail else "refused"
                 raise ValueError(f"{prefix} OCaml {step} (exit {proc.returncode}): {detail}")
             return proc.stdout
@@ -55,16 +75,19 @@ def compile_tree(inputs, ocaml_root):
         run([bin_dir / "ocamlc.exe", "-w", "-a", "-bin-annot", "-bin-annot-occurrences",
              "-c", *order], "type check")
         return run([bin_dir / "ocaml.exe", "-noinit", "-noprompt", "-I", compiler_libs,
-                    compiler_libs / "ocamlcommon.cma", HELPER, *order], "typed tree")
+                    compiler_libs / "ocamlcommon.cma", HELPER, str(STATE_LIMIT), *order], "typed tree")
 
 
-def parse_all(inputs, ocaml_root=None, providers=None, coverage=None, unresolved=None, extras=None):
+def parse_all(inputs, ocaml_root=None, providers=None, coverage=None, unresolved=None, extras=None,
+              *, state_counts=None):
     lines = compile_tree(inputs, ocaml_root).decode("ascii").splitlines()
-    if not lines or len(lines) >= BOUND:
+    check_state_count(state_counts, "typed_response_lines", len(lines))
+    if not lines:
         raise ValueError("CAPPED or incomplete compiler tree response")
     end = lines.pop().split("\t")
-    if len(end) != 3 or end[:2] != ["END", str(len(inputs))] or not 0 <= int(end[2]) < BOUND:
+    if len(end) != 3 or end[:2] != ["END", str(len(inputs))] or int(end[2]) < 0:
         raise ValueError("incomplete compiler tree response")
+    check_state_count(state_counts, "typed_traversal", int(end[2]))
     calls = set()
     findings = {}
     unproven = {}
@@ -76,8 +99,9 @@ def parse_all(inputs, ocaml_root=None, providers=None, coverage=None, unresolved
             raise ValueError("compiler location outside the supplied source")
         if tag == "A" and key[1] == 0 and len(details) == 8:
             counts = tuple(map(int, details))
-            if any(not 0 <= v < BOUND for v in counts):
+            if any(value < 0 for value in counts):
                 raise ValueError("invalid generic inventory counts")
+            check_state_count(state_counts, "typed_inventory", max(counts), file)
             if coverage is not None:
                 if file in coverage:
                     raise ValueError("repeated generic inventory")
@@ -168,12 +192,13 @@ class Locations:
         return index
 
 
-def findings(inputs, units, ocaml_root=None):
+def findings(inputs, units, ocaml_root=None, *, state_counts=None):
     coverage = {}
     providers = {f: u.guard_providers for f, u in units.items()}
     unresolved = {f: u.unresolved_occurrences for f, u in units.items()}
     extras = []
-    calls, rows, unproven, references = parse_all(inputs, ocaml_root, providers, coverage, unresolved, extras)
+    calls, rows, unproven, references = parse_all(inputs, ocaml_root, providers, coverage, unresolved, extras,
+                                                  state_counts=state_counts)
     for name, counts in coverage.items():
         units[name].typed_counts = counts
     locations = {file: Locations(raw, units[file]) for file, raw in inputs.items()}
