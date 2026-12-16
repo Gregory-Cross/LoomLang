@@ -217,8 +217,15 @@ input reads, paired tests, calls and let bindings. This is an implementation
 choice. First-reported error order stays OPEN in the design. When several
 faults are present, comparers accept any one of them.
 
-**PROPOSED.** A follow-up card will cover about 220 probe-stream positions
-with a mechanical rewriter, a gate rule and re-sealed probe captures.
+**SOURCE.** In `admission.ml`, 34 edits make written order explicit as
+an implementation choice. First-reported error order stays OPEN. Two
+positions (original lines 373 and 399, now 390 and 420) still await a
+rule for competing faults because one exception can be recovered and
+the other escapes.
+
+**PROPOSED.** Continue module by module with the rewriter, a gate rule
+and re-sealed probe captures. The remaining estimates of 194 regular
+and 421 probe candidates each include the two deferred Admission sites.
 Revisit before changing the OCaml toolchain, comparing probe streams
 from a second reference build or accepting the next milestone, whichever
 comes first.

@@ -257,7 +257,7 @@ e74bf777fef384dcc9a18ac4cb124a48856029d7ae633c25a66e0bfee41db781 1206 ocaml/lib/
 
 # SHA-256, byte count and staged name of each source.
 SOURCE_LOCK = """\
-3eeb24730feb0db026bbab4008c2030b42e98120cf4b6e15850c2fdd374a3423 67071 admission.ml
+0a0d66e3fc22d8d76c1cdae2b2ea87cf635186202147250da0a8aa8d4bc98a44 72499 admission.ml
 2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037 759 admission.mli
 4c2da02d655313ddbf678b3aff9627b3cb3ece7964b725144cd7b95b86cf4e39 14373 arithmetic.ml
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
@@ -296,7 +296,7 @@ READ_REGIONS = {'admission.mli': 1,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
 REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811d7ebd1608b6ff4b23e5f3c6ec8a'),
- 'admission.ml': (51381, 'd06322d3a83f22f50579346cb5afbd09b47e04016dfb5d0286808f8aefa0aae2'),
+ 'admission.ml': (55869, '5c39549670f1d3e88c33be5a97c957f8e255ef409202374ad01cd979eb914876'),
  'arithmetic.ml': (11569, '73b7d3c634190440e9b8bcf6c3d753074996639a4d2682fc6dd8acd68af6fa08'),
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
  'core.ml': (8728, '2fa39b78049f106f8282693cf1acb3d92ff5628949a3dc8381fb2cbca1c3d755'),
@@ -309,8 +309,8 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
  'resolved_graph.ml': (5089, '46f32e3bf78a53ffaafa64c0c6ef814212f5564ce37698623ce7a87c8283c100'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (4746618, "ebbf4194a160215b05bb9aebdb8f95a97ab62a79f6c1cefb2485b32ed0b288f6"),
-    "probe": (5308836, "d2398669ddc1a20c98bb7231724722dfd344fc8a94a6fcda4f7276d1d8e57244"),
+    "regular": (4747130, "04bd258c798a1ea0f7ee9b197cb3dd259d955187ca12276e394eca67247eabc9"),
+    "probe": (5308327, "388666f917576e4d145ebcae872d7c157f1991701c1d1d18abdc3cafaea359e1"),
 }
 REFERENCE_RECORDS = {
     "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
@@ -348,7 +348,7 @@ PROGRAM_DIAGNOSTICS = {
     "b8": (33222505, "b55f0498f550b83af8655015255fd54c7bcd68d9c5936eac490146a9fe3fb4ee"),
     "add-grid": (740796, "99b7babc251b0d1ba1d64e12c9cdf8da6f2b57980e2c5cc27ed9639aea714e69"),
     "b15": (44740432, "8516a058d0803f1cfd89cd8c538f2dd6233817fbd337af4440a68b9971f01fd3"),
-    "b16": (25407596, "f51cf9c3089537fd13e18ccdb762d7b98b0fb5f413f456dddf4ee0666c63ebd7"),
+    "b16": (25407596, "b99a81f6cca7e73a5733b73e3387069d50a42ae4188f80dccea1181bf054566b"),
     "b2": (3814903, "68104d556cb9b80df19d222814a687c2682760b7f2af0e07261b731a9a532cc7"),
     "b3": (12037572, "042d9ff887d204b498db7cef1f9ed8ab0af5e4e26c8650b9b4178c6ef703dc0f"),
     "b4": (14429304, "6c1fcd081431f95191a1da6848419a4ff9b475c221125cd29a353d26493e411f"),
@@ -639,9 +639,9 @@ def instrument_sites(data, table, module):
     return b"".join(chunks)
 
 SITE_TABLES = {'program': (224286, 'bf0c5e87885e03e687f1a97c4f0b966315433b47c1fd735c8d0549bdd5c8d95f'),
- 'admission': (30369, '14b2c4e3e99eacd35f1e1a81dc2e7d29b7b0dff0fb9c6cb154d8f8e4fb0e25d8')}
+ 'admission': (30369, '3dd006df0ed116fa719cb0652428eef94e2428ff69839a898d36ddb706de7275')}
 PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
- 'admission.ml': (77324, 'f846af4ebfe5d491db2388a23714d6839f2a8aeee9b15dc7904875aefb2ca60b'),
+ 'admission.ml': (82752, '29b564d69ae8b1c768c084a2e20bca0e383abc9835a9750b0f3d38919c04b1ef'),
  'arithmetic.ml': (14417, 'c35a5ea5ae5455cc285b0006621218c224ab43f90fe99327a2de937734c33474'),
  'core.ml': (10486, 'ad1081101a4b978125526ffde73f7c0673ba9957a71c05babe06d2c2da969ad8'),
  'driver.ml': (27083, '53e881d60bee7262d77cce9c9096e9810ac126f68f0c34925cbc6dd5dc8bcd3a'),
@@ -782,7 +782,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17315, '22fbf1dd2b3337180f949b427bf8831d4961c632a466476e1ba0e2d5272f7628')
+GUARD_SITES = (17315, 'eb4e6fd0a55718a9cbfd7598d57723c48f66a26d3704f5a35530815498ed8cf1')
 
 
 def stage_sources(out, probe, source_locks):

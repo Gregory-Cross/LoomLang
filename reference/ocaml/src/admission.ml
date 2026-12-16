@@ -122,7 +122,10 @@ let parts input size =
     let boundary = min count size in
     let path = item_path input boundary in
     (* probe only *)fault "Admission.parts" "count <> size" (Str input.path)
-      ["count",num count;"expected",num size;"boundary",num boundary]
+      (let _loom_order_7046_0 = ("count",num count) in
+       let _loom_order_7046_1 = ("expected",num size) in
+       let _loom_order_7046_2 = ("boundary",num boundary) in
+       [(_loom_order_7046_0);(_loom_order_7046_1);(_loom_order_7046_2)])
       "admission/shape" "construct situated array elements" path;(* end probe only *)
     supplied_error path "wrong array length"
   end;
@@ -173,10 +176,16 @@ let same_node (* probe only *)?source(* end probe only *) left right =
   let rec equivalent (* probe only *)path(* end probe only *) lscope rscope a b =
     match a,b with
     | Dict left, Dict right ->
-        (match find a "kind", right_field (* probe only *)path(* end probe only *) b "kind" with
+        (match (let _loom_order_9694_0 = (find a "kind") in
+                let _loom_order_9694_1 = (right_field (* probe only *)path(* end probe only *) b "kind") in
+                (_loom_order_9694_0), (_loom_order_9694_1)) with
          | Some (Str "abstraction"), Some (Str "abstraction") ->
-             (match find a "parameters", right_field (* probe only *)path(* end probe only *) b "parameters",
-                    find a "body", right_field (* probe only *)path(* end probe only *) b "body" with
+             (match (let _loom_order_9861_0 = (find a "parameters") in
+                     let _loom_order_9861_1 = (right_field (* probe only *)path(* end probe only *) b "parameters") in
+                     let _loom_order_9861_2 = (find a "body") in
+                     let _loom_order_9861_3 = (right_field (* probe only *)path(* end probe only *) b "body") in
+                     (_loom_order_9861_0), (_loom_order_9861_1),
+                    (_loom_order_9861_2), (_loom_order_9861_3)) with
               | Some (Arr ls), Some (Arr rs), Some lbody, Some rbody ->
                   let rec strings (* probe only *)i(* end probe only *) = function
                     | [] -> true
@@ -193,12 +202,16 @@ let same_node (* probe only *)?source(* end probe only *) left right =
                     (ls::lscope) (rs::rscope) lbody rbody
               | _ -> false)
          | Some (Str "variable"), Some (Str "variable") ->
-             (match find a "binder",right_field (* probe only *)path(* end probe only *) b "binder" with
+             (match (let _loom_order_11263_0 = (find a "binder") in
+                     let _loom_order_11263_1 = (right_field (* probe only *)path(* end probe only *) b "binder") in
+                     (_loom_order_11263_0),(_loom_order_11263_1)) with
               | Some (Str _ as l), Some (Str _ as r) ->
                   compare_counts "variable-expected-object-arity" (List.length left) 2 &&
                   compare_counts "variable-compared-object-counts" (List.length right) 2 &&
-                  (match bound_position l 0 lscope,
-                         bound_position r 0 rscope with
+                  (match (let _loom_order_11611_0 = (bound_position l 0 lscope) in
+                          let _loom_order_11611_1 = (bound_position r 0 rscope) in
+                          (_loom_order_11611_0),
+                         (_loom_order_11611_1)) with
                    | None,None -> equal_supplied "free-binder" l r
                    | Some (ld,lp),Some (rd,rp) -> ((* guard Int binder-depth *)ld (* compare *)=(* with *) rd(* end guard *)) && ((* guard Int binder-position *)lp (* compare *)=(* with *) rp(* end guard *))
                    | _ -> false)
@@ -325,7 +338,9 @@ let evaluate ~route:_route ~key ~observer bytes =
   expect_text (* probe only *)~table:"context"(* end probe only *) common "build" "B0";
   expect_text (* probe only *)~table:"context"(* end probe only *) common "theory" "T1";
   let slice = read (* probe only *)~table:"context"(* end probe only *) common "slice" in
-  if (decoded (* probe only *)~site:"slice"(* end probe only *) slice) <> num 1 then at_error slice "expected slice 1";
+  if (let _loom_order_19912_0 = ((decoded (* probe only *)~site:"slice"(* end probe only *) slice)) in
+      let _loom_order_19912_1 = (num 1) in
+      (_loom_order_19912_0) <> (_loom_order_19912_1)) then at_error slice "expected slice 1";
   expect_text (* probe only *)~table:"context"(* end probe only *) common "schedule" "admission-only-no-interruption";
   let build = domain common "build" in let theory = (decoded (* probe only *)~site:"theory"(* end probe only *) ((read (* probe only *)~table:"context"(* end probe only *) common "theory"))) in
   let prog = section (* probe only *)~table:"document"(* end probe only *) doc "program" in
@@ -350,7 +365,9 @@ let evaluate ~route:_route ~key ~observer bytes =
     let n = as_index pos in
     if ((* guard Optional_int declaration-position-duplicate *)Hashtbl.find_opt seen n (* compare *)=(* with *) Some n(* end guard *)) then
       at_error pos "duplicate resolved identity";
-    Hashtbl.add seen n n) (definitions sorts @ definitions signatures);
+    Hashtbl.add seen n n) (let _loom_order_22222_0 = (definitions sorts) in
+                           let _loom_order_22222_1 = (definitions signatures) in
+                           ((_loom_order_22222_0) @ (_loom_order_22222_1)));
   let sort_id sort = List.find (fun (_,d) ->
     let declaration = get sort "declaration" in
     (* probe only *)report_field (Some "sort") "declaration" "present" (Probe_switch.Seen.of_json declaration);(* end probe only *)
@@ -378,7 +395,9 @@ let evaluate ~route:_route ~key ~observer bytes =
     let arity = read d "indices" in
     let count = List.length indices in
     let declared = as_index arity in
-    if not ((* guard Int sort-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.family" "declared indices <> supplied count" (Str _seen.path) (["declared",num declared;"count",num count;"sort_path",Str _sort_path;"arguments",(match _args_path with None -> Null | Some p -> Str p)]) "admission/resolve" "read declaration position" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "sort arity";
+    if not ((* guard Int sort-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.family" "declared indices <> supplied count" (Str _seen.path) (let _loom_order_24250_0 = ("declared",num declared) in
+                                                             let _loom_order_24250_1 = ("count",num count) in
+                                                             ([(_loom_order_24250_0);(_loom_order_24250_1);"sort_path",Str _sort_path;"arguments",(match _args_path with None -> Null | Some p -> Str p)])) "admission/resolve" "read declaration position" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "sort arity";
     object_ ["declaration",decl d;"indices",Arr indices]
   and expression earlier input =
     ignore (inspect input);
@@ -391,7 +410,9 @@ let evaluate ~route:_route ~key ~observer bytes =
             | Error _remaining ->
                 let path = n.path in
                 (* probe only *)fault "resolve.argument" "earlier argument lookup outside list" (Str path)
-                  ["position",num requested;"earlier_count",num (requested - _remaining);"exists",Bool false]
+                  (let _loom_order_25238_0 = ("position",num requested) in
+                   let _loom_order_25238_1 = ("earlier_count",num (requested - _remaining)) in
+                   [(_loom_order_25238_0);(_loom_order_25238_1);"exists",Bool false])
                   "admission/resolve" "read earlier argument value" path;(* end probe only *)
                 supplied_error path "forward parameter reference")
         | _ -> assert false)
@@ -401,13 +422,17 @@ let evaluate ~route:_route ~key ~observer bytes =
     | "app" -> (match parts input 3 with
         | [_;symbol;args] ->
             (* probe only *)let arg_path = args.path in(* end probe only *)
-            let id = slot_text symbol and args = elements args in
+            (let _loom_order_25818_0 = (slot_text symbol) in
+             let _loom_order_25818_1 = (elements args) in
+             let id = (_loom_order_25818_0) and args = (_loom_order_25818_1) in
             let arity = read (section (section doc "index_symbols") id) "arity" in
             let count = List.length args in
             let declared = as_index arity in
-            if not ((* guard Int index-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.expression" "declared arity <> argument count" (Str _seen.path) (["declared",num declared;"count",num count;"arguments",Str arg_path;"symbol",Str id]) "admission/resolve" "evaluate index argument expressions" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "index arity";
+            if not ((* guard Int index-arity *)declared (* compare *)=(* with *) count(* end guard *)) then at_error (* probe only *)((fun _seen -> fault "resolve.expression" "declared arity <> argument count" (Str _seen.path) (let _loom_order_26271_0 = ("declared",num declared) in
+                                                             let _loom_order_26271_1 = ("count",num count) in
+                                                             ([(_loom_order_26271_0);(_loom_order_26271_1);"arguments",Str arg_path;"symbol",Str id])) "admission/resolve" "evaluate index argument expressions" _seen.path; _seen) ((* end probe only *)arity(* probe only *)))(* end probe only *) "index arity";
             object_ [kind "index-application";"symbol",object_ ["theory",theory;"index_symbol",Str id];
-              "arguments",Arr (List.map (expression earlier) args)]
+              "arguments",Arr (List.map (expression earlier) args)])
         | _ -> assert false)
     | _ -> unexpected_tag input "unsupported index term"
   in
@@ -455,11 +480,13 @@ let evaluate ~route:_route ~key ~observer bytes =
           "binder-read",object_ ["site",Str id;"binder",Str binder;"context",ctx;"sort",sort;"origin",get origins binder]);
         Some {term=variable binder;sort=Some sort} | _ -> assert false)
     | "lit" -> (match parts node 3 with [_;value;expr] ->
-        let sort = resolve [] expr and v = slot_value value in
+        (let _loom_order_29345_0 = (resolve [] expr) in
+         let _loom_order_29345_1 = (slot_value value) in
+         let sort = (_loom_order_29345_0) and v = (_loom_order_29345_1) in
         let term = literal v sort in
         emit visit scope (site "literal" id []) (Literal(v,sort))
           ["statement",term];
-        Some {term;sort=Some sort} | _ -> assert false)
+        Some {term;sort=Some sort}) | _ -> assert false)
     | "bind" ->
         ignore (parts node 3);
         emit visit scope (site "binder" id []) Placement ["placement",Str "binder-outside-permitted-place"];
@@ -467,16 +494,24 @@ let evaluate ~route:_route ~key ~observer bytes =
     | "app" -> (match parts node 3 with [_;symbol;ids] ->
         let signature = read (* probe only *)~table:"signatures"(* end probe only *) signatures (slot_text symbol) in
         let parameters = section signature "parameters" in
-        let arguments = pair_inputs ids (* probe only *)parameters ids(* end probe only *) (elements parameters) (elements ids) in
+        let arguments = (let _loom_order_30017_0 = ((elements parameters)) in
+                         let _loom_order_30017_1 = ((elements ids)) in
+                         pair_inputs ids (* probe only *)parameters ids(* end probe only *) (_loom_order_30017_0) (_loom_order_30017_1)) in
         let rec children earlier terms position = function
           | [] ->
               if List.for_all Option.is_some terms then
-                Some {term=object_ [kind "application";"symbol",decl signature;
-                      "arguments",Arr (List.rev_map Option.get terms)];
-                      sort=target earlier (read signature "result")}
+                Some (let _loom_order_30278_0 = (object_ (let _loom_order_30292_0 = ("symbol",decl signature) in
+                                    let _loom_order_30292_1 = ("arguments",Arr (List.rev_map Option.get terms)) in
+                                    [kind "application";(_loom_order_30292_0);
+                      (_loom_order_30292_1)])) in
+                      let _loom_order_30278_1 = (target earlier (read signature "result")) in
+                      {term=(_loom_order_30278_0);
+                      sort=(_loom_order_30278_1)})
               else None
           | (param,child)::rest ->
-              let child_id = slot_text child and expr = read param "sort" in
+              (let _loom_order_30551_0 = (slot_text child) in
+               let _loom_order_30551_1 = (read param "sort") in
+               let child_id = (_loom_order_30551_0) and expr = (_loom_order_30551_1) in
               let child_node = read (* probe only *)~table:"nodes"(* end probe only *) nodes child_id in
               let term = if is_profile expr then
                 (match parts expr 3 with [_;parameters;result] ->
@@ -486,8 +521,12 @@ let evaluate ~route:_route ~key ~observer bytes =
                     let body_id = slot_text body in
                     if List.mem child_id path then at_error child "cyclic binder occurrence";
                     let bound = List.map (fun (local,par) ->
-                       local,(child_id ^ "." ^ slot_text local, resolve earlier (read par "sort")))
-                       (pair_inputs locals (* probe only *)locals parameters(* end probe only *) (elements locals) (elements parameters)) in
+                       local,(let _loom_order_31322_0 = (child_id ^ "." ^ slot_text local) in
+                              let _loom_order_31322_1 = (resolve earlier (read par "sort")) in
+                              ((_loom_order_31322_0), (_loom_order_31322_1))))
+                       (let _loom_order_31416_0 = ((elements locals)) in
+                        let _loom_order_31416_1 = ((elements parameters)) in
+                        (pair_inputs locals (* probe only *)locals parameters(* end probe only *) (_loom_order_31416_0) (_loom_order_31416_1))) in
                     let bindings = unique_bindings (fields (get ctx "bindings")) bound in
                     let view = context (get ctx "base") bindings in
                     let inner = if Probe_switch.enabled then Probe_switch.child_scope (view,scope,fun origins ->
@@ -502,17 +541,23 @@ let evaluate ~route:_route ~key ~observer bytes =
                     (match walk (child_id::path) (0::position::visit) inner body with
                      | None -> None
                      | Some b ->
-                         generate_member (0::position::visit) inner (site "bound-body" body_id ["binder_site",(decoded (* probe only *)~site:"bound-body-site"(* end probe only *) child)])
-                           b.term b.sort (target earlier result);
+                         (let _loom_order_32750_0 = ((site "bound-body" body_id ["binder_site",(decoded (* probe only *)~site:"bound-body-site"(* end probe only *) child)])) in
+                          let _loom_order_32750_1 = ((target earlier result)) in
+                          generate_member (0::position::visit) inner (_loom_order_32750_0)
+                           b.term b.sort (_loom_order_32750_1));
                          Some (object_ [kind "abstraction";"parameters",Arr (List.map (fun (_,(id,_)) -> Str id) bound);
                                          "body",b.term])) | _ -> assert false)
                 else match walk path (position::visit) scope child with
                     | None -> None
                     | Some c ->
-                        generate_member (position::visit) scope (site "argument" id ["position",num position;"argument_site",(decoded (* probe only *)~site:"argument-site"(* end probe only *) child)])
-                          c.term c.sort (target earlier expr);
+                        (let _loom_order_33342_0 = ((site "argument" id (let _loom_order_33402_0 = ("position",num position) in
+                                                             let _loom_order_33402_1 = ("argument_site",(decoded (* probe only *)~site:"argument-site"(* end probe only *) child)) in
+                                                             [(_loom_order_33402_0);(_loom_order_33402_1)]))) in
+                         let _loom_order_33342_1 = ((target earlier expr)) in
+                         generate_member (position::visit) scope (_loom_order_33342_0)
+                          c.term c.sort (_loom_order_33342_1));
                         Some c.term
-              in children (earlier @ [term]) (term::terms) (position+1) rest
+              in children (earlier @ [term]) (term::terms) (position+1) rest)
         in children [] [] 1 arguments | _ -> assert false)
     | _ -> unexpected_tag node "unsupported occurrence"
   in
@@ -525,7 +570,9 @@ let evaluate ~route:_route ~key ~observer bytes =
    | "term" ->
        let bindings = List.map (fun b ->
          let binder = read b "binder" in
-         binder,("ctx." ^ as_text binder, resolve [] (read b "sort")))
+         binder,(let _loom_order_34187_0 = ("ctx." ^ as_text binder) in
+                 let _loom_order_34187_1 = (resolve [] (read b "sort")) in
+                 ((_loom_order_34187_0), (_loom_order_34187_1))))
            (elements (section doc "context")) in
        let base = contents prog "context" in
        let view = context base (unique_bindings [] bindings) in
@@ -580,7 +627,9 @@ let evaluate ~route:_route ~key ~observer bytes =
   let owned r =
     let origin = section r "origin" in
     let recorded_build = read r "build" in let made_by = read origin "made_by" in
-    equal_supplied "record-build-match" ((decoded (* probe only *)~site:"record-build"(* end probe only *) recorded_build)) ((decoded (* probe only *)~site:"origin-build"(* end probe only *) made_by)) &&
+    (let _loom_order_37695_0 = (((decoded (* probe only *)~site:"record-build"(* end probe only *) recorded_build))) in
+     let _loom_order_37695_1 = (((decoded (* probe only *)~site:"origin-build"(* end probe only *) made_by))) in
+     equal_supplied "record-build-match" (_loom_order_37695_0) (_loom_order_37695_1)) &&
       (((* guard Text current-build-match *)as_text made_by (* compare *)=(* with *) build(* end guard *)) ||
         List.exists (fun item -> matches item "replayed-by-match" (Str build))
           (elements (section origin "replayed_by")))
@@ -635,7 +684,9 @@ let evaluate ~route:_route ~key ~observer bytes =
           if visit <> Selected then visit
           else if not (equivalent (read loc "checked_sort") checked) then (if enabled then Checked_sort else Miss)
           else if not (equivalent (read loc "sort") target) then (if enabled then Target_sort else Miss)
-          else if not (equivalent (read loc "statement") (List.assoc "statement" e.generated))
+          else if not (let _loom_order_41320_0 = ((read loc "statement")) in
+                       let _loom_order_41320_1 = ((List.assoc "statement" e.generated)) in
+                       (equivalent (_loom_order_41320_0) (_loom_order_41320_1)))
           then (if enabled then Statement else Miss)
           else Selected
       in
@@ -657,12 +708,16 @@ let evaluate ~route:_route ~key ~observer bytes =
         if check && optional account "check" = None ||
            not check && (name r "kind" <> "finite-comparison" || optional account "values" = None)
         then (if enabled then Evidence_kind else Miss)
-        else if check && not (matches (read r "method") "account-check-match" (contents account "check"))
+        else if check && not (let _loom_order_42451_0 = ((read r "method")) in
+                              let _loom_order_42451_1 = ((contents account "check")) in
+                              (matches (_loom_order_42451_0) "account-check-match" (_loom_order_42451_1)))
         then (if enabled then Method else Miss)
         else let loc = section r "locator" in
           if name loc "kind" <> "literal" then (if enabled then Locator_kind else Miss)
           else if not (matches (read loc "program") "program-match" program_id) then (if enabled then Program_id else Miss)
-          else if not (matches (read loc "site") "site-match" (get e.loc "occurrence")) then (if enabled then Site else Miss)
+          else if not (let _loom_order_42856_0 = ((read loc "site")) in
+                       let _loom_order_42856_1 = ((get e.loc "occurrence")) in
+                       (matches (_loom_order_42856_0) "site-match" (_loom_order_42856_1))) then (if enabled then Site else Miss)
           else let source = read loc "sort" in
             let equal = match (decoded (* probe only *)~site:"locator-sort-variant"(* end probe only *) source) with
               | Dict _ -> same_node (* probe only *)~source:(source.path,observe)(* end probe only *) sort (decoded (* probe only *)~site:"locator-sort"(* end probe only *) source)
@@ -731,8 +786,10 @@ let evaluate ~route:_route ~key ~observer bytes =
                    "disposition",Str "awaiting";"evidence",Arr []]
               | _ ->
                   let reading,missing,ev = read_literal e v sort account in
-                  read_fields reading missing ev @ (if reading = "yes" then ["disposition",Str "continue"]
-                    else ["disposition",Str "refused";"condition",Str ("literal reads " ^ reading)]))
+                  (let _loom_order_47875_0 = (read_fields reading missing ev) in
+                   let _loom_order_47875_1 = ((if reading = "yes" then ["disposition",Str "continue"]
+                    else ["disposition",Str "refused";"condition",Str ("literal reads " ^ reading)])) in
+                   (_loom_order_47875_0) @ (_loom_order_47875_1)))
          | _ -> at_error (* probe only *)((fun _seen -> fault "project.account" "unsupported literal account kind" (Str _seen.path) (["value",Str account_spelling]) "admission/project" "construct projected literal fields" _seen.path; _seen) ((* end probe only *)account_kind(* probe only *)))(* end probe only *) "unknown literal account")
     | Member (checked,target,statement) ->
         let equal = same_node checked target in
@@ -763,8 +820,12 @@ let evaluate ~route:_route ~key ~observer bytes =
               ["disposition",Str "guard-selected";"test_considered",guard]
           | _ ->
               let assumed = at_argument && (match optional prog "assumption" with None -> false | Some a ->
-                matches (read a "call") "assumption-call-match" (get e.loc "occurrence") &&
-                matches (read a "position") "assumption-position-match" (get e.loc "position")) in
+                (let _loom_order_50596_0 = ((read a "call")) in
+                 let _loom_order_50596_1 = ((get e.loc "occurrence")) in
+                 matches (_loom_order_50596_0) "assumption-call-match" (_loom_order_50596_1)) &&
+                (let _loom_order_50688_0 = ((read a "position")) in
+                 let _loom_order_50688_1 = ((get e.loc "position")) in
+                 matches (_loom_order_50688_0) "assumption-position-match" (_loom_order_50688_1))) in
               let condition = if not at_argument then "unknown result membership has no guard site"
                 else if assumed then "assumption by name is refused in slice 1"
                 else "unknown membership with no specified test" in
@@ -801,8 +862,10 @@ let evaluate ~route:_route ~key ~observer bytes =
     in
     match e.item with Placement -> None | _ -> Some (object_ (generated @ disposition))
   in
-  let settled = List.filter_map settle inventory and subject = object_ ["program",program_id;
-    "root",Str root;"form",(decoded (* probe only *)~site:"readout-form"(* end probe only *) form)] in
+  (let _loom_order_52982_0 = (List.filter_map settle inventory) in
+   let _loom_order_52982_1 = (object_ ["program",program_id;
+    "root",Str root;"form",(decoded (* probe only *)~site:"readout-form"(* end probe only *) form)]) in
+   let settled = (_loom_order_52982_0) and subject = (_loom_order_52982_1) in
   let guards = List.rev !guards in
   let decision,status,more = match !stop,guards with
     | Some (d,first),_ -> d,"considered-not-put-in",["first_stop",first]
@@ -818,7 +881,7 @@ let evaluate ~route:_route ~key ~observer bytes =
   if Probe_switch.enabled then begin
     Probe_switch.admission_step ("project",Str decision);
     Probe_switch.admission_finish ()
-  end
+  end)
 
 let main ?route ~key ~observer bytes =
   try evaluate ~route ~key ~observer bytes with
@@ -973,7 +1036,10 @@ end = struct
       with Json_in.Malformed why -> raise (Malformed ("start document: " ^ why))) } in
     let part = record ["batch"; "start"; "fixture_key"; "build"; "program_id"; "program"; "selected"] root in
     let word name = text (part name) in
-    let batch = word "batch" and start = word "start" and fixture_key = word "fixture_key" in
+    (let _loom_order_62583_0 = (word "batch") in
+     let _loom_order_62583_1 = (word "start") in
+     let _loom_order_62583_2 = (word "fixture_key") in
+     let batch = (_loom_order_62583_0) and start = (_loom_order_62583_1) and fixture_key = (_loom_order_62583_2) in
     if not (String.starts_with ~prefix:(batch ^ "/" ^ start ^ "@") fixture_key) then
       fail "/fixture_key" "the key is not an edition of the document's batch and start";
     if ((* guard Text certificate-key *)key (* compare *)<>(* with *) fixture_key(* end guard *)) then
@@ -1003,7 +1069,9 @@ end = struct
     let selected = at_position selected in
     let resolved = List.map (fun d ->
       d, List.map at_position (List.sort_uniq Int.compare d.body.calls)) definitions in
-    let build = word "build" and program_id = word "program_id" in
+    (let _loom_order_64431_0 = (word "build") in
+     let _loom_order_64431_1 = (word "program_id") in
+     let build = (_loom_order_64431_0) and program_id = (_loom_order_64431_1) in
     let certified = Array.make (List.length definitions + 1) false in
     let emit fields =
       let b = Buffer.create 512 in
@@ -1023,19 +1091,23 @@ end = struct
         let called = Json.Arr (List.map (fun c -> obj ["definition", str c.name; "position", i c.position]) callees) in
         let loop_count = i (List.length d.body.loops) in
         (* probe only *)step "certificate-judged" ["definition", str d.name; "position", i position; "total", Json.Bool total];(* end probe only *)
-        emit ["build", str build; "callees", called; "definition", str d.name;
-              "failures", Json.Arr (List.map failure_json failures); "judgment", judgment;
+        emit (let _loom_order_65811_0 = ("failures", Json.Arr (List.map failure_json failures)) in
+              let _loom_order_65811_1 = ("position", i position) in
+              ["build", str build; "callees", called; "definition", str d.name;
+              (_loom_order_65811_0); "judgment", judgment;
               "kind", str "certificate-pass"; "loop_count", loop_count; "loops", Json.Arr (List.map str d.body.loops);
               "manifest_effects", Json.Arr (if total then [] else [str "possible-nontermination"]);
-              "position", i position; "program", str program_id; "selected", str selected.name];
+              (_loom_order_65811_1); "program", str program_id; "selected", str selected.name]);
         if ((* guard Int certificate-projected *)position (* compare *)=(* with *) selected.position(* end guard *)) then
           emit ["kind", str "certificate-projection";
                 "projection", obj ["callees", called; "judgment", judgment; "loop_count", loop_count]]
-      end) resolved
+      end) resolved))
 
   let main (* probe only *)~route:(argc, selector) (* end probe only *)~key ~observer document out =
     (* probe only *)Probe_switch.admission_enter (key, observer);
-    step "driver-route" ["argc", i argc; "position", i 3; "selector", str selector];(* end probe only *)
+    step "driver-route" (let _loom_order_66775_0 = ("argc", i argc) in
+                         let _loom_order_66775_1 = ("position", i 3) in
+                         [(_loom_order_66775_0); (_loom_order_66775_1); "selector", str selector]);(* end probe only *)
     match run ~key ~observer document out with
     | () -> (* probe only *)Probe_switch.admission_finish ();(* end probe only *) ()
     | exception Malformed why -> prerr_endline ("certificate: " ^ why); exit 2
