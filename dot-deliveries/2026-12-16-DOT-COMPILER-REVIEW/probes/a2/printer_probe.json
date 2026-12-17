@@ -1,0 +1,45 @@
+[
+  {
+    "control": "nominal",
+    "status": "PRINTED",
+    "release_order": [
+      "d0_t2",
+      "d0_t1",
+      "d0_t0"
+    ],
+    "mapped_d0_t1": "printed_release(flow, &cells->d0_t1);",
+    "actual": [
+      "printed_release(flow, &cells->d0_t2);",
+      "printed_release(flow, &cells->d0_t1);",
+      "printed_release(flow, &cells->d0_t0);"
+    ]
+  },
+  {
+    "control": "wrong slot",
+    "refused": {
+      "role": "source.slot",
+      "expected": 0,
+      "observed": 1,
+      "definition": 0,
+      "instruction": 1,
+      "site": 1,
+      "origin": 2,
+      "child_position": 1
+    }
+  },
+  {
+    "control": "wrong cleanup",
+    "status": "PRINTED",
+    "release_order": [
+      "d0_t2",
+      "d0_t1",
+      "d0_t0"
+    ],
+    "mapped_d0_t1": "printed_release(flow, &cells->d0_t0);",
+    "actual": [
+      "printed_release(flow, &cells->d0_t2);",
+      "printed_release(flow, &cells->d0_t0);",
+      "printed_release(flow, &cells->d0_t0);"
+    ]
+  }
+]

@@ -1,0 +1,33 @@
+toolchain 5.5.2 python 3.12.16
+natural b'a\tadd\t0\t0'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\t0\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+value b'a\tequal\tn0\tn0\t-'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\ttrue\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+reader b'a\tshape\tfile\tp\tdefault'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\tok|f[x]=x\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+checker b'a\tshape\tp\tf'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\tok|entry=0|0:f[x]=$0\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+meter b'a\ttrace\t1\t-\tentry'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\tbudget=1;entry(0,0,0,1,1)|paid|entry(0,0,0,1,1)|0|-|1,0|1|1,0|0\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+eval b'a\tnormal\tp\tf\t0\t2\tnone'
+  restricted False exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b'a\treturned|N0|-|-|-|2,0|-|-\n'
+  restricted True exit 0 stdout b'PROCESSED 1\n' stderr b'' answer b''
+argv 80 exit 3 invoke.arguments.unknown_flag {"token": "\ufffd", "argv_index": "0"}
+argv 81 exit 3 invoke.arguments.unknown_flag {"token": "\ufffd", "argv_index": "0"}
+  byte-identical reports: True
+argv 61 exit 3 invoke.arguments.unknown_flag {"token": "a", "argv_index": "0"}
+argv 62 exit 3 invoke.arguments.unknown_flag {"token": "b", "argv_index": "0"}
+driver add[x,3] fuel 12 exit 0 actual 5 remaining 0
+driver add[x,3] fuel 11 exit 2 actual add remaining 8
+driver tuple[x,x] fuel 10 exit 0 actual ['1', '1'] remaining 0
+driver tuple[x,x] fuel 9 exit 2 actual tuple remaining 6
+driver sub[2,5] fuel 13 exit 0 actual 0 remaining 0
+driver mul[tuple[],2] fuel 8 exit 0 actual none remaining 1
+driver f[x] fuel 2 exit 2 actual call remaining 0
+driver x def g[y]=z fuel 0 exit 3 actual resolve.unbound_variable remaining 0
+driver g[x] def g[y]=y fuel 4 exit 0 actual 2 remaining 0
