@@ -1,4 +1,5 @@
 """G2 overlay. The independent plan must bind the entire new edition."""
+import sys
 from pathlib import Path
 from importlib.util import spec_from_file_location, module_from_spec
 from image import GateError, agree, digest, require, checked_file, read_json
@@ -7,6 +8,23 @@ _original = Path(__file__).resolve().parents[2] / "m1/machine/production_profile
 _spec = spec_from_file_location("_registered_m1", _original)
 _m1 = module_from_spec(_spec)
 _spec.loader.exec_module(_m1)
+
+# The host file, Codex Z's independent plan and all 22 capture plans agree.
+M1_RUNTIME_DIGEST = 'fc1447db4e4814cbcb002179a8003a41f383fc417879f628727043cab8c25093'
+RUNTIME_MODULE = 'msvcrt.dll'
+RUNTIME_DIGEST = 'e045e776fe219818f50793ceb5024cb020f3e6a04c04d97a7712e4117025e9d9'
+
+
+def _bind_runtime(module):
+    agree(module.RUNTIME_DIGEST, M1_RUNTIME_DIGEST, "M1 runtime pin")
+    require(module.DATA_IMPORTS == frozenset(("__initenv", "_commode", "_fmode")),
+            "M1 runtime data imports")
+    require(all(value is not module for value in sys.modules.copy().values()),
+            "private M1 runtime profile")
+    module.RUNTIME_DIGEST = RUNTIME_DIGEST
+
+
+_bind_runtime(_m1)
 PROFILE = _m1.PROFILE
 MANIFEST_LEAF = _m1.MANIFEST_LEAF
 MANIFEST_OBJECT = _m1.MANIFEST_OBJECT

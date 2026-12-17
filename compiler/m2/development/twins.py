@@ -89,6 +89,9 @@ def plant(src, control, arm):
         live("if (!l.bad) (void)WriteFile", "l.bad = true;\n        if (!l.bad) (void)WriteFile")
     if control == "13":
         live("(DWORD)l.n, &sent", "(DWORD)(l.n / 2), &sent")
+    if control == "22b":
+        live("    CloseHandle(pipe);",
+             "    /* MAPPING control 22b: keep the write handle open through process exit. */")
     if control in ("12b", "27"):
         live("    CloseHandle(pipe);", "    Sleep(20000);\n    CloseHandle(pipe);")
 
