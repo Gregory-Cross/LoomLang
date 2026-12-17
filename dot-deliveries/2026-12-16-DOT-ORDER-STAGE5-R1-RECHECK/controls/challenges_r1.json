@@ -1,0 +1,1642 @@
+{
+  "description": "SOURCE: own card-0002 controls adapted for R1. Diagnostic is the complete single stderr JSON object. Each refusal site, reason and both rows checked with type-strict comparison. The 0002 omissions and altered-value controls should now refuse. No X control script executed.",
+  "new_flags": {
+    "regular": "P\tprogram.ml\t281737\t281774\t4954\t22\tapply\tfalse\t281737,281744,0,false\t281745,281759,1,false\t281760,281774,1,false",
+    "probe": "P\tprogram.ml\t458570\t458607\t5258\t22\tapply\tfalse\t458570,458577,0,false\t458578,458592,1,false\t458593,458607,1,false"
+  },
+  "cases": [
+    {
+      "case": "restore_nested",
+      "site_given_by_reviewer": "Program:2883-2885 B8.price alpha",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "91e76afad90abb7077a4c0e21bfce3bdc502cc870bbfa4f664d63d34518726de",
+          "changed_first_byte": 175501,
+          "line": 2883,
+          "column": 17
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "source",
+        "file": "src/program.ml",
+        "line": 2883,
+        "column": 17,
+        "expected": "    let alpha = (let _loom_ord5_174754_0 = ((Nat.of_int a)) in\n",
+        "found": "    let alpha = Nat.add (Nat.of_int a) (Nat.of_int b) in\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "swap_shared_reads",
+      "site_given_by_reviewer": "Program:3560-3561 before_quote, two snapshots of !commits",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "5bbba25fb2867020b061bfab63f4ac9fce4bc70291f3992f3c5b96b5260b4a3a",
+          "changed_first_byte": 217740,
+          "line": 3560,
+          "column": 54
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "source",
+        "file": "src/program.ml",
+        "line": 3560,
+        "column": 54,
+        "expected": "                               let _loom_ord5_210359_1 = (\"committed_prefix_after\", i !commits) in\n",
+        "found": "                               let _loom_ord5_210359_2 = (\"committed_prefix_before\", i !commits) in\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "add_nested",
+      "site_given_by_reviewer": "Program:EOF, new function _review_0002",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/program.ml",
+          "sha256_before": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276",
+          "sha256_after": "4ad91d495286584b1e3a43d8dee8ef17afb9c89c8773cc73f8d23a8a016e9f8b",
+          "changed_first_byte": 328316,
+          "line": 5258,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "source",
+        "file": "src/program.ml",
+        "line": 5258,
+        "column": 1,
+        "expected": null,
+        "found": "let _review_0002 n = Nat.add (Nat.of_int n) (Nat.of_int n)\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "edit_flag_line",
+      "site_given_by_reviewer": "edition5.check.flags.probe retained Program 4087:33 changed to 4086:33",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "359a0001ce515537d6921b2f2e485d283307f71cc5c46ca5eb7621f65af0bc10",
+          "changed_first_byte": 319986,
+          "line": 15797,
+          "column": 22
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "program.ml",
+        "line": 4087,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 377609,
+          "end": 377686,
+          "line": 4087,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 377609,
+          "end": 377686,
+          "line": 4086,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "unreviewed_runner",
+      "site_given_by_reviewer": "run.py EOF extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/run.py",
+          "sha256_before": "00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1",
+          "sha256_after": "a5d56243475b99c0198edcd1048ee8c27562977046f21fc5500d8097e64c1c62",
+          "changed_first_byte": 74950,
+          "line": 1302,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "runner",
+        "file": "run.py",
+        "line": 1302,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "edit_active_boolean_type",
+      "site_given_by_reviewer": "edition5.check.flags.probe retained ghost false replaced by integer 0",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "da38a9278173b51c51d4bb5ee29f2400f9736064346c88251e67c96403d62673",
+          "changed_first_byte": 320058,
+          "line": 15800,
+          "column": 20
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "program.ml",
+        "line": 4087,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 377609,
+          "end": 377686,
+          "line": 4087,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 377609,
+          "end": 377686,
+          "line": 4087,
+          "column": 33,
+          "kind": "cons",
+          "ghost": 0,
+          "operands": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              377610,
+              377646,
+              17
+            ],
+            [
+              377648,
+              377686,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "edit_float_column",
+      "site_given_by_reviewer": "regular 3788:33 column integer to real",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "c565568683e81b8ab712a23940cc4e558596953064a404e575e103e46b7d607c",
+          "changed_first_byte": 304693,
+          "line": 14986,
+          "column": 23
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33.0,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "edit_flag_column",
+      "site_given_by_reviewer": "regular 3788:33 column moved by one",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "cfbae753101a4b1323e3c5d7dae679b5f844557e696cba9d0f7e454ff8ff000e",
+          "changed_first_byte": 304692,
+          "line": 14986,
+          "column": 22
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 34,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "change_regular_ghost",
+      "site_given_by_reviewer": "regular 3788:33 ghost false to integer zero",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "0aecf78b9084fa559c9477f6a93be4f0ce0b424ee43179fbabedc660a2803b83",
+          "changed_first_byte": 304740,
+          "line": 14988,
+          "column": 20
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": 0,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "change_unknown_type",
+      "site_given_by_reviewer": "NEW: regular Admission 346:25 unknown true to integer 1",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "453c9a1b8a8b298234a330187dd63ba74216912c0c19892c71d5d7fa77ec707a",
+          "changed_first_byte": 306806,
+          "line": 15094,
+          "column": 22
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "admission.ml",
+        "line": 346,
+        "column": 25,
+        "expected": {
+          "file": "admission.ml",
+          "start": 16240,
+          "end": 16285,
+          "line": 346,
+          "column": 25,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              16240,
+              16247,
+              0
+            ],
+            [
+              16248,
+              16262,
+              119
+            ],
+            [
+              16263,
+              16285,
+              119
+            ]
+          ],
+          "effects": [
+            [
+              16248,
+              16262,
+              119
+            ],
+            [
+              16263,
+              16285,
+              119
+            ]
+          ],
+          "category": "emit with raise",
+          "unknown": true
+        },
+        "found": {
+          "file": "admission.ml",
+          "start": 16240,
+          "end": 16285,
+          "line": 346,
+          "column": 25,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              16240,
+              16247,
+              0
+            ],
+            [
+              16248,
+              16262,
+              119
+            ],
+            [
+              16263,
+              16285,
+              119
+            ]
+          ],
+          "effects": [
+            [
+              16248,
+              16262,
+              119
+            ],
+            [
+              16263,
+              16285,
+              119
+            ]
+          ],
+          "category": "emit with raise",
+          "unknown": 1
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "change_nat",
+      "site_given_by_reviewer": "NEW: raw Nat 35, one-byte loop bound drift",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "root/src/nat.ml",
+          "sha256_before": "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
+          "sha256_after": "5291611fcfd8542038fea5a7b0a215fa699e3adf229ae27f823b81ae64d33b6e",
+          "changed_first_byte": 1209,
+          "line": 35,
+          "column": 17
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "source",
+        "file": "src/nat.ml",
+        "line": 35,
+        "column": 17,
+        "expected": "    while !i >= 0 && x.(!i) = y.(!i) do decr i done;\n",
+        "found": "    while !i >= 1 && x.(!i) = y.(!i) do decr i done;\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "unused_result",
+      "site_given_by_reviewer": "edition5.result.src/program.ml digest first nibble",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "e5545c967673b19b4c31d5aaa9a046908fe0c66c3719a7f12ff981c9a03f1c86",
+          "changed_first_byte": 325199,
+          "line": 15970,
+          "column": 24
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 15970,
+        "column": 24,
+        "expected": "    \"src/program.ml\": \"4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276\"\n",
+        "found": "    \"src/program.ml\": \"1c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276\"\n",
+        "reason": "edition drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "used_result",
+      "site_given_by_reviewer": "edition5.result.src/program.ml digest first nibble",
+      "mode": "rewrite",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "e5545c967673b19b4c31d5aaa9a046908fe0c66c3719a7f12ff981c9a03f1c86",
+          "changed_first_byte": 325199,
+          "line": 15970,
+          "column": 24
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 15970,
+        "column": 24,
+        "expected": "    \"src/program.ml\": \"4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276\"\n",
+        "found": "    \"src/program.ml\": \"1c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276\"\n",
+        "reason": "edition drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "missing_runner_entry",
+      "site_given_by_reviewer": "edition5.check.sources.run.py key removed; exact runner",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "973347448bee3d817767d5a9b735fad82d191396d34ff395462158257cad1f95",
+          "changed_first_byte": 288233,
+          "line": 14333,
+          "column": 8
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 14333,
+        "column": 8,
+        "expected": "      \"run.py\": \"00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1\",\n",
+        "found": "      \"src/admission-sites.json\": \"3dd006df0ed116fa719cb0652428eef94e2428ff69839a898d36ddb706de7275\",\n",
+        "reason": "edition drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "missing_runner_entry_and_drift",
+      "site_given_by_reviewer": "previous omission plus extra LF in run.py",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/edition5.json",
+          "sha256_before": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+          "sha256_after": "973347448bee3d817767d5a9b735fad82d191396d34ff395462158257cad1f95",
+          "changed_first_byte": 288233,
+          "line": 14333,
+          "column": 8
+        },
+        {
+          "path": "root/run.py",
+          "sha256_before": "00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1",
+          "sha256_after": "a5d56243475b99c0198edcd1048ee8c27562977046f21fc5500d8097e64c1c62",
+          "changed_first_byte": 74950,
+          "line": 1302,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 14333,
+        "column": 8,
+        "expected": "      \"run.py\": \"00942b08f11c543a1c6eb3601430f7a343683e13826557c4e09fbbff8159f6b1\",\n",
+        "found": "      \"src/admission-sites.json\": \"3dd006df0ed116fa719cb0652428eef94e2428ff69839a898d36ddb706de7275\",\n",
+        "reason": "edition drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "staged_only",
+      "site_given_by_reviewer": "probe/program.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "typed/probe/program.ml",
+          "sha256_before": "873fc975bf4f97c0c7fe586e782cae320c4173f5662a878eb42e97bf06f867d6",
+          "sha256_after": "0f05b82c4d447cf9c852673e71c4784ed200d70a631dbc94247cad39b7207da1",
+          "changed_first_byte": 458549,
+          "line": 5258,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "program.ml",
+        "line": 5258,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "staged mismatch"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "inventory_non_flag",
+      "site_given_by_reviewer": "regular.tsv extra nonposition line",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "38d984076d336fc69346c5940f359b4b1896baae2786919cafba0be3e5c538d5",
+          "changed_first_byte": 995602,
+          "line": 10609,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "regular.tsv",
+        "line": 10609,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "inventory drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "missing_cmt",
+      "site_given_by_reviewer": "Staged source files only; no annotations",
+      "mode": "check",
+      "options": [],
+      "mutations": [],
+      "expected": "accept",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "diagnostic": null,
+      "verified_by_reviewer": "only exact staged sources and TSVs; no annotation files"
+    },
+    {
+      "case": "wrong_root",
+      "site_given_by_reviewer": "Program Stage 4 base presented for Stage 5 check",
+      "mode": "check",
+      "options": [],
+      "mutations": [],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "runner",
+        "file": "run.py",
+        "line": 273,
+        "column": 1,
+        "expected": "4c1245c7f5f612e6767e869b218c9f16c3805bd48356aae90990def456aac276 328316 program.ml\n",
+        "found": "fd23bccc101329791eaa15111f1b5b2e8f7439c1eeb32e3a03a1ea0b00e118f1 300019 program.ml\n",
+        "reason": "unreviewed source"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "optimised",
+      "site_given_by_reviewer": "checker assertions disabled",
+      "mode": "check",
+      "options": [
+        "-O"
+      ],
+      "mutations": [],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "tools",
+        "file": "stage5.py",
+        "line": 1,
+        "column": 1,
+        "expected": "assertions enabled",
+        "found": "optimized",
+        "reason": "assertions required"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "scan_limit",
+      "site_given_by_reviewer": "250001 harmless records",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "499aeab688c0e4245a1fd14d579f61e48b48a1099626e107daaa064ae6d65c12",
+          "changed_first_byte": 1,
+          "line": 1,
+          "column": 2
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "regular.tsv",
+        "line": 1,
+        "column": 2,
+        "expected": "M\t37260\t848\t7\n",
+        "found": "M\n",
+        "reason": "invalid inventory: CAPPED tree inventory"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "scan_limit_exact",
+      "site_given_by_reviewer": "Exactly 250000 rows from authentic prefix, full-byte drift but no cap",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "4e36b313faecabf5f491aa02c4591165208f9624b795129185b70cd127a7b817",
+          "changed_first_byte": 995602,
+          "line": 10609,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "regular.tsv",
+        "line": 10609,
+        "column": 1,
+        "expected": null,
+        "found": "M\n",
+        "reason": "inventory drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "scan_limit_tail",
+      "site_given_by_reviewer": "250001 rows from authentic prefix; bound reached",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "c7ad286995d7d0537510c8dd28d1f32d2401445c0306da7ad86d959b1076abe5",
+          "changed_first_byte": 995602,
+          "line": 10609,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "regular.tsv",
+        "line": 10609,
+        "column": 1,
+        "expected": null,
+        "found": "M\n",
+        "reason": "invalid inventory: CAPPED tree inventory"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "public_scanner_change",
+      "site_given_by_reviewer": "scan2.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/scan2.ml",
+          "sha256_before": "fab6c638b2001e94ef729577d88820855e02bfd9b1185681a57b7415e4124cef",
+          "sha256_after": "79e1a37dcba59452f3d599d15c7f36648180a33ab9df7fade43decd1284c504b",
+          "changed_first_byte": 11797,
+          "line": 195,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "tools",
+        "file": "scan2.ml",
+        "line": 195,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "tool drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "control_change",
+      "site_given_by_reviewer": "controls2.ml extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/controls2.ml",
+          "sha256_before": "24e4267f1774c9683c6df790739e6a9d8d5503547e0f3602f7c6f7f6e36886f8",
+          "sha256_after": "6e4c5501be6436dae8fd53a3eeee813e49df29f51d2a9a389be4aa2230150562",
+          "changed_first_byte": 1615,
+          "line": 34,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "tools",
+        "file": "controls2.ml",
+        "line": 34,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "tool drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "checker_change",
+      "site_given_by_reviewer": "stage5.py extra LF",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "tools/stage5.py",
+          "sha256_before": "e11daa63892fce228b4d2c7662ca365da6df93842cf343731bc6287e3b26c1c7",
+          "sha256_after": "5b18209eb92d42f735d8f9938873ec408d01e67af25e0497af424db3569b6612",
+          "changed_first_byte": 29144,
+          "line": 574,
+          "column": 1
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "tools",
+        "file": "stage5.py",
+        "line": 574,
+        "column": 1,
+        "expected": null,
+        "found": "\n",
+        "reason": "tool drift"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "inventory_drop",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "596d2aa931bd39d75f1e7cbb1e8c63b14378bf04ca45abfc1e278d78a524e4a3",
+          "changed_first_byte": 3056,
+          "line": 41,
+          "column": 18
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "nat.ml",
+        "line": 35,
+        "column": 22,
+        "expected": {
+          "file": "nat.ml",
+          "start": 1214,
+          "end": 1229,
+          "line": 35,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1221,
+              1222,
+              0
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": null,
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "inventory_insert",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "a8e6f773822f2ef86587b209ce59a81a32d87839d41ffdcfe933f2bcad876b8c",
+          "changed_first_byte": 3149,
+          "line": 42,
+          "column": 18
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "nat.ml",
+        "line": 35,
+        "column": 22,
+        "expected": null,
+        "found": {
+          "file": "nat.ml",
+          "start": 1214,
+          "end": 1229,
+          "line": 35,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1221,
+              1222,
+              0
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "inventory_swap",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "552e587f7e9b3fd4a670353d37d5d7b9cbdbf93ccbf066444a515a766a0f35db",
+          "changed_first_byte": 3050,
+          "line": 41,
+          "column": 12
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "nat.ml",
+        "line": 35,
+        "column": 22,
+        "expected": {
+          "file": "nat.ml",
+          "start": 1214,
+          "end": 1229,
+          "line": 35,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1221,
+              1222,
+              0
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "nat.ml",
+          "start": 1272,
+          "end": 1300,
+          "line": 36,
+          "column": 27,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1272,
+              1286,
+              0
+            ],
+            [
+              1287,
+              1293,
+              17
+            ],
+            [
+              1294,
+              1300,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1287,
+              1293,
+              17
+            ],
+            [
+              1294,
+              1300,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "inventory_replace",
+      "site_given_by_reviewer": "probe TSV first two selected Nat rows",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "bda5e2111c0c9a16d81d5994cbc4f3e863b5e8c2698a030a784a9a789f0f3092",
+          "changed_first_byte": 3050,
+          "line": 41,
+          "column": 12
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "nat.ml",
+        "line": 35,
+        "column": 22,
+        "expected": {
+          "file": "nat.ml",
+          "start": 1214,
+          "end": 1229,
+          "line": 35,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1221,
+              1222,
+              0
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1214,
+              1220,
+              17
+            ],
+            [
+              1223,
+              1229,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "nat.ml",
+          "start": 1272,
+          "end": 1300,
+          "line": 36,
+          "column": 27,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              1272,
+              1286,
+              0
+            ],
+            [
+              1287,
+              1293,
+              17
+            ],
+            [
+              1294,
+              1300,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              1287,
+              1293,
+              17
+            ],
+            [
+              1294,
+              1300,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "new_position_only_regular",
+      "site_given_by_reviewer": "P\tprogram.ml\t281737\t281774\t4954\t22\tapply\tfalse\t281737,281744,0,false\t281745,281759,1,false\t281760,281774,1,false",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/regular.tsv",
+          "sha256_before": "ec2e5bb399ad6f8dd804ab2897d4235188ed248a41d4dfce9774be30439640d2",
+          "sha256_after": "60b0270b6a683933657b021d43a018f2141997d97728d54d3dae7a3b77e7594b",
+          "changed_first_byte": 6,
+          "line": 1,
+          "column": 7
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 4954,
+        "column": 22,
+        "expected": null,
+        "found": {
+          "file": "program.ml",
+          "start": 281737,
+          "end": 281774,
+          "line": 4954,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              281737,
+              281744,
+              0
+            ],
+            [
+              281745,
+              281759,
+              1
+            ],
+            [
+              281760,
+              281774,
+              1
+            ]
+          ],
+          "effects": [
+            [
+              281745,
+              281759,
+              1
+            ],
+            [
+              281760,
+              281774,
+              1
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    },
+    {
+      "case": "new_position_only_probe",
+      "site_given_by_reviewer": "P\tprogram.ml\t458570\t458607\t5258\t22\tapply\tfalse\t458570,458577,0,false\t458578,458592,1,false\t458593,458607,1,false",
+      "mode": "check",
+      "options": [],
+      "mutations": [
+        {
+          "path": "scans/probe.tsv",
+          "sha256_before": "6b54847b37202ab5f4cc7ff5944964d2b6a8b333f0e2e2102d0dc88453295e91",
+          "sha256_after": "d4613512eafc9b435128878162fbc42cc3ea89fe1d43559c1d29976128b87ddc",
+          "changed_first_byte": 6,
+          "line": 1,
+          "column": 7
+        }
+      ],
+      "expected": "refuse",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": {
+        "profile": "probe",
+        "file": "program.ml",
+        "line": 5258,
+        "column": 22,
+        "expected": null,
+        "found": {
+          "file": "program.ml",
+          "start": 458570,
+          "end": 458607,
+          "line": 5258,
+          "column": 22,
+          "kind": "apply",
+          "ghost": false,
+          "operands": [
+            [
+              458570,
+              458577,
+              0
+            ],
+            [
+              458578,
+              458592,
+              1
+            ],
+            [
+              458593,
+              458607,
+              1
+            ]
+          ],
+          "effects": [
+            [
+              458578,
+              458592,
+              1
+            ],
+            [
+              458593,
+              458607,
+              1
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      },
+      "verified_by_reviewer": "exact typed diagnostic, reason, site and both rows"
+    }
+  ]
+}

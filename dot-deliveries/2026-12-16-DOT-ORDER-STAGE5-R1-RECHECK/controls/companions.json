@@ -1,0 +1,728 @@
+{
+  "matched_author_permanent_by_mutated_digest_offset_and_typed_diagnostic": [
+    "restore_nested",
+    "swap_shared_reads",
+    "add_nested",
+    "unreviewed_runner",
+    "edit_flag_line",
+    "edit_ghost_type",
+    "edit_float_column",
+    "edit_flag_column",
+    "edit_result_digest"
+  ],
+  "companion_trials": [
+    {
+      "case": "exact",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "edition_sha256": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "corrupt-consumed-row",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "3a8ec91b6f03c95fea39cabc272410db08c8b9e780005404396c0d54a7d6a893",
+      "stderr_sha256": "36cdeeb86f783adf9d5e568a63293b76b3ab98c25019d67b47447b5c2994f4d1",
+      "verified_diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 34,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      }
+    },
+    {
+      "case": "corrupt-rewrite-result-in-check",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "f5d56c9ffdbd8d8d734d260353aceb199eb14007a271a73f51d7b4a2932d5fe5",
+      "stderr_sha256": "8f47cd73dfd7ec9c6e8d42b579fb4523438577d51f018f8514860d566f519c0d",
+      "verified_diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 1,
+        "column": 2,
+        "expected": "{\n",
+        "found": {
+          "long_row_utf8_bytes": 130640,
+          "sha256": "f5d56c9ffdbd8d8d734d260353aceb199eb14007a271a73f51d7b4a2932d5fe5"
+        },
+        "reason": "edition drift"
+      }
+    },
+    {
+      "case": "empty-tool-map-in-check",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "450443f8d0235a26ac3d19dced4d8f0db3d4c704cd681b473abe26b9111cd6d9",
+      "stderr_sha256": "47992acd8f5a06f3052cf5a530ddd2400d5b95d8e802beeef72e72bdd3dd327c",
+      "verified_diagnostic": {
+        "profile": "edition",
+        "file": "edition5.json",
+        "line": 1,
+        "column": 2,
+        "expected": "{\n",
+        "found": {
+          "long_row_utf8_bytes": 130397,
+          "sha256": "450443f8d0235a26ac3d19dced4d8f0db3d4c704cd681b473abe26b9111cd6d9"
+        },
+        "reason": "edition drift"
+      }
+    },
+    {
+      "case": "no-annotations",
+      "exit": 0,
+      "stdout": "Exact edition inventory, no additional flagged positions\n",
+      "edition_sha256": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "case": "equal-value-unequal-type",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "c565568683e81b8ab712a23940cc4e558596953064a404e575e103e46b7d607c",
+      "stderr_sha256": "2b6673c9214b898b3ee3ada378241673f806032b26cb55592008f78b1dd87e56",
+      "verified_diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33.0,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      }
+    },
+    {
+      "case": "bool-to-int",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "0aecf78b9084fa559c9477f6a93be4f0ce0b424ee43179fbabedc660a2803b83",
+      "stderr_sha256": "9b4cfe5b63de036954e218283ada3208a3c08ebf742e395726d882e3193d4306",
+      "verified_diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": 0,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      }
+    },
+    {
+      "case": "different-value",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "cfbae753101a4b1323e3c5d7dae679b5f844557e696cba9d0f7e454ff8ff000e",
+      "stderr_sha256": "36cdeeb86f783adf9d5e568a63293b76b3ab98c25019d67b47447b5c2994f4d1",
+      "verified_diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 3788,
+        "column": 33,
+        "expected": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 34,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      }
+    },
+    {
+      "case": "equal-count-permuted-scan",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+      "stderr_sha256": "85ea5908c8bf8d125792a394d5759f1758767a8da01d998b3f814be8bde77541",
+      "verified_diagnostic": {
+        "profile": "regular",
+        "file": "program.ml",
+        "line": 822,
+        "column": 3,
+        "expected": {
+          "file": "program.ml",
+          "start": 39984,
+          "end": 42901,
+          "line": 822,
+          "column": 3,
+          "kind": "record",
+          "ghost": false,
+          "operands": [
+            [
+              39986,
+              39998,
+              0
+            ],
+            [
+              40000,
+              40007,
+              0
+            ],
+            [
+              40009,
+              40018,
+              0
+            ],
+            [
+              40039,
+              40121,
+              119
+            ],
+            [
+              40142,
+              40411,
+              1
+            ],
+            [
+              40425,
+              40441,
+              119
+            ],
+            [
+              40452,
+              40468,
+              119
+            ],
+            [
+              40490,
+              41827,
+              119
+            ],
+            [
+              41843,
+              41869,
+              119
+            ],
+            [
+              41885,
+              41907,
+              119
+            ],
+            [
+              41921,
+              41941,
+              119
+            ],
+            [
+              41948,
+              41958,
+              0
+            ],
+            [
+              41960,
+              41971,
+              0
+            ],
+            [
+              41992,
+              42109,
+              119
+            ],
+            [
+              42131,
+              42179,
+              1
+            ],
+            [
+              42202,
+              42246,
+              119
+            ],
+            [
+              42264,
+              42305,
+              119
+            ],
+            [
+              42318,
+              42389,
+              119
+            ],
+            [
+              42408,
+              42487,
+              119
+            ],
+            [
+              42503,
+              42549,
+              119
+            ],
+            [
+              42563,
+              42623,
+              119
+            ],
+            [
+              42629,
+              42641,
+              0
+            ],
+            [
+              42643,
+              42659,
+              0
+            ],
+            [
+              42665,
+              42671,
+              0
+            ],
+            [
+              42689,
+              42718,
+              20
+            ],
+            [
+              42732,
+              42752,
+              119
+            ],
+            [
+              42773,
+              42777,
+              0
+            ],
+            [
+              42801,
+              42805,
+              0
+            ],
+            [
+              42825,
+              42884,
+              119
+            ],
+            [
+              42890,
+              42899,
+              0
+            ]
+          ],
+          "effects": [
+            [
+              40039,
+              40121,
+              119
+            ],
+            [
+              40142,
+              40411,
+              1
+            ],
+            [
+              40425,
+              40441,
+              119
+            ],
+            [
+              40452,
+              40468,
+              119
+            ],
+            [
+              40490,
+              41827,
+              119
+            ],
+            [
+              41843,
+              41869,
+              119
+            ],
+            [
+              41885,
+              41907,
+              119
+            ],
+            [
+              41921,
+              41941,
+              119
+            ],
+            [
+              41992,
+              42109,
+              119
+            ],
+            [
+              42131,
+              42179,
+              1
+            ],
+            [
+              42202,
+              42246,
+              119
+            ],
+            [
+              42264,
+              42305,
+              119
+            ],
+            [
+              42318,
+              42389,
+              119
+            ],
+            [
+              42408,
+              42487,
+              119
+            ],
+            [
+              42503,
+              42549,
+              119
+            ],
+            [
+              42563,
+              42623,
+              119
+            ],
+            [
+              42689,
+              42718,
+              20
+            ],
+            [
+              42732,
+              42752,
+              119
+            ],
+            [
+              42825,
+              42884,
+              119
+            ]
+          ],
+          "category": "emit with raise",
+          "unknown": true
+        },
+        "found": {
+          "file": "program.ml",
+          "start": 208778,
+          "end": 208855,
+          "line": 3788,
+          "column": 33,
+          "kind": "cons",
+          "ghost": false,
+          "operands": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "effects": [
+            [
+              208779,
+              208815,
+              17
+            ],
+            [
+              208817,
+              208855,
+              17
+            ]
+          ],
+          "category": "raise only",
+          "unknown": false
+        },
+        "reason": "unreviewed position"
+      }
+    },
+    {
+      "case": "disabled-assertions",
+      "exit": 1,
+      "stdout": "",
+      "edition_sha256": "6d610deb22725e69fec107d9242c3e2c3fbabb5dea9e39c281efd913f0c124f8",
+      "stderr_sha256": "57bdb9b46dddb21baee35b09064932aa37b1137c7d6fa3bd0df63d0657a36d04",
+      "verified_diagnostic": {
+        "profile": "tools",
+        "file": "stage5.py",
+        "line": 1,
+        "column": 1,
+        "expected": "assertions enabled",
+        "found": "optimized",
+        "reason": "assertions required"
+      }
+    }
+  ]
+}
