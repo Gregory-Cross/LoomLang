@@ -53,8 +53,8 @@
      head that matches binds its variables and runs its body. With no match
      the call fails with the definition and its arguments; the failure adds
      no debit and ends the run.
-   - A start with a reading (FUELED-RUN.md) also writes truncated subtraction
-     and the counted loop. Subtraction quotes its work from the two operand
+   - A start with a reading (FUELED-RUN.md) admits metered addition on a1-add-pair, or subtraction
+     and, on b13-pair only, the counted loop. Arithmetic quotes its work from the two operand
      widths, holds that work while it measures the result, and takes the
      construction check on the measured width. A loop's entry and its bound
      have no price. The charge before one pass through its body, a turn, has
@@ -208,6 +208,7 @@ type ('b, 'c) node =
   | Case of string * Nat.t * tag_resolution * string  (* choice, alternative, payload site *)
   | Case_of of string * string * resolution * Branch_map.t * string option
       (* subject site, choice, the retained branch map, else *)
+  | Sum of string * string
   | Subtract of string * string      (* left and right operand sites, in order *)
   | For of string * string * string  (* bound site, seed site, body site *)
 
@@ -355,6 +356,7 @@ let rows = function
   | "b8-pair" -> ["entry"; "local"; "literal"; "let"; "tuple"; "case"; "analysis"; "divmod"; "compare"]
   | "b4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "analysis"]
   | "b13-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "sub"]
+  | "a1-add-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "sub"; "add"]
   | _ -> []
 
 (* A location is a JSON Pointer from the root purchase. It remains attached
@@ -594,12 +596,13 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
   | spelling when is_fueled && ((* guard Text b13-primitive-form *)spelling (* compare *)=(* with *) "prim"(* end guard *)) ->
       let _, (operation, (arguments, ())) = unpack j three xs in
       let name = text operation in
-      if ((* guard Text b13-sub-name *)name (* compare *)<>(* with *) "sub"(* end guard *)) then
-        fail operation.path "unknown B13 primitive";
+      let adding = if ((* guard Text b13-sub-name *)name (* compare *)<>(* with *) "sub"(* end guard *)) then
+        (match name with "add" -> true | _ -> fail operation.path "unknown B13 primitive")
+      else false in
       let first, (second, ()) = unpack arguments two (items arguments) in
       let left = text first in
       let right = text second in
-      Subtract (left, right)
+      if adding then Sum (left, right) else Subtract (left, right)
   | spelling when is_fueled && ((* guard Text b13-loop-form *)spelling (* compare *)=(* with *) "for"(* end guard *)) ->
       let _, (bound, (seed, (body, ()))) = unpack j four xs in
       let bound = text bound in
@@ -1050,7 +1053,7 @@ let kind_of = function
   | Primitive (op, _) -> primitive_name op
   | Local _ -> "local" | Literal _ -> "literal" | Call _ -> "call"
   | Let _ -> "let" | Tuple _ -> "tuple" | Case _ -> "case" | Case_of _ -> "analysis"
-  | Subtract _ -> "sub" | For _ -> "for"
+  | Sum _ -> "add" | Subtract _ -> "sub" | For _ -> "for"
 
 (* The written content of a catalogue entry, for the document check below. *)
 type written =
@@ -1063,7 +1066,7 @@ let walk_bound = 100_000
 (* What a resolved program guarantees. A document that breaks one of these is
    not a start: it is a tool error, never a report. The answer is the start
    with every written local replaced by the binder it names. *)
-let structure s =
+let structure ~has_add s =
   let context name = match ((match (let _loom_ord4_61117_0 = (name) in
                                     let _loom_ord4_61117_1 = (s.context) in
                                     lookup_key "context-check" (_loom_ord4_61117_0) (_loom_ord4_61117_1)) with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
@@ -1132,8 +1135,8 @@ let structure s =
                               fail (_loom_ord4_66155_0) "membership outside parameter vector at %s.%s" (_loom_ord4_66155_1) site);
           Option.iter (fun test -> let source () = indexed_path (site_path d.name site ^ "/3") n in test_arity test 1 source source) name) checks) d.memberships) s.definitions
   end;
-  (* A B13 start: unary definitions over naturals with entry, reads, call, let,
-     truncated subtraction and the counted loop, and nothing of the other
+  (* A start with a reading: unary definitions over naturals with entry, reads, call, let,
+     arithmetic or a legacy counted loop, and nothing of the other
      trials. Its reading must be the one its program calls for, so the two
      loop readings are never given silently for each other. *)
   (match s.reading with
@@ -1141,6 +1144,7 @@ let structure s =
      (* A pattern, not a marked comparison: a start of another descriptor keeps its probe stream. *)
      (match s.profile with
       | "b13-pair" -> fail "/context/descriptors/profile" "the b13-pair trial descriptor needs a reading"
+      | "a1-add-pair" -> fail "/context/descriptors/profile" "the a1-add-pair trial descriptor needs a reading"
       | _ -> ())
    | Some reading ->
      if s.admission_mode || s.rule_mode || s.guard_mode then
@@ -1149,14 +1153,23 @@ let structure s =
      List.iter (fun d ->
        let count = List.length d.parameters in
        if ((* guard Int b13-unary-definition *)count (* compare *)<>(* with *) 1(* end guard *)) then
-         fail (definition_path d.name ^ "/parameters") "a definition of a b13-pair start takes one parameter";
+         (match s.profile with
+          | "a1-add-pair" -> fail (definition_path d.name ^ "/parameters") "a definition of an a1-add-pair start takes one parameter"
+          | _ -> fail (definition_path d.name ^ "/parameters") "a definition of a b13-pair start takes one parameter");
        List.iter (function
          | _, (Local _ | Literal _ | Call _ | Let _ | Subtract _) -> ()
+         | _, Sum _ -> has_add := true
          | _, For _ -> incr loops
          | site, _ -> fail (site_path d.name site ^ "/0") "the program uses a form outside the B13 grammar") d.sites)
        s.definitions;
      let written = !loops in
      let has_loop = ((* guard Int b13-written-loops *)written (* compare *)>(* with *) 0(* end guard *)) in
+     (match reading, s.profile with
+      | (Reading_a | Reading_b), "a1-add-pair" ->
+          fail "/reading" "a1-add-pair requires metered reading"
+      | (Reading_a | Reading_b), _ when !has_add ->
+          fail "/reading" "addition requires metered reading"
+      | _ -> ());
      (match reading with
       | Metered -> if has_loop then fail "/reading" "a program that writes a counted loop is read under A or B"
       | Reading_a | Reading_b -> if not has_loop then fail "/reading" "a program that writes no counted loop is metered");
@@ -1171,6 +1184,7 @@ let structure s =
           if ((* guard Text b13-schedule-entry *)occurrence (* compare *)=(* with *) "entry"(* end guard *)) then definition = s.entry
           else match List.assoc_opt occurrence d.sites with
             | Some (Local _ | Literal _ | Call _ | Subtract _) -> true
+            | Some (Sum _) -> (match s.profile with "a1-add-pair" -> true | _ -> false)
             | _ -> false in
         if not priced then fail (at ^ "/1") "no priced event at %s.%s" definition occurrence));
   (* Choice admission, case analysis and rules are trial rules of the b4-pair
@@ -1325,7 +1339,7 @@ let structure s =
         walk scope initializer_;
         walk (Let_of (d.name, occurrence) :: scope) body
       | Primitive (_, (left,right)) -> List.iter (walk scope) [left;right]
-      | Subtract (left, right) -> List.iter (walk scope) [left;right]
+      | Sum (left, right) | Subtract (left, right) -> List.iter (walk scope) [left;right]
       | For (bound, seed, body) ->
         List.iter (walk scope) [bound;seed];
         walk (Counter_of (d.name, occurrence) :: Accumulator_of (d.name, occurrence) :: scope) body
@@ -1387,6 +1401,7 @@ let structure s =
            | Call (target, arguments) -> Call ({ position = Hashtbl.find targets occurrence; label = target }, arguments)
            | Let (initializer_, body) -> Let (initializer_, body)
            | Primitive (op, members) -> Primitive (op, members)
+           | Sum (left, right) -> Sum (left, right)
            | Subtract (left, right) -> Subtract (left, right)
            | For (bound, seed, body) -> For (bound, seed, body)
            | Tuple members -> Tuple members
@@ -1467,7 +1482,7 @@ let live_sites d =
         | Local _ | Literal _ -> ()
         | Call (_, arguments) -> List.iter mark arguments
         | Let (initializer_, body) -> mark initializer_; mark body
-        | Primitive (_, (left,right)) | Subtract (left,right) -> List.iter mark [left;right]
+        | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter mark [left;right]
         | For (bound, seed, body) -> List.iter mark [bound;seed;body]
         | Tuple members -> List.iter mark members
         | Case (_, _, _, payload) -> mark payload
@@ -1537,7 +1552,7 @@ let live_sites d =
       in
       match n with
       | Call (_, arguments) -> List.iter witnessed arguments
-      | Primitive (_, (left,right)) | Subtract (left,right) -> List.iter witnessed [left;right]
+      | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter witnessed [left;right]
       | For (bound, seed, _) -> List.iter witnessed [bound;seed]
       | Tuple members -> List.iter witnessed members
       | Case (_, _, _, payload) -> witnessed payload
@@ -1697,7 +1712,7 @@ let live_sites d =
                  reaches (_loom_ord4_96869_0) (_loom_ord4_96869_1))
               end)
       | Let (initializer_, body) -> reaches d initializer_ || reaches d body
-      | Primitive (_, (left,right)) | Subtract (left,right) -> List.exists (reaches d) [left;right]
+      | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.exists (reaches d) [left;right]
       | For (bound, seed, body) -> List.exists (reaches d) [bound;seed;body]
       | Tuple members -> List.exists (reaches d) members
       | Case (_, _, _, payload) -> reaches d payload
@@ -2034,7 +2049,7 @@ let frozen_missing_contribution s =
 
 (* P1. The established grounds, each from the document alone, with no
    priority among them. *)
-let grounds ~written s plans observer =
+let grounds ~has_add ~written s plans observer =
   let context name = match ((match (let _loom_ord4_113749_0 = (name) in
                                     let _loom_ord4_113749_1 = (s.context) in
                                     lookup_key "ground-context" (_loom_ord4_113749_0) (_loom_ord4_113749_1)) with Some found -> found | None -> raise Not_found)) with Json.Str x -> x | _ -> "" in
@@ -2361,7 +2376,8 @@ let grounds ~written s plans observer =
     (match s.builtin_pool with
      | None when Option.is_some s.reading ->
          let export = str (context "export") in
-         if ((* guard Text b13-profile *)s.profile (* compare *)<>(* with *) "b13-pair"(* end guard *)) then
+         if ((* guard Text b13-profile *)s.profile (* compare *)<>(* with *) "b13-pair"(* end guard *)) &&
+            (match s.profile with "a1-add-pair" -> false | _ -> true) then
            [{flat=None; located=Some (located "configuration" "unresolvable-profile"
              ["kind",str "profile";"profile",str s.profile;"export",export] [])}]
          else (match s.reading with
@@ -2370,6 +2386,18 @@ let grounds ~written s plans observer =
                ["export",export;"kind",str "export"]
                ["missing_rows",Json.Arr [str "turn"];"profile",str s.profile;
                 "validation_scope",str "all-written-operations"])}]
+           (* The unary grammar walk has checked every site. Only Add can
+              lack a metered row. Keep legacy probe observations unchanged. *)
+           | Some Metered when has_add ->
+               let faults = profile_faults s in
+               List.map (fun flat ->
+                 match flat with
+                 | Json.Dict fields ->
+                     let locus = ["kind",str "profile";"profile",str s.profile;"export",export] in
+                     let operations = List.assoc "operations" fields in
+                     let detail = located "profile" "missing-operation-row" locus ["operations",operations] in
+                     { flat = Some flat; located = Some detail }
+                 | _ -> assert false) faults
            | Some (Metered | Reading_a) | None -> [])
      | None -> List.map flat_only (profile_faults s)
      | Some _ when ((* guard Text b8-profile *)s.profile (* compare *)=(* with *) "b8-pair"(* end guard *)) ->
@@ -2572,7 +2600,7 @@ let operand_forms s =
         let bound = expression call context d env initializer_ in
         expression call context d ((Let_of (d.name, occurrence), bound) :: env) body
       | Primitive (_, (left,right)) -> ignore (in_order call context d env [left;right]); Unknown
-      | Subtract (left, right) -> ignore (in_order call context d env [left;right]); Natural
+      | Sum (left, right) | Subtract (left, right) -> ignore (in_order call context d env [left;right]); Natural
       | For (bound, seed, body) ->
         ignore (in_order call context d env [bound;seed]);
         ignore (expression call context d
@@ -3016,11 +3044,11 @@ end
 module Difference = struct
   type price = { m : int; p : Nat.t; t : Nat.t; work : Nat.t }
 
-  let price a b =
+  let price a b reservation =
     let m = max a b in
     let p = Nat.bits (Nat.of_int (2 * (a + b + 2))) in
     let t = B8.scale 4 p in
-    { m; p; t; work = Nat.add (Nat.of_int (a + b + a + 2 * (m + 1))) t }
+    { m; p; t; work = Nat.add (Nat.of_int (a + b + reservation + 2 * (m + 1))) t }
 
   (* The widths the result can have, from the two operand widths alone. *)
   type widths = Range of int * int | Either of int * int
@@ -3054,6 +3082,28 @@ module Difference = struct
     if ((* guard Int b13-final-borrow *)!borrow (* compare *)=(* with *) 1(* end guard *)) then 1, true
     else if ((* guard Int b13-no-digit *)!highest (* compare *)<(* with *) 0(* end guard *)) then 1, true
     else !highest + 1, false
+
+  (* Add scans the significant bits twice, first with a discard sink.
+     The carry is a result digit and never an operand read. *)
+  let sum_scan a b read keep =
+    let m = max a b in
+    let carry = ref 0 in
+    for index = 0 to m - 1 do
+      let left = if ((* guard Int a1-add-left *)index (* compare *)<(* with *) a(* end guard *)) then read 1 index else 0 in
+      let right = if ((* guard Int a1-add-right *)index (* compare *)<(* with *) b(* end guard *)) then read 2 index else 0 in
+      let cell = left + right + !carry in
+      carry := cell lsr 1;
+      keep index (cell land 1)
+    done;
+    if ((* guard Int a1-add-carry *)!carry (* compare *)=(* with *) 1(* end guard *)) then keep m 1;
+    (* No truncation override is needed, even for zero. *)
+    m + !carry, false
+
+  let sum_possible a b =
+    let m = max a b in
+    if ((* guard Int a1-add-equal *)a (* compare *)=(* with *) b(* end guard *)) &&
+       ((* guard Int a1-add-wide *)a (* compare *)>=(* with *) 2(* end guard *))
+    then Either (m + 1, m + 1) else Either (m, m + 1)
 end
 
 (* The catalogue's naturals by content, and each natural's digits. Equal
@@ -3151,7 +3201,7 @@ module Completion = struct
                 (turn (Nat.add index Nat.one))
             end in
           turn Nat.zero first))
-      | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
+      | Sum _ | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
     and enter d value k =
       match d.shape, d.parameters with
       | Plain root, [parameter] -> eval d [Parameter_of (d.name, parameter), value] root k
@@ -4049,18 +4099,25 @@ let run s guard_calls call_plans observer out =
      | None -> record "Commit" primitive Nat.zero (Some Nat.zero) (Some q) ["commit",where]);
     {reference=result;witness=Paid paid})
   in
-  (* Truncated subtraction on the run's own account. The quote reads the two
+  (* Metered arithmetic on the run's own account. The quote reads the two
      headers only. At a work refusal nothing is held and no digit is read. On
      work credit the work alone is held while one pass measures the result;
      the construction check is made on that width, and the hold is either
      released or extended to the full pair, under which the digits are written. *)
-  let run_difference env occurrence left right source =
+  let run_arithmetic adding operation env occurrence left right source =
+    let price_name, expression, result_kind, route, possible, scan =
+      if adding then
+        "natural_add_price", "max(0,bits(left+right)-C)", "constructed-sum",
+        "natural-add", Difference.sum_possible, Difference.sum_scan
+      else
+        "natural_sub_price", "max(0,bits(max(left-right,0))-C)", "constructed-difference",
+        "natural-sub", Difference.possible, Difference.scan in
     let naturals = Option.get naturals in
     let definition = env.d.name in
     let site = site_id definition occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
     Hashtbl.replace visits site visit;
-    before_quote ~definition ~occurrence ~kind:"sub" ~visit ~activation:(Some env.activation) ~source
+    before_quote ~definition ~occurrence ~kind:operation ~visit ~activation:(Some env.activation) ~source
       ~pending_arguments:env.pending_arguments;
     (* probe only *)Core.on_probe (fun phase position identity access address ->
       step "b13-backing" (let _loom_ord5_237520_0 = ("visit",i visit) in
@@ -4082,9 +4139,12 @@ let run s guard_calls call_plans observer out =
                     (_loom_ord5_238178_1);(_loom_ord5_238178_2);(_loom_ord5_238178_3)]) in
     let left_width, left_header = header 1 left in
     let right_width, right_header = header 2 right in
-    let price = Difference.price left_width right_width in
+    let reservation = if adding then max left_width right_width + 1 else left_width in
+    let price = Difference.price left_width right_width reservation in
     let work = price.Difference.work in
-    let view = Core.view a site [Hashtbl.find naturals.digits_of left; Hashtbl.find naturals.digits_of right] in
+    let left_digits = Hashtbl.find naturals.digits_of left in
+    let right_digits = Hashtbl.find naturals.digits_of right in
+    let view = Core.view a site [left_digits; right_digits] in
     let (available_work, available_construction) as before = Core.available a and prefix = !commits in
     let nullable = function None -> Json.Null | Some n -> Json.Num n in
     let singleton low high =
@@ -4094,7 +4154,7 @@ let run s guard_calls call_plans observer out =
     let construction_short c = Nat.sub_trunc c available_construction in
     let work_short = Nat.sub_trunc work available_work in
     fragment "Quote"
-      ["natural_sub_price",obj (let _loom_ord5_239323_0 = ("R",i left_width) in
+      [price_name,obj (let _loom_ord5_239323_0 = ("R",i reservation) in
                                 let _loom_ord5_239323_1 = ("left_width",i left_width) in
                                 let _loom_ord5_239323_2 = ("m",i price.Difference.m) in
                                 let _loom_ord5_239323_3 = ("right_width",i right_width) in
@@ -4114,7 +4174,7 @@ let run s guard_calls call_plans observer out =
         (_loom_ord5_239850_1);(_loom_ord5_239850_2);
         "debit_attempted",Json.Bool (Option.is_some paid);
         "deficits",Json.Arr [Json.Num (fst deficits);nullable (snd deficits)];
-        "definition",str definition;"event",str "sub";
+        "definition",str definition;"event",str operation;
         "event_debit",pair (Option.value paid ~default:zero);"fragments",Json.Arr (List.rev !fragments);
         "held_account",Json.Arr [];"holds_consumed",Json.Arr consumed;"holds_reached",Json.Arr reached;
         "holds_released",Json.Arr released;"initial",pair grant;"kind",str "private-event";
@@ -4135,7 +4195,7 @@ let run s guard_calls call_plans observer out =
       raise (Stopped (axis,stop,visit)) in
     if ((* guard Natural b13-work-short *)work (* compare *)>(* with *) available_work(* end guard *)) then begin
       let interval low high = obj ["kind",str "interval";"lower",Json.Num low;"upper",Json.Num high] in
-      let widths, low, high, image = match Difference.possible left_width right_width with
+      let widths, low, high, image = match possible left_width right_width with
         | Difference.Range (low, high) ->
           (let _loom_ord5_242280_0 = (Nat.of_int low) in
            let _loom_ord5_242280_1 = (Nat.of_int high) in
@@ -4167,8 +4227,8 @@ let run s guard_calls call_plans observer out =
                                  [(_loom_ord5_243913_0);(_loom_ord5_243913_1)])) in
                                   let _loom_ord5_243722_1 = ("visit",i visit) in
                                   ["C",Json.Num available_construction;"definition",str definition;
-            "expression",str "max(0,bits(max(left-right,0))-C)";"occurrence",str occurrence;
-            (_loom_ord5_243722_0);"price_row",str "sub";
+            "expression",str expression;"occurrence",str occurrence;
+            (_loom_ord5_243722_0);"price_row",str operation;
             "profile",str s.profile;"site",str site;(_loom_ord5_243722_1)])]];
       Core.stop view;
       refuse "WorkCheck" "work" ~requested:exact_width ~deficits:(work_short,exact_deficit) ~reached:[] ~released:[])
@@ -4188,7 +4248,7 @@ let run s guard_calls call_plans observer out =
                     [(_loom_ord5_244704_0);(_loom_ord5_244704_1);(_loom_ord5_244704_2);(_loom_ord5_244704_3)]) :: !reads;
       bit in
     (* probe only *)Core.phase "SizePass";(* end probe only *)
-    let width, _ = Difference.scan left_width right_width digit (fun _ _ -> ()) in
+    let width, _ = scan left_width right_width digit (fun _ _ -> ()) in
     let construction = Nat.of_int width in
     fragment "SizePass" ["construction",Json.Num construction;"digit_reads",Json.Arr (List.rev !reads)];
     if ((* guard Natural b13-construction-short *)construction (* compare *)>(* with *) available_construction(* end guard *)) then begin
@@ -4205,7 +4265,7 @@ let run s guard_calls call_plans observer out =
     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
     (* probe only *)Core.phase "Stage";(* end probe only *)
     let cells = Array.make width false in
-    let emitted, is_zero = Difference.scan left_width right_width digit (fun index digit ->
+    let emitted, is_zero = scan left_width right_width digit (fun index digit ->
       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in
     if ((* guard Int b13-emission-width *)emitted (* compare *)<>(* with *) width(* end guard *)) then
       failwith "Program: a subtraction's emission differs from its size pass";
@@ -4255,8 +4315,8 @@ let run s guard_calls call_plans observer out =
     record "Commit" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero) ~reached:[work_only;pair q]
       ~released:[] ~paid:(Some q)
       ~primitive:(obj ["position_check",str "unreached";
-        "result_source",obj ["kind",str "constructed-difference";"reference",reference_json reference];
-        "route",str "natural-sub"])
+        "result_source",obj ["kind",str result_kind;"reference",reference_json reference];
+        "route",str route])
       ~terminal:["commit",where];
     { reference; witness = Paid paid }
   in
@@ -4368,13 +4428,15 @@ let run s guard_calls call_plans observer out =
           let right_origin = completed_operand env.d.name 2 (second,right) in
           let source = obj ["operands",Json.Arr [left_origin;right_origin]] in
           k (run_primitive env occurrence op left.reference right.reference source)))
-    | Subtract (first, second) ->
+    | (Sum (first, second) | Subtract (first, second)) as arithmetic ->
+      let adding = match arithmetic with Sum _ -> true | _ -> false in
+      let operation = kind_of arithmetic in
       let obtain position child completed consume =
         let frame = obj (let _loom_ord5_255812_0 = ("activation",i env.activation) in
                          let _loom_ord5_255812_1 = ("site",str (site_id env.d.name occurrence)) in
                          let _loom_ord5_255812_2 = ("position",i position) in
                          [(_loom_ord5_255812_0);"definition",str env.d.name;"occurrence",str occurrence;
-          (_loom_ord5_255812_1);"event",str "sub";
+          (_loom_ord5_255812_1);"event",str operation;
           (_loom_ord5_255812_2);"child",str child;"completed",Json.Arr completed]) in
         let previous = !primitive_frames in
         primitive_frames := frame :: previous;
@@ -4384,7 +4446,7 @@ let run s guard_calls call_plans observer out =
         obtain 2 second [left_origin] (fun right ->
           let right_origin = completed_operand env.d.name 2 (second,right) in
           let source = obj ["operands",Json.Arr [left_origin;right_origin]] in
-          k (run_difference env occurrence left.reference right.reference source)))
+          k (run_arithmetic adding operation env occurrence left.reference right.reference source)))
     | For (bound, seed, body) ->
       (* Entry and the bound decision have no event and no price. The bound is
          obtained first, then the seed, each once. *)
@@ -5208,7 +5270,8 @@ let main ~key ~observer document out =
         fail "/fixture_key" "the family or edition of the fixture key is missing or inconsistent") written.fixture_key;
     let suffix = match written.reading with None -> "" | Some reading -> "/" ^ reading_name reading in
     if (((* guard Text purchase-key *)key (* compare *)<>(* with *) Option.value written.fixture_key ~default:expected_key ^ suffix(* end guard *))) then fail "argv[1]" "the key differs from the document's batch and start";
-    let s = structure written in
+    let has_add = ref false in
+    let s = structure ~has_add written in
     check_call_scope s;
     (* P1, then P2 and P3: neither reads the other's answer. A diagnostic of
        P3 is no ground: it says this text could not settle the offer. P4
@@ -5219,7 +5282,7 @@ let main ~key ~observer document out =
       Hashtbl.replace call_plans key plan;
       (* B15 probe *) if Probe_switch.enabled then step "b15-plan-installed"
         ["definition", str definition; "occurrence", str occurrence] (* end probe *)) guard_calls;
-    let established = grounds ~written s call_plans observer in
+    let established = grounds ~has_add:!has_add ~written s call_plans observer in
     let forms = operand_forms s in(* probe only *)
     pre_read "admission-decision-input" (let _loom_ord5_298299_0 = ("grounds", i (List.length established)) in
                                          let _loom_ord5_298299_1 = ("first_form_diagnostic", optional str forms.first) in

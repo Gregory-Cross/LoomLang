@@ -129,21 +129,26 @@ The `builtin_pool` list identifies the supplied pool roots from which admission 
 
 The selection is a definition, occurrence and visit. The ordinary purchase and the linked-exact purchase start separately. The schedule is either `"no-external-interruption"` or an object with `selection`, `after` and `cause`. The `after` value `"hold"` selects the full paired reservation before staging. The value `"commit"` selects the published event before its continuation. The cause is the supplied physical cause. The fixture file contains the 51 complete starts in sheet order. [B8 cases](../../docs/spec/evaluator/CASES-DIVMOD-COMPARE.md)
 
-## B13 fueled runs
+## B13 and E1 fueled runs
 
-A start with the member `reading` uses the `program` transport and the `b13-pair` profile. Its rules are in [Fueled runs](../../docs/spec/evaluator/FUELED-RUN.md), its cases in [B13 cases](../../docs/spec/evaluator/CASES-CERTIFICATE-RUN.md). Every definition is unary and has a root. The forms are `local`, `literal`, `call`, `let` and the two below; any other form is a tool error. It has none of the modes `admission_mode`, `rule_mode`, the guarded forms or `builtin_pool`.
+A start with the member `reading` uses the `program` transport and either `b13-pair` or `a1-add-pair`. The latter requires `reading` equal to `metered` and excludes counted loops. The B13 rules are in [Fueled runs](../../docs/spec/evaluator/FUELED-RUN.md), its cases in [B13 cases](../../docs/spec/evaluator/CASES-CERTIFICATE-RUN.md). Every definition is unary and has a root. The forms are `local`, `literal`, `call`, `let` and the three forms below. Any other form is a tool error. It has none of the modes `admission_mode`, `rule_mode`, the guarded forms or `builtin_pool`.
 
 | Node | Meaning |
 |---|---|
 | `["prim", "sub", [left, right]]` | Evaluate the left site, then the right site, then subtract, stopping at zero. |
+| `["prim", "add", [left, right]]` | Add syntax requires the `metered` reading, including for diagnosis on `b13-pair`. Evaluate left, then right, then add on `a1-add-pair`. On `b13-pair` each written Add lacks a price row, even in an unused definition. |
 | `["for", bound, seed, body]` | Evaluate the bound site, then the seed site, each once. The body site would run once for each index below the bound, with the binders `<site>.x` (the index) and `<site>.y` (the value so far). |
 
 | Member | Value |
 |---|---|
-| `reading` | `metered` for a program that writes no counted loop. `A` or `B` for a program that writes one: the profile gives a turn, one pass through a loop's body, no price, and the two readings of that gap are two starts. The evaluator refuses a reading that its program does not call for, so neither stands in for the other. |
+| `reading` | `metered` for a program that writes no counted loop. On `b13-pair`, use `A` or `B` for a program that writes one. The profile gives a turn, one pass through a loop's body, no price, and the two readings of that gap are two starts. The evaluator refuses a reading that its program does not call for, so neither stands in for the other. |
 | `fixture_key` | Required: the qualified key. The first argument is this key, `/` and the reading. |
 | `statement` | `null`, or `{"text": …, "accept": n, "reject": m}` with two distinct naturals: the statement whose answer the returned natural codes. |
-| `context.schedule` | `"no-external-interruption"`, or `{"selection": [definition, occurrence, visit], "after": "before-quote", "cause": …}`: the visit is reached and the run is interrupted before its quote. The selection must be a priced site of the program. |
+| `context.schedule` | `"no-external-interruption"`, or `{"selection": [definition, occurrence, visit], "after": "before-quote", "cause": …}`: the visit is reached and the run is interrupted before its quote. Select a positive visit to a priced site (top entry, local, literal, call, Sub, or Add on `a1-add-pair` only). The visit need never occur. Neither metered profile accepts a stop after hold or commit. |
+
+The [E1 edition](../../compiler/m2/editions/E1/EDITION.md) adds one executable row to the loop-free metered operations. For an otherwise valid metered start with no other ground, a single missing Add row on `b13-pair` yields a located `missing-operation-row` profile report before entry, without a projection or reader answer. Two such occurrences give two faults and a tool error. Observer selection does not buy a price row. For metered mixed examples the replay harness checks the descriptor digest in the qualified key before invocation.
+
+*Addition* uses bit widths a and b (zero has width one), m = max(a,b) and p = bits(2(a+b+2)). It quotes a+b+3(m+1)+4p work. If work falls short, it reads no digit. The possible widths are {m,m+1} for unequal widths or m = 1, and {m+1} otherwise. Map each possible width c to max(0,c−C) for available construction C. Report each exact quantity only when its own set has one member. With work held, scan m positions from low to high, left before right where present, even at C = 0. Construction costs m plus the outgoing carry. A shortfall releases the work hold. With both amounts held, form the sum in a second pass and use the same natural table and numbering as subtraction.
 
 *Subtraction* quotes its work from the two operand widths alone. With enough work it holds that work, reads the digits once to find the width of the result, and only then decides the construction. A work refusal reads no digit and records what the two widths allow the construction to be.
 
