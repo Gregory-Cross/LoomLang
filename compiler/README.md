@@ -51,3 +51,25 @@ non-zero outcomes are expected verification controls, not a green test suite.
 Limit (M4): after an unconfirmed slot release, compiler/driver_build.py reports the body's exit status, not an infrastructure failure. A fix exists outside the repository, not yet reviewed (Codex F, card 0459, Part B). It lands with the next change to milestone B's pins.
 
 Limit (M5): on Windows the six milestone B probes can announce PROCESSED after their answer file write failed (reproduced under a byte-range lock; card 0459, evidence/pass1/probes.json). The runners then compare the answer file with the selected names and fail the run, with the wrong cause. The fix is in the same Part B.
+
+## M2 C source scan
+
+A translation unit is one C file with its active includes and macros expanded.
+With the shared build slot held through `slot.py`, give
+`compiler/m2/development/c_forms.py` the trusted C and header files from one
+`a1_bundle.py` output directory at a time. Repeat for the other mode. The
+caller releases the slot even on failure. The scanner uses the pinned GCC
+preprocessor and pycparser 3.12. Assembly inspection remains decisive.
+A preprocessing failure or unavailable parser gives `unparsed` and exit 1.
+
+On the build host, pip installed the pure Python `py3-none-any` distribution
+in `C:\Users\grego\AppData\Roaming\Python\Python314\site-packages\pycparser`. The original
+wheel source is unrecorded. To check the installation, use the same Python
+interpreter and set `dist = importlib.metadata.distribution("pycparser")`. Require
+version `3.12` and compare the imported package path with
+`dist.locate_file("pycparser")`.
+For every Python source in `dist.files`, compute SHA-256 over the bytes
+at `entry.locate()` and encode the digest as URL-safe Base64 without trailing
+`=`. Require `entry.hash.mode == "sha256"` and equality with
+`entry.hash.value` from `RECORD`. This checks consistency with local
+metadata. It cannot establish the wheel's origin.
