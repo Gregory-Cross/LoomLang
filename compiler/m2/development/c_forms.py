@@ -49,7 +49,8 @@ OPAQUE = ("bool uintmax_t size_t ptrdiff_t FILE uintptr_t intptr_t DWORD HANDLE 
 MARK = re.compile(r'^#\s+(\d+)\s+"([^"]+)"((?:\s+\d+)*)\s*$')
 TOKEN = re.compile(
     r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|'
-    r'\b__attribute__\s*\(\s*\(\s*(?:noinline|aligned\(\d+\))\s*\)\s*\)'
+    r'\b__attribute__\s*\(\s*\(\s*(?:noinline|unused|aligned\(\d+\))'
+    r'(?:\s*,\s*(?:noinline|unused|aligned\(\d+\)))*\s*\)\s*\)'
     r'|[A-Za-z_]\w*|\S')
 
 
