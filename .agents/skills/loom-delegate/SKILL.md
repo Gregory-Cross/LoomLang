@@ -31,7 +31,7 @@ AGENTS.md lets a session assigned a card delegate one level, unless the card for
 - **Keep:** the final verdict, findings you will sign, owner or authority questions, and an independent review the card gives you. A child may gather evidence or draft a part for these, but the judgment and the check stay yours. Also keep anything you could finish faster than you could brief it.
 - **Model:** set both model and effort on every spawn, with an exact model ID from the table below: `gpt-6.3-astra`, `gpt-6.2-sol` or `gpt-6.1-terra`. The spawn list also offers previous generations (`gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` and older); never use them, and never ask for a bare "Sol" or "Astra" (owner, 2026-11-24: helpers asked for as "Sol" ran on `gpt-6.1-sol`).
   - Mechanical work: `gpt-6.1-terra` at `low` when it is purely rote and at `medium` when anything in it could go wrong; intricate rules go to `gpt-6.2-sol` at `high`. Don't use `gpt-6-luna` (owner, 2026-11-10: not until a new version).
-  - A part that needs your judgment, or reading that needs sense: `gpt-6.2-sol` at `high` (owner, 2026-12-17, replacing `gpt-6.3-astra` at `low`); `gpt-6.3-astra` at `medium` only when it is intricate and never above your own effort. Work that needs more goes back to Claude A.
+  - Reading that needs sense, tracing, or a part that needs your judgment: `gpt-6.2-sol` at `high` (owner, 2026-12-17, replacing `gpt-6.3-astra` at `low`); plain lookups at `medium`. Drafting or editing code: `gpt-6.3-astra` at `medium` (owner, 2026-12-18), never above your own effort. Work that needs more goes back to Claude A.
   - Easy, bounded work: `gpt-6.2-sol` at `low` or `medium`.
   - If a pair is refused, do the work yourself and say so; never substitute silently.
 - **Run independent children at once,** and work on your own part while they run.
@@ -73,8 +73,8 @@ Owner model preferences (moved from AGENTS.md, 2026-11-09). GPT-6 models only:
 | Model | Use | Efforts |
 |---|---|---|
 | `gpt-6-luna` | Not used until a new version (owner, 2026-11-10) | none |
-| `gpt-6.2-sol` | Default for subagents (owner, 2026-12-17): reading that needs sense, tracing, drafting a part, judgment parts at `high`; easy, bounded work at `low` or `medium` | `low` to `high` |
-| `gpt-6.3-astra` | Intricate parts only, at `medium`; never above your own effort | `medium` |
+| `gpt-6.2-sol` | Default for reading subagents (owner, 2026-12-17): reading that needs sense, tracing, judgment parts at `high`; plain lookups and easy, bounded work at `low` or `medium` | `low` to `high` |
+| `gpt-6.3-astra` | Drafting or editing code, and intricate parts, at `medium` (owner, 2026-12-18); never above your own effort | `medium` |
 | `gpt-6.1-terra` | Purely mechanical work (inventories, hashes, extraction by exact rules) | `low`, `medium` |
 
 No other model: a model the spawn list offers but this table does not name is not used.
