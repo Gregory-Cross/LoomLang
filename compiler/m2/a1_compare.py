@@ -345,6 +345,32 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
         result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "resource shape")
     return finish(row,mode,image,v,out,code,triples,k,ending,result,valid_live)
 
+def terminated(r):
+    """Bind a launched child's exit and streams. The launcher writes these on every path it can judge."""
+    state=r["capture"]
+    code=state["exit"]
+    # A bool or a float can equal an exit code, so every recorded copy must itself be an integer.
+    exits=(code,r["terminal_exit"],r.get("exit",code))
+    require(all(type(n) is int and n==code for n in exits) and "process" in r and
+            r.get("exit_sha256")==digest(str(code).encode()),"child termination")
+    out,err,live=(bytes.fromhex(r[f]["hex"]) for f in ("stdout","stderr","live"))
+    require((state["overflow"] or bound(live,r["live"])) and all(bound(v,r[f]) for f,v in zip(("stdout","stderr"),(out,err)))
+            and all(r[f]["final"] and not r[f]["capped"] and not r[f]["error"]
+                    for f in ("stdout","stderr")),"capture bytes")
+    return code,out,err,live
+
+def stopped_launch(r):
+    """The launcher's primary failure, or None when it attested the launch."""
+    if r["status"]=="ATTESTED":
+        return None
+    require(r["status"] in ("INCOMPLETE","CAPPED","MISMATCH") and r.get("failures"),"launcher failure")
+    return {key:r[key] for key in ("status","check","phase","input_released")}
+
+def withheld(result,stopped):
+    """Keep the child's cleanup verdict. An unattested launch earns no other credit."""
+    return dict(result,conclusion="incomplete",comparison="incomplete",row_pass=False,first=None,
+                reason="launcher: "+stopped["check"],launch=stopped,child_reason=result.get("reason"))
+
 def compare(row,selection,receipt,source,manifest,reference):
     """selection is external to the image and receipt. Inputs are bytes except the first three."""
     r=receipt
@@ -367,7 +393,11 @@ def compare(row,selection,receipt,source,manifest,reference):
             "verified image")
     if _unchecked(r["capture"]):
         return unavailable(_unchecked(r["capture"]),{})
-    checks=diagnostic(bytes.fromhex(r["stderr"]["hex"]),r["exit"],bytes.fromhex(r["stdout"]["hex"]),row) if r["exit"] in (3,4) else {}
+    code,out,err,live=terminated(r)
+    stopped=stopped_launch(r)
+    def verdict(result):
+        return result if stopped is None else withheld(result,stopped)
+    checks=diagnostic(err,code,out,row) if code in (3,4) else {}
     try:
         spec=selection["a1"]
         require(spec["plant"]==k and spec["variant"]==row["variant"] and
@@ -383,7 +413,8 @@ def compare(row,selection,receipt,source,manifest,reference):
             bound(source,row["source"]) and (bound(reference,row["stream"])),"source or expected")
     for field in ("plan_sha256","comparison_sha256","build","image"):
         require(r[field]==selection[field],field)
-    require(selection["wrapper_exit"]==0 and r["status"]=="ATTESTED" and r["input_released"] and
+    # Only an attested launch has the fields of this check.
+    require(stopped or selection["wrapper_exit"]==0 and r["input_released"] and "exit" in r and
             r["process"]==r["completed_process"]==r["loaded"]["process"],"same child")
     subject,wire,fields=prepare(source,obs,selection["mixed"])
     require(bound(subject,row["subject"]) and bound(wire,row["emitted_offer"]) and
@@ -394,21 +425,14 @@ def compare(row,selection,receipt,source,manifest,reference):
             g["variant"]==row["variant"] and g["observer"]==obs and (bound(reference,g["expected"])),"edition or variant")
     fields.update(mode=mode,variant=row["variant"],expected=digest(reference),image=r["image"]["sha256"])
     require(all(r["offer"][a]==b for a,b in fields.items()) and fields["image"]==g["image_sha256"],"run binding")
-    sent=r["actual_child_stdin"]
-    require(sent["final"] and sent["EOF"] and all(bound(wire,t) for t in
-            (sent,r["offered_wire"],r["offer"]["child_stdin"])),"offer")
+    sent=r.get("actual_child_stdin")
+    require(all(bound(wire,t) for t in (r["offered_wire"],r["offer"]["child_stdin"])) and
+            (stopped or sent["final"] and sent["EOF"] and bound(wire,sent)),"offer")
     state=r["capture"]
-    out,err,live=(bytes.fromhex(r[f]["hex"]) for f in ("stdout","stderr","live"))
-    require((state["overflow"] or bound(live,r["live"])) and all(bound(v,r[f]) for f,v in zip(("stdout","stderr"),(out,err)))
-            and all(r[f]["final"] and not r[f]["capped"] and not r[f]["error"]
-                    for f in ("stdout","stderr")),"capture bytes")
     faults={"A9":"missing projection owner","A10":"empty t1","A12":"empty t1","A15":"empty t1",
             "OB1":"block comparison","OB1p":"block comparison","OB2":"block comparison",
             "ED1":"full destination t1","IR1":"ticket index","PF1":"ticket table"}
     require(m["actions"]==selection["actions"],"bound U7 action list")
-    code=r["exit"]
-    require(type(code) is int and state["exit"]==r["terminal_exit"]==code and
-            r["exit_sha256"]==digest(str(code).encode()),"child termination")
     before=before_decode(out,err,code)
     valid_live=(bound(live,r["live"]) and not r["live"]["error"] and not r["live"].get("capped") and
                 state["eof_before_deadline"] and state["eof"] and not state["overflow"] and
@@ -422,11 +446,15 @@ def compare(row,selection,receipt,source,manifest,reference):
     except INVALID:
         v={}
         valid_live=False
+    if stopped:
+        # No child can decode an offer it was not fully sent. Every identity taken must be the spawned one.
+        valid_live=bool(valid_live and (before or sent and bound(wire,sent)) and
+                        r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
     if before:
-        return decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live)
+        return verdict(decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live))
     if code in (3,4):
-        return resource_stop(row,v,out,err,code,m["actions"],reference,mode=mode,image=fields["image"],
-                             triples=triples,healthy=healthy,valid_live=valid_live)
+        return verdict(resource_stop(row,v,out,err,code,m["actions"],reference,mode=mode,image=fields["image"],
+                                     triples=triples,healthy=healthy,valid_live=valid_live))
     matched,_=prefix(out,reference)
     result=dict(conclusion="established mismatch",comparison="established mismatch",actions=m["actions"],first=None)
     ending=False
@@ -452,7 +480,7 @@ def compare(row,selection,receipt,source,manifest,reference):
         require(v["stdout_transport"]=="ok","unexpected transport stop")
     except INVALID as exc:
         result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "malformed capture")
-    return finish(row,mode,fields["image"],v,out,code,triples,matched,ending,result,valid_live)
+    return verdict(finish(row,mode,fields["image"],v,out,code,triples,matched,ending,result,valid_live))
 
 def selection_check(expected,results):
     keys=[(r["variant"],r["observer"],r["mode"]) for r in results]
