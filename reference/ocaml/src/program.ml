@@ -1828,13 +1828,18 @@ type decision =
    candidate (CHOICE.md: "Independently established grounds may still be
    reported"); the start does not enter either way. Several grounds: the
    pages fix no order among them, whatever P3 found. *)
-let decide grounds forms =
+let decide (grounds, repeated) forms =
+  (* A positive reuse implies a first occurrence and hence several. *)
+  match repeated with
+  | 0 -> begin
   match grounds, forms with
   | [], { first = None; _ } -> Enter
   | [], { first = Some diagnostic; _ } -> Unsettled diagnostic
   | [_], { uncovered = Some diagnostic; _ } -> Withheld diagnostic
   | [ground], _ -> Refused ground
   | several, _ -> Several (List.length several)
+  end
+  | n -> Several (List.length grounds + n)
 
 let site_json definition occurrence =
   obj ["definition", str definition; "occurrence", str occurrence; "site", str (site_id definition occurrence)]
@@ -2098,15 +2103,46 @@ let grounds ~has_add ~written s plans observer =
         @ (_loom_ord4_115732_1)))
         s.declarations)
   in
-  (* CHOICE: every case at any depth of a root - the admitted input and each
-     literal - has a descriptor of this program (the trial's program-only
+  (* CHOICE: every case at any depth of an offered, literal or reserved
+     root has a descriptor of this program (the trial's program-only
      admission) and an alternative below its own count. A descriptor whose
      name has no single declaration establishes no domain ground. *)
+  let repeated = ref 0 in
   let roots =
     if not s.admission_mode then []
     else begin
       let steps = ref 0 in
-      let rec check root path r =
+      (* Earlier routes retain their per-path walk. For reserved roots the
+         catalogue is acyclic. Memoize the increase in the ground count
+         across each fresh inspection, including every child slot. Only
+         first visits need report data: any positive reuse implies several. *)
+      let memo = Hashtbl.create 16 in
+      let total = ref 0 in
+      let add r n =
+        let next = !total + n in
+        if ((* guard Int reserved-ground-bound *)next (* compare *)>(* with *) walk_bound(* end guard *)) then
+          fail (Input.path "/pool" r)
+            "the walk of the admitted roots reached its bound of %d entries" walk_bound;
+        total := next
+      in
+      let rec check builtin root path r =
+        match builtin with
+        | None -> inspect builtin root path r
+        | Some _ ->
+          let cached = Hashtbl.find_opt memo r in
+          (* probe only *)pre_read "builtin-root-visit"
+            ["root", root; "reference", str r; "covered", Json.Bool (Option.is_some cached)];(* end probe only *)
+          match cached with
+          | Some n ->
+            add r n;
+            repeated := !repeated + n;
+            []
+          | None ->
+            let before = !total in
+            let reports = inspect builtin root path r in
+            Hashtbl.add memo r (!total - before);
+            reports
+      and inspect builtin root path r =
         incr steps;
         if (let _loom_ord4_116447_0 = (!steps) in
             let _loom_ord4_116447_1 = (walk_bound) in
@@ -2114,14 +2150,26 @@ let grounds ~has_add ~written s plans observer =
                                                              let _loom_ord4_116563_1 = ("limit",i walk_bound) in
                                                              (["counter",str "steps";(_loom_ord4_116563_0);(_loom_ord4_116563_1);"member_read",Json.Bool false])) "program/grounds" "lookup candidate descriptor" _seen; _seen) ((* end probe only *)(Input.path "/pool" r)(* probe only *)))(* end probe only *) "the walk of the admitted roots reached its bound of %d entries" walk_bound;
         let path = path @ [r] in
-        match ((match (let _loom_ord4_116933_0 = (r) in
+        match (let _loom_ord4_116933_0 = (r) in
                        let _loom_ord4_116933_1 = (s.pool) in
-                       lookup_key "root-descriptor" (_loom_ord4_116933_0) (_loom_ord4_116933_1)) with Some found -> found | None -> raise Not_found)) with
-        | Nat_entry _ -> []
-        | Tuple_entry slots -> List.concat_map (check root path) slots
-        | Case_entry (choice, count, alternative, payload, resolution) ->
+                       lookup_key "root-descriptor" (_loom_ord4_116933_0) (_loom_ord4_116933_1)) with
+        | None ->
+          (* No descriptor to check. Preserve starting_b8's missing-label
+             diagnostic if this start reaches installation. *)
+          (match builtin with Some _ -> [] | None -> raise Not_found)
+        | Some (Nat_entry _) -> []
+        | Some (Tuple_entry slots) -> List.concat_map (check builtin root path) slots
+        | Some (Case_entry (choice, count, alternative, payload, resolution)) ->
           let fault detail =
-            flat_only (obj (let _loom_ord4_117258_0 = ("path", Json.Arr (List.map str path)) in
+            match builtin with
+            | Some locus ->
+              add r 1;
+              let route = Json.Arr (List.map str path) in
+              located_only detail locus
+                ["alternative", Json.Num alternative; "catalogue_reference", str r;
+                 "choice", str choice; "count", Json.Num count; "path", route]
+            | None ->
+              flat_only (obj (let _loom_ord4_117258_0 = ("path", Json.Arr (List.map str path)) in
                             let _loom_ord4_117258_1 = ("program", str s.program) in
                             [ "alternative", Json.Num alternative; "catalogue_reference", str r;
                              "category", str "admission"; "choice", str choice; "count", Json.Num count;
@@ -2140,7 +2188,7 @@ let grounds ~has_add ~written s plans observer =
             if Nat.compare alternative count >= 0 then [fault "root-case-number-out-of-range"] else []
           in
 (* probe only *)           pre_read "root-case" ["root", root; "path", strings path; "reference", str r; "choice", str choice; "count", Json.Num count; "resolution", resolution_json resolution; "alternative", Json.Num alternative; "payload", str payload; "domain_fault", Json.Bool (domain <> []); "range_fault", Json.Bool (range <> [])];
-(* end probe only *)          domain @ range @ check root path payload
+(* end probe only *)          domain @ range @ check builtin root path payload
       in
       let inputs =
         List.filter_map (fun handle ->
@@ -2162,7 +2210,19 @@ let grounds ~has_add ~written s plans observer =
             d.sites)
           s.definitions
       in
-      List.concat_map (fun (root, r) -> check root [] r) (inputs @ literals)
+      let prior = List.concat_map (fun (root, r) -> check None root [] r) (inputs @ literals) in
+      match s.builtin_pool with
+      | None -> prior
+      | Some reserved ->
+        (* The per-path budget above belongs to the original walk. A valid
+           input at its limit must still admit its reserved constants.
+           Bound the separate, label-deduplicated walk by the same limit. *)
+        steps := 0;
+        let additional = List.concat_map (fun r ->
+          let locus = ["kind", str "builtin"; "reference", str r] in
+          let root = obj locus in
+          check (Some locus) root [] r) reserved in
+        prior @ additional
     end
   in
   let constructors =
@@ -2367,7 +2427,7 @@ let grounds ~has_add ~written s plans observer =
                                            (located (_loom_ord4_128287_0) cause
           (_loom_ord4_128287_1) []))}
       | _ -> assert false in
-  configuration @ (let _loom_ord4_128450_0 = (List.map selection_report
+  let reports = configuration @ (let _loom_ord4_128450_0 = (List.map selection_report
     (match s.builtin_pool with
      | None -> selection_faults s plans observer
      | Some _ -> selection_faults written plans observer)) in
@@ -2412,7 +2472,8 @@ let grounds ~has_add ~written s plans observer =
            | _ -> assert false) (profile_faults s)
      | Some _ -> [{flat=None; located=Some (located "configuration" "unresolvable-profile"
          ["kind",str "profile";"profile",str s.profile;"export",str (context "export")] [])}]) @ frozen) in
-                   (_loom_ord4_128450_0) @ (_loom_ord4_128450_1))
+                   (_loom_ord4_128450_0) @ (_loom_ord4_128450_1)) in
+  reports, !repeated
 
 (* The bound on the context evaluations of P2 and P3. A context that lies on
    no cycle of calls is evaluated once; one on a cycle is evaluated again on
@@ -5284,7 +5345,7 @@ let main ~key ~observer document out =
         ["definition", str definition; "occurrence", str occurrence] (* end probe *)) guard_calls;
     let established = grounds ~has_add:!has_add ~written s call_plans observer in
     let forms = operand_forms s in(* probe only *)
-    pre_read "admission-decision-input" (let _loom_ord5_298299_0 = ("grounds", i (List.length established)) in
+    pre_read "admission-decision-input" (let _loom_ord5_298299_0 = ("grounds", i (List.length (fst established) + snd established)) in
                                          let _loom_ord5_298299_1 = ("first_form_diagnostic", optional str forms.first) in
                                          let _loom_ord5_298299_2 = ("uncovered_diagnostic", optional str forms.uncovered) in
                                          [(_loom_ord5_298299_0); (_loom_ord5_298299_1); (_loom_ord5_298299_2)]);(* end probe only *)
