@@ -1,6 +1,6 @@
 """Make a separate diagnostic development image. Never use its stderr for agreement."""
 def instrument(units,meta):
-    if meta["mode"]!="development" or meta["plant"] not in (None,"A13","IN1"):
+    if meta["mode"]!="development" or meta["plant"] not in (None,"A13","IN1","A14"):
         raise ValueError("recording selection")
     units=units.copy()
     def put(file,anchor,statement):

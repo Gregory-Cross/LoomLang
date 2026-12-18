@@ -66,7 +66,7 @@ class RecordingGuard(unittest.TestCase):
 
     def test_card5(self):
         raw = (ROOT / "frozen/A1/batch-A/starts/AG01.json").read_bytes()
-        for plant in (None, "A13", "IN1"):
+        for plant in (None, "A13", "IN1", "A14"):
             with self.subTest(case=plant or "AG01"):
                 units, meta = bundle(raw, "development", plant, 160)
                 original = units.copy()
