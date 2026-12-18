@@ -213,7 +213,7 @@ typedef struct {
 
 #define COUNT(a) (sizeof (a) / sizeof (a)[0])
 
-/* The caller's schemas have at most twelve fields. An optional object may
+/* The caller's schemas have at most fifteen fields. An optional object may
    omit members. The fixed transport suffix has its own required ordering. */
 static bool object(wire *w, const field *fields, size_t count, bool required,
                    size_t tail)
@@ -241,6 +241,9 @@ static bool object(wire *w, const field *fields, size_t count, bool required,
         } while (take(w, ','));
         if (!take(w, '}')) return false;
     }
+#ifdef LOOM_A1
+    if (count==15) return seen==0xfff || seen==0x7fff;
+#endif
     return !required || position == count;
 }
 
@@ -324,6 +327,18 @@ static bool catalogue(wire *w, bool pool)
 static bool pool(wire *w) { return catalogue(w, true); }
 static bool admissions(wire *w) { return catalogue(w, false); }
 
+#ifdef LOOM_A1
+static bool accept_code(wire *w) { return (w->offer.accept=natural(w))!=NULL; }
+static bool reject_code(wire *w) { return (w->offer.reject=natural(w))!=NULL; }
+static bool statement_fields(wire *w) {
+    const field fields[]={{"text",&w->offer.statement,NULL},{"accept",NULL,accept_code},{"reject",NULL,reject_code}};
+    return object(w,fields,3,true,0) && strcmp(w->offer.accept,w->offer.reject)!=0;
+}
+static bool statement(wire *w) {
+    if (peek(w)=='n') return take(w,'n') && take(w,'u') && take(w,'l') && take(w,'l');
+    return statement_fields(w);
+}
+#endif
 static bool offer(wire *w)
 {
     const char *format = NULL;
@@ -338,9 +353,19 @@ static bool offer(wire *w)
                             {"selection", NULL, selection},
                             {"format", &format, NULL},
                             {"subject", &w->offer.subject_sha256, NULL},
-                            {"observer", &w->offer.observer, NULL}};
+                            {"observer", &w->offer.observer, NULL}
+#ifdef LOOM_A1
+                            ,{"fixture_key",&w->offer.fixture_key,NULL},
+                            {"reading",&w->offer.reading,NULL},{"statement",NULL,statement}
+#endif
+    };
+#ifdef LOOM_A1
+    if (!object(w,fields,COUNT(fields),true,0) || w->next!=w->end ||
+        strcmp(format,"M2-offer-1") || (w->offer.reading && strcmp(w->offer.reading,"metered"))) return false;
+#else
     if (!object(w, fields, COUNT(fields), true, 3) || w->next != w->end ||
         strcmp(format, "M1-offer-1")) return false;
+#endif
     w->offer.pool = w->pool;
     w->offer.admissions = w->admissions;
     return true;

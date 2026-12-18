@@ -1,0 +1,392 @@
+"""A1 closed unary trees. Produce straight-line C from resolved numbered sites."""
+import hashlib
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
+SELECTOR = "A1_DEVELOPMENT"
+MODES = {"production", "development"}
+PLANTS = {"A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15",
+          "A16_COUNT","A16_ROUND","A17_PAD","A17_SKIP","A18","IX0AX","IX0C","IX0D","IN1","PH1",
+          "NM1X","OB1","OB1p","OB2","ED1","PF1","IR1","CL1","TP1"}
+GROWTH={f"GROW_{name}_{attempt}":(kind,attempt,name)
+        for kind,name in enumerate(("STOP","PAID","ENTRY","PROJECTION","READER","WORK","CONSTRUCTION","LOCAL","LITERAL","REPORT","TRACE"),1)
+        for attempt in (1,2)}
+PLANTS.update(GROWTH)
+# Kind, action, paid prefix at observation, and the payload required at that point.
+HOOKS={
+ "A8":[("omitted","reader",4,"after projection")],
+ "A9":[("added","drop-result",4,"before projection")],
+ "A10":[("added","retry-t1",4,"after both drops")],
+ "A11":[("omitted","keep-result",4,"after projection")],
+ "A12":[("added","empty-t1",1,"before first read")],
+ "A13":[("failed","allocate",3,"before result block")],
+ "IN1":[("failed","reserve",3,"after fill before key")],
+ "A14":[("added","interrupt",4,"after commit before releases")],
+ "A15":[("omitted","keep-t2",4,"before substitute"),("added","substitute-t1",4,"after substitute"),
+        ("added","second-t1",4,"after repeated attempt")],
+ "OB1":[("field","t1-is-t2",4,"before first release")],
+ "OB2":[("field","n4-is-n1",8,"before right release")],
+ "ED1":[("field","dest-full-t1",2,"before preflight")],
+ "IR1":[("field","index-T",4,"before indexing")],
+ "TP1":[("failed","transport",4,"write record four")],
+ "CL1":[("omitted","keep-root",3,"after cleanup skips root")],
+ "PH1":[("omitted","reuse-first",6,"instead of new block")],
+ "A17_SKIP":[("omitted","skip-scan",3,"at zero construction")],
+ "A17_PAD":[("added","extra-right",3,"after each padded read")]*63,
+ "IX0C":[("added","forget-first",6,"last owner of first difference")],
+ "IX0D":[("added","advance-hit",6,"second formation hit"),("added","advance-hit",9,"third formation hit"),
+         ("added","advance-hit",12,"root hit")],
+}
+HOOKS["OB1p"]=HOOKS["OB1"]
+
+def observations(plant,entry,order):
+    rows=[]
+    for i,(kind,target,prefix,point) in enumerate(HOOKS.get(plant,()),1):
+        position=prefix-1 if target in ("allocate","reserve","dest-full-t1","keep-root","reuse-first",
+                                      "skip-scan","extra-right") else prefix-2
+        site="entry" if position<0 else order[position][0]
+        rows.append(dict(kind=kind,site=entry+"."+site,target=target,repetition=i,point=point,
+                         prefix=prefix,outcome=1))
+    return rows
+
+def require(test, stage):
+    if not test:
+        raise ValueError(stage)
+
+def digest(b):
+    return hashlib.sha256(b).hexdigest()
+
+def encode(x):
+    return (json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
+
+def unique(pairs):
+    d=dict(pairs)
+    require(len(d)==len(pairs),"duplicate key")
+    return d
+
+def decode(raw):
+    require(len(raw)<=8000000,"CAPPED frame")
+    return json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
+
+def edition():
+    raw=(ROOT/"editions/E1/descriptor.json").read_bytes()
+    pin=decode((ROOT/"editions/E1/checks.json").read_bytes())["descriptor_sha256"]
+    require(digest(raw)==pin and pin in (ROOT/"editions/E1/EDITION.md").read_text(encoding="utf8"),"E1 pin")
+    return pin
+
+def prepare(raw,observer,mixed=False):
+    d=decode(raw)
+    require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
+    require(observer in ("ordinary","linked-exact"),"observer")
+    require(not {"format","subject","observer"}.intersection(d),"reserved")
+    subject=encode(d.pop("program"))
+    pin=edition()
+    profile=d["context"]["descriptors"]["profile"]
+    if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):
+        require(d.get("fixture_key")==d["batch"]+"/"+d["start"]+"@"+pin,"mixed key")
+    require(d["declarations"] in ([],{}),"declarations")
+    d.update(declarations={},format="M2-offer-1",observer=observer,subject=digest(subject))
+    offer=encode(d)
+    require(len(offer)<=8000000,"CAPPED offer")
+    return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),
+                              observer=observer,descriptor=pin,profile=profile,
+                              key=d.get("fixture_key",d["batch"]+"/"+d["start"])+
+                              ("/"+d["reading"] if "reading" in d else ""))
+
+def identifier(s):
+    require(isinstance(s,str) and re.fullmatch("[A-Za-z_][A-Za-z_0-9-]*",s),"Read identifier")
+    return s
+
+def read(d):
+    g=d["program"]
+    entry=identifier(g["entry"])
+    require(list(g["definitions"])==[entry],"Read definition")
+    fn=g["definitions"][entry]
+    require(len(fn["parameters"])==1,"Read parameter")
+    sites=fn["sites"]
+    require(0<len(sites)<=8000000,"CAPPED site count")
+    for n,x in sites.items():
+        identifier(n)
+        require(isinstance(x,list) and len(x)>=2 and x[0] in ("local","literal","prim"),"Read form")
+    # G1-G4 on the written graph, independently of Name.
+    pending=[fn["root"]]
+    reached=set()
+    while pending:
+        ident=pending.pop()
+        require(isinstance(ident,str) and ident in sites and ident not in reached,"Read child")
+        reached.add(ident)
+        item=sites[ident]
+        if item[0]=="prim":
+            require(len(item)==3 and item[1] in ("add","sub") and isinstance(item[2],list)
+                    and len(item[2])==2,"Read arity")
+            pending.extend(item[2])
+        else:
+            require(len(item)==2 and isinstance(item[1],str),"Read leaf")
+    require(len(reached)==len(sites),"Read disconnected")
+    return entry,entry+"."+identifier(fn["parameters"][0]),fn["root"],sites
+
+def resolve(parsed):
+    entry,binder,root,sites=parsed
+    ids={}; order=[]; seen=set()
+    stack=[(root,False)]
+    while stack:
+        n,back=stack.pop()
+        require(n in sites,"Name child")
+        x=sites[n]
+        if not back:
+            require(n not in seen,"Name repeated or cyclic occurrence")
+            seen.add(n)
+            stack.append((n,True))
+            if x[0]=="prim":
+                require(len(x)==3 and x[1] in ("add","sub") and isinstance(x[2],list) and len(x[2])==2,"Name arity")
+                stack.extend((a,False) for a in reversed(x[2]))
+            else:
+                require(len(x)==2 and (x[1]==binder if x[0]=="local" else identifier(x[1])),"Name leaf")
+            continue
+        ids[n]=len(order)+1
+        order.append((n,x[1] if x[0]=="prim" else x[0],x[1] if x[0]=="literal" else None,
+                      tuple(ids[i] for i in x[2]) if x[0]=="prim" else ()))
+    require(len(order)==len(sites),"Name disconnected")
+    return entry,binder,order
+
+def price(order,profile,rows):
+    # G3-G4 on resolved roles.
+    absent=[]
+    used=set()
+    for i,(_,op,_,args) in enumerate(order,1):
+        require(len(args)==(2 if op in ("add","sub") else 0),"Price arity")
+        for j in args:
+            require(0<j<i and j not in used,"Price child")
+            used.add(j)
+        if op not in rows:
+            absent.append(i)
+    require(len(used)==len(order)-1,"Price tree")
+    return absent
+
+def lower(order):
+    code=[]
+    for i,(_,op,_,args) in enumerate(order,1):
+        code.append(("acquire",i))
+        code.extend(("release",j) for j in reversed(args))
+    return code
+
+def verify_order(order,code):
+    live=set()
+    for idx,(_,op,_,args) in enumerate(order,1):
+        require(len(args)==(2 if op in ("add","sub") else 0) and
+                len(set(args))==len(args) and all(0<j<idx for j in args),"Lower roles")
+    for action,i in code:
+        if action=="release":
+            require(i in live,"Lower misplaced release")
+            live.remove(i)
+        else:
+            require(action=="acquire" and all(j in live for j in order[i-1][3]),"Lower last use")
+            live.add(i)
+    require(live=={len(order)},"Lower result")
+
+def form(order,code,count):
+    require(count==len(order)+1 and 0<count<(1<<63)//64,"Form cells")
+    require(code==lower(order),"Form instructions")
+    stack=[]
+    for i,(_,op,lit,args) in enumerate(order,1):
+        if op in ("add","sub"):
+            require(len(stack)>=2 and tuple(stack[-2:])==args,"Form operands")
+            del stack[-2:]
+        else:
+            require(not args and op in ("local","literal") and bool(lit)==(op=="literal"),"Form leaf")
+        stack.append(i)
+    require(stack==[len(order)],"Form stack")
+
+def print_check(order,emitted):
+    require(len(order)==len(emitted) and all(a[1]==op and op in ("add","sub","local","literal")
+            for a,op in zip(order,emitted)),"Print form")
+
+def printed_rows(entry,order,lines):
+    """G2-G4. Decode the initializer text, including links and roles."""
+    require(len(order)==len(lines),"Print count")
+    parents={}
+    for i,(_,op,_,args) in enumerate(order,1):
+        require(len(args)==(2 if op in ("add","sub") else 0),"Print arity")
+        for j,x in enumerate(args,1):
+            require(0<x<i and x not in parents,"Print child")
+            parents[x]=(i,j)
+    require(len(parents)==len(order)-1,"Print tree")
+    for i,(line,(occ,op,lit,args)) in enumerate(zip(lines,order),1):
+        require(line.startswith("{") and line.endswith("},"),"Print syntax")
+        fields=line[1:-2].split(",")
+        require(len(fields)==8,"Print fields")
+        require(fields[:4]==[json.dumps(occ),json.dumps(entry+"."+occ),
+                             json.dumps(lit) if lit else "NULL",op.upper()],"Print identity")
+        require(fields[4:]==list(map(str,(*(args or (0,0)),*parents.get(i,(0,0))))),"Print roles")
+
+def emit(raw,mode,plant=None):
+    require(mode in MODES and (plant is None or plant in PLANTS),"mode or plant")
+    if plant:
+        require((mode=="production")== (plant=="OB1p"),"named mode")
+    d=decode(raw)
+    profile=d["context"]["descriptors"]["profile"]
+    require(d.get("reading") in (None,"metered"),"reading")
+    entry,binder,order=resolve(read(d))
+    rows={"local","literal"}
+    if profile in ("b13-pair","a1-add-pair"): rows.add("sub")
+    if profile=="a1-add-pair": rows.add("add")
+    if profile not in PROFILES|{"b4-pair","b8-pair"}: rows.clear()
+    missing=price(order,profile,rows)
+    code=lower(order)
+    verify_order(order,code)
+    n=len(order)+1
+    form(order,code,n)
+    t=n+1
+    capacity=3 if plant=="PF1" else t
+    parents={j:(i,pos) for i,(_,_,_,args) in enumerate(order,1) for pos,j in enumerate(args,1)}
+    subject=digest(encode(d["program"]))
+    lines=['#include "a1.h"', 'ticket loom_a1_tickets[%d]={0};'%capacity,'uint64_t loom_a1_visits[%d]={0};'%n,
+            'cell loom_a1_projection={0};',
+           'static const node nodes[]={',
+           '{"entry","%s.entry",NULL,ENTRY,0,0,0,0},'%entry]
+    emitted=[]
+    for i,(occ,op,lit,args) in enumerate(order,1):
+        lines.append('{"%s","%s.%s",%s,%s,%d,%d,%d,%d},'%(occ,entry,occ,json.dumps(lit) if lit else "NULL",
+                     op.upper(),*(args or (0,0)),*parents.get(i,(0,0))))
+        emitted.append(op)
+    print_check(order,emitted)
+    printed_rows(entry,order,lines[-len(order):])
+    spelling="".join("\\%03o"%b for b in profile.encode("utf8"))
+    lines+=['};','static const image program={"%s","%s","%s","%s",nodes,%d,%d,loom_a1_tickets,loom_a1_visits,&loom_a1_projection};'%(subject,spelling,entry,binder,n,capacity),
+            'const image *a1_image(void) { return &program; }',
+            'A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {',
+            'volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })',
+            'static __attribute__((noinline)) m1_status root(run *r) {',
+            'cell frame[%d]={0}; r->frame=frame;'%n,
+            'if(!a1_step(r,0)) goto stop;']
+    if plant=="A12":
+        lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"empty-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
+    for action,i in code:
+        if action=="acquire":
+            lines.append('if(!a1_step(r,%d)) goto stop;'%i)
+            if i==n-1:
+                if plant in ("OB1","OB1p"):lines.append('frame[1].box=frame[2].box; A1_OBS(r,"t1-is-t2",frame[1].box && frame[1].box==frame[2].box && frame[1].box!=program.tickets[frame[1].index].box);')
+                if plant=="IR1":lines.append('frame[1].index=program.capacity; A1_OBS(r,"index-T",frame[1].box && frame[1].index==program.capacity);')
+                if plant=="OB2":
+                    a,b=order[-1][3]
+                    lines.append( 'frame[%d].box=frame[%d].box; A1_OBS(r,"n4-is-n1",frame[%d].box && frame[%d].box==frame[%d].box && frame[%d].box!=program.tickets[frame[%d].index].box);'%(b,a,b,b,a,b,b))
+        else:
+            if plant=="A15":
+                if i==2:lines.append('A1_OBS(r,"keep-t2",frame[2].box!=NULL);')
+                lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"%s",%s); if(!ok) return M1_INVALID; }'%(
+                    ("substitute-t1","ok && !frame[1].box") if i==2 else ("second-t1","!ok && !frame[1].box")))
+            else:lines.append('if(!a1_release(r,%d,false)) return M1_INVALID;'%i)
+    if plant=="A10":lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"retry-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
+    lines.append('if(!a1_move(r,%d) || !a1_release(r,0,false)) return M1_INVALID;'%(n-1))
+    if plant=="A9":lines.append('{ bool ok=a1_release(r,SIZE_MAX,false); A1_OBS(r,"drop-result",ok && !r->result->box); if(!ok) return M1_INVALID; }')
+    lines.append('if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }')
+    if plant=="A11":lines.append('A1_OBS(r,"keep-result",r->result->box!=NULL);')
+    if plant!="A11":lines.append('if(!a1_release(r,SIZE_MAX,false)) return M1_INVALID;')
+    lines+=['return M1_DONE;', 'stop:', 'if(r->fault) return M1_INVALID;',
+            'for(size_t i=%d;i-->%d;) if(!a1_release(r,i,true)) return M1_INVALID;'%(n,int(plant=="CL1")),
+            *(['A1_OBS(r,"keep-root",frame[0].box!=NULL);'] if plant=="CL1" else []),
+            'if(r->transport_stop || r->resource) { if(!a1_release(r,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }',
+            'return a1_project(r)?M1_DONE:M1_INCOMPLETE;', '}',
+            'm1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }']
+    lines.append('const char *a1_empty(size_t i,bool read) {')
+    for j in range(n):
+        name="t%d"%j if j else "root"
+        lines.append('if(i==%d) return read?"empty read source %s":"empty %s";'%(j,name,name))
+    lines.append('return read?"empty read source projection":"empty projection"; }')
+    lines.append('const char *a1_full(size_t i) {')
+    for j in range(n):
+        lines.append('if(i==%d) return "full destination %s";'%(j,"t%d"%j if j else "root"))
+    lines.append('return "full destination projection"; }')
+    actions=observations(plant,entry,order)
+    flags=["-DLOOM_A1","-D"+SELECTOR+"="+str(int(mode=="development"))]
+    if plant and plant not in ("OB1","OB1p","OB2","PF1","IR1","A9","A10","A11","A12","A15","CL1"):
+        flags.append("-DA1_PLANT_"+plant)
+    if plant in GROWTH:
+        kind,attempt,name=GROWTH[plant]
+        flags.extend(["-DA1_FAIL_KIND="+str(kind),"-DA1_FAIL_AT="+str(attempt)])
+        sites={"ENTRY":"entry","READER":"reader","PROJECTION":"projection","REPORT":"pre-entry"}
+        event=next(((i,x[0]) for i,x in enumerate(order,1)
+                    if x[1]==name.lower() or (name not in ("LOCAL","LITERAL") and x[1] in ("add","sub"))),(0,"entry"))
+        actions=[dict(kind="failed",site=entry+"."+sites.get(name,event[1]),target=name,repetition=1,
+                      point="growth "+str(attempt),prefix=event[0] if name not in sites else
+                      (n if name in ("READER","PROJECTION") else 0),outcome=1)]
+    if actions: flags.append("-DA1_OBSERVE")
+    source=("\n".join(lines)+"\n").encode()
+    return source,dict(actions=actions,mode=mode,plant=plant,flags=flags,descriptor=edition(),subject=subject,profile=profile,
+        source=digest(raw),generated=digest(source),missing=missing,guard="A1_GUARD",
+        T=t,entry_cells=n,nonframe=1,arguments=0,override=3 if plant=="PF1" else None,
+        limit=2**62-1,widths=dict(commit=64,visit=64,activation=64,formed=64,generation=32))
+
+
+def arm(row):
+    k=row["control"]
+    if k=="A16":
+        return "A16_ROUND" if row["start"] in ("SZ1","SZ3") else "A16_COUNT"
+    if k=="A17":
+        return "A17_PAD" if row["start"]=="AW03" else "A17_SKIP"
+    k={"IX0a-x":"IX0AX","IX0c":"IX0C","IX0d":"IX0D","NM1x":"NM1X"}.get(k,k)
+    return k if k in PLANTS else None
+
+def expectations(spec,load):
+    """Resolve the independent plan before spawn and again from bound replay bytes."""
+    def get(key):
+        item=spec[key]
+        raw=load(item)
+        require(len(raw)==item["bytes"] and digest(raw)==item["sha256"],key)
+        return raw
+    def same(raw,b):
+        return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
+    def select(rows):
+        matches=[(i,r) for i,r in enumerate(rows)
+                 if r["variant"]==spec["variant"] and r["observer"]==spec["observer"]
+                 and r.get("build_mode") in (None,spec["mode"])]
+        require(len(matches)==1,"unique expectation")
+        return matches[0]
+    def stream(row,source,raw,binding):
+        b=row["stream"]
+        path=source["path"].rsplit("/",1)[0]+"/"+b["path"]
+        require(binding==dict(b,path=path) and same(raw,b),"frozen stream binding")
+    ref=get("expected")
+    table=decode(get("minima"))
+    controls=get("controls")
+    require(table["schema"]==1 and type(table["schema"]) is int and same(controls,table["source"]) and
+            table["order"]==["pool_acquired","owners_acquired","blocks_allocated"],"floor source")
+    index,row=select(decode(controls)["rows"])
+    require(arm(row)==spec["plant"],"row plant identity")
+    _,side=select(table["rows"])
+    require(side["status"]=="matched" and type(side["source_index"]) is int and
+            side["source_index"]==index and side["build_mode"]==row.get("build_mode"),"floor key")
+    stream(row,table["source"],ref,side["stream"])
+    n=ref.count(b"\n")
+    triples=side["triples"]
+    require((not ref or ref.endswith(b"\n")) and type(side["records"]) is int
+            and side["records"]==n and type(triples) is list and len(triples)==n+1
+            and all(type(t) is list and len(t)==3 and
+                    all(type(x) is int and 0<=x<2**64 for x in t) for t in triples),"floor length or value")
+    planted=spec["plant"] is not None
+    require(side["planted"] is planted,"plant identity")
+    endpoint=[row["account"]["minima"][key] for key in table["order"]]
+    require(all(type(x) is int and 0<=x<2**64 for x in endpoint)
+            and (planted or triples[-1]==endpoint),"endpoint")
+    healthy=None
+    if row["control"]=="TP1":
+        plan=decode(get("tp1_plan"))
+        _,pair=select(plan["rows"])
+        healthy=get("healthy_stream")
+        source=get("healthy_controls")
+        require(type(plan["schema"]) is int and plan["schema"]==1 and plan["source"]==table["source"] and pair["expected"]==side["stream"]
+                and pair["healthy"]==row["healthy_stream"] and same(source,plan["healthy_source"]),
+                "TP1 sources")
+        j=pair["healthy_source_index"]
+        rows=decode(source)["rows"]
+        require(type(j) is int and 0<=j<len(rows) and rows[j]["variant"]==pair["healthy_variant"]
+                and rows[j]["control"]=="AG01" and rows[j]["observer"]==row["observer"],"TP1 observer")
+        stream(rows[j],plan["healthy_source"],healthy,pair["healthy"])
+        fourth=healthy[len(ref):].partition(b"\n")
+        require(n==3 and healthy.startswith(ref) and fourth[1] and pair["failed_record"]==4
+                and len(fourth[0])+1==pair["failed_record_bytes"]
+                and digest(fourth[0]+fourth[1])==pair["failed_record_sha256"],"TP1 failed record")
+    return row,ref,triples,healthy

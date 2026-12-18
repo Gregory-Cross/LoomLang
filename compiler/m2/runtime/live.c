@@ -11,6 +11,10 @@ typedef struct {
     uint64_t acquired, released, pool, pool_released, backstop, teardown;
     uint64_t final_in, final_out, allocated, freed;
     uint64_t held, walk, bytes;
+#ifdef LOOM_A1
+    uint64_t published;
+    int failed;
+#endif
     enum { OK_COUNT = 1, INCONSISTENT, NEGATIVE, OVERFLOWED } fault;
 } counts;
 /* Start in initialized data. The retained assembly reader requires a
@@ -31,6 +35,13 @@ static void add(uint64_t *p, uint64_t n)
 }
 
 static void inc(uint64_t *p) { add(p, 1); }
+#ifdef LOOM_A1
+void live_transport(uint64_t published, int failed)
+{
+    c.published = published;
+    c.failed = failed;
+}
+#endif
 void live_stdout(size_t n) { add(&c.bytes, n); }
 void live_allocated(void) { inc(&c.allocated); }
 void live_freed(void) { inc(&c.freed); }
@@ -73,6 +84,11 @@ void live_snapshot(const m1_run *r)
     uint64_t seen = 0;
     for (size_t i = r->prefix; i != 0; --i)
         if (r->ledger[i].owner) inc(&seen);
+    live_walk(seen);
+}
+
+void live_walk(size_t seen)
+{
     c.walk = seen;
     if (c.acquired < c.released || c.pool < c.pool_released) {
         negative();
@@ -84,6 +100,9 @@ void live_snapshot(const m1_run *r)
 
 /* Fixed byte storage. A record that does not fit is never sent. */
 typedef struct { char data[4096]; size_t n; bool bad; } line;
+/* One single-threaded child sends one record. The loader supplies the
+   initial zeroes, including the cursor and overflow flag. */
+line loom_a1_live_line = {0};
 static void byte(line *l, char ch)
 {
     if (l->n == sizeof l->data) l->bad = true;
@@ -132,7 +151,11 @@ static void record(line *l, const char *challenge, m1_status status, const m1_of
     text(l, ",\"blocks_allocated\":"); number(l, c.allocated);
     text(l, ",\"blocks_freed\":"); number(l, c.freed);
     text(l, ",\"challenge\":"); quoted(l, challenge);
+#ifdef LOOM_A1
+    text(l, ",\"edition\":\"M2-live-2\"");
+#else
     text(l, ",\"edition\":\"M2-live-1\"");
+#endif
     text(l, ",\"evidence\":"); quoted(l, evidence[c.fault]);
     text(l, ",\"final_acquired\":"); number(l, c.final_in);
     text(l, ",\"final_released\":"); number(l, c.final_out);
@@ -145,10 +168,16 @@ static void record(line *l, const char *challenge, m1_status status, const m1_of
     text(l, ",\"pool_acquired\":"); number(l, c.pool);
     text(l, ",\"pool_released\":"); number(l, c.pool_released);
     text(l, ",\"pool_released_at_close\":"); number(l, c.teardown);
+#ifdef LOOM_A1
+    text(l, ",\"records_published\":"); number(l, c.published);
+#endif
     text(l, ",\"status\":");
     if ((unsigned)status <= M1_DONE) quoted(l, names[status]);
     else quoted(l, "unknown");
     text(l, ",\"stdout_bytes\":"); number(l, c.bytes);
+#ifdef LOOM_A1
+    text(l, ",\"stdout_transport\":"); quoted(l, c.failed ? "failed" : "ok");
+#endif
     text(l, ",\"subject\":"); quoted(l, o ? o->subject_sha256 : NULL);
     text(l, "}\n");
 }
@@ -168,10 +197,10 @@ void live_send(m1_status status, const m1_offer *o)
     DWORD mode = PIPE_NOWAIT, sent = 0;
     if (GetEnvironmentVariableA("LOOM_M2_CHALLENGE", challenge, sizeof challenge) == 32 &&
         SetNamedPipeHandleState(pipe, &mode, NULL, NULL)) {
-        line l = {0};
-        record(&l, challenge, status, o);
+        line *l = &loom_a1_live_line;
+        record(l, challenge, status, o);
         /* A short or failed write is final. Never retry, wait or diagnose. */
-        if (!l.bad) (void)WriteFile(pipe, l.data, (DWORD)l.n, &sent, NULL);
+        if (!l->bad) (void)WriteFile(pipe, l->data, (DWORD)l->n, &sent, NULL);
     }
     CloseHandle(pipe);
 }

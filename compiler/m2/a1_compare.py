@@ -1,0 +1,473 @@
+"""A1 supplement to G2. Caller independently seals the selection and the launcher receipt."""
+import re
+from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
+from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
+
+def bound(raw,b):
+    return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
+
+def action_evidence(expected,stderr):
+    """Consume the ordered diagnostic prefix. U7 never shares program stdout."""
+    lines=stderr.splitlines()
+    actions=[("U7 {repetition} {site} {target} {prefix} {outcome}".format(**x)).encode()
+             for x in expected]
+    require(lines[:len(actions)]==actions and
+            not any(s.startswith(b"U7 ") for s in lines[len(actions):]),"action observations")
+    return lines[len(actions):]
+
+def difference(row,reference,source):
+    """Derive from the sealed healthy side only. Compare phases in semantic order."""
+    k=arm(row)
+    doc=decode(source)
+    lines=reference.splitlines(keepends=True)
+    require(len(lines)<=8000000 and b"".join(lines)==reference,"record bound")
+    if k=="A7":
+        require(len(lines)==1 and decode(lines[0])["kind"]=="pre-entry","missing report fixture")
+        return dict(index=0,site="d0.entry",visit=1,phase="pre-entry",field="kind",
+                    old="pre-entry",new="private-event",prefix=digest(b""))
+    if k=="A8":
+        require(decode(lines[-1])["kind"]=="check-reader","reader fixture")
+        return dict(index=len(lines)-1,site="d0.n0",visit=1,phase="reader",field="record",
+                    old=decode(lines[-1]),new=None,prefix=digest(b"".join(lines[:-1])))
+    pos={"IX0C":3,"IX0D":4,"NM1X":2}.get(k,1)
+    events=[i for i,l in enumerate(lines) if decode(l).get("event") in ("add","sub")]
+    i=events[pos-1]
+    r=decode(lines[i])
+    phase=("Quote" if k in ("A4","A18") else "SizePass" if k.startswith(("A16","A17"))
+           else "WorkCheck" if k=="A5" else "ConstructionCheck" if k=="A6" else "Stage")
+    frags=r["fragments"]
+    j=next(n for n,f in enumerate(frags) if f["phase"]==phase)
+    f=frags[j]
+    if k in ("A5","A6"):
+        field="terminal.stop.axis"
+        old=r["terminal"]["stop"]["axis"]
+        new="construction" if k=="A5" else "work"
+    elif k.startswith("A16"):
+        field="construction"
+        old=f[field]
+        new=32*((old+31)//32) if k.endswith("ROUND") else (old+31)//32
+    elif k.startswith("A17"):
+        field="digit_reads"
+        old=f[field]
+        new=[]
+        if k.endswith("PAD"):
+            for digit in old:
+                new.append(digit)
+                if digit["position"]==1 and digit["index"]>=1:
+                    new.append(dict(position=2,index=digit["index"],digit=0,reference=old[1]["reference"]))
+    elif k=="A18":
+        field="price key"
+        old,new="natural_add_price","natural_sum_price"
+    elif k=="A4":
+        field="natural_add_price.R"
+        old=f["natural_add_price"]["R"]
+        new=old-1
+    elif k in ("A1","A2","A3"):
+        field="natural"
+        old=f[field]
+        values=[doc["pool"][p["reference"]] for p in r["source"]["operands"]]
+        x,y=values
+        mask=(1<<32)-1
+        if k=="A1":
+            new=sum((((x>>b)+(y>>b))&mask)<<b for b in range(0,max(x.bit_length(),y.bit_length()),32))
+        elif k=="A2":
+            new=old
+            for shift in range(32,x.bit_length(),32):
+                if not ((x>>shift)&mask or (y>>shift)&mask) and x%(1<<shift)<y%(1<<shift):
+                    new &= ~(mask<<shift)
+        else:
+            new=(x-y)&mask
+    else:
+        field="reference"
+        old=f[field]
+        new=["formed",{"IX0AX":1,"IX0C":2,"IX0D":4,"NM1X":1}[k]]
+    require(old!=new,"unchanged plant")
+    name=None
+    if k in ("A1","A2","A3"):
+        name=next((key for key,value in doc["pool"].items() if value==new),["formed",1])
+    return dict(index=i,name=name,site=r["site"],visit=r["visit"],phase=phase,fragment=j,field=field,
+                old=old,new=new,prefix=digest(b"".join(lines[:i])),earlier=frags[:j])
+
+def detector(k,actual,reference,spec):
+    from copy import deepcopy
+    a=actual.splitlines(keepends=True)
+    b=reference.splitlines(keepends=True)
+    i=spec["index"]
+    require(a[:i]==b[:i] and digest(b"".join(a[:i]))==spec["prefix"],"preceding records")
+    if k=="A8":
+        require(len(a)==i,"reader suffix")
+        return spec
+    require(i<len(a),"missing event")
+    u,v=decode(a[i]),decode(b[i])
+    require(a[i]==encode(u) and u["site"]==spec["site"] and type(u["visit"]) is int and u["visit"]==spec["visit"],"site or visit")
+    if k=="A7":
+        require(u["kind"]==spec["new"] and u["event"]=="entry" and u["phase"]=="Commit"
+                and all(u.get(key)==v.get(key) for key in ("observer","batch","start","reading")),"missing report")
+        return spec
+    for field in ("activation","balances_before","batch","committed_prefix_before","definition","event",
+                  "initial","kind","observer","occurrence","pending_arguments","pending_primitives",
+                  "reading","request_prefix","source","start","start_context","trail_prefix"):
+        require(encode(u.get(field))==encode(v.get(field)) and (field in u)==(field in v),"earlier "+field)
+    j=spec["fragment"]
+    require(encode(u["fragments"][:j])==encode(spec["earlier"]),"earlier fragments")
+    f=deepcopy(v["fragments"][j])
+    new=spec["new"]
+    if k in ("A5","A6"):
+        want=deepcopy(v)
+        want["terminal"]["stop"]["axis"]=new
+        require(encode(want)==a[i],"wrong refusal record")
+        return spec
+    if k=="A18":
+        f[new]=f.pop(spec["old"])
+    elif k=="A4":
+        f["natural_add_price"]["R"]=new
+        f["natural_add_price"]["work"]-=1
+        f["requested"][0]-=1
+    elif k in ("A1","A2","A3"):
+        f.update(natural=new,binary_digits=bin(new)[2:],width=max(1,new.bit_length()))
+        name=spec["name"]
+        f.update(reference=name,interned=isinstance(name,str))
+    elif spec["field"]=="reference":
+        f.update(reference=new,interned=False)
+    else:
+        f[spec["field"]]=new
+    require(encode(f)==encode(u["fragments"][j]),"wrong first differing fragment")
+    return spec
+
+_BASE_KEYS=set(COUNTERS)|{"phase","status","edition","observer","subject","challenge","evidence"}
+LIVE_KEYS={"M2-live-1":_BASE_KEYS,"M2-live-2":_BASE_KEYS|{"records_published","stdout_transport"}}
+
+def transport(v,out,failed_length=None):
+    edition=v.get("edition")
+    require(isinstance(edition,str) and edition in LIVE_KEYS and set(v)==LIVE_KEYS[edition],"live edition keys")
+    require(all(type(v[c]) is int and 0<=v[c]<=MAX for c in COUNTERS) and
+            v["stdout_bytes"]==len(out),"accepted byte count")
+    if edition=="M2-live-1":
+        return
+    published=v["records_published"]
+    require(type(published) is int and 0<=published<=MAX,"publication count")
+    complete=out.count(b"\n")
+    tail=len(out)-out.rfind(b"\n")-1
+    if v["stdout_transport"]=="ok":
+        require(published==complete and not tail,"complete transport")
+    else:
+        require(v["stdout_transport"]=="failed" and published==complete+1 and
+                type(failed_length) is int and tail<failed_length,"failed transport")
+
+def tp1(row,v,out,err,code,actions,healthy):
+    require(bound(healthy,row["healthy_stream"]),"healthy binding")
+    first=healthy.split(b"\n",4)
+    require(len(first)==5 and out==b"\n".join(first[:3])+b"\n" and bound(out,row["stream"]),"TP1 prefix")
+    tp1_event(row,out,err,code,actions,healthy)
+    transport(v,out,len(first[3])+1)
+    require(v["edition"]=="M2-live-2" and v["stdout_transport"]=="failed" and
+            v["records_published"]==4 and all(v.get(k)==x for k,x in row["live_record"].items()),"TP1 live")
+
+def tp1_event(row,out,err,code,actions,healthy):
+    require(bound(healthy,row["healthy_stream"]) and bound(out,row["stream"]) and
+            healthy.startswith(out) and out.count(b"\n")==3,"TP1 stream")
+    require(err==b"m1 child: record transport\r\n" and bound(err,row["stderr"]) and
+            code==row["child_exit"]==4 and row["conclusion"]=="incomplete","TP1 exit")
+    require(actions==[dict(kind="failed",site="d0.n0",target="transport",repetition=1,
+                           point="write record four",prefix=4,outcome=1)] and
+            row["hook"]["expected"]==[dict(record=4,operation="write",accepted_bytes=0,outcome="failure")],
+            "TP1 observation")
+
+RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
+                 (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard")}
+
+
+MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")
+INVALID=(ValueError,KeyError,TypeError,IndexError,StopIteration,RecursionError,AttributeError)
+
+def prefix(out,reference):
+    """Only whole equal records advance the floor. The child's counts play no part."""
+    k=end=0
+    while end<len(out):
+        pos=out.find(b"\n",end)
+        if pos<0 or out[end:pos+1]!=reference[end:pos+1]:
+            break
+        k+=1
+        end=pos+1
+    return k,end
+
+# Exact exit and wire pairs from child.c read_frame, offer and main.
+# The live record must prove the independently selected phase.
+BEFORE_DECODE={
+    2: (b"m1 child: expected one nonempty JSON frame followed by LF and EOF\r\n",
+        b"m1 child: invalid M1-offer-1 envelope\r\n"),
+    3: (b"m1 child: readiness pipe unavailable\r\n",
+        b"m1 child: binary child stdin unavailable\r\n",
+        b"m1 child: child stdin exceeds transport byte limit\r\n",
+        b"m1 child: child stdin storage unavailable\r\n",
+        b"m1 child: child stdin read failed\r\n",
+        b"m1 child: decoded offer storage unavailable\r\n",
+        b"m1 child: child catalogue storage unavailable\r\n"),
+}
+
+def before_decode(out,err,code):
+    return not out and err in BEFORE_DECODE.get(code,())
+
+def diagnostic(err,code,out,row):
+    if before_decode(out,err,code):
+        return dict(exact=True,paired=True,minimum_length=True)
+    name=RESOURCE_ERRORS.get(err)
+    return dict(exact=name is not None,
+                paired=name is not None and (code==3 or code==4 and name!=b"memory guard"),
+                minimum_length=name!=b"memory guard" or out.count(b"\n")>=2+int(bool(row.get("reading"))))
+
+def harness(reason,checks):
+    return dict(comparison="harness failure",reason=reason,cleanup="UNCHECKED",
+                row_pass=False,checks=checks)
+
+def finish(row,mode,image,v,out,code,triples,k,ending,result,valid_live=True,*,before=False):
+    # A row can meet its semantic ending while failing an independent account check.
+    account=row["account"]
+    floor=(0,0,0) if before else triples[k]
+    minimum={key:max(n,account["minima"][key]) if ending else n
+             for key,n in zip(MINIMUM,floor)}
+    held=account["held_before_close"] if code==2 and ending else 0
+    identities=(valid_live and set(v)==LIVE_KEYS["M2-live-2"] and v["edition"]=="M2-live-2"
+           and all(type(v[c]) is int and 0<=v[c]<=MAX for c in (*COUNTERS,"records_published"))
+           and v["stdout_transport"] in ("ok","failed")
+           and (v["phase"]=="before-decode" and v["subject"] is None and v["observer"] is None
+                and v["stdout_transport"]=="ok" and not v["records_published"]
+                and not any(v[c] for c in COUNTERS) if before else
+                v["phase"]=="decoded" and v["observer"]==row["observer"])
+           and v["stdout_bytes"]==len(out) and v["evidence"]=="ok"
+           and not _first_identity(v))
+    clean=(identities and v["held_before_close"]==held and all(v[key]>=n for key,n in minimum.items()))
+    cleanup="PASS" if clean else "FAIL"
+    exact=ending and all(v.get(key)==n for key,n in {**account,**account["raw_S2"]}.items()
+                         if key in COUNTERS) and not account["abandoned_holders"] and not account["residual_blocks"]
+    passed=(exact and identities and not result.get("invalid_capture") and
+            cleanup==account["cleanup"]==row["cleanup"])
+    return dict(result,expected_ending=ending,matched=k,minimum=minimum,cleanup=cleanup,
+                row_pass=passed,observer=row["observer"],variant=row["variant"],mode=mode,
+                stdout=digest(out),image=image)
+
+def interrupted(line,expected,suffix,complete):
+    stop=decode(line)
+    paid=decode(expected)
+    for key in ("kind","site","visit","observer","batch","start"):
+        require(encode(stop[key])==encode(paid[key]),"stop identity")
+    require(stop.get("reading")==paid.get("reading"),"stop reading")
+    fs=paid["fragments"]
+    i=next(j for j,f in enumerate(fs) if f["phase"]=="FullHold")
+    pair=fs[i]["pair"]
+    fragments=fs[:i+1]+[dict(phase="HostStop",after="hold",cause="memory guard",
+                             outstanding=pair),dict(phase="Release",pair=pair)]
+    terminal=stop["terminal"]["stop"]
+    require(encode(stop["fragments"])==encode(fragments) and
+            stop["phase"]==terminal["phase"]=="HostStop" and
+            terminal["cause"]=="memory guard" and
+            encode(terminal["outstanding_at_stop"])==encode(pair),"guard fragments")
+    envelopes=[("public-projection","projection")]
+    if "reading" in paid:
+        envelopes.append(("check-reader","answer"))
+    require(len(suffix)<=len(envelopes) and (not complete or len(suffix)==len(envelopes)),
+            "interrupted length")
+    result=dict(projection=None,reader=None)
+    for raw,(kind,key) in zip(suffix,envelopes):
+        item=decode(raw)
+        require(item["kind"]==kind and all(item[x]==paid[x] for x in ("observer","batch","start"))
+                and item.get("reading")==paid.get("reading") and isinstance(item[key],dict),
+                "interrupted envelope")
+        result["reader" if key=="answer" else key]=item[key]
+    return result
+
+def decode_stop(row,mode,image,v,code,actions,valid_live):
+    outcome="incomplete" if code==3 else "established mismatch"
+    result=dict(conclusion=outcome,comparison=outcome,reason="before-decode",
+                checks=dict(exact=True,paired=True,empty_stdout=True),actions=actions,
+                first=None,complete=0,tail=0)
+    return finish(row,mode,image,v,b"",code,None,0,False,result,valid_live,before=True)
+
+def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy=None,valid_live=True):
+    require(type(code) is int and code in (3,4),"resource exit")
+    checks=diagnostic(err,code,out,row)
+    if frozen is None or triples is None or (row["control"]=="TP1" and healthy is None):
+        if not all(checks.values()):
+            return dict(harness("resource diagnostic or length",checks),comparison="established mismatch",
+                        conclusion="incomplete",image=image)
+        return dict(harness("missing expectation",checks),image=image)
+    if before_decode(out,err,code):
+        return decode_stop(row,mode,image,v,code,actions,valid_live)
+    k,end=prefix(out,frozen)
+    count=out.count(b"\n")
+    tail=len(out)-out.rfind(b"\n")-1
+    name=RESOURCE_ERRORS.get(err)
+    failed=name==b"record transport"
+    guard=name==b"memory guard"
+    result=dict(conclusion="incomplete",comparison="incomplete",checks=checks,actions=actions,
+                complete=count,tail=tail,first=None,reason="unplanted resource stop")
+    ending=False
+    try:
+        require(all(checks.values()),"resource diagnostic or length")
+        extra=count-k
+        require(extra<=3,"excess interrupted records")
+        if extra:
+            part=out[end:].split(b"\n",extra)
+            target,sep,_=frozen[end:].partition(b"\n")
+            require(sep,"missing frozen event")
+            result.update(interrupted(part[0],target,part[1:-1],guard))
+        else:
+            if guard:
+                # A real failure can precede an IN1 plant with identical frozen bytes.
+                n=2+int(bool(row.get("reading")))
+                require(count>=n,"short guard")
+                last=out[:-1].rsplit(b"\n",n)[-n:]
+                result.update(interrupted(last[0],last[0],last[1:],True))
+        if failed:
+            stream=healthy if row["control"]=="TP1" else frozen
+            start=0
+            for _ in range(count):
+                start=stream.index(b"\n",start)+1
+            require(tail<stream.index(b"\n",start)+1-start,"failed record length")
+        else:
+            require(not tail,"storage tail")
+        if code==4:
+            require(row.get("child_exit")==4 and row.get("conclusion")=="incomplete"
+                    and out==frozen and bound(err,row["stderr"]) and actions,"planted expectation")
+            if row["control"]=="TP1":
+                tp1_event(row,out,err,code,actions,healthy)
+            else:
+                require(row.get("actions")==actions and row.get("live_record"),"plant observation")
+            ending=True
+            result["reason"]="planted resource stop"
+        # These independent checks cannot erase an already observed planting point.
+        require(v.get("stdout_bytes")==len(out) and type(v.get("records_published")) is int
+                and v["records_published"]==count+int(failed)
+                and v.get("stdout_transport")==("failed" if failed else "ok"),"publication or transport")
+        if ending:
+            require(all(v.get(key)==x for key,x in row["live_record"].items()),"planted live evidence")
+    except INVALID as exc:
+        result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "resource shape")
+    return finish(row,mode,image,v,out,code,triples,k,ending,result,valid_live)
+
+def compare(row,selection,receipt,source,manifest,reference):
+    """selection is external to the image and receipt. Inputs are bytes except the first three."""
+    r=receipt
+    def unavailable(reason,checks):
+        return dict(harness(reason,checks),image=selection["image"]["sha256"],
+                    variant=row["variant"],observer=row["observer"],mode=selection["mode"],
+                    stdout=None,unavailable=True)
+    if not r["capture"]["launched"]:
+        return unavailable("no child",{})
+    g=r["g2"]
+    m=decode(manifest)
+    k=arm(row)
+    mode=selection["mode"]
+    obs=row["observer"]
+    require(selection["variant"]==row["variant"] and selection["observer"]==obs and
+            selection["key"]==row["fixture_key"] and selection["control"]==k,"independent row")
+    require(mode in ("production","development") and (not k or mode==(
+            "production" if k=="OB1p" else "development")),"mode")
+    require(r["image"]==selection["image"] and r["image"]["sha256"]==g["image_sha256"],
+            "verified image")
+    if _unchecked(r["capture"]):
+        return unavailable(_unchecked(r["capture"]),{})
+    checks=diagnostic(bytes.fromhex(r["stderr"]["hex"]),r["exit"],bytes.fromhex(r["stdout"]["hex"]),row) if r["exit"] in (3,4) else {}
+    try:
+        spec=selection["a1"]
+        require(spec["plant"]==k and spec["variant"]==row["variant"] and
+                spec["observer"]==obs and spec["mode"]==mode and spec["expected"]==g["expected"],"plan")
+        bound_row,ref,triples,healthy=expectations(spec,lambda item:selection["inputs"][item["sha256"]])
+        require(encode(row)==encode(bound_row) and reference==ref,"row bytes")
+    except INVALID:
+        refusal=unavailable("missing or invalid expectation",checks)
+        if not all(checks.values()):
+            refusal.update(comparison="established mismatch",conclusion="incomplete")
+        return refusal
+    require(bound(manifest,g["manifest"]) and bound(manifest,selection["manifest"]) and
+            bound(source,row["source"]) and (bound(reference,row["stream"])),"source or expected")
+    for field in ("plan_sha256","comparison_sha256","build","image"):
+        require(r[field]==selection[field],field)
+    require(selection["wrapper_exit"]==0 and r["status"]=="ATTESTED" and r["input_released"] and
+            r["process"]==r["completed_process"]==r["loaded"]["process"],"same child")
+    subject,wire,fields=prepare(source,obs,selection["mixed"])
+    require(bound(subject,row["subject"]) and bound(wire,row["emitted_offer"]) and
+            fields["key"]==row["fixture_key"] and fields["profile"]==row["profile"] and
+            fields["descriptor"]==row["edition"]==m["descriptor"] and
+            m["source"]==fields["source"]==r["offered_sha256"] and m["subject"]==fields["subject"] and
+            m["control"]==m["plant"]==r["control"]==g["control"]==k and m["mode"]==mode and
+            g["variant"]==row["variant"] and g["observer"]==obs and (bound(reference,g["expected"])),"edition or variant")
+    fields.update(mode=mode,variant=row["variant"],expected=digest(reference),image=r["image"]["sha256"])
+    require(all(r["offer"][a]==b for a,b in fields.items()) and fields["image"]==g["image_sha256"],"run binding")
+    sent=r["actual_child_stdin"]
+    require(sent["final"] and sent["EOF"] and all(bound(wire,t) for t in
+            (sent,r["offered_wire"],r["offer"]["child_stdin"])),"offer")
+    state=r["capture"]
+    out,err,live=(bytes.fromhex(r[f]["hex"]) for f in ("stdout","stderr","live"))
+    require((state["overflow"] or bound(live,r["live"])) and all(bound(v,r[f]) for f,v in zip(("stdout","stderr"),(out,err)))
+            and all(r[f]["final"] and not r[f]["capped"] and not r[f]["error"]
+                    for f in ("stdout","stderr")),"capture bytes")
+    faults={"A9":"missing projection owner","A10":"empty t1","A12":"empty t1","A15":"empty t1",
+            "OB1":"block comparison","OB1p":"block comparison","OB2":"block comparison",
+            "ED1":"full destination t1","IR1":"ticket index","PF1":"ticket table"}
+    require(m["actions"]==selection["actions"],"bound U7 action list")
+    code=r["exit"]
+    require(type(code) is int and state["exit"]==r["terminal_exit"]==code and
+            r["exit_sha256"]==digest(str(code).encode()),"child termination")
+    before=before_decode(out,err,code)
+    valid_live=(bound(live,r["live"]) and not r["live"]["error"] and not r["live"].get("capped") and
+                state["eof_before_deadline"] and state["eof"] and not state["overflow"] and
+                len(live)==state["live_bytes"]<=4096 and live.endswith(b"\n") and
+                live.count(b"\n")==1 and b"\r" not in live)
+    try:
+        v=_live_object(live[:-1])
+        valid_live=bool(valid_live and v["challenge"]==state["challenge"]==r["environment"]["LOOM_M2_CHALLENGE"]
+                        and re.fullmatch("[0-9a-f]{32}",v["challenge"]) and (before or v["subject"]==digest(subject))
+                        and m["edition"]=="M2-live-2")
+    except INVALID:
+        v={}
+        valid_live=False
+    if before:
+        return decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live)
+    if code in (3,4):
+        return resource_stop(row,v,out,err,code,m["actions"],reference,mode=mode,image=fields["image"],
+                             triples=triples,healthy=healthy,valid_live=valid_live)
+    matched,_=prefix(out,reference)
+    result=dict(conclusion="established mismatch",comparison="established mismatch",actions=m["actions"],first=None)
+    ending=False
+    try:
+        require(k!="TP1" and code==(2 if k in faults else 0),"normal exit")
+        diagnostics=action_evidence(selection["actions"],err)
+        expected_errors=[("m1 child: "+faults[k]).encode()] if k in faults else []
+        require(diagnostics==expected_errors and err==b"".join(x+b"\r\n" for x in err.splitlines()),
+                "child diagnostics")
+        if code==2:
+            commits=[decode(x)["terminal"]["commit"] for x in out.splitlines()
+                     if "commit" in decode(x).get("terminal",{})]
+            require((commits[-1] if commits else None)==row["last_expected_commit"],"fault prefix")
+        mismatch=row["comparison"].startswith("required mismatch")
+        spec=difference(row,reference,source) if mismatch else None
+        require(encode(selection.get("difference"))==encode(spec),"expected first difference")
+        first=detector(k,out,reference,spec) if mismatch else None
+        require(mismatch or out==reference,"unexpected stream")
+        ending=True
+        result.update(conclusion="established mismatch" if mismatch or code else "agreement",
+                      comparison=row["comparison"],first=first)
+        transport(v,out)
+        require(v["stdout_transport"]=="ok","unexpected transport stop")
+    except INVALID as exc:
+        result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "malformed capture")
+    return finish(row,mode,fields["image"],v,out,code,triples,matched,ending,result,valid_live)
+
+def selection_check(expected,results):
+    keys=[(r["variant"],r["observer"],r["mode"]) for r in results]
+    require(keys and len(keys)==len(set(keys))==len(expected) and set(keys)==set(expected),"replay selection")
+    indexed=dict(zip(keys,results))
+    disagreements=[]
+    for (variant,observer,mode),r in indexed.items():
+        require(re.fullmatch("[0-9a-f]{64}",r.get("image") or ""),"verified image")
+        twin=indexed.get((variant,observer,"development"))
+        if mode=="production" and twin is not None:
+            same=r["stdout"] is not None and r["stdout"]==twin["stdout"]
+            if not same or twin["image"]==r["image"]:
+                disagreements.append(dict(variant=variant,observer=observer,
+                                          same_output=same,
+                                          distinct_images=twin["image"]!=r["image"]))
+    failed=[key for key,r in indexed.items() if not r["row_pass"]]
+    return dict(selection_pass=not failed and not disagreements,pairs_pass=not disagreements,
+                disagreements=disagreements,failed_rows=failed)

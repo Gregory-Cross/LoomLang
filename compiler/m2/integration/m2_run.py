@@ -103,7 +103,7 @@ def main():
     before = {}
     try:
         plan = read_plan(args.plan, args.plan_sha256)
-        require(plan["input_transport"] == "M1-offer-1", "production wire selection")
+        require(plan["input_transport"] == ("M2-offer-1" if "a1" in plan else "M1-offer-1"), "production wire selection")
         require(args.build.resolve(strict=True) == Path(plan["build"]["path"]).resolve(strict=True),
                 "independently selected build receipt path")
         checked_file(plan["build"])
@@ -113,8 +113,14 @@ def main():
         agree(static["plan_sha256"], args.plan_sha256, "comparison and plan binding")
         original = blob(args.offer, 8_000_000)
         expected = checked_file(plan["subject"])
-        launcher, offer = production_launcher(original, expected, args.observer)
-        before = {"original_document": offer["original_document"], "derived_subject": offer["subject"]}
+        if "a1" in plan:
+            import launcher
+            require(args.control is None, "A1 control comes from the bound manifest")
+            args.control = plan["a1"]["plant"]
+            before = {"original_document": binding(original), "derived_subject": binding(expected)}
+        else:
+            launcher, offer = production_launcher(original, expected, args.observer)
+            before = {"original_document": offer["original_document"], "derived_subject": offer["subject"]}
         result = launcher.run(plan, static, original, args.observer, args.new_cwd.resolve(), control=args.control)
     except GateError as err:
         result = {**err.record, "input_released": False}

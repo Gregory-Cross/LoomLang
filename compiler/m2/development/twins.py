@@ -76,19 +76,19 @@ def plant(src, control, arm):
     if control in ("15a", "15b", "15c", "22b"):
         size = {"15a": 16384, "15b": 16384, "15c": 6000, "22b": 4096}[control]
         live("char data[4096]", f"char data[{size}]")
-        anchor = '        record(&l, challenge, status, o);'
+        anchor = '        record(l, challenge, status, o);'
         live(anchor, anchor + r'''
-        char *end = strstr(l.data, "\",\"stdout_bytes\":");
-        if (!l.bad && end && l.n < sizeof l.data) {
-            size_t extra = sizeof l.data - l.n;
-            memmove(end + extra, end, l.n - (size_t)(end - l.data));
+        char *end = strstr(l->data, "\",\"stdout_bytes\":");
+        if (!l->bad && end && l->n < sizeof l->data) {
+            size_t extra = sizeof l->data - l->n;
+            memmove(end + extra, end, l->n - (size_t)(end - l->data));
             memset(end, ' ', extra);
-            l.n += extra;
+            l->n += extra;
         }''')
     if control == "6":
-        live("if (!l.bad) (void)WriteFile", "l.bad = true;\n        if (!l.bad) (void)WriteFile")
+        live("if (!l->bad) (void)WriteFile", "l->bad = true;\n        if (!l->bad) (void)WriteFile")
     if control == "13":
-        live("(DWORD)l.n, &sent", "(DWORD)(l.n / 2), &sent")
+        live("(DWORD)l->n, &sent", "(DWORD)(l->n / 2), &sent")
     if control == "22b":
         live("    CloseHandle(pipe);",
              "    /* MAPPING control 22b: keep the write handle open through process exit. */")

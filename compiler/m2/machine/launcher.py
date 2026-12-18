@@ -51,6 +51,7 @@ class Drainer(threading.Thread):
         super().__init__(daemon=True)
         self.stream = stream
         self.data = bytearray()
+        self.eof = False
         self.failure = None
         self.error = None
 
@@ -65,7 +66,10 @@ class Drainer(threading.Thread):
                     block = self.stream.read(65536)
                 except OSError as error:
                     raise GateError("INCOMPLETE", "child stream read", detail=str(error)) from error
-                if not block:
+                if not isinstance(block, bytes):
+                    raise GateError("INCOMPLETE", "child stream read returned non-bytes")
+                if block == b"":
+                    self.eof = True
                     return
                 yield from block
         try:
@@ -74,7 +78,11 @@ class Drainer(threading.Thread):
         except GateError as fault:
             self.failure = fault
             if fault.record["status"] == "INCOMPLETE":
-                self.error = fault.record.get("detail", fault.record["check"])
+                self.error = fault.record.get("detail") or fault.record["check"]
+        except BaseException as error:
+            # A stopped worker alone cannot certify the captured prefix.
+            self.error = type(error).__name__
+            self.failure = GateError("INCOMPLETE", "child stream worker lost", detail=self.error)
 
 
 def prepared_input(plan, original, observer):
@@ -82,6 +90,18 @@ def prepared_input(plan, original, observer):
     if mode == "fixture-ascii-digit-0-4":
         require(observer == "fixture" and original in (b"0", b"1", b"2", b"3", b"4"), "fixture input")
         return original, {"observer": "fixture", "original_fixture": binding(original), "child_stdin": binding(original)}
+    if mode == "M2-offer-1":
+        from a1_emit import prepare
+        a = plan["a1"]
+        agree(original, checked_file(a["source"]), "A1 original")
+        agree(observer, a["observer"], "A1 purchase")
+        subject, wire, receipt = prepare(original, observer, a["mixed"])
+        agree(subject, checked_file(plan["subject"]), "A1 subject")
+        for field in ("profile", "key", "offer", "descriptor"):
+            agree(receipt[field], a[field], "A1 "+field)
+        receipt.update(mode=a["mode"], variant=a["variant"], image=plan["image"]["sha256"],
+                       expected=a["expected"]["sha256"], child_stdin=binding(wire))
+        return wire, receipt
     require(mode == "M1-offer-1", "unsupported native input transport")
     return m1_offer(original, checked_file(plan["subject"]), observer)
 
@@ -122,8 +142,15 @@ def run(plan, static, original, observer, cwd, *, control=None):
     result = {"status": "INCOMPLETE", "input_released": False, "events": []}
     try:
         agree(plan["profile"], "m1-integrated-regular", "G2 requires production attestation")
-        agree(plan["input_transport"], "M1-offer-1", "production offer")
+        agree(plan["input_transport"], "M2-offer-1" if "a1" in plan else "M1-offer-1", "production offer")
         from production_profile import edition
+        if "a1" in plan:
+            from a1_emit import expectations
+            try:
+                expectations(plan["a1"], checked_file)
+            except (GateError, OSError, KeyError, ValueError, TypeError, IndexError, AttributeError, RecursionError):
+                result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)
+                raise
         manifest = edition(plan)
         agree(control, manifest["control"], "selected G2 control")
         result["g2"] = plan["g2"]
@@ -270,8 +297,9 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                 if control == "27" and live.line.is_set() and not live.killed:
                     child.kill()
                     live.killed = True
-                for reader in readers:
+                for name, reader in zip(("stdout", "stderr"), readers):
                     if reader.failure:
+                        reader.failure.record.setdefault("stream", name)
                         raise reader.failure
                 time.sleep(min(remaining(), 0.01))
             live.observed_exit()
@@ -286,6 +314,7 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                 if r.failure:
                     r.failure.record.setdefault("stream", name)
                     raise r.failure
+                require(r.eof, "child stream EOF not observed", stream=name)
             remaining()
             result["completed_process"] = process_identity(child)
             agree(result["completed_process"], result["process"], "same completed process")
@@ -321,9 +350,16 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                         result["actual_child_stdin"] = {"bytes": written[0], "sha256": sent_hash.hexdigest(),
                                                        "EOF": stdin_eof[0], "final": result["worker_stopped"].get("stdin", False)}
                 for name, r in zip(("stdout", "stderr"), readers):
+                    stopped = result["worker_stopped"].get(name, False)
+                    eof = stopped and r.eof
                     data = bytes(r.data)
-                    result[name] = {**binding(data), "hex": data.hex(), "capped": r.capped, "error": r.error,
-                                    "final": result["worker_stopped"].get(name, False)}
+                    error = r.error
+                    if not eof and not r.capped and error is None:
+                        error = "child stream EOF not observed"
+                    result[name] = {**binding(data), "hex": data.hex(), "capped": r.capped, "error": error,
+                                    "EOF": eof, "final": eof and r.failure is None}
+                    if not result[name]["final"]:
+                        result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)
                 for name, stream in (("stdin", child.stdin), ("stdout", child.stdout), ("stderr", child.stderr)):
                     if stream is not None and not stream.closed:
                         cleanup("close "+name, close_stream, stream)

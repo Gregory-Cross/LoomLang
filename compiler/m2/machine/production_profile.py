@@ -39,18 +39,35 @@ def edition(plan):
     g = plan["g2"]
     agree(g["image_sha256"], plan["image"]["sha256"], "G2 approved image")
     manifest = read_json(checked_file(g["manifest"]))
-    agree(manifest["edition"], "M2-live-1", "G2 live edition")
-    agree(manifest["mapping"], MAPPING, "G2 non-author mapping")
-    agree(manifest["archive"], ARCHIVE, "G2 M1 archive")
+    agree(manifest["edition"], "M2-live-2" if "a1" in plan else "M2-live-1", "G2 live edition")
+    if "a1" in plan:
+        from a1_bundle import finish
+        from a1_emit import digest as a1_digest, expectations
+        spec = plan["a1"]
+        expectations(spec, checked_file)
+        source = checked_file(spec["source"])
+        units, expected = finish(source, spec["mode"], spec["plant"], spec["root_frame"], spec["S_fill"])
+        agree(manifest, expected, "A1 regenerated unit bundle")
+        agree(plan["input_transport"], "M2-offer-1", "A1 offer")
+        agree(spec["descriptor"], manifest["descriptor"], "A1 descriptor")
+        agree(spec["variant"], g["variant"], "A1 variant")
+        agree(spec["observer"], g["observer"], "A1 observer")
+        agree(spec["expected"], g["expected"], "A1 expected stream")
+        agree(a1_digest(checked_file(spec["expected"])), spec["expected"]["sha256"], "A1 expected stream bytes")
+    else:
+        agree(manifest["mapping"], MAPPING, "G2 non-author mapping")
+        agree(manifest["archive"], ARCHIVE, "G2 M1 archive")
     report = read_json(checked_file(plan["build"]))
     agree(plan["subject"]["sha256"], manifest["subject"], "G2 registered subject")
     agree(plan.get("fault_twin"), manifest["fault_twin"], "registered M1 image variant")
     agree(report["outputs"]["program.exe"], plan["image"], "G2 final executable")
     bound = manifest["sources"]
+    verified = set()
     for unit in ("program", "m1_nat", "m1_admission", "m1_runtime", "m1_records", "child", "live"):
         item = report["inputs"][unit]
         agree(item["sha256"], bound[unit + ".c"], "G2 translation unit", unit=unit)
         checked_file(item)
+        verified.add(unit + ".c")
         deps = report["units"][unit]["dependencies"]
         require(len(deps) < 200000, "CAPPED G2 dependencies")
         for dep in deps:
@@ -58,6 +75,9 @@ def edition(plan):
             if name in bound:
                 agree(dep["sha256"], bound[name], "G2 local dependency", name=name)
                 checked_file(dep)
+                verified.add(name)
+    if "a1" in plan:
+        agree(sorted(verified), sorted(bound), "A1 complete local source set")
     agree(manifest["control"], g["control"], "G2 control identity")
     agree(manifest["arm"], g["arm"], "G2 control arm")
     if g["control"] == "19b":
@@ -72,7 +92,10 @@ def decide(plan, pe):
         raise GateError("MISMATCH", check, directory_decision=decision, **detail)
 
     subject = plan["subject"]["sha256"]
-    if plan["profile"] != PROFILE or subject not in SECTIONS:
+    if "a1" in plan:
+        manifest = edition(plan)
+        agree(subject, manifest["subject"], "A1 regenerated subject")
+    if plan["profile"] != PROFILE or ("a1" not in plan and subject not in SECTIONS):
         refuse("unapproved production subject or profile", subject=subject)
     # M1 section and fault-image digests cannot certify changed code.
     # Retain the M1 roster, variant registration and manifest leaf. Select

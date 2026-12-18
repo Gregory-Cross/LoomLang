@@ -34,6 +34,9 @@ typedef struct {
     const char *admission, *admission_map, *build, *canonical, *hash, *profile;
     const char *export_name, *program, *schedule, *scope, *offered;
     const char *select_definition, *select_occurrence, *select_visit;
+#ifdef LOOM_A1
+    const char *reading, *fixture_key, *statement, *accept, *reject;
+#endif
     const char *work, *construction; /* NULL means absent, "0" means present. */
     const m1_natural_entry *pool; size_t pool_count;
     const m1_admission *admissions; size_t admission_count;
