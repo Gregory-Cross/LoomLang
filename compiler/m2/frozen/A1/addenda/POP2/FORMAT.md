@@ -1,0 +1,9 @@
+# POP2 · differences from POP
+
+**PROPOSED.** Keep POP’s row, receipt and subject conventions. A binder holds the result of a let’s first expression while the second runs. A twin changes one behavior of a healthy start. A prefix here consists of whole records, including their final LF bytes.
+
+- The ordinary and linked-exact expectations use the regular reference named by REPIN-1. All rows first replay at A-1b. The builder description agrees. The 13 file selections use b3 and b13 label prefixes. The new control uses S2/FZ-IX0L. Its ORIGINS entry points to the source pattern before the documented IX0L substitutions.
+- The healthy variant is `POP2/<start>`. IX0L names a healthy control. `IX0Lx/IX0L` adds two development rows sharing the same subject, input, offers, reference purchases and healthy streams. The selection’s IX0Lx entry identifies the twin rows only. No extra input is implied. The plant drops the formed-name entry when the last block dies. It has no scheduled hook.
+- In ledgers, a # suffix distinguishes visits to an expression, including both calls into d2 in G26. Frame numbers identify activations. Event-free transfers and releases carry the last visited site and visit. The binder is unique within each selected activation. At a stop, release each frame’s temporaries, binders and parameters in that order, innermost frame first and in reverse order within each group.
+- FIRST-DIFFERENCE-R1.json addresses the two IX0Lx rows by zero-based table and record indices. The prefix hashes all preceding records. Fragment 5 is the zero-based Stage position. The named field is the changed logical reference. The same fragment’s interned flag also flips from true to false.
+- MINIMA/POP2.json binds these controls. Only IX0Lx is planted. Its floors describe the healthy byte prefix. Its endpoint comes from its own expected execution. Apply the componentwise maximum with the endpoint only on the expected ending under erratum 18.2.
