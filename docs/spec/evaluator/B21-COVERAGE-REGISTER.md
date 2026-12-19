@@ -2961,7 +2961,7 @@ Locators in each row use the identifiers below and the named lines, sections or 
 | Row 07 evidence seal | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/OUTPUT_BINDINGS.json | `e83bfdea22be624cac890f2dcdfc68bc9974eba3a599acd16d721450a6b13b41` |
 | Row 07 paper comparison | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/COMPARE.md | `7fe49d173596d6c9167f65eb7bdc58387f7562630e29311e6d4059504c1db7bb` |
 | Row 07 handoff | 2026-11-29-CODEX-C-B8-VECTOR-COMPARE/HANDOFF.md | `77f925097aa8e6cee7aa30b7eafa78481cc8c5ed7aed629b797dd34c27a3dfc4` |
-| Current specification README.md | repo/docs/spec/README.md | `f9788104668faa1387156cbc12d39a45cca98fff20cf7b7b24dbf463c1be5a49` |
+| Current specification README.md | repo/docs/spec/README.md | `2f5a5fa38f84ffa2f8929832b5c249d2598c9a8d1d16b643cd26bbbb4b38d140` |
 | B8 DIVMOD.md | repo/docs/spec/evaluator/DIVMOD.md | `796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd` |
 | B8 DIVMOD-ZERO.md | repo/docs/spec/evaluator/DIVMOD-ZERO.md | `0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b` |
 | B8 COMPARE.md | repo/docs/spec/evaluator/COMPARE.md | `1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e` |

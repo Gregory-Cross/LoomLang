@@ -1,6 +1,6 @@
 # RUN1 gaps, revision 1
 
-INFERENCE — Fifteen bounded gap entries accompany the four contracts: the fourteen original groups RG-001–RG-014 and the reserved C4 question RG-015. These are unfinished work, not fifteen owner ballots. The morning questions are PROPOSED plain-language prompts; no answer, protocol, field or outcome is selected. An explicitly open branch stops there while independent transcription continues. Full operational RUN1 and C5 readiness are NOT ESTABLISHED.
+INFERENCE — Fifteen bounded gap entries accompany the four contracts: the fourteen original groups RG-001–RG-014 and the reserved C4 question RG-015. These are unfinished work, not fifteen owner ballots. The morning questions are PROPOSED plain-language prompts; no answer, protocol, field or outcome is selected here; the design has answered RG-014 since. An explicitly open branch stops there while independent transcription continues. Full operational RUN1 and C5 readiness are NOT ESTABLISHED.
 
 SOURCE — This draft carries the inherited R12 source account and later repairs explicitly citing R13; each citation uses the named revision's one-based physical lines. PLAN:16–20 requires no overnight adoption, continued work on independent chains and a different reviewing lane. CARD:23–25 requires gaps wherever R12 leaves an outcome open. The leaf INTERFACE-GAPS files are advisory author assistance; the primary checked the decisive source passages and synthesized the disposition below.
 
@@ -114,13 +114,13 @@ PROPOSED morning question: May a sequence production that nothing reads be omitt
 
 INFERENCE — Open observable policy dependent on missing identity work. No elision permission is selected and no concrete naming counter or renaming scheme is adopted. Prepare an unread production before a later observed sequence; show the intended matching relation before seeking the decision. The required use-once production duty is not reopened. Affects RUN1-001/003.
 
-## RG-014 — Extending every reuse condition to laws
+## RG-014 — Extending every reuse condition to laws: ANSWERED in the design, its test proposed
 
-SOURCE — R12:576/1014 separately proposes applying all parts of the completed-result reuse condition to the law identity route. Its necessity and exact scope remain owed. The fresh-production restriction on yes by identity and the five conditions for completed-result reuse are already source-recorded; that does not decide the wider extension to laws.
+SOURCE — R12:576/1014 separately proposes applying all parts of the completed-result reuse condition to the law identity route. R12 left its necessity and exact scope owed. The fresh-production restriction on yes by identity and the five conditions for completed-result reuse are already source-recorded; in R12 that does not decide the wider extension to laws. SOURCE — The design now answers it: "One common node with variables left in gives $\mathsf{yes}$ for $s \simeq t$. It gives $\mathsf{yes}$ for $s = t$ when that node also has a value at all admitted values of its variables." (DESIGN.md §14.8, decided; DECISIONS.md, "Equality in laws is strict."). It also gives a sufficient test that a node has a value, "in place of the full result-reuse condition" (DESIGN.md §8.4, §14.8, §21.1, proposed).
 
-PROPOSED morning question: What scope and evidence justify applying all five reuse conditions to yes-by-node-identity for laws, beyond the already decided fresh-production restriction?
+Former morning question, no longer asked: What scope and evidence justify applying all five reuse conditions to yes-by-node-identity for laws, beyond the already decided fresh-production restriction?
 
-INFERENCE — Proposal requiring author/reviewer justification, not an automatic owner ballot. Keep the source proposal **PROPOSED**; prepare individual-condition controls and the intended observation scope without adopting a replacement law rule or interpreting the historical reuse fixture as its proof. Affects RUN1-001/003.
+INFERENCE — R12's extension is not taken. Two duties remain, and neither is an owner question. First, the design's test stays **PROPOSED**: for `s = t` it asks that the node makes nothing new, has no effect, leaves no choice open, uses no sequence, consumes no use-once value bound outside it, ends, and does not fail. It does not ask that the result may be copied. Prepare a control for each part; none has been run, and the historical reuse fixture is not their proof. Second, it is open "whether a finer test may accept more terms" (DESIGN.md §21.1). Affects RUN1-001/003.
 
 ## RG-015 — Host reporting no failure payload (C4 remainder)
 

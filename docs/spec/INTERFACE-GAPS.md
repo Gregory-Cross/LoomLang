@@ -237,22 +237,22 @@ Preparation/readiness: Compare starts with an unread sequence before a later obs
 
 Non-claims: Ordinary dead-code intuition is not a licence. This gap does not reopen required fresh use-once production. No concrete sequence-name bytes, renaming scheme or elision theorem is selected.
 
-### RUN1-IF-14 - Full result-reuse condition proposed separately for laws
+### RUN1-IF-14 - Full result-reuse condition proposed separately for laws: ANSWERED in the design, its test proposed
 
-INFERENCE classification: PROPOSAL_SCOPE_NEEDS_JUSTIFICATION. Contracts: agreement.
+INFERENCE classification: ANSWERED_IN_DESIGN_TEST_PROPOSED. It was PROPOSAL_SCOPE_NEEDS_JUSTIFICATION when this inventory was made. Contracts: agreement.
 
-SOURCE: R12:98 (D-TH-5); R12:576 (D-RUN-4); R12:802 (D-LAW-2); R12:1014 (D-ATT-1); R12:1113 (D-EVD row 17).
+SOURCE: R12:98 (D-TH-5); R12:576 (D-RUN-4); R12:802 (D-LAW-2); R12:1014 (D-ATT-1); R12:1113 (D-EVD row 17). Since then: DESIGN.md §1.41, §8.4, §14.8 and §21.1.
 
-Known boundary: The fresh-production restriction on yes by node identity is decided. Completed-result reuse needs all five conditions. Applying every reuse condition to the law identity route is separately proposed, not another owner decision.
+Known boundary: The fresh-production restriction on yes by node identity is decided. Completed-result reuse needs all five conditions. R12 proposed separately to apply every reuse condition to the law identity route. The design asks something else for laws: "One common node with variables left in gives $\mathsf{yes}$ for $s \simeq t$. It gives $\mathsf{yes}$ for $s = t$ when that node also has a value at all admitted values of its variables." (DESIGN.md §14.8, decided). The test for having a value is proposed there.
 
-Morning question: What exact scope and evidence justify applying all five reuse conditions to yes-by-node-identity for laws beyond the already decided fresh-production restriction?
+Former morning question, no longer asked: What exact scope and evidence justify applying all five reuse conditions to yes-by-node-identity for laws beyond the already decided fresh-production restriction?
 
-Known options: PROPOSED_IN_SOURCE: Conservatively apply every part of the result-reuse condition to the law identity route. Missing: The necessity and exact general scope of that extension remain owed; no adopted replacement law rule is supplied.
+Known options: PROPOSED_IN_SOURCE, not taken: Conservatively apply every part of the result-reuse condition to the law identity route. The design proposes a sufficient test for laws "in place of the full result-reuse condition" (DESIGN.md §8.4, §14.8, §21.1). Missing: It is open "whether a finer test may accept more terms" (DESIGN.md §21.1).
 
-Preparation/readiness: Separate the decided fresh-production rejection, the result-reuse rule and the proposed wider law restriction; prepare law controls for the individual conditions while preserving rule order and obtained argument bindings. Record the proposal and dependencies for author/reviewer work. The 44-case reuse fixture does not prove the general law extension.
+Preparation/readiness: Separate the decided fresh-production rejection, the result-reuse rule and the design's test for laws; prepare law controls for the individual parts of that test while preserving rule order and obtained argument bindings. The 44-case reuse fixture does not prove that test.
 
-Non-claims: No answered owner outcome is reopened. No automatic owner ballot is created for a technical schema or proof task. No purity-only, same-node or full-reuse-for-laws permission is adopted.
+Non-claims: No answered owner outcome is reopened. No automatic owner ballot is created for a technical schema or proof task. No purity-only permission is adopted. One common node alone does not settle `s = t`. It settles `s ≃ t`, which gives no licence to share a run.
 
 ## Completion boundary
 
-INFERENCE: fourteen candidates, all advisory and unselected. No rules, final GAPS or COVERAGE were edited. No semantic model, native build, web, Git, repository scan, child or author script was used. Full operational readiness, adoption, conformance, independent review and phase advancement are not claimed.
+INFERENCE: fourteen candidates, all advisory and unselected when this inventory was made; RUN1-IF-14 has been answered since. No rules, final GAPS or COVERAGE were edited. No semantic model, native build, web, Git, repository scan, child or author script was used. Full operational readiness, adoption, conformance, independent review and phase advancement are not claimed.
