@@ -21,3 +21,17 @@ The obtained start may set `selected` to a site name. Its default is the last si
 Both observers report the return or stop of the whole schedule. The exact observer also reports the selected occurrence's debit, its balance after commit or cleanup, and its purchased supplementary fields. A later event can change the final result and account balance. The selected readings still refer to the same occurrence. When an earlier stop prevents a valid selected site from being reached, the exact observer reports zero debit, the balance after cleanup, and no supplementary fields.
 
 For a paid Entry, Local or Literal, the committed entry retains the value together with a witness whose return field holds the checked natural's immutable identity (`Json.Num_ref`). Preparing that field retains the identity as a reference. After publication the witness serializer reads its decimal digits and emits the return as a JSON number. The same rendering applies to a successful final projection.
+
+## Positional graph probe observations
+
+A peek reads one octet without advancing the cursor, or observes end of input (EOF). Only the positional graph diagnostic with `operation` equal to `pre-entry-read` and `check` equal to `peek` uses this rule. Decode the complete line as strict UTF-8 JSON. The `position` is the zero-based integer byte offset of the cursor in the offered graph. The `result` is a Boolean and the `value` is a string.
+
+| Cursor | Result | Decoded value |
+|---|---|---|
+| At the byte length | false | Empty string |
+| Before the end, octet 0 through 127 | true | Exactly the corresponding ASCII character, including NUL and DEL |
+| Before the end, octet 128 through 255 | true | Exactly four characters matching `0x[89A-F][0-9A-F]` in full |
+
+Recover EOF, the ASCII code or the integer denoted by the two uppercase hexadecimal digits, respectively. Require agreement with the offered bytes at that position. Reject all other forms, including numeric results, ASCII hex aliases, raw non-ASCII characters, case changes, trailing material and malformed UTF-8. Keep existing JSON quoting for ASCII and compare emitted bytes separately.
+
+The observation keeps its place among guard records in the global sequence. EOF is recorded before refusal. A successful peek can still be followed by a malformed graph refusal. This spelling changes neither the bytes consumed nor graph admission, first refusal, guard encoding or regular output.

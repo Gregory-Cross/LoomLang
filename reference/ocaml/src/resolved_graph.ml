@@ -52,7 +52,12 @@ let decode (* probe only *)~observe (* end probe only *)bytes =
       raise Invalid_graph
     end;
     let byte = bytes.[!pos] in
-    (* probe only *)observe "peek" !pos (String.make 1 byte) true;(* end probe only *)byte
+    (* probe only *)let value =
+      match byte with
+      | '\000' .. '\127' -> String.make 1 byte
+      | _ -> Printf.sprintf "0x%02X" (Char.code byte)
+    in
+    observe "peek" !pos value true;(* end probe only *)byte
   in
   let natural () =
     let first = !pos in

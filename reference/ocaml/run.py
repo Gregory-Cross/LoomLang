@@ -272,7 +272,7 @@ aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
 c02d814b49880109ceefd8fd2cbaf09b05bb2b2659503fc661791d0bc2968235 359456 program.ml
 f5e658e065cd6930c371d57d7dfd2d47b51128e43133edd9d385099227a08130 3304 program.mli
-7f99b1aceac3fab5e0331669cada60d634dc214306b335d3d5b31e6200bad085 7892 resolved_graph.ml
+f8ad9227413f9e8ce732106329242b1782acfbb469facf4511598df96b973180 8023 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
 """
 SWITCH_LOCKS = {'probe': 'aa4f88654218cba310a3c68e2343321c0deabce403eba3b9be020626aa8ad951 7246 probe_switch.ml',
@@ -310,7 +310,7 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
     "regular": (4869816, "3177bf625b82c4e69c89336038adcae229c41d6ce12425f9ec5207de69c7946a"),
-    "probe": (5435817, "ee3126c01b92d2f6e55a700fe38a9fa2aa84d037c099fc864afc5a04e665a837"),
+    "probe": (5436085, "a72bd26dd39f02e821827a6aa118abdb2a1d01a53dbc803b5520e71c7b23876c"),
 }
 REFERENCE_RECORDS = {
     "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
@@ -646,7 +646,7 @@ PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea82
  'core.ml': (10858, 'ca933be4299a7eb47ad646f8bd6ecdd27d266d0cd247c2ae2acc868b05b6a703'),
  'driver.ml': (29973, 'e1e21327e506ec1a7e2a9b7d8d80445837d9493ea90411faf52a49e9ff2ef676'),
  'program.ml': (489564, '067a38d14ce492c1b95d0ed72498b08c1aba2a3f782cd58a7caa37084ddb66f0'),
- 'resolved_graph.ml': (8499, '1fc32b3f03194ce7185a99897f7d7f3f3da653d2c49edac83a5af91a36568098')}
+ 'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
 
 
 def guard_markers(data):
@@ -1051,10 +1051,17 @@ def grid_arguments(inputs):
     for start in json.loads(load_fixture(inputs, "add-grid-starts.json")[0]):
         canonical = json.dumps(start, sort_keys=True, separators=(",", ":")) + "\n"
         digest = sha256(canonical.encode("utf-8"))
-        arguments = [start["events"][-1]["site"]]
-        for event in start["events"]:
-            arguments.extend([event["site"], event["op"], event["left"], event["right"],
-                              "interrupt" if event["interrupt"] is True else "none"])
+        events = start["events"]
+        arguments = [start.get("selected", events[-1]["site"])]
+        for event in events:
+            flag = event["interrupt"]
+            if flag is True:
+                marker = "interrupt"
+            elif flag is False:
+                marker = "none"
+            else:
+                marker = "unsupported"
+            arguments.extend([event["site"], event["op"], event["left"], event["right"], marker])
         yield (
             start["case"], OBSERVERS, descriptor["sha256"], digest, digest,
             "obtained", "0", *map(str, start["grant"]), "normal", *arguments,

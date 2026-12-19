@@ -534,6 +534,60 @@ def row(definitions, i, node):
     return "{" + ",".join(str(column) for column in columns) + "},"
 
 
+def verify_wrapper_order(entry, nodes, code):
+    """Check the ordinary entry path directly against resolved positions."""
+    actual = iter(code)
+    end = object()
+
+    def expect(action, cell=0):
+        require(next(actual, None) == (action, cell), "Print entry wrapper order")
+
+    parameters = range(len(entry.parameters))
+    for j in parameters:
+        expect("receive", j)
+    expect("close")
+
+    # A cursor per active site. Open before children, transfer after the send,
+    # and bind only between a let's value and body.
+    stack = [(entry.root, 0)]
+    remaining = len(entry.sites)
+    while stack:
+        i, position = stack[-1]
+        node = nodes[i]
+        if position == 0:
+            require(remaining > 0, "Print entry wrapper sites")
+            remaining -= 1
+        if node.op == "call" and position == 0:
+            expect("open", i)
+        if position < len(node.args):
+            if node.op == "let" and position == 1:
+                expect("bind", i)
+            stack[-1] = (i, position + 1)
+            stack.append((node.args[position], 0))
+            continue
+        stack.pop()
+        if node.op == "let":
+            expect("release", node.binding)
+        else:
+            expect("step", i)
+            if node.op == "call":
+                expect("pass", i)
+            else:
+                for child in reversed(node.args):
+                    expect("release", nodes[child].destination)
+
+    require(remaining == 0, "Print entry wrapper sites")
+    expect("return", nodes[entry.root].destination)
+    for j in reversed(parameters):
+        expect("release", j)
+    for action in ("finish", "stop", "fault"):
+        expect(action)
+    expect("sweep", entry.cells)
+    for action in ("abandon", "stopped_return", "end"):
+        expect(action)
+    require(next(actual, end) is end, "Print entry wrapper order")
+
+
 def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None):
     check_arities(definitions, nodes, "Print")
     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
@@ -579,6 +633,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     # Its wrapper is checked separately when printed, unlike the top-level root.
     if any(nodes[i].callee == 0 for i in widths):
         require(entry_wrapper is not None, "Print entry wrapper")
+        verify_wrapper_order(definitions[0], nodes, entry_wrapper[0])
         receives[0], _ = verify_body(0, definitions[0], nodes, *entry_wrapper, top=False)
     for i, (positions, formals) in widths.items():
         callee = nodes[i].callee

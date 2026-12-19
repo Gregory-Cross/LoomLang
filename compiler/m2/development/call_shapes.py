@@ -274,6 +274,71 @@ def decimal_cases(results):
            defs, nodes, code, altered, rows, bodies)
 
 
+def wrapper_order_cases(results):
+    data = {"context": {"descriptors": {"profile": "b3-pair"}}, "program": {
+        "entry": "d0", "definitions": {
+            "d0": {"parameters": ["p"], "root": "x", "sites": {"x": ["local", "d0.p"]}},
+            "d1": {"parameters": ["q"], "root": "r", "sites": {
+                "y": ["local", "d1.q"], "r": ["call", "d0", ["y"]]}}}}}
+    defs, nodes, _ = c.resolve(c.read(data))
+    code = c.lower(defs, nodes)
+    c.verify_order(defs, nodes, code)
+    c.form(defs, nodes, code, tuple(d.cells for d in defs))
+    metadata = ['static const char *const formals_0[]={"d0.p"};',
+                'static const size_t args_3[]={2};']
+    rows = [c.row(defs, i, n) for i, n in enumerate(nodes)]
+    bodies = [c.print_body(i, d, nodes, code[i], top=i == 0) for i, d in enumerate(defs)]
+    args = defs, nodes, code, metadata, rows, bodies
+    ordinary = (("receive", 0), ("close", 0), ("step", 1), ("return", 1),
+                ("release", 0), ("finish", 0), ("stop", 0), ("fault", 0),
+                ("sweep", 2), ("abandon", 0), ("stopped_return", 0), ("end", 0))
+
+    def pair(seq):
+        return seq, c.print_body(0, defs[0], nodes, seq, top=False)
+
+    c.print_check(*args, pair(ordinary))
+    results["wrapper valid"] = "Print"
+    reject(results, "wrapper absent", "Print entry wrapper", c.print_check, *args)
+    omitted = ordinary[:4] + ordinary[5:]
+    reject(results, "wrapper text omission", "Print instructions", c.print_check,
+           *args, (ordinary, pair(omitted)[1]))
+    for name, changed in {
+        "omission": omitted,
+        "duplicate": ordinary[:5] + ordinary[4:],
+        "wrong cell": ordinary[:4] + (("release", 1),) + ordinary[5:],
+        "late return": ordinary[:3] + ordinary[4:5] + ordinary[3:4] + ordinary[5:],
+        "wrong result": ordinary[:3] + (("return", 0),) + ordinary[4:],
+        "early close": ordinary[1::-1] + ordinary[2:],
+        "missing receive": ordinary[1:],
+        "missing step": ordinary[:2] + ordinary[3:],
+        "short sweep": ordinary[:8] + (("sweep", 1),) + ordinary[9:],
+        "missing abandon": ordinary[:9] + ordinary[10:],
+        "extra end": ordinary + ordinary[-1:],
+    }.items():
+        reject(results, "wrapper " + name, "Print entry wrapper order",
+               c.print_check, *args, pair(changed))
+
+    # Only a nonentry definition can have two parameters on this route.
+    binary = deepcopy(data)
+    binary["program"]["definitions"]["d1"] = {
+        "parameters": ["q", "s"], "root": "r", "sites": {"r": ["local", "d1.s"]}}
+    other, tree, _ = c.resolve(c.read(binary))
+    normal = c.lower(other, tree)
+    c.verify_order(other, tree, normal)
+    c.verify_wrapper_order(other[1], tree, normal[1])
+    results["ordinary binary callee"] = "reverse releases"
+    j = normal[1].index(("release", 1))
+    swapped = normal[1][:j] + (("release", 0), ("release", 1)) + normal[1][j+2:]
+    reject(results, "binary exchanged releases", "Print entry wrapper order",
+           c.verify_wrapper_order, other[1], tree, swapped)
+    reject(results, "ordinary exchanged releases", "Lower lexical or release order",
+           c.verify_order, other, tree, (normal[0], swapped))
+    del data["program"]["definitions"]["d1"]
+    source, _ = c.emit(c.encode(data), "production")
+    c.require(b"definition_0(" not in source, "unexpected wrapper")
+    results["no wrapper"] = "root only"
+
+
 def exercise():
     results = {}
     data = fixture()
@@ -345,6 +410,7 @@ def exercise():
     release_cases(results, definitions, nodes, code, metadata, rows, bodies)
     revision_cases(results)
     decimal_cases(results)
+    wrapper_order_cases(results)
     return results
 
 
