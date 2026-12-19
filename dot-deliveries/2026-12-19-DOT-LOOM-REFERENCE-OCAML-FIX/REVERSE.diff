@@ -1,0 +1,122 @@
+diff --git b/reference/ocaml/PROGRAM-INPUT.md a/reference/ocaml/PROGRAM-INPUT.md
+index aaab7d5..b9a7036 100644
+--- b/reference/ocaml/PROGRAM-INPUT.md
++++ a/reference/ocaml/PROGRAM-INPUT.md
+@@ -118,8 +118,6 @@ Written syntax also admits guard-free `case_of` and ruled definitions for valida
+ 
+ Check admission as for choice roots and written heads. Each case analysis lacks an analysis row at that occurrence. Each ruled definition lacks a rule-selection row at that definition. Count each independently of other grounds. With one ground give the located pre-entry report including program subject, cause, detail, phase and locus. With several, diagnose the count and exit 2. Only zero permits entry. The B4 prediction and G28 exception do not apply.
+ 
+-The E3 evaluator also has a defensive live-operand analysis check after the zero-ground decision. It cannot be reached with an analysis on this profile: the all-written missing-row check above already establishes a ground. This is not a second report or priority rule.
+-
+ Each case contributes one, including option.0 of a nonempty payload. Case formation with payload contribution h costs (h+2,2). Tuple formation, add, truncated sub, get and length use the A2 prices with that contribution. Compare two naturals of widths a,b with p the bit length of 2(a+b+2). Pay (a+b+4+4p,2) plus 2a work exactly when widths agree. Widths decide first, then compare equal widths from their high bits through the first difference or the last bit. Form order.0, order.1 or order.2 for less, equal or greater with empty payload. Wrong kinds in binary arithmetic or comparison cost the two contributions plus one work and zero construction and return none. Project a natural as a JSON number.
+ 
+ Use `no-external-interruption` or a schedule object with `selection` naming a priced site and positive visit, `cause` a string and `after` one of `before-quote`, `hold` and `commit`. Stop before header reads or argument assignment, after full hold with release, or after publishing the debit and any selected sample, respectively. A stage never reached cannot fire.
+diff --git b/reference/ocaml/README.md a/reference/ocaml/README.md
+index 36e47f6..1ee8015 100644
+--- b/reference/ocaml/README.md
++++ a/reference/ocaml/README.md
+@@ -21,8 +21,6 @@ python -B run.py run --build $bin --out $capture
+ 
+ The default run writes both observers’ canonical records to `records.jsonl` in the capture directory. Use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program, admission and driver in that order.
+ 
+-On a fixture timeout or a stream byte-limit refusal, the runner keeps a bounded prefix of each channel. The failing trial in `capture.json` records the reason and which buffers exceeded their caps. Its bytes are incomplete evidence, not canonical rows or a reference match.
+-
+ ## Suites
+ 
+ `run.py run` takes `--suite`. A suite is a fixed list of starts with its own bound capture identity in `run.py`.
+diff --git b/reference/ocaml/run.py a/reference/ocaml/run.py
+index 60ed215..efa1492 100644
+--- b/reference/ocaml/run.py
++++ a/reference/ocaml/run.py
+@@ -1143,10 +1143,12 @@ SUITES = {
+ }
+ 
+ 
+-def read_stream(stream):
++def read_stream(stream, name):
+     stream.seek(0)
+     data = stream.read(STREAM_LIMIT + 1)
+-    return data[:STREAM_LIMIT], len(data) > STREAM_LIMIT
++    if len(data) > STREAM_LIMIT:
++        raise ValueError(f"{name} exceeded the per-run byte limit")
++    return data
+ 
+ 
+ def run(args):
+@@ -1212,32 +1214,18 @@ def run(args):
+     counts = Counter()
+     diagnostic_count = 0
+     capture_error = None
+-    incomplete_capture = None
+     with (out / "records.jsonl").open("xb") as records, (out / "diagnostic.jsonl").open("xb") as diagnostics:
+         for name, argv in plan:
+             with tempfile.TemporaryFile(dir=out) as stdout, tempfile.TemporaryFile(dir=out) as stderr:
+-                exit_code = None
+-                try:
+-                    result = subprocess.run(argv, cwd=out, env=env, stdin=subprocess.DEVNULL,
+-                                            stdout=stdout, stderr=stderr, timeout=12, check=False)
+-                    exit_code = result.returncode
+-                except subprocess.TimeoutExpired:
+-                    pass  # run() has stopped and waited for the child; keep both bounded prefixes
+-                canonical, canonical_truncated = read_stream(stdout)
+-                diagnostic, diagnostic_truncated = read_stream(stderr)
++                result = subprocess.run(argv, cwd=out, env=env, stdin=subprocess.DEVNULL,
++                                        stdout=stdout, stderr=stderr, timeout=12, check=False)
++                canonical = read_stream(stdout, name + " stdout")
++                diagnostic = read_stream(stderr, name + " stderr")
+             records.write(canonical)
+             diagnostics.write(diagnostic)
+             by_kind = Counter()
+-            if exit_code is None or canonical_truncated or diagnostic_truncated:
+-                reason = "timeout" if exit_code is None else "stream-byte-limit"
+-                incomplete_capture = {
+-                    "reason": reason,
+-                    "canonical_truncated": canonical_truncated,
+-                    "diagnostic_truncated": diagnostic_truncated,
+-                }
+-                capture_error = f"{name} incomplete capture: {reason}"
+-            elif exit_code:
+-                capture_error = f"{name} exited {exit_code}"
++            if result.returncode:
++                capture_error = f"{name} exited {result.returncode}"
+             elif profile == "regular" and diagnostic:
+                 capture_error = f"{name} emitted unexpected stderr"
+             else:
+@@ -1245,14 +1233,13 @@ def run(args):
+                     by_kind = Counter(json.loads(line)["kind"] for line in canonical.splitlines())
+                 except (ValueError, KeyError, TypeError) as error:
+                     capture_error = f"{name} emitted invalid canonical records: {error}"
+-            # Incomplete bytes are evidence of receipt only, not complete rows.
+-            side_count = 0 if incomplete_capture else len(diagnostic.splitlines())
++            side_count = len(diagnostic.splitlines())
+             counts.update(by_kind)
+             diagnostic_count += side_count
+             runs.append({
+                 "run": name,
+                 "argv": argv,
+-                "exit": exit_code,
++                "exit": result.returncode,
+                 "counts": dict(by_kind),
+                 "canonical_sha256": sha256(canonical),
+                 "canonical_bytes": len(canonical),
+@@ -1260,8 +1247,6 @@ def run(args):
+                 "diagnostic_bytes": len(diagnostic),
+                 "diagnostic_lines": side_count,
+             })
+-            if incomplete_capture is not None:
+-                runs[-1]["incomplete_capture"] = incomplete_capture
+             if capture_error:
+                 break
+     records_file = binding(out / "records.jsonl", "records.jsonl")
+@@ -1278,9 +1263,9 @@ def run(args):
+         "diagnostic": diagnostic_file,
+         "reference_records": reference_records,
+         "reference_records_sha256": reference_records["sha256"],
+-        "matches_reference_records": incomplete_capture is None and records_file == reference_records,
++        "matches_reference_records": records_file == reference_records,
+         "reference_diagnostic": reference_diagnostic,
+-        "matches_reference_diagnostic": incomplete_capture is None and diagnostic_file == reference_diagnostic,
++        "matches_reference_diagnostic": diagnostic_file == reference_diagnostic,
+         "counts": dict(counts),
+         "diagnostic_lines": diagnostic_count,
+         "runs": runs,

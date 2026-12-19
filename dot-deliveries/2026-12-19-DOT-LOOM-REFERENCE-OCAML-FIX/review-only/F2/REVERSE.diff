@@ -1,0 +1,12 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -6821,8 +6821,7 @@
+     | Several count ->
+       bad "the start has %d pre-entry faults; the pages fix no order among them, so no report is defined" count
+   with Malformed m ->
+-    (try prerr_endline ("program: " ^ m)
+-     with Sys_error _ when !strict_output -> raise Delivery);
++    prerr_endline ("program: " ^ m);
+     exit 2
+ 
+ let main ~key ~observer document out =

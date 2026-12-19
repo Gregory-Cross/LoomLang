@@ -1,0 +1,35 @@
+# PARTIAL · capture fix ready for review; E3 diagnostic fix unbound
+
+**Verdict.** F1 is an apply-ready outside patch in FORWARD.diff. F3 adds only a contract clarification, with the operative guard and admission decisions unchanged. F2 has a separate review-only code candidate, not part of the primary patch: it changes the locked OCaml source and needs regenerated probe bindings and native replay. No install, native qualification or evaluation change is claimed.
+
+## F1 · Retain failed fixture captures
+
+**SOURCE — rebind and premise.** At LoomLang 59ef6266349dd11985c4d234f4d8b16f2762df45, reference/ocaml/run.py:1146–1151,1217–1229,1250–1276,1303–1304 preserves failed child-exit streams and receipt, but raises on timeout or byte cap before copying either temporary stream. The earlier report's benign contrast holds at this pin. The check against reference/ocaml/OPEN-ITEM.md:207–253, compiler/m2/OPEN-ITEM.md:117–159, docs/design/DECISIONS.md:860–895 and reference/ocaml/README.md:55–81 found no same open row or prior implementation. The documented cap itself is not a defect.
+
+**PROPOSED — smallest change.** At the existing failure boundary, read at most the cap plus one byte per channel; keep at most the cap. On timeout or cap refusal, save the two prefixes, mark the actual exit code when supplied, and attach incomplete_capture with its reason and the two independent truncation flags. On timeout, exit is null because no normal return code was supplied, and a false truncation flag means only that the observed prefix fits. Failed bytes contribute no status counts and neither channel may match the reference in an incomplete capture, even on byte equality. The function still rejects and stops the suite. Successful and uncapped nonzero executions retain their existing logic. README.md states the receiving boundary. This capped read is not a live spool-size limit, and no new pre-launch or disk-space guarantee is introduced.
+
+**SOURCE — bounded executed checks.** tests/capture_regression.py exercised the pinned and patched runner with an inert Python child double. No executable runs, and the cap is reduced to 64 only in that test. A healthy stream exactly at cap and a nonzero child exit preserve their previous outcomes, counts and bytes. Timeout, stdout one over, stderr one over, and a completed first trial followed by a timeout exceeding both caps all separate base from patch. Patched arms retain and describe the bounded prefixes, refuse even artificial matching reference bytes, and preserve earlier completed trial counts. All six paired controls passed.
+
+**SOURCE — impact and output bounds.** The primary diff alters only run.py and two Markdown files. tests/locked_replay.py verifies that all Python top-level structure/constants other than run and read_stream are unchanged; all 888 planned purchase arguments across 12 suites match; both source staging profiles produce the same 18 files and locked byte identities. No executable or expected capture is changed. Healthy bytes use the unchanged subprocess arguments and stream copy. The recorded runner hash will correctly identify the patched Python source; no automatic adjustment of existing evidence and no native run is claimed.
+
+## F2 · Malformed-input stderr failure (review only)
+
+**SOURCE — rebind and premise.** reference/ocaml/src/program.ml:6756–6777,6823–6832 sets strict output after decoding E3, can reject a mismatched purchase key, and writes Malformed with bare prerr_endline. A Sys_error from that send reaches driver catch-all 5 rather than Delivery/3 (reference/ocaml/src/driver.ml:124–133; reference/ocaml/PROGRAM-INPUT.md:218–220). A healthy diagnostic instead writes stderr and exits 2. This is not the already-open first-error-order question. No same open item was found in the reviewed reference or M2 lists. Nothing here assumes the parser has already enabled strict output before its decode ends.
+
+**PROPOSED — separately bound candidate.** Wrap only the existing malformed diagnostic send and translate only strict-mode Sys_error from it to Delivery. With healthy stderr, the same prerr_endline writes the same bytes and exit 2 follows; non-E3 and unrelated exceptions follow the prior path. This cannot alter successful evaluation or commit a payment, since it runs only in the existing tool-error handler. This is source reasoning, not native fault evidence.
+
+**SOURCE — lock stop.** A byte comparison shows the candidate changes exactly that wrapper, invalidating the run.py SOURCE_LOCK source identity and src/program-sites.json's source identity. The changed suffix affects compiler-recorded read/arm site IDs 1659 and 1660. Do not hand-adjust spans or treat patch round-trip as a native lock check. Independent review must validate regeneration and verify the staged guard inventory, regular/probe source bindings and executable identities. Keep historical output/receipt pins bound to the original images; record any newly qualified receipts separately. The candidate intentionally changes none of those pins.
+
+**SOURCE — tests and limits.** tests/review_only_grounds.py checks candidate versus preimage, the distinct handler routes, and affected inventory. The review-only forward and reverse independently replay byte for byte. No OCaml or test sink ran. A reviewer should use an internal injected send error, not a live broken device, and compare healthy error, strict send error, non-E3 error and allocation-error statuses. Then replay the documented observer selections on the pinned Windows toolchain with a new, properly bound candidate.
+
+## F3 · Document the dormant E3 guard without changing it
+
+**SOURCE.** reference/ocaml/src/program.ml:1802–1824,2138–2149,2857–2868,6790–6806: the E3 live-operand analysis rejection is dominated by the written missing-row ground, including through let bodies and called definitions. Removing the analysis also removes the check's premise. The old text did not name this defensive guard and no reviewed ledger makes it an alternate refusal.
+
+**PROPOSED.** Clarify that dominance in PROGRAM-INPUT.md. Keep existing code, recorded missing-row report and admission priority. F3 needs no OCaml, inventory or lock change. The source-and-text control in tests/review_only_grounds.py checks both premises without claiming a runtime observation.
+
+## Recovery and scope
+
+**SOURCE.** PATCH_BINDINGS.json records exact git-blob preimage and staged postimage byte counts/SHA-256 for both lanes. Primary and unbound F2 patch sets each round-trip against the clean pin. See logs/REGRESSION.log. Do not apply both paths together as if they were a single ready patch. No source/image lock, receipt or catalogue was altered.
+
+**SOURCE — NOT RUN.** Full native reference selections on the pinned Windows OCaml/MinGW toolchain; native E3 diagnostic failure replay; independent review and installation. The prepared toolchain is unavailable in this scratch workspace, and acquiring a new one or writing to the PC is outside this assignment. This is author evidence.
