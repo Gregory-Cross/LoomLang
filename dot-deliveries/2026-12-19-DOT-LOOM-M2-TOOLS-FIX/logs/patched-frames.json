@@ -1,0 +1,711 @@
+{
+ "failed": [],
+ "generated": [
+  {
+   "case": "one definition",
+   "result": "pass",
+   "observed": {
+    "root": []
+   }
+  },
+  {
+   "case": "a chain",
+   "result": "pass",
+   "observed": {
+    "root": [
+     "definition_1"
+    ],
+    "definition_1": [
+     "definition_2"
+    ],
+    "definition_2": []
+   }
+  },
+  {
+   "case": "a diamond",
+   "result": "pass",
+   "observed": {
+    "root": [
+     "definition_1",
+     "definition_2",
+     "definition_1"
+    ],
+    "definition_1": [
+     "definition_3"
+    ],
+    "definition_2": [
+     "definition_3"
+    ],
+    "definition_3": []
+   }
+  },
+  {
+   "case": "two that nothing calls",
+   "result": "pass",
+   "observed": {
+    "root": [
+     "definition_1"
+    ],
+    "definition_0": [
+     "definition_1"
+    ],
+    "definition_1": [],
+    "definition_2": [
+     "definition_0",
+     "definition_3"
+    ],
+    "definition_3": [
+     "definition_1"
+    ]
+   }
+  }
+ ],
+ "bound": [
+  {
+   "case": "the longer chain",
+   "result": "pass",
+   "observed": 140
+  },
+  {
+   "case": "the larger callee",
+   "result": "pass",
+   "observed": 164
+  },
+  {
+   "case": "at the limit",
+   "result": "pass",
+   "observed": 9223372036854775807
+  },
+  {
+   "case": "past the limit",
+   "result": "pass",
+   "observed": "stack bound overflow at root"
+  },
+  {
+   "case": "no calls",
+   "result": "pass"
+  },
+  {
+   "case": "a cycle",
+   "result": "pass",
+   "observed": "('nodes are in a cycle', ['root', 'a', 'root'])"
+  }
+ ],
+ "finish": [
+  {
+   "case": "one definition",
+   "result": "pass",
+   "B": 224,
+   "fill": 0
+  },
+  {
+   "case": "production",
+   "result": "pass",
+   "B": 848,
+   "fill": 0
+  },
+  {
+   "case": "the fill covers a definition larger than root",
+   "result": "pass",
+   "B": 848,
+   "fill": 512
+  },
+  {
+   "case": "the uncalled count for the fill, not for B",
+   "result": "pass",
+   "B": 336,
+   "fill": 512
+  },
+  {
+   "case": "a frame missing",
+   "result": "pass",
+   "observed": "no frame for generated function definition_2"
+  },
+  {
+   "case": "root missing",
+   "result": "pass",
+   "observed": "no frame for generated function root"
+  },
+  {
+   "case": "one too many",
+   "result": "pass",
+   "observed": "frame for a function that is not generated: definition_3"
+  },
+  {
+   "case": "no frame for an uncalled definition",
+   "result": "pass",
+   "observed": "no frame for generated function definition_2"
+  },
+  {
+   "case": "no frame for the entry as a callee",
+   "result": "pass",
+   "observed": "no frame for generated function definition_0"
+  },
+  {
+   "case": "a frame for an entry that nothing calls",
+   "result": "pass",
+   "observed": "frame for a function that is not generated: definition_0"
+  },
+  {
+   "case": "a frame of 4,000",
+   "result": "pass",
+   "observed": "definition_1 frame reaches stack probe boundary"
+  },
+  {
+   "case": "a fill frame of 4,000",
+   "result": "pass",
+   "observed": "fill frame reaches stack probe boundary"
+  },
+  {
+   "case": "a frame of 0",
+   "result": "pass",
+   "observed": "frame measurement of definition_1"
+  },
+  {
+   "case": "a frame that is true",
+   "result": "pass",
+   "observed": "frame measurement of definition_1"
+  },
+  {
+   "case": "one number, as before",
+   "result": "pass",
+   "observed": "frame measurements"
+  },
+  {
+   "case": "a fill smaller than the largest",
+   "result": "pass",
+   "observed": "fill measurement"
+  },
+  {
+   "case": "a fill sized by root",
+   "result": "pass",
+   "observed": "fill measurement"
+  },
+  {
+   "case": "no fill in development",
+   "result": "pass",
+   "observed": "fill measurement"
+  },
+  {
+   "case": "a fill in production",
+   "result": "pass",
+   "observed": "fill measurement"
+  }
+ ],
+ "fill": [
+  {
+   "case": "between the last emptying and the call",
+   "result": "pass",
+   "around": [
+    "if(!a1_step(r,&f,3)) goto stop;",
+    "{ cell pass[2]={frame[1],frame[2]};",
+    "frame[1]=(cell){0};",
+    "frame[2]=(cell){0};",
+    "A1_GUARD(stack_call,fill();)",
+    "if(!definition_1(r,&f,3,pass)) goto stop; }"
+   ]
+  },
+  {
+   "case": "as printed",
+   "result": "pass"
+  },
+  {
+   "case": "removed",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "doubled",
+   "result": "pass",
+   "observed": "Print O5 callee"
+  },
+  {
+   "case": "above the last emptying",
+   "result": "pass",
+   "observed": "Print O5 clear"
+  },
+  {
+   "case": "above the copy",
+   "result": "pass",
+   "observed": "Print O5 copy"
+  },
+  {
+   "case": "after the call",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "one more, after the call",
+   "result": "pass",
+   "observed": "Print instructions outside sequence"
+  },
+  {
+   "case": "another guard name",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "another statement",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "an empty line",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "outside the guard",
+   "result": "pass",
+   "observed": "Print stack fill"
+  },
+  {
+   "case": "no call, in both builds",
+   "result": "pass",
+   "observed": [
+    0,
+    0
+   ]
+  },
+  {
+   "case": "a diamond, in both builds",
+   "result": "pass",
+   "observed": [
+    5,
+    5
+   ]
+  },
+  {
+   "case": "the entry printed twice, in both builds",
+   "result": "pass",
+   "observed": [
+    5,
+    5
+   ]
+  }
+ ],
+ "compare": [
+  {
+   "case": "every frame",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "a definition 16 too large",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned frame",
+    "actual": 176,
+    "expected": 192,
+    "unit": "program.o",
+    "symbol": "definition_1"
+   }
+  },
+  {
+   "case": "root 16 too large",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned frame",
+    "actual": 160,
+    "expected": 176,
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "a planned definition is absent",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "planned frame is absent",
+    "actual": null,
+    "expected": 512,
+    "unit": "program.o",
+    "symbol": "definition_2"
+   }
+  },
+  {
+   "case": "an unplanned definition is there",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "unplanned generated function",
+    "unit": "program.o",
+    "symbol": "definition_2",
+    "actual": 512,
+    "expected": null
+   }
+  },
+  {
+   "case": "an unplanned tenth definition is there",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "unplanned generated function",
+    "unit": "program.o",
+    "symbol": "definition_10",
+    "actual": 8,
+    "expected": null
+   }
+  },
+  {
+   "case": "another function is not planned",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "B over the chain",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "B short by one function",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned stack bound",
+    "actual": 848,
+    "expected": 336,
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "B too large",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned stack bound",
+    "actual": 848,
+    "expected": 864,
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "the image lacks a call",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned stack bound",
+    "actual": 336,
+    "expected": 848,
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "the image has one more call",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned stack bound",
+    "actual": 848,
+    "expected": 336,
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "the same calls in another order",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned calls",
+    "actual": [
+     "definition_2",
+     "definition_1"
+    ],
+    "expected": [
+     "definition_1",
+     "definition_2"
+    ],
+    "unit": "program.o",
+    "symbol": "root"
+   }
+  },
+  {
+   "case": "the record lists the calls backwards",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "a call after the last definition's end",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "a call planned once and made twice",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned calls",
+    "actual": [
+     "definition_2",
+     "definition_2"
+    ],
+    "expected": [
+     "definition_2"
+    ],
+    "unit": "program.o",
+    "symbol": "definition_1"
+   }
+  },
+  {
+   "case": "a function without planned calls",
+   "result": "pass",
+   "observed": {
+    "status": "MISMATCH",
+    "check": "planned calls",
+    "actual": [],
+    "expected": null,
+    "unit": "program.o",
+    "symbol": "definition_2"
+   }
+  },
+  {
+   "case": "a jump is not a call",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "a1_root is outside the chain",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "a plan without a1",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "the image's calls form a cycle",
+   "result": "pass",
+   "observed": "('nodes are in a cycle', ['root', 'definition_2', 'definition_1', 'root'])"
+  }
+ ],
+ "changed": [
+  {
+   "case": "CB1",
+   "result": "pass",
+   "changes": 2,
+   "same_bound": 0,
+   "wrong": []
+  },
+  {
+   "case": "CA1",
+   "result": "pass",
+   "changes": 6,
+   "same_bound": 4,
+   "wrong": []
+  },
+  {
+   "case": "G18",
+   "result": "pass",
+   "changes": 9,
+   "same_bound": 4,
+   "wrong": []
+  },
+  {
+   "case": "G01",
+   "result": "pass",
+   "changes": 2,
+   "same_bound": 0,
+   "wrong": []
+  },
+  {
+   "case": "CP1",
+   "result": "pass",
+   "changes": 2,
+   "same_bound": 0,
+   "wrong": []
+  },
+  {
+   "case": "G35",
+   "result": "pass",
+   "changes": 2,
+   "same_bound": 0,
+   "wrong": []
+  },
+  {
+   "case": "BIG",
+   "result": "pass",
+   "changes": 12,
+   "same_bound": 3,
+   "wrong": []
+  },
+  {
+   "case": "UNUSED",
+   "result": "pass",
+   "changes": 25,
+   "same_bound": 14,
+   "wrong": []
+  },
+  {
+   "case": "sixty changes, twenty-five with the same B",
+   "result": "pass",
+   "observed": [
+    60,
+    25
+   ]
+  }
+ ],
+ "reserve": [
+  {
+   "case": "equal to the reserve",
+   "result": "pass",
+   "observed": {
+    "R": 1049968,
+    "M": 1048576,
+    "B": 848,
+    "S_fill": 544
+   }
+  },
+  {
+   "case": "one byte less",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve",
+    "R": 1049967,
+    "M": 1048576,
+    "B": 848,
+    "S_fill": 544
+   }
+  },
+  {
+   "case": "fits only without the fill",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve",
+    "R": 1049424,
+    "M": 1048576,
+    "B": 848,
+    "S_fill": 544
+   }
+  },
+  {
+   "case": "production at that reserve",
+   "result": "pass",
+   "observed": {
+    "R": 1049424,
+    "M": 1048576,
+    "B": 848,
+    "S_fill": 0
+   }
+  },
+  {
+   "case": "a reserve below the margin",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve",
+    "R": 4096,
+    "M": 1048576,
+    "B": 848,
+    "S_fill": 0
+   }
+  },
+  {
+   "case": "no row",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve row"
+   }
+  },
+  {
+   "case": "two rows",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve row"
+   }
+  },
+  {
+   "case": "a row that was not compared",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve row"
+   }
+  },
+  {
+   "case": "a plan without a1",
+   "result": "pass",
+   "observed": null
+  },
+  {
+   "case": "12,000 functions of 176 bytes",
+   "result": "pass",
+   "observed": {
+    "status": "INCOMPLETE",
+    "check": "stack reserve",
+    "R": 2097152,
+    "M": 1048576,
+    "B": 2112000,
+    "S_fill": 0
+   }
+  }
+ ],
+ "entry": [
+  {
+   "case": "sound",
+   "result": "pass",
+   "observed": [
+    0,
+    "MATCH",
+    null
+   ]
+  },
+  {
+   "case": "a wrong definition",
+   "result": "pass",
+   "observed": [
+    1,
+    "MISMATCH",
+    "planned frame"
+   ]
+  },
+  {
+   "case": "a wrong bound",
+   "result": "pass",
+   "observed": [
+    1,
+    "MISMATCH",
+    "planned stack bound"
+   ]
+  },
+  {
+   "case": "a wrong call",
+   "result": "pass",
+   "observed": [
+    1,
+    "MISMATCH",
+    "planned calls"
+   ]
+  },
+  {
+   "case": "a short reserve",
+   "result": "pass",
+   "observed": [
+    1,
+    "INCOMPLETE",
+    "stack reserve"
+   ]
+  }
+ ],
+ "counts": {
+  "generated": 4,
+  "bound": 6,
+  "finish": 19,
+  "fill": 15,
+  "compare": 21,
+  "changed": 9,
+  "reserve": 10,
+  "entry": 5
+ }
+}

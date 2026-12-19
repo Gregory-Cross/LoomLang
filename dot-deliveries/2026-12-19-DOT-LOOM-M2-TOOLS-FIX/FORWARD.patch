@@ -1,0 +1,115 @@
+diff --git a/compiler/m2/development/a1_frames.py b/compiler/m2/development/a1_frames.py
+index f91e670d7ab424550c882d5d55bcbda78f73aea7..265f1592d290fb8fad6599ca7cd459005768dbba 100644
+--- a/compiler/m2/development/a1_frames.py
++++ b/compiler/m2/development/a1_frames.py
+@@ -13,6 +13,7 @@ Parts:
+   reserve    check_image.planned_reserve: the bound, the fill and the margin within the image's stack
+   entry      check_image.main calls all three, and the receipt keeps the stack numbers
+ Exit 0 when every case gives its expected result, 1 otherwise."""
++from graphlib import CycleError
+ import json
+ import sys
+ from pathlib import Path
+@@ -47,13 +48,15 @@ DIAMOND = program(d0=["d1", "d2", "d1"], d1=["d3"], d2=["d3"], d3=[])
+ UNUSED = program(d0=["d1"], d1=[], d2=["d0", "d3"], d3=["d1"])
+ 
+ 
+-def outcome(act):
++def outcome(act, *, cycle_witness=False):
+     """None, the refusal's record, or the text of another refusal."""
+     try:
+         act()
+     except GateError as error:
+         return {k: v for k, v in error.record.items() if k != "difference_path"}
+     except ValueError as error:
++        if cycle_witness and isinstance(error, CycleError):
++            return {"cycle": error.args[1] if len(error.args) == 2 else None}
+         return str(error)
+     return None
+ 
+@@ -237,6 +240,26 @@ BUILT = dict(
+     UNUSED=(dict(root=256, d0=256, d1=176, d2=352, d3=256), dict(root=[1], d0=[1], d2=[0, 3], d3=[1])))
+ 
+ 
++def fixture_bounds(frames, called):
++    """Directly count the tiny fixture paths; None marks a reachable cycle."""
++    def walk(f, path):
++        if f in path:
++            return None
++        bounds = [walk(g, (*path, f)) for g in called[f]]
++        return None if None in bounds else frames[f] + max(bounds, default=0)
++
++    # The checker orders every function, even ones not called from root.
++    return {f: walk(f, ()) for f in frames}
++
++
++def cycle_in(got, called):
++    cycle = got.get("cycle") if isinstance(got, dict) else None
++    # TopologicalSorter gives dependency-to-dependent order, hence callee-to-caller.
++    return (isinstance(cycle, list) and len(cycle) > 1 and cycle[0] == cycle[-1]
++            and all(isinstance(caller, str) and callee in called.get(caller, ())
++                    for callee, caller in zip(cycle, cycle[1:])))
++
++
+ def changed(report):
+     plan = dict(a1=dict(mode="production"))
+     full = lambda name: name.replace("d", "definition_")
+@@ -244,21 +267,33 @@ def changed(report):
+     for program_name, (sizes, short) in BUILT.items():
+         frames = {full(k): v for k, v in sizes.items()}
+         planned = {full(k): ["definition_%d" % g for g in short.get(k, [])] for k in sizes}
+-        manifest = dict(B=A.stack_bound(frames, planned), calls=planned)
++        manifest = dict(B=fixture_bounds(frames, planned)["root"], calls=planned)
+         def ask(calls):
+             edges = [(f, "call", g) for f, callees in calls.items() for g in callees]
+-            return outcome(lambda: CI.planned_bound(plan, manifest, record(frames, ("a1_root", "call", "root"), *edges)))
++            return outcome(lambda: CI.planned_bound(plan, manifest, record(frames, ("a1_root", "call", "root"), *edges)),
++                           cycle_witness=True)
+         wrong = []
+         count = same = 0
+         for f, callees in planned.items():
+             for i, callee in enumerate(callees):
+                 for to in (None, *(g for g in frames if g != callee)):
+-                    got = ask(dict(planned, **{f: callees[:i] + ([to] if to else []) + callees[i + 1:]}))
+-                    check = got["check"] if isinstance(got, dict) else got
++                    actual = dict(planned, **{f: callees[:i] + ([to] if to else []) + callees[i + 1:]})
++                    got = ask(actual)
++                    bounds = fixture_bounds(frames, actual)
++                    if None in bounds.values():
++                        want = "a cycle of changed call dependencies"
++                        correct = cycle_in(got, actual)
++                    else:
++                        if bounds["root"] != manifest["B"]:
++                            want = dict(check="planned stack bound", symbol="root", actual=bounds["root"], expected=manifest["B"])
++                        else:
++                            want = dict(check="planned calls", symbol=f, actual=actual[f], expected=callees)
++                        want.update(status="MISMATCH", unit="program.o")
++                        correct = got == want
+                     count += 1
+-                    same += check == "planned calls"
+-                    if not check or check == "planned calls" and got["symbol"] != f:
+-                        wrong.append([f, i, to, got])
++                    same += isinstance(got, dict) and got.get("check") == "planned calls"
++                    if not correct:
++                        wrong.append([f, i, to, got, want])
+         total, hidden = total + count, hidden + same
+         report(program_name, ask(planned) is None and not wrong and count, changes=count, same_bound=same, wrong=wrong)
+     report("sixty changes, twenty-five with the same B", (total, hidden) == (60, 25), observed=[total, hidden])
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index ac231246c4c4b384b46c780e39e4caee68b88a17..917b1d7bf63e34381aee5639238231101a28c9f2 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -86,8 +86,12 @@ def main():
+                    help="once for each generated function")
+     p.add_argument("--fill-frame",type=int)
+     args=p.parse_args()
++    frames={}
++    for name,size in args.frame:
++        if name in frames:
++            p.error("duplicate --frame for "+name)
++        frames[name]=size
+     raw=args.source.read_bytes()
+-    frames=dict(args.frame)
+     if not frames or args.fill_frame is None:
+         units,meta=bundle(raw,args.mode,args.plant,max(frames.values(),default=1) if args.mode=="development" else 0)
+         meta["sizing_only"]=True
