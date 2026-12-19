@@ -1560,12 +1560,11 @@ let live_sites d =
       | Local _ | Literal _ | Let _ -> ())
       (live_of d))
     reached_definitions;
-  (* An unmatched call propagates through the positions UNMATCHED.md names: an
-     argument, a selected body, a caller and a let initializer. An analysis
-     subject and a formation operand are not among them, and no page gives the
-     record of a failure under a pending analysis or a pending formation. So
-     a reached analysis whose subject, or a reached formation whose operand,
-     may end in an unmatched call is not a start here.
+  (* UNMATCHED.md also carries a committed failure out of an analysis
+     subject, a tuple field or a case payload. The call records the pending
+     formations. An open subject has an analysis-enter without a selection.
+     No such rule covers an operand of a primitive, arithmetic operation
+     or loop. Check those positions even if a profile excludes them today.
 
      A call may end so when its target may: a definition none of whose rules
      has an unconditional head, or one that calls, at a live site, a
@@ -1723,25 +1722,21 @@ let live_sites d =
     reaches d occurrence
   in
   List.iter (fun d ->
-    let operand occurrence child =
-      if reaches d child then
-        (let _loom_ord4_97664_0 = ((site_path d.name child)) in
-         let _loom_ord4_97664_1 = (d.name) in
-         let _loom_ord4_97664_2 = (d.name) in
-         fail (_loom_ord4_97664_0) "the operand %s.%s of the formation at %s.%s may end in an unmatched call: the pages give no record of a failure under a pending formation"
-          (_loom_ord4_97664_1) child (_loom_ord4_97664_2) occurrence)
-    in
     List.iter (fun (occurrence, n) ->
+      let operand child =
+        if reaches d child then
+          let path = site_path d.name child in
+          let definition = d.name in
+          let operation = kind_of n in
+          fail path "the operand %s.%s of %s at %s.%s may end in an unmatched call: the pages give no rule for propagating failure through this operand"
+            definition child operation definition occurrence
+      in
       match n with
-      | Case_of (subject, _, _, _, _) when reaches d subject ->
-        (let _loom_ord4_98011_0 = ((site_path d.name occurrence ^ "/1")) in
-         let _loom_ord4_98011_1 = (d.name) in
-         fail (_loom_ord4_98011_0) "the subject of the analysis at %s.%s may end in an unmatched call: the pages name no propagation through an analysis subject"
-          (_loom_ord4_98011_1) occurrence)
-      | Primitive (_, (left,right)) -> List.iter (operand occurrence) [left;right]
-      | Tuple members -> List.iter (operand occurrence) members
-      | Case (_, _, _, payload) -> operand occurrence payload
-      | _ -> ()) (live_of d))
+      | Primitive (_, (left, right)) | Sum (left, right) | Subtract (left, right) ->
+        List.iter operand [left; right]
+      | For (bound, seed, body) -> List.iter operand [bound; seed; body]
+      | Local _ | Literal _ | Call _ | Let _ | Tuple _ | Case _ | Case_of _ -> ())
+      (live_of d))
     reached_definitions
 
 (* ---- refusals before entry --------------------------------------------- *)
@@ -2015,7 +2010,15 @@ let check_call_scope s =
    either premise, in a name of the program as much as in its offer, is
    outside the frozen programs, and an uncovered operand in it is a tool
    diagnostic. *)
+(* No installed descriptor opts into total case contributions. The edition
+   resolver will supply this capability after descriptor review. *)
+let unit_cases _s = false
+
+let case_amount s is_none =
+  if is_none || unit_cases s then Some 1 else None
+
 let frozen_missing_contribution s =
+  if unit_cases s then None else
   let program =
     match (let _loom_ord4_112262_0 = (s.entry) in
            let _loom_ord4_112262_1 = (s.definitions) in
@@ -2520,6 +2523,9 @@ let form_bound = 100_000
    above is not walked again where it is reused: it would find the same. The
    walk enters a rule body only where a run could select the rule. *)
 let operand_forms s =
+  (* This pass predicts contribution coverage only. Leave the independent
+     pending_limits, constructor, declaration and call checks intact. *)
+  if unit_cases s then no_forms else
   let has_formation =
     List.exists (fun d ->
       List.exists (function _, (Tuple _ | Case _) -> true | _ -> false) d.sites)
@@ -2945,10 +2951,17 @@ end
 (* B8 initialization installs just the roots that the program and descriptor admit.
    The catalogue can contain another natural equal to a later result. Its presence
    in the document does not make the charged construction an interning hit. *)
+(* The installed naturals by content, and each natural's digits. Equal
+   content has one reference, so a result equal to an admitted natural is that
+   natural. *)
+type naturals = { by_content : (string, reference) Hashtbl.t; digits_of : (reference, Core.value) Hashtbl.t }
+
+let new_naturals () =
+  { by_content = Hashtbl.create 16; digits_of = Hashtbl.create 16 }
+
 type b8_pool = {
   aliases : (string, reference) Hashtbl.t;
-  naturals : (string, reference) Hashtbl.t;
-  bodies : (reference, Core.value) Hashtbl.t;
+  numbers : naturals;
 }
 
 module B8 = struct
@@ -2985,7 +2998,7 @@ module B8 = struct
       let common = (let _loom_ord5_175341_0 = ("a",i a) in
                     let _loom_ord5_175341_1 = ("b",i b) in
                     [(_loom_ord5_175341_0);(_loom_ord5_175341_1);"p",Json.Num p]) in
-      match operation with
+      match Option.get operation with
       | Compare ->
         let gamma = if ((* guard Int b8-compare-equal-width *)a (* compare *)=(* with *) b(* end guard *))
           then Nat.add Nat.one (scale 2 (Nat.of_int a)) else Nat.one in
@@ -3167,13 +3180,9 @@ module Difference = struct
     then Either (m + 1, m + 1) else Either (m, m + 1)
 end
 
-(* The catalogue's naturals by content, and each natural's digits. Equal
-   content has one reference, so a result equal to an admitted natural is that
-   natural. *)
-type naturals = { by_content : (string, reference) Hashtbl.t; digits_of : (reference, Core.value) Hashtbl.t }
-
+(* The legacy reading admits the entire natural catalogue under Pool names. *)
 let starting_naturals s =
-  let n = { by_content = Hashtbl.create 16; digits_of = Hashtbl.create 16 } in
+  let n = new_naturals () in
   List.iter (function
     | r, Nat_entry value ->
       Hashtbl.add n.by_content (Core.id value) (Pool r);
@@ -3390,7 +3399,7 @@ let starting_pool s =
 (* end probe only *)        let tag = s.tag_of choice alternative in
         let none = tag.option_zero && (match ((match lookup_key "installation-option-payload" payload s.pool with Some found -> found | None -> raise Not_found)) with Tuple_entry [] -> true | _ -> false) in
         let stored =
-          { header = Case_node tag; slots = [Pool payload]; contribution = (if none then Some 1 else None);
+          { header = Case_node tag; slots = [Pool payload]; contribution = case_amount s none;
             empty = false; payload = None } in
 (* probe only *)        (if Probe_switch.enabled && (let _loom_ord5_195354_0 = (tag.token) in
                                                      let _loom_ord5_195354_1 = (next_tag) in
@@ -3442,7 +3451,9 @@ let b8_lookup table key (* probe only *)~phase ~catalogue (* end probe only *)=
 let starting_b8 s reserved =
   let values = Values.create () in
   let index = Index.create (* probe only *)~tags:s.by_token(* end probe only *) () in
-  let p = {aliases = Hashtbl.create 16; naturals = Hashtbl.create 16; bodies = Hashtbl.create 16} in
+  let aliases = Hashtbl.create 16 in
+  let numbers = new_naturals () in
+  let p = {aliases; numbers} in
   let put reference content =
     Values.add values (* probe only *)~phase:"Admission" (* end probe only *)reference content in
   let rec install label =
@@ -3454,8 +3465,8 @@ let starting_b8 s reserved =
       let reference = match input with
         | Nat_entry value ->
           let reference = if B8.is_zero value then Canonical_zero else Pool label in
-          Hashtbl.add p.naturals (Core.id value) reference;
-          Hashtbl.add p.bodies reference value;
+          Hashtbl.add p.numbers.by_content (Core.id value) reference;
+          Hashtbl.add p.numbers.digits_of reference value;
           put reference {header=Natural_node; slots=[]; contribution=Some (Core.width value);
                          empty=false; payload=Some value};
           reference
@@ -3472,7 +3483,7 @@ let starting_b8 s reserved =
           let empty = match Values.header values (* probe only *)~phase:"Admission" (* end probe only *)payload with
             | Tuple_node 0 -> true | _ -> false in
           put reference {header=Case_node tag; slots=[payload];
-                         contribution=(if tag.option_zero && empty then Some 1 else None);
+                         contribution=case_amount s (tag.option_zero && empty);
                          empty=false; payload=None};
           Index.admit index (Case_header tag.token,[payload]) reference; reference
         | Case_entry _ -> fail (Input.path "/pool" label) "unresolved choice at B8 admission"
@@ -3514,7 +3525,11 @@ let run s guard_calls call_plans observer out =
     | Some reserved -> let result,p = starting_b8 s reserved in result,Some p in
   let reference_of name = match b8_pool with None -> Pool name
     | Some p -> Option.get (b8_lookup p.aliases name (* probe only *)~phase:"Obtain" ~catalogue:"roots"(* end probe only *)) in
-  let naturals = Option.map (fun _ -> starting_naturals s) s.reading in
+  (* An admitted-root pool already owns both directions. Never rebuild its
+     index from the document or give canonical zero a second identity. *)
+  let naturals = match b8_pool with
+    | Some p -> Some p.numbers
+    | None -> Option.map (fun _ -> starting_naturals s) s.reading in
   let primitive_frames = ref [] in
   let loop_frames = ref [] in
   let loop_visits : (string, int) Hashtbl.t = Hashtbl.create 8 in
@@ -3581,7 +3596,12 @@ let run s guard_calls call_plans observer out =
               ["entry",str s.entry; "grant",obj (List.map (fun (n,v) -> n,Json.Num v) s.grant);
               (_loom_ord5_205001_0);
               (_loom_ord5_205001_1)]))) in
-            let _loom_ord5_204945_1 = ((match s.reading with None -> [] | Some reading ->
+            let _loom_ord5_204945_1 = ((match s.reading with
+             | None -> []
+             | Some reading when Option.is_some b8_pool ->
+               (* Entry, grant and admitted_input already came from the root pool. *)
+               ["reading", str (reading_name reading)]
+             | Some reading ->
              ["reading", str (reading_name reading); "entry", str s.entry;
               "grant", obj (List.map (fun (n, v) -> n, Json.Num v) s.grant);
               "admitted_input", reference_json (reference_of (List.assoc (List.hd s.offered) s.admissions))])
@@ -3652,7 +3672,7 @@ let run s guard_calls call_plans observer out =
   (* The scheduled stop before a quote (FUELED-RUN.md, "Private evidence"): the
      visit is reached, and the attempted event has no quote, hold, stage or
      debit. Its record keeps the committed prefix and the enclosing frames. *)
-  let before_quote ~definition ~occurrence ~kind ~visit ~activation ~source ~pending_arguments =
+  let before_quote ~definition ~occurrence ~kind ~visit ~activation ~source ~pending_arguments ~pending_construction =
     match s.intervention with
     | Some { target = (d, o, v); before_quote = true; cause; _ }
       when ((* guard Text b13-timer-definition *)d (* compare *)=(* with *) definition(* end guard *)) &&
@@ -3683,7 +3703,9 @@ let run s guard_calls call_plans observer out =
         "pending_primitives", Json.Arr (List.rev !primitive_frames); "phase", str "HostStop";
         "request_prefix", Json.Arr []; "requested", Json.Null; "settled", pair (Core.settled a); "site", str site;
         "source", source; "start_context", start_context; "terminal", obj ["stop", stop];
-        "trail_prefix", Json.Arr []; (_loom_ord5_210359_3) ])));
+        "trail_prefix", Json.Arr []; (_loom_ord5_210359_3) ])
+        @ (match pending_construction with [] -> []
+           | fields -> ["pending_construction", Json.Arr fields])));
       raise (Boundary (cause, stop))
     | _ -> ()
   in
@@ -3695,7 +3717,7 @@ let run s guard_calls call_plans observer out =
     if !intake_open then pre_read "visit-write" (let _loom_ord5_211986_0 = ("previous",i (visit-1)) in
                                                  let _loom_ord5_211986_1 = ("visit",i visit) in
                                                  ["site",str site;(_loom_ord5_211986_0);(_loom_ord5_211986_1)]);(* end probe only *)
-    before_quote ~definition ~occurrence ~kind ~visit ~activation ~source ~pending_arguments;
+    before_quote ~definition ~occurrence ~kind ~visit ~activation ~source ~pending_arguments ~pending_construction;
     let (bw, bc) as before = Core.available a in
     let qw, qc = q in
     let prefix_before = !commits in
@@ -3899,28 +3921,17 @@ let run s guard_calls call_plans observer out =
     in
     k { reference; witness = Paid paid }
   in
-  let run_primitive env occurrence op left right source =
-    (let _loom_ord5_220962_0 = (Option.get b8_pool) in
-     let _loom_ord5_220962_1 = (Option.get constants) in
-     let p = (_loom_ord5_220962_0) and constants = (_loom_ord5_220962_1) in
-    let kind = primitive_name op and definition = env.d.name in
+  let finish_binary env occurrence kind visit left right source numbers constants
+      left_tag right_tag ~price_field ~op =
+    let definition = env.d.name in
     let site = site_id definition occurrence in
-    let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
-    Hashtbl.replace visits site visit;
-    (* probe only *)Core.on_probe (fun phase position identity access address ->
-      step "b8-backing" (let _loom_ord5_221363_0 = ("visit",i visit) in
-                         let _loom_ord5_221363_1 = ("position",i position) in
-                         ["phase",str phase;"site",str site;(_loom_ord5_221363_0);(_loom_ord5_221363_1);
-                         "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
-    let left_tag = header_of (* probe only *)"Quote" (* end probe only *)left in
-    let right_tag = header_of (* probe only *)"Quote" (* end probe only *)right in
     let header position reference h =
       let n,_ = contribution_of (* probe only *)"Quote" (* end probe only *)reference in
       let amount = match n with Some width -> width | None -> bad "B8 operand outside the priced domain" in
       let natural,fields = match h with
         | Natural_node -> true,["kind",str "natural";"width",i amount]
         | Tuple_node _ -> false,["kind",str "tuple"]
-        | Case_node _ -> false,["kind",str "case";"builtin_none",Json.Bool true] in
+        | Case_node _ -> false,["kind",str "case";"builtin_none",Json.Bool (reference = constants.c_none)] in
       let evidence = obj ((let _loom_ord5_222238_0 = ("position",i position) in
                            let _loom_ord5_222238_1 = ("reference",reference_json reference) in
                            let _loom_ord5_222238_2 = ("contribution",i amount) in
@@ -3933,7 +3944,7 @@ let run s guard_calls call_plans observer out =
     let natural_domain = lx && ry in
     let plan = B8.price op right x y natural_domain in
     let body reference (* probe only *)position (* end probe only *)=
-      let value = Hashtbl.find p.bodies reference in
+      let value = Hashtbl.find numbers.digits_of reference in
       (* probe only *)step "b8-backing-reference" (let _loom_ord5_222923_0 = ("visit",i visit) in
                                                    let _loom_ord5_222923_1 = ("position",i position) in
                                                    let _loom_ord5_222923_2 = ("reference",reference_json reference) in
@@ -3952,7 +3963,7 @@ let run s guard_calls call_plans observer out =
     let fragments = ref [] and holds = ref [] and releases = ref [] in
     let fragment phase fields = fragments := obj (("phase",str phase)::fields):: !fragments in
     let route = B8.name plan.route in
-    fragment "Quote" ["b8_price",plan.formula;"operand_headers",Json.Arr [hx;hy];"requested",request ()];
+    fragment "Quote" [price_field,plan.formula;"operand_headers",Json.Arr [hx;hy];"requested",request ()];
     let insufficient = Nat.sub_trunc work (fst before) in
     let deficit c = Nat.sub_trunc c (snd before) in
     let pending = match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)] in
@@ -4100,7 +4111,7 @@ let run s guard_calls call_plans observer out =
            [(_loom_ord5_232745_0);
            (_loom_ord5_232745_1)])) in
                         formation (Case_header tag.token) slots (_loom_ord5_232581_0)
-          {header=Case_node tag; slots; contribution=None;empty=false;payload=None}
+          {header=Case_node tag; slots; contribution=case_amount s false;empty=false;payload=None}
           (_loom_ord5_232581_1)) in
         r,fields,["result_source",result_source "order-case" r]
       | B8.Short | B8.Funded ->
@@ -4122,12 +4133,12 @@ let run s guard_calls call_plans observer out =
           let staged = b8_lookup new_children key (* probe only *)~phase:"Stage" ~catalogue:"staged-children"(* end probe only *) in
           let duplicate = Option.is_some staged in
           let hit,r = match staged with Some reference -> false,reference | None ->
-            match b8_lookup p.naturals key (* probe only *)~phase:"Stage" ~catalogue:"natural-values"(* end probe only *) with
+            match b8_lookup numbers.by_content key (* probe only *)~phase:"Stage" ~catalogue:"natural-values"(* end probe only *) with
             | Some r -> true,r
             | None ->
               let next = fresh () in
               let r = if B8.is_zero value then Canonical_zero else next in
-              Hashtbl.add new_children key r; Hashtbl.add p.naturals key r; Hashtbl.add p.bodies r value;
+              Hashtbl.add new_children key r; Hashtbl.add numbers.by_content key r; Hashtbl.add numbers.digits_of r value;
               Values.add values (* probe only *)~phase:"Stage" (* end probe only *)r
                 {header=Natural_node;slots=[];contribution=Some (Core.width value);empty=false;payload=Some value};
               false,r in
@@ -4158,8 +4169,30 @@ let run s guard_calls call_plans observer out =
        record "Commit" primitive Nat.zero (Some Nat.zero) (Some q) ["commit",where;"stop",stop];
        raise (Boundary (cause,stop))
      | None -> record "Commit" primitive Nat.zero (Some Nat.zero) (Some q) ["commit",where]);
-    {reference=result;witness=Paid paid})
+    {reference=result;witness=Paid paid}
   in
+  let run_primitive env occurrence op left right source =
+    (let _loom_ord5_220962_0 = (Option.get b8_pool) in
+     let _loom_ord5_220962_1 = (Option.get constants) in
+     let p = (_loom_ord5_220962_0) and constants = (_loom_ord5_220962_1) in
+    let numbers = p.numbers in
+    let kind = primitive_name op and definition = env.d.name in
+    let site = site_id definition occurrence in
+    let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
+    Hashtbl.replace visits site visit;
+    (* probe only *)Core.on_probe (fun phase position identity access address ->
+      step "b8-backing" (let _loom_ord5_221363_0 = ("visit",i visit) in
+                         let _loom_ord5_221363_1 = ("position",i position) in
+                         ["phase",str phase;"site",str site;(_loom_ord5_221363_0);(_loom_ord5_221363_1);
+                         "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
+    let left_tag = header_of (* probe only *)"Quote" (* end probe only *)left in
+    let right_tag = header_of (* probe only *)"Quote" (* end probe only *)right in
+    finish_binary env occurrence kind visit left right source numbers constants
+      left_tag right_tag ~price_field:"b8_price" ~op:(Some op))
+  in
+  (* The edition must supply a quote field and admitted none together.
+     No installed reading admits a compound arithmetic operand. *)
+  let arithmetic_wrong_kind_field _s : string option = None in
   (* Metered arithmetic on the run's own account. The quote reads the two
      headers only. At a work refusal nothing is held and no digit is read. On
      work credit the work alone is held while one pass measures the result;
@@ -4179,16 +4212,31 @@ let run s guard_calls call_plans observer out =
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
     Hashtbl.replace visits site visit;
     before_quote ~definition ~occurrence ~kind:operation ~visit ~activation:(Some env.activation) ~source
-      ~pending_arguments:env.pending_arguments;
+      ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction;
     (* probe only *)Core.on_probe (fun phase position identity access address ->
       step "b13-backing" (let _loom_ord5_237520_0 = ("visit",i visit) in
                           let _loom_ord5_237520_1 = ("position",i position) in
                           ["phase",str phase;"site",str site;(_loom_ord5_237520_0);(_loom_ord5_237520_1);
                           "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
+    let tags = match arithmetic_wrong_kind_field s with
+      | None -> None
+      | Some field ->
+        let l = header_of (* probe only *)"Quote" (* end probe only *)left in
+        let r = header_of (* probe only *)"Quote" (* end probe only *)right in
+        Some (field,l,r) in
+    match tags with
+    | Some (field,l,r) when (match l,r with Natural_node,Natural_node -> false | _ -> true) ->
+      let builtin = Option.get constants in
+      finish_binary env occurrence operation visit left right source naturals builtin
+        l r ~price_field:field ~op:None
+    | _ ->
     let header position reference =
-      (match header_of (* probe only *)"Quote" (* end probe only *)reference with
-       | Natural_node -> ()
-       | Tuple_node _ | Case_node _ -> failwith "Program: a compound operand in a B13 subtraction");
+      (match tags with
+       | Some _ -> ()
+       | None ->
+         match header_of (* probe only *)"Quote" (* end probe only *)reference with
+         | Natural_node -> ()
+         | Tuple_node _ | Case_node _ -> failwith "Program: a compound operand in a B13 subtraction");
       match contribution_of (* probe only *)"Quote" (* end probe only *)reference with
       | None, _ -> failwith "Program: a natural without its validated width"
       | Some width, _ ->
@@ -4245,6 +4293,8 @@ let run s guard_calls call_plans observer out =
         "settled",pair (Core.settled a);"site",str site;"source",source;"start_context",start_context;
         "terminal",obj terminal;"trail_prefix",Json.Arr [];(_loom_ord5_239850_3) ])
         @ (match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])
+        @ (match env.pending_construction with [] -> []
+           | fields -> ["pending_construction", Json.Arr fields])
         @ (match !loop_frames with [] -> [] | stack -> ["pending_loops",Json.Arr (List.rev stack)]))) in
     (* Called once the account is terminal: no hold is outstanding. *)
     let refuse phase axis ~requested ~deficits ~reached ~released =
@@ -4341,7 +4391,9 @@ let run s guard_calls call_plans observer out =
       | Some reference -> reference
       | None ->
         incr formed;
-        let reference = Formed !formed in
+        let reference =
+          if Option.is_some b8_pool && B8.is_zero value then Canonical_zero
+          else Formed !formed in
         Hashtbl.add naturals.by_content key reference;
         Hashtbl.add naturals.digits_of reference value;
         Values.add values (* probe only *)~phase:"Stage" (* end probe only *)reference
@@ -4643,7 +4695,7 @@ let run s guard_calls call_plans observer out =
         (("kind", str "case") :: tag.fields) tag.fields
         (fun slots empty_payload ->
            { header = Case_node tag; slots; empty = false; payload = None;
-             contribution = (if tag.option_zero && empty_payload then Some 1 else None) }) k
+             contribution = case_amount s (tag.option_zero && empty_payload) }) k
     | Case_of (subject, _, resolution, branches, otherwise) ->
       let choice =
         match resolution with
@@ -4968,8 +5020,6 @@ let run s guard_calls call_plans observer out =
       let rec attempt index rejected = function
         | [] ->
           let references = List.map (fun o -> o.reference) arguments in
-          if env.pending_construction <> [] then
-            failwith "Program: a failure under a pending formation passed the document check";
           reached [ "failure", obj [ "argument_references", Json.Arr (List.map reference_json references);
                                      "definition", str target; "held", Json.Arr [] ];
                     "rejected", Json.Arr (List.rev rejected); "selection", str "unmatched" ];
@@ -5200,7 +5250,6 @@ let run s guard_calls call_plans observer out =
       subjects_cut ("stop", stop);
       Cut axis
     | Failed (definition, arguments) ->
-      if !pending_subjects <> [] then failwith "Program: a failure under a pending analysis subject passed the document check";
       propagate "failure" (obj ["definition", str definition; "argument_references", Json.Arr (List.map reference_json arguments);
                                 "held", Json.Arr []]);
       Failure (definition, None, arguments)
