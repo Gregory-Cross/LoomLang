@@ -268,7 +268,7 @@ type tuple_input = {
   parents_first : string list;
 }
 
-let tuple_profile = function "a2-tuple-pair" -> true | _ -> false
+let tuple_profile = function "a2-tuple-pair" | "a2-pair" -> true | _ -> false
 
 type ('b, 'c) start = {
   intervention : intervention option;
@@ -364,6 +364,7 @@ let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_i
 (* The operations each paired trial descriptor has a row for. A case analysis
    has no price; it belongs to the descriptor that prices case formation. *)
 let rows = function
+  | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
   | "a2-tuple-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"]
   | "b2-pair" -> ["entry"; "local"; "literal"]
   | "b3-pair" -> ["entry"; "local"; "literal"; "call"; "let"]
@@ -629,9 +630,9 @@ let node ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence 
       let seed = text seed in
       let body = text body in
       For (bound, seed, body)
-  | "length" when b11 () ->
+  | "length" when tuple_mode || b11 () ->
       let _, (child, ()) = unpack j two xs in Length (text child)
-  | ("get" | "add") when b11 () ->
+  | ("get" | "add") when tuple_mode || b11 () ->
       let _, (first, (second, ())) = unpack j three xs in
       let left = text first in
       let right = text second in
@@ -667,18 +668,19 @@ let decode document =
   let word j name = (text (member name j)) in
   (* A silent discriminator. Do not purchase a second observation of
      descriptors on an earlier route or change errors on malformed keys. *)
-  let tuple_mode = match descriptors.raw with
+  let tuple_name = match descriptors.raw with
     | Json.Dict fields ->
         (match List.assoc_opt "profile" fields with
-         | Some (Json.Str profile) -> tuple_profile profile
-         | _ -> false)
-    | _ -> false in
+         | Some (Json.Str profile) -> profile
+         | _ -> "")
+    | _ -> "" in
+  let tuple_mode = tuple_profile tuple_name in
   if tuple_mode then
     List.iter (fun (k, _) ->
       match k with
       | "reading" | "statement" | "builtin_pool" | "fixture_key"
       | "admission_mode" | "rule_mode" | "guard_mode" | "result_maps" ->
-          fail (path "" k) "field outside a2-tuple-pair"
+          fail (path "" k) "field outside %s" tuple_name
       | _ -> ()) (dictionary doc);
   (* Preserve the old rejection path for unknown site forms. Only B11
      buys the observed profile read at a B11 spelling. *)
@@ -1431,9 +1433,9 @@ let structure ~has_add s =
          Hashtbl.add seen handle ()) s.offered);
   if tuple_profile s.profile then begin
     if s.declaration_list || s.declarations <> [] then
-      fail "/declarations" "a2-tuple-pair requires an empty declaration object";
+      fail "/declarations" "%s requires an empty declaration object" s.profile;
     List.iter (function
-      | r, Case_entry _ -> fail (Input.path "/pool" r) "case outside a2-tuple-pair"
+      | r, Case_entry _ -> fail (Input.path "/pool" r) "case outside %s" s.profile
       | _ -> ()) s.pool
   end else
   if not s.admission_mode then begin
@@ -3396,6 +3398,7 @@ let starting_naturals s =
     | r, Nat_entry value ->
       Hashtbl.add n.by_content (Core.id value) (Pool r);
       Hashtbl.add n.digits_of (Pool r) value
+    | _, Tuple_entry _ when s.profile = "a2-pair" -> ()
     | _, (Tuple_entry _ | Case_entry _) -> failwith "Program: a compound entry in a B13 pool passed the document check") s.pool;
   n
 
@@ -3667,7 +3670,7 @@ let starting_pool s =
                                           lookup_key "installation-admission" (_loom_ord5_195774_0) (_loom_ord5_195774_1)) with Some found -> found | None -> raise Not_found)))) s.offered;
   List.iter (fun d -> List.iter (function _, Literal r -> root r | _ -> ()) d.sites) s.definitions);
   let constants =
-    if not s.admission_mode then None
+    if not s.admission_mode && s.profile <> "a2-pair" then None
     else begin
       let constant key reserved stored =
         match Index.find index key with
@@ -3797,7 +3800,7 @@ let run s guard_calls call_plans observer out =
      index from the document or give canonical zero a second identity. *)
   let naturals = match b8_pool with
     | Some p -> Some p.numbers
-    | None when (match s.profile with "b11-pair" -> true | _ -> false) ->
+    | None when (match s.profile with "b11-pair" | "a2-pair" -> true | _ -> false) ->
       Some (starting_naturals initial)
     | None -> Option.map (fun _ -> starting_naturals s) s.reading in
   let primitive_frames = ref [] in
@@ -4469,8 +4472,9 @@ let run s guard_calls call_plans observer out =
       left_tag right_tag ~price_field:"b8_price" ~op:(Some op))
   in
   (* The edition must supply a quote field and admitted none together.
-     B11 alone admits a compound arithmetic operand. *)
-  let arithmetic_wrong_kind_field s = match s.profile with
+     B11 supplies Add. A2 also supplies Sub. *)
+  let arithmetic_wrong_kind_field s adding = match s.profile with
+    | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
     | "b11-pair" -> Some "wrong_kind_add_price"
     | _ -> None in
 
@@ -4499,7 +4503,7 @@ let run s guard_calls call_plans observer out =
                           let _loom_ord5_237520_1 = ("position",i position) in
                           ["phase",str phase;"site",str site;(_loom_ord5_237520_0);(_loom_ord5_237520_1);
                           "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
-    let tags = match arithmetic_wrong_kind_field s with
+    let tags = match arithmetic_wrong_kind_field s adding with
       | None -> None
       | Some field ->
         let l = header_of (* probe only *)"Quote" (* end probe only *)left in
@@ -5716,7 +5720,13 @@ let run s guard_calls call_plans observer out =
           access extra ["access", str "construction-header"; "reference", reference_json reference];
           Buffer.add_string b "⟨";
           advance ((reference,arity,1,None) :: stack)
-      | Case_node _ -> assert false
+      | Case_node tag ->
+          (* Only admitted none can occur here. Its single payload is empty,
+             so the existing slot renderer adds bounded depth. *)
+          access extra ["access", str "construction-header"; "reference", reference_json reference];
+          let payload = slot extra reference 1 in
+          Buffer.add_string b (tag.display_name ^ "." ^ Nat.to_decimal tag.alternative ^ "(" ^ payload ^ ")");
+          advance stack
     and advance = function
       | [] -> str (Buffer.contents b)
       | (_,arity,pos,_) :: stack when pos > arity ->
