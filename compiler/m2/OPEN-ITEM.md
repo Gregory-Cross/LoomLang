@@ -44,6 +44,8 @@ No compiler warning: every compile command of the 218 measured images used -Wall
 | **F5** | When a child fails readiness, the launcher records a kill that did nothing. Its cleanup is then UNCHECKED, in 20 of 20 launches. In 12 more, timed with a wrapper, the exit showed 0.20 to 0.35 ms after the launcher looked. | With that wrapper, which waits for the exit, all 12 are judged correctly. The fault never passes a row, and no measured row is affected (REJUDGE, REJUDGE1). The code came with G2 (309304c). Owner, 2026-12-18 (chat), answering Claude A's question: 'Exit now': A-1a exits PARTIAL with F5 open; repaired in B4a (2026-12-18-CLAUDE-ARCH-B4-ADDITIONS-2). This is the owner's exception to the bar's 'no open bug'. | card B4a (B42) |
 | **F6** | On rows 114 to 123 of batch A, the comparer and the independent table name the place of the first difference differently. | The record, the prefix and the value agree on all ten. The difference is one of labels (REJUDGE). | nothing planned. A check that compares places literally would need a table between the two |
 
+**Since then.** A-1b closed E2, E3, the cut before the hold and F5. Its section below says how, and names the one limit that stays on E3.
+
 ### Inherited, and not passes
 
 - SOURCE. The first measurement FAILED on rows 168 and 169 of batch A and on one control of the strict image check (MEAS). The check was repaired, every plan was checked again, and both rows and the control then passed (REMEAS).
@@ -52,7 +54,7 @@ No compiler warning: every compile command of the 218 measured images used -Wall
 
 ### Limits of the evidence
 
-- **The release order in the printed code** is not checked by the emitter. SOURCE: swapping two printed releases changed no output and left zero held (R1F). A-1b part 2 adds the check.
+- **The release order in the printed code** is not checked by the emitter. SOURCE: swapping two printed releases changed no output and left zero held (R1F). A-1b part 2 adds the check. It now does: see A-1b's section.
 - **Rows 108 and 109** accept any of 31 wrapped values. Claude Arch widened the set after seeing the planted line, under a rule sealed before that (FD1RULES).
 - **The reference changed after the measurement** (856dec4). Every frozen A1 start gives the same bytes under the new one (R2).
 - **Rows of later pieces** were not run: 288 installed rows belong to A-1b and 74 to A-1c.
@@ -85,3 +87,111 @@ No compiler warning: every compile command of the 218 measured images used -Wall
 | K1R1 | 2026-12-18-CLAUDE-MEASURE-M2-A1A-K1-RECORDING-R1 | 7e1b14c7f6ae |
 | EXITCHECK | 2026-12-18-CLAUDE-MATH-A1A-EXIT-RECORD-CHECK | 2c5895e30eaf |
 | STRICT | 2026-12-17-CLAUDE-REV2-M2-A1A-STRICT-G2-F1-F3-R1-RECHECK | a8aa1fde6267 |
+
+## A-1b: ordinary calls and let, in the compiled path
+
+**Status: exited at PARTIAL, 2026-12-19.** A-1c's code may be installed after it. PARTIAL is the owner's intermediate bar. It grants no acceptance, no real-workload memory-safety, capacity or protection claim, and no phase advance.
+
+**Words.** O9, name, comparer and launcher are as in A-1a's section. Also:
+- A **planted** row carries one fault, put there on purpose, and the frozen table says which check must find it first.
+- The **strict check** is `check_image.py` run on a plan.
+- **K2** is the set of cleanup recordings that the specification asks for at A-1b.
+- A **generated function** is `root` or `definition_N` in the printed C. **B** is the largest sum of their stack frames over a chain of calls from `root`.
+
+### What was measured
+
+SOURCE. The code was measured as committed at aae6536. M1 took the healthy rows and the older routes, M2 the planted rows and the recordings.
+
+| Finish line | Result | Evidence |
+|---|---|---|
+| 1. Every healthy A-1b row, in both builds | 252 of 252, under the comparer and under the measurer's own second judge | M1 |
+| 2. Every planted A-1b row: its first detector, its text or none, and its cleanup verdict | 64 of 64, under both judges; one rule of the second judge was changed after the launches (see *Limits*). For 12 of them the frozen cleanup verdict is FAIL, so FAIL is the pass | M2 |
+| 3. A-1a's rows again, since every unit changed | 354 of 354 launched rows, and the 90 development reruns: output, exit and live record equal those of A-1a's measurement, apart from the challenge. For rows 168 and 169 of batch A that is the remeasurement. The 12 local fixtures ran again. The 10 reference-gate rows run no changed file and stand | M1, M2, MEAS, REMEAS |
+| 4. Every record field has a producer | the author's audit, and Codex C's check of it | P2R1, P2REV1 |
+| 5. The recordings | 34 of 34: 17 images, each under both observers. The reader was changed after the runs (see *Limits*) | M2 |
+| and the account | On the final bytes: CONFIRMED (ACCA). Of the recordings: CONFIRMED WITH CHANGES, and this record carries the changes. All 34 equal, line by line, the account that the Math role had sealed before they existed. Under the covering rule of ERRATUM-22 (22.2), they together cover every stop of A-1a and A-1b that its table (22.3) names (ACCB) | ACCA, ACCB |
+| 6. The source review, with the guards in both builds | Part 1: PASS. Part 2: Codex C returned it on four findings; its R1 closed them and was returned for one import; its R2 passed. The image checker, the sized reader and the stack rule each have an independent review: passed, and their two nits were taken | P1REV, P2REV1, P2REV2, P2REV3, B4AREV, SIZEDREV, B4BREV |
+| Strict check | MATCH on 760 of 760 plans. Eight altered plans were refused | M1, M2 |
+| M1's 95 rows, and G2's controls | 95 of 95 as in A-1a's measurement, its nonpasses included. 27 native arms and 47 comparer controls as before | M1 |
+
+No compiler warning: every command that compiles C for the 368 measured images used -Wall -Wextra -Werror and succeeded (the build reports, which M1 and M2 bind by hash). This does not cover the legacy images.
+
+**What the recordings show.** K2 records G08, CB4, G07, CB2, G19, G25, CB3, TP2, NC1, LET3 and LET4. K1's four starts ran again on the new units, and GROW_PROJECTION_1 and GROW_PAID_1 were added to them. In A13 the plant stands in for a block that the allocator refuses. No allocator refusal was recorded.
+
+### What this closes from A-1a
+
+| Item | Closed by |
+|---|---|
+| **E2**, O9 freeing the result from the projection | two frozen rows and the recording of GROW_PROJECTION_1 (M2) |
+| **E3**, a reserved name that is discarded | two frozen rows and the recording of GROW_PAID_1 (M2), with one limit. The recording shows the name reserved, never published, and its block freed. That the name itself is freed is read from the code, since no line and no count shows it (ACCB) |
+| **A cut before the hold** | the recording of CB2 (M2), which covers all 98 rows (ACCB) |
+| **F5**, a child that fails readiness | the launcher's repair: 20 of 20 launches, on the launcher's own schedule, now get a cleanup verdict, and their rows still fail (B4AREV, M1) |
+| The release order in the printed code | Print now checks every line of each printed function and of the wrapper. Codex C returned the first version, which missed an extra release (P2REV1). The repaired one accepted none of 360,877 changed texts and refused no healthy one (P2REV2). LET3 and LET4 also show two binders of one definition released in order (M2) |
+
+### The stack
+
+PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned stack, with an assumed margin of 1 MiB, exceeds the reserve in its header. This is a sufficient check under that assumption. It is not a measured capacity, and an image that never passed the strict check is not covered.*
+
+- SOURCE. The reader's text limit refuses the deep programs tried so far before the stack rule does (B4BREV1).
+- INFERENCE. No printed program tried comes near the stack rule below the text limit; the estimated largest B is 335,398 of the 1,048,577 needed (B4BR1). That is for a production image. A development image also has a fill, whose largest frame in the measured images is 544 bytes. There the figure is 1,048,033. Nothing depends on the estimate: a program that is too deep is refused by one rule or the other.
+- SOURCE, on the final bytes. Claude Rev2 ran the unmodified strict check on copies of real images whose reserve was lowered by hand. At exactly B + S_fill + 1,048,576 it gives MATCH, and one byte less is refused: 6 runs of each, all as expected, and so were the 8 other runs of that test (B4BREV). The linker made none of these copies, and none was started.
+- SOURCE, on the final bytes. In the receipts of 373 images, each call was removed or sent to another function: 1,473 changes, all refused, 184 of them with the same B (B4BREV).
+- The largest B + S_fill over the measured images is 1,248 bytes. 13 of the 368 images reach it, batch-B#004's among them (M1, M2).
+
+### Open
+
+| Item | What is missing | What it rests on now | Closed by |
+|---|---|---|---|
+| **F4** | Under b4-pair, a call or a let is refused when the image is built, and under b8-pair a let is. The reference has prices for them. | It is refused as outside A-1, so no image gives a wrong answer (P2REV2: 784 cases). | the piece that brings those profiles |
+| **Names** | A name must begin with a letter or an underscore. One made only of digits is refused when the image is built. | A named limit: no image gives a wrong answer (P1REV). | nothing planned |
+| **No parameter** | A definition or a call without arguments is refused at Read. | The reference refuses batch A's MR-nullary too, a call without arguments. | nothing planned |
+| **N1, a limit of `ref()`** | It marks a null block as a failed line and cannot name the fault itself. With no earlier refusal the run would end as a storage stop. | By reading, no path does that: an earlier check refuses first (P2R2, P2REV3). | the next change to a1_records.c, if one is wanted |
+| **Unwind table** | The strict check does not compare the unwind table with the instructions that move the stack pointer. | Claude Rev2's own reader found the two equal in all 259 images it read (B4AREV). | nothing planned |
+| **F6** | as in A-1a's section | unchanged | nothing planned |
+| **The name in E3** | No line shows that a discarded name is freed. | `forget(k)` in a1_runtime.c, line 591, by reading (ACCB). | a line after it, at the recorder's next change |
+| **IX0Lx's line** | No frozen file names the line that this plant prints. | The comparer names it, and the Math role derived the same line from the plant's code (ACCB). | the frozen row or the manifest, at their next change |
+| **Two sets in one frame** | No recording and no frozen row ends with two argument sets open in one frame. | The loop in `a1_abandon`, by reading, and the Math role's interpreter (ACCB). | nothing planned; NC1's program with W = 5 would show it |
+| **The order of `_PLANTS`** | The pin check matches this table of a1_recording.py by position, and no comment there says so. | Exchanging two of its rows makes the check fail (PINREV). | a comment beside it, at the recorder's next change |
+| **A word in 22.3** | ERRATUM-22's table speaks only of a filled argument that a caller holds, not of an operand. | By 22.2 an operand is the same kind of cell, so NC1 covers it (ACCB). | the next erratum |
+
+### Inherited, and not passes
+
+- SOURCE. G2's 36 established mismatches with the reference, and its one incomplete row, legacy row 76, recur unchanged (M1). M1's row 076 stays UNRESOLVED.
+- SOURCE. The pin check was on HOLD when A-1b was installed, with 40 new places that its rules did not know (INSTALL). Each was then matched to the tracked start that it names, and the repair was committed with A-1b. The check passes with nothing unresolved (PINREV).
+
+### Limits of the evidence
+
+- **Two checks of the measurer were changed after their results were seen.** The second judge first passed 150 of the 152 planted rows, and 152 after one rule was changed; the two rows are IX0Lx's. The reader of the recordings first held 16 of 34, and 34 after its change. The Math role judged both: neither is fitted to the data, and on these 17 images the new reader accepts nothing that it should not (ACCB). It does not check the place of the plant's own line, and it compares that line only with the launched row's. The Math role's comparison covers both. Both versions are kept (M2).
+- **TP2 and GROW_PROJECTION_1** have no frozen order of releases. Their recordings are read against an order derived from the specification.
+- **The order of releases inside an image** is not shown by the records. The printed code is checked, and the recordings show it for their 17 images.
+- **The old checker.** The optional comparison of the new sparse comparer with its older files was NOT RUN (INSTALL).
+- **Rows of the next piece** were not run: 74 installed rows belong to A-1c. Its SJ rows came after the measured commit (a2eecbe).
+- **The recorded images** are diagnostic. They had no strict check, and they earn no agreement and no cleanup credit.
+
+### Evidence
+
+| Key | Package | Seal |
+|---|---|---|
+| M1 | 2026-12-19-CLAUDE-MEASURE-M2-A1B-MEASUREMENT-1 | 5039b05e7e4b |
+| M2 | 2026-12-19-CLAUDE-MEASURE-M2-A1B-MEASUREMENT-2 | 88e4f035842a |
+| ACCA | 2026-12-19-CLAUDE-MATH-M2-A1B-FINAL-BYTES-ACCOUNT | cb9b2a6ac6e1 |
+| ACCB | 2026-12-19-CLAUDE-MATH-M2-A1B-RECORDINGS-ACCOUNT | de0f60812165 |
+| REMEAS | 2026-12-17-CLAUDE-MEASURE-M2-A1A-REMEASUREMENT | 181a4b2abeeb |
+| PINREV | 2026-12-19-CODEX-G-A1B-PIN-CLASSES-REVIEW | d082ea7017e9 |
+| MEAS | 2026-12-17-CLAUDE-MEASURE-M2-A1A-MEASUREMENT | aff137757cac |
+| INSTALL | 2026-12-19-CODEX-Y-A1B-COMBINED-INSTALL | d178492c4a92 |
+| P1REV | 2026-12-18-CODEX-C-M2-A1B-P1-R2-RECHECK | e108ed4cf306 |
+| P2R1 | 2026-12-18-CODEX-D-M2-A1B-P2-R1 | 105941460d30 |
+| P2REV1 | 2026-12-18-CODEX-C-M2-A1B-P2-REVIEW | bacc1d9773a4 |
+| P2REV2 | 2026-12-18-CLAUDE-REV2-M2-A1B-P2-R1-RECHECK | fad76fc23b23 |
+| P2R2 | 2026-12-18-CLAUDE-C-M2-A1B-P2-R2 | 3530106d8e02 |
+| P2REV3 | 2026-12-19-CLAUDE-REV2-M2-A1B-P2-R2-RECHECK | b1ba453cdb2d |
+| B4AREV | 2026-12-18-CLAUDE-REV2-M2-B4A-REVIEW | 485eade6254c |
+| SIZEDREV | 2026-12-18-CLAUDE-REV2-M2-SIZED-READ-REVIEW | 1835fabd27a8 |
+| B4BR1 | 2026-12-18-CLAUDE-C-M2-B4B-R1 | 7e45c02a92a7 |
+| B4BREV1 | 2026-12-18-CLAUDE-REV2-M2-B4B-R1-REVIEW | 92007cdeac41 |
+| B4BREV | 2026-12-19-CLAUDE-REV2-M2-B4B-R2-RECHECK | b8782fb95496 |
+| ACC1 | 2026-12-18-CLAUDE-MATH-M2-A1B-P2-R1-ACCOUNT | be1a57484191 |
+| ACC0 | 2026-12-18-CLAUDE-MATH-M2-A1B-P2-ACCOUNT | 11d7313e8b26 |
+| E22 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-22-R3 | 0c43ecfe46e6 |
+| E24 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-24 | 73333035d2cb |
