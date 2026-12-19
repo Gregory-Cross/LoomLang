@@ -152,7 +152,7 @@ let run requests actual control =
     | _ -> invalid_arg "bad reader request"
   in
   In_channel.with_open_bin requests (fun input ->
-    Out_channel.with_open_bin actual (fun output ->
+    Probe_output.with_open_bin actual (fun output ->
       let rec lines () =
         match In_channel.input_line input with
         | Some line -> handle output line; lines ()

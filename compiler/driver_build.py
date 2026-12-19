@@ -229,9 +229,11 @@ def main():
                           environment=env, ocamlopt_sha256=shared.sha(core.OCAMLOPT), python_version=sys.version)
             if building:
                 result["kind"] = args.kind
-                code = build(core, directory, env, result, journal)
+                result["body_exit_code"] = build(core, directory, env, result, journal)
             else:
-                code = check(core, directory, args.control, env, result, journal)
+                result["body_exit_code"] = check(core, directory, args.control, env, result, journal)
+        # Only publish the body's status as the command status after slot release.
+        code = result["body_exit_code"]
     except Exception as error:
         result["error"] = type(error).__name__ + ": " + str(error)
     finally:

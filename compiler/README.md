@@ -48,9 +48,9 @@ non-zero outcomes are expected verification controls, not a green test suite.
 
 **Named limit G3.** For a missing source file, the driver comparator checks that `operation` is `open` and that `system_error` is nonblank and contains the path. It does not check the exact OS wording.
 
-Limit (M4): after an unconfirmed slot release, compiler/driver_build.py reports the body's exit status, not an infrastructure failure. A fix exists outside the repository, not yet reviewed (Codex F, card 0459, Part B). It lands with the next change to milestone B's pins.
+**Driver status (M4).** When a build or check returns, `driver_build.py` records `body_exit_code`. It uses that result as the command exit code only after the slot context exits normally. An ordinary release exception leaves the command exit code at 2. Check the journal for each release outcome.
 
-Limit (M5): on Windows the six milestone B probes can announce PROCESSED after their answer file write failed (reproduced under a byte-range lock; card 0459, evidence/pass1/probes.json). The runners then compare the answer file with the selected names and fail the run, with the wrong cause. The fix is in the same Part B.
+**Probe output (M5).** The six milestone B probes report `PROCESSED` only after the answer writer flushes and closes the output file successfully. A handled output error gives exit 2 without that marker. Check the process exit, count and answer bytes together. A complete file can still accompany a close error.
 
 ## M2 C source scan
 

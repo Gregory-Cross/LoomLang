@@ -66,7 +66,7 @@ let hit site = (!test_graph_limit_site) site; raise Value_limit""")
 
 def build_probes(core, directory, env, journal):
     names = (*driver_build.COMMON, *driver_build.DRIVER, "bootstrap.mli", "bootstrap.ml",
-             "test_runner.ml", "reader_probe.ml")
+             "test_runner.ml", "probe_output.ml", "reader_probe.ml")
     for name in names:
         (directory / name).write_bytes(observed_source(name, (PROJECT / "src" / name).read_bytes()))
     for name in ("protocol_probe.ml", "value_counts.ml", "eval_observer.ml"):
@@ -77,10 +77,10 @@ def build_probes(core, directory, env, journal):
     (directory / "driver_identity.ml").write_bytes(driver_build.identity_source(snapshot))
     core.save(directory / "OBSERVED-SOURCES.json", sources)
     modules = ["eval_observer.ml", "visit_counter.ml", *driver_build.COMMON, "driver_identity.ml", *driver_build.DRIVER,
-               "bootstrap.mli", "bootstrap.ml", "test_runner.ml", "reader_probe.ml", "protocol_probe.ml", "value_counts.ml"]
+               "bootstrap.mli", "bootstrap.ml", "test_runner.ml", "probe_output.ml", "reader_probe.ml", "protocol_probe.ml", "value_counts.ml"]
     shared.command(core, [core.OCAMLOPT, *driver_build.FLAGS, "-c", *modules], directory, env, journal)
     common = ["visit_counter", *driver_build.CORE, "sha256", "driver_identity", "run_record"]
-    for target, deps in (("driver", common), ("protocol_probe", common), ("reader_probe", common[:4]),
+    for target, deps in (("driver", common), ("protocol_probe", common), ("reader_probe", [*common[:4], "probe_output"]),
                          ("value_counts", common[:3]), ("test_runner", ["bootstrap"])):
         objects = [name + ".cmx" for name in ("eval_observer", *deps, target)]
         shared.command(core, [core.OCAMLOPT, *objects, "-o", target + ".exe"], directory, env, journal)

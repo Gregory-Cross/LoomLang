@@ -129,7 +129,7 @@ let main () =
     (fun arg -> raise (Arg.Bad ("unexpected argument " ^ arg))) "value_probe --input FILE --output FILE";
   let data = In_channel.with_open_bin !input In_channel.input_all in
   let count = ref 0 in
-  Out_channel.with_open_bin !output (fun channel ->
+  Probe_output.with_open_bin !output (fun channel ->
     let process line =
       match String.split_on_char '\t' line with
       | [name; op; left; right; argument] when name <> "" ->

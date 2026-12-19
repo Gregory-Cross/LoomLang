@@ -20,13 +20,17 @@ The conformance runner reads the pinned R20 design from the repository when pres
 | OUTCOMES.md | `fc23bed0d091d4240e608398907be37ae81491c2c9d526a5f4639e0f73be5ce8` |
 | Original 74 paper fixture lines | `95c745205b35363775923f2a48758f17af06acf84b23d42a05138373ac824894` |
 | Committed DRIVER.md | `38b41a7c792f403f968048d5984ad0aa33517351d1c2ab64c3e4bd2a796dfe9f` |
-| Committed driver_build.py | `548a8e6f2e00d39885a362b486beef6898a65171aaea3e234b0aceca399cde3b` |
+| Committed driver_build.py | `422f534da8f562de7c64f02940824482788c944a312bfc0b2c6674d6cabda4d5` |
 | Committed driver fixtures | `54313bfe48aca87d4f6ebb10df12029d180b937fe135083e8b6defa143cbb6d5` |
 | Independent Python decimal oracle | `7aaa80f5689f945f2cc08f31cb6e5987e00e6ec3e1e6efd116566a6216858fbb` |
 | Piece 17 fixtures/conformance/cases.jsonl | `d2120a1af00987b3a95427bc255e9a1c2c0a113bf60cedc496cf62f00ecd3f5d` |
-| Piece 17 fixtures/conformance/claims.json | `3917073055bb47266ceeb20d9aad9e2f0543bc3488c8c69fd155fc2fc04cfa58` |
+| Proposed successor fixtures/conformance/claims.json | `0f651697fb4b68c81873dd0d6c30c31df7305d99e980c2e85d6177a9e427fa04` |
 
-**SOURCE.** The normal subject begins at commit `a793cb2b3315bce979d09ffb27881a629f6ade3e`. The normal build on the pinned 5.5.2 compiler has snapshot `a0b5a1fce8292becdb0a22b554ac7c177a3244deadd88380ab92ed7f2095aecc`. Verify the actual compiled sources, embedded identity and executable against the build ledger while holding the run slot. The owning driver regression forces the first stdout flush to fail, restores stdout after the detailed stderr report and checks for exit 4, empty stdout and the preserved execution balance. The candidate schema is `loom-b-report/1-candidate`, the profile `milestone-b-forms/1-candidate` and the meter `milestone-b-ARTW/1-candidate`. A native negative subject binds its own verified executable and snapshot before comparison.
+**SOURCE.** The historical Piece 17 fixtures/conformance/claims.json has SHA-256 `3917073055bb47266ceeb20d9aad9e2f0543bc3488c8c69fd155fc2fc04cfa58`. Its receipts remain bound to that catalog.
+
+**PROPOSED.** The successor narrows nine B-O01 observations and binds the updated driver build script. The requirement to reject invalid arguments before file access stands. A matching refusal with null source digest and byte count leaves attempted file access unobserved.
+
+**SOURCE.** The normal subject begins at commit `a793cb2b3315bce979d09ffb27881a629f6ade3e`. The expected normal build on the pinned 5.5.2 compiler has snapshot `ea8627d6d34ac2c9566f2f7258985b5580373a3341d6aa6ac13b129831b1ed13`. Verify the actual compiled sources, embedded identity and executable against the build ledger while holding the run slot. The owning driver regression forces the first stdout flush to fail, restores stdout after the detailed stderr report and checks for exit 4, empty stdout and the preserved execution balance. The candidate schema is `loom-b-report/1-candidate`, the profile `milestone-b-forms/1-candidate` and the meter `milestone-b-ARTW/1-candidate`. A native negative subject binds its own verified executable and snapshot before comparison.
 
 ## Named comparisons
 
@@ -71,6 +75,8 @@ Read all 74 original JSONL records as data. Retain the raw bytes, authored ID, l
 Use the existing exact-envelope comparator on the raw native streams and exit. The expected graph has a root, preorder local IDs, left-to-right fields and shared IDs for equal content. Also compare the original value projection by following references. Preserve repeated fields. A duplicate representation of an equal value can describe the same tree and must still fail exact graph comparison.
 
 Run the committed decimal oracle as a separate Python process on case IDs, operations and both decimal operands. Require precisely one returned oracle row per selected arithmetic ID. Compare its result to the returned driver root. The oracle imports no evaluator code. Paper projections and explicit prefix invoices supply independent expectations for cost, order and diagnostics. A prefix trace describes expected events derived from the case. The driver exposes the terminal site, invoice, debit and balance. Compare these observables.
+
+**PROPOSED.** Keep `paper.F-mutual-call` at fuel 5. Its terminal read in definition 0 cannot distinguish a loop that stayed in that definition. The separate frame case `bounded-mutual.3` (`fixtures/frames/cases.jsonl`) uses a different entry and source and supplies no file-driver coverage. At the next driver fixture refresh, add a separate fuel 3 comparison on the paper source. The unpaid variable must be in definition 1 at path `[0]` and byte 39.
 
 **PROPOSED.** A refusal reaches its intended pre-run dispatch, reader, checker, resolver or entry boundary. Successful checking for this census requires observed execution entry, including valid zero-fuel entry stops and post-execution reporting faults. Validate exit, accounting and schema separately. A source fault can precede checking. For a value agreement, a fuel stop is incomplete. Its exact paid prefix and first unpaid invoice can independently be compared as a fuel claim. Preserve earlier mismatches even when a subsequent example reaches its fuel bound.
 

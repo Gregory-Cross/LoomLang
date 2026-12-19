@@ -17,7 +17,7 @@ import naturals_build as shared
 
 PROJECT = Path(__file__).resolve().parent
 MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml",
-           "reader.mli", "reader.ml", "checker.mli", "checker.ml", "checker_probe.ml")
+           "reader.mli", "reader.ml", "checker.mli", "checker.ml", "probe_output.ml", "checker_probe.ml")
 FIXTURES = "fixtures/checker/cases.jsonl"
 FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "checker_build.py",
          "READER.md", "CHECKER.md", FIXTURES, *("src/" + name for name in MODULES))
@@ -116,7 +116,7 @@ def execute(core, args, directory, result, journal):
                 raise RuntimeError("source changed while copying " + name)
             command([core.OCAMLOPT, "-w", "+a-70", "-warn-error", "+a-70", "-c", name])
         exe = "checker_probe.exe"
-        command([core.OCAMLOPT, "natural.cmx", "value.cmx", "reader.cmx", "checker.cmx", "checker_probe.cmx", "-o", exe])
+        command([core.OCAMLOPT, "natural.cmx", "value.cmx", "reader.cmx", "checker.cmx", "probe_output.cmx", "checker_probe.cmx", "-o", exe])
         if inputs() != before:
             raise RuntimeError("source changed during checker build")
         result["executable_sha256"] = shared.sha(directory / exe)

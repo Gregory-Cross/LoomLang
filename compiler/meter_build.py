@@ -19,7 +19,7 @@ import naturals_build as shared
 
 PROJECT = Path(__file__).resolve().parent
 MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml", "reader.mli", "reader.ml",
-           "checker.mli", "checker.ml", "meter.mli", "meter.ml", "meter_probe.ml")
+           "checker.mli", "checker.ml", "meter.mli", "meter.ml", "probe_output.ml", "meter_probe.ml")
 FIXTURES = "fixtures/meter/cases.jsonl"
 FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "meter_build.py", "meter_oracle.py",
          "METER.md", "VALUES.md", "CHECKER.md", FIXTURES, *("src/" + n for n in MODULES))

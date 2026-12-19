@@ -11,9 +11,9 @@ import driver_cases
 PROJECT = Path(__file__).resolve().parent
 CATALOG = PROJECT / "fixtures/conformance/claims.json"
 EXTRA = PROJECT / "fixtures/conformance/cases.jsonl"
-CATALOG_SHA256 = "3917073055bb47266ceeb20d9aad9e2f0543bc3488c8c69fd155fc2fc04cfa58"
-CONTRACT_SHA256 = "297172f3b1fc06d448d1419f4db0dcb7de5626abdb1ff48fc072496f224ad346"
-BASE_SNAPSHOT = "a0b5a1fce8292becdb0a22b554ac7c177a3244deadd88380ab92ed7f2095aecc"
+CATALOG_SHA256 = "0f651697fb4b68c81873dd0d6c30c31df7305d99e980c2e85d6177a9e427fa04"
+CONTRACT_SHA256 = "76b4a05d99d64066360ade93c64741eb2be7d405d103d33d6c171ddddc0e1bce"
+BASE_SNAPSHOT = "ea8627d6d34ac2c9566f2f7258985b5580373a3341d6aa6ac13b129831b1ed13"
 CONSTRUCTOR_ROWS = {
     "R-demo", "R-demo-spare", "F-demo-one-less",
     "R-empty-row", "R-row", "R-order-a", "R-order-b", "R-reuse-full-row",

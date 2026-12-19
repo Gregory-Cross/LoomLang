@@ -19,7 +19,7 @@ import primitive_cases
 
 PROJECT = Path(__file__).resolve().parent
 DEPENDENCIES = ("natural", "value", "reader", "checker", "meter")
-EVALUATOR = ("primitives.mli", "primitives.ml", "eval.mli", "eval.ml", "eval_probe.ml")
+EVALUATOR = ("primitives.mli", "primitives.ml", "eval.mli", "eval.ml", "probe_output.ml", "eval_probe.ml")
 FIXTURES = "fixtures/frames/cases.jsonl"
 PRIMITIVE_FIXTURES = "fixtures/primitives/cases.jsonl"
 MODULES = tuple(f"{name}.{ext}" for name in DEPENDENCIES for ext in ("mli", "ml")) + EVALUATOR
@@ -91,7 +91,7 @@ def build(core, directory, env, result, journal):
             source_file(target, name, bound, control)
             shared.command(core, [core.OCAMLOPT, "-I", directory, *flags, "-c", name], target, env, journal)
         exe = target / "eval_probe.exe"
-        shared.command(core, [core.OCAMLOPT, "-I", directory, *dependencies, "primitives.cmx", "eval.cmx", "eval_probe.cmx",
+        shared.command(core, [core.OCAMLOPT, "-I", directory, *dependencies, "primitives.cmx", "eval.cmx", "probe_output.cmx", "eval_probe.cmx",
                               "-o", exe.name], target, env, journal)
         variants[control] = {"executable": exe.relative_to(directory).as_posix(),
                              "executable_sha256": shared.sha(exe), "eval_source_sha256": shared.sha(target / "eval.ml"),

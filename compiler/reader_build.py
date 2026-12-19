@@ -17,7 +17,7 @@ import naturals_build as shared
 
 PROJECT = Path(__file__).resolve().parent
 MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml",
-           "reader.mli", "reader.ml", "reader_probe.ml")
+           "reader.mli", "reader.ml", "probe_output.ml", "reader_probe.ml")
 FIXTURES = "fixtures/reader/cases.jsonl"
 FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "reader_build.py",
          "READER.md", FIXTURES, *("src/" + name for name in MODULES))
@@ -125,7 +125,7 @@ def execute(core, args, directory, result, journal):
                 raise RuntimeError("source changed while copying " + name)
             command([core.OCAMLOPT, "-w", "+a-70", "-warn-error", "+a-70", "-c", name])
         exe = "reader_probe.exe"
-        command([core.OCAMLOPT, "natural.cmx", "value.cmx", "reader.cmx", "reader_probe.cmx", "-o", exe])
+        command([core.OCAMLOPT, "natural.cmx", "value.cmx", "reader.cmx", "probe_output.cmx", "reader_probe.cmx", "-o", exe])
         if inputs() != before:
             raise RuntimeError("source changed during reader build")
         result["executable_sha256"] = shared.sha(directory / exe)

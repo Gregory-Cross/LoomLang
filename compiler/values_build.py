@@ -15,7 +15,7 @@ import uuid
 import naturals_build as shared
 
 PROJECT = Path(__file__).resolve().parent
-MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml", "value_probe.ml")
+MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml", "probe_output.ml", "value_probe.ml")
 CASES = "fixtures/values/cases.tsv"
 ANSWERS = "fixtures/values/expected.tsv"
 FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "values_build.py", "VALUES.md",
@@ -99,7 +99,7 @@ def execute(core, args, directory, result, journal):
                 if shared.sha(target) != before["src/" + module]:
                     raise RuntimeError("source changed while copying " + module)
                 command([core.OCAMLOPT, "-w", "+a-70", "-warn-error", "+a-70", "-c", module])
-            command([core.OCAMLOPT, "natural.cmx", "value.cmx", "value_probe.cmx", "-o", "value_probe.exe"])
+            command([core.OCAMLOPT, "natural.cmx", "value.cmx", "probe_output.cmx", "value_probe.cmx", "-o", "value_probe.exe"])
             if inputs() != before:
                 raise RuntimeError("source changed during value build")
             core.save(directory / "VALUE-BUILD.json",

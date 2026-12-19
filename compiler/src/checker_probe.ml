@@ -114,7 +114,7 @@ let answer path entry view control =
 let run requests actual control =
   let count = ref 0 in
   In_channel.with_open_bin requests (fun input ->
-    Out_channel.with_open_bin actual (fun output ->
+    Probe_output.with_open_bin actual (fun output ->
       let rec records () =
         match In_channel.input_line input with
         | None -> ()

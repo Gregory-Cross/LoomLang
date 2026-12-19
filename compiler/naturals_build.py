@@ -16,7 +16,7 @@ import natural_corpus
 PROJECT = Path(__file__).resolve().parent
 HELPER = PROJECT / "build.py"
 HELPER_SHA256 = "f9d1980fe0ef65c284ad0d4b690e77be97d7de21a32c63b4fe0733bfd16ed7e9"
-MODULES = ("natural.mli", "natural.ml", "natural_probe.ml")
+MODULES = ("natural.mli", "natural.ml", "probe_output.ml", "natural_probe.ml")
 FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "natural_oracle.py",
          "NATURALS.md", "fixtures/naturals-smoke.tsv", "fixtures/naturals-smoke.expected.tsv",
          *("src/" + name for name in MODULES))
@@ -82,7 +82,7 @@ def execute(core, args, directory, journal):
                 (directory / name).write_bytes((PROJECT / "src" / name).read_bytes())
                 command(core, [core.OCAMLOPT, "-w", "+a-70", "-warn-error", "+a-70", "-c", name],
                         directory, env, journal)
-            command(core, [core.OCAMLOPT, "natural.cmx", "natural_probe.cmx", "-o", "natural_probe.exe"],
+            command(core, [core.OCAMLOPT, "natural.cmx", "probe_output.cmx", "natural_probe.cmx", "-o", "natural_probe.exe"],
                     directory, env, journal)
             if inputs() != before:
                 raise RuntimeError("source changed during natural build")

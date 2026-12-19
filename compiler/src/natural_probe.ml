@@ -74,18 +74,17 @@ let main () =
   if !input = "" || !output = "" then invalid_arg "input and output are required";
   let source = open_in_bin !input in
   Fun.protect ~finally:(fun () -> close_in_noerr source) (fun () ->
-      let destination = open_out_bin !output in
-      Fun.protect ~finally:(fun () -> close_out_noerr destination) (fun () ->
-          let count = ref 0 and finished = ref false in
+      let count = ref 0 and finished = ref false in
+      Probe_output.with_open_bin !output (fun destination ->
           while not !finished do
             match input_row source with
             | row ->
                 output_string destination (answer row !inject !inject_product);
                 incr count
             | exception End_of_file -> finished := true
-          done;
-          Printf.printf "PROCESSED %d\n%!" !count;
-          if !count = 0 then 2 else 0))
+          done);
+      Printf.printf "PROCESSED %d\n%!" !count;
+      if !count = 0 then 2 else 0)
 
 let () =
   let code =
