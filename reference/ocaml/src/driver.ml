@@ -1,3 +1,5 @@
+(* On a failed send, do not enter the at_exit flush loop. *)
+external failed_exit : int -> 'a = "caml_sys_exit"
 let argument_error k why = invalid_arg (Printf.sprintf "argv[%d]: %s" k why)
 let nat k s = match Nat.of_decimal s with Some v -> v | None -> argument_error k "natural"
 let s x = Json.Str x
@@ -11,7 +13,10 @@ let one = Nat.one, Nat.zero
 let emit_json chan record =
   let buf = Buffer.create 512 in
   Json.add_to_buffer buf record; Buffer.add_char buf '\n';
-  output_string chan (Buffer.contents buf)
+  let bytes = Buffer.contents buf in
+  if Program.sending_strictly () then
+    (try output_string chan bytes; flush chan with Sys_error _ -> raise Program.Delivery)
+  else output_string chan bytes
 let emit chan fields = emit_json chan (obj fields)
 let bytes k h =
   let length = String.length h in
@@ -95,6 +100,16 @@ let () =
       Program.on_read (fun read ->
         incr seq;
         emit stderr ["run",s run;"seq",i !seq;"read",read]);
+      Program.on_prepare (fun step ->
+        let next = !seq+1 in
+        let buf=Buffer.create 256 in
+        Json.add_to_buffer buf (obj ["run",s run;"seq",i next;"step",step]);
+        Buffer.add_char buf '\n';
+        let bytes=Buffer.contents buf in
+        fun () ->
+          if !seq+1<>next then invalid_arg "producer sequence";
+          seq:=next;
+          try output_string stderr bytes; flush stderr with Sys_error _ -> raise Program.Delivery);
       Program.on_step (fun step ->
         incr seq;
         emit stderr ["run",s run;"seq",i !seq;"step",step]);
@@ -106,9 +121,16 @@ let () =
           (_loom_order_4818_0);(_loom_order_4818_1);"selector",s _selector])) in
                    ["run",s run;(_loom_order_4781_0);(_loom_order_4781_1)]);
     end;(* end probe only *)
-    (try main () with exn -> (* probe only *)Probe_switch.Guard.clear ();(* end probe only *)raise exn)
-    (* probe only *); Probe_switch.Guard.clear ();
-    if Probe_switch.enabled then emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq](* end probe only *)
+    (try
+       main ()(* probe only *);
+       Probe_switch.Guard.clear ();
+       if Probe_switch.enabled then
+         emit stderr ["run",s run;"operation",s "end-stream";"count",i !seq](* end probe only *)
+     with
+     | Program.Delivery -> failed_exit 3
+     | Program.Storage _ | Out_of_memory when Program.sending_strictly () -> failed_exit 4
+     | _ when Program.sending_strictly () -> failed_exit 5
+     | exn -> (* probe only *)Probe_switch.Guard.clear ();(* end probe only *)raise exn)
   end)
   | `Certificate _selector -> (let _loom_order_5281_0 = (Sys.argv.(1)) in
                                let _loom_order_5281_1 = (Sys.argv.(2)) in

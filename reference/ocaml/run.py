@@ -261,17 +261,17 @@ bdbb254f4d14c5e4faa48dcf2ef91f9ecc5c5e8d1cd24c24f13f3c6054881dc1 81526 admission
 2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037 759 admission.mli
 fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245 15515 arithmetic.ml
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
-9df0def0a63bd4a625407bed27d93990b36b049df04be491b509c7e79702eb2e 10640 core.ml
-5a381f330df09b9e41986be544302bae85956328033da9950ace75b8594bcd06 1297 core.mli
-8292d2d66571e7141fa44b08ba6333de94372878f6237b10ddab920c7f480eb3 28745 driver.ml
+3f6364fc65f7b330bb372536b5b0fa445bd70d442e74e1ac0706ea379b542430 13294 core.ml
+54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
+127bb0a316d42d39beb7aabd890eabe55a7d9571f93ec283d35af9b7b5109569 29694 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 9bc3e4e3a436ef28a2ccc9c713449d47187b4a3d3603bc1e5f9a24277591337d 5782 json_in.ml
 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
 aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
-c02d814b49880109ceefd8fd2cbaf09b05bb2b2659503fc661791d0bc2968235 359456 program.ml
-f5e658e065cd6930c371d57d7dfd2d47b51128e43133edd9d385099227a08130 3304 program.mli
+8317043a5173ef3ba1c63e5b27da1b5174f37c3652c33c3c832dec6d3cf7041a 407290 program.ml
+ad02bfdbc7bd2a6d66b55a5eef345a5f9fe84310b2b7998965eda7682b41e4cc 3475 program.mli
 f8ad9227413f9e8ce732106329242b1782acfbb469facf4511598df96b973180 8023 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
 """
@@ -286,31 +286,31 @@ READ_REGIONS = {'admission.mli': 1,
  'admission.ml': 137,
  'arithmetic.ml': 42,
  'arithmetic.mli': 1,
- 'core.ml': 5,
+ 'core.ml': 13,
  'core.mli': 1,
  'driver.ml': 43,
  'json_in.ml': 5,
  'json_in.mli': 2,
- 'program.ml': 267,
- 'program.mli': 1,
+ 'program.ml': 288,
+ 'program.mli': 2,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
 REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811d7ebd1608b6ff4b23e5f3c6ec8a'),
  'admission.ml': (64896, '64e37d621fc55ecac49c916cfb5f70cc504b09d56e12af36504e461a2f86d99e'),
  'arithmetic.ml': (12711, '44f3de685b4313948667c563a72091b2bd676df87f81cecc752e964e194506f7'),
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
- 'core.ml': (9100, '042e0f015d57bff856a15ce987a9d5265107d0cae8317118054c0e18749866fa'),
- 'core.mli': (1114, 'f6d795c3e26a05dd7cc0c1a39833e58b07421ea601907d6c768a3d4b1597d185'),
- 'driver.ml': (17653, '4d7d193961909319c8a9cb81a13857e30d5a6e51712b836ffea170b1d2f7777f'),
+ 'core.ml': (10847, '3c26eb68b5c7667dcdd7ed9ef6d739be0af41d76afaf5f70a70efc5f7ca8b2d1'),
+ 'core.mli': (2011, '0c63e774c7c0bcaed068b15f0a946987f6954f32b34bb6f68e4ae630b7452282'),
+ 'driver.ml': (18124, 'e9b306dfd7f5a6b304ae3bdacdea6e7c35bed0cc90666cac722f50f0178e1eda'),
  'json_in.ml': (5504, 'ee94f2e06f92b4e05f2292ee2b17c5cb6f7e75359fc8b73bac8395029320dae1'),
  'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
- 'program.ml': (311013, '190fae1d1f027d76c2ac2929d61b87b73e0486cd44fa5d113c346f2cc8ee224f'),
- 'program.mli': (1680, '424ba9764ca3e0f3cb9ad7e35c5e4357282ebe42ba16f998543b6272a2e07796'),
+ 'program.ml': (355841, '9384b4775684f003caf17961cd62766a3c342fe4302b4ee15e20d56faa3aab27'),
+ 'program.mli': (1766, '9d311b283ab7206bba6b714efcb8c2b91a8556b90a95c2ada87b3fe373abefdd'),
  'resolved_graph.ml': (5089, '46f32e3bf78a53ffaafa64c0c6ef814212f5564ce37698623ce7a87c8283c100'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (4869816, "3177bf625b82c4e69c89336038adcae229c41d6ce12425f9ec5207de69c7946a"),
-    "probe": (5436085, "a72bd26dd39f02e821827a6aa118abdb2a1d01a53dbc803b5520e71c7b23876c"),
+    "regular": (5067571, "31f4fc024415ffaf988a79d8a7c4be23278c801ea0e290dc4260f2e6fc8489b0"),
+    "probe": (5642574, "4a53b8034bd3aa7ffe4cd45e7c62f4141bdc766f5ac5dfe8c1b5bc1afd54c76c"),
 }
 REFERENCE_RECORDS = {
     "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
@@ -638,14 +638,14 @@ def instrument_sites(data, table, module):
     chunks.append(data[last:])
     return b"".join(chunks)
 
-SITE_TABLES = {'program': (224279, '2adea6ad0202c676b36c577ee503fe458b5881c4361b8d7109079191efc5b47c'),
+SITE_TABLES = {'program': (224391, '2ec549baa7695fa13849398c7edbc56266eb95fb6e54b45578e78b3ff0d20597'),
  'admission': (30369, '3efa130d80d150c954c2d93917ce3a28cdf090c3f7aaa5b03e9bd37eaeda7bab')}
 PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
  'admission.ml': (91779, '3b14f3edd46b8c0ae6e4d6d5af19b7c505a7627e59cde6756883e2c29cebb5d3'),
  'arithmetic.ml': (15559, '7d8a5963a3aaf5971602d3fba5afeaef671ef7711374868c527cdefe7b892abd'),
- 'core.ml': (10858, 'ca933be4299a7eb47ad646f8bd6ecdd27d266d0cd247c2ae2acc868b05b6a703'),
- 'driver.ml': (29973, 'e1e21327e506ec1a7e2a9b7d8d80445837d9493ea90411faf52a49e9ff2ef676'),
- 'program.ml': (489564, '067a38d14ce492c1b95d0ed72498b08c1aba2a3f782cd58a7caa37084ddb66f0'),
+ 'core.ml': (13512, '91ad426a0734e90d636cc0c004f7d1e98a91f22942b249414c122f4ce2813aff'),
+ 'driver.ml': (30922, '07e1344c3ab2c48f82f862b5b72ba567fa960b763f433813ae34dd67cc8b0726'),
+ 'program.ml': (537398, '68f96b4e02c2b8494feb684ad45c7cf0f1316181203113060c179040b75a7f9b'),
  'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
 
 
@@ -782,7 +782,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17319, '0297dad69779a19f16199715b4bbdb6d333baeadb8a304d9cdef8a3739668963')
+GUARD_SITES = (17323, '3f954f4c9366b9fdc5cd1ebe6445c18a95ac512661a9d68839ac145b5b84bd0e')
 
 
 def stage_sources(out, probe, source_locks):

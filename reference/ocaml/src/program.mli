@@ -49,3 +49,9 @@ val on_step : (Json.t -> unit) -> unit
     then written the lines of the steps already taken, so its stderr holds
     those lines, then the diagnostic as its last line, and no closing count;
     the regular image's stderr holds the diagnostic alone. *)(* end probe only *)
+
+exception Delivery
+exception Storage of string
+val sending_strictly : unit -> bool
+
+(* probe only *)val on_prepare : (Json.t -> unit -> unit) -> unit(* end probe only *)

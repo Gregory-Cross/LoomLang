@@ -70,17 +70,23 @@ type 'r settled = {
   reversed_entries : (string * 'r) list;
 }
 
-type 'r account = { grant : pair; mutable current : 'r state }
-and 'r state = { ledger : 'r settled; mutable status : 'r status }
+type payload = ..
+type publication = Empty | Published of payload
+type 'r account = { grant : pair; mutable current : 'r state;
+                    strict_stop : bool; mutable failed_preparation : bool }
+and 'r state = { publication : publication; ledger : 'r settled; mutable status : 'r status }
 and 'r status = Idle | Open of 'r view | Held of 'r hold | Preparing of 'r hold | Terminal
 and 'r view = { run : 'r account; event : string; operands : value list }
 and 'r hold = { owner : 'r view; work : Nat.t; mutable construction : Nat.t option }
 
 let zero_pair = Nat.zero, Nat.zero
-let account grant =
-  { grant; current = { ledger = { remaining = grant; total = zero_pair;
+let create_account strict_stop grant =
+  { grant; strict_stop; failed_preparation=false; current = { publication = Empty; ledger = { remaining = grant; total = zero_pair;
                                   latest = zero_pair; reversed_entries = [] };
                        status = Idle } }
+
+let account grant = create_account false grant
+let strict_account grant = create_account true grant
 
 let settled a = a.current.ledger.remaining
 let committed a = a.current.ledger.total
@@ -102,7 +108,14 @@ let available a =
   let held_w, held_c = outstanding a in
   Nat.sub_trunc w held_w, Nat.sub_trunc c held_c
 
+(* A serial probe may inspect balances, but cannot change an account.
+   Guard the dispatch itself, including calibration and phase reports. *)
+(* probe only *)let reporting = ref false
+let writable () =
+  if !reporting then invalid_arg "Core: mutation during observation"
+(* end probe only *)
 let view run event operands =
+  (* probe only *)writable ();(* end probe only *)
   (match run.current.status with
    | Held h | Preparing h -> invalid_arg ("Core.view: outstanding credit for " ^ h.owner.event)
    | Terminal -> invalid_arg "Core.view: terminal account"
@@ -120,6 +133,7 @@ let require_event account view site left right =
   | _ -> invalid_arg "Core: mismatched event operands or account"
 
 let hold_work v work =
+  (* probe only *)writable ();(* end probe only *)
   (match v.run.current.status with
    | Open active when active == v -> ()
    | _ -> invalid_arg "Core.hold_work: inactive view");
@@ -135,6 +149,7 @@ let require_live v h =
   | _ -> invalid_arg "Core: inactive or foreign capability"
 
 let reserve v h construction =
+  (* probe only *)writable ();(* end probe only *)
   require_live v h;
   (match h.construction with
    | Some _ -> invalid_arg "Core.reserve: already reserved"
@@ -144,18 +159,34 @@ let reserve v h construction =
   h.construction <- Some construction
 
 let release v h =
+  (* probe only *)writable ();(* end probe only *)
   require_live v h;
   v.run.current.status <- Idle
 
 let stop v =
+  (* probe only *)writable ();(* end probe only *)
   let state = v.run.current in
   match state.status with
   | Open active when active == v -> state.status <- Terminal
   | Held h when h.owner == v -> state.status <- Terminal
-  | Terminal -> ()
+  | Terminal when v.run.strict_stop -> invalid_arg "Core.stop: terminal view"
+  | Terminal ->
+      (match state.publication with
+       | Empty -> ()
+       | Published _ -> invalid_arg "Core.stop: terminal view")
   | _ -> invalid_arg "Core.stop: inactive view"
 
-let commit v h site prepare =
+let publication a = a.current.publication
+let reservation_kind a = match a.current.status with
+  | Held h | Preparing h -> if Option.is_some h.construction then 2 else 1
+  | Idle | Open _ | Terminal -> 0
+let failure_reservation a =
+  if a.failed_preparation then 2 else reservation_kind a
+let abort a =
+  (* probe only *)writable ();(* end probe only *)
+  a.current.status <- Terminal
+let install v h site publication prepare =
+  (* probe only *)writable ();(* end probe only *)
   require_live v h;
   if site <> v.event then invalid_arg "Core.commit: site differs from event";
   let c = match h.construction with
@@ -178,24 +209,45 @@ let commit v h site prepare =
         latest = (w, c);
         reversed_entries = (site, record) :: before.ledger.reversed_entries
       } in
-      { ledger; status = Idle }
+      { ledger; publication; status = Idle }
     with exn ->
+      (* Entering preparation requires a complete reservation, even for
+         construction zero. Preserve that fact separately from live credit. *)
+      (match publication with
+       | Published _ -> a.failed_preparation <- true
+       | Empty -> ());
       before.status <- Terminal;
       raise exn
   in
+  (match before.status with
+   | Preparing active when active == h && a.current == before -> ()
+   | _ -> invalid_arg "Core: invalidated preparation");
   a.current <- next
+
+let commit v h site prepare = install v h site Empty prepare
+let publish v h site expected next record =
+  require_live v h;
+  if v.run.current.publication != expected then invalid_arg "Core: stale publication";
+  install v h site (Published next) (fun () -> record)
 
 (* probe only *)let probe = ref (fun (_ : string) (_ : int) (_ : string) (_ : string) (_ : int) -> ())
 let current_phase = ref "admission"
-let on_probe f = probe := f
+let on_probe f = writable (); probe := f
+let report phase slot reference operation index =
+  writable ();
+  reporting := true;
+  match !probe phase slot reference operation index with
+  | () -> reporting := false
+  | exception exn -> reporting := false; raise exn
 let phase p =
   if Probe_switch.enabled then begin
+    writable ();
     current_phase := p;
-    !probe p 0 "" "phase" (-1)
+    report p 0 "" "phase" (-1)
   end
 
 let observe slot v operation index =
-  if Probe_switch.enabled then !probe !current_phase slot v.reference operation index
+  if Probe_switch.enabled then report !current_phase slot v.reference operation index
 
 (* end probe only *)let operand v slot =
   match slot, v.operands with
@@ -232,6 +284,10 @@ let bit v h slot index =
 
 (* probe only *)let calibration_read v slot =
   if not Probe_switch.enabled then invalid_arg "Core: calibration requires probe build";
+  (match v.run.current.status with
+   | Open active when active == v -> ()
+   | Held h when h.owner == v -> ()
+   | _ -> invalid_arg "Core.calibration: inactive view");
   let x = operand v slot in
   let a = extract slot x in
   let n = length slot x a in

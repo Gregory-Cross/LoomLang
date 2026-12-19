@@ -35,3 +35,21 @@ val bit : 'r view -> 'r hold -> int -> int -> bool
 val phase : string -> unit
 val on_probe : (string -> int -> string -> string -> int -> unit) -> unit
 (* end probe only *)val stale_control : unit -> bool
+
+(* Only the current ledger retains a publication. Views and holds are
+   capabilities for one attempt, checked by identity before installation. *)
+type payload = ..
+type publication = Empty | Published of payload
+val publication : 'r account -> publication
+val abort : 'r account -> unit
+val publish : 'r view -> 'r hold -> string -> publication -> payload -> 'r -> unit
+val require_live : 'r view -> 'r hold -> unit
+(* Zero, work only, or full. Inspect without constructing a pair. *)
+val reservation_kind : 'r account -> int
+
+(* Saved full reservation on failed E3 preparation, otherwise current kind.
+   This diagnostic grants no authority to spend or cancel credit. *)
+val failure_reservation : 'r account -> int
+(* In the serial probe driver, account changes during reporting raise
+   Invalid_argument. The restriction ends on return or exception. *)
+val strict_account : pair -> 'r account
