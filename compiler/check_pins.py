@@ -52,7 +52,8 @@ def emit(**row):
     print(json.dumps(row, sort_keys=True))
 
 
-def discover(root, limit):
+def discover(root, limit, scanner):
+    scanner_text = None
     stack = [root]
     count = 0
     found = {}
@@ -73,13 +74,17 @@ def discover(root, limit):
                     stack.append(p)
                 elif p.suffix.lower() in CODE:
                     text = read(p).decode("utf-8-sig")
+                    if p == scanner:
+                        scanner_text = text
                     hits = Counter(HEX.findall(text))
                     total += sum(hits.values())
                     if total >= MAX_PINS:
                         raise Capped("code literals")
                     if hits:
                         found[p.relative_to(root).as_posix()] = hits
-    return found, count, total
+    if scanner_text is None:
+        raise ValueError("missing scanner source")
+    return found, count, total, scanner_text
 
 
 def literals(path):
@@ -98,6 +103,26 @@ def literals(path):
                 raise ValueError("duplicate assignment " + name)
             result[name] = value
     return result
+
+
+def digest_table(path, name, count):
+    # The one module-level dictionary called name, its source text and entries.
+    text = read(path).decode("utf-8-sig")
+    tables = [node.value for node in ast.parse(text, filename=str(path)).body
+              if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets)]
+    if len(tables) != 1 or not isinstance(tables[0], ast.Dict) or len(tables[0].keys) != count:
+        raise ValueError(f"expected one {name} table of {count} entries")
+    return text, list(zip(tables[0].keys, tables[0].values, strict=True))
+
+
+def written_digest(text, node):
+    # As for the scanner TOOLS: only a digest written as one plain literal.
+    # A split or escaped one could borrow an occurrence from elsewhere.
+    digest = node.value if isinstance(node, ast.Constant) else None
+    if (not isinstance(digest, str) or not HEX.fullmatch(digest)
+            or ast.get_source_segment(text, node) not in ("'" + digest + "'", '"' + digest + '"')):
+        raise ValueError("expected one start digest literal")
+    return digest
 
 
 def unique(items):
@@ -183,8 +208,9 @@ def written_inputs(raw, edition):
 
 
 def check(root, limit, selected):
-    pending, entries, total = discover(root, limit)
     c = root / "compiler"
+    scanner = c / "m2/development/c_forms.py"
+    pending, entries, total, scanner_text = discover(root, limit, scanner)
     ref = root / "reference/ocaml"
     tool = Path(re.search(r'^TOOLCHAIN = Path\(r"([^"]+)"\)', read(c / "build.py").decode(), re.M)[1])
     con = literals(c / "conformance_data.py")
@@ -218,6 +244,36 @@ def check(root, limit, selected):
         emit(source=str(source), constant=constant, path=str(path), expected=expected, actual=actual, state=state,
              basis="derived" if data is not None and not file_bytes else "file")
         return same
+
+    # The development scanner checks these two fixed files before preprocessing.
+    # Read the Path literals without importing the scanner or evaluating calls.
+    paths = (tool / "msys64/mingw64/bin/gcc.exe",
+             tool / "msys64/mingw64/lib/gcc/x86_64-w64-mingw32/16.2.0/cc1.exe")
+    tables = [node.value for node in ast.parse(scanner_text, filename=str(scanner)).body
+              if isinstance(node, ast.Assign) and len(node.targets) == 1
+              and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "TOOLS"]
+    if len(tables) != 1 or not isinstance(tables[0], ast.Tuple):
+        raise ValueError("expected one scanner TOOLS tuple")
+    if len(tables[0].elts) != len(paths):
+        raise ValueError("expected two scanner tool entries")
+    verified_tools = []
+    for path, row in zip(paths, tables[0].elts, strict=True):
+        match row:
+            case ast.Tuple(elts=[
+                ast.Call(func=ast.Name(id="Path"), args=[ast.Constant(value=str(name))], keywords=[]),
+                ast.Constant(value=str(digest)) as literal,
+            ]) if name == str(path):
+                # Adjacent strings fold into one Constant. Require its own
+                # contiguous occurrence in the same text discover counted.
+                span = ast.get_source_segment(scanner_text, literal)
+                if not HEX.fullmatch(digest) or span not in ("'" + digest + "'", '"' + digest + '"'):
+                    raise ValueError("expected one scanner digest literal for " + path.name)
+                verified_tools.append((path, digest))
+            case _:
+                raise ValueError("unexpected scanner tool entry for " + path.name)
+
+    for path, digest in verified_tools:
+        pin(scanner, "TOOLS." + path.name, digest, path)
 
     data_py = c / "conformance_data.py"
     catalog = c / "fixtures/conformance/claims.json"
@@ -321,6 +377,31 @@ def check(root, limit, selected):
     if authenticated:
         for name, expected in written_inputs(raw, edition).items():
             pin(baseline, "written-order." + name, expected, stage.with_name(name))
+
+    # A-1 start digests: SHA-256 of the raw bytes of one frozen start file.
+    # call_twins.py names the start beside each digest. The recorder keys its
+    # table by digest, so its order is fixed here. Read all before any pin.
+    batch = {"G07": "addenda/POP2", "G25": "addenda/POP2", "IX0L": "addenda/POP2", "NC1": "addenda/POP4",
+             "LET3": "addenda/POP5", "LET4": "addenda/POP5"}
+    starts = []
+    twin_py = c / "m2/machine/call_twins.py"
+    text, plants = digest_table(twin_py, "STARTS", 23)
+    for plant, bound in plants:
+        if not isinstance(plant, ast.Constant) or not isinstance(bound, ast.Dict):
+            raise ValueError("unexpected STARTS entry")
+        for start, node in zip(bound.keys, bound.values, strict=True):
+            if not isinstance(start, ast.Constant) or not str(start.value).isalnum():
+                raise ValueError("unexpected STARTS start")
+            starts.append((twin_py, f"STARTS[{plant.value}].{start.value}", written_digest(text, node), start.value))
+    if len(starts) != 28:
+        raise ValueError("review changed STARTS table")
+    recorder = c / "m2/development/a1_recording.py"
+    order = ("LET3", "LET4", "AG01", "G08", "CB4", "G07", "CB2", "G19", "G25", "NC1", "CB1", "G05")
+    text, recorded = digest_table(recorder, "_PLANTS", len(order))
+    for start, (node, _) in zip(order, recorded, strict=True):
+        starts.append((recorder, "_PLANTS." + start, written_digest(text, node), start))
+    for source, constant, digest, start in starts:
+        pin(source, constant, digest, c / "m2/frozen/A1" / batch.get(start, "batch-B") / "starts" / (start + ".json"))
 
     # Account for remaining code literals by named family, never silently
     # absorb new bindings in a known file. These have no fixed file target.

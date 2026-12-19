@@ -1,33 +1,96 @@
 """Make a separate diagnostic development image. Never use its stderr for agreement."""
-def instrument(units,meta):
-    if meta["mode"]!="development" or meta["plant"] not in (None,"A13","IN1","A14"):
+from hashlib import sha256
+
+
+# SHA-256 of each frozen start's raw bytes, as carried in bundle metadata.
+_PLANTS = {
+    "a0db8c9f7d583c392ccab513d9db8d728a50eb32d8b3f13184020cf5ac8bcfe3": (None,),  # LET3
+    "ce3bc5ef0986960d1cac90a677a64b6e15772bccc1ad4e6a5dc5f29fbe153f34": (None,),  # LET4
+    "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393": (None, "A13", "IN1", "A14", "GROW_PROJECTION_1", "GROW_PAID_1"),  # AG01
+    "ade31c7b56c51e04932bd162ce4be29de421d767cd4bc3ab1f01290e4dd17de1": (None,),  # G08
+    "01b2a415db0590cfe0542b460977c8c4d1b9abe39da0d16f8adf602310f9091b": (None,),  # CB4
+    "9ca2c9ec5ed380c3fdac0cae624ac0202a109b9d6d0a1b9af16a435426c8cb9a": (None,),  # G07
+    "ac0f3422aa6bf57c1bfb98210db13c09c4c215e82e93631328f542422b4e66f0": (None,),  # CB2
+    "3b54086cdd4b79af393c09799972f681f7e5fb16751ae093660816f69a18f21c": (None,),  # G19
+    "025d662270bbf551be2a38c99efac57737a87c7fe89e6ea331b7b768bce562a1": (None,),  # G25
+    "8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca": (None,),  # NC1
+    "6273777823de67419914ef12711fb9cadc16c39261463738338d62bc82474a6d": ("CB3",),  # CB1
+    "8086ba76174849142c4315b0fcd0b24b7c6a880960c06d9caaa1f0cdec4acb61": ("TP2",),  # G05
+}
+
+
+def instrument(units, meta):
+    if meta["mode"] != "development" or meta["plant"] not in _PLANTS.get(meta["source"], ()):
         raise ValueError("recording selection")
-    units=units.copy()
-    def put(file,anchor,statement):
-        text=units[file].decode()
-        if text.count(anchor)!=1:
+    recorded = units.copy()
+
+    def put(file, anchor, statement):
+        text = recorded[file].decode()
+        if text.count(anchor) != 1:
             raise ValueError(anchor)
         # Keep the original line intact, including its indentation.
-        pos=text.index(anchor)
-        indent=text[text.rfind("\n",0,pos)+1:pos]
+        pos = text.index(anchor)
+        indent = text[text.rfind("\n", 0, pos) + 1:pos]
         if indent.strip():
             raise ValueError(anchor)
-        units[file]=(text[:pos]+"{ "+statement+" }\n"+indent+text[pos:]).encode()
-    unit="m1_runtime.c"
-    put(unit,"if (b) live_allocated();",'if (b) fprintf(stderr,"K1 allocated\\n"); ')
-    put(unit,"if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }",'if (b) fprintf(stderr,"K1 discard/free refs=%zu\\n",b->refs); ')
-    put(unit,"*c=(cell){0};",'fprintf(stderr,"K1 release %zu cleanup=%d\\n",i,cleanup); ')
-    put(unit,"*r->result=*src;",'fprintf(stderr,"K1 move %zu to projection\\n",i); ')
-    put(unit,"if (r->prefix==A1_LIMIT)",'fprintf(stderr,"K1 preflight free=%zu prefix=%llu\\n",i,(unsigned long long)r->prefix); ')
-    put(unit,"r->spent.w+=", 'fprintf(stderr,"K1 commit site=%zu refs=%zu\\n",e->i,e->box->refs); ')
-    put(unit,"(*reservation)->id=b->id;", 'fprintf(stderr,"K1 reserve name=%llu\\n",(unsigned long long)b->id.formed); ')
-    put(unit,"if (e.state!=HOST) {", 'if (primitive) fprintf(stderr,"K1 stage outcome=%d box=%d hit=%d name=%llu\\n",e.state,e.box!=NULL,e.hit,(unsigned long long)(e.box?e.box->id.formed:0)); ')
-    # Mirror each discard predicate before the block can be freed. The
-    # cancel label also sees normal fallthrough, including a handled HOST.
-    put(unit,"if (e.box && !e.box->refs) discard(e.box);",
-        'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu\\n",e.box && !e.box->refs,(unsigned long long)r->prefix); ')
-    put(unit,"if (primitive && e.box && !e.box->refs) discard(e.box);",
-        'if (r->fault || r->resource) fprintf(stderr,"K1 abandon discarded=%d prefix=%llu\\n",primitive && e.box && !e.box->refs,(unsigned long long)r->prefix); ')
-    put(unit,"r->stop=e.state;", 'if(e.state==HOST) fprintf(stderr,"K1 cancel prefix=%llu\\n",(unsigned long long)r->prefix); ')
-    put("m1_records.c","bool linked=!strcmp",'fprintf(stderr,"K1 projection result=%d\\n",b!=NULL); ')
-    return units
+        recorded[file] = (text[:pos] + "{ " + statement + " }\n" + indent + text[pos:]).encode()
+
+    unit = "m1_runtime.c"
+    put(unit, "if (b) live_allocated();",
+        r'if (b) fprintf(stderr,"K1 allocated\n");')
+    put(unit, "if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }",
+        r'if (b) fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);')
+    put(unit, "*c=(cell){0};",
+        r'fprintf(stderr,"K1 release %zu cleanup=%d activation=%llu refs=%zu\n",'
+        r'i,cleanup,(unsigned long long)t->activation,b->refs); '
+        r'const char *definition=f->caller?r->im->nodes[f->call].callee:r->im->definition; '
+        r'for (size_t j=0; i!=SIZE_MAX && j<r->im->count; ++j) { '
+        r'const node *n=r->im->nodes+j; '
+        r'if (n->op==LET && n->binding==i && !strcmp(n->definition,definition)) '
+        r'fprintf(stderr,"K2 binder release activation=%llu site=%s cleanup=%d\n",'
+        r'(unsigned long long)t->activation,n->site,cleanup); }')
+    put(unit, "*r->result=*src;",
+        r'fprintf(stderr,"K1 move %zu to projection\n",i);')
+    put(unit, 'if (r->prefix==A1_LIMIT) { fail(r,"commit ordinal"); return SIZE_MAX; }',
+        r'fprintf(stderr,"K1 preflight free=%zu prefix=%llu\n",i,(unsigned long long)r->prefix);')
+    put(unit, "r->spent.w+=",
+        r'if (dst) fprintf(stderr,"K1 commit site=%zu refs=%zu\n",e->i,e->box->refs); '
+        r'else fprintf(stderr,"K1 call commit site=%s activation=%llu prefix=%llu\n",'
+        r'r->im->nodes[e->i].site,(unsigned long long)f->number,(unsigned long long)r->prefix);')
+    put(unit, "*dest=*pass;",
+        r'fprintf(stderr,"K2 O5 caller=%llu call=%s slot_activation=%llu slot=%zu '
+        r'ticket=%zu pool=%s formed=%llu refs=%zu\n",(unsigned long long)f->caller->number,'
+        r'r->im->nodes[f->call].site,(unsigned long long)f->number,j,pass->index,'
+        r'pass->box->id.pool?pass->box->id.pool:"-",(unsigned long long)pass->box->id.formed,'
+        r'pass->box->refs);')
+    put(unit, "t->ordinal=f->origin.ordinal;",
+        r'fprintf(stderr,"K2 O6 activation=%llu source=%zu caller=%llu destination=%zu '
+        r'call=%s commit=%llu ticket=%zu\n",(unsigned long long)f->number,i,'
+        r'(unsigned long long)f->caller->number,s->dest,s->site,'
+        r'(unsigned long long)f->origin.ordinal,src->index);')
+    put(unit, "*dst=*src; t->holder=dst; *src=(cell){0};",
+        r'fprintf(stderr,"K2 O7 activation=%llu site=%s binder=%zu ticket=%zu witness_commit=%llu\n",'
+        r'(unsigned long long)f->number,s->site,s->binding,src->index,(unsigned long long)t->ordinal);')
+    put(unit, "*a=(argument_set){0};",
+        r'fprintf(stderr,"K2 close caller=%llu site=%s cleanup=%d\n",'
+        r'(unsigned long long)a->number,r->im->nodes[a->site].site,cleanup);')
+    put(unit, "(*reservation)->id=b->id;",
+        r'fprintf(stderr,"K1 reserve name=%llu\n",(unsigned long long)b->id.formed);')
+    put(unit, "if (e.state!=HOST) {",
+        r'if (primitive) fprintf(stderr,"K1 stage outcome=%d box=%d hit=%d name=%llu\n",'
+        r'e.state,e.box!=NULL,e.hit,(unsigned long long)(e.box?e.box->id.formed:0));')
+    # Sample private objects before their discard or forget.
+    put(unit, "if (e.box && !e.box->refs) discard(e.box);",
+        r'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu key=%d\n",'
+        r'e.box && !e.box->refs,(unsigned long long)r->prefix,k!=NULL);')
+    put(unit, "if (primitive && e.box && !e.box->refs) discard(e.box);",
+        r'if (r->fault || r->resource) '
+        r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
+        r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
+        r'r->fault!=NULL,r->resource!=NULL,k!=NULL);')
+    put("m1_records.c", "bool linked=!strcmp",
+        r'fprintf(stderr,"K1 projection result=%d\n",b!=NULL);')
+
+    if {name: sha256(source).hexdigest() for name, source in units.items()} != meta["sources"]:
+        raise ValueError("recording source")
+    return recorded

@@ -100,6 +100,12 @@ def identifier(s):
     require(isinstance(s,str) and re.fullmatch("[A-Za-z_][A-Za-z_0-9-]*",s),"Read identifier")
     return s
 
+def check_names(parameters, sites):
+    require("entry" not in sites, "Read reserved site")
+    for formal in parameters:
+        require(formal != "entry", "Read reserved formal")
+        require(formal not in sites, "Read formal equals site")
+
 def read(d):
     g=d["program"]
     entry=identifier(g["entry"])
@@ -107,6 +113,7 @@ def read(d):
     fn=g["definitions"][entry]
     require(len(fn["parameters"])==1,"Read parameter")
     sites=fn["sites"]
+    check_names(fn["parameters"], sites)
     require(0<len(sites)<=8000000,"CAPPED site count")
     for n,x in sites.items():
         identifier(n)
@@ -207,6 +214,8 @@ def print_check(order,emitted):
 def printed_rows(entry,order,lines):
     """G2-G4. Decode the initializer text, including links and roles."""
     require(len(order)==len(lines),"Print count")
+    names={item[0] for item in order}
+    require("entry" not in names and len(names)==len(order),"Print site identity")
     parents={}
     for i,(_,op,_,args) in enumerate(order,1):
         require(len(args)==(2 if op in ("add","sub") else 0),"Print arity")
@@ -222,13 +231,38 @@ def printed_rows(entry,order,lines):
                              json.dumps(lit) if lit else "NULL",op.upper()],"Print identity")
         require(fields[4:]==list(map(str,(*(args or (0,0)),*parents.get(i,(0,0))))),"Print roles")
 
+def transport_flags(plant,raw):
+    group="TP1" if plant=="TP1" else "POP3"
+    table=decode((ROOT/"frozen/A1/addenda"/group/"CONTROLS.json").read_bytes())
+    rows=[r for r in table["rows"] if r["control"]==plant]
+    require(len(rows)==2 and all(r["source"]["sha256"]==digest(raw) for r in rows)
+            and rows[0]["hook"]==rows[1]["hook"],"transport twin")
+    hook=rows[0]["hook"]
+    event=hook["event"]
+    record=hook["expected"][0]["record"]
+    require(type(record) is int and record>0 and event["commit_ordinal"]==record
+            and re.fullmatch(r"d[0-9]+[.]n[0-9]+",event["site"])
+            and type(event["visit"]) is int and type(event["activation"]) is int,"transport row")
+    return ["-DA1_SEND_RECORD="+str(record),"-DA1_SEND_SITE="+json.dumps(event["site"]),
+            "-DA1_SEND_VISIT="+str(event["visit"]),"-DA1_SEND_FRAME="+str(event["activation"])]
+
+
 def emit(raw,mode,plant=None):
+    if plant and plant not in PLANTS:
+        import call_twins
+        if plant in call_twins.STARTS:
+            return call_twins.emit(raw,mode,plant)
     require(mode in MODES and (plant is None or plant in PLANTS),"mode or plant")
     if plant:
         require((mode=="production")== (plant=="OB1p"),"named mode")
     d=decode(raw)
     profile=d["context"]["descriptors"]["profile"]
-    require(d.get("reading") in (None,"metered"),"reading")
+    import calls
+    calls.check_profile(d)
+    definitions=d["program"]["definitions"]
+    if len(definitions)!=1 or any(x and x[0] in ("call","let")
+                                  for fn in definitions.values() for x in fn["sites"].values()):
+        return calls.emit(raw,mode,plant)
     entry,binder,order=resolve(read(d))
     rows={"local","literal"}
     if profile in ("b13-pair","a1-add-pair"): rows.add("sub")
@@ -254,19 +288,22 @@ def emit(raw,mode,plant=None):
         emitted.append(op)
     print_check(order,emitted)
     printed_rows(entry,order,lines[-len(order):])
+    for i in range(n):
+        at=len(lines)-n+i
+        lines[at]=lines[at][:-2]+',"%s",NULL,0,0,%d,NULL,NULL,0},'%(entry,i)
     spelling="".join("\\%03o"%b for b in profile.encode("utf8"))
-    lines+=['};','static const image program={"%s","%s","%s","%s",nodes,%d,%d,loom_a1_tickets,loom_a1_visits,&loom_a1_projection};'%(subject,spelling,entry,binder,n,capacity),
+    lines+=['};','static const image program={"%s","%s","%s","%s",nodes,%d,%d,loom_a1_tickets,loom_a1_visits,&loom_a1_projection,NULL,NULL,0,0};'%(subject,spelling,entry,binder,n,capacity),
             'const image *a1_image(void) { return &program; }',
             'A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {',
             'volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })',
             'static __attribute__((noinline)) m1_status root(run *r) {',
-            'cell frame[%d]={0}; r->frame=frame;'%n,
-            'if(!a1_step(r,0)) goto stop;']
+            'cell frame[%d]={0}; activation f={.cells=frame};'%n,
+            'if(!a1_step(r,&f,0)) goto stop;']
     if plant=="A12":
-        lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"empty-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
+        lines.append('{ bool ok=a1_release(r,&f,1,false); A1_OBS(r,"empty-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
     for action,i in code:
         if action=="acquire":
-            lines.append('if(!a1_step(r,%d)) goto stop;'%i)
+            lines.append('if(!a1_step(r,&f,%d)) goto stop;'%i)
             if i==n-1:
                 if plant in ("OB1","OB1p"):lines.append('frame[1].box=frame[2].box; A1_OBS(r,"t1-is-t2",frame[1].box && frame[1].box==frame[2].box && frame[1].box!=program.tickets[frame[1].index].box);')
                 if plant=="IR1":lines.append('frame[1].index=program.capacity; A1_OBS(r,"index-T",frame[1].box && frame[1].index==program.capacity);')
@@ -276,19 +313,19 @@ def emit(raw,mode,plant=None):
         else:
             if plant=="A15":
                 if i==2:lines.append('A1_OBS(r,"keep-t2",frame[2].box!=NULL);')
-                lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"%s",%s); if(!ok) return M1_INVALID; }'%(
+                lines.append('{ bool ok=a1_release(r,&f,1,false); A1_OBS(r,"%s",%s); if(!ok) return M1_INVALID; }'%(
                     ("substitute-t1","ok && !frame[1].box") if i==2 else ("second-t1","!ok && !frame[1].box")))
-            else:lines.append('if(!a1_release(r,%d,false)) return M1_INVALID;'%i)
-    if plant=="A10":lines.append('{ bool ok=a1_release(r,1,false); A1_OBS(r,"retry-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
-    lines.append('if(!a1_move(r,%d) || !a1_release(r,0,false)) return M1_INVALID;'%(n-1))
-    if plant=="A9":lines.append('{ bool ok=a1_release(r,SIZE_MAX,false); A1_OBS(r,"drop-result",ok && !r->result->box); if(!ok) return M1_INVALID; }')
+            else:lines.append('if(!a1_release(r,&f,%d,false)) return M1_INVALID;'%i)
+    if plant=="A10":lines.append('{ bool ok=a1_release(r,&f,1,false); A1_OBS(r,"retry-t1",!ok && !frame[1].box); if(!ok) return M1_INVALID; }')
+    lines.append('if(!a1_move(r,&f,%d) || !a1_release(r,&f,0,false)) return M1_INVALID;'%(n-1))
+    if plant=="A9":lines.append('{ bool ok=a1_release(r,&f,SIZE_MAX,false); A1_OBS(r,"drop-result",ok && !r->result->box); if(!ok) return M1_INVALID; }')
     lines.append('if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }')
     if plant=="A11":lines.append('A1_OBS(r,"keep-result",r->result->box!=NULL);')
-    if plant!="A11":lines.append('if(!a1_release(r,SIZE_MAX,false)) return M1_INVALID;')
+    if plant!="A11":lines.append('if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;')
     lines+=['return M1_DONE;', 'stop:', 'if(r->fault) return M1_INVALID;',
-            'for(size_t i=%d;i-->%d;) if(!a1_release(r,i,true)) return M1_INVALID;'%(n,int(plant=="CL1")),
+            'for(size_t i=%d;i-->%d;) if(!a1_release(r,&f,i,true)) return M1_INVALID;'%(n,int(plant=="CL1")),
             *(['A1_OBS(r,"keep-root",frame[0].box!=NULL);'] if plant=="CL1" else []),
-            'if(r->transport_stop || r->resource) { if(!a1_release(r,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }',
+            'if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }',
             'return a1_project(r)?M1_DONE:M1_INCOMPLETE;', '}',
             'm1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }']
     lines.append('const char *a1_empty(size_t i,bool read) {')
@@ -300,6 +337,8 @@ def emit(raw,mode,plant=None):
     for j in range(n):
         lines.append('if(i==%d) return "full destination %s";'%(j,"t%d"%j if j else "root"))
     lines.append('return "full destination projection"; }')
+    lines.extend(['const char *a1_cell_name(size_t call,size_t i,bool read) { (void)call; return a1_empty(i,read); }',
+                  'const char *a1_cell_full(size_t call,size_t i) { (void)call; return a1_full(i); }'])
     actions=observations(plant,entry,order)
     flags=["-DLOOM_A1","-D"+SELECTOR+"="+str(int(mode=="development"))]
     if plant and plant not in ("OB1","OB1p","OB2","PF1","IR1","A9","A10","A11","A12","A15","CL1"):
@@ -313,12 +352,23 @@ def emit(raw,mode,plant=None):
         actions=[dict(kind="failed",site=entry+"."+sites.get(name,event[1]),target=name,repetition=1,
                       point="growth "+str(attempt),prefix=event[0] if name not in sites else
                       (n if name in ("READER","PROJECTION") else 0),outcome=1)]
+    if plant=="TP1": flags.extend(transport_flags(plant,raw))
     if actions: flags.append("-DA1_OBSERVE")
     source=("\n".join(lines)+"\n").encode()
     return source,dict(actions=actions,mode=mode,plant=plant,flags=flags,descriptor=edition(),subject=subject,profile=profile,
         source=digest(raw),generated=digest(source),missing=missing,guard="A1_GUARD",
         T=t,entry_cells=n,nonframe=1,arguments=0,override=3 if plant=="PF1" else None,
         limit=2**62-1,widths=dict(commit=64,visit=64,activation=64,formed=64,generation=32))
+
+
+if __package__:
+    from . import call_twins
+else:
+    import call_twins
+
+
+def call_twin(control):
+    return control in call_twins.STARTS
 
 
 def arm(row):
@@ -328,10 +378,34 @@ def arm(row):
     if k=="A17":
         return "A17_PAD" if row["start"]=="AW03" else "A17_SKIP"
     k={"IX0a-x":"IX0AX","IX0c":"IX0C","IX0d":"IX0D","NM1x":"NM1X"}.get(k,k)
-    return k if k in PLANTS else None
+    return k if k in PLANTS or call_twin(k) else None
+
+
+def floor_triples(side, index, row, ref, planted):
+    """An explicit row mode must match. A missing one inherits the floor's mode."""
+    require(side["status"]=="matched" and type(side["source_index"]) is int and
+            side["source_index"]==index and side["variant"]==row["variant"] and
+            side["observer"]==row["observer"] and
+            side["build_mode"]==row.get("build_mode",side["build_mode"]) and
+            (side["build_mode"] is None or side["build_mode"] in MODES),"floor key")
+    require(side["planted"] is planted,"plant identity")
+    for binding in (side["stream"],row["stream"]):
+        require(len(ref)==binding["bytes"] and digest(ref)==binding["sha256"],"frozen stream binding")
+    n=ref.count(b"\n")
+    triples=side["triples"]
+    require((not ref or ref.endswith(b"\n")) and type(side["records"]) is int
+            and side["records"]==n and type(triples) is list and len(triples)==n+1
+            and all(type(t) is list and len(t)==3 and
+                    all(type(x) is int and 0<=x<2**64 for x in t) for t in triples),"floor length or value")
+    return triples
 
 def expectations(spec,load):
     """Resolve the independent plan before spawn and again from bound replay bytes."""
+    return resolved_expectations(spec,load)[:4]
+
+
+def resolved_expectations(spec,load):
+    """Keep the selected floor for the launcher's planted comparison."""
     def get(key):
         item=spec[key]
         raw=load(item)
@@ -357,36 +431,30 @@ def expectations(spec,load):
     index,row=select(decode(controls)["rows"])
     require(arm(row)==spec["plant"],"row plant identity")
     _,side=select(table["rows"])
-    require(side["status"]=="matched" and type(side["source_index"]) is int and
-            side["source_index"]==index and side["build_mode"]==row.get("build_mode"),"floor key")
-    stream(row,table["source"],ref,side["stream"])
-    n=ref.count(b"\n")
-    triples=side["triples"]
-    require((not ref or ref.endswith(b"\n")) and type(side["records"]) is int
-            and side["records"]==n and type(triples) is list and len(triples)==n+1
-            and all(type(t) is list and len(t)==3 and
-                    all(type(x) is int and 0<=x<2**64 for x in t) for t in triples),"floor length or value")
     planted=spec["plant"] is not None
-    require(side["planted"] is planted,"plant identity")
+    triples=floor_triples(side,index,row,ref,planted)
+    stream(row,table["source"],ref,side["stream"])
     endpoint=[row["account"]["minima"][key] for key in table["order"]]
     require(all(type(x) is int and 0<=x<2**64 for x in endpoint)
             and (planted or triples[-1]==endpoint),"endpoint")
     healthy=None
-    if row["control"]=="TP1":
-        plan=decode(get("tp1_plan"))
+    control=row["control"]
+    if control in ("TP1","TP2"):
+        plan=decode(get(control.lower()+"_plan"))
+        healthy_control={"TP1":"AG01","TP2":"G05"}[control]
         _,pair=select(plan["rows"])
         healthy=get("healthy_stream")
         source=get("healthy_controls")
         require(type(plan["schema"]) is int and plan["schema"]==1 and plan["source"]==table["source"] and pair["expected"]==side["stream"]
                 and pair["healthy"]==row["healthy_stream"] and same(source,plan["healthy_source"]),
-                "TP1 sources")
+                control+" sources")
         j=pair["healthy_source_index"]
         rows=decode(source)["rows"]
         require(type(j) is int and 0<=j<len(rows) and rows[j]["variant"]==pair["healthy_variant"]
-                and rows[j]["control"]=="AG01" and rows[j]["observer"]==row["observer"],"TP1 observer")
+                and rows[j]["control"]==healthy_control and rows[j]["observer"]==row["observer"],control+" observer")
         stream(rows[j],plan["healthy_source"],healthy,pair["healthy"])
         fourth=healthy[len(ref):].partition(b"\n")
-        require(n==3 and healthy.startswith(ref) and fourth[1] and pair["failed_record"]==4
+        require(side["records"]==3 and healthy.startswith(ref) and fourth[1] and pair["failed_record"]==4
                 and len(fourth[0])+1==pair["failed_record_bytes"]
-                and digest(fourth[0]+fourth[1])==pair["failed_record_sha256"],"TP1 failed record")
-    return row,ref,triples,healthy
+                and digest(fourth[0]+fourth[1])==pair["failed_record_sha256"],control+" failed record")
+    return row,ref,triples,healthy,side

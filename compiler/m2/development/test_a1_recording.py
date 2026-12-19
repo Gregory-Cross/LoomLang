@@ -13,6 +13,21 @@ from a1_recording import instrument
 # could also admit a write in an argument or a changed discard predicate.
 RUNTIME = "m1_runtime.c"
 RECORDS = "m1_records.c"
+FROZEN = ROOT / "frozen/A1"
+AG01 = "batch-A/starts/AG01.json"
+G08 = "batch-B/starts/G08.json"
+CASES = (
+    (AG01, (None, "A13", "IN1", "A14", "GROW_PROJECTION_1", "GROW_PAID_1")),
+    (G08, (None,)),
+    ("batch-B/starts/CB4.json", (None,)),
+    ("addenda/POP2/starts/G07.json", (None,)),
+    ("batch-B/starts/CB2.json", (None,)),
+    ("batch-B/starts/G19.json", (None,)),
+    ("addenda/POP2/starts/G25.json", (None,)),
+    ("addenda/POP4/starts/NC1.json", (None,)),
+    ("batch-B/starts/CB1.json", ("CB3",)),
+    ("batch-B/starts/G05.json", ("TP2",)),
+)
 EXPECTED = {
     RUNTIME: (
         ("if (b) live_allocated();",
@@ -20,26 +35,52 @@ EXPECTED = {
         ("if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }",
          r'if (b) fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);'),
         ("*c=(cell){0};",
-         r'fprintf(stderr,"K1 release %zu cleanup=%d\n",i,cleanup);'),
+         r'fprintf(stderr,"K1 release %zu cleanup=%d activation=%llu refs=%zu\n",'
+         r'i,cleanup,(unsigned long long)t->activation,b->refs); '
+         r'const char *definition=f->caller?r->im->nodes[f->call].callee:r->im->definition; '
+         r'for (size_t j=0; i!=SIZE_MAX && j<r->im->count; ++j) { '
+         r'const node *n=r->im->nodes+j; '
+         r'if (n->op==LET && n->binding==i && !strcmp(n->definition,definition)) '
+         r'fprintf(stderr,"K2 binder release activation=%llu site=%s cleanup=%d\n",'
+         r'(unsigned long long)t->activation,n->site,cleanup); }'),
         ("*r->result=*src;",
          r'fprintf(stderr,"K1 move %zu to projection\n",i);'),
-        ("if (r->prefix==A1_LIMIT)",
+        ('if (r->prefix==A1_LIMIT) { fail(r,"commit ordinal"); return SIZE_MAX; }',
          r'fprintf(stderr,"K1 preflight free=%zu prefix=%llu\n",i,(unsigned long long)r->prefix);'),
         ("r->spent.w+=",
-         r'fprintf(stderr,"K1 commit site=%zu refs=%zu\n",e->i,e->box->refs);'),
+         r'if (dst) fprintf(stderr,"K1 commit site=%zu refs=%zu\n",e->i,e->box->refs); '
+         r'else fprintf(stderr,"K1 call commit site=%s activation=%llu prefix=%llu\n",'
+         r'r->im->nodes[e->i].site,(unsigned long long)f->number,(unsigned long long)r->prefix);'),
+        ("*dest=*pass;",
+         r'fprintf(stderr,"K2 O5 caller=%llu call=%s slot_activation=%llu slot=%zu '
+         r'ticket=%zu pool=%s formed=%llu refs=%zu\n",(unsigned long long)f->caller->number,'
+         r'r->im->nodes[f->call].site,(unsigned long long)f->number,j,pass->index,'
+         r'pass->box->id.pool?pass->box->id.pool:"-",(unsigned long long)pass->box->id.formed,'
+         r'pass->box->refs);'),
+        ("t->ordinal=f->origin.ordinal;",
+         r'fprintf(stderr,"K2 O6 activation=%llu source=%zu caller=%llu destination=%zu '
+         r'call=%s commit=%llu ticket=%zu\n",(unsigned long long)f->number,i,'
+         r'(unsigned long long)f->caller->number,s->dest,s->site,'
+         r'(unsigned long long)f->origin.ordinal,src->index);'),
+        ("*dst=*src; t->holder=dst; *src=(cell){0};",
+         r'fprintf(stderr,"K2 O7 activation=%llu site=%s binder=%zu ticket=%zu witness_commit=%llu\n",'
+         r'(unsigned long long)f->number,s->site,s->binding,src->index,(unsigned long long)t->ordinal);'),
+        ("*a=(argument_set){0};",
+         r'fprintf(stderr,"K2 close caller=%llu site=%s cleanup=%d\n",'
+         r'(unsigned long long)a->number,r->im->nodes[a->site].site,cleanup);'),
         ("(*reservation)->id=b->id;",
          r'fprintf(stderr,"K1 reserve name=%llu\n",(unsigned long long)b->id.formed);'),
         ("if (e.state!=HOST) {",
          r'if (primitive) fprintf(stderr,"K1 stage outcome=%d box=%d hit=%d name=%llu\n",'
          r'e.state,e.box!=NULL,e.hit,(unsigned long long)(e.box?e.box->id.formed:0));'),
         ("if (e.box && !e.box->refs) discard(e.box);",
-         r'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu\n",'
-         r'e.box && !e.box->refs,(unsigned long long)r->prefix);'),
-        ("r->stop=e.state;",
-         r'if(e.state==HOST) fprintf(stderr,"K1 cancel prefix=%llu\n",(unsigned long long)r->prefix);'),
+         r'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu key=%d\n",'
+         r'e.box && !e.box->refs,(unsigned long long)r->prefix,k!=NULL);'),
         ("if (primitive && e.box && !e.box->refs) discard(e.box);",
-         r'if (r->fault || r->resource) fprintf(stderr,"K1 abandon discarded=%d prefix=%llu\n",'
-         r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix);'),
+         r'if (r->fault || r->resource) '
+         r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
+         r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
+         r'r->fault!=NULL,r->resource!=NULL,k!=NULL);'),
     ),
     RECORDS: (
         ("bool linked=!strcmp",
@@ -61,32 +102,50 @@ class RecordingGuard(unittest.TestCase):
                 index = next(i for i, line in enumerate(restored) if line.lstrip().startswith(marker))
                 self.assertGreater(index, 0)
                 indent = restored[index][:restored[index].index(marker)]
-                self.assertEqual(restored.pop(index - 1), indent + b"{ " + statement.encode() + b"  }\n")
-            self.assertTrue(b"".join(restored) == original[unit], unit)
+                self.assertEqual(restored.pop(index - 1), indent + b"{ " + statement.encode() + b" }\n")
+            self.assertEqual(b"".join(restored), original[unit], unit)
 
     def test_card5(self):
-        raw = (ROOT / "frozen/A1/batch-A/starts/AG01.json").read_bytes()
-        for plant in (None, "A13", "IN1", "A14"):
-            with self.subTest(case=plant or "AG01"):
-                units, meta = bundle(raw, "development", plant, 160)
-                original = units.copy()
-                actual = instrument(units, meta)
-                self.assertEqual(units, original)
-                self.check_insertions(original, actual)
+        for path, plants in CASES:
+            raw = (FROZEN / path).read_bytes()
+            for plant in plants:
+                with self.subTest(start=path, plant=plant):
+                    units, meta = bundle(raw, "development", plant, 160)
+                    if path == G08:
+                        self.assertIn(b"a1_receive(r,&f,1,pass+1)", units["program.c"])
+                    original = units.copy()
+                    actual = instrument(units, meta)
+                    self.assertEqual(units, original)
+                    self.check_insertions(original, actual)
 
     def test_missing_and_repeated_anchors(self):
-        raw = (ROOT / "frozen/A1/batch-A/starts/AG01.json").read_bytes()
-        units, meta = bundle(raw, "development", None, 160)
-        for unit, pairs in EXPECTED.items():
-            for anchor, _ in pairs:
-                marker = anchor.encode()
-                for copies in (0, 2):
-                    with self.subTest(anchor=anchor, copies=copies):
-                        changed = units.copy()
-                        changed[unit] = units[unit].replace(marker, marker * copies)
-                        with self.assertRaises(ValueError) as exc:
-                            instrument(changed, meta)
-                        self.assertEqual(exc.exception.args, (anchor,))
+        for path in (AG01, G08):
+            units, meta = bundle((FROZEN / path).read_bytes(), "development", None, 160)
+            for unit, pairs in EXPECTED.items():
+                for anchor, _ in pairs:
+                    marker = anchor.encode()
+                    for copies in (0, 2):
+                        with self.subTest(start=path, anchor=anchor, copies=copies):
+                            changed = units.copy()
+                            changed[unit] = units[unit].replace(marker, marker * copies)
+                            with self.assertRaises(ValueError) as exc:
+                                instrument(changed, meta)
+                            self.assertEqual(exc.exception.args, (anchor,))
+
+    def test_rejects_unselected_images(self):
+        raw = (FROZEN / AG01).read_bytes()
+        production = bundle(raw, "production", None, 0)
+        changed_start = bundle(raw + b" ", "development", None, 160)
+        clean_cb1 = bundle((FROZEN / "batch-B/starts/CB1.json").read_bytes(),
+                           "development", None, 160)
+        data, meta = bundle(raw, "development", None, 160)
+        crossed_pairs = [(data, dict(meta, plant=plant)) for plant in ("CB3", "TP2", "A15")]
+        for units, candidate in (production, changed_start, clean_cb1, *crossed_pairs):
+            with self.subTest(mode=candidate["mode"], start=candidate["source"], plant=candidate["plant"]):
+                with self.assertRaisesRegex(ValueError, "^recording selection$"):
+                    instrument(units, candidate)
+        with self.assertRaisesRegex(ValueError, "^recording source$"):
+            instrument(production[0], meta)
 
 
 if __name__ == "__main__":

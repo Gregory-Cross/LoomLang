@@ -136,7 +136,7 @@ class Bench:
         self.reference_path = TABLE / self.row["stream"]["path"]
         self.source = self.source_path.read_bytes()
         self.reference = self.reference_path.read_bytes()
-        units, meta = a1_bundle.finish(self.source, "production", None, 160, 0)
+        units, meta = a1_bundle.finish(self.source, "production", None, {"root": 160}, 0)
         self.meta = json.loads(a1_bundle.encode(meta))
         self.manifest = a1_bundle.encode(meta)
         subject = a1_bundle.prepare(self.source, "ordinary")[0]
@@ -161,7 +161,7 @@ class Bench:
         expected = self.item(self.reference_path)
         a1 = dict(source=self.item(self.source_path), observer="ordinary", mixed=False, profile=r["profile"],
                   key=r["fixture_key"], offer=r["emitted_offer"]["sha256"], descriptor=r["edition"], mode="production",
-                  variant=r["variant"], expected=expected, plant=None, root_frame=160, S_fill=0,
+                  variant=r["variant"], expected=expected, plant=None, frames={"root": 160}, S_fill=0,
                   controls=self.item(TABLE / "CONTROLS.json"), minima=self.item(FLOORS))
         g2 = dict(image_sha256=image["sha256"], manifest=self.item(self.root / "manifest.json"), control=None, arm=None,
                   variant=r["variant"], observer="ordinary", expected=expected)
@@ -247,7 +247,7 @@ class Bench:
     def judge(self, compare, receipt):
         plan = self.plan()
         a1 = plan["a1"]
-        inputs = {v["sha256"]: Path(v["path"]).read_bytes() for v in a1.values() if isinstance(v, dict)}
+        inputs = {v["sha256"]: Path(v["path"]).read_bytes() for k, v in a1.items() if k != "frames" and isinstance(v, dict)}
         selection = dict(image=plan["image"], build=plan["build"], mode="production", variant=self.row["variant"],
                          observer="ordinary", key=self.row["fixture_key"], control=None, a1=a1, inputs=inputs,
                          manifest=plan["g2"]["manifest"], plan_sha256="1" * 64, comparison_sha256="2" * 64, mixed=False,

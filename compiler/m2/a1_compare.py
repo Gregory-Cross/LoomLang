@@ -1,7 +1,9 @@
 """A1 supplement to G2. Caller independently seals the selection and the launcher receipt."""
 import re
+from pathlib import Path
 from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
 from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
+from machine.a1_emit import call_twin, floor_triples, resolved_expectations
 
 def bound(raw,b):
     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
@@ -154,24 +156,35 @@ def transport(v,out,failed_length=None):
         require(v["stdout_transport"]=="failed" and published==complete+1 and
                 type(failed_length) is int and tail<failed_length,"failed transport")
 
+def transport_failure(row,out,err,code,healthy):
+    require(healthy is not None and bound(healthy,row["healthy_stream"]),"healthy binding")
+    observation,=row["hook"]["expected"]
+    record=observation["record"]
+    require(type(record) is int and record>0 and observation==dict(record=record,
+            operation="write",accepted_bytes=0,outcome="failure"),"transport hook")
+    require(bound(out,row["stream"]) and healthy.startswith(out) and
+            (not out or out.endswith(b"\n")) and out.count(b"\n")==record-1,"transport prefix")
+    failed,lf,_=healthy[len(out):].partition(b"\n")
+    require(lf and encode(decode(failed)["terminal"]["commit"])==
+            encode(row["hook"]["event"])==encode(row["last_expected_commit"]),"failed paid event")
+    require(bound(err,row["stderr"]) and err==b"m1 child: record transport\r\n" and
+            type(code) is int and code==row["child_exit"]==4 and row["conclusion"]=="incomplete","transport exit")
+    return record,len(failed)+1
+
+
 def tp1(row,v,out,err,code,actions,healthy):
-    require(bound(healthy,row["healthy_stream"]),"healthy binding")
-    first=healthy.split(b"\n",4)
-    require(len(first)==5 and out==b"\n".join(first[:3])+b"\n" and bound(out,row["stream"]),"TP1 prefix")
-    tp1_event(row,out,err,code,actions,healthy)
-    transport(v,out,len(first[3])+1)
+    record,size=tp1_event(row,out,err,code,actions,healthy)
+    transport(v,out,size)
     require(v["edition"]=="M2-live-2" and v["stdout_transport"]=="failed" and
-            v["records_published"]==4 and all(v.get(k)==x for k,x in row["live_record"].items()),"TP1 live")
+            v["records_published"]==record and all(v.get(k)==x for k,x in row["live_record"].items()),"TP1 live")
 
 def tp1_event(row,out,err,code,actions,healthy):
-    require(bound(healthy,row["healthy_stream"]) and bound(out,row["stream"]) and
-            healthy.startswith(out) and out.count(b"\n")==3,"TP1 stream")
-    require(err==b"m1 child: record transport\r\n" and bound(err,row["stderr"]) and
-            code==row["child_exit"]==4 and row["conclusion"]=="incomplete","TP1 exit")
-    require(actions==[dict(kind="failed",site="d0.n0",target="transport",repetition=1,
-                           point="write record four",prefix=4,outcome=1)] and
-            row["hook"]["expected"]==[dict(record=4,operation="write",accepted_bytes=0,outcome="failure")],
-            "TP1 observation")
+    record,size=transport_failure(row,out,err,code,healthy)
+    action,=actions
+    require(action==dict(kind=row["hook"]["kind"],site=row["hook"]["event"]["site"],
+                         target="transport",repetition=1,point="write record four",prefix=record,outcome=1),
+            "transport observation plan")
+    return record,size
 
 RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
                  (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard")}
@@ -371,7 +384,7 @@ def withheld(result,stopped):
     return dict(result,conclusion="incomplete",comparison="incomplete",row_pass=False,first=None,
                 reason="launcher: "+stopped["check"],launch=stopped,child_reason=result.get("reason"))
 
-def compare(row,selection,receipt,source,manifest,reference):
+def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
     """selection is external to the image and receipt. Inputs are bytes except the first three."""
     r=receipt
     def unavailable(reason,checks):
@@ -387,8 +400,7 @@ def compare(row,selection,receipt,source,manifest,reference):
     obs=row["observer"]
     require(selection["variant"]==row["variant"] and selection["observer"]==obs and
             selection["key"]==row["fixture_key"] and selection["control"]==k,"independent row")
-    require(mode in ("production","development") and (not k or mode==(
-            "production" if k=="OB1p" else "development")),"mode")
+    require(mode in ("production","development"),"mode")
     require(r["image"]==selection["image"] and r["image"]["sha256"]==g["image_sha256"],
             "verified image")
     if _unchecked(r["capture"]):
@@ -402,7 +414,8 @@ def compare(row,selection,receipt,source,manifest,reference):
         spec=selection["a1"]
         require(spec["plant"]==k and spec["variant"]==row["variant"] and
                 spec["observer"]==obs and spec["mode"]==mode and spec["expected"]==g["expected"],"plan")
-        bound_row,ref,triples,healthy=expectations(spec,lambda item:selection["inputs"][item["sha256"]])
+        bound_row,ref,triples,healthy,floor=resolved_expectations(
+            spec,lambda item:selection["inputs"][item["sha256"]])
         require(encode(row)==encode(bound_row) and reference==ref,"row bytes")
     except INVALID:
         refusal=unavailable("missing or invalid expectation",checks)
@@ -452,6 +465,19 @@ def compare(row,selection,receipt,source,manifest,reference):
                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
     if before:
         return verdict(decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live))
+    if call_twin(k) or P2_ADDENDA.get(k)=="POP4":
+        root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
+        result=compare_p2(row,out=out,err=err,code=code,live=v,frozen=ref,
+                          table_index=floor["source_index"],frozen_root=root,
+                          healthy=healthy,manifest=m,floor=floor)
+        if not valid_live:
+            # An invalid envelope cannot witness even a predicted cleanup failure.
+            result.update(row_pass=False,cleanup="FAIL",reason="invalid live receipt")
+        conclusion=("established mismatch" if not result["row_pass"] else
+                    "incomplete" if code==4 or P2_ADDENDA.get(k)=="POP4" else
+                    "established mismatch" if code or result["first"] is not None else "agreement")
+        return verdict(dict(result,conclusion=conclusion,observer=obs,variant=row["variant"],
+                            mode=mode,stdout=digest(out),image=fields["image"]))
     if code in (3,4):
         return verdict(resource_stop(row,v,out,err,code,m["actions"],reference,mode=mode,image=fields["image"],
                                      triples=triples,healthy=healthy,valid_live=valid_live))
@@ -499,3 +525,233 @@ def selection_check(expected,results):
     failed=[key for key,r in indexed.items() if not r["row_pass"]]
     return dict(selection_pass=not failed and not disagreements,pairs_pass=not disagreements,
                 disagreements=disagreements,failed_rows=failed)
+
+
+# Translate the frozen observation points to the U7 site and paid-prefix fields.
+# The outcome is the runtime's check of the action's postcondition at that point.
+P2_HOOK_POINTS = {
+    "A429": (("field", "d0.n2", 3),),
+    "A430": (("added", "d0.n5", 5),),
+    "A431": (("omitted", "d1.n0", 5),),
+    "A432": (("added", "d0.n1", 3),),
+    "A433": (("field", "d2.n0", 7),),
+    "CA1-ticket": (("field", "d0.n1", 4),),
+    "CA1-set": (("field", "d0.n1", 4),),
+    "CA1p-ticket": (("field", "d0.n1", 4),),
+    "CA1p-set": (("field", "d0.n1", 4),),
+    "CB3": (("failed", "d0.n0", 4),),
+    "CB3x": (("failed", "d0.n0", 4), ("omitted", "d0.n2", 4)),
+    "CP1": (("omitted", "d0.n1", 3),),
+    "CP1-move": (("omitted", "d0.n1", 3),),
+    "CP1-omit": (("omitted", "d0.entry", 4),),
+    "CP3a": (("omitted", "d0.n1", 3),),
+    "CP3b": (("omitted", "d0.n1", 3), ("added", "d0.n1", 5)),
+    "CP4": (("field", "d1.n0", 5),),
+}
+P2_MANIFEST_SHAPES = {
+    "A429a": [1, 1, 2, 2],  # Both positions use cell 1 and producer 2.
+    "A433p": [4, 7, True],  # Site-keyed to the entry live from 4, with its free test.
+    "A434": [8, 9],        # Capacity and the next requested ordinal.
+    "A435": [3, 2],        # Calculated and substituted width.
+}
+P2_ADDENDA = {
+    "IX0Lx": "POP2", "TP1": "TP1", "TP2": "POP3",
+    "GROW_PROJECTION_1": "POP4", "GROW_PAID_1": "POP4",
+}
+
+
+def _frozen_json(root, name):
+    with (root / name).open("rb") as stream:
+        return decode(stream.read(8_000_001))
+
+
+def _indexed_row(rows, index, row):
+    require(type(index) is int and 0 <= index < len(rows) <= 500, "frozen row index")
+    require(encode(rows[index]) == encode(row), "frozen row binding")
+
+
+def _p2_floor(root, group, index, row, frozen, floor):
+    if floor is None:
+        floor = _frozen_json(root, f"addenda/MINIMA/{group}.json")["rows"][index]
+    return floor_triples(floor, index, row, frozen, True)
+
+
+def _p2_batch_expectations(root, index, row, manifest):
+    table = _frozen_json(root, "addenda/FAULTS/FAULTS-A1B.json")
+    require(table["table"] == "compiler/m2/frozen/A1/batch-B/CONTROLS.json" and
+            len(table["rows"]) == 56, "fault table identity")
+    fault, = [item for item in table["rows"] if item["index"] == index]
+    require(all(fault[key] == row[key] for key in ("variant", "observer", "build_mode", "cleanup")) and
+            fault["detector"] == row["first_detector_phase"] and
+            fault["last_commit"] == row["last_expected_commit"]["commit_ordinal"], "fault row binding")
+    text = fault["stderr"]
+    require(type(fault["exit"]) is int and (fault["exit"] == 0 and text is None or
+            fault["exit"] == 2 and isinstance(text, str) and "\n" not in text and "\r" not in text),
+            "fault line binding")
+    control = row["control"]
+    observed = _frozen_json(root, "batch-B/OBSERVATIONS.json")[row["receipt"]]
+    if control in P2_MANIFEST_SHAPES:
+        require(observed["kind"] == "none" and not observed["hooks"] and observed["expected"],
+                "manifest observation binding")
+        require(manifest is not None and manifest.get("control") == control and
+                manifest.get("mode") == row["build_mode"] and
+                encode(manifest.get("shape")) == encode(P2_MANIFEST_SHAPES[control]), "plant manifest")
+        points = ()
+    else:
+        points = P2_HOOK_POINTS[control]
+        require(observed["kind"] == [kind for kind, _, _ in points] and len(points) == len(observed["hooks"]) and
+                all(hook["kind"] == kind and hook["occurrences"] == 1 and hook["expect"]
+                    for hook, (kind, _, _) in zip(observed["hooks"], points)), "runtime observation binding")
+    actions = [dict(repetition=i, site=site, target=control, prefix=commit, outcome=1)
+               for i, (_, site, commit) in enumerate(points, 1)]
+    return fault["exit"], b"" if text is None else text.encode("utf-8") + b"\r\n", actions
+
+
+def _p2_diagnostics(actions, err):
+    lines = action_evidence(actions, err)
+    require(err == b"".join(line + b"\r\n" for line in err.splitlines()), "diagnostic framing")
+    return b"".join(line + b"\r\n" for line in lines)
+
+
+def _last_commit(out):
+    for line in reversed(out.splitlines()):
+        commit = decode(line).get("terminal", {}).get("commit")
+        if commit is not None:
+            return commit
+    return None
+
+
+def _p2_ix0lx(row, out, frozen, root, table_index):
+    table = _frozen_json(root, "addenda/POP2/FIRST-DIFFERENCE-R1.json")
+    first, = [entry for entry in table["rows"] if entry["table_index"] == table_index]
+    require(table["format"] == "FD-1-R1" and first["status"] == "DERIVED" and
+            (first["control"], first["variant"], first["observer"], first["first_detector_phase"]) ==
+            (row["control"], row["variant"], row["observer"], row["first_detector_phase"]), "IX0Lx difference binding")
+    i, j = first["index"], first["fragment"]
+    lines = frozen.splitlines(keepends=True)
+    record = decode(lines[i])
+    stage = record["fragments"][j]
+    require((record["site"], record["visit"], stage["phase"], first["field"]) ==
+            (first["site"], first["visit"], first["phase"], "reference") and
+            stage["reference"] == first["old"] and stage["interned"] is True, "IX0Lx Stage binding")
+    spec = dict(first, earlier=record["fragments"][:j])
+    detector("IX0Lx", out, frozen, spec)
+    return first
+
+
+def _p2_cleanup(row, live, out, code, triples, k, ending):
+    account = row["account"]
+    minimum = dict(zip(MINIMUM, triples[k]))
+    if ending:
+        minimum = {key: max(value, account["minima"][key]) for key, value in minimum.items()}
+    expected = {key: value for key, value in {**account, **account["raw_S2"]}.items()
+                if key in COUNTERS or key == "evidence"}
+    exact = {key: [live.get(key), value] for key, value in expected.items()
+             if encode(live.get(key)) != encode(value)}
+    valid = (set(live) == LIVE_KEYS["M2-live-2"] and live["edition"] == "M2-live-2" and
+             live["phase"] == "decoded" and live["observer"] == row["observer"] and
+             live["subject"] == row["subject"]["sha256"] and live["stdout_bytes"] == len(out) and
+             re.fullmatch("[0-9a-f]{32}", live["challenge"]) and
+             all(type(live[key]) is int and 0 <= live[key] <= MAX for key in (*COUNTERS, "records_published")))
+    held = account["held_before_close"] if ending and code == 2 else 0
+    minimum_ok = valid and all(live[key] >= n for key, n in minimum.items())
+    clean = (minimum_ok and live["evidence"] == "ok" and not _first_identity(live) and
+             live["held_before_close"] == held)
+    return ("PASS" if clean else "FAIL"), minimum_ok, exact, minimum
+
+
+def compare_p2(row, *, out, err, code, live, frozen, table_index, frozen_root,
+               healthy=None, manifest=None, floor=None):
+    """Judge one planted row after the caller binds the installed tables and child capture."""
+    root = Path(frozen_root)
+    control = row["control"]
+    group = P2_ADDENDA.get(control, "batch-B")
+    directory = "batch-B" if group == "batch-B" else f"addenda/{group}"
+    controls = _frozen_json(root, f"{directory}/CONTROLS.json")
+    _indexed_row(controls["rows"], table_index, row)
+    triples = _p2_floor(root, group, table_index, row, frozen, floor)
+    require(len(out) <= 8_000_000 and len(err) <= 8_000_000, "CAPPED capture")
+    matched, _ = prefix(out, frozen)
+    result = dict(comparison="established mismatch", first=None, last_commit=None, actions=[])
+    ending = False
+    try:
+        if group == "batch-B":
+            expected_exit, expected_err, actions = _p2_batch_expectations(root, table_index, row, manifest)
+            require(_p2_diagnostics(actions, err) == expected_err, "fault text")
+            result["actions"] = actions
+        elif control in ("TP1", "TP2"):
+            record, size = transport_failure(row, out, err, code, healthy)
+            result["actions"] = row["hook"]["expected"]
+            result["last_commit"] = row["hook"]["event"]
+            expected_exit = row["child_exit"]
+        elif control == "GROW_PROJECTION_1":
+            # The watched growth sets its witness once. Only that guarded path returns 4.
+            require(bound(err, row["stderr"]) and row["actions"] == row["hook"]["expected"],
+                    "projection growth observation")
+            result["actions"] = row["actions"]
+            expected_exit = row["child_exit"]
+        else:
+            actions = ([dict(repetition=1, site="d0.n5", target="forget-first", prefix=5, outcome=1)]
+                       if control == "IX0Lx" else row["actions"])
+            require(bound(_p2_diagnostics(actions, err), row["stderr"]), "diagnostic bytes")
+            result["actions"] = actions
+            expected_exit = row.get("child_exit", row["reference_exit"])
+        require(type(code) is int and code == expected_exit, "planted exit")
+        if control not in ("TP1", "TP2"):
+            result["last_commit"] = _last_commit(out)
+            require(encode(result["last_commit"]) == encode(row["last_expected_commit"]), "last commit")
+        if control == "IX0Lx":
+            result["first"] = _p2_ix0lx(row, out, frozen, root, table_index)
+            require(out.endswith(b"\n") and out.count(b"\n") == frozen.count(b"\n"), "IX0Lx output length")
+        else:
+            require(out == frozen, "stream bytes")
+        ending = True
+        result.update(comparison=row["comparison"], detector=row["first_detector_phase"])
+        if control in ("TP1", "TP2"):
+            transport(live, out, size)
+            require(live["stdout_transport"] == "failed" and live["records_published"] == record,
+                    "failed transport evidence")
+        else:
+            transport(live, out)
+            require(live["stdout_transport"] == "ok", "unexpected transport stop")
+        expected_status = {0: "done", 2: "invalid", 4: "injected"}[expected_exit]
+        require(live["status"] == expected_status, "live terminal status")
+        require(all(encode(live.get(k)) == encode(value) for k, value in row.get("live_record", {}).items()),
+                "frozen live evidence")
+    except INVALID as exc:
+        result.update(reason=str(exc) or "malformed capture", comparison="established mismatch")
+    try:
+        cleanup, minimum_ok, exact, minimum = _p2_cleanup(row, live, out, code, triples, matched, ending)
+    except INVALID:
+        cleanup, minimum_ok, exact, minimum = "FAIL", False, {}, {}
+    passed = (ending and "reason" not in result and minimum_ok and not exact and
+              cleanup == row["account"]["cleanup"] == row["cleanup"])
+    return dict(result, row_pass=passed, cleanup=cleanup, matched=matched, minimum=minimum,
+                account_differences=exact, expected_ending=ending)
+
+
+def p2_negative_controls(row, **capture):
+    """Perturb a passing fault capture with an observed runtime action."""
+    result = compare_p2(row, **capture)
+    require(result["row_pass"] and capture["code"] == 2 and result["actions"], "passing observed fault required")
+    out, err = capture["out"], capture["err"]
+    lines = out.splitlines(keepends=True)
+    for index in range(len(lines) - 1, -1, -1):
+        event = decode(lines[index])
+        commit = event.get("terminal", {}).get("commit")
+        if commit is not None:
+            commit["commit_ordinal"] += 1
+            lines[index] = encode(event)
+            break
+    stderr_lines = err.splitlines(keepends=True)
+    changes = {
+        "wrong text": dict(err=b"".join(stderr_lines[:-1]) + b"m1 child: wrong diagnostic\r\n"),
+        "wrong last commit": dict(out=b"".join(lines)),
+        "missing observation": dict(err=b"".join(stderr_lines[1:])),
+    }
+    reasons = {"wrong text": "fault text", "wrong last commit": "last commit",
+               "missing observation": "action observations"}
+    verdicts = {name: compare_p2(row, **dict(capture, **change)) for name, change in changes.items()}
+    require(all(not verdict["row_pass"] and verdict.get("reason") == reasons[name]
+                for name, verdict in verdicts.items()), "negative comparer controls")
+    return verdicts

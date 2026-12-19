@@ -46,7 +46,7 @@ def edition(plan):
         spec = plan["a1"]
         expectations(spec, checked_file)
         source = checked_file(spec["source"])
-        units, expected = finish(source, spec["mode"], spec["plant"], spec["root_frame"], spec["S_fill"])
+        units, expected = finish(source, spec["mode"], spec["plant"], spec["frames"], spec["S_fill"])
         agree(manifest, expected, "A1 regenerated unit bundle")
         agree(plan["input_transport"], "M2-offer-1", "A1 offer")
         agree(spec["descriptor"], manifest["descriptor"], "A1 descriptor")

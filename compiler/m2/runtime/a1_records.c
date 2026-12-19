@@ -62,7 +62,11 @@ static void pair(line *l, size_t w, size_t c) {
     put(l,"["); integer(l,w); put(l,","); integer(l,c); put(l,"]");
 }
 
-static void remaining(line *l,const char *s,size_t spent) {
+static void refuse(line *l,run *r,const char *why) {
+    if (!r->fault) r->fault=why;
+    l->failed=true;
+}
+static void remaining(line *l,run *r,const char *s,size_t spent) {
     if (!spent) { put(l,s); return; }
     size_t length=strlen(s);
     char *t=malloc(length+1);
@@ -73,7 +77,7 @@ static void remaining(line *l,const char *s,size_t spent) {
         if (n<0) { ++spent; n+=10; }
         t[i]=(char)('0'+n);
     }
-    if (spent) l->failed=true;
+    if (spent) refuse(l,r,"record balance");
     size_t j=0; while (j+1<length && t[j]=='0') ++j;
     put(l,t+j); free(t);
 }
@@ -81,50 +85,87 @@ static void remaining(line *l,const char *s,size_t spent) {
 #define S(x) string(l,(x))
 #define N(x) integer(l,(x))
 static void available(line *l,run *r,pair_t d) {
-    P("["); remaining(l,r->o->work,d.w); P(","); remaining(l,r->o->construction,d.c); P("]");
+    P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
 }
 static void amount(line *l,pair_t q,bool unknown) {
     P("["); N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
 }
 static void ref(line *l,const block *b) {
+    if (!b) { l->failed=true; return; }
     if (b->id.pool) S(b->id.pool);
     else { P("[\"formed\","); N(b->id.formed); P("]"); }
 }
 static const char *op(operation n) {
-    static const char *const labels[]={"entry","local","literal","add","sub"};
+    static const char *const labels[]={"entry","local","literal","call","let","add","sub"};
     return labels[n];
 }
-static void loc(line *l,run *r,const node *p) {
-    P("\"definition\":"); S(r->im->definition); P(",\"occurrence\":"); S(p->occ);
+static void loc(line *l,const node *p) {
+    P("\"definition\":"); S(p->definition); P(",\"occurrence\":"); S(p->occ);
     P(",\"site\":"); S(p->site);
 }
-static void paid(line *l,run *r,size_t i,size_t ordinal) {
-    P("{\"activation\":"); N(i?r->activation:r->activation+1); P(",\"commit_ordinal\":"); N(ordinal); P(","); loc(l,r,r->im->nodes+i);
-    P(",\"visit\":"); N(r->im->visits[i]); P("}");
+static void paid(line *l,run *r,const activation *f,size_t i,uint64_t ordinal,uint64_t visit) {
+    P("{\"activation\":"); N(i?f->number:r->activation+1); P(",\"commit_ordinal\":"); N(ordinal); P(","); loc(l,r->im->nodes+i);
+    P(",\"visit\":"); N(visit); P("}");
 }
-static void source_operand(line *l,run *r,size_t i,unsigned pos) {
-    cell *c=r->frame+i;
-    if (!c->box || c->index>=r->im->capacity) { l->failed=true; return; }
-    P("{\"paid_event\":"); paid(l,r,i,r->im->tickets[c->index].ordinal);
+static const cell *destination(const run *r,const activation *f,size_t site) {
+    return f->cells+r->im->nodes[site].dest;
+}
+static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,bool primitive) {
+    const cell *c=destination(r,f,i);
+    if (!c->box || c->index>=r->im->capacity) { refuse(l,r,"record cell"); return; }
+    const ticket *t=r->im->tickets+c->index;
+    P("{\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
     P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,c->box);
-    P(",\"site\":{"); loc(l,r,r->im->nodes+i); P("}}");
+    if (primitive) { P(",\"site\":{"); loc(l,r->im->nodes+i); P("}"); }
+    P("}");
 }
-static void pending(line *l,run *r,size_t i) {
-    const node *child=r->im->nodes+i;
-    P(",\"pending_primitives\":[");
-    /* The parent chain is static. Visit outermost first without recursion. */
-    while (child->parent) child=r->im->nodes+child->parent;
-    while (child!=r->im->nodes+i) {
-        const node *a=r->im->nodes+i;
-        while (r->im->nodes+a->parent!=child) a=r->im->nodes+a->parent;
-        P("{\"activation\":"); N(r->activation); P(",\"child\":"); S(a->occ); P(",\"completed\":[");
-        if (a->position==2) source_operand(l,r,child->left,1);
-        P("],\"definition\":"); S(r->im->definition); P(",\"event\":"); S(op(child->op));
-        P(",\"occurrence\":"); S(child->occ); P(",\"position\":"); N(a->position);
-        P(",\"site\":"); S(child->site); P("}");
-        child=a; if (child!=r->im->nodes+i) P(",");
+static void pending_site(line *l,run *r,const activation *f,const node *p,const node *child,bool primitive) {
+    P("{\"activation\":"); N(f->number); P(",\"child\":"); S(child->occ); P(",\"completed\":[");
+    bool comma=false;
+    for (size_t j=0;j+1<child->position;++j) {
+        size_t site=primitive?p->left:p->args[j];
+        if (!destination(r,f,site)->box) continue;
+        if (comma) P(",");
+        completed(l,r,f,site,j+1,primitive);
+        comma=true;
     }
-    P("]");
+    P("],\"definition\":"); S(p->definition);
+    if (primitive) { P(",\"event\":"); S(op(p->op)); }
+    P(",\"occurrence\":"); S(p->occ); P(",\"position\":"); N(child->position);
+    P(",\"site\":"); S(p->site);
+    if (!primitive) { P(",\"target\":"); S(p->callee); }
+    P("}");
+}
+static void pending(line *l,run *r,const activation *f,size_t site,bool primitive) {
+    const node *nodes=r->im->nodes;
+    bool opened=!primitive,comma=false;
+    if (opened) P(",\"pending_arguments\":[");
+    /* Traverse callers first. Each caller resumes at the call that entered its
+       callee, so only the lexical ancestors of that call are pending there. */
+    const activation *previous=NULL;
+    while (previous!=f) {
+        const activation *frame=f;
+        const node *at=nodes+site;
+        while (frame->caller!=previous) {
+            at=nodes+frame->call;
+            frame=frame->caller;
+        }
+        const node *p=at;
+        while (p->parent) p=nodes+p->parent;
+        while (p!=at) {
+            const node *child=at;
+            while (nodes+child->parent!=p) child=nodes+child->parent;
+            if (primitive?(p->op==ADD || p->op==SUB):p->op==CALL) {
+                if (!opened) { P(",\"pending_primitives\":["); opened=true; }
+                if (comma) P(",");
+                pending_site(l,r,frame,p,child,primitive);
+                comma=true;
+            }
+            p=child;
+        }
+        previous=frame;
+    }
+    if (opened) P("]");
 }
 void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
     event *e=data; line *l=&e->reads;
@@ -171,19 +212,27 @@ static void evidence(line *l,run *r,event *e,const node *p) {
     P(",\"exact_deficit\":"); if (lo==hi) N(lo); else P("null");
     P(",\"exact_width\":"); if (e->unknown_c) P("null"); else N(e->q.lo);
     P(",\"minimum\":"); N(lo); P(",\"possible_widths\":"); domain(l,e->q.interval,e->q.lo,e->q.hi);
-    P(",\"symbolic_deficit\":{\"C\":"); remaining(l,r->o->construction,r->spent.c);
-    P(",\"definition\":"); S(r->im->definition); P(",\"expression\":");
+    P(",\"symbolic_deficit\":{\"C\":"); remaining(l,r,r->o->construction,r->spent.c);
+    P(",\"definition\":"); S(p->definition); P(",\"expression\":");
     S(p->op==ADD?"max(0,bits(left+right)-C)":"max(0,bits(max(left-right,0))-C)");
     P(",\"occurrence\":"); S(p->occ); P(",\"operands\":["); ref(l,e->x); P(","); ref(l,e->y);
     P("],\"price_row\":"); S(op(p->op)); P(",\"profile\":"); S(r->o->profile);
     P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}}");
 }
-static void publication(line *l,run *r,event *e,bool stage) {
+static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
     P("{");
-    if (!e->i) {
-        P("\"activation\":"); N(r->activation+1); P(",\"bindings\":[{\"binder\":"); S(r->im->binder);
-        P(",\"bound_by_commit\":1,\"reference\":"); ref(l,e->box);
-        P("}],\"definition\":"); S(r->im->definition); if (stage) P(",\"phase\":\"Stage\"");
+    if (p->op==ENTRY || p->op==CALL) {
+        bool call=p->op==CALL;
+        size_t arity=call?p->arity:1;
+        P("\"activation\":"); N(r->activation+1); P(",\"bindings\":[");
+        for (size_t j=0;j<arity;++j) {
+            if (j) P(",");
+            P("{\"binder\":"); S(call?p->formals[j]:r->im->binder);
+            P(",\"bound_by_commit\":"); N(r->prefix+1);
+            P(",\"reference\":"); ref(l,call?destination(r,f,p->args[j])->box:e->box);
+            P("}");
+        }
+        P("],\"definition\":"); S(call?p->callee:p->definition); if (stage) P(",\"phase\":\"Stage\"");
     } else {
         if (e->x) {
             P("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
@@ -198,9 +247,18 @@ static void publication(line *l,run *r,event *e,bool stage) {
     }
     P("}");
 }
-static void fragments(line *l,run *r,event *e,const node *p,pair_t after) {
+static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
     P("[{"); if (e->x) price(l,e,p->op==ADD);
-    P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,e->x!=NULL);
+    P("\"phase\":\"Quote\"");
+    if (p->op==CALL) {
+        P(",\"prepayment\":[");
+        for (size_t j=0;j<p->arity;++j) {
+            if (j) P(",");
+            completed(l,r,f,p->args[j],j+1,false);
+        }
+        P("]");
+    }
+    P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
     P("},{\"affordable\":"); P(e->state==WORK?"false":"true"); P(",\"phase\":\"WorkCheck\"");
     if (e->state==WORK) {
         if (e->x) evidence(l,r,e,p);
@@ -225,9 +283,9 @@ static void fragments(line *l,run *r,event *e,const node *p,pair_t after) {
         P("{\"after\":\"hold\",\"cause\":\"memory guard\",\"outstanding\":"); amount(l,e->request,false);
         P(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Release\"}]"); return;
     }
-    publication(l,r,e,true); P(",{\"debit\":"); amount(l,e->request,false);
-    P(",\"paid_event\":"); paid(l,r,e->i,r->prefix+1); P(",\"phase\":\"Commit\",\"publication\":");
-    publication(l,r,e,false); P("}]");
+    publication(l,r,f,e,p,true); P(",{\"debit\":"); amount(l,e->request,false);
+    P(",\"paid_event\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); P(",\"phase\":\"Commit\",\"publication\":");
+    publication(l,r,f,e,p,false); P("}]");
 }
 
 static void reading(line *l,const m1_offer *o) {
@@ -257,7 +315,7 @@ static const char *axis(run *r,outcome state) {
     return state==WORK?"work":"construction";
 #endif
 }
-void a1_record(run *r,event *e,line *l) {
+void a1_record(run *r,activation *f,event *e,line *l) {
     const m1_offer *o=r->o;
     const node *p=r->im->nodes+e->i;
     bool ok=e->state==PAID || e->state==AFTER;
@@ -265,14 +323,14 @@ void a1_record(run *r,event *e,line *l) {
     pair_t settled={r->spent.w+debit.w,r->spent.c+debit.c};
     pair_t tentative={r->spent.w+e->request.w,r->spent.c+e->request.c};
     const char *phase=ok?"Commit":e->state==WORK?"WorkCheck":e->state==CONSTRUCTION?"ConstructionCheck":"HostStop";
-    P("{\"activation\":"); if (e->i) N(r->activation); else P("null"); P(",\"attempted_debit\":");
+    P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
     if (ok) amount(l,debit,false); else P("null");
     P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
     P(",\"committed_pair\":"); amount(l,settled,false);
     P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
     P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":"); amount(l,e->deficit,e->unknown_d);
-    P(",\"definition\":"); S(r->im->definition); P(",\"event\":"); S(op(p->op));
-    P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":"); fragments(l,r,e,p,tentative);
+    P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
+    P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":"); fragments(l,r,f,e,p,tentative);
     P(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
     P("],\"holds_reached\":[");
     if (e->state!=WORK) {
@@ -284,8 +342,9 @@ void a1_record(run *r,event *e,line *l) {
     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
     P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
     amount(l,ok?debit:r->latest,false); P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
-    P(",\"outstanding\":[0,0],\"pending_arguments\":[]");
-    if (p->parent) pending(l,r,e->i);
+    P(",\"outstanding\":[0,0]");
+    pending(l,r,f,e->i,false);
+    pending(l,r,f,e->i,true);
     P(",\"phase\":"); S(phase);
     if (e->x) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
@@ -298,29 +357,48 @@ void a1_record(run *r,event *e,line *l) {
     reading(l,o); P(",\"request_prefix\":[],\"requested\":"); amount(l,e->request,e->unknown_c);
     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
     if (e->x) {
-        P("\"operands\":["); source_operand(l,r,p->left,1); P(","); source_operand(l,r,p->right,2); P("]");
+        P("\"operands\":["); completed(l,r,f,p->left,1,true); P(","); completed(l,r,f,p->right,2,true); P("]");
+    } else if (p->op==CALL) {
+        P("\"child_sites\":[");
+        for (size_t j=0;j<p->arity;++j) {
+            if (j) P(",");
+            S(r->im->nodes[p->args[j]].occ);
+        }
+        P("],\"formals\":[");
+        for (size_t j=0;j<p->arity;++j) {
+            if (j) P(",");
+            S(p->formals[j]);
+        }
+        P("],\"target\":"); S(p->callee);
     } else {
         if (p->op==LITERAL) { P("\"literal\":"); S(p->literal); }
+        else if (p->binder_site) {
+            const node *binder=r->im->nodes+p->binder_site;
+            const ticket *t=r->im->tickets+f->cells[p->binding].index;
+            P("\"activation\":"); N(f->number); P(",\"binder\":"); S(binder->site);
+            P(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+            P(",\"let_site\":{"); loc(l,binder); P("}");
+        }
         else {
-            P("\"binder\":"); S(r->im->binder);
+            P("\"binder\":"); S(f->caller?r->im->nodes[f->call].formals[p->binding]:r->im->binder);
             if (!e->i) { P(",\"handle\":"); S(o->offered); }
-            else P(",\"bound_by_commit\":1");
+            else { P(",\"bound_by_commit\":"); N(f->origin.ordinal); }
         }
         P(",\"reference\":"); ref(l,e->box);
     }
     P("},\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"terminal\":{");
-    if (ok) { P("\"commit\":"); paid(l,r,e->i,r->prefix+1); }
+    if (ok) { P("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
     if (e->state==HOST || e->state==AFTER) {
         if (ok) P(",");
         P("\"stop\":{\"after\":"); S(ok?"commit":"hold");
         P(",\"cause\":\"memory guard\",\"committed_pair\":"); amount(l,settled,false);
         P(",\"committed_prefix\":"); N(r->prefix+ok);
-        P(",\"definition\":"); S(r->im->definition); P(",\"occurrence\":"); S(p->occ);
+        P(",\"definition\":"); S(p->definition); P(",\"occurrence\":"); S(p->occ);
         P(",\"outstanding_at_stop\":"); amount(l,ok?(pair_t){0}:e->request,false);
         P(",\"phase\":\"HostStop\",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold");
         P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
     } else if (!ok) {
-        P("\"stop\":{\"axis\":"); S(axis(r,e->state)); P(",\"definition\":"); S(r->im->definition);
+        P("\"stop\":{\"axis\":"); S(axis(r,e->state)); P(",\"definition\":"); S(p->definition);
         P(",\"limiting_scope\":"); S(o->scope); P(",\"occurrence\":"); S(p->occ);
         P(",\"phase\":"); S(phase); P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
     }
@@ -333,12 +411,12 @@ bool a1_transport(run *r,line *l) {
     size_t off=0;
     while (off<l->length) {
         DWORD sent=0,amount=(DWORD)((l->length-off)>1048576?1048576:l->length-off);
-#ifdef A1_PLANT_TP1
-        if (l==&r->pending && r->published==4 && !off) {
+#ifdef A1_SEND_RECORD
+        if (l==&r->pending && r->published==A1_SEND_RECORD && !off) {
             r->transport_stop=true;
-            /* The planted exit witnesses the one failed attempt. No U7 stderr on TP1. */
-            if (sent==0 && r->prefix==4 && r->activation==1 &&
-                !strcmp(r->im->nodes[r->current].site,"d0.n0") && r->im->visits[r->current]==1)
+            /* The planted exit witnesses the one failed attempt. No U7 stderr on transport failure. */
+            if (sent==0 && r->prefix==A1_SEND_RECORD && r->activation==(uint64_t)A1_SEND_FRAME+(r->im->nodes[r->current].op==CALL) &&
+                !strcmp(r->im->nodes[r->current].site,A1_SEND_SITE) && r->im->visits[r->current]==A1_SEND_VISIT)
                 ++r->observation;
             return false;
         }
@@ -356,7 +434,7 @@ static bool finish_line(run *r,line *l,const char *reason) {
     if (!l->failed) ++r->published;
     bool ok=a1_transport(r,l);
     free(l->data); *l=(line){0};
-    if (!ok && !r->transport_stop) r->resource=reason;
+    if (!ok && !r->fault && !r->transport_stop) r->resource=reason;
     return ok;
 }
 bool a1_report(run *r,const char *cause) {
@@ -364,15 +442,20 @@ bool a1_report(run *r,const char *cause) {
     const m1_offer *o=r->o;
     A1_WATCH(l,r,10);
     bool missing=r->missing!=0,handle=!r->input;
+    bool structural=!strcmp(cause,"structural-selection");
+    bool unknown=!strcmp(cause,"unknown-occurrence"),zero=!strcmp(cause,"visit-zero");
+    bool selection=structural || unknown || zero;
     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer);
-    reading(l,o); P(",\"report\":{\"category\":"); S(missing?"profile":handle?"admission":"configuration");
+    reading(l,o); P(",\"report\":{\"category\":"); S(missing?"profile":(handle || structural)?"admission":"configuration");
     if (o->reading) { P(",\"cause\":"); S(cause); }
-    P(",\"detail\":"); S(cause);
+    P(",\"detail\":");
+    S(!o->reading && zero?"selection-visit-out-of-range":
+      !o->reading && unknown?"unknown-selected-occurrence":cause);
     if (o->reading) {
         P(",\"locus\":{");
-        if (!strcmp(cause,"visit-zero")) {
+        if (selection) {
             P("\"kind\":\"selection\",\"selection\":["); S(o->select_definition);
-            P(","); S(o->select_occurrence); P(",0]");
+            P(","); S(o->select_occurrence); P(","); P(o->select_visit); P("]");
         } else if (handle) {
             P("\"admission_map\":"); S(o->admission_map); P(",\"kind\":\"handle\",\"offered\":["); S(o->offered); P("]");
         } else {
@@ -381,13 +464,16 @@ bool a1_report(run *r,const char *cause) {
         }
         P("}");
         if (missing) {
-            P(",\"operations\":[{\"occurrence\":{"); loc(l,r,r->im->nodes+r->missing); P("},\"operation\":"); S(op(r->im->nodes[r->missing].op)); P("}]");
+            P(",\"operations\":[{\"occurrence\":{"); loc(l,r->im->nodes+r->missing); P("},\"operation\":"); S(op(r->im->nodes[r->missing].op)); P("}]");
         }
         P(",\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); P("}");
     }
-    else if (missing) {
+    else if (selection) {
+        P(",\"selection\":["); S(o->select_definition); P(","); S(o->select_occurrence);
+        P(","); P(o->select_visit); P("]");
+    } else if (missing) {
         const node *site=r->im->nodes+r->missing;
-        P(",\"operations\":[{\"occurrence\":{"); loc(l,r,site);
+        P(",\"operations\":[{\"occurrence\":{"); loc(l,site);
         P("},\"operation\":"); S(op(site->op)); P("}],\"profile\":"); S(o->profile);
         P(",\"program\":"); S(o->program);
     } else if (!strcmp(cause,"unknown-profile")) {

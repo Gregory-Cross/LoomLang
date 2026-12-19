@@ -1,4 +1,5 @@
 """Start a fresh, pinned Windows executable once, inspect at its entry gate, then offer input."""
+import sized_read  # before anything from image or machine
 from live_channel import Channel
 import contextlib
 import hashlib
@@ -330,14 +331,24 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                     except Exception as error:
                         record_failure(result, error, phase)
 
+                claimed = False
+
                 def stop_child():
+                    nonlocal claimed
                     if child.poll() is None:
-                        child.kill()
+                        # Claim the kill first, so it stands if kill() raises.
+                        claimed = not live.killed
                         live.killed = True
+                        child.kill()
 
                 cleanup("terminate child", stop_child)
                 cleanup("wait for child", child.wait, 3)
                 if child.returncode is not None:
+                    # kill() ends a child with exit 1. Any other exit is the
+                    # child's own: it had ended before this kill, which did
+                    # nothing. Control 27's kill is not this claim.
+                    if claimed and child.returncode != 1:
+                        live.killed = False
                     live.observed_exit()
                 workers = [("ready", waiter), ("stdin", sender), *zip(("stdout", "stderr"), readers)]
                 result["worker_stopped"] = {}

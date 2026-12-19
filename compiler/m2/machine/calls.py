@@ -1,0 +1,830 @@
+"""A-1b calls and lets. Number the written sites once and emit one function per definition."""
+
+from dataclasses import dataclass
+import json
+import re
+
+from a1_emit import MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier, require
+
+
+UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
+OPS = {"local", "literal", "add", "sub", "call", "let"}
+# The existing frame guard bounds the byte size of each array by signed 64-bit size.
+ARRAY_LIMIT = (1 << 63) // 64 - 1
+
+
+@dataclass(frozen=True)
+class WrittenDefinition:
+    name: str
+    parameters: tuple
+    root: str
+    sites: dict
+
+
+@dataclass(frozen=True)
+class Definition:
+    name: str
+    parameters: tuple
+    root: int
+    sites: tuple
+
+    @property
+    def cells(self):
+        return len(self.parameters) + len(self.sites)
+
+
+@dataclass(frozen=True)
+class Node:
+    definition: int
+    occ: str
+    op: str
+    destination: int
+    args: tuple = ()
+    parent: int = 0
+    position: int = 0
+    binding: int = 0
+    literal: str | None = None
+    callee: int | None = None
+    binder_site: int = 0
+
+
+def written_children(item):
+    if item[0] == "let":
+        return item[1:]
+    return item[2] if item[0] in {"prim", "call"} else ()
+
+
+def read(data):
+    program = data["program"]
+    entry = identifier(program["entry"])
+    definitions = program["definitions"]
+    require(isinstance(definitions, dict) and entry in definitions, "Read entry definition")
+    profile = data["context"]["descriptors"]["profile"]
+    result = []
+    site_count = 0
+    for name in (entry, *sorted(set(definitions) - {entry})):
+        identifier(name)
+        definition = definitions[name]
+        parameters = definition["parameters"]
+        require(isinstance(parameters, list) and len(parameters) >= 1,
+                "Read zero arity outside A-1")
+        if name == entry or profile in UNARY_PROFILES:
+            require(len(parameters) == 1, "Read unary definition")
+        for parameter in parameters:
+            identifier(parameter)
+        sites = definition["sites"]
+        require(isinstance(sites, dict) and bool(sites), "Read sites")
+        check_names(parameters, sites)
+        site_count += len(sites)
+        require(site_count <= 8000000, "Read CAPPED site count")
+        for site, item in sites.items():
+            identifier(site)
+            require(isinstance(item, list) and len(item) >= 2, "Read form")
+            operation = item[0]
+            require(isinstance(operation, str), "Read form")
+            if operation == "let":
+                require(len(item) == 3 and all(isinstance(child, str) for child in item[1:]),
+                        "Read let children")
+            elif operation in {"local", "literal"}:
+                require(len(item) == 2 and isinstance(item[1], str), "Read leaf")
+            elif operation == "prim":
+                require(len(item) == 3 and item[1] in ("add", "sub")
+                        and isinstance(item[2], list) and len(item[2]) == 2, "Read primitive arity")
+            elif operation == "call":
+                require(len(item) == 3 and isinstance(item[2], list) and bool(item[2]),
+                        "Read zero call arity outside A-1")
+                identifier(item[1])
+                if profile in UNARY_PROFILES:
+                    require(len(item[2]) == 1, "Read unary call")
+            else:
+                raise ValueError("Read form")
+        pending = [definition["root"]]
+        reached = set()
+        while pending:
+            site = pending.pop()
+            require(isinstance(site, str) and site in sites and site not in reached, "Read child")
+            reached.add(site)
+            pending.extend(reversed(written_children(sites[site])))
+        require(len(reached) == len(sites), "Read disconnected site")
+        result.append(WrittenDefinition(name, tuple(parameters), definition["root"], sites))
+    return tuple(result)
+
+
+def dependencies(definitions, nodes):
+    """Callee-before-caller order, including unused definitions."""
+    targets = [set(nodes[i].callee for i in definition.sites if nodes[i].op == "call")
+               for definition in definitions]
+    callers = [[] for _ in definitions]
+    for caller, callees in enumerate(targets):
+        for callee in callees:
+            callers[callee].append(caller)
+    ready = [f for f, callees in enumerate(targets) if not callees]
+    order = []
+    while ready:
+        callee = ready.pop()
+        order.append(callee)
+        for caller in callers[callee]:
+            targets[caller].remove(callee)
+            if not targets[caller]:
+                ready.append(caller)
+    require(len(order) == len(definitions), "Name call cycle belongs to A-1c")
+    return tuple(order)
+
+
+def resolve(written):
+    targets = {definition.name: i for i, definition in enumerate(written)}
+    definitions = []
+    nodes = [Node(0, "entry", "entry", 0)]
+    for owner, definition in enumerate(written):
+        formals = tuple(definition.name + "." + formal for formal in definition.parameters)
+        parameters = {formal: j for j, formal in enumerate(formals)}
+        require(len(parameters) == len(formals), "Name duplicate parameter")
+        sequence = []
+        ids = {}
+        seen = set()
+        active_binders = {}
+        binder_cells = {}
+        stack = [(definition.root, None, 0, "enter")]
+        while stack:
+            occ, parent, position, action = stack.pop()
+            require(isinstance(occ, str) and occ in definition.sites, "Name child")
+            item = definition.sites[occ]
+            children = written_children(item)
+            name = definition.name + "." + occ
+            if action == "bind":
+                require(name not in parameters, "Name binder equals parameter")
+                active_binders[name] = occ
+                binder_cells[occ] = len(formals) + len(binder_cells)
+            elif action == "leave":
+                binder = active_binders.get(item[1]) if item[0] == "local" else None
+                ids[occ] = len(nodes) + len(sequence)
+                sequence.append((occ, parent, position, binder))
+                if item[0] == "let":
+                    del active_binders[name]
+            else:
+                require(occ not in seen, "Name repeated or cyclic occurrence")
+                seen.add(occ)
+                stack.append((occ, parent, position, "leave"))
+                if item[0] == "let":
+                    require(len(children) == 2, "Name let children")
+                    value, body = children
+                    stack.extend(((body, occ, 2, "enter"), (occ, parent, position, "bind"),
+                                  (value, occ, 1, "enter")))
+                else:
+                    stack.extend((child, occ, j, "enter")
+                                 for j, child in reversed(tuple(enumerate(children, 1))))
+        require(len(sequence) == len(definition.sites), "Name disconnected site")
+        next_temporary = len(formals) + len(binder_cells)
+        for occ, parent, position, binder in sequence:
+            item = definition.sites[occ]
+            operation, value = item[:2]
+            binding = 0
+            binder_site = 0
+            callee = None
+            child_ids = tuple(ids[c] for c in written_children(item))
+            if operation == "let":
+                slot = nodes[child_ids[1]].destination
+                binding = binder_cells[occ]
+            else:
+                slot = next_temporary
+                next_temporary += 1
+            if operation == "local":
+                if binder is not None:
+                    binding = binder_cells[binder]
+                    binder_site = ids[binder]
+                else:
+                    require(value in parameters, "Name foreign binder")
+                    binding = parameters[value]
+            elif operation == "literal":
+                require(isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9-]*", value),
+                        "Name literal")
+            elif operation == "call":
+                require(value in targets, "Name unknown callee")
+                callee = targets[value]
+                require(len(item[2]) == len(written[callee].parameters), "Name call arity")
+            elif operation != "let":
+                require(operation == "prim" and value in ("add", "sub") and len(item[2]) == 2,
+                        "Name primitive arity")
+                operation = value
+            nodes.append(Node(owner, occ, operation, slot, child_ids,
+                              ids.get(parent, 0), position, binding,
+                              value if operation == "literal" else None, callee, binder_site))
+        definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values())))
+    return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
+
+
+# program.ml rows restricted to written A-1 operations. Entry is implicit.
+LEAVES = frozenset({"local", "literal"})
+CALLS_AND_LETS = LEAVES | {"call", "let"}
+REFERENCE_ROWS = {
+    "b2-pair": LEAVES,
+    "b3-pair": CALLS_AND_LETS,
+    "b4-pair": CALLS_AND_LETS,
+    "b8-pair": LEAVES | {"let"},
+    "b13-pair": CALLS_AND_LETS | {"sub"},
+    "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
+}
+A1_ROWS = {
+    "b2-pair": LEAVES,
+    "b3-pair": CALLS_AND_LETS,
+    "b4-pair": LEAVES,
+    "b8-pair": LEAVES,
+    "b13-pair": CALLS_AND_LETS | {"sub"},
+    "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
+}
+
+
+def prices(profile):
+    return A1_ROWS.get(profile, frozenset())
+
+
+def check_profile(data):
+    profile = data["context"]["descriptors"]["profile"]
+    reading = data.get("reading")
+    require(reading in (None, "metered"), "reading")
+    if reading is not None:
+        return  # The runtime reports unresolvable profiles first.
+    require(profile not in UNARY_PROFILES, f"reading required for {profile}")
+    outside = REFERENCE_ROWS.get(profile, frozenset()) - prices(profile)
+    if outside:
+        for definition in data["program"]["definitions"].values():
+            for item in definition["sites"].values():
+                if isinstance(item, list) and len(item) >= 2:
+                    op = item[1] if item[0] == "prim" else item[0]
+                    require(isinstance(op, str) and op not in outside, f"outside A-1: {profile} {op}")
+
+
+def price(definitions, nodes, profile):
+    rows = prices(profile)
+    missing = []
+    for f, definition in enumerate(definitions):
+        children = set()
+        for i in definition.sites:
+            node = nodes[i]
+            require(node.definition == f and node.op in OPS, "Price definition and operation")
+            if node.op == "call":
+                require(node.callee is not None and 0 <= node.callee < len(definitions), "Price callee")
+                arity = len(definitions[node.callee].parameters)
+            else:
+                arity = 2 if node.op in {"add", "sub", "let"} else 0
+            require(len(node.args) == arity, "Price arity")
+            for position, child in enumerate(node.args, 1):
+                require(0 < child < i and child not in children and nodes[child].definition == f
+                        and (nodes[child].parent, nodes[child].position) == (i, position), "Price child")
+                children.add(child)
+            if node.op not in rows:
+                missing.append(i)
+        require(children == set(definition.sites) - {definition.root}, "Price tree")
+    return missing
+
+
+def check_arities(definitions, nodes, stage):
+    # Each stage admits its own input, including independently supplied graphs.
+    for node in nodes:
+        if node.op == "call":
+            target = node.callee
+            require(type(target) is int and 0 <= target < len(definitions)
+                    and len(node.args) == len(definitions[target].parameters) > 0,
+                    stage + " call arity")
+
+
+def path_tail(definition, top):
+    normal = (("project", 0), ("release_projection", 0)) if top else ()
+    cleanup = (("cleanup_projection", 0), ("stopped_project", 0)) if top else (("stopped_return", 0),)
+    return (*normal, ("finish", 0), ("stop", 0), ("fault", 0),
+            ("sweep", definition.cells), ("abandon", 0), *cleanup, ("end", 0))
+
+
+def lower(definitions, nodes):
+    check_arities(definitions, nodes, "Lower")
+    all_code = []
+    for f, definition in enumerate(definitions):
+        parameters = len(definition.parameters)
+        if f == 0:
+            code = [("step", 0)]
+        else:
+            code = [("receive", j) for j in range(parameters)]
+            code.append(("close", 0))
+        pending = [("visit", definition.root)]
+        while pending:
+            action, i = pending.pop()
+            if action != "visit":
+                code.append((action, i))
+                continue
+            node = nodes[i]
+            if node.op == "call":
+                code.append(("open", i))
+                pending.append(("pass", i))
+            elif node.op == "let":
+                value, body = node.args
+                pending.extend((("release", node.binding), ("visit", body),
+                                ("bind", i), ("visit", value)))
+                continue
+            else:
+                pending.extend(("release", nodes[a].destination) for a in node.args)
+            pending.append(("step", i))
+            pending.extend(("visit", a) for a in reversed(node.args))
+        root_cell = nodes[definition.root].destination
+        code.append(("move" if f == 0 else "return", root_cell))
+        code.extend(("release", j) for j in reversed(range(parameters)))
+        code.extend(path_tail(definition, top=f == 0))
+        all_code.append(tuple(code))
+    return tuple(all_code)
+
+
+def verify_order(definitions, nodes, instructions):
+    check_arities(definitions, nodes, "Lower")
+    require(len(instructions) == len(definitions), "Lower definition count")
+    for f, (definition, code) in enumerate(zip(definitions, instructions)):
+        parameters = len(definition.parameters)
+        live = set()
+        open_calls = []
+        completed = []
+        received = []
+        returned = False
+        closing = False
+        scope = set(definition.sites)
+        enclosing = {definition.root: 0}
+        for i in reversed(definition.sites):
+            for child in nodes[i].args:
+                enclosing[child] = i if nodes[i].op == "call" else enclosing[i]
+        required = []
+        binders = {nodes[i].binding: i for i in definition.sites if nodes[i].op == "let"}
+
+        def complete(i):
+            parent = nodes[i].parent
+            if parent and nodes[parent].op == "let":
+                if nodes[i].position == 1:
+                    required.append(("bind", parent))
+                else:
+                    required.append(("release", nodes[parent].binding))
+
+        tail = path_tail(definition, top=f == 0)
+        require(code[-len(tail):] == tail, "Lower projection and cleanup")
+        for action, operand in code[:-len(tail)]:
+            if required:
+                require((action, operand) == required.pop(), "Lower lexical or release order")
+            else:
+                require(action != "release", "Lower misplaced release")
+                require(action != "bind", "Lower misplaced bind")
+            if action == "receive":
+                require(f != 0 and not closing and operand == len(received) < parameters,
+                        "Lower receive order")
+                received.append(operand)
+                live.add(operand)
+            elif action == "close":
+                require(f != 0 and not closing and len(received) == parameters, "Lower close after receive")
+                closing = True
+            elif action == "step" and operand == 0:
+                require(f == 0 and not closing, "Lower entry")
+                live.add(0)
+                closing = True
+            elif action == "release":
+                require(operand in live and (returned or operand >= parameters), "Lower misplaced release")
+                live.remove(operand)
+                if operand in binders:
+                    let = binders[operand]
+                    require(nodes[let].destination in live, "Lower let body")
+                    completed.append(let)
+                    complete(let)
+            elif action == "bind":
+                let = nodes[operand]
+                value = nodes[let.args[0]].destination
+                require(let.op == "let" and value in live and let.binding not in live
+                        and (open_calls or [0])[-1] == enclosing[operand], "Lower O7")
+                live.remove(value)
+                live.add(let.binding)
+            elif action in {"move", "return"}:
+                require(action == ("move" if f == 0 else "return") and not returned
+                        and operand in live and operand == nodes[definition.root].destination
+                        and not open_calls and live == {*range(parameters), operand}, "Lower result")
+                live.remove(operand)
+                returned = True
+                required.extend(("release", j) for j in range(parameters))
+            else:
+                require(closing and not returned and operand in scope, "Lower operation scope")
+                node = nodes[operand]
+                argument_cells = tuple(nodes[a].destination for a in node.args)
+                require(node.destination not in live, "Lower occupied destination")
+                if action == "open":
+                    require(node.op == "call" and (open_calls or [0])[-1] == enclosing[operand],
+                            "Lower open call")
+                    open_calls.append(operand)
+                else:
+                    require(all(cell in live for cell in argument_cells), "Lower operands")
+                    expected = operand if node.op == "call" else enclosing[operand]
+                    require((open_calls or [0])[-1] == expected, "Lower call set")
+                    if action == "step":
+                        require(node.op != "let", "Lower let has no event")
+                        if node.op == "local":
+                            require(node.binding in live, "Lower read binding")
+                        completed.append(operand)
+                        if node.op != "call":
+                            live.add(node.destination)
+                            complete(operand)
+                            required.extend(("release", cell) for cell in argument_cells)
+                    else:
+                        require(action == "pass" and node.op == "call" and completed[-1:] == [operand],
+                                "Lower O5 after call send")
+                        open_calls.pop()
+                        live.difference_update(argument_cells)
+                        live.add(node.destination)
+                        complete(operand)
+        require(returned and not live and not required and tuple(completed) == definition.sites,
+                "Lower complete definition")
+
+
+def form(definitions, nodes, instructions, cell_counts):
+    check_arities(definitions, nodes, "Form")
+    require(len(cell_counts) == len(instructions) == len(definitions), "Form definition count")
+    for f, (definition, code, count) in enumerate(zip(definitions, instructions, cell_counts)):
+        parameters = len(definition.parameters)
+        require(count == definition.cells and 0 < count <= ARRAY_LIMIT, "Form cells")
+        finish = (("move" if f == 0 else "return", nodes[definition.root].destination),
+                  *(("release", j) for j in reversed(range(parameters))),
+                  *path_tail(definition, top=f == 0))
+        require(code[-len(finish):] == finish, "Form result and parameter releases")
+        stack = []
+        starts = {}
+        binder_count = sum(nodes[i].op == "let" for i in definition.sites)
+        next_temporary = parameters + binder_count
+        slots = []
+        reads = []
+        for i in definition.sites:
+            node = nodes[i]
+            require(node.definition == f, "Form definition")
+            if node.op == "let":
+                require(len(node.args) == 2 and node.destination == nodes[node.args[1]].destination,
+                        "Form let destination")
+                slots.append((node.args[0], node.binding))
+            else:
+                require(node.destination == next_temporary, "Form destination")
+                next_temporary += 1
+            if node.op == "local":
+                if node.binder_site:
+                    require(0 < node.binder_site < len(nodes), "Form binder site")
+                    reads.append(i)
+                else:
+                    require(0 <= node.binding < parameters, "Form binding")
+            arity = len(node.args)
+            if arity:
+                require(tuple(stack[-arity:]) == node.args, "Form operands")
+                del stack[-arity:]
+            starts[i] = starts[node.args[0]] if arity else i
+            stack.append(i)
+        require([slot for _, slot in sorted(slots)] == list(range(parameters, parameters + binder_count)),
+                "Form binder slots")
+        for i in reads:
+            read = nodes[i]
+            let = nodes[read.binder_site]
+            require(let.definition == f and let.op == "let" and let.binding == read.binding,
+                    "Form binder site")
+            body = let.args[1]
+            require(starts[body] <= i <= body, "Form binder scope")
+        require(stack == [definition.root], "Form stack")
+
+
+def checked_sum(left, right):
+    require(0 <= left <= ARRAY_LIMIT - right, "Form storage bound overflow")
+    return left + right
+
+
+def storage(definitions, nodes, order):
+    nesting = [(0, 0)] * len(nodes)
+    terms = [None] * len(definitions)
+    for f in order:
+        definition = definitions[f]
+        largest = [0, 0, 0]
+        for i in definition.sites:
+            node = nodes[i]
+            sets = max((nesting[child][0] for child in node.args), default=0)
+            positions = max((nesting[child][1] for child in node.args), default=0)
+            if node.op == "call":
+                sets = checked_sum(sets, 1)
+                positions = checked_sum(positions, len(node.args))
+                callee = terms[node.callee]
+                for j, field in enumerate(("ticket_chain", "set_chain", "position_chain")):
+                    largest[j] = max(largest[j], callee[field])
+            nesting[i] = (sets, positions)
+        sets, positions = nesting[definition.root]
+        terms[f] = dict(cells=definition.cells, sets=sets, positions=positions,
+                        ticket_chain=checked_sum(definition.cells, largest[0]),
+                        set_chain=checked_sum(sets, largest[1]),
+                        position_chain=checked_sum(positions, largest[2]))
+    entry = terms[0]
+    return dict(T=checked_sum(entry["ticket_chain"], 1), entry_cells=entry["cells"], nonframe=1,
+                arguments=entry["position_chain"], set_bound=entry["set_chain"],
+                position_bound=entry["position_chain"], override=None, set_override=None,
+                position_override=None, bounds={d.name: t for d, t in zip(definitions, terms)})
+
+
+def c_string(value):
+    return "NULL" if value is None else json.dumps(value)
+
+
+def row(definitions, i, node):
+    definition = definitions[node.definition].name
+    callee = definitions[node.callee].name if node.callee is not None else None
+    children = node.args if node.op in {"add", "sub", "let"} else (0, 0)
+    args = f"args_{i}" if node.op == "call" else "NULL"
+    formals = f"formals_{node.callee}" if node.op == "call" else "NULL"
+    columns = (c_string(node.occ), c_string(definition + "." + node.occ), c_string(node.literal),
+               node.op.upper(), *children, node.parent, node.position, c_string(definition),
+               c_string(callee), len(node.args), node.binding, node.destination, args, formals, node.binder_site)
+    return "{" + ",".join(str(column) for column in columns) + "},"
+
+
+def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None):
+    check_arities(definitions, nodes, "Print")
+    require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
+    arrays = {}
+    for line in metadata:
+        declaration = re.fullmatch(r"static const (?:size_t |char \*const )(\w+)\[\]=\{([^{}]+)\};", line)
+        require(declaration and declaration[1] not in arrays, "Print array declaration")
+        arrays[declaration[1]] = declaration[2].split(",")
+    identities = set()
+    widths = {}
+    for i, (node, line) in enumerate(zip(nodes, rows)):
+        require(line.startswith("{") and line.endswith("},"), "Print initializer")
+        columns = line[1:-2].split(",")
+        require(len(columns) == 16, "Print fields")
+        definition = definitions[node.definition]
+        require(columns[:4] == [c_string(node.occ), c_string(definition.name + "." + node.occ),
+                               c_string(node.literal), node.op.upper()], "Print identity")
+        identity = (columns[8], columns[0])
+        require(identity not in identities and (node.occ == "entry") == (i == 0)
+                and (node.op == "entry") == (i == 0)
+                and definition.name + "." + node.occ not in definition.parameters,
+                "Print site identity")
+        identities.add(identity)
+        children = node.args if node.op in {"add", "sub", "let"} else (0, 0)
+        require(columns[4:9] == [*map(str, (*children, node.parent, node.position)), c_string(definition.name)]
+                and columns[10:13] == list(map(str, (len(node.args), node.binding, node.destination)))
+                and columns[15] == str(node.binder_site),
+                "Print roles")
+        if node.op == "call":
+            callee = definitions[node.callee]
+            require(columns[9] == c_string(callee.name)
+                    and arrays.get(columns[13]) == list(map(str, node.args))
+                    and arrays.get(columns[14]) == [c_string(p) for p in callee.parameters], "Print call roles")
+            widths[i] = (len(arrays[columns[13]]), len(arrays[columns[14]]))
+        else:
+            require([columns[9], *columns[13:15]] == ["NULL"] * 3, "Print noncall roles")
+    receives = {}
+    passes = {}
+    for f, (code, body) in enumerate(zip(instructions, bodies)):
+        receives[f], sent = verify_body(f, definitions[f], nodes, code, body, top=f == 0)
+        passes.update(sent)
+    # An unreachable definition can call the entry as an ordinary function.
+    # Its wrapper is checked separately when printed, unlike the top-level root.
+    if any(nodes[i].callee == 0 for i in widths):
+        require(entry_wrapper is not None, "Print entry wrapper")
+        receives[0], _ = verify_body(0, definitions[0], nodes, *entry_wrapper, top=False)
+    for i, (positions, formals) in widths.items():
+        callee = nodes[i].callee
+        taken = receives[callee]
+        require(positions == formals == passes.get(i) == taken, "Print transfer arity")
+
+
+# The emitted C subset has one spelling for each unsigned decimal operand.
+# In particular, a leading zero would select C's octal grammar.
+DECIMAL = r"(0|[1-9][0-9]*)"
+
+
+def body_forms(f, cells, top):
+    """The checker's complete grammar for one printed body."""
+    bad = "M1_INVALID" if top else "false"
+    opening = (("static __attribute__((noinline)) m1_status root(run *r) {",
+                f"cell frame[{cells}]={{0}}; activation f={{.cells=frame}};") if top else
+               (f"static __attribute__((noinline,unused)) bool definition_{f}(run *r,activation *caller,size_t call,cell *pass) {{",
+                f"cell frame[{cells}]={{0}};",
+                "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call};"))
+    patterns = {
+        "helper": rf"if\(!a1_(open|step|return|move|bind)\(r,&f,{DECIMAL}\)\) goto stop;",
+        "receive": rf"if\(!a1_receive\(r,&f,{DECIMAL},pass\+{DECIMAL}\)\) return false;",
+        "copies": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+)\};",
+        "clear": r"frame\[" + DECIMAL + r"\]=\(cell\)\{0\};",
+        "fill": r"A1_GUARD\(stack_call,fill\(\);\)",
+        "invoke": rf"if\(!definition_{DECIMAL}\(r,&f,{DECIMAL},pass\)\) goto stop; \}}",
+        "release": rf"if\(!a1_release\(r,&f,{DECIMAL},false\)\) return {bad};",
+        "sweep": rf"for\(size_t i={DECIMAL};i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {bad};",
+    }
+    boundaries = {"stop:": "stop", f"if(r->fault) return {bad};": "fault",
+                  "a1_abandon(r,&f);": "abandon", "}": "end"}
+    if top:
+        boundaries.update({
+            "if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }": "project",
+            "if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;": "release_projection",
+            "return M1_DONE;": "finish",
+            "if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }": "cleanup_projection",
+            "return a1_project(r)?M1_DONE:M1_INCOMPLETE;": "stopped_project",
+        })
+    else:
+        boundaries.update({"return true;": "finish", "return false;": "stopped_return",
+                           "a1_close(r,&f);": "close"})
+    return opening, boundaries, {name: re.compile(pattern) for name, pattern in patterns.items()}
+
+
+def verify_body(f, definition, nodes, code, body, top):
+    opening, boundaries, forms = body_forms(f, definition.cells, top)
+    lines = iter(body)
+    require(all(next(lines, None) == line for line in opening), "Print opening")
+    require(("sweep", definition.cells) in code, "Print frame dimension")
+    decoded = []
+    received = 0
+    sent = {}
+    for line in lines:
+        if item := forms["receive"].fullmatch(line):
+            require(int(item[1]) == int(item[2]) == received, "Print receive slot")
+            decoded.append(("receive", received))
+            received += 1
+        elif item := forms["release"].fullmatch(line):
+            decoded.append(("release", int(item[1])))
+        elif item := forms["sweep"].fullmatch(line):
+            decoded.append(("sweep", int(item[1])))
+        elif line in boundaries:
+            decoded.append((boundaries[line], 0))
+        elif item := forms["helper"].fullmatch(line):
+            action, i = item[1], int(item[2])
+            decoded.append((action, i))
+            if action != "step":
+                continue
+            require(i < len(nodes) and nodes[i].definition == f, "Print step")
+            node = nodes[i]
+            if node.op != "call":
+                continue
+            # Consume O5 as a contiguous sequence immediately after the send.
+            array = forms["copies"].fullmatch(next(lines, ""))
+            require(array, "Print O5 copy")
+            cells = array[2].split(",")
+            expected = [nodes[a].destination for a in node.args]
+            require(int(array[1]) == len(cells) and cells == [f"frame[{j}]" for j in expected],
+                    "Print O5 positions")
+            for j in expected:
+                empty = forms["clear"].fullmatch(next(lines, ""))
+                require(empty and int(empty[1]) == j, "Print O5 clear")
+            require(forms["fill"].fullmatch(next(lines, "")), "Print stack fill")
+            call = forms["invoke"].fullmatch(next(lines, ""))
+            require(call and int(call[1]) == node.callee and int(call[2]) == i, "Print O5 callee")
+            sent[i] = len(cells)
+            decoded.append(("pass", i))
+        else:
+            raise ValueError("Print instructions outside sequence")
+    require(decoded == list(code), "Print instructions")
+    return received, sent
+
+
+def print_body(f, definition, nodes, code, top):
+    if top:
+        lines = ["static __attribute__((noinline)) m1_status root(run *r) {",
+                 f"cell frame[{definition.cells}]={{0}}; activation f={{.cells=frame}};"]
+        bad = "M1_INVALID"
+    else:
+        lines = [f"static __attribute__((noinline,unused)) bool definition_{f}(run *r,activation *caller,size_t call,cell *pass) {{",
+                 f"cell frame[{definition.cells}]={{0}};",
+                 "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call};"]
+        bad = "false"
+    tail = {
+        "project": "if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }",
+        "release_projection": "if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;",
+        "finish": "return M1_DONE;" if top else "return true;",
+        "stop": "stop:",
+        "fault": f"if(r->fault) return {bad};",
+        "abandon": "a1_abandon(r,&f);",
+        "cleanup_projection": "if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }",
+        "stopped_project": "return a1_project(r)?M1_DONE:M1_INCOMPLETE;",
+        "stopped_return": "return false;",
+        "end": "}",
+    }
+    for action, i in code:
+        if action in {"open", "step", "return", "move", "bind"}:
+            lines.append(f"if(!a1_{action}(r,&f,{i})) goto stop;")
+        elif action == "receive":
+            lines.append(f"if(!a1_receive(r,&f,{i},pass+{i})) return false;")
+        elif action == "close":
+            lines.append("a1_close(r,&f);")
+        elif action == "release":
+            lines.append(f"if(!a1_release(r,&f,{i},false)) return {bad};")
+        elif action == "sweep":
+            lines.append(f"for(size_t i={i};i-->0;) if(!a1_release(r,&f,i,true)) return {bad};")
+        elif action == "pass":
+            node = nodes[i]
+            cells = [f"frame[{nodes[a].destination}]" for a in node.args]
+            lines.append(f"{{ cell pass[{len(cells)}]={{{','.join(cells)}}};")
+            lines.extend(cell + "=(cell){0};" for cell in cells)
+            lines.append("A1_GUARD(stack_call,fill();)")
+            lines.append(f"if(!definition_{node.callee}(r,&f,{i},pass)) goto stop; }}")
+        else:
+            lines.append(tail[action])
+    return lines
+
+
+def cell_names(definition, nodes, top):
+    names = [None] * definition.cells
+    names[:len(definition.parameters)] = ("root",) if top else definition.parameters
+    prefix = "" if top else definition.name + "."
+    temporary = 1
+    for i in definition.sites:
+        node = nodes[i]
+        if node.op == "let":
+            names[node.binding] = definition.name + "." + node.occ
+        else:
+            names[node.destination] = f"{prefix}t{temporary}"
+            temporary += 1
+    return names
+
+
+def print_diagnostics(definitions, nodes):
+    entry = cell_names(definitions[0], nodes, top=True)
+    lines = ["const char *a1_empty(size_t i,bool read) {"]
+    for j, name in enumerate(entry):
+        lines.append(f'if(i=={j}) return read?"empty read source {name}":"empty {name}";')
+    lines.extend(['return read?"empty read source projection":"empty projection"; }',
+                  "const char *a1_full(size_t i) {"])
+    for j, name in enumerate(entry):
+        lines.append(f'if(i=={j}) return "full destination {name}";')
+    lines.append('return "full destination projection"; }')
+    calls = {}
+    for i, node in enumerate(nodes):
+        if node.op == "call":
+            calls.setdefault(node.callee, []).append(i)
+    lines.append("const char *a1_cell_name(size_t call,size_t i,bool read) {\nif(i==SIZE_MAX) return a1_empty(i,read);\nswitch(call) {")
+    names = {f: cell_names(definitions[f], nodes, top=False) for f in calls}
+    for f, sites in calls.items():
+        lines.extend(f"case {i}:" for i in sites)
+        for j, name in enumerate(names[f]):
+            lines.append(f'if(i=={j}) return read?"empty read source {name}":"empty {name}";')
+        lines.append("break;")
+    lines.extend(["} return a1_empty(i,read); }", "const char *a1_cell_full(size_t call,size_t i) {",
+                  "if(i==SIZE_MAX) return a1_full(i);", "switch(call) {"])
+    for f, sites in calls.items():
+        lines.extend(f"case {i}:" for i in sites)
+        for j, name in enumerate(names[f]):
+            lines.append(f'if(i=={j}) return "full destination {name}";')
+        lines.append("break;")
+    lines.append("} return a1_full(i); }")
+    return lines
+
+
+def emit(raw, mode, plant=None):
+    require(mode in MODES and plant is None, "mode or part 1 plant")
+    data = decode(raw)
+    profile = data["context"]["descriptors"]["profile"]
+    check_profile(data)
+    definitions, nodes, order = resolve(read(data))
+    missing = price(definitions, nodes, profile)
+    code = lower(definitions, nodes)
+    verify_order(definitions, nodes, code)
+    form(definitions, nodes, code, tuple(d.cells for d in definitions))
+    bounds = storage(definitions, nodes, order)
+    subject = digest(encode(data["program"]))
+    entry = definitions[0]
+    spelling = "".join("\\%03o" % b for b in profile.encode("utf8"))
+    lines = ['#include "a1.h"', f'ticket loom_a1_tickets[{bounds["T"]}]={{0}};',
+             f"uint64_t loom_a1_visits[{len(nodes)}]={{0}};", "cell loom_a1_projection={0};"]
+    sets, positions = "NULL", "NULL"
+    if bounds["set_bound"]:
+        sets, positions = "loom_a1_sets", "loom_a1_positions"
+        lines.extend([f'argument_set loom_a1_sets[{bounds["set_bound"]}]={{0}};',
+                      f'producer loom_a1_positions[{bounds["position_bound"]}]={{0}};'])
+    metadata = []
+    for f in sorted({node.callee for node in nodes if node.op == "call"}):
+        formals = ",".join(map(c_string, definitions[f].parameters))
+        metadata.append(f"static const char *const formals_{f}[]={{{formals}}};")
+    for i, node in enumerate(nodes):
+        if node.op == "call":
+            args = ",".join(map(str, node.args))
+            metadata.append(f"static const size_t args_{i}[]={{{args}}};")
+    rows = [row(definitions, i, node) for i, node in enumerate(nodes)]
+    bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
+              for f, definition in enumerate(definitions)]
+    wrapper = None
+    if any(node.callee == 0 for node in nodes):
+        root_body = code[0][:-len(path_tail(entry, top=True))]
+        ordinary = (("receive", 0), ("close", 0), *root_body[1:-2],
+                    ("return", root_body[-2][1]), root_body[-1], *path_tail(entry, top=False))
+        wrapper = ordinary, print_body(0, entry, nodes, ordinary, top=False)
+    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper)
+    columns = [c_string(subject), f'"{spelling}"', c_string(entry.name), c_string(entry.parameters[0]),
+               "nodes", str(len(nodes)), str(bounds["T"]), "loom_a1_tickets", "loom_a1_visits",
+               "&loom_a1_projection", sets, positions, str(bounds["set_bound"]), str(bounds["position_bound"])]
+    lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
+                  "static const image program={" + ",".join(columns) + "};",
+                  "const image *a1_image(void) { return &program; }",
+                  "A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {",
+                  "volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })"])
+    for f in range(len(definitions)):
+        if f or any(node.callee == 0 for node in nodes):
+            lines.append(f"static bool definition_{f}(run *,activation *,size_t,cell *);")
+    for f in order:
+        if f == 0 and wrapper:
+            lines.extend(wrapper[1])
+        lines.extend(bodies[f])
+    lines.append("m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }")
+    lines.extend(print_diagnostics(definitions, nodes))
+    source = ("\n".join(lines) + "\n").encode()
+    return source, dict(actions=[], mode=mode, plant=plant,
+                        flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}"],
+                        descriptor=edition(), subject=subject, profile=profile, source=digest(raw),
+                        generated=digest(source), missing=missing, guard="A1_GUARD", limit=2**62 - 1,
+                        widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), **bounds)

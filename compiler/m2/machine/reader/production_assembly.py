@@ -440,7 +440,16 @@ def compare_source(pe, owner, collected, parts, syms, exception_rows):
     # M2, A-1a F3. A named label does not begin with ".L". check_image.py
     # compares this inventory, with RVAs, against the plan's symbol keys.
     named={name:rva for name,rva in labels.items() if not name.startswith(".L")}
-    return {"functions":functions,"labels":len(labels),"named_labels":named,"instructions":len(code),
+    # M2, B4a. Full frame bytes of each function: the return address, the saved
+    # registers and the fixed allocation. These sums only repeat the directives.
+    # The proof is the comparison of the same directives with the image's own
+    # unwind table: in collect when it has the exception rows, as in every
+    # strict check, and in check_unwind.
+    frames=dict.fromkeys(functions,8)
+    for name,_,op,arg in unwind:
+        if op==".seh_pushreg":frames[name]+=8
+        elif op==".seh_stackalloc":frames[name]+=int(arg)
+    return {"functions":functions,"frames":frames,"labels":len(labels),"named_labels":named,"instructions":len(code),
             "literal_records":len(literals),"unwind_directives":len(unwind)}
 
 UNWIND_REGISTERS = ["rax","rcx","rdx","rbx","rsp","rbp","rsi","rdi",*(f"r{i}" for i in range(8,16))]
