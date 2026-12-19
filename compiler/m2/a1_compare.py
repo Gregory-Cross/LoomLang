@@ -506,6 +506,13 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         require(v["stdout_transport"]=="ok","unexpected transport stop")
     except INVALID as exc:
         result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "malformed capture")
+    # The bound return class selects the generated root's M1_DONE.
+    # A pre-entry M1_REPORT also exits zero. Preserve earlier failures.
+    if ending and k is None and row.get("terminal_class")=="return" and not mismatch and code==0:
+        if "status" not in v or v["status"]!="done":
+            ending=False
+            result.update(conclusion="established mismatch",comparison="established mismatch")
+            result.setdefault("reason","live terminal status")
     return verdict(finish(row,mode,fields["image"],v,out,code,triples,matched,ending,result,valid_live))
 
 def selection_check(expected,results):

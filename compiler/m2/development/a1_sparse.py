@@ -533,6 +533,51 @@ def paired(b, receipt):
     ]
 
 
+def return_endings(b):
+    """Choose the stand-in child's live value before launch. Only stale corrupts a capture."""
+    need(b.row["terminal_class"] == "return" and b.reference.count(b"\n") == 6, "AG01 ending")
+    cases = [
+        ("done", "done", "ok", "PASS", None),
+        ("invalid", "invalid", "ok", "PASS", "live terminal status"),
+        ("report", "report", "ok", "PASS", "live terminal status"),
+        ("unknown", "other", "ok", "PASS", "live terminal status"),
+        ("number", 0, "ok", "PASS", "live terminal status"),
+        ("absent", KeyError, "ok", "FAIL", "live edition keys"),
+        ("evidence", "done", "no", "FAIL", None),
+    ]
+    rows = []
+    for name, status, evidence, cleanup, reason in cases:
+        live = dict(b.decoded, evidence=evidence)
+        if status is KeyError:
+            del live["status"]
+        else:
+            live["status"] = status
+        receipt = b.launch("ending-" + name, b.child(live=live), lambda s: None)
+        line = bytes.fromhex(receipt["live"]["hex"])
+        expected = dict(live, challenge=receipt["capture"]["challenge"])
+        need(receipt["status"] == "ATTESTED" and receipt["exit"] == 0 and
+             json.loads(line) == expected and receipt["live"]["sha256"] == sha(line) and
+             len(line) == receipt["live"]["bytes"] == receipt["capture"]["live_bytes"],
+             "coherent capture " + name)
+        got = b.judge(NEW.compare, receipt)
+        key = (b.row["variant"], b.row["observer"], "production")
+        aggregate = NEW.selection_check([key], [got])
+        passed = name == "done"
+        need(got["matched"] == 6 and got["minimum"] == b.row["account"]["minima"] and
+             got["cleanup"] == cleanup and got.get("reason") == reason and
+             got["row_pass"] is passed and aggregate["selection_pass"] is passed and
+             got["expected_ending"] is (reason is None) and
+             (reason is None or got["comparison"] == got["conclusion"] == "established mismatch"),
+             "return ending " + name)
+        rows.append(dict(case=name, row=got, aggregate=aggregate))
+        if passed:
+            stale = rebind(receipt, live__hex=line.replace(b'"done"', b'"xxxx"').hex())
+            refused = b.judge(NEW.compare, stale)
+            need(refused.get("raised") == "ValueError: capture bytes", "stale live digest")
+            rows.append(dict(case="stale", refusal=refused))
+    return rows
+
+
 def recorded_exits(healthy, late):
     """Every recorded copy of the exit must be an integer. In Python False == 0, True == 1 and 0.0 == 0.
     SPEC-G2 section 8 comes first: a capture exit outside the image's codes 0, 2, 3 and 4 is UNCHECKED."""
@@ -702,6 +747,7 @@ def main(argv):
                                      result="pass" if ok else "FAIL"))
         if not ok:
             report["failed"].append("paired/" + name)
+    report["return_endings"] = return_endings(b)
     report["literals"] = literals()
     if not report["literals"]["agree"]:
         report["failed"].append("literals")
