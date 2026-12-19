@@ -129,6 +129,8 @@ def check(packet, results, development):
     require(not (results/"stderr.txt").read_bytes(), "unexpected native stderr")
     streams, audits, modes, summary = {}, {}, {}, []
     for i, status in enumerate(stats):
+        if i < len(purchases):
+            require(len(status) == 4 and status[1] == "roster", f"roster status row {i}")
         mode = status[1]
         src = results/f"case-{i:03d}.jsonl"
         raw = case_bytes(src)
@@ -146,6 +148,9 @@ def check(packet, results, development):
             require(rec and all(r["start"] == doc["start"] and r["batch"] == doc["batch"] and
                                 r["observer"] == row["observer"] for r in rec), f"purchase key {key}")
             check_steps(doc,row["observer"],rec)
+            # m1_status after final release, including projection of a work cut.
+            expected_status = "2" if rec[-1]["kind"] == "pre-entry" else "6"
+            require(status[2] == expected_status, f"{key}: expected roster status {expected_status}")
             ref = row["reference"]
             if ref["status"] == "OBSERVED STORED":
                 require(ref["bytes"] <= 1_000_000, "CAPPED frozen interval")

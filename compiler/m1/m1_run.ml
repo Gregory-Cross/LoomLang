@@ -21,7 +21,6 @@ let rooted dir name info =
   with Sys_error _ | End_of_file -> invalid ("unreadable build artifact " ^ name)
 
 let prepare receipt_file document observer =
-  if not (List.mem observer ["ordinary";"linked-exact"]) then invalid "unknown observer";
   let dir=Filename.dirname receipt_file and receipt_bytes=read_bytes receipt_file in
   let receipt=parse receipt_bytes in
   if str (field "format" receipt)<>"M1-piece-1-receipt-1" ||
@@ -93,6 +92,7 @@ let main () =
   let args=M1_packet.cli ["--build";"--offer";"--observer";"--prepare"] in
   let get k=M1_packet.argument k args in
   let path=get "--build" and offer=get "--offer" and observer=get "--observer" in
+  if not (List.mem observer ["ordinary";"linked-exact"]) then invalid "unknown observer";
   let document=read_bytes offer in
   let stdin_bytes,report=guard "Run.prepare" (fun () -> prepare path document observer) in
   match List.assoc_opt "--prepare" args with
