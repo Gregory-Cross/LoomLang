@@ -6,6 +6,8 @@
 # is not a C type checker. Unknown bare callees are treated as direct,
 # external data requires a declaration or bundle export, and only simple
 # child.c field.read receivers qualify. A parse error can end a unit.
+# Pointer subtraction requires two known pointer or array operands.
+# An opaque alias or undeclared function cannot establish a pointer.
 # Use the exact bundle basename and case in includes.
 # Other spellings can lose system macro expansions or cause unparsed.
 """Scan an A1 source mapping or distinct .c and .h files with GCC -E."""
@@ -27,6 +29,7 @@ except ImportError:
 
 STATIC = "uninitialized-static"
 POINTER = "function-pointer"
+SUBTRACTION = "pointer-subtraction"
 DATA = "undefined-data"
 UNKNOWN = "unparsed"
 
@@ -136,8 +139,16 @@ def preprocess(directory, root, units, hits):
         return marked(data.decode('utf-8').replace('\r\n', '\n'), root, units, hits)
 
 
-def parse(text, root):
+def parse(text, root, trailing_align=None):
     class Parser(cp.CParser):
+        def _add_declaration_specifier(self, declspec, newspec, kind):
+            # The AST separates alignment from the other specifiers. Keep
+            # its order relative to a tag definition, even across #line.
+            if (trailing_align is not None and kind == 'alignment'
+                    and declspec and declspec['type']):
+                trailing_align.add(newspec)
+            return super()._add_declaration_specifier(declspec, newspec, kind)
+
         def _parse_error(self, msg, coord):
             if isinstance(coord, str) and ':' not in coord:
                 token = self._peek()
@@ -171,6 +182,13 @@ class Unit:
         self.env = ChainMap()
         self.defined, self.exports, self.uses = set(), set(), []
         self.exempt = set()
+        self.members = {}
+        self.definition = None
+        self.bindings = {}
+        self.trailing_align = set()
+        self.seen = set()
+        self.specifiers = {}
+        self.expressions = {}
         self.count = 0
 
     def where(self, node):
@@ -186,7 +204,13 @@ class Unit:
         if isinstance(t, (a.TypeDecl, a.Typename)):
             return self.shape(t.type)
         if isinstance(t, a.IdentifierType):
-            return self.env.get(t.names[0], ('', ()))[1]
+            # pycparser 3.12 copies an IdentifierType for each comma
+            # declarator but shares the original specifier's Coord object.
+            # Cache by identity, never by file and line (macro expansions).
+            key = id(t.coord) if t.coord is not None else t
+            if key not in self.specifiers:
+                self.specifiers[key] = self.env.get(t.names[0], ('', ()))[1]
+            return self.specifiers[key]
         if isinstance(t, (a.Struct, a.Union, a.Enum)):
             return (t,)
         if isinstance(t, (a.PtrDecl, a.FuncDecl, a.ArrayDecl)):
@@ -221,6 +245,103 @@ class Unit:
                 return t[1:]
         return ()
 
+    # Keep callback recognition on its original, narrower receiver path.
+    # A tag has a separate namespace. References and a later definition
+    # share a member table, even through a forward typedef. Capture field
+    # shapes where declared, before a use can shadow a typedef or tag.
+    def record(self, node, standalone):
+        fields = {}
+        if node.name:
+            key = (type(node), node.name)
+            if standalone or node.decls is not None or key not in self.env:
+                self.env.maps[0].setdefault(key, fields)
+            fields = self.env[key]
+        self.members[node] = fields
+
+    @staticmethod
+    def pointer(t):
+        return bool(t) and t[0] in ('PtrDecl', 'ArrayDecl')
+
+    def expression(self, x):
+        # Cache within this translation unit. Nested differences must not
+        # walk their subtrees again. None is unresolved, () is scalar.
+        if x not in self.expressions:
+            t = self.infer(x)
+            # An enum object or cast can be an integer offset.
+            self.expressions[x] = () if t and isinstance(t[0], a.Enum) else t
+        return self.expressions[x]
+
+    def infer(self, x):
+        if isinstance(x, a.ID):
+            return self.env.get(x.name, ('', None))[1]
+        if isinstance(x, a.Constant):
+            return ('ArrayDecl',) if x.type == 'string' else ()
+        if isinstance(x, a.Cast):
+            return self.shape(x.to_type)
+        if isinstance(x, a.CompoundLiteral):
+            return self.shape(x.type)
+        if isinstance(x, a.StructRef):
+            t = self.expression(x.name)
+            if x.type == '->':
+                t = t[1:] if self.pointer(t) else None
+            if t and len(t) == 1:
+                return self.members.get(t[0], {}).get(x.field.name)
+        elif isinstance(x, a.ArrayRef):
+            t = self.expression(x.name)
+            if not self.pointer(t):
+                t = self.expression(x.subscript)  # i[p]
+            return t[1:] if self.pointer(t) else None
+        elif isinstance(x, a.UnaryOp):
+            if x.op == '&':
+                return ('PtrDecl',) + (self.expression(x.expr) or ())
+            if x.op == '*':
+                t = self.expression(x.expr)
+                return t[1:] if self.pointer(t) else None
+            if x.op in ('++', '--', 'p++', 'p--'):
+                return self.expression(x.expr)
+            return ()
+        elif isinstance(x, a.FuncCall):
+            t = self.expression(x.name)
+            if self.pointer(t):
+                t = t[1:]
+            return t[1:] if t and t[0] == 'FuncDecl' else None
+        elif isinstance(x, a.Assignment):
+            return self.expression(x.lvalue)
+        elif isinstance(x, a.ExprList) and x.exprs:
+            return self.expression(x.exprs[-1])
+        elif isinstance(x, a.TernaryOp):
+            left = self.expression(x.iftrue)
+            right = self.expression(x.iffalse)
+            # In a valid conditional a pointer branch establishes a
+            # pointer result, including when the other branch is null.
+            if self.pointer(left) or self.pointer(right):
+                return left if self.pointer(left) else right
+            # Two spellings of the same record tag have distinct syntax
+            # nodes. Only a shared, resolved member table identifies the
+            # same declaration across both arms, including shadowed tags.
+            if left and right and isinstance(left[0], (a.Struct, a.Union)):
+                fields = self.members.get(left[0])
+                if fields is not None and fields is self.members.get(right[0]):
+                    return left
+                return None
+            return left if left == right else None
+        elif isinstance(x, a.BinaryOp):
+            if x.op not in ('+', '-'):
+                return ()
+            left = self.expression(x.left)
+            right = self.expression(x.right)
+            if x.op == '-' and self.pointer(left) and self.pointer(right):
+                self.flag(x, SUBTRACTION)
+                return ()  # ptrdiff_t, including inside another difference
+            if self.pointer(left):
+                if x.op == '+' or right == ():
+                    return ('PtrDecl',) + left[1:]
+                return None
+            if x.op == '+' and self.pointer(right):
+                return ('PtrDecl',) + right[1:]
+            return () if left == right == () else None
+        return None
+
     def direct(self, expr):
         if isinstance(expr, a.ID):
             kind, t = self.env.get(expr.name, ('unknown', ()))
@@ -234,23 +355,54 @@ class Unit:
             return len(t) == 1 and t[0] in self.exempt
         return False
 
-    def declaration(self, d, role):
+    def declarator(self, d, role, *, file_alias=False):
+        # A return specifier precedes every parameter. Suffixes are then
+        # read from the declared name outwards. A prototype's names last
+        # to the end of that declarator, including later array bounds.
+        base = d.type
+        while isinstance(base, (a.PtrDecl, a.ArrayDecl, a.FuncDecl, a.TypeDecl)):
+            base = base.type
+        align = getattr(d, 'align', None) or []
+        if not isinstance(align, list):
+            align = [align]
+        for item in align:
+            if item not in self.trailing_align:
+                self.visit(item)
         t = self.shape(d.type)
-        alias = isinstance(d, a.Typedef)
-        if role == 'parameter' and t[:1] == ('FuncDecl',):
-            t = ('PtrDecl',) + t
-        function = t[:1] == ('FuncDecl',)
-        if (alias and role == 'file' and d.name == 'field'
+        # Register the existing field.read exception before visiting members.
+        if (file_alias and d.name == 'field'
                 and self.where(d)[0] == 'child.c' and len(t) == 1
                 and isinstance(t[0], a.Struct) and not t[0].name
                 and any(self.callback(x) for x in t[0].decls or [])):
             self.exempt.add(t[0])
+        self.visit(base, role)
+        for item in align:
+            if item in self.trailing_align:
+                self.visit(item)
+        self.visit(d.type)
+        return t
+
+    def declaration(self, d, role):
+        alias = isinstance(d, a.Typedef)
+        t = self.declarator(d, 'tag' if not d.name else None,
+                            file_alias=alias and role == 'file')
+        if role == 'parameter' and t[:1] == ('FuncDecl',):
+            t = ('PtrDecl',) + t
+        function = t[:1] == ('FuncDecl',)
         if (any(x == 'PtrDecl' and y == 'FuncDecl' for x, y in zip(t, t[1:]))
                 and not (role in self.exempt and self.callback(d))):
             self.flag(d, POINTER)
         # The name becomes visible after the declarator, before its initializer.
-        self.visit(d.type)
-        if d.name and not isinstance(role, (a.Struct, a.Union)):
+        if isinstance(role, (a.Struct, a.Union)):
+            if d.name:
+                self.members[role][d.name] = t
+            elif len(t) == 1 and t[0] in self.members:
+                self.members[role].update(self.members[t[0]])
+        elif d.name:
+            # parse() supplies dummy int declarations for system names.
+            # Do not treat an opaque handle as a known integer offset.
+            if alias and d.name in ('HANDLE', 'LPVOID', 'FILE') and not t:
+                t = (None,)
             kind = 'alias' if alias else 'function' if function else 'local'
             if not alias and not function:
                 if 'extern' in d.storage and d.init is None:
@@ -268,58 +420,94 @@ class Unit:
 
     def scoped(self, node):
         self.env = self.env.new_child()
-        for _, child in node.children():
+        children = node.children()
+        if isinstance(node, a.DoWhile):
+            children = reversed(children)  # body precedes the condition
+        for key, child in children:
+            # Even an unbraced arm or loop body has a separate scope.
+            separate = key in ('iftrue', 'iffalse', 'stmt') and not isinstance(child, a.Compound)
+            if separate:
+                self.env = self.env.new_child()
             self.visit(child)
+            if separate:
+                self.env = self.env.parents
         self.env = self.env.parents
 
     def visit(self, node, role=None):
         self.count += 1
         if self.count >= 500000:
             raise Capped('syntax nodes')
-        # Alignment arguments are nodes but are absent from children() in 3.12.
-        align = getattr(node, 'align', None)
-        if align:
-            for item in align if isinstance(align, list) else [align]:
-                self.visit(item)
+        # Shared specifiers belong to one declaration. Revisiting a tag
+        # after binding its first declarator could change its members.
+        if isinstance(node, (a.Struct, a.Union, a.Enum, a.Alignas, a.IdentifierType)):
+            if node in self.seen:
+                return
+            self.seen.add(node)
+        if not isinstance(node, (a.Decl, a.Typename)):
+            align = getattr(node, 'align', None)
+            if align:
+                for item in align if isinstance(align, list) else [align]:
+                    self.visit(item)
         if isinstance(node, a.FileAST):
             for item in node.ext:
                 self.visit(item, 'file')
         elif isinstance(node, a.FuncDef):
             if node.param_decls or not isinstance(node.decl.type, a.FuncDecl):
                 self.flag(node.decl, UNKNOWN)
+            self.definition = node.decl.type
+            self.bindings = {}
             self.visit(node.decl, 'file')
-            self.env = self.env.new_child()
-            if isinstance(node.decl.type, a.FuncDecl) and node.decl.type.args:
-                for param in node.decl.type.args.params:
-                    if isinstance(param, a.Decl) and param.name:
-                        self.env[param.name] = 'local', self.shape(param.type)
+            self.definition = None
+            # Parameters and the outermost compound share one block.
+            # A body definition can complete a parameter's forward tag.
+            self.env = self.env.new_child(self.bindings)
             for old in node.param_decls or []:
                 self.visit(old)
-            self.visit(node.body)
+            self.visit(node.body, 'body')
             self.env = self.env.parents
         elif isinstance(node, (a.Decl, a.Typedef)):
             self.declaration(node, role)
         elif isinstance(node, (a.Struct, a.Union)):
+            self.record(node, role == 'tag')
             for attribute in node.attributes or []:
                 self.visit(attribute)
             for member in node.decls or []:
                 self.visit(member, node)
         elif isinstance(node, a.Typename):
-            t = self.shape(node.type)
+            t = self.declarator(node, None)
+            for attribute in node.attributes or []:
+                self.visit(attribute)
             if (('PtrDecl', 'FuncDecl') in zip(t, t[1:])
                     or role == 'parameter' and t[:1] == ('FuncDecl',)):
                 self.flag(node if node.coord else node.type, POINTER)
-            for _, child in node.children():
-                self.visit(child)
+        elif isinstance(node, a.FuncDecl):
+            self.env = self.env.new_child(self.bindings if node is self.definition else None)
+            if node.args:
+                self.visit(node.args)
+            self.visit(node.type)
+            for attribute in node.attributes or []:
+                self.visit(attribute)
+            self.env = self.env.parents
+        elif isinstance(node, a.ArrayDecl):
+            if node.dim:
+                self.visit(node.dim)
+            self.visit(node.type)
+            for attribute in node.attributes or []:
+                self.visit(attribute)
         elif isinstance(node, a.ParamList):
-            self.env = self.env.new_child()
             for param in node.params:
                 if not isinstance(param, (a.Typename, a.Decl, a.EllipsisParam)):
                     self.flag(param, UNKNOWN)
                 self.visit(param, 'parameter')
-            self.env = self.env.parents
-        elif isinstance(node, (a.For, a.Compound)):
+        elif isinstance(node, a.Compound) and role == 'body':
+            for _, child in node.children():
+                self.visit(child)
+        elif isinstance(node, (a.For, a.While, a.DoWhile, a.If, a.Switch, a.Compound)):
             self.scoped(node)
+        elif isinstance(node, a.Enumerator):
+            if node.value:
+                self.visit(node.value)
+            self.env[node.name] = 'constant', ()
         elif isinstance(node, a.StructRef):
             self.visit(node.name)
         elif isinstance(node, a.NamedInitializer):
@@ -328,6 +516,8 @@ class Unit:
                     self.visit(key)
             self.visit(node.expr)
         elif isinstance(node, a.ID):
+            # A later operand can introduce an enumerator with this name.
+            self.expression(node)
             kind = self.env.get(node.name, ('unknown', ()))[0]
             if kind in ('unknown', 'extern'):
                 self.uses.append((node, kind))
@@ -335,12 +525,12 @@ class Unit:
             if isinstance(node, a.FuncCall):
                 if not self.direct(node.name):
                     self.flag(node, POINTER)
-            elif isinstance(node, a.Enumerator):
-                self.env[node.name] = 'constant', ()
             elif type(node).__name__ not in PLAIN:
                 self.flag(node, UNKNOWN)
             for _, child in node.children():
                 self.visit(child)
+            if isinstance(node, a.BinaryOp) and node.op == '-':
+                self.expression(node)
 
 
 def scan(units):
@@ -367,7 +557,8 @@ def scan(units):
                     continue
                 text, last = source
                 try:
-                    tree = parse(text, root)
+                    unit = Unit(root, units, hits)
+                    tree = parse(text, root, unit.trailing_align)
                 except cp.ParseError as error:
                     m = re.match(r'([^:]+):(\d+):(\d+):', str(error))
                     if m and m[1] in units:
@@ -375,7 +566,6 @@ def scan(units):
                     else:
                         hits.add((*last, UNKNOWN))
                     continue
-                unit = Unit(root, units, hits)
                 unit.visit(tree)
                 results.append(unit)
                 exports.update(unit.exports)
