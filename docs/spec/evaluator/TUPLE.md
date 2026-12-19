@@ -27,7 +27,7 @@
 | Edge | P1 class | Source |
 |---|---|---|
 | Tuple formation of natural, tuple and built-in none fields | Candidate awaiting review, used as the `b4-pair` trial price | D1963 under D1958, proposed; D1958 calls these candidate paired prices for a new reference profile |
-| Tuple formation with a field that is a case other than the built-in none | Absent row under this descriptor; its general contribution stays open, an owner matter | D1958; [CASE.md](CASE.md) |
+| Tuple formation with a field that is a case other than the built-in none | Absent under `b4-pair`. For an edition using the new rule see [Case contribution one](CASE.md#case-contribution-one). | D1958, D1927 |
 | Top entry, pooled literal and entry-parameter read | Specified trial price (1,0) on the installed batch 2 pages. The same price for a let-bound or callee-parameter read is a conditional batch 3 extension in this trial. | D1962 and the relevant ENTRY, LITERAL and LOCAL scope |
 | Ordinary unary call on its obtained argument | The composed trial uses the installed ordinary-call transition. The unary rate is one work unit with its argument prepayment check. Zero construction is the paired trial convention. | D1854, D1962 and batch 3 R3 CALL |
 | Let | P-Let is the governing equation. In this trial the installed structural transition applies to tuple-valued bindings and adds no event or fragment. | D1860, decided; batch 3 LET |

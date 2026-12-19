@@ -383,7 +383,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Negative, missing or unsuccessful controls | Paper comparison covers both axes and earlier child cuts. The [outside checks](#b04-row08) include the ordered-source and second-deficit controls. |
 | Included | The tuple rows of the fixed trial, including the scoped tuple-valued let composition. |
 | Excluded on authority | Under this descriptor an ordinary case other than built-in none lacks an argument contribution. |
-| Unresolved | General argument contribution for other cases, physical storage and production record representation. |
+| Unresolved | Evidence for the new [case contribution](CASE.md#case-contribution-one), physical storage and production record representation. |
 | NOT RUN | Claimed backing access, physical qualification, project execution and whole-slice comparison. |
 | J · judgment | Row 07 paper agreement at the named indices. A separate J receipt is outside the requirements for this E batch. |
 | E · execution | PARTIAL on the named outside capture. [Row 08](#b04-row08) |
@@ -409,7 +409,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 | Negative, missing or unsuccessful controls | Paper comparison checks undeclared choices, out-of-range alternatives and absent contributions. See [outside controls](#b04-row08) for pre-entry reporting and witness presence. |
 | Included | The case and pre-entry rows of the fixed trial and the trial application of the unary-call transition. |
 | Excluded on authority | General pricing of cases as operands other than built-in none remains outside this descriptor. Case analysis has its own rule. |
-| Unresolved | Production representation of reached witnesses, wider argument contributions, physical qualification and simultaneous pre-entry fault order. |
+| Unresolved | Production representation of reached witnesses, evidence for the new [case contribution](CASE.md#case-contribution-one), physical qualification and simultaneous pre-entry fault order. |
 | NOT RUN | Claimed backing access, physical qualification, project execution and whole-slice comparison. |
 | J · judgment | Row 07 paper agreement at the named indices. A separate J receipt is outside the requirements for this E batch. |
 | E · execution | PARTIAL on the named outside capture. [Row 08](#b04-row08) |
@@ -430,7 +430,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE · Controls run.** G compared 184 ordered construction operands and four call argument payments. G's altered copies under both observers omit the G04 construction deficit, swap G35 ordered sources and earlier identities, substitute an argument origin and withhold an earlier tuple. Q checks the same G04 and G35 defects, the alias slot and its separate contribution, pre-entry spoof, wrong visit, debit presence, prefix, duplicate and framing. Withholding one or all private witnesses reports 1 or 346 missing. The frozen grid has at most one call Quote per run. Q's separate P15-based paid and refused second-quote alias fixtures check cross-quote reuse outside those counts.
 
-**SOURCE · Open / NOT RUN.** Production access claims still require backing-boundary controls. Physical storage, record representation, broader case contributions, simultaneous pre-entry fault order, project execution and whole-slice comparison remain open. Real backing probes and physical qualification are NOT RUN.
+**SOURCE · Open / NOT RUN.** Production access claims still require backing-boundary controls. Physical storage, record representation, evidence for the new [case contribution](CASE.md#case-contribution-one), simultaneous pre-entry fault order, project execution and whole-slice comparison remain open. Real backing probes and physical qualification are NOT RUN.
 
 **PROPOSED · Further controls.** Carry the two G35 substitutions and the P15-based paid/refused cross-quote pair to later cumulative or actual-build checkers if their quote coverage requires it. The regression and fixture port beyond this evidence are NOT RUN.
 
@@ -1234,7 +1234,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **SOURCE · Controls run.** G resolves the 16 in-range slot reads to their earlier sources and independently checks G22's aliased-slot origin substitution, forged reads, length hold and digit-charge changes, pre-entry evidence and missing witnesses. Q's 24 controls check stored-slot versus pooled none, the exact wide natural, PositionCheck after Hold, forbidden reads at Quote or WorkCheck, adjacent aliased-slot substitution, speculative length hold and slot read, paid length digit charge, kind substitution and fabricated pre-entry evidence. Both funded optional histories are accepted on the covered case. The selected and all-private removals report 1 and 570 priced missing and zero structural missing. This suffix contains no ordinary call quotes.
 
-**SOURCE · Open / NOT RUN.** Access checks cover recorded outside operand, origin and phase. Actual backing-read probes, physical qualification, controlled interruption, project execution and whole-slice comparison are NOT RUN. General non-none case contributions, wider pricing and simultaneous pre-entry fault order remain open.
+**SOURCE · Open / NOT RUN.** Access checks cover recorded outside operand, origin and phase. Actual backing-read probes, physical qualification, controlled interruption, project execution and whole-slice comparison are NOT RUN. Evidence for the new [case contribution](CASE.md#case-contribution-one), wider pricing and simultaneous pre-entry fault order remain open.
 
 **PROPOSED · Further controls.** Retain the alias-origin substitution and full-width funded optional-read alternatives in future selector checks. Actual backing reads on those paths require the named build and control. Such reruns are NOT RUN here.
 
@@ -1420,7 +1420,7 @@ A *start* fixes the offered state, grant, scope and intervention schedule. An *o
 
 **PROPOSED / NOT RUN · Further controls.** The producer proposes same-operand additional executable starts at each funding boundary, including the matched one-short positions. G proposes a generated first differing event and field beside the record-level pair label. Q proposes retaining both legal optional-access copies and the wrong-position copies as a reusable access fixture. Those copied forms already ran; the packaged regression and new genuine starts remain open.
 
-**SOURCE · Remaining scope.** Slice’s remaining range contract and meter row, hash adoption and qualification, variable-arity concat, wider contributions, simultaneous pre-entry fault order and physical capacity stay open. Native quote, position, octet, tuple-slot and concat-cursor access and cleanup controls, project execution, whole-slice and actual-build comparison are NOT RUN. A fixed slice/hash offer gives a pre-entry profile report; it is distinct from the B17 C3 hold, which leaves even the run unissued.
+**SOURCE · Remaining scope.** Slice’s remaining range contract and meter row, hash adoption and qualification, variable-arity concat, contributions for other unsupported forms, evidence for the new [case contribution](CASE.md#case-contribution-one), simultaneous pre-entry fault order and physical capacity stay open. Native quote, position, octet, tuple-slot and concat-cursor access and cleanup controls, project execution, whole-slice and actual-build comparison are NOT RUN. A fixed slice/hash offer gives a pre-entry profile report; it is distinct from the B17 C3 hold, which leaves even the run unissued.
 
 **SOURCE / INFERENCE · Reviewed open items.** The findings check separates the duplicate dispatch pointers (N7), cursor account (N8), scope labeling (N11–N12) and the report-versus-hold wording (C2) from executable outcome evidence. Their rule and provenance dispositions are tracked separately. [FINDINGS-CHECK.md](<C:/Users/grego/.codex/reviews/2026-11-29-CODEX-C-NEON-B12-B17-FINDINGS-CHECK/FINDINGS-CHECK.md:3>)
 
@@ -3190,6 +3190,7 @@ These historical page digests identify the editions of the rules and starts adde
 | B14 · Q05/Q19 | [MATCH.md](MATCH.md) | `d5662dc949639079f631f466d3e6c00e6bbb893b61764f573a61aaac7a7934d8` | New constructor-locus report NOT RUN. Recorded matcher reads remain finite controls. |
 | B6/B14 · Q07/Q08 | [CHOICE.md](CHOICE.md) | `890105efdf43ea9bf148bb024b469b3c88ed53a907b265c502a6f3dc66476d38` | New rooted grouping and opted-in mixed comparison NOT RUN. B16 keeps its own purchase. |
 | B4 · Q11/Q12 | [CASE.md](CASE.md) | `0f6b0bff8589e1ec124d089e368cac2e5ab0925f3bb913c9872f763ff9ba724c` | G28 retains its named report. The original frozen receipt applies to that edition. |
+| Case contribution one · proposed application | [CASE.md](CASE.md#case-contribution-one) | `900852aef6ba8cdf5209aa4edb5a786af82d8411723724da0042dd9d287df11b` | Fresh comparisons, including G28 under both observers, NOT RUN. Keep the earlier G28 refusal and historical page bindings. The TUPLE.md classification change leaves the imported transition unchanged. Earlier receipts cover their own bytes only. |
 
 ## Corpus rule edition
 
