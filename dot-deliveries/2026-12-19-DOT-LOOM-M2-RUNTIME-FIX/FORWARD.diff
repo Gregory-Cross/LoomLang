@@ -1,0 +1,97 @@
+diff --git a/compiler/m2/development/a1_differential.c b/compiler/m2/development/a1_differential.c
+index ec22cc2..4a5556b 100644
+--- a/compiler/m2/development/a1_differential.c
++++ b/compiler/m2/development/a1_differential.c
+@@ -1,11 +1,16 @@
+ #include "a1_nat.h"
+ #include <stdio.h>
+ #include <stdlib.h>
+-typedef struct { size_t a,b,n; bool bad; } trace;
++typedef struct { const m1_nat *x,*y; size_t a,b,n; bool bad; } trace;
+ void a1_bit(void *ctx,unsigned pos,size_t i,unsigned value) {
+     trace *t=ctx;
+     size_t expected=(i<t->a?i:t->a)+(i<t->b?i:t->b)+(pos==2 && i<t->a);
+     if (t->n!=expected || value>1 || (pos!=1 && pos!=2) || i>=(pos==1?t->a:t->b)) t->bad=true;
++    else {
++        const m1_nat *operand=pos==1?t->x:t->y;
++        uint32_t place=UINT32_C(1) << (i%32);
++        if (value!=(operand->limbs[i/32]/place)%2u) t->bad=true;
++    }
+     ++t->n;
+ }
+ static bool calculate(const m1_nat *x,const m1_nat *y,bool add) {
+@@ -13,7 +18,7 @@ static bool calculate(const m1_nat *x,const m1_nat *y,bool add) {
+     if (m1_nat_width(x,&a)!=NAT_OK || m1_nat_width(y,&b)!=NAT_OK) return false;
+     a1_quote q;
+     if (!a1_price(add,a,b,&q)) return false;
+-    trace t={a,b,0,false};
++    trace t={x,y,a,b,0,false};
+     size_t width=(add?nat_size_add:nat_size_sub)(x,y,&q,&t);
+     if (t.bad || t.n!=a+b) return false;
+     m1_nat z={0}; char *s=NULL;
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index 80c2df5..7863120 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -47,36 +47,38 @@ static key *lookup(run *r,const m1_nat *n) {
+         if (!nat_compare(&k->digits,n)) return k;
+     return NULL;
+ }
+-static bool seed(run *r) {
++static m1_status seed(run *r) {
+     const m1_offer *o=r->o;
+-    if (o->pool_count>PTRDIFF_MAX/sizeof(block *)) return false;
++    if (o->pool_count>PTRDIFF_MAX/sizeof(block *)) return M1_INCOMPLETE;
+     r->pool=calloc(o->pool_count?o->pool_count:1,sizeof(block *));
+-    if (!r->pool) return false;
++    if (!r->pool) return M1_INCOMPLETE;
+     const char *input=NULL;
+     for (size_t i=0;i<o->admission_count;++i)
+         if (!strcmp(o->admissions[i].handle,o->offered)) input=o->admissions[i].reference;
+     for (size_t i=0;i<o->pool_count;++i) {
+         const char *id=o->pool[i].key;
+         m1_nat value={0};
+-        if (m1_nat_parse(&value,o->pool[i].decimal)!=NAT_OK) return false;
++        m1_num parsed=m1_nat_parse(&value,o->pool[i].decimal);
++        if (parsed!=NAT_OK) return parsed==NAT_INVALID?M1_INVALID:M1_INCOMPLETE;
+         bool admitted=input && !strcmp(id,input);
+         bool root=admitted;
+         for (size_t j=1;j<r->im->count;++j) {
+             const node *p=&r->im->nodes[j];
+             if (p->op==LITERAL && !strcmp(p->literal,id)) root=true;
+         }
+-        key *k=lookup(r,&value)?NULL:make_key(&value,(name){id,0});
+-        if (!k) { m1_nat_clear(&value); return false; }
++        if (lookup(r,&value)) { m1_nat_clear(&value); return M1_INVALID; }
++        key *k=make_key(&value,(name){id,0});
++        if (!k) { m1_nat_clear(&value); return M1_INCOMPLETE; }
+         k->next=r->names; r->names=k;
+         if (!root) { m1_nat_clear(&value); continue; }
+         block *b=allocate_block();
+-        if (!b) { m1_nat_clear(&value); return false; }
++        if (!b) { m1_nat_clear(&value); return M1_INCOMPLETE; }
+         b->n=value; b->id=k->id; b->refs=1;
+         r->pool[i]=b; live_pool_acquire();
+-        if (m1_nat_width(&value,&b->width)!=NAT_OK) return false;
++        if (m1_nat_width(&value,&b->width)!=NAT_OK) return M1_INCOMPLETE;
+         if (admitted) r->input=b;
+     }
+-    return !input || r->input;
++    return (!input || r->input)?M1_OK:M1_INVALID;
+ }
+ static void close_run(run *r) {
+     size_t n=0;
+@@ -662,7 +664,12 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+         strcmp(o->schedule,"no-external-interruption")) {
+         fail(&r,"image or offer"); goto done;
+     }
+-    if (!seed(&r)) { fail(&r,"catalogue"); goto done; }
++    m1_status seeded=seed(&r);
++    if (seeded!=M1_OK) {
++        if (seeded==M1_INCOMPLETE) r.resource="catalogue storage";
++        else fail(&r,"catalogue");
++        goto done;
++    }
+     static char multiple[144]={1};
+     unsigned grounds=0; const char *cause=NULL;
+     if (!strcmp(o->observer,"linked-exact") && !strcmp(o->select_visit,"0")) {
