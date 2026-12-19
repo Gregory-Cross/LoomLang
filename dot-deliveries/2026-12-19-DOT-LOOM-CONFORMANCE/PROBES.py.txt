@@ -1,0 +1,87 @@
+"""Card 0050 inert fixture/comparer probes; no subprocess, native code or live target."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import sys
+
+root=Path(__file__).resolve().parent
+repo=root/'repo'
+sys.path.insert(0,str(repo/'compiler'))
+import conformance as census
+import conformance_compare as cc
+import driver_cases as driver
+
+fixtures=repo/'compiler/fixtures'
+def read_rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+def check(case, report):
+    raw=driver.source_bytes(case)
+    return driver.compare(case,raw,driver.compact(report),case['expected']['exit'],'contract','snapshot',path)[0]
+def render(case):
+    return driver.expected(case,driver.source_bytes(case),'contract','snapshot',None)
+
+# 1: an authored finite trace projects to aggregates, not a checked ordered sequence.
+catalog=json.loads((fixtures/'conformance/claims.json').read_text())
+trace=catalog['finite_traces']['trace.argument-order']
+trace_case=read_rows(fixtures/'conformance/cases.jsonl')[0]
+trace_report=render(trace_case)
+changed=deepcopy(trace)
+assert changed['paid'][1] != changed['paid'][2]
+changed['paid'][1],changed['paid'][2]=changed['paid'][2],changed['paid'][1]
+assert cc.projection(trace_case,None,trace_report,2,None,trace,None)==[]
+assert cc.projection(trace_case,None,trace_report,2,None,changed,None)==[]
+changed['paid'][1][1]+=1
+assert [e['field'] for e in cc.projection(trace_case,None,trace_report,2,None,changed,None)]==['trace.execution']
+print('F1: original paid labels',trace['paid'],'; their swap unchanged; cost edit detected')
+
+# 2: population has a many-to-many stage change, not a funnel.
+headers=[dict(id=n,claim='pre-run',expected_outcome='refused',exclusion=None) for n in ('reached','missed-1','missed-2','success')]
+base=dict(observed_code='resolve.unknown_call',observed_outcome='refused',incomplete_value_agreement=False)
+captures=[dict(base,name='reached',reached=True,passed_program_check=False,passed=True),
+          dict(base,name='missed-1',reached=False,passed_program_check=True,passed=False),
+          dict(base,name='missed-2',reached=False,passed_program_check=True,passed=False),
+          dict(base,name='success',reached=True,passed_program_check=True,passed=True)]
+population=census.population(headers,captures,[h['id'] for h in headers])
+assert population['largest_drop']['net_drop']==1
+assert population['largest_drop']['lost']==[{'id':'reached','reason':'resolve.unknown_call'}]
+assert sum(r['passed_program_check'] and not r['reached'] for r in population['stages'])==2
+print('F2:',population['total'],'largest_drop=',population['largest_drop'])
+
+# 3: observe the intended detector separately from generic failed row status.
+target=catalog['control_targets']['wrong-offset']
+a={'name':target['case'],'passed':False,'errors':[{'field':'exit'}]}
+b={**a,'errors':[{'field':target['field']},{'field':'exit'}]}
+assert target['field']!='exit'
+assert not census.control_observation(target,[a],{})['detected']
+assert census.control_observation(target,[b],{})['detected']
+assert [int(any(not case['passed'] for case in [capture])) for capture in [a,b]]==[1,1]
+print('F3:',target,'wrong-only and target-present controls both have generic status 1')
+
+# 4: description of source-open I/O error is read from the offered report.
+path=Path('/synthetic/missing-file.loom')
+sio=next(r for r in read_rows(fixtures/'driver/cases.jsonl') if r['id']=='paper.T-source-io')
+a=render(sio)
+a['facts']['system_error']=f'{path}: No such file or directory'
+b=deepcopy(a)
+b['facts']['system_error']=f'{path}: Deliberately different prose'
+c=deepcopy(a)
+c['facts']['system_error']='wrong path'
+assert check(sio,a)==check(sio,b)==[]
+assert check(sio,c)[0]['field']=='facts.system_error'
+print('F4: matched path + arbitrary prose accept; omitted path fails')
+
+# 5: frozen repeated-visit witness selection has no regular observer counterpart.
+m2=repo/'compiler/m2/frozen/A1'
+keys=json.loads((m2/'batch-B/KEYS.json').read_text())
+visits=['CV1a','CV1b','CVmiss','CVmiss10']
+all_offer_names={p.name for p in m2.glob('**/offers/*.json')}
+for v in visits:
+    selected=[key for roster in keys.values() for key in roster['emitted'] if key[2]=='healthy/'+v]
+    assert {tuple(k[3:]) for k in selected}=={('linked-exact','production'),('linked-exact','development')}
+    assert v+'-ordinary.json' not in all_offer_names
+    stream=read_rows(m2/f'batch-B/streams/{v}-linked-exact.jsonl')
+    p=stream[-1]['projection']
+    print('F5:',v,tuple(p['selected_debit']),tuple(p['available']),p['result'])
+assert 'NC1-ordinary.json' in all_offer_names
+print('F5: NC1 ordinary exists, distinct W=6 interrupted start')
+
