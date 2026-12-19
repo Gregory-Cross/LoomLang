@@ -11,7 +11,7 @@
 - Nothing from the outside answer that failed Codex O (Citations)'s check is used. Where I use the answer at all, it is for mechanisms that can be read and tried without its sources.
 - Labels: SOURCE gives a file and line. D is `DESIGN.md`, C is `CORRECTIONS.md` (C22 is its item 22), N is `ADR_NOTES.md`, E is Claude E's report, O is Codex O (Citations)'s report, G is the outside answer. INFERENCE is my reading. PROPOSED is my suggestion. What each lane does is INFERENCE from the name the card gives it; I have not read the lanes' briefs.
 
-One author's view. Not reviewed or accepted; no owner decision.
+One author's view. Not reviewed or accepted; no owner decision. Exception: the owner approved the passages marked "(owner, 2026-12-18)", in `_relay\inputs\owner-record-2026-12-18-duet11-decisions-4-and-5.json`, SHA-256 `2a6945212fa556c36bdc0f833ae480d680e42aa9ec95ee13ae0bd0141d9fa587`.
 
 ## 2. What the specification is, for this design
 
@@ -66,10 +66,10 @@ excludes  one request (L346 as written: one node, one run for each activation)
 ```
 
 - **ID.** An area and a number. It is never reused and carries no section number or position. SOURCE `docs/adr/001-specification-traceability.md` L14-L17: paths and section numbers are not durable identities. The new rules need a namespace apart from the pilot's 240 (N L11).
-- **Revision and hash.** The ID names the rule through its changes. Each revision has a hash of its binding fields (kind, subject, text, case, excludes). Evidence cites the ID and that hash. A retired rule keeps its ID with what replaced it.
+- **Revision and hash.** The ID names the rule through its changes. Each revision has a hash of its binding fields (kind, subject, text, case, excludes, and contrast where there is one). Evidence cites the ID and that hash. A retired rule keeps its ID with what replaced it. **Uses** (owner, 2026-12-18). The IDs and hashes of the rules and definitions whose words this rule's text, case or excludes rely on. The closure hash of a rule is the hash of its own binding hash together with the closure hashes of what it uses; rules that use one another are hashed as one group. An evidence record cites both hashes. This applies to records written from now on; an earlier record is not edited.
 - **Kind.** Definition, requirement, or permission (what a planner or lowering may do, as in C4). A definition says what a word or a form denotes, and by itself nothing conforms to it or breaks it. A sentence that says what a build must do with the thing defined is a requirement, with the build as its subject; it is written as its own rule, or as a marked clause of one. A caution addressed to a reviewer or an author is neither: it goes in a note beside the rule and is no part of what is checked.
 - **Subject.** The kind of thing that can conform: an evaluator build, a named text, a lowering, a writer of records, a build.
-- **Case and excludes.** One concrete input with the outcome the rule requires, and the nearest wrong outcome it rules out. SOURCE: the corrections already work this way; C13, C18, C22 to C25, C31, C32, C34, C36, C37 and C42 each carry a labelled case. INFERENCE: a rule with no case that a plausible wrong subject would fail can't be tested and can't be put to the owner. The excluded outcome is also the fault to seed (section 4) and option B on the owner's card.
+- **Case and excludes.** One concrete input with the outcome the rule requires, and the nearest wrong outcome it rules out. SOURCE: the corrections already work this way; C13, C18, C22 to C25, C31, C32, C34, C36, C37 and C42 each carry a labelled case. INFERENCE: a rule with no case that a plausible wrong subject would fail can't be tested and can't be put to the owner. The excluded outcome is also the fault to seed (section 4) and option B on the owner's card. `contrast` (optional; owner, 2026-12-18): the nearest input for which the rule requires a different outcome, and that outcome. A negative case states its own facts and takes none from the positive case.
 - **From.** Exactly one of four:
   - a design item, by the design text's hash and a stable anchor;
   - an owner decision, by its hash-bound record;
@@ -79,7 +79,7 @@ excludes  one request (L346 as written: one node, one run for each activation)
   A gap rule can't be approved until a design amendment or an owner decision gives it one of the other three. INFERENCE: the count of gap rules is the count of gaps someone has recorded, and no more. It depends on how finely gaps are cut and on what has been looked at, and it cannot count an omission nobody has found. A report gives it beside what was covered, what was out of scope and what is unknown. A smaller count alone is not evidence of readiness. D L832 reports that the trusted base "has grown each time a builder read it".
 - **Standing.** Draft, working, approved, retired. Working is for a rule made from an item marked Open or TO BE TESTED. It names the test that settles it and what falls with it. SOURCE C L188-L190, L277: C22 is "the working rule", "not adopted", and "If a wrong term is accepted there, this item falls". The format has to hold a rule like that without pretending it is settled.
 
-A rule never names code, a test or evidence. Those name the rule (section 3). A rule's own case is part of the rule and is written in it. A longer fixture that exercises the rule names the rule. If a rule cannot be read without a fixture, the fixture's deciding content belongs in the rule.
+A rule never names code, a test or evidence. Those name the rule (section 3). A rule's own case is part of the rule and is written in it. A longer fixture that exercises the rule names the rule. If a rule cannot be read without a fixture, the fixture's deciding content belongs in the rule. Words that restate another rule name it and yield to it; a word such as 'normally' may not weaken it. (owner, 2026-12-18)
 
 ## 3. The links
 
@@ -139,11 +139,11 @@ SOURCE E L140. PROPOSED: the record is the design's claim record, filled for our
 ```
 statement    what was settled, with its scope:
              "RUN-004 rev 1 holds of the text step@<hash> on every term of this grammar to nine occurrences"
-rule         ID and hash                  subject    its kind and hash
+rule         ID, hash and closure hash    subject    its kind and hash
 kind         run | derivation | counterexample      (a review is a note, filed with its method)
 row          what the result leans on, each by hash: the check, the oracle and what the oracle
              was built from, the generator, the tools
-controls     the wrong subjects this check was shown to refuse (section 4)
+controls     the wrong subjects this check was shown to refuse (section 4), and, for each, the check that refused it first
 counts       for a run over generated or enumerated inputs: generated, admitted, reached, compared
 transfer     where a model or a fixture was examined and not the rule's subject: the account that
              carries the result to that subject; or "none"
@@ -175,8 +175,8 @@ E's "two verdicts resting on one oracle count once" becomes: a reading counts di
 
 - **Decision to rule.** The rule's `from` cites the decision record by hash. When a decision is replaced, a generated view lists the rules whose origin no longer stands, and they return to working.
 - **Rule to code and tests.** Nothing is authored on the rule. Generated views list rules with no test, rules with no case, and tests that name a retired rule.
-- **Evidence to all three.** The record names the rule and its hash, the subject and its hash, and the check in its manifest.
-- **Generated, never edited:** reverse views, the stale list (records whose rule hash or subject hash is not the current one), and what rests on a rule.
+- **Evidence to all three.** The record names the rule, its hash and its closure hash, the subject and its hash, and the check in its manifest.
+- **Generated, never edited:** reverse views, the stale list (records whose rule hash, closure hash or subject hash is not the current one), and what rests on a rule. The stale list has two marks: "own text changed", and "something it uses changed". The second is cleared by a re-reading recorded against the new closure hash. Evidence is never removed. (owner, 2026-12-18)
 
 PROPOSED, where they live: rules in the repository, since they are semantic (SOURCE AGENTS.md: Claude D "records semantic decisions ... in the repository"); evidence records inside sealed packages outside it (SOURCE AGENTS.md: evidence stays outside the repository); the ledger generated from both. Whether the new rules sit beside the pilot's manifest or apart from it is not decided here.
 
@@ -206,7 +206,7 @@ All PROPOSED. Lanes are named as the card names them.
 |---|---|---|
 | 1. Turn an area of the design into a list of rules, each with its origin, case and excluded outcome. Mark every gap | Claude Arch, as lead specifier | The rule list and the gap list |
 | 2. Write the rule text | The lead specifier for rules about meaning: the run, agreement, use-once, the tracking statements. Codex D (Specs) for formats and tables, from the list | Draft rules |
-| 3. Hold each rule against its origin: does it say what the item says and no more, and does the case's outcome follow from the item? | Codex G (Spec Reviewer) | A review, or a finding |
+| 3. Hold each rule against its origin: does it say what the item says and no more, and does the case's outcome follow from the item? Answer the two lists below the table | Codex G (Spec Reviewer) | A review, or a finding |
 | 4. From the rule's text alone, and without seeing any defining text: write the cases, a small model, and the excluded alternatives as runnable wrong subjects | Codex S (Rule Tester) | Vectors and controls |
 | 5. Run every small case of a rule that speaks of all terms, as the design's reviewers did on 657,283 terms (D L52) | Codex Q (Model Checker) | A yes for a named finite set, or a counterexample |
 | 6. Write each defining text from the approved rules alone. Every question the writer has to ask is logged as a gap | An author who did not write the rules. By AGENTS.md's roles that is Claude C | The text, and more gaps |
@@ -216,7 +216,7 @@ All PROPOSED. Lanes are named as the card names them.
 | 10. Keep the ledger: index the evidence records, compute the readings, the stale list and the coverage views | Codex V (Test Ledger) | Generated views |
 | 11. Apply reviewed rule files to the repository | Claude D, as AGENTS.md has it | A commit |
 
-INFERENCE: step 6 is the strongest check on the rules, and it is the design's own test for the trusted base (D L833): have someone who wrote none of it build from the text alone. Steps 4 and 6 are kept apart on purpose. The tester's oracle comes from the rule and the author's text comes from the rule, and neither sees the other's work, as with C22's test, run "each against a run written apart from the check" (C L264-L265).
+INFERENCE: step 6 is the strongest check on the rules, and it is the design's own test for the trusted base (D L833): have someone who wrote none of it build from the text alone. Steps 4 and 6 are kept apart on purpose. The tester's oracle comes from the rule and the author's text comes from the rule, and neither sees the other's work, as with C22's test, run "each against a run written apart from the check" (C L264-L265). **The two lists for step 3** (owner, 2026-12-18). *Readback, once for each area and before the reviewer opens the rule's origin:* from the rule's text alone, what is valid, what is invalid, what is not established, what is required, what may be refused and at which boundary, and what must survive. *For a revision:* what the new text newly refuses; newly accepts; gives a different outcome; no longer says, and where that went; turns from advice into a duty. "None" is an answer, with how it was checked.
 
 ### Where the owner decides
 
@@ -238,7 +238,7 @@ SOURCE E L139. The design has this twice already. A named checker owes a corpus 
 Changes:
 - **The fault to seed is the rule's own excluded outcome,** made into a wrong subject. It is not a random edit to the code. The design's history supplies real ones: the old count (D L616), one run per node against one run per occurrence (C L264-L266), the start clause applied only after removal (C18, L170-L171).
 - **No pass mark.** SOURCE O L197: the answer's 90% has no support as a bar for us.
-- **The record says so.** Each run record lists its controls. A record with none reads in the ledger as ran, and not shown able to fail.
+- **The record says so.** Each run record lists its controls. A record with none reads in the ledger as ran, and not shown able to fail. Each control names the check that should refuse it, and the record names the check that refused it first. If they differ, the control has failed. (owner, 2026-12-18)
 
 **The smallest trial that would show it wrong.** On the first area reviewed, take ten rules and build each one's excluded alternative. If the checks already written refuse all ten, that shows those ten rules' checks can fail. It does not show the step is redundant for other rules. The step may drop to a sample only under a stated policy: which rules are sampled, how often, and what finding restores the full step. A rule whose kind, area or check differs from the ten keeps the full step until its own alternative has been refused. If most alternatives can't be made to run, report that limit; it does not license dropping the step for other rules.
 

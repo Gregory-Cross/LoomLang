@@ -720,7 +720,7 @@ Each part of a program may be built ahead of time (`aot`) or at run time (`jit`)
 
 Slice 2 includes one fixed first-call build; slice 1 stays wholly ahead of time (D:1558, decided). A failed first-call build "stops the run cleanly, with no spare copy of the function", recorded "never as agreement" (D:1566). Whether that counts as a resource stop is open (D:1568).
 
-> **Finer point.** The per-part choice of `aot` or `jit` forms "a partition matroid with the parts as its blocks. That is the only matroid here: compilation itself is not one" (D:1574, proposed). With a one-off fee for using JIT at all, and an edge cost for neighbouring parts built differently, the greedy part-by-part choice fails. The design's illustration (D:1579): AOT costs 1, 6, 6 and JIT costs 3, 2, 3, so part by part the best is 1 + 2 + 3 = 6. A JIT fee of 8 makes any JIT plan cost at least 14 against 13 for all-AOT. An edge cost of 4 makes mixed plans cost at least 10, and all-JIT, at 3 + 2 + 3 = 8, is best.
+> **Finer point.** The per-part choice of `aot` or `jit` forms "a partition matroid with the parts as its blocks. That is the only matroid in this choice: compilation itself is not one" (D:1574, proposed). With a one-off fee for using JIT at all, and an edge cost for neighbouring parts built differently, the greedy part-by-part choice fails. The design's illustration (D:1579): AOT costs 1, 6, 6 and JIT costs 3, 2, 3, so part by part the best is 1 + 2 + 3 = 6. A JIT fee of 8 makes any JIT plan cost at least 14 against 13 for all-AOT. An edge cost of 4 makes mixed plans cost at least 10, and all-JIT, at 3 + 2 + 3 = 8, is best.
 
 ## 10. Trust and proof
 
