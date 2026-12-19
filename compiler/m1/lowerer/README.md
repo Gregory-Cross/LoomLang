@@ -6,7 +6,7 @@ The private entry consumes the exported results of piece 1 and emits the six-fie
 
 ## Build and invoke
 
-Apply the piece 1 and piece 4 patches to the commissioned base before applying this directory. From the resulting checkout, select a fresh native build directory and the actual piece 1 export index. The build reuses the installed OCaml bootstrap, verifies the runtime contract and header, and records the compiler, source and executable identities.
+Applying the piece 1 and piece 4 patches was part of assembling the original checkout. This checkout already contains the M1 and lowerer sources. Select a fresh native build directory and supply the matching external piece 1 export index. The build reuses the installed OCaml bootstrap, verifies the runtime contract and header, and records the compiler, source and executable identities.
 
 ~~~powershell
 python -B C:\Users\grego\mods\memcap\run_capped.py --mb 1024 compiler\m1\lowerer\build_lowerer.py --directory $tools --wait-seconds 600

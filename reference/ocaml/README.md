@@ -8,7 +8,7 @@ A resolved graph identifies operands and local bindings by position. A fixture f
 
 ## Build and run
 
-Use Python 3.9 or later and the recorded Windows x64 OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`. From this directory, choose fresh output directories outside the checkout. On the shared Loom host, hold the build and run slots for native compilation and the run slot for fixture execution.
+The probe build and source gate require at least Python 3.10 for `zip(strict=True)`. This static lower bound establishes no version compatibility for the regular runner or the full toolchain. Use the recorded Windows x64 OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`. From this directory, choose fresh output directories outside the checkout. On the shared Loom host, hold the build and run slots for native compilation and the run slot for fixture execution.
 
 ~~~powershell
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ('loom-ocaml-' + [guid]::NewGuid().ToString('N'))
@@ -33,11 +33,12 @@ The default run writes both observers’ canonical records to `records.jsonl` in
 | `b3` | 28 | 56 | program | ordinary, linked-exact |
 | `b4` | 41 | 82 | program | ordinary, linked-exact |
 | `b6` | 38 | 76 | program | ordinary, linked-exact |
+| `b8` | 51 | 102 | program | ordinary, linked-exact |
 | `b14` | 43 | 86 | program | ordinary, linked-exact |
 | `b15` | 42 | 84 | program | ordinary, linked-exact |
 | `b16` | 32 (33 mapping variants) | 132 | admission | report, record on each track |
-| `b13` | 18 certificates, 22 runs (27 with both loop readings) | 72 | certificate; program | certificate; ordinary, linked-exact |
-| `b13-author` | 16 runs that are on no cases page | 32 | program | ordinary, linked-exact |
+| `b13` | 18 certificate starts and 22 program starts (27 reading variants) | 72 (18 + 27 x 2) | certificate and program | certificate once per start, ordinary and linked-exact per program variant |
+| `b13-author` | 16 separate author controls outside the case pages | 32 | program | ordinary, linked-exact |
 
 `--observer` selects within the baseline suite only. The probe image's diagnostics are bound for the baseline, supplemental Add, B16 admission and resolved-program suites. Program-mode diagnostics include supplied-data reads before entry and the content index's close transition. The `add-grid` rows are the rows of the [Add case grid](../../docs/spec/evaluator/CASES-ADD.md) that the baseline does not already hold. The program suites run resolved programs with top entry, local and literal reads, ordered arguments, ordinary call, let, and tuple and case formation; `b6` adds choice admission over the roots and case analysis, and `b14` definitions by rules with first complete match and paid unmatched failure. [Program start format](PROGRAM-INPUT.md)
 
@@ -67,7 +68,7 @@ The B8 program starts exercise zero and positive divisors, natural comparison an
 
 ## Text-first I5 candidate
 
-**PARTIAL, author evidence only.** The B13 starts exercise the syntactic-totality certificate and bounded runs with calls, truncated subtraction, a stop before a quote and the two readings of the missing turn price. Run the 72 purchases with `run.py run --suite b13 --build BUILD --out FRESH_OUTPUT`. Each program that writes a counted loop runs once under reading A and once under reading B, as separate starts. Their records are not merged. [Program start format](PROGRAM-INPUT.md#b13-fueled-runs)
+**PARTIAL, author evidence only.** The B13 starts exercise the syntactic-totality certificate and bounded runs with calls, truncated subtraction, a stop before a quote and the two readings of the missing turn price. Run the 72 purchases with `run.py run --suite b13 --build BUILD --out FRESH_OUTPUT`. Each program that writes a counted loop runs once under reading A and once under reading B, as separate starts. Their records are not merged. [Program start format](PROGRAM-INPUT.md#b13-and-e1-fueled-runs)
 
 The suite `b13-author` adds the author's own starts: subtractions of wider numbers (X01 to X08), and reading A where the pages define no conditional answer (X09 to X11) or the search for one is capped (X12). Four starts are about the selected definition, which the document check resolves to its place: the start of a review control (SELECTED-ENTRY), a site that is priced in one definition and not in the other (X14), the entry of a definition that is not the program's entry (X15), and an unknown definition (X16). Its identities bind the evaluator's own output. They show a change, not conformance to a page.
 

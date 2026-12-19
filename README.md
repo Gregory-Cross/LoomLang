@@ -59,7 +59,7 @@ Running out of budget is a defined outcome, not a crash. A compiled program must
 
 ## Try it
 
-The reference evaluator is the part a newcomer can realistically run. It needs Windows x64, Python 3.9 or later, and OCaml 5.5.2 with MinGW-w64 GCC 16.2.0. Point `LOOM_OCAML_TOOLCHAIN` at a folder that contains `ocaml/bin` and `msys64/mingw64/bin`:
+Use Windows x64 and the recorded OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Matching version numbers alone will not do. Before compiling, the builder checks the byte counts and SHA-256 digests of 191 distribution entries and 25 link inputs. A missing or changed input can stop the build before any B3 run. Use Python 3.10 or later for the probe and source gate because they use `zip(strict=True)`. This minimum comes from the source. It does not guarantee compatibility with every later release. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`.
 
 ```powershell
 cd reference/ocaml
@@ -67,7 +67,7 @@ python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out C:\temp\loom\
 python -B run.py run --build C:\temp\loom\build --suite b3 --out C:\temp\loom\b3
 ```
 
-The results are in `records.jsonl`. `capture.json` reports whether they match the recorded reference records. On the authors' machine, on 2026-12-12, the build reproduced the recorded executable byte for byte, and all 56 runs of suite `b3` matched. A different OCaml or GCC build may produce a different executable. That has not been tried.
+Before running a fixture, the runner checks the executable against both the recorded profile image and the build receipt. On an image mismatch it writes `capture.json` with an empty `runs` list and reports an error. On a completed run, look in `records.jsonl` for the results and `capture.json` for the comparison. On the authors' machine, on 2026-12-12, the build reproduced the recorded executable byte for byte, and all 56 runs of suite `b3` matched.
 
 The native compiler (`compiler/`, `compiler/m1/`) does not yet run from a fresh clone. It expects the authors' toolchain path, two small helper tools and a sealed input packet, none of which are in this repository. [Where to pick up](docs/about/WHERE-TO-PICK-UP.md) lists what would need to change.
 

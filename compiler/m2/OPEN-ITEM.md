@@ -57,7 +57,7 @@ No compiler warning: every compile command of the 218 measured images used -Wall
 - **The release order in the printed code** is not checked by the emitter. SOURCE: swapping two printed releases changed no output and left zero held (R1F). A-1b part 2 adds the check. It now does: see A-1b's section.
 - **Rows 108 and 109** accept any of 31 wrapped values. Claude Arch widened the set after seeing the planted line, under a rule sealed before that (FD1RULES).
 - **The reference changed after the measurement** (856dec4). Every frozen A1 start gives the same bytes under the new one (R2).
-- **Rows of later pieces** were not run: 288 installed rows belong to A-1b and 74 to A-1c.
+- **Later pieces at the A-1a measurement** (PARTIAL exit 2026-12-18). The 288 A-1b rows and 74 Batch C A-1c rows were outside this run. The later SJ addition is listed under A-1b.
 
 ### Evidence
 
@@ -165,7 +165,7 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned 
 - **TP2 and GROW_PROJECTION_1** have no frozen order of releases. Their recordings are read against an order derived from the specification.
 - **The order of releases inside an image** is not shown by the records. The printed code is checked, and the recordings show it for their 17 images.
 - **The old checker.** The optional comparison of the new sparse comparer with its older files was NOT RUN (INSTALL).
-- **Rows of the next piece** were not run: 74 installed rows belong to A-1c. Its SJ rows came after the measured commit (a2eecbe).
+- **A-1c at the A-1b measurement** (PARTIAL exit 2026-12-19). Batch C had 74 A-1c rows. SJ later added 16 distinct rows checked on the regular OCaml reference only. Neither set ran as compiled A-1c in this measurement. The later SJ rows earn no compiled credit. The original note records their arrival after measurement (a2eecbe).
 - **The recorded images** are diagnostic. They had no strict check, and they earn no agreement and no cleanup credit.
 
 ### Evidence

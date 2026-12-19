@@ -46,19 +46,34 @@ def count_rows(rows):
     return {stage: sum(row[stage] for row in rows) for stage in STAGES}
 
 
+def recognized_outcome(value):
+    return isinstance(value, str) and value in ("returned", "refused", "out_of_fuel", "tool_error")
+
+
 def population(headers, captures, submitted):
     by_name = {r["name"]: r for r in captures}
     counts = Counter(submitted)
     rows = []
+    observed = Counter()
+    invalid, missing = [], []
     for h in headers:
         name = h["id"]
         result = by_name.get(name, {})
         compared = bool(result) and counts[name] == 1
+        outcome = result.get("observed_outcome")
+        if result:
+            if recognized_outcome(outcome):
+                observed[outcome] += 1
+            elif "observed_outcome" not in result or result.get("missing_status"):
+                missing.append(name)
+            else:
+                invalid.append(name)
+        matched = compared and recognized_outcome(outcome) and result["passed"]
         rows.append({"id": name, "claim": h["claim"], "expected_outcome": h["expected_outcome"],
-                     "observed_outcome": result.get("observed_outcome"), "generated": True,
+                     "observed_outcome": outcome, "generated": True,
                      "passed_program_check": result.get("passed_program_check", False),
                      "reached": result.get("reached", False), "compared": compared,
-                     "matched": compared and result["passed"], "mismatched": compared and not result["passed"],
+                     "matched": matched, "mismatched": compared and not matched,
                      "incomplete_value_agreement": result.get("incomplete_value_agreement", False),
                      "excluded": bool(h["exclusion"]), "reason": h["exclusion"] or result.get("observed_code")})
     claim_counts = {}
@@ -73,11 +88,12 @@ def population(headers, captures, submitted):
     for start, end in transitions:
         dropped = [{"id": r["id"], "reason": r["reason"]} for r in rows if r[start] and not r[end]]
         drops.append({"from": start, "to": end, "net_drop": totals[start] - totals[end], "lost": dropped})
-    observed = Counter(r["observed_outcome"] for r in rows if r["observed_outcome"] is not None)
     return {"total": totals, "by_claim": claim_counts, "by_expected_outcome": {
                 s: count_rows([r for r in rows if r["expected_outcome"] == s])
                 for s in sorted({r["expected_outcome"] for r in rows})},
             "observed_outcomes": dict(observed), "largest_drop": max(drops, key=lambda d: d["net_drop"]),
+            **({"invalid_status_ids": invalid} if invalid else {}),
+            **({"missing_status_ids": missing} if missing else {}),
             "stages": rows}
 
 
@@ -118,7 +134,8 @@ def rule_coverage(catalog, headers, captures, received):
     for header_row in headers:
         name = header_row["id"]
         result = results.get(name)
-        if counts[name] != 1 or not result or not result["passed"] or not result["reached"]:
+        if (counts[name] != 1 or not result or not result["passed"] or not result["reached"]
+                or not recognized_outcome(result.get("observed_outcome"))):
             continue
         for rid, edge in header_row["rules"].items():
             rule = rules[rid]
@@ -183,6 +200,15 @@ def check(core, args, directory, env, journal, result, module, suite):
     for pos, case in enumerate(selected):
         captures.append(comparison.compare_case(core, exe, folder / str(pos), case, control, env, journal,
                                                rec["snapshot_sha256"], catalog, paper, answers, other_source))
+        # compare_case projects both absent and explicit null to None. Consult only
+        # the bound native bytes in that ambiguous case, never an altered candidate.
+        capture = captures[-1]
+        if capture["observed_outcome"] is None:
+            stream = "stderr.bin" if case.get("stdout_unwritable") else "stdout.bin"
+            raw = (folder / str(pos) / stream).read_bytes()
+            data.require(driver_cases.checksum(raw) == capture["native_report_sha256"], "native report changed")
+            if "status" not in comparison.observe(raw):
+                capture["missing_status"] = True
     submitted = [r["name"] for r in captures]
     if control == "missing-id":
         submitted = submitted[:-1]
@@ -233,7 +259,7 @@ def check(core, args, directory, env, journal, result, module, suite):
     # Keep every genuine mismatch even when a later case stops on fuel or a transport control drops a row.
     if not selected_names:
         return 2
-    return int(bool(roster_errors) or any(not case["passed"] for case in captures))
+    return int(bool(roster_errors) or totals["mismatched"] > 0 or any(not case["passed"] for case in captures))
 
 
 def main():

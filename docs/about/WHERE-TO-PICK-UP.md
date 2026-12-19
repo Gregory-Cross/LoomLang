@@ -11,18 +11,18 @@ Loom is partway through its first slice. This page is for anyone who wants to co
 5. **Other platforms.** Everything assumes Windows x64 and MinGW. The reference evaluator is plain OCaml and is probably the easiest part to port. That has not been tried.
 6. **`compiler/README.md` is out of date.** It still describes only the bootstrap.
 
-## Finish the first native slice (M1)
+## What remains after the first native slice (M1)
 
-`compiler/m1/OPEN-ITEM.md` lists what is owed before M1's final sign-off:
-- **Cleanup witness:** evidence that the allocation-failure path releases everything it owns (cleanup to zero), and the internal transfers in the early-drop case;
-- a **separate comparer and decoder** for compiled-versus-reference runs, independent of the code that produced the runs;
-- **ten reader checks** on recorded structures, such as truncated relocation blocks and partial stream reads.
+The [M1 gate ledger](../../compiler/m1/OPEN-ITEM.md#m1-gate-closure-at-the-partial-tier) records PARTIAL closure for one bound edition.
+- The development good twin shows the internal ownership transfers. The separate Stage witness counts for cleanup at PARTIAL. Production 076 remains **UNRESOLVED**.
+- The independent comparer and decoder cover 95 production and three development captures. Of those 98, 97 agree and one remains unresolved.
+- The ten recorded reader checks are met, with the COFF check limited to linked layout and extent. Physical decoding, live OS checks and full independent qualification remain separate work.
 
 ## Continue the reference evaluator
 
-The evaluator specification (`docs/spec/`) is written in batches. The OCaml reference text ("text-first" pilots I1 to I4) has ported batches B2 to B4, B6, B8 and B14 to B16. The other batches are specified but not yet in the OCaml text.
+The evaluator specification (`docs/spec/`) is written in batches. The OCaml reference pilots I1 to I4 cover B2 to B4, B6, B8 and B14 to B16. [I5](../../reference/ocaml/README.md#text-first-i5-candidate) adds partial B13 certificate checks and bounded runs, with author evidence only. Its 16 extra author controls are separate from the case pages.
 
-The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-closure) still tracks the I3b candidates. Codex C reviewed the gate rules and identity edits that closed the 77 inherited guard-flow findings. The patched stage has zero guard-flow rows against both I4 and I5. First-reported error order remains open despite the evaluator's local use of written order.
+The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-closure) still tracks the I3b candidates. Codex C reviewed the gate rules and identity edits that closed the 77 inherited guard-flow findings. The patched stage has zero guard-flow rows against both I4 and I5. Other candidates remain open (8,815 against I4 and 2,073 against I5). First-reported error order remains open despite the evaluator's local use of written order.
 
 ## Open design questions
 

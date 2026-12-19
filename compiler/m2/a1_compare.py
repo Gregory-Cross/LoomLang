@@ -500,16 +500,28 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         first=detector(k,out,reference,spec) if mismatch else None
         require(mismatch or out==reference,"unexpected stream")
         ending=True
-        result.update(conclusion="established mismatch" if mismatch or code else "agreement",
-                      comparison=row["comparison"],first=first)
+        outcome=("established mismatch" if mismatch or code else
+                 "incomplete" if row.get("terminal_class")=="allowance cut" else "agreement")
+        result.update(conclusion=outcome,comparison=row["comparison"],first=first)
         transport(v,out)
         require(v["stdout_transport"]=="ok","unexpected transport stop")
     except INVALID as exc:
-        result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "malformed capture")
-    # The bound return class selects the generated root's M1_DONE.
-    # A pre-entry M1_REPORT also exits zero. Preserve earlier failures.
-    if ending and k is None and row.get("terminal_class")=="return" and not mismatch and code==0:
-        if "status" not in v or v["status"]!="done":
+        # Transport evidence alone cannot establish a program violation.
+        if ending and result["conclusion"]!="established mismatch":
+            result.update(conclusion="incomplete",comparison="incomplete")
+        else:
+            result.update(comparison="established mismatch")
+        result.update(invalid_capture=True,reason=str(exc) or "malformed capture")
+    if ending and k is None and not mismatch and code==0:
+        # Successful projection (including a work cut) and admission refusal
+        # share an exit code. Only the independent frozen row selects the path.
+        expected={"return":"done","allowance cut":"done","pre-entry refusal":"report"}
+        terminal=row.get("terminal_class")
+        if not isinstance(terminal,str) or terminal not in expected:
+            ending=False
+            result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True)
+            result.setdefault("reason","unknown terminal class")
+        elif v.get("status")!=expected[terminal]:
             ending=False
             result.update(conclusion="established mismatch",comparison="established mismatch")
             result.setdefault("reason","live terminal status")

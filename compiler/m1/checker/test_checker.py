@@ -121,6 +121,13 @@ def run(args):
                         ("mean-guard", "admission"), ("label-drift", "labels.json"),
                         ("manifest-omission", "Ma.json"), ("bound-drift", "bound.json")]:
         tests.append((id_, "P01", raw, "G1" if tamper == "labels.json" else "G2", tamper))
+    # Keep raw strings: Path would discard trailing dots and separators.
+    spellings = {"absolute": None, "relative": "P01", "dot": ".",
+                 "trailing-dot": "P01/.", "separator": "P01/"}
+    paths = {"index-" + key: (value, False) for key, value in spellings.items()}
+    paths["index-missing"] = (".", True)
+    for name, (_, missing) in paths.items():
+        tests.append((name, "P01", raw, "G2" if missing else "PASS", None))
     extra, locations = coordinate_cases(forms, wire)
     tests.extend(extra)
     artifact_paths = {}
@@ -163,6 +170,19 @@ def run(args):
                 formfile.write_bytes(data)
                 bundle = args.interfaces.resolve() / case
                 abi = args.runtime.resolve()
+                cwd, piece1 = out, bundle
+                if name in paths:
+                    spelling, missing = paths[name]
+                    fixture = work / "P01"
+                    fixture.mkdir()
+                    for filename in ["receipt.json", "interface.json", *record(bundle / "interface.json")["artifacts"]]:
+                        shutil.copyfile(bundle / filename, fixture / filename)
+                    index = (args.interfaces / "INDEX.json").read_bytes()
+                    if not missing:
+                        (work / "INDEX.json").write_bytes(index)
+                    (fixture / "INDEX.json").write_bytes(index if missing else b"decoy")
+                    cwd = fixture if spelling == "." else work
+                    piece1 = str(fixture) if spelling is None else spelling
                 if change == "abi":
                     copy_path = work / "interface.md"
                     copy_path.write_bytes(abi.read_bytes() + b"\n")
@@ -173,7 +193,7 @@ def run(args):
                     interface = record(bundle / "interface.json")
                     for filename in ["receipt.json", "interface.json", *interface["artifacts"]]:
                         shutil.copyfile(bundle / filename, target / filename)
-                    bundle = target
+                    bundle = piece1 = target
                     filename = change if isinstance(change, str) and change.endswith(".json") else "Mean.json"
                     value = record(bundle / filename)
                     if isinstance(change, tuple):
@@ -197,11 +217,11 @@ def run(args):
                     prior["interface"].update(binding(wire(interface)))
                     (bundle / "receipt.json").write_bytes(wire(prior))
                 receipt = work / "result.json"
-                argv = [args.exe.resolve(), "--expect", sparse / "EXPECTED.json", "--piece1", bundle,
+                argv = [args.exe.resolve(), "--expect", sparse / "EXPECTED.json", "--piece1", piece1,
                         "--case", case, "--runtime", abi, "--form", artifact_paths.get(name, formfile), "--receipt", receipt]
                 if not name.startswith("lowered-"):
                     argv += ["--lowering", args.lowerer.resolve() / "forms" / case]
-                result = core.launch(argv, out, env, journal)
+                result = core.launch(argv, cwd, env, journal)
                 msg = f"{name}: {result['exit_code']} {result['stderr']}"
                 require(result["exit_code"] == int(gate != "PASS") and receipt.exists(), msg)
                 v = record(receipt)
@@ -212,6 +232,12 @@ def run(args):
                                     "PASS" if gate == "PASS" else "FAIL"), msg)
                 require(not v["c_emitted"] and v["C"] == ("CLEARED FOR PRINTING" if gate=="PASS" else "WITHHELD"), msg)
                 require(v["inputs"]["required_runtime_patch"] == RUNTIME_PATCH, msg)
+                if name == "index-missing":
+                    require(v["invariant"] == "required input unavailable: piece_1_index" and
+                            v["expected"] == "INDEX.json" and v["actual"] is None and
+                            "piece_1_index" not in v["inputs"], msg)
+                elif name in paths:
+                    require(receipt.read_bytes() == (out / "P01/result.json").read_bytes(), msg)
                 if name in locations:
                     require((v["invariant"],v["where"]) == locations[name], msg + str(v))
                 if name in details:

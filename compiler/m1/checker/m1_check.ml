@@ -90,7 +90,7 @@ let main () =
       let decl_bytes=read "lowering_declarations" (Filename.concat lowering "declarations.json") in
       let header=read "runtime_header" (optional "--runtime-header"
         (Filename.concat (Filename.dirname (arg "--runtime")) "m1_runtime.h")) in
-      let index_bytes=read "piece_1_index" (Filename.concat (Filename.dirname dir) "INDEX.json") in
+      let index_bytes=read "piece_1_index" (Filename.concat (Filename.concat dir Filename.parent_dir_name) "INDEX.json") in
       let artifacts=Obj (List.map (fun name ->
         name,Obj (("path",Str name)::fields (List.assoc name !bindings)))
         ["Ma.json";"Mean.json";"Mm.json";"bound.json";"constants.json";"labels.json";

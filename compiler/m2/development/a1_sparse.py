@@ -125,13 +125,14 @@ class Clock:
 
 
 class Bench:
-    def __init__(self, root):
+    def __init__(self, root, index=0):
         self.root = root
         root.mkdir(parents=True)
         self.script = root / "child.py"
         self.script.write_text(CHILD, encoding="utf-8")
-        self.row = json.loads((TABLE / "CONTROLS.json").read_bytes())["rows"][0]
-        need((self.row["variant"], self.row["observer"]) == ("AG01/AG01", "ordinary"), "fixture row")
+        self.row = json.loads((TABLE / "CONTROLS.json").read_bytes())["rows"][index]
+        variant = {0: "AG01/AG01", 2: "AG02/AG02", 12: "AG07/AG07"}[index]
+        need((self.row["variant"], self.row["observer"]) == (variant, "ordinary"), "fixture row")
         self.source_path = TABLE / self.row["source"]["path"]
         self.reference_path = TABLE / self.row["stream"]["path"]
         self.source = self.source_path.read_bytes()
@@ -146,7 +147,7 @@ class Bench:
         a = self.row["account"]
         counts = {k: v for k, v in {**a, **a["raw_S2"]}.items() if k in NEW.COUNTERS}
         self.decoded = dict(counts, edition="M2-live-2", evidence="ok", phase="decoded", observer="ordinary",
-                            subject=sha(subject), status="done", records_published=self.reference.count(b"\n"),
+                            subject=sha(subject), status="report" if index == 12 else "done", records_published=self.reference.count(b"\n"),
                             stdout_bytes=len(self.reference), stdout_transport="ok")
         self.zero = dict(dict.fromkeys(NEW.COUNTERS, 0), edition="M2-live-2", evidence="ok", phase="before-decode",
                          observer=None, subject=None, status="incomplete", records_published=0, stdout_transport="ok")
@@ -534,16 +535,21 @@ def paired(b, receipt):
 
 
 def return_endings(b):
-    """Choose the stand-in child's live value before launch. Only stale corrupts a capture."""
-    need(b.row["terminal_class"] == "return" and b.reference.count(b"\n") == 6, "AG01 ending")
+    """Choose the live value before launch. Only stale corrupts a capture."""
+    terminal, right, conclusion, comparison, count = {
+        "AG01": ("return", "done", "agreement", "exact agreement", 6),
+        "AG02": ("allowance cut", "done", "incomplete", "fuel claim only, incomplete", 6),
+        "AG07": ("pre-entry refusal", "report", "agreement", "exact agreement", 1),
+    }[b.row["start"]]
+    need(b.row["terminal_class"] == terminal and b.reference.count(b"\n") == count, "fixture ending")
     cases = [
-        ("done", "done", "ok", "PASS", None),
+        (right, right, "ok", "PASS", None),
         ("invalid", "invalid", "ok", "PASS", "live terminal status"),
-        ("report", "report", "ok", "PASS", "live terminal status"),
+        ("other-zero", "report" if right == "done" else "done", "ok", "PASS", "live terminal status"),
         ("unknown", "other", "ok", "PASS", "live terminal status"),
         ("number", 0, "ok", "PASS", "live terminal status"),
         ("absent", KeyError, "ok", "FAIL", "live edition keys"),
-        ("evidence", "done", "no", "FAIL", None),
+        ("evidence", right, "no", "FAIL", None),
     ]
     rows = []
     for name, status, evidence, cleanup, reason in cases:
@@ -562,16 +568,17 @@ def return_endings(b):
         got = b.judge(NEW.compare, receipt)
         key = (b.row["variant"], b.row["observer"], "production")
         aggregate = NEW.selection_check([key], [got])
-        passed = name == "done"
-        need(got["matched"] == 6 and got["minimum"] == b.row["account"]["minima"] and
+        passed = name == right
+        need(got["matched"] == count and got["minimum"] == b.row["account"]["minima"] and
              got["cleanup"] == cleanup and got.get("reason") == reason and
              got["row_pass"] is passed and aggregate["selection_pass"] is passed and
              got["expected_ending"] is (reason is None) and
-             (reason is None or got["comparison"] == got["conclusion"] == "established mismatch"),
+             got["comparison"] == (comparison if reason is None else "established mismatch") and
+             got["conclusion"] == (conclusion if reason is None else "established mismatch"),
              "return ending " + name)
         rows.append(dict(case=name, row=got, aggregate=aggregate))
         if passed:
-            stale = rebind(receipt, live__hex=line.replace(b'"done"', b'"xxxx"').hex())
+            stale = rebind(receipt, live__hex=line.replace(json.dumps(right).encode(), json.dumps('x' * len(right)).encode()).hex())
             refused = b.judge(NEW.compare, stale)
             need(refused.get("raised") == "ValueError: capture bytes", "stale live digest")
             rows.append(dict(case="stale", refusal=refused))
@@ -601,6 +608,9 @@ TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|\'(?:[^\'\\]|\\.)*\'|/\*.*?\*/|//[^\n]*|\
 
 def diagnostics(text):
     """{exit: {stderr line}} for every way child.c can end before m1_program_run. Raise on an unknown shape."""
+    # C splices physical lines before recognizing comments. This scanner
+    # only supports sources whose physical lines are already logical lines.
+    need(not re.search(r"\\[ \t\v\f]*[\r\n]", text), "physical line continuation")
     tokens = [t for t in TOKEN.findall(text) if not t.isspace() and not t.startswith(("/*", "//"))]
     def body(name):
         starts = [i for i, t in enumerate(tokens) if t == name and tokens[i + 1] == "("]
@@ -629,11 +639,20 @@ def diagnostics(text):
                 found.append(tuple(got))
         return found
 
+    need(tokens.count("finish") == 6, "finish definition and calls")
     end = body("finish")
-    codes = {s: int(n) for s, n in re.findall(r"if \( status == (M1_\w+) \) return (\d+) ;", " ".join(end))}
-    need(end[-3] == "return" and end[-2].isdigit(), "finish")
-    other = int(end[-2])
-    need([t for t in end if t.startswith('"')] == ['"m1 child: %s\\n"', '"unexpected program status"'], "finish text")
+    # Match every token in order, including success, diagnostic and fallback.
+    expected = r"""
+        live_send(status, decoded);
+        if (status == M1_DONE || status == M1_REPORT) return 0;
+        fprintf(stderr, "m1 child: %s\n", why ? why : "unexpected program status");
+        if (status == M1_INCOMPLETE) return 3;
+        if (status == M1_INJECTED) return 4;
+        return 2;
+    """
+    need(end == [t for t in TOKEN.findall(expected) if not t.isspace()], "finish decision")
+    codes = {"M1_INCOMPLETE": 3, "M1_INJECTED": 4}
+    other = 2
 
     frame, start = body("read_frame"), body("main")
     pairs = [(s, t) for t, s in find(frame, "* why = TEXT ; return STATUS ;")]
@@ -693,6 +712,15 @@ def literals():
         "changed status": (edit('*why = "child stdin read failed";\n        return M1_INCOMPLETE;',
                                 '*why = "child stdin read failed";\n        return M1_INVALID;'), table),
         "changed exit": (edit("if (status == M1_INCOMPLETE) return 3;", "if (status == M1_INCOMPLETE) return 5;"), table),
+        "splice": (edit("    if (status == M1_INCOMPLETE) return 3;",
+                        "//\\\n    if (status == M1_INCOMPLETE) return 3;"), table),
+        "shadow": (edit("if (status == M1_INCOMPLETE) return 3;",
+                        "if (status == M1_INCOMPLETE) { return 5; } if (status == M1_INCOMPLETE) return 3;"), table),
+        "duplicate": (edit("if (status == M1_INJECTED) return 4;",
+                           "if (status == M1_INJECTED) return 4; if (status == M1_INJECTED) return 4;"), table),
+        "extra return": (edit("live_send(status, decoded);", "live_send(status, decoded); return 2;"), table),
+        "success": (edit("M1_REPORT) return 0;", "M1_REPORT) return 1;"), table),
+        "fallback": (edit("return 4;\n    return 2;", "return 4;\n    return 5;"), table),
         "table lacks one": (raw, fewer),
         "table has a later diagnostic": (raw, extra),
         "table has the other exit": (raw, moved),
@@ -748,6 +776,8 @@ def main(argv):
         if not ok:
             report["failed"].append("paired/" + name)
     report["return_endings"] = return_endings(b)
+    report["cut_endings"] = return_endings(Bench(root / "AG02", 2))
+    report["report_endings"] = return_endings(Bench(root / "AG07", 12))
     report["literals"] = literals()
     if not report["literals"]["agree"]:
         report["failed"].append("literals")

@@ -72,9 +72,35 @@ def build(target):
     target.mkdir(parents=True, exist_ok=False)
     code = 2
     report = {"jobs": 1, "reason": "One compiler driver builds a dependent module sequence.",
-              "start_utc": core.utc(), "bootstrap": core.sha(COMPILER / "build.py"),
-              "ocamlopt": core.sha(core.OCAMLOPT), "sources": {}, "journal": journal}
+              "start_utc": None, "bootstrap": None, "ocamlopt": None,
+              "sources": {}, "journal": journal}
+
+    def publish():
+        report.update(exit_code=code, end_utc=core.utc())
+        # Close the complete record before exposing it under the exclusive name.
+        pending = target / "build.json.pending"
+        out = pending.open("x", encoding="utf-8", newline="\n")
+        try:
+            with out:
+                json.dump(report, out, indent=2)
+                out.write("\n")
+            # Windows rename is exclusive. Never replace an earlier receipt.
+            if os.name == "nt":
+                pending.rename(target / "build.json")
+                pending = None
+            else:
+                os.link(pending, target / "build.json")
+        finally:
+            if pending is not None:
+                try:
+                    pending.unlink()
+                except OSError:
+                    pass
+
     try:
+        report["start_utc"] = core.utc()
+        report["bootstrap"] = core.sha(COMPILER / "build.py")
+        report["ocamlopt"] = core.sha(core.OCAMLOPT)
         with core.slots(("build",), journal):
             env = core.private_environment(target)
             for path in SOURCES:
@@ -89,16 +115,21 @@ def build(target):
             argv = [core.OCAMLOPT, "-w", flags, "-warn-error", flags,
                     "m1_runtime_binding.ml", *[path.name for path in SOURCES], "-o", "m1-check.exe"]
             run = core.launch(argv, target, env, journal)
-            code = run["exit_code"]
-            if code:
+            if run["exit_code"]:
                 print(run["stderr"], file=sys.stderr)
             else:
                 report["executable"] = core.sha(target / "m1-check.exe")
-    finally:
-        report.update(exit_code=code, end_utc=core.utc())
-        with (target / "build.json").open("x", encoding="utf-8", newline="\n") as out:
-            json.dump(report, out, indent=2)
-            out.write("\n")
+    except BaseException as error:
+        try:
+            report["error"] = type(error).__name__ + ": " + str(error)
+            if error.__context__ is not None:
+                report["context"] = type(error.__context__).__name__ + ": " + str(error.__context__)
+            publish()
+        except BaseException as receipt_error:
+            error.add_note(f"Could not publish build.json: {receipt_error!r}")
+        raise
+    code = run["exit_code"]
+    publish()
     return code
 
 
