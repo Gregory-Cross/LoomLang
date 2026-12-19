@@ -1,0 +1,5 @@
+# Card 0051 — optional follow-up ideas (not findings or edits)
+
+1. **PROPOSED · Separate current status and historical narrative.** Maintain one short “What runs now?” table with columns for supported input, fixed suites, independent evidence and deliberate non-claims. README, the explainer, and “Where to pick up” should link to it rather than paraphrase a staircase of dated receipts. Keep dated receipts immutable.
+2. **PROPOSED · Fail documentation review on registry drift.** A standard-library check can parse the literal keys and run counts in run.py's SUITES with Python ast, compare them with the suite table, and test tracked relative links. Do not execute the evaluator, treat illustrative commands as public entry points, or infer independently witnessed runs from scheduled counts.
+3. **PROPOSED · Show one dependency change in the facets glossary.** Keep a sort, its model's carrier, and its meaning manifest fixed while swapping one representation; show one additional tracking claim in the artefact manifest. This demonstrates the distinction between separate questions and independent components.
