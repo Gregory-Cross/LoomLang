@@ -788,7 +788,7 @@ A manifest holds what the evidence leaned on. A use of the claim may need less, 
 
 | Row | Form of the statement | What a use must assume |
 | --- | --- | --- |
-| 1 | $f(v) = w$, settled by Eval. That a checker returned yes on $P$ is such a statement | The build, and nothing else |
+| 1 | $\mathrm{gives}(f,v,w)$, settled by Eval for this input and build, with the starting state named for sequence use (§13.7). That a checker returned yes on $P$ is such a statement | The build, and nothing else |
 | 2 | A finite check that holds for every input, proved in some theory | Consistency suffices if each failing check has a refutation provable in that theory (§4.12) |
 | 3 | For every input some output exists, used as a fact | That the theory proves no false statement of that form |
 | 4 | Any other statement. $P$ itself, where a checker returned yes on $P$, is here: a use assumes the checker's soundness claim and what that claim rests on | The laws the manifest names |
@@ -1082,7 +1082,7 @@ Slice 1 does not yet run slice 2's reader of evidence at a site. Its direct read
 - A finite literal is checked against the declared values: a match gives yes; completed rejection of every value gives no; an unfinished comparison gives unknown.
 - Admitted yes and admitted no for the same statement at the same site give conflict and license nothing.
 
-A build relies on runs it made or replayed; naming a build alone authenticates nothing. Eval establishes $f(v) = w$ for the build and input, with the named starting state for sequence use (§13.7). A checking answer establishes its checked statement only with the scoped soundness or account that §13.8 and §7.5 require, retaining its dependencies. These requirements also apply to claims that are not memberships. An unresolved tracking claim remains settled never and named in the manifest. Statements are terms under §1.8; their proposed vocabulary is §7.15. `[proposed]`
+A build relies on runs it made or replayed; naming a build alone authenticates nothing. Eval establishes $\mathrm{gives}(f,v,w)$ for the build and input, with the named starting state for sequence use (§13.7). A checking answer establishes its checked statement only with the scoped soundness or account that §13.8 and §7.5 require, retaining its dependencies. These requirements also apply to claims that are not memberships. An unresolved tracking claim remains settled never and named in the manifest. Statements are terms under §1.8; their proposed vocabulary is §7.15. `[proposed]`
 
 Open: general runtime membership-test availability, indices, use-once handling and whether the fixed bound permits guard failure remain separate questions. `[open]`
 
@@ -1637,20 +1637,20 @@ To be named in a manifest it comes with five things: (1) its definition as a pro
 **§13.7 Three rules.**
 Write $\mathrm{eval}_\beta$ for a run by build $\beta$ of the evaluator, $\mathit{close}$ for the closure checker, and $\varphi \triangleright M$ for a claim $\varphi$ with manifest $M$.
 
-$$\frac{\mathrm{eval}_\beta(k,f,v)=w}{f(v)=w\ \triangleright\ \{\beta\}}\ \textsf{(L-Eval)}\qquad\frac{\mathrm{eval}_\beta(k,\mathit{close},D)=\mathsf{yes}\quad C(D)}{\Phi_D\ \triangleright\ M_D}\ \textsf{(L-Close)}\qquad\frac{\mathrm{eval}_\beta(k,\mathit{chk}_T,d)=\mathsf{yes}}{\mathit{chk}_T\text{ accepted }d\ \triangleright\ \{\beta\}\cup\mathrm{laws}(d)}\ \textsf{(L-Reflect)}$$
+$$\frac{\mathrm{eval}_\beta(k,f,v)=w}{\mathrm{gives}(f,v,w)\ \triangleright\ \{\beta\}}\ \textsf{(L-Eval)}\qquad\frac{\mathrm{eval}_\beta(k,\mathit{close},D)=\mathsf{yes}\quad C(D)}{\Phi_D\ \triangleright\ M_D}\ \textsf{(L-Close)}\qquad\frac{\mathrm{eval}_\beta(k,\mathit{chk}_T,d)=\mathsf{yes}}{\mathit{chk}_T\text{ accepted }d\ \triangleright\ \{\beta\}\cup\mathrm{laws}(d)}\ \textsf{(L-Reflect)}$$
 
 Eval covers its input and, for sequence use, its starting state (§17.3). Close concludes a property for words over the generators of a checked finite description closed under them. Eval and Close precede Reflect in slice 4. `[decided]` In the proposed Close account, $C(D)$ requires the trusted checker, scoped soundness and checks of the named start, generators, steps, relation and questions. $\Phi_D$ covers every finite word in those generators for one hidden argument or finite term for several, with all argument tuples checked. $M_D$ names the build and, for an infinite meaning, carries the checked bridge, scope and dependencies (§§13.10–13.11). `[proposed]` Reflect establishes acceptance of $d$. Its statement needs the checker’s soundness for that form, theory and scope, with its dependencies (§13.8). `[decided]`
 
-For direct or transitive sequence access, the record and Eval claim name the starting state $\sigma_0$. The equality covers only that starting state and the build that ran. `[decided]` Write $f(v\mid\sigma_0)=w\ \triangleright\ \{\beta\}$ for (L-Eval), the form in §13.8 and `gives(f,v,w)` in §7.15. `[proposed]` State-identifying bytes remain open. `[open]`
+For direct or transitive sequence access, the record and Eval claim name the starting state $\sigma_0$. The run claim covers only that starting state and the build that ran. `[decided]` Write $\mathrm{gives}(f,v,w)_{\sigma_0}\ \triangleright\ \{\beta\}$ for (L-Eval), the form in §13.8 and `gives(f,v,w)` in §7.15. `[proposed]` State-identifying bytes remain open. `[open]`
 
-Slice 1 uses Eval alone. Any evaluator program can supply $f(v)=w$ for the input, including the four trusted texts, `same`, admission comparisons, literal checks and other checks in this slice. Further conclusions need scoped soundness and its manifest (§13.8). Slice 1 has neither a trusted closure checker (§§13.2, 13.11) nor a claim for Close: its single tracking claim is settled never (§1.44). Close first applies when its checker enters, a slice to be chosen when the trusted texts are written. `[proposed]`
+Slice 1 uses Eval alone. Any evaluator program can supply $\mathrm{gives}(f,v,w)$ for the input, including the four trusted texts, `same`, admission comparisons, literal checks and other checks in this slice. Further conclusions need scoped soundness and its manifest (§13.8). Slice 1 has neither a trusted closure checker (§§13.2, 13.11) nor a claim for Close: its single tracking claim is settled never (§1.44). Close first applies when its checker enters, a slice to be chosen when the trusted texts are written. `[proposed]`
 
 **§13.8 What a run shows.**
-Eval settles only $f(v) = w$ for the input and build that ran, with the named starting state for sequence use (§13.7). A run of a checking program on a statement $\varphi$ settles that the program returned $\mathsf{yes}$ on $\varphi$. $\varphi$ follows only with a second claim, the program's soundness:
+Eval settles only $\mathrm{gives}(f,v,w)$ for the input and build that ran, with the named starting state for sequence use (§13.7). A run of a checking program on a statement $\varphi$ settles that the program returned $\mathsf{yes}$ on $\varphi$. $\varphi$ follows only with a second claim, the program's soundness:
 
-$$\frac{\mathit{chk}(\varphi) = \mathsf{yes} \qquad \text{sound}(\mathit{chk}):\ \forall \psi \text{ of this form, in this theory and scope}.\ \ \mathit{chk}(\psi) = \mathsf{yes} \Rightarrow \psi}{\varphi}\ \textsf{(L-Sound)}$$
+$$\frac{\mathrm{gives}(\mathit{chk},\varphi,\mathsf{yes}) \qquad \text{sound}(\mathit{chk}):\ \forall \psi \text{ of this form, in this theory and scope}.\ \ \mathrm{gives}(\mathit{chk},\psi,\mathsf{yes}) \Rightarrow \psi}{\varphi}\ \textsf{(L-Sound)}$$
 
-In words, the second premise says that what the program accepts is true, for statements of this form, in this theory and scope.
+Here each $\mathrm{gives}$ is a run claim in the scope of §13.7. In words, the second premise says that what the program accepts is true, for statements of this form, in this theory and scope.
 Each trusted text has one such claim, which is what §13.2 trusts that text for, and its name gives it no other. For any other checker the claim is proved, or it stays $\mathsf{unknown}$ and stands in the manifest as an assumption by name. `[decided]`
 Case: a checker that accepts everything, run on $0 = 1$, gives a true run record and a false statement. `[decided]`
 

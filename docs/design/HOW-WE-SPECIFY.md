@@ -9,7 +9,7 @@
   3. **E's proposals:** I accept 1, 3, 4, 5, 6 and 7 with changes, and accept the aim of 2 while rejecting its mechanism (hashes of marked spans of code).
   4. **Specification can't start on the design as it stands,** because the 48 corrections are all proposals and there is no single design text to cite. Section 5 lists that and eight more items, two of which are gaps I found that the design does not list.
 - Nothing from the outside answer that failed Codex O (Citations)'s check is used. Where I use the answer at all, it is for mechanisms that can be read and tried without its sources.
-- Labels: SOURCE gives a file and line. D is `DESIGN.md`, C is `CORRECTIONS.md` (C22 is its item 22), N is `ADR_NOTES.md`, E is Claude E's report, O is Codex O (Citations)'s report, G is the outside answer. INFERENCE is my reading. PROPOSED is my suggestion. What each lane does is INFERENCE from the name the card gives it; I have not read the lanes' briefs.
+- Labels: SOURCE gives a file and line. D denotes the historical edition of `DESIGN.md` identified by its SHA-256 in the source inventory at line 345 (L1-L857), C is `CORRECTIONS.md` (C22 is its item 22), N is `ADR_NOTES.md`, E is Claude E's report, O is Codex O (Citations)'s report, G is the outside answer. INFERENCE is my reading. PROPOSED is my suggestion. What each lane does is INFERENCE from the name the card gives it; I have not read the lanes' briefs.
 
 One author's view. Not reviewed or accepted; no owner decision. Exception: the owner approved the passages marked "(owner, 2026-12-18)", in `_relay\inputs\owner-record-2026-12-18-duet11-decisions-4-and-5.json`, SHA-256 `2a6945212fa556c36bdc0f833ae480d680e42aa9ec95ee13ae0bd0141d9fa587`.
 
