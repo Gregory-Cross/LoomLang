@@ -88,12 +88,16 @@ let scan (* probe only *)~observe(* end probe only *) text =
       skip ();
       if peek () = '}' then (incr pos; Json.Dict [])
       else
+        (* The profile may be the last field. Preserve the first duplicate
+           offset and the written order without rescanning earlier keys. *)
+        let seen = Hashtbl.create 16 in
         let rec members acc =
           skip ();
           (* A member name can extend the path only after the whole name is read. *)
           let name = string path in
           let member_path = Member name :: path in
-          if List.mem_assoc name acc then fail_at member_path (!pos - 1) ("repeated member " ^ name);
+          if Hashtbl.mem seen name then fail_at member_path (!pos - 1) ("repeated member " ^ name);
+          Hashtbl.add seen name ();
           skip ();
           expect member_path ':';
           let v = value member_path (depth + 1) in

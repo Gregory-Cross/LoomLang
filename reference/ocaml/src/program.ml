@@ -208,6 +208,8 @@ type ('b, 'c) node =
   | Case of string * Nat.t * tag_resolution * string  (* choice, alternative, payload site *)
   | Case_of of string * string * resolution * Branch_map.t * string option
       (* subject site, choice, the retained branch map, else *)
+  | Get of string * string
+  | Length of string
   | Sum of string * string
   | Subtract of string * string      (* left and right operand sites, in order *)
   | For of string * string * string  (* bound site, seed site, body site *)
@@ -258,6 +260,16 @@ let reading_name = function Metered -> "metered" | Reading_a -> "A" | Reading_b 
 (* The statement whose answer the returned natural codes. *)
 type statement = { claim_text : string; accept_code : Nat.t; reject_code : Nat.t }
 
+(* Only the tuple edition carries these two document indexes. Completion
+   order is reversed, so every parent precedes its children during marking. *)
+type tuple_input = {
+  entries : (string, entry) Hashtbl.t;
+  targets : (string, string) Hashtbl.t;
+  parents_first : string list;
+}
+
+let tuple_profile = function "a2-tuple-pair" -> true | _ -> false
+
 type ('b, 'c) start = {
   intervention : intervention option;
   reading : reading option;          (* present exactly in a B13 start *)
@@ -272,6 +284,7 @@ type ('b, 'c) start = {
   scope : string;
   admission_mode : bool;             (* choice admission over the roots, and the structural lines *)
   rule_mode : bool;                  (* definitions by rules, and located pre-entry reports *)
+  tuple_input : tuple_input option;
   pool : (string * entry) list;
   admissions : (string * string) list;
   offered : string list;
@@ -351,9 +364,11 @@ let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_i
 (* The operations each paired trial descriptor has a row for. A case analysis
    has no price; it belongs to the descriptor that prices case formation. *)
 let rows = function
+  | "a2-tuple-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"]
   | "b2-pair" -> ["entry"; "local"; "literal"]
   | "b3-pair" -> ["entry"; "local"; "literal"; "call"; "let"]
   | "b8-pair" -> ["entry"; "local"; "literal"; "let"; "tuple"; "case"; "analysis"; "divmod"; "compare"]
+  | "b11-pair" -> ["entry"; "local"; "literal"; "tuple"; "case"; "add"; "get"; "length"]
   | "b4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "analysis"]
   | "b13-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "sub"]
   | "a1-add-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "sub"; "add"]
@@ -537,7 +552,7 @@ let rec pattern resolve j =
       Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns)))
   | _ -> fail (path j.path "0") "unknown pattern form"
 
-let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
+let node ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
   let xs = items j in
   let tag = tag j xs in
   match tag with
@@ -583,6 +598,11 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
        let _loom_order_29485_2 = (Branch_map.prepare (* probe only *)~definition ~occurrence (* end probe only *)(List.map branch (items branches))) in
        Case_of ((_loom_order_29485_0), name, (_loom_order_29485_1),
                (_loom_order_29485_2), otherwise))
+  | ("add" | "sub") as op when tuple_mode ->
+      let _, (x, (y, ())) = unpack j three xs in
+      let left = text x in
+      let right = text y in
+      if op = "add" then Sum (left, right) else Subtract (left, right)
   | spelling when is_b8 && ((* guard Text b8-primitive-form *)spelling (* compare *)=(* with *) "prim"(* end guard *)) ->
       let _, (operation, (arguments, ())) = unpack j three xs in
       let op = match text operation with
@@ -609,6 +629,13 @@ let node ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_c
       let seed = text seed in
       let body = text body in
       For (bound, seed, body)
+  | "length" when b11 () ->
+      let _, (child, ()) = unpack j two xs in Length (text child)
+  | ("get" | "add") when b11 () ->
+      let _, (first, (second, ())) = unpack j three xs in
+      let left = text first in
+      let right = text second in
+      (match tag with "get" -> Get (left, right) | _ -> Sum (left, right))
   | _ -> fail (path j.path "0") "unknown site form"
 
 
@@ -638,6 +665,30 @@ let decode document =
   let descriptors = member "descriptors" context in
   only ["canonical"; "hash"; "profile"] descriptors;
   let word j name = (text (member name j)) in
+  (* A silent discriminator. Do not purchase a second observation of
+     descriptors on an earlier route or change errors on malformed keys. *)
+  let tuple_mode = match descriptors.raw with
+    | Json.Dict fields ->
+        (match List.assoc_opt "profile" fields with
+         | Some (Json.Str profile) -> tuple_profile profile
+         | _ -> false)
+    | _ -> false in
+  if tuple_mode then
+    List.iter (fun (k, _) ->
+      match k with
+      | "reading" | "statement" | "builtin_pool" | "fixture_key"
+      | "admission_mode" | "rule_mode" | "guard_mode" | "result_maps" ->
+          fail (path "" k) "field outside a2-tuple-pair"
+      | _ -> ()) (dictionary doc);
+  (* Preserve the old rejection path for unknown site forms. Only B11
+     buys the observed profile read at a B11 spelling. *)
+  let b11 () =
+    match descriptors.raw with
+    | Json.Dict fields ->
+        (match List.assoc_opt "profile" fields with
+         | Some (Json.Str "b11-pair") -> word descriptors "profile" = "b11-pair"
+         | _ -> false)
+    | _ -> false in
   let mode name value =
     match (optional_field name doc) with
     | None -> false
@@ -821,7 +872,7 @@ let decode document =
     in
     (let _loom_order_42845_0 = (List.map text (items (member "parameters" j))) in
      let _loom_order_42845_1 = (List.map (fun (occurrence, form) ->
-          occurrence, node ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
+          occurrence, node ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
      { name; memberships; conditions; result_check;
       parameters = (_loom_order_42845_0);
       shape;
@@ -848,6 +899,23 @@ let decode document =
       fail (path payload_input.path (string_of_int (length-1))) "noncanonical high zero";
     Nat_entry (Core.of_b8_bits bits)
   in
+  (* Each slot shares the parent pointer. Materialize its suffix only
+     on failure or for the actual probe line, never in an array of paths. *)
+  let tuple_slots slots =
+    let indexed_path at n = at ^ "/" ^ string_of_int n in
+    if not tuple_mode then List.map text (items slots) else
+    match slots.raw with
+    | Json.Arr xs ->
+        (* probe only *)use_value "items" slots.path slots.raw;
+        List.iteri (fun n _ -> report "element" (indexed_path slots.path n) (i n)) xs;
+        (* end probe only *)List.mapi (fun n raw ->
+          match raw with
+          | Json.Str r ->
+              (* probe only *)let at = indexed_path slots.path n in
+              use_value "text" at raw; report "string" at (str r);(* end probe only *)
+              r
+          | _ -> text {path = indexed_path slots.path n; raw}) xs
+    | _ -> List.map text (items slots) in
   let pool_entry j = match (* probe only *)((fun _seen -> use_value "pool-entry" j.path _seen; _seen) ((* end probe only *)j.raw(* probe only *)))(* end probe only *) with
     | Json.Num _ -> Nat_entry (Core.value (Nat.to_decimal (natural j)))
     | Json.Arr _ ->
@@ -855,7 +923,7 @@ let decode document =
         let spelling = tag j xs in
         (match spelling with
          | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "tuple"(* end guard *)) ->
-             let (_,(slots,())) = unpack j two xs in Tuple_entry (List.map text (items slots))
+             let (_,(slots,())) = unpack j two xs in Tuple_entry (tuple_slots slots)
          | spelling when ((* guard Text form-tag *)spelling (* compare *)=(* with *) "case"(* end guard *)) ->
              let (_,(choice,(count,(alternative,(payload,()))))) = unpack j five xs in
              let name = text choice in
@@ -962,6 +1030,7 @@ let decode document =
      truth_choice = List.find (fun c -> c.c_name = "truth") built_in;
     admission_mode = mode "admission_mode" "program-choice-roots";
     rule_mode = mode "rule_mode" "guard-free-first-match";
+    tuple_input = None;
     pool = List.map (fun (r, v) -> r,(* probe only *) (pre_read "decode-pool" ["reference", str r];(* end probe only *) (pool_entry v)(* probe only *))(* end probe only *)) (fields (member "pool" doc));
     admissions = List.map (fun (handle, r) ->(* probe only *) pre_read "decode-admission" ["handle", str handle; "reference", r.raw];(* end probe only *) handle, text r) (fields (member "admissions" doc));
     offered = List.map text ((items (member "offered" doc)));
@@ -1006,10 +1075,15 @@ let definition_at s callee = List.nth s.definitions callee.position
    the resolved place. A start of an earlier trial repeats its search, because
    the search's reads and comparisons are lines of the earlier suites' bound
    probe streams. *)
+let resolved_places s = Option.is_some s.reading || tuple_profile s.profile
+
 let definition_of s callee name =
-  match s.reading with
-  | Some _ -> definition_at s callee
-  | None -> find_definition s name
+  if resolved_places s then definition_at s callee else find_definition s name
+
+let mapped s handle =
+  match s.tuple_input with
+  | Some t -> Hashtbl.find_opt t.targets handle
+  | None -> List.assoc_opt handle s.admissions
 
 let first_callee s = match s.first_callee with
   | Some callee -> callee
@@ -1053,6 +1127,7 @@ let kind_of = function
   | Primitive (op, _) -> primitive_name op
   | Local _ -> "local" | Literal _ -> "literal" | Call _ -> "call"
   | Let _ -> "let" | Tuple _ -> "tuple" | Case _ -> "case" | Case_of _ -> "analysis"
+  | Get _ -> "get" | Length _ -> "length"
   | Sum _ -> "add" | Subtract _ -> "sub" | For _ -> "for"
 
 (* The written content of a catalogue entry, for the document check below. *)
@@ -1060,6 +1135,84 @@ type written =
   | Written_natural of string
   | Written_tuple of int list
   | Written_case of string * string * string * int
+
+(* The stack holds one cursor per unfinished vertex. A parent consumes
+   its next slot once. A child supplies its class when it finishes. *)
+type catalogue_cursor = {
+  pool_label : string;
+  descriptor : entry;
+  mutable remaining : string list;
+  mutable next : int;
+  mutable children_rev : int list;
+}
+
+let check_tuple_input s =
+  let entries = Hashtbl.create (List.length s.pool) in
+  List.iter (fun (r,e) ->
+    if Hashtbl.mem entries r then fail "/pool" "a pool reference is written twice";
+    Hashtbl.add entries r e) s.pool;
+  let active = Hashtbl.create 16 in
+  let done_ = Hashtbl.create 16 in
+  let contents = Hashtbl.create 16 in
+  let order = ref [] in
+  let stack = ref [] in
+  let push label descriptor =
+    let remaining = match descriptor with
+      | Nat_entry _ -> [] | Tuple_entry xs -> xs
+      | Case_entry (_,_,_,child,_) -> [child] in
+    Hashtbl.add active label ();
+    stack := {pool_label=label;descriptor;remaining;next=0;children_rev=[]} :: !stack in
+  let supply frame c = frame.children_rev <- c :: frame.children_rev in
+  let rec walk () = match !stack with
+    | [] -> ()
+    | frame :: tail ->
+        let r = frame.pool_label in
+        (match frame.remaining with
+         | child :: rest ->
+             let index = frame.next in
+             let edge () =
+               let parent = Input.path "/pool" r in
+               match frame.descriptor with
+               | Case_entry _ -> parent ^ "/4"
+               | _ -> indexed_path (parent ^ "/1") index in
+             frame.remaining <- rest;
+             frame.next <- index + 1;
+             (match Hashtbl.find_opt done_ child with
+              | Some c -> supply frame c
+              | None ->
+                  if Hashtbl.mem active child then
+                    fail (edge ()) "pool reference %s holds itself" child;
+                  (match Hashtbl.find_opt entries child with
+                   | None -> fail (edge ()) "unknown pool reference %s" child
+                   | Some e -> push child e))
+         | [] ->
+             let descriptor = match frame.descriptor with
+               | Nat_entry v -> Written_natural (Core.id v)
+               | Tuple_entry _ -> Written_tuple (List.rev frame.children_rev)
+               | Case_entry (choice,count,alt,_,_) ->
+                   Written_case (choice,Nat.to_decimal count,Nat.to_decimal alt,
+                                 List.hd frame.children_rev) in
+             if Hashtbl.mem contents descriptor then
+               fail (Input.path "/pool" r)
+                 (match descriptor with
+                  | Written_natural _ -> "two pool references hold one natural: the pool is interned by content"
+                  | _ -> "two pool references hold one value: the pool is interned by content");
+             let c = Hashtbl.length contents in
+             (* probe only *)pre_read "catalogue-classified" ["reference", str r; "class", i c];(* end probe only *)
+             Hashtbl.add contents descriptor c;
+             Hashtbl.remove active r;
+             Hashtbl.add done_ r c;
+             order := r :: !order;
+             stack := tail;
+             (match tail with parent :: _ -> supply parent c | [] -> ()));
+        walk () in
+  List.iter (fun (r,e) -> if not (Hashtbl.mem done_ r) then (push r e; walk ())) s.pool;
+  let targets = Hashtbl.create (List.length s.admissions) in
+  List.iter (fun (handle,r) ->
+    if not (Hashtbl.mem entries r) then
+      fail (Input.path "/admissions" handle) "admission to an unknown pool reference %s" r;
+    Hashtbl.add targets handle r) s.admissions;
+  {entries;targets;parents_first= !order}
 
 let walk_bound = 100_000
 
@@ -1187,10 +1340,32 @@ let structure ~has_add s =
             | Some (Sum _) -> (match s.profile with "a1-add-pair" -> true | _ -> false)
             | _ -> false in
         if not priced then fail (at ^ "/1") "no priced event at %s.%s" definition occurrence));
-  (* Choice admission, case analysis and rules are trial rules of the b4-pair
-     descriptor only; no other descriptor has a page for them. *)
-  if (((* guard Bool admission-mode *)s.admission_mode (* compare *)=(* with *) true(* end guard *)) && ((* guard Text admission-profile *)s.profile (* compare *)<>(* with *) "b4-pair"(* end guard *))) && Option.is_none s.builtin_pool then
+  (* The B11 page supplies natural roots and only one case spelling.
+     Keeping the syntax closed here ensures every obtained operand has
+     a contribution, without guessing a price for other cases. *)
+  (match s.profile with
+   | "b11-pair" ->
+     if not s.admission_mode || s.rule_mode || Option.is_some s.builtin_pool ||
+        Option.is_some s.reading || s.declarations <> [] then
+       fail "/context/descriptors/profile" "expected the B11 program-choice-roots fragment";
+     List.iter (function
+       | _, Nat_entry _ -> ()
+       | r, _ -> fail (Input.path "/pool" r) "expected a B11 natural") s.pool;
+     List.iter (fun d ->
+       List.iter (function
+         | _, Case ("option", n, _, payload) when Nat.equal n Nat.zero &&
+               (match List.assoc_opt payload d.sites with Some (Tuple []) -> true | _ -> false) -> ()
+         | occurrence, Case _ ->
+             fail (site_path d.name occurrence) "B11 writes only option.0 of an empty tuple"
+         | _ -> ()) d.sites) s.definitions
+   | _ -> ());
+  (* Other descriptors keep their original admission restrictions. *)
+  if (((* guard Bool admission-mode *)s.admission_mode (* compare *)=(* with *) true(* end guard *)) && ((* guard Text admission-profile *)s.profile (* compare *)<>(* with *) "b4-pair"(* end guard *))) && Option.is_none s.builtin_pool && (match s.profile with "b11-pair" -> false | _ -> true) then
     fail "/context/descriptors/profile" "admission_mode is defined for the b4-pair trial descriptor only";
+  let s =
+    if tuple_profile s.profile then
+      {s with tuple_input = Some (check_tuple_input s)}
+    else begin
   (* The catalogue is a finite acyclic graph, and it is interned by content:
      no two references hold one value. Written descriptors are compared here,
      in the document, before any run. *)
@@ -1242,7 +1417,25 @@ let structure ~has_add s =
                                         let _loom_ord4_72833_1 = (s.pool) in
                                         ((has_key "admission-target" (_loom_ord4_72833_0) (_loom_ord4_72833_1)))) then fail (Input.path "/admissions" handle) "admission to an unknown pool reference %s" r)
     s.admissions;
-  if not (distinct_at "offer-domain" s.offered) then fail (indexed_path "/offered" (first_duplicate s.offered)) "a handle is offered twice";
+    s
+    end in
+  (match s.tuple_input with
+   | None ->
+       if not (distinct_at "offer-domain" s.offered) then
+         fail (indexed_path "/offered" (first_duplicate s.offered)) "a handle is offered twice"
+   | Some _ ->
+       let seen = Hashtbl.create 16 in
+       List.iteri (fun index handle ->
+         if Hashtbl.mem seen handle then
+           fail (indexed_path "/offered" index) "a handle is offered twice";
+         Hashtbl.add seen handle ()) s.offered);
+  if tuple_profile s.profile then begin
+    if s.declaration_list || s.declarations <> [] then
+      fail "/declarations" "a2-tuple-pair requires an empty declaration object";
+    List.iter (function
+      | r, Case_entry _ -> fail (Input.path "/pool" r) "case outside a2-tuple-pair"
+      | _ -> ()) s.pool
+  end else
   if not s.admission_mode then begin
     List.iter (fun (r, e) ->
       let kind = match e with Nat_entry _ -> "natural" | Tuple_entry _ -> "tuple" | Case_entry _ -> "case" in
@@ -1320,7 +1513,7 @@ let structure ~has_add s =
             let _loom_ord4_77222_1 = (d.name) in
             fail (_loom_ord4_77222_0) "the local %s at %s.%s is the written name of two binders in scope, a branch binder and a rule variable: the written form does not tell them apart"
              written (_loom_ord4_77222_1) occurrence))
-      | Literal r -> if not (let _loom_ord4_77480_0 = (r) in
+      | Literal r -> if not (match s.tuple_input with Some t -> Hashtbl.mem t.entries r | None -> let _loom_ord4_77480_0 = (r) in
                              let _loom_ord4_77480_1 = (s.pool) in
                              ((has_key "literal-target" (_loom_ord4_77480_0) (_loom_ord4_77480_1)))) then (let _loom_ord4_77523_0 = ((site_path d.name occurrence ^ "/1")) in
                                                              let _loom_ord4_77523_1 = (d.name) in
@@ -1339,6 +1532,8 @@ let structure ~has_add s =
         walk scope initializer_;
         walk (Let_of (d.name, occurrence) :: scope) body
       | Primitive (_, (left,right)) -> List.iter (walk scope) [left;right]
+      | Length child -> walk scope child
+      | Get (left, right) -> List.iter (walk scope) [left;right]
       | Sum (left, right) | Subtract (left, right) -> List.iter (walk scope) [left;right]
       | For (bound, seed, body) ->
         List.iter (walk scope) [bound;seed];
@@ -1401,6 +1596,8 @@ let structure ~has_add s =
            | Call (target, arguments) -> Call ({ position = Hashtbl.find targets occurrence; label = target }, arguments)
            | Let (initializer_, body) -> Let (initializer_, body)
            | Primitive (op, members) -> Primitive (op, members)
+           | Get (left, right) -> Get (left, right)
+           | Length child -> Length child
            | Sum (left, right) -> Sum (left, right)
            | Subtract (left, right) -> Subtract (left, right)
            | For (bound, seed, body) -> For (bound, seed, body)
@@ -1436,9 +1633,8 @@ let structure ~has_add s =
      fault of the document: only the linked-exact observer reports it, from
      this answer. An earlier trial's selection is searched there, for the
      reason at [definition_of]. *)
-  let selected_callee = match s.reading with
-    | None -> None
-    | Some _ ->
+  let selected_callee =
+    if not (resolved_places s) then None else
       let name, _, _ = s.selection in
       (match resolved name with d -> Some (callee_of d) | exception Malformed _ -> None) in
   { s with definitions; first_callee = Some (callee_of entry); selected_callee } end
@@ -1482,7 +1678,8 @@ let live_sites d =
         | Local _ | Literal _ -> ()
         | Call (_, arguments) -> List.iter mark arguments
         | Let (initializer_, body) -> mark initializer_; mark body
-        | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter mark [left;right]
+        | Length child -> mark child
+        | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter mark [left;right]
         | For (bound, seed, body) -> List.iter mark [bound;seed;body]
         | Tuple members -> List.iter mark members
         | Case (_, _, _, payload) -> mark payload
@@ -1497,8 +1694,8 @@ let live_sites d =
 
 (* ---- limits on what an admitted start may run -------------------------- *)
 
-(* Two limits of this text, not rules of the pages: each refuses a program
-   whose run could ask for a record no page gives. They concern execution
+(* Two limits of this tool concern the evidence it can verify and the
+   positions through which it can propagate failure. They concern execution
    alone, so [main] applies them only to a start with no established
    pre-entry ground: a start with a ground gets its report, or the
    diagnostic of several grounds, whatever its bodies hold.
@@ -1531,9 +1728,9 @@ let live_sites d =
   in
   reach [{ first with label = entry.name }];
   let reached_definitions = List.filter (fun d -> Hashtbl.mem reached d.name) s.definitions in
-  (* The constant none of an analysis has no paid event. Where a value must
-     bring one - a call argument, a formation operand, an analysis subject -
-     the pages give no rule for it, so such a program is not a start here. *)
+  (* A subject can carry a structural origin. At the other consuming
+     positions below this tool screens out an analysis, even through let
+     bodies. Each live site still has its own operands checked. *)
   List.iter (fun d ->
     let rec may_return_none occurrence =
       match site_node d occurrence with
@@ -1547,16 +1744,17 @@ let live_sites d =
           (let _loom_ord4_89017_0 = ((site_path d.name child)) in
            let _loom_ord4_89017_1 = (d.name) in
            let _loom_ord4_89017_2 = (d.name) in
-           fail (_loom_ord4_89017_0) "site %s.%s takes %s.%s, which may return the constant none of an analysis: no witness rule covers it"
+           fail (_loom_ord4_89017_0) "site %s.%s takes %s.%s, an analysis after following let bodies: this tool does not verify that operand form"
             (_loom_ord4_89017_1) parent (_loom_ord4_89017_2) child)
       in
       match n with
       | Call (_, arguments) -> List.iter witnessed arguments
-      | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter witnessed [left;right]
+      | Length child -> witnessed child
+      | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.iter witnessed [left;right]
       | For (bound, seed, _) -> List.iter witnessed [bound;seed]
       | Tuple members -> List.iter witnessed members
       | Case (_, _, _, payload) -> witnessed payload
-      | Case_of (subject, _, _, _, _) -> witnessed subject
+      | Case_of _ -> ()
       | Local _ | Literal _ | Let _ -> ())
       (live_of d))
     reached_definitions;
@@ -1601,7 +1799,7 @@ let live_sites d =
     | Local (Parameter_of (definition, _)) when (let _loom_ord4_91898_0 = (definition) in
                                                  let _loom_ord4_91898_1 = (entry.name) in
                                                  (_loom_ord4_91898_0) = (_loom_ord4_91898_1)) && not entry_is_called ->
-(let _loom_ord4_91948_0 = ((List.hd s.offered)) in
+(match s.tuple_input with Some _ -> mapped s (List.hd s.offered) | None -> let _loom_ord4_91948_0 = ((List.hd s.offered)) in
  let _loom_ord4_91948_1 = (s.admissions) in
  (* probe only *)      pre_entry_admission_lookup "limits-fixed-admission"
 (* end probe only *)      List.assoc_opt (_loom_ord4_91948_0) (_loom_ord4_91948_1))
@@ -1711,7 +1909,8 @@ let live_sites d =
                  reaches (_loom_ord4_96869_0) (_loom_ord4_96869_1))
               end)
       | Let (initializer_, body) -> reaches d initializer_ || reaches d body
-      | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.exists (reaches d) [left;right]
+      | Length child -> reaches d child
+      | Get (left, right) | Primitive (_, (left,right)) | Sum (left, right) | Subtract (left,right) -> List.exists (reaches d) [left;right]
       | For (bound, seed, body) -> List.exists (reaches d) [bound;seed;body]
       | Tuple members -> List.exists (reaches d) members
       | Case (_, _, _, payload) -> reaches d payload
@@ -1732,7 +1931,8 @@ let live_sites d =
             definition child operation definition occurrence
       in
       match n with
-      | Primitive (_, (left, right)) | Sum (left, right) | Subtract (left, right) ->
+      | Length child -> operand child
+      | Get (left, right) | Primitive (_, (left, right)) | Sum (left, right) | Subtract (left, right) ->
         List.iter operand [left; right]
       | For (bound, seed, body) -> List.iter operand [bound; seed; body]
       | Local _ | Literal _ | Call _ | Let _ | Tuple _ | Case _ | Case_of _ -> ())
@@ -1928,9 +2128,9 @@ let selection_faults s plans observer =
     let visit_ground =
       if ((* guard Natural selection-visit-zero *)visit (* compare *)=(* with *) Nat.zero(* end guard *)) then configuration "selection-visit-out-of-range" else []
     in
-    let selected = match s.reading with
-      | Some _ -> Option.map (definition_at s) s.selected_callee
-      | None -> List.find_map (fun d -> if (let _loom_ord4_108569_0 = (d.name) in
+    let selected =
+      if resolved_places s then Option.map (definition_at s) s.selected_callee
+      else List.find_map (fun d -> if (let _loom_ord4_108569_0 = (d.name) in
                                             let _loom_ord4_108569_1 = (definition) in
                                             ((* guard Text selection-definition *)(_loom_ord4_108569_0) (* compare *)=(* with *) (_loom_ord4_108569_1)(* end guard *))) then Some d else None) s.definitions in
     let occurrence_ground =
@@ -2075,7 +2275,7 @@ let grounds ~has_add ~written s plans observer =
   in
   let handles =
     List.filter_map (fun handle ->
-      if (let _loom_ord4_114722_0 = (handle) in
+      if (match s.tuple_input with Some _ -> Option.is_some (mapped s handle) | None -> let _loom_ord4_114722_0 = (handle) in
           let _loom_ord4_114722_1 = (s.admissions) in
           (has_key "offered-handle" (_loom_ord4_114722_0) (_loom_ord4_114722_1))) then None
       else Some { flat = Some (obj ["category", str "admission"; "detail", str "unadmitted-handle"]);
@@ -2667,6 +2867,7 @@ let operand_forms s =
         let bound = expression call context d env initializer_ in
         expression call context d ((Let_of (d.name, occurrence), bound) :: env) body
       | Primitive (_, (left,right)) -> ignore (in_order call context d env [left;right]); Unknown
+      | Get _ | Length _ -> failwith "Program: B11 site in B4 admission"
       | Sum (left, right) | Subtract (left, right) -> ignore (in_order call context d env [left;right]); Natural
       | For (bound, seed, body) ->
         ignore (in_order call context d env [bound;seed]);
@@ -2832,6 +3033,7 @@ module Values : sig
   val holds : t -> reference -> bool
   val header : t -> (* probe only *)phase:string -> (* end probe only *)reference -> header
   val slot : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int -> reference
+  val next_slot : t -> reference -> int -> reference list option -> reference * reference list
   val contribution : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int option * bool
   val payload : t -> (* probe only *)phase:string -> (* end probe only *)reference -> string
 end = struct
@@ -2864,6 +3066,13 @@ end = struct
   let header values (* probe only *)~phase (* end probe only *)reference = (read values (* probe only *)phase "header" (* end probe only *)reference(* probe only *) 0(* end probe only *)).header
   let slot values (* probe only *)~phase (* end probe only *)reference position =
     List.nth (read values (* probe only *)phase "slot" (* end probe only *)reference(* probe only *) position(* end probe only *)).slots (position - 1)
+  (* A projection keeps just the unconsumed tail in each open frame.
+     Read and report one actual position, never traverse its prefix again. *)
+  let next_slot values reference _position tail =
+    let value = read values (* probe only *)"Projection" "slot" (* end probe only *)reference(* probe only *) _position(* end probe only *) in
+    match (match tail with None -> value.slots | Some rest -> rest) with
+    | x :: xs -> x,xs
+    | [] -> invalid_arg "missing tuple slot"
   let contribution values (* probe only *)~phase (* end probe only *)reference =
     let v = read values (* probe only *)phase "contribution" (* end probe only *)reference(* probe only *) 0(* end probe only *) in
     v.contribution, v.empty
@@ -3271,7 +3480,7 @@ module Completion = struct
                 (turn (Nat.add index Nat.one))
             end in
           turn Nat.zero first))
-      | Sum _ | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
+      | Get _ | Length _ | Sum _ | Call _ | Primitive _ | Tuple _ | Case _ | Case_of _ -> failwith "Program: a form outside the B13 grammar"
     and enter d value k =
       match d.shape, d.parameters with
       | Plain root, [parameter] -> eval d [Parameter_of (d.name, parameter), value] root k
@@ -3363,6 +3572,47 @@ let tag_triple tag = Json.Arr [str tag.display_name; Json.Num tag.count; Json.Nu
    Nothing after this function makes or changes a constant. Without
    admission_mode there is no constant, and a run's first formation of the
    empty tuple makes a node. *)
+(* Membership follows the validated graph. Installation has its own
+   order: offered root, then written literals, children before parent. *)
+let install_tuples s t values index =
+  let marked = Hashtbl.create 16 in
+  let mark r = Hashtbl.replace marked r () in
+  let offered f = List.iter (fun h -> f (Hashtbl.find t.targets h)) s.offered in
+  let literals f = List.iter (fun d -> List.iter (function
+    | _, Literal r -> f r
+    | _ -> ()) d.sites) s.definitions in
+  offered mark;
+  literals mark;
+  List.iter (fun r ->
+    if Hashtbl.mem marked r then
+      match Hashtbl.find t.entries r with
+      | Tuple_entry xs -> List.iter mark xs
+      | Nat_entry _ -> ()
+      | Case_entry _ -> assert false) t.parents_first;
+  let install r =
+    let rec descend r stack =
+      if Values.holds values (Pool r) then resume stack
+      else begin
+        if not (Hashtbl.mem marked r) then invalid_arg "unmarked tuple";
+        match Hashtbl.find t.entries r with
+        | Tuple_entry xs -> resume ((r,xs,xs) :: stack)
+        | _ -> assert false
+      end
+    and resume = function
+      | [] -> ()
+      | (r,all,x :: xs) :: tail -> descend x ((r,all,xs) :: tail)
+      | (r,all,[]) :: tail ->
+          let slots = List.map (fun x -> Pool x) all in
+          let size = List.length slots in
+          let stored = { header = Tuple_node size; slots; contribution = Some 1;
+                         empty = size = 0; payload = None } in
+          Values.add values (* probe only *)~phase:"Admission"(* end probe only *) (Pool r) stored;
+          Index.admit index (Tuple_header,slots) (Pool r);
+          resume tail
+    in descend r [] in
+  offered install;
+  literals install
+
 let starting_pool s =
   let values = Values.create () in
   let index = Index.create (* probe only *)~tags:s.by_token(* end probe only *) () in
@@ -3375,6 +3625,9 @@ let starting_pool s =
         { header = Natural_node; slots = []; contribution = Some (Core.width v); empty = false; payload = Some v }
     | Tuple_entry _ | Case_entry _ -> ())
     s.pool;
+  (match s.tuple_input with
+   | Some t -> install_tuples s t values index
+   | None ->
   let rec root r =
     if not ((((* guard Bool stored-membership *)Values.holds values (Pool r) (* compare *)=(* with *) true(* end guard *)))) then
       match ((match lookup_key "installation-descriptor" r s.pool with Some found -> found | None -> raise Not_found)) with
@@ -3412,7 +3665,7 @@ let starting_pool s =
   List.iter (fun handle -> root (((match (let _loom_ord5_195774_0 = (handle) in
                                           let _loom_ord5_195774_1 = (s.admissions) in
                                           lookup_key "installation-admission" (_loom_ord5_195774_0) (_loom_ord5_195774_1)) with Some found -> found | None -> raise Not_found)))) s.offered;
-  List.iter (fun d -> List.iter (function _, Literal r -> root r | _ -> ()) d.sites) s.definitions;
+  List.iter (fun d -> List.iter (function _, Literal r -> root r | _ -> ()) d.sites) s.definitions);
   let constants =
     if not s.admission_mode then None
     else begin
@@ -3520,8 +3773,23 @@ let run s guard_calls call_plans observer out =
   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
+  (* B11's catalogue includes unused numbers. Install the admitted
+     argument first, then literals in written order, once per name.
+     The document check has already ruled out equal distinct entries. *)
+  let initial = match s.profile with
+    | "b11-pair" ->
+      let seen = Hashtbl.create 16 and roots = ref [] in
+      let add r =
+        if not (Hashtbl.mem seen r) then begin
+          Hashtbl.add seen r ();
+          roots := (r, List.assoc r s.pool) :: !roots
+        end in
+      List.iter (fun h -> add (List.assoc h s.admissions)) s.offered;
+      List.iter (fun d -> List.iter (function _, Literal r -> add r | _ -> ()) d.sites) s.definitions;
+      { s with pool = List.rev !roots }
+    | _ -> s in
   let (values, index, constants), b8_pool = match s.builtin_pool with
-    | None -> starting_pool s, None
+    | None -> starting_pool initial, None
     | Some reserved -> let result,p = starting_b8 s reserved in result,Some p in
   let reference_of name = match b8_pool with None -> Pool name
     | Some p -> Option.get (b8_lookup p.aliases name (* probe only *)~phase:"Obtain" ~catalogue:"roots"(* end probe only *)) in
@@ -3529,6 +3797,8 @@ let run s guard_calls call_plans observer out =
      index from the document or give canonical zero a second identity. *)
   let naturals = match b8_pool with
     | Some p -> Some p.numbers
+    | None when (match s.profile with "b11-pair" -> true | _ -> false) ->
+      Some (starting_naturals initial)
     | None -> Option.map (fun _ -> starting_naturals s) s.reading in
   let primitive_frames = ref [] in
   let loop_frames = ref [] in
@@ -3709,7 +3979,7 @@ let run s guard_calls call_plans observer out =
       raise (Boundary (cause, stop))
     | _ -> ()
   in
-  let event ~definition ~occurrence ~kind ~activation ~source ~pending_arguments
+  let event_with_check ~inputs ~definition ~occurrence ~kind ~activation ~source ~pending_arguments
       ~pending_construction ~q ~quote ~pair_check ~stage =
     let site = site_id definition occurrence in
     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
@@ -3795,7 +4065,7 @@ let run s guard_calls call_plans observer out =
         else obj ["affordable", Json.Bool work_ok; "phase", str "WorkCheck"]
       in
       let quoted = obj (["phase", str "Quote"; "requested", pair q] @ quote) in
-      let view = Core.view a site [] in
+      let view = Core.view a site inputs in
       construction_ok, check, quoted, view
     in
     let refuse axis check quoted view =
@@ -3838,7 +4108,7 @@ let run s guard_calls call_plans observer out =
          emit out (record ~released:[released] false ~phase:"HostStop" ~fragments ~terminal:(obj ["stop",stop]));
          raise (Boundary (cause,stop)));
       let ordinal = prefix_before + 1 in
-      let publication, result = stage ordinal in
+      let checks, publication, result = stage view hold ordinal in
       let paid = {
         p_activation = (match activation with Some n -> n | None -> 1);
         p_ordinal = ordinal; p_definition = definition; p_occurrence = occurrence; p_visit = visit;
@@ -3850,9 +4120,9 @@ let run s guard_calls call_plans observer out =
       let line = ref Json.Null in
       Core.commit view hold site (fun () ->
         line := record true ~phase:"Commit"
-          ~fragments:[ quoted; check; held; obj (("phase", str "Stage") :: publication);
+          ~fragments:([quoted; check; held] @ checks @ [obj (("phase", str "Stage") :: publication);
                        obj [ "debit", pair q; "paid_event", where; "phase", str "Commit";
-                             "publication", obj publication ] ]
+                             "publication", obj publication ] ])
           ~terminal:(obj ["commit", where]);
         paid);
       paid.ticket <- Available paid;
@@ -3874,6 +4144,14 @@ let run s guard_calls call_plans observer out =
       (match stopped with Some (cause,stop) -> raise (Boundary (cause,stop)) | None -> ());
       paid, result
     end
+  in
+
+  let event ~definition ~occurrence ~kind ~activation ~source ~pending_arguments
+      ~pending_construction ~q ~quote ~pair_check ~stage =
+    event_with_check ~inputs:[] ~definition ~occurrence ~kind ~activation ~source
+      ~pending_arguments ~pending_construction ~q ~quote ~pair_check
+      ~stage:(fun _ _ ordinal ->
+        let publication, result = stage ordinal in [], publication, result)
   in
 
   let contribution_read position reference width =
@@ -4191,8 +4469,11 @@ let run s guard_calls call_plans observer out =
       left_tag right_tag ~price_field:"b8_price" ~op:(Some op))
   in
   (* The edition must supply a quote field and admitted none together.
-     No installed reading admits a compound arithmetic operand. *)
-  let arithmetic_wrong_kind_field _s : string option = None in
+     B11 alone admits a compound arithmetic operand. *)
+  let arithmetic_wrong_kind_field s = match s.profile with
+    | "b11-pair" -> Some "wrong_kind_add_price"
+    | _ -> None in
+
   (* Metered arithmetic on the run's own account. The quote reads the two
      headers only. At a work refusal nothing is held and no digit is read. On
      work credit the work alone is held while one pass measures the result;
@@ -4522,8 +4803,133 @@ let run s guard_calls call_plans observer out =
       "seed", seed; "site", str site; "start_context", start_context; (_loom_ord5_252962_6) ])));
     raise (Unpriced_turn reader)
   in
+  (* B11. Metadata belongs to Quote. The index is the only backing
+     operand of the view, so backing slot 1 denotes source position 2. *)
+  let access_header position reference =
+    let tag = header_of (* probe only *)"Quote" (* end probe only *)reference in
+    let amount = match tag with
+      | Natural_node ->
+        let width, _ = contribution_of (* probe only *)"Quote" (* end probe only *)reference in
+        Option.get width
+      | Tuple_node _ | Case_node _ -> 1 in
+    let description = match tag with
+      | Natural_node -> ["kind",str "natural";"width",i amount]
+      | Tuple_node _ -> ["kind",str "tuple"]
+      | Case_node _ -> ["kind",str "case";"builtin_none",Json.Bool true] in
+    let header = ["phase",str "Quote";"access",str "operand-header";
+                  "position",i position;"reference",reference_json reference;
+                  "contribution",i amount] in
+    tag, amount, header @ description
+  in
+  let run_access env occurrence kind source first second =
+    let none = (Option.get constants).c_none in
+    let numbers = Option.get naturals in
+    let tag, amount, header = access_header 1 first in
+    let perform inputs q pair_check headers stage =
+      let paid, reference =
+        event_with_check ~inputs ~definition:env.d.name ~occurrence ~kind
+          ~activation:(Some env.activation) ~source ~pending_arguments:env.pending_arguments
+          ~pending_construction:env.pending_construction ~q
+          ~quote:["operand_headers",Json.Arr headers] ~pair_check ~stage in
+      { reference; witness = Paid paid } in
+    let publish checks route origin accesses reference extras =
+      let provenance = obj ["kind",str origin;"reference",reference_json reference] in
+      checks, ["reference",reference_json reference;"route",str route;
+               "result_source",provenance;"accesses",Json.Arr accesses] @ extras, reference in
+    let wrong _ _ _ = publish [] "wrong-kind" "admitted-none" [] none [] in
+    match second with
+    | None ->
+      (match tag with
+       | Natural_node | Case_node _ ->
+         perform [] (Nat.add (Nat.of_int amount) Nat.one, Nat.zero) false [obj header] wrong
+       | Tuple_node arity ->
+         let size = Nat.bits (Nat.of_int arity) in
+         let q = Nat.add Nat.one size, size in
+         let measured = obj (("arity",i arity) :: header) in
+         perform [] q true [measured] (fun _ _ _ ->
+           (* A hit still consumes both components of the full price. *)
+           let value = Core.value (string_of_int arity) in
+           let key = Core.id value in
+           let hit, reference = match Hashtbl.find_opt numbers.by_content key with
+             | Some r -> true, r
+             | None ->
+               incr formed;
+               let r = Formed !formed in
+               Hashtbl.add numbers.by_content key r;
+               Hashtbl.add numbers.digits_of r value;
+               Values.add values (* probe only *)~phase:"Stage" (* end probe only *)r
+                 {header=Natural_node; slots=[]; contribution=Some (Core.width value);
+                  empty=false; payload=Some value};
+               false, r in
+           publish [] "tuple" "arity" [] reference
+             ["interned",Json.Bool hit;"arity",i arity;"width",Json.Num size]))
+    | Some index_reference ->
+      let other, width, other_header = access_header 2 index_reference in
+      let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in
+      let headers = [obj header;obj other_header] in
+      match tag, other with
+      | Tuple_node _, Natural_node ->
+        let operand = Hashtbl.find numbers.digits_of index_reference in
+        perform [operand] (work,Nat.zero) false headers (fun view hold _ ->
+          let arity = match header_of (* probe only *)"PositionCheck" (* end probe only *)first with
+            | Tuple_node j -> j | _ -> assert false in
+          let index, reads =
+            if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0
+            then None, []
+            else begin
+              (* The width bound above makes every prefix fit an OCaml int. *)
+              (* probe only *)Core.on_probe (fun phase _ identity access address ->
+                step "b11-backing" ["phase",str phase;"position",i 2;"identity",str identity;
+                  "access",str access;"index",str (string_of_int address)]);
+              Core.phase "PositionCheck";(* end probe only *)
+              let n = ref 0 in
+              for bit = width - 1 downto 0 do
+                let digit = Core.bit view hold 1 bit in
+                n := (!n lsl 1) lor (if digit then 1 else 0)
+              done;
+              let read = obj ["phase",str "PositionCheck";"access",str "index-value";
+                "position",i 2;"reference",reference_json index_reference;"value",i !n] in
+              Some !n, [read]
+            end in
+          let inside = match index with Some n -> n < arity | None -> false in
+          let checked = obj ["phase",str "PositionCheck";"arity",i arity;
+            "tuple",reference_json first;"index",reference_json index_reference;
+            "in_range",Json.Bool inside;"accesses",Json.Arr reads] in
+          if not inside then publish [checked] "out-of-range" "admitted-none" [] none []
+          else
+            let n = Option.get index in
+            let result = slot_of (* probe only *)"Stage" (* end probe only *)first (n+1) in
+            let read = obj ["phase",str "Stage";"access",str "field-slot";"position",i 1;
+              "reference",reference_json first;"index",i n;"obtained_reference",reference_json result] in
+            publish [checked] "in-range" "field-slot" [read] result [])
+      | _ -> perform [] (work,Nat.zero) false headers wrong
+  in
   let rec eval env occurrence (k : obtained -> unit) : unit =
     match site_node env.d occurrence with
+    | (Get _ | Length _) as operation ->
+      let kind = kind_of operation in
+      let first, second = match operation with
+        | Get (l,r) -> l, Some r | Length t -> t, None | _ -> assert false in
+      let obtain position child completed consume =
+        let frame = obj ["activation",i env.activation;"definition",str env.d.name;
+          "occurrence",str occurrence;"site",str (site_id env.d.name occurrence);
+          "event",str kind;"position",i position;"child",str child;
+          "completed",Json.Arr completed] in
+        let previous = !primitive_frames in
+        primitive_frames := frame :: previous;
+        eval env child (fun value -> primitive_frames := previous; consume value) in
+      obtain 1 first [] (fun left ->
+        let origin = completed_operand env.d.name 1 (first,left) in
+        let finish origins right =
+          let source = obj ["operands",Json.Arr origins] in
+          k (run_access env occurrence kind source left.reference right) in
+        match second with
+        | None -> finish [origin] None
+        | Some child ->
+          obtain 2 child [origin] (fun right ->
+            let other = completed_operand env.d.name 2 (child,right) in
+            finish [origin;other] (Some right.reference)))
+
     | Primitive (op, (first,second)) ->
       let obtain position child completed consume =
         let frame = obj (let _loom_ord5_254862_0 = ("activation",i env.activation) in
@@ -4718,7 +5124,7 @@ let run s guard_calls call_plans observer out =
       pending_subjects := identity :: !pending_subjects;
       eval env subject (fun o ->
         pending_subjects := List.tl !pending_subjects;
-        let origin = paid_json (paid_of o) in
+        let origin = match o.witness with Paid p -> paid_json p | Structural origin -> origin in
         let subject_reference = reference_json o.reference in
         let header = header_of (* probe only *)"AnalysisSelection" (* end probe only *)o.reference in
         let read_header =
@@ -5213,7 +5619,7 @@ let run s guard_calls call_plans observer out =
                     Parameter_of ((_loom_ord5_288410_0), (_loom_ord5_288410_1))) in
       let parameter = spelling binder in
       let handle = List.hd s.offered in
-      let reference = reference_of (let _loom_ord5_288581_0 = (handle) in
+      let reference = reference_of (match s.tuple_input with Some t -> Hashtbl.find t.targets handle | None -> let _loom_ord5_288581_0 = (handle) in
                                     let _loom_ord5_288581_1 = (s.admissions) in
                                     (List.assoc (_loom_ord5_288581_0) (_loom_ord5_288581_1))) in(* probe only *)
       pre_read "entry-admission" ["handle", str handle; "reference", reference_json reference; "binder", str parameter];(* end probe only *)
@@ -5295,7 +5701,36 @@ let run s guard_calls call_plans observer out =
     | `Text shown -> shown
   in
   (* A natural is shown as a number, any other value as its full text. *)
+  (* The access array is flat. Emit the tuple text into one buffer and
+     retain only one forward slot cursor per active tuple, even on aliases. *)
+  let tuple_view extra root =
+    let b = Buffer.create 128 in
+    let rec visit reference stack =
+      match header_of (* probe only *)"Projection" (* end probe only *)reference with
+      | Natural_node ->
+          access extra ["access", str "natural-payload"; "reference", reference_json reference];
+          let id = payload_of (* probe only *)"Projection" (* end probe only *)reference in
+          if stack = [] then Json.Num_ref id
+          else (Buffer.add_substring b id 4 (String.length id - 4); advance stack)
+      | Tuple_node arity ->
+          access extra ["access", str "construction-header"; "reference", reference_json reference];
+          Buffer.add_string b "⟨";
+          advance ((reference,arity,1,None) :: stack)
+      | Case_node _ -> assert false
+    and advance = function
+      | [] -> str (Buffer.contents b)
+      | (_,arity,pos,_) :: stack when pos > arity ->
+          Buffer.add_string b "⟩"; advance stack
+      | (reference,arity,pos,cursor) :: stack ->
+          if pos > 1 then Buffer.add_char b ',';
+          let inner,rest = Values.next_slot values reference pos cursor in
+          access extra ["access", str "construction-slot"; "obtained_reference", reference_json inner;
+                        "position", i pos; "reference", reference_json reference];
+          visit inner ((reference,arity,pos+1,Some rest) :: stack)
+    in visit root []
+  in
   let shown extra reference =
+    if tuple_profile s.profile then tuple_view extra reference else
     match view extra reference with
     | `Natural id when Option.is_some b8_pool -> str (String.sub id 4 (String.length id - 4))
     | `Natural id -> Json.Num_ref id

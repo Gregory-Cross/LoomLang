@@ -1,8 +1,8 @@
 # OCaml reference evaluator · increment 1
 
-This is the R2 reference evaluator for Loom’s resolved, unary natural-number programs. It runs top entry, local and literal reads, Add and truncated Sub under one serial root with separate work and construction grants. The production compiler is a separate implementation.
+The R2 baseline evaluates Loom’s resolved, unary natural-number programs. It runs top entry, local and literal reads, Add and truncated Sub under one serial root with separate work and construction grants. The production compiler is a separate implementation. The [program reader](PROGRAM-INPUT.md#tuple-inputs-and-tuple-operations) also accepts tuple inputs on `a2-tuple-pair` and get and length on `b11-pair`.
 
-The installed evaluator specifications cover batches 1, 2, 9 and 10 as well as Add and Sub. This increment exercises entry and reads from batch 2 and the Add and Sub rules. Multiplication, wrong-kind handling, shifts and bitwise operations are outside its executable receipt. [Evaluator specification index](../../docs/spec/README.md) · [Add](../../docs/spec/evaluator/ADD.md) · [Sub](../../docs/spec/evaluator/SUB.md)
+The installed evaluator specifications cover batches 1, 2, 9 and 10 as well as Add and Sub. The R2 receipt exercises entry and reads from batch 2 and the Add and Sub rules. Multiplication, wrong-kind handling, shifts and bitwise operations are outside that receipt. [Evaluator specification index](../../docs/spec/README.md) · [Add](../../docs/spec/evaluator/ADD.md) · [Sub](../../docs/spec/evaluator/SUB.md)
 
 A resolved graph identifies operands and local bindings by position. A fixture fixes the graph or obtained operands, grant, schedule and observer. The ordinary observer sees the return or stop. The linked exact observer also sees the readings purchased for the selected occurrence. [Graph and fixture format](GRAPH-INPUT.md)
 
