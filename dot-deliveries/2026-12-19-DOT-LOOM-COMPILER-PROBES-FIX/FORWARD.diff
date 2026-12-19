@@ -1,0 +1,237 @@
+diff --git a/compiler/checker_build.py b/compiler/checker_build.py
+index aa5548a..30be100 100644
+--- a/compiler/checker_build.py
++++ b/compiler/checker_build.py
+@@ -13,6 +13,7 @@ import time
+ import uuid
+ 
+ import naturals_build as shared
++import probe_evidence
+ 
+ 
+ PROJECT = Path(__file__).resolve().parent
+@@ -20,7 +21,7 @@ MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml",
+            "reader.mli", "reader.ml", "checker.mli", "checker.ml", "probe_output.ml", "checker_probe.ml")
+ FIXTURES = "fixtures/checker/cases.jsonl"
+ FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "checker_build.py",
+-         "READER.md", "CHECKER.md", FIXTURES, *("src/" + name for name in MODULES))
++         "READER.md", "CHECKER.md", "probe_evidence.py", FIXTURES, *("src/" + name for name in MODULES))
+ PLANTED = {"wrong-cause": "control.planted-wrong-cause"}
+ 
+ 
+@@ -53,6 +54,7 @@ def write_source(path, row):
+     else:
+         raise ValueError("expected one checker source for " + row["id"])
+     path.write_bytes(data)
++    return data
+ 
+ 
+ def check(core, args, directory, env, result, journal):
+@@ -61,13 +63,17 @@ def check(core, args, directory, env, result, journal):
+     case.mkdir()
+     requests, expected, actual = (case / name for name in ("requests.tsv", "expected.tsv", "actual.tsv"))
+     rows = []
++    staged_sources = {}
+     with expected.open("x", encoding="utf-8", newline="\n") as answers:
+         for index, item in enumerate(records):
+             filename = f"{index:04d}.loom"
+-            write_source(case / filename, item)
++            source = case / filename
++            intended = write_source(source, item)
++            staged_sources[item["id"]] = probe_evidence.source_binding(source, intended)
+             rows.append((item["id"], item.get("view", "shape"), filename, item["entry"]))
+             answers.write(item["id"] + "\t" + item["expect"] + "\n")
+     shared.natural_corpus.write_requests(requests, rows)
++    result["staged_sources"] = staged_sources
+     with shared.held_slots(core, ("run",), journal, args.wait_seconds):
+         executable = directory / "checker_probe.exe"
+         ledger = json.loads((directory / "CHECKER-BUILD.json").read_bytes())
+@@ -75,10 +81,12 @@ def check(core, args, directory, env, result, journal):
+         if ledger["inputs"] != result["source_bindings"] or ledger["executable_sha256"] != matched:
+             raise RuntimeError("stale checker build or changed executable")
+         result["executable_sha256"] = matched
++        probe_evidence.verify_sources(case, staged_sources)
+         probe = core.launch([executable, requests, actual, args.control], directory, env, journal)
++        probe_evidence.verify_sources(case, staged_sources)
+         if probe["exit_code"] != (0 if rows else 2) or probe["stdout"].strip() != f"PROCESSED {len(rows)}":
+             raise RuntimeError("checker probe did not process the selection: " + probe["stderr"])
+-        code, comparison = shared.natural_corpus.compare(rows, expected, actual)
++        code, comparison = probe_evidence.checked_answers(shared.natural_corpus.compare, rows, expected, actual)
+         core.save(case / "COMPARISON.json", comparison)
+         result.update(control=args.control, processed=len(rows), comparison=comparison,
+                       data_files={p.name: {"path": str(p), "sha256": shared.sha(p)}
+diff --git a/compiler/meter_build.py b/compiler/meter_build.py
+index 4a22f2c..f24d3c1 100644
+--- a/compiler/meter_build.py
++++ b/compiler/meter_build.py
+@@ -25,6 +25,15 @@ FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "meter_build.py",
+          "METER.md", "VALUES.md", "CHECKER.md", FIXTURES, *("src/" + n for n in MODULES))
+ PLANTED = "control.planted-wrong-price"
+ 
++# Fixed B-C05 witness, independent of meter.ml. The existing driver fixtures
++# paper.R-sub-floor and paper.F-sub-one-less use the same obtained 2,5 and
++# budgets 13/12. Removing the three entry/read debits leaves 10/9.
++# Check the existing meter probe rows; no new probe inputs or tariffs.
++SUB_FLOOR = {
++    "arithmetic.sub-floor.exact": ["budget=10;sub(5,2,0,3,10)", "paid"],
++    "arithmetic.sub-floor.one-less": ["budget=9;sub(5,2,0,3,10)", "fuel.insufficient"],
++}
++
+ 
+ def inputs():
+     return {n: shared.sha(PROJECT / n) for n in FILES}
+@@ -74,6 +83,18 @@ def select(control):
+     return cases
+ 
+ 
++def literal_sub_floor(actual):
++    observed = {name: [] for name in SUB_FLOOR}
++    for line in actual.read_text(encoding="utf-8").splitlines():
++        name, _, receipt = line.partition("\t")
++        if name in observed:
++            observed[name].append(receipt.split("|", 2)[:2])
++    rows = [{"id": name, "expected": expected, "observed": observed[name],
++             "passed": observed[name] == [expected]}
++            for name, expected in SUB_FLOOR.items()]
++    return {"passed": all(row["passed"] for row in rows), "checks": rows}
++
++
+ def check(core, args, directory, env, result, journal):
+     records = select(args.control)
+     case = directory / ("check-" + args.control + "-" + uuid.uuid4().hex)
+@@ -104,6 +125,11 @@ def check(core, args, directory, env, result, journal):
+         if [row[0] for row in rows] != [record["id"] for record in records]:
+             raise ValueError("oracle selection differs from requested cases")
+         code, comparison = shared.natural_corpus.compare(rows, expected, actual)
++        if args.control == "normal":
++            literal = literal_sub_floor(actual)
++            result["literal_sub_floor"] = literal
++            if code == 0 and not literal["passed"]:
++                code = 1
+         compared = case / "COMPARISON.json"
+         core.save(compared, comparison)
+         result.update(control=args.control, processed=len(records), comparison=comparison,
+diff --git a/compiler/probe_evidence.py b/compiler/probe_evidence.py
+new file mode 100644
+index 0000000..4d8dbdc
+--- /dev/null
++++ b/compiler/probe_evidence.py
+@@ -0,0 +1,39 @@
++"""Evidence gates for the reader and checker wrappers, not their OCaml probes."""
++from hashlib import sha256
++
++
++def source_binding(path, intended):
++    if intended is None:
++        return {"file": path.name, "bytes": None, "sha256": None}
++    return {"file": path.name, "bytes": len(intended), "sha256": sha256(intended).hexdigest()}
++
++
++def verify_sources(directory, bindings):
++    """Confirm the independently materialized fixtures at a launch boundary."""
++    for name, binding in bindings.items():
++        path = directory / binding["file"]
++        size = binding["bytes"]
++        if size is None:
++            if path.exists():
++                raise ValueError("unexpected staged source for " + name)
++            continue
++        digest = sha256()
++        count = 0
++        with path.open("rb") as source:
++            while data := source.read(min(65536, size - count + 1)):
++                count += len(data)
++                if count > size:
++                    break
++                digest.update(data)
++        if count != size or digest.hexdigest() != binding["sha256"]:
++            raise ValueError("staged source differs from intended bytes for " + name)
++
++
++def checked_answers(compare, rows, expected, actual):
++    code, comparison = compare(rows, expected, actual)
++    exact = expected.read_bytes() == actual.read_bytes()
++    comparison["answer_bytes_exact"] = exact
++    if code == 0 and not exact:
++        comparison["error"] = "answer bytes differ"
++        return 1, comparison
++    return code, comparison
+diff --git a/compiler/reader_build.py b/compiler/reader_build.py
+index e360549..ba19a0a 100644
+--- a/compiler/reader_build.py
++++ b/compiler/reader_build.py
+@@ -13,6 +13,7 @@ import time
+ import uuid
+ 
+ import naturals_build as shared
++import probe_evidence
+ 
+ 
+ PROJECT = Path(__file__).resolve().parent
+@@ -20,7 +21,7 @@ MODULES = ("natural.mli", "natural.ml", "value.mli", "value.ml",
+            "reader.mli", "reader.ml", "probe_output.ml", "reader_probe.ml")
+ FIXTURES = "fixtures/reader/cases.jsonl"
+ FILES = ("build.py", "naturals_build.py", "natural_corpus.py", "reader_build.py",
+-         "READER.md", FIXTURES, *("src/" + name for name in MODULES))
++         "READER.md", "probe_evidence.py", FIXTURES, *("src/" + name for name in MODULES))
+ PLANTED = {"wrong-position": "pos.wrong", "dropped-declaration": "decl.accounting"}
+ 
+ 
+@@ -61,6 +62,7 @@ def write_source(path, row):
+             raise ValueError("invalid generated depth")
+         data = b"def f[]=" + b"a[" * depth + b"]" * depth
+     path.write_bytes(data)
++    return data
+ 
+ 
+ def check(core, args, directory, env, result, journal):
+@@ -69,14 +71,18 @@ def check(core, args, directory, env, result, journal):
+     case.mkdir()
+     requests, expected, actual = (case / name for name in ("requests.tsv", "expected.tsv", "actual.tsv"))
+     rows = []
++    staged_sources = {}
+     with expected.open("x", encoding="utf-8", newline="\n") as answers:
+         for index, item in enumerate(records):
+             filename = f"{index:04d}.loom"
+-            write_source(case / filename, item)
++            source = case / filename
++            intended = write_source(source, item)
++            staged_sources[item["id"]] = probe_evidence.source_binding(source, intended)
+             rows.append((item["id"], item.get("view", "shape"), item.get("entry", "file"),
+                          filename, item.get("limit", "default")))
+             answers.write(item["id"] + "\t" + item["expect"] + "\n")
+     shared.natural_corpus.write_requests(requests, rows)
++    result["staged_sources"] = staged_sources
+     with shared.held_slots(core, ("run",), journal, args.wait_seconds):
+         executable = directory / "reader_probe.exe"
+         ledger = json.loads((directory / "READER-BUILD.json").read_bytes())
+@@ -84,10 +90,12 @@ def check(core, args, directory, env, result, journal):
+         if ledger["inputs"] != result["source_bindings"] or ledger["executable_sha256"] != matched:
+             raise RuntimeError("stale reader build or changed executable")
+         result["executable_sha256"] = matched
++        probe_evidence.verify_sources(case, staged_sources)
+         probe = core.launch([executable, requests, actual, args.control], directory, env, journal)
++        probe_evidence.verify_sources(case, staged_sources)
+         if probe["exit_code"] != (0 if rows else 2) or probe["stdout"].strip() != f"PROCESSED {len(rows)}":
+             raise RuntimeError("reader probe did not process the selection: " + probe["stderr"])
+-        code, comparison = shared.natural_corpus.compare(rows, expected, actual)
++        code, comparison = probe_evidence.checked_answers(shared.natural_corpus.compare, rows, expected, actual)
+         core.save(case / "COMPARISON.json", comparison)
+         result.update(control=args.control, processed=len(rows), comparison=comparison,
+                       data_files={p.name: {"path": str(p), "sha256": shared.sha(p)}
+diff --git a/compiler/src/value_probe.ml b/compiler/src/value_probe.ml
+index c3746a7..3345aa1 100644
+--- a/compiler/src/value_probe.ml
++++ b/compiler/src/value_probe.ml
+@@ -96,7 +96,10 @@ let answer inject name operation left right argument =
+       let a = L.value left in
+       let before = L.Store.interned_count () in
+       let b = L.value right in
+-      Printf.sprintf "%b %d %d" (relation a b) before (L.Store.interned_count ())
++      let same = relation a b in
++      (* Matching content and table size do not report an escaped copy. *)
++      if same && a != b then failwith "equal interned value is not the canonical node";
++      Printf.sprintf "%b %d %d" same before (L.Store.interned_count ())
+   | "snapshot" ->
+       let source = [| L.value left |] in
+       let saved = L.Store.tuple source in

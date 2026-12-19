@@ -1,0 +1,16 @@
+# PARTIAL · Four probe-evidence changes staged; native replay remains due
+
+**Verdict.** The outside patch adds checks for all four reported gaps without changing compiler behavior. The new checks passed the available desk controls. The pinned native probes were not run, so byte-for-byte preservation of all existing native results is not established. The optional standalone control-name nit is skipped.
+
+| Finding | Change and evidence |
+|---|---|
+| Front F1: staged source identity | **PROPOSED:** Bind the intended staged source's byte length and SHA-256 and check the staged file before and after launch; bind expected absence separately. **SOURCE:** The actual Python wrappers caught shape-preserving changes, a same-length change, and an unexpected file in the absence case. This establishes boundary checks, not which bytes the native probe consumed during the call. |
+| Front F2: exact answer bytes | **PROPOSED:** Keep the named comparator for diagnostics and additionally compare the literal answer bytes. **SOURCE:** Missing final LF, CRLF conversion, and reordered rows had passed the old named checks and now fail. The healthy, zero, and absence fixture requests and answers were unchanged in the desk runs. |
+| Core C01: independent tariff check | **PROPOSED:** Add a fixed judgment of the two existing subtraction rows to the normal meter check. Do not change the cost table or fixture selection. **SOURCE:** A synthetic shared wrong-price case returned success under the old comparison and was refused by the new literal check. Healthy, wrong-price, and zero desk arm outputs and exit statuses were preserved. The existing fixed driver anchor is reused, not duplicated in the driver. |
+| Core C02: interner hit identity | **PROPOSED:** In the existing value probe only, require host canonical identity when the contents are equal. Keep the output format. **SOURCE / INFERENCE:** A desk contrast distinguished a genuine hit from a separate equal object that passed the old content/count observation. The OCaml probe itself was not run. |
+
+**SOURCE.** The front wrappers met all 20 desk controls after patching; base missed 11 of those criteria. Both component patches were checked against the same pinned public LoomLang commit, `59ef6266349dd11985c4d234f4d8b16f2762df45`. Their changed paths do not overlap, and the combined postimages match the component postimages byte-for-byte. See [front findings](lanes/front/REPORT.md), [core findings](lanes/core/REPORT.md), [integration log](logs/INTEGRATION.log), and the subpackages' tests and run logs for exact evidence and scope.
+
+**SOURCE.** Only five paths change, all in probe or build/test tooling. No evaluator, reader, checker, meter table, interner, original expected fixture or frozen result is edited. The affected build bindings must be refreshed via the existing workflow before claiming native evidence. No changes were installed.
+
+**PROPOSED next check.** Independently review and apply the combined diff in scratch, rebuild the bound reader/checker/meter/value probes, and run both old and new selections from the same pin. Compare complete stdout/TSV bytes, counts and verdicts; replay the planted evidence controls separately. See the lane reports for commands and the core [native replay plan](lanes/core/tests/NATIVE-REPLAY.md).
