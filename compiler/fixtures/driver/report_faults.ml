@@ -75,3 +75,21 @@ let flush channel =
     if input_line stdin <> "stdout-restored" then failwith "missing stdout restoration";
     Driver_fault.trace "stdout-restored"
   end
+
+(* Shadow only the isolated driver's first stdout write. The trace writer
+   above was defined before this binding and uses the real output_string. *)
+let output_string channel text =
+  if Driver_fault.mode = Some "write-sentinel" && channel == stdout then begin
+    let message = "injected \"stdout\" \\ E5" in
+    Driver_fault.trace ("stdout-error:" ^ message);
+    raise (Sys_error message)
+  end else Stdlib.output_string channel text
+
+(* Fail at the driver's open call, before a source channel exists. *)
+let open_in_bin path =
+  if Driver_fault.mode = Some "open-sentinel" then begin
+    let hex = Buffer.create 32 in
+    String.iter (fun c -> Printf.bprintf hex "%02x" (Char.code c)) path;
+    Driver_fault.trace ("open:" ^ Buffer.contents hex);
+    raise (Sys_error (path ^ ": injected \"open\" \\ E6"))
+  end else Stdlib.open_in_bin path

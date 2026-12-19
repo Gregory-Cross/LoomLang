@@ -114,6 +114,11 @@ def compare(case, raw_source, raw_report, actual_exit, contract, snapshot, path)
         message = facts.get("system_error") if isinstance(facts, dict) else None
         if not isinstance(message, str) or not message.strip() or (want["code"] == "tool.source_io" and str(path) not in message):
             errors.append({"field": "facts.system_error", "error": "missing observed OS error or failed source path"})
+    # The isolated writer's literal is fixed in the fixture before the child runs.
+    if case.get("fault_mode") == "write-sentinel":
+        message = want["facts"]["system_error"]
+    if case.get("fault_mode") == "open-sentinel":
+        message = want["facts"]["system_error"]
     gold = expected(case, raw_source, contract, snapshot, message)
     for key, value in gold.items():
         if key not in report or report[key] != value:
@@ -122,6 +127,15 @@ def compare(case, raw_source, raw_report, actual_exit, contract, snapshot, path)
     if raw_report != gold_bytes:
         errors.append({"field": "report_bytes", "expected": checksum(gold_bytes), "actual": checksum(raw_report)})
     return errors, gold_bytes
+
+
+def bind_open(case, path):
+    # Bind both expectations from the planned argv and fixture before launch.
+    want = case["expected"]
+    facts = want["facts"]
+    message = facts["system_error"].replace("@PROGRAM@", str(path))
+    trace = [event.replace("@PATH_HEX@", str(path).encode("utf-8").hex()) for event in case["trace"]]
+    return dict(case, expected=dict(want, facts=dict(facts, system_error=message)), trace=trace)
 
 
 def run(core, exe, directory, case, control, env, journal, contract, snapshot):
@@ -137,8 +151,12 @@ def run(core, exe, directory, case, control, env, journal, contract, snapshot):
     if case.get("both_unwritable"):
         mode = "both-unwritable"
     if control == "report-faults":
+        if case["fault_mode"] == "open-sentinel":
+            case = bind_open(case, path)
         if case["fault_mode"] == "recover-stdout":
             mode = "recover-stdout"
+        elif case["fault_mode"] == "write-sentinel":
+            mode = "write-sentinel"  # Writable files, recovery report on stderr.
         env = {**env, "LOOM_DRIVER_TEST_FAULT": case["fault_mode"]}
     record = core.launch([sys.executable, "-B", Path(__file__).resolve(), directory, mode, exe, *args],
                          directory, env, journal)

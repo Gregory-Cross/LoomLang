@@ -46,7 +46,7 @@ the OCaml code. The runner reports names and selected/passed/failed counts.
 and exit 1; `empty.tests` must report zero selected and exit 2. Those latter two
 non-zero outcomes are expected verification controls, not a green test suite.
 
-**Named limit G3.** For a missing source file, the driver comparator checks only that the diagnostic contains nonempty text including the path. It leaves the exact OS wording and the failed operation unchecked.
+**Named limit G3.** For a missing source file, the driver comparator checks that `operation` is `open` and that `system_error` is nonblank and contains the path. It does not check the exact OS wording.
 
 Limit (M4): after an unconfirmed slot release, compiler/driver_build.py reports the body's exit status, not an infrastructure failure. A fix exists outside the repository, not yet reviewed (Codex F, card 0459, Part B). It lands with the next change to milestone B's pins.
 
