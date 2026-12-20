@@ -65,11 +65,12 @@ The owner's standing instruction is that "Loom's aim is new mathematics and comp
 | The partial first build, "milestone B" | A reader, a checker, an evaluator with a fuel meter and a file driver, for first-order definitions over natural numbers with `add`, `sub`, `mul`, tuples and calls (D:39). |
 | The reference evaluator ([reference/ocaml](../../reference/ocaml/README.md)) | Runs, in OCaml, under the two budgets of section 11. Covers natural numbers, calls, `let`, tuples and cases, rules, guards, admission, division and comparison. Marked PARTIAL; the independent review covered an earlier edition and 47 fixed starts, and later suites are the author's evidence (section 13). |
 | The first native compiler slice ([compiler/m1](../../compiler/m1/README.md)) | Compiles five tiny test programs to Windows x64 executables whose output matches the reference evaluator byte for byte. Marked PARTIAL, with [open items](../../compiler/m1/OPEN-ITEM.md) (section 13). |
+| Native compiler, milestone 2 ([compiler/m2 ledger](../../compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and `let`. Both exited at PARTIAL for their measured scope (section 13.6). |
 | Surface syntax | None chosen. The reference evaluator reads JSON graphs; the milestone B driver reads a provisional notation. |
 | Proofs | None. "Nothing is proved in Loom. The proof evidence consists of a toy kernel of 480 lines, its scripts and their runs ... Both theorems remain owed" (D:1705, decided). |
 | Slices 2 to 5, the SRE, SkeinLab, the optimizer | On paper only. |
 
-PARTIAL is the project's word for an intermediate milestone: its required measurements passed, an independent review of a stated scope found no open fault, and it lists explicitly what it does not claim. The reviewed scope can be narrow, and section 13 says what each one covered. Nothing in Loom has full acceptance.
+PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. Section 13.6 gives the bounds of the evidence and the historical owner exception for M2 A-1a. Nothing in Loom has full acceptance.
 
 ### A map of the design
 
@@ -1126,7 +1127,7 @@ The current pages discount the old numbers: "Old N8 examples establish neither a
 
 ## 13. What runs today
 
-Three separate programs in the repository actually run. They are easy to confuse, because all three evaluate tiny Loom programs and report what each step cost. They differ in what they read, how they charge, what they cover and how much of them has been checked.
+These three parts of the repository run tiny Loom programs and report what each step cost. They differ in what they read, how they charge, what they cover and how much of them has been checked. The table introduces the native path at M1; section 13.6 records its later M2 pieces.
 
 | | Reference evaluator | Milestone B driver | M1 compiler slice |
 |---|---|---|---|
@@ -1134,7 +1135,7 @@ Three separate programs in the repository actually run. They are easy to confuse
 | Reads | in program mode, a *start document*: a resolved program as JSON, with its input, grant and observer | a text file in a provisional notation, with entry, input and fuel as arguments | five resolved programs; at run time, the reference's own start documents |
 | Writes | JSON lines: a record per reached event, then one final record | one JSON report | C, a checked Windows executable, and from it a record stream meant to equal the reference's |
 | Budget | two allowances, work W and construction C | one fuel number | work only: (1,0) per event, as the reference charges these events |
-| Standing | PARTIAL; the independently reviewed scope is narrow (13.6) | `[built: milestone B, partial]` (D:39) | PARTIAL, with evidence owed before final sign-off |
+| Standing | PARTIAL; the independently reviewed scope is narrow (13.6) | `[built: milestone B, partial]` (D:39) | PARTIAL for the bound edition; full qualification is separate (13.6) |
 
 **How they fit the design.** The design defines a run by its evaluator (section 11) and requires a compiled run to agree with the reference run, with one exception: it may stop earlier for a resource its manifest names, and such a run is recorded as a resource stop, never as agreement. A comparison ends in one of three conclusions: agreement, established mismatch, or incomplete (D:1240-1248, D:1260; sections 8.3 and 8.5). The OCaml reference evaluator is the executable reading of that evaluator, as the specification pages spell it out (section 12). M1 is the first compiled code compared with it. Milestone B predates M1: it is the "partial first build" of D:39, whose single-fuel price table appears in section 11.3.
 
@@ -1274,6 +1275,8 @@ The R17 source gate retained **10,704** of 10,870 candidates on the R12 stage (`
 - Production has 94 passes and one unresolved row, 076. The development good twin shows the internal transfers. The separate development Stage witness counts for cleanup at PARTIAL through a same-point and same-path comparison with identical public output. Production internals were not observed.
 - The independent piece 8 comparison and decoding cover 95 production and three development captures. Of the 98, 97 agree, none contradict and one remains unresolved.
 - All ten reader checks on recorded structures are met, including the narrower linked COFF layout and extent check. Physical decoding, live OS tests and full independent qualification remain outstanding. The ledger retains earlier nonpasses and grants no real-workload safety, capacity or protection claim.
+
+**M2.** The [milestone 2 ledger](../../compiler/m2/OPEN-ITEM.md) records PARTIAL exits for A-1a (metered Add, Sub and reads) and A-1b (ordinary calls and `let`). At A-1a's exit the owner explicitly left F5, a launcher cleanup finding, open; A-1b records its repair. The older G2 nonpasses and unresolved production row 076 remain visible. The ledger lists what each measurement included; the A-1b measurement gives no compiled A-1c credit. These exits do not qualify full acceptance, real-workload safety, capacity or protection.
 
 **Milestone B** is `[built: milestone B, partial]` (D:1898), under a PROPOSED contract and unadopted prices (13.3).
 
@@ -1603,7 +1606,8 @@ Stated neutrally; each may have an explanation the record does not give. DECISIO
 
 - [reference/ocaml/README.md](../../reference/ocaml/README.md), the reference evaluator;
 - [compiler/DRIVER.md](../../compiler/DRIVER.md), the milestone B file driver, with `compiler/CONFORMANCE.md` for how its runs are compared and [compiler/README.md](../../compiler/README.md) for the build set-up;
-- [compiler/m1/README.md](../../compiler/m1/README.md) and `compiler/m1/OPEN-ITEM.md`, the first native compiler slice and what it still owes.
+- [compiler/m1/README.md](../../compiler/m1/README.md) and the [M1 ledger](../../compiler/m1/OPEN-ITEM.md), the first native compiler slice and what it still owes;
+- [compiler/m2/OPEN-ITEM.md](../../compiler/m2/OPEN-ITEM.md), the later native pieces, their measurements and remaining limits.
 
 **To take the project further**, read [Where to pick up](WHERE-TO-PICK-UP.md).
 

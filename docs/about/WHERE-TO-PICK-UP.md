@@ -22,6 +22,8 @@ The [M1 gate ledger](../../compiler/m1/OPEN-ITEM.md#m1-gate-closure-at-the-parti
 
 The evaluator specification (`docs/spec/`) is written in batches. The OCaml reference pilots I1 to I4 cover B2 to B4, B6, B8 and B14 to B16. [I5](../../reference/ocaml/README.md#text-first-i5-candidate) adds partial B13 certificate checks and bounded runs, with author evidence only. Its 16 extra author controls are separate from the case pages.
 
+The [suite table](../../reference/ocaml/README.md#suites) lists fixed starts and runs. The [program input contract](../../reference/ocaml/PROGRAM-INPUT.md#tuple-inputs-and-tuple-operations) lists reader profiles such as `a2-pair`, which is not a separate suite. Neither list is a claim of independent review or whole-batch conformance; see the [receipt and standing](../../reference/ocaml/README.md#receipt-and-standing).
+
 The [source-coverage backlog](../../reference/ocaml/OPEN-ITEM.md#i5-guard-flow-closure) still tracks the I3b candidates. Codex C reviewed the gate rules and identity edits that closed the 77 inherited guard-flow findings. The patched stage has zero guard-flow rows against both I4 and I5. Other candidates remain open (8,815 against I4 and 2,073 against I5). First-reported error order remains open despite the evaluator's local use of written order.
 
 ## Open design questions

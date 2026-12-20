@@ -14,10 +14,11 @@ Loom is the work of one person, Gregory Cross, directing AI agents. No human wro
 | Specification ([docs/spec](docs/spec/README.md)) | Evaluator rules written batch by batch, with fixed test cases. Draft. |
 | Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL: its README says which edition and starts were independently reviewed and which suites are the author's evidence only. |
 | Native compiler, first slice ([compiler/m1](compiler/m1/README.md)) | Compiles five tiny test programs into Windows x64 programs, whose output matches the reference byte for byte. PARTIAL, with open items. |
+| Native compiler, milestone 2 ([compiler/m2 ledger](compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and let. Both exited at PARTIAL for their measured scope. The ledger records their inherited nonpasses and evidence limits. |
 | Surface syntax | **None chosen yet.** The reference evaluator reads programs as resolved JSON graphs, and the milestone B driver reads a small provisional notation. The syntax below is invented for illustration and has never run. |
 | Proofs | "Nothing is proved in Loom" (DESIGN.md §14). The two main theorems are still owed. |
 
-PARTIAL is the project's word for an intermediate milestone: its required measurements passed, an independent review of a stated scope found no open fault, and it lists explicitly what it does not claim. The reviewed scope can be narrow. No part of Loom has full acceptance.
+PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. [The M2 ledger](compiler/m2/OPEN-ITEM.md#a-1a-metered-add-and-sub-and-reads-in-the-compiled-path) records an owner exception: A-1a exited with the launcher finding F5 open; A-1b records its repair. No part of Loom has full acceptance.
 
 ## A taste
 

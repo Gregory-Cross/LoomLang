@@ -4,6 +4,13 @@ Each section is written when a piece exits. The frozen tables and the packages n
 
 SOURCE means read from the named evidence. INFERENCE means a reading of it.
 
+**SOURCE · Reading a frozen G2 result (M2-live-1).** Report two byte counts separately.
+
+- **Child count.** In `comparison.json`, `comparison.record.stdout_bytes`, when present, includes the whole prepared line, including its final line feed, even if the write or flush fails. The child counts the line before trying to send it.
+- **Bytes received.** Use `stdout.bytes` in the same run’s `launch.json` only for a complete, verified capture. Otherwise report the total as **unknown**, never as zero, and retain any observed prefix (`stdout.hex`).
+
+G2 still requires the child count (after any applicable control adjustment) to equal the captured length. A disagreement fails cleanup at check 5. Agreement alone cannot turn an incomplete run into a success. The frozen edition and all historical verdicts stand. See the [owner decision](../../docs/design/DECISIONS.md#decisions-of-2026-12-19).
+
 ## A-1a: metered Add and Sub, and reads, in the compiled path
 
 **Status: exited at PARTIAL, 2026-12-18.** A-1b's authoring may start. PARTIAL is the owner's intermediate bar. It grants no acceptance, no real-workload memory-safety, capacity or protection claim, and no phase advance.

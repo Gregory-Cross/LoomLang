@@ -18,7 +18,7 @@ Some of these ideas exist elsewhere in some form. Where a related idea is well k
 ## The ten ideas in brief
 
 1. **[Facts are claims, and status is read, never stored.](#1-facts-are-claims-and-status-is-read-never-stored)** Keep evidence append-only, and work out "does this hold?" only when asked: yes, no, unknown or conflict.
-2. **[No types: five facets.](#2-no-types-five-facets)** Split what "type" usually bundles into meaning, effects, usage, representation and evidence, so that each can change without the others.
+2. **[No types: five facets.](#2-no-types-five-facets)** Describe meaning, effects, usage, representation and evidence separately. In the proposed account, a representation can change without changing the meaning, but it can add entries to the artefact's manifest.
 3. **[A manifest for every term.](#3-a-manifest-for-every-term)** Every piece of code lists what it does, what it assumes and what it trusts, and every build prints that list.
 4. **[The plain path always runs.](#4-the-plain-path-always-runs)** Every program has a slow, simple way to run. An optimization must justify itself where it is used, or the slow path stays.
 5. **[Gauge and loss.](#5-gauge-and-loss-what-a-cheaper-representation-must-remember)** A cache or cheaper representation is correct if no question the client can ask tells merged inputs apart. It is worth having only for a stated workload.
