@@ -1,0 +1,65 @@
+--- a/compiler/conformance.py
++++ b/compiler/conformance.py
+@@ -183,7 +183,37 @@
+             and raw == driver_cases.compact(expected))
+ 
+ 
+-def control_observation(target, captures, roster, offset_observed=False):
++# These three plants alter the complete result, not merely a field name.
++# The expected returns use the paid prefix at each independently fixed cut.
++RESULT_PLANTS = {
++    "wrong-read-debit": ("paper.F-variable", "trace.event", 0),
++    "wrong-debit": ("paper.F-none-one-less", "trace.invoice", 0),
++    "wrong-cause": ("paper.P-unknown-flag", "code", 3),
++}
++
++
++def observed_result_plant(control, case, capture, directory, catalog, snapshot):
++    name, field, exit_code = RESULT_PLANTS[control]
++    if (case["id"] != name or catalog["control_targets"][control]["field"] != field
++            or capture["native_exit"] != exit_code or not capture["reached"]
++            or any(error["field"] in {"report", "streams"} for error in capture["errors"])):
++        return False
++    expected = driver_cases.expected(case, driver_cases.source_bytes(case),
++                                     catalog["contract_manifest_sha256"], snapshot, None)
++    if control == "wrong-cause":
++        expected["code"] = "invoke.arguments.duplicate_flag"
++    else:
++        value = ({"id": "0", "kind": "natural", "decimal": "4"} if control == "wrong-read-debit"
++                 else {"id": "0", "kind": "none"})
++        expected.update(status="returned", code="value.returned", invoice=None, facts={},
++                        at={"definition_index": None, "expr_path": None, "source_offset": None},
++                        value={"root": "0", "nodes": [value]})
++    raw = (directory / "stdout.bin").read_bytes()
++    return (driver_cases.checksum(raw) == capture["native_report_sha256"]
++            and raw == driver_cases.compact(expected))
++
++
++def control_observation(target, captures, roster, offset_observed=False, result_observed=None):
+     if target.get("boundary") == "roster":
+         field = target["field"]
+         evidence = roster["errors"] if field == "zero compared count" else roster[field]
+@@ -197,6 +227,8 @@
+         detected = any(error.get("actual") is not None for error in evidence)
+         if target["field"] == "diagnostic.byte_offset":
+             detected = detected and offset_observed
++        if result_observed is not None:
++            detected = bool(evidence) and result_observed
+     verdict = "named_detector_met" if valid and detected else "named_detector_not_met"
+     return {"schema": "loom-b-control-observation/2", "target": target, "detected": detected,
+             "evidence": evidence, "verdict": verdict}
+@@ -282,7 +314,13 @@
+         offset_observed = (control == "wrong-offset" and len(captures) == 1
+                            and observed_offset_plant(selected[0], captures[0], folder / "0",
+                                                      catalog, rec["snapshot_sha256"]))
+-        observation = control_observation(catalog["control_targets"][control], captures, roster, offset_observed)
++        result_observed = None
++        if control in RESULT_PLANTS:
++            result_observed = (len(captures) == 1
++                               and observed_result_plant(control, selected[0], captures[0], folder / "0",
++                                                         catalog, rec["snapshot_sha256"]))
++        observation = control_observation(catalog["control_targets"][control], captures, roster,
++                                          offset_observed, result_observed)
+         core.save(folder / "CONTROL-OBSERVATION.json", observation)
+         result["control_verdict"] = observation["verdict"]
+     totals = populations["total"]
