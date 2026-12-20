@@ -1,0 +1,35 @@
+Card 0095 static author replay UTC: 2026-12-20T20:43:27Z
+git version 2.56.1
+Python 3.12.16
+Public input extraction from separate scratch:
+$ git init -q --template= pinned
+$ git -C pinned -c credential.helper= -c core.hooksPath=/dev/null fetch -q --no-tags --depth=1 https://github.com/Gregory-Cross/LoomLang 928720a550f0a51cc93b88a417163b16562f5a94
+$ test "$(git -C pinned rev-parse FETCH_HEAD)" = 928720a550f0a51cc93b88a417163b16562f5a94
+$ git -C pinned cat-file blob "$pin:$p" > "sources/$p"
+  (p from public_members; pin is the bound commit; git and shell writes are scratch-only)
+$ python3 -B validate_refs.py ../../sources --census
+  (separate census before writing the canonical table)
+$ python3 -B validate_refs.py ../../sources
+PASS original table: 13 calls on 12 lines; status {'proven guarded': 2, 'unresolved': 1, 'conditional on caller premise': 10}
+Same-line order: e->x, e->y
+REFUSED drop same-line right call: CALL_CENSUS
+REFUSED swap same-line call order: CALL_COORDINATE
+REFUSED duplicate left coordinate over right: CALL_COORDINATE
+REFUSED swap two operands: OPERAND_ORDER
+REFUSED rewrite selected operand: OPERAND_ORDER
+REFUSED merge reads into the ordinary record: LINE_OBJECT
+REFUSED omit independent fallback route: LINE_OBJECT
+REFUSED collapse projection and reader passes: LINE_OBJECT
+REFUSED move completed guard after use: GUARD_ORDER
+REFUSED treat callee null guard as dominating price's earlier width use: GUARD_ORDER
+REFUSED forget earlier price width use: FIRST_USE
+REFUSED forget earlier reader member use: FIRST_USE
+REFUSED erase ordinary-record fault priority: FIRST_CONSUMER
+REFUSED flip fallback fault and storage checks: FIRST_CONSUMER
+REFUSED lose final fault precedence: TERMINAL_ORDER
+REFUSED promote unresolved callback without witness: PROOF_WITNESS
+REFUSED mislabel local line failure as run fault: NULL_EFFECT
+REFUSED omit HOST publication gate: PATH_GATE
+PASS 18/18 isolated table mutations; cap 24, not reached
+NOT RUN: compiler, runtime, recorder, executable fault cases, native suite; static evidence only
+Static replay ended UTC: 2026-12-20T20:43:27Z

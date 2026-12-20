@@ -1,0 +1,834 @@
+{
+  "schema": "loom-n1-ref-table-v1",
+  "source_commit": "928720a550f0a51cc93b88a417163b16562f5a94",
+  "coordinates": "1-based ASCII source line and column of the r in ref; source order, one row per syntactic call, not dynamic counts",
+  "claim_label": "SOURCE for coordinates/expressions/anchors read from pinned text; INFERENCE for interpreted path and disposition; no runtime trace",
+  "ref_null": {
+    "anchor": [
+      "records",
+      94,
+      "if (!b) { l->failed=true; return; }"
+    ],
+    "sets": "destination.failed",
+    "sets_run_fault": false,
+    "returns_from": "ref"
+  },
+  "sink_first_consumers": {
+    "reads": [
+      [
+        "records",
+        171,
+        "line *l=&e->reads;"
+      ],
+      [
+        "runtime",
+        428,
+        "if (e->reads.failed) { r->resource=\"record storage\"; return false; }"
+      ]
+    ],
+    "ordinary-record": [
+      [
+        "runtime",
+        507,
+        "line record={0};"
+      ],
+      [
+        "runtime",
+        545,
+        "a1_record(r,f,&e,&record);"
+      ],
+      [
+        "runtime",
+        546,
+        "if (r->fault) goto cancel;"
+      ],
+      [
+        "runtime",
+        547,
+        "if (record.failed) {"
+      ],
+      [
+        "runtime",
+        548,
+        "if ((!primitive && s->op!=CALL) || (e.state!=PAID && e.state!=AFTER))"
+      ],
+      [
+        "runtime",
+        549,
+        "r->resource=\"record storage\";"
+      ],
+      [
+        "runtime",
+        558,
+        "e.state=HOST;"
+      ]
+    ],
+    "stop-fallback": [
+      [
+        "runtime",
+        385,
+        "e->state=HOST;"
+      ],
+      [
+        "runtime",
+        386,
+        "a1_record(r,f,e,&r->fallback);"
+      ],
+      [
+        "runtime",
+        387,
+        "if (r->fault) return false;"
+      ],
+      [
+        "runtime",
+        388,
+        "if (r->fallback.failed) { r->resource=\"stop record storage\"; return false; }"
+      ]
+    ],
+    "public-projection": [
+      [
+        "records",
+        493,
+        "line out={0},*l=&out;"
+      ],
+      [
+        "records",
+        499,
+        "if (b) access_value(l,r,b);"
+      ],
+      [
+        "records",
+        507,
+        "if (!finish_line(r,l,\"record storage\")) return false;"
+      ]
+    ],
+    "check-reader": [
+      [
+        "records",
+        512,
+        "if (!o->reading) return true;"
+      ],
+      [
+        "records",
+        530,
+        "access_value(l,r,r->input);"
+      ],
+      [
+        "records",
+        537,
+        "return finish_line(r,l,\"reader storage\");"
+      ]
+    ]
+  },
+  "finish_line_decisions": [
+    [
+      "records",
+      409,
+      "if (l->failed || r->transport_stop) return false;"
+    ],
+    [
+      "records",
+      434,
+      "if (!l->failed) ++r->published;"
+    ],
+    [
+      "records",
+      435,
+      "bool ok=a1_transport(r,l);"
+    ],
+    [
+      "records",
+      436,
+      "free(l->data); *l=(line){0};"
+    ],
+    [
+      "records",
+      437,
+      "if (!ok && !r->fault && !r->transport_stop) r->resource=reason;"
+    ]
+  ],
+  "terminal_decisions": [
+    [
+      "runtime",
+      721,
+      "if (r.fault) status=M1_INVALID;"
+    ],
+    [
+      "runtime",
+      722,
+      "else if (r.resource || r.transport_stop)"
+    ],
+    [
+      "runtime",
+      723,
+      "status=M1_INCOMPLETE;"
+    ],
+    [
+      "runtime",
+      727,
+      "r.fault=r.transport_stop?\"record transport\":r.resource;"
+    ],
+    [
+      "runtime",
+      728,
+      "else if (status==M1_DONE && r.stop==HOST && !r.planted_guard)"
+    ]
+  ],
+  "rows": [
+    {
+      "line": 118,
+      "column": 56,
+      "function": "completed",
+      "expression": "ref(l,c->box)",
+      "operands": [
+        "l",
+        "c->box"
+      ],
+      "line_objects": [
+        "ordinary-record",
+        "stop-fallback"
+      ],
+      "classification": "proven guarded",
+      "caller_nonnull_witness": [
+        "records",
+        115,
+        "if (!c->box || c->index>=r->im->capacity)"
+      ],
+      "first_missing_edge": null,
+      "path_anchors": [
+        [
+          "records",
+          115,
+          "if (!c->box || c->index>=r->im->capacity)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "destination(r,f,i) selects the cell; box is the cell's block pointer, not taken from ticket t.",
+      "branch_condition": "Guard passed at 115; completed is used for pending ancestors (129), call prepayment (257), or the current primitive's source (360).",
+      "earliest_required_dereference": "115 reads a cell field, not a block field. The picked block is first dereferenced at ref 95. Lines 116–117 use the ticket for paid metadata, a separate boundedness premise.",
+      "preceding_refusal_or_invariant": "Records 115 directly refuses null c->box or out-of-range index with record cell. For pending, 127 skips an empty cell first. This does not prove live-object or ticket correspondence globally.",
+      "destination_field": "completed object's reference inside pending_arguments/pending_primitives, call Quote prepayment, or source.operands",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 177,
+      "column": 27,
+      "function": "a1_bit",
+      "expression": "ref(l,pos==1?e->x:e->y)",
+      "operands": [
+        "l",
+        "pos==1?e->x:e->y"
+      ],
+      "line_objects": [
+        "reads"
+      ],
+      "classification": "unresolved",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "First missing edge: the authorized sources show nat_size_add/sub receiving e (runtime 423/426), but do not define those routines or their callback dispatch and lifetime. Cannot prove dispatch/reachability here.",
+      "path_anchors": [
+        [
+          "records",
+          171,
+          "event *e=data; line *l=&e->reads;"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "data is cast to event*; position 1 selects e->x and every other value selects e->y.",
+      "branch_condition": "Whenever a1_bit is called during digit serialization; no local position or selected-block guard. A nonzero length merely supplies a comma.",
+      "earliest_required_dereference": "In this helper ref 95 is the first use of the selected block's fields. On the arith route runtime 400 and 423/426 have already used the same operands before an expected callback.",
+      "preceding_refusal_or_invariant": "Runtime 394–400 checks each cell/ticket with owner (98–109) and assigns both box pointers before pricing. Assumes same event and live held blocks through serialization; only the left pointer is tested at the outer serialization gate. The A1_PLANT_A17_PAD observation at records 172–174 does not validate the selected block.",
+      "destination_field": "event.reads digit record reference (later copied to SizePass.digit_reads, not the ordinary event buffer directly)",
+      "failure_note": "arith checks e->reads.failed at runtime 428 after the size routine returns, sets resource record storage, then a1_step cancels at 510; no fallback was prepared for this attempt."
+    },
+    {
+      "line": 194,
+      "column": 31,
+      "function": "price",
+      "expression": "ref(l,b)",
+      "operands": [
+        "l",
+        "b"
+      ],
+      "line_objects": [
+        "ordinary-record",
+        "stop-fallback"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: the prior owner/arith checks on both operands are preserved to price. A missing right pointer after owner check would first invalidate 192, not reach the NULL guard as a safe detector.",
+      "path_anchors": [
+        [
+          "records",
+          190,
+          "for (unsigned i=1;i<=2;++i)"
+        ],
+        [
+          "records",
+          251,
+          "if (e->x) price(l,e,p->op==ADD);"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          192,
+          "N(b->width)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "b is e->x in header row i=1, e->y in i=2 (191).",
+      "branch_condition": "Reached from fragments only if e->x, for each of two header rows. The call precedes the Work/Construction/HOST exits; fallback can use it.",
+      "earliest_required_dereference": "192 evaluates b->width before ref (194), then 194 evaluates width again. Earlier on the arith route both widths are read at runtime 400 (C does not order the two arguments).",
+      "preceding_refusal_or_invariant": "Runtime 394–400 checks each cell/ticket with owner (98–109) and assigns both box pointers before pricing. Assumes same event and live held blocks through serialization; only the left pointer is tested at the outer serialization gate.",
+      "destination_field": "Quote operand_headers[i].reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 218,
+      "column": 61,
+      "function": "evidence",
+      "expression": "ref(l,e->x)",
+      "operands": [
+        "l",
+        "e->x"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: callers use fragments' guarded WORK route with the same live event/operand. No separate local evidence guard.",
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          264,
+          "if (e->x) evidence(l,r,e,p);"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          192,
+          "N(b->width)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Left checked primitive operand installed by arith (runtime 398).",
+      "branch_condition": "fragments on primitive WORK with e->x (263–264); left precedes comma then right on 218.",
+      "earliest_required_dereference": "fragments has already run price at 251, where 192 reads the left width. Within evidence, 218 invokes ref; first block-field use there is ref 95.",
+      "preceding_refusal_or_invariant": "fragments explicitly tests x at 264 and price also tests x at 251. Both owners were checked; evidence may have set a separate fault from remaining before this reference (215, 69–82).",
+      "destination_field": "WorkCheck width_evidence.symbolic_deficit.operands[0]",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 218,
+      "column": 82,
+      "function": "evidence",
+      "expression": "ref(l,e->y)",
+      "operands": [
+        "l",
+        "e->y"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: paired right owner remains live and nonnull. The left operand gate is not a right operand guard.",
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          264,
+          "if (e->x) evidence(l,r,e,p);"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          192,
+          "N(b->width)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Right checked primitive operand installed by arith (runtime 398).",
+      "branch_condition": "Second call on the same line, after the left and a comma; only reachable via the primitive WORK/e->x branch in fragments.",
+      "earliest_required_dereference": "fragments price already evaluated right width at 192 before entering evidence; helper ref would first read the block at 95.",
+      "preceding_refusal_or_invariant": "Runtime 394–400 checks each cell/ticket with owner (98–109) and assigns both box pointers before pricing. Assumes same event and live held blocks through serialization; only the left pointer is tested at the outer serialization gate. An earlier l.failed flag on this line does not skip the second ref statement.",
+      "destination_field": "WorkCheck width_evidence.symbolic_deficit.operands[1]",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 232,
+      "column": 35,
+      "function": "publication",
+      "expression": "ref(l,call?destination(r,f,p->args[j])->box:e->box)",
+      "operands": [
+        "l",
+        "call?destination(r,f,p->args[j])->box:e->box"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: consistent image/formal and unchanged argument cells or valid admitted ENTRY block along the a1_step caller route; the conditional expression itself does not guard.",
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          274,
+          "if (e->state==CONSTRUCTION)"
+        ],
+        [
+          "records",
+          282,
+          "if (e->state==HOST)"
+        ],
+        [
+          "records",
+          286,
+          "publication(l,r,f,e,p,true)"
+        ],
+        [
+          "records",
+          288,
+          "publication(l,r,f,e,p,false)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "CALL uses each validated argument cell in order; ENTRY uses e.box sourced from r.input.",
+      "branch_condition": "ENTRY or CALL branch; one executed reference per binding for Stage, then Commit publication. Work, Construction and HOST do not reach publication.",
+      "earliest_required_dereference": "Reading the selected CALL cell->box is not a block field use. The current reference reads block id at 95. CALL Quote prepayment has already referred to the checked argument via completed; ENTRY may have seeded the same block.",
+      "preceding_refusal_or_invariant": "check_call validates cells/tickets before recording (runtime 227–249, 516–517). ENTRY loads input and the non-CALL empty check dominates recording (515, 524). completed may set record cell earlier without skipping publication if a premise were broken.",
+      "destination_field": "Stage.bindings[j].reference and Commit.publication.bindings[j].reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 239,
+      "column": 13,
+      "function": "publication",
+      "expression": "ref(l,e->x)",
+      "operands": [
+        "l",
+        "e->x"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "proven guarded",
+      "caller_nonnull_witness": [
+        "records",
+        237,
+        "if (e->x)"
+      ],
+      "first_missing_edge": null,
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          274,
+          "if (e->state==CONSTRUCTION)"
+        ],
+        [
+          "records",
+          282,
+          "if (e->state==HOST)"
+        ],
+        [
+          "records",
+          286,
+          "publication(l,r,f,e,p,true)"
+        ],
+        [
+          "records",
+          288,
+          "publication(l,r,f,e,p,false)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          192,
+          "N(b->width)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Left checked primitive operand from the current event.",
+      "branch_condition": "Non-ENTRY/CALL; explicit if (e->x) at 237; paid Phase Stage and Commit copies only.",
+      "earliest_required_dereference": "In this expression ref 95 first reads the left block field, while the earlier Quote price already read its width at 192.",
+      "preceding_refusal_or_invariant": "237 directly checks e->x before 239; runtime owner route independently supplies the live operand for the earlier Quote.",
+      "destination_field": "Stage.accesses[0].reference and Commit.publication.accesses[0].reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 240,
+      "column": 13,
+      "function": "publication",
+      "expression": "ref(l,e->y)",
+      "operands": [
+        "l",
+        "e->y"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: both arith operand owners held. e->x at 237 is no separate guard on y.",
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          274,
+          "if (e->state==CONSTRUCTION)"
+        ],
+        [
+          "records",
+          282,
+          "if (e->state==HOST)"
+        ],
+        [
+          "records",
+          286,
+          "publication(l,r,f,e,p,true)"
+        ],
+        [
+          "records",
+          288,
+          "publication(l,r,f,e,p,false)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          192,
+          "N(b->width)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Right checked primitive operand from the current event.",
+      "branch_condition": "Non-ENTRY/CALL inside if (e->x) only. Second Stage/accesses item, then second in Commit publication.",
+      "earliest_required_dereference": "Earliest local read of this block in publication is ref 95; prior price header width at 192 requires the right block as well.",
+      "preceding_refusal_or_invariant": "Runtime 394–400 checks each cell/ticket with owner (98–109) and assigns both box pointers before pricing. Assumes same event and live held blocks through serialization; only the left pointer is tested at the outer serialization gate.",
+      "destination_field": "Stage.accesses[1].reference and Commit.publication.accesses[1].reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 245,
+      "column": 30,
+      "function": "publication",
+      "expression": "ref(l,e->box)",
+      "operands": [
+        "l",
+        "e->box"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: staged primitive success or validated non-CALL box. The e->x check selects serialization shape, not presence of the result.",
+      "path_anchors": [
+        [
+          "records",
+          263,
+          "if (e->state==WORK)"
+        ],
+        [
+          "records",
+          274,
+          "if (e->state==CONSTRUCTION)"
+        ],
+        [
+          "records",
+          282,
+          "if (e->state==HOST)"
+        ],
+        [
+          "records",
+          286,
+          "publication(l,r,f,e,p,true)"
+        ],
+        [
+          "records",
+          288,
+          "publication(l,r,f,e,p,false)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          241,
+          "e->box->width"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Result prepared by arith for a primitive, or e.box from checked literal/local value for a nonprimitive leaf.",
+      "branch_condition": "Non-ENTRY/CALL on Stage/Commit route; executes after the optional e->x primitive body.",
+      "earliest_required_dereference": "Primitive: 241 reads e.box width, then digits/limbs and 242 passes &e.box->n before 245. Nonprimitive: ref 95 is first block field used in this helper.",
+      "preceding_refusal_or_invariant": "Runtime 436–461 takes HOST on reserve/allocation failure and refuses digit fill. Successful ordinary arith staging installs a nonnull populated e.box; a PAID/AFTER event keeps it through record assembly. Publication explicitly does not execute on HOST. Nonprimitive routes guard e.box before affordability at runtime 524.",
+      "destination_field": "Stage.reference and Commit.publication.reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 297,
+      "column": 50,
+      "function": "context",
+      "expression": "ref(l,r->input)",
+      "operands": [
+        "l",
+        "r->input"
+      ],
+      "line_objects": [
+        "ordinary-record",
+        "stop-fallback"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: recorder called on admitted a1_root path and input remains pool-rooted. a1_root is only declared in the authorized header.",
+      "path_anchors": [
+        [
+          "records",
+          297,
+          "if (o->reading)"
+        ],
+        [
+          "records",
+          389,
+          "context(l,r);"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Seeded/admitted input rooted in r.pool (runtime 63–81); not the event result.",
+      "branch_condition": "Every ordinary event/fallback record reaches context (389); admitted_input emitted only when o->reading. Pre-entry a1_report does not use context or ref.",
+      "earliest_required_dereference": "For this context field ref 95 is the first block read in the helper. The input block may have been used earlier by seed or ENTRY publication/source.",
+      "preceding_refusal_or_invariant": "Root admission tests r.input (runtime 694); only zero grounds lead to a1_root (717–718), and close_run drops pool ownership after the run (92–93, 732). The local o->reading check does not test input.",
+      "destination_field": "start_context.admitted_input",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 354,
+      "column": 35,
+      "function": "a1_record",
+      "expression": "ref(l,e->box)",
+      "operands": [
+        "l",
+        "e->box"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: staged result survived on a PAID or AFTER path. The local e->x gate does not check e.box.",
+      "path_anchors": [
+        [
+          "records",
+          321,
+          "bool ok=e->state==PAID || e->state==AFTER;"
+        ],
+        [
+          "records",
+          349,
+          "if (e->x) {"
+        ],
+        [
+          "records",
+          351,
+          "if (!ok)"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          241,
+          "e->box->width"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Prepared primitive result, not an operand or ticket.",
+      "branch_condition": "e->x, and ok meaning PAID or AFTER. Work/Construction/HOST writes result_source/route as unreached.",
+      "earliest_required_dereference": "fragments at 333 has already run Stage/Commit publication: result width, digits/payload at 241–242 and reference at 245. At 354 the helper first reads its id at 95.",
+      "preceding_refusal_or_invariant": "Runtime 436–461 takes HOST on reserve/allocation failure and refuses digit fill. Successful ordinary arith staging installs a nonnull populated e.box; a PAID/AFTER event keeps it through record assembly. Publication explicitly does not execute on HOST.",
+      "destination_field": "private-event.primitive.result_source.reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 387,
+      "column": 31,
+      "function": "a1_record",
+      "expression": "ref(l,e->box)",
+      "operands": [
+        "l",
+        "e->box"
+      ],
+      "line_objects": [
+        "ordinary-record"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise: event came through the unconditional a1_step non-CALL empty check, not a direct or malformed external recorder call.",
+      "path_anchors": [
+        [
+          "records",
+          359,
+          "if (e->x) {"
+        ],
+        [
+          "records",
+          361,
+          "else if (p->op==CALL)"
+        ],
+        [
+          "records",
+          373,
+          "} else {"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Non-CALL, nonprimitive value: ENTRY input, literal pool lookup, or owner-backed other leaf.",
+      "branch_condition": "Final source branch after primitive and CALL; runs both on a WORK shortfall and on a paid leaf route.",
+      "earliest_required_dereference": "WORK: first block-field use for this reference in recorder is ref 95 at 387. PAID: Stage precedes source, via ENTRY reference at 232 or leaf result at 245. Binder/index metadata before 387 is not a dereference of that result block.",
+      "preceding_refusal_or_invariant": "Runtime 512–524 loads literal pool block, ENTRY input, or owner-validated binding, then refuses any non-CALL null e.box before work check. Do not assume generated reach sets beyond the named code.",
+      "destination_field": "private-event.source.reference",
+      "failure_note": "Follow sink_first_consumers; setting l.failed here neither unwinds nor sets r.fault. Output helpers may still evaluate producer expressions after l.failed."
+    },
+    {
+      "line": 486,
+      "column": 52,
+      "function": "access_value",
+      "expression": "ref(l,b)",
+      "operands": [
+        "l",
+        "b"
+      ],
+      "line_objects": [
+        "public-projection",
+        "check-reader"
+      ],
+      "classification": "conditional on caller premise",
+      "caller_nonnull_witness": null,
+      "first_missing_edge": "Premise for combined call classification: valid result cell at R494 and admitted, live input through the separate reader pass. a1_root orchestration is not in the authorized sources.",
+      "path_anchors": [
+        [
+          "records",
+          495,
+          "if (!b && r->stop==PAID)"
+        ],
+        [
+          "records",
+          499,
+          "if (b) access_value(l,r,b);"
+        ],
+        [
+          "records",
+          512,
+          "if (!o->reading) return true;"
+        ],
+        [
+          "records",
+          530,
+          "if (b) {"
+        ]
+      ],
+      "first_use_anchors": [
+        [
+          "records",
+          527,
+          "natural(l,&r->input->n)"
+        ],
+        [
+          "records",
+          95,
+          "b->id.pool"
+        ]
+      ],
+      "block_source": "Caller 499 passes b = r.result->box in PAID, caller 530 passes admitted r.input.",
+      "branch_condition": "Public projection route only if result b; paid missing box refused at 495. Claim reader route only after healthy finish_line, reading present and result b; this guard is not on r.input.",
+      "earliest_required_dereference": "Projection caller: ref 95 first required block field in access_value, then natural at 503. Claim reader: 527 already forms &r->input->n and passes it to natural before 530; an append no-op is no safety guard on evaluating that expression.",
+      "preceding_refusal_or_invariant": "Public projection explicitly checks result b. Reader relies on live admitted input rooted by seed; its own earlier result decimal conversion may return reader storage before the input is used (518).",
+      "destination_field": "public-projection.private_projection_accesses and check-reader.private_claim_accesses (two passes of out, reset by finish_line)",
+      "failure_note": "Projection uses finish_line reason record storage (507); reader uses reader storage (537). A transport stop wins over resource in the absence of fault. The PAID missing projection box triggers run fault at 495, before either ref route."
+    }
+  ]
+}
