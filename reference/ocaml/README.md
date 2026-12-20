@@ -21,6 +21,8 @@ python -B run.py run --build $bin --out $capture
 
 The default run writes both observers’ canonical records to `records.jsonl` in the capture directory. Use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program, admission and driver in that order.
 
+On a fixture timeout or a stream byte-limit refusal, the runner keeps a bounded prefix of each channel. The failing trial in `capture.json` records the reason and which buffers exceeded their caps. Its bytes are incomplete evidence, not canonical rows or a reference match.
+
 ## Suites
 
 `run.py run` takes `--suite`. A suite is a fixed list of starts with its own bound capture identity in `run.py`.

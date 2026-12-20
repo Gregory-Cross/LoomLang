@@ -1143,12 +1143,10 @@ SUITES = {
 }
 
 
-def read_stream(stream, name):
+def read_stream(stream):
     stream.seek(0)
     data = stream.read(STREAM_LIMIT + 1)
-    if len(data) > STREAM_LIMIT:
-        raise ValueError(f"{name} exceeded the per-run byte limit")
-    return data
+    return data[:STREAM_LIMIT], len(data) > STREAM_LIMIT
 
 
 def run(args):
@@ -1214,18 +1212,32 @@ def run(args):
     counts = Counter()
     diagnostic_count = 0
     capture_error = None
+    incomplete_capture = None
     with (out / "records.jsonl").open("xb") as records, (out / "diagnostic.jsonl").open("xb") as diagnostics:
         for name, argv in plan:
             with tempfile.TemporaryFile(dir=out) as stdout, tempfile.TemporaryFile(dir=out) as stderr:
-                result = subprocess.run(argv, cwd=out, env=env, stdin=subprocess.DEVNULL,
-                                        stdout=stdout, stderr=stderr, timeout=12, check=False)
-                canonical = read_stream(stdout, name + " stdout")
-                diagnostic = read_stream(stderr, name + " stderr")
+                exit_code = None
+                try:
+                    result = subprocess.run(argv, cwd=out, env=env, stdin=subprocess.DEVNULL,
+                                            stdout=stdout, stderr=stderr, timeout=12, check=False)
+                    exit_code = result.returncode
+                except subprocess.TimeoutExpired:
+                    pass  # run() has stopped and waited for the child; keep both bounded prefixes
+                canonical, canonical_truncated = read_stream(stdout)
+                diagnostic, diagnostic_truncated = read_stream(stderr)
             records.write(canonical)
             diagnostics.write(diagnostic)
             by_kind = Counter()
-            if result.returncode:
-                capture_error = f"{name} exited {result.returncode}"
+            if exit_code is None or canonical_truncated or diagnostic_truncated:
+                reason = "timeout" if exit_code is None else "stream-byte-limit"
+                incomplete_capture = {
+                    "reason": reason,
+                    "canonical_truncated": canonical_truncated,
+                    "diagnostic_truncated": diagnostic_truncated,
+                }
+                capture_error = f"{name} incomplete capture: {reason}"
+            elif exit_code:
+                capture_error = f"{name} exited {exit_code}"
             elif profile == "regular" and diagnostic:
                 capture_error = f"{name} emitted unexpected stderr"
             else:
@@ -1233,13 +1245,14 @@ def run(args):
                     by_kind = Counter(json.loads(line)["kind"] for line in canonical.splitlines())
                 except (ValueError, KeyError, TypeError) as error:
                     capture_error = f"{name} emitted invalid canonical records: {error}"
-            side_count = len(diagnostic.splitlines())
+            # Incomplete bytes are evidence of receipt only, not complete rows.
+            side_count = 0 if incomplete_capture else len(diagnostic.splitlines())
             counts.update(by_kind)
             diagnostic_count += side_count
             runs.append({
                 "run": name,
                 "argv": argv,
-                "exit": result.returncode,
+                "exit": exit_code,
                 "counts": dict(by_kind),
                 "canonical_sha256": sha256(canonical),
                 "canonical_bytes": len(canonical),
@@ -1247,6 +1260,8 @@ def run(args):
                 "diagnostic_bytes": len(diagnostic),
                 "diagnostic_lines": side_count,
             })
+            if incomplete_capture is not None:
+                runs[-1]["incomplete_capture"] = incomplete_capture
             if capture_error:
                 break
     records_file = binding(out / "records.jsonl", "records.jsonl")
@@ -1263,9 +1278,9 @@ def run(args):
         "diagnostic": diagnostic_file,
         "reference_records": reference_records,
         "reference_records_sha256": reference_records["sha256"],
-        "matches_reference_records": records_file == reference_records,
+        "matches_reference_records": incomplete_capture is None and records_file == reference_records,
         "reference_diagnostic": reference_diagnostic,
-        "matches_reference_diagnostic": diagnostic_file == reference_diagnostic,
+        "matches_reference_diagnostic": incomplete_capture is None and diagnostic_file == reference_diagnostic,
         "counts": dict(counts),
         "diagnostic_lines": diagnostic_count,
         "runs": runs,

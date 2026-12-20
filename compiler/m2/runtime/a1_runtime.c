@@ -47,36 +47,38 @@ static key *lookup(run *r,const m1_nat *n) {
         if (!nat_compare(&k->digits,n)) return k;
     return NULL;
 }
-static bool seed(run *r) {
+static m1_status seed(run *r) {
     const m1_offer *o=r->o;
-    if (o->pool_count>PTRDIFF_MAX/sizeof(block *)) return false;
+    if (o->pool_count>PTRDIFF_MAX/sizeof(block *)) return M1_INCOMPLETE;
     r->pool=calloc(o->pool_count?o->pool_count:1,sizeof(block *));
-    if (!r->pool) return false;
+    if (!r->pool) return M1_INCOMPLETE;
     const char *input=NULL;
     for (size_t i=0;i<o->admission_count;++i)
         if (!strcmp(o->admissions[i].handle,o->offered)) input=o->admissions[i].reference;
     for (size_t i=0;i<o->pool_count;++i) {
         const char *id=o->pool[i].key;
         m1_nat value={0};
-        if (m1_nat_parse(&value,o->pool[i].decimal)!=NAT_OK) return false;
+        m1_num parsed=m1_nat_parse(&value,o->pool[i].decimal);
+        if (parsed!=NAT_OK) return parsed==NAT_INVALID?M1_INVALID:M1_INCOMPLETE;
         bool admitted=input && !strcmp(id,input);
         bool root=admitted;
         for (size_t j=1;j<r->im->count;++j) {
             const node *p=&r->im->nodes[j];
             if (p->op==LITERAL && !strcmp(p->literal,id)) root=true;
         }
-        key *k=lookup(r,&value)?NULL:make_key(&value,(name){id,0});
-        if (!k) { m1_nat_clear(&value); return false; }
+        if (lookup(r,&value)) { m1_nat_clear(&value); return M1_INVALID; }
+        key *k=make_key(&value,(name){id,0});
+        if (!k) { m1_nat_clear(&value); return M1_INCOMPLETE; }
         k->next=r->names; r->names=k;
         if (!root) { m1_nat_clear(&value); continue; }
         block *b=allocate_block();
-        if (!b) { m1_nat_clear(&value); return false; }
+        if (!b) { m1_nat_clear(&value); return M1_INCOMPLETE; }
         b->n=value; b->id=k->id; b->refs=1;
         r->pool[i]=b; live_pool_acquire();
-        if (m1_nat_width(&value,&b->width)!=NAT_OK) return false;
+        if (m1_nat_width(&value,&b->width)!=NAT_OK) return M1_INCOMPLETE;
         if (admitted) r->input=b;
     }
-    return !input || r->input;
+    return (!input || r->input)?M1_OK:M1_INVALID;
 }
 static void close_run(run *r) {
     size_t n=0;
@@ -662,7 +664,12 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         strcmp(o->schedule,"no-external-interruption")) {
         fail(&r,"image or offer"); goto done;
     }
-    if (!seed(&r)) { fail(&r,"catalogue"); goto done; }
+    m1_status seeded=seed(&r);
+    if (seeded!=M1_OK) {
+        if (seeded==M1_INCOMPLETE) r.resource="catalogue storage";
+        else fail(&r,"catalogue");
+        goto done;
+    }
     static char multiple[144]={1};
     unsigned grounds=0; const char *cause=NULL;
     if (!strcmp(o->observer,"linked-exact") && !strcmp(o->select_visit,"0")) {

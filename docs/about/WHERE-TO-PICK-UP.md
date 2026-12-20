@@ -30,7 +30,8 @@ DESIGN.md tags every open question `[open]` and indexes them in §24. The most i
 - **Surface syntax.** None has been chosen. Slice 1 planned a provisional notation, to be reviewed before anything was built on it (§19.4). The reference evaluator's tests use resolved JSON graphs; the milestone B driver reads a small bootstrap notation (`compiler/READER.md`).
 - **The two theorems in §14.** Both are owed, and nothing is proved.
 - **The Structural Representation Explorer (SRE).** It is shared by the optimizer and SkeinLab, and its build was deliberately deferred.
-- **The C compiler and its version** for the generated-C backend (§19.3).
+
+The compiler choice is settled for now. Use GCC 16.2.0 for generated C ([DESIGN §19.3](../design/DESIGN.md)). [Revisit the choice](../design/DECISIONS.md) if a milestone needs another compiler or version. This choice alone does not establish qualification.
 
 ## Ideas that need no Loom at all
 

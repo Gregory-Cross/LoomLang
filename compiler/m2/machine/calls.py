@@ -8,6 +8,7 @@ from a1_emit import MODES, SELECTOR, check_names, decode, digest, edition, encod
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
+P2_GRAPH_PROFILES = {"a2-tuple-pair", "a2-pair"}
 OPS = {"local", "literal", "add", "sub", "call", "let"}
 # The existing frame guard bounds the byte size of each array by signed 64-bit size.
 ARRAY_LIMIT = (1 << 63) // 64 - 1
@@ -51,22 +52,27 @@ class Node:
 def written_children(item):
     if item[0] == "let":
         return item[1:]
+    if item[0] == "tuple":
+        return item[1]
     return item[2] if item[0] in {"prim", "call"} else ()
 
 
-def read(data):
+def read(data, *, p2_graph=False):
+    """Read an A-1 program, or the two P2 graph-only extensions for A-2."""
     program = data["program"]
     entry = identifier(program["entry"])
     definitions = program["definitions"]
     require(isinstance(definitions, dict) and entry in definitions, "Read entry definition")
     profile = data["context"]["descriptors"]["profile"]
+    if p2_graph:
+        require(profile in P2_GRAPH_PROFILES, "Read P2 graph profile")
     result = []
     site_count = 0
     for name in (entry, *sorted(set(definitions) - {entry})):
         identifier(name)
         definition = definitions[name]
         parameters = definition["parameters"]
-        require(isinstance(parameters, list) and len(parameters) >= 1,
+        require(isinstance(parameters, list) and (p2_graph or bool(parameters)),
                 "Read zero arity outside A-1")
         if name == entry or profile in UNARY_PROFILES:
             require(len(parameters) == 1, "Read unary definition")
@@ -96,6 +102,8 @@ def read(data):
                 identifier(item[1])
                 if profile in UNARY_PROFILES:
                     require(len(item[2]) == 1, "Read unary call")
+            elif p2_graph and operation == "tuple":
+                require(len(item) == 2 and item[1] == [], "Read P2 empty tuple")
             else:
                 raise ValueError("Read form")
         pending = [definition["root"]]
@@ -201,7 +209,9 @@ def resolve(written):
             elif operation == "call":
                 require(value in targets, "Name unknown callee")
                 callee = targets[value]
-                require(len(item[2]) == len(written[callee].parameters), "Name call arity")
+                require(len(item[2]) == len(written[callee].parameters) > 0, "Name call arity")
+            elif operation == "tuple":
+                require(len(item) == 2 and value == [], "Name P2 empty tuple")
             elif operation != "let":
                 require(operation == "prim" and value in ("add", "sub") and len(item[2]) == 2,
                         "Name primitive arity")
@@ -258,6 +268,7 @@ def price(definitions, nodes, profile):
     rows = prices(profile)
     missing = []
     for f, definition in enumerate(definitions):
+        require(bool(definition.parameters), "Price zero arity outside A-1")
         children = set()
         for i in definition.sites:
             node = nodes[i]
@@ -280,7 +291,9 @@ def price(definitions, nodes, profile):
 
 def check_arities(definitions, nodes, stage):
     # Each stage admits its own input, including independently supplied graphs.
+    require(all(d.parameters for d in definitions), stage + " zero arity outside A-1")
     for node in nodes:
+        require(node.op != "tuple", stage + " tuple outside A-1")
         if node.op == "call":
             target = node.callee
             require(type(target) is int and 0 <= target < len(definitions)
