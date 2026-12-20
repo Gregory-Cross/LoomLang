@@ -1,0 +1,55 @@
+--- a/compiler/conformance.py
++++ b/compiler/conformance.py
+@@ -165,7 +165,25 @@
+             "control_targets": catalog["control_targets"], "rules": rules}
+ 
+ 
+-def control_observation(target, captures, roster):
++def observed_offset_plant(case, capture, directory, catalog, snapshot):
++    # The driver plant adds exactly one to the reader's source offset.
++    # Credit that displacement only in the otherwise exact refusal.
++    if (not capture["reached"] or capture["native_exit"] != case["expected"]["exit"]
++            or any(error["field"] not in {"at", "report_bytes", "diagnostic.byte_offset"}
++                   for error in capture["errors"])):
++        return False
++    source = driver_cases.source_bytes(case)
++    token = catalog["diagnostic_tokens"][case["id"]].encode("utf-8")
++    expected = driver_cases.expected(case, source, catalog["contract_manifest_sha256"], snapshot, None)
++    if source.count(token) != 1 or expected["at"]["source_offset"] != str(source.index(token)):
++        return False
++    expected["at"]["source_offset"] = str(source.index(token) + 1)
++    raw = (directory / "stdout.bin").read_bytes()
++    return (driver_cases.checksum(raw) == capture["native_report_sha256"]
++            and raw == driver_cases.compact(expected))
++
++
++def control_observation(target, captures, roster, offset_observed=False):
+     if target.get("boundary") == "roster":
+         field = target["field"]
+         evidence = roster["errors"] if field == "zero compared count" else roster[field]
+@@ -174,8 +192,11 @@
+     else:
+         observed = [c for c in captures if c["name"] == target["case"]]
+         evidence = [e for e in observed[0]["errors"] if e["field"] == target["field"]] if len(observed) == 1 else []
+-        detected = bool(evidence)
+-        valid = roster["passed"] and len(observed) == 1
++        valid = (roster["passed"] and len(observed) == 1
++                 and all(error["field"] != "report" for error in observed[0]["errors"]))
++        detected = any(error.get("actual") is not None for error in evidence)
++        if target["field"] == "diagnostic.byte_offset":
++            detected = detected and offset_observed
+     verdict = "named_detector_met" if valid and detected else "named_detector_not_met"
+     return {"schema": "loom-b-control-observation/2", "target": target, "detected": detected,
+             "evidence": evidence, "verdict": verdict}
+@@ -258,7 +279,10 @@
+     if control == "normal":
+         core.save(folder / "RULE-COVERAGE.json", rule_coverage(catalog, headers, captures, received))
+     else:
+-        observation = control_observation(catalog["control_targets"][control], captures, roster)
++        offset_observed = (control == "wrong-offset" and len(captures) == 1
++                           and observed_offset_plant(selected[0], captures[0], folder / "0",
++                                                     catalog, rec["snapshot_sha256"]))
++        observation = control_observation(catalog["control_targets"][control], captures, roster, offset_observed)
+         core.save(folder / "CONTROL-OBSERVATION.json", observation)
+         result["control_verdict"] = observation["verdict"]
+     totals = populations["total"]

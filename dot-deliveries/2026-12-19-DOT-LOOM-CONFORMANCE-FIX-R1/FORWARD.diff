@@ -1,0 +1,437 @@
+diff --git a/compiler/conformance.py b/compiler/conformance.py
+index 86c161d2adef5653916ed09a873f84b9675ddd3a..6d9664692a87f55347577da0e21633726f0ca9e6 100644
+--- a/compiler/conformance.py
++++ b/compiler/conformance.py
+@@ -16,6 +16,7 @@ import uuid
+ 
+ import conformance_compare as comparison
+ import conformance_data as data
++import conformance_order as order_cut
+ import conformance_subject as subjects
+ import driver_build
+ import driver_cases
+@@ -24,7 +25,8 @@ import naturals_build as shared
+ 
+ PROJECT = data.PROJECT
+ HARNESS = ("CONFORMANCE.md", "conformance.py", "conformance_compare.py", "conformance_data.py",
+-           "conformance_subject.py", "fixtures/conformance/claims.json", "fixtures/conformance/cases.jsonl",
++           "conformance_order.py", "conformance_subject.py",
++           "fixtures/conformance/claims.json", "fixtures/conformance/cases.jsonl",
+            "natural_oracle.py", "eval_build.py", "driver_cases.py", "driver_build.py")
+ STAGES = ("generated", "passed_program_check", "reached", "compared", "matched", "mismatched",
+           "incomplete_value_agreement", "excluded")
+@@ -86,12 +88,17 @@ def population(headers, captures, submitted):
+     transitions = [("generated", "passed_program_check"), ("passed_program_check", "reached"), ("reached", "compared")]
+     drops = []
+     for start, end in transitions:
+-        dropped = [{"id": r["id"], "reason": r["reason"]} for r in rows if r[start] and not r[end]]
+-        drops.append({"from": start, "to": end, "net_drop": totals[start] - totals[end], "lost": dropped})
++        lost = [{"id": r["id"], "reason": r["reason"]} for r in rows if r[start] and not r[end]]
++        gained = [{"id": r["id"], "reason": r["reason"]} for r in rows if r[end] and not r[start]]
++        drops.append({"from": start, "to": end, "net_drop": totals[start] - totals[end],
++                      "ids_lost": len(lost), "ids_gained": len(gained), "lost": lost, "gained": gained})
++    largest_net = max(drops, key=lambda d: d["net_drop"])
+     return {"total": totals, "by_claim": claim_counts, "by_expected_outcome": {
+                 s: count_rows([r for r in rows if r["expected_outcome"] == s])
+                 for s in sorted({r["expected_outcome"] for r in rows})},
+-            "observed_outcomes": dict(observed), "largest_drop": max(drops, key=lambda d: d["net_drop"]),
++            "observed_outcomes": dict(observed), "transitions": drops,
++            "largest_drop": {key: largest_net[key] for key in ("from", "to", "net_drop", "lost")},
++            "largest_net_drop": largest_net, "largest_id_loss": max(drops, key=lambda d: d["ids_lost"]),
+             **({"invalid_status_ids": invalid} if invalid else {}),
+             **({"missing_status_ids": missing} if missing else {}),
+             "stages": rows}
+@@ -158,22 +165,50 @@ def rule_coverage(catalog, headers, captures, received):
+             "control_targets": catalog["control_targets"], "rules": rules}
+ 
+ 
+-def control_observation(target, captures, roster):
++def observed_offset_plant(case, capture, directory, catalog, snapshot):
++    # The driver plant adds exactly one to the reader's source offset.
++    # Credit that displacement only in the otherwise exact refusal.
++    if (not capture["reached"] or capture["native_exit"] != case["expected"]["exit"]
++            or any(error["field"] not in {"at", "report_bytes", "diagnostic.byte_offset"}
++                   for error in capture["errors"])):
++        return False
++    source = driver_cases.source_bytes(case)
++    token = catalog["diagnostic_tokens"][case["id"]].encode("utf-8")
++    expected = driver_cases.expected(case, source, catalog["contract_manifest_sha256"], snapshot, None)
++    if source.count(token) != 1 or expected["at"]["source_offset"] != str(source.index(token)):
++        return False
++    expected["at"]["source_offset"] = str(source.index(token) + 1)
++    raw = (directory / "stdout.bin").read_bytes()
++    return (driver_cases.checksum(raw) == capture["native_report_sha256"]
++            and raw == driver_cases.compact(expected))
++
++
++def control_observation(target, captures, roster, offset_observed=False):
+     if target.get("boundary") == "roster":
+         field = target["field"]
+         evidence = roster["errors"] if field == "zero compared count" else roster[field]
+         detected = field in evidence if field == "zero compared count" else bool(evidence)
++        valid = not roster["passed"]
+     else:
+-        observed = next(c for c in captures if c["name"] == target["case"])
+-        evidence = [e for e in observed["errors"] if e["field"] == target["field"]]
+-        detected = bool(evidence)
+-    return {"target": target, "detected": detected, "evidence": evidence}
++        observed = [c for c in captures if c["name"] == target["case"]]
++        evidence = [e for e in observed[0]["errors"] if e["field"] == target["field"]] if len(observed) == 1 else []
++        valid = (roster["passed"] and len(observed) == 1
++                 and all(error["field"] != "report" for error in observed[0]["errors"]))
++        detected = any(error.get("actual") is not None for error in evidence)
++        if target["field"] == "diagnostic.byte_offset":
++            detected = detected and offset_observed
++    verdict = "named_detector_met" if valid and detected else "named_detector_not_met"
++    return {"schema": "loom-b-control-observation/2", "target": target, "detected": detected,
++            "evidence": evidence, "verdict": verdict}
+ 
+ 
+ def check(core, args, directory, env, journal, result, module, suite):
+     catalog, cases, paper, claims, original = suite
+     control = args.control
+     variant = control if control in ("wrong-cause", "wrong-offset") else "normal"
++    if control in order_cut.CONTROLS:
++        return order_cut.check(core, args, directory, env, journal, result, module,
++                               cases[order_cut.PREFIX], catalog["contract_manifest_sha256"], data.BASE_SNAPSHOT)
+     exe, rec = module.verify(directory, variant, result)
+     if control not in subjects.MUTATIONS and variant == "normal":
+         data.require(rec["snapshot_sha256"] == data.BASE_SNAPSHOT, "normal subject differs from the committed snapshot")
+@@ -244,8 +279,12 @@ def check(core, args, directory, env, journal, result, module, suite):
+     if control == "normal":
+         core.save(folder / "RULE-COVERAGE.json", rule_coverage(catalog, headers, captures, received))
+     else:
+-        observation = control_observation(catalog["control_targets"][control], captures, roster)
++        offset_observed = (control == "wrong-offset" and len(captures) == 1
++                           and observed_offset_plant(selected[0], captures[0], folder / "0",
++                                                     catalog, rec["snapshot_sha256"]))
++        observation = control_observation(catalog["control_targets"][control], captures, roster, offset_observed)
+         core.save(folder / "CONTROL-OBSERVATION.json", observation)
++        result["control_verdict"] = observation["verdict"]
+     totals = populations["total"]
+     summary = {"selected": len(selected_names), "compared": totals["compared"], "passed": totals["matched"],
+                "failed": totals["mismatched"], "captured": len(captures), "roster_passed": roster["passed"],
+@@ -256,6 +295,8 @@ def check(core, args, directory, env, journal, result, module, suite):
+                   oracle=oracle, comparison=summary, populations=populations["total"],
+                   data_files={p.name: reference(p) for p in sorted(folder.iterdir()) if p.is_file()})
+     module.verify(directory, variant, result)
++    if args.require_control_detector:
++        return 0 if observation["verdict"] == "named_detector_met" else 1
+     # Keep every genuine mismatch even when a later case stops on fuel or a transport control drops a row.
+     if not selected_names:
+         return 2
+@@ -266,10 +307,14 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("action", choices=("build", "check"))
+     parser.add_argument("--control", default="normal")
++    parser.add_argument("--require-control-detector", action="store_true",
++                        help="for a negative check, exit 0 only when the named detector was observed")
+     parser.add_argument("--directory", required=True)
+     parser.add_argument("--contract-manifest", type=Path, default=driver_build.PAPER)
+     parser.add_argument("--wait-seconds", type=int, default=600)
+     args = parser.parse_args()
++    if args.require_control_detector and (args.action != "check" or args.control in ("normal", order_cut.BASELINE)):
++        parser.error("--require-control-detector requires a negative check")
+     if args.wait_seconds < 0:
+         parser.error("wait seconds must be nonnegative")
+     core = shared.load_helper()
+@@ -289,7 +334,8 @@ def main():
+         env = core.private_environment(directory)
+         with shared.held_slots(core, ("build", "run") if building else ("run",), journal, args.wait_seconds):
+             suite = data.load_suite(args.contract_manifest)
+-            data.require(args.control == "normal" or args.control in suite[0]["controls"], "unknown control")
++            data.require(args.control == "normal" or args.control in suite[0]["controls"]
++                         or args.control in order_cut.CONTROLS, "unknown control")
+             module = subjects.subject(directory, args.control, create=building)
+             result.update(control=args.control, harness_bindings=harness_inputs(), source_bindings=module.inputs(),
+                           paper_members=driver_build.verified_paper(args.contract_manifest), environment=env,
+diff --git a/compiler/conformance_compare.py b/compiler/conformance_compare.py
+index fab2e72497c9d62d94bccdcf19c110c6f2020b6e..9c2f5cf69f1e4fe567e5d6d98112f4e61e105553 100644
+--- a/compiler/conformance_compare.py
++++ b/compiler/conformance_compare.py
+@@ -191,4 +191,5 @@ def compare_case(core, exe, folder, case, control, env, journal, snapshot, catal
+             "incomplete_value_agreement": native_status == "out_of_fuel", "source_sha256": native["subject_sha256"],
+             "observed_source_sha256": observed.get("source_sha256"), "observed_source_bytes": observed.get("source_bytes"),
+             "native_report_sha256": driver_cases.checksum(stdout), "candidate_sha256": driver_cases.checksum(candidate),
+-            "oracle_answer": answers.get(name), "artifacts": artifacts}
++            "oracle_answer": answers.get(name), "artifacts": artifacts,
++            **({"diagnostic_scope": native["diagnostic_scope"]} if "diagnostic_scope" in native else {})}
+diff --git a/compiler/conformance_order.py b/compiler/conformance_order.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..fabcd5d2c82ec084bec88fd6ead37bfd4881bbb2
+--- /dev/null
++++ b/compiler/conformance_order.py
+@@ -0,0 +1,72 @@
++"""Supplemental cuts for written order, outside the frozen 90-row inventory."""
++import uuid
++
++import driver_cases
++
++
++BASELINE = "inner-order-baseline"
++NEGATIVE = "inner-argument-order"
++CONTROLS = (BASELINE, NEGATIVE)
++SOURCE = "def main[x]=sub[add[x,1],2]"
++PREFIX = "trace.argument-order"
++
++
++def cut(base, reversed_order=False):
++    if base["id"] != PREFIX or base["source"] != SOURCE or base["argv"][-2:] != ["--fuel", "3"]:
++        raise ValueError("inner order cut needs the original argument-order fixture")
++    # After entry and one child, a second child is unaffordable. Its
++    # uncommitted invoice is structural: only one unit of work.
++    index, symbol, event = (0, "x", "variable") if reversed_order else (1, "1", "literal")
++    child_offset = SOURCE.encode().index(("[x," if index == 0 else ",1]").encode()) + 1
++    if SOURCE[child_offset] != symbol:
++        raise ValueError("inner order cut has moved")
++    expected = dict(base["expected"], balance=["2", "2", "0"],
++                    at=["0", ["0", str(index)], str(child_offset)],
++                    invoice={"A": "0", "R": "0", "T": "0", "W": "1", "total": "1"},
++                    facts={"event": event, "failed_operation_debit": "0"})
++    return dict(base, id=PREFIX + ".inner-cut", argv=[*base["argv"][:-1], "2"], expected=expected)
++
++
++def classify(prefix, cut_result, alternate_errors):
++    if not prefix["passed"]:
++        return "invalid_prefix"
++    fields = {error["field"] for error in cut_result["errors"]}
++    if fields == {"at", "facts", "report_bytes"} and not alternate_errors:
++        return "named_detector_met"
++    return "named_detector_not_met"
++
++
++def check(core, args, directory, env, journal, result, module, base, contract, snapshot_pin):
++    exe, rec = module.verify(directory, "normal", result)
++    snapshot = rec["snapshot_sha256"]
++    if args.control == BASELINE and snapshot != snapshot_pin:
++        raise ValueError("normal subject differs from the committed snapshot")
++    folder = directory / ("conformance-" + args.control + "-" + uuid.uuid4().hex)
++    folder.mkdir()
++    cases = [base, cut(base)]
++    prefix, inner = [driver_cases.run(core, exe, folder / str(index), case, "normal",
++                                    env, journal, contract, snapshot)
++                     for index, case in enumerate(cases)]
++    alternate = cut(base, reversed_order=True)
++    path = folder / "1"
++    observed = (path / "stdout.bin").read_bytes()
++    alternate_errors, _ = driver_cases.compare(alternate, driver_cases.source_bytes(alternate),
++                                               observed, inner["native_exit"], contract, snapshot,
++                                               path / "program.loom")
++    verdict = classify(prefix, inner, alternate_errors)
++    summary = {"schema": "loom-b-inner-order-cut/1", "section": "supplemental; not in the 90-row census",
++               "cases": [prefix, inner], "ordered_cut": cases[1], "reversed_cut": alternate,
++               "detector_verdict": verdict, "alternate_errors": alternate_errors}
++    note = folder / "ORDER-CUT.json"
++    core.save(note, summary)
++    result.update(order_cut=summary, executable_sha256=rec["executable_sha256"],
++                  build_snapshot_sha256=snapshot, data_files={note.name: {
++                      "path": str(note), "sha256": driver_cases.checksum(note.read_bytes())}})
++    module.verify(directory, "normal", result)
++    if args.control == BASELINE:
++        return 0 if prefix["passed"] and inner["passed"] else 1
++    # Preserve the generic negative exit; unexpected evidence is not a
++    # successful detection. The opt-in verdict uses success for verification.
++    if verdict != "named_detector_met":
++        return 2
++    return 0 if args.require_control_detector else 1
+diff --git a/compiler/conformance_subject.py b/compiler/conformance_subject.py
+index 84409b0a41dbd0d998ca4d1605930932b650a212..3681199b72a46a67210783da9129ce322bd4b628 100644
+--- a/compiler/conformance_subject.py
++++ b/compiler/conformance_subject.py
+@@ -1,6 +1,7 @@
+ """Stage a single named test mutation outside the repository for the committed driver builder."""
+ import importlib.util
+ 
++import conformance_order
+ import driver_build
+ import eval_build
+ 
+@@ -12,7 +13,19 @@ ARGUMENT_ORDER = [
+      "visit_child activation at 0 right (Primitive_right (at, op, value) :: rest)"),
+     ("primitive ~meter ~at op ~left ~right:value", "primitive ~meter ~at op ~left:value ~right:left"),
+ ]
++# Opposite visitation only at the inner Add. Preserve child site identity
++# and the roles of the operands passed to the arithmetic operation.
++AT_INNER_ADD = "op = Checker.Add && at.reversed_path = Some [0]"
++INNER_ARGUMENT_ORDER = [
++    (ARGUMENT_ORDER[0][0], f"if {AT_INNER_ADD} then {ARGUMENT_ORDER[0][1]}"
++                          f" else {ARGUMENT_ORDER[0][0]}"),
++    (ARGUMENT_ORDER[1][0], f"if {AT_INNER_ADD} then {ARGUMENT_ORDER[1][1]}"
++                          f" else {ARGUMENT_ORDER[1][0]}"),
++    (ARGUMENT_ORDER[2][0], f"if {AT_INNER_ADD} then {ARGUMENT_ORDER[2][1]}"
++                          f" else {ARGUMENT_ORDER[2][0]}"),
++]
+ MUTATIONS = {
++    conformance_order.NEGATIVE: ("src/eval.ml", INNER_ARGUMENT_ORDER),
+     "wrong-sum": ("src/primitives.ml", eval_build.PRIMITIVE_MUTATIONS["wrong-sum"]),
+     "wrong-product": ("src/primitives.ml", eval_build.PRIMITIVE_MUTATIONS["wrong-product"]),
+     "wrong-debit": ("src/primitives.ml", eval_build.PRIMITIVE_MUTATIONS["free-edge"]),
+diff --git a/compiler/driver_cases.py b/compiler/driver_cases.py
+index c34100a8ba779c09f3c757feb464e4da02e49f12..0450c66e55e44543bac620f8eeef348566c63c4b 100644
+--- a/compiler/driver_cases.py
++++ b/compiler/driver_cases.py
+@@ -1,4 +1,5 @@
+ """Run unchanged CLI invocations and compare exit status, raw report bytes and provenance."""
++import errno
+ import hashlib
+ import json
+ from pathlib import Path
+@@ -138,6 +139,18 @@ def bind_open(case, path):
+     return dict(case, expected=dict(want, facts=dict(facts, system_error=message)), trace=trace)
+ 
+ 
++def probe_absent_source(path):
++    """Establish the host fixture premise, not the child's reported OS cause."""
++    try:
++        with path.open("rb"):
++            pass
++    except FileNotFoundError as error:
++        if error.errno == errno.ENOENT:
++            return "ENOENT"
++        raise
++    raise ValueError("source-open fixture is not absent")
++
++
+ def run(core, exe, directory, case, control, env, journal, contract, snapshot):
+     directory.mkdir()
+     source = source_bytes(case)
+@@ -158,8 +171,15 @@ def run(core, exe, directory, case, control, env, journal, contract, snapshot):
+         elif case["fault_mode"] == "write-sentinel":
+             mode = "write-sentinel"  # Writable files, recovery report on stderr.
+         env = {**env, "LOOM_DRIVER_TEST_FAULT": case["fault_mode"]}
++    missing_source = (source is None and case.get("fault_mode") is None
++                      and case["expected"]["code"] == "tool.source_io")
++    before = probe_absent_source(path) if missing_source else None
+     record = core.launch([sys.executable, "-B", Path(__file__).resolve(), directory, mode, exe, *args],
+                          directory, env, journal)
++    diagnostic_scope = ({"fixture_open_before": before, "fixture_open_after": probe_absent_source(path),
++                         "subject_error_category_verified": False, "subject_error_prose_verified": False,
++                         "subject_comparison": "reported operation and nonempty text containing the source path"}
++                        if missing_source else None)
+     process = json.loads((directory / "process.json").read_bytes())
+     if process["exit"] != record["exit_code"] or process["argv"] != [str(exe), *args] or record["stdout"] or record["stderr"]:
+         raise RuntimeError("CLI child capture failed")
+@@ -204,7 +224,8 @@ def run(core, exe, directory, case, control, env, journal, contract, snapshot):
+     return {"name": case["id"], "operation": "file driver", "passed": not errors, "errors": errors,
+             "expected_exit": case["expected"]["exit"], "native_exit": process["exit"],
+             "status": case["expected"].get("status"), "code": case["expected"].get("code"),
+-            "subject_sha256": None if source is None else checksum(source), "artifacts": bindings}
++            "subject_sha256": None if source is None else checksum(source), "artifacts": bindings,
++            **({"diagnostic_scope": diagnostic_scope} if diagnostic_scope is not None else {})}
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/compiler/m2/check_ordinary_visits.py b/compiler/m2/check_ordinary_visits.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..57c220d6f16072fd5308204ed470802531b32124
+--- /dev/null
++++ b/compiler/m2/check_ordinary_visits.py
+@@ -0,0 +1,108 @@
++"""Run the two marker contrasts on an already bound OCaml program-mode subject.
++
++This supplements, but does not amend, the frozen A1 roster. Pass the subject
++from the reviewed toolchain; the resulting hashes name the author run only.
++"""
++import argparse
++from hashlib import sha256
++import json
++from pathlib import Path
++import subprocess
++
++
++FROZEN = Path(__file__).resolve().parent / "frozen" / "A1" / "batch-B"
++CASES = {"CV1b": 2, "CVmiss": 3}
++PUBLIC = {"later_readable_state": {}, "public_actions": [], "result": 2}
++# Visit, activation and paid ordinal agree in both frozen linked-exact mates.
++VISIT_COMMITS = ((1, 2, 4), (2, 3, 7))
++
++
++def unique_object(items):
++    obj = dict(items)
++    if len(items) != len(obj):
++        raise ValueError("duplicate record field")
++    return obj
++
++
++def decode(raw):
++    return json.loads(raw, object_pairs_hook=unique_object)
++
++
++def fixture(name):
++    raw = (FROZEN / "reference-inputs" / (name + ".json")).read_bytes()
++    start = decode(raw)
++    if (start["batch"], start["start"], start["grant"], start["selection"]) != (
++            "B3", name, {"W": 9, "C": 0}, ["d2", "n0", CASES[name]]):
++        raise ValueError("wrong reference-input identity, grant or marker")
++    return raw, start
++
++
++def matches_visit_commit(row, visit, activation, ordinal):
++    terminal = row.get("terminal")
++    commit = terminal.get("commit") if isinstance(terminal, dict) else None
++    identity = {"site": "d2.n0", "definition": "d2", "occurrence": "n0",
++                "visit": visit, "activation": activation}
++    return (row.get("phase") == "Commit"
++            and isinstance(commit, dict)
++            and all(type(row.get(key)) is type(value) and row[key] == value
++                    for key, value in identity.items())
++            and all(type(commit.get(key)) is type(value) and commit[key] == value
++                    for key, value in dict(identity, commit_ordinal=ordinal).items()))
++
++
++def check_capture(name, start, stdout, stderr, exit_code):
++    if exit_code != 0 or stderr or not stdout.endswith(b"\n"):
++        raise ValueError("non-completing ordinary transport")
++    records = [decode(line) for line in stdout.splitlines()]
++    if any((r.get("observer"), r.get("batch"), r.get("start")) != ("ordinary", "B3", name)
++           for r in records):
++        raise ValueError("wrong observer, batch or start")
++    if ([r["kind"] for r in records] != ["private-event"] * 9 + ["public-projection"]
++            or type(records[-1]["projection"].get("result")) is not int
++            or records[-1]["projection"] != PUBLIC):
++        raise ValueError("ordinary projection must return 2 and omit the bought fields")
++    private = records[:-1]
++    if any(r["start_context"]["selection"] != start["selection"] for r in private):
++        raise ValueError("private marker differs from the supplied start")
++    visits = [r for r in private if r["site"] == "d2.n0"]
++    if (len(visits) != len(VISIT_COMMITS)
++            or not all(matches_visit_commit(row, *expected)
++                       for row, expected in zip(visits, VISIT_COMMITS))):
++        raise ValueError("private event contrast lacks the two expected d2.n0 commits")
++    return records[-1]["projection"]
++
++
++def run(executable, output):
++    executable = executable.resolve(strict=True)
++    executable_hash = sha256(executable.read_bytes()).hexdigest()
++    output.mkdir(parents=True, exist_ok=False)
++    rows = []
++    previous = None
++    for name in CASES:
++        raw, start = fixture(name)
++        premises = {k: value for k, value in start.items() if k not in ("start", "selection")}
++        if previous is not None and premises != previous:
++            raise ValueError("visit contrast changed another start premise")
++        previous = premises
++        proc = subprocess.run([executable, "B3/" + name, "ordinary", "program", raw.hex()],
++                              capture_output=True, timeout=30, check=False)
++        (output / (name + ".stdout.jsonl")).write_bytes(proc.stdout)
++        (output / (name + ".stderr")).write_bytes(proc.stderr)
++        projection = check_capture(name, start, proc.stdout, proc.stderr, proc.returncode)
++        rows.append({"key": "B3/" + name, "observer": "ordinary", "selection": start["selection"],
++                     "start_sha256": sha256(raw).hexdigest(), "exit": proc.returncode,
++                     "stdout_sha256": sha256(proc.stdout).hexdigest(),
++                     "stderr_sha256": sha256(proc.stderr).hexdigest(), "projection": projection})
++    if sha256(executable.read_bytes()).hexdigest() != executable_hash:
++        raise ValueError("reference executable changed during run")
++    report = {"scope": "supplemental comparison; no change to frozen roster",
++              "executable_sha256": executable_hash, "runs": rows}
++    (output / "ORDINARY-VISITS.json").write_bytes((json.dumps(report, indent=2) + "\n").encode())
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--executable", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    run(args.executable, args.output)

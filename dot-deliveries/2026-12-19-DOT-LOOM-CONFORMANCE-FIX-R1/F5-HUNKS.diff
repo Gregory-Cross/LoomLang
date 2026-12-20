@@ -1,0 +1,45 @@
+--- a/compiler/m2/check_ordinary_visits.py
++++ b/compiler/m2/check_ordinary_visits.py
+@@ -13,6 +13,8 @@
+ FROZEN = Path(__file__).resolve().parent / "frozen" / "A1" / "batch-B"
+ CASES = {"CV1b": 2, "CVmiss": 3}
+ PUBLIC = {"later_readable_state": {}, "public_actions": [], "result": 2}
++# Visit, activation and paid ordinal agree in both frozen linked-exact mates.
++VISIT_COMMITS = ((1, 2, 4), (2, 3, 7))
+ 
+ 
+ def unique_object(items):
+@@ -35,6 +37,19 @@
+     return raw, start
+ 
+ 
++def matches_visit_commit(row, visit, activation, ordinal):
++    terminal = row.get("terminal")
++    commit = terminal.get("commit") if isinstance(terminal, dict) else None
++    identity = {"site": "d2.n0", "definition": "d2", "occurrence": "n0",
++                "visit": visit, "activation": activation}
++    return (row.get("phase") == "Commit"
++            and isinstance(commit, dict)
++            and all(type(row.get(key)) is type(value) and row[key] == value
++                    for key, value in identity.items())
++            and all(type(commit.get(key)) is type(value) and commit[key] == value
++                    for key, value in dict(identity, commit_ordinal=ordinal).items()))
++
++
+ def check_capture(name, start, stdout, stderr, exit_code):
+     if exit_code != 0 or stderr or not stdout.endswith(b"\n"):
+         raise ValueError("non-completing ordinary transport")
+@@ -50,9 +65,10 @@
+     if any(r["start_context"]["selection"] != start["selection"] for r in private):
+         raise ValueError("private marker differs from the supplied start")
+     visits = [r for r in private if r["site"] == "d2.n0"]
+-    if ([(r["visit"], r["phase"]) for r in visits] != [(1, "Commit"), (2, "Commit")]
+-            or len({r["activation"] for r in visits}) != 2):
+-        raise ValueError("private event contrast did not visit d2.n0 twice")
++    if (len(visits) != len(VISIT_COMMITS)
++            or not all(matches_visit_commit(row, *expected)
++                       for row, expected in zip(visits, VISIT_COMMITS))):
++        raise ValueError("private event contrast lacks the two expected d2.n0 commits")
+     return records[-1]["projection"]
+ 
+ 
