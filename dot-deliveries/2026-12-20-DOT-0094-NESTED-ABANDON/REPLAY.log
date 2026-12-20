@@ -1,0 +1,28 @@
+SOURCE | 0094 cloud author replay | UTC start 2026-12-20T20:41:19Z
+$ git --version
+git version 2.56.1
+$ python3 --version
+Python 3.12.16
+$ sha256sum --version (first line)
+sha256sum (GNU coreutils) 9.7
+$ date --version (first line)
+date (GNU coreutils) 9.7
+$ git -C <isolated public clone> rev-parse HEAD
+928720a550f0a51cc93b88a417163b16562f5a94
+The inputs below were extracted as raw blobs: git -C public -c credential.helper= cat-file blob "$pin:$p" (> inputs/$p). Clone was --no-checkout --filter=blob:none --depth=1; its HEAD is the pin above.
+$ (cd ../../inputs && sha256sum -c <four pinned input digests>)
+compiler/m2/OPEN-ITEM.md: OK
+compiler/m2/frozen/A1/addenda/POP4/starts/NC1.json: OK
+compiler/m2/runtime/a1_runtime.c: OK
+compiler/m2/runtime/a1.h: OK
+$ sha256sum NC1.original.json; cmp NC1.original.json ../../inputs/compiler/m2/frozen/A1/addenda/POP4/starts/NC1.json
+8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca  NC1.original.json
+original cmp: equal
+$ python3 -B check_0094.py --emit
+{"capacity": "4/4", "fixture": {"after": 5, "before": 6, "candidate_bytes": 746, "candidate_sha256": "c023d270208daea7fe0becbd16663769da1fa137b759f0a0b2e0421fff8aac07", "changed_byte_offset": 294, "original_bytes": 746, "original_sha256": "8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca", "path": "/grant/W"}, "healthy": "170/170", "minimum_depth": {"cross-foreign": 2, "leave-descriptor": 1, "single-pop": 2, "used-minus-one": 1}, "mutations": {"cross-foreign": 72, "leave-descriptor": 84, "single-pop": 40, "used-minus-one": 54}, "trace_rows": {"foreign": 11, "nc1": 10}}
+$ python3 -B check_0094.py
+{"capacity": "4/4", "fixture": {"after": 5, "before": 6, "candidate_bytes": 746, "candidate_sha256": "c023d270208daea7fe0becbd16663769da1fa137b759f0a0b2e0421fff8aac07", "changed_byte_offset": 294, "original_bytes": 746, "original_sha256": "8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca", "path": "/grant/W"}, "healthy": "170/170", "minimum_depth": {"cross-foreign": 2, "leave-descriptor": 1, "single-pop": 2, "used-minus-one": 1}, "mutations": {"cross-foreign": 72, "leave-descriptor": 84, "single-pop": 40, "used-minus-one": 54}, "trace_rows": {"foreign": 11, "nc1": 10}}
+$ sha256sum NC1.original.json NC1.W5.candidate.json
+8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca  NC1.original.json
+c023d270208daea7fe0becbd16663769da1fa137b759f0a0b2e0421fff8aac07  NC1.W5.candidate.json
+UTC end 2026-12-20T20:41:20Z
