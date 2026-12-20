@@ -1,0 +1,102 @@
+--- a/compiler/conformance.py
++++ b/compiler/conformance.py
+@@ -213,6 +213,72 @@
+             and raw == driver_cases.compact(expected))
+ 
+ 
++# Each entry fixes the target and the full native roster for one plant.
++REMAINING_NATIVE_PLANTS = {
++    "wrong-call-debit": ("trace.event", ("paper.F-call",)),
++    "argument-order": ("trace.path", ("trace.argument-order",)),
++    "tuple-order": ("value", ("paper.R-order-a",)),
++    "wrong-sum": ("decimal.value", ("paper.R-wide-add-carry", "trace.carry-one-short")),
++    "wrong-product": ("decimal.value", ("paper.R-wide-product",)),
++}
++
++
++def observed_native_plant(control, selected, captures, folder, catalog, snapshot):
++    field, names = REMAINING_NATIVE_PLANTS[control]
++    target = catalog["control_targets"][control]
++    if (target["field"] != field or target["case"] != names[0]
++            or tuple(case["id"] for case in selected) != names
++            or tuple(capture["name"] for capture in captures) != names):
++        return False
++    for pos, (case, capture) in enumerate(zip(selected, captures)):
++        if (capture["native_exit"] != case["expected"]["exit"] or not capture["reached"]
++                or any(error["field"] in {"report", "streams"} for error in capture["errors"])):
++            return False
++        expected = driver_cases.expected(case, driver_cases.source_bytes(case),
++                                         catalog["contract_manifest_sha256"], snapshot, None)
++        if control in ("wrong-call-debit", "argument-order"):
++            # Free call enters id and stops at its root read. Right-first
++            # ordering spends three ticks, then stops at the left read.
++            site = (("1", [], "28") if control == "wrong-call-debit" else ("0", ["0", "0"], "20"))
++            expected.update(at=dict(zip(("definition_index", "expr_path", "source_offset"), site)),
++                            invoice={"A": "0", "R": "0", "T": "0", "W": "1", "total": "1"},
++                            facts={"event": "variable", "failed_operation_debit": "0"})
++        elif control == "tuple-order":
++            # Serialized children receive IDs in their new encounter order.
++            expected["value"] = {"root": "0", "nodes": [
++                {"id": "0", "kind": "tuple", "fields": ["1", "2"]},
++                {"id": "1", "kind": "natural", "decimal": "2"},
++                {"id": "2", "kind": "natural", "decimal": "1"}]}
++        elif pos == 0:
++            # The arithmetic tariff is quoted before the changed constructor.
++            value = "18446744073709551614" if control == "wrong-sum" else "36893488147419103232"
++            expected["value"] = {"root": "0", "nodes": [{"id": "0", "kind": "natural", "decimal": value}]}
++        # For wrong-sum's companion the unchanged quote still stops before construction.
++        raw = (folder / str(pos) / "stdout.bin").read_bytes()
++        if (driver_cases.checksum(raw) != capture["native_report_sha256"]
++                or raw != driver_cases.compact(expected)):
++            return False
++    return True
++
++
++def observed_evidence_plant(control, selected, captures, folder, catalog, snapshot, other_source):
++    target = catalog["control_targets"][control]
++    if len(selected) != 1 or len(captures) != 1 or selected[0]["id"] != target["case"]:
++        return False
++    case, capture = selected[0], captures[0]
++    if (capture["native_exit"] != case["expected"]["exit"] or not capture["reached"]
++            or any(error["field"] in {"report", "streams"} for error in capture["errors"])):
++        return False
++    expected = driver_cases.compact(driver_cases.expected(
++        case, driver_cases.source_bytes(case), catalog["contract_manifest_sha256"], snapshot, None))
++    raw = (folder / "0" / "stdout.bin").read_bytes()
++    candidate = (folder / "0" / "candidate.bin").read_bytes()
++    # Apply the harness's named transform only to a complete, exact native control.
++    return (raw == expected and driver_cases.checksum(raw) == capture["native_report_sha256"]
++            and driver_cases.checksum(candidate) == capture["candidate_sha256"]
++            and candidate == comparison.altered(expected, control, other_source))
++
++
+ def control_observation(target, captures, roster, offset_observed=False, result_observed=None):
+     if target.get("boundary") == "roster":
+         field = target["field"]
+@@ -224,11 +290,8 @@
+         evidence = [e for e in observed[0]["errors"] if e["field"] == target["field"]] if len(observed) == 1 else []
+         valid = (roster["passed"] and len(observed) == 1
+                  and all(error["field"] != "report" for error in observed[0]["errors"]))
+-        detected = any(error.get("actual") is not None for error in evidence)
+-        if target["field"] == "diagnostic.byte_offset":
+-            detected = detected and offset_observed
+-        if result_observed is not None:
+-            detected = bool(evidence) and result_observed
++        verified = offset_observed if target["field"] == "diagnostic.byte_offset" else result_observed
++        detected = bool(evidence) and verified is True
+     verdict = "named_detector_met" if valid and detected else "named_detector_not_met"
+     return {"schema": "loom-b-control-observation/2", "target": target, "detected": detected,
+             "evidence": evidence, "verdict": verdict}
+@@ -319,6 +382,12 @@
+             result_observed = (len(captures) == 1
+                                and observed_result_plant(control, selected[0], captures[0], folder / "0",
+                                                          catalog, rec["snapshot_sha256"]))
++        elif control in REMAINING_NATIVE_PLANTS:
++            result_observed = observed_native_plant(control, selected, captures, folder,
++                                                    catalog, rec["snapshot_sha256"])
++        elif control in comparison.EVIDENCE_CONTROLS:
++            result_observed = observed_evidence_plant(control, selected, captures, folder, catalog,
++                                                      rec["snapshot_sha256"], other_source)
+         observation = control_observation(catalog["control_targets"][control], captures, roster,
+                                           offset_observed, result_observed)
+         core.save(folder / "CONTROL-OBSERVATION.json", observation)
