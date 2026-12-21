@@ -1,0 +1,19 @@
+Predictions written at 2026-12-21T22:40:10Z
+Documentary equations written at 2026-12-21T22:40:10Z
+Hand derivations written at 2026-12-21T22:40:48Z
+Checker completed at 2026-12-21T22:41:44Z
+Corrected invalid-row TSV padding at 2026-12-21T22:41:53Z after the first run rejected its own rectangularity assertion; no files written by that run.
+Exact public raw blobs from the pinned revision; seven SHA-256 matches are listed in INPUT_BINDINGS.json. No native execution, repo bytes modified, or oracle import.
+Python 3.12.16
+Virtual memory ceiling (KiB): 1048576
+Independent byte replay begins 2026-12-21T22:42:57Z
+$ python3 -B check.py --public ../public --replay
+seven public bindings checked; Python source not imported
+84 descriptors; 154 scheduled steps
+10080 total comparisons: 9840 integer-model, 240 exact symbolic model
+integer peak 257 bits; max request 10 steps
+{"fixed": {"actual_changed_vs_original": 540, "actual_differs_from_documented_same_request": 540, "attempted": 3360, "grade_A": 2820, "grade_D": 540, "materialized": 3280, "only_invoices_differ_from_documented_same_request": 85, "quote_exposure_M": 4, "quote_exposure_U": 2816, "quote_exposure_V": 540, "symbolic": 80, "transaction_differs_from_documented_same_request": 455}, "reader_only": {"actual_changed_vs_original": 499, "attempted": 3360, "grade_A": 2820, "grade_D": 535, "invalid_request": 5, "materialized": 3280, "prediction_changed_vs_original": 535, "quote_exposure_M": 4, "quote_exposure_U": 2816, "quote_exposure_V": 540, "request_changed": 499, "symbolic": 80}, "shared": {"actual_changed_vs_original": 535, "actual_differs_from_documented_same_request": 535, "attempted": 3360, "grade_A": 2820, "grade_F": 535, "invalid_request": 5, "materialized": 3280, "only_invoices_differ_from_documented_same_request": 112, "prediction_changed_vs_original": 535, "quote_exposure_M": 4, "quote_exposure_U": 2816, "quote_exposure_V": 540, "request_changed": 499, "symbolic": 80, "transaction_differs_from_documented_same_request": 423}}
+replay byte comparisons PASS
+$ python3 -B audit_matrix.py
+matrix export: 10,080 unique rows; 9,840 integer-model and 240 symbolic; 10 invalid generations; line 83 fixed exposes all 40; PASS
+Completed 2026-12-21T22:42:58Z

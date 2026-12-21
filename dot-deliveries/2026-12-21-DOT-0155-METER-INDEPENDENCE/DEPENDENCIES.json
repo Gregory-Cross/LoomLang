@@ -1,0 +1,129 @@
+{
+  "classification": "SOURCE paths and bounded INFERENCE; prices provisional",
+  "sources": {
+    "documented_tariff": "compiler/METER.md:7–26",
+    "documented_state": "compiler/METER.md:28–42",
+    "subject_price": "compiler/src/meter.ml:24–104",
+    "subject_state": "compiler/src/meter.ml:106–148; compiler/src/meter.mli:10–44",
+    "reader_selector_and_quote": "compiler/meter_oracle.py:14–28,31–100",
+    "reader_budget": "compiler/meter_oracle.py:110–129",
+    "reader_expected": "compiler/meter_oracle.py:123–166",
+    "reader_generation": "compiler/meter_oracle.py:169–189",
+    "fixture_roster": "compiler/fixtures/meter/cases.jsonl:1–84",
+    "probe": "compiler/src/meter_probe.ml:45–127,129–155",
+    "canonical_inventory": "compiler/src/value.ml:15–16,51,58–86,88–114"
+  },
+  "production_selectors_A_R_T_W": {
+    "entry": [
+      "Zero",
+      "Zero",
+      "Zero",
+      "One"
+    ],
+    "literal": [
+      "Zero",
+      "Zero",
+      "Zero",
+      "One"
+    ],
+    "variable": [
+      "Zero",
+      "Zero",
+      "Zero",
+      "One"
+    ],
+    "call": [
+      "Zero",
+      "Zero",
+      "Zero",
+      "One"
+    ],
+    "return": [
+      "Zero",
+      "Zero",
+      "Zero",
+      "Zero"
+    ],
+    "add": [
+      "Sum_parts",
+      "Max_plus_one",
+      "Zero",
+      "Max_part"
+    ],
+    "sub": [
+      "Sum_parts",
+      "Left_part",
+      "Zero",
+      "Max_part"
+    ],
+    "mul": [
+      "Sum_parts",
+      "Sum_parts",
+      "Zero",
+      "Product_parts"
+    ],
+    "wrong_kind": [
+      "Sum_parts",
+      "Zero",
+      "Zero",
+      "One"
+    ],
+    "tuple": [
+      "Field_sum",
+      "Width_plus_one",
+      "Zero",
+      "Zero"
+    ]
+  },
+  "fields": [
+    {
+      "item": "quote event and A/R/T/W/total",
+      "expected": "source selector names in subject table; fixture operand values and independent integer measures; oracle uses part/width/field formulas",
+      "actual": "row_of plus measurements and List.assoc selector values; unavailable supplied by protocol, not tariff",
+      "shared": "all four price selectors for all ten rows; numeric formula interpretation implemented separately",
+      "anchor": "fixed documented per-component bill and total per row; no native dependency in this audit"
+    },
+    {
+      "item": "request starting budget",
+      "expected": "sum of known quotes in descriptor prefix; funding exact, one-less, zero or spare",
+      "actual": "uses decimal budget carried by request; does not calculate funding from steps",
+      "shared": "price table changes input through reader even though probe just consumes input",
+      "anchor": "freeze exact/one-less budgets independent of subject tariff plus zero-threshold validity"
+    },
+    {
+      "item": "ordered requests and fault location",
+      "expected": "descriptor order; through limits funding, not transmitted steps; fault_at separate",
+      "actual": "tab request parsing then comma/semicolon parsing and indexed steps, including after a stop",
+      "shared": "same fixture schedule, not independent evidence selection",
+      "anchor": "explicit list and position checks; retain requested and effective quotations"
+    },
+    {
+      "item": "effective stop and failed debit",
+      "expected": "first unavailable or insufficient, no debit, latch through all later requests",
+      "actual": "reserve checks state first, nonblank unavailable reason, otherwise balance; reports saved effective quote",
+      "shared": "expected charge data, not state machine implementation",
+      "anchor": "intentional unavailable, one-less and later cheaper/free requested controls"
+    },
+    {
+      "item": "callback count and balance",
+      "expected": "paid including zero; full debit first; injected fault after observing balance; stop calls zero",
+      "actual": "build wrapper increments count, observes state, then faults/constructs; unpaid guard checks count",
+      "shared": "price changes debit but callback observer uses actual state, not reader arithmetic",
+      "anchor": "full balance and callback fields, including suppressed-guard countermodel"
+    },
+    {
+      "item": "callback insertion delta",
+      "expected": "prepare and intern operands before baseline; fresh canonical result yields a node; wrong-kind none existing",
+      "actual": "snapshot after prepare; quotation purity check; observe interned_count after pay",
+      "shared": "canonical semantics are assumed in paired models, no execution",
+      "anchor": "fresh/reused and unpaid/paid delta checks; distinguish prep, canonical insertion and physical allocation"
+    }
+  ],
+  "blind_spot_limits": [
+    "The oracle generates expected rows; no native comparator is executed or assumed.",
+    "The meter probe reports no constructed result value; zero insertions by itself does not establish no work.",
+    "A changed recomputed budget alone is not a detected mismatch.",
+    "The case matrix tests each descriptor separately; invalid funding in one row can abort batch generation in source.",
+    "Trace observations are transaction evidence only under the tested tariff and scheduled fixture envelope."
+  ]
+}
