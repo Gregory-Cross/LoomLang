@@ -36,6 +36,8 @@ typedef struct {
     const char *select_definition, *select_occurrence, *select_visit;
 #ifdef LOOM_A1
     const char *reading, *fixture_key, *statement, *accept, *reject;
+    /* A scheduled stop. Then schedule is NULL. */
+    const char *stop_after, *stop_cause, *stop_definition, *stop_occurrence, *stop_visit;
 #endif
     const char *work, *construction; /* NULL means absent, "0" means present. */
     const m1_natural_entry *pool; size_t pool_count;

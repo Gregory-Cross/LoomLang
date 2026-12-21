@@ -27,6 +27,11 @@ CASES = (
     ("addenda/POP4/starts/NC1.json", (None,)),
     ("batch-B/starts/CB1.json", ("CB3",)),
     ("batch-B/starts/G05.json", ("TP2",)),
+    ("batch-C/starts/DC6.json", (None,)),
+    ("batch-C/starts/DC5.json", (None,)),
+    ("batch-C/starts/DC3.json", (None,)),
+    ("batch-C/starts/G34.json", (None,)),
+    ("batch-C/starts/DC2.json", ("DC2-twin",)),
 )
 EXPECTED = {
     RUNTIME: (
@@ -81,6 +86,20 @@ EXPECTED = {
          r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
          r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
          r'r->fault!=NULL,r->resource!=NULL,k!=NULL);'),
+        ("e.before=true; e.cause=r->o->stop_cause;",
+         r'fprintf(stderr,"K3 scheduled site=%s visit=%llu prefix=%llu\n",s->site,'
+         r'(unsigned long long)*v,(unsigned long long)r->prefix);'),
+        ("if (deep) { e.state=HOST; r->controlled=true; } else",
+         r'if (s->op==CALL) fprintf(stderr,"K3 hold site=%s activation=%llu level=%zu tail=%d cause=%s\n",'
+         r's->site,(unsigned long long)f->number,f->level,tail,e.cause);'),
+        ("*to=*from;",
+         r'fprintf(stderr,"K3 O8 move site=%s from=%llu to=%llu source=%zu slot=%zu ticket=%zu witness=%llu\n",'
+         r's->site,(unsigned long long)f->number,(unsigned long long)r->activation,'
+         r'r->im->nodes[s->args[j]].dest,j,from->index,(unsigned long long)t->ordinal);'),
+        ("f->number=r->activation;",
+         r'fprintf(stderr,"K3 O8 adopt from=%llu to=%llu level=%zu entry_call=%zu entry_commit=%llu bound=%llu\n",'
+         r'(unsigned long long)f->number,(unsigned long long)r->activation,f->level,f->call,'
+         r'(unsigned long long)f->origin.ordinal,(unsigned long long)r->prefix);'),
     ),
     RECORDS: (
         ("bool linked=!strcmp",

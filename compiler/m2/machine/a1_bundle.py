@@ -1,7 +1,6 @@
 """Emit the seven translation units for the checked G2 recipe, before compilation."""
 from pathlib import Path
-from a1_emit import ROOT,decode,emit,digest,encode,require,prepare,edition,SELECTOR
-from graphlib import TopologicalSorter
+from a1_emit import DEPTH,ROOT,decode,emit,digest,encode,require,prepare,edition,uses_calls,SELECTOR
 import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
@@ -15,7 +14,7 @@ def bundle(raw,mode,plant,fill):
         key,_,value=flag[2:].partition("=")
         prefix+=("#define "+key+" "+(value or "1")+"\n").encode()
     require(isinstance(fill,int) and 0<=fill<=2**63-1 and (mode=="development")==bool(fill),"stack fill")
-    prefix+=("#define A1_FILL "+str(fill)+"\n").encode()
+    prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(DEPTH)+"\n").encode()
     result={name:(directory/name).read_bytes() for name in HEADERS}
     # Specialize just the guard definition. No mode switch in a generated unit.
     guard=("#if "+SELECTOR).encode()
@@ -31,31 +30,70 @@ def bundle(raw,mode,plant,fill):
 # and return address. Sizing is provisional. Check every measured frame
 # before emitting a final image, independently of the site count.
 PROBE_BOUNDARY=4000
+# What the C runtime, the child and the system may need below the last frame.
+# An assumption, so provisional, as DEPTH is.
+STACK_MARGIN=1<<20
 
 def generated(raw):
     """Each generated function in the image, with its calls of generated functions in code order.
 
     The compiler keeps every printed function, also one that nothing calls. The
     entry is root, and it is printed again as definition_0 if a definition calls it.
+    A self tail call is a jump in its function, so it is not in the list.
     """
     data=decode(raw)
-    if len(data["program"]["definitions"])==1:
-        return {"root":[]}  # the emitter refuses a definition that calls itself
+    if not uses_calls(data):
+        return {"root":[]}
     import calls
     definitions,nodes,_=calls.resolve(calls.read(data))
-    called=[[nodes[i].callee for i in d.sites if nodes[i].op=="call"] for d in definitions]
+    called=[]
+    for f,d in enumerate(definitions):
+        again=calls.tail_call(f,d,nodes)
+        called.append([nodes[i].callee for i in d.sites if nodes[i].op=="call" and i!=again])
     first=0 if any(0 in c for c in called) else 1
     printed={"root":called[0],**{f:called[f] for f in range(first,len(called))}}
     name=lambda f:f if f=="root" else "definition_"+str(f)
     return {name(f):[name(g) for g in c] for f,c in printed.items()}
 
+def jumping(raw):
+    """The generated functions that hold a self tail jump."""
+    data=decode(raw)
+    if not uses_calls(data):
+        return []
+    import calls
+    definitions,nodes,_=calls.resolve(calls.read(data))
+    again={f for f,d in enumerate(definitions) if calls.tail_call(f,d,nodes)}
+    name=lambda f:"definition_"+str(f)
+    return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in generated(raw)]
+
+def stack_walk(frames,called):
+    """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.
+
+    Layer k holds, for each function, the largest sum over chains of at most k
+    frames that start there. Each layer uses only the one before, so a cycle of
+    calls is counted as often as the depth allows, and no more.
+    """
+    total=dict(frames)
+    steps=[]
+    for _ in range(DEPTH-1):
+        step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c}
+        longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called}
+        for f in called:
+            require(longer[f]<2**63,"stack bound overflow at "+f)
+        if all(longer[f]==total[f] for f in called):
+            break
+        steps.append(step)
+        total=longer
+    walk=["root"]
+    for step in reversed(steps):
+        if walk[-1] not in step:
+            break
+        walk.append(step[walk[-1]])
+    require(sum(frames[f] for f in walk)==total["root"],"stack walk")
+    return total["root"],walk
+
 def stack_bound(frames,called):
-    """B: the largest sum of frames over a chain of calls from root, root included."""
-    chain={}
-    for f in TopologicalSorter({f:set(c) for f,c in called.items()}).static_order():  # callees first, and a cycle raises
-        chain[f]=frames[f]+max((chain[g] for g in called[f]),default=0)
-        require(chain[f]<2**63,"stack bound overflow at "+f)
-    return chain["root"]
+    return stack_walk(frames,called)[0]
 
 def finish(raw,mode,plant,frames,fill_frame):
     called=generated(raw)
@@ -69,30 +107,47 @@ def finish(raw,mode,plant,frames,fill_frame):
     fill=max(frames.values()) if mode=="development" else 0
     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
     units,meta=bundle(raw,mode,plant,fill)
-    meta.update(B=stack_bound(frames,called),calls=called,frames=frames,S_fill=fill_frame)
+    bound,walk=stack_walk(frames,called)
+    meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
+                stack=dict(D=DEPTH,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
     return units,meta
 
 def measured(text):
     name,_,size=text.partition("=")
     return name,int(size)
 
+def measurements(pairs):
+    """The --frame pairs as a map. A name given twice is refused, also with equal bytes: a map would keep one."""
+    frames={}
+    for name,size in pairs:
+        require(name not in frames,"more than one frame for "+name)
+        frames[name]=size
+    return frames
+
+def single(values,option):
+    """The value of an option given at most once, or None. A repeat is refused, also an equal one: the last would win."""
+    require(len(values)<=1,"more than one "+option)
+    return values[0] if values else None
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("source",type=Path)
     p.add_argument("out",type=Path)
     p.add_argument("mode",choices=("production","development"))
-    p.add_argument("--plant")
+    p.add_argument("--plant",action="append",default=[],help="at most once")
     p.add_argument("--frame",type=measured,action="append",default=[],metavar="FUNCTION=BYTES",
-                   help="once for each generated function")
-    p.add_argument("--fill-frame",type=int)
+                   help="once for each generated function; a name given twice is refused")
+    p.add_argument("--fill-frame",type=int,action="append",default=[],help="at most once")
     args=p.parse_args()
     raw=args.source.read_bytes()
-    frames=dict(args.frame)
-    if not frames or args.fill_frame is None:
-        units,meta=bundle(raw,args.mode,args.plant,max(frames.values(),default=1) if args.mode=="development" else 0)
+    plant=single(args.plant,"--plant")
+    fill_frame=single(args.fill_frame,"--fill-frame")
+    frames=measurements(args.frame)
+    if not frames or fill_frame is None:
+        units,meta=bundle(raw,args.mode,plant,max(frames.values(),default=1) if args.mode=="development" else 0)
         meta["sizing_only"]=True
     else:
-        units,meta=finish(raw,args.mode,args.plant,frames,args.fill_frame)
+        units,meta=finish(raw,args.mode,plant,frames,fill_frame)
     args.out.mkdir()
     for name,b in units.items():
         (args.out/name).write_bytes(b)

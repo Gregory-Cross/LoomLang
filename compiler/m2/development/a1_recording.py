@@ -16,6 +16,11 @@ _PLANTS = {
     "8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca": (None,),  # NC1
     "6273777823de67419914ef12711fb9cadc16c39261463738338d62bc82474a6d": ("CB3",),  # CB1
     "8086ba76174849142c4315b0fcd0b24b7c6a880960c06d9caaa1f0cdec4acb61": ("TP2",),  # G05
+    "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e": (None,),  # DC6
+    "a9931c70e85611015e1f34c8bc97cbf22200caec0637c205eaa237222541d345": (None,),  # DC5
+    "0657490e688a09e039e662efacfa4e739f2891928ad0639e56de0ffda1f3d563": (None,),  # DC3
+    "9a19e502727ac38ce3cb1de297f54ad7cd67996d0e8bd8ceaca102e73a8a364b": (None,),  # G34
+    "d85879f13541f0276baf78f68d3dd3f57671fb7347dbf56eba9a1345ad40bb10": ("DC2-twin",),  # DC2
 }
 
 
@@ -88,6 +93,20 @@ def instrument(units, meta):
         r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
         r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
         r'r->fault!=NULL,r->resource!=NULL,k!=NULL);')
+    put(unit, "e.before=true; e.cause=r->o->stop_cause;",
+        r'fprintf(stderr,"K3 scheduled site=%s visit=%llu prefix=%llu\n",s->site,'
+        r'(unsigned long long)*v,(unsigned long long)r->prefix);')
+    put(unit, "if (deep) { e.state=HOST; r->controlled=true; } else",
+        r'if (s->op==CALL) fprintf(stderr,"K3 hold site=%s activation=%llu level=%zu tail=%d cause=%s\n",'
+        r's->site,(unsigned long long)f->number,f->level,tail,e.cause);')
+    put(unit, "*to=*from;",
+        r'fprintf(stderr,"K3 O8 move site=%s from=%llu to=%llu source=%zu slot=%zu ticket=%zu witness=%llu\n",'
+        r's->site,(unsigned long long)f->number,(unsigned long long)r->activation,'
+        r'r->im->nodes[s->args[j]].dest,j,from->index,(unsigned long long)t->ordinal);')
+    put(unit, "f->number=r->activation;",
+        r'fprintf(stderr,"K3 O8 adopt from=%llu to=%llu level=%zu entry_call=%zu entry_commit=%llu bound=%llu\n",'
+        r'(unsigned long long)f->number,(unsigned long long)r->activation,f->level,f->call,'
+        r'(unsigned long long)f->origin.ordinal,(unsigned long long)r->prefix);')
     put("m1_records.c", "bool linked=!strcmp",
         r'fprintf(stderr,"K1 projection result=%d\n",b!=NULL);')
 

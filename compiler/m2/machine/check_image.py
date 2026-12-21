@@ -13,7 +13,7 @@ import sized_read  # before anything from image or machine
 import production_assembly
 if Path(production_assembly.__file__).resolve() != READER / "production_assembly.py":
     raise ImportError("G2 requires its M2 production assembly reader")
-from image import GateError, agree, digest, require
+from image import GateError, agree, checked_file, digest, require
 from machine import read_plan, decode, write_record
 from production_profile import edition
 
@@ -92,15 +92,58 @@ def planned_bound(plan, manifest, record):
         agree(called.get(name), manifest["calls"].get(name), "planned calls", unit="program.o", symbol=name)
 
 
+# M2, A-1c. AMD64-O8-BACK. A self tail call is one direct jump back to the body
+# head of the same function: after the whole entry sequence, before the first
+# helper of the body. The frame stays and nothing of the entry runs again. The
+# reader has matched the assembly, and so each label, with the image's bytes.
+# No generated function has another unconditional jump backwards.
+def planned_jumps(plan, manifest, record, assembly):
+    if "a1" not in plan:
+        return
+    unit = record["owned_assembly"]["program.o"]
+    helpers = {rva: name for owner in ("program.o", "m1_runtime.o")
+               for name, (rva, _) in record["owned_assembly"][owner]["functions"].items()}
+    for name, (start, end) in sorted(unit["functions"].items()):
+        if not GENERATED.fullmatch(name):
+            continue
+        where = dict(unit="program.o", symbol=name)
+        edges = sorted((e for e in unit["control_edges"] if start <= e["rva"] < end), key=lambda e: e["rva"])
+        back = [e for e in edges if e["operation"] == "jmp" and e["target_rva"] <= e["rva"]]
+        agree(len(back), int(name in manifest["jumps"]), "planned jumps", **where)
+        if not back:
+            continue
+        head = back[0]["target_rva"]
+        before = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < head]
+        after = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] >= head]
+        entry = ["a1_step"] if name == "root" else ["a1_receive"] * (len(before) - 1) + ["a1_close"]
+        agree(before, entry, "entry sequence before the jump head", **where)
+        require(after[:1] in (["a1_step"], ["a1_open"]), "first helper at the jump head", actual=after[:1], **where)
+        last = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < back[0]["rva"]][-1]
+        agree(last, "a1_jump", "transfer before the jump", **where)
+        # The head is the first instruction after the entry, but for GCC's one nop.
+        lines = [line.strip() for line in assembly.splitlines()]
+        lines = lines[lines.index(name + ":"):]
+        lines = lines[:lines.index(".seh_endproc")]
+        at = {line[:-1]: i for i, line in enumerate(lines) if line.endswith(":")}
+        jumps = [(i, line.split()[1]) for i, line in enumerate(lines) if line.startswith("jmp")]
+        jumps = [(i, label) for i, label in jumps if at[label] < i]
+        require(len(jumps) == 1, "one backward jump in the assembly", **where)
+        i = at[jumps[0][1]] - 1
+        if lines[i] == "nop":
+            i -= 1
+        closing = lines[i].split()
+        require(closing[0] == "jne" if name == "root" else closing == ["call", "a1_close"],
+                "instruction before the jump head", actual=lines[i], **where)
+
+
 # M2, B4b, ERRATUM-24. The generated frames, the fill and an assumed margin fit
 # the stack that the image reserves. The reader has compared the reserve with
-# the link map. This is no measured capacity: the margin is an assumption.
-STACK_MARGIN = 1 << 20
-
-
+# the link map. This is no measured capacity: the margin is an assumption, and
+# the bound holds for the depth limit that the manifest names.
 def planned_reserve(plan, manifest, record):
     if "a1" not in plan:
         return None
+    from a1_bundle import STACK_MARGIN
     rows = [row for row in record["ranges"] if row.get("field") == "SizeOfStackReserve"]
     require(len(rows) == 1 and rows[0]["class"] == "compared", "stack reserve row")
     stack = dict(R=rows[0]["actual"], M=STACK_MARGIN, B=manifest["B"], S_fill=manifest["S_fill"])
@@ -131,6 +174,9 @@ def main():
         planned_labels(plan, result)
         planned_frames(plan, manifest, result)
         planned_bound(plan, manifest, result)
+        if "a1" in plan:
+            outputs = json.loads(checked_file(plan["build"]))["outputs"]
+            planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"))
         stack = planned_reserve(plan, manifest, result)
         result["source_set"] = manifest
         if stack:

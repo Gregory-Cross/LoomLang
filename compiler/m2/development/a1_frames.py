@@ -9,9 +9,12 @@ Parts:
   finish     the bundler with measured frames: B, the fill, and every refusal
   fill       the printed fill before each call: the printer's check refuses it missing, doubled or misplaced
   compare    check_image.planned_frames and planned_bound on constructed records
-  changed    one call of an image removed or sent elsewhere: each refuses, also where B stays
+  jumps      check_image.planned_jumps on constructed records and assembly (A-1c)
+  changed    one call of an image removed or sent elsewhere: each gives the refusal derived for it, also where B stays
   reserve    check_image.planned_reserve: the bound, the fill and the margin within the image's stack
   entry      check_image.main calls all three, and the receipt keeps the stack numbers
+  options    a1_bundle.main as run: a repeated --frame, --fill-frame or --plant refuses before any output; a plan that
+             names a frame twice refuses in check_image.main
 Exit 0 when every case gives its expected result, 1 otherwise."""
 import json
 import sys
@@ -22,8 +25,8 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "machine")]
 import check_image as CI
 import a1_bundle as A
 import calls as C
-from a1_emit import encode
-from image import GateError
+from a1_emit import DEPTH, encode
+from image import GateError, digest
 
 
 def program(**calls):
@@ -45,6 +48,10 @@ CHAIN = program(d0=["d1"], d1=["d2"], d2=[])
 DIAMOND = program(d0=["d1", "d2", "d1"], d1=["d3"], d2=["d3"], d3=[])
 # Nothing calls d2. It calls d3 and the entry, so the entry is printed twice.
 UNUSED = program(d0=["d1"], d1=[], d2=["d0", "d3"], d3=["d1"])
+# The last call of a definition is its tail. LOOP jumps, MIXED calls itself and then jumps, PAIR is a mutual cycle.
+LOOP = program(d0=["d0"])
+MIXED = program(d0=["d0", "d0"])
+PAIR = program(d0=["d1"], d1=["d0"])
 
 
 def outcome(act):
@@ -64,9 +71,15 @@ def generated(report):
             ("one definition", SINGLE, {"root": []}),
             ("a chain", CHAIN, {"root": [one], one: [two], two: []}),
             ("a diamond", DIAMOND, {"root": [one, two, one], one: [three], two: [three], three: []}),
-            ("two that nothing calls", UNUSED, {"root": [one], "definition_0": [one], one: [], two: ["definition_0", three], three: [one]})):
+            ("two that nothing calls", UNUSED, {"root": [one], "definition_0": [one], one: [], two: ["definition_0", three], three: [one]}),
+            ("a self tail call is no call", LOOP, {"root": []}),
+            ("an inner self call is one", MIXED, {"root": ["definition_0"], "definition_0": ["definition_0"]}),
+            ("a mutual cycle", PAIR, {"root": [one], "definition_0": [one], one: ["definition_0"]})):
         got = A.generated(raw)
         report(name, got == want, observed=got)
+    for name, raw, want in (("a chain", CHAIN, []), ("one jump", LOOP, ["root"]), ("the jump printed twice", MIXED, ["root", "definition_0"]), ("a mutual cycle", PAIR, [])):
+        got = A.jumping(raw)
+        report(name + ", functions that jump", got == want, observed=got)
 
 
 def bound(report):
@@ -80,8 +93,17 @@ def bound(report):
         refusal = outcome(lambda: seen.append(A.stack_bound(frames, called)))
         report(name, (refusal or seen[0]) == want, observed=refusal or seen[0])
     report("no calls", A.stack_bound(dict(root=224), dict(root=set())) == 224)
-    refusal = outcome(lambda: A.stack_bound(dict(root=8, a=8), dict(root={"a"}, a={"root"})))
-    report("a cycle", isinstance(refusal, str), observed=refusal)
+    for name, frames, called, want in (
+            ("a cycle of two", dict(root=8, a=16), dict(root=["a"], a=["root"]), 32 * 24),
+            ("a cycle of one", dict(root=100, a=16), dict(root=["a"], a=["a"]), 100 + 63 * 16),
+            ("the larger of two cycles", dict(root=8, a=16, b=24), dict(root=["a", "b"], a=["a"], b=["b"]), 8 + 63 * 24),
+            ("64 functions in a chain", dict(root=1, **{"f%d" % i: 1 for i in range(63)}), dict(root=["f0"], **{"f%d" % i: ["f%d" % (i + 1)] if i < 62 else [] for i in range(63)}), 64),
+            ("70 functions in a chain", dict(root=1, **{"f%d" % i: 1 for i in range(69)}), dict(root=["f0"], **{"f%d" % i: ["f%d" % (i + 1)] if i < 68 else [] for i in range(69)}), 64)):
+        total, walk = A.stack_walk(frames, called)
+        report(name, total == want == sum(frames[f] for f in walk) and len(walk) <= 64 and walk[0] == "root"
+               and all(b in called[a] for a, b in zip(walk, walk[1:])), observed=[total, len(walk)])
+    refusal = outcome(lambda: A.stack_bound(dict(root=8, a=2**58), dict(root=["a"], a=["a"])))
+    report("a cycle past the limit", refusal == "stack bound overflow at a", observed=refusal)
 
 
 def finish(report):
@@ -93,7 +115,9 @@ def finish(report):
             ("one definition", SINGLE, dict(root=224), 0, "production", (224, 0)),
             ("production", CHAIN, sizes, 0, "production", (848, 0)),
             ("the fill covers a definition larger than root", CHAIN, sizes, 544, "development", (848, 512)),
-            ("the uncalled count for the fill, not for B", UNUSED, dict(uncalled, definition_3=512), 544, "development", (336, 512))):
+            ("the uncalled count for the fill, not for B", UNUSED, dict(uncalled, definition_3=512), 544, "development", (336, 512)),
+            ("a jump adds no frame", LOOP, dict(root=256), 0, "production", (256, 0)),
+            ("a self call fills the depth", MIXED, dict(root=256, definition_0=272), 0, "production", (256 + 63 * 272, 0))):
         meta = run(raw, frames, fill, mode)
         report(name, (meta["B"], meta["fill_bytes"]) == want and meta["frames"] == frames and meta["S_fill"] == fill
                and meta["calls"] == A.generated(raw)
@@ -166,11 +190,15 @@ def reserved(size):
     return dict(field="SizeOfStackReserve", **{"class": "compared"}, actual=size)
 
 
+HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump"))}
+
+
 def record(frames, *calls, reserve=2 << 20):
     names = ["a1_root", *frames]
     spans = {name: [100 * i, 100 * i + 100] for i, name in enumerate(names)}
     edges = [dict(rva=spans[f][0] + 10 + i, kind="direct", operation=op, target_rva=spans[g][0]) for i, (f, op, g) in enumerate(calls)]
-    return dict(status="MATCH", ranges=[dict(field="SizeOfStackCommit", **{"class": "compared"}, actual=4096), reserved(reserve)], owned_assembly={"program.o": dict(functions=spans, frames=dict(frames, a1_root=48), control_edges=edges)})
+    return dict(status="MATCH", ranges=[dict(field="SizeOfStackCommit", **{"class": "compared"}, actual=4096), reserved(reserve)], owned_assembly={"program.o": dict(functions=spans, frames=dict(frames, a1_root=48), control_edges=edges),
+                                                        "m1_runtime.o": dict(functions=HELPERS, frames={}, control_edges=[], named_labels={k: v[0] for k, v in HELPERS.items()})})
 
 
 SIZES = dict(root=160, definition_1=176, definition_2=512)
@@ -222,7 +250,39 @@ def compare(report):
             ("a plan without a1", chain(1, *CALLS, of={}), None)):
         report(name, got == want, observed=got)
     got = chain(848, *CALLS, ("definition_2", "call", "root"))
-    report("the image's calls form a cycle", isinstance(got, str), observed=got)
+    report("the image's calls form a cycle", got == off(21 * 848 + 160, 848), observed=got)
+
+
+def jumps(report):
+    """One function at 0 to 100. A helper call, then the test after it, at every tenth address."""
+    def ask(name, calls, jump, planned, asm, stray=()):
+        edges = [dict(rva=at, operation="call", target_rva=HELPERS[helper][0]) for at, helper in calls]
+        edges += [dict(rva=at + 5, operation="jne", target_rva=90) for at, _ in calls]
+        edges += [dict(rva=at, operation="jmp", target_rva=to) for at, to in ([jump] if jump else []) + list(stray)]
+        made = dict(owned_assembly={"program.o": dict(functions={name: [0, 100]}, control_edges=edges), "m1_runtime.o": dict(functions=HELPERS)})
+        got = outcome(lambda: CI.planned_jumps(dict(a1={}), dict(jumps=planned), made, "x:\n" + asm))
+        return got["check"] if isinstance(got, dict) else got
+    def asm(name, *lines):
+        return "\n%s:\n" % name + "\n".join("\t" + line if not line.endswith(":") else line for line in lines) + "\n\t.seh_endproc\n"
+    root = [(10, "a1_step"), (20, "a1_open"), (30, "a1_step"), (40, "a1_tail"), (50, "a1_jump")]
+    inner = [(10, "a1_receive"), (15, "a1_close"), (20, "a1_step"), (40, "a1_tail"), (50, "a1_jump")]
+    good = asm("root", "call\ta1_step", "jne\t.L9", "nop", ".L5:", "call\ta1_open", "jmp\t.L9", "call\ta1_jump", "jmp\t.L5", ".L9:", "ret")
+    late = asm("root", "call\ta1_step", "jne\t.L9", "leaq\t8(%rbp), %rdx", ".L5:", "call\ta1_open", "call\ta1_jump", "jmp\t.L5", ".L9:", "ret")
+    own = asm("definition_1", "call\ta1_receive", "call\ta1_close", ".L5:", "call\ta1_step", "call\ta1_jump", "jmp\t.L5", ".L9:", "ret")
+    for name, got, want in (
+            ("the entry function", ask("root", root, (60, 17), ["root"], good), None),
+            ("CR LF line ends", ask("root", root, (60, 17), ["root"], good.replace("\n", "\r\n")), None),
+            ("a definition", ask("definition_1", inner, (60, 18), ["definition_1"], own), None),
+            ("no jump where one is planned", ask("root", root, None, ["root"], good), "planned jumps"),
+            ("a jump where none is planned", ask("root", root, (60, 17), [], good), "planned jumps"),
+            ("a second jump back", ask("root", root, (60, 17), ["root"], good, [(70, 17)]), "planned jumps"),
+            ("a jump ahead besides", ask("root", root, (60, 17), ["root"], good, [(55, 90)]), None),
+            ("back to the entry", ask("root", root, (60, 5), ["root"], good), "entry sequence before the jump head"),
+            ("past the first helper", ask("root", root, (60, 27), ["root"], good), "entry sequence before the jump head"),
+            ("before the close", ask("definition_1", inner, (60, 12), ["definition_1"], own), "entry sequence before the jump head"),
+            ("without the transfer", ask("root", root[:-1], (60, 17), ["root"], good), "transfer before the jump"),
+            ("inside the first helper's arguments", ask("root", root, (60, 17), ["root"], late), "instruction before the jump head")):
+        report(name, got == want, observed=got)
 
 
 # The frames and calls of eight built images, the same in both builds. Definition N is written N.
@@ -237,14 +297,31 @@ BUILT = dict(
     UNUSED=(dict(root=256, d0=256, d1=176, d2=352, d3=256), dict(root=[1], d0=[1], d2=[0, 3], d3=[1])))
 
 
+def heaviest(frames, calls, f="root", depth=DEPTH):
+    """The largest sum of frames over a chain of at most depth frames from f, f included. Top down over (function,
+    frames left), each pair once; a1_bundle.stack_walk builds the same number bottom up, layer by layer."""
+    memo = {}
+    def best(g, left):
+        if (g, left) not in memo:
+            memo[g, left] = frames[g] + (max((best(h, left - 1) for h in calls[g]), default=0) if left > 1 else 0)
+        return memo[g, left]
+    return best(f, depth)
+
+
 def changed(report):
+    """Each change derives its refusal from its own calls, without check_image or stack_walk, in planned_bound's order:
+    another B than the manifest's refuses first, at root, with both numbers; else the first list in name order that
+    differs, which is the changed caller's, with the image's list and the planned one. A cycle has a bound (A-1c)."""
     plan = dict(a1=dict(mode="production"))
     full = lambda name: name.replace("d", "definition_")
     total = hidden = 0
+    kinds = dict(bound=0, calls=0)
+    movers = {}
     for program_name, (sizes, short) in BUILT.items():
         frames = {full(k): v for k, v in sizes.items()}
         planned = {full(k): ["definition_%d" % g for g in short.get(k, [])] for k in sizes}
-        manifest = dict(B=A.stack_bound(frames, planned), calls=planned)
+        B = heaviest(frames, planned)
+        manifest = dict(B=B, calls=planned)
         def ask(calls):
             edges = [(f, "call", g) for f, callees in calls.items() for g in callees]
             return outcome(lambda: CI.planned_bound(plan, manifest, record(frames, ("a1_root", "call", "root"), *edges)))
@@ -253,15 +330,27 @@ def changed(report):
         for f, callees in planned.items():
             for i, callee in enumerate(callees):
                 for to in (None, *(g for g in frames if g != callee)):
-                    got = ask(dict(planned, **{f: callees[:i] + ([to] if to else []) + callees[i + 1:]}))
-                    check = got["check"] if isinstance(got, dict) else got
+                    calls = dict(planned, **{f: callees[:i] + ([to] if to else []) + callees[i + 1:]})
+                    got = ask(calls)
+                    check = got.get("check") if isinstance(got, dict) else got
                     count += 1
                     same += check == "planned calls"
-                    if not check or check == "planned calls" and got["symbol"] != f:
-                        wrong.append([f, i, to, got])
+                    bound = heaviest(frames, calls)
+                    if bound != B:
+                        kind, want = "bound", dict(check="planned stack bound", symbol="root", actual=bound, expected=B)
+                        if f != "root":
+                            movers[program_name + " " + f] = movers.get(program_name + " " + f, 0) + 1
+                    else:
+                        kind, want = "calls", dict(check="planned calls", symbol=f, actual=calls[f], expected=callees)
+                    kinds[kind] += 1
+                    if got != dict(status="MISMATCH", unit="program.o", **want):
+                        wrong.append([f, i, to, kind, got])
         total, hidden = total + count, hidden + same
-        report(program_name, ask(planned) is None and not wrong and count, changes=count, same_bound=same, wrong=wrong)
-    report("sixty changes, twenty-five with the same B", (total, hidden) == (60, 25), observed=[total, hidden])
+        report(program_name, ask(planned) is None and B == A.stack_bound(frames, planned) and not wrong and count,
+               changes=count, same_bound=same, wrong=wrong)
+    report("sixty changes, thirty-one with the same B", (total, hidden) == (60, 31), observed=[total, hidden])
+    report("twenty-nine with another B, thirty-one with other calls", kinds == dict(bound=29, calls=31), observed=kinds)
+    report("a change of a caller other than root moves B", movers == {"BIG definition_1": 6}, observed=movers)
 
 
 def reserve(report):
@@ -293,19 +382,20 @@ def reserve(report):
 
 def entry(report, root):
     """main with stand-ins for the plan, the manifest and the decode."""
-    symbols = {"program.o": dict(symbols=dict.fromkeys(["a1_root", *SIZES], "code"))}
-    sound = dict(frames=SIZES, B=848, calls=CHAINED, S_fill=0)
+    symbols = {"program.o": dict(symbols=dict.fromkeys(["a1_root", *SIZES], "code")), "m1_runtime.o": dict(symbols=dict.fromkeys(HELPERS, "code"))}
+    sound = dict(frames=SIZES, B=848, calls=CHAINED, S_fill=0, jumps=[])
     least = (1 << 20) + 848
     for name, manifest, size, want in (
             ("sound", sound, least, (0, "MATCH", None)),
             ("a wrong definition", dict(sound, frames=dict(SIZES, definition_1=192)), least, (1, "MISMATCH", "planned frame")),
             ("a wrong bound", dict(sound, B=336), least, (1, "MISMATCH", "planned stack bound")),
             ("a wrong call", dict(sound, calls=dict(CHAINED, root=["definition_1"] * 2)), least, (1, "MISMATCH", "planned calls")),
+            ("a missing jump", dict(sound, jumps=["root"]), least, (1, "MISMATCH", "planned jumps")),
             ("a short reserve", sound, least - 1, (1, "INCOMPLETE", "stack reserve"))):
         image = record(SIZES, *CALLS, reserve=size)
         unit = image["owned_assembly"]["program.o"]
         unit["named_labels"] = {k: v[0] for k, v in unit["functions"].items()}
-        stand = dict(read_plan=lambda *_: dict(a1=dict(mode="production"), objects=symbols), edition=lambda plan: manifest, decode=lambda *_: image)
+        stand = dict(checked_file=lambda item: b'{"outputs":{"program.s":null}}', read_plan=lambda *_: dict(a1=dict(mode="production"), build=None, objects=symbols), edition=lambda plan: manifest, decode=lambda *_: image)
         kept, real = sys.argv, {k: getattr(CI, k) for k in stand}
         receipt = root / (name.replace(" ", "-") + ".json")
         sys.argv = ["check_image.py", "plan", "0" * 64, str(root / "decode"), str(receipt)]
@@ -320,6 +410,69 @@ def entry(report, root):
         got = json.loads(receipt.read_bytes())
         stack = dict(R=size, M=1 << 20, B=848, S_fill=0) if code == 0 else None
         report(name, (code, got["status"], got.get("check")) == want and got.get("stack") == stack, observed=[code, got["status"], got.get("check")])
+
+
+def options(report, root):
+    """a1_bundle.main as run, then check_image.main on a written plan. A repeated --frame is refused before the
+    options become a map: equal or not, either way round, with or without --fill-frame, and before coverage. A
+    repeated --fill-frame or --plant is refused too, equal or not, before any output (Rev2's O1)."""
+    data = json.loads(CHAIN)
+    data.update(pool={}, start="options", batch="a1", declarations=[])
+    source = root / "options.json"
+    source.write_bytes(encode(data))
+    whole = ["root=160", "definition_1=176", "definition_2=512"]
+    final = dict(B=848, frames=SIZES)
+    twice = "more than one frame for "
+    for case, (name, mode, frames, more, want) in enumerate((
+            ("each once, final", "production", whole, ["--fill-frame", "0"], dict(final, S_fill=0, fill_bytes=0)),
+            ("each once, final, development", "development", whole, ["--fill-frame", "544"], dict(final, S_fill=544, fill_bytes=512)),
+            ("each once, sizing", "development", whole, [], dict(sizing_only=True, fill_bytes=512)),
+            ("none, sizing", "development", [], [], dict(sizing_only=True, fill_bytes=1)),
+            ("equal, final", "production", [*whole, "root=160"], ["--fill-frame", "0"], twice + "root"),
+            ("smaller first, final", "production", ["root=160", *whole[1:], "root=176"], ["--fill-frame", "0"], twice + "root"),
+            ("larger first, final", "production", ["root=176", *whole[1:], "root=160"], ["--fill-frame", "0"], twice + "root"),
+            ("larger first, final, development", "development", ["definition_2=600", *whole], ["--fill-frame", "600"], twice + "definition_2"),
+            ("equal, sizing", "development", [*whole, "definition_2=512"], [], twice + "definition_2"),
+            ("smaller first, sizing", "development", [*whole, "definition_2=600"], [], twice + "definition_2"),
+            ("larger first, sizing", "development", ["definition_2=600", *whole], [], twice + "definition_2"),
+            ("equal, sizing, production", "production", [*whole, "root=160"], [], twice + "root"),
+            ("twice, not generated", "production", [*whole, "definition_3=8", "definition_3=8"], ["--fill-frame", "0"], twice + "definition_3"),
+            ("one missing", "production", whole[:2], ["--fill-frame", "0"], "no frame for generated function definition_2"),
+            ("one too many", "production", [*whole, "definition_3=8"], ["--fill-frame", "0"], "frame for a function that is not generated: definition_3"),
+            ("fill frame twice, equal", "development", whole, ["--fill-frame", "544", "--fill-frame", "544"], "more than one --fill-frame"),
+            ("fill frame twice, smaller first", "development", whole, ["--fill-frame", "0", "--fill-frame", "544"], "more than one --fill-frame"),
+            ("fill frame twice, larger first", "development", whole, ["--fill-frame", "544", "--fill-frame", "0"], "more than one --fill-frame"),
+            ("fill frame twice, no frames", "development", [], ["--fill-frame", "544", "--fill-frame", "600"], "more than one --fill-frame"),
+            ("plant twice, equal", "development", whole, ["--fill-frame", "544", "--plant", "A9", "--plant", "A9"], "more than one --plant"),
+            ("plant twice, other", "development", whole, ["--fill-frame", "544", "--plant", "A9", "--plant", "A10"], "more than one --plant"),
+            ("plant twice, sizing", "development", [], ["--plant", "A9", "--plant", "A10"], "more than one --plant"),
+            ("plant before fill frame and frames", "production", [*whole, "root=160"], ["--fill-frame", "0", "--fill-frame", "0", "--plant", "A9", "--plant", "A9"], "more than one --plant"),
+            ("fill frame before frames", "production", [*whole, "root=160"], ["--fill-frame", "0", "--fill-frame", "0"], "more than one --fill-frame"))):
+        out = root / ("options-%d" % case)
+        argv = [str(source), str(out), mode, *(x for f in frames for x in ("--frame", f)), *more]
+        kept, sys.argv = sys.argv, ["a1_bundle.py", *argv]
+        try:
+            got = outcome(A.main)
+        finally:
+            sys.argv = kept
+        made = json.loads((out / "manifest.json").read_bytes()) if (out / "manifest.json").exists() else None
+        if isinstance(want, str):
+            ok = got == want and not out.exists()
+        else:
+            ok = got is None and made is not None and all(made.get(k) == v for k, v in want.items()) and ("B" in made) != ("sizing_only" in made)
+        report(name, ok, observed=got if got is not None else made and {k: made[k] for k in ("B", "frames", "S_fill", "fill_bytes", "sizing_only") if k in made})
+    for name, members in (("equal", (160, 160)), ("smaller first", (160, 176)), ("larger first", (176, 160))):
+        plan = ('{"format":"m1-machine-plan-1","a1":{"frames":{"root":%d,"root":%d},"S_fill":0}}\n' % members).encode()
+        path, receipt = root / ("plan-%d-%d.json" % members), root / ("plan-%d-%d-receipt.json" % members)
+        path.write_bytes(plan)
+        kept, sys.argv = sys.argv, ["check_image.py", str(path), digest(plan), str(root / "decode"), str(receipt)]
+        try:
+            code = CI.main()
+        finally:
+            sys.argv = kept
+        got = json.loads(receipt.read_bytes())
+        want = dict(status="INCOMPLETE", check="duplicate JSON member", member="root", plan_sha256=digest(plan))
+        report("a plan names root twice, " + name, code == 1 and {k: v for k, v in got.items() if k != "content"} == want, observed=got)
 
 
 def main(argv):
@@ -338,9 +491,10 @@ def main(argv):
             if not ok:
                 result["failed"].append(name + "/" + case)
         return report
-    for act in (generated, bound, finish, fill, compare, changed, reserve):
+    for act in (generated, bound, finish, fill, compare, jumps, changed, reserve):
         act(part(act.__name__))
     entry(part("entry"), root)
+    options(part("options"), root)
     result["counts"] = {k: len(v) for k, v in result.items() if isinstance(v, list) and k != "failed"}
     print(json.dumps(result, indent=1))
     return 1 if result["failed"] else 0

@@ -469,12 +469,14 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
         result=compare_p2(row,out=out,err=err,code=code,live=v,frozen=ref,
                           table_index=floor["source_index"],frozen_root=root,
-                          healthy=healthy,manifest=m,floor=floor)
+                          healthy=healthy,manifest=m,floor=floor,capacity=spec.get("capacity"),
+                          derived=triples if "healthy_minima" in spec else None)
         if not valid_live:
             # An invalid envelope cannot witness even a predicted cleanup failure.
             result.update(row_pass=False,cleanup="FAIL",reason="invalid live receipt")
         conclusion=("established mismatch" if not result["row_pass"] else
-                    "incomplete" if code==4 or P2_ADDENDA.get(k)=="POP4" else
+                    "incomplete" if code==4 or P2_ADDENDA.get(k)=="POP4" or
+                    k in A1C_CONTROLS and row["comparison"].startswith("incomplete") else
                     "established mismatch" if code or result["first"] is not None else "agreement")
         return verdict(dict(result,conclusion=conclusion,observer=obs,variant=row["variant"],
                             mode=mode,stdout=digest(out),image=fields["image"]))
@@ -500,8 +502,10 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         first=detector(k,out,reference,spec) if mismatch else None
         require(mismatch or out==reference,"unexpected stream")
         ending=True
+        # A predicted or scheduled stop settles nothing beyond its exact prefix, and neither does a fuel cut.
+        controlled="cause" in (row.get("stop") or {}) and k is None
         outcome=("established mismatch" if mismatch or code else
-                 "incomplete" if row.get("terminal_class")=="allowance cut" else "agreement")
+                 "incomplete" if controlled or row.get("terminal_class")=="allowance cut" else "agreement")
         result.update(conclusion=outcome,comparison=row["comparison"],first=first)
         transport(v,out)
         require(v["stdout_transport"]=="ok","unexpected transport stop")
@@ -515,7 +519,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
     if ending and k is None and not mismatch and code==0:
         # Successful projection (including a work cut) and admission refusal
         # share an exit code. Only the independent frozen row selects the path.
-        expected={"return":"done","allowance cut":"done","pre-entry refusal":"report"}
+        # A-1c: a controlled stop (stack guard, scheduled memory guard) projects too and returns M1_DONE.
+        expected={"return":"done","allowance cut":"done","pre-entry refusal":"report","controlled stop":"done"}
         terminal=row.get("terminal_class")
         if not isinstance(terminal,str) or terminal not in expected:
             ending=False
@@ -579,6 +584,11 @@ P2_ADDENDA = {
 }
 
 
+# A-1c, batch C. The hook rows of the table itself name the observations.
+A1C_CONTROLS = {"CL1s", "DC2-twin", "DC3x", "DC5x", "DC6x", "DC6xp", "DC6xp-5", "DC6xp-6", "DC7x",
+                "TJ1", "TJ1n", "TJ1p", "G17-visit", "G34-after-hold"}
+
+
 def _frozen_json(root, name):
     with (root / name).open("rb") as stream:
         return decode(stream.read(8_000_001))
@@ -624,6 +634,61 @@ def _p2_batch_expectations(root, index, row, manifest):
     actions = [dict(repetition=i, site=site, target=control, prefix=commit, outcome=1)
                for i, (_, site, commit) in enumerate(points, 1)]
     return fault["exit"], b"" if text is None else text.encode("utf-8") + b"\r\n", actions
+
+
+def _a1c_expectations(root, row):
+    """Exit, diagnostic and ordered observations of one planted row of batch C."""
+    control = row["control"]
+    if "predicate" in row:
+        return 0, b"", []
+    actions = []
+    for i, hook in enumerate(row["hook"]["expected"], 1):
+        # A failed operation comes before its commit, an omitted release after it.
+        # The observations of O9 have no ordinal. They come after the last commit.
+        prefix = hook.get("ordinal")
+        if prefix is None:
+            prefix = row["last_expected_commit"]["commit_ordinal"]
+        elif row["hook"]["kind"] == "failed":
+            prefix -= 1
+        actions.append(dict(repetition=i, site=hook.get("site") or row["stop"]["site"], target=control,
+                            prefix=prefix, outcome=1))
+    fault = row["internal_fault"]
+    if fault is None:
+        return 0, b"", actions
+    numbers = "frame {} ticket {}".format(fault.get("frame_activation"), fault.get("ticket_activation"))
+    if fault["test"] == "O8 full destination":
+        program = _frozen_json(root, "batch-C/" + row["source"]["path"])["program"]
+        formal, = program["definitions"][program["entry"]]["parameters"]
+        require(formal.rstrip("0123456789") == fault["cell"], "fault cell")
+        text = "jump full destination {}.{} frame {} source {}".format(
+            program["entry"], formal, fault["frame_activation"], fault["source"])
+    elif fault["test"] == "O9 holder activation":
+        text = "holder activation " + fault["cell"] + " " + numbers
+    elif fault["test"] == "destination full":
+        text = "full destination " + fault["cell"] + " " + numbers
+    else:
+        require(fault["test"] == "ticket table exhausted" and
+                fault["ordinal"] == row["last_expected_commit"]["commit_ordinal"] + 1, "fault test")
+        text = "ticket table"
+    return 2, ("m1 child: " + text + "\r\n").encode(), actions
+
+
+def _predicate(rule, out, frozen):
+    """The first differing record is the named one. It and the rest follow the rule, and equality fails."""
+    lines, healthy = out.splitlines(keepends=True), frozen.splitlines(keepends=True)
+    at = rule["first_difference_record"] - 1
+    before = b"".join(healthy[:at])
+    require(len(before) == rule["prefix_bytes"] and digest(before) == rule["prefix_sha256"] and
+            digest(healthy[at]) == rule["healthy_record_sha256"], "predicate prefix binding")
+    require(lines[:at] == healthy[:at] and len(lines) > at and lines[at] != healthy[at], "first difference position")
+    made, kept = decode(lines[at]), decode(healthy[at])
+    require(lines[at] == encode(made) and made["site"] == rule["site"], "first difference site")
+    if rule["control"] == "G17-visit":
+        visits = made["visit"], made["terminal"]["stop"]["visit"]
+        require(visits == (rule["variant_visit"],) * 2 and kept["visit"] == rule["healthy_visit"], "variant visit")
+        kept["visit"] = kept["terminal"]["stop"]["visit"] = rule["variant_visit"]
+        require(encode(kept) == lines[at] and lines[at + 1:] == healthy[at + 1:], "another field changed")
+    return dict(index=at, site=made["site"], visit=made["visit"], old=digest(healthy[at]), new=digest(lines[at]))
 
 
 def _p2_diagnostics(actions, err):
@@ -679,16 +744,19 @@ def _p2_cleanup(row, live, out, code, triples, k, ending):
     return ("PASS" if clean else "FAIL"), minimum_ok, exact, minimum
 
 
-def compare_p2(row, *, out, err, code, live, frozen, table_index, frozen_root,
-               healthy=None, manifest=None, floor=None):
+def compare_p2(row, *, out, err, code, live, frozen, table_index, frozen_root, capacity=None,
+               healthy=None, manifest=None, floor=None, derived=None):
     """Judge one planted row after the caller binds the installed tables and child capture."""
     root = Path(frozen_root)
     control = row["control"]
-    group = P2_ADDENDA.get(control, "batch-B")
-    directory = "batch-B" if group == "batch-B" else f"addenda/{group}"
-    controls = _frozen_json(root, f"{directory}/CONTROLS.json")
-    _indexed_row(controls["rows"], table_index, row)
-    triples = _p2_floor(root, group, table_index, row, frozen, floor)
+    group = "batch-C" if control in A1C_CONTROLS else P2_ADDENDA.get(control, "batch-B")
+    if derived is None:
+        directory = group if group.startswith("batch-") else f"addenda/{group}"
+        controls = _frozen_json(root, f"{directory}/CONTROLS.json")
+        _indexed_row(controls["rows"], table_index, row)
+        triples = _p2_floor(root, group, table_index, row, frozen, floor)
+    else:
+        triples = derived  # resolved_derived has just made this row and its floors
     require(len(out) <= 8_000_000 and len(err) <= 8_000_000, "CAPPED capture")
     matched, _ = prefix(out, frozen)
     result = dict(comparison="established mismatch", first=None, last_commit=None, actions=[])
@@ -698,6 +766,14 @@ def compare_p2(row, *, out, err, code, live, frozen, table_index, frozen_root,
             expected_exit, expected_err, actions = _p2_batch_expectations(root, table_index, row, manifest)
             require(_p2_diagnostics(actions, err) == expected_err, "fault text")
             result["actions"] = actions
+        elif group == "batch-C":
+            expected_exit, expected_err, actions = _a1c_expectations(root, row)
+            require(_p2_diagnostics(actions, err) == expected_err, "fault text")
+            result["actions"] = actions
+            if control == "DC6xp":
+                require(manifest["override"] is None and manifest["T"] == capacity, "calculated capacity")
+            elif control.startswith("DC6xp-"):
+                require(manifest["override"] == int(control[6:]), "fixed capacity")
         elif control in ("TP1", "TP2"):
             record, size = transport_failure(row, out, err, code, healthy)
             result["actions"] = row["hook"]["expected"]
@@ -722,6 +798,8 @@ def compare_p2(row, *, out, err, code, live, frozen, table_index, frozen_root,
         if control == "IX0Lx":
             result["first"] = _p2_ix0lx(row, out, frozen, root, table_index)
             require(out.endswith(b"\n") and out.count(b"\n") == frozen.count(b"\n"), "IX0Lx output length")
+        elif "predicate" in row:
+            result["first"] = _predicate(row["predicate"], out, frozen)
         else:
             require(out == frozen, "stream bytes")
         ending = True

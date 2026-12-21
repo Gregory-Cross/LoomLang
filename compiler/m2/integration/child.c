@@ -255,6 +255,30 @@ static bool descriptors(wire *w)
     return object(w, fields, COUNT(fields), true, 0);
 }
 
+#ifdef LOOM_A1
+static bool stop_selection(wire *w)
+{
+    return take(w, '[') && (w->offer.stop_definition = string(w)) && take(w, ',') &&
+           (w->offer.stop_occurrence = string(w)) && take(w, ',') &&
+           (w->offer.stop_visit = natural(w)) && take(w, ']');
+}
+
+/* The branch is apart, so the field table's own function is straight code. */
+static bool schedule_fields(wire *w)
+{
+    const field fields[] = {{"after", &w->offer.stop_after, NULL},
+                            {"cause", &w->offer.stop_cause, NULL},
+                            {"selection", NULL, stop_selection}};
+    return object(w, fields, COUNT(fields), true, 0);
+}
+
+static bool schedule(wire *w)
+{
+    if (peek(w) == '"') return (w->offer.schedule = string(w)) != NULL;
+    return schedule_fields(w);
+}
+#endif
+
 static bool context(wire *w)
 {
     const field fields[] = {{"admission", &w->offer.admission, NULL},
@@ -263,7 +287,11 @@ static bool context(wire *w)
                             {"descriptors", NULL, descriptors},
                             {"export", &w->offer.export_name, NULL},
                             {"program", &w->offer.program, NULL},
+#ifdef LOOM_A1
+                            {"schedule", NULL, schedule},
+#else
                             {"schedule", &w->offer.schedule, NULL},
+#endif
                             {"scope", &w->offer.scope, NULL}};
     return object(w, fields, COUNT(fields), true, 0);
 }

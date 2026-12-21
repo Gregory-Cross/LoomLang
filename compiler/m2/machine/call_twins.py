@@ -78,8 +78,61 @@ STARTS = {
     },
     "TP2": {
         "G05": "8086ba76174849142c4315b0fcd0b24b7c6a880960c06d9caaa1f0cdec4acb61"
-    }
+    },
+    # A-1c, all from batch C. TJ1 and TJ1p read starts/TJ35.json, whose start is DC6.
+    "CL1s": {
+        "DC3": "0657490e688a09e039e662efacfa4e739f2891928ad0639e56de0ffda1f3d563"
+    },
+    "DC2-twin": {
+        "DC2": "d85879f13541f0276baf78f68d3dd3f57671fb7347dbf56eba9a1345ad40bb10"
+    },
+    "DC3x": {
+        "DC3": "0657490e688a09e039e662efacfa4e739f2891928ad0639e56de0ffda1f3d563"
+    },
+    "DC5x": {
+        "DC5": "a9931c70e85611015e1f34c8bc97cbf22200caec0637c205eaa237222541d345"
+    },
+    "DC6x": {
+        "DC6": "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e"
+    },
+    "DC6xp": {
+        "DC6": "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e"
+    },
+    "DC6xp-5": {
+        "DC6": "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e"
+    },
+    "DC6xp-6": {
+        "DC6": "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e"
+    },
+    "DC7x": {
+        "DC7": "32cde36122f244ccef7dd636c20ebd84477579b8dabc701e26317685d1e6de76"
+    },
+    "G17-visit": {
+        "G17": "aa70a8374e1f8b393db2a8320a257a3867a750dc89fb790ce0edb419a069978c"
+    },
+    "G34-after-hold": {
+        "G34": "9a19e502727ac38ce3cb1de297f54ad7cd67996d0e8bd8ceaca102e73a8a364b"
+    },
+    "TJ1": {
+        "DC6": "f07962c4076f61d9b36f581567c48326920d4fe441abddcd66be178869b791d0"
+    },
+    "TJ1n": {
+        "DC6": "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e"
+    },
+    "TJ1p": {
+        "DC6": "f07962c4076f61d9b36f581567c48326920d4fe441abddcd66be178869b791d0"
+    },
 }
+
+# Plants that share one change of the runtime.
+FLAGS = {"IX0Lx": "IX0C", "DC6xp": "DC6x", "DC6xp-5": "DC6x", "DC6xp-6": "DC6x", "TJ1n": "TJ1", "TJ1p": "TJ1"}
+# The whole of O9 is skipped once. The number is the live tickets at that point.
+SKIPPED_O9 = {"DC3x": 65, "DC5x": 64, "DC7x": 65}
+# Development variants for a comparison predicate. They have no hook.
+PREDICATES = {"G17-visit", "G34-after-hold"}
+CAPACITY = {"DC6xp-5": 5, "DC6xp-6": 6}
+PRODUCTION = {"A429a", "A435", "TJ1p", "DC6xp", "DC6xp-5", "DC6xp-6"}
+BOTH = {"A429a", "A435"}
 
 def once(text, old, new):
     require(text.count(old) == 1, "call twin anchor " + old)
@@ -89,16 +142,20 @@ def once(text, old, new):
 def emit(raw, mode, plant):
     import calls
     start = decode(raw)["start"]
-    require(mode == "development" or (mode == "production" and plant in ("A429a", "A435")),
-            "call twin mode")
+    require((mode == "production" and plant in PRODUCTION) or
+            (mode == "development" and (plant in BOTH or plant not in PRODUCTION)), "call twin mode")
     require(STARTS[plant].get(start) == digest(raw), "call twin start")
     source, meta = calls.emit(raw, mode)
     text = source.decode()
     flags = meta["flags"]
-    flag = plant.replace("-", "_")
-    if plant == "IX0Lx":
-        flag = "IX0C"
-    flags.append("-DA1_PLANT_" + flag)
+    if plant in SKIPPED_O9:
+        flags.append("-DA1_O9_LIVE=" + str(SKIPPED_O9[plant]))
+    else:
+        flags.append("-DA1_PLANT_" + FLAGS.get(plant, plant).replace("-", "_"))
+    if plant in CAPACITY:
+        count = f'nodes,{meta["entry_cells"]},'
+        text = once(text, count + f'{meta["T"]},loom_a1_tickets', count + f"{CAPACITY[plant]},loom_a1_tickets")
+        meta.update(override=CAPACITY[plant])
     if plant == "A435":
         require(meta["position_bound"] == 3, "CB1 width")
         text = once(text, "loom_a1_positions,1,3};", "loom_a1_positions,1,2};")
@@ -113,7 +170,7 @@ def emit(raw, mode, plant):
         text = once(text, 'nodes,8,' + str(meta["T"]) + ',loom_a1_tickets',
                     'nodes,8,8,loom_a1_tickets')
         meta.update(shape=[8, 9], override=8)
-    else:
+    elif plant not in PREDICATES:
         flags.append("-DA1_OBSERVE")
         if plant not in ("IX0Lx", "TP2"):
             flags.append('-DA1_CONTROL="' + plant + '"')

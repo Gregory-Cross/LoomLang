@@ -1,4 +1,4 @@
-"""A-1b shape cases. Mutations reach the named stage directly."""
+"""A-1b and A-1c shape cases. Mutations reach the named stage directly."""
 
 from copy import deepcopy
 from dataclasses import replace
@@ -339,6 +339,129 @@ def wrapper_order_cases(results):
     results["no wrapper"] = "root only"
 
 
+def unary_program(**definitions):
+    """Each definition takes p and is (root, sites)."""
+    data = fixture("b13-pair")
+    data["reading"] = "metered"
+    data["program"]["definitions"] = {
+        name: dict(parameters=["p"], root=root, sites=sites) for name, (root, sites) in definitions.items()}
+    return data
+
+
+def recursion_cases(results):
+    read = ["local", "d0.p"]
+    tail = unary_program(d0=("r", {"x": read, "r": ["call", "d0", ["x"]]}))
+    body = unary_program(d0=("b", {"x": read, "b": ["let", "x", "r"], "y": ["local", "d0.b"], "r": ["call", "d0", ["y"]]}))
+    value = unary_program(d0=("b", {"x": read, "r": ["call", "d0", ["x"]], "b": ["let", "r", "y"], "y": ["local", "d0.b"]}))
+    operand = unary_program(d0=("s", {"x": read, "r": ["call", "d0", ["x"]], "y": read, "s": ["prim", "sub", ["r", "y"]]}))
+    mixed = unary_program(d0=("r", {"x": read, "i": ["call", "d0", ["x"]], "r": ["call", "d0", ["i"]]}))
+    other = unary_program(d0=("r", {"x": read, "r": ["call", "d1", ["x"]]}),
+                          d1=("r", {"x": ["local", "d1.p"], "r": ["call", "d0", ["x"]]}))
+    # Data, the jumps and calls in the text, T, the set bound.
+    for name, data, jumps, calls, tickets, sets in (
+            ("self tail call", tail, 1, 0, 4, 1), ("in a let's body", body, 1, 0, 6, 1),
+            ("in a let's value", value, 0, 2, 64 * 5 + 1, 64), ("as an operand", operand, 0, 2, 64 * 5 + 1, 64),
+            ("inner call beside the jump", mixed, 2, 2, 64 * 4 + 1, 128), ("tail call of another", other, 0, 3, 64 * 3 + 1, 64)):
+        source, meta = c.emit(c.encode(data), "production")
+        got = source.count(b"goto body;"), source.count(b",pass)) goto stop; }"), meta["T"], meta["set_bound"]
+        c.require(got == (jumps, calls, tickets, sets), f"recursion {name}: {got}")
+        results["recursion, " + name] = got
+
+    # A cycle of sites is no recursion.
+    looped = deepcopy(tail)
+    looped["program"]["definitions"]["d0"]["sites"]["x"] = ["prim", "sub", ["r", "r"]]
+    reject(results, "cyclic occurrence", "Read child", c.read, looped)
+
+    # Sixty-four frames are the most that a chain can need.
+    long = unary_program(**{f"d{k}": ("r", {"x": ["local", f"d{k}.p"], "r": ["call", f"d{k + 1}", ["x"]]}) for k in range(70)},
+                         d70=("x", {"x": ["local", "d70.p"]}))
+    bounds = c.storage(*c.resolve(c.read(long))[:2])
+    c.require((bounds["T"], bounds["set_bound"]) == (64 * 3 + 1, 64), "long chain bounds")
+
+    defs, nodes, _ = c.resolve(c.read(mixed))
+    code, = c.lower(defs, nodes)
+    inner, outer = (i for i, n in enumerate(nodes) if n.op == "call")
+    c.verify_order(defs, nodes, (code,))
+    at = code.index(("tail", outer))
+    jump = code.index(("jump", outer))
+    head = code.index(("body", 0))
+    swapped = [*code]
+    swapped[code.index(("step", inner))] = ("tail", inner)
+    cases = {
+        "ordinary call where the jump belongs": ((*code[:at], ("step", outer), *code[at+1:]), "Lower kind of edge"),
+        "jump where an ordinary call belongs": (tuple(swapped), "Lower kind of edge"),
+        "head before the entry": ((("body", 0), *code[:head], *code[head+1:]), "Lower jump head"),
+        "head after the first read": ((*code[:head], *code[head+1:head+3], ("body", 0), *code[head+3:]), "Lower operation scope"),
+        "no head": ((*code[:head], *code[head+1:]), "Lower operation scope"),
+        "formal kept across the jump": ((*code[:jump-1], *code[jump:]), "Lower lexical or release order"),
+        "release before the paid call": ((*code[:at], code[jump-1], code[at], *code[jump:]), "Lower misplaced release"),
+        "a value after the jump": ((*code[:jump+1], ("move", nodes[outer].destination), *code[jump+1:]), "Lower result"),
+    }
+    for name, (changed, expected) in cases.items():
+        reject(results, "jump, " + name, expected, c.verify_order, defs, nodes, (changed,))
+
+    text = c.print_body(0, defs[0], nodes, code, top=True)
+    check = lambda lines: c.verify_body(0, defs[0], nodes, code, lines, top=True)
+    check(text)
+    go, label = text.index("goto body;"), text.index("body:")
+    paid = text.index(f"if(!a1_step(r,&f,{inner})) goto stop;")
+    without = text[:label] + text[label+1:]
+    for name, lines, expected in (
+            ("to the stop", [*text[:go], "goto stop;", *text[go+1:]], "Print jump target"),
+            ("missing", [*text[:go], *text[go+1:]], "Print jump target"),
+            ("computed", [*text[:go], "goto *head;", *text[go+1:]], "Print jump target"),
+            ("twice", [*text[:go], "goto body;", *text[go:]], "Print instructions outside sequence"),
+            ("to a head before the entry", [*text[:2], "body:", *text[2:label], *text[label+1:]], "Print instructions"),
+            ("to a head past the open", [*without[:label+1], "body:", *without[label+1:]], "Print instructions"),
+            ("in place of the inner call", [*text[:paid], f"if(!a1_tail(r,&f,{inner})) goto stop;", *text[paid+1:]],
+             "Print instructions outside sequence"),
+            ("without its transfer", [*text[:go-1], *text[go:]], "Print instructions outside sequence")):
+        reject(results, "jump text, " + name, expected, check, lines)
+
+
+def wrapper_jump_cases(results):
+    """The wrapper of an entry that jumps and is also called (A-1c on e0ab48a's wrapper check)."""
+    read = ["local", "d0.p"]
+    mixed = unary_program(d0=("r", {"x": read, "i": ["call", "d0", ["x"]], "r": ["call", "d0", ["i"]]}))
+    defs, nodes, _ = c.resolve(c.read(mixed))
+    entry = defs[0]
+    inner, outer = (i for i, n in enumerate(nodes) if n.op == "call")
+    wrapper = c.lower_body(0, entry, nodes, top=False)
+    c.require(wrapper[:3] == (("receive", 0), ("close", 0), ("body", 0)) and ("pass", outer) not in wrapper
+              and ("return", nodes[entry.root].destination) not in wrapper and ("finish", 0) not in wrapper,
+              "wrapper with a jump: shape")
+    c.verify_wrapper_order(entry, nodes, wrapper)
+    results["wrapper with a jump"] = len(wrapper)
+    at, jump, head = wrapper.index(("tail", outer)), wrapper.index(("jump", outer)), wrapper.index(("body", 0))
+    for name, changed in {
+        "no head": wrapper[:head] + wrapper[head + 1:],
+        "an ordinary call in place of the jump": wrapper[:at] + (("step", outer), ("pass", outer)) + wrapper[at + 1:],
+        "a pass after the tail": wrapper[:at + 1] + (("pass", outer),) + wrapper[at + 1:],
+        "a return before the formals": wrapper[:jump - 1] + (("return", nodes[entry.root].destination),) + wrapper[jump - 1:],
+        "no jump": wrapper[:jump] + wrapper[jump + 1:],
+        "a finish after the jump": wrapper[:jump + 1] + (("finish", 0),) + wrapper[jump + 1:],
+        "the inner call as the jump": tuple(("tail", inner) if x == ("step", inner) else x for x in wrapper if x != ("pass", inner)),
+    }.items():
+        reject(results, "wrapper jump, " + name, "Print entry wrapper order", c.verify_wrapper_order, entry, nodes, changed)
+    source, _ = c.emit(c.encode(mixed), "production")
+    c.require(b"definition_0(" in source and source.count(b"goto body;") == 2, "wrapper with a jump: printed")
+    results["wrapper with a jump, printed"] = "definition_0 and root both jump"
+    # The jump inside lets, and beside an operand's call: bindings and operands go before the formals.
+    for name, data in (
+            ("in a let's body", unary_program(d0=("b", {"x": read, "v": ["call", "d0", ["x"]], "b": ["let", "v", "r"],
+                                                       "y": ["local", "d0.b"], "r": ["call", "d0", ["y"]]}))),
+            ("in nested lets", unary_program(d0=("b", {"x": read, "v": ["call", "d0", ["x"]], "b": ["let", "v", "e"], "w": ["local", "d0.b"],
+                                                      "e": ["let", "w", "r"], "y": ["local", "d0.e"], "r": ["call", "d0", ["y"]]}))),
+            ("after an operand's call", unary_program(d0=("r", {"x": read, "y": read, "i": ["call", "d0", ["x"]],
+                                                               "s": ["prim", "sub", ["i", "y"]], "r": ["call", "d0", ["s"]]})))):
+        defs, nodes, _ = c.resolve(c.read(data))
+        wrapper = c.lower_body(0, defs[0], nodes, top=False)
+        c.verify_wrapper_order(defs[0], nodes, wrapper)
+        source, _ = c.emit(c.encode(data), "production")
+        c.require(source.count(b"goto body;") == 2, "wrapper with a jump " + name)
+        results["wrapper with a jump, " + name] = len(wrapper)
+
+
 def exercise():
     results = {}
     data = fixture()
@@ -380,7 +503,11 @@ def exercise():
     foreign = replace(written[0], sites={**written[0].sites, "x": ["local", "d1.p0"]})
     reject(results, "foreign binder", "Name foreign binder", c.resolve, (foreign, written[1]))
     cycle = replace(written[1], sites={"r": ["call", "d0", ["x"]], "x": ["local", "d1.p0"]})
-    reject(results, "call cycle", "Name call cycle belongs to A-1c", c.resolve, (written[0], cycle))
+    looped = c.resolve((written[0], cycle))
+    c.require(sorted(looped[2]) == [0, 1], "mutual cycle order")
+    bounds = c.storage(*looped[:2])
+    c.require((bounds["T"], bounds["set_bound"], bounds["position_bound"]) == (64 * 4 + 1, 64, 96), "mutual cycle bounds")
+    results["mutual cycle"] = bounds["bounds"]
 
     root = definitions[0].root
     bad_nodes = (*nodes[:root], replace(nodes[root], args=(1, 1)), *nodes[root+1:])
@@ -395,7 +522,7 @@ def exercise():
     reject(results, "unprinted step", "Print instructions", c.print_check,
            definitions, nodes, code, metadata, rows, bad_body)
 
-    bounds = c.storage(definitions, nodes, order)
+    bounds = c.storage(definitions, nodes)
     c.require(bounds["T"] == 8 and bounds["set_bound"] == 1 and bounds["position_bound"] == 2,
               "binary call bounds")
     nested = nested_fixture()
@@ -411,6 +538,8 @@ def exercise():
     revision_cases(results)
     decimal_cases(results)
     wrapper_order_cases(results)
+    recursion_cases(results)
+    wrapper_jump_cases(results)
     return results
 
 

@@ -18,12 +18,16 @@ typedef struct {
     uint32_t gen; bool assigned; size_t site;
 } ticket;
 typedef struct { size_t site; uint64_t visit,ordinal; } producer;
+/* One frame. A self tail jump changes number and bound only. The origin, the
+   caller and the call are the witness of the ordinary entry, for the return. */
 typedef struct activation {
     cell *cells;
     uint64_t number;
     producer origin;
     struct activation *caller;
     size_t call;
+    uint64_t bound; /* the commit that bound the present formals */
+    size_t level;   /* frames from the root, which is 1 */
 } activation;
 typedef struct key {
     m1_nat digits; name id; struct key *next;
@@ -73,7 +77,8 @@ typedef struct {
     uint64_t prefix,activation,formed,published;
     line pending, fallback;
     bool transport_stop,planted_guard;
-    const char *resource;
+    bool controlled; /* the stop was predicted at the depth limit, or scheduled */
+    const char *resource,*cause;
     uint64_t accepted;
 #ifdef A1_OBSERVE
     size_t current,observation;
@@ -101,6 +106,8 @@ typedef struct {
     a1_quote q;
     pair_t request,deficit;
     bool unknown_c,unknown_d,hit;
+    bool before; /* a scheduled stop before the quote */
+    const char *cause;
     outcome state;
     block *box,*x,*y;
     line reads;
@@ -119,6 +126,8 @@ bool a1_return(run *,activation *,size_t);
 const char *a1_cell_name(size_t,size_t,bool);
 const char *a1_cell_full(size_t,size_t);
 bool a1_step(run *,activation *,size_t);
+bool a1_tail(run *,activation *,size_t);
+bool a1_jump(run *,activation *,size_t);
 bool a1_release(run *,activation *,size_t,bool);
 bool a1_move(run *,activation *,size_t);
 bool a1_project(run *);

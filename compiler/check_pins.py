@@ -382,21 +382,25 @@ def check(root, limit, selected):
     # call_twins.py names the start beside each digest. The recorder keys its
     # table by digest, so its order is fixed here. Read all before any pin.
     batch = {"G07": "addenda/POP2", "G25": "addenda/POP2", "IX0L": "addenda/POP2", "NC1": "addenda/POP4",
-             "LET3": "addenda/POP5", "LET4": "addenda/POP5"}
+             "LET3": "addenda/POP5", "LET4": "addenda/POP5",
+             **dict.fromkeys(("DC2", "DC3", "DC5", "DC6", "DC7", "G17", "G34", "TJ35"), "batch-C")}
     starts = []
     twin_py = c / "m2/machine/call_twins.py"
-    text, plants = digest_table(twin_py, "STARTS", 23)
+    text, plants = digest_table(twin_py, "STARTS", 37)
     for plant, bound in plants:
         if not isinstance(plant, ast.Constant) or not isinstance(bound, ast.Dict):
             raise ValueError("unexpected STARTS entry")
         for start, node in zip(bound.keys, bound.values, strict=True):
             if not isinstance(start, ast.Constant) or not str(start.value).isalnum():
                 raise ValueError("unexpected STARTS start")
-            starts.append((twin_py, f"STARTS[{plant.value}].{start.value}", written_digest(text, node), start.value))
-    if len(starts) != 28:
+            # The file TJ35 names DC6 as its start and differs only in its grant.
+            file = "TJ35" if plant.value in ("TJ1", "TJ1p") else start.value
+            starts.append((twin_py, f"STARTS[{plant.value}].{start.value}", written_digest(text, node), file))
+    if len(starts) != 42:
         raise ValueError("review changed STARTS table")
     recorder = c / "m2/development/a1_recording.py"
-    order = ("LET3", "LET4", "AG01", "G08", "CB4", "G07", "CB2", "G19", "G25", "NC1", "CB1", "G05")
+    order = ("LET3", "LET4", "AG01", "G08", "CB4", "G07", "CB2", "G19", "G25", "NC1", "CB1", "G05",
+             "DC6", "DC5", "DC3", "G34", "DC2")
     text, recorded = digest_table(recorder, "_PLANTS", len(order))
     for start, (node, _) in zip(order, recorded, strict=True):
         starts.append((recorder, "_PLANTS." + start, written_digest(text, node), start))

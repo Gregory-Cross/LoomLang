@@ -136,10 +136,10 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
     if (!primitive) { P(",\"target\":"); S(p->callee); }
     P("}");
 }
-static void pending(line *l,run *r,const activation *f,size_t site,bool primitive) {
+static void pending(line *l,run *r,const activation *f,size_t site,bool primitive,bool always) {
     const node *nodes=r->im->nodes;
-    bool opened=!primitive,comma=false;
-    if (opened) P(",\"pending_arguments\":[");
+    bool opened=!primitive || always,comma=false;
+    if (opened) P(primitive?",\"pending_primitives\":[":",\"pending_arguments\":[");
     /* Traverse callers first. Each caller resumes at the call that entered its
        callee, so only the lexical ancestors of that call are pending there. */
     const activation *previous=NULL;
@@ -280,7 +280,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     } else P("[1,0],\"phase\":\"Hold\"");
     P(",\"unreserved\":"); available(l,r,after); P("},");
     if (e->state==HOST) {
-        P("{\"after\":\"hold\",\"cause\":\"memory guard\",\"outstanding\":"); amount(l,e->request,false);
+        P("{\"after\":\"hold\",\"cause\":"); S(e->cause); P(",\"outstanding\":"); amount(l,e->request,false);
         P(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Release\"}]"); return;
     }
     publication(l,r,f,e,p,true); P(",{\"debit\":"); amount(l,e->request,false);
@@ -301,7 +301,13 @@ static void context(line *l,run *r) {
     P(",\"export\":"); S(o->export_name);
     if (o->reading) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
-    P(",\"schedule\":"); S(o->schedule); P(",\"scope\":"); S(o->scope);
+    P(",\"schedule\":");
+    if (o->schedule) S(o->schedule);
+    else {
+        P("{\"after\":"); S(o->stop_after); P(",\"cause\":"); S(o->stop_cause); P(",\"selection\":[");
+        S(o->stop_definition); P(","); S(o->stop_occurrence); P(","); P(o->stop_visit); P("]}");
+    }
+    P(",\"scope\":"); S(o->scope);
     P(",\"selection\":["); S(o->select_definition); P(","); S(o->select_occurrence); P(","); P(o->select_visit); P("]}");
 }
 static const char *axis(run *r,outcome state) {
@@ -328,23 +334,26 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
     P(",\"committed_pair\":"); amount(l,settled,false);
     P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
-    P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":"); amount(l,e->deficit,e->unknown_d);
+    P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":");
+    if (e->before) P("null"); else amount(l,e->deficit,e->unknown_d);
     P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
-    P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":"); fragments(l,r,f,e,p,tentative);
+    P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":");
+    if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative);
     P(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
     P("],\"holds_reached\":[");
-    if (e->state!=WORK) {
+    if (e->state!=WORK && !e->before) {
         if (e->x) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) P(","); }
         if (e->state!=CONSTRUCTION) amount(l,e->request,false);
     }
     P("],\"holds_released\":[");
-    if (e->state==HOST) amount(l,e->request,false);
+    if (e->state==HOST && !e->before) amount(l,e->request,false);
     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
     P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
     amount(l,ok?debit:r->latest,false); P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
     P(",\"outstanding\":[0,0]");
-    pending(l,r,f,e->i,false);
-    pending(l,r,f,e->i,true);
+    pending(l,r,f,e->i,false,false);
+    if (e->before) P(",\"pending_loops\":[]");
+    pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
     if (e->x) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
@@ -354,9 +363,10 @@ void a1_record(run *r,activation *f,event *e,line *l) {
             P(",\"reference\":"); ref(l,e->box); P("},\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); P("}");
         }
     }
-    reading(l,o); P(",\"request_prefix\":[],\"requested\":"); amount(l,e->request,e->unknown_c);
+    reading(l,o); P(",\"request_prefix\":[],\"requested\":");
+    if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
-    if (e->x) {
+    if (p->op>=ADD) {
         P("\"operands\":["); completed(l,r,f,p->left,1,true); P(","); completed(l,r,f,p->right,2,true); P("]");
     } else if (p->op==CALL) {
         P("\"child_sites\":[");
@@ -382,7 +392,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         else {
             P("\"binder\":"); S(f->caller?r->im->nodes[f->call].formals[p->binding]:r->im->binder);
             if (!e->i) { P(",\"handle\":"); S(o->offered); }
-            else { P(",\"bound_by_commit\":"); N(f->origin.ordinal); }
+            else { P(",\"bound_by_commit\":"); N(f->bound); }
         }
         P(",\"reference\":"); ref(l,e->box);
     }
@@ -390,12 +400,13 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     if (ok) { P("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
     if (e->state==HOST || e->state==AFTER) {
         if (ok) P(",");
-        P("\"stop\":{\"after\":"); S(ok?"commit":"hold");
-        P(",\"cause\":\"memory guard\",\"committed_pair\":"); amount(l,settled,false);
+        P("\"stop\":{\"after\":"); S(ok?"commit":e->before?"before-quote":"hold");
+        P(",\"cause\":"); S(e->cause); P(",\"committed_pair\":"); amount(l,settled,false);
         P(",\"committed_prefix\":"); N(r->prefix+ok);
         P(",\"definition\":"); S(p->definition); P(",\"occurrence\":"); S(p->occ);
-        P(",\"outstanding_at_stop\":"); amount(l,ok?(pair_t){0}:e->request,false);
-        P(",\"phase\":\"HostStop\",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold");
+        P(",\"outstanding_at_stop\":"); amount(l,ok || e->before?(pair_t){0}:e->request,false);
+        P(",\"phase\":\"HostStop\"");
+        if (!e->before) { P(",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold"); }
         P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
     } else if (!ok) {
         P("\"stop\":{\"axis\":"); S(axis(r,e->state)); P(",\"definition\":"); S(p->definition);
@@ -486,7 +497,7 @@ static void access_value(line *l,run *r,block *b) {
     P(",\"phase\":\"Projection\",\"reference\":"); ref(l,b); P("}");
 }
 static void cause_field(line *l,run *r) {
-    if (r->stop==HOST || r->stop==AFTER) P("\"cause\":\"memory guard\"");
+    if (r->stop==HOST || r->stop==AFTER) { P("\"cause\":"); S(r->cause); }
     else { P("\"axis\":"); S(axis(r,r->stop)); }
 }
 bool a1_project(run *r) {

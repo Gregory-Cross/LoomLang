@@ -1,10 +1,10 @@
-"""A-1b calls and lets. Number the written sites once and emit one function per definition."""
+"""A-1b calls and lets, A-1c recursion. Number the written sites once and emit one function per definition."""
 
 from dataclasses import dataclass
 import json
 import re
 
-from a1_emit import MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier, require
+from a1_emit import DEPTH, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier, require
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
@@ -119,7 +119,11 @@ def read(data, *, p2_graph=False):
 
 
 def dependencies(definitions, nodes):
-    """Callee-before-caller order, including unused definitions."""
+    """Callee before caller where calls allow it, including unused definitions.
+
+    On a cycle the last definition that is left goes next. Every body follows
+    the declarations, so the order fixes only the text, not the meaning.
+    """
     targets = [set(nodes[i].callee for i in definition.sites if nodes[i].op == "call")
                for definition in definitions]
     callers = [[] for _ in definitions]
@@ -128,14 +132,20 @@ def dependencies(definitions, nodes):
             callers[callee].append(caller)
     ready = [f for f, callees in enumerate(targets) if not callees]
     order = []
-    while ready:
+    done = [False] * len(definitions)
+    last = len(definitions) - 1
+    while len(order) < len(definitions):
+        if not ready:
+            while done[last]:
+                last -= 1
+            ready.append(last)
         callee = ready.pop()
+        done[callee] = True
         order.append(callee)
         for caller in callers[callee]:
             targets[caller].remove(callee)
-            if not targets[caller]:
+            if not targets[caller] and not done[caller]:
                 ready.append(caller)
-    require(len(order) == len(definitions), "Name call cycle belongs to A-1c")
     return tuple(order)
 
 
@@ -301,150 +311,208 @@ def check_arities(definitions, nodes, stage):
                     stage + " call arity")
 
 
-def path_tail(definition, top):
+def tail_call(f, definition, nodes):
+    """The self tail call of definition f, or 0. Only the root, and from a let only its body, is in tail position."""
+    i = definition.root
+    while nodes[i].op == "let":
+        i = nodes[i].args[1]
+    return i if nodes[i].op == "call" and nodes[i].callee == f else 0
+
+
+def self_tail(nodes, i):
+    """The same property of one site, from the site up to the root."""
+    if nodes[i].op != "call" or nodes[i].callee != nodes[i].definition:
+        return False
+    while nodes[i].parent:
+        if nodes[nodes[i].parent].op != "let" or nodes[i].position != 2:
+            return False
+        i = nodes[i].parent
+    return True
+
+
+def path_tail(definition, top, jumps=False):
+    """What follows the root's value. A body that jumps has no such value, so no projection and no normal end."""
     normal = (("project", 0), ("release_projection", 0)) if top else ()
     cleanup = (("cleanup_projection", 0), ("stopped_project", 0)) if top else (("stopped_return", 0),)
-    return (*normal, ("finish", 0), ("stop", 0), ("fault", 0),
+    return (*(() if jumps else (*normal, ("finish", 0))), ("stop", 0), ("fault", 0),
             ("sweep", definition.cells), ("abandon", 0), *cleanup, ("end", 0))
+
+
+def lower_body(f, definition, nodes, top):
+    parameters = len(definition.parameters)
+    if top:
+        code = [("step", 0)]
+    else:
+        code = [("receive", j) for j in range(parameters)]
+        code.append(("close", 0))
+    again = tail_call(f, definition, nodes)
+    if again:
+        code.append(("body", 0))
+    pending = [("visit", definition.root)]
+    while pending:
+        action, i = pending.pop()
+        if action != "visit":
+            code.append((action, i))
+            continue
+        node = nodes[i]
+        if node.op == "call":
+            code.append(("open", i))
+            if i != again:
+                pending.append(("pass", i))
+        elif node.op == "let":
+            value, body = node.args
+            pending.extend((("release", node.binding), ("visit", body),
+                            ("bind", i), ("visit", value)))
+            continue
+        else:
+            pending.extend(("release", nodes[a].destination) for a in node.args)
+        pending.append(("tail" if i == again else "step", i))
+        pending.extend(("visit", a) for a in reversed(node.args))
+    # O8: what is left after the paid call is the live binders, inner first.
+    if not again:
+        code.append(("move" if top else "return", nodes[definition.root].destination))
+    code.extend(("release", j) for j in reversed(range(parameters)))
+    if again:
+        code.append(("jump", again))
+    code.extend(path_tail(definition, top, jumps=again != 0))
+    return tuple(code)
 
 
 def lower(definitions, nodes):
     check_arities(definitions, nodes, "Lower")
-    all_code = []
-    for f, definition in enumerate(definitions):
-        parameters = len(definition.parameters)
-        if f == 0:
-            code = [("step", 0)]
-        else:
-            code = [("receive", j) for j in range(parameters)]
-            code.append(("close", 0))
-        pending = [("visit", definition.root)]
-        while pending:
-            action, i = pending.pop()
-            if action != "visit":
-                code.append((action, i))
-                continue
-            node = nodes[i]
-            if node.op == "call":
-                code.append(("open", i))
-                pending.append(("pass", i))
-            elif node.op == "let":
-                value, body = node.args
-                pending.extend((("release", node.binding), ("visit", body),
-                                ("bind", i), ("visit", value)))
-                continue
-            else:
-                pending.extend(("release", nodes[a].destination) for a in node.args)
-            pending.append(("step", i))
-            pending.extend(("visit", a) for a in reversed(node.args))
-        root_cell = nodes[definition.root].destination
-        code.append(("move" if f == 0 else "return", root_cell))
-        code.extend(("release", j) for j in reversed(range(parameters)))
-        code.extend(path_tail(definition, top=f == 0))
-        all_code.append(tuple(code))
-    return tuple(all_code)
+    return tuple(lower_body(f, definition, nodes, top=f == 0) for f, definition in enumerate(definitions))
 
 
 def verify_order(definitions, nodes, instructions):
     check_arities(definitions, nodes, "Lower")
     require(len(instructions) == len(definitions), "Lower definition count")
     for f, (definition, code) in enumerate(zip(definitions, instructions)):
-        parameters = len(definition.parameters)
-        live = set()
-        open_calls = []
-        completed = []
-        received = []
-        returned = False
-        closing = False
-        scope = set(definition.sites)
-        enclosing = {definition.root: 0}
-        for i in reversed(definition.sites):
-            for child in nodes[i].args:
-                enclosing[child] = i if nodes[i].op == "call" else enclosing[i]
-        required = []
-        binders = {nodes[i].binding: i for i in definition.sites if nodes[i].op == "let"}
+        verify_definition(f, definition, nodes, code, top=f == 0)
 
-        def complete(i):
-            parent = nodes[i].parent
-            if parent and nodes[parent].op == "let":
-                if nodes[i].position == 1:
-                    required.append(("bind", parent))
-                else:
-                    required.append(("release", nodes[parent].binding))
 
-        tail = path_tail(definition, top=f == 0)
-        require(code[-len(tail):] == tail, "Lower projection and cleanup")
-        for action, operand in code[:-len(tail)]:
-            if required:
-                require((action, operand) == required.pop(), "Lower lexical or release order")
+def verify_definition(f, definition, nodes, code, top):
+    parameters = len(definition.parameters)
+    again = tail_call(f, definition, nodes)
+    live = set()
+    open_calls = []
+    completed = []
+    received = []
+    returned = False
+    jumping = False
+    closing = False
+    heads = 0
+    scope = set(definition.sites)
+    enclosing = {definition.root: 0}
+    for i in reversed(definition.sites):
+        for child in nodes[i].args:
+            enclosing[child] = i if nodes[i].op == "call" else enclosing[i]
+    required = []
+    binders = {nodes[i].binding: i for i in definition.sites if nodes[i].op == "let"}
+
+    def complete(i):
+        parent = nodes[i].parent
+        if parent and nodes[parent].op == "let":
+            if nodes[i].position == 1:
+                required.append(("bind", parent))
             else:
-                require(action != "release", "Lower misplaced release")
-                require(action != "bind", "Lower misplaced bind")
-            if action == "receive":
-                require(f != 0 and not closing and operand == len(received) < parameters,
-                        "Lower receive order")
-                received.append(operand)
-                live.add(operand)
-            elif action == "close":
-                require(f != 0 and not closing and len(received) == parameters, "Lower close after receive")
-                closing = True
-            elif action == "step" and operand == 0:
-                require(f == 0 and not closing, "Lower entry")
-                live.add(0)
-                closing = True
-            elif action == "release":
-                require(operand in live and (returned or operand >= parameters), "Lower misplaced release")
-                live.remove(operand)
-                if operand in binders:
-                    let = binders[operand]
-                    require(nodes[let].destination in live, "Lower let body")
-                    completed.append(let)
+                required.append(("release", nodes[parent].binding))
+
+    tail = path_tail(definition, top, jumps=again != 0)
+    require(code[-len(tail):] == tail, "Lower projection and cleanup")
+    for action, operand in code[:-len(tail)]:
+        if required:
+            require((action, operand) == required.pop(), "Lower lexical or release order")
+        else:
+            require(action != "release", "Lower misplaced release")
+            require(action != "bind", "Lower misplaced bind")
+        if action == "receive":
+            require(not top and not closing and operand == len(received) < parameters,
+                    "Lower receive order")
+            received.append(operand)
+            live.add(operand)
+        elif action == "close":
+            require(not top and not closing and len(received) == parameters, "Lower close after receive")
+            closing = True
+        elif action == "body":
+            # The state here is the one that every jump must restore.
+            require(again and closing and not heads and not completed and not open_calls
+                    and live == set(range(parameters)), "Lower jump head")
+            heads = 1
+        elif action == "step" and operand == 0:
+            require(top and not closing, "Lower entry")
+            live.add(0)
+            closing = True
+        elif action == "release":
+            require(operand in live and (returned or jumping or operand >= parameters), "Lower misplaced release")
+            live.remove(operand)
+            if operand in binders:
+                let = binders[operand]
+                require(jumping or nodes[let].destination in live, "Lower let body")
+                completed.append(let)
+                if not jumping:
                     complete(let)
-            elif action == "bind":
-                let = nodes[operand]
-                value = nodes[let.args[0]].destination
-                require(let.op == "let" and value in live and let.binding not in live
-                        and (open_calls or [0])[-1] == enclosing[operand], "Lower O7")
-                live.remove(value)
-                live.add(let.binding)
-            elif action in {"move", "return"}:
-                require(action == ("move" if f == 0 else "return") and not returned
-                        and operand in live and operand == nodes[definition.root].destination
-                        and not open_calls and live == {*range(parameters), operand}, "Lower result")
-                live.remove(operand)
-                returned = True
-                required.extend(("release", j) for j in range(parameters))
+        elif action == "bind":
+            let = nodes[operand]
+            value = nodes[let.args[0]].destination
+            require(let.op == "let" and value in live and let.binding not in live
+                    and (open_calls or [0])[-1] == enclosing[operand], "Lower O7")
+            live.remove(value)
+            live.add(let.binding)
+        elif action in {"move", "return"}:
+            require(action == ("move" if top else "return") and not returned and not jumping
+                    and operand in live and operand == nodes[definition.root].destination
+                    and not open_calls and live == {*range(parameters), operand}, "Lower result")
+            live.remove(operand)
+            returned = True
+            required.extend(("release", j) for j in range(parameters))
+        elif action == "jump":
+            cells = [nodes[a].destination for a in nodes[operand].args]
+            require(jumping and operand == again and open_calls == [operand] and len(cells) == parameters
+                    and live == set(cells), "Lower jump")
+            open_calls.pop()
+            live = set(range(parameters))
+        else:
+            require(closing and not returned and not jumping and operand in scope
+                    and heads == bool(again), "Lower operation scope")
+            node = nodes[operand]
+            argument_cells = tuple(nodes[a].destination for a in node.args)
+            require(node.destination not in live, "Lower occupied destination")
+            if action == "open":
+                require(node.op == "call" and (open_calls or [0])[-1] == enclosing[operand],
+                        "Lower open call")
+                open_calls.append(operand)
             else:
-                require(closing and not returned and operand in scope, "Lower operation scope")
-                node = nodes[operand]
-                argument_cells = tuple(nodes[a].destination for a in node.args)
-                require(node.destination not in live, "Lower occupied destination")
-                if action == "open":
-                    require(node.op == "call" and (open_calls or [0])[-1] == enclosing[operand],
-                            "Lower open call")
-                    open_calls.append(operand)
-                else:
-                    require(all(cell in live for cell in argument_cells), "Lower operands")
-                    expected = operand if node.op == "call" else enclosing[operand]
-                    require((open_calls or [0])[-1] == expected, "Lower call set")
-                    if action == "step":
-                        require(node.op != "let", "Lower let has no event")
-                        if node.op == "local":
-                            require(node.binding in live, "Lower read binding")
-                        completed.append(operand)
-                        if node.op != "call":
-                            live.add(node.destination)
-                            complete(operand)
-                            required.extend(("release", cell) for cell in argument_cells)
-                    else:
-                        require(action == "pass" and node.op == "call" and completed[-1:] == [operand],
-                                "Lower O5 after call send")
-                        open_calls.pop()
-                        live.difference_update(argument_cells)
+                require(all(cell in live for cell in argument_cells), "Lower operands")
+                # Walk up here. The lowering walked down from the root.
+                require(action == "pass" or (action == "tail") == self_tail(nodes, operand), "Lower kind of edge")
+                expected = operand if node.op == "call" else enclosing[operand]
+                require((open_calls or [0])[-1] == expected, "Lower call set")
+                if action == "tail":
+                    completed.append(operand)
+                    jumping = True
+                    binders_left = sorted(live & set(binders), key=lambda cell: -binders[cell])
+                    required.append(("jump", operand))
+                    required.extend(("release", j) for j in range(parameters))
+                    required.extend(("release", cell) for cell in binders_left)
+                elif action == "step":
+                    require(node.op != "let", "Lower let has no event")
+                    if node.op == "local":
+                        require(node.binding in live, "Lower read binding")
+                    completed.append(operand)
+                    if node.op != "call":
                         live.add(node.destination)
                         complete(operand)
-        require(returned and not live and not required and tuple(completed) == definition.sites,
-                "Lower complete definition")
+                        required.extend(("release", cell) for cell in argument_cells)
+                else:
+                    require(action == "pass" and node.op == "call" and completed[-1:] == [operand],
+                            "Lower O5 after call send")
+                    open_calls.pop()
+                    live.difference_update(argument_cells)
+                    live.add(node.destination)
+                    complete(operand)
+    ended = live == set(range(parameters)) if jumping else returned and not live
+    require(ended and not open_calls and not required and tuple(completed) == definition.sites,
+            "Lower complete definition")
 
 
 def form(definitions, nodes, instructions, cell_counts):
@@ -453,9 +521,11 @@ def form(definitions, nodes, instructions, cell_counts):
     for f, (definition, code, count) in enumerate(zip(definitions, instructions, cell_counts)):
         parameters = len(definition.parameters)
         require(count == definition.cells and 0 < count <= ARRAY_LIMIT, "Form cells")
-        finish = (("move" if f == 0 else "return", nodes[definition.root].destination),
-                  *(("release", j) for j in reversed(range(parameters))),
-                  *path_tail(definition, top=f == 0))
+        again = tail_call(f, definition, nodes)
+        releases = tuple(("release", j) for j in reversed(range(parameters)))
+        finish = ((*releases, ("jump", again)) if again else
+                  (("move" if f == 0 else "return", nodes[definition.root].destination), *releases))
+        finish += path_tail(definition, top=f == 0, jumps=again != 0)
         require(code[-len(finish):] == finish, "Form result and parameter releases")
         stack = []
         starts = {}
@@ -502,12 +572,18 @@ def checked_sum(left, right):
     return left + right
 
 
-def storage(definitions, nodes, order):
+def storage(definitions, nodes):
+    """Local needs, then the largest sum of them over at most DEPTH live frames.
+
+    A self tail call keeps its frame, so it is no edge here. Every other call is
+    one, also in tail position and also to the same definition.
+    """
     nesting = [(0, 0)] * len(nodes)
-    terms = [None] * len(definitions)
-    for f in order:
-        definition = definitions[f]
-        largest = [0, 0, 0]
+    weights = []
+    edges = []
+    for f, definition in enumerate(definitions):
+        again = tail_call(f, definition, nodes)
+        callees = set()
         for i in definition.sites:
             node = nodes[i]
             sets = max((nesting[child][0] for child in node.args), default=0)
@@ -515,15 +591,20 @@ def storage(definitions, nodes, order):
             if node.op == "call":
                 sets = checked_sum(sets, 1)
                 positions = checked_sum(positions, len(node.args))
-                callee = terms[node.callee]
-                for j, field in enumerate(("ticket_chain", "set_chain", "position_chain")):
-                    largest[j] = max(largest[j], callee[field])
+                if i != again:
+                    callees.add(node.callee)
             nesting[i] = (sets, positions)
-        sets, positions = nesting[definition.root]
-        terms[f] = dict(cells=definition.cells, sets=sets, positions=positions,
-                        ticket_chain=checked_sum(definition.cells, largest[0]),
-                        set_chain=checked_sum(sets, largest[1]),
-                        position_chain=checked_sum(positions, largest[2]))
+        weights.append((definition.cells, *nesting[definition.root]))
+        edges.append(callees)
+    chain = weights  # one live frame
+    for _ in range(DEPTH - 1):
+        longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
+                        for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
+        if longer == chain:
+            break
+        chain = longer
+    terms = [dict(cells=own[0], sets=own[1], positions=own[2], ticket_chain=total[0], set_chain=total[1],
+                  position_chain=total[2]) for own, total in zip(weights, chain)]
     entry = terms[0]
     return dict(T=checked_sum(entry["ticket_chain"], 1), entry_cells=entry["cells"], nonframe=1,
                 arguments=entry["position_chain"], set_bound=entry["set_chain"],
@@ -548,9 +629,13 @@ def row(definitions, i, node):
 
 
 def verify_wrapper_order(entry, nodes, code):
-    """Check the ordinary entry path directly against resolved positions."""
+    """Check the ordinary entry path directly against resolved positions.
+
+    A-1c: when the definition calls itself in tail position, its body head follows the close, that call is paid
+    with tail and no pass, no value is returned, and the jump follows the formals' releases. No normal end follows."""
     actual = iter(code)
     end = object()
+    again = tail_call(nodes[entry.root].definition, entry, nodes)
 
     def expect(action, cell=0):
         require(next(actual, None) == (action, cell), "Print entry wrapper order")
@@ -559,6 +644,8 @@ def verify_wrapper_order(entry, nodes, code):
     for j in parameters:
         expect("receive", j)
     expect("close")
+    if again:
+        expect("body")
 
     # A cursor per active site. Open before children, transfer after the send,
     # and bind only between a let's value and body.
@@ -582,18 +669,22 @@ def verify_wrapper_order(entry, nodes, code):
         if node.op == "let":
             expect("release", node.binding)
         else:
-            expect("step", i)
+            expect("tail" if i == again else "step", i)
             if node.op == "call":
-                expect("pass", i)
+                if i != again:
+                    expect("pass", i)
             else:
                 for child in reversed(node.args):
                     expect("release", nodes[child].destination)
 
     require(remaining == 0, "Print entry wrapper sites")
-    expect("return", nodes[entry.root].destination)
+    if not again:
+        expect("return", nodes[entry.root].destination)
     for j in reversed(parameters):
         expect("release", j)
-    for action in ("finish", "stop", "fault"):
+    if again:
+        expect("jump", again)
+    for action in ("stop", "fault") if again else ("finish", "stop", "fault"):
         expect(action)
     expect("sweep", entry.cells)
     for action in ("abandon", "stopped_return", "end"):
@@ -642,15 +733,16 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     for f, (code, body) in enumerate(zip(instructions, bodies)):
         receives[f], sent = verify_body(f, definitions[f], nodes, code, body, top=f == 0)
         passes.update(sent)
-    # An unreachable definition can call the entry as an ordinary function.
+    # A definition, also the entry, can call the entry as an ordinary function.
     # Its wrapper is checked separately when printed, unlike the top-level root.
-    if any(nodes[i].callee == 0 for i in widths):
+    jumps = {tail_call(f, definition, nodes) for f, definition in enumerate(definitions)}
+    if any(nodes[i].callee == 0 for i in widths if i not in jumps):
         require(entry_wrapper is not None, "Print entry wrapper")
         verify_wrapper_order(definitions[0], nodes, entry_wrapper[0])
         receives[0], _ = verify_body(0, definitions[0], nodes, *entry_wrapper, top=False)
     for i, (positions, formals) in widths.items():
         callee = nodes[i].callee
-        taken = receives[callee]
+        taken = len(definitions[callee].parameters) if i in jumps else receives[callee]
         require(positions == formals == passes.get(i) == taken, "Print transfer arity")
 
 
@@ -666,9 +758,9 @@ def body_forms(f, cells, top):
                 f"cell frame[{cells}]={{0}}; activation f={{.cells=frame}};") if top else
                (f"static __attribute__((noinline,unused)) bool definition_{f}(run *r,activation *caller,size_t call,cell *pass) {{",
                 f"cell frame[{cells}]={{0}};",
-                "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call};"))
+                "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};"))
     patterns = {
-        "helper": rf"if\(!a1_(open|step|return|move|bind)\(r,&f,{DECIMAL}\)\) goto stop;",
+        "helper": rf"if\(!a1_(open|step|return|move|bind|tail|jump)\(r,&f,{DECIMAL}\)\) goto stop;",
         "receive": rf"if\(!a1_receive\(r,&f,{DECIMAL},pass\+{DECIMAL}\)\) return false;",
         "copies": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+)\};",
         "clear": r"frame\[" + DECIMAL + r"\]=\(cell\)\{0\};",
@@ -677,7 +769,7 @@ def body_forms(f, cells, top):
         "release": rf"if\(!a1_release\(r,&f,{DECIMAL},false\)\) return {bad};",
         "sweep": rf"for\(size_t i={DECIMAL};i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {bad};",
     }
-    boundaries = {"stop:": "stop", f"if(r->fault) return {bad};": "fault",
+    boundaries = {"body:": "body", "stop:": "stop", f"if(r->fault) return {bad};": "fault",
                   "a1_abandon(r,&f);": "abandon", "}": "end"}
     if top:
         boundaries.update({
@@ -715,10 +807,18 @@ def verify_body(f, definition, nodes, code, body, top):
         elif item := forms["helper"].fullmatch(line):
             action, i = item[1], int(item[2])
             decoded.append((action, i))
-            if action != "step":
+            if action == "jump":
+                # The transfer and its one target. No pass array is in scope.
+                require(next(lines, None) == "goto body;", "Print jump target")
+                continue
+            if action not in ("step", "tail"):
                 continue
             require(i < len(nodes) and nodes[i].definition == f, "Print step")
             node = nodes[i]
+            if action == "tail":
+                require(node.op == "call" and node.callee == f, "Print tail callee")
+                sent[i] = len(node.args)
+                continue
             if node.op != "call":
                 continue
             # Consume O5 as a contiguous sequence immediately after the send.
@@ -750,12 +850,13 @@ def print_body(f, definition, nodes, code, top):
     else:
         lines = [f"static __attribute__((noinline,unused)) bool definition_{f}(run *r,activation *caller,size_t call,cell *pass) {{",
                  f"cell frame[{definition.cells}]={{0}};",
-                 "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call};"]
+                 "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};"]
         bad = "false"
     tail = {
         "project": "if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }",
         "release_projection": "if(!a1_release(r,&f,SIZE_MAX,false)) return M1_INVALID;",
         "finish": "return M1_DONE;" if top else "return true;",
+        "body": "body:",
         "stop": "stop:",
         "fault": f"if(r->fault) return {bad};",
         "abandon": "a1_abandon(r,&f);",
@@ -765,8 +866,10 @@ def print_body(f, definition, nodes, code, top):
         "end": "}",
     }
     for action, i in code:
-        if action in {"open", "step", "return", "move", "bind"}:
+        if action in {"open", "step", "return", "move", "bind", "tail", "jump"}:
             lines.append(f"if(!a1_{action}(r,&f,{i})) goto stop;")
+            if action == "jump":
+                lines.append("goto body;")
         elif action == "receive":
             lines.append(f"if(!a1_receive(r,&f,{i},pass+{i})) return false;")
         elif action == "close":
@@ -844,7 +947,7 @@ def emit(raw, mode, plant=None):
     code = lower(definitions, nodes)
     verify_order(definitions, nodes, code)
     form(definitions, nodes, code, tuple(d.cells for d in definitions))
-    bounds = storage(definitions, nodes, order)
+    bounds = storage(definitions, nodes)
     subject = digest(encode(data["program"]))
     entry = definitions[0]
     spelling = "".join("\\%03o" % b for b in profile.encode("utf8"))
@@ -867,10 +970,11 @@ def emit(raw, mode, plant=None):
     bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
               for f, definition in enumerate(definitions)]
     wrapper = None
-    if any(node.callee == 0 for node in nodes):
-        root_body = code[0][:-len(path_tail(entry, top=True))]
-        ordinary = (("receive", 0), ("close", 0), *root_body[1:-2],
-                    ("return", root_body[-2][1]), root_body[-1], *path_tail(entry, top=False))
+    again = tail_call(0, entry, nodes)
+    called = any(node.callee == 0 and i != again for i, node in enumerate(nodes))
+    if called:
+        ordinary = lower_body(0, entry, nodes, top=False)
+        verify_definition(0, entry, nodes, ordinary, top=False)
         wrapper = ordinary, print_body(0, entry, nodes, ordinary, top=False)
     print_check(definitions, nodes, code, metadata, rows, bodies, wrapper)
     columns = [c_string(subject), f'"{spelling}"', c_string(entry.name), c_string(entry.parameters[0]),
@@ -882,7 +986,7 @@ def emit(raw, mode, plant=None):
                   "A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {",
                   "volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })"])
     for f in range(len(definitions)):
-        if f or any(node.callee == 0 for node in nodes):
+        if f or called:
             lines.append(f"static bool definition_{f}(run *,activation *,size_t,cell *);")
     for f in order:
         if f == 0 and wrapper:

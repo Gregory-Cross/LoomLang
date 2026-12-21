@@ -4,9 +4,10 @@
 #include <fcntl.h>
 #include <io.h>
 
-/* The 8 MB source and envelope bound admits at most 32 million input
-   bits per value and one extra bit per written sum. All spend is bounded
-   by the number of sites times the largest such quote. Grants stay decimal. */
+/* A site can run many times, so no bound on the written sites bounds the
+   spend. Each event checks its own sum before the affordability test. A sum
+   past size_t is the fault account capacity, never a cut. Grants stay
+   decimal, and a grant past size_t affords every sum that passes the check. */
 _Static_assert(sizeof(size_t)==8,"A1 target");
 static size_t clamped(const char *s) {
     size_t n=0;
@@ -23,6 +24,20 @@ size_t a1_short(const char *s,size_t v) {
     return v>n ? v-n : 0;
 }
 static bool fail(run *r,const char *why) { r->fault=why; return false; }
+static const char memory_guard[]="memory guard",stack_guard[]="stack guard";
+/* Faults that name an activation. After a jump one cell can hold a ticket of
+   an earlier activation of the same frame. */
+static bool fail_numbers(run *r,const char *what,const char *where,uint64_t frame,const char *other,uint64_t n) {
+    static char diagnostic[320]={1};
+    int size=snprintf(diagnostic,sizeof diagnostic,"%s %s frame %llu %s %llu",what,where,
+                      (unsigned long long)frame,other,(unsigned long long)n);
+    return fail(r,size>0 && (size_t)size<sizeof diagnostic?diagnostic:what);
+}
+static bool jumped(const activation *f) { return f->bound>f->origin.ordinal; }
+/* The printed names carry the words full destination. Keep the name alone. */
+static const char *cell_name(const activation *f,size_t i) {
+    return a1_cell_full(f->call,i)+sizeof "full destination";
+}
 static block *allocate_block(void) {
     block *b=calloc(1,sizeof *b);
     if (b) live_allocated();
@@ -101,6 +116,10 @@ static ticket *owner(run *r,activation *f,cell *c,size_t index) {
     ticket *t=r->im->tickets+c->index;
     if (!t->box) { fail(r,"retired ticket"); return NULL; }
     if (t->gen!=c->gen) { fail(r,"ticket generation"); return NULL; }
+    if (jumped(f) && c!=r->result && t->holder==c && t->activation!=f->number) {
+        fail_numbers(r,"holder activation",cell_name(f,index),f->number,"ticket",t->activation);
+        return NULL;
+    }
 #ifdef A1_PLANT_CP3b
     if (r->prefix!=5)
 #endif
@@ -128,6 +147,38 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
         ticket *saved=r->im->tickets+c->index;
         r->current=saved->site;
         A1_OBS(r,A1_CONTROL,c->box && saved->holder==c && saved->ordinal==3 && !f->cells[3].box);
+        return true;
+    }
+#endif
+#ifdef A1_PLANT_CL1s
+    if (cleanup && !f->caller && !i) {
+        const ticket *t=r->im->tickets+c->index;
+        A1_OBS(r,A1_CONTROL,c->box && t->holder==c && t->ordinal==1 && t->activation==1 && r->stop==HOST);
+        return true;
+    }
+#endif
+#ifdef A1_PLANT_DC6x
+    /* The entry never returns, so this normal release is the jump's. */
+    if (!cleanup && !i) {
+        const ticket *t=r->im->tickets+c->index;
+        A1_OBS(r,A1_CONTROL,c->box && t->holder==c && t->activation==f->number && f->number+1==r->activation);
+        return true;
+    }
+#endif
+#ifdef A1_PLANT_TJ1
+    if (!cleanup && i==2 && f->number==1) {
+        const ticket *t=r->im->tickets+c->index;
+        A1_OBS(r,A1_CONTROL,c->box && t->holder==c && t->ordinal==3 && t->activation==1);
+        return true;
+    }
+#endif
+#ifdef A1_O9_LIVE
+    if (cleanup) {
+        if (!r->observation) {
+            size_t live=0;
+            for (size_t j=0;j<r->im->capacity;++j) if (r->im->tickets[j].box) ++live;
+            A1_OBS(r,A1_CONTROL,live==A1_O9_LIVE && f->number==64 && f->level==64);
+        }
         return true;
     }
 #endif
@@ -293,6 +344,27 @@ bool a1_return(run *r,activation *f,size_t i) {
 #endif
     return true;
 }
+/* O8. The paid self tail call keeps the frame. Its record has been delivered,
+   and the binders and the old formals are released. Move the arguments into
+   the formals, close the call's own set, and adopt the new number. The origin,
+   the caller, the call and the level stay, for the return of this frame. */
+bool a1_jump(run *r,activation *f,size_t i) {
+    const node *s=r->im->nodes+i;
+    for (size_t j=0;j<s->arity;++j) {
+        cell *from=argument(r,f,s,j),*to=f->cells+j;
+        ticket *t=r->im->tickets+from->index;
+        A1_GUARD(jump_empty,if (to->box)
+            return fail_numbers(r,"jump full destination",s->formals[j],f->number,"source",t->ordinal);)
+        *to=*from;
+        t->holder=to;
+        t->activation=r->activation;
+        *from=(cell){0};
+    }
+    pop_set(r,false);
+    f->number=r->activation;
+    f->bound=r->prefix;
+    return true;
+}
 static size_t preflight(run *r,activation *f,size_t destination,size_t site,producer **position) {
     const node *s=r->im->nodes+site;
     size_t i=0;
@@ -308,7 +380,13 @@ static size_t preflight(run *r,activation *f,size_t destination,size_t site,prod
 #endif
     if (i==r->im->capacity) { fail(r,"ticket table"); return SIZE_MAX; }
     (void)f; (void)destination;
-    A1_GUARD(acquisition_empty,if (f->cells[destination].box) { fail(r,a1_cell_full(f->call,destination)); return SIZE_MAX; })
+    A1_GUARD(acquisition_empty,if (f->cells[destination].box) {
+        const ticket *t=r->im->tickets+f->cells[destination].index;
+        if (jumped(f) && t->activation!=f->number)
+            fail_numbers(r,"full destination",cell_name(f,destination),f->number,"ticket",t->activation);
+        else fail(r,a1_cell_full(f->call,destination));
+        return SIZE_MAX;
+    })
     *position=landing(r,f,s);
     if (r->fault) return SIZE_MAX;
     if (r->prefix==A1_LIMIT) { fail(r,"commit ordinal"); return SIZE_MAX; }
@@ -318,6 +396,8 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
     if (!e->i) {
         f->number=++r->activation;
         f->origin=(producer){0,r->im->visits[0],r->prefix+1};
+        f->bound=r->prefix+1;
+        f->level=1;
     }
     if (r->im->nodes[e->i].op==CALL) ++r->activation;
     ++r->prefix;
@@ -389,6 +469,12 @@ static bool prepare_stop(run *r,activation *f,event *e) {
     e->state=PAID;
     return true;
 }
+static bool scheduled(const run *r,size_t i) {
+    const m1_offer *o=r->o;
+    const node *s=r->im->nodes+i;
+    return !o->schedule && !strcmp(o->stop_definition,s->definition) &&
+        !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];
+}
 static bool arith(run *r,activation *f,event *e,key **reservation) {
     const node *s=r->im->nodes+e->i;
     ticket *l=owner(r,f,f->cells+r->im->nodes[s->left].dest,r->im->nodes[s->left].dest);
@@ -442,6 +528,9 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
        Retain its buffer until close, including on a failed growth. */
     if (!prepare_stop(r,f,e)) return false;
     /* The full hold replaces the work hold. */
+#ifdef A1_PLANT_G34_after_hold
+    if (scheduled(r,e->i)) { e->state=HOST; r->controlled=true; return true; }
+#endif
 #ifdef A1_PLANT_A13
     A1_OBS(r,"allocate",!e->box);
     r->planted_guard=true;
@@ -484,7 +573,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #endif
     return true;
 }
-bool a1_step(run *r,activation *f,size_t i) {
+static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
 #ifdef A1_PLANT_A430
     if (r->prefix==5 && s->binder_site) {
@@ -499,33 +588,54 @@ bool a1_step(run *r,activation *f,size_t i) {
 #ifdef A1_OBSERVE
     r->current=i;
 #endif
-    event e={.i=i,.request={1,0}};
+    event e={.i=i,.request={1,0},.cause=memory_guard};
 #ifdef A1_PLANT_A17_PAD
     e.trace=r;
 #endif
     key *k=NULL;
     line record={0};
     bool primitive=s->op>=ADD;
-    if (primitive) {
-        if (!arith(r,f,&e,&k)) goto cancel;
-    } else {
+    if (!primitive) {
         if (s->op==LITERAL) {
             for (size_t j=0;j<r->o->pool_count;++j)
                 if (!strcmp(s->literal,r->o->pool[j].key)) e.box=r->pool[j];
         } else if (s->op==ENTRY) e.box=r->input;
-        else if (s->op==CALL) {
-            if (!check_call(r,f,i)) goto cancel;
-        }
-        else {
+        else if (s->op==LOCAL) {
             ticket *root=owner(r,f,f->cells+s->binding,s->binding);
             if (!root) goto cancel;
             e.box=root->box;
         }
         if (s->op!=CALL && !e.box) { fail(r,a1_empty(i,true)); goto cancel; }
+    }
+#ifndef A1_PLANT_G34_after_hold
+    if (scheduled(r,i)) {
+        /* The visit counts. There is no quote, so no check, hold or debit. */
+        e.before=true; e.cause=r->o->stop_cause;
+        if (!prepare_stop(r,f,&e)) goto cancel;
+        e.state=HOST; r->controlled=true;
+    } else
+#endif
+    if (primitive) {
+        if (!arith(r,f,&e,&k)) goto cancel;
+    } else {
+        if (s->op==CALL && !check_call(r,f,i)) goto cancel;
+        if (r->spent.w==SIZE_MAX) { fail(r,"account capacity"); goto cancel; }
         if (!a1_at_least(r->o->work,r->spent.w+1)) {
             e.deficit.w=1; e.state=WORK;
         } else {
+            /* The level and the kind of edge fix the cause, so one line serves
+               every stop after the hold. The limit itself acts after the hold. */
+            bool deep=s->op==CALL && !tail && f->level==A1_DEPTH;
+            if (deep) e.cause=stack_guard;
             if (s->op==CALL && !prepare_stop(r,f,&e)) goto cancel;
+            if (deep) { e.state=HOST; r->controlled=true; } else
+#ifdef A1_PLANT_DC2_twin
+            if (s->op==CALL && f->level==50) {
+                e.state=HOST;
+                r->planted_guard=true;
+                A1_OBS(r,A1_CONTROL,f->number==50 && r->activation==50 && *v==1 && argument(r,f,s,0)->box);
+            } else
+#endif
 #if defined(A1_PLANT_CB3) || defined(A1_PLANT_CB3x)
             if (s->op==CALL) {
                 e.state=HOST;
@@ -540,6 +650,9 @@ bool a1_step(run *r,activation *f,size_t i) {
         }
     }
     if (e.state!=HOST) {
+#ifdef A1_PLANT_G17_visit
+        if (e.state==WORK) --*v;
+#endif
         A1_WATCH(&record,r,e.state==WORK?6:e.state==CONSTRUCTION?7:
                   primitive?2:!i?3:s->op==LOCAL?8:9);
         a1_record(r,f,&e,&record);
@@ -592,7 +705,7 @@ bool a1_step(run *r,activation *f,size_t i) {
         if (e.box && !e.box->refs) discard(e.box);
         e.box=NULL; forget(k); k=NULL;
     }
-    r->stop=e.state;
+    r->stop=e.state; r->cause=e.cause;
     if (!r->pending.data) ++r->published;
     line *send=r->pending.data?&r->pending:e.state==HOST?&r->fallback:&record;
     a1_transport(r,send);
@@ -613,6 +726,9 @@ cancel:
     free(record.data); free(e.reads.data);
     return !r->fault && !r->resource && !r->transport_stop && e.state==PAID;
 }
+bool a1_step(run *r,activation *f,size_t i) { return event_step(r,f,i,false); }
+/* The paid event of a self tail call. It needs no new frame, so no depth test. */
+bool a1_tail(run *r,activation *f,size_t i) { return event_step(r,f,i,true); }
 /* G1 unary entry, G2 closed leaves, G3 ordered binary roles, G4 tree per definition. */
 static bool valid(const image *im) {
     if (!im || !im->nodes || !im->profile || !im->definition || !im->binder ||
@@ -652,6 +768,16 @@ static bool valid(const image *im) {
     }
     return true;
 }
+/* The one scheduled stop of A-1, at a site that has an event. */
+static bool valid_schedule(const image *im,const m1_offer *o) {
+    if (o->schedule) return !strcmp(o->schedule,"no-external-interruption");
+    if (!o->stop_after || !o->stop_cause || !o->stop_definition || !o->stop_occurrence || !o->stop_visit ||
+        !o->reading || strcmp(o->stop_after,"before-quote") || !strcmp(o->stop_visit,"0")) return false;
+    for (size_t i=0;i<im->count;++i)
+        if (im->nodes[i].op!=LET && !strcmp(im->nodes[i].definition,o->stop_definition) &&
+            !strcmp(im->nodes[i].occ,o->stop_occurrence)) return true;
+    return false;
+}
 m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     const image *im=a1_image();
     run r={.im=im,.o=o,.result=im->projection,.sink=sink};
@@ -661,7 +787,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
         (strcmp(o->observer,"ordinary") && strcmp(o->observer,"linked-exact")) ||
-        strcmp(o->schedule,"no-external-interruption")) {
+        !valid_schedule(im,o)) {
         fail(&r,"image or offer"); goto done;
     }
     m1_status seeded=seed(&r);
@@ -725,7 +851,7 @@ done:
         if (r.observation==1) status=M1_INJECTED;
 #endif
         r.fault=r.transport_stop?"record transport":r.resource;
-    } else if (status==M1_DONE && r.stop==HOST && !r.planted_guard) {
+    } else if (status==M1_DONE && r.stop==HOST && !r.planted_guard && !r.controlled) {
         status=M1_INCOMPLETE;
         r.fault="memory guard";
     }

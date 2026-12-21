@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
 SELECTOR = "A1_DEVELOPMENT"
 MODES = {"production", "development"}
+# The most live frames of generated functions, the root being the first. Provisional.
+DEPTH = 64
 PLANTS = {"A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15",
           "A16_COUNT","A16_ROUND","A17_PAD","A17_SKIP","A18","IX0AX","IX0C","IX0D","IN1","PH1",
           "NM1X","OB1","OB1p","OB2","ED1","PF1","IR1","CL1","TP1"}
@@ -247,6 +249,12 @@ def transport_flags(plant,raw):
             "-DA1_SEND_VISIT="+str(event["visit"]),"-DA1_SEND_FRAME="+str(event["activation"])]
 
 
+def uses_calls(d):
+    definitions=d["program"]["definitions"]
+    return len(definitions)!=1 or any(x and x[0] in ("call","let")
+                                      for fn in definitions.values() for x in fn["sites"].values())
+
+
 def emit(raw,mode,plant=None):
     if plant and plant not in PLANTS:
         import call_twins
@@ -259,9 +267,7 @@ def emit(raw,mode,plant=None):
     profile=d["context"]["descriptors"]["profile"]
     import calls
     calls.check_profile(d)
-    definitions=d["program"]["definitions"]
-    if len(definitions)!=1 or any(x and x[0] in ("call","let")
-                                  for fn in definitions.values() for x in fn["sites"].values()):
+    if uses_calls(d):
         return calls.emit(raw,mode,plant)
     entry,binder,order=resolve(read(d))
     rows={"local","literal"}
@@ -404,6 +410,72 @@ def expectations(spec,load):
     return resolved_expectations(spec,load)[:4]
 
 
+def derived_row(kind,rule,base,observer,capacity=None):
+    """A row that batch C describes without listing it, from its rule and the healthy row of the same observer.
+
+    kind DC6xp: the plant of DC6xp-5 and DC6xp-6 at the calculated capacity.
+    kind predicate: a development variant compared with a healthy stream.
+    """
+    if kind=="predicate":
+        require(rule["observer"]==observer==base["observer"] and rule["start"]==base["start"]
+                and rule["healthy_stream"]==base["stream"] and rule["source"]==base["source"]
+                and rule["healthy_stop"]==base["stop"],"predicate base")
+        return dict(base,control=rule["control"],variant=rule["variant"],predicate=rule,
+                    comparison=rule["expected_comparison"],first_detector_phase="comparison / record "+str(rule["first_difference_record"]))
+    require(kind=="DC6xp" and type(capacity) is int and 4<=capacity<=258,"DC6xp capacity")
+    item,=[r for r in rule["rows"] if r["T"]==capacity]
+    require(base["observer"]==observer and base["start"]=="DC6" and base["build_mode"]==rule["build_mode"]
+            and base["stream"]["sha256"]==rule["source_production_streams"][observer],"DC6xp base")
+    fired=[]
+    for turn in range(1,item["firings"]+1):
+        owner=4*(turn-1) or 1
+        fired.append(dict(boundary="after commit",full=True,operation="O8 p release",ordinal=4*turn+1,owner=owner,site="d0.n0",
+                          target=dict(activation=turn,block="v2" if turn==1 else "sub"+str(owner),holder="p",witness=owner),turn=turn,visit=turn))
+    ordinal=item["last_commit"]["commit_ordinal"]+1
+    fault=dict({k:item[k] for k in ("reservation_dropped","returned_hold","staged_block_discarded")},ordinal=ordinal,published=False,
+               site="d0.n1",test="ticket table exhausted",turn=item["turn"],visit=item["turn"])
+    account={k:item[k] for k in ("abandoned_holders","backstop_releases","cleanup","held_before_close","held_by_walk",
+                                 "owners_acquired","owners_released","raw_S2","residual_blocks")}
+    account.update(evidence="ok",pool_acquired=2,pool_released=0,pool_released_at_close=2,
+                   minima=dict(pool_acquired=2,owners_acquired=item["owners_acquired"],blocks_allocated=capacity-1))
+    return dict(base,control="DC6xp",variant=rule["variant"],hook=dict(kind=rule["hook"]["kind"],expected=fired),internal_fault=fault,
+                account=account,cleanup=item["cleanup"],last_expected_commit=item["last_commit"],stop=None,stream=item["stream_prefix"][observer],
+                comparison="internal fault, exact published prefix and diagnostic, no projection or reader",
+                first_detector_phase="runtime / ticket table exhausted")
+
+
+def resolved_derived(spec,get,table,controls):
+    """The floors of a derived row are those of its healthy row in batch C."""
+    healthy_table=decode(get("healthy_controls"))
+    floors=decode(get("healthy_minima"))
+    require(digest(get("healthy_controls"))==floors["source"]["sha256"],"healthy floor source")
+    capacity=spec.get("capacity")
+    matches=[r for r in table["rows"] if r["variant"]==spec["variant"] and r["observer"]==spec["observer"]
+             and r["build_mode"]==spec["mode"] and r.get("T")==capacity]
+    require(len(matches)==1,"unique derived expectation")
+    side,=matches
+    index=side["base_source_index"]
+    base=healthy_table["rows"][index]
+    floor=floors["rows"][index]
+    ref=get("expected")
+    require(side["planted"] is True and base["control"]==base["start"] and base["build_mode"]==spec["mode"]
+            and floor["planted"] is False and floor["status"]=="matched" and floor["source_index"]==index
+            and floor["variant"]==base["variant"] and floor["observer"]==spec["observer"],"derived base")
+    if side["status"]=="prefix-only":
+        row=derived_row("DC6xp",decode(controls),base,spec["observer"],capacity)
+        bound=side["stream_prefix"]
+        require(side["derived_last"]==[row["account"]["minima"][key] for key in table["order"]],"derived endpoint")
+    else:
+        require(side["status"]=="healthy-alias" and capacity is None,"derived status")
+        row=derived_row("predicate",decode(controls)["rows"][side["source_index"]],base,spec["observer"])
+        bound=side["stream"]
+    records=side["records"]
+    require(len(ref)==bound["bytes"]==row["stream"]["bytes"] and digest(ref)==bound["sha256"]==row["stream"]["sha256"]
+            and ref.endswith(b"\n") and ref.count(b"\n")==records,"derived stream")
+    require(arm(row)==spec["plant"],"row plant identity")
+    return row,ref,floor["triples"][:records+1],None,side
+
+
 def resolved_expectations(spec,load):
     """Keep the selected floor for the launcher's planted comparison."""
     def get(key):
@@ -428,6 +500,8 @@ def resolved_expectations(spec,load):
     controls=get("controls")
     require(table["schema"]==1 and type(table["schema"]) is int and same(controls,table["source"]) and
             table["order"]==["pool_acquired","owners_acquired","blocks_allocated"],"floor source")
+    if "healthy_minima" in spec:
+        return resolved_derived(spec,get,table,controls)
     index,row=select(decode(controls)["rows"])
     require(arm(row)==spec["plant"],"row plant identity")
     _,side=select(table["rows"])
