@@ -1,0 +1,247 @@
+{
+  "controls": [
+    {
+      "mutation": "drop_row_final_store",
+      "operation": "multiply",
+      "compared": 196,
+      "detected": 44,
+      "unchanged": 152,
+      "first_witness": {
+        "ordinal": 17,
+        "key": [
+          1,
+          2,
+          2
+        ],
+        "predicted": {
+          "digits": [
+            1,
+            1073741822
+          ],
+          "length": 2,
+          "bit_length": 60
+        },
+        "mutant": {
+          "result": {
+            "digits": [
+              1
+            ],
+            "length": 1,
+            "bit_length": 1
+          },
+          "left_is_right": true,
+          "inputs_before": [
+            [
+              1073741823
+            ],
+            [
+              1073741823
+            ]
+          ],
+          "inputs_after": [
+            [
+              1073741823
+            ],
+            [
+              1073741823
+            ]
+          ],
+          "path": "loop",
+          "cells": 1,
+          "row_final_carries": [
+            {
+              "row": 0,
+              "destination": 1,
+              "carry": 1073741822,
+              "stored": null
+            }
+          ],
+          "max_part": {
+            "i": 0,
+            "j": 0,
+            "destination": 0,
+            "left_limb": 1073741823,
+            "right_limb": 1073741823,
+            "stored_limb_in": 0,
+            "carry_in": 0,
+            "part": "0xfffffff80000001",
+            "digit_out": 1,
+            "carry_out": 1073741822
+          },
+          "before_normalize": [
+            1,
+            0
+          ],
+          "trimmed": 1
+        }
+      }
+    },
+    {
+      "mutation": "drop_borrow_through_zero",
+      "operation": "subtract",
+      "compared": 196,
+      "detected": 9,
+      "unchanged": 187,
+      "first_witness": {
+        "ordinal": 79,
+        "key": [
+          2,
+          4,
+          1
+        ],
+        "predicted": {
+          "digits": [
+            1073741823,
+            1073741823
+          ],
+          "length": 2,
+          "bit_length": 60
+        },
+        "mutant": {
+          "result": {
+            "digits": [
+              1073741823,
+              1073741823,
+              1
+            ],
+            "length": 3,
+            "bit_length": 61
+          },
+          "left_is_right": false,
+          "inputs_before": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "inputs_after": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "path": "loop",
+          "compare": 1,
+          "steps": [
+            {
+              "index": 0,
+              "left_limb": 0,
+              "right_limb": 1,
+              "borrow_in": 0,
+              "part": -1,
+              "digit_out": 1073741823,
+              "borrow_out": 1
+            },
+            {
+              "index": 1,
+              "left_limb": 0,
+              "right_limb": 0,
+              "borrow_in": 1,
+              "part": -1,
+              "digit_out": 1073741823,
+              "borrow_out": 0
+            },
+            {
+              "index": 2,
+              "left_limb": 1,
+              "right_limb": 0,
+              "borrow_in": 0,
+              "part": 1,
+              "digit_out": 1,
+              "borrow_out": 0
+            }
+          ],
+          "longest_borrow": {
+            "start": 0,
+            "end_inclusive": 0,
+            "length": 1
+          },
+          "final_borrow": 0,
+          "before_normalize": [
+            1073741823,
+            1073741823,
+            1
+          ],
+          "trimmed": 0
+        }
+      }
+    },
+    {
+      "mutation": "wrap_negative",
+      "operation": "subtract",
+      "compared": 196,
+      "detected": 44,
+      "unchanged": 152,
+      "first_witness": {
+        "ordinal": 10,
+        "key": [
+          1,
+          1,
+          2
+        ],
+        "predicted": {
+          "digits": [],
+          "length": 0,
+          "bit_length": 0
+        },
+        "mutant": {
+          "result": {
+            "digits": [
+              2
+            ],
+            "length": 1,
+            "bit_length": 2
+          },
+          "left_is_right": false,
+          "inputs_before": [
+            [
+              1
+            ],
+            [
+              1073741823
+            ]
+          ],
+          "inputs_after": [
+            [
+              1
+            ],
+            [
+              1073741823
+            ]
+          ],
+          "path": "wrapped_underflow",
+          "compare": -1,
+          "steps": [
+            {
+              "index": 0,
+              "left_limb": 1,
+              "right_limb": 1073741823,
+              "borrow_in": 0,
+              "part": -1073741822,
+              "digit_out": 2,
+              "borrow_out": 1
+            }
+          ],
+          "longest_borrow": {
+            "start": 0,
+            "end_inclusive": 0,
+            "length": 1
+          },
+          "final_borrow": 1,
+          "before_normalize": [
+            2
+          ],
+          "trimmed": 0
+        }
+      }
+    }
+  ]
+}

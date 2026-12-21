@@ -1,0 +1,21 @@
+start_utc=2026-12-21T20:56:06Z
+git version 2.56.1
+$ git clone --no-checkout --depth=1 --single-branch --no-tags --filter=blob:none https://github.com/Gregory-Cross/LoomLang.git public
+Cloning into 'public'...
+$ git -C public rev-parse HEAD
+928720a550f0a51cc93b88a417163b16562f5a94
+$ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/NATURALS.md > inputs/compiler/NATURALS.md
+$ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/natural.ml > inputs/compiler/src/natural.ml
+$ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/natural.mli > inputs/compiler/src/natural.mli
+$ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/natural_corpus.py > inputs/compiler/natural_corpus.py
+$ (cd inputs && sha256sum -c - << EXPECTED)
+compiler/NATURALS.md: OK
+compiler/src/natural.ml: OK
+compiler/src/natural.mli: OK
+compiler/natural_corpus.py: OK
+$ (cd inputs && sha256sum compiler/NATURALS.md compiler/src/natural.ml compiler/src/natural.mli compiler/natural_corpus.py)
+e1d9082d9e1a46edc0c20181bf8a46100e29be512b411a79d91206204d038fa7  compiler/NATURALS.md
+c9daba2f8925ada42019bd530172c22180bc65be2f1cf66bb266ca95bf5db69a  compiler/src/natural.ml
+8ca5c6f2623ffddbd7603bb71e243cba694574f3caeea59d537f047aea063760  compiler/src/natural.mli
+3a63a0d4fb803b4339de1b5621f56b26337fd02299e472c4567ceb3a602bac4a  compiler/natural_corpus.py
+end_utc=2026-12-21T20:56:30Z
