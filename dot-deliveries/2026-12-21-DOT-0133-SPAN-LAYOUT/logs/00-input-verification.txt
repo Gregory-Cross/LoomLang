@@ -1,0 +1,57 @@
++ set -eu
++ ulimit -v 1048576
++ pin=928720a550f0a51cc93b88a417163b16562f5a94
++ printf 'started UTC: '
+started UTC: + date -u +%Y-%m-%dT%H:%M:%S.%NZ
+2026-12-21T21:08:31.132736887Z
++ git --version
+git version 2.56.1
++ printf 'max virtual memory (KiB): '
+max virtual memory (KiB): + ulimit -v
+1048576
++ git init --quiet public
++ GIT_TERMINAL_PROMPT=0
++ git -C public -c credential.helper= fetch --depth=1 --no-tags https://github.com/Gregory-Cross/LoomLang.git 928720a550f0a51cc93b88a417163b16562f5a94
+From https://github.com/Gregory-Cross/LoomLang
+ * branch            928720a550f0a51cc93b88a417163b16562f5a94 -> FETCH_HEAD
+++ git -C public rev-parse 'FETCH_HEAD^{commit}'
++ actual=928720a550f0a51cc93b88a417163b16562f5a94
++ printf 'fetched commit: %s\n' 928720a550f0a51cc93b88a417163b16562f5a94
+fetched commit: 928720a550f0a51cc93b88a417163b16562f5a94
++ test 928720a550f0a51cc93b88a417163b16562f5a94 = 928720a550f0a51cc93b88a417163b16562f5a94
++ read -r expected repo_path
++ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/READER.md
+++ sha256sum inputs/compiler/READER.md
+++ cut -d ' ' -f 1
++ actual=f06e77bd2a9331e6ef410593c0286a6ea04d4092af9576cf127379fb4bd6c71c
++ test f06e77bd2a9331e6ef410593c0286a6ea04d4092af9576cf127379fb4bd6c71c = f06e77bd2a9331e6ef410593c0286a6ea04d4092af9576cf127379fb4bd6c71c
++ printf '%s  %s  OK\n' f06e77bd2a9331e6ef410593c0286a6ea04d4092af9576cf127379fb4bd6c71c compiler/READER.md
+f06e77bd2a9331e6ef410593c0286a6ea04d4092af9576cf127379fb4bd6c71c  compiler/READER.md  OK
++ read -r expected repo_path
++ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/reader.ml
+++ sha256sum inputs/compiler/src/reader.ml
+++ cut -d ' ' -f 1
++ actual=48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d
++ test 48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d = 48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d
++ printf '%s  %s  OK\n' 48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d compiler/src/reader.ml
+48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d  compiler/src/reader.ml  OK
++ read -r expected repo_path
++ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/reader.mli
+++ cut -d ' ' -f 1
+++ sha256sum inputs/compiler/src/reader.mli
++ actual=601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c
++ test 601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c = 601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c
++ printf '%s  %s  OK\n' 601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c compiler/src/reader.mli
+601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c  compiler/src/reader.mli  OK
++ read -r expected repo_path
++ git -C public show 928720a550f0a51cc93b88a417163b16562f5a94:compiler/fixtures/reader/cases.jsonl
+++ sha256sum inputs/compiler/fixtures/reader/cases.jsonl
+++ cut -d ' ' -f 1
++ actual=c2eb504de3a307ff8e9c986650c8eb6cb413dc2fa517660b0a9b7619f224c28d
++ test c2eb504de3a307ff8e9c986650c8eb6cb413dc2fa517660b0a9b7619f224c28d = c2eb504de3a307ff8e9c986650c8eb6cb413dc2fa517660b0a9b7619f224c28d
++ printf '%s  %s  OK\n' c2eb504de3a307ff8e9c986650c8eb6cb413dc2fa517660b0a9b7619f224c28d compiler/fixtures/reader/cases.jsonl
+c2eb504de3a307ff8e9c986650c8eb6cb413dc2fa517660b0a9b7619f224c28d  compiler/fixtures/reader/cases.jsonl  OK
++ read -r expected repo_path
++ printf 'finished UTC: '
+finished UTC: + date -u +%Y-%m-%dT%H:%M:%S.%NZ
+2026-12-21T21:08:34.906437302Z

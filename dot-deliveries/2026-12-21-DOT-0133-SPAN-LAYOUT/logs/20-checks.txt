@@ -1,0 +1,35 @@
+started UTC: 2026-12-21T21:10:47.443856585Z
+max virtual memory (KiB): 1048576
++ python3 --version
+Python 3.12.16
++ sha256sum check_layouts.py
+12a18c17728537f76bf2852dee7acbb2c713620624b5d1a2696ce7d2dd436cd3  check_layouts.py
++ awk '/^[a-f0-9]+  (predict_layouts.py|PREDICTIONS.md|FIXTURES.jsonl|POSITIONS.json)$/ {print}' logs/10-predictions.txt
++ sha256sum -c -
+predict_layouts.py: OK
+PREDICTIONS.md: OK
+FIXTURES.jsonl: OK
+POSITIONS.json: OK
++ python3 -B -I check_layouts.py --reader-fixtures ../inputs/compiler/fixtures/reader/cases.jsonl --results CHECK_RESULTS.json
+PASS PASS_BOUNDED_AUTHOR_DESK_MODELS layouts 125 spans 1875 EOFs 125 triplets 3875
+source lengths {47: 64, 48: 48, 49: 12, 50: 1} EOF line histogram {2: 8, 3: 36, 4: 54, 5: 27}
+checked span types: {'definition': 250, 'keyword_word': 250, 'name_word': 250, 'parameter_word': 125, 'apply': 375, 'head_word': 375, 'literal': 250}
+lexeme counts: {'Word': 1000, '[': 625, ']': 625, '=': 250, 'Digits': 250, ',': 250, 'EOF': 125}
+crlf_one_reported_byte {'differing_layouts': 125, 'first': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'eof', 'correct': [47, 2, 1], 'mutated': [46, 2, 1]}]}, 'first_non_eof': {'id': 'A=SP,B=SP,C=CRLF', 'endpoints': [{'boundary': 'd1.definition.start', 'correct': [31, 2, 1], 'mutated': [30, 2, 1]}, {'boundary': 'd1.def_kw.start', 'correct': [31, 2, 1], 'mutated': [30, 2, 1]}]}}
+crlf_two_breaks {'differing_layouts': 125, 'first': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'eof', 'correct': [47, 2, 1], 'mutated': [47, 3, 1]}]}, 'first_non_eof': {'id': 'A=SP,B=SP,C=CRLF', 'endpoints': [{'boundary': 'd1.definition.start', 'correct': [31, 2, 1], 'mutated': [31, 3, 1]}, {'boundary': 'd1.def_kw.start', 'correct': [31, 2, 1], 'mutated': [31, 3, 1]}]}}
+eight_column_tab_stops {'differing_layouts': 61, 'first': {'id': 'A=SP,B=SP,C=TAB', 'endpoints': [{'boundary': 'd1.definition.start', 'correct': [30, 1, 31], 'mutated': [30, 1, 33]}, {'boundary': 'd1.def_kw.start', 'correct': [30, 1, 31], 'mutated': [30, 1, 33]}]}, 'first_non_eof': {'id': 'A=SP,B=SP,C=TAB', 'endpoints': [{'boundary': 'd1.definition.start', 'correct': [30, 1, 31], 'mutated': [30, 1, 33]}, {'boundary': 'd1.def_kw.start', 'correct': [30, 1, 31], 'mutated': [30, 1, 33]}]}}
+share_first_literal_location {'differing_layouts': 125, 'first': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'd0.body.arg[2].start', 'correct': [27, 1, 28], 'mutated': [16, 1, 17]}]}, 'first_non_eof': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'd0.body.arg[2].start', 'correct': [27, 1, 28], 'mutated': [16, 1, 17]}]}}
+last_definition_ends_at_eof {'differing_layouts': 125, 'first': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'd1.definition.end', 'correct': [44, 1, 45], 'mutated': [47, 2, 1]}]}, 'first_non_eof': {'id': 'A=SP,B=SP,C=SP', 'endpoints': [{'boundary': 'd1.definition.end', 'correct': [44, 1, 45], 'mutated': [47, 2, 1]}]}}
+two separate tiny shape-only cases: [{'source_ascii': 'def f[]=_x9', 'form': ['Reference', '_x9'], 'body_span': {'role': 'd0.body', 'kind': 'reference', 'start': [8, 1, 9], 'end': [11, 1, 12], 'slice': '_x9'}, 'eof': [11, 1, 12]}, {'source_ascii': 'def f[]=_x9[]', 'form': ['Apply', '_x9', []], 'body_span': {'role': 'd0.body', 'kind': 'apply', 'start': [8, 1, 9], 'end': [13, 1, 14], 'slice': '_x9[]'}, 'eof': [13, 1, 14]}]
+fixture overlap (inspection, no executions): {'table_rows_inspected': 93, 'direct_byte_entries': 89, 'byte_identical_overlap': [], 'selected_related_rows': [{'id': 'whitespace', 'line': 2}, {'id': 'ident.case', 'line': 5}, {'id': 'tuple.empty', 'line': 6}, {'id': 'tuple.order', 'line': 7}, {'id': 'calls.forward-self', 'line': 9}, {'id': 'calls.spaced', 'line': 10}, {'id': 'decl.accounting', 'line': 11}, {'id': 'decl.unchecked', 'line': 13}, {'id': 'decl.no-terminator', 'line': 15}, {'id': 'literal.intern', 'line': 16}, {'id': 'spans.lf', 'line': 18}, {'id': 'spans.crlf', 'line': 20}, {'id': 'spans.cr', 'line': 22}, {'id': 'spans.empty', 'line': 24}], 'executed': 0}
+compiled reader, original suites and external independent review: NOT RUN
++ sha256sum -c -
++ awk '/^[a-f0-9]+  (predict_layouts.py|PREDICTIONS.md|FIXTURES.jsonl|POSITIONS.json)$/ {print}' logs/10-predictions.txt
+predict_layouts.py: OK
+PREDICTIONS.md: OK
+FIXTURES.jsonl: OK
+POSITIONS.json: OK
++ sha256sum CHECK_RESULTS.json
+8551724cb4c827417f642a8a7c35c36dca29757643b292bac2aae4835edd5686  CHECK_RESULTS.json
++ date -u +%Y-%m-%dT%H:%M:%S.%NZ
+2026-12-21T21:10:47.559184916Z
