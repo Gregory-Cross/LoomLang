@@ -1,0 +1,53 @@
+# SEALED: F6 public crosswalk and bounded synthetic checks
+
+**INFERENCE.** The ten public selections are distinguishable by row and observer, even where their detector phase has the same spelling. All ten purpose-built byte pairs and all 31 predeclared mutations behaved as predicted: 27 mutations were refused; four passed the location detector but failed exact equality to the toy changed stream. This is author evidence for the public crosswalk, not historical re-judgement, a compiled result, an independent review, or closure of F6.
+
+## Public population and provenance
+
+**SOURCE.** The pin is LoomLang 928720a550f0a51cc93b88a417163b16562f5a94. The four bound inputs are in INPUT_BINDINGS.json. OPEN-ITEM.md:52 reports that the historical comparer and independent table use different names for the first-difference locations, but historically agreed on record, prefix and value. Line 157 leaves that item unchanged. This packet neither recovers the private names nor verifies the historical assertion anew.
+
+**SOURCE.** The single-line JSON file compiler/m2/frozen/A1/batch-A/CONTROLS.json has 186 entries in rows. The positions are zero-based; 112–113 (A4/AW01) and 124–125 (A9/AG01) are the immediately adjacent observer pairs. The enclosed ten are below. Each exact key and each source/stream object (path label, byte count, digest), with phase and comparison demand, is retained in F6.json. The embedded paths and digests were not followed or recomputed from the cited stream. The comparison demand is “required mismatch against healthy stream” on all ten.
+
+| Position | Variant | Observer | Public phase label | Stream length label |
+|---:|---|---|---|---:|
+| 114 | A5/AW13 | ordinary | WorkCheck refusal record | 8132 |
+| 115 | A5/AW13 | linked-exact | WorkCheck refusal record | 8200 |
+| 116 | A6/AG03 | ordinary | ConstructionCheck refusal record | 8141 |
+| 117 | A6/AG03 | linked-exact | ConstructionCheck refusal record | 8207 |
+| 118 | A6/AW14 | ordinary | ConstructionCheck refusal record | 11467 |
+| 119 | A6/AW14 | linked-exact | ConstructionCheck refusal record | 11535 |
+| 120 | A7/MR | ordinary | record 1 / pre-entry report missing | 416 |
+| 121 | A7/MR | linked-exact | record 1 / pre-entry report missing | 420 |
+| 122 | A8/IX0a | ordinary | reader suffix after projection | 8904 |
+| 123 | A8/IX0a | linked-exact | reader suffix after projection | 8978 |
+
+**INFERENCE.** A6/AG03 and A6/AW14 share control, phase and abstract changed value, but they have different full fixture keys and different source digests (AG03 begins 9142f0e4, AW14 begins b4a41f60). These are not interchangeable. Within each observer pair the fixture and source are shared and both expected stream digests differ. A8's selection key is B13/G25@c73d41295dfc/metered, not a key invented from the start label IX0a. A7's terminal_class=return and last expected commit are planted-path metadata, not proof of a healthy entry commit; the public row names MR's pre-entry report as the comparison target.
+
+## Location and strength
+
+**SOURCE.** In compiler/m2/machine/a1_emit.py:11–13,374–381, A5/A6/A7/A8 are valid and arm returns those spellings unchanged. Lines 55–72 require explicitly, hash raw bytes with SHA-256, encode sorted compact UTF-8 JSON followed by LF with non-finite values forbidden, and decode bounded UTF-8 JSON with duplicate object keys rejected. Lines 250–257 and 342–345 select development for these plants and pass the named plant flag. The projection call at line 322 and A8's omitted reader observation at line 20 locate the public label after projection. No implementation outside the four files was inspected.
+
+| Case | Derived reference location | Reported field / values | Required comparison |
+|---|---|---|---|
+| A5 | First add or sub record, first WorkCheck fragment in that record | terminal.stop.axis; healthy axis read from record, new construction | Earlier whole lines must be byte-identical and have the derived SHA-256. The target is canonical with selected site, strict int visit, matching earlier fields and fragments. Its **entire record** must equal the healthy record with only the axis replaced. Later records are not compared by the detector. |
+| A6 | First add or sub record, first ConstructionCheck fragment in that record | terminal.stop.axis; healthy axis read from record, new work | Same strength as A5, independently keyed to AG03 or AW14 and to the observer. |
+| A7 | One healthy pre-entry record, index 0. The expected actual is a private-event for entry, at d0.entry / visit 1 / Commit. | kind; pre-entry → private-event. Public phase names the healthy report (pre-entry); actual phase is Commit. | Empty prefix. Canonical actual line, selected site and strict int visit, kind/event/phase, and observer, batch, start, reading compared by get(). **Substitution, not merely a missing line.** No full target record equality or later-stream equality in this detector. |
+| A8 | Last healthy record, required to decode as check-reader. The spec carries d0.n0 / visit 1 as locator tags. | record; entire decoded healthy reader record → null (no record) | All earlier bytes and their SHA-256 match, and no record remains. No actual site/visit is tested because there is no target line. The source-derived last-record condition does not separately test that the penultimate record is a projection. |
+
+**SOURCE.** The selection and expected first difference are compiler/m2/a1_compare.py:20–46,86–91. A5/A6 require a different axis, but this derivation reads the old value and does not independently hardcode its opposite spelling. Target checks and earlier-byte conditions are :93–121. Canonical single-record equality on A5/A6 is :117–121; it is stronger than a field-only match. The A7 branch at :105–108 returns after checking the limited fields above; start_context is not one of them. The A8 branch at :99–101 returns before parsing any actual target record. A7's human-facing “record 1” means zero-based index 0; “report missing” names a replaced record, not permission for zero output.
+
+**SOURCE.** The surrounding compare gate independently binds variant, observer, fixture and arm (:398–403); selected row, mode, supplied reference and source bytes (:413–438; machine/a1_emit.py:407–436); action observations, exit, and the canonical derived spec (:488–500); then transport and account conditions (:506–528). Non-mismatch rows owe exact whole-stream equality (:501). The required-mismatch detector is not a generic whole-mutant-stream test for A5–A7. The check against exact *synthetic changed* bytes here is a separate comparator that makes that boundary visible. We did not run the actual gate or infer that any synthetic mutation would pass it.
+
+## Small separating cases
+
+**INFERENCE (executed synthetic checks).** F6.json preserves ten public translations. FIXTURES.json carries the synthetic raw bytes as JSON strings, per-row independently constructed synthetic byte anchors and frozen outcomes. PREDICTIONS.md was written at 15:41:59 UTC before the first check at 15:42:08 UTC; check.log verifies matching pretest hashes, lists the first result for every case, and records completion. RESULTS.json carries the typed base-pair witnesses and mutation verdicts; its actual target bytes and indices are synthetic.
+
+- **INFERENCE, A5/A6.** Change only the target stop's shortfall in addition to the intended axis flip. The axis looks right, but the canonical refusal record no longer matches. Non-integer Boolean visit is refused even though Python can equate True and 1. A wrong A6 target with the preceding bytes unchanged is refused at the earlier source field; using the exact expected changed bytes with a different fixture, source label or observer is refused at selection. Alter a later projection or omit the suffix after an A5 target: in both cases the detector accepts, but whole synthetic changed bytes differ.
+- **INFERENCE, A7.** Deleting the only healthy report rather than replacing it fails as a missing event. Keeping the prospective entry but changing batch, reading or observer fails at the missing-report predicate. Altering the actual start_context alone, or changing a later projected result, leaves the specified detector satisfied but fails exact whole synthetic bytes.
+- **INFERENCE, A8.** Retaining or replacing the reader, deleting the preceding projection too, or changing an earlier prefix byte is refused. Conversely, two different healthy reader lines can have literally identical preceding bytes; the same actual truncation fits either bare detector. The toy A8 pair with only the healthy answer changed demonstrates this without any hash collision. The separate bound reference distinguishes the healthy sequences and refuses the mismatch even though the actual bytes are unchanged. The public record selection and reference binding are essential, not recoverable from the phase label or prefix alone.
+
+**INFERENCE.** Of the 31 mutations, five are binding-only refusals: the bare predicate and exact expected changed bytes both match. The other 22 refusals arise in the detector. Four more mutations leave the detector satisfied but change the whole synthetic changed stream (two A5, two A7); there is no A8 later-only difference because the detector requires exact prefix and truncation. The matcher verified 41/41 predeclared outcomes, including all ten base pairs. boundary.log independently checks the byte-shape and result counts, including the equal-prefix A8 separation. The bounded harness used at most eight lines per stream, at most 50 cases (41 used), at most 1 MiB per input file, Python standard library, serial execution and a 1 GiB process address-space limit; no capped case was reached.
+
+**PROPOSED.** To attach private judge spellings later, independently bind the same row ordinal, full fixture key, control, observer, exact source and historical healthy stream; derive the location (including zero-based index, site, visit, fragment where applicable, field, exact prefix and values) and compare the actual changed record or missing suffix. Only then attach the private spelling to that reviewed key. Do not use a control-wide or phase-string alias. F6.json uses null for historical values not established here, and distinguishes values fixed by code from recorded historical values.
+
+**NOT RUN.** Historical stream/source reads named only inside the table, the private independent judge, original launcher/comparer replay, builds, compiler/evaluator execution, native proof or installation. These are outside the accepted scope, not failures or implicit passes. No pending decision, acceptance or open-item status is changed.
