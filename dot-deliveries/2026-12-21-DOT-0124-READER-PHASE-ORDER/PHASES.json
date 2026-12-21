@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+  "standing": "SOURCE for pinned logic and interface; INFERENCE when instantiated on the fixed synthetic cases.",
+  "entry": "Reader.Make.read_bytes",
+  "pass_order": ["read", "decode", "tokenize", "parse"],
+  "selection": "The first failing applicable pass wins, then the first refusal encountered in that pass. Accept only through EOF.",
+  "phases": [
+    {
+      "name": "read",
+      "source": "compiler/src/reader.ml:74-81, 284-288",
+      "rule": "Compare the full original byte count with the limit; equality passes. Do not truncate.",
+      "failure": {
+        "variant": "Tool_error",
+        "code": "tool.source_limit",
+        "facts": ["limit", "observed_at_least=limit+1"],
+        "position_present": false
+      }
+    },
+    {
+      "name": "decode",
+      "source": "compiler/src/reader.ml:109-134, 276-277",
+      "rule": "Validate strict UTF-8 left to right across all in-limit bytes before scanning any token; a valid non-ASCII scalar is not an encoding failure.",
+      "failures": [{"variant": "Refused", "code": "read.encoding", "locus": "first byte of the ill-formed sequence", "facts": []}]
+    },
+    {
+      "name": "tokenize",
+      "source": "compiler/src/reader.ml:136-187, 276-278",
+      "rule": "Scan all tokens left to right through EOF, or stop at the first lexical refusal. A digit-start run takes digits only; word-start runs take word characters and digits.",
+      "failures": [
+        {"variant": "Refused", "code": "read.character", "locus": "first byte of unsupported scalar", "facts": ["code_point"]},
+        {"variant": "Refused", "code": "read.noncanonical_natural", "locus": "first byte of maximal digit run", "facts": ["token"]}
+      ]
+    },
+    {
+      "name": "parse",
+      "source": "compiler/src/reader.ml:189-270, 276-279",
+      "rule": "Replay tokenization of the immutable bytes. Diagnose the current lookahead; only the empty remainder at EOF completes the program.",
+      "failures": [{"variant": "Refused", "code": "read.syntax", "locus": "current token start or EOF", "facts": ["expected", "actual"]}],
+      "actual_syntax_variants": ["Token(spelling)", "End_of_source"]
+    }
+  ],
+  "positions": {
+    "source": "compiler/src/reader.ml:109-134, 145-167, 189-204, 254-256; compiler/READER.md:23-29",
+    "source_offset": "Zero-based index into original bytes.",
+    "line_column": "One-based. CRLF consumes two bytes and advances one line; lone CR or LF each advance one line; newline resets column to 1. TAB and each other complete scalar within a line advance one column.",
+    "syntax_eof": "Offset equals original length and the line/column follow all trailing whitespace. It is not the previous token position.",
+    "model_oracle": "Strict-decode the original bytes preceding the reported offset with Python, split on CRLF|CR|LF, then count final-line Unicode scalars plus one."
+  },
+  "bounds": {"max_source_bytes": 128, "max_decision_pairs": 108, "maximum_address_space_bytes": 1073741824},
+  "not_run": ["OCaml reader, imports, builds and fixture suites", "file entry, I/O and host-fault controls", "later compiler phases and Store.natural behavior"]
+}

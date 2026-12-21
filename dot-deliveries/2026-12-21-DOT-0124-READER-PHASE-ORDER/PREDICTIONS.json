@@ -1,0 +1,1749 @@
+{
+  "schema_version": 1,
+  "standing": "INFERENCE from the pinned source; constructed before running the checker",
+  "expected_counts": {
+    "ok": 4,
+    "read.character": 19,
+    "read.encoding": 14,
+    "read.noncanonical_natural": 13,
+    "read.syntax": 8,
+    "tool.source_limit": 49
+  },
+  "decisions": [
+    {
+      "id": "M.lf.valid.empty/exact",
+      "source_id": "M.lf.valid.empty",
+      "limit": 22,
+      "expected": {
+        "status": "ok",
+        "phase": "parse",
+        "code": "ok",
+        "eof": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "definitions": [
+          "f",
+          "g"
+        ]
+      }
+    },
+    {
+      "id": "M.lf.valid.empty/one_less",
+      "source_id": "M.lf.valid.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.lf.valid.at/exact",
+      "source_id": "M.lf.valid.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.lf.valid.at/one_less",
+      "source_id": "M.lf.valid.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.lf.valid.eacute/exact",
+      "source_id": "M.lf.valid.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.lf.valid.eacute/one_less",
+      "source_id": "M.lf.valid.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.lf.valid.incomplete/exact",
+      "source_id": "M.lf.valid.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.lf.valid.incomplete/one_less",
+      "source_id": "M.lf.valid.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.empty/exact",
+      "source_id": "M.lf.syntax.empty",
+      "limit": 22,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "expected": "expression",
+          "actual": {
+            "kind": "Token",
+            "spelling": "]"
+          }
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.empty/one_less",
+      "source_id": "M.lf.syntax.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.at/exact",
+      "source_id": "M.lf.syntax.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.at/one_less",
+      "source_id": "M.lf.syntax.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.eacute/exact",
+      "source_id": "M.lf.syntax.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.eacute/one_less",
+      "source_id": "M.lf.syntax.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.lf.syntax.incomplete/exact",
+      "source_id": "M.lf.syntax.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.lf.syntax.incomplete/one_less",
+      "source_id": "M.lf.syntax.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.empty/exact",
+      "source_id": "M.lf.zero.empty",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.empty/one_less",
+      "source_id": "M.lf.zero.empty",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.at/exact",
+      "source_id": "M.lf.zero.at",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.at/one_less",
+      "source_id": "M.lf.zero.at",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.eacute/exact",
+      "source_id": "M.lf.zero.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.eacute/one_less",
+      "source_id": "M.lf.zero.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.lf.zero.incomplete/exact",
+      "source_id": "M.lf.zero.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 13
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.lf.zero.incomplete/one_less",
+      "source_id": "M.lf.zero.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.empty/exact",
+      "source_id": "M.cr.valid.empty",
+      "limit": 22,
+      "expected": {
+        "status": "ok",
+        "phase": "parse",
+        "code": "ok",
+        "eof": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "definitions": [
+          "f",
+          "g"
+        ]
+      }
+    },
+    {
+      "id": "M.cr.valid.empty/one_less",
+      "source_id": "M.cr.valid.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.at/exact",
+      "source_id": "M.cr.valid.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.at/one_less",
+      "source_id": "M.cr.valid.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.eacute/exact",
+      "source_id": "M.cr.valid.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.eacute/one_less",
+      "source_id": "M.cr.valid.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.cr.valid.incomplete/exact",
+      "source_id": "M.cr.valid.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.cr.valid.incomplete/one_less",
+      "source_id": "M.cr.valid.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.empty/exact",
+      "source_id": "M.cr.syntax.empty",
+      "limit": 22,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "expected": "expression",
+          "actual": {
+            "kind": "Token",
+            "spelling": "]"
+          }
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.empty/one_less",
+      "source_id": "M.cr.syntax.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.at/exact",
+      "source_id": "M.cr.syntax.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.at/one_less",
+      "source_id": "M.cr.syntax.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.eacute/exact",
+      "source_id": "M.cr.syntax.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.eacute/one_less",
+      "source_id": "M.cr.syntax.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.cr.syntax.incomplete/exact",
+      "source_id": "M.cr.syntax.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.cr.syntax.incomplete/one_less",
+      "source_id": "M.cr.syntax.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.empty/exact",
+      "source_id": "M.cr.zero.empty",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.empty/one_less",
+      "source_id": "M.cr.zero.empty",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.at/exact",
+      "source_id": "M.cr.zero.at",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.at/one_less",
+      "source_id": "M.cr.zero.at",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.eacute/exact",
+      "source_id": "M.cr.zero.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.eacute/one_less",
+      "source_id": "M.cr.zero.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.cr.zero.incomplete/exact",
+      "source_id": "M.cr.zero.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 13
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.cr.zero.incomplete/one_less",
+      "source_id": "M.cr.zero.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.empty/exact",
+      "source_id": "M.crlf.valid.empty",
+      "limit": 23,
+      "expected": {
+        "status": "ok",
+        "phase": "parse",
+        "code": "ok",
+        "eof": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "definitions": [
+          "f",
+          "g"
+        ]
+      }
+    },
+    {
+      "id": "M.crlf.valid.empty/one_less",
+      "source_id": "M.crlf.valid.empty",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.at/exact",
+      "source_id": "M.crlf.valid.at",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.at/one_less",
+      "source_id": "M.crlf.valid.at",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.eacute/exact",
+      "source_id": "M.crlf.valid.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.eacute/one_less",
+      "source_id": "M.crlf.valid.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.crlf.valid.incomplete/exact",
+      "source_id": "M.crlf.valid.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.crlf.valid.incomplete/one_less",
+      "source_id": "M.crlf.valid.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.empty/exact",
+      "source_id": "M.crlf.syntax.empty",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 21,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "expected": "expression",
+          "actual": {
+            "kind": "Token",
+            "spelling": "]"
+          }
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.empty/one_less",
+      "source_id": "M.crlf.syntax.empty",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.at/exact",
+      "source_id": "M.crlf.syntax.at",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.at/one_less",
+      "source_id": "M.crlf.syntax.at",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.eacute/exact",
+      "source_id": "M.crlf.syntax.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.eacute/one_less",
+      "source_id": "M.crlf.syntax.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.crlf.syntax.incomplete/exact",
+      "source_id": "M.crlf.syntax.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 23,
+          "line": 2,
+          "column": 12
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.crlf.syntax.incomplete/one_less",
+      "source_id": "M.crlf.syntax.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.empty/exact",
+      "source_id": "M.crlf.zero.empty",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 21,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.empty/one_less",
+      "source_id": "M.crlf.zero.empty",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.at/exact",
+      "source_id": "M.crlf.zero.at",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 21,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.at/one_less",
+      "source_id": "M.crlf.zero.at",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.eacute/exact",
+      "source_id": "M.crlf.zero.eacute",
+      "limit": 26,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 21,
+          "line": 2,
+          "column": 10
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.eacute/one_less",
+      "source_id": "M.crlf.zero.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 25,
+          "observed_at_least": 26
+        }
+      }
+    },
+    {
+      "id": "M.crlf.zero.incomplete/exact",
+      "source_id": "M.crlf.zero.incomplete",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 24,
+          "line": 2,
+          "column": 13
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.crlf.zero.incomplete/one_less",
+      "source_id": "M.crlf.zero.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.empty/exact",
+      "source_id": "M.tab.valid.empty",
+      "limit": 22,
+      "expected": {
+        "status": "ok",
+        "phase": "parse",
+        "code": "ok",
+        "eof": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "definitions": [
+          "f",
+          "g"
+        ]
+      }
+    },
+    {
+      "id": "M.tab.valid.empty/one_less",
+      "source_id": "M.tab.valid.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.at/exact",
+      "source_id": "M.tab.valid.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.at/one_less",
+      "source_id": "M.tab.valid.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.eacute/exact",
+      "source_id": "M.tab.valid.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.eacute/one_less",
+      "source_id": "M.tab.valid.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.tab.valid.incomplete/exact",
+      "source_id": "M.tab.valid.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.tab.valid.incomplete/one_less",
+      "source_id": "M.tab.valid.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.empty/exact",
+      "source_id": "M.tab.syntax.empty",
+      "limit": 22,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 20,
+          "line": 1,
+          "column": 21
+        },
+        "facts": {
+          "expected": "expression",
+          "actual": {
+            "kind": "Token",
+            "spelling": "]"
+          }
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.empty/one_less",
+      "source_id": "M.tab.syntax.empty",
+      "limit": 21,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 21,
+          "observed_at_least": 22
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.at/exact",
+      "source_id": "M.tab.syntax.at",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.at/one_less",
+      "source_id": "M.tab.syntax.at",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.eacute/exact",
+      "source_id": "M.tab.syntax.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.eacute/one_less",
+      "source_id": "M.tab.syntax.eacute",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.tab.syntax.incomplete/exact",
+      "source_id": "M.tab.syntax.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 22,
+          "line": 1,
+          "column": 23
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.tab.syntax.incomplete/one_less",
+      "source_id": "M.tab.syntax.incomplete",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.empty/exact",
+      "source_id": "M.tab.zero.empty",
+      "limit": 23,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 1,
+          "column": 21
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.empty/one_less",
+      "source_id": "M.tab.zero.empty",
+      "limit": 22,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 22,
+          "observed_at_least": 23
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.at/exact",
+      "source_id": "M.tab.zero.at",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 1,
+          "column": 21
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.at/one_less",
+      "source_id": "M.tab.zero.at",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.eacute/exact",
+      "source_id": "M.tab.zero.eacute",
+      "limit": 25,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 20,
+          "line": 1,
+          "column": 21
+        },
+        "facts": {
+          "token": "01"
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.eacute/one_less",
+      "source_id": "M.tab.zero.eacute",
+      "limit": 24,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 24,
+          "observed_at_least": 25
+        }
+      }
+    },
+    {
+      "id": "M.tab.zero.incomplete/exact",
+      "source_id": "M.tab.zero.incomplete",
+      "limit": 24,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 23,
+          "line": 1,
+          "column": 24
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "M.tab.zero.incomplete/one_less",
+      "source_id": "M.tab.zero.incomplete",
+      "limit": 23,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 23,
+          "observed_at_least": 24
+        }
+      }
+    },
+    {
+      "id": "X01.scalar-then-incomplete/exact",
+      "source_id": "X01.scalar-then-incomplete",
+      "limit": 3,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 2,
+          "line": 1,
+          "column": 2
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "X02.scalars-crlf-malformed-tail/exact",
+      "source_id": "X02.scalars-crlf-malformed-tail",
+      "limit": 12,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "decode",
+        "code": "read.encoding",
+        "position": {
+          "source_offset": 9,
+          "line": 2,
+          "column": 3
+        },
+        "facts": {}
+      }
+    },
+    {
+      "id": "X03.ascii-then-scalar/exact",
+      "source_id": "X03.ascii-then-scalar",
+      "limit": 3,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "facts": {
+          "code_point": 64
+        }
+      }
+    },
+    {
+      "id": "X04.scalar-then-ascii/exact",
+      "source_id": "X04.scalar-then-ascii",
+      "limit": 3,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "facts": {
+          "code_point": 233
+        }
+      }
+    },
+    {
+      "id": "X05.digits-word/exact",
+      "source_id": "X05.digits-word",
+      "limit": 16,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 10,
+          "line": 1,
+          "column": 11
+        },
+        "facts": {
+          "expected": "def",
+          "actual": {
+            "kind": "Token",
+            "spelling": "tail_3"
+          }
+        }
+      }
+    },
+    {
+      "id": "X06.zero-run-word/exact",
+      "source_id": "X06.zero-run-word",
+      "limit": 19,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.noncanonical_natural",
+        "position": {
+          "source_offset": 8,
+          "line": 1,
+          "column": 9
+        },
+        "facts": {
+          "token": "00012"
+        }
+      }
+    },
+    {
+      "id": "X07.arg-close-eof-crlf/exact",
+      "source_id": "X07.arg-close-eof-crlf",
+      "limit": 13,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 13,
+          "line": 2,
+          "column": 1
+        },
+        "facts": {
+          "expected": ", or ]",
+          "actual": {
+            "kind": "End_of_source"
+          }
+        }
+      }
+    },
+    {
+      "id": "X08.arg-close-eof-two-lines/exact",
+      "source_id": "X08.arg-close-eof-two-lines",
+      "limit": 14,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 14,
+          "line": 3,
+          "column": 1
+        },
+        "facts": {
+          "expected": ", or ]",
+          "actual": {
+            "kind": "End_of_source"
+          }
+        }
+      }
+    },
+    {
+      "id": "X09.bom/exact",
+      "source_id": "X09.bom",
+      "limit": 13,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "tokenize",
+        "code": "read.character",
+        "position": {
+          "source_offset": 0,
+          "line": 1,
+          "column": 1
+        },
+        "facts": {
+          "code_point": 65279
+        }
+      }
+    },
+    {
+      "id": "X10.first-arg-eof/exact",
+      "source_id": "X10.first-arg-eof",
+      "limit": 14,
+      "expected": {
+        "status": "source_refusal",
+        "phase": "parse",
+        "code": "read.syntax",
+        "position": {
+          "source_offset": 14,
+          "line": 2,
+          "column": 2
+        },
+        "facts": {
+          "expected": "expression or ]",
+          "actual": {
+            "kind": "End_of_source"
+          }
+        }
+      }
+    },
+    {
+      "id": "X11.overshoot-by-four/explicit",
+      "source_id": "X11.overshoot-by-four",
+      "limit": 8,
+      "expected": {
+        "status": "tool_fault",
+        "phase": "read",
+        "code": "tool.source_limit",
+        "facts": {
+          "limit": 8,
+          "observed_at_least": 9
+        }
+      }
+    }
+  ]
+}
