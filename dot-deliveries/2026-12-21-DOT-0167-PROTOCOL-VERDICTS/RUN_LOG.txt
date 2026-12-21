@@ -1,0 +1,48 @@
+Desk run start 2026-12-21T23:40:12.087159626Z
+Python 3.12.16
+Pinned source obtained byte-preserving via GitHub connector and hashed; SHA-256 / Git blob verification:
+compiler/boundary_checks.py 13816 12b15c24f2c9ec8b77f03a47427825401d7924e3c4912164059ce5f4e8f4dd91 042bc9af3cab20c768349b089b668239d0c4e27d
+compiler/fixtures/boundaries/protocol.json 4299 5555e9ca4ad9bb140868f393bd273a1630af89535080e8f4e97c30937325435f c4e4b2dc2c89e52b9d6303f28eef3ef690611a53
+compiler/fixtures/boundaries/protocol_probe.ml 10931 874cc5c6a76dbf9c41c8319aac1eb4ddd9bea9329f5c6dba5408419c66ce7c7c 546c4548b07e0310b8982f4e38b42a09e031a943
+Command: ulimit -v 1048576; python3 -B out/check_verdicts.py --public-root public --write out/VERDICTS.json
+Traceback (most recent call last):
+  File "out/check_verdicts.py", line 413, in <module>
+    main()
+  File "out/check_verdicts.py", line 398, in main
+    o = packet(a.public_root)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "out/check_verdicts.py", line 375, in packet
+    assert len(controls) == 2 and all(v["first_witness"] is not None for v in mutants.values())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+exit=1
+Desk run end 2026-12-21T23:40:12.307193564Z
+
+Development observation: inserting an interior LF while retaining the final LF only tests the count; omitting a final LF alone fails both gates. Added one labelled supplemental control relocating the sole LF without increasing its count. Frozen predictions otherwise unchanged.
+Desk run start 2026-12-21T23:40:20.070213446Z
+Command: ulimit -v 1048576; python3 -B out/check_verdicts.py --public-root public --write out/VERDICTS.json
+PASS: two desk models, exact public source bindings, ten dispatches, and two negative controls
+TOTALS {"accepted": 87, "decoded_equal": 139, "exactly_one_lf": 1149, "labels": 1179, "parsed": 1179, "process_gate": 1159, "quote_gate": 1170, "raw_gate": 1139, "scalar_leaves": 131, "trailing_lf": 1168}
+TYPES {"baseline": {"n": 10, "equal": 10, "accept": 10}, "scalar_substitution": {"n": 917, "equal": 36, "accept": 36}, "delete_member": {"n": 152, "equal": 0, "accept": 0}, "reverse_object_keys": {"n": 31, "equal": 31, "accept": 31}, "internal_space": {"n": 10, "equal": 10, "accept": 10}, "omit_lf": {"n": 10, "equal": 10, "accept": 0}, "double_lf": {"n": 10, "equal": 10, "accept": 0}, "format_lf": {"n": 10, "equal": 10, "accept": 0}, "exit_nonzero": {"n": 10, "equal": 10, "accept": 0}, "stderr_nonempty": {"n": 10, "equal": 10, "accept": 0}, "move_lf_inside": {"n": 1, "equal": 1, "accept": 0}, "swap_adjacent": {"n": 5, "equal": 0, "accept": 0}, "alternate_quote_spelling": {"n": 1, "equal": 1, "accept": 0}, "supplied_wrong_type": {"n": 2, "equal": 0, "accept": 0}}
+MAX 1126 bytes / 65,536
+MUTANTS {"python_scalar_equality": [21, "at4-unavailable#012"], "ignore_object_membership": [151, "at1-root#036"], "ignore_array_order": [5, "at1-render#084"], "ignore_trailing_lf": [1, "at1-root#048"], "ignore_exactly_one_lf": [20, "at1-root#044"], "ignore_exact_quote": [1, "at3-quote#040"], "ignore_exit": [10, "at1-root#046"], "ignore_stderr": [10, "at1-root#047"]}
+OUTPUT 601035 7b191d5b25b473af2099015372be9407516c8fb6f71dee3d84db5494eb3d79eb
+exit=0
+Desk run end 2026-12-21T23:40:20.365238943Z
+
+Replay start 2026-12-21T23:40:51.738209609Z
+Command: ulimit -v 1048576; python3 -B out/check_verdicts.py --public-root public --verify out/VERDICTS.json
+PASS: two desk models, exact public source bindings, ten dispatches, and two negative controls
+TOTALS {"accepted": 87, "decoded_equal": 139, "exactly_one_lf": 1149, "labels": 1179, "parsed": 1179, "process_gate": 1159, "quote_gate": 1170, "raw_gate": 1139, "scalar_leaves": 131, "trailing_lf": 1168}
+TYPES {"baseline": {"n": 10, "equal": 10, "accept": 10}, "scalar_substitution": {"n": 917, "equal": 36, "accept": 36}, "delete_member": {"n": 152, "equal": 0, "accept": 0}, "reverse_object_keys": {"n": 31, "equal": 31, "accept": 31}, "internal_space": {"n": 10, "equal": 10, "accept": 10}, "omit_lf": {"n": 10, "equal": 10, "accept": 0}, "double_lf": {"n": 10, "equal": 10, "accept": 0}, "format_lf": {"n": 10, "equal": 10, "accept": 0}, "exit_nonzero": {"n": 10, "equal": 10, "accept": 0}, "stderr_nonempty": {"n": 10, "equal": 10, "accept": 0}, "move_lf_inside": {"n": 1, "equal": 1, "accept": 0}, "swap_adjacent": {"n": 5, "equal": 0, "accept": 0}, "alternate_quote_spelling": {"n": 1, "equal": 1, "accept": 0}, "supplied_wrong_type": {"n": 2, "equal": 0, "accept": 0}}
+MAX 1126 bytes / 65,536
+MUTANTS {"python_scalar_equality": [21, "at4-unavailable#012"], "ignore_object_membership": [151, "at1-root#036"], "ignore_array_order": [5, "at1-render#084"], "ignore_trailing_lf": [1, "at1-root#048"], "ignore_exactly_one_lf": [20, "at1-root#044"], "ignore_exact_quote": [1, "at3-quote#040"], "ignore_exit": [10, "at1-root#046"], "ignore_stderr": [10, "at1-root#047"]}
+OUTPUT 601035 7b191d5b25b473af2099015372be9407516c8fb6f71dee3d84db5494eb3d79eb
+Command: ulimit -v 1048576; python3 -B out/audit_verdicts.py out/VERDICTS.json
+Independent export audit PASS: 1179 raw digests and observations, 77 equivalent labels, 8 weakened checks and two source negatives.
+Replay finish 2026-12-21T23:40:52.269221328Z
+
+Final-text conditioned replay start 2026-12-21T23:41:32.884261315Z
+Command: ulimit -v 1048576; python3 -B out/audit_verdicts.py out/VERDICTS.json
+Independent export audit PASS: 1179 raw digests and observations, 77 equivalent labels, 8 weakened checks and two source negatives.
+Final-text conditioned replay finish 2026-12-21T23:41:33.010742155Z
