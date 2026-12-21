@@ -1,0 +1,12 @@
+# Frozen desk predictions
+
+Frozen (UTC): 2026-12-21T23:48:07Z
+
+**INFERENCE, fixed before the scenario run.** Treat the pinned 84 unique-ID source rows as fixture descriptors; validate shape and funding without constructing their values. A row joins the in-memory derivations only after **both** writes return. The consumer has no link to the generator's original roster and is not invoked by it.
+
+- In each order, 84 edits for each of malformed JSON, invalid funding and through=0, and 83 preceding-ID edits: 335 per order, 670 total. Each stops at its own parse, funding-prefix, funding-selection or duplicate guard before either write for that row; the previous complete prefix survives in both files, and derivation write and generator marker are never reached.
+- Two ordinary full orders and the empty control: 3. Empty creates both files and a fresh empty derivation, prints EXPECTED 0 and returns 2. A separately invoked hypothetical probe under ordinary success prints PROCESSED 0 and returns 2.
+- 84 immediately-before-request-write, 84 immediately-before-expected-write, one derivation content-write failure after a successful derivation open: 169. The second kind leaves one additional request without an expected answer. The last kind leaves full paired IDs and an empty derivation under the stipulated before-content interruption; no marker.
+- Six decorated cases: preexisting request and preexisting expected separately; preexisting derivation with early parse failure and success, then at pre-open and post-open/pre-content derivation interrupts. Exclusive opens preserve the preexisting files. A stale derivation remains unchanged if its open was not reached. A successful write-text open truncates the stale derivation before content; the chosen no-content fault leaves it empty.
+- Primary total 848, no more than 84 rows per case and 512 abstract actions per case (decode and uniqueness guard one row event; model abstracted to one row event). Predict three normal exit-0 rows including replacement of a stale derivation, one normal exit-2 row, all others exceptional. No native or real write faults.
+- Matching row counts, matching ordered prefix IDs, a positive hypothetical probe marker, a complete roster without a derivation, and mere derivation path existence are each insufficient. Planned roster order and uniqueness will reject same-size reordered and duplicated symbolic streams even if both streams agree. Exact response bytes are not checked; future probe and durability results are not inferred from this panel.
