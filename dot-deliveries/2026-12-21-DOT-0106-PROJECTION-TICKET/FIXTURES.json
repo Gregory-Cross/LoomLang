@@ -1,0 +1,84 @@
+{
+  "schema": "a1-projection-abstract-fixtures-1",
+  "scope": "Symbolic cells, ticket slots and block identities only. No C, addresses, native memory or real inputs are generated or executed.",
+  "bases": {
+    "distinct": {
+      "source": "t1",
+      "activation": 1,
+      "prefix": 2,
+      "current_site": "d0.n0",
+      "cells": {"root": ["R", 0, 0], "t1": ["B", 1, 0], "result": null},
+      "tickets": [["R", "root", 1, 0, 1, 1, "d0.entry"], ["B", "t1", 1, 0, 2, 1, "d0.n0"], null],
+      "pool_holds": ["R", "B"],
+      "block_refs": {"R": 2, "B": 2},
+      "premise": "Smallest tail, after paid Entry and Literal of distinct already obtained carrier elements. Pool and frame each own one reference to each block."
+    },
+    "shared": {
+      "source": "t1",
+      "activation": 1,
+      "prefix": 2,
+      "current_site": "d0.n0",
+      "cells": {"root": ["R", 0, 0], "t1": ["R", 1, 0], "result": null},
+      "tickets": [["R", "root", 1, 0, 1, 1, "d0.entry"], ["R", "t1", 1, 0, 2, 1, "d0.n0"], null],
+      "pool_holds": ["R"],
+      "block_refs": {"R": 3},
+      "premise": "Smallest shared-block tail, after paid Entry and Local of the entry binder. Commit installs a second ticket; equal block identity does not mean equal ticket."
+    },
+    "formed4": {
+      "source": "t3",
+      "activation": 1,
+      "prefix": 4,
+      "current_site": "d0.n2",
+      "cells": {"root": ["R", 0, 0], "t1": null, "t2": null, "t3": ["B", 3, 0], "result": null},
+      "tickets": [["R", "root", 1, 0, 1, 1, "d0.entry"], [null, null, 0, 1, 0, 0, null], [null, null, 0, 1, 0, 0, null], ["B", "t3", 1, 0, 4, 1, "d0.n2"], null],
+      "pool_holds": ["R"],
+      "block_refs": {"R": 2, "B": 1},
+      "premise": "Prefix-four plant-compatible shape: Entry, two paid reads, and a paid body result with a distinct block and no pool hold. The two operand tickets have been released in reverse operand order. Result formation and freshness are premises, not tested; this is not a frozen row."
+    },
+    "occupied": {
+      "source": "t1",
+      "activation": 1,
+      "prefix": 3,
+      "current_site": "d0.n0",
+      "cells": {"root": ["R", 0, 0], "t1": ["B", 1, 0], "result": ["O", 2, 0]},
+      "tickets": [["R", "root", 1, 0, 1, 1, "d0.entry"], ["B", "t1", 1, 0, 2, 1, "d0.n0"], ["O", "result", 0, 0, 3, 1, "supplied.prior"]],
+      "pool_holds": ["R", "B"],
+      "block_refs": {"R": 2, "B": 2, "O": 1},
+      "premise": "Direct-helper only: third independent live holder in the projection cell before the sole tail move. All local holder/refcount relations are initially valid."
+    }
+  },
+  "projection_inputs": {
+    "success": {"ok": true, "transport_stop": false, "resource": null, "public_projection": "supplied success; no bytes inferred"},
+    "decline": {"ok": false, "transport_stop": false, "resource": null, "public_projection": "unknown"},
+    "transport": {"ok": false, "transport_stop": true, "resource": null, "public_projection": "unknown"},
+    "resource": {"ok": false, "transport_stop": false, "resource": "supplied projection resource", "public_projection": "unknown"}
+  },
+  "cases": [
+    {"id": "P01", "base": "distinct", "kind": "positive", "origin": "unplanted-tail", "description": "Distinct blocks, ordinary successful projection and both releases."},
+    {"id": "P02", "base": "shared", "kind": "positive", "origin": "unplanted-tail", "description": "Two tickets for one block; ordinary success."},
+    {"id": "P03", "base": "distinct", "kind": "positive", "origin": "conditional-tail", "projection": "transport", "description": "False projection with transport flag; result released by generated stop."},
+    {"id": "P04", "base": "shared", "kind": "positive", "origin": "conditional-tail", "projection": "resource", "description": "False projection with supplied resource flag; result released by generated stop."},
+    {"id": "P05", "base": "distinct", "kind": "positive", "origin": "conditional-tail", "before_move": "transport", "description": "Paid source step reports transport stop before move; reverse frame releases, empty result cleanup no-op."},
+    {"id": "P06", "base": "formed4", "kind": "positive", "origin": "unplanted-tail", "description": "Prefix-four healthy comparison: last result reference is released ordinarily."},
+    {"id": "M01", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_empty", "description": "Missing move source, before any ticket lookup."},
+    {"id": "M02", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_index", "description": "Cell's ticket slot equal to modeled ticket count, not an invalid frame argument."},
+    {"id": "M03", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "retired", "description": "Source names a retired slot at the same generation. No live owner in the slot."},
+    {"id": "M04", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_generation", "description": "Source and live ticket disagree on generation only."},
+    {"id": "M05", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_holder", "description": "Live ticket names wrong holder; same activation and block."},
+    {"id": "M06", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_activation", "description": "Holder identity correct, activation wrong."},
+    {"id": "M07", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_block", "description": "Index, occupancy, generation and holder pair agree; block identity differs."},
+    {"id": "M08", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "mutation": "omit_clear", "description": "One abstract edit to the move: source remains populated. No later source check on ordinary tail."},
+    {"id": "M09", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "mutation": "omit_clear", "projection": "transport", "description": "Same omission, now reverse cleanup attempts source and checks holder."},
+    {"id": "M10", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "mutation": "release_twice", "description": "Second ordinary result release attempts an empty cell."},
+    {"id": "M11", "base": "formed4", "kind": "mutation", "origin": "named-a11-development-only", "mutation": "A11", "description": "Observe retained result after true projection, omit ordinary release, let close scan."},
+    {"id": "M12", "base": "formed4", "kind": "mutation", "origin": "named-a9-development-only", "mutation": "A9", "projection": "decline", "description": "Observe successful early retirement; supply a false projector response without stop flags."},
+    {"id": "M13", "base": "occupied", "kind": "mutation", "origin": "direct-helper-all-modes", "description": "Valid third holder; separate enabled emptiness check from compiled-out overwrite of abstract cell mapping."},
+    {"id": "M14", "base": "occupied", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_generation", "description": "Occupied result and stale source generation together: check source first."},
+    {"id": "M15", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "root_activation", "description": "Move succeeds; invalid root holder pair fails before projection."},
+    {"id": "M16", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "after_move": "result_activation", "description": "After healthy move, result ticket's activation is changed to frame activation. Supplied projector success; ordinary result release rejects."},
+    {"id": "M17", "base": "shared", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_holder", "description": "Sharing the exact block does not make a wrong ticket holder acceptable."},
+    {"id": "M18", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "patch": "source_generation_and_holder", "description": "Stale generation and wrong holder together: generation wins independently of mode."},
+    {"id": "M19", "base": "distinct", "kind": "mutation", "origin": "direct-helper-all-modes", "after_move": "result_generation", "projection": "transport", "description": "Supplied transport failure enters stop; cleanup on nonempty result still validates generation."},
+    {"id": "M20", "base": "distinct", "kind": "mutation", "origin": "conditional-tail", "projection": "decline", "description": "False projection with no flag and live result: no generated stop; runtime close alone visits the result ticket."}
+  ]
+}

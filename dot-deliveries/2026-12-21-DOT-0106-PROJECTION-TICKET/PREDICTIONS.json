@@ -1,0 +1,47 @@
+{
+  "schema": "a1-projection-prerun-predictions-1",
+  "rows": "Each default row applies to both selector settings; M13 has a development override. Mode 0 for A9/A11 is counterfactual direct-helper only.",
+  "columns": ["root_status", "wrapper_status", "why", "first_unsuccessful_edge", "move_guard_in_mode_0", "move_guard_in_mode_1", "successful_ordinary_or_cleanup_ticket_releases_in_order", "backstop_slots_in_order", "final_ticket_generations"],
+  "default": {
+    "P01": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,0]],
+    "P02": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,0]],
+    "P03": ["M1_INCOMPLETE","M1_INCOMPLETE","record transport","project.supplied-transport","compiled-out","passed",["root:ordinary","result:cleanup"],[],[1,1,0]],
+    "P04": ["M1_INCOMPLETE","M1_INCOMPLETE","supplied projection resource","project.supplied-resource","compiled-out","passed",["root:ordinary","result:cleanup"],[],[1,1,0]],
+    "P05": ["M1_INCOMPLETE","M1_INCOMPLETE","record transport","before-move.transport","not-reached","not-reached",["t1:cleanup","root:cleanup"],[],[1,1,0]],
+    "P06": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,1,1,0]],
+    "M01": ["M1_INVALID","M1_INVALID","empty read source t1","owner.empty","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M02": ["M1_INVALID","M1_INVALID","ticket index","owner.index","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M03": ["M1_INVALID","M1_INVALID","retired ticket","owner.retired","not-reached","not-reached",[],[0],[0,1,0]],
+    "M04": ["M1_INVALID","M1_INVALID","ticket generation","owner.generation","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M05": ["M1_INVALID","M1_INVALID","holder pair","owner.holder-pair","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M06": ["M1_INVALID","M1_INVALID","holder pair","owner.holder-pair","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M07": ["M1_INVALID","M1_INVALID","block comparison","owner.block","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M08": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,0]],
+    "M09": ["M1_INVALID","M1_INVALID","holder pair","project.supplied-transport","compiled-out","passed",["root:ordinary"],[1],[1,0,0]],
+    "M10": ["M1_INVALID","M1_INVALID","empty projection","release.empty","compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,0]],
+    "M11": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary"],[3],[1,1,1,0,0]],
+    "M12": ["M1_INVALID","M1_INVALID",null,"project.supplied-decline","compiled-out","passed",["root:ordinary","result:ordinary"],[],[1,1,1,1,0]],
+    "M13": ["M1_DONE","M1_DONE",null,null,"compiled-out","passed",["root:ordinary","result:ordinary"],[2],[1,1,0]],
+    "M14": ["M1_INVALID","M1_INVALID","ticket generation","owner.generation","not-reached","not-reached",[],[0,1,2],[0,0,0]],
+    "M15": ["M1_INVALID","M1_INVALID","holder pair","owner.holder-pair","compiled-out","passed",[],[0,1],[0,0,0]],
+    "M16": ["M1_INVALID","M1_INVALID","holder pair","owner.holder-pair","compiled-out","passed",["root:ordinary"],[1],[1,0,0]],
+    "M17": ["M1_INVALID","M1_INVALID","holder pair","owner.holder-pair","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M18": ["M1_INVALID","M1_INVALID","ticket generation","owner.generation","not-reached","not-reached",[],[0,1],[0,0,0]],
+    "M19": ["M1_INVALID","M1_INVALID","ticket generation","project.supplied-transport","compiled-out","passed",["root:ordinary"],[1],[1,0,0]],
+    "M20": ["M1_INVALID","M1_INVALID",null,"project.supplied-decline","compiled-out","passed",["root:ordinary"],[1],[1,0,0]]
+  },
+  "development_override": {
+    "M13": ["M1_INVALID","M1_INVALID","full projection destination","move.empty","compiled-out","failed",[],[0,1,2],[0,0,0]]
+  },
+  "cross_checks": [
+    "P01 before move and M05 before move have equal reference maps, live-ticket count and ticket generations, but different holder maps.",
+    "P01 and M08 have equal post-move amounts and equal terminal statuses/why/abstract aggregate counts; only M08 retains the source cell at ordinary return.",
+    "P02 root, move, root-release, result-release and pool-close R reference counts are 3,3,2,1,0.",
+    "P03/P04 stop empties frame without additional ticket release; only result cleanup retires the moved ticket; P05 result cleanup is a no-op.",
+    "In A9 the observation is true before any projector call and source diagnostics are absent in the supplied quiet-decline arm. In A11 the observation is true after the supplied projector success; only the close backstop drops the result owner.",
+    "M09 and M19 first fail at the supplied transport boundary, then have an actual bad cleanup check. Cleanup diagnostics take precedence over transport at the wrapper.",
+    "In mode 0 M13 has no executed destination emptiness test and no later ordinary release failure; backstop slot 2 is the displaced owner. In mode 1 the destination check fails before transfer.",
+    "M14 and M18 stop at generation before any later checks postulated false, even in development.",
+    "M16 reaches project and fails later at ordinary result release on activation; M15 never reaches project because root ordinary release fails."
+  ]
+}
