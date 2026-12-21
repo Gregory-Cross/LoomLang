@@ -1,0 +1,25 @@
++ date -u +start_utc=%FT%TZ
+start_utc=2026-12-21T21:18:52Z
++ python3 --version
+Python 3.12.16
++ prlimit --version
+prlimit from util-linux 2.41.5
++ sha256sum -c /dev/fd/63
+++ grep -E '  (FIXTURES|PREDICTIONS)\.json$' PREDICTIONS.log
+FIXTURES.json: OK
+PREDICTIONS.json: OK
++ prlimit --as=1073741824 -- python3 -B CHECK.py
+PASS: 42/42 bounded model comparisons; 36/36 canonical reparses; 6/6 mutation classes found.
+{"accepted": 36, "canonical_reparse_equal": 36, "caps_hit": 0, "compared": 42, "digit_updates_primary_plus_reparse": 1694, "max_canonical_bytes": 46, "max_divisions_per_print": 6, "max_normalized_limbs": 6, "max_parser_work_limbs": 6, "maximum_division_numerator": "1061290227625000000", "mutation_replays": 252, "mutation_replays_changed": 83, "parse_limb_steps_primary_plus_reparse": 3296, "parse_passes_primary_plus_reparse": 78, "passed": 42, "primary_inputs_max_bytes": 49, "rejected_empty": 1, "rejected_not_ascii_decimal": 5, "selected": 42, "total_primary_division_limb_steps": 242, "total_primary_divisions": 114, "validation_bytes_primary_plus_reparse": 1706}
+detected reject-leading-zeroes: 18/42
+detected admit-unicode-digits: 1/42
+detected drop-zero-groups: 22/42
+detected omit-final-pad: 24/42
+detected reverse-groups: 16/42
+detected zero-print-empty: 2/42
+NOT RUN: native OCaml, repository corpus/fixtures, compiler or reader paths, independent review.
++ sha256sum CHECK.py GROUPS.json
+700129d6642dcab936a51ed158245c55d664a8e61a5b812bfd11641415c1d75f  CHECK.py
+bdc94537469436c16d7d9217491416242fd6f759d7cd72a904da47f3dcd6faa2  GROUPS.json
++ date -u +finish_utc=%FT%TZ
+finish_utc=2026-12-21T21:18:52Z
