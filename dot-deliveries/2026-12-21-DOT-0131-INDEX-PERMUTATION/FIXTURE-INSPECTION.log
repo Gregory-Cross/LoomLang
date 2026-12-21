@@ -1,0 +1,36 @@
+2026-12-21T21:12:32Z
+This is text inspection only. Existing fixtures were not emitted or executed.
+Commands: uname -srm; timeout --version; sha256sum --version; wc -l ../verified/compiler/fixtures/checker/cases.jsonl
+Linux 6.18.64 x86_64
+timeout (GNU coreutils) 9.7
+sha256sum (GNU coreutils) 9.7
+82 ../verified/compiler/fixtures/checker/cases.jsonl
+Command: nl -ba ../verified/compiler/fixtures/checker/cases.jsonl | sed -n '18,30p;53,54p;62,63p;66,67p;77,82p' | sed -E 's/^(.*"id":"[^"]*").*$/\1}/'
+    18	{"id":"accept.identity"}
+    19	{"id":"accept.literal"}
+    20	{"id":"accept.first-order"}
+    21	{"id":"accept.forward"}
+    22	{"id":"accept.self"}
+    23	{"id":"accept.mutual"}
+    24	{"id":"accept.unreachable"}
+    25	{"id":"accept.wrong-runtime-kind"}
+    26	{"id":"accept.ordered"}
+    27	{"id":"accept.row-global"}
+    28	{"id":"accept.row-local"}
+    29	{"id":"accept.case-sensitive"}
+    30	{"id":"accept.adjacent"}
+    53	{"id":"ref.other-function-binder"}
+    54	{"id":"call.row-not-alias"}
+    62	{"id":"binder.future-global"}
+    63	{"id":"binder.past-global"}
+    66	{"id":"order.definition-bodies"}
+    67	{"id":"order.children-left-to-right"}
+    77	{"id":"control.location.lf"}
+    78	{"id":"control.location.cr"}
+    79	{"id":"control.location.crlf"}
+    80	{"id":"control.planted-wrong-cause"}
+    81	{"id":"deep.fixed-self-calls"}
+    82	{"id":"deep.refusal"}
+Command: grep -nF row1 ../verified/compiler/fixtures/checker/cases.jsonl
+No mention of row1 (grep exit 1).
+2026-12-21T21:12:32Z
