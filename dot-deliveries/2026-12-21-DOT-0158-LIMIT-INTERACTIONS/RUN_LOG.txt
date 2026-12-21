@@ -1,0 +1,66 @@
+SOURCE ACQUISITION (no repository programs executed)
+git init -q public.git
+git -C public.git -c credential.helper= -c core.hooksPath=/dev/null fetch --quiet --depth=1 https://github.com/Gregory-Cross/LoomLang.git 554bea9417426cbcedfb2d0117e2b274058d5a66
+git -C public.git rev-parse FETCH_HEAD
+554bea9417426cbcedfb2d0117e2b274058d5a66
+For each of 10 listed paths, git --no-replace-objects -C public.git cat-file blob PIN:PATH; verify SHA-256 and materialize only the listed bytes in separate public scratch.
+SYNTHETIC EXECUTION (author evidence only)
+2026-12-21T22:47:27.481228026Z
+Python 3.12.16
+git version 2.56.1
+47d413e68be107b03fffc966b9a5c4a708194ed37a53a3518b39f182440da9f3  out/PREDICTIONS.md
+compiler/DRIVER.md 38b41a7c792f403f968048d5984ad0aa33517351d1c2ab64c3e4bd2a796dfe9f 7048
+compiler/METER.md 5f327b6146edfadadd34c789c95bf825ecbb4b42069cae1dd96838414a32172c 6430
+compiler/EVALUATOR.md a84ba535eb2361742d38b7d1a3954fb59ae6a77ced49f3d7b05e00229b9a33b2 5398
+compiler/src/driver.ml 99cc7c2beeb7f5d9f9821aba7e1ec0345c5451095e4cb9cd253c2374e0a38736 8665
+compiler/src/run_record.ml 6163a41438a379da3501251f8aab523bd4156a083c80f64325cc8007a99919a7 8366
+compiler/src/eval.ml 08f5d8f2f5b833f87ae29f50c12eb3437ea328d5e46e1ad9bf8de158c29749f3 4994
+compiler/src/meter.ml 8f0f8152ff60fa9b8124b203381f40c9ba6dd44201cf6ec3c1b4f513d01dc3a1 6189
+compiler/src/reader.ml 48fa4d783fed47b28a58d73fbccf9cff52e5455d84b4579ac32a7b42e5d5a01d 10507
+compiler/src/checker.ml 81205523d6fb9b186c664022faeee53a4d5cf1f89d65edc17a8ffe1577bd1496 10898
+compiler/src/value.ml 9266d20ca8f273e09ec7fd0c5c8dfb98f5fa3654620940162ef78c2f3d39b057 4709
+ulimit -v 1048576; python -B out/check_limits.py --write out/LIMITS.json
+rows 1024 edges 2304 source_fail/fuel_fail/value_fail/returned Counter({'tool.source_limit': 512, 'fuel.insufficient': 256, 'tool.value_limit': 128, 'value.returned': 128})
+maxima {'events': 8, 'nodes': 4, 'graph_bytes': 205} edge detail {'source_limit': {'edges': 768, 'same': 256, 'changed': 512, 'equal_numeric': 0, 'fields': Counter({'facts': 512, 'code': 256, 'selected_index': 256, 'source_bytes': 256, 'source_sha256': 256, 'stage': 256, 'started': 256, 'exit': 192, 'status': 192, 'remaining': 192, 'used': 192, 'at': 128, 'invoice': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 256, 'source_read -> entry_payment': 64, 'source_read -> body_payment': 64, 'source_read -> value_graph': 64, 'source_read -> returned': 64, 'entry_payment -> entry_payment': 64, 'body_payment -> body_payment': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 192, 'remaining_up': 0}, 'budget': {'edges': 768, 'same': 0, 'changed': 768, 'equal_numeric': 0, 'fields': Counter({'remaining': 640, 'at': 256, 'facts': 256, 'stage': 256, 'used': 256, 'invoice': 224, 'code': 128, 'exit': 128, 'status': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> body_payment': 128, 'body_payment -> value_graph': 64, 'body_payment -> returned': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 64, 'remaining_up': 576}, 'value_limit': {'edges': 768, 'same': 704, 'changed': 64, 'equal_numeric': 0, 'fields': Counter({'code': 64, 'exit': 64, 'facts': 64, 'stage': 64, 'status': 64, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> entry_payment': 96, 'body_payment -> body_payment': 96, 'value_graph -> value_graph': 64, 'value_graph -> returned': 64, 'returned -> returned': 64}), 'remaining_down': 0, 'remaining_up': 0}}
+mutation graph_before_evaluation 512 first 0 (0, 0, 0)
+mutation fuel_before_source 128 first 0 (0, 0, 0)
+mutation source_ceiling_strict 256 first 0 (2, 0, 0)
+mutation fuel_ceiling_strict 192 first 0 (2, 1, 0)
+mutation value_ceiling_strict 64 first 0 (2, 2, 2)
+mutation debit_failed_event 256 first 0 (2, 0, 0)
+mutation erase_completed_accounting 128 first 0 (2, 2, 0)
+mutation publish_partial_value 128 first 0 (2, 2, 0)
+PASS: zero natural cell or edge discrepancies.
+2026-12-21T22:47:27.725904616Z
+2026-12-21T22:47:42.588842641Z
+Preliminary run included redundant inferred stage in the displayed projection.
+Tightened displayed projection to public fields only (terminal stage remains in stage summary);
+continued to ignore the one varied input allowance. Counts and model comparison unchanged.
+ulimit -v 1048576; python -B out/check_limits.py --write out/LIMITS.json
+rows 1024 edges 2304 source_fail/fuel_fail/value_fail/returned Counter({'tool.source_limit': 512, 'fuel.insufficient': 256, 'tool.value_limit': 128, 'value.returned': 128})
+maxima {'events': 8, 'nodes': 4, 'graph_bytes': 205} edge detail {'source_limit': {'edges': 768, 'same': 256, 'changed': 512, 'equal_numeric': 0, 'fields': Counter({'facts': 512, 'code': 256, 'selected_index': 256, 'source_bytes': 256, 'source_sha256': 256, 'started': 256, 'exit': 192, 'status': 192, 'remaining': 192, 'used': 192, 'at': 128, 'invoice': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 256, 'source_read -> entry_payment': 64, 'source_read -> body_payment': 64, 'source_read -> value_graph': 64, 'source_read -> returned': 64, 'entry_payment -> entry_payment': 64, 'body_payment -> body_payment': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 192, 'remaining_up': 0}, 'budget': {'edges': 768, 'same': 0, 'changed': 768, 'equal_numeric': 0, 'fields': Counter({'remaining': 640, 'at': 256, 'facts': 256, 'used': 256, 'invoice': 224, 'code': 128, 'exit': 128, 'status': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> body_payment': 128, 'body_payment -> value_graph': 64, 'body_payment -> returned': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 64, 'remaining_up': 576}, 'value_limit': {'edges': 768, 'same': 704, 'changed': 64, 'equal_numeric': 0, 'fields': Counter({'code': 64, 'exit': 64, 'facts': 64, 'status': 64, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> entry_payment': 96, 'body_payment -> body_payment': 96, 'value_graph -> value_graph': 64, 'value_graph -> returned': 64, 'returned -> returned': 64}), 'remaining_down': 0, 'remaining_up': 0}}
+mutation graph_before_evaluation 512 first 0 (0, 0, 0)
+mutation fuel_before_source 128 first 0 (0, 0, 0)
+mutation source_ceiling_strict 256 first 0 (2, 0, 0)
+mutation fuel_ceiling_strict 192 first 0 (2, 1, 0)
+mutation value_ceiling_strict 64 first 0 (2, 2, 2)
+mutation debit_failed_event 256 first 0 (2, 0, 0)
+mutation erase_completed_accounting 128 first 0 (2, 2, 0)
+mutation publish_partial_value 128 first 0 (2, 2, 0)
+PASS: zero natural cell or edge discrepancies.
+python -B out/check_limits.py --check out/LIMITS.json
+rows 1024 edges 2304 source_fail/fuel_fail/value_fail/returned Counter({'tool.source_limit': 512, 'fuel.insufficient': 256, 'tool.value_limit': 128, 'value.returned': 128})
+maxima {'events': 8, 'nodes': 4, 'graph_bytes': 205} edge detail {'source_limit': {'edges': 768, 'same': 256, 'changed': 512, 'equal_numeric': 0, 'fields': Counter({'facts': 512, 'code': 256, 'selected_index': 256, 'source_bytes': 256, 'source_sha256': 256, 'started': 256, 'exit': 192, 'status': 192, 'remaining': 192, 'used': 192, 'at': 128, 'invoice': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 256, 'source_read -> entry_payment': 64, 'source_read -> body_payment': 64, 'source_read -> value_graph': 64, 'source_read -> returned': 64, 'entry_payment -> entry_payment': 64, 'body_payment -> body_payment': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 192, 'remaining_up': 0}, 'budget': {'edges': 768, 'same': 0, 'changed': 768, 'equal_numeric': 0, 'fields': Counter({'remaining': 640, 'at': 256, 'facts': 256, 'used': 256, 'invoice': 224, 'code': 128, 'exit': 128, 'status': 128, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> body_payment': 128, 'body_payment -> value_graph': 64, 'body_payment -> returned': 64, 'value_graph -> value_graph': 64, 'returned -> returned': 64}), 'remaining_down': 64, 'remaining_up': 576}, 'value_limit': {'edges': 768, 'same': 704, 'changed': 64, 'equal_numeric': 0, 'fields': Counter({'code': 64, 'exit': 64, 'facts': 64, 'status': 64, 'value_json': 64}), 'stages': Counter({'source_read -> source_read': 384, 'entry_payment -> entry_payment': 96, 'body_payment -> body_payment': 96, 'value_graph -> value_graph': 64, 'value_graph -> returned': 64, 'returned -> returned': 64}), 'remaining_down': 0, 'remaining_up': 0}}
+mutation graph_before_evaluation 512 first 0 (0, 0, 0)
+mutation fuel_before_source 128 first 0 (0, 0, 0)
+mutation source_ceiling_strict 256 first 0 (2, 0, 0)
+mutation fuel_ceiling_strict 192 first 0 (2, 1, 0)
+mutation value_ceiling_strict 64 first 0 (2, 2, 2)
+mutation debit_failed_event 256 first 0 (2, 0, 0)
+mutation erase_completed_accounting 128 first 0 (2, 2, 0)
+mutation publish_partial_value 128 first 0 (2, 2, 0)
+PASS: zero natural cell or edge discrepancies.
+python -B out/audit_limits.py out/LIMITS.json
+Independent exported-packet audit: 16 graphs, 1,024 cells, 2,304 edges, 8 controls; PASS
+2026-12-21T22:47:43.118550454Z
+Coverage: 1,024 labelled cells, 574 numerical triples across subjects; 2,304 directed edges. All eight altered rules detected.
