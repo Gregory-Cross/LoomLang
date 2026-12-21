@@ -1,0 +1,132 @@
+{
+  "schema": "dot-flag-parser-fixtures/1",
+  "index_origin": "first token after loom-b is 0",
+  "vectors": [
+    {
+      "id": "A0-unknown-stops",
+      "argv": ["loom-b", "--entry", "_x", "--input", "-1", "--fuel", "0", "--max-source-bytes", "0", "--bogus", "--max-value-bytes", "0"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.unknown_flag", "facts": [["token", "--bogus"], ["argv_index", "8"]],
+        "entry": "_x", "input": null, "budget": "0", "source_limit": "0", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--entry", "_x"], [2, "--input", "-1"], [4, "--fuel", "0"], [6, "--max-source-bytes", "0"]]
+      }
+    },
+    {
+      "id": "A1-duplicate-before-lookahead",
+      "argv": ["loom-b", "--entry", "_x", "--input", "-1", "--fuel", "0", "--max-source-bytes", "0", "--entry", "--bogus"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.duplicate_flag", "facts": [["flag", "--entry"], ["argv_index", "8"]],
+        "entry": "_x", "input": null, "budget": "0", "source_limit": "0", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--entry", "_x"], [2, "--input", "-1"], [4, "--fuel", "0"], [6, "--max-source-bytes", "0"]]
+      }
+    },
+    {
+      "id": "A2-flag-not-value",
+      "argv": ["loom-b", "--entry", "_x", "--input", "-1", "--fuel", "0", "--max-source-bytes", "0", "--program", "--bogus"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.missing_value", "facts": [["flag", "--program"], ["argv_index", "8"]],
+        "entry": "_x", "input": null, "budget": "0", "source_limit": "0", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--entry", "_x"], [2, "--input", "-1"], [4, "--fuel", "0"], [6, "--max-source-bytes", "0"]]
+      }
+    },
+    {
+      "id": "A3-first-entry-retained",
+      "argv": ["loom-b", "--entry", "_x", "--input", "-1", "--fuel", "0", "--max-source-bytes", "0", "--entry", "z"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.duplicate_flag", "facts": [["flag", "--entry"], ["argv_index", "8"]],
+        "entry": "_x", "input": null, "budget": "0", "source_limit": "0", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--entry", "_x"], [2, "--input", "-1"], [4, "--fuel", "0"], [6, "--max-source-bytes", "0"]]
+      }
+    },
+    {
+      "id": "P0-missing-program",
+      "argv": ["loom-b"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.missing_flag", "facts": [["flag", "--program"]],
+        "entry": null, "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": []
+      }
+    },
+    {
+      "id": "P1-missing-entry",
+      "argv": ["loom-b", "--program", "-"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.missing_flag", "facts": [["flag", "--entry"]],
+        "entry": null, "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"]]
+      }
+    },
+    {
+      "id": "P2-missing-input",
+      "argv": ["loom-b", "--program", "-", "--entry", "9x"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.missing_flag", "facts": [["flag", "--input"]],
+        "entry": null, "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "9x"]]
+      }
+    },
+    {
+      "id": "P3-missing-fuel",
+      "argv": ["loom-b", "--program", "-", "--entry", "9x", "--input", "01"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.missing_flag", "facts": [["flag", "--fuel"]],
+        "entry": null, "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "9x"], [4, "--input", "01"]]
+      }
+    },
+    {
+      "id": "R0-malformed-entry",
+      "argv": ["loom-b", "--program", "-", "--entry", "9x", "--input", "01", "--fuel", "-1", "--max-value-bytes", "01", "--max-source-bytes", "-1"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.malformed_entry", "facts": [["token", "9x"]],
+        "entry": null, "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "9x"], [4, "--input", "01"], [6, "--fuel", "-1"], [8, "--max-value-bytes", "01"], [10, "--max-source-bytes", "-1"]]
+      }
+    },
+    {
+      "id": "R1-bad-input",
+      "argv": ["loom-b", "--program", "-", "--entry", "f", "--input", "01", "--fuel", "-1", "--max-value-bytes", "01", "--max-source-bytes", "-1"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.bad_input", "facts": [["token", "01"]],
+        "entry": "f", "input": null, "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "f"], [4, "--input", "01"], [6, "--fuel", "-1"], [8, "--max-value-bytes", "01"], [10, "--max-source-bytes", "-1"]]
+      }
+    },
+    {
+      "id": "R2-bad-fuel",
+      "argv": ["loom-b", "--program", "-", "--entry", "f", "--input", "0", "--fuel", "-1", "--max-value-bytes", "01", "--max-source-bytes", "-1"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.bad_fuel", "facts": [["token", "-1"]],
+        "entry": "f", "input": "0", "budget": null, "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "f"], [4, "--input", "0"], [6, "--fuel", "-1"], [8, "--max-value-bytes", "01"], [10, "--max-source-bytes", "-1"]]
+      }
+    },
+    {
+      "id": "R3-bad-source-before-value",
+      "argv": ["loom-b", "--program", "-", "--entry", "f", "--input", "0", "--fuel", "2", "--max-value-bytes", "01", "--max-source-bytes", "-1"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.bad_tool_limit", "facts": [["flag", "--max-source-bytes"], ["token", "-1"]],
+        "entry": "f", "input": "0", "budget": "2", "source_limit": "1048576", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "f"], [4, "--input", "0"], [6, "--fuel", "2"], [8, "--max-value-bytes", "01"], [10, "--max-source-bytes", "-1"]]
+      }
+    },
+    {
+      "id": "R4-bad-value-after-source-repair",
+      "argv": ["loom-b", "--program", "-", "--entry", "f", "--input", "0", "--fuel", "2", "--max-value-bytes", "01", "--max-source-bytes", "0"],
+      "prediction": {
+        "kind": "Error", "code": "invoke.arguments.bad_tool_limit", "facts": [["flag", "--max-value-bytes"], ["token", "01"]],
+        "entry": "f", "input": "0", "budget": "2", "source_limit": "0", "value_limit": "1048576", "return_tuple": null,
+        "collected": [[0, "--program", "-"], [2, "--entry", "f"], [4, "--input", "0"], [6, "--fuel", "2"], [8, "--max-value-bytes", "01"], [10, "--max-source-bytes", "0"]]
+      }
+    },
+    {
+      "id": "R5-parser-ok",
+      "argv": ["loom-b", "--program", "-", "--entry", "f", "--input", "0", "--fuel", "2", "--max-value-bytes", "0", "--max-source-bytes", "0"],
+      "prediction": {
+        "kind": "Ok", "code": null, "facts": [],
+        "entry": "f", "input": "0", "budget": "2", "source_limit": "0", "value_limit": "0", "return_tuple": ["-", "f", "0", "2"],
+        "collected": [[0, "--program", "-"], [2, "--entry", "f"], [4, "--input", "0"], [6, "--fuel", "2"], [8, "--max-value-bytes", "0"], [10, "--max-source-bytes", "0"]]
+      }
+    }
+  ]
+}

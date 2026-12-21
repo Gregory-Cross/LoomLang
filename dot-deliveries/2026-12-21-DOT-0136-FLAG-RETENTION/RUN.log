@@ -1,0 +1,44 @@
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:18:30Z
++ ulimit -v 1048576
++ ulimit -v
+1048576
++ python3 --version
+Python 3.12.16
++ awk '/  FLAGS.json$/ {print}' PREDICTIONS.log
++ sha256sum -c -
+FLAGS.json: OK
++ python3 -I -B check_flags.py
+Address-space cap: 1073741824 bytes. Serial checks only.
+Baseline 14/14 exact matches; 10/10 controls caught in 154 model scans.
++ sha256sum FLAGS.json check_flags.py ACTUAL.json
+090af3109cf3a2f0613db7e9333cc8e649c5a73a63ce38c8f272e3479945b245  FLAGS.json
+e7bc8ee73a7e25a0d1f75479c0e12197dc4e3a4623f7fb6207ac3ea17676bd4c  check_flags.py
+ddf825d572cf6b4f143ba7cbffb778c44935ea2e67b2a3936aa12f7c72e1a76e  ACTUAL.json
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:18:30Z
+Final rerun after making the scanner lookahead lazy (only an unrecognized value boundary can consult the suffix).
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:18:55Z
++ ulimit -v 1048576
++ ulimit -v
+1048576
++ python3 --version
+Python 3.12.16
++ awk '/  FLAGS.json$/ {print}' PREDICTIONS.log
++ sha256sum -c -
+FLAGS.json: OK
+++ sha256sum ACTUAL.json
++ before='ddf825d572cf6b4f143ba7cbffb778c44935ea2e67b2a3936aa12f7c72e1a76e  ACTUAL.json'
++ python3 -I -B check_flags.py
+Address-space cap: 1073741824 bytes. Serial checks only.
+Baseline 14/14 exact matches; 10/10 controls caught in 154 model scans.
+++ sha256sum ACTUAL.json
++ test 'ddf825d572cf6b4f143ba7cbffb778c44935ea2e67b2a3936aa12f7c72e1a76e  ACTUAL.json' = 'ddf825d572cf6b4f143ba7cbffb778c44935ea2e67b2a3936aa12f7c72e1a76e  ACTUAL.json'
++ sha256sum FLAGS.json check_flags.py ACTUAL.json
+090af3109cf3a2f0613db7e9333cc8e649c5a73a63ce38c8f272e3479945b245  FLAGS.json
+e15f1e1294fb8118c662ec0852be7ba0ffc1358480724f67c48c8d40533b358a  check_flags.py
+ddf825d572cf6b4f143ba7cbffb778c44935ea2e67b2a3936aa12f7c72e1a76e  ACTUAL.json
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:18:55Z
+Lookahead clarification: the final baseline scanner checks for a following value only after recognizing a nonduplicate flag.
