@@ -1,0 +1,102 @@
+begin 2026-12-21T22:10:20Z
+git version 2.56.1
+GIT_TERMINAL_PROMPT=0 git -c credential.helper= -c core.hooksPath=/dev/null clone --no-checkout --no-tags --depth=1 --revision=928720a550f0a51cc93b88a417163b16562f5a94 https://github.com/Gregory-Cross/LoomLang.git public
+Cloning into 'public'...
+end 2026-12-21T22:10:24Z
+
+$ source verification at exact public commit, shell xtrace follows:
+verify start 2026-12-21T22:10:32Z
++ pin=928720a550f0a51cc93b88a417163b16562f5a94
+++ git -C public rev-parse HEAD
++ test 928720a550f0a51cc93b88a417163b16562f5a94 = 928720a550f0a51cc93b88a417163b16562f5a94
++ read -r sha path
+++ dirname compiler/fixtures/primitives/cases.jsonl
++ mkdir -p pinned/compiler/fixtures/primitives
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/fixtures/primitives/cases.jsonl
++ read -r sha path
+++ dirname compiler/PRIMITIVES.md
++ mkdir -p pinned/compiler
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/PRIMITIVES.md
++ read -r sha path
+++ dirname compiler/EVALUATOR.md
++ mkdir -p pinned/compiler
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/EVALUATOR.md
++ read -r sha path
+++ dirname compiler/METER.md
++ mkdir -p pinned/compiler
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/METER.md
++ read -r sha path
+++ dirname compiler/src/eval.ml
++ mkdir -p pinned/compiler/src
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/eval.ml
++ read -r sha path
+++ dirname compiler/src/primitives.ml
++ mkdir -p pinned/compiler/src
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/primitives.ml
++ read -r sha path
+++ dirname compiler/src/meter.ml
++ mkdir -p pinned/compiler/src
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/meter.ml
++ read -r sha path
+++ dirname compiler/src/natural.ml
++ mkdir -p pinned/compiler/src
++ git -C public cat-file blob 928720a550f0a51cc93b88a417163b16562f5a94:compiler/src/natural.ml
++ read -r sha path
++ cd pinned
++ sha256sum -c ../public.sha256
+compiler/fixtures/primitives/cases.jsonl: OK
+compiler/PRIMITIVES.md: OK
+compiler/EVALUATOR.md: OK
+compiler/METER.md: OK
+compiler/src/eval.ml: OK
+compiler/src/primitives.ml: OK
+compiler/src/meter.ml: OK
+compiler/src/natural.ml: OK
++ date -u '+verify finish %Y-%m-%dT%H:%M:%SZ'
+verify finish 2026-12-21T22:10:32Z
+predictions begin 2026-12-21T22:12:58Z
+$ ulimit -Sv 1048576; ulimit -Hv 1048576
+$ python3 --version
+$ sha256sum --version | head -n 1
+$ bash --version | head -n 1
+$ python3 -B -I CHECK.py predict ../pinned/compiler/fixtures/primitives/cases.jsonl --out .
+Python 3.12.16
+sha256sum (GNU coreutils) 9.7
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+PREDICTED 158 records / 79 pairs; 79 independent decimal columns; 0 duplicate ordered keys
+$ sha256sum CHECK.py PREDICTIONS.md PREDICTED.jsonl PAIRS.json
+968ccd67fbee4d3808f423893d1f11d7cd2065da5acb4bf8db9dc192dbe8a235  CHECK.py
+93125c68b5e7c370d1866b738621016c6d81983d691d2d1e54a563e621df9452  PREDICTIONS.md
+7acd380d63ff32c0ab64c87d7eab4766d20b0cfc1ef2c861d7ca7115003c04d6  PREDICTED.jsonl
+07528c2d39d26519bb72b691233980a31145ea71e3a53a2782aae5091c68faf0  PAIRS.json
+predictions fixed 2026-12-21T22:12:58Z
+event interpreter begin 2026-12-21T22:13:00Z
+$ ulimit -Sv 1048576; ulimit -Hv 1048576
+$ python3 -B -I CHECK.py check ../pinned/compiler/fixtures/primitives/cases.jsonl --out .
+DESK controls cross-checked: 2 pairs
+MATCH 158 predicted records; 79 independent exact decimal checks; 1896 model comparisons / 492 full detections
+SUBSETS 8 direct recomputations, 632 baseline runs, 7584 mutant runs
+GRID 384 baseline runs, 4608 mutant runs
+LIMITS (1073741824, 1073741824) 16384 5000 8
+event interpreter finish 2026-12-21T22:13:01Z
+packet check begin 2026-12-21T22:14:59Z
+$ ulimit -Sv 1048576; ulimit -Hv 1048576
+$ python3 -B -I VERIFY_PACKET.py
+Traceback (most recent call last):
+  File "./VERIFY_PACKET.py"", line 126, in <module>
+    main()
+  File "./VERIFY_PACKET.py"", line 89, in main
+    assert singleton == expected_singletons[projection]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+packet check finish 2026-12-21T22:14:59Z
+
+QA correction: first packet-check assertion exposed a report transcription (M11 status singleton was 62, not 54); the event interpreter, prediction files, matrix, and detail data were unchanged.
+packet check retry begin 2026-12-21T22:15:24Z
+$ python3 -B -I VERIFY_PACKET.py
+PACKET PASS: dimensions, cell/sidecar join, desk counts, singletons, subset unions, complete grid, same-total control, UTF-8/LF.
+packet check retry PASS 2026-12-21T22:15:24Z
+seal started 2026-12-21T22:15:24Z
+$ python3 -B -I SEAL.py ../pinned
+$ python3 -B -I VERIFY_PACKET.py --sealed
+Traceback paths made relative for delivery 2026-12-21T22:15:46Z; original errors, source line numbers and run times retained.
