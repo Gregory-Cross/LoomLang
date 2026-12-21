@@ -1,0 +1,51 @@
+{
+  "schema": "loom-0105-desk-predictions-v1",
+  "scope": "Pre-run predictions for the author model, not a compiler run.",
+  "positive": {
+    "P00": {"read": ["n0","n2","n1"], "name_enter": ["n0","n1","n2"], "postorder": ["n1","n2","n0"], "args": [[],[],[1,2]], "count": 4, "natural_model_result": 5},
+    "P01": {"read": ["n0","n2","n1"], "name_enter": ["n0","n1","n2"], "postorder": ["n1","n2","n0"], "args": [[],[],[1,2]], "count": 4, "natural_model_result": 5},
+    "P02": {"read": ["n0","n2","x-left"], "name_enter": ["n0","x-left","n2"], "postorder": ["x-left","n2","n0"], "args": [[],[],[1,2]], "count": 4, "natural_model_result": 5},
+    "P03": {"read": ["S","R","I","M","L"], "name_enter": ["S","I","L","M","R"], "postorder": ["L","M","I","R","S"], "args": [[],[],[1,2],[],[3,4]], "count": 6, "natural_model_result": 2},
+    "P04": {"read": ["S","R","I","L","M"], "name_enter": ["S","I","M","L","R"], "postorder": ["M","L","I","R","S"], "args": [[],[],[1,2],[],[3,4]], "count": 6, "natural_model_result": 0},
+    "P05": {"read": ["n0","n2","n1"], "name_enter": ["n0","n1","n2"], "postorder": ["n1","n2","n0"], "args": [[],[],[1,2]], "count": 4, "natural_model_result": 5}
+  },
+  "isolated_source_paths": {
+    "R01": ["Read","Read reserved site","entry",104],
+    "R02": ["Read","Read reserved formal","entry",106],
+    "R03": ["Read","Read formal equals site","n1",107],
+    "R04": ["Read","Read child","absent",126],
+    "R05": ["Read","Read child","n1",126],
+    "R06": ["Read","Read child","n0",126],
+    "R07": ["Read","Read disconnected","n0",135],
+    "R08": ["Name","Name leaf","n1",154],
+    "R09": ["Read","Read arity","n2",130],
+    "R10": ["Name","Read identifier","n2",100],
+    "R11": ["Read","Read identifier","9bad",100],
+    "R12": ["Read","Read identifier","1bad",100],
+    "R13": ["Read","Read leaf","n1",134],
+    "R14": ["Read","Read form","n2",120],
+    "R15": ["Read","Read parameter","d0",114]
+  },
+  "simultaneous_faults": {
+    "D01": {"actual_direction": ["Read","Read arity","n2",130], "opposite_direction": ["Read","Read leaf","n1",134]},
+    "D02": {"actual_direction": ["Name","Name leaf","n1",154], "opposite_direction": ["Name","Read identifier","n2",100]}
+  },
+  "direct_helpers": {
+    "H01": {"returned_absent_rows": [3]},
+    "H02": ["Name","Name child","absent",144],
+    "H03": ["Name","Name repeated or cyclic occurrence","n1",147],
+    "H04": ["Price","Price child","n0",169],
+    "H05": ["Form","Form operands","n0",203],
+    "H06": ["Form","Form cells",null,198]
+  },
+  "permutation_totals": {"permutations": 120, "operand_only_live": 16, "full_lifetime": 4, "verify_order": 4, "form_instructions": 1, "full_form": 1},
+  "verify_first_outcomes": {"PASS": 4, "Lower last use": 52, "Lower misplaced release": 64},
+  "form_first_outcomes": {"PASS": 1, "Form instructions": 119},
+  "witnesses": {
+    "canonical": {"event_tokens": ["A1","A2","A3","R2","R1"], "verify_first": null, "instruction_first_step": null, "operand_only_live": true},
+    "swapped_releases": {"event_tokens": ["A1","A2","A3","R1","R2"], "verify_first": null, "instruction_first_step": 4, "operand_only_live": true},
+    "swapped_leaf_acquisitions": {"event_tokens": ["A2","A1","A3","R2","R1"], "verify_first": null, "instruction_first_step": 1, "operand_only_live": true},
+    "premature_release_before_last_use": {"event_tokens": ["A1","R1","A2","A3","R2"], "verify_first": [4,"Lower last use"], "instruction_first_step": 2, "operand_only_live": false},
+    "release_before_acquire": {"event_tokens": ["R1","A1","A2","A3","R2"], "verify_first": [1,"Lower misplaced release"], "instruction_first_step": 1, "operand_only_live": true}
+  }
+}

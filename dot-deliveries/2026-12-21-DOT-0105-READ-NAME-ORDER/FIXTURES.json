@@ -1,0 +1,56 @@
+{
+  "schema": "loom-0105-fixtures-v1",
+  "start_premise": "JSON objects of the tested shape, at read on the single-definition tree route after profile admission; no claim about how an altered outer start reaches this boundary",
+  "bounds": {"max_fixtures": 32, "max_sites": 7, "permutation_events": 5, "permutations": 120},
+  "bases": {
+    "anchor": {
+      "profile": "a1-add-pair",
+      "input_natural": 2,
+      "pool": {"v0": 2, "v1": 3},
+      "program": {"definitions": {"d0": {"parameters": ["p0"], "root": "n0", "sites": {"n0": ["prim", "add", ["n1", "n2"]], "n1": ["local", "d0.p0"], "n2": ["literal", "v1"]}}}, "entry": "d0"}
+    },
+    "nested": {
+      "profile": "a1-add-pair",
+      "input_natural": 7,
+      "pool": {"v0": 2, "v1": 3},
+      "program": {"definitions": {"d0": {"parameters": ["p0"], "root": "S", "sites": {"R": ["literal", "v1"], "S": ["prim", "sub", ["I", "R"]], "M": ["literal", "v0"], "I": ["prim", "sub", ["L", "M"]], "L": ["local", "d0.p0"]}}}, "entry": "d0"}
+    }
+  },
+  "positive": [
+    {"id": "P00", "base": "anchor", "label": "bound AG01 graph", "edit": []},
+    {"id": "P01", "base": "anchor", "label": "reverse declaration order only", "edit": [{"action": "reorder-sites", "names": ["n2", "n1", "n0"]}]},
+    {"id": "P02", "base": "anchor", "label": "consistent site renaming", "edit": [{"action": "rename-site", "old": "n1", "new": "x-left"}]},
+    {"id": "P03", "base": "nested", "label": "Sub(Sub(7,2),3)", "edit": []},
+    {"id": "P04", "base": "nested", "label": "inner operand swap; same live-count trace", "edit": [{"action": "edge-vector", "site": "I", "value": ["M", "L"]}]},
+    {"id": "P05", "base": "anchor", "label": "entry is allowed as the definition name", "edit": [{"action": "rename-definition", "new": "entry"}]}
+  ],
+  "isolated_source_paths": [
+    {"id": "R01", "base": "anchor", "label": "rename child to reserved site entry", "edit": [{"action": "rename-site", "old": "n1", "new": "entry"}]},
+    {"id": "R02", "base": "anchor", "label": "rename formal to reserved entry", "edit": [{"action": "rename-formal", "new": "entry"}]},
+    {"id": "R03", "base": "anchor", "label": "formal/site collision", "edit": [{"action": "rename-formal", "new": "n1"}]},
+    {"id": "R04", "base": "anchor", "label": "dangling right edge", "edit": [{"action": "edge-vector", "site": "n0", "value": ["n1", "absent"]}]},
+    {"id": "R05", "base": "anchor", "label": "shared child", "edit": [{"action": "edge-vector", "site": "n0", "value": ["n1", "n1"]}]},
+    {"id": "R06", "base": "anchor", "label": "right back edge to root", "edit": [{"action": "edge-vector", "site": "n0", "value": ["n1", "n0"]}]},
+    {"id": "R07", "base": "anchor", "label": "disconnected spare leaf", "edit": [{"action": "site-item", "site": "n3", "value": ["literal", "v1"]}]},
+    {"id": "R08", "base": "anchor", "label": "wrong qualified local binder", "edit": [{"action": "site-item", "site": "n1", "value": ["local", "d0.zz"]}]},
+    {"id": "R09", "base": "anchor", "label": "malformed right primitive arity", "edit": [{"action": "site-item", "site": "n2", "value": ["prim", "add", []]}]},
+    {"id": "R10", "base": "anchor", "label": "malformed literal identifier string", "edit": [{"action": "site-item", "site": "n2", "value": ["literal", "1bad"]}]},
+    {"id": "R11", "base": "anchor", "label": "malformed written site identifier", "edit": [{"action": "rename-site", "old": "n2", "new": "9bad"}]},
+    {"id": "R12", "base": "anchor", "label": "invalid formal identifier spelling", "edit": [{"action": "rename-formal", "new": "1bad"}]},
+    {"id": "R13", "base": "anchor", "label": "non-string left leaf payload", "edit": [{"action": "site-item", "site": "n1", "value": ["local", 1]}]},
+    {"id": "R14", "base": "anchor", "label": "unknown shallow form tag", "edit": [{"action": "site-item", "site": "n2", "value": ["other", "v1"]}]},
+    {"id": "R15", "base": "anchor", "label": "no formal parameters", "edit": [{"action": "parameters", "value": []}]}
+  ],
+  "simultaneous_faults": [
+    {"id": "D01", "base": "anchor", "label": "Read: non-string left leaf; wrong right primitive arity", "flip": "Read", "edit": [{"action": "site-item", "site": "n1", "value": ["local", 1]}, {"action": "site-item", "site": "n2", "value": ["prim", "add", []]}]},
+    {"id": "D02", "base": "anchor", "label": "Name: wrong left binder; malformed right literal identifier", "flip": "Name", "edit": [{"action": "site-item", "site": "n1", "value": ["local", "d0.zz"]}, {"action": "site-item", "site": "n2", "value": ["literal", "1bad"]}]}
+  ],
+  "direct_helpers": [
+    {"id": "H01", "helper": "price", "variant": "absent-row", "label": "well-formed numbered tree, only local/literal rows supplied"},
+    {"id": "H02", "helper": "resolve", "variant": "bypass-R04", "label": "bypass Read with dangling edge"},
+    {"id": "H03", "helper": "resolve", "variant": "bypass-R05", "label": "bypass Read with shared edge"},
+    {"id": "H04", "helper": "price", "variant": "repeated-number", "label": "numbered root args (1,1) violate unique consumption"},
+    {"id": "H05", "helper": "form", "variant": "swapped-numbered-operands", "label": "numbered root args (2,1) with rows left as (1,2,3)"},
+    {"id": "H06", "helper": "form", "variant": "wrong-count", "label": "canonical operands and code, wrong count 3"}
+  ]
+}
