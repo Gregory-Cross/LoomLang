@@ -1,0 +1,23 @@
+SOURCE: checked raw pinned blobs; local-direction verification retained privately.
+2026-12-21T15:44:31Z
+compiler/m2/OPEN-ITEM.md: OK
+compiler/m2/runtime/a1_runtime.c: OK
+compiler/m2/runtime/a1.h: OK
+compiler/m2/runtime/a1_records.c: OK
+compiler/m2/development/a1_recording.py: OK
+compiler/m2/machine/a1_emit.py: OK
+compiler/m2/frozen/A1/batch-A/starts/AG01.json: OK
+SOURCE: independently read each public source edge targeted below; no imports, compiler generation or runtime.
+| **The name in E3** | No line shows that a discarded name is freed. | `forget(k)` in a1_runtime.c, line 591, by reading (ACCB). | a line after it, at the recorder's next change |
+14:GROWTH={f"GROW_{name}_{attempt}":(kind,attempt,name)
+348:        flags.extend(["-DA1_FAIL_KIND="+str(kind),"-DA1_FAIL_AT="+str(attempt)])
+28:typedef struct key {
+63:#define A1_WATCH(l,r,k) do { if ((k)==A1_FAIL_KIND) (l)->witness=&(r)->observation; } while (0)
+65:#define A1_WATCH(l,r,k) ((void)0)
+16:        if (l->witness && ++l->growth==A1_FAIL_AT && !*l->witness) {
+43:    if (k) { m1_nat_clear(&k->digits); free(k); }
+362:    if (k) { k->next=r->names; r->names=k; r->formed=k->id.formed;
+473:        *reservation=make_key(&b->n,(name){0});
+593:        e.box=NULL; forget(k); k=NULL;
+612:    forget(k);
+82:    # Sample private objects before their discard or forget.

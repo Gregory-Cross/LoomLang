@@ -1,0 +1,1952 @@
+{
+  "format": "E3-ownership-model-1",
+  "source_edges": [
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/frozen/A1/batch-A/starts/AG01.json:1",
+      "edge": "AG01 selects d0.n0 visit 1, p0 from v0=2, v1=3, W=32 C=3."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/machine/a1_emit.py:14-17,138-160,176-181,299-306,343-358",
+      "edge": "Postorder local, literal, add following entry; PAID kind 2 attempt 1, development observer."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1.h:55-65 and compiler/m2/runtime/a1_records.c:7-26",
+      "edge": "A1_WATCH attaches observation to matching line. append may fail at watched growth prior to realloc."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1_runtime.c:35-48,458-480",
+      "edge": "Look up finished result; hit means no fresh key. make_key returns an independent key object with copied digits or NULL; assign only a tentative id."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1_runtime.c:317-339,362-376,561-594",
+      "edge": "Paid publication transfers k into names and assigns formed; caller clears k. HOST does not make that transfer."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1_runtime.c:542-560",
+      "edge": "After recording fails, if no earlier decision diverted it, primitive PAID failure goes HOST; U7 at observation 1 witnesses failure, not disposal."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1_runtime.c:25-43,591-614 and compiler/m2/runtime/a1_records.c:408-430",
+      "edge": "HOST discards the unreferenced result, forgets and clears k, then tries fallback transport; tail cancel reaches forget with null. Direct cancel instead performs its own conditional block discard and calls forget(k)."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/development/a1_recording.py:22-36,39-42,56-59,77-95",
+      "edge": "Anchored diagnostics inserted before their source statements: result block discard marker is not a key release; no forget return marker."
+    },
+    {
+      "label": "SOURCE",
+      "where": "compiler/m2/runtime/a1_runtime.c:83-97,719-734",
+      "edge": "Run teardown frees separately owned published keys and remaining blocks; terminal classification and trace transport are not attestations of per-reservation cleanup."
+    },
+    {
+      "label": "PROPOSED",
+      "where": "check_ownership.py",
+      "edge": "A bounded per-step ownership model joins a trace-local token to a reserve, either actual publication transfer or non-null cleanup, post-call return, local null and no selected-key publication. Scoped control-flow observations, not allocator proof."
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "P01-host-live",
+      "label": "SYNTHETIC",
+      "prediction": "return-observed",
+      "legacy": "K1 reserve/stage and cancel key=1; result discard/free is pre-action; U7 is failed PAID growth, not return.",
+      "source_review": "Only under source/audited-marker binding does a non-null normal forget return stand for digit clear and free; actual E3 capture NOT RUN.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "P02-direct-cancel-live",
+      "label": "SYNTHETIC",
+      "prediction": "return-observed",
+      "legacy": "K1 abandon if fault/resource active; no post marker.",
+      "source_review": "At pin direct cancel has no explicit slot clear; this positive uses the proposed uniform retirement, not an existing trace.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "cancel"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "cancel612",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "cancel612",
+            31,
+            true
+          ],
+          [
+            9,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "cancel612",
+          31
+        ]
+      }
+    },
+    {
+      "id": "P03-key-allocation-failed",
+      "label": "SYNTHETIC",
+      "prediction": "no-local-disposal",
+      "legacy": "HOST pre marker can see key=0 and result block ready to discard; allocation-fail cause not separately identified there.",
+      "source_review": "Supply source-faithful result of make_key and distinguish null call from non-null release.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "alloc-failed",
+            null
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "host593",
+            null,
+            true
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "P04-key-copy-failed",
+      "label": "SYNTHETIC",
+      "prediction": "no-local-disposal",
+      "legacy": "Same null-reservation observation as P03 on this projection.",
+      "source_review": "make_key's internal free(k) differs from a returned reservation; copy-failure inner cleanup not checked here.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "copy-failed",
+            null
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "host593",
+            null,
+            true
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "P05-lookup-hit",
+      "label": "SYNTHETIC",
+      "prediction": "no-local-disposal",
+      "legacy": "K1 stage hit=1 and commit may show result block; no new reservation.",
+      "source_review": "Lookup does not transfer or free the old published key.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "hit",
+            null
+          ],
+          [
+            3,
+            "route",
+            "commit"
+          ],
+          [
+            4,
+            "publish",
+            10,
+            null
+          ],
+          [
+            5,
+            "program_transport",
+            "sent"
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            8,
+            "end",
+            4,
+            null
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "P06-successful-transfer",
+      "label": "SYNTHETIC",
+      "prediction": "no-local-disposal",
+      "legacy": "K1 reserve then commit record (commit marker after publication); no key disposition event.",
+      "source_review": "Publication must actually attach this fresh key to run names, not merely increment a record counter.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "commit"
+          ],
+          [
+            4,
+            "publish",
+            10,
+            31
+          ],
+          [
+            5,
+            "program_transport",
+            "sent"
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            8,
+            "end",
+            4,
+            31
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "P07-early-work-stop",
+      "label": "SYNTHETIC",
+      "prediction": "no-local-disposal",
+      "legacy": "Can show WORK stage/record, no reserve expected; absent diagnostics alone are not negative evidence.",
+      "source_review": "Early path must actually bypass key creation; this is synthetic, not AG01 with changed real grant.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "route",
+            "work"
+          ],
+          [
+            2,
+            "program_transport",
+            "sent"
+          ],
+          [
+            3,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            4,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            5,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "P08-host-program-transport-lost",
+      "label": "SYNTHETIC",
+      "prediction": "return-observed",
+      "legacy": "Can retain pre markers even when program record send fails; they do not establish a release.",
+      "source_review": "Proposed separate diagnostic collector is complete by synthetic premise; program transport loss is not an ownership rollback.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "lost"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N01-omitted-forget",
+      "label": "SYNTHETIC",
+      "prediction": "key-digit-clear",
+      "legacy": "Before marker remains identical, and there is no original post marker to test.",
+      "source_review": "Site must actually call non-null forget; a fabricated marker sequence would require source review.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "program_transport",
+            "sent"
+          ],
+          [
+            8,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            9,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            10,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N02-second-non-null-forget",
+      "label": "SYNTHETIC",
+      "prediction": "end-or-unexpected-event",
+      "legacy": "No key-side instrumentation detects the repeated call; the tail of a successful HOST branch may have no K1 abandon line.",
+      "source_review": "Reject an extra captured call. Cannot rule out an extra unrecorded call without constraining instrumentation.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "forget_before",
+            "cancel612",
+            31
+          ],
+          [
+            13,
+            "key_digits_clear_return",
+            "cancel612",
+            31
+          ],
+          [
+            14,
+            "forget_return",
+            "cancel612",
+            31,
+            true
+          ],
+          [
+            15,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N03-transfer-then-local-disposal",
+      "label": "SYNTHETIC",
+      "prediction": "forget-before-site-or-owner",
+      "legacy": "Commit may be recorded, but existing forget instrumentation is not an identity-bearing postcheck.",
+      "source_review": "Publication is a one-way owner transfer out of the local reservation; run teardown is a different scope.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "commit"
+          ],
+          [
+            4,
+            "publish",
+            10,
+            31
+          ],
+          [
+            5,
+            "program_transport",
+            "sent"
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            31
+          ],
+          [
+            7,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            8,
+            "end",
+            4,
+            31
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "N04-wrong-key",
+      "label": "SYNTHETIC",
+      "prediction": "forget-before-site-or-owner",
+      "legacy": "The existing before line records just key presence, not which reservation forget receives.",
+      "source_review": "Audit how scope token attaches to the actual argument while its object is valid.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            32
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N05-no-return-marker",
+      "label": "SYNTHETIC",
+      "prediction": "forget-return-or-slot-not-null",
+      "legacy": "Nothing in the old output asserts the return.",
+      "source_review": "Omission neither proves that the call did not return nor supplies positive evidence.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N06-publication-after-discard",
+      "label": "SYNTHETIC",
+      "prediction": "end-or-unexpected-event",
+      "legacy": "Commit and cancel diagnostics could show inconsistent ordering if both caught; no bound per-reservation publication check.",
+      "source_review": "Audit authoritative publication site, and distinguish the HOST diagnostic fallback from an actual name transfer.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "publish",
+            10,
+            31
+          ],
+          [
+            13,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N07-missing-key-digit-clear",
+      "label": "SYNTHETIC",
+      "prediction": "key-digit-clear",
+      "legacy": "Existing K1 discard/free is about the result block, not the separate key digits.",
+      "source_review": "A marker after the clear call cannot prove that a no-op clear really reclaimed its buffer.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N08-null-only-falsely-credited",
+      "label": "SYNTHETIC",
+      "prediction": "claimed-disposal-return",
+      "legacy": "Legacy HOST key=0 is evidence of a null slot if faithfully recorded, not a completed non-null disposal.",
+      "source_review": "A returned forget(NULL) is intentionally a no-op and is never credited.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "alloc-failed",
+            null
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "host593",
+            null,
+            true
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N09-missing-block-digit-clear",
+      "label": "SYNTHETIC",
+      "prediction": "block-digit-clear",
+      "legacy": "K1 discard/free label precedes both clear and release of the result block.",
+      "source_review": "This is a different obligation from clearing the key copy; both source edge premises must hold independently.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_discard_return",
+            10
+          ],
+          [
+            5,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            6,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            8,
+            "program_transport",
+            "sent"
+          ],
+          [
+            9,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            10,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            11,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N10-returned-but-slot-not-null",
+      "label": "SYNTHETIC",
+      "prediction": "forget-return-or-slot-not-null",
+      "legacy": "Legacy does not sample the local slot after the call.",
+      "source_review": "HOST clears at 593; direct path at 612 retires a local without explicit nulling at pin. Uniform explicit retirement would be future code.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            false
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N11-wrong-site",
+      "label": "SYNTHETIC",
+      "prediction": "forget-before-site-or-owner",
+      "legacy": "Old pre-anchor categories distinguish some HOST versus guarded direct-cancel observations, not the exact forget return site.",
+      "source_review": "Ensure pre and post are tagged at the actual call site rather than extrapolated from r->stop.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N12-collector-incomplete",
+      "label": "SYNTHETIC",
+      "prediction": "collector-incomplete",
+      "legacy": "Missing stderr does not imply either absence or release.",
+      "source_review": "An authenticated complete diagnostic envelope is needed independently of ordinary program transport.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "incomplete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    },
+    {
+      "id": "N13-wrong-publication-token",
+      "label": "SYNTHETIC",
+      "prediction": "publication-owner",
+      "legacy": "K1 commit identifies a site/ref count and reserve prints a tentative name, not a publication ownership join.",
+      "source_review": "At commit attach the actual reserved key, not a second handle or a history key.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": 1,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "commit"
+          ],
+          [
+            4,
+            "publish",
+            10,
+            32
+          ],
+          [
+            5,
+            "program_transport",
+            "sent"
+          ],
+          [
+            6,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            7,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            8,
+            "end",
+            4,
+            31
+          ]
+        ],
+        "claimed_disposal_return": null
+      }
+    },
+    {
+      "id": "N14-boolean-visit",
+      "label": "SYNTHETIC",
+      "prediction": "scope-binding",
+      "legacy": "K1 prefixes do not bind this typed occurrence/visit identity.",
+      "source_review": "Verify exact trace metadata against bound image/start, not numeric equality of true and 1.",
+      "trace": {
+        "scope": {
+          "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+          "start_sha256": "8555d1a8b7bf5e742f7666ff33a6eb8c36bbce06b113486d2c067b84c6150393",
+          "fixture": "AG01",
+          "mode": "synthetic-development",
+          "site": "d0.n0",
+          "visit": true,
+          "activation": 1,
+          "prefix_before": 3
+        },
+        "capture": "complete",
+        "events": [
+          [
+            1,
+            "block_alloc",
+            10
+          ],
+          [
+            2,
+            "lookup",
+            "reserved",
+            31
+          ],
+          [
+            3,
+            "route",
+            "host"
+          ],
+          [
+            4,
+            "block_digits_clear_return",
+            10
+          ],
+          [
+            5,
+            "block_discard_return",
+            10
+          ],
+          [
+            6,
+            "forget_before",
+            "host593",
+            31
+          ],
+          [
+            7,
+            "key_digits_clear_return",
+            "host593",
+            31
+          ],
+          [
+            8,
+            "forget_return",
+            "host593",
+            31,
+            true
+          ],
+          [
+            9,
+            "program_transport",
+            "sent"
+          ],
+          [
+            10,
+            "forget_before",
+            "cancel612",
+            null
+          ],
+          [
+            11,
+            "forget_return",
+            "cancel612",
+            null,
+            true
+          ],
+          [
+            12,
+            "end",
+            3,
+            null
+          ]
+        ],
+        "claimed_disposal_return": [
+          "host593",
+          31
+        ]
+      }
+    }
+  ]
+}
