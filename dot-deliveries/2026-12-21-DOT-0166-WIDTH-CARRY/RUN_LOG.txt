@@ -1,0 +1,45 @@
+Verifier start UTC 2026-12-21T23:40:03.715437142Z
+Public snapshot: git -C public.git fetch --no-tags --depth=1 origin 554bea9417426cbcedfb2d0117e2b274058d5a66; git cat-file blob per INPUT_BINDINGS; hashlib.sha256 per raw blob, all seven matched.
+git version 2.56.1
+Python 3.12.16
+Commands use ulimit -v 1048576 (KiB); -B and no repository-module import.
+c43db2ee688494165037b64a8be63d34a0727eee20524a277224503f083b5af4  out/PREDICTIONS.md
++ cd out
++ python3 -B check_width.py --write WIDTH.json
+PASS 1441 concrete labels, 1240 values, 450 symbolic labels, 8655 quote labels, 9 planted differences
+partitions {"j1": {"addition_only": 27, "below": 89, "product_cross": 34}, "j2": {"addition_only": 15, "below": 89, "product_cross": 46}}
+shared {"j1": {"below": 60, "product_cross": 90}, "j2": {"below": 150}}
+digit carry counts {"shared": {"addition_any_digit_carry": 1, "addition_terminal_carry": 0, "multiply_any_digit_carry": 30, "multiply_terminal_carry": 30, "no_terminal_carry": 120}, "threshold": {"addition_any_digit_carry": 42, "addition_terminal_carry": 42, "multiply_any_digit_carry": 184, "multiply_terminal_carry": 80, "no_terminal_carry": 178}}
+max modeled digits 8 output bytes 724981
++ python3 -B check_width.py --check WIDTH.json
+PASS 1441 concrete labels, 1240 values, 450 symbolic labels, 8655 quote labels, 9 planted differences
+partitions {"j1": {"addition_only": 27, "below": 89, "product_cross": 34}, "j2": {"addition_only": 15, "below": 89, "product_cross": 46}}
+shared {"j1": {"below": 60, "product_cross": 90}, "j2": {"below": 150}}
+digit carry counts {"shared": {"addition_any_digit_carry": 1, "addition_terminal_carry": 0, "multiply_any_digit_carry": 30, "multiply_terminal_carry": 30, "no_terminal_carry": 120}, "threshold": {"addition_any_digit_carry": 42, "addition_terminal_carry": 42, "multiply_any_digit_carry": 184, "multiply_terminal_carry": 80, "no_terminal_carry": 178}}
+max modeled digits 8 output bytes 724981
++ set +x
+Verifier finish UTC 2026-12-21T23:40:03.992672342Z
+Separate artifact audit start UTC 2026-12-21T23:40:28.006429101Z
++ cd out
++ python3 -B audit_width.py WIDTH.json
+PASS: 1441 concrete rows; 450 symbolic rows; 8655 quotation labels; 9 distinct planted witnesses.
+Independent invoice sums by arithmetic operation: {'add': 1046890, 'sub': 871928, 'mul': 1046890}
+Simple audit expression cleanup and replay started UTC 2026-12-21T23:40:35.173101407Z.
+cd out; ulimit -v 1048576; python3 -B audit_width.py WIDTH.json
+PASS: 1441 concrete rows; 450 symbolic rows; 8655 quotation labels; 9 distinct planted witnesses.
+Independent invoice sums by arithmetic operation: {'add': 1046890, 'sub': 871928, 'mul': 1046890}
+Post-report confirmation start UTC 2026-12-21T23:41:20.870860181Z
++ cd out
++ python3 -B check_width.py --check WIDTH.json
+PASS 1441 concrete labels, 1240 values, 450 symbolic labels, 8655 quote labels, 9 planted differences
+partitions {"j1": {"addition_only": 27, "below": 89, "product_cross": 34}, "j2": {"addition_only": 15, "below": 89, "product_cross": 46}}
+shared {"j1": {"below": 60, "product_cross": 90}, "j2": {"below": 150}}
+digit carry counts {"shared": {"addition_any_digit_carry": 1, "addition_terminal_carry": 0, "multiply_any_digit_carry": 30, "multiply_terminal_carry": 30, "no_terminal_carry": 120}, "threshold": {"addition_any_digit_carry": 42, "addition_terminal_carry": 42, "multiply_any_digit_carry": 184, "multiply_terminal_carry": 80, "no_terminal_carry": 178}}
+max modeled digits 8 output bytes 724981
++ python3 -B audit_width.py WIDTH.json
+PASS: 1441 concrete rows; 450 symbolic rows; 8655 quotation labels; 9 distinct planted witnesses.
+Independent invoice sums by arithmetic operation: {'add': 1046890, 'sub': 871928, 'mul': 1046890}
++ set +x
+Post-report confirmation finish UTC 2026-12-21T23:41:21.204691657Z
+2026-12-21T23:41:21.211181549Z
+Output sealing follows all replay, report and handoff writes.

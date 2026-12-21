@@ -1,0 +1,11 @@
+Frozen UTC: 2026-12-21T23:39:17.635877446Z
+
+# Predictions before any model execution
+
+**INFERENCE.** A normalized nonzero value of length L and top digit of width k has mathematical width 30(L−1)+k; zero has width 0. The final conversion and arithmetic operate on exact naturals, not the represented operand or a native multiplication of its original length. Dense, zero and alternating lower limbs do not affect that formula. Labels that coincide in numeric value are still distinct.
+
+**INFERENCE.** Compare 1,441 concrete labels (1,440 nonzero plus the empty array). Compare 450 symbolic labels: 300 labelled (j,k,offset) thresholds with offset −2 to +2 and 150 (k,m) fixed controls shared by both j windows. Do not construct arrays with m lower limbs. Since B mod 30 = 4 and B² mod 30 = 16, the j=1 window should split into 89 below / 27 addition-only / 34 product-crossing labels; j=2 into 89 / 15 / 46. Concrete m≤7 cannot make a radix carry in 30m+k. A symbolic product and addition can differ in both whether and when they cross the radix boundary. Distinguish all per-digit carries from a terminal normalization-expanding carry.
+
+**INFERENCE.** At the public arithmetic quotation path, widths of 0 become 1; the strict measured-width API instead rejects 0 in either position. The six quotation classes (two orders × three operations) for each concrete label should match on every invoice field. Expected quote schedule: 8,646 measured-width pairs plus 9 direct width-rejection controls (three operations × (0,1),(1,0),(0,0)); the positive pair invokes both derivations for one labelled comparison. 1-GiB ceiling, 9,000 quote labels, 500 symbolic labels and 12 modeled digits per array. Model invoice arithmetic only; no native code, host-capacity premise, price adoption or physical array of symbolic length.
+
+**PROPOSED controls.** Ignore lower digits; drop the final multiply carry; drop the final addition carry; use L rather than L−1; promote bit_length(0) to one prematurely; remove Meter's width floor; allow a zero measured width; move one unit from result reservation to work without changing the total. The last two masking paths need an API-level test or a complete invoice/width check, respectively. Width as mathematical value must be checked separately from quote equivalence.
