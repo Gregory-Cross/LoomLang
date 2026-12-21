@@ -1,0 +1,1271 @@
+{
+  "standing": "Author data census only; expectation is not executed evidence.",
+  "counts": {
+    "rows_read_as_data": 82,
+    "inline_source_rows": 80,
+    "generated_metadata_rows": 2,
+    "declared_admissions": 14,
+    "declared_refusals": 68,
+    "explicit_competing_cause_rows_annotated": 20,
+    "native_or_public_fixture_replays": 0
+  },
+  "declarations_by_expected_code": {
+    "check.reserved_global": 7,
+    "check.duplicate_global": 3,
+    "check.unsupported_definition_arity": 5,
+    "check.reserved_binder": 8,
+    "check.binder_global_collision": 3,
+    "resolve.unbound_variable": 8,
+    "resolve.unknown_call": 10,
+    "resolve.wrong_role": 9,
+    "resolve.primitive_arity": 4,
+    "resolve.named_arity": 3,
+    "invoke.entry_missing": 2,
+    "invoke.entry_wrong_role": 6,
+    "ok": 14
+  },
+  "comparison": {
+    "existing": [
+      {
+        "selection": "Cube D first over competing causes",
+        "rows": [
+          2,
+          56,
+          57,
+          58
+        ],
+        "scope": "Global pass and original-index anchor; control differs in combined faults."
+      },
+      {
+        "selection": "Cube C over B even when entry is missing",
+        "rows": [
+          59
+        ],
+        "scope": "Exactly later bad count vs earlier reserved binder plus absent main entry. Row 59 uses 2 parameters; cube uses 0."
+      },
+      {
+        "selection": "Cube B over H; body before entry",
+        "rows": [
+          55,
+          64,
+          66
+        ],
+        "scope": "Binder beats unknown body; earlier unbound body beats wrong-role/missing entry in public examples."
+      },
+      {
+        "selection": "C01/C02/C03/C08/C13",
+        "rows": [
+          10,
+          21,
+          22,
+          56,
+          62
+        ],
+        "scope": "Late collision, forward/self target, bare global root and duplicate before later reserved global."
+      },
+      {
+        "selection": "C04-C07 and C09-C11 rule classes",
+        "rows": [
+          67,
+          68,
+          70,
+          73,
+          75,
+          76
+        ],
+        "scope": "Head-before-child, named-arity-before-child, preorder and deeper paths, under other anchors or shapes."
+      },
+      {
+        "selection": "C14-C16 rule classes",
+        "rows": [
+          13,
+          15,
+          50,
+          55,
+          66
+        ],
+        "scope": "Entry-only and body-before-entry coverage, with other body causes for the masking entries."
+      }
+    ],
+    "novel_exact_controls_in_this_census": [
+      {
+        "selection": "32-run crossing and C/B pair",
+        "scope": "One fixed LF baseline, all five independent edits; holds B and later zero count fixed while changing only entry in masks 6 and 22."
+      },
+      {
+        "selection": "C04/C05",
+        "scope": "Same unbound child; root head only changed, with [] to [0]."
+      },
+      {
+        "selection": "C06/C07",
+        "scope": "Forward named call: unbound first child immediately below excess-arity head; remove the second argument only."
+      },
+      {
+        "selection": "C09/C10/C11",
+        "scope": "Two bad direct siblings of one nested tuple, reversed then left repaired; explicit wrong reason/path competitors."
+      },
+      {
+        "selection": "C12",
+        "scope": "Duplicate's original index is nonzero (1), unlike rows 2, 56, 57."
+      },
+      {
+        "selection": "C15/C16",
+        "scope": "Identical later-root unknown-head source under missing and constructor-role entry words; compare pure C14."
+      }
+    ],
+    "indeterminate_or_not_run": [
+      {
+        "rows": [
+          17
+        ],
+        "scope": "Fixture evidence for an invocation-fuel control is data only; no driver/reader/runtime claim."
+      },
+      {
+        "rows": [
+          74
+        ],
+        "scope": "Wide path expectation is readable; its program exceeds the bounded synthetic node selection."
+      },
+      {
+        "rows": [
+          77,
+          78,
+          79
+        ],
+        "scope": "Reader CR/CRLF normalization not checked by ASCII/LF-only synthetic fixtures."
+      },
+      {
+        "rows": [
+          80
+        ],
+        "scope": "Label and ordinary saved expectation do not establish a planted-failure experiment."
+      },
+      {
+        "rows": [
+          81,
+          82
+        ],
+        "scope": "Only fixture parameters and expected output read, not expanded or run."
+      }
+    ]
+  },
+  "rows": [
+    {
+      "line": 1,
+      "id": "P-reserved-global",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "0:-@4/1/5",
+      "fixture_expected_facts": {
+        "name": "add",
+        "declaration_index": "0"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 0 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 2,
+      "id": "P-duplicate-global",
+      "source_form": "inline",
+      "fixture_expected_code": "check.duplicate_global",
+      "fixture_expected_winning_location": "1:-@18/1/19",
+      "fixture_expected_facts": {
+        "name": "main",
+        "first_index": "0",
+        "second_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Simple duplicate, first index 0 and second 1."
+    },
+    {
+      "line": 3,
+      "id": "P-zero-params",
+      "source_form": "inline",
+      "fixture_expected_code": "check.unsupported_definition_arity",
+      "fixture_expected_winning_location": "0:-@4/1/5",
+      "fixture_expected_facts": {
+        "name": "main",
+        "actual": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Zero parameters at the first declaration."
+    },
+    {
+      "line": 4,
+      "id": "P-two-params",
+      "source_form": "inline",
+      "fixture_expected_code": "check.unsupported_definition_arity",
+      "fixture_expected_winning_location": "0:-@4/1/5",
+      "fixture_expected_facts": {
+        "name": "main",
+        "actual": "2"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Two parameters at the first declaration."
+    },
+    {
+      "line": 5,
+      "id": "P-reserved-binder",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "0:-@9/1/10",
+      "fixture_expected_facts": {
+        "name": "add",
+        "definition_index": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Reserved binder and declaration-level location."
+    },
+    {
+      "line": 6,
+      "id": "P-global-binder",
+      "source_form": "inline",
+      "fixture_expected_code": "check.binder_global_collision",
+      "fixture_expected_winning_location": "0:-@9/1/10",
+      "fixture_expected_facts": {
+        "name": "main",
+        "definition_index": "0",
+        "global_index": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Own global collides with binder."
+    },
+    {
+      "line": 7,
+      "id": "P-unbound-variable",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "y"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Bare unbound at root, real empty path."
+    },
+    {
+      "line": 8,
+      "id": "P-unknown-call",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Unknown head at root with otherwise bound argument."
+    },
+    {
+      "line": 9,
+      "id": "P-wrong-role",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "x",
+        "actual_role": "local",
+        "required_role": "callable"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Local in callable role at root."
+    },
+    {
+      "line": 10,
+      "id": "P-bare-global-role",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "id",
+        "actual_role": "definition",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Bare later global in local role at root, not an unbound name."
+    },
+    {
+      "line": 11,
+      "id": "P-primitive-arity",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.primitive_arity",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "add",
+        "expected": "2",
+        "actual": "1"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Primitive with one operand."
+    },
+    {
+      "line": 12,
+      "id": "P-named-arity",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.named_arity",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "id",
+        "expected": "1",
+        "actual": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Named arity zero with no child to mask."
+    },
+    {
+      "line": 13,
+      "id": "P-entry-missing",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_missing",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "main"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Missing ordinary entry with a valid body."
+    },
+    {
+      "line": 14,
+      "id": "P-empty",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_missing",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "main"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Missing ordinary entry with no definitions."
+    },
+    {
+      "line": 15,
+      "id": "P-entry-role",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "add",
+        "actual_role": "primitive"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Wrong-role entry with valid body."
+    },
+    {
+      "line": 16,
+      "id": "P-unused-bad",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "1:[]@28/1/29",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "All bodies checked, including an unselected definition."
+    },
+    {
+      "line": 17,
+      "id": "P-invalid-fuel-zero",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Zero fuel field declared; no invocation transport/evaluation was run."
+    },
+    {
+      "line": 18,
+      "id": "accept.identity",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 19,
+      "id": "accept.literal",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 20,
+      "id": "accept.first-order",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Resolved mixed first-order shape and nonzero selected entry."
+    },
+    {
+      "line": 21,
+      "id": "accept.forward",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Forward call resolves to index 1."
+    },
+    {
+      "line": 22,
+      "id": "accept.self",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Self-call resolves to index 0; expectation stops at admission."
+    },
+    {
+      "line": 23,
+      "id": "accept.mutual",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Mutual call target indices 1 and 0, selected entry 1."
+    },
+    {
+      "line": 24,
+      "id": "accept.unreachable",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Valid unreachable definition admitted alongside selected entry."
+    },
+    {
+      "line": 25,
+      "id": "accept.wrong-runtime-kind",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Wrong runtime kind not part of checker rejection."
+    },
+    {
+      "line": 26,
+      "id": "accept.ordered",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Ordered children in resolved carrier."
+    },
+    {
+      "line": 27,
+      "id": "accept.row-global",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "row usable as an ordinary global."
+    },
+    {
+      "line": 28,
+      "id": "accept.row-local",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "row usable as an ordinary local."
+    },
+    {
+      "line": 29,
+      "id": "accept.case-sensitive",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Case-sensitive ordinary spellings."
+    },
+    {
+      "line": 30,
+      "id": "accept.adjacent",
+      "source_form": "inline",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Adjacent tokens in the fixture source; no reading replay."
+    },
+    {
+      "line": 31,
+      "id": "global.reserved.def",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@19/2/5",
+      "fixture_expected_facts": {
+        "name": "def",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 1 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 32,
+      "id": "binder.reserved.def",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@24/2/11",
+      "fixture_expected_facts": {
+        "name": "def",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 33,
+      "id": "ref.reserved.def",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "def",
+        "actual_role": "keyword",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 34,
+      "id": "entry.reserved.def",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "def",
+        "actual_role": "keyword"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 35,
+      "id": "global.reserved.add",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@19/2/5",
+      "fixture_expected_facts": {
+        "name": "add",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 1 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 36,
+      "id": "binder.reserved.add",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@24/2/11",
+      "fixture_expected_facts": {
+        "name": "add",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 37,
+      "id": "ref.reserved.add",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "add",
+        "actual_role": "primitive",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 38,
+      "id": "entry.reserved.add",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "add",
+        "actual_role": "primitive"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 39,
+      "id": "global.reserved.sub",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@19/2/5",
+      "fixture_expected_facts": {
+        "name": "sub",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 1 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 40,
+      "id": "binder.reserved.sub",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@24/2/11",
+      "fixture_expected_facts": {
+        "name": "sub",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 41,
+      "id": "ref.reserved.sub",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "sub",
+        "actual_role": "primitive",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 42,
+      "id": "entry.reserved.sub",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "sub",
+        "actual_role": "primitive"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 43,
+      "id": "global.reserved.mul",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@19/2/5",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 1 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 44,
+      "id": "binder.reserved.mul",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@24/2/11",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 45,
+      "id": "ref.reserved.mul",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "actual_role": "primitive",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 46,
+      "id": "entry.reserved.mul",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "actual_role": "primitive"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 47,
+      "id": "global.reserved.tuple",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@19/2/5",
+      "fixture_expected_facts": {
+        "name": "tuple",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global in declaration 1 before entry",
+        "masked_or_conditional_obligations": [
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 48,
+      "id": "binder.reserved.tuple",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@24/2/11",
+      "fixture_expected_facts": {
+        "name": "tuple",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 49,
+      "id": "ref.reserved.tuple",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "tuple",
+        "actual_role": "constructor",
+        "required_role": "local"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 50,
+      "id": "entry.reserved.tuple",
+      "source_form": "inline",
+      "fixture_expected_code": "invoke.entry_wrong_role",
+      "fixture_expected_winning_location": "entry",
+      "fixture_expected_facts": {
+        "name": "tuple",
+        "actual_role": "constructor"
+      },
+      "native_execution": "NOT RUN"
+    },
+    {
+      "line": 51,
+      "id": "call.keyword",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[0]@18/1/19",
+      "fixture_expected_facts": {
+        "name": "def",
+        "actual_role": "keyword",
+        "required_role": "callable"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Bad head role before child",
+        "masked_or_conditional_obligations": [
+          "unbound bare ghost at d0:[0,0]"
+        ]
+      }
+    },
+    {
+      "line": 52,
+      "id": "call.local-before-children",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.wrong_role",
+      "fixture_expected_winning_location": "0:[0]@18/1/19",
+      "fixture_expected_facts": {
+        "name": "x",
+        "actual_role": "local",
+        "required_role": "callable"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Bad head role before children",
+        "masked_or_conditional_obligations": [
+          "unbound bare missing at d0:[0,0]",
+          "unknown ghost head at d0:[0,1]"
+        ]
+      }
+    },
+    {
+      "line": 53,
+      "id": "ref.other-function-binder",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "1:[1]@33/2/21",
+      "fixture_expected_facts": {
+        "name": "y"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Binding scope excludes another declaration's local."
+    },
+    {
+      "line": 54,
+      "id": "call.row-not-alias",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "row"
+      },
+      "native_execution": "NOT RUN",
+      "note": "row is not a constructor alias when absent."
+    },
+    {
+      "line": 55,
+      "id": "ref.unbound-before-entry",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:[]@9/1/10",
+      "fixture_expected_facts": {
+        "name": "bad"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Body before wrong-role entry",
+        "masked_or_conditional_obligations": [
+          "entry tuple has constructor role"
+        ]
+      }
+    },
+    {
+      "line": 56,
+      "id": "globals.first-occurrence",
+      "source_form": "inline",
+      "fixture_expected_code": "check.duplicate_global",
+      "fixture_expected_winning_location": "2:-@35/2/6",
+      "fixture_expected_facts": {
+        "name": "alpha",
+        "first_index": "0",
+        "second_index": "2"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Earlier duplicate during global collection",
+        "masked_or_conditional_obligations": [
+          "reserved global tuple at d3 name",
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 57,
+      "id": "order.duplicate-before-body",
+      "source_form": "inline",
+      "fixture_expected_code": "check.duplicate_global",
+      "fixture_expected_winning_location": "1:-@19/1/20",
+      "fixture_expected_facts": {
+        "name": "m",
+        "first_index": "0",
+        "second_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Global collection before bodies",
+        "masked_or_conditional_obligations": [
+          "unbound bogus in earlier d0 root",
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 58,
+      "id": "order.collect-before-count",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_global",
+      "fixture_expected_winning_location": "1:-@16/1/17",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "declaration_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Reserved global before any counts",
+        "masked_or_conditional_obligations": [
+          "earlier d0 bad has zero parameters",
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 59,
+      "id": "order.counts-before-binders",
+      "source_form": "inline",
+      "fixture_expected_code": "check.unsupported_definition_arity",
+      "fixture_expected_winning_location": "1:-@25/1/26",
+      "fixture_expected_facts": {
+        "name": "later",
+        "actual": "2"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Later two-parameter declaration before earlier reserved binder",
+        "masked_or_conditional_obligations": [
+          "reserved tuple binder at d0",
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 60,
+      "id": "entry.wrong-count",
+      "source_form": "inline",
+      "fixture_expected_code": "check.unsupported_definition_arity",
+      "fixture_expected_winning_location": "1:-@20/2/6",
+      "fixture_expected_facts": {
+        "name": "chosen",
+        "actual": "2"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Selected definition wrong count."
+    },
+    {
+      "line": 61,
+      "id": "order.unused-count",
+      "source_form": "inline",
+      "fixture_expected_code": "check.unsupported_definition_arity",
+      "fixture_expected_winning_location": "1:-@18/1/19",
+      "fixture_expected_facts": {
+        "name": "unused",
+        "actual": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Unused declaration with zero parameters still refused."
+    },
+    {
+      "line": 62,
+      "id": "binder.future-global",
+      "source_form": "inline",
+      "fixture_expected_code": "check.binder_global_collision",
+      "fixture_expected_winning_location": "0:-@9/1/10",
+      "fixture_expected_facts": {
+        "name": "future",
+        "definition_index": "0",
+        "global_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Later global collides with earlier binder, global_index=1."
+    },
+    {
+      "line": 63,
+      "id": "binder.past-global",
+      "source_form": "inline",
+      "fixture_expected_code": "check.binder_global_collision",
+      "fixture_expected_winning_location": "1:-@21/1/22",
+      "fixture_expected_facts": {
+        "name": "id",
+        "definition_index": "1",
+        "global_index": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Earlier global collides with later binder, global_index=0."
+    },
+    {
+      "line": 64,
+      "id": "order.binders-before-bodies",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "1:-@34/1/35",
+      "fixture_expected_facts": {
+        "name": "tuple",
+        "definition_index": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Later binder before any bodies",
+        "masked_or_conditional_obligations": [
+          "unknown head in earlier d0 root"
+        ]
+      }
+    },
+    {
+      "line": 65,
+      "id": "order.binder-first",
+      "source_form": "inline",
+      "fixture_expected_code": "check.reserved_binder",
+      "fixture_expected_winning_location": "0:-@10/1/11",
+      "fixture_expected_facts": {
+        "name": "def",
+        "definition_index": "0"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Earlier invalid binder wins within binder pass",
+        "masked_or_conditional_obligations": [
+          "second binder first collides with d0 global"
+        ]
+      }
+    },
+    {
+      "line": 66,
+      "id": "order.definition-bodies",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:[1]@21/1/22",
+      "fixture_expected_facts": {
+        "name": "missing"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Earlier declaration with bad body wins",
+        "masked_or_conditional_obligations": [
+          "unknown ghost head at d1:[]",
+          "missing entry main"
+        ]
+      }
+    },
+    {
+      "line": 67,
+      "id": "order.children-left-to-right",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:[0,1]@24/1/25",
+      "fixture_expected_facts": {
+        "name": "left"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Earliest bad subtree in preorder",
+        "masked_or_conditional_obligations": [
+          "unknown right head at d0:[1]",
+          "unbound bare z at d0:[2]"
+        ]
+      }
+    },
+    {
+      "line": 68,
+      "id": "order.unknown-before-child",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[0]@18/1/19",
+      "fixture_expected_facts": {
+        "name": "unknown"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Unknown head before its bad child",
+        "masked_or_conditional_obligations": [
+          "unbound bare bad at d0:[0,0]"
+        ]
+      }
+    },
+    {
+      "line": 69,
+      "id": "order.primitive-before-children",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.primitive_arity",
+      "fixture_expected_winning_location": "0:[1]@20/1/21",
+      "fixture_expected_facts": {
+        "name": "mul",
+        "expected": "2",
+        "actual": "1"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Primitive arity before its bad child",
+        "masked_or_conditional_obligations": [
+          "unknown ghost head at d0:[1,0]"
+        ]
+      }
+    },
+    {
+      "line": 70,
+      "id": "order.named-before-children",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.named_arity",
+      "fixture_expected_winning_location": "1:[0]@31/1/32",
+      "fixture_expected_facts": {
+        "name": "foo",
+        "expected": "1",
+        "actual": "2"
+      },
+      "native_execution": "NOT RUN",
+      "priority_comparison": {
+        "winning_obligation": "Named arity before its bad children",
+        "masked_or_conditional_obligations": [
+          "unknown ghost head at d1:[0,0]",
+          "unbound bare no at d1:[0,1]"
+        ]
+      }
+    },
+    {
+      "line": 71,
+      "id": "arity.sub.zero",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.primitive_arity",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "sub",
+        "expected": "2",
+        "actual": "0"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Primitive arity zero."
+    },
+    {
+      "line": 72,
+      "id": "arity.add.excess",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.primitive_arity",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "add",
+        "expected": "2",
+        "actual": "3"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Primitive excessive arity."
+    },
+    {
+      "line": 73,
+      "id": "arity.forward-call",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.named_arity",
+      "fixture_expected_winning_location": "0:[]@12/1/13",
+      "fixture_expected_facts": {
+        "name": "later",
+        "expected": "1",
+        "actual": "2"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Forward-call named arity at root with two valid children."
+    },
+    {
+      "line": 74,
+      "id": "path.wide-child",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:[12]@44/1/45",
+      "fixture_expected_facts": {
+        "name": "missing"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Child path index 12; beyond the synthetic program's node budget."
+    },
+    {
+      "line": 75,
+      "id": "path.nested-crlf",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "1:[1,1,1]@54/3/8",
+      "fixture_expected_facts": {
+        "name": "missing"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Deep nested path with CRLF position expectation."
+    },
+    {
+      "line": 76,
+      "id": "path.sibling-asymmetry",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[2,0,1]@34/1/35",
+      "fixture_expected_facts": {
+        "name": "boom"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Asymmetric deeper child path."
+    },
+    {
+      "line": 77,
+      "id": "control.location.lf",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[1]@22/2/2",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "LF anchor expectation."
+    },
+    {
+      "line": 78,
+      "id": "control.location.cr",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[1]@22/2/2",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "CR anchor expectation."
+    },
+    {
+      "line": 79,
+      "id": "control.location.crlf",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "0:[1]@23/2/2",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "CRLF anchor expectation."
+    },
+    {
+      "line": 80,
+      "id": "control.planted-wrong-cause",
+      "source_form": "inline",
+      "fixture_expected_code": "resolve.unknown_call",
+      "fixture_expected_winning_location": "1:[1]@36/3/2",
+      "fixture_expected_facts": {
+        "name": "ghost"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Saved expectation is unknown_call; fixture ID alone does not establish mutation or harness behavior."
+    },
+    {
+      "line": 81,
+      "id": "deep.fixed-self-calls",
+      "source_form": "generated-metadata",
+      "fixture_expected_code": "ok",
+      "fixture_expected_winning_location": null,
+      "fixture_expected_facts": {},
+      "native_execution": "NOT RUN",
+      "note": "Depth-30,000 metadata; expanded source/runner and native execution were not inspected or run."
+    },
+    {
+      "line": 82,
+      "id": "deep.refusal",
+      "source_form": "generated-metadata",
+      "fixture_expected_code": "resolve.unbound_variable",
+      "fixture_expected_winning_location": "0:zeros(12000)@24009/1/24010",
+      "fixture_expected_facts": {
+        "name": "missing"
+      },
+      "native_execution": "NOT RUN",
+      "note": "Depth-12,000 metadata; expanded source/runner and native execution were not inspected or run."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+2026-12-21T20:41:47Z
+Python 3.12.16
+$ sha256sum PREDICTIONS.md predict.py PRIORITY.json check_priority.py
+59b632bdb32484a2559e9d5d9aae16475eddc426b5ea6441f865f4cdedf4eed8  PREDICTIONS.md
+ff23f7c83b26c7cbc80d91c28df48771c875c11c8f72f15767d178d4bf614f44  predict.py
+a838db2575a8cffa6fd4f2ff91e7c2affe11cdcce0e1b5ac322473938a7fb607  PRIORITY.json
+a5c5e35e7b1a09fa0681e9cf2d3fa033ac8198ed5a3270f1baad11e9039c565d  check_priority.py
+$ (ulimit -v 1048576; ulimit -t 20; python3 -B check_priority.py PRIORITY.json RESULTS.json)
+PASS: 48 ranked and 48 operational = sealed predictions; 144 model-variant checks
+Cube: {'ok': 1, 'check.duplicate_global': 16, 'check.unsupported_definition_arity': 8, 'check.reserved_binder': 4, 'resolve.unknown_call': 2, 'invoke.entry_missing': 1}
+Contrasts: {'check.binder_global_collision': 1, 'ok': 2, 'resolve.unknown_call': 5, 'resolve.unbound_variable': 3, 'resolve.named_arity': 1, 'resolve.wrong_role': 1, 'check.duplicate_global': 2, 'invoke.entry_wrong_role': 1}
+Bounds observed: {'ranked': 48, 'operational': 48, 'per_variation': 48, 'positions_validated_for_word_count': 297, 'total_expression_nodes': 131, 'max_expression_nodes': 6, 'max_program_nodes': 8}
+Variant changes: {'interleaved_counts_binders': 4, 'entry_before_bodies': 3, 'entry_after_globals': 9}
+2026-12-21T20:41:47Z
