@@ -1,0 +1,70 @@
+Run start UTC: 2026-12-21T21:41:52Z
+Linux 6.18.64 x86_64
+git version 2.56.1
+Python 3.12.16
+prlimit from util-linux 2.41.5
+timeout (GNU coreutils) 9.7
+sha256sum (GNU coreutils) 9.7
+Pre-run artifacts:
+8d6695450c4fc56954db76f0d84317c90fd36daeafe196b12441cbd2e239b742  PREDICTIONS.md
+2c52788576ba898914d5cc1eae8ca27f1605d3087b11d1f1f7f8d126ac489600  DECISION-TABLE.json
+5c63702d0d3e7b49a52357b871ab6ecac5c2ab62a258f74ab59e60b38e36597b  FIXTURE-MAP.jsonl
+c9b71d37a0a997efd3b5390e1b7334cdb2f8a129510ac31e538b7d40bb4decf9  check_recovery.py
+git -C ../public show "$pin:compiler/fixtures/driver/report-faults.jsonl" | timeout 15s prlimit --as=1073741824:1073741824 --cpu=8:8 -- python -B check_recovery.py
+Traceback (most recent call last):
+  File "check_recovery.py", line 497, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "check_recovery.py", line 486, in main
+    check(args.verify_output)
+  File "check_recovery.py", line 403, in check
+    expected = hand_answer(table, case)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "check_recovery.py", line 119, in hand_answer
+    record["fault"] = case["faults"][name]
+                      ~~~~~~~~~~~~~~^^^^^^
+KeyError: 'detail.write'
+Pipeline exit git=0 checker=1
+Run end UTC: 2026-12-21T21:41:52Z
+
+Desk correction UTC: 2026-12-21T21:42:04Z
+First run rejected the hand-table encode/terminal-fail cell: it had the write-failure suffix copied into it, referring to an unscheduled detail.write. Source 153–154 and 164 require stopping at detail.encode. Corrected that one hand-table cell, made the check diagnose unscheduled cells explicitly, and repaired PREDICTIONS line wrap without changing the predictions. No files from the failed check were produced; traceback workspace prefix has been omitted.
+Corrected sealed candidates before rerun:
+583161f21d6a5259719d4e185b3f7f38ae1c743c4a1d786a4640b9d9ee578526  PREDICTIONS.md
+a0e3509c09cbbc59145fbb4860a5789d5d6ad73ececa6aab3b803cdcf0afb2eb  DECISION-TABLE.json
+5c63702d0d3e7b49a52357b871ab6ecac5c2ab62a258f74ab59e60b38e36597b  FIXTURE-MAP.jsonl
+0324453bbb66b6e2c14a3f030eab57e88f78766c83a2f99e1977c412040b5b64  check_recovery.py
+
+Corrected run start UTC: 2026-12-21T21:42:07Z
+git -C ../public show "$pin:compiler/fixtures/driver/report-faults.jsonl" | timeout 15s prlimit --as=1073741824:1073741824 --cpu=8:8 -- python -B check_recovery.py
+REJECTED retry-recovering-stdout: 16/116 differ; returned/encode-stack/write/terminal-ok; {"actual_site":"detail.build","call":5,"different_fields":["channel","handler","literal","phase","report","site","write_effect"],"expected_site":"terminal.write"}
+REJECTED lose-os-message: 20/116 differ; returned/stdout-sys/recover; {"actual_site":"detail.build","call":3,"different_fields":["report"],"expected_site":"detail.build"}
+REJECTED wrong-detail-channel: 24/116 differ; returned/stdout-sys/recover; {"actual_site":"detail.write","call":5,"different_fields":["channel"],"expected_site":"detail.write"}
+REJECTED third-encoding: 64/116 differ; returned/encode-oom/encode/terminal-ok; {"actual_site":"terminal.encode","call":4,"different_fields":["channel","literal","site","write_effect"],"expected_site":"terminal.write"}
+REJECTED terminal-exit-hooks: 96/116 differ; returned/encode-oom/build/terminal-ok; {"actual_site":"process.run_exit_hooks","call":4,"different_fields":["exit","hooks","result","site"],"expected_site":"process.exit"}
+REJECTED exit-changes-on-terminal-failure: 48/116 differ; returned/encode-oom/build/terminal-fail; {"actual_site":"process.exit","call":4,"different_fields":["exit"],"expected_site":"process.exit"}
+AGREEMENT {"attempts":628,"built_detail_codes":{"tool.host_memory":20,"tool.host_stack":20,"tool.internal_error":20,"tool.report_io":20},"calls_by_site":{"detail.build":112,"detail.encode":80,"detail.write":48,"primary.encode":116,"primary.write":60,"process.exit":116,"terminal.write":96},"completions":{"detail":16,"none":48,"primary":4,"static":48},"exits":{"0":1,"2":1,"3":1,"4":113},"max_calls":7,"max_encodes":2,"max_writes":3,"mutants":{"exit-changes-on-terminal-failure":{"changed_paths":48,"control":"returned/encode-oom/build/terminal-fail","control_difference":{"actual_site":"process.exit","call":4,"different_fields":["exit"],"expected_site":"process.exit"}},"lose-os-message":{"changed_paths":20,"control":"returned/stdout-sys/recover","control_difference":{"actual_site":"detail.build","call":3,"different_fields":["report"],"expected_site":"detail.build"}},"retry-recovering-stdout":{"changed_paths":16,"control":"returned/encode-stack/write/terminal-ok","control_difference":{"actual_site":"detail.build","call":5,"different_fields":["channel","handler","literal","phase","report","site","write_effect"],"expected_site":"terminal.write"}},"terminal-exit-hooks":{"changed_paths":96,"control":"returned/encode-oom/build/terminal-ok","control_difference":{"actual_site":"process.run_exit_hooks","call":4,"different_fields":["exit","hooks","result","site"],"expected_site":"process.exit"}},"third-encoding":{"changed_paths":64,"control":"returned/encode-oom/encode/terminal-ok","control_difference":{"actual_site":"terminal.encode","call":4,"different_fields":["channel","literal","site","write_effect"],"expected_site":"terminal.write"}},"wrong-detail-channel":{"changed_paths":24,"control":"returned/stdout-sys/recover","control_difference":{"actual_site":"detail.write","call":5,"different_fields":["channel"],"expected_site":"detail.write"}}},"paths":116}
+OVERLAY {"absent":106,"classification":{"healthy":1,"reporting":10,"setup":5},"structurally_covered":10}
+SYNTHETIC-FIXTURES.jsonl bytes=26804 sha256=308fec1539cde8d1ecd0bb995102c8a4445fe66fca6581006965fdeb91110470
+RECOVERY.json bytes=145841 sha256=feab63490c09a69a5e8fb22a1c63eb71b9002eb321cbb8d8ae2f597b0330da0e
+FIXTURE-OVERLAY.json bytes=24628 sha256=5550a044503a0e31328fa96ce2341dd989141619e6b982d3d8ab8f4f7e8cbb1a
+AUTHOR CHECK PASS
+Pipeline exit git=0 checker=0
+Corrected run end UTC: 2026-12-21T21:42:07Z
+
+Serial byte replay start UTC: 2026-12-21T21:42:25Z
+git -C ../public show "$pin:compiler/fixtures/driver/report-faults.jsonl" | timeout 15s prlimit --as=1073741824:1073741824 --cpu=8:8 -- python -B check_recovery.py --verify-output
+REJECTED retry-recovering-stdout: 16/116 differ; returned/encode-stack/write/terminal-ok; {"actual_site":"detail.build","call":5,"different_fields":["channel","handler","literal","phase","report","site","write_effect"],"expected_site":"terminal.write"}
+REJECTED lose-os-message: 20/116 differ; returned/stdout-sys/recover; {"actual_site":"detail.build","call":3,"different_fields":["report"],"expected_site":"detail.build"}
+REJECTED wrong-detail-channel: 24/116 differ; returned/stdout-sys/recover; {"actual_site":"detail.write","call":5,"different_fields":["channel"],"expected_site":"detail.write"}
+REJECTED third-encoding: 64/116 differ; returned/encode-oom/encode/terminal-ok; {"actual_site":"terminal.encode","call":4,"different_fields":["channel","literal","site","write_effect"],"expected_site":"terminal.write"}
+REJECTED terminal-exit-hooks: 96/116 differ; returned/encode-oom/build/terminal-ok; {"actual_site":"process.run_exit_hooks","call":4,"different_fields":["exit","hooks","result","site"],"expected_site":"process.exit"}
+REJECTED exit-changes-on-terminal-failure: 48/116 differ; returned/encode-oom/build/terminal-fail; {"actual_site":"process.exit","call":4,"different_fields":["exit"],"expected_site":"process.exit"}
+AGREEMENT {"attempts":628,"built_detail_codes":{"tool.host_memory":20,"tool.host_stack":20,"tool.internal_error":20,"tool.report_io":20},"calls_by_site":{"detail.build":112,"detail.encode":80,"detail.write":48,"primary.encode":116,"primary.write":60,"process.exit":116,"terminal.write":96},"completions":{"detail":16,"none":48,"primary":4,"static":48},"exits":{"0":1,"2":1,"3":1,"4":113},"max_calls":7,"max_encodes":2,"max_writes":3,"mutants":{"exit-changes-on-terminal-failure":{"changed_paths":48,"control":"returned/encode-oom/build/terminal-fail","control_difference":{"actual_site":"process.exit","call":4,"different_fields":["exit"],"expected_site":"process.exit"}},"lose-os-message":{"changed_paths":20,"control":"returned/stdout-sys/recover","control_difference":{"actual_site":"detail.build","call":3,"different_fields":["report"],"expected_site":"detail.build"}},"retry-recovering-stdout":{"changed_paths":16,"control":"returned/encode-stack/write/terminal-ok","control_difference":{"actual_site":"detail.build","call":5,"different_fields":["channel","handler","literal","phase","report","site","write_effect"],"expected_site":"terminal.write"}},"terminal-exit-hooks":{"changed_paths":96,"control":"returned/encode-oom/build/terminal-ok","control_difference":{"actual_site":"process.run_exit_hooks","call":4,"different_fields":["exit","hooks","result","site"],"expected_site":"process.exit"}},"third-encoding":{"changed_paths":64,"control":"returned/encode-oom/encode/terminal-ok","control_difference":{"actual_site":"terminal.encode","call":4,"different_fields":["channel","literal","site","write_effect"],"expected_site":"terminal.write"}},"wrong-detail-channel":{"changed_paths":24,"control":"returned/stdout-sys/recover","control_difference":{"actual_site":"detail.write","call":5,"different_fields":["channel"],"expected_site":"detail.write"}}},"paths":116}
+OVERLAY {"absent":106,"classification":{"healthy":1,"reporting":10,"setup":5},"structurally_covered":10}
+SYNTHETIC-FIXTURES.jsonl bytes=26804 sha256=308fec1539cde8d1ecd0bb995102c8a4445fe66fca6581006965fdeb91110470
+RECOVERY.json bytes=145841 sha256=feab63490c09a69a5e8fb22a1c63eb71b9002eb321cbb8d8ae2f597b0330da0e
+FIXTURE-OVERLAY.json bytes=24628 sha256=5550a044503a0e31328fa96ce2341dd989141619e6b982d3d8ab8f4f7e8cbb1a
+BYTE REPLAY PASS
+Pipeline exit git=0 checker=0
+Serial byte replay end UTC: 2026-12-21T21:42:25Z

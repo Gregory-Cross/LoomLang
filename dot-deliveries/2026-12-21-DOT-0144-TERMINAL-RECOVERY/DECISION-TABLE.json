@@ -1,0 +1,68 @@
+{
+  "version": "dot-0144-hand-table/1",
+  "starts": {
+    "returned": {"origin_phase":"report", "code":"value.returned", "facts":{}, "exit":0},
+    "refused": {"origin_phase":"read", "code":"read.character", "facts":{"code_point":"35"}, "exit":3},
+    "out_of_fuel": {"origin_phase":"evaluate", "code":"fuel.insufficient", "facts":{"event":"entry","failed_operation_debit":"0"}, "exit":2},
+    "tool_error": {"origin_phase":"read", "code":"tool.host_memory", "facts":{"phase":"read"}, "exit":4}
+  },
+  "normal": {
+    "attempts": [["primary.encode","ok"],["primary.write","ok"]],
+    "completion": "primary"
+  },
+  "first": {
+    "encode-oom": {
+      "attempts":[["primary.encode","first"]],
+      "detailed_channel":"stdout", "handler":"encode", "code":"tool.host_memory",
+      "facts":{"phase":"report"}
+    },
+    "encode-stack": {
+      "attempts":[["primary.encode","first"]],
+      "detailed_channel":"stdout", "handler":"encode", "code":"tool.host_stack",
+      "facts":{"phase":"report"}
+    },
+    "stdout-sys": {
+      "attempts":[["primary.encode","ok"],["primary.write","first"]],
+      "detailed_channel":"stderr", "handler":"stdout", "code":"tool.report_io",
+      "facts":{"operation":"write","system_error":"$message"}
+    },
+    "stdout-generic": {
+      "attempts":[["primary.encode","ok"],["primary.write","first"]],
+      "detailed_channel":"stderr", "handler":"stdout", "code":"tool.internal_error",
+      "facts":{"phase":"report","reason":"$rendered"}
+    }
+  },
+  "second": {
+    "recover": {
+      "attempts":[["detail.build","ok"],["detail.encode","ok"],["detail.write","ok"]],
+      "completion":"detail"
+    },
+    "build/terminal-ok": {
+      "attempts":[["detail.build","second"],["terminal.write","ok"]],
+      "completion":"static"
+    },
+    "build/terminal-fail": {
+      "attempts":[["detail.build","second"],["terminal.write","terminal"]],
+      "completion":"none"
+    },
+    "encode/terminal-ok": {
+      "attempts":[["detail.build","ok"],["detail.encode","second"],["terminal.write","ok"]],
+      "completion":"static"
+    },
+    "encode/terminal-fail": {
+      "attempts":[["detail.build","ok"],["detail.encode","second"],["terminal.write","terminal"]],
+      "completion":"none"
+    },
+    "write/terminal-ok": {
+      "attempts":[["detail.build","ok"],["detail.encode","ok"],["detail.write","second"],["terminal.write","ok"]],
+      "completion":"static"
+    },
+    "write/terminal-fail": {
+      "attempts":[["detail.build","ok"],["detail.encode","ok"],["detail.write","second"],["terminal.write","terminal"]],
+      "completion":"none"
+    }
+  },
+  "static_text":"loom-b: report unavailable\n",
+  "recovery_exit":4,
+  "process_exit_hooks":false
+}
