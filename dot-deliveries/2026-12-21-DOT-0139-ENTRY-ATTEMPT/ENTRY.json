@@ -1,0 +1,138 @@
+{
+  "format": "dot-0139-entry-attempt-model/1",
+  "preconditions": {
+    "source": "def f[x]=x", "entry_name": "f", "entry_index": 0, "input": 7,
+    "admitted_body": "Local_slot 0", "reporting_succeeds": true
+  },
+  "cases": [
+    {
+      "id": "B0-normal", "budget": 0, "requested_interruption": null,
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-refused"],
+      "expected": {
+        "interruption_reached": null, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 0, "used": 0, "remaining": 0, "debit_ledger": [],
+        "status": "out_of_fuel", "code": "fuel.insufficient", "host_phase": null, "returned_value": null,
+        "first_failure": {"kind": "fuel_stop", "event": "entry", "site": [0, null, null], "invoice_artw": [0, 0, 0, 1], "failed_operation_debit": 0}
+      }
+    },
+    {
+      "id": "B0-intern-OOM", "budget": 0, "requested_interruption": "during_input_interning",
+      "boundaries": ["meter-published", "input-interning", "host-fault:interning"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 0, "started": false,
+        "budget": 0, "used": 0, "remaining": 0, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B0-notified-OOM", "budget": 0, "requested_interruption": "after_notification_before_payment",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "host-fault:after-notification"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 0, "used": 0, "remaining": 0, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B0-post-entry-OOM", "budget": 0, "requested_interruption": "after_entry_debit_before_local",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-refused"],
+      "expected": {
+        "interruption_reached": false, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 0, "used": 0, "remaining": 0, "debit_ledger": [],
+        "status": "out_of_fuel", "code": "fuel.insufficient", "host_phase": null, "returned_value": null,
+        "first_failure": {"kind": "fuel_stop", "event": "entry", "site": [0, null, null], "invoice_artw": [0, 0, 0, 1], "failed_operation_debit": 0}
+      }
+    },
+    {
+      "id": "B1-normal", "budget": 1, "requested_interruption": null,
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-paid", "local-visit", "variable-refused"],
+      "expected": {
+        "interruption_reached": null, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 1, "used": 1, "remaining": 0, "debit_ledger": [{"event": "entry", "debit": 1}],
+        "status": "out_of_fuel", "code": "fuel.insufficient", "host_phase": null, "returned_value": null,
+        "first_failure": {"kind": "fuel_stop", "event": "variable", "site": [0, [], 9], "invoice_artw": [0, 0, 0, 1], "failed_operation_debit": 0}
+      }
+    },
+    {
+      "id": "B1-intern-OOM", "budget": 1, "requested_interruption": "during_input_interning",
+      "boundaries": ["meter-published", "input-interning", "host-fault:interning"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 0, "started": false,
+        "budget": 1, "used": 0, "remaining": 1, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B1-notified-OOM", "budget": 1, "requested_interruption": "after_notification_before_payment",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "host-fault:after-notification"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 1, "used": 0, "remaining": 1, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B1-post-entry-OOM", "budget": 1, "requested_interruption": "after_entry_debit_before_local",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-paid", "host-fault:after-entry-debit"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 1, "used": 1, "remaining": 0, "debit_ledger": [{"event": "entry", "debit": 1}],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B2-normal", "budget": 2, "requested_interruption": null,
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-paid", "local-visit", "variable-paid", "return-zero", "returned"],
+      "expected": {
+        "interruption_reached": null, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 2, "used": 2, "remaining": 0, "debit_ledger": [{"event": "entry", "debit": 1}, {"event": "variable", "debit": 1}],
+        "status": "returned", "code": "value.returned", "host_phase": null, "returned_value": 7, "first_failure": null
+      }
+    },
+    {
+      "id": "B2-intern-OOM", "budget": 2, "requested_interruption": "during_input_interning",
+      "boundaries": ["meter-published", "input-interning", "host-fault:interning"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 0, "started": false,
+        "budget": 2, "used": 0, "remaining": 2, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B2-notified-OOM", "budget": 2, "requested_interruption": "after_notification_before_payment",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "host-fault:after-notification"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 2, "used": 0, "remaining": 2, "debit_ledger": [],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    },
+    {
+      "id": "B2-post-entry-OOM", "budget": 2, "requested_interruption": "after_entry_debit_before_local",
+      "boundaries": ["meter-published", "input-interning", "entry-prepared", "notification", "entry-paid", "host-fault:after-entry-debit"],
+      "expected": {
+        "interruption_reached": true, "published_meter": true, "callback_count": 1, "started": true,
+        "budget": 2, "used": 1, "remaining": 1, "debit_ledger": [{"event": "entry", "debit": 1}],
+        "status": "tool_error", "code": "tool.host_memory", "host_phase": "evaluate", "returned_value": null,
+        "first_failure": {"kind": "host_memory", "event": null, "site": null, "invoice_artw": null, "failed_operation_debit": null}
+      }
+    }
+  ],
+  "mutation_witnesses": [
+    {"mutation": "drop_forwarding", "case": "B2-normal", "changed_fields": {"callback_count": 0, "started": false}, "public_projection_changed": true},
+    {"mutation": "early_notification", "case": "B0-intern-OOM", "changed_fields": {"callback_count": 1, "started": true}, "public_projection_changed": true},
+    {"mutation": "late_notification", "case": "B0-normal", "changed_fields": {"callback_count": 0, "started": false}, "public_projection_changed": true},
+    {"mutation": "duplicate_notification", "case": "B0-normal", "changed_fields": {"callback_count": 2}, "public_projection_changed": false},
+    {"mutation": "host_as_exhaustion", "case": "B2-notified-OOM", "changed_fields": {
+      "status": "out_of_fuel", "code": "fuel.insufficient", "host_phase": null,
+      "first_failure": {"kind": "fuel_stop", "event": "entry", "site": [0, null, null], "invoice_artw": [0, 0, 0, 1], "failed_operation_debit": 0}
+    }, "public_projection_changed": true}
+  ]
+}

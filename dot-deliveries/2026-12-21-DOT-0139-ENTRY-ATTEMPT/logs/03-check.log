@@ -1,0 +1,31 @@
+2026-12-21T21:27:36Z
+Python 3.12.16
+prlimit from util-linux 2.41.5
+timeout (GNU coreutils) 9.7
+sha256sum (GNU coreutils) 9.7
+$ sha256sum ENTRY.json check_entry.py
+6fddd69388f7b130e383bd903b43a22c6f2392a74abadde92ce3917f9b4d14d1  ENTRY.json
+3ace45f3a8935a1c91aa75ff5c01ad19e770b8605536c8c07dda25ee081e8e9a  check_entry.py
+$ LC_ALL=C timeout 10s prlimit --as=1073741824:1073741824 -- python3 -I -S -B check_entry.py ENTRY.json
+limits: address_space=(1073741824, 1073741824) fixture_bytes<=16384 steps_each<=16
+PASS B0-normal steps=4 callback_count=1 started=True balance=0/0/0 outcome=fuel.insufficient cut_reached=None
+PASS B0-intern-OOM steps=2 callback_count=0 started=False balance=0/0/0 outcome=tool.host_memory cut_reached=True
+PASS B0-notified-OOM steps=3 callback_count=1 started=True balance=0/0/0 outcome=tool.host_memory cut_reached=True
+PASS B0-post-entry-OOM steps=4 callback_count=1 started=True balance=0/0/0 outcome=fuel.insufficient cut_reached=False
+PASS B1-normal steps=7 callback_count=1 started=True balance=1/1/0 outcome=fuel.insufficient cut_reached=None
+PASS B1-intern-OOM steps=2 callback_count=0 started=False balance=1/0/1 outcome=tool.host_memory cut_reached=True
+PASS B1-notified-OOM steps=3 callback_count=1 started=True balance=1/0/1 outcome=tool.host_memory cut_reached=True
+PASS B1-post-entry-OOM steps=5 callback_count=1 started=True balance=1/1/0 outcome=tool.host_memory cut_reached=True
+PASS B2-normal steps=8 callback_count=1 started=True balance=2/2/0 outcome=value.returned cut_reached=None
+PASS B2-intern-OOM steps=2 callback_count=0 started=False balance=2/0/2 outcome=tool.host_memory cut_reached=True
+PASS B2-notified-OOM steps=3 callback_count=1 started=True balance=2/0/2 outcome=tool.host_memory cut_reached=True
+PASS B2-post-entry-OOM steps=5 callback_count=1 started=True balance=2/1/1 outcome=tool.host_memory cut_reached=True
+DETECTED drop_forwarding case=B2-normal steps=8 delta={"callback_count":0,"started":false} public_changed=True
+DETECTED early_notification case=B0-intern-OOM steps=2 delta={"callback_count":1,"started":true} public_changed=True
+DETECTED late_notification case=B0-normal steps=4 delta={"callback_count":0,"started":false} public_changed=True
+DETECTED duplicate_notification case=B0-normal steps=4 delta={"callback_count":2} public_changed=False
+DETECTED host_as_exhaustion case=B2-notified-OOM steps=3 delta={"code":"fuel.insufficient","first_failure":{"event":"entry","failed_operation_debit":0,"invoice_artw":[0,0,0,1],"kind":"fuel_stop","site":[0,null,null]},"host_phase":null,"status":"out_of_fuel"} public_changed=True
+PASS 12/12 cases, 5/5 mutation witnesses; executions=17 transition_steps=69 max_steps=8 CAPPED=0
+baseline: outcomes={"out_of_fuel":3,"returned":1,"tool_error":8} callback_counts={"0":3,"1":9} cuts_reached=8 cuts_unreached=1 positive_debits={"entry":4,"variable":1} zero_returns=1
+exit=0
+2026-12-21T21:27:36Z

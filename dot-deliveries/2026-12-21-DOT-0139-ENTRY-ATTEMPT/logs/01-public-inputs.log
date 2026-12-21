@@ -1,0 +1,21 @@
+2026-12-21T21:25:26Z
+git version 2.56.1
+Python 3.12.16
+$ git init -q --template= public
+$ GIT_TERMINAL_PROMPT=0 GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null timeout 20s git -C public -c credential.helper= fetch --no-tags --depth=1 https://github.com/Gregory-Cross/LoomLang.git 928720a550f0a51cc93b88a417163b16562f5a94
+From https://github.com/Gregory-Cross/LoomLang
+ * branch            928720a550f0a51cc93b88a417163b16562f5a94 -> FETCH_HEAD
+2026-12-21T21:25:30Z
+2026-12-21T21:25:40Z
+$ git -C public rev-parse --verify FETCH_HEAD^{commit}
+928720a550f0a51cc93b88a417163b16562f5a94
+$ while read -r digest path; do mkdir -p "public-inputs/${path%/*}"; git -C public cat-file blob "$pin:$path" >"public-inputs/$path"; done <public-inputs/SHA256SUMS
+$ (cd public-inputs && sha256sum -c SHA256SUMS)
+compiler/EVALUATOR.md: OK
+compiler/src/eval.ml: OK
+compiler/src/eval.mli: OK
+compiler/src/driver.ml: OK
+compiler/src/run_record.ml: OK
+compiler/src/meter.ml: OK
+compiler/src/reader.ml: OK
+2026-12-21T21:25:40Z
