@@ -1,0 +1,34 @@
+source binding check and arithmetic-only preregistration begins: 2026-12-21T21:18:21Z
+git version 2.56.1
+Python 3.12.16
+ulimit -v (KiB): 1048576
+public pin: 928720a550f0a51cc93b88a417163b16562f5a94
+Check exact blobs: cd inputs && sha256sum -c -
+compiler/DRIVER.md: OK
+compiler/src/driver.ml: OK
+compiler/src/run_record.ml: OK
+compiler/src/reader.mli: OK
+Model file absent at prediction stage: yes
+Command: python3 -B delivery/predict.py
+arithmetic forecasts=49; read attempts forecast=90186
+c5a71d3bdf0b3363450edd97ba2320bc3c3a8a120f6761cccf8e3cec66873424  delivery/FIXTURES.json
+516f86cbd476914d6310401b6e2bc9e396a0deb65f72cd591aa778fd3fefd173  delivery/PREDICTIONS.json
+arithmetic-only preregistration complete: 2026-12-21T21:18:22Z
+separate byte-stream check begins: 2026-12-21T21:19:21Z
+Recheck preregistered artifacts: sha256sum -c -
+delivery/FIXTURES.json: OK
+delivery/PREDICTIONS.json: OK
+Command: python3 -B delivery/check_streams.py
+{"baseline_and_simulated_failure_read_attempts":90186,"baseline_cases":45,"close_attempts":48,"comparisons":49,"digest_attempts":31,"eof_observed":31,"handoffs":30,"matching_all_fields_and_full_trace":49,"max_read_attempts_in_one_comparison":8194,"mutation_read_attempts":8194,"mutation_witnesses":4,"mutation_witnesses_detected":4,"prefix_identity_outcomes":0,"present_source_counts":31,"present_source_sha256s":30,"present_zero_source_counts":9,"read_cap_outcomes":0,"request_response_pairs_compared":90186,"simulated_failure_cases":4,"source_limit_stops":15}
+PASS synthetic comparisons only
+separate byte-stream check complete: 2026-12-21T21:19:22Z
+read-only saved-output replay begins: 2026-12-21T21:20:42Z
+Command: python3 -B delivery/check_streams.py --verify
+{"baseline_and_simulated_failure_read_attempts":90186,"baseline_cases":45,"close_attempts":48,"comparisons":49,"digest_attempts":31,"eof_observed":31,"handoffs":30,"matching_all_fields_and_full_trace":49,"max_read_attempts_in_one_comparison":8194,"mutation_read_attempts":8194,"mutation_witnesses":4,"mutation_witnesses_detected":4,"prefix_identity_outcomes":0,"present_source_counts":31,"present_source_sha256s":30,"present_zero_source_counts":9,"read_cap_outcomes":0,"request_response_pairs_compared":90186,"simulated_failure_cases":4,"source_limit_stops":15}
+PASS synthetic comparisons only; saved evidence byte-identical
+read-only saved-output replay complete: 2026-12-21T21:20:42Z
+tool/version and pre-seal boundary: 2026-12-21T21:21:14Z
+Bash 5.2.37(1)-release
+sha256sum (GNU coreutils) 9.7
+date (GNU coreutils) 9.7
+Sealing scope: allowed public input blobs; all regular delivery files except OUTPUT_BINDINGS.json.
