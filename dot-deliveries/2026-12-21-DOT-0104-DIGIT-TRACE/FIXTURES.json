@@ -1,0 +1,20 @@
+{
+  "label": "PROPOSED pre-run expectations, decimal strings are exact",
+  "predicted_first": {
+    "A1": {"key":[32,"1","4294967295","Add"],"outcome":"changed_value","mapped_fields":[33,"0"]},
+    "A2": {"key":[65,"18446744073709551616","1","Sub"],"outcome":"changed_value","mapped_fields":[64,"4294967295"]},
+    "A3": {"key":[1,"0","1","Sub"],"outcome":"changed_value","mapped_fields":[1,"4294967295"]},
+    "A17_PAD": {"key":[2,"2","0","Add"],"outcome":"trace_only_refusal","mapped_fields":null}
+  },
+  "baseline_witnesses": [
+    {"name":"borrow_through_zero_middle_word","operands":["18446744073709551616","1"],"op":"Sub"},
+    {"name":"negative_clamped_with_unequal_widths","operands":["4294967295","4294967296"],"op":"Sub"},
+    {"name":"right_shorter_after_limb_boundary","operands":["4294967296","1"],"op":"Add"},
+    {"name":"longest_scan_and_extra_result_bit","operands":["79228162514264337593543950336","79228162514264337593543950336"],"op":"Add"}
+  ],
+  "same_count_changes": [
+    {"name":"exchange_equal_bits_between_operands","operands":["0","0"],"op":"Add","edit":"swap_first_two","first_checks":["ordinal"]},
+    {"name":"move_a_read_to_an_index_with_the_same_bit","operands":["2147483647","0"],"op":"Sub","edit":"move_left_zero_to_index_one","first_checks":["ordinal"]},
+    {"name":"keep_tag_and_flip_digit","operands":["0","0"],"op":"Add","edit":"flip_first_bit","first_checks":["bit"]}
+  ]
+}

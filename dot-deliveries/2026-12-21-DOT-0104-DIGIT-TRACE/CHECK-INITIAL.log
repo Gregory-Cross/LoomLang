@@ -1,0 +1,19 @@
+2026-12-21T16:10:08Z
+git version 2.56.1
+Python 3.12.16
+timeout (GNU coreutils) 9.7
+1a9bd8176b69bcfcbd88a25ec2854e8c7602070b23219a0bbf388551c929c932  delivery/PREDICTIONS.md
+9cfeac032a565d32ff9d57a9b7fab56bd2175d5ec31d46ad65c35c35ea1b6c34  delivery/FIXTURES.json
+f9774e56472d0dfefd2e0cd5565aac8cf582324840e6500f9c22ab09f12ffda1  delivery/check_digits.py
+$ (ulimit -Sv 1048576; timeout 30s python3 -I -B delivery/check_digits.py --inputs inputs --fixtures delivery/FIXTURES.json --write delivery/DIGITS.json)
+Traceback (most recent call last):
+  File "delivery/check_digits.py", line 389, in <module>
+    main()
+  File "delivery/check_digits.py", line 368, in main
+    out = suite(fixtures)
+          ^^^^^^^^^^^^^^^
+  File "delivery/check_digits.py", line 326, in suite
+    need(finite["labeled_cases"] == N and ext["healthy"] == 194 and len(peeks) == len(picks),
+  File "delivery/check_digits.py", line 30, in need
+    raise ValueError(where)
+ValueError: population/bound/witness coverage

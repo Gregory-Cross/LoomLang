@@ -1,0 +1,31 @@
+2026-12-21T16:10:33Z
+git version 2.56.1
+Python 3.12.16
+timeout (GNU coreutils) 9.7
+Initial check stopped at population/bound/witness coverage: the decimal transcription of 2^96 was 100,000,000 too large in the selected maximum-scan exemplar. Old fixture and log retained. Corrected just that exemplar using Python str(2**96); model, population, controls, and four first-witness predictions unchanged.
+1a9bd8176b69bcfcbd88a25ec2854e8c7602070b23219a0bbf388551c929c932  delivery/PREDICTIONS.md
+53ce032b908ca3a84f6820b17d0aa9b9c8cd989a771adb8197a16b400e975f0c  delivery/FIXTURES.json
+f9774e56472d0dfefd2e0cd5565aac8cf582324840e6500f9c22ab09f12ffda1  delivery/check_digits.py
+$ (ulimit -Sv 1048576; timeout 30s python3 -I -B delivery/check_digits.py --inputs inputs --fixtures delivery/FIXTURES.json --write delivery/DIGITS.json)
+PASS 5 public input digests; 1458 labels, four overlays on same labels, 3 same-count negative controls
+population_counts {"equal_width": 130, "healthy_callbacks": 157356, "labeled_cases": 1458, "left_wider": 664, "right_wider": 664, "strictly_negative_sub": 351, "zero_add": 1, "zero_sub": 378}
+max_callbacks {"A1": 194, "A17_PAD": 194, "A2": 194, "A3": 194, "healthy": 194}
+healthy {"unchanged": 1458, "changed_value": 0, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first None
+A1 {"unchanged": 1197, "changed_value": 261, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [42, [32, '1', '4294967295', 'Add'], [33, '0']]
+A2 {"unchanged": 1390, "changed_value": 68, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [611, [65, '18446744073709551616', '1', 'Sub'], [64, '4294967295']]
+A3 {"unchanged": 1184, "changed_value": 274, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [3, [1, '0', '1', 'Sub'], [1, '4294967295']]
+A17_PAD {"unchanged": 794, "changed_value": 0, "changed_width": 0, "trace_only_refusal": 664, "calculation_failure": 0, "other": 0} first [12, [2, '2', '0', 'Add'], None]
+ordered_result_sha256 67dc4275953168f587572b6de06eb734a185ed6964b68099cbefd117e985e175
+NOT RUN source code, builds, generated images, randomized differential, historical captures
+$ (ulimit -Sv 1048576; timeout 30s python3 -I -B delivery/check_digits.py --inputs inputs --fixtures delivery/FIXTURES.json --verify delivery/DIGITS.json)
+PASS 5 public input digests; 1458 labels, four overlays on same labels, 3 same-count negative controls
+population_counts {"equal_width": 130, "healthy_callbacks": 157356, "labeled_cases": 1458, "left_wider": 664, "right_wider": 664, "strictly_negative_sub": 351, "zero_add": 1, "zero_sub": 378}
+max_callbacks {"A1": 194, "A17_PAD": 194, "A2": 194, "A3": 194, "healthy": 194}
+healthy {"unchanged": 1458, "changed_value": 0, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first None
+A1 {"unchanged": 1197, "changed_value": 261, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [42, [32, '1', '4294967295', 'Add'], [33, '0']]
+A2 {"unchanged": 1390, "changed_value": 68, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [611, [65, '18446744073709551616', '1', 'Sub'], [64, '4294967295']]
+A3 {"unchanged": 1184, "changed_value": 274, "changed_width": 0, "trace_only_refusal": 0, "calculation_failure": 0, "other": 0} first [3, [1, '0', '1', 'Sub'], [1, '4294967295']]
+A17_PAD {"unchanged": 794, "changed_value": 0, "changed_width": 0, "trace_only_refusal": 664, "calculation_failure": 0, "other": 0} first [12, [2, '2', '0', 'Add'], None]
+ordered_result_sha256 67dc4275953168f587572b6de06eb734a185ed6964b68099cbefd117e985e175
+NOT RUN source code, builds, generated images, randomized differential, historical captures
+2026-12-21T16:10:35Z
