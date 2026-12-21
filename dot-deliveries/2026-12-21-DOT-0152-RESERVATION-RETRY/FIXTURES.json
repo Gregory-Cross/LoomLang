@@ -1,0 +1,64 @@
+{
+  "schema": "loom-dot-0152-synthetic-fixtures-v1",
+  "budgets": [0, 1, 2],
+  "kind_order": ["entry", "literal", "return", "empty_tuple", "unavailable"],
+  "invoice_order": ["A", "R", "T", "W", "total"],
+  "locations": {"A": "loc-A", "B": "loc-B", "C": "loc-C-tail"},
+  "unavailable_reasons": {"A": "synthetic-bound-A", "B": "synthetic-bound-B"},
+  "kinds": {
+    "entry": {"event": "Structural Entry", "invoice": [0, 0, 0, 1, 1]},
+    "literal": {"event": "Structural Literal", "invoice": [0, 0, 0, 1, 1]},
+    "return": {"event": "Structural Return", "invoice": [0, 0, 0, 0, 0]},
+    "empty_tuple": {"event": "Tuple", "invoice": [0, 1, 0, 0, 1]},
+    "unavailable": {"event": "Arithmetic Add", "invoice": null}
+  },
+  "controls": [
+    {
+      "name": "lost_debit_race",
+      "budget": 1, "A": "entry", "B": "literal", "schedule": "ABABBBA",
+      "actions": ["read-debit", "read-debit", "commit-debit", "lost-debit", "read-stop", "commit-stop", "callback"],
+      "used": 1, "remaining": 0, "stop_location": "loc-B", "stop_cause": "fuel.insufficient",
+      "callbacks": [1, 0, 0], "callback_order": "A", "authorization_order": "A"
+    },
+    {
+      "name": "retry_still_pays",
+      "budget": 2, "A": "entry", "B": "empty_tuple", "schedule": "ABABBBBA",
+      "actions": ["read-debit", "read-debit", "commit-debit", "lost-debit", "read-debit", "commit-debit", "callback", "callback"],
+      "used": 2, "remaining": 0, "stop_location": null, "stop_cause": null,
+      "callbacks": [1, 1, 1], "callback_order": "BA", "authorization_order": "AB"
+    },
+    {
+      "name": "competing_unavailable",
+      "budget": 0, "A": "unavailable", "B": "unavailable", "schedule": "ABABB",
+      "actions": ["read-stop", "read-stop", "commit-stop", "lost-stop", "read-stopped"],
+      "used": 0, "remaining": 0, "stop_location": "loc-A", "stop_cause": "fuel.bound_unavailable",
+      "callbacks": [0, 0, 0], "callback_order": "", "authorization_order": ""
+    },
+    {
+      "name": "delayed_paid_callback",
+      "budget": 2, "A": "empty_tuple", "B": "unavailable", "schedule": "AABBA",
+      "actions": ["read-debit", "commit-debit", "read-stop", "commit-stop", "callback"],
+      "used": 1, "remaining": 1, "stop_location": "loc-B", "stop_cause": "fuel.bound_unavailable",
+      "callbacks": [1, 0, 0], "callback_order": "A", "authorization_order": "A"
+    },
+    {
+      "name": "delayed_free_callback",
+      "budget": 0, "A": "return", "B": "unavailable", "schedule": "ABBA",
+      "actions": ["read-free", "read-stop", "commit-stop", "callback"],
+      "used": 0, "remaining": 0, "stop_location": "loc-B", "stop_cause": "fuel.bound_unavailable",
+      "callbacks": [1, 0, 0], "callback_order": "A", "authorization_order": "A"
+    },
+    {
+      "name": "stop_retry_takes_current_balance",
+      "budget": 2, "A": "entry", "B": "unavailable", "schedule": "ABABBBA",
+      "actions": ["read-debit", "read-stop", "commit-debit", "lost-stop", "read-stop", "commit-stop", "callback"],
+      "used": 1, "remaining": 1, "stop_location": "loc-B", "stop_cause": "fuel.bound_unavailable",
+      "callbacks": [1, 0, 0], "callback_order": "A", "authorization_order": "A"
+    }
+  ],
+  "altered_rule_controls": [
+    {"rule": "lost_cas_is_success", "budget": 1, "A": "entry", "B": "literal", "schedule": "ABABBA", "must_flag": "failed-compare-must-retry"},
+    {"rule": "reopen_stopped", "budget": 1, "A": "unavailable", "B": "entry", "schedule": "AABBB", "must_flag": "stored-stop-was-changed"},
+    {"rule": "cancel_callback", "budget": 2, "A": "empty_tuple", "B": "unavailable", "schedule": "AABBA", "must_flag": "reserved-callback-was-cancelled"}
+  ]
+}
