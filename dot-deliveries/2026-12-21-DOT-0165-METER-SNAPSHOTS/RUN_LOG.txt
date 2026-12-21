@@ -1,0 +1,127 @@
+2026-12-21T23:09:53,426199339+00:00
+Python 3.12.16
+$ ulimit -v 1048576
+$ python3 -B out/check_snapshots.py --write out/SNAPSHOTS.json
+/bin/bash: line 335: /usr/bin/time: No such file or directory
+2026-12-21T23:09:53,430833734+00:00
+
+Retry with shell time; previous attempt never launched Python.
+2026-12-21T23:09:56,887172133+00:00
+$ time python3 -B out/check_snapshots.py --write out/SNAPSHOTS.json
+Baseline: {"callbacks": 10150, "callbacks_A": 4200, "callbacks_B": 4550, "callbacks_C": 1400, "first_stops": 2450, "first_stops_A": 1050, "first_stops_B": 1050, "first_stops_C": 350, "free_after_stop": 1050, "free_at_running_zero": 700, "fresh_meter_observations": 42000, "repeat_stops": 3150, "requests": 15750, "requests_A": 7000, "requests_B": 7000, "requests_C": 1750, "retained_inspections": 236250}
+shared_cells 1750 {'callback_count': 1654, 'fresh': 1750, 'pay': 1750, 'retained': 1750} (0, (0, 1, 'AAAABBBB'), 'fresh', 'A', None)
+mutable_saved_balance 1680 {'retained': 1680} (1, (0, 1, 'BAAAABBB'), 'retained', 'B', 0)
+leaked_stop 1470 {'callback_count': 1378, 'fresh': 1470, 'pay': 1470, 'retained': 1470} (2, (0, 0, 'ABAAABBB'), 'pay', 'B', None)
+global_callback_suppression 1378 {'callback_count': 1378, 'pay': 1378} (2, (0, 1, 'ABAAABBB'), 'pay', 'B', None)
+lazy_observation 1750 {'retained': 1750} (1, (0, 0, 'AAAABBBB'), 'retained', 'A', 0)
+charge_return 1750 {'callback_count': 1330, 'fresh': 1610, 'pay': 1750, 'retained': 1610} (2, (0, 0, 'BBAAAABB'), 'pay', 'B', None)
+replace_first_failure 1120 {'fresh': 1120, 'pay': 1120, 'retained': 1120} (2, (0, 0, 'AAAABBBB'), 'pay', 'A', None)
+reset_on_create 1750 {'fresh': 1750, 'retained': 1750} (9, (0, 0, 'AAAABBBB'), 'fresh', 'A', None)
+copy_reads 0 {} None
+replace_equal_on_free 0 {} None
+PASS: 1,750 baseline traces; 17,500 altered/control traces; byte-replay when requested. No caps.
+
+real	0m1.625s
+user	0m1.597s
+sys	0m0.028s
+2026-12-21T23:09:58,513990993+00:00
+
+Final classification: distinguish quote changes from changed pay results.
+2026-12-21T23:10:30,129756387+00:00
+$ time python3 -B out/check_snapshots.py --write out/SNAPSHOTS.json
+Baseline: {"callbacks": 10150, "callbacks_A": 4200, "callbacks_B": 4550, "callbacks_C": 1400, "first_stops": 2450, "first_stops_A": 1050, "first_stops_B": 1050, "first_stops_C": 350, "free_after_stop": 1050, "free_at_running_zero": 700, "fresh_meter_observations": 42000, "repeat_stops": 3150, "requests": 15750, "requests_A": 7000, "requests_B": 7000, "requests_C": 1750, "retained_inspections": 236250}
+shared_cells 1750 {'callback_count': 1654, 'fresh': 1750, 'pay': 1750, 'retained': 1750} (0, (0, 1, 'AAAABBBB'), 'fresh', 'A', None)
+mutable_saved_balance 1680 {'retained': 1680} (1, (0, 1, 'BAAAABBB'), 'retained', 'B', 0)
+leaked_stop 1470 {'callback_count': 1378, 'fresh': 1470, 'pay': 1470, 'retained': 1470} (2, (0, 0, 'ABAAABBB'), 'pay', 'B', None)
+global_callback_suppression 1378 {'callback_count': 1378, 'pay': 1378} (2, (0, 1, 'ABAAABBB'), 'pay', 'B', None)
+lazy_observation 1750 {'retained': 1750} (1, (0, 0, 'AAAABBBB'), 'retained', 'A', 0)
+charge_return 1750 {'callback_count': 1330, 'fresh': 1610, 'pay': 1610, 'quote': 1750, 'retained': 1610} (2, (0, 0, 'BBAAAABB'), 'quote', 'B', None)
+replace_first_failure 1120 {'fresh': 1120, 'pay': 1120, 'retained': 1120} (2, (0, 0, 'AAAABBBB'), 'pay', 'A', None)
+reset_on_create 1750 {'fresh': 1750, 'retained': 1750} (9, (0, 0, 'AAAABBBB'), 'fresh', 'A', None)
+copy_reads 0 {} None
+replace_equal_on_free 0 {} None
+PASS: 1,750 baseline traces; 17,500 altered/control traces; byte-replay when requested. No caps.
+
+real	0m1.748s
+user	0m1.726s
+sys	0m0.021s
+$ time python3 -B out/check_snapshots.py --verify out/SNAPSHOTS.json
+Traceback (most recent call last):
+  File "out/check_snapshots.py", line 332, in <module>
+    main()
+  File "out/check_snapshots.py", line 323, in main
+    assert a.verify.read_bytes()==encoded.encode('ascii'), 'serialized replay differs'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: serialized replay differs
+
+real	0m1.843s
+user	0m1.797s
+sys	0m0.046s
+
+Replay diagnostic (scratch prefix omitted above): the first exact-byte replay differed because set iteration ordered channel counters differently between processes. Canonical JSON keys added; no model, bounds, data order, or predictions changed.
+2026-12-21T23:10:47,663301451+00:00
+$ time python3 -B out/check_snapshots.py --write out/SNAPSHOTS.json
+Baseline: {"callbacks": 10150, "callbacks_A": 4200, "callbacks_B": 4550, "callbacks_C": 1400, "first_stops": 2450, "first_stops_A": 1050, "first_stops_B": 1050, "first_stops_C": 350, "free_after_stop": 1050, "free_at_running_zero": 700, "fresh_meter_observations": 42000, "repeat_stops": 3150, "requests": 15750, "requests_A": 7000, "requests_B": 7000, "requests_C": 1750, "retained_inspections": 236250}
+shared_cells 1750 {'callback_count': 1654, 'fresh': 1750, 'pay': 1750, 'retained': 1750} (0, (0, 1, 'AAAABBBB'), 'fresh', 'A', None)
+mutable_saved_balance 1680 {'retained': 1680} (1, (0, 1, 'BAAAABBB'), 'retained', 'B', 0)
+leaked_stop 1470 {'callback_count': 1378, 'fresh': 1470, 'pay': 1470, 'retained': 1470} (2, (0, 0, 'ABAAABBB'), 'pay', 'B', None)
+global_callback_suppression 1378 {'callback_count': 1378, 'pay': 1378} (2, (0, 1, 'ABAAABBB'), 'pay', 'B', None)
+lazy_observation 1750 {'retained': 1750} (1, (0, 0, 'AAAABBBB'), 'retained', 'A', 0)
+charge_return 1750 {'callback_count': 1330, 'fresh': 1610, 'pay': 1610, 'quote': 1750, 'retained': 1610} (2, (0, 0, 'BBAAAABB'), 'quote', 'B', None)
+replace_first_failure 1120 {'fresh': 1120, 'pay': 1120, 'retained': 1120} (2, (0, 0, 'AAAABBBB'), 'pay', 'A', None)
+reset_on_create 1750 {'fresh': 1750, 'retained': 1750} (9, (0, 0, 'AAAABBBB'), 'fresh', 'A', None)
+copy_reads 0 {} None
+replace_equal_on_free 0 {} None
+PASS: 1,750 baseline traces; 17,500 altered/control traces; byte-replay when requested. No caps.
+
+real	0m1.775s
+user	0m1.749s
+sys	0m0.025s
+$ time python3 -B out/check_snapshots.py --verify out/SNAPSHOTS.json
+Baseline: {"callbacks": 10150, "callbacks_A": 4200, "callbacks_B": 4550, "callbacks_C": 1400, "first_stops": 2450, "first_stops_A": 1050, "first_stops_B": 1050, "first_stops_C": 350, "free_after_stop": 1050, "free_at_running_zero": 700, "fresh_meter_observations": 42000, "repeat_stops": 3150, "requests": 15750, "requests_A": 7000, "requests_B": 7000, "requests_C": 1750, "retained_inspections": 236250}
+shared_cells 1750 {'callback_count': 1654, 'fresh': 1750, 'pay': 1750, 'retained': 1750} (0, (0, 1, 'AAAABBBB'), 'fresh', 'A', None)
+mutable_saved_balance 1680 {'retained': 1680} (1, (0, 1, 'BAAAABBB'), 'retained', 'B', 0)
+leaked_stop 1470 {'callback_count': 1378, 'fresh': 1470, 'pay': 1470, 'retained': 1470} (2, (0, 0, 'ABAAABBB'), 'pay', 'B', None)
+global_callback_suppression 1378 {'callback_count': 1378, 'pay': 1378} (2, (0, 1, 'ABAAABBB'), 'pay', 'B', None)
+lazy_observation 1750 {'retained': 1750} (1, (0, 0, 'AAAABBBB'), 'retained', 'A', 0)
+charge_return 1750 {'callback_count': 1330, 'fresh': 1610, 'pay': 1610, 'quote': 1750, 'retained': 1610} (2, (0, 0, 'BBAAAABB'), 'quote', 'B', None)
+replace_first_failure 1120 {'fresh': 1120, 'pay': 1120, 'retained': 1120} (2, (0, 0, 'AAAABBBB'), 'pay', 'A', None)
+reset_on_create 1750 {'fresh': 1750, 'retained': 1750} (9, (0, 0, 'AAAABBBB'), 'fresh', 'A', None)
+copy_reads 0 {} None
+replace_equal_on_free 0 {} None
+PASS: 1,750 baseline traces; 17,500 altered/control traces; byte-replay when requested. No caps.
+
+real	0m1.717s
+user	0m1.698s
+sys	0m0.017s
+$ python3 -B out/audit_snapshots.py out/SNAPSHOTS.json
+Independent artifact audit PASS: 60 local snapshots, 1,750 exact keys, 15,750 closed-form requests, 17,500 altered first stages and ten minimum witnesses/control absences.
+2026-12-21T23:10:51,228976575+00:00
+
+Exact public GitHub file bytes in separate snapshot, not imported/executed.
+Verified SHA-256 of all four public-only inputs twice; the first verification also checked Git blob IDs.
+5f327b6146edfadadd34c789c95bf825ecbb4b42069cae1dd96838414a32172c  compiler/METER.md
+8f0f8152ff60fa9b8124b203381f40c9ba6dd44201cf6ec3c1b4f513d01dc3a1  compiler/src/meter.ml
+a8877ea3bd777a87c71eff3bf7437310e2905a39c26b878c86a053b0fd923a7d  compiler/src/meter.mli
+685dfffc3599b85216310bd3e788ad281509c70a5335b175632d48b2f7c6a092  compiler/src/meter_probe.ml
+Final INPUT_BINDINGS and OUTPUT_BINDINGS generated using Python 3.12.16 hashlib/to JSON.
+
+Final delivery-relative replay after correcting the handoff command quoting (the earlier packaging attempt did not find scripts from the parent directory).
+2026-12-21T23:11:38,431350010+00:00
+$ cd delivery; ulimit -v 1048576
+$ python3 -B check_snapshots.py --verify SNAPSHOTS.json
+Baseline: {"callbacks": 10150, "callbacks_A": 4200, "callbacks_B": 4550, "callbacks_C": 1400, "first_stops": 2450, "first_stops_A": 1050, "first_stops_B": 1050, "first_stops_C": 350, "free_after_stop": 1050, "free_at_running_zero": 700, "fresh_meter_observations": 42000, "repeat_stops": 3150, "requests": 15750, "requests_A": 7000, "requests_B": 7000, "requests_C": 1750, "retained_inspections": 236250}
+shared_cells 1750 {'callback_count': 1654, 'fresh': 1750, 'pay': 1750, 'retained': 1750} (0, (0, 1, 'AAAABBBB'), 'fresh', 'A', None)
+mutable_saved_balance 1680 {'retained': 1680} (1, (0, 1, 'BAAAABBB'), 'retained', 'B', 0)
+leaked_stop 1470 {'callback_count': 1378, 'fresh': 1470, 'pay': 1470, 'retained': 1470} (2, (0, 0, 'ABAAABBB'), 'pay', 'B', None)
+global_callback_suppression 1378 {'callback_count': 1378, 'pay': 1378} (2, (0, 1, 'ABAAABBB'), 'pay', 'B', None)
+lazy_observation 1750 {'retained': 1750} (1, (0, 0, 'AAAABBBB'), 'retained', 'A', 0)
+charge_return 1750 {'callback_count': 1330, 'fresh': 1610, 'pay': 1610, 'quote': 1750, 'retained': 1610} (2, (0, 0, 'BBAAAABB'), 'quote', 'B', None)
+replace_first_failure 1120 {'fresh': 1120, 'pay': 1120, 'retained': 1120} (2, (0, 0, 'AAAABBBB'), 'pay', 'A', None)
+reset_on_create 1750 {'fresh': 1750, 'retained': 1750} (9, (0, 0, 'AAAABBBB'), 'fresh', 'A', None)
+copy_reads 0 {} None
+replace_equal_on_free 0 {} None
+PASS: 1,750 baseline traces; 17,500 altered/control traces; byte-replay when requested. No caps.
+$ python3 -B audit_snapshots.py SNAPSHOTS.json
+Independent artifact audit PASS: 60 local snapshots, 1,750 exact keys, 15,750 closed-form requests, 17,500 altered first stages and ten minimum witnesses/control absences.
+2026-12-21T23:11:41,515743462+00:00
