@@ -1,0 +1,3920 @@
+{
+  "schema": "loom-dot-0149-premises/v1",
+  "normalization": "Each row lists independently sourced, typed conditions. Per case locators point to the original and B surfaces; citations in source_trace are relative to compiler unless prefixed otherwise. An empty reverse list marks no selected explicit B reverse witness, not disproval.",
+  "cases": [
+    {
+      "id": "S-SEQ-01",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "3–12",
+        "docs/spec/S-CASES.md": "7,20",
+        "compiler/fixtures/scope/b-scope.json": "25–29",
+        "compiler/S-CASE-SCOPE.md": "22"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; value.mli:1–6,26–37; eval.ml:59–76",
+        "DRIVER.md:39–43; claims.json:1681–1691,1739–1747 (planned ordinary graph, not history)"
+      ],
+      "separating_example": "Two aliases of the same [0] on each fresh side; write through one alias then return none, or return none without a write. The ordinary result coincides; the read through the other alias or ordered change record distinguishes the sides. B tuple construction cannot perform that update.",
+      "premises": [
+        {
+          "id": "matched_contents",
+          "part": "initial",
+          "claim": "Reachable corresponding input sequences start with matched contents.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Matched initial contents of the corresponding reachable input sequence"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "matched contents",
+                "corresponding reachable input sequence"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "matched contents",
+                "corresponding reachable input sequence"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "two_aliases",
+          "part": "initial",
+          "claim": "Two aliases denote one location on each side.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "two aliases of s"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "two aliases"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "two aliases"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_requests",
+          "part": "observation",
+          "claim": "No host requests.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "no host request"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "no host requests"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "no host requests"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_use_once",
+          "part": "initial",
+          "claim": "No use-once values.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "no use-once values"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "no use-once values"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "no use-once values"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "different_physical_starts",
+          "part": "initial",
+          "claim": "Do not reuse the physical state already mutated by the other side.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "do not run the second case on the first case's already mutated physical object"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "separate physical starting states"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "separate physical starting states"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "write_vs_none",
+          "part": "operation",
+          "claim": "Write index 0 to 7 on one side; both return none.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "write(s,0,7); none versus none"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "writes 7 at index 0 and returns none, the other returns none"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "writes 7 at index 0 and returns none, the other returns none"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "checked_dropped_change",
+          "part": "outcome",
+          "claim": "A checked dropped change violates the sequence obligation.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "A checked dropped change violates"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "checked dropped change is a mismatch"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "checked dropped change is a mismatch"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "missing_state_incomplete",
+          "part": "outcome",
+          "claim": "Unchecked state leaves incomplete, not full agreement.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "incomplete, never full agreement"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Missing state evidence leaves the comparison incomplete"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Missing state evidence leaves the comparison incomplete"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "fresh_case",
+          "part": "qualification",
+          "claim": "Fresh model fixture after source-bound P01; no execution implied.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "after P01 is drafted and source-bound"
+              ]
+            ]
+          ],
+          "reverse": []
+        }
+      ]
+    },
+    {
+      "id": "S-SEQ-02",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "15–24",
+        "docs/spec/S-CASES.md": "8,20",
+        "compiler/fixtures/scope/b-scope.json": "31–35",
+        "compiler/S-CASE-SCOPE.md": "23"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "value.mli:16–17,26–37; eval.ml:61–76; DRIVER.md:43; claims.json:1739–1747 (planned)"
+      ],
+      "separating_example": "Two writes 0→7→0 vs no writes give ordinary none and equal final [0], but two change events vs zero. Independently fresh sequences s,t both containing [0] require an identity relation; repeated B tuple nodes can share a report ID without answering either question.",
+      "premises": [
+        {
+          "id": "restore_distinction",
+          "part": "operation",
+          "claim": "Write 7 then restore 0, versus no writes.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Write 7 then restore 0 versus no writes"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Write 7 then restore 0 versus no writes."
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Write 7 then restore 0 versus no writes."
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "ordinary_matches",
+          "part": "observation",
+          "claim": "Ordinary outcome coincides.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "ordinary outcome and final contents coincide"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Ordinary result and final contents coincide"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Ordinary result and final contents coincide"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "final_contents_match",
+          "part": "observation",
+          "claim": "Final contents coincide, but ordered changes differ.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "final contents coincide but the changes differ"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "final contents coincide",
+                "Compare ordered changes"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "final contents coincide",
+                "Compare ordered changes"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "different_fresh_identities",
+          "part": "initial",
+          "claim": "Two equal-content fresh sequences must be distinguishable without choosing an encoding.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "two equal-content fresh sequences without choosing a concrete name encoding"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "distinguish two equal-content fresh sequences"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "distinguish two equal-content fresh sequences"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "identity_contract",
+          "part": "prerequisite",
+          "claim": "Use the supplied sequence identity and observation contract; contents are not identity.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "identity/observation checks must use the supplied sequence contract, not content identity"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "using a supplied identity relation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "using a supplied identity relation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "history_cannot_be_final_contents",
+          "part": "outcome",
+          "claim": "Final contents cannot certify intervening changes.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Final contents alone cannot certify the change history"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Ordinary result and final contents coincide. Compare ordered changes"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Ordinary result and final contents coincide. Compare ordered changes"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "identity_construction_open",
+          "part": "qualification",
+          "claim": "Fresh case and an explicit, not yet constructed identity premise.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "identity construction left as an explicit premise"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "later identity construction remains a premise"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "later identity construction remains a premise"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-REUSE-01",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "27–35",
+        "docs/spec/S-CASES.md": "9,20",
+        "compiler/fixtures/scope/b-scope.json": "37–41",
+        "compiler/S-CASE-SCOPE.md": "24"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; eval.ml:52–76; claims.json:1064–1083,1681–1691; DRIVER.md:43"
+      ],
+      "separating_example": "Reading [0], mutating alias to [7], then reading gives row(0) then row(7) although identity stays fixed. With no write or a guard, still check eligibility first. B delivering the same obtained input twice or printing one node for equal tuples is not re-evaluating a state-dependent read.",
+      "premises": [
+        {
+          "id": "write_through_alias",
+          "part": "operation",
+          "claim": "Read sequence row, write through an alias, then read again.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Read a row from s, change s through an alias, then read again"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Read a row from a sequence, write through an alias and read again"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Read a row from a sequence, write through an alias and read again"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "unchanged_control",
+          "part": "initial",
+          "claim": "Include an unchanged-state control.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "an unchanged-state control"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "unchanged-state"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "unchanged-state"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "guarded_control",
+          "part": "initial",
+          "claim": "Include a guarded-state control.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "a guarded-state control"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "guarded controls"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "guarded controls"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "identity_not_contents_proof",
+          "part": "outcome",
+          "claim": "Same sequence identity alone cannot validate old contents.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Same sequence identity alone cannot validate the old contents result"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "An unchanged identity"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "An unchanged identity"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "ineligible_refuses",
+          "part": "prerequisite",
+          "claim": "If effect conditions make the read ineligible, reject reuse there.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "If a read is not eligible under the effect conditions, reject reuse"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "The R4 conditional asks what happens *if eligible*"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "The R4 conditional asks what happens *if eligible*"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "eligible_checks_state",
+          "part": "prerequisite",
+          "claim": "Even if eligible, check observation and state validity.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "if it is eligible, still check observation/state validity"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_effect_free_assumption",
+          "part": "qualification",
+          "claim": "Do not assume contents is effect-free; fresh case remains unrun.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "do not assume contents is effect-free"
+              ]
+            ]
+          ],
+          "reverse": []
+        }
+      ]
+    },
+    {
+      "id": "S-MATCH-01",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "38–45",
+        "docs/spec/S-CASES.md": "10",
+        "compiler/fixtures/scope/b-scope.json": "43–47",
+        "compiler/S-CASE-SCOPE.md": "25"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16,22–34,47–58; eval.ml:42–60,83–92,103–114",
+        "driver.ml:99–108,129–143; DRIVER.md:21,41; claims.json:1521–1528,1847–1856 (planned)"
+      ],
+      "separating_example": "A declared f expects a K constructor; obtained ordinary L and a held u reach uncaught no-match. Compare f absent (pre-entry refusal) and wrong-kind primitive (paid ordinary none). Only the S case must show the held account and f plus the observed ordinary argument.",
+      "premises": [
+        {
+          "id": "no_match",
+          "part": "operation",
+          "claim": "Symbol has rules but no rule matches the obtained arguments.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "No rule matches"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "a symbol with rules even when none matches"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "a symbol with rules even when none matches"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "observed_ordinary",
+          "part": "observation",
+          "claim": "One ordinary argument is at an observed sort.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "an observed ordinary argument"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "its arguments at observed sorts"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "its arguments at observed sorts"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "held_use_once",
+          "part": "initial",
+          "claim": "One use-once value is held through the uncaught failure.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "the use-once argument stays held"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "A use-once argument stays held"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "A use-once argument stays held"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "uncaught",
+          "part": "outcome",
+          "claim": "Outcome is uncaught no-match, not refusal or ordinary none.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "uncaught no-match failure"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "uncaught no-match payload"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "uncaught no-match payload"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "payload_symbol",
+          "part": "observation",
+          "claim": "Report symbol in the payload.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Payload identifies symbol"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "payload gives the symbol"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "payload gives the symbol"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "payload_ordinary",
+          "part": "observation",
+          "claim": "Report the ordinary observed arguments.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "and observed ordinary arguments"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "its arguments at observed sorts"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "its arguments at observed sorts"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "exclude_held_payload",
+          "part": "observation",
+          "claim": "No use-once value in the payload.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "is not exposed in the payload"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "is omitted from the payload"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "is omitted from the payload"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "transcription",
+          "part": "qualification",
+          "claim": "Fresh case after missing transcription.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "after the missing transcription is added"
+              ]
+            ]
+          ],
+          "reverse": []
+        }
+      ]
+    },
+    {
+      "id": "S-MATCH-02",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "48–55",
+        "docs/spec/S-CASES.md": "11",
+        "compiler/fixtures/scope/b-scope.json": "49–53",
+        "compiler/S-CASE-SCOPE.md": "26"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16,47–58; eval.ml:42–60,77–92; claims.json:438–450 (planned)"
+      ],
+      "separating_example": "A first pattern P(K(x)) inspects P then rejects P(L(v)); a later variable rule on the same obtained value consumes its obligation once. Losing the value/obligation on rejection breaks that rule. B Call uses one checked target and has no such choice.",
+      "premises": [
+        {
+          "id": "partial_rejection",
+          "part": "operation",
+          "claim": "Earlier constructor pattern partially inspects an obtained value before rejection.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "earlier constructor pattern partly inspects but rejects an obtained value"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "first constructor pattern partly inspects and rejects an obtained value"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "first constructor pattern partly inspects and rejects an obtained value"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "same_value_on_next",
+          "part": "prerequisite",
+          "claim": "The next rule sees the very same obtained value.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Failed matching does not consume/drop the obtained argument"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "next rule must see that same value"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "next rule must see that same value"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "once_on_success",
+          "part": "outcome",
+          "claim": "Next successful rule consumes its obligation once, not at rejection.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "the next rule matches and consumes its obligation once"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "consume its obligation once"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "consume its obligation once"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "malformed_control",
+          "part": "operation",
+          "claim": "Contrast the malformed matcher that drops the value.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "malformed matcher that loses it"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "faulty matcher that loses it"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "faulty matcher that loses it"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "literal_not_admitted",
+          "part": "qualification",
+          "claim": "A literal-pattern probe is outside the admitted grammar.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "A literal-pattern probe remains outside the admitted grammar"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Literal patterns are outside that grammar"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Literal patterns are outside that grammar"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "constructor_variable_fixture",
+          "part": "qualification",
+          "claim": "Fresh executed example must use admitted constructors/variables.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "admitted constructor/variable example"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "constructor/once-occurring-variable patterns"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "constructor/once-occurring-variable patterns"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-HOST-01",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "58–66",
+        "docs/spec/S-CASES.md": "12,20",
+        "compiler/fixtures/scope/b-scope.json": "55–59",
+        "compiler/S-CASE-SCOPE.md": "27"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; eval.ml:7–19,42–100; driver.ml:51–74,116–147; DRIVER.md:17–25",
+        "claims.json:470–483 (planned external tool I/O, not object-language requests)"
+      ],
+      "separating_example": "Local asked L answered by the selected interpretation, then actual residual R: expected host projection [R], not [L,R] and not []. Opening a B input file or writing its report proves neither projection.",
+      "premises": [
+        {
+          "id": "local_interpretation",
+          "part": "initial",
+          "claim": "A selected interpretation answers the local asked yield.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "yields asked answered by a selected interpretation"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "selected interpretation answers a local asked yield"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "selected interpretation answers a local asked yield"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "compiled_local",
+          "part": "operation",
+          "claim": "Compiled lowering implements it without an external request.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "compiled lowering implements that interpretation without a host request"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "compiled lowering implements that interpretation without going to the host"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "compiled lowering implements that interpretation without going to the host"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "residual_positive_control",
+          "part": "operation",
+          "claim": "Add a genuinely residual request.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Add a genuinely residual host request"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Add a genuinely residual request"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Add a genuinely residual request"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "residual_projection",
+          "part": "prerequisite",
+          "claim": "Compare the declared residual projection (ordered requests under the selected observations).",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "declared residual request projection"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Compare the ordered requests reaching the host and the selected interpretation’s required observations"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Compare the ordered requests reaching the host and the selected interpretation’s required observations"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "local_not_extra",
+          "part": "outcome",
+          "claim": "Do not count a local yield as an extra host event.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "do not count the local yield as an extra host event"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "must_not_erase_residual",
+          "part": "outcome",
+          "claim": "Do not drop a genuine residual request.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "or erase actual residual requests"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "fresh_case",
+          "part": "qualification",
+          "claim": "Fresh case after P04 drafting; no supplied interpretation for a run.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "after P04 is drafted"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "no particular interpretation or request projection"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "no particular interpretation or request projection"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-HOST-02",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "69–77",
+        "docs/spec/S-CASES.md": "13,20",
+        "compiler/fixtures/scope/b-scope.json": "61–65",
+        "compiler/S-CASE-SCOPE.md": "28"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "driver.ml:11–47,116–147; DRIVER.md:27–43; checker.mli:3–16; claims.json:485–492 (one run's source/argv binding)"
+      ],
+      "separating_example": "Equal ask_line requests with accepted 7 vs 8 do not license a dependent output mismatch; when both accepted 7, an observed wrong result 8 under the selected body does. An independently checked extra residual event still establishes mismatch. B --input 7 and --input 8 are distinct initial invocations, not replies.",
+      "premises": [
+        {
+          "id": "equal_request_different_reply",
+          "part": "initial",
+          "claim": "Equal ask_line requests may have different external replies.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Equal ask_line requests with different external replies"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Equal ask_line requests can receive different replies"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Equal ask_line requests can receive different replies"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "context_pair",
+          "part": "prerequisite",
+          "claim": "Match each accepted reply to the request and corresponding external context on both sides.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Unmatched or unchecked external context blocks"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Check the accepted reply against its request and external context on both sides"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Check the accepted reply against its request and external context on both sides"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "unmatched_incomplete",
+          "part": "outcome",
+          "claim": "Unmatched or unchecked external context blocks the dependent conclusion.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Unmatched or unchecked external context blocks the dependent conclusion"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "An unchecked context leaves the dependent comparison incomplete"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "An unchecked context leaves the dependent comparison incomplete"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_wrong_result",
+          "part": "outcome",
+          "claim": "Matched replies and context can expose the wrong compiled result.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "matched replies with a wrong compiled result"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Matched replies can reveal a wrong result"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Matched replies can reveal a wrong result"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "hidden_reply_relation",
+          "part": "observation",
+          "claim": "Unobserved reply representations may differ while related.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "related unobserved reply representations"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Hidden replies may be related with unequal representations"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Hidden replies may be related with unequal representations"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "independent_irreversible",
+          "part": "outcome",
+          "claim": "A separate checked irreversible violation remains a mismatch.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "independent established violations remain mismatches"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "an established independent irreversible violation remains a mismatch"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "an established independent irreversible violation remains a mismatch"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sort_and_tracking",
+          "part": "qualification",
+          "claim": "Need explicit observed sorts and tracking relation; later host theory/correlation unselected.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "explicit observed sorts and tracking relation"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "its correlation interface and its observed sorts remain unselected"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "its correlation interface and its observed sorts remain unselected"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S-SCOPE-01",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "80–87",
+        "docs/spec/S-CASES.md": "14,20",
+        "compiler/fixtures/scope/b-scope.json": "67–71,98–122",
+        "compiler/S-CASE-SCOPE.md": "29,35–48"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "driver.ml:11–47,51–83,116–143; checker.mli:3–16,47–58",
+        "eval.ml:94–100; DRIVER.md:10,19–21,29–41; claims.json:384–386,1983–1993,2160–2165 (planned)"
+      ],
+      "separating_example": "An invalid definition at fuel 0 refuses before entry; an admitted case with fuel 0 stops at entry; a too-small source byte ceiling is tool.source_limit. None supplies an asked continuation or literal-admission allowance; the analogous two-slice runtime control stays NOT RUN / slice 2 NOT DONE.",
+      "premises": [
+        {
+          "id": "parametrize_by_slice",
+          "part": "initial",
+          "claim": "Distinguish slice 1 from an unselected slice-2 policy extension.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Parameterize the source-policy check by slice"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "No source selects their extension to slice 2"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "No source selects their extension to slice 2"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "reply_wait_literal_classes",
+          "part": "observation",
+          "claim": "Slice 1 concerns refused reply, wait and fixed literal allowance.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "refused reply/wait and fixed literal allowance in slice 1"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "refused-reply, wait and literal-allowance policies in slice 1"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "refused-reply, wait and literal-allowance policies in slice 1"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_t4_derivation",
+          "part": "outcome",
+          "claim": "Do not transfer slice 1 policy through gap summary or through the T4 slice-2 example.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Do not import the slice-1 policy through a generic gap summary or infer it from T4"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "No source selects their extension to slice 2"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "No source selects their extension to slice 2"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "conditional_fallback",
+          "part": "qualification",
+          "claim": "A fresh control is needed only if the model represents multiple slices; otherwise documentary fallback and slice-2 NOT DONE.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "if its model represents multiple slices; otherwise perform the documentary scope check and leave slice-2 execution NOT DONE"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:b_disposition",
+              [
+                "documentary comparison",
+                "Slice 2 execution is **NOT DONE**"
+              ]
+            ],
+            [
+              "bm:b_disposition",
+              [
+                "documentary comparison",
+                "Slice 2 execution is **NOT DONE**"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "refused_does_not_resume",
+          "part": "operation",
+          "claim": "Refusal neither resumes the run nor adds a language failure.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O2(a)",
+              [
+                "does not resume",
+                "adds no language failure"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "does not resume",
+                "adds no language failure"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "retain_pending_continuation",
+          "part": "operation",
+          "claim": "Record the attempt and retain the same pending request and continuation.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O2(a)",
+              [
+                "Record the attempt",
+                "retain the same pending request and continuation"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "Record the attempt",
+                "retain the same pending request and continuation"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "retry_or_end",
+          "part": "operation",
+          "claim": "Host may retry or end the run; refusal is not a terminal by itself.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O2(a)",
+              [
+                "host may retry or end the run"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "host may retry or end the run"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "never_answered_waits",
+          "part": "operation",
+          "claim": "A never-answered request stays asked and waiting.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O2(b)",
+              [
+                "never-answered request stays asked and waiting"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "never-answered request stays asked and waiting"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "no_terminal_incomplete_except_independent",
+          "part": "outcome",
+          "claim": "With no terminal result the comparison is dependent incomplete unless a separate irreversible mismatch is established.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O2(b)",
+              [
+                "With no terminal outcome",
+                "incomplete unless a separate irreversible mismatch is already established"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "With no terminal outcome",
+                "incomplete unless a separate irreversible mismatch is already established"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "one_literal_allowance",
+          "part": "prerequisite",
+          "claim": "One literal-check allowance is common across hosts and runs and separate from execution fuel.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O1(e)",
+              [
+                "one allowance common across hosts and runs",
+                "separate from execution fuel"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "one allowance common across hosts and runs",
+                "separate from execution fuel"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        },
+        {
+          "id": "tariff_open",
+          "part": "qualification",
+          "claim": "The allowance amount and charging protocol are still open.",
+          "forward": [],
+          "reverse": [
+            [
+              "jp:ROW1-A O1(e)",
+              [
+                "amount and charging protocol remain open"
+              ]
+            ],
+            [
+              "dp",
+              [
+                "amount and charging protocol remain open"
+              ]
+            ]
+          ],
+          "extent": "B_ONLY",
+          "locator_detail": "B JSON documentary result 103–115; B page 39–43. Exact elaboration attributed to B; original names policy classes."
+        }
+      ]
+    },
+    {
+      "id": "S-FAILURE-01-AFTER-DECISION",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "90–97",
+        "docs/spec/S-CASES.md": "15,20,22–30",
+        "compiler/fixtures/scope/b-scope.json": "73–77",
+        "compiler/S-CASE-SCOPE.md": "30"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "DRIVER.md:25–43; driver.ml:76–114,127–165; eval.ml:94–114; checker.mli:3–9",
+        "claims.json:1847–1856,1983–1993,2160–2178 (ordinary, stopped and tool paths, planned)"
+      ],
+      "separating_example": "F(7) versus F(7) satisfies only observed payload equality; compare F(7) versus F(8) at that observed sort for a checked mismatch. At a hidden sort, unequal but related values and a no-payload-reporting host are different starts: stop before a payload verdict if applicability is unresolved. B wrong-kind none/tool faults are not F(payload, held).",
+      "premises": [
+        {
+          "id": "three_payload_cases",
+          "part": "operation",
+          "claim": "Test equal observed, unequal observed and related but unequal unobserved payloads.",
+          "forward": [
+            [
+              "oj:case",
+              [
+                "Same observed payload",
+                "different observed payload",
+                "related but unequal non-observed payload"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "observed_equality",
+          "part": "outcome",
+          "claim": "Observed equality meets the payload requirement; not by itself full agreement.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "Observed equal payloads meet the payload requirement"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Equal observed payloads meet the payload obligation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Equal observed payloads meet the payload obligation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "observed_inequality",
+          "part": "outcome",
+          "claim": "Checked observed inequality establishes mismatch.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "checked observed unequal payloads establish mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Checked unequal observed payloads establish mismatch"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Checked unequal observed payloads establish mismatch"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "eligibility",
+          "part": "prerequisite",
+          "claim": "Independently establish comparison eligibility for the hidden branch.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "only for an independently eligible comparison"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "only after eligibility and the applicability of the payload obligation are established separately"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "only after eligibility and the applicability of the payload obligation are established separately"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "payload_applicability",
+          "part": "prerequisite",
+          "claim": "Separately establish applicability of the failure-payload obligation at the unobserved sort.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "failure-payload comparison obligation is established to apply"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "eligibility and the applicability of the payload obligation are established separately"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "eligibility and the applicability of the payload obligation are established separately"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "checked_tracking_relation",
+          "part": "prerequisite",
+          "claim": "Use the supplied and checked tracking relation; distinct admitted payloads may be related.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "supplied and checked tracking relation",
+                "Distinct admitted values may be related"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "compares related, possibly unequal values"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "compares related, possibly unequal values"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "unchecked_incomplete",
+          "part": "outcome",
+          "claim": "Unchecked required relation leaves the dependent result incomplete unless a different irreversible violation is checked.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "An unchecked required relation witness leaves the dependent comparison incomplete unless another checked irreversible violation already establishes mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "A missing required witness leaves the comparison incomplete unless another irreversible mismatch is checked"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "A missing required witness leaves the comparison incomplete unless another irreversible mismatch is checked"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_payload_no_inference",
+          "part": "qualification",
+          "claim": "No payload conclusion transfers to RG-015's unresolved no-payload reporting host.",
+          "forward": [
+            [
+              "oj:expected",
+              [
+                "No agreement or payload-based mismatch is inferred"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "No later host-reporting rule is selected"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "No later host-reporting rule is selected"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "changed_line_review",
+          "part": "qualification",
+          "claim": "Readiness conditional on an independent changed-line review; B explicitly displays that for observed branch.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "after independent changed-line review"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:b_disposition",
+              [
+                "observed branch requires independent changed-line review and checked premises"
+              ]
+            ],
+            [
+              "bm:b_disposition",
+              [
+                "observed branch requires independent changed-line review and checked premises"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "hidden_not_done",
+          "part": "qualification",
+          "claim": "Without an applicable comparison if only RG-015's no-payload host is offered, hidden branch NOT DONE.",
+          "forward": [
+            [
+              "oj:status",
+              [
+                "that branch remains NOT DONE"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:b_disposition",
+              [
+                "solely on the unresolved no-payload host remains NOT DONE"
+              ]
+            ],
+            [
+              "bm:b_disposition",
+              [
+                "solely on the unresolved no-payload host remains NOT DONE"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4-S01.related_unequal_hidden_payload",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "100–185",
+        "docs/spec/S-CASES.md": "16,22–30,41–66,69–109,215",
+        "compiler/fixtures/scope/b-scope.json": "79–83",
+        "compiler/S-CASE-SCOPE.md": "18,31"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; value.mli:1–17; eval.ml:7–19,39–100",
+        "driver.ml:116–165; DRIVER.md:25–43; claims.json:347–492 (no S-case witness; nearest ordinary report, call, meter or tool cases only)"
+      ],
+      "separating_example": "Same F on both terminal sides, a versus b, empty request/use/held. With the stated obligations and names(b,a) checked, relation accepts; literal equality mismatches. B ordinary a/b comparison is neither an eligible failure pair nor a naming witness.",
+      "premises": [
+        {
+          "id": "same_uncaught_terminal_failure",
+          "part": "initial",
+          "claim": "Both terminal outcomes are the same F; scope creates no caught failure.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.comparison_boundary",
+              [
+                "The same failure F occurs on each side",
+                "neither creates a caught terminal failure"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "unobserved_sorts",
+          "part": "observation",
+          "claim": "S and N are not observed at the supplied boundary.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "while S and N are not observed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "separate_eligibility",
+          "part": "prerequisite",
+          "claim": "A separately supplied and checked theory, boundary, inputs, choices and tracking claim admit this comparison.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "A separately supplied and checked theory, observation boundary, input, choices and tracking claim admit the terminal-failure comparison"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Preserve eligibility"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "separate_payload_applicability",
+          "part": "prerequisite",
+          "claim": "Payload comparison applicability is a separate check; eligibility alone does not suffice.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "Establish separately that the proposed terminal comparison is eligible and that a failure-payload comparison obligation applies"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "applicability of the payload obligation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "rg015_unresolved",
+          "part": "qualification",
+          "claim": "No adopted answer for RG-015 or no-payload reporting: neither candidate selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "A bound relation and an unobserved sort alone do not establish",
+                "RG-015 selects neither candidate"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "literal_changes_only_predicate",
+          "part": "qualification",
+          "claim": "The literal alternative changes the applicable predicate, not applicability or later host policy; conditional results do not transfer otherwise.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "literal alternative changes that predicate, not whether it applies"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "shared_model_carrier",
+          "part": "initial",
+          "claim": "S and N share admitted atoms {a,b} with names swapped; no Loom encoding inferred.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.finite_carrier",
+              [
+                "same two admitted model atoms a and b",
+                "names relation swaps them",
+                "not an assertion about a Loom encoding"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "checked_semantic_inequality",
+          "part": "prerequisite",
+          "claim": "a ≠ b is checked on the finite carrier, not from serialization. In S03 the check is independent of the unverified relation.",
+          "forward": [
+            [
+              "oj:semantic_literal_equality",
+              [
+                "false",
+                "checked",
+                "finite carrier fact"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "observed_equality_not_changed",
+          "part": "observation",
+          "claim": "Observed payload equality remains required under either reading; observed 7 vs 8 is a control, not a fourth case.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.interpretation_limit",
+              [
+                "Different representation bytes are not a premise of inequality",
+                "Equal observed payloads remain required"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "relation_witness",
+          "part": "prerequisite",
+          "claim": "names(b,a) is supplied and checked in the proposed fixture.",
+          "forward": [
+            [
+              "oj:relation_witness",
+              [
+                "names(b,a)",
+                "supplied and checked"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "payload a and compiled name b have a checked relation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "payload a and compiled name b have a checked relation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_initial_input",
+          "part": "initial",
+          "claim": "Match initial input.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "matched_choices",
+          "part": "initial",
+          "claim": "Match choices.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "request_projection",
+          "part": "prerequisite",
+          "claim": "Check matched request projection: empty for S01/S03; Q(7) for S02, fixture notation only.",
+          "forward": [
+            [
+              "oj:reference.requests",
+              [
+                "[]"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Requests, consumption counts and held accounts are empty"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Requests, consumption counts and held accounts are empty"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_external_context",
+          "part": "prerequisite",
+          "claim": "External context independently checked even when requests empty.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "request projection and external context"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "value_identity",
+          "part": "prerequisite",
+          "claim": "Match value identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "activation_identity",
+          "part": "prerequisite",
+          "claim": "Match activation identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "permitted_use",
+          "part": "prerequisite",
+          "claim": "Check permitted use: empty counts in S01/S03; exactly one u0@activation0 and no licensed count difference in S02.",
+          "forward": [
+            [
+              "oj:reference.counts",
+              [
+                "{}"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "consumption counts and held accounts are empty"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "consumption counts and held accounts are empty"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "held_account",
+          "part": "prerequisite",
+          "claim": "Check held account independently: empty in S01/S03; h0 matched in S02.",
+          "forward": [
+            [
+              "oj:reference.held",
+              [
+                "[]"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "held accounts are empty"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "held accounts are empty"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_tracking",
+          "part": "prerequisite",
+          "claim": "Check all other applicable tracking obligations, except the case-specific unchecked witness.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "all applicable tracking obligations"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_resource_stop",
+          "part": "initial",
+          "claim": "No resource stop in either proposed run.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No resource stop occurs"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_operations",
+          "part": "operation",
+          "claim": "No sequences made or changed; this does not prove vacuity.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No sequence is made or changed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_initial",
+          "part": "prerequisite",
+          "claim": "To use vacuity prove neither compared initial state reaches a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "no sequence is reachable in either compared initial state"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither initial state reaches a sequence"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_sequence_introduction",
+          "part": "prerequisite",
+          "claim": "To use vacuity also prove neither run introduces a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "or introduced during either run"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither run introduces one"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_contents",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 matched initial contents.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "matched initial contents"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Otherwise check the matched contents"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_identity",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 corresponding sequence identities.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "corresponding identity"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "corresponding identities"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_changes",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 changes under the tracking relation.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "changes under the tracking relation"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "and changes under RUN1-001 S2"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_irreversible_mismatch",
+          "part": "outcome",
+          "claim": "Independent checked irreversible violation still establishes mismatch; none independently established in S03.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "independently checked irreversible violation of another applicable requirement remains a mismatch"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "relation_outcome",
+          "part": "outcome",
+          "claim": "Relation reading meets payload and yields conditional agreement in S01/S02; S03 incomplete.",
+          "forward": [
+            [
+              "oj:expected_under_Arch.full_conclusion",
+              [
+                "agreement"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Arch’s relation reading yields agreement"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Arch’s relation reading yields agreement"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "literal_outcome",
+          "part": "outcome",
+          "claim": "Literal semantic equality under the same applicable predicate gives conditional established mismatch.",
+          "forward": [
+            [
+              "oj:expected_under_literal_alternative.full_conclusion",
+              [
+                "established mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "literal semantic-equality alternative yields established mismatch"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "literal semantic-equality alternative yields established mismatch"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proposed_unrun",
+          "part": "qualification",
+          "claim": "PROPOSED and NOT RUN; no new theory, runtime evidence or policy selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.execution_status",
+              [
+                "PROPOSED and NOT RUN",
+                "not supplied fixture proof"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:runtime",
+              [
+                "NOT RUN"
+              ]
+            ],
+            [
+              "bm:runtime",
+              [
+                "NOT RUN"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proof_adapter_missing",
+          "part": "qualification",
+          "claim": "Fixture proof, checked program/watch evidence and executable adapter still needed.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.implementation_status",
+              [
+                "fixture proof",
+                "checked program/watch evidence",
+                "executable R3 adapter"
+              ]
+            ]
+          ],
+          "reverse": []
+        }
+      ]
+    },
+    {
+      "id": "C4-S02.related_unequal_with_use_and_held",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "188–295",
+        "docs/spec/S-CASES.md": "17,22–30,41–66,110–172,215",
+        "compiler/fixtures/scope/b-scope.json": "85–89",
+        "compiler/S-CASE-SCOPE.md": "18,32"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; value.mli:1–17; eval.ml:7–19,39–100",
+        "driver.ml:116–165; DRIVER.md:25–43; claims.json:347–492 (no S-case witness; nearest ordinary report, call, meter or tool cases only)"
+      ],
+      "separating_example": "Keep that pair but add Q(7), an accepted/matched reply and context, a consumption u0@activation0=1 and a distinct held h0. Drop only h0 on one side: the naming witness survives but full agreement does not follow. Fuel and printed IDs do not measure either account.",
+      "premises": [
+        {
+          "id": "same_uncaught_terminal_failure",
+          "part": "initial",
+          "claim": "Both terminal outcomes are the same F; scope creates no caught failure.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.comparison_boundary",
+              [
+                "The same failure F occurs on each side",
+                "neither creates a caught terminal failure"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "unobserved_sorts",
+          "part": "observation",
+          "claim": "S and N are not observed at the supplied boundary.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "while S and N are not observed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "separate_eligibility",
+          "part": "prerequisite",
+          "claim": "A separately supplied and checked theory, boundary, inputs, choices and tracking claim admit this comparison.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "A separately supplied and checked theory, observation boundary, input, choices and tracking claim admit the terminal-failure comparison"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Preserve eligibility"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "separate_payload_applicability",
+          "part": "prerequisite",
+          "claim": "Payload comparison applicability is a separate check; eligibility alone does not suffice.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "Establish separately that the proposed terminal comparison is eligible and that a failure-payload comparison obligation applies"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "applicability of the payload obligation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "rg015_unresolved",
+          "part": "qualification",
+          "claim": "No adopted answer for RG-015 or no-payload reporting: neither candidate selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "A bound relation and an unobserved sort alone do not establish",
+                "RG-015 selects neither candidate"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "literal_changes_only_predicate",
+          "part": "qualification",
+          "claim": "The literal alternative changes the applicable predicate, not applicability or later host policy; conditional results do not transfer otherwise.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "literal alternative changes that predicate, not whether it applies"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "shared_model_carrier",
+          "part": "initial",
+          "claim": "S and N share admitted atoms {a,b} with names swapped; no Loom encoding inferred.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.finite_carrier",
+              [
+                "same two admitted model atoms a and b",
+                "names relation swaps them",
+                "not an assertion about a Loom encoding"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "checked_semantic_inequality",
+          "part": "prerequisite",
+          "claim": "a ≠ b is checked on the finite carrier, not from serialization. In S03 the check is independent of the unverified relation.",
+          "forward": [
+            [
+              "oj:semantic_literal_equality",
+              [
+                "false",
+                "checked",
+                "finite carrier fact"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "observed_equality_not_changed",
+          "part": "observation",
+          "claim": "Observed payload equality remains required under either reading; observed 7 vs 8 is a control, not a fourth case.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.interpretation_limit",
+              [
+                "Different representation bytes are not a premise of inequality",
+                "Equal observed payloads remain required"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "relation_witness",
+          "part": "prerequisite",
+          "claim": "names(b,a) is supplied and checked in the proposed fixture.",
+          "forward": [
+            [
+              "oj:relation_witness",
+              [
+                "names(b,a)",
+                "supplied and checked"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Keep the same checked relation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Keep the same checked relation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_initial_input",
+          "part": "initial",
+          "claim": "Match initial input.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "matched_choices",
+          "part": "initial",
+          "claim": "Match choices.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "request_projection",
+          "part": "prerequisite",
+          "claim": "Check matched request projection: empty for S01/S03; Q(7) for S02, fixture notation only.",
+          "forward": [
+            [
+              "oj:reference.requests",
+              [
+                "fixture_request_Q"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Both runs issue fixture request Q(7)",
+                "Q is fixture notation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Both runs issue fixture request Q(7)",
+                "Q is fixture notation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_accepted_reply_context",
+          "part": "prerequisite",
+          "claim": "Q(7) observed argument 7 and accepted reply agree in matched external context.",
+          "forward": [
+            [
+              "oj:all_other_requirements",
+              [
+                "observed argument 7, accepted reply",
+                "matched external interaction context agree"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "with a matching accepted reply and context"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "with a matching accepted reply and context"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "value_identity",
+          "part": "prerequisite",
+          "claim": "Match value identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Match the identities and activations"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Match the identities and activations"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "activation_identity",
+          "part": "prerequisite",
+          "claim": "Match activation identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Match the identities and activations"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Match the identities and activations"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "permitted_use",
+          "part": "prerequisite",
+          "claim": "Check permitted use: empty counts in S01/S03; exactly one u0@activation0 and no licensed count difference in S02.",
+          "forward": [
+            [
+              "oj:reference.counts",
+              [
+                "u0@activation0"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "one consumption of u0@activation0",
+                "no licensed count difference"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "one consumption of u0@activation0",
+                "no licensed count difference"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "held_account",
+          "part": "prerequisite",
+          "claim": "Check held account independently: empty in S01/S03; h0 matched in S02.",
+          "forward": [
+            [
+              "oj:reference.held",
+              [
+                "h0"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "held h0"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "held h0"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_tracking",
+          "part": "prerequisite",
+          "claim": "Check all other applicable tracking obligations, except the case-specific unchecked witness.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "all applicable tracking obligations"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_resource_stop",
+          "part": "initial",
+          "claim": "No resource stop in either proposed run.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No resource stop occurs"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_operations",
+          "part": "operation",
+          "claim": "No sequences made or changed; this does not prove vacuity.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No sequence is made or changed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_initial",
+          "part": "prerequisite",
+          "claim": "To use vacuity prove neither compared initial state reaches a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "no sequence is reachable in either compared initial state"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither initial state reaches a sequence"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_sequence_introduction",
+          "part": "prerequisite",
+          "claim": "To use vacuity also prove neither run introduces a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "or introduced during either run"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither run introduces one"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_contents",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 matched initial contents.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "matched initial contents"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Otherwise check the matched contents"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_identity",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 corresponding sequence identities.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "corresponding identity"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "corresponding identities"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_changes",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 changes under the tracking relation.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "changes under the tracking relation"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "and changes under RUN1-001 S2"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_irreversible_mismatch",
+          "part": "outcome",
+          "claim": "Independent checked irreversible violation still establishes mismatch; none independently established in S03.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "independently checked irreversible violation of another applicable requirement remains a mismatch"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "relation_outcome",
+          "part": "outcome",
+          "claim": "Relation reading meets payload and yields conditional agreement in S01/S02; S03 incomplete.",
+          "forward": [
+            [
+              "oj:expected_under_Arch.full_conclusion",
+              [
+                "agreement"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Conditional agreement under the relation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Conditional agreement under the relation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "literal_outcome",
+          "part": "outcome",
+          "claim": "Literal semantic equality under the same applicable predicate gives conditional established mismatch.",
+          "forward": [
+            [
+              "oj:expected_under_literal_alternative.full_conclusion",
+              [
+                "established mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "mismatch under literal equality follow only after these independent checks"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "mismatch under literal equality follow only after these independent checks"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proposed_unrun",
+          "part": "qualification",
+          "claim": "PROPOSED and NOT RUN; no new theory, runtime evidence or policy selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.execution_status",
+              [
+                "PROPOSED and NOT RUN",
+                "not supplied fixture proof"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:runtime",
+              [
+                "NOT RUN"
+              ]
+            ],
+            [
+              "bm:runtime",
+              [
+                "NOT RUN"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proof_adapter_missing",
+          "part": "qualification",
+          "claim": "Fixture proof, checked program/watch evidence and executable adapter still needed.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.implementation_status",
+              [
+                "fixture proof",
+                "checked program/watch evidence",
+                "executable R3 adapter"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "neither_use_once_in_payload",
+          "part": "observation",
+          "claim": "Neither use-once value appears in the failure payload.",
+          "forward": [
+            [
+              "oj:all_other_requirements",
+              [
+                "Neither use-once value is put in the payload",
+                "No sequence operations or licensed count changes"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Neither appears in the payload"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Neither appears in the payload"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4-S03.unchecked_relation_checked_inequality",
+      "source_locators": {
+        "docs/spec/S-CASES.json": "298–383",
+        "docs/spec/S-CASES.md": "18,22–30,41–66,173–213,215",
+        "compiler/fixtures/scope/b-scope.json": "91–95",
+        "compiler/S-CASE-SCOPE.md": "18,33"
+      },
+      "classification": "PROPOSED",
+      "runtime": "NOT RUN",
+      "b_source_trace": [
+        "checker.mli:3–16; value.mli:1–17; eval.ml:7–19,39–100",
+        "driver.ml:116–165; DRIVER.md:25–43; claims.json:347–492 (no S-case witness; nearest ordinary report, call, meter or tool cases only)"
+      ],
+      "separating_example": "Keep F and semantic a≠b on the exact same carrier, but leave only names(b,a) unchecked. Relation comparison incomplete (not false); literal predicate establishes mismatch. B missing a report witness cannot distinguish those readings.",
+      "premises": [
+        {
+          "id": "same_uncaught_terminal_failure",
+          "part": "initial",
+          "claim": "Both terminal outcomes are the same F; scope creates no caught failure.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.comparison_boundary",
+              [
+                "The same failure F occurs on each side",
+                "neither creates a caught terminal failure"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "same terminal failures"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "same terminal failures"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "unobserved_sorts",
+          "part": "observation",
+          "claim": "S and N are not observed at the supplied boundary.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "while S and N are not observed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "separate_eligibility",
+          "part": "prerequisite",
+          "claim": "A separately supplied and checked theory, boundary, inputs, choices and tracking claim admit this comparison.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.eligibility_premise",
+              [
+                "A separately supplied and checked theory, observation boundary, input, choices and tracking claim admit the terminal-failure comparison"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Preserve eligibility"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "separate_payload_applicability",
+          "part": "prerequisite",
+          "claim": "Payload comparison applicability is a separate check; eligibility alone does not suffice.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "Establish separately that the proposed terminal comparison is eligible and that a failure-payload comparison obligation applies"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "applicability of the payload obligation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "rg015_unresolved",
+          "part": "qualification",
+          "claim": "No adopted answer for RG-015 or no-payload reporting: neither candidate selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.payload_applicability",
+              [
+                "A bound relation and an unobserved sort alone do not establish",
+                "RG-015 selects neither candidate"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "literal_changes_only_predicate",
+          "part": "qualification",
+          "claim": "The literal alternative changes the applicable predicate, not applicability or later host policy; conditional results do not transfer otherwise.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "literal alternative changes that predicate, not whether it applies"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "shared_model_carrier",
+          "part": "initial",
+          "claim": "S and N share admitted atoms {a,b} with names swapped; no Loom encoding inferred.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.finite_carrier",
+              [
+                "same two admitted model atoms a and b",
+                "names relation swaps them",
+                "not an assertion about a Loom encoding"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "checked_semantic_inequality",
+          "part": "prerequisite",
+          "claim": "a ≠ b is checked on the finite carrier, not from serialization. In S03 the check is independent of the unverified relation.",
+          "forward": [
+            [
+              "oj:semantic_literal_equality",
+              [
+                "false",
+                "checked",
+                "finite carrier fact"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "checked semantic inequality"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "checked semantic inequality"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "observed_equality_not_changed",
+          "part": "observation",
+          "claim": "Observed payload equality remains required under either reading; observed 7 vs 8 is a control, not a fourth case.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.interpretation_limit",
+              [
+                "Different representation bytes are not a premise of inequality",
+                "Equal observed payloads remain required"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "relation_witness",
+          "part": "prerequisite",
+          "claim": "Comparison claim and eligibility bound, but outcome relation unchecked, not disproved.",
+          "forward": [
+            [
+              "oj:relation_witness",
+              [
+                "checking the outcome-pair witness",
+                "explicitly unfinished",
+                "or a proved failure of it from this absence"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "Only the required relation witness is unchecked"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "Only the required relation witness is unchecked"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_initial_input",
+          "part": "initial",
+          "claim": "Match initial input.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "matched_choices",
+          "part": "initial",
+          "claim": "Match choices.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "same initial input and choices"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "request_projection",
+          "part": "prerequisite",
+          "claim": "Check matched request projection: empty for S01/S03; Q(7) for S02, fixture notation only.",
+          "forward": [
+            [
+              "oj:reference.requests",
+              [
+                "[]"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "matched_external_context",
+          "part": "prerequisite",
+          "claim": "External context independently checked even when requests empty.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "request projection and external context"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "value_identity",
+          "part": "prerequisite",
+          "claim": "Match value identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "activation_identity",
+          "part": "prerequisite",
+          "claim": "Match activation identities independently (u0 and h0 each in S02).",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "matched value and activation identities"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "permitted_use",
+          "part": "prerequisite",
+          "claim": "Check permitted use: empty counts in S01/S03; exactly one u0@activation0 and no licensed count difference in S02.",
+          "forward": [
+            [
+              "oj:reference.counts",
+              [
+                "{}"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "held_account",
+          "part": "prerequisite",
+          "claim": "Check held account independently: empty in S01/S03; h0 matched in S02.",
+          "forward": [
+            [
+              "oj:reference.held",
+              [
+                "[]"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "empty request, consumption and held accounts"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_tracking",
+          "part": "prerequisite",
+          "claim": "Check all other applicable tracking obligations, except the case-specific unchecked witness.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "all applicable tracking obligations"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_resource_stop",
+          "part": "initial",
+          "claim": "No resource stop in either proposed run.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No resource stop occurs"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_operations",
+          "part": "operation",
+          "claim": "No sequences made or changed; this does not prove vacuity.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.other_obligations",
+              [
+                "No sequence is made or changed"
+              ]
+            ]
+          ],
+          "reverse": []
+        },
+        {
+          "id": "no_sequence_initial",
+          "part": "prerequisite",
+          "claim": "To use vacuity prove neither compared initial state reaches a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "no sequence is reachable in either compared initial state"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither initial state reaches a sequence"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "no_sequence_introduction",
+          "part": "prerequisite",
+          "claim": "To use vacuity also prove neither run introduces a sequence.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "or introduced during either run"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "neither run introduces one"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_contents",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 matched initial contents.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "matched initial contents"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "Otherwise check the matched contents"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_identity",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 corresponding sequence identities.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "corresponding identity"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "corresponding identities"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "otherwise_matched_changes",
+          "part": "prerequisite",
+          "claim": "If absence proof fails, check S2 changes under the tracking relation.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.sequence_premise",
+              [
+                "changes under the tracking relation"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bi",
+              [
+                "and changes under RUN1-001 S2"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "other_irreversible_mismatch",
+          "part": "outcome",
+          "claim": "Independent checked irreversible violation still establishes mismatch; none independently established in S03.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.conclusion_scope",
+              [
+                "independently checked irreversible violation of another applicable requirement remains a mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "no independently established irreversible violation"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "no independently established irreversible violation"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "relation_outcome",
+          "part": "outcome",
+          "claim": "Relation reading meets payload and yields conditional agreement in S01/S02; S03 incomplete.",
+          "forward": [
+            [
+              "oj:expected_under_Arch.full_conclusion",
+              [
+                "incomplete"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "relation reading leaves comparison incomplete"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "relation reading leaves comparison incomplete"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "literal_outcome",
+          "part": "outcome",
+          "claim": "Literal semantic equality under the same applicable predicate gives conditional established mismatch.",
+          "forward": [
+            [
+              "oj:expected_under_literal_alternative.full_conclusion",
+              [
+                "established mismatch"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:premise",
+              [
+                "literal reading establishes mismatch from the checked inequality"
+              ]
+            ],
+            [
+              "bm:premise",
+              [
+                "literal reading establishes mismatch from the checked inequality"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proposed_unrun",
+          "part": "qualification",
+          "claim": "PROPOSED and NOT RUN; no new theory, runtime evidence or policy selected.",
+          "forward": [
+            [
+              "oj:current_review_qualifications.execution_status",
+              [
+                "PROPOSED and NOT RUN",
+                "not supplied fixture proof"
+              ]
+            ]
+          ],
+          "reverse": [
+            [
+              "bj:runtime",
+              [
+                "NOT RUN"
+              ]
+            ],
+            [
+              "bm:runtime",
+              [
+                "NOT RUN"
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "proof_adapter_missing",
+          "part": "qualification",
+          "claim": "Fixture proof, checked program/watch evidence and executable adapter still needed.",
+          "forward": [
+            [
+              "oj:source_conditions.common_premises.implementation_status",
+              [
+                "fixture proof",
+                "checked program/watch evidence",
+                "executable R3 adapter"
+              ]
+            ]
+          ],
+          "reverse": []
+        }
+      ]
+    }
+  ]
+}
