@@ -1,0 +1,31 @@
+[2026-12-21T21:41:06Z] START predictions
+$ (ulimit -v 1048576; LC_ALL=C python -B frontier.py predict --descriptor ../inputs/compiler/fixtures/reader/cases.jsonl)
+{"rlimit_as_soft_hard_bytes": [1073741824, 1073741824]}
+{"descriptor_rows_read_inertly": 93, "labels": 926, "max_bytes": 63, "max_recursive_transitions": 52, "max_tokens": 29, "phase": "recursive predictions only", "predict_sha256": "a184d437a74a35924321e78ae3c5e6bcfff04302143252f6e115d6642973d682", "unique": 869}
+{"peak_rss_kib_linux": 20224}
+$ sha256sum EDITS.json SYNTHETIC.jsonl DESCRIPTORS.json frontier.py > PREDICTIONS.sha256
+a184d437a74a35924321e78ae3c5e6bcfff04302143252f6e115d6642973d682  EDITS.json
+c559826649a46572eeb21bf81774e3aee32d239309c048879b2fe20d4b13f7e2  SYNTHETIC.jsonl
+076aa613d0cb682eabba6cea39b3ee83572407047a569d4b444576873091f2ff  DESCRIPTORS.json
+d1af5da1d538585d8976d36953b01e5b0fa05a7da8f4973548f4446e87b99f84  frontier.py
+[2026-12-21T21:41:06Z] FROZEN before pending model was run
+[2026-12-21T21:41:09Z] START comparison
+$ sha256sum -c PREDICTIONS.sha256
+EDITS.json: OK
+SYNTHETIC.jsonl: OK
+DESCRIPTORS.json: OK
+frontier.py: OK
+$ (ulimit -v 1048576; LC_ALL=C python -B frontier.py check --edits-sha "$(cut -d" " -f1 PREDICTIONS.sha256 | head -n 1)")
+{"rlimit_as_soft_hard_bytes": [1073741824, 1073741824]}
+{"capped": 0, "controls": 11, "controls_killed": 11, "different": 0, "labelled_joins": 926, "max_mutant_transitions": 39, "max_pending_transitions": 39, "mutation_comparisons": 9559, "phase": "pending-application comparison then serial mutant controls", "read": 65, "refused": 804, "unique_comparisons": 869, "verdict": "AGREE"}
+{"peak_rss_kib_linux": 21204}
+$ sha256sum -c PREDICTIONS.sha256
+EDITS.json: OK
+SYNTHETIC.jsonl: OK
+DESCRIPTORS.json: OK
+frontier.py: OK
+[2026-12-21T21:41:09Z] END comparison
+[2026-12-21T21:42:09Z] START round-trip and independent roster audit
+$ (ulimit -v 1048576; LC_ALL=C python -B audit.py)
+{"audit": "PASS", "if_token_count_then_byte_length_then_lexicographic": {"omit_empty_apply": {"bytes": 17, "case": "C0055", "source": "def f [ ] = a [ ]"}, "wrong_token_start": {"bytes": 13, "case": "C0022", "source": "f [ ] = a [ ]"}}, "label_to_bytes": 926, "mutant_minima_verified": 11, "peak_rss_kib_linux": 13784, "read_form_round_trips": 65, "refusal_sites": {"argument_after_comma": 57, "argument_first": 63, "argument_separator": 211, "body": 39, "equals": 64, "name": 53, "parameter_after_comma": 18, "parameter_first": 36, "parameter_open": 63, "parameter_separator": 56, "top": 144}, "refusal_token_and_class_checks": 804, "rlimit_as_soft_hard_bytes": [1073741824, 1073741824], "unique": 869, "unique_by_seed": {"S1": 123, "S2": 340, "S3": 415}}
+[2026-12-21T21:42:10Z] END audit
