@@ -1,0 +1,22 @@
+BEGIN_ACQUIRE 2026-12-21T21:38:22Z
+git version 2.56.1
+Python 3.12.16
+$ git init -q repo
+$ git -C repo -c credential.helper= -c core.hooksPath=/dev/null fetch --no-tags --depth=1 https://github.com/Gregory-Cross/LoomLang.git 928720a550f0a51cc93b88a417163b16562f5a94
+From https://github.com/Gregory-Cross/LoomLang
+ * branch            928720a550f0a51cc93b88a417163b16562f5a94 -> FETCH_HEAD
+FETCH_EXIT 0
+END_ACQUIRE 2026-12-21T21:38:26Z
+BEGIN_PUBLIC_VERIFY 2026-12-21T21:43:32Z
+Address-space ceiling (KiB): 1048576
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+sha256sum (GNU coreutils) 9.7
+$ git -C repo rev-parse --verify FETCH_HEAD^{commit}
+$ git -C repo rev-parse --verify "$pin^{commit}"
+928720a550f0a51cc93b88a417163b16562f5a94
+$ git -C repo cat-file blob "$pin:$path" > "inputs/$path"
+$ printf "%s  %s\n" "$digest" "inputs/$path" | sha256sum -c -
+inputs/compiler/fixtures/conformance/claims.json: OK
+inputs/compiler/conformance_data.py: OK
+inputs/compiler/fixtures/conformance/cases.jsonl: OK
+END_PUBLIC_VERIFY 2026-12-21T21:43:32Z

@@ -1,0 +1,36 @@
+Initial /usr/bin/time wrapper unavailable: NOT RUN under that wrapper (no Python started).
+$ (ulimit -v 1048576; time env LC_ALL=C TZ=UTC python3 -B audit.py --public-bytes ../inputs --delivery .)
+BEGIN_AUDIT 2026-12-21T21:42:34+00:00 3.12.16
+LIMITS {'address_space_bytes': 1073741824, 'raw_bytes_per_read': 262144, 'edges': 5000, 'corruptions': 32, 'deletion_scenarios': 4095}
+PUBLIC compiler/fixtures/conformance/claims.json 81937 0f651697fb4b68c81873dd0d6c30c31df7305d99e980c2e85d6177a9e427fa04
+PUBLIC compiler/conformance_data.py 9882 84e2847a1aaeca1f68c91b6f94bb2b3b3f9fcdd8d67a380745daf8a27c52daa6
+PUBLIC compiler/fixtures/conformance/cases.jsonl 6368 d2120a1af00987b3a95427bc255e9a1c2c0a113bf60cedc496cf62f00ecd3f5d
+INVENTORY {"cases": 90, "claims": 8, "controls": 19, "credited_rules": 36, "documentary": 5, "form_edges": 176, "forms": 14, "local": 12, "local_edges_by_standing": {"MISSING_EVIDENCE": 15, "SUPPORT": 69}, "rule_edges": 197, "rules": 41, "unlisted_case_edges": 289}
+DELETIONS {"pairs": 4005, "singles": 90}
+DETECTION {'DETECTED': 11, 'NOT DETECTED': 11, 'UNKNOWN: external unique_object hook': 1} {'DETECTED': 23}
+PREDICTIONS 23 True
+PEAK_RSS_KIB 22616
+END_AUDIT 2026-12-21T21:42:35+00:00
+
+real	0m0.386s
+user	0m0.349s
+sys	0m0.037s
+
+Public-output notation replay:
+
+$ (ulimit -v 1048576; time env LC_ALL=C TZ=UTC python3 -B audit.py --public-bytes ../inputs --delivery .)
+BEGIN_AUDIT 2026-12-21T21:45:36+00:00 3.12.16
+LIMITS {'address_space_bytes': 1073741824, 'raw_bytes_per_read': 262144, 'edges': 5000, 'corruptions': 32, 'deletion_scenarios': 4095}
+PUBLIC compiler/fixtures/conformance/claims.json 81937 0f651697fb4b68c81873dd0d6c30c31df7305d99e980c2e85d6177a9e427fa04
+PUBLIC compiler/conformance_data.py 9882 84e2847a1aaeca1f68c91b6f94bb2b3b3f9fcdd8d67a380745daf8a27c52daa6
+PUBLIC compiler/fixtures/conformance/cases.jsonl 6368 d2120a1af00987b3a95427bc255e9a1c2c0a113bf60cedc496cf62f00ecd3f5d
+INVENTORY {"cases": 90, "claims": 8, "controls": 19, "credited_rules": 36, "documentary": 5, "form_edges": 176, "forms": 14, "local": 12, "local_edges_by_standing": {"MISSING_EVIDENCE": 15, "SUPPORT": 69}, "rule_edges": 197, "rules": 41, "unlisted_case_edges": 289}
+DELETIONS {"pairs": 4005, "singles": 90}
+DETECTION {'DETECTED': 11, 'NOT DETECTED': 11, 'UNKNOWN: external unique_object hook': 1} {'DETECTED': 23}
+PREDICTIONS 23 True
+PEAK_RSS_KIB 22624
+END_AUDIT 2026-12-21T21:45:36+00:00
+
+real	0m0.430s
+user	0m0.374s
+sys	0m0.056s
