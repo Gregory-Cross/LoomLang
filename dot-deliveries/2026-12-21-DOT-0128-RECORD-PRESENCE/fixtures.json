@@ -1,0 +1,31 @@
+{
+  "source": {
+    "entry": "demo",
+    "entry_index": 0,
+    "input": "2",
+    "budget": 12,
+    "source_bytes": 23,
+    "source_limit": "64",
+    "value_limit": "128",
+    "contract_identity": "1111111111111111111111111111111111111111111111111111111111111111",
+    "build_identity": "2222222222222222222222222222222222222222222222222222222222222222",
+    "source_identity": "3333333333333333333333333333333333333333333333333333333333333333"
+  },
+  "stopped_accounting": {"budget": 12, "used": 9, "remaining": 3},
+  "meter_accounting": {"budget": 12, "used": 9, "remaining": 3},
+  "event": {"kind": "wrong-kind", "primitive": "mul", "failed_debit": 0},
+  "insufficient": {"code_parameter": "fixture.stop.insufficient", "invoice": {"a": 1, "r": 2, "t": 3, "w": 4, "total": 10}},
+  "unavailable": {"code_parameter": "fixture.stop.bound_unavailable", "reason": "limit \"mul\"\\\né"},
+  "pre_entry": {"absent_flag": "--program"},
+  "return_carrier": {"sort": "natural", "decimal": "2"},
+  "cases": [
+    {"id": "I0", "kind": "insufficient", "site": {"definition": 0, "path": null, "offset": null}, "exit": 2},
+    {"id": "I1", "kind": "insufficient", "site": {"definition": 0, "path": [], "offset": 0}, "exit": 2},
+    {"id": "I2", "kind": "insufficient", "site": {"definition": 0, "path": [0, 1], "offset": 17}, "exit": 2},
+    {"id": "U0", "kind": "unavailable", "site": {"definition": 0, "path": null, "offset": null}, "exit": 2},
+    {"id": "U1", "kind": "unavailable", "site": {"definition": 0, "path": [], "offset": 0}, "exit": 2},
+    {"id": "U2", "kind": "unavailable", "site": {"definition": 0, "path": [0, 1], "offset": 17}, "exit": 2},
+    {"id": "P0", "kind": "pre_entry", "site": null, "exit": 3},
+    {"id": "R0", "kind": "returned", "site": null, "exit": 0}
+  ]
+}
