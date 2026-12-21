@@ -16,6 +16,7 @@ Parts:
   literals  ERRATUM-20, 20.4: the diagnostics child.c can end with before m1_program_run are exactly BEFORE_DECODE
   *_endings the live status and the conclusion of a return, an allowance cut, a refusal and a work cut, of a planted
             work cut, of the planted resource stops, and of a run whose storage runs out while the catalogue is seeded
+  lost      a crash, a kill, a deadline or a full stream after right and after wrong records
   known     the comparer knows every resource text of the runtime and every terminal class of the frozen tables, and
             which frozen streams end in a stop
 Exit 0 when every part that ran gives its expected result, 1 otherwise."""
@@ -57,13 +58,17 @@ if b["input"] == "eof":
         pass
 while b["input"] == "flag" and not os.path.exists(b["flag"]):
     time.sleep(0.005)
-while b["hold"]:
+while b["hold"] is True:
     time.sleep(0.05)
 for fd, key in ((1, "stdout"), (2, "stderr")):
     msvcrt.setmode(fd, os.O_BINARY)
 data = bytes.fromhex(b["stdout"])
 while data:
     data = data[os.write(1, data):]
+if b["hold"] == "after":
+    open(b["flag"] + ".sent", "w").close()
+    while True:
+        time.sleep(0.05)
 live = pipe("LOOM_M2_LIVE")
 if b["live"] is not None:
     line = dict(b["live"], challenge=os.environ["LOOM_M2_CHALLENGE"])
@@ -700,6 +705,13 @@ def edited(line, *changes):
     return a1_emit.encode(record)
 
 
+def transport_twin(root):
+    """TP2, and the record whose write its plant makes fail."""
+    b = Bench(root / "TP2", 0, POP3, "TP2", tp2_plan=FLOORS / "TP2-plan.json", healthy_controls=CALLS / "CONTROLS.json",
+              healthy_stream=CALLS / "streams" / "G05-ordinary.jsonl")
+    return b, b.more["healthy_stream"].read_bytes().splitlines(keepends=True)[3]
+
+
 def interruptions(root, b):
     """What a record has shown stays shown, whatever ends the run afterwards, with or without a plant. A stop, or a run
     that goes on past a planned stop, shows nothing by itself."""
@@ -750,9 +762,7 @@ def interruptions(root, b):
     fault.decoded = b.decoded  # the counts of a run in which the fault did not fire
     rows += ask(fault,
         ("past a planted fault", good[:4], "record storage", 3, unfinished, mismatch, "missing frozen event"))
-    sent = Bench(root / "TP2", 0, POP3, "TP2", tp2_plan=FLOORS / "TP2-plan.json", healthy_controls=CALLS / "CONTROLS.json",
-                 healthy_stream=CALLS / "streams" / "G05-ordinary.jsonl")
-    fourth = split(sent.more["healthy_stream"].read_bytes())[3]
+    sent, fourth = transport_twin(root)
     rows += ask(sent,
         ("past a planted transport stop", split(sent.reference) + [fourth], "record storage", 3, unfinished, mismatch,
             "missing frozen event"),
@@ -769,6 +779,50 @@ def interruptions(root, b):
     return rows + ask(late,
         ("a planted fault, then storage", show, "reader storage", 3, *kept),
         ("a planted image before its fault", good[:8], "record storage", 3, unfinished, unfinished, STOP))
+
+
+def lost_launches(root, b):
+    """A launch without a verdict still shows a wrong record. Only a crash in an attested launch makes it an established
+    mismatch. The comparison stays a harness failure and cleanup UNCHECKED, so the two stay distinguishable."""
+    split = lambda raw: raw.splitlines(keepends=True)
+    good, crash = split(b.reference), dict(exit=-1073741819, live=None, stderr="")  # 0xC0000005, an access violation
+    wrong, hold = edited(good[0], ("visit", 7)), dict(hold="after")
+    twin, fourth = transport_twin(root)
+    def plain(s):
+        pass
+    def late(s):
+        def hook(join):
+            join()
+            s.clock.late()
+        s.joins["stderr", "capture"] = hook
+    def sent(s):  # The deadline passes once the child has sent its records.
+        s.clock.on_sleep = lambda: (s.cwd.parent / "flag.sent").exists() and s.clock.late()
+    def full(s):
+        s.L.LIMIT = len(wrong) + 5
+    ended, deadline, digests = "launcher unexpected exit", "launcher deadline", "launcher receipt digest failure"
+    mismatch, shown = "established mismatch", "published records"
+    rows = []
+    for name, bench, lines, change, arrange, altered, *want in (
+            ("a wrong record, then a crash", b, [wrong], crash, plain, {}, "ATTESTED", ended, mismatch, 0, shown),
+            ("a wrong record, cut off by a crash", b, [good[0], good[1][:20] + b"?"], crash, plain, {},
+                "ATTESTED", ended, mismatch, 1, shown),
+            ("right records, then a crash", b, good[:3], crash, plain, {}, "ATTESTED", ended, None, 3, None),
+            ("a right record, cut off by a crash", b, [good[0], good[1][:20]], crash, plain, {}, "ATTESTED", ended, None, 1, None),
+            ("a planted image, a wrong record, then a crash", twin, split(twin.reference) + [edited(fourth, ("visit", 7))],
+                crash, plain, {}, "ATTESTED", ended, mismatch, 3, shown),
+            ("a wrong record, then a crash, not attested", b, [wrong], crash, late, {}, "CAPPED", ended, None, 0, shown),
+            ("a wrong record, then a kill", b, [wrong], crash, plain, dict(capture__killed=True),
+                "ATTESTED", "launcher kill", None, 0, shown),
+            ("a wrong record, then the deadline", b, [wrong], hold, sent, {}, "CAPPED", deadline, None, 0, shown),
+            ("right records, then the deadline", b, good[:3], hold, sent, {}, "CAPPED", deadline, None, 3, None),
+            ("a wrong record, then a full stream", b, [wrong, good[1]], {}, full, {}, "CAPPED", digests, None, 0, shown)):
+        receipt = bench.launch("lost-" + re.sub(r"\W+", "-", name), bench.child(stdout=b"".join(lines).hex(), **change), arrange)
+        got = bench.judge(NEW.compare, rebind(receipt, **altered))
+        seen = [receipt["status"]] + [got.get(k) for k in ("reason", "conclusion", "matched", "finding")]
+        fixed = (got.get("comparison"), got.get("cleanup"), got.get("row_pass")) == ("harness failure", "UNCHECKED", False)
+        rows.append(dict(case=name, expected=want, observed=got.get("raised", seen), exit=receipt["terminal_exit"],
+                         result="pass" if seen == want and fixed else "FAIL"))
+    return rows
 
 
 def recorded_exits(healthy, late):
@@ -1080,8 +1134,10 @@ def main(argv):
     report["planted_stop_endings"] = planted_stops(root / "stops")
     report["storage_endings"] = storage_endings(b)
     report["interruptions"] = interruptions(root / "interruptions", b)
+    report["lost_launches"] = lost_launches(root / "lost", b)
     report["failed"] += [part + "/" + row["case"] for part in ("planted_cut_endings", "planted_stop_endings",
-                                                                    "storage_endings", "interruptions") for row in report[part] if row["result"] != "pass"]
+                                                               "storage_endings", "interruptions", "lost_launches")
+                         for row in report[part] if row["result"] != "pass"]
     report["known"] = known(cut)
     report["failed"] += ["known/" + k for k in ("texts", "classes") if report["known"][k] != "same"]
     report["failed"] += ["known/stops"] * (report["known"]["stops"]["wrong"] > 0 or not report["known"]["stops"]["read"])

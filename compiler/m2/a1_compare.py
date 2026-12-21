@@ -410,8 +410,9 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
         result.update(invalid_capture=True,comparison="established mismatch",reason=str(exc) or "resource shape")
     return finish(row,mode,image,v,out,code,triples,k,ending,result,valid_live)
 
-def terminated(r):
-    """Bind a launched child's exit and streams. The launcher writes these on every path it can judge."""
+def terminated(r,capped=False):
+    """Bind a launched child's exit and streams. The launcher writes these on every path it can judge.
+    With capped, a stream may also end at the launcher's limit."""
     state=r["capture"]
     code=state["exit"]
     # A bool or a float can equal an exit code, so every recorded copy must itself be an integer.
@@ -420,7 +421,7 @@ def terminated(r):
             r.get("exit_sha256")==digest(str(code).encode()),"child termination")
     out,err,live=(bytes.fromhex(r[f]["hex"]) for f in ("stdout","stderr","live"))
     require((state["overflow"] or bound(live,r["live"])) and all(bound(v,r[f]) for f,v in zip(("stdout","stderr"),(out,err)))
-            and all(r[f]["final"] and not r[f]["capped"] and not r[f]["error"]
+            and all((capped if r[f]["capped"] else r[f]["final"]) and not r[f]["error"]
                     for f in ("stdout","stderr")),"capture bytes")
     return code,out,err,live
 
@@ -470,10 +471,14 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
     require(mode in ("production","development"),"mode")
     require(r["image"]==selection["image"] and r["image"]["sha256"]==g["image_sha256"],
             "verified image")
-    if _unchecked(r["capture"]):
-        return unavailable(_unchecked(r["capture"]),{})
-    code,out,err,live=terminated(r)
-    stopped=stopped_launch(r)
+    lost=_unchecked(r["capture"])
+    try:
+        code,out,err,live=terminated(r,capped=bool(lost))
+        stopped=stopped_launch(r)
+    except INVALID:
+        if lost:
+            return unavailable(lost,{})
+        raise
     def verdict(result):
         return result if stopped is None else withheld(result,stopped)
     checks=diagnostic(err,code,out,row) if code in (3,4) else {}
@@ -485,6 +490,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
             spec,lambda item:selection["inputs"][item["sha256"]])
         require(encode(row)==encode(bound_row) and reference==ref,"row bytes")
     except INVALID:
+        if lost:
+            return unavailable(lost,{})
         refusal=unavailable("missing or invalid expectation",checks)
         if not all(checks.values()):
             refusal.update(comparison="established mismatch",conclusion="incomplete")
@@ -508,6 +515,16 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
     sent=r.get("actual_child_stdin")
     require(all(bound(wire,t) for t in (r["offered_wire"],r["offer"]["child_stdin"])) and
             (stopped or sent["final"] and sent["EOF"] and bound(wire,sent)),"offer")
+    if lost:
+        # No verdict on the launch, but a wrong record stays visible. It establishes a mismatch only when the launch is
+        # attested and nothing but the child's own exit is out of order: the program crashed (CONFORMANCE.md).
+        result=unavailable(lost,{})
+        result["matched"],end=prefix(out,reference)
+        if violation(out,end,reference if healthy is None else healthy):
+            result["finding"]="published records"
+            if stopped is None and lost=="launcher unexpected exit":
+                result["conclusion"]="established mismatch"
+        return result
     state=r["capture"]
     faults={"A9":"missing projection owner","A10":"empty t1","A12":"empty t1","A15":"empty t1",
             "OB1":"block comparison","OB1p":"block comparison","OB2":"block comparison",

@@ -11,6 +11,8 @@ SOURCE means read from the named evidence. INFERENCE means a reading of it.
 
 G2 still requires the child count (after any applicable control adjustment) to equal the captured length. A disagreement fails cleanup at check 5. Agreement alone cannot turn an incomplete run into a success. The frozen edition and all historical verdicts stand. See the [owner decision](../../docs/design/DECISIONS.md#decisions-of-2026-12-19).
 
+**SOURCE · The word `agreement` on a stopped row.** A run that stopped, for lack of fuel or of another resource, does not show agreement. Without an established mismatch its conclusion is `incomplete` ([DESIGN.md](../../docs/design/DESIGN.md), §8.10 and §8.12). The frozen G2 table nevertheless says `agreement` on 29 allowance cuts: rows 1, 2, 5–8, 21–24, 27, 28, 33–36, 39, 40, 45–49 and 52–57. `receipts.py` repeats that word, and the A-1a and A-1b measurements below used it on stopped rows too. Those tables and verdicts stay as they are, and no row's pass or fail changes. The corrected counts, in the order agreement, incomplete, established mismatch, are: G2 29, 30 and 36 (recorded as 58, 1 and 36); A-1a, as judged again (REJUDGE), 224, 146 and 74 (recorded as 368, 2 and 74); A-1b's first measurement 340, 268 and 0 (recorded as 608, 0 and 0); and A-1b's second measurement 10, 22 and 120 (recorded as 24, 8 and 120).
+
 ## A-1a: metered Add and Sub, and reads, in the compiled path
 
 **Status: exited at PARTIAL, 2026-12-18.** A-1b's authoring may start. PARTIAL is the owner's intermediate bar. It grants no acceptance, no real-workload memory-safety, capacity or protection claim, and no phase advance.
@@ -56,7 +58,7 @@ No compiler warning: every compile command of the 218 measured images used -Wall
 ### Inherited, and not passes
 
 - SOURCE. The first measurement FAILED on rows 168 and 169 of batch A and on one control of the strict image check (MEAS). The check was repaired, every plan was checked again, and both rows and the control then passed (REMEAS).
-- SOURCE. G2's 36 established mismatches with the reference, and its one incomplete row, legacy row 76, recur unchanged (MEAS).
+- SOURCE. G2's 36 established mismatches with the reference, and the one row that it records as `incomplete`, legacy row 76, recur unchanged (MEAS).
 - SOURCE. M1's row 076 stays UNRESOLVED, with the owner's separate credit recorded in [M1's page](../m1/OPEN-ITEM.md).
 
 ### Limits of the evidence
@@ -163,7 +165,7 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned 
 
 ### Inherited, and not passes
 
-- SOURCE. G2's 36 established mismatches with the reference, and its one incomplete row, legacy row 76, recur unchanged (M1). M1's row 076 stays UNRESOLVED.
+- SOURCE. G2's 36 established mismatches with the reference, and the one row that it records as `incomplete`, legacy row 76, recur unchanged (M1). M1's row 076 stays UNRESOLVED.
 - SOURCE. The pin check was on HOLD when A-1b was installed, with 40 new places that its rules did not know (INSTALL). Each was then matched to the tracked start that it names, and the repair was committed with A-1b. The check passes with nothing unresolved (PINREV).
 
 ### Limits of the evidence
