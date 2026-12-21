@@ -1,0 +1,53 @@
+{
+  "standing": "Hand-authored predictions after desk reading, before the executable bounded extraction and controls.",
+  "causes": {
+    "Insufficient": {
+      "code": "fuel.insufficient",
+      "code_ascii_hex": "66 75 65 6c 2e 69 6e 73 75 66 66 69 63 69 65 6e 74",
+      "code_byte_count": 17,
+      "status": "out_of_fuel",
+      "normal_exit": 2,
+      "invoice_present": true,
+      "reason_present": false
+    },
+    "Bound_unavailable": {
+      "code": "fuel.bound_unavailable",
+      "code_ascii_hex": "66 75 65 6c 2e 62 6f 75 6e 64 5f 75 6e 61 76 61 69 6c 61 62 6c 65",
+      "code_byte_count": 22,
+      "status": "out_of_fuel",
+      "normal_exit": 2,
+      "invoice_present": false,
+      "reason_present": true
+    }
+  },
+  "events": [
+    {"input_event": "Structural.Entry", "event": "entry", "operation": null, "entry_invoice_fits_current_quote": true},
+    {"input_event": "Structural.Literal", "event": "literal", "operation": null, "entry_invoice_fits_current_quote": true},
+    {"input_event": "Structural.Variable", "event": "variable", "operation": null, "entry_invoice_fits_current_quote": true},
+    {"input_event": "Structural.Call", "event": "call", "operation": null, "entry_invoice_fits_current_quote": true},
+    {"input_event": "Structural.Return", "event": "return", "operation": null, "entry_invoice_fits_current_quote": false},
+    {"input_event": "Tuple", "event": "tuple", "operation": null, "entry_invoice_fits_current_quote": false},
+    {"input_event": "Arithmetic.Add", "event": "add", "operation": null, "entry_invoice_fits_current_quote": false},
+    {"input_event": "Arithmetic.Sub", "event": "sub", "operation": null, "entry_invoice_fits_current_quote": false},
+    {"input_event": "Arithmetic.Mul", "event": "mul", "operation": null, "entry_invoice_fits_current_quote": false},
+    {"input_event": "Wrong_kind.Add", "event": "wrong-kind", "operation": "add", "entry_invoice_fits_current_quote": false},
+    {"input_event": "Wrong_kind.Sub", "event": "wrong-kind", "operation": "sub", "entry_invoice_fits_current_quote": false},
+    {"input_event": "Wrong_kind.Mul", "event": "wrong-kind", "operation": "mul", "entry_invoice_fits_current_quote": false}
+  ],
+  "entry_invoice": {"A": "0", "R": "0", "T": "0", "W": "1", "total": "1"},
+  "unavailable_reason": "synthetic bound unavailable",
+  "failed_operation_debit": "0",
+  "formatter_only_with_current_quote_inputs": 20,
+  "mutation_mismatch_counts": {
+    "swapped_arm_outputs": 24,
+    "one_byte_spelling": 12,
+    "constant_caller": 12,
+    "event_selected_code": 12
+  },
+  "invalid_arm_shapes": [
+    "missing_arm",
+    "duplicate_arm",
+    "ambiguous_or_pattern",
+    "duplicate_definition"
+  ]
+}
