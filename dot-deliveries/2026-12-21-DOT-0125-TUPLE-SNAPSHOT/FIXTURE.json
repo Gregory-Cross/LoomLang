@@ -1,0 +1,42 @@
+{
+  "format": "tuple-snapshot-fixture/1",
+  "catalog_order": ["none", "zero", "one", "empty", "single_none", "pair_01"],
+  "field_indices": [-1, 0, 1, 2],
+  "store_orders": {
+    "A": [
+      ["zero", "natural", 0], ["one", "natural", 1],
+      ["empty", "tuple", []], ["single_none", "tuple", ["none"]],
+      ["pair_01", "array", ["zero", "one"]]
+    ],
+    "B": [
+      ["one", "natural", 1], ["zero", "natural", 0],
+      ["extra", "tuple", ["one"]], ["empty", "tuple", []],
+      ["single_none", "tuple", ["none"]],
+      ["pair_01", "array", ["zero", "one"]]
+    ]
+  },
+  "mutations": [
+    ["swap", ["one", "zero"], "pair_10"],
+    ["repeat", ["zero", "zero"], "pair_00"],
+    ["restore", ["zero", "one"], "restored_01"]
+  ],
+  "nested": {
+    "A": [["shared", ["pair_01", "pair_01"]]],
+    "B": [["shared", ["pair_01", "restored_01"]], ["split", ["pair_01", "pair_10"]]]
+  },
+  "extra_cross": [
+    ["extra_AB", "A", "empty", "B", "extra"],
+    ["extra_BA", "B", "extra", "A", "empty"]
+  ],
+  "nested_cross": [
+    ["shared_AB", "A", "shared", "B", "shared"],
+    ["shared_BA", "B", "shared", "A", "shared"],
+    ["split_AB", "A", "shared", "B", "split"],
+    ["split_BA", "B", "split", "A", "shared"]
+  ],
+  "mutants": [
+    "retain_array", "sort_fields", "deduplicate_fields", "local_number_only",
+    "local_number_accept", "count_reuse", "collapse_empty",
+    "wrap_negative_index", "visited_left_only"
+  ]
+}

@@ -1,0 +1,47 @@
+0125 public pin verification, static table audit and serial synthetic checks; UTC
+2026-12-21T20:51:10Z
+$ ulimit -v 1048576
+$ python3 --version; git --version; bash --version | sed -n "1p"; sha256sum --version | sed -n "1p"
+Python 3.12.16
+git version 2.56.1
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+sha256sum (GNU coreutils) 9.7
+Public clone command: git -c credential.helper= clone --no-checkout --filter=blob:none https://github.com/Gregory-Cross/LoomLang.git public
+$ pin=928720a550f0a51cc93b88a417163b16562f5a94
+$ git -C ../public rev-parse --verify HEAD
+928720a550f0a51cc93b88a417163b16562f5a94
+$ git -C ../public cat-file blob "$pin:$path" | sha256sum (one call per listed path, compared to the expected input SHA-256)
+cea9e22c062ae950aad5d1faf7be72965a7147f18bb8189ad5b7e12143d621c5  compiler/VALUES.md
+9266d20ca8f273e09ec7fd0c5c8dfb98f5fa3654620940162ef78c2f3d39b057  compiler/src/value.ml
+95ba1b92b0887da089bdfa7e5fc3e2bfc882f0ebdfaba7bce17de49552e5b6a5  compiler/src/value.mli
+fa4c22b1b1ea140204f9202e674270565eb4f8b96d0c3cf41baa839ee0fff601  compiler/fixtures/values/cases.tsv
+c3f24735d6f466d90313f55282c6ab7b8ecb67f8ca3b6dfff03b18f9b442cb76  compiler/fixtures/values/expected.tsv
+$ sha256sum FIXTURE.json PREDICTIONS.md checker.py
+3e222869d25b8ef2f6af3e7f01d7812c8fec0e021ecdef4eeeb5110593a822a9  FIXTURE.json
+0fee7d739bac8668e2a82dfade67f58765c10d0a436c533da4f67870739be714  PREDICTIONS.md
+d296a7a8047b3b9e3a6ebbc19178530cad32c4285c7ec8a9de34a27e5fd9f923  checker.py
+2026-12-21T20:51:10Z
+$ python3 -B checker.py audit <(git -C ../public cat-file blob "$pin:compiler/fixtures/values/cases.tsv") <(git -C ../public cat-file blob "$pin:compiler/fixtures/values/expected.tsv") SOURCE_FIXTURE_IDS.json
+memory_cap_bytes=1073741824
+PASS static TSV ID join: 112 unique in each file, 112 line-aligned; 0 executed
+{"encoding": 10, "equal": 40, "field": 9, "frame": 19, "hash": 10, "intern": 7, "kind": 3, "natural": 4, "shared-chain": 2, "snapshot": 3, "width": 5}
+2026-12-21T20:51:10Z
+$ python3 -B checker.py run FIXTURE.json .
+memory_cap_bytes=1073741824
+PASS baseline 72 matrix + 6 auxiliary; 9/9 planted mutants; 98/128 cross-store comparisons total
+{"aggregate_cross_comparisons": 98, "cross_comparisons": 78, "field_lookups": 420, "snapshots": 16, "stores": {"A": {"attempts": 9, "final_count": 9, "hits": 1, "local_candidate_comparisons": 42, "misses": 8}, "B": {"attempts": 11, "final_count": 11, "hits": 1, "local_candidate_comparisons": 62, "misses": 10}}, "tuple_depth": 2}
+{"actual": 1, "attempts": {"A": 5, "B": 6}, "cross_comparisons": 0, "expected": 0, "field_lookups_reached": 90, "first_at": "A.swap.before_intern/pair_01.field[0]", "status": "DETECTED", "variant": "retain_array"}
+{"actual": 0, "attempts": {"A": 6, "B": 6}, "cross_comparisons": 0, "expected": 1, "field_lookups_reached": 94, "first_at": "A.swap.intern/pair_10.field[0]", "status": "DETECTED", "variant": "sort_fields"}
+{"actual": "none", "attempts": {"A": 7, "B": 6}, "cross_comparisons": 0, "expected": 0, "field_lookups_reached": 131, "first_at": "A.repeat.intern/pair_00.field[1]", "status": "DETECTED", "variant": "deduplicate_fields"}
+{"actual": false, "attempts": {"A": 5, "B": 6}, "cross_comparisons": 8, "expected": true, "field_lookups_reached": 80, "first_at": "matrix.A_B/zero/zero", "status": "DETECTED", "variant": "local_number_only"}
+{"actual": true, "attempts": {"A": 5, "B": 6}, "cross_comparisons": 9, "expected": false, "field_lookups_reached": 80, "first_at": "matrix.A_B/zero/one", "status": "DETECTED", "variant": "local_number_accept"}
+{"actual": 9, "attempts": {"A": 8, "B": 6}, "cross_comparisons": 0, "expected": 8, "field_lookups_reached": 176, "first_at": "A.restore.intern/count_after", "status": "DETECTED", "variant": "count_reuse"}
+{"actual": 3, "attempts": {"A": 3, "B": 0}, "cross_comparisons": 0, "expected": 4, "field_lookups_reached": 16, "first_at": "A.setup.empty/count_after", "status": "DETECTED", "variant": "collapse_empty"}
+{"actual": 1, "attempts": {"A": 5, "B": 0}, "cross_comparisons": 0, "expected": "none", "field_lookups_reached": 21, "first_at": "A.setup.pair_01/pair_01.field[-1]", "status": "DETECTED", "variant": "wrap_negative_index"}
+{"actual": true, "attempts": {"A": 9, "B": 11}, "cross_comparisons": 3, "expected": false, "field_lookups_reached": 420, "first_at": "cross.split_AB", "status": "DETECTED", "variant": "visited_left_only"}
+2026-12-21T20:51:10Z
+2026-12-21T20:51:35Z
+$ ulimit -v 1048576; python3 -B check_artifacts.py
+PASS recorded bytes: 72 matrix cells, 6 auxiliary outcomes, 16 rereads, 420 field results, 9 distinguishing records, 112 joined IDs
+No new store comparisons or compiler/fixture execution.
+2026-12-21T20:51:35Z
