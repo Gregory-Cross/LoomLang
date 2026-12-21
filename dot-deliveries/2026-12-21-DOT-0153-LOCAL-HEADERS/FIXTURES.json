@@ -1,0 +1,23 @@
+{
+  "alphabet_hex": ["4e", "54", "4f", "53", "58", "30", "31", "32", "39", "0a", "0d", "00"],
+  "alphabet_max_length": 4,
+  "children_in_order": [[], ["none"], ["none", 7], [7, "none"], [7, 7]],
+  "first_byte_interval_inclusive": [0, 255],
+  "first_byte_suffix_hex": "0a",
+  "natural_decimal": ["0", "1", "9", "10", "1000000000", "1152921504606846976"],
+  "tuple_widths_all_none": [0, 1, 2, 9, 10],
+  "canonical_variant_order": ["original", "minus-lf", "extra-lf", "crlf", "leading-zero", "append-nul"],
+  "standalone_decimal": {"payload_hex": "3030", "header_hex": "4e30300a", "canonical_decimal_hex": "30"},
+  "changes": [
+    {"name": "natural-leading-zero", "header_hex": "4e30300a", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "tuple-leading-zero", "header_hex": "5430300a", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "trailing-data", "header_hex": "4f0a00", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "embedded-nul", "header_hex": "4e00300a", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "crlf", "header_hex": "4f0d0a", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "wrong-width", "header_hex": "54310a", "children": [], "expect": "class", "changed_class": "ok"},
+    {"name": "reverse-children", "header_hex": "54320a", "children": ["none", 7], "expect": "order", "changed_class": "ok"},
+    {"name": "reserved-precedence", "header_hex": "53", "children": [], "expect": "class", "changed_class": "Malformed_frame"},
+    {"name": "construct-refusal", "header_hex": "4e", "children": [], "expect": "construction", "changed_class": "Malformed_frame"},
+    {"name": "lookup-refusal", "header_hex": "53", "children": [], "expect": "lookup", "changed_class": "Reserved_sequence"}
+  ]
+}
