@@ -1,0 +1,1313 @@
+{
+  "status": "PASS",
+  "standing": "synthetic serial author desk evidence; no OCaml executed",
+  "case_count": 4,
+  "exact_model_agreements": 4,
+  "baseline_observations_per_model": 27,
+  "maximum_observations_any_trace": 9,
+  "observation_cap_per_trace": 16,
+  "fixture_byte_cap": 4096,
+  "address_space_cap_bytes": 1073741824,
+  "negative_control_runs": 12,
+  "negative_controls_detected": 8,
+  "negative_control_unchanged": 4,
+  "negative_control_observations": 87,
+  "traces": [
+    {
+      "case": "inner-insufficient",
+      "observations": [
+        {
+          "phase": "fresh",
+          "accounting": {
+            "budget": 8,
+            "used": 0,
+            "remaining": 8
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "outer_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.enter",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "bill": {
+            "event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "invoice": {
+              "a": 2,
+              "r": 1,
+              "t": 0,
+              "w": 1,
+              "total": 4
+            }
+          },
+          "next_inner_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            }
+          }
+        },
+        {
+          "phase": "inner.outcome",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 8,
+              "used": 4,
+              "remaining": 4
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Insufficient",
+                "invoice": {
+                  "a": 2,
+                  "r": 2,
+                  "t": 0,
+                  "w": 1,
+                  "total": 5
+                }
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "at": "inner",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 8,
+                "used": 4,
+                "remaining": 4
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.raise",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 8,
+              "used": 4,
+              "remaining": 4
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 0
+          },
+          "marker": "marker-inner-insufficient"
+        },
+        {
+          "phase": "outer.outcome",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 8,
+              "used": 4,
+              "remaining": 4
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Raised",
+            "marker": "marker-inner-insufficient"
+          }
+        },
+        {
+          "phase": "later.request",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 8,
+              "used": 4,
+              "remaining": 4
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Structural",
+                "structural": "Return"
+              },
+              "invoice": {
+                "a": 0,
+                "r": 0,
+                "t": 0,
+                "w": 0,
+                "total": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "later.outcome",
+          "accounting": {
+            "budget": 8,
+            "used": 4,
+            "remaining": 4
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 8,
+              "used": 4,
+              "remaining": 4
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Insufficient",
+                "invoice": {
+                  "a": 2,
+                  "r": 2,
+                  "t": 0,
+                  "w": 1,
+                  "total": 5
+                }
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "at": "inner",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 8,
+                "used": 4,
+                "remaining": 4
+              }
+            }
+          }
+        }
+      ],
+      "error_returns": 2
+    },
+    {
+      "case": "inner-success",
+      "observations": [
+        {
+          "phase": "fresh",
+          "accounting": {
+            "budget": 9,
+            "used": 0,
+            "remaining": 9
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "outer_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.enter",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "bill": {
+            "event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "invoice": {
+              "a": 2,
+              "r": 1,
+              "t": 0,
+              "w": 1,
+              "total": 4
+            }
+          },
+          "next_inner_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 2,
+                "t": 0,
+                "w": 1,
+                "total": 5
+              }
+            }
+          }
+        },
+        {
+          "phase": "inner.enter",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "bill": {
+            "event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "invoice": {
+              "a": 2,
+              "r": 2,
+              "t": 0,
+              "w": 1,
+              "total": 5
+            }
+          }
+        },
+        {
+          "phase": "inner.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "result": {
+            "tag": "Ok",
+            "value": "inner-ok"
+          }
+        },
+        {
+          "phase": "outer.raise",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 0
+          },
+          "marker": "marker-inner-success"
+        },
+        {
+          "phase": "outer.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Raised",
+            "marker": "marker-inner-success"
+          }
+        },
+        {
+          "phase": "later.request",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Structural",
+                "structural": "Return"
+              },
+              "invoice": {
+                "a": 0,
+                "r": 0,
+                "t": 0,
+                "w": 0,
+                "total": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "later.enter",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 1
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "bill": {
+            "event": {
+              "tag": "Structural",
+              "structural": "Return"
+            },
+            "invoice": {
+              "a": 0,
+              "r": 0,
+              "t": 0,
+              "w": 0,
+              "total": 0
+            }
+          }
+        },
+        {
+          "phase": "later.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 9,
+            "remaining": 0
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 1,
+            "later": 1
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Ok",
+            "value": "later-ok"
+          }
+        }
+      ],
+      "error_returns": 0
+    },
+    {
+      "case": "inner-unavailable",
+      "observations": [
+        {
+          "phase": "fresh",
+          "accounting": {
+            "budget": 9,
+            "used": 0,
+            "remaining": 9
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "outer_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.enter",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "bill": {
+            "event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "invoice": {
+              "a": 2,
+              "r": 1,
+              "t": 0,
+              "w": 1,
+              "total": 4
+            }
+          },
+          "next_inner_estimate": {
+            "tag": "Unavailable",
+            "event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "reason": "synthetic missing safe bound for inner add"
+          }
+        },
+        {
+          "phase": "inner.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Bound_unavailable",
+              "reason": "synthetic missing safe bound for inner add"
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 9,
+              "used": 4,
+              "remaining": 5
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Bound_unavailable",
+                "reason": "synthetic missing safe bound for inner add"
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "at": "inner",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 9,
+                "used": 4,
+                "remaining": 5
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.raise",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Bound_unavailable",
+              "reason": "synthetic missing safe bound for inner add"
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 9,
+              "used": 4,
+              "remaining": 5
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 0
+          },
+          "marker": "marker-inner-unavailable"
+        },
+        {
+          "phase": "outer.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Bound_unavailable",
+              "reason": "synthetic missing safe bound for inner add"
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 9,
+              "used": 4,
+              "remaining": 5
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Raised",
+            "marker": "marker-inner-unavailable"
+          }
+        },
+        {
+          "phase": "later.request",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Bound_unavailable",
+              "reason": "synthetic missing safe bound for inner add"
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 9,
+              "used": 4,
+              "remaining": 5
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Structural",
+                "structural": "Return"
+              },
+              "invoice": {
+                "a": 0,
+                "r": 0,
+                "t": 0,
+                "w": 0,
+                "total": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "later.outcome",
+          "accounting": {
+            "budget": 9,
+            "used": 4,
+            "remaining": 5
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Bound_unavailable",
+              "reason": "synthetic missing safe bound for inner add"
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Add"
+            },
+            "at": "inner",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 9,
+              "used": 4,
+              "remaining": 5
+            }
+          },
+          "callbacks": {
+            "outer": 1,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 1,
+            "caught": 1
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Bound_unavailable",
+                "reason": "synthetic missing safe bound for inner add"
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Add"
+              },
+              "at": "inner",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 9,
+                "used": 4,
+                "remaining": 5
+              }
+            }
+          }
+        }
+      ],
+      "error_returns": 2
+    },
+    {
+      "case": "outer-refusal",
+      "observations": [
+        {
+          "phase": "fresh",
+          "accounting": {
+            "budget": 3,
+            "used": 0,
+            "remaining": 3
+          },
+          "stopped": null,
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "outer_estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            }
+          }
+        },
+        {
+          "phase": "outer.outcome",
+          "accounting": {
+            "budget": 3,
+            "used": 0,
+            "remaining": 3
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "at": "outer",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 3,
+              "used": 0,
+              "remaining": 3
+            }
+          },
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Insufficient",
+                "invoice": {
+                  "a": 2,
+                  "r": 1,
+                  "t": 0,
+                  "w": 1,
+                  "total": 4
+                }
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "at": "outer",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 3,
+                "used": 0,
+                "remaining": 3
+              }
+            }
+          }
+        },
+        {
+          "phase": "later.request",
+          "accounting": {
+            "budget": 3,
+            "used": 0,
+            "remaining": 3
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "at": "outer",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 3,
+              "used": 0,
+              "remaining": 3
+            }
+          },
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "estimate": {
+            "tag": "Known",
+            "bill": {
+              "event": {
+                "tag": "Structural",
+                "structural": "Return"
+              },
+              "invoice": {
+                "a": 0,
+                "r": 0,
+                "t": 0,
+                "w": 0,
+                "total": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "later.outcome",
+          "accounting": {
+            "budget": 3,
+            "used": 0,
+            "remaining": 3
+          },
+          "stopped": {
+            "cause": {
+              "tag": "Insufficient",
+              "invoice": {
+                "a": 2,
+                "r": 1,
+                "t": 0,
+                "w": 1,
+                "total": 4
+              }
+            },
+            "failed_event": {
+              "tag": "Arithmetic",
+              "primitive": "Sub"
+            },
+            "at": "outer",
+            "failed_operation_debit": 0,
+            "accounting": {
+              "budget": 3,
+              "used": 0,
+              "remaining": 3
+            }
+          },
+          "callbacks": {
+            "outer": 0,
+            "inner": 0,
+            "later": 0
+          },
+          "markers": {
+            "raised": 0,
+            "caught": 0
+          },
+          "result": {
+            "tag": "Error",
+            "stop": {
+              "cause": {
+                "tag": "Insufficient",
+                "invoice": {
+                  "a": 2,
+                  "r": 1,
+                  "t": 0,
+                  "w": 1,
+                  "total": 4
+                }
+              },
+              "failed_event": {
+                "tag": "Arithmetic",
+                "primitive": "Sub"
+              },
+              "at": "outer",
+              "failed_operation_debit": 0,
+              "accounting": {
+                "budget": 3,
+                "used": 0,
+                "remaining": 3
+              }
+            }
+          }
+        }
+      ],
+      "error_returns": 2
+    }
+  ],
+  "controls": [
+    {
+      "case": "inner-insufficient",
+      "control": "rollback_on_marker",
+      "observations": 8,
+      "first_difference": {
+        "index": 5,
+        "expected_phase": "outer.outcome",
+        "actual_phase": "outer.outcome",
+        "field": "accounting.used",
+        "expected": 4,
+        "actual": 0
+      }
+    },
+    {
+      "case": "inner-insufficient",
+      "control": "relocate_returned_stop",
+      "observations": 7,
+      "first_difference": {
+        "index": 7,
+        "expected_phase": "later.outcome",
+        "actual_phase": "later.outcome",
+        "field": "result.stop.at",
+        "expected": "inner",
+        "actual": "later"
+      }
+    },
+    {
+      "case": "inner-insufficient",
+      "control": "invoke_refused_known_build",
+      "observations": 8,
+      "first_difference": {
+        "index": 3,
+        "expected_phase": "inner.outcome",
+        "actual_phase": "inner.enter",
+        "field": "phase",
+        "expected": "inner.outcome",
+        "actual": "inner.enter"
+      }
+    },
+    {
+      "case": "inner-success",
+      "control": "rollback_on_marker",
+      "observations": 9,
+      "first_difference": {
+        "index": 6,
+        "expected_phase": "outer.outcome",
+        "actual_phase": "outer.outcome",
+        "field": "accounting.used",
+        "expected": 9,
+        "actual": 0
+      }
+    },
+    {
+      "case": "inner-success",
+      "control": "relocate_returned_stop",
+      "observations": 9,
+      "first_difference": null
+    },
+    {
+      "case": "inner-success",
+      "control": "invoke_refused_known_build",
+      "observations": 9,
+      "first_difference": null
+    },
+    {
+      "case": "inner-unavailable",
+      "control": "rollback_on_marker",
+      "observations": 8,
+      "first_difference": {
+        "index": 5,
+        "expected_phase": "outer.outcome",
+        "actual_phase": "outer.outcome",
+        "field": "accounting.used",
+        "expected": 4,
+        "actual": 0
+      }
+    },
+    {
+      "case": "inner-unavailable",
+      "control": "relocate_returned_stop",
+      "observations": 7,
+      "first_difference": {
+        "index": 7,
+        "expected_phase": "later.outcome",
+        "actual_phase": "later.outcome",
+        "field": "result.stop.at",
+        "expected": "inner",
+        "actual": "later"
+      }
+    },
+    {
+      "case": "inner-unavailable",
+      "control": "invoke_refused_known_build",
+      "observations": 7,
+      "first_difference": null
+    },
+    {
+      "case": "outer-refusal",
+      "control": "rollback_on_marker",
+      "observations": 4,
+      "first_difference": null
+    },
+    {
+      "case": "outer-refusal",
+      "control": "relocate_returned_stop",
+      "observations": 4,
+      "first_difference": {
+        "index": 4,
+        "expected_phase": "later.outcome",
+        "actual_phase": "later.outcome",
+        "field": "result.stop.at",
+        "expected": "outer",
+        "actual": "later"
+      }
+    },
+    {
+      "case": "outer-refusal",
+      "control": "invoke_refused_known_build",
+      "observations": 7,
+      "first_difference": {
+        "index": 2,
+        "expected_phase": "outer.outcome",
+        "actual_phase": "outer.enter",
+        "field": "phase",
+        "expected": "outer.outcome",
+        "actual": "outer.enter"
+      }
+    }
+  ]
+}

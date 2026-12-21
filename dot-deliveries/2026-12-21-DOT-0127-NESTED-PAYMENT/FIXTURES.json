@@ -1,0 +1,19 @@
+{
+  "quotes": {
+    "outer": {"constructor": "natural_bits", "primitive": "Sub", "left": 1, "right": 1},
+    "inner_known": {"constructor": "natural_bits", "primitive": "Add", "left": 1, "right": 1},
+    "inner_unavailable": {
+      "constructor": "Unavailable",
+      "primitive": "Add",
+      "reason": "synthetic missing safe bound for inner add"
+    },
+    "later": {"constructor": "structural", "structural": "Return"}
+  },
+  "payloads": {"inner": "inner-ok", "later": "later-ok"},
+  "cases": [
+    {"id": "inner-insufficient", "budget": 8, "inner": "inner_known", "marker": "marker-inner-insufficient"},
+    {"id": "inner-success", "budget": 9, "inner": "inner_known", "marker": "marker-inner-success"},
+    {"id": "inner-unavailable", "budget": 9, "inner": "inner_unavailable", "marker": "marker-inner-unavailable"},
+    {"id": "outer-refusal", "budget": 3, "inner": "inner_known", "marker": "marker-outer-refusal"}
+  ]
+}
