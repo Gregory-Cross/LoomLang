@@ -1,0 +1,17 @@
+$ TZ=UTC date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T22:13:37Z
+$ python3 --version; timeout --version | head -n 1
+Python 3.12.16
+timeout (GNU coreutils) 9.7
+$ sha256sum CHECK.py SYNTHETIC_FIXTURES.json; ulimit -v 1048576
+ecbd3dbf53f69dc7d4b953cf4d633bcd60d947e7fc6b90d68673d8f493e01944  CHECK.py
+2acad81a46eb4e3d469a2fe55f9cb1eec52ba0d79c256051f8147cdde5aeecd2  SYNTHETIC_FIXTURES.json
+virtual memory ceiling (KiB): 1048576
+$ time timeout 120s python3 -B CHECK.py --fixtures SYNTHETIC_FIXTURES.json --descriptors ../inputs/compiler/fixtures/reader/cases.jsonl --out UTF8.json
+{"character_gate": {"allowed": 10228, "character": 28302, "encoding": 232328}, "disagreements": 0, "expected_labels": 270858, "fixture_expectations_matched": 60, "fixture_expectations_missing": [], "fixture_expectations_planned": 60, "labels": 270858, "max_bytes": 17, "minimum_disagreement_by_length_bytes_label": null, "model_changes_detected": 10, "mutant_trials": 20, "mutant_trials_differing": 19, "prediction_failures": [], "prefix_disagreements": 0, "prefix_pairs": 135429, "status": "MODEL AGREEMENT", "token_scan": {"allowed": 10208, "not_reached": 232328, "read.character": 28302, "read.noncanonical_natural": 20}}
+
+real	0m6.108s
+user	0m6.063s
+sys	0m0.040s
+exit=0
+2026-12-21T22:13:43Z
