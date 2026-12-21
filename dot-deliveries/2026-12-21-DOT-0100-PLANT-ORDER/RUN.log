@@ -1,0 +1,36 @@
+2026-12-21T15:42:43Z
+git version 2.56.1
+Python 3.12.16
+GNU bash, version 5.2.37(1)-release (x86_64-pc-linux-gnu)
+timeout (GNU coreutils) 9.7
+sha256sum (GNU coreutils) 9.7
+$ sha256sum delivery/PREDICTIONS.md delivery/FIXTURES.json delivery/plant_order_check.py delivery/INPUT_BINDINGS.json
+b4cc0c3c02a8f470b26bd1aa7ecb4e68db9eb61deab61f82eb91aa598f8b900e  delivery/PREDICTIONS.md
+8eca4a208ce227fcff36821918dbec6ce38ce75f8e718b1cb6b63cee2eccac8a  delivery/FIXTURES.json
+3d04298ae5498d775ee7e0bf6664472905cc06f57e2c9cb8d1892d4918ee8f4a  delivery/plant_order_check.py
+ebcab3ab96f2ab6016ca480cd2bcbb2cd2d808c11869eb0eadbf65059db9863e  delivery/INPUT_BINDINGS.json
+$ (ulimit -Sv 1048576; timeout 20s python3 -B delivery/plant_order_check.py inputs delivery)
+address_space_limit_kib=1048576
+PASS 15 pinned inputs; 12 starts / 17 pairs; CASES 10 / 15.
+PASS 17 allowed in development; 17 refused in production.
+PASS 66 row swaps preserve lookup and membership; all 66 fail positional pin.
+PASS eight supplemental controls, 108/120 fixtures; no cap reached.
+NOT RUN repository tests, native build, recorder image, private pin/replay.
+checker_exit_status=0
+2026-12-21T15:42:43Z
+2026-12-21T15:43:23Z
+$ (ulimit -Sv 1048576; timeout 20s python3 -B delivery/crosscheck_text.py)
+7	LET3	[null]	None
+8	LET4	[null]	None
+9	AG01	[null, "A13", "IN1", "A14", "GROW_PROJECTION_1", "GROW_PAID_1"]	20
+10	G08	[null]	21
+11	CB4	[null]	22
+12	G07	[null]	23
+13	CB2	[null]	24
+14	G19	[null]	25
+15	G25	[null]	26
+16	NC1	[null]	27
+17	CB1	["CB3"]	28
+18	G05	["TP2"]	29
+PASS separate text and raw-file corroboration of 12 rows/17 pairs and CASES 10/15.
+text_crosscheck_exit_status=0
