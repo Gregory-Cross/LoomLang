@@ -1,0 +1,11 @@
+# Frozen desk-model predictions
+
+Frozen UTC: 2026-12-21T22:46:28.085346031Z
+
+**SOURCE basis:** LoomLang pin 554bea9417426cbcedfb2d0117e2b274058d5a66, public reader and immutable value interfaces and implementations listed in INPUT_BINDINGS.json. This is a source-derived Python model, not an OCaml test. The sole scheduled interruption is a hypothetical exception before forwarding a natural call. All other host operations are assumed to succeed.
+
+**PROPOSED panel:** exact Cartesian product: A,B,C in (0,7,8), eight suffixes in specified order, cut 0 (baseline) or before call 1,2,3,4. Reread exact ASCII `def h[z]=tuple[9,8,7,0]` in the same store with the wrapper disabled and in a separate fresh store, on every cell. No trailing LF; full decoding, full lexical check, then parser. Maximum 128 input bytes, 48 tokens including EOF, eight attempted natural calls per read. No random or revised cases. Six single-rule changed models target the specified observability mistakes; they are controls for the desk model only.
+
+**INFERENCE, predicted:** Full prepasses reject malformed UTF-8, unsupported @ and noncanonical 01 at offset 22 without a Store.natural call. Ordinary suffix, EOF, comma plus close, and space plus 9 plus close yield three natural calls when not interrupted; the last fails at lookahead 9 (offset 21) without interning it. EOF fails at 20; comma then close fails at 21. The second-definition suffix yields a fourth natural call (9, offset 37), then fails at offset 39. A cut refuses with tool.host_memory and phase parse but no public byte offset. Earlier forward calls retain their insertions. Natural calls and insertions count separately, even for repeated contents.
+
+**INFERENCE, predicted census:** 216 sources and 1,080 experiments, including 216 baselines. Public results: 54 successes, 189 syntax refusals, 135 encoding, 135 character, 135 noncanonical, 432 modeled host-memory faults. Scheduled-but-not-reached: 432. First reads: 1,674 attempted calls, 1,242 forwarded/completed calls, 957 distinct insertions summed over stores. Both rereads always succeed with four ordered calls/occurrences, content and positions equal. Same-store new naturals across all rereads: 3,363; fresh-store: 4,320. Neither totals nor counts are host runtime/physical allocation claims.
