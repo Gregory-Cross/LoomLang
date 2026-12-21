@@ -1,0 +1,583 @@
+{
+  "scope": "Synthetic Checker.Refused to pre-encoding outcome only; not CLI JSON or compiler evidence.",
+  "loomlang_commit": "928720a550f0a51cc93b88a417163b16562f5a94",
+  "absence": "null represents None; [] represents Some [] in at.path.",
+  "fact_order": "Named contract comparison is unordered; implementation_fact_order records the modeled input pair order.",
+  "limits": {
+    "fixture_count": 13,
+    "control_count": 17,
+    "facts_per_row": 6,
+    "path_length": 4,
+    "natural": 4096,
+    "file_bytes": 65536,
+    "address_space_bytes": 1073741824
+  },
+  "summary": {
+    "fixture_comparisons": 13,
+    "fixture_matches": 13,
+    "constructors": 12,
+    "wrong_role_requirements": {
+      "Need_local": 1,
+      "Need_callable": 1
+    },
+    "location_coverage": {
+      "declaration_or_binder": 5,
+      "body_root": 3,
+      "body_nested": 3,
+      "entry": 2
+    },
+    "total_fact_pairs": 29,
+    "max_fact_pairs": 3,
+    "max_path_length": 4,
+    "negative_controls_detected": 16,
+    "positive_controls_accepted": 1,
+    "capped": 0
+  },
+  "rows": [
+    {
+      "id": "RG",
+      "constructor": "Reserved_global",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "check.reserved_global",
+        "at": {
+          "definition": 4,
+          "path": null,
+          "offset": 101
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "def",
+          "declaration_index": "4"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "declaration_index"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "DG",
+      "constructor": "Duplicate_global",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "check.duplicate_global",
+        "at": {
+          "definition": 11,
+          "path": null,
+          "offset": 197
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "twice",
+          "first_index": "2",
+          "second_index": "11"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "first_index",
+        "second_index"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "UDA",
+      "constructor": "Unsupported_definition_arity",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "check.unsupported_definition_arity",
+        "at": {
+          "definition": 6,
+          "path": null,
+          "offset": 233
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "wide",
+          "actual": "4"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "actual"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "RB",
+      "constructor": "Reserved_binder",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "check.reserved_binder",
+        "at": {
+          "definition": 5,
+          "path": null,
+          "offset": 277
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "mul",
+          "definition_index": "5"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "definition_index"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "BGC",
+      "constructor": "Binder_global_collision",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "check.binder_global_collision",
+        "at": {
+          "definition": 3,
+          "path": null,
+          "offset": 337
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "later",
+          "definition_index": "3",
+          "global_index": "7"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "definition_index",
+        "global_index"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "UV",
+      "constructor": "Unbound_variable",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.unbound_variable",
+        "at": {
+          "definition": 1,
+          "path": [],
+          "offset": 401
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "lost"
+        }
+      },
+      "implementation_fact_order": [
+        "name"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "UC",
+      "constructor": "Unknown_call",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.unknown_call",
+        "at": {
+          "definition": 8,
+          "path": [
+            1,
+            0
+          ],
+          "offset": 463
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "unknownHead"
+        }
+      },
+      "implementation_fact_order": [
+        "name"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "WRL",
+      "constructor": "Wrong_role",
+      "required_role_input": "Need_local",
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.wrong_role",
+        "at": {
+          "definition": 9,
+          "path": [
+            0
+          ],
+          "offset": 523
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "tuple",
+          "actual_role": "constructor",
+          "required_role": "local"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "actual_role",
+        "required_role"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "WRC",
+      "constructor": "Wrong_role",
+      "required_role_input": "Need_callable",
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.wrong_role",
+        "at": {
+          "definition": 10,
+          "path": [],
+          "offset": 587
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "parameter",
+          "actual_role": "local",
+          "required_role": "callable"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "actual_role",
+        "required_role"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "PA",
+      "constructor": "Primitive_arity",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.primitive_arity",
+        "at": {
+          "definition": 12,
+          "path": [
+            2,
+            0,
+            1,
+            0
+          ],
+          "offset": 653
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "add",
+          "expected": "2",
+          "actual": "3"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "expected",
+        "actual"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "NA",
+      "constructor": "Named_arity",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "resolve.named_arity",
+        "at": {
+          "definition": 13,
+          "path": [],
+          "offset": 719
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "narrow",
+          "expected": "1",
+          "actual": "0"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "expected",
+        "actual"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "EM",
+      "constructor": "Entry_missing",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "invoke.entry_missing",
+        "at": {
+          "definition": null,
+          "path": null,
+          "offset": null
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "missingEntry"
+        }
+      },
+      "implementation_fact_order": [
+        "name"
+      ],
+      "comparison": "MATCH"
+    },
+    {
+      "id": "EWR",
+      "constructor": "Entry_wrong_role",
+      "required_role_input": null,
+      "standing": "direct_fixture",
+      "outcome": {
+        "status": "Refused",
+        "code": "invoke.entry_wrong_role",
+        "at": {
+          "definition": null,
+          "path": null,
+          "offset": null
+        },
+        "invoice": null,
+        "value": null,
+        "facts": {
+          "name": "sub",
+          "actual_role": "primitive"
+        }
+      },
+      "implementation_fact_order": [
+        "name",
+        "actual_role"
+      ],
+      "comparison": "MATCH"
+    }
+  ],
+  "controls": [
+    {
+      "id": "swap_duplicate_indices",
+      "row": "DG",
+      "predicted_differences": [
+        "facts.value.first_index",
+        "facts.value.second_index"
+      ],
+      "actual_differences": [
+        "facts.value.first_index",
+        "facts.value.second_index"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "drop_global_index",
+      "row": "BGC",
+      "predicted_differences": [
+        "facts.missing.global_index"
+      ],
+      "actual_differences": [
+        "facts.missing.global_index"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "swap_roles_local_requirement",
+      "row": "WRL",
+      "predicted_differences": [
+        "facts.value.actual_role",
+        "facts.value.required_role"
+      ],
+      "actual_differences": [
+        "facts.value.actual_role",
+        "facts.value.required_role"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "swap_roles_callable_requirement",
+      "row": "WRC",
+      "predicted_differences": [
+        "facts.value.actual_role",
+        "facts.value.required_role"
+      ],
+      "actual_differences": [
+        "facts.value.actual_role",
+        "facts.value.required_role"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "collapse_arity_code",
+      "row": "NA",
+      "predicted_differences": [
+        "code"
+      ],
+      "actual_differences": [
+        "code"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "collapse_arity_expected",
+      "row": "NA",
+      "predicted_differences": [
+        "facts.value.expected"
+      ],
+      "actual_differences": [
+        "facts.value.expected"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "reverse_path",
+      "row": "UC",
+      "predicted_differences": [
+        "at.path"
+      ],
+      "actual_differences": [
+        "at.path"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "assign_entry_location",
+      "row": "EM",
+      "predicted_differences": [
+        "at.offset"
+      ],
+      "actual_differences": [
+        "at.offset"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "offset_from_line",
+      "row": "RG",
+      "predicted_differences": [
+        "at.offset"
+      ],
+      "actual_differences": [
+        "at.offset"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "offset_from_column",
+      "row": "DG",
+      "predicted_differences": [
+        "at.offset"
+      ],
+      "actual_differences": [
+        "at.offset"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "erase_root_path",
+      "row": "UV",
+      "predicted_differences": [
+        "at.path"
+      ],
+      "actual_differences": [
+        "at.path"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "invent_binder_path",
+      "row": "RB",
+      "predicted_differences": [
+        "at.path"
+      ],
+      "actual_differences": [
+        "at.path"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "duplicate_fact",
+      "row": "NA",
+      "predicted_differences": [
+        "facts.duplicate.name"
+      ],
+      "actual_differences": [
+        "facts.duplicate.name"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "numeric_fact_as_integer",
+      "row": "UDA",
+      "predicted_differences": [
+        "facts.type.actual"
+      ],
+      "actual_differences": [
+        "facts.type.actual"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "wrong_status",
+      "row": "RG",
+      "predicted_differences": [
+        "status"
+      ],
+      "actual_differences": [
+        "status"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "wrong_definition",
+      "row": "BGC",
+      "predicted_differences": [
+        "at.definition"
+      ],
+      "actual_differences": [
+        "at.definition"
+      ],
+      "result": "DETECTED"
+    },
+    {
+      "id": "reverse_fact_order",
+      "row": "BGC",
+      "predicted_differences": [],
+      "actual_differences": [],
+      "result": "MATCH"
+    }
+  ]
+}

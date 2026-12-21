@@ -1,0 +1,126 @@
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:25:26Z
++ printf 'Virtual memory ceiling (KiB): '
+Virtual memory ceiling (KiB): + ulimit -v
+1048576
++ printf 'Bash version: %s\n' '5.2.37(1)-release'
+Bash version: 5.2.37(1)-release
++ git --version
+git version 2.56.1
++ python3 -B --version
+Python 3.12.16
++ git init -q public-clone
++ git -C public-clone remote add origin https://github.com/Gregory-Cross/LoomLang.git
++ GIT_TERMINAL_PROMPT=0
++ git -C public-clone fetch -q --no-tags --depth=1 origin 928720a550f0a51cc93b88a417163b16562f5a94
++ git -C public-clone rev-parse --verify 'FETCH_HEAD^{commit}'
+928720a550f0a51cc93b88a417163b16562f5a94
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:25:28Z
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:25:36Z
++ printf 'Virtual memory ceiling (KiB): '
+Virtual memory ceiling (KiB): + ulimit -v
+1048576
++ sha256sum --version
++ head -1
+sha256sum (GNU coreutils) 9.7
++ python3 -B -
+f6fa6df93b8e5073a460316f164f424c0ae893730f7d8d1ebdd2a447e1068c4c  compiler/CHECKER.md  (6181 bytes, 45 lines)
+81205523d6fb9b186c664022faeee53a4d5cf1f89d65edc17a8ffe1577bd1496  compiler/src/checker.ml  (10898 bytes, 249 lines)
+9a8f05938d913ba1fadbd25e56f67a1ec8689fc6f3b1f757b30553ef6ca2aa80  compiler/src/checker.mli  (2097 bytes, 58 lines)
+99cc7c2beeb7f5d9f9821aba7e1ec0345c5451095e4cb9cd253c2374e0a38736  compiler/src/driver.ml  (8665 bytes, 177 lines)
+6163a41438a379da3501251f8aab523bd4156a083c80f64325cc8007a99919a7  compiler/src/run_record.ml  (8366 bytes, 185 lines)
+601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c  compiler/src/reader.mli  (1703 bytes, 56 lines)
+Verified 6/6 public blobs.
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:25:36Z
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:26:48Z
++ sha256sum FIXTURES.json EXPECTED.json PREDICTIONS.md
+cee0df0c37d64f34ac6336aee07714651261c3b3fd4aa50e7522720a59b64031  FIXTURES.json
+2a92e31715be10d243c03d5584a2908e4d127ed9728f2b7889496e6d15b3342f  EXPECTED.json
+e03bf8623b3b428ee8e53d4d423806913dd8ee6c925629257ac19ae96990be32  PREDICTIONS.md
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:27:34Z
++ printf 'Virtual memory ceiling (KiB): '
+Virtual memory ceiling (KiB): + ulimit -v
+1048576
++ python3 -B verify_inputs.py ../public-clone
+f6fa6df93b8e5073a460316f164f424c0ae893730f7d8d1ebdd2a447e1068c4c  compiler/CHECKER.md  (6181 bytes, 45 lines)
+81205523d6fb9b186c664022faeee53a4d5cf1f89d65edc17a8ffe1577bd1496  compiler/src/checker.ml  (10898 bytes, 249 lines)
+9a8f05938d913ba1fadbd25e56f67a1ec8689fc6f3b1f757b30553ef6ca2aa80  compiler/src/checker.mli  (2097 bytes, 58 lines)
+99cc7c2beeb7f5d9f9821aba7e1ec0345c5451095e4cb9cd253c2374e0a38736  compiler/src/driver.ml  (8665 bytes, 177 lines)
+6163a41438a379da3501251f8aab523bd4156a083c80f64325cc8007a99919a7  compiler/src/run_record.ml  (8366 bytes, 185 lines)
+601b0d7256939eed8369ec9196ef1f97a3cf6431e4fb3d5661a316484187159c  compiler/src/reader.mli  (1703 bytes, 56 lines)
+Verified 6/6 public blobs, pin 928720a550f0a51cc93b88a417163b16562f5a94.
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:27:34Z
++ python3 -B check_facts.py --write-facts
+fixture_comparisons: 13
+fixture_matches: 13
+constructors: 12
+wrong_role_requirements: {'Need_local': 1, 'Need_callable': 1}
+location_coverage: {'declaration_or_binder': 5, 'body_root': 3, 'body_nested': 3, 'entry': 2}
+total_fact_pairs: 29
+max_fact_pairs: 3
+max_path_length: 4
+negative_controls_detected: 16
+positive_controls_accepted: 1
+capped: 0
+DETECTED DG/swap_duplicate_indices: ['facts.value.first_index', 'facts.value.second_index']
+DETECTED BGC/drop_global_index: ['facts.missing.global_index']
+DETECTED WRL/swap_roles_local_requirement: ['facts.value.actual_role', 'facts.value.required_role']
+DETECTED WRC/swap_roles_callable_requirement: ['facts.value.actual_role', 'facts.value.required_role']
+DETECTED NA/collapse_arity_code: ['code']
+DETECTED NA/collapse_arity_expected: ['facts.value.expected']
+DETECTED UC/reverse_path: ['at.path']
+DETECTED EM/assign_entry_location: ['at.offset']
+DETECTED RG/offset_from_line: ['at.offset']
+DETECTED DG/offset_from_column: ['at.offset']
+DETECTED UV/erase_root_path: ['at.path']
+DETECTED RB/invent_binder_path: ['at.path']
+DETECTED NA/duplicate_fact: ['facts.duplicate.name']
+DETECTED UDA/numeric_fact_as_integer: ['facts.type.actual']
+DETECTED RG/wrong_status: ['status']
+DETECTED BGC/wrong_definition: ['at.definition']
+MATCH BGC/reverse_fact_order: []
+FACTS.json bytes: 13093; address space limit: 1073741824 bytes
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:27:34Z
++ python3 -B check_facts.py
+fixture_comparisons: 13
+fixture_matches: 13
+constructors: 12
+wrong_role_requirements: {'Need_local': 1, 'Need_callable': 1}
+location_coverage: {'declaration_or_binder': 5, 'body_root': 3, 'body_nested': 3, 'entry': 2}
+total_fact_pairs: 29
+max_fact_pairs: 3
+max_path_length: 4
+negative_controls_detected: 16
+positive_controls_accepted: 1
+capped: 0
+DETECTED DG/swap_duplicate_indices: ['facts.value.first_index', 'facts.value.second_index']
+DETECTED BGC/drop_global_index: ['facts.missing.global_index']
+DETECTED WRL/swap_roles_local_requirement: ['facts.value.actual_role', 'facts.value.required_role']
+DETECTED WRC/swap_roles_callable_requirement: ['facts.value.actual_role', 'facts.value.required_role']
+DETECTED NA/collapse_arity_code: ['code']
+DETECTED NA/collapse_arity_expected: ['facts.value.expected']
+DETECTED UC/reverse_path: ['at.path']
+DETECTED EM/assign_entry_location: ['at.offset']
+DETECTED RG/offset_from_line: ['at.offset']
+DETECTED DG/offset_from_column: ['at.offset']
+DETECTED UV/erase_root_path: ['at.path']
+DETECTED RB/invent_binder_path: ['at.path']
+DETECTED NA/duplicate_fact: ['facts.duplicate.name']
+DETECTED UDA/numeric_fact_as_integer: ['facts.type.actual']
+DETECTED RG/wrong_status: ['status']
+DETECTED BGC/wrong_definition: ['at.definition']
+MATCH BGC/reverse_fact_order: []
+FACTS.json bytes: 13093; address space limit: 1073741824 bytes
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:27:34Z
++ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-12-21T21:28:34Z
++ sha256sum FACTS.json
+ee6f1e4df720dac571cdf8737ccd8055911dcc9ca6b2d7c0e9b6e3543edf4d6e  FACTS.json
