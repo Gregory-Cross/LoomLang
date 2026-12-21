@@ -1,0 +1,53 @@
+2026-12-21T19:11:54Z
+Python 3.12.16
+$ (ulimit -v 1048576; python3 -B check.py)
+limits: RLIMIT_AS=(1073741824, 1073741824), files=8192 bytes per fixture/tape, manifest=65536, 36 cases, 36 predicted pairs, serial
+PASS base: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS whitespace: ACCEPT_PREPARE_ONLY 694/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS top-order: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS nested-order: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS empty-list: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS linked: ACCEPT_PREPARE_ONLY 688/157/646 bytes observer=linked-exact key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS swap: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS grant: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS reading-value: ACCEPT_PREPARE_ONLY 700/157/654 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/dot-0108-check-only
+PASS reading-absent: ACCEPT_PREPARE_ONLY 668/157/622 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b
+PASS unicode-literal: ACCEPT_PREPARE_ONLY 717/157/671 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS unicode-escaped: ACCEPT_PREPARE_ONLY 721/157/671 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS mixed-good: ACCEPT_PREPARE_ONLY 688/157/642 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b/metered
+PASS wrong-key-unchecked: ACCEPT_PREPARE_ONLY 689/157/643 bytes observer=ordinary key=B13/AG01@5b8894baa252169b53590f420b4e339d1ddfba96bb7870c6ae7f578bcbfc184b!/metered
+PASS key-absent: ACCEPT_PREPARE_ONLY 598/157/552 bytes observer=ordinary key=B13/AG01/metered
+PASS wrong-key-checked: REFUSE_PREPARE 689 raw bytes; line 89 mixed key
+PASS reserved-format: REFUSE_PREPARE 710 raw bytes; line 84 reserved
+PASS reserved-subject: REFUSE_PREPARE 765 raw bytes; line 84 reserved
+PASS reserved-observer: REFUSE_PREPARE 710 raw bytes; line 84 reserved
+PASS nested-duplicate: REFUSE_PREPARE 695 raw bytes; line 67 duplicate key
+PASS equal-pool: REFUSE_PREPARE 688 raw bytes; line 82 two pool references hold one natural
+PASS bad-observer: REFUSE_PREPARE 688 raw bytes; line 83 observer
+PASS nonempty-declarations: REFUSE_PREPARE 703 raw bytes; line 90 declarations
+PASS mixed-and-declarations: REFUSE_PREPARE 704 raw bytes; line 89 mixed key
+PASS named-mixed: REFUSE_PREPARE 688 raw bytes; line 89 mixed key
+PASS pair base -> whitespace: bytes=source metadata=source
+PASS pair base -> top-order: bytes=source metadata=source
+PASS pair base -> nested-order: bytes=source metadata=source
+PASS pair base -> empty-list: bytes=source metadata=source
+PASS pair base -> linked: bytes=offer metadata=observer,offer
+PASS pair base -> swap: bytes=offer,source,subject metadata=offer,source,subject
+PASS pair base -> grant: bytes=offer,source metadata=offer,source
+PASS pair base -> reading-value: bytes=offer,source metadata=key,offer,source
+PASS pair base -> reading-absent: bytes=offer,source metadata=key,offer,source
+PASS pair base -> unicode-literal: bytes=offer,source metadata=offer,source
+PASS pair unicode-literal -> unicode-escaped: bytes=source metadata=source
+PASS pair base -> mixed-good: bytes=- metadata=-
+PASS pair base -> wrong-key-unchecked: bytes=offer,source metadata=key,offer,source
+PASS pair base -> key-absent: bytes=offer,source metadata=key,offer,source
+PASS comparator-only plant source: source: length or digested bytes disagree with sealed binding
+PASS comparator-only plant subject: subject: returned bytes differ from exact expected tape
+PASS comparator-only plant offer: offer: returned bytes differ from exact expected tape
+PASS comparator-only plant metadata: metadata: field mismatch: ['key']
+PASS 25/25 cases: 15 prepare-only accepts and 10 predicted refusals; 14/14 pairs; 4/4 comparator plants
+max bytes: raw=765 subject=157 offer=671
+b26d6f12509de74af30eaa6d21915ca5fabc1f848acdcecb5aaa6aff59780b2c  check.py
+11dc7555be7cd7c8f0560f9ef580e4fbf5a37934d1f5707532fdecc8715a5414  PREDICTIONS.md
+b7a630893558fc71d362a51348b8f7ba396823aa4307bdcb1870ca98e2fc0a39  BINDINGS.json
+2026-12-21T19:11:54Z
