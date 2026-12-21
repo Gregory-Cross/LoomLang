@@ -1,0 +1,98 @@
+{
+  "controls_use": "The main checker uses the exhaustive (depth,shift,edit) schedule. Examples are independently explicit, not input read by the checker.",
+  "depths": [
+    0,
+    1,
+    2,
+    7,
+    31,
+    128,
+    129,
+    512
+  ],
+  "entry": "main",
+  "examples": [
+    {
+      "bytes": "def main[x]=missing\n",
+      "code": "resolve.unbound_variable",
+      "definition": 0,
+      "depth": 0,
+      "edit": "seed",
+      "offset": 12,
+      "path": [],
+      "shift": 0
+    },
+    {
+      "body_span": [
+        12,
+        37
+      ],
+      "bytes": "def main[x]=tuple[x,add[x,1],tuple[]]\n",
+      "definition": 0,
+      "depth": 1,
+      "edit": "baseline",
+      "entry_index": 0,
+      "shift": 0
+    },
+    {
+      "bytes": "def main[x]=tuple[x,lost[x,1],tuple[]]\n",
+      "code": "resolve.unknown_call",
+      "definition": 0,
+      "depth": 1,
+      "edit": 0,
+      "offset": 20,
+      "path": [
+        1
+      ],
+      "shift": 0
+    },
+    {
+      "bytes": "def main[x]=tuple[add[x,1],tuple[x,lost[x,1],tuple[]],tuple[]]\n",
+      "code": "resolve.unknown_call",
+      "definition": 0,
+      "depth": 2,
+      "edit": 0,
+      "offset": 35,
+      "path": [
+        1,
+        1
+      ],
+      "shift": 0
+    },
+    {
+      "bytes": "def main[x]=tuple[add[x,1],tuple[],missing]\n",
+      "code": "resolve.unbound_variable",
+      "definition": 0,
+      "depth": 1,
+      "edit": "seed",
+      "offset": 35,
+      "path": [
+        2
+      ],
+      "shift": 2
+    }
+  ],
+  "per_label": [
+    "unchanged",
+    "replace seed x only by missing",
+    "for each j=0..d-1 replace add head only by lost"
+  ],
+  "prefix": "def main[x]=",
+  "schema": "loom-resume-fixtures/1",
+  "seed": "x",
+  "shifts": [
+    0,
+    1,
+    2
+  ],
+  "suffix": "\n",
+  "wrapper": {
+    "head": "tuple",
+    "levels": "j=0..d-1, inside-out",
+    "other_args_in_order": [
+      "add[x,1]",
+      "tuple[]"
+    ],
+    "previous_index": "(j+s) modulo 3"
+  }
+}
