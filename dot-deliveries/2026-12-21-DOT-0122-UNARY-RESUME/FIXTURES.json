@@ -1,0 +1,41 @@
+{
+  "note": "Manually supplied checked-expression stand-ins; the command does not read these as Loom syntax. Node form, offset, optional operand/children; paths derive from ordered child position, call operand at zero.",
+  "cases": {
+    "A": {
+      "file": "fixtures/A.loom",
+      "ascii": "def main[x]=tuple[f[2],x,f[x]]\ndef f[y]=tuple[y,tuple[],y]\n",
+      "length": 59,
+      "entry_index": 0,
+      "input": 7,
+      "definitions": [
+        {"index": 0, "name": "main", "parameter": "x", "body": ["tuple", 12, [
+          ["call", 18, 1, ["literal", 20, 2]],
+          ["variable", 23, 0],
+          ["call", 25, 1, ["variable", 27, 0]]
+        ]]},
+        {"index": 1, "name": "f", "parameter": "y", "body": ["tuple", 40, [
+          ["variable", 46, 0],
+          ["tuple", 48, []],
+          ["variable", 56, 0]
+        ]]}
+      ]
+    },
+    "B": {
+      "file": "fixtures/B.loom",
+      "ascii": "def main[x]=tuple[f[f[x]],x]\ndef f[y]=tuple[y,0]\n",
+      "length": 49,
+      "entry_index": 0,
+      "input": 2,
+      "definitions": [
+        {"index": 0, "name": "main", "parameter": "x", "body": ["tuple", 12, [
+          ["call", 18, 1, ["call", 20, 1, ["variable", 22, 0]]],
+          ["variable", 26, 0]
+        ]]},
+        {"index": 1, "name": "f", "parameter": "y", "body": ["tuple", 38, [
+          ["variable", 44, 0],
+          ["literal", 46, 0]
+        ]]}
+      ]
+    }
+  }
+}
