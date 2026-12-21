@@ -1,0 +1,12 @@
+2026-12-21T21:18:26Z
+$ grep -E '^[a-f0-9]{64}  (FIXTURES|PREDICTIONS)\.json$' PREDICTIONS-LOG.txt | sha256sum -c -
+FIXTURES.json: OK
+PREDICTIONS.json: OK
+$ timeout --foreground 30s prlimit --as=1073741824 -- python3 -I -B check.py
+{"RLIMIT_AS_soft_and_hard_bytes": 1073741824, "distinct_totals": 10, "equal_total_different_components_pairs": 0, "mutation_quote_comparisons": 780, "paid": 312, "payment_comparison_count": 468, "prediction_sha256": "eacf19404a9f85e0415a383c78348b0efb6946564af386ffa969ec7e4ed89993", "quote_count": 156, "reached_cap": false, "repeated_D_quotes": 14, "reversal_fixed_points": 36, "reversal_price_checks": 156, "scope": "bounded author serial functional model; no compiler or evaluator run", "total_counting_callbacks": 312, "unpaid": 156, "verdict": "PASS"}
+Threshold comparison details in TUPLES.json; exact, no failed debit and conservation checked.
+$ sha256sum TUPLES.json
+fb1545a2a8fb5951f4dfbfebdb4ab071aa23c1b77f772a8ec0a58da1ab6aa074  TUPLES.json
+$ wc -c TUPLES.json
+226751 TUPLES.json
+2026-12-21T21:18:26Z
