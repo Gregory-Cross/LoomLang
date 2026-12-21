@@ -1,0 +1,89 @@
+2026-12-21T21:40:51Z
+git version 2.56.1
+Python 3.12.16
+timeout (GNU coreutils) 9.7
+sha256sum (GNU coreutils) 9.7
+Public acquisition: git clone --filter=blob:none --no-checkout https://github.com/Gregory-Cross/LoomLang.git public-exact; fetched only the 14 selected blobs, then git show PIN:path > inputs/path
+commit
+compiler/fixtures/conformance/cases.jsonl: OK
+compiler/DRIVER.md: OK
+compiler/EVALUATOR.md: OK
+compiler/METER.md: OK
+compiler/PRIMITIVES.md: OK
+compiler/READER.md: OK
+compiler/CHECKER.md: OK
+compiler/src/driver.ml: OK
+compiler/src/eval.ml: OK
+compiler/src/meter.ml: OK
+compiler/src/primitives.ml: OK
+compiler/src/reader.ml: OK
+compiler/src/checker.ml: OK
+compiler/src/run_record.ml: OK
+Predict phase: expected values not exposed to predictor; no claim of human blindness.
+ulimit -v 1048576; timeout 30s python -B -c 'import check_0142 as c; inputs,_ = c.fixture_parts("../inputs/compiler/fixtures/conformance/cases.jsonl", expose_expected=False); c.save("INPUT-ONLY.json", {"pin": c.PIN, "cases": inputs}); c.predictions()'
+Frozen from input-only split: 12 baseline, 75 generated, prediction SHA-256 2382136435737346713bcb0656be55acac0f4ff2fa2628be9e560107c5f85ce2.
+INPUT-ONLY.json 3876 bytes
+HAND-TABLE.json 5175 bytes
+GENERATED.json 23136 bytes
+PREDICTIONS.json 252293 bytes
+LEDGER.json 853868 bytes
+fa08a681955fa172229f7c60a6db853aea38211b635f6388943902efd194878c  INPUT-ONLY.json
+99cc2e019e0b08b5e52b5fa0288c8571f2cddca8806de031f170186772451557  HAND-TABLE.json
+692c7a65e59de108cc7de644d8e68a17866103f76d9aed01ff771d40ee8e40b7  GENERATED.json
+2382136435737346713bcb0656be55acac0f4ff2fa2628be9e560107c5f85ce2  PREDICTIONS.json
+daf143486d6596f986a8a6c58be3e687cb3afb7d4444f727b376127e16a774e5  LEDGER.json
+2026-12-21T21:40:51Z
+2026-12-21T21:41:29Z
+After freeze: inspected only expected keys/JSON structure to map the closed fixture adapter; no expected value used as a prediction.
+ulimit -v 1048576; timeout 30s python -B check_0142.py compare ../inputs/compiler/fixtures/conformance/cases.jsonl
+{"coverage":{"baseline":{"cases":12,"out_of_fuel":6,"matches":12,"attempts":72,"unpaid":6,"paid_positive":59,"covered_returns":7,"fixture_positions_checked":390,"max_attempts":15,"max_graph_nodes":4,"refused":1,"returned":4,"tool_error":1},"generated":{"cases":75,"out_of_fuel":61,"matches":75,"attempts":419,"unpaid":61,"paid_positive":329,"covered_returns":29,"fixture_positions_checked":0,"max_attempts":15,"max_graph_nodes":4,"returned":14}},"generated_groups":{"argument-order":{"cases":12,"out_of_fuel":10,"matches":12,"attempts":55,"returned":2},"carry":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"borrow":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"exact-cap":{"cases":4,"out_of_fuel":2,"matches":4,"attempts":9,"returned":2},"mul":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"demo":{"cases":23,"out_of_fuel":21,"matches":23,"attempts":214,"returned":2},"left-to-right":{"cases":12,"out_of_fuel":10,"matches":12,"attempts":57,"returned":2}},"controls":{"detected":13,"total":13}}
+2026-12-21T21:41:56Z
+Standalone reproduction: three serial Python commands; each under a 1 GiB virtual-memory cap and 30 s wall timeout.
+ulimit -v 1048576; timeout 30s python -B check_0142.py split ../inputs/compiler/fixtures/conformance/cases.jsonl
+12 input-only rows (six trace, six paper). Fixture is visible; no blindness claim.
+real 0.07
+user 0.06
+sys 0.00
+ulimit -v 1048576; timeout 30s python -B check_0142.py predict
+Frozen from input-only split: 12 baseline, 75 generated, prediction SHA-256 2382136435737346713bcb0656be55acac0f4ff2fa2628be9e560107c5f85ce2.
+real 0.16
+user 0.08
+sys 0.07
+ulimit -v 1048576; timeout 30s python -B check_0142.py compare ../inputs/compiler/fixtures/conformance/cases.jsonl
+{"coverage":{"baseline":{"cases":12,"out_of_fuel":6,"matches":12,"attempts":72,"unpaid":6,"paid_positive":59,"covered_returns":7,"fixture_positions_checked":390,"max_attempts":15,"max_graph_nodes":4,"refused":1,"returned":4,"tool_error":1},"generated":{"cases":75,"out_of_fuel":61,"matches":75,"attempts":419,"unpaid":61,"paid_positive":329,"covered_returns":29,"fixture_positions_checked":0,"max_attempts":15,"max_graph_nodes":4,"returned":14}},"generated_groups":{"argument-order":{"cases":12,"out_of_fuel":10,"matches":12,"attempts":55,"returned":2},"carry":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"borrow":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"exact-cap":{"cases":4,"out_of_fuel":2,"matches":4,"attempts":9,"returned":2},"mul":{"cases":8,"out_of_fuel":6,"matches":8,"attempts":28,"returned":2},"demo":{"cases":23,"out_of_fuel":21,"matches":23,"attempts":214,"returned":2},"left-to-right":{"cases":12,"out_of_fuel":10,"matches":12,"attempts":57,"returned":2}},"controls":{"detected":13,"total":13}}
+real 0.15
+user 0.08
+sys 0.06
+sha256sum INPUT-ONLY.json HAND-TABLE.json GENERATED.json PREDICTIONS.json LEDGER.json REPLAY.json CONTROLS.json
+fa08a681955fa172229f7c60a6db853aea38211b635f6388943902efd194878c  INPUT-ONLY.json
+99cc2e019e0b08b5e52b5fa0288c8571f2cddca8806de031f170186772451557  HAND-TABLE.json
+692c7a65e59de108cc7de644d8e68a17866103f76d9aed01ff771d40ee8e40b7  GENERATED.json
+2382136435737346713bcb0656be55acac0f4ff2fa2628be9e560107c5f85ce2  PREDICTIONS.json
+daf143486d6596f986a8a6c58be3e687cb3afb7d4444f727b376127e16a774e5  LEDGER.json
+8c09c5b07c62a71bdfca17f72c8d3371d2b73e78778c8b1a8d4e9fed2e52f1a5  REPLAY.json
+e8bce675d65243c4f16241d288efec4d82bd08bcf087be97df0996bc2409bd3c  CONTROLS.json
+2026-12-21T21:41:56Z
+
+Acquisition command detail (from the public evidence staging step; public-sha256s is the 14-entry manifest derived from the public path/SHA list):
+pin=928720a550f0a51cc93b88a417163b16562f5a94
+git clone --filter=blob:none --no-checkout https://github.com/Gregory-Cross/LoomLang.git public-exact
+git -C public-exact cat-file -t "$pin"
+git -C public-exact ls-tree -r "$pin" -- $(awk '{print $2}' public-sha256s) | awk '{print $3}' | git -C public-exact -c fetch.negotiationAlgorithm=noop fetch --no-tags --no-write-fetch-head --recurse-submodules=no --no-auto-maintenance --filter=blob:none --stdin origin
+while read -r digest p; do mkdir -p "inputs/$(dirname "$p")"; git -C public-exact show "$pin:$p" > "inputs/$p"; done < public-sha256s
+(cd inputs; sha256sum --strict -c ../public-sha256s)
+Seal preflight: UTF-8 without BOM, LF, final LF on all authored files; source SHA rechecked immediately before input/output manifests.
+compiler/fixtures/conformance/cases.jsonl: OK
+compiler/DRIVER.md: OK
+compiler/EVALUATOR.md: OK
+compiler/METER.md: OK
+compiler/PRIMITIVES.md: OK
+compiler/READER.md: OK
+compiler/CHECKER.md: OK
+compiler/src/driver.ml: OK
+compiler/src/eval.ml: OK
+compiler/src/meter.ml: OK
+compiler/src/primitives.ml: OK
+compiler/src/reader.ml: OK
+compiler/src/checker.ml: OK
+compiler/src/run_record.ml: OK
+2026-12-21T21:43:01Z

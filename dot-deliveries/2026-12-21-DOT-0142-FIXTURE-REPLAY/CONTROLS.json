@@ -1,0 +1,239 @@
+{
+  "controls": [
+    {
+      "control": "premature-debit",
+      "case": "trace.carry-one-short",
+      "changed_selection": "charge one unit to the first unpaid Add",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 31,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/facts/failed_operation_debit",
+          "kind": "value",
+          "expected": "0",
+          "actual": "1"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "wrong-owner",
+      "case": "boundary.demo.3",
+      "changed_selection": "substitute caller index for the callee's first unpaid read",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 107,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/3/at/definition_index",
+          "kind": "value",
+          "expected": "0",
+          "actual": "1"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "reversed-operands",
+      "case": "boundary.demo.68",
+      "changed_selection": "reverse obtained 2,5 at the Sub quote while retaining the invoice",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 424,
+        "difference_count": 2,
+        "first_difference": {
+          "path": "/9/operands/0",
+          "kind": "value",
+          "expected": "2",
+          "actual": "5"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "omit-repeated-occurrence",
+      "case": "boundary.demo.68",
+      "changed_selection": "remove callee's second written x read (the bound value is equal)",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 373,
+        "difference_count": 135,
+        "first_difference": {
+          "path": "",
+          "kind": "array_length",
+          "expected": 15,
+          "actual": 14
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "off-by-one-cap",
+      "case": "trace.renamed-cap-short",
+      "changed_selection": "report allowed count rather than first disallowed count",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 26,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/facts/observed_at_least",
+          "kind": "value",
+          "expected": "19",
+          "actual": "18"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "stale-offset",
+      "case": "trace.renamed-offset",
+      "changed_selection": "substitute the historical '#' byte offset",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 25,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/at/2",
+          "kind": "value",
+          "expected": "20",
+          "actual": "18"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "graph-order",
+      "case": "paper.R-demo",
+      "changed_selection": "swap the first pair of leaf node records without changing IDs or edges",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 45,
+        "difference_count": 4,
+        "first_difference": {
+          "path": "/value/nodes/1/id",
+          "kind": "value",
+          "expected": "1",
+          "actual": "2"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "graph-edge-order",
+      "case": "paper.R-demo",
+      "changed_selection": "swap two root field references without changing nodes",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 45,
+        "difference_count": 2,
+        "first_difference": {
+          "path": "/value/nodes/0/fields/0",
+          "kind": "value",
+          "expected": "1",
+          "actual": "2"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "wrong-numeric-spelling",
+      "case": "paper.R-mul",
+      "changed_selection": "prepend a zero to a mathematically equal quoted natural",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 30,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/value/nodes/0/decimal",
+          "kind": "value",
+          "expected": "49",
+          "actual": "049"
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "unquoted-numeric",
+      "case": "paper.R-mul",
+      "changed_selection": "replace string with equal JSON integer",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 30,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/value/nodes/0/decimal",
+          "kind": "type",
+          "expected": "49",
+          "actual": 49
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "extra-field",
+      "case": "paper.R-mul",
+      "changed_selection": "insert an unexpected nested field",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 30,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/value/nodes/0/extra",
+          "kind": "extra_field",
+          "actual": false
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "null-omitted",
+      "case": "trace.renamed-offset",
+      "changed_selection": "omit the explicit null invoice",
+      "original_passed": true,
+      "comparison": {
+        "match": false,
+        "positions_checked": 24,
+        "difference_count": 1,
+        "first_difference": {
+          "path": "/invoice",
+          "kind": "missing_field",
+          "expected": null
+        }
+      },
+      "detected": true,
+      "authority_matched_unmodified": true
+    },
+    {
+      "control": "duplicate-nested-key",
+      "case": "trace.argument-order",
+      "changed_selection": "repeat the event key with the same value",
+      "original_passed": true,
+      "decode_diagnostic": "duplicate JSON key: 'event'",
+      "detected": true,
+      "authority_matched_unmodified": true
+    }
+  ]
+}

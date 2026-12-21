@@ -1,0 +1,192 @@
+{
+  "pin": "928720a550f0a51cc93b88a417163b16562f5a94",
+  "cases": [
+    {
+      "id": "trace.argument-order",
+      "source": "def main[x]=sub[add[x,1],2]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "3"
+      ]
+    },
+    {
+      "id": "trace.carry-one-short",
+      "source": "def main[x]=add[x,1]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "18446744073709551615",
+        "--fuel",
+        "196"
+      ]
+    },
+    {
+      "id": "trace.borrow-one-short",
+      "source": "def main[x]=sub[x,1]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "18446744073709551616",
+        "--fuel",
+        "198"
+      ]
+    },
+    {
+      "id": "trace.renamed-offset",
+      "source": "def main[x]=tuple[1,#]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "0"
+      ],
+      "historical_source": "def main[x]=row[1,#]"
+    },
+    {
+      "id": "trace.renamed-cap-exact",
+      "source": "def main[x]=tuple[]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "2",
+        "--max-source-bytes",
+        "19"
+      ],
+      "historical_source": "def main[x]=row[]"
+    },
+    {
+      "id": "trace.renamed-cap-short",
+      "source": "def main[x]=tuple[]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "2",
+        "--max-source-bytes",
+        "18"
+      ],
+      "historical_source": "def main[x]=row[]"
+    },
+    {
+      "id": "paper.R-mul",
+      "group": "reviewed paper",
+      "source": "def main[x]=mul[7,7]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "24"
+      ],
+      "paper_line": 6
+    },
+    {
+      "id": "paper.R-demo",
+      "group": "reviewed paper",
+      "source": "def twice[x]=add[x,x]\ndef main[x]=tuple[twice[x],sub[2,5],mul[7,7]]\n",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "68"
+      ],
+      "paper_line": 21
+    },
+    {
+      "id": "paper.R-demo-spare",
+      "group": "reviewed paper",
+      "source": "def twice[x]=add[x,x]\ndef main[x]=tuple[twice[x],sub[2,5],mul[7,7]]\n",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "69"
+      ],
+      "paper_line": 22
+    },
+    {
+      "id": "paper.F-mul-one-less",
+      "group": "reviewed paper",
+      "source": "def main[x]=mul[7,7]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "23"
+      ],
+      "paper_line": 30
+    },
+    {
+      "id": "paper.F-left-to-right",
+      "group": "reviewed paper",
+      "source": "def main[x]=add[1,mul[7,7]]",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "3"
+      ],
+      "paper_line": 35
+    },
+    {
+      "id": "paper.F-demo-one-less",
+      "group": "reviewed paper",
+      "source": "def twice[x]=add[x,x]\ndef main[x]=tuple[twice[x],sub[2,5],mul[7,7]]\n",
+      "argv": [
+        "--program",
+        "@PROGRAM@",
+        "--entry",
+        "main",
+        "--input",
+        "4",
+        "--fuel",
+        "67"
+      ],
+      "paper_line": 37
+    }
+  ]
+}
