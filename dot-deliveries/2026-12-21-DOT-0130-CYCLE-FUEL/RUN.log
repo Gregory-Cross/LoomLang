@@ -1,0 +1,30 @@
+GENERATE_START_UTC 2026-12-21T21:10:32Z
+git version 2.56.1
+Python 3.12.16
+sha256sum (GNU coreutils) 9.7
+58438f84653c63999fa6347cad6f79770bc1bb5ed4ec02b0b19178d0b23d8eb9  PREDICTIONS.md
+e3b04b23f15883f5c54b62462b95883d90096c77fbdc0aec52875c45b970ec51  check_cycles.py
+ee544daca1f9ecf2773fce5db0045c76a19ea4311f7ae0e661bbeaa973617036  fixtures/self.loom
+d3b161a428b15ae5656f4f65955593ac5f0cea7744b00883a9534afb339065ea  fixtures/mutual.loom
+SHELL_VMEM_KiB=1048576
++ python3 -B -I check_cycles.py --write-new
+RLIMIT_AS_soft_bytes=1073741824; event_attempt_cap=132; transition_cap=400
+{"CAPPED": 0, "NOT RUN": 0, "RETURNED": 0, "STOPPED": 195, "comparisons": 195, "failed_event_counts": {"Call": 96, "Entry": 3, "Variable": 96}, "matches": 195, "max_attempts": 65, "mismatches": 0, "mutation_CAPPED": 0, "mutation_NOT_RUN": 0, "mutation_RETURNED": 0, "mutation_STOPPED": 780, "mutation_max_attempts": 65, "mutation_runs": 780, "paid_attempts": 6240, "return_events": 0, "successful_calls": 2976, "total_attempts": 6435, "total_failed_operation_debit": 0, "total_used": 6240}
+charge_entry_again {"mutual-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}, "mutual-g": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}, "self-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}}
+switch_definition_before_payment {"mutual-f": {"different": 32, "earliest_budget": 2, "status": {"STOPPED": 65}}, "mutual-g": {"different": 32, "earliest_budget": 2, "status": {"STOPPED": 65}}, "self-f": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}}
+skip_repeated_written_read {"mutual-f": {"different": 60, "earliest_budget": 5, "status": {"STOPPED": 65}}, "mutual-g": {"different": 60, "earliest_budget": 5, "status": {"STOPPED": 65}}, "self-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}}
+suppress_self_call_charge {"mutual-f": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}, "mutual-g": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}, "self-f": {"different": 63, "earliest_budget": 2, "status": {"STOPPED": 65}}}
+PASS: exact equality, conservation, failed debit, and all predicted mutation boundaries
+GENERATE_END_UTC 2026-12-21T21:10:32Z
+a2456a4dd0cca0289b3556d9b5e3ac881a5b84ab42eb7d73a55442d8acb9011c  CYCLES.json
+REPLAY_START_UTC 2026-12-21T21:10:55Z
+SHELL_VMEM_KiB=1048576
++ python3 -B -I check_cycles.py --verify-existing
+RLIMIT_AS_soft_bytes=1073741824; event_attempt_cap=132; transition_cap=400
+{"CAPPED": 0, "NOT RUN": 0, "RETURNED": 0, "STOPPED": 195, "comparisons": 195, "failed_event_counts": {"Call": 96, "Entry": 3, "Variable": 96}, "matches": 195, "max_attempts": 65, "mismatches": 0, "mutation_CAPPED": 0, "mutation_NOT_RUN": 0, "mutation_RETURNED": 0, "mutation_STOPPED": 780, "mutation_max_attempts": 65, "mutation_runs": 780, "paid_attempts": 6240, "return_events": 0, "successful_calls": 2976, "total_attempts": 6435, "total_failed_operation_debit": 0, "total_used": 6240}
+charge_entry_again {"mutual-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}, "mutual-g": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}, "self-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}}
+switch_definition_before_payment {"mutual-f": {"different": 32, "earliest_budget": 2, "status": {"STOPPED": 65}}, "mutual-g": {"different": 32, "earliest_budget": 2, "status": {"STOPPED": 65}}, "self-f": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}}
+skip_repeated_written_read {"mutual-f": {"different": 60, "earliest_budget": 5, "status": {"STOPPED": 65}}, "mutual-g": {"different": 60, "earliest_budget": 5, "status": {"STOPPED": 65}}, "self-f": {"different": 62, "earliest_budget": 3, "status": {"STOPPED": 65}}}
+suppress_self_call_charge {"mutual-f": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}, "mutual-g": {"different": 0, "earliest_budget": null, "status": {"STOPPED": 65}}, "self-f": {"different": 63, "earliest_budget": 2, "status": {"STOPPED": 65}}}
+PASS: exact equality, conservation, failed debit, and all predicted mutation boundaries
+REPLAY_END_UTC 2026-12-21T21:10:55Z

@@ -1,0 +1,949 @@
+{
+  "schema": "loom-cycle-fuel-desk-v1",
+  "scope": "conditional on checked fixture shapes and provisional structural meter",
+  "bounds": {
+    "budget_min": 0,
+    "budget_max_inclusive": 64,
+    "attempts_per_run_max": 132,
+    "steps_per_run_max": 400,
+    "memory_bytes_max": 1073741824
+  },
+  "natural_input": 7,
+  "fixtures": {
+    "self.loom": {
+      "bytes": 14,
+      "definitions": [
+        {
+          "index": 0,
+          "name": "f",
+          "target_index": 0,
+          "call_path": [],
+          "call_offset": 9,
+          "read_path": [
+            0
+          ],
+          "read_offset": 11
+        }
+      ]
+    },
+    "mutual.loom": {
+      "bytes": 28,
+      "definitions": [
+        {
+          "index": 0,
+          "name": "f",
+          "target_index": 1,
+          "call_path": [],
+          "call_offset": 9,
+          "read_path": [
+            0
+          ],
+          "read_offset": 11
+        },
+        {
+          "index": 1,
+          "name": "g",
+          "target_index": 0,
+          "call_path": [],
+          "call_offset": 23,
+          "read_path": [
+            0
+          ],
+          "read_offset": 25
+        }
+      ]
+    }
+  },
+  "starts": [
+    {
+      "id": "self-f",
+      "fixture": "self.loom",
+      "entry": "f",
+      "entry_index": 0
+    },
+    {
+      "id": "mutual-f",
+      "fixture": "mutual.loom",
+      "entry": "f",
+      "entry_index": 0
+    },
+    {
+      "id": "mutual-g",
+      "fixture": "mutual.loom",
+      "entry": "g",
+      "entry_index": 1
+    }
+  ],
+  "controls": {
+    "charge_entry_again": {
+      "self-f": {
+        "compared": 65,
+        "equal": 3,
+        "different": 62,
+        "first_difference": {
+          "budget": 3,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 0,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 11,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Entry",
+              "definition_index": 0,
+              "expression_path": null,
+              "source_offset": null,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 2,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-f": {
+        "compared": 65,
+        "equal": 3,
+        "different": 62,
+        "first_difference": {
+          "budget": 3,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 1,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 25,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Entry",
+              "definition_index": 1,
+              "expression_path": null,
+              "source_offset": null,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 2,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-g": {
+        "compared": 65,
+        "equal": 3,
+        "different": 62,
+        "first_difference": {
+          "budget": 3,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 0,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 11,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Entry",
+              "definition_index": 0,
+              "expression_path": null,
+              "source_offset": null,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 2,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      }
+    },
+    "switch_definition_before_payment": {
+      "self-f": {
+        "compared": 65,
+        "equal": 65,
+        "different": 0,
+        "first_difference": null,
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-f": {
+        "compared": 65,
+        "equal": 33,
+        "different": 32,
+        "first_difference": {
+          "budget": 2,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 0,
+              "expression_path": [],
+              "source_offset": 9,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 0,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 1,
+              "expression_path": [],
+              "source_offset": 9,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 0,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-g": {
+        "compared": 65,
+        "equal": 33,
+        "different": 32,
+        "first_difference": {
+          "budget": 2,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 1,
+              "expression_path": [],
+              "source_offset": 23,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 0,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 0,
+              "expression_path": [],
+              "source_offset": 23,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 0,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      }
+    },
+    "skip_repeated_written_read": {
+      "self-f": {
+        "compared": 65,
+        "equal": 3,
+        "different": 62,
+        "first_difference": {
+          "budget": 3,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 0,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 11,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 0,
+              "expression_path": [],
+              "source_offset": 9,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 4,
+            "used": 3,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 1,
+            "successful_calls": 1,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-f": {
+        "compared": 65,
+        "equal": 5,
+        "different": 60,
+        "first_difference": {
+          "budget": 5,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 0,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 11,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 6,
+            "used": 5,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 2,
+            "paid_calls": 2,
+            "successful_calls": 2,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 0,
+              "expression_path": [],
+              "source_offset": 9,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 6,
+            "used": 5,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 2,
+            "paid_calls": 2,
+            "successful_calls": 2,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-g": {
+        "compared": 65,
+        "equal": 5,
+        "different": 60,
+        "first_difference": {
+          "budget": 5,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 1,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 25,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 6,
+            "used": 5,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 2,
+            "paid_calls": 2,
+            "successful_calls": 2,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 1,
+              "expression_path": [],
+              "source_offset": 23,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 6,
+            "used": 5,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 2,
+            "paid_calls": 2,
+            "successful_calls": 2,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      }
+    },
+    "suppress_self_call_charge": {
+      "self-f": {
+        "compared": 65,
+        "equal": 2,
+        "different": 63,
+        "first_difference": {
+          "budget": 2,
+          "baseline": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Call",
+              "definition_index": 0,
+              "expression_path": [],
+              "source_offset": 9,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 0,
+            "return_events": 0
+          },
+          "variant": {
+            "status": "STOPPED",
+            "code": "fuel.insufficient",
+            "first_unpaid": {
+              "event": "Variable",
+              "definition_index": 0,
+              "expression_path": [
+                0
+              ],
+              "source_offset": 11,
+              "invoice": {
+                "A": 0,
+                "R": 0,
+                "T": 0,
+                "W": 1,
+                "total": 1
+              }
+            },
+            "attempts": 3,
+            "used": 2,
+            "remaining": 0,
+            "failed_operation_debit": 0,
+            "entry_attempts": 1,
+            "paid_entries": 1,
+            "paid_reads": 1,
+            "paid_calls": 0,
+            "successful_calls": 1,
+            "return_events": 0
+          }
+        },
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-f": {
+        "compared": 65,
+        "equal": 65,
+        "different": 0,
+        "first_difference": null,
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      },
+      "mutual-g": {
+        "compared": 65,
+        "equal": 65,
+        "different": 0,
+        "first_difference": null,
+        "status_counts": {
+          "STOPPED": 65
+        },
+        "earliest_budget_match": true
+      }
+    }
+  },
+  "counts": {
+    "comparisons": 195,
+    "matches": 195,
+    "mismatches": 0,
+    "STOPPED": 195,
+    "RETURNED": 0,
+    "CAPPED": 0,
+    "NOT RUN": 0,
+    "max_attempts": 65,
+    "total_attempts": 6435,
+    "successful_calls": 2976,
+    "paid_attempts": 6240,
+    "total_used": 6240,
+    "total_failed_operation_debit": 0,
+    "return_events": 0,
+    "failed_event_counts": {
+      "Entry": 3,
+      "Variable": 96,
+      "Call": 96
+    },
+    "mutation_runs": 780,
+    "mutation_STOPPED": 780,
+    "mutation_RETURNED": 0,
+    "mutation_CAPPED": 0,
+    "mutation_NOT_RUN": 0,
+    "mutation_max_attempts": 65
+  },
+  "comparisons": [
+    {"start":"self-f","budget":0,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":0,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":0,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"self-f","budget":1,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"self-f","budget":2,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"self-f","budget":3,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"self-f","budget":4,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"self-f","budget":5,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"self-f","budget":6,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"self-f","budget":7,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"self-f","budget":8,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"self-f","budget":9,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"self-f","budget":10,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"self-f","budget":11,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"self-f","budget":12,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"self-f","budget":13,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"self-f","budget":14,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"self-f","budget":15,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"self-f","budget":16,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"self-f","budget":17,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"self-f","budget":18,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"self-f","budget":19,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"self-f","budget":20,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"self-f","budget":21,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"self-f","budget":22,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"self-f","budget":23,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"self-f","budget":24,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"self-f","budget":25,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"self-f","budget":26,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"self-f","budget":27,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"self-f","budget":28,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"self-f","budget":29,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"self-f","budget":30,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"self-f","budget":31,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"self-f","budget":32,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"self-f","budget":33,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"self-f","budget":34,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"self-f","budget":35,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"self-f","budget":36,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"self-f","budget":37,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"self-f","budget":38,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"self-f","budget":39,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"self-f","budget":40,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"self-f","budget":41,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"self-f","budget":42,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"self-f","budget":43,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"self-f","budget":44,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"self-f","budget":45,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"self-f","budget":46,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"self-f","budget":47,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"self-f","budget":48,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"self-f","budget":49,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"self-f","budget":50,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"self-f","budget":51,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"self-f","budget":52,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"self-f","budget":53,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"self-f","budget":54,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"self-f","budget":55,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"self-f","budget":56,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"self-f","budget":57,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"self-f","budget":58,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"self-f","budget":59,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"self-f","budget":60,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"self-f","budget":61,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"self-f","budget":62,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"self-f","budget":63,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0}},
+    {"start":"self-f","budget":64,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0}},
+    {"start":"mutual-f","budget":0,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":0,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":0,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-f","budget":1,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-f","budget":2,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-f","budget":3,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"mutual-f","budget":4,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"mutual-f","budget":5,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"mutual-f","budget":6,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"mutual-f","budget":7,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"mutual-f","budget":8,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"mutual-f","budget":9,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"mutual-f","budget":10,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"mutual-f","budget":11,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"mutual-f","budget":12,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"mutual-f","budget":13,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"mutual-f","budget":14,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"mutual-f","budget":15,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"mutual-f","budget":16,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"mutual-f","budget":17,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"mutual-f","budget":18,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"mutual-f","budget":19,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"mutual-f","budget":20,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"mutual-f","budget":21,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"mutual-f","budget":22,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"mutual-f","budget":23,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"mutual-f","budget":24,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"mutual-f","budget":25,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"mutual-f","budget":26,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"mutual-f","budget":27,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"mutual-f","budget":28,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"mutual-f","budget":29,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"mutual-f","budget":30,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"mutual-f","budget":31,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"mutual-f","budget":32,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"mutual-f","budget":33,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"mutual-f","budget":34,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"mutual-f","budget":35,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"mutual-f","budget":36,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"mutual-f","budget":37,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"mutual-f","budget":38,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"mutual-f","budget":39,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"mutual-f","budget":40,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"mutual-f","budget":41,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"mutual-f","budget":42,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"mutual-f","budget":43,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"mutual-f","budget":44,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"mutual-f","budget":45,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"mutual-f","budget":46,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"mutual-f","budget":47,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"mutual-f","budget":48,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"mutual-f","budget":49,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"mutual-f","budget":50,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"mutual-f","budget":51,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"mutual-f","budget":52,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"mutual-f","budget":53,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"mutual-f","budget":54,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"mutual-f","budget":55,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"mutual-f","budget":56,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"mutual-f","budget":57,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"mutual-f","budget":58,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"mutual-f","budget":59,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"mutual-f","budget":60,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"mutual-f","budget":61,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"mutual-f","budget":62,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"mutual-f","budget":63,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0}},
+    {"start":"mutual-f","budget":64,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0}},
+    {"start":"mutual-g","budget":0,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":1,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Entry","definition_index":1,"expression_path":null,"source_offset":null,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":1,"used":0,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":0,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-g","budget":1,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":2,"used":1,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":0,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-g","budget":2,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":3,"used":2,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":0,"successful_calls":0,"return_events":0}},
+    {"start":"mutual-g","budget":3,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":4,"used":3,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":1,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"mutual-g","budget":4,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":5,"used":4,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":1,"successful_calls":1,"return_events":0}},
+    {"start":"mutual-g","budget":5,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":6,"used":5,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":2,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"mutual-g","budget":6,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":7,"used":6,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":2,"successful_calls":2,"return_events":0}},
+    {"start":"mutual-g","budget":7,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":8,"used":7,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":3,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"mutual-g","budget":8,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":9,"used":8,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":3,"successful_calls":3,"return_events":0}},
+    {"start":"mutual-g","budget":9,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":10,"used":9,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":4,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"mutual-g","budget":10,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":11,"used":10,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":4,"successful_calls":4,"return_events":0}},
+    {"start":"mutual-g","budget":11,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":12,"used":11,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":5,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"mutual-g","budget":12,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":13,"used":12,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":5,"successful_calls":5,"return_events":0}},
+    {"start":"mutual-g","budget":13,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":14,"used":13,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":6,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"mutual-g","budget":14,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":15,"used":14,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":6,"successful_calls":6,"return_events":0}},
+    {"start":"mutual-g","budget":15,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":16,"used":15,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":7,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"mutual-g","budget":16,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":17,"used":16,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":7,"successful_calls":7,"return_events":0}},
+    {"start":"mutual-g","budget":17,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":18,"used":17,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":8,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"mutual-g","budget":18,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":19,"used":18,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":8,"successful_calls":8,"return_events":0}},
+    {"start":"mutual-g","budget":19,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":20,"used":19,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":9,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"mutual-g","budget":20,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":21,"used":20,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":9,"successful_calls":9,"return_events":0}},
+    {"start":"mutual-g","budget":21,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":22,"used":21,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":10,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"mutual-g","budget":22,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":23,"used":22,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":10,"successful_calls":10,"return_events":0}},
+    {"start":"mutual-g","budget":23,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":24,"used":23,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":11,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"mutual-g","budget":24,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":25,"used":24,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":11,"successful_calls":11,"return_events":0}},
+    {"start":"mutual-g","budget":25,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":26,"used":25,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":12,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"mutual-g","budget":26,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":27,"used":26,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":12,"successful_calls":12,"return_events":0}},
+    {"start":"mutual-g","budget":27,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":28,"used":27,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":13,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"mutual-g","budget":28,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":29,"used":28,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":13,"successful_calls":13,"return_events":0}},
+    {"start":"mutual-g","budget":29,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":30,"used":29,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":14,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"mutual-g","budget":30,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":31,"used":30,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":14,"successful_calls":14,"return_events":0}},
+    {"start":"mutual-g","budget":31,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":32,"used":31,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":15,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"mutual-g","budget":32,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":33,"used":32,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":15,"successful_calls":15,"return_events":0}},
+    {"start":"mutual-g","budget":33,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":34,"used":33,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":16,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"mutual-g","budget":34,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":35,"used":34,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":16,"successful_calls":16,"return_events":0}},
+    {"start":"mutual-g","budget":35,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":36,"used":35,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":17,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"mutual-g","budget":36,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":37,"used":36,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":17,"successful_calls":17,"return_events":0}},
+    {"start":"mutual-g","budget":37,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":38,"used":37,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":18,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"mutual-g","budget":38,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":39,"used":38,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":18,"successful_calls":18,"return_events":0}},
+    {"start":"mutual-g","budget":39,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":40,"used":39,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":19,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"mutual-g","budget":40,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":41,"used":40,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":19,"successful_calls":19,"return_events":0}},
+    {"start":"mutual-g","budget":41,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":42,"used":41,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":20,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"mutual-g","budget":42,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":43,"used":42,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":20,"successful_calls":20,"return_events":0}},
+    {"start":"mutual-g","budget":43,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":44,"used":43,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":21,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"mutual-g","budget":44,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":45,"used":44,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":21,"successful_calls":21,"return_events":0}},
+    {"start":"mutual-g","budget":45,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":46,"used":45,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":22,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"mutual-g","budget":46,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":47,"used":46,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":22,"successful_calls":22,"return_events":0}},
+    {"start":"mutual-g","budget":47,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":48,"used":47,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":23,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"mutual-g","budget":48,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":49,"used":48,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":23,"successful_calls":23,"return_events":0}},
+    {"start":"mutual-g","budget":49,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":50,"used":49,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":24,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"mutual-g","budget":50,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":51,"used":50,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":24,"successful_calls":24,"return_events":0}},
+    {"start":"mutual-g","budget":51,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":52,"used":51,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":25,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"mutual-g","budget":52,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":53,"used":52,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":25,"successful_calls":25,"return_events":0}},
+    {"start":"mutual-g","budget":53,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":54,"used":53,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":26,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"mutual-g","budget":54,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":55,"used":54,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":26,"successful_calls":26,"return_events":0}},
+    {"start":"mutual-g","budget":55,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":56,"used":55,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":27,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"mutual-g","budget":56,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":57,"used":56,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":27,"successful_calls":27,"return_events":0}},
+    {"start":"mutual-g","budget":57,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":58,"used":57,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":28,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"mutual-g","budget":58,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":59,"used":58,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":28,"successful_calls":28,"return_events":0}},
+    {"start":"mutual-g","budget":59,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":60,"used":59,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":29,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"mutual-g","budget":60,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":61,"used":60,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":29,"successful_calls":29,"return_events":0}},
+    {"start":"mutual-g","budget":61,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":1,"expression_path":[0],"source_offset":25,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":62,"used":61,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":30,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"mutual-g","budget":62,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":1,"expression_path":[],"source_offset":23,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":63,"used":62,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":30,"successful_calls":30,"return_events":0}},
+    {"start":"mutual-g","budget":63,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Variable","definition_index":0,"expression_path":[0],"source_offset":11,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":64,"used":63,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":31,"paid_calls":31,"successful_calls":31,"return_events":0}},
+    {"start":"mutual-g","budget":64,"match":true,"formula":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0},"model":{"status":"STOPPED","code":"fuel.insufficient","first_unpaid":{"event":"Call","definition_index":0,"expression_path":[],"source_offset":9,"invoice":{"A":0,"R":0,"T":0,"W":1,"total":1}},"attempts":65,"used":64,"remaining":0,"failed_operation_debit":0,"entry_attempts":1,"paid_entries":1,"paid_reads":32,"paid_calls":31,"successful_calls":31,"return_events":0}}
+  ]
+}
