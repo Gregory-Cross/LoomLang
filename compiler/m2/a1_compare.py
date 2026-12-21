@@ -186,8 +186,10 @@ def tp1_event(row,out,err,code,actions,healthy):
             "transport observation plan")
     return record,size
 
+# Seeding ends before the first record, and no planted failure can reach it.
+SEEDING=b"catalogue storage"
 RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
-                 (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard")}
+                 (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard",SEEDING)}
 
 
 MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")
@@ -225,9 +227,11 @@ def diagnostic(err,code,out,row):
     if before_decode(out,err,code):
         return dict(exact=True,paired=True,minimum_length=True)
     name=RESOURCE_ERRORS.get(err)
+    length=(not out if name==SEEDING else
+            name!=b"memory guard" or out.count(b"\n")>=2+int(bool(row.get("reading"))))
     return dict(exact=name is not None,
-                paired=name is not None and (code==3 or code==4 and name!=b"memory guard"),
-                minimum_length=name!=b"memory guard" or out.count(b"\n")>=2+int(bool(row.get("reading"))))
+                paired=name is not None and (code==3 or code==4 and name not in (b"memory guard",SEEDING)),
+                minimum_length=length)
 
 def harness(reason,checks):
     return dict(comparison="harness failure",reason=reason,cleanup="UNCHECKED",
@@ -259,35 +263,79 @@ def finish(row,mode,image,v,out,code,triples,k,ending,result,valid_live=True,*,b
                 row_pass=passed,observer=row["observer"],variant=row["variant"],mode=mode,
                 stdout=digest(out),image=image)
 
-def interrupted(line,expected,suffix,complete):
-    stop=decode(line)
-    paid=decode(expected)
-    for key in ("kind","site","visit","observer","batch","start"):
-        require(encode(stop[key])==encode(paid[key]),"stop identity")
-    require(stop.get("reading")==paid.get("reading"),"stop reading")
+def stop_record(paid,latest,cause):
+    """The record that an event writes, instead of its paid one, when a guard stops it after its hold.
+    latest is the debit before the event. a1_record prints both forms from one state, so nothing else differs."""
     fs=paid["fragments"]
-    i=next(j for j,f in enumerate(fs) if f["phase"]=="FullHold")
+    i=next((j for j,f in enumerate(fs) if f["phase"] in ("FullHold","Hold")),None)  # an add or a subtraction, or a call
+    require(i is not None,"no hold")
     pair=fs[i]["pair"]
-    fragments=fs[:i+1]+[dict(phase="HostStop",after="hold",cause="memory guard",
-                             outstanding=pair),dict(phase="Release",pair=pair)]
-    terminal=stop["terminal"]["stop"]
-    require(encode(stop["fragments"])==encode(fragments) and
-            stop["phase"]==terminal["phase"]=="HostStop" and
-            terminal["cause"]=="memory guard" and
-            encode(terminal["outstanding_at_stop"])==encode(pair),"guard fragments")
-    envelopes=[("public-projection","projection")]
-    if "reading" in paid:
-        envelopes.append(("check-reader","answer"))
-    require(len(suffix)<=len(envelopes) and (not complete or len(suffix)==len(envelopes)),
-            "interrupted length")
+    spent=[a-b for a,b in zip(paid["committed_pair"],paid["event_debit"])]
+    stop=dict({x:paid[x] for x in ("definition","occurrence","site","visit")},after="hold",cause=cause,committed_pair=spent,
+              committed_prefix=paid["committed_prefix_before"],outstanding_at_stop=pair,phase="HostStop",
+              scheduled_stage="after_full_hold")
+    record=dict(paid,attempted_debit=None,committed_pair=spent,committed_prefix_after=paid["committed_prefix_before"],
+                debit_attempted=False,event_debit=[0,0],holds_consumed=[],holds_released=[pair],latest_debit=latest,
+                phase="HostStop",settled=paid["balances_before"],terminal=dict(stop=stop),
+                fragments=fs[:i+1]+[dict(phase="HostStop",after="hold",cause=cause,outstanding=pair),
+                                    dict(phase="Release",pair=pair)])
+    if "primitive" in paid:
+        record["primitive"]=dict.fromkeys(("position_check","result_source","route"),"unreached")
+    return encode(record)
+
+def envelopes(records,paid):
+    """What an interrupted run may print after its stop record: a projection, then a reader line if it has a reading."""
+    kinds=[("public-projection","projection")]+[("check-reader","answer")]*("reading" in paid)
+    require(len(records)<=len(kinds),"interrupted length")
     result=dict(projection=None,reader=None)
-    for raw,(kind,key) in zip(suffix,envelopes):
+    for raw,(kind,key) in zip(records,kinds):
         item=decode(raw)
         require(item["kind"]==kind and all(item[x]==paid[x] for x in ("observer","batch","start"))
                 and item.get("reading")==paid.get("reading") and isinstance(item[key],dict),
                 "interrupted envelope")
         result["reader" if key=="answer" else key]=item[key]
     return result
+
+def interrupted(line,expected,latest,suffix,complete):
+    paid=decode(expected)
+    require(line+b"\n"==stop_record(paid,latest,"memory guard"),"stop record")
+    require(not complete or len(suffix)==1+("reading" in paid),"interrupted length")
+    return envelopes(suffix,paid)
+
+def last_debit(out,end):
+    return decode(out[out.rfind(b"\n",0,end-1)+1:end])["latest_debit"] if end else [0,0]
+
+def violation(out,end,frozen):
+    """Do the bytes after the equal records show a violation? No later interruption undoes one (CONFORMANCE.md).
+    The frozen record may come next, or the stop record of the same event, whole or cut off."""
+    line,lf,rest=out[end:].partition(b"\n")
+    line+=lf
+    target=frozen[end:frozen.find(b"\n",end)+1]
+    if not line or target.startswith(line):
+        return False
+    if not target:
+        # A whole stream ends in an envelope or a report. One that a plant cut short doesn't say what comes next.
+        return bool(end) and decode(frozen[frozen.rfind(b"\n",0,end-1)+1:])["kind"]!="private-event"
+    try:
+        paid=decode(target)
+        latest=last_debit(out,end)
+        stop=paid.get("terminal",{}).get("stop",{})
+        if "cause" in stop:
+            # The frozen run stops at this event. To go on instead fails the control, but is no violation by itself.
+            if not lf:
+                return False
+            ran=decode(line)
+            if "cause" not in ran["terminal"].get("stop",{}):
+                if stop["after"]=="hold":
+                    return stop_record(ran,latest,stop["cause"])!=target
+                return any(encode(ran.get(x))!=encode(paid.get(x))
+                           for x in ("kind","site","visit","observer","batch","start","reading"))
+        if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
+            return True
+        envelopes(rest.split(b"\n")[:-1],paid)
+        return False
+    except INVALID:
+        return True
 
 def decode_stop(row,mode,image,v,code,actions,valid_live):
     outcome="incomplete" if code==3 else "established mismatch"
@@ -312,10 +360,14 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
     name=RESOURCE_ERRORS.get(err)
     failed=name==b"record transport"
     guard=name==b"memory guard"
-    result=dict(conclusion="incomplete",comparison="incomplete",checks=checks,actions=actions,
-                complete=count,tail=tail,first=None,reason="unplanted resource stop")
+    if name==SEEDING and not out:
+        triples=((0,0,0),)  # It can stop before any pool block. The frozen floor starts at the whole pool.
+    broken=violation(out,end,frozen if healthy is None else healthy)
+    result=dict(conclusion="established mismatch" if broken else "incomplete",comparison="incomplete",checks=checks,
+                actions=actions,complete=count,tail=tail,first=None,reason="unplanted resource stop")
     ending=False
     try:
+        require(not broken,"published records")
         require(all(checks.values()),"resource diagnostic or length")
         extra=count-k
         require(extra<=3,"excess interrupted records")
@@ -323,14 +375,14 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
             part=out[end:].split(b"\n",extra)
             target,sep,_=frozen[end:].partition(b"\n")
             require(sep,"missing frozen event")
-            result.update(interrupted(part[0],target,part[1:-1],guard))
+            result.update(interrupted(part[0],target,last_debit(out,end),part[1:-1],guard))
         else:
             if guard:
                 # A real failure can precede an IN1 plant with identical frozen bytes.
                 n=2+int(bool(row.get("reading")))
                 require(count>=n,"short guard")
                 last=out[:-1].rsplit(b"\n",n)[-n:]
-                result.update(interrupted(last[0],last[0],last[1:],True))
+                result.update(interrupted(last[0],last[0],decode(last[0])["latest_debit"],last[1:],True))
         if failed:
             stream=healthy if row["control"]=="TP1" else frozen
             start=0
@@ -383,6 +435,21 @@ def withheld(result,stopped):
     """Keep the child's cleanup verdict. An unattested launch earns no other credit."""
     return dict(result,conclusion="incomplete",comparison="incomplete",row_pass=False,first=None,
                 reason="launcher: "+stopped["check"],launch=stopped,child_reason=result.get("reason"))
+
+# The live status of each terminal class that a run without a plant can end with at exit 0. Successful
+# projection (a return, a cut, or a controlled stop: stack guard, scheduled memory guard) and admission
+# refusal share that exit. Only the independent frozen row selects the path.
+ENDINGS={"return":"done","allowance cut":"done","work cut":"done","controlled stop":"done","pre-entry refusal":"report"}
+
+def unfinished(stream):
+    """Does the last event of a frozen stream end in a stop: an allowance cut, or a scheduled, resource or planted stop?
+    The same bytes then settle nothing beyond that prefix. A cut passes only the fuel claim, and a stop is never
+    agreement (CONFORMANCE.md; DESIGN.md 8.10 and 8.12). The words of the table don't say it for every row."""
+    for line in reversed(stream.splitlines()):
+        record=decode(line)
+        if record["kind"]=="private-event":
+            return "stop" in record["terminal"]
+    return False
 
 def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
     """selection is external to the image and receipt. Inputs are bytes except the first three."""
@@ -465,7 +532,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
     if before:
         return verdict(decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live))
-    if call_twin(k) or P2_ADDENDA.get(k)=="POP4":
+    # No plant ends at exit 3. A known text in its place says that the image ran out of something, as any run can.
+    if (call_twin(k) or P2_ADDENDA.get(k)=="POP4") and not (code==3 and all(checks.values())):
         root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
         result=compare_p2(row,out=out,err=err,code=code,live=v,frozen=ref,
                           table_index=floor["source_index"],frozen_root=root,
@@ -475,9 +543,9 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
             # An invalid envelope cannot witness even a predicted cleanup failure.
             result.update(row_pass=False,cleanup="FAIL",reason="invalid live receipt")
         conclusion=("established mismatch" if not result["row_pass"] else
-                    "incomplete" if code==4 or P2_ADDENDA.get(k)=="POP4" or
-                    k in A1C_CONTROLS and row["comparison"].startswith("incomplete") else
-                    "established mismatch" if code or result["first"] is not None else "agreement")
+                    "incomplete" if code==4 else
+                    "established mismatch" if code or result["first"] is not None else
+                    "incomplete" if unfinished(ref) else "agreement")
         return verdict(dict(result,conclusion=conclusion,observer=obs,variant=row["variant"],
                             mode=mode,stdout=digest(out),image=fields["image"]))
     if code in (3,4):
@@ -502,10 +570,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         first=detector(k,out,reference,spec) if mismatch else None
         require(mismatch or out==reference,"unexpected stream")
         ending=True
-        # A predicted or scheduled stop settles nothing beyond its exact prefix, and neither does a fuel cut.
-        controlled="cause" in (row.get("stop") or {}) and k is None
         outcome=("established mismatch" if mismatch or code else
-                 "incomplete" if controlled or row.get("terminal_class")=="allowance cut" else "agreement")
+                 "incomplete" if unfinished(reference) else "agreement")
         result.update(conclusion=outcome,comparison=row["comparison"],first=first)
         transport(v,out)
         require(v["stdout_transport"]=="ok","unexpected transport stop")
@@ -517,16 +583,12 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
             result.update(comparison="established mismatch")
         result.update(invalid_capture=True,reason=str(exc) or "malformed capture")
     if ending and k is None and not mismatch and code==0:
-        # Successful projection (including a work cut) and admission refusal
-        # share an exit code. Only the independent frozen row selects the path.
-        # A-1c: a controlled stop (stack guard, scheduled memory guard) projects too and returns M1_DONE.
-        expected={"return":"done","allowance cut":"done","pre-entry refusal":"report","controlled stop":"done"}
         terminal=row.get("terminal_class")
-        if not isinstance(terminal,str) or terminal not in expected:
+        if not isinstance(terminal,str) or terminal not in ENDINGS:
             ending=False
             result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True)
             result.setdefault("reason","unknown terminal class")
-        elif v.get("status")!=expected[terminal]:
+        elif v.get("status")!=ENDINGS[terminal]:
             ending=False
             result.update(conclusion="established mismatch",comparison="established mismatch")
             result.setdefault("reason","live terminal status")

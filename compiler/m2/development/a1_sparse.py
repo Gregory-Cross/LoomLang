@@ -14,6 +14,10 @@ Parts:
   paired    one change each to the readiness receipt, and to the exits of a complete and of a late receipt
   preimage  the comparer before the fix raises on every early receipt it should judge (needs --preimage, else NOT RUN)
   literals  ERRATUM-20, 20.4: the diagnostics child.c can end with before m1_program_run are exactly BEFORE_DECODE
+  *_endings the live status and the conclusion of a return, an allowance cut, a refusal and a work cut, of a planted
+            work cut, of the planted resource stops, and of a run whose storage runs out while the catalogue is seeded
+  known     the comparer knows every resource text of the runtime and every terminal class of the frozen tables, and
+            which frozen streams end in a stop
 Exit 0 when every part that ran gives its expected result, 1 otherwise."""
 import contextlib
 import copy
@@ -30,8 +34,12 @@ from types import SimpleNamespace
 
 M2 = Path(__file__).resolve().parents[1]
 M1 = M2.parent / "m1"
-TABLE = M2 / "frozen" / "A1" / "batch-A"
-FLOORS = M2 / "frozen" / "A1" / "addenda" / "MINIMA" / "batch-A.json"
+FROZEN = M2 / "frozen" / "A1"
+TABLE = FROZEN / "batch-A"
+CALLS = FROZEN / "batch-B"
+TAILS = FROZEN / "batch-C"
+POP3 = FROZEN / "addenda" / "POP3"
+FLOORS = FROZEN / "addenda" / "MINIMA"
 PYTHON = getattr(sys, "_base_executable", None) or sys.executable
 
 CHILD = r'''
@@ -100,6 +108,7 @@ def comparer(path, name):
 NEW = comparer(M2 / "a1_compare.py", "a1_compare_subject")
 sys.path[:0] = [str(M2 / "machine"), str(M1 / "machine"), str(M1 / "integration")]
 import a1_bundle
+import a1_emit
 import live_channel
 import production_profile
 from image import GateError
@@ -125,19 +134,35 @@ class Clock:
 
 
 class Bench:
-    def __init__(self, root, index=0):
-        self.root = root
+    def __init__(self, root, index=0, table=TABLE, plant=None, rows="CONTROLS.json", floors=None, **more):
+        """more binds the further frozen files that a derived or a transport row needs."""
+        self.root, self.table, self.plant, self.more = root, table, plant, more
+        self.rows, self.floors = table / rows, FLOORS / (floors or table.name + ".json")
         root.mkdir(parents=True)
         self.script = root / "child.py"
         self.script.write_text(CHILD, encoding="utf-8")
-        self.row = json.loads((TABLE / "CONTROLS.json").read_bytes())["rows"][index]
-        variant = {0: "AG01/AG01", 2: "AG02/AG02", 12: "AG07/AG07"}[index]
+        self.row = json.loads(self.rows.read_bytes())["rows"][index]
+        if "healthy_minima" in more:
+            base = json.loads(self.floors.read_bytes())["rows"][index]["base_source_index"]
+            base = json.loads(more["healthy_controls"].read_bytes())["rows"][base]
+            self.row = a1_emit.derived_row("predicate", self.row, base, "ordinary")
+        variant = {(TABLE, 0): "AG01/AG01", (TABLE, 2): "AG02/AG02", (TABLE, 12): "AG07/AG07",
+                   (TABLE, 132): "A13/AG01", (TABLE, 134): "A14/AG01", (TABLE, 166): "IN1/AG01",
+                   (CALLS, 30): "healthy/CB1", (CALLS, 148): "CB3x/CB1",
+                   (CALLS, 86): "healthy/CP1", (CALLS, 104): "ED1/AG01", (CALLS, 112): "CB3/CB1",
+                   (CALLS, 118): "CP1-omit/CP1", (TAILS, 2): "G17-visit/G17", (POP3, 0): "TP2/G05"}[table, index]
         need((self.row["variant"], self.row["observer"]) == (variant, "ordinary"), "fixture row")
-        self.source_path = TABLE / self.row["source"]["path"]
-        self.reference_path = TABLE / self.row["stream"]["path"]
+        need(NEW.arm(self.row) == plant, "fixture plant")
+        self.mode = self.row.get("build_mode") or ("development" if plant else "production")
+        actions = {"A13": ["d0.n0 allocate 3"], "A14": ["d0.n0 interrupt 4"], "IN1": ["d0.n0 reserve 3"],
+                   "CB3": ["d0.n0 CB3 4"], "CB3x": ["d0.n0 CB3x 4", "d0.n2 CB3x 4"], "CP1-omit": ["d0.entry CP1-omit 4"]}
+        self.stderr = b"".join(b"U7 %d %s 1\r\n" % (i, a.encode()) for i, a in enumerate(actions.get(plant, ()), 1))
+        self.source_path = table / self.row["source"]["path"]
+        self.reference_path = table / self.row["stream"]["path"]
         self.source = self.source_path.read_bytes()
         self.reference = self.reference_path.read_bytes()
-        units, meta = a1_bundle.finish(self.source, "production", None, {"root": 160}, 0)
+        frames = dict.fromkeys(a1_bundle.generated(self.source), 160)
+        self.units, meta = a1_bundle.finish(self.source, self.mode, plant, frames, 160 if self.mode == "development" else 0)
         self.meta = json.loads(a1_bundle.encode(meta))
         self.manifest = a1_bundle.encode(meta)
         subject = a1_bundle.prepare(self.source, "ordinary")[0]
@@ -161,10 +186,11 @@ class Bench:
         image = self.item(self.root / "program.exe")
         expected = self.item(self.reference_path)
         a1 = dict(source=self.item(self.source_path), observer="ordinary", mixed=False, profile=r["profile"],
-                  key=r["fixture_key"], offer=r["emitted_offer"]["sha256"], descriptor=r["edition"], mode="production",
-                  variant=r["variant"], expected=expected, plant=None, frames={"root": 160}, S_fill=0,
-                  controls=self.item(TABLE / "CONTROLS.json"), minima=self.item(FLOORS))
-        g2 = dict(image_sha256=image["sha256"], manifest=self.item(self.root / "manifest.json"), control=None, arm=None,
+                  key=r["fixture_key"], offer=r["emitted_offer"]["sha256"], descriptor=r["edition"], mode=self.mode,
+                  variant=r["variant"], expected=expected, plant=self.plant, frames=self.meta["frames"],
+                  S_fill=self.meta["S_fill"], controls=self.item(self.rows), minima=self.item(self.floors),
+                  **{k: self.item(path) for k, path in self.more.items()})
+        g2 = dict(image_sha256=image["sha256"], manifest=self.item(self.root / "manifest.json"), control=self.plant, arm=None,
                   variant=r["variant"], observer="ordinary", expected=expected)
         return dict(profile="m1-integrated-regular", input_transport="M2-offer-1",
                     ready_protocol="inherited-pipe-R-then-block-on-stdin", image=image,
@@ -173,7 +199,8 @@ class Bench:
                     subject_environment={k: os.environ[k] for k in ("SystemRoot", "WINDIR")})
 
     def child(self, **change):
-        b = dict(ready=True, input="eof", hold=False, exit=0, stdout=self.reference.hex(), stderr="", live=self.decoded)
+        b = dict(ready=True, input="eof", hold=False, exit=0, stdout=self.reference.hex(), stderr=self.stderr.hex(),
+                 live=self.decoded)
         b.update(change)
         return b
 
@@ -188,7 +215,7 @@ class Bench:
         work.mkdir()
         flag = work / "flag"
         (work / "child.json").write_text(json.dumps(dict(behaviour, flag=str(flag))), encoding="utf-8")
-        s = SimpleNamespace(clock=Clock(), plan=self.plan(), cwd=work / "cwd", original=self.source, control=None,
+        s = SimpleNamespace(clock=Clock(), plan=self.plan(), cwd=work / "cwd", original=self.source, control=self.plant,
                             process=None, spawn=None, joins={}, loaded={}, attest=None, exits=None, identities=0)
         s.static = dict(source_set=self.meta, directory_decision={}, status="MATCH",
                         image_sha256=s.plan["image"]["sha256"])
@@ -249,10 +276,11 @@ class Bench:
         plan = self.plan()
         a1 = plan["a1"]
         inputs = {v["sha256"]: Path(v["path"]).read_bytes() for k, v in a1.items() if k != "frames" and isinstance(v, dict)}
-        selection = dict(image=plan["image"], build=plan["build"], mode="production", variant=self.row["variant"],
-                         observer="ordinary", key=self.row["fixture_key"], control=None, a1=a1, inputs=inputs,
+        selection = dict(image=plan["image"], build=plan["build"], mode=self.mode, variant=self.row["variant"],
+                         observer="ordinary", key=self.row["fixture_key"], control=self.plant, a1=a1, inputs=inputs,
                          manifest=plan["g2"]["manifest"], plan_sha256="1" * 64, comparison_sha256="2" * 64, mixed=False,
-                         wrapper_exit=0 if receipt["status"] == "ATTESTED" else 1, actions=[], difference=None)
+                         wrapper_exit=0 if receipt["status"] == "ATTESTED" else 1, actions=self.meta["actions"],
+                         difference=None)
         try:
             return compare(self.row, selection, receipt, self.source, self.manifest, self.reference)
         except Exception as error:
@@ -540,6 +568,7 @@ def return_endings(b):
         "AG01": ("return", "done", "agreement", "exact agreement", 6),
         "AG02": ("allowance cut", "done", "incomplete", "fuel claim only, incomplete", 6),
         "AG07": ("pre-entry refusal", "report", "agreement", "exact agreement", 1),
+        "CP1": ("work cut", "done", "incomplete", "exact stream", 7),
     }[b.row["start"]]
     need(b.row["terminal_class"] == terminal and b.reference.count(b"\n") == count, "fixture ending")
     cases = [
@@ -583,6 +612,163 @@ def return_endings(b):
             need(refused.get("raised") == "ValueError: capture bytes", "stale live digest")
             rows.append(dict(case="stale", refusal=refused))
     return rows
+
+
+def judged(b, cases):
+    """name, child, expected conclusion, comparison, cleanup, row_pass and reason."""
+    rows = []
+    for name, behaviour, *want in cases:
+        receipt = b.launch(name.replace(" ", "-"), behaviour, lambda s: None)
+        got = b.judge(NEW.compare, receipt)
+        seen = [got.get(k) for k in ("conclusion", "comparison", "cleanup", "row_pass", "reason")]
+        ok = receipt["status"] == "ATTESTED" and seen == want
+        rows.append(dict(case=name, expected=want, observed=got.get("raised", seen), result="pass" if ok else "FAIL"))
+    return rows
+
+
+def ended(b, text, seeded=0, code=3, records=0, **change):
+    """A child that stops for storage: how much of the pool it had seeded, and how many records it had sent."""
+    out = b"".join(b.reference.splitlines(keepends=True)[:records])
+    counts = dict.fromkeys(NEW.COUNTERS, 0)
+    counts.update(dict.fromkeys(("pool_acquired", "pool_released_at_close", "final_acquired", "final_released",
+                                 "blocks_allocated", "blocks_freed"), seeded))
+    live = {**b.decoded, **counts, "status": "injected" if code == 4 else "incomplete", "stdout_bytes": len(out),
+            "records_published": records, **change}
+    return b.child(exit=code, stdout=out.hex(), stderr=("m1 child: " + text + "\r\n").encode().hex(), live=live)
+
+
+STOP, WRONG = "unplanted resource stop", "resource diagnostic or length"
+
+
+def planted_cut(b):
+    """compare_p2 judges a planted cut. Its cleanup fails as frozen, and a match passes only the fuel claim there too.
+    If its image runs out of storage, that is no finding against the program."""
+    need(b.row["terminal_class"] == "work cut" and b.row["cleanup"] == "FAIL", "planted fixture")
+    mismatch, short = "established mismatch", b"".join(b.reference.splitlines(keepends=True)[:-1])
+    return judged(b, [
+        ("planted cut", b.child(), "incomplete", b.row["comparison"], "FAIL", True, None),
+        ("planted cut, other status", b.child(live=dict(b.decoded, status="report")), mismatch, mismatch, "FAIL", False,
+            "live terminal status"),
+        ("planted cut, a record lost", b.child(stdout=short.hex(), live=dict(
+            b.decoded, stdout_bytes=len(short), records_published=short.count(b"\n"))), mismatch, mismatch, "FAIL", False,
+            "stream bytes"),
+        ("planted image, seeding", ended(b, "catalogue storage"), "incomplete", "incomplete", "PASS", False, STOP),
+        ("planted image, the first record", ended(b, "record storage", 1), "incomplete", "incomplete", "PASS", False, STOP),
+        ("planted image, seeding after a record", ended(b, "catalogue storage", 1, records=1), mismatch, mismatch, "FAIL",
+            False, "action observations"),
+        ("planted image, another text", ended(b, "catalogue"), mismatch, mismatch, "FAIL", False, "action observations")])
+
+
+def planted_stops(root):
+    """The program returns, and its planted image stops first. The exact stream passes the row but is no agreement,
+    whatever words the table has for it (DESIGN.md 8.12). compare judges the first three, compare_p2 the others."""
+    rows = []
+    for table, index, plant, words in ((TABLE, 132, "A13", "predicted"), (TABLE, 166, "IN1", "predicted"),
+                                       (TABLE, 134, "A14", "predicted"), (CALLS, 112, "CB3", "exact stream"),
+                                       (CALLS, 148, "CB3x", "exact stream")):
+        b = Bench(root / plant, index, table, plant)
+        need(b.row["terminal_class"] == "planted resource failure" and b.row["comparison"].startswith(words), "stop fixture")
+        rows += judged(b, [
+            ("planted stop " + plant, b.child(), "incomplete", b.row["comparison"], b.row["cleanup"], True, None)])
+    return rows
+
+
+def storage_endings(b):
+    """A run that ends while it seeds the catalogue: no record, and any part of the pool, but nothing else."""
+    unfinished, mismatch, seed = "incomplete", "established mismatch", "catalogue storage"
+    pool = b.row["account"]["pool_acquired"]
+    return judged(b, [
+        ("seeding, no block", ended(b, seed), unfinished, unfinished, "PASS", False, STOP),
+        ("seeding, the whole pool", ended(b, seed, pool), unfinished, unfinished, "PASS", False, STOP),
+        ("seeding, a block kept", ended(b, seed, 1, blocks_freed=0), unfinished, unfinished, "FAIL", False, STOP),
+        ("seeding, after a record", ended(b, seed, pool, records=1), unfinished, mismatch, "FAIL", False, WRONG),
+        ("seeding, as a planted failure", ended(b, seed, code=4), unfinished, mismatch, "PASS", False, WRONG),
+        ("another text", ended(b, "catalogue"), unfinished, mismatch, "FAIL", False, WRONG),
+        ("the first record, the whole pool", ended(b, "record storage", pool), unfinished, unfinished, "PASS", False, STOP),
+        ("the first record, no block", ended(b, "record storage"), unfinished, unfinished, "FAIL", False, STOP)])
+
+
+def edited(line, *changes):
+    """A canonical record with some values replaced. Each change is a path and its new value."""
+    record = json.loads(line)
+    for *path, last, value in changes:
+        item = record
+        for key in path:
+            item = item[key]
+        need(item[last] != value, "a change that changes nothing")
+        item[last] = value
+    return a1_emit.encode(record)
+
+
+def interruptions(root, b):
+    """What a record has shown stays shown, whatever ends the run afterwards, with or without a plant. A stop, or a run
+    that goes on past a planned stop, shows nothing by itself."""
+    unfinished, mismatch, shown = "incomplete", "established mismatch", "published records"
+    split = lambda raw: raw.splitlines(keepends=True)
+    def ends(b, lines, text, code=3):
+        out, failed = b"".join(lines), text == "record transport"
+        live = {**b.decoded, "held_before_close": 0, "held_by_walk": 0, "status": "injected" if code == 4 else "incomplete",
+                "stdout_bytes": len(out), "records_published": out.count(b"\n") + failed,
+                "stdout_transport": "failed" if failed else "ok"}
+        return b.child(exit=code, stdout=out.hex(), stderr=("m1 child: " + text + "\r\n").encode().hex(), live=live)
+    def ask(b, *cases):
+        """name, records, text, exit, conclusion, comparison, reason. Cleanup passes, and the row never does."""
+        return judged(b, [(name, ends(b, lines, text, code), conclusion, comparison, "PASS", False, reason)
+                          for name, lines, text, code, conclusion, comparison, reason in cases])
+    good, guard, kept = split(b.reference), "memory guard", (mismatch, mismatch, shown)
+    wrong = edited(good[0], ("visit", 7))
+    stop = split((TABLE / "streams" / "A13-ordinary.jsonl").read_bytes())  # AG01 with a guard at its add, record 4
+    need(stop[:3] == good[:3] and json.loads(stop[3])["phase"] == "HostStop" and len(stop) == len(good) == 6, "guard fixture")
+    rows = ask(b,
+        ("a wrong record, then storage", [wrong], "record storage", 3, *kept),
+        ("a wrong record, then an unknown text", [wrong], "pool storage", 3, *kept),
+        ("a wrong record, then a planted exit", [wrong], "record storage", 4, *kept),
+        ("a wrong record, cut off", [good[0], good[1][:20] + b"?"], "record transport", 3, *kept),
+        ("a right record, cut off", [good[0], good[1][:20]], "record transport", 3, unfinished, unfinished, STOP),
+        ("a record after the whole stream", good + good[-1:], "record storage", 3, *kept),
+        ("a guard at an add", stop, guard, 3, unfinished, unfinished, STOP),
+        ("a guard at an add, a wrong pair", stop[:3] + [edited(stop[3], ("committed_pair", [4, 0]))] + stop[4:], guard, 3, *kept),
+        ("a guard at an add, a wrong projection", stop[:4] + [edited(stop[4], ("batch", "B0"))] + stop[5:], guard, 3, *kept),
+        ("a guard at an add, no projection", stop[:4], guard, 3, unfinished, mismatch, "interrupted length"),
+        ("a guard at an add, cut off", stop[:3] + [stop[3][:-20]], "record transport", 3, unfinished, unfinished, STOP))
+    call, planted = Bench(root / "CB1", 30, CALLS), Bench(root / "CB3", 112, CALLS, "CB3")
+    paid, stop = split(call.reference), split(planted.reference)
+    need(stop[:4] == paid[:4] and json.loads(stop[4])["event"] == "call" and stop[4] != paid[4], "call fixture")
+    deep = edited(stop[4], ("fragments", -2, "cause", "stack guard"), ("terminal", "stop", "cause", "stack guard"))
+    rows += ask(call,
+        ("a guard at a call", stop, guard, 3, unfinished, unfinished, STOP),
+        ("a stack stop at a call", stop[:4] + [deep], "reader storage", 3, unfinished, mismatch, "stop record"))
+    rows += ask(planted,
+        ("past a planted stop", paid[:5], "record storage", 3, unfinished, mismatch, "stop record"),
+        ("past a planted stop, a wrong record", paid[:4] + [edited(paid[4], ("balances_before", [0, 0]))], "record storage", 3, *kept))
+    after = Bench(root / "A14", 134, TABLE, "A14")
+    need(json.loads(split(after.reference)[3])["terminal"]["stop"]["after"] == "commit", "commit fixture")
+    rows += ask(after,
+        ("past a stop after a commit", good[:4], "record storage", 3, unfinished, mismatch, "stop record"),
+        ("past a stop after a commit, a wrong record", good[:3] + [edited(good[3], ("visit", 7))], "record storage", 3, *kept))
+    fault = Bench(root / "ED1", 104, CALLS, "ED1")
+    fault.decoded = b.decoded  # the counts of a run in which the fault did not fire
+    rows += ask(fault,
+        ("past a planted fault", good[:4], "record storage", 3, unfinished, mismatch, "missing frozen event"))
+    sent = Bench(root / "TP2", 0, POP3, "TP2", tp2_plan=FLOORS / "TP2-plan.json", healthy_controls=CALLS / "CONTROLS.json",
+                 healthy_stream=CALLS / "streams" / "G05-ordinary.jsonl")
+    fourth = split(sent.more["healthy_stream"].read_bytes())[3]
+    rows += ask(sent,
+        ("past a planted transport stop", split(sent.reference) + [fourth], "record storage", 3, unfinished, mismatch,
+            "missing frozen event"),
+        ("past a planted transport stop, a wrong record", split(sent.reference) + [edited(fourth, ("visit", 7))],
+            "record storage", 3, *kept))
+    late = Bench(root / "G17-visit", 2, TAILS, "G17-visit", rows="PREDICATES.json", floors="predicates.json",
+                 healthy_controls=TAILS / "CONTROLS.json", healthy_minima=FLOORS / "batch-C.json")
+    good = split(late.reference)
+    show = good[:8] + [edited(good[8], ("visit", 1), ("terminal", "stop", "visit", 1))]
+    need(late.row["terminal_class"] == "allowance cut" and late.row["predicate"]["first_difference_record"] == 9, "late fixture")
+    whole = b"".join(show + good[9:])
+    rows += judged(late, [("a planted fault at a cut", late.child(stdout=whole.hex(), live=dict(late.decoded, stdout_bytes=len(whole))),
+                           mismatch, late.row["comparison"], "PASS", True, None)])
+    return rows + ask(late,
+        ("a planted fault, then storage", show, "reader storage", 3, *kept),
+        ("a planted image before its fault", good[:8], "record storage", 3, unfinished, unfinished, STOP))
 
 
 def recorded_exits(healthy, late):
@@ -731,6 +917,116 @@ def literals():
                 controls={name: compared(*pair) for name, pair in controls.items()})
 
 
+# m1_program_run, from its label to its end: which text a run has at exit 3 or 4.
+PROGRAM_END = """
+done:
+    live_transport(r.published,r.transport_stop);
+    if (r.fault) status=M1_INVALID;
+    else if (r.resource || r.transport_stop) {
+        status=M1_INCOMPLETE;
+#if defined(A1_SEND_RECORD) || (defined(A1_FAIL_KIND) && A1_FAIL_KIND!=2)
+        if (r.observation==1) status=M1_INJECTED;
+#endif
+        r.fault=r.transport_stop?"record transport":r.resource;
+    } else if (status==M1_DONE && r.stop==HOST && !r.planted_guard && !r.controlled) {
+        status=M1_INCOMPLETE;
+        r.fault="memory guard";
+    }
+    close_run(&r);
+    *why=r.fault;
+    return status;
+}
+"""
+# Classes of planted runs only: compare judges them by the exit, the first difference and the frozen comparison.
+PLANTED = {"internal fault after decode", "planted allocation failure", "planted resource failure", "resource fault",
+           "transport stop"}
+UNLAUNCHED = {"no launch", "reference tool error"}
+
+
+def resource_texts(units):
+    """The texts with which a decoded run of these units can end at exit 3 or 4. Raise on an unknown shape."""
+    def split(text):
+        text = re.sub(r"\\\r?\n", "", text)
+        return [t for t in TOKEN.findall(text) if not t.isspace() and not t.startswith(("/*", "//"))]
+    tokens = [t for text in units.values() for t in split(text) + ["\n"]]
+    joined = "\0".join(tokens)
+    need(joined.count("\0".join(split(PROGRAM_END))) == 1, "end of m1_program_run")
+    found = {"record transport", "memory guard"}
+    passed = calls = 0
+    for i, t in enumerate(tokens):
+        if t == "resource" and tokens[i + 1] == "=":
+            value, end = tokens[i + 2:i + 4]
+            need(end == ";" and (value == "reason" or value.startswith('"')), "resource text")
+            passed += value == "reason"
+            if value != "reason":
+                found.add(json.loads(value))
+        elif t == "finish_line":
+            call = tokens[i + 1:tokens.index(")", i)]
+            if call == ["(", "run", "*", "r", ",", "line", "*", "l", ",", "const", "char", "*", "reason"]:
+                calls += 1
+            else:
+                need(call[:-1] == ["(", "r", ",", "l", ","] and call[-1].startswith('"'), "reason of finish_line")
+                found.add(json.loads(call[-1]))
+    need(passed == calls == 1, "one definition of finish_line")
+    return found
+
+
+# At exit 0, a frozen row that expects no mismatch ends in a stop exactly when it has one of these classes.
+STOPS = {"allowance cut", "work cut", "controlled stop", "planted allocation failure", "planted resource failure"}
+
+
+def stops(rows, stops=STOPS):
+    """The rows whose class and stream disagree on that, and how many were read."""
+    wrong = read = 0
+    for folder, row in rows:
+        if (row["terminal_class"] not in UNLAUNCHED | {"internal fault after decode"} and
+                not row["comparison"].startswith("required mismatch")):
+            read += 1
+            wrong += NEW.unfinished((folder / row["stream"]["path"]).read_bytes()) != (row["terminal_class"] in stops)
+    return dict(read=read, wrong=wrong)
+
+
+def known(b):
+    """What the comparer must know, taken once from the runtime and the frozen tables, so that no run has to meet it."""
+    units = {name: raw.decode("utf-8") for name, raw in b.units.items()}
+    table = {text.decode() for text in NEW.RESOURCE_ERRORS.values()}
+    def texts(units, table):
+        try:
+            return "same" if resource_texts(units) == table else "differs"
+        except AssertionError as error:
+            return "unknown shape: " + str(error)
+    def edit(unit, old, new):
+        need(units[unit].count(old) == 1, "control anchor " + old)
+        return dict(units, **{unit: units[unit].replace(old, new)})
+    def classes(rows, endings):
+        plain, planted = set(), set()
+        for row in rows:
+            if row["terminal_class"] not in UNLAUNCHED:
+                (plain if NEW.arm(row) is None else planted).add(row["terminal_class"])
+        return "same" if plain == endings and planted - endings == PLANTED else "differs"
+    tables = [(path.parent, row) for path in sorted(FROZEN.rglob("CONTROLS.json")) for row in json.loads(path.read_bytes())["rows"]]
+    rows = [row for _, row in tables]
+    endings = set(NEW.ENDINGS)
+    healthy = next(row for row in rows if NEW.arm(row) is None)
+    twin = next(row for row in rows if NEW.arm(row) is not None)
+    return dict(
+        texts=texts(units, table), found=sorted(resource_texts(units)), classes=classes(rows, endings), rows=len(rows),
+        stops=stops(tables), stops_controls={kind: stops(tables, STOPS - {kind})["wrong"] for kind in sorted(STOPS)},
+        controls={
+            "a new text": texts(edit("m1_runtime.c", 'r.resource="catalogue storage"', 'r.resource="pool storage"'), table),
+            "a new reason": texts(edit("m1_records.c", 'P("}"); return finish_line(r,l,"reader storage");',
+                                       'P("}"); return finish_line(r,l,"answer storage");'), table),
+            "a text from a variable": texts(edit("m1_runtime.c", 'r.resource="catalogue storage"', "r.resource=cause"), table),
+            "another end": texts(edit("m1_runtime.c", 'r.fault="memory guard";', 'r.fault="host guard";'), table),
+            "the table lacks one": texts(units, table - {"catalogue storage"}),
+            "the table has one more": texts(units, table | {"pool storage"}),
+            "a class unknown": classes(rows, endings - {"work cut"}),
+            "a class too many": classes(rows, endings | {"space cut"}),
+            "a new class": classes(rows + [dict(healthy, terminal_class="space cut")], endings),
+            "a new planted class": classes(rows + [dict(twin, terminal_class="space cut")], endings),
+        })
+
+
 def main(argv):
     old = None
     if len(argv) == 3 and argv[1] == "--preimage":
@@ -778,6 +1074,19 @@ def main(argv):
     report["return_endings"] = return_endings(b)
     report["cut_endings"] = return_endings(Bench(root / "AG02", 2))
     report["report_endings"] = return_endings(Bench(root / "AG07", 12))
+    cut = Bench(root / "CP1", 86, CALLS)
+    report["work_cut_endings"] = return_endings(cut)
+    report["planted_cut_endings"] = planted_cut(Bench(root / "CP1-omit", 118, CALLS, "CP1-omit"))
+    report["planted_stop_endings"] = planted_stops(root / "stops")
+    report["storage_endings"] = storage_endings(b)
+    report["interruptions"] = interruptions(root / "interruptions", b)
+    report["failed"] += [part + "/" + row["case"] for part in ("planted_cut_endings", "planted_stop_endings",
+                                                                    "storage_endings", "interruptions") for row in report[part] if row["result"] != "pass"]
+    report["known"] = known(cut)
+    report["failed"] += ["known/" + k for k in ("texts", "classes") if report["known"][k] != "same"]
+    report["failed"] += ["known/stops"] * (report["known"]["stops"]["wrong"] > 0 or not report["known"]["stops"]["read"])
+    report["failed"] += ["known/stops without " + k for k, v in report["known"]["stops_controls"].items() if not v]
+    report["failed"] += ["known/" + k for k, v in report["known"]["controls"].items() if v == "same"]
     report["literals"] = literals()
     if not report["literals"]["agree"]:
         report["failed"].append("literals")

@@ -64,7 +64,16 @@ def jumping(raw):
     definitions,nodes,_=calls.resolve(calls.read(data))
     again={f for f,d in enumerate(definitions) if calls.tail_call(f,d,nodes)}
     name=lambda f:"definition_"+str(f)
-    return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in generated(raw)]
+    printed=generated(raw)
+    return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in printed]
+
+def formals(raw):
+    """How many parameters each definition has, by the name of its generated function."""
+    data=decode(raw)
+    if not uses_calls(data):
+        return {}
+    import calls
+    return {"definition_"+str(f):len(d.parameters) for f,d in enumerate(calls.resolve(calls.read(data))[0])}
 
 def stack_walk(frames,called):
     """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.

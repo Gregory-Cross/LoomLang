@@ -80,6 +80,22 @@ def generated(report):
     for name, raw, want in (("a chain", CHAIN, []), ("one jump", LOOP, ["root"]), ("the jump printed twice", MIXED, ["root", "definition_0"]), ("a mutual cycle", PAIR, [])):
         got = A.jumping(raw)
         report(name + ", functions that jump", got == want, observed=got)
+    three = program(d0=["d1", "d2"], d1=["d1"], d2=["d2"])
+    reads, real = [], A.generated
+    A.generated = lambda raw: reads.append(raw) or real(raw)
+    try:
+        got = A.jumping(three)
+    finally:
+        A.generated = real
+    report("two that jump, from one reading", (got, len(reads)) == ([one, two], 1), observed=[got, len(reads)])
+    pair = json.loads(CHAIN)
+    pair["context"]["descriptors"]["profile"] = "b3-pair"
+    pair["program"]["definitions"]["d2"]["parameters"] = ["p", "q"]
+    pair["program"]["definitions"]["d1"]["sites"]["c0"][2] = ["a", "a2"]
+    pair["program"]["definitions"]["d1"]["sites"]["a2"] = ["local", "d1.p"]
+    for name, raw, want in (("one definition", SINGLE, {}), ("a chain with a binary callee", encode(pair), {"definition_0": 1, one: 1, two: 2})):
+        got = A.formals(raw)
+        report(name + ", parameters", got == want, observed=got)
 
 
 def bound(report):
@@ -255,12 +271,12 @@ def compare(report):
 
 def jumps(report):
     """One function at 0 to 100. A helper call, then the test after it, at every tenth address."""
-    def ask(name, calls, jump, planned, asm, stray=()):
+    def ask(name, calls, jump, planned, asm, stray=(), formals=1):
         edges = [dict(rva=at, operation="call", target_rva=HELPERS[helper][0]) for at, helper in calls]
         edges += [dict(rva=at + 5, operation="jne", target_rva=90) for at, _ in calls]
         edges += [dict(rva=at, operation="jmp", target_rva=to) for at, to in ([jump] if jump else []) + list(stray)]
         made = dict(owned_assembly={"program.o": dict(functions={name: [0, 100]}, control_edges=edges), "m1_runtime.o": dict(functions=HELPERS)})
-        got = outcome(lambda: CI.planned_jumps(dict(a1={}), dict(jumps=planned), made, "x:\n" + asm))
+        got = outcome(lambda: CI.planned_jumps(dict(a1={}), dict(jumps=planned), made, "x:\n" + asm, dict(definition_1=formals)))
         return got["check"] if isinstance(got, dict) else got
     def asm(name, *lines):
         return "\n%s:\n" % name + "\n".join("\t" + line if not line.endswith(":") else line for line in lines) + "\n\t.seh_endproc\n"
@@ -273,6 +289,10 @@ def jumps(report):
             ("the entry function", ask("root", root, (60, 17), ["root"], good), None),
             ("CR LF line ends", ask("root", root, (60, 17), ["root"], good.replace("\n", "\r\n")), None),
             ("a definition", ask("definition_1", inner, (60, 18), ["definition_1"], own), None),
+            ("a definition of two", ask("definition_1", [(5, "a1_receive"), *inner], (60, 18), ["definition_1"], own, formals=2), None),
+            ("a receive too few", ask("definition_1", inner, (60, 18), ["definition_1"], own, formals=2), "entry sequence before the jump head"),
+            ("a receive too many", ask("definition_1", [(5, "a1_receive"), *inner], (60, 18), ["definition_1"], own), "entry sequence before the jump head"),
+            ("no receive", ask("definition_1", inner[1:], (60, 18), ["definition_1"], own), "entry sequence before the jump head"),
             ("no jump where one is planned", ask("root", root, None, ["root"], good), "planned jumps"),
             ("a jump where none is planned", ask("root", root, (60, 17), [], good), "planned jumps"),
             ("a second jump back", ask("root", root, (60, 17), ["root"], good, [(70, 17)]), "planned jumps"),
@@ -395,7 +415,9 @@ def entry(report, root):
         image = record(SIZES, *CALLS, reserve=size)
         unit = image["owned_assembly"]["program.o"]
         unit["named_labels"] = {k: v[0] for k, v in unit["functions"].items()}
-        stand = dict(checked_file=lambda item: b'{"outputs":{"program.s":null}}', read_plan=lambda *_: dict(a1=dict(mode="production"), build=None, objects=symbols), edition=lambda plan: manifest, decode=lambda *_: image)
+        stand = dict(checked_file=lambda item: CHAIN if item == "source" else b'{"outputs":{"program.s":null}}',
+                     read_plan=lambda *_: dict(a1=dict(mode="production", source="source"), build=None, objects=symbols),
+                     edition=lambda plan: manifest, decode=lambda *_: image)
         kept, real = sys.argv, {k: getattr(CI, k) for k in stand}
         receipt = root / (name.replace(" ", "-") + ".json")
         sys.argv = ["check_image.py", "plan", "0" * 64, str(root / "decode"), str(receipt)]

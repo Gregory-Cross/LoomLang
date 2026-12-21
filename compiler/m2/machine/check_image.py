@@ -96,8 +96,9 @@ def planned_bound(plan, manifest, record):
 # head of the same function: after the whole entry sequence, before the first
 # helper of the body. The frame stays and nothing of the entry runs again. The
 # reader has matched the assembly, and so each label, with the image's bytes.
-# No generated function has another unconditional jump backwards.
-def planned_jumps(plan, manifest, record, assembly):
+# No generated function has another unconditional jump backwards. formals gives
+# the number of parameters of each definition, from the program.
+def planned_jumps(plan, manifest, record, assembly, formals):
     if "a1" not in plan:
         return
     unit = record["owned_assembly"]["program.o"]
@@ -115,7 +116,7 @@ def planned_jumps(plan, manifest, record, assembly):
         head = back[0]["target_rva"]
         before = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < head]
         after = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] >= head]
-        entry = ["a1_step"] if name == "root" else ["a1_receive"] * (len(before) - 1) + ["a1_close"]
+        entry = ["a1_step"] if name == "root" else ["a1_receive"] * formals[name] + ["a1_close"]
         agree(before, entry, "entry sequence before the jump head", **where)
         require(after[:1] in (["a1_step"], ["a1_open"]), "first helper at the jump head", actual=after[:1], **where)
         last = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < back[0]["rva"]][-1]
@@ -175,8 +176,10 @@ def main():
         planned_frames(plan, manifest, result)
         planned_bound(plan, manifest, result)
         if "a1" in plan:
+            from a1_bundle import formals
             outputs = json.loads(checked_file(plan["build"]))["outputs"]
-            planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"))
+            planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"),
+                          formals(checked_file(plan["a1"]["source"])))
         stack = planned_reserve(plan, manifest, result)
         result["source_set"] = manifest
         if stack:
