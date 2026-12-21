@@ -1,0 +1,134 @@
+{
+  "fixture_scope": "Direct synthetic bytes for the formatter model only; not a native driver reachability claim.",
+  "census": {
+    "all_le_2": "Length, then ascending byte lexicographic; label length:lower-case-hex.",
+    "all_scalars": "Ascending scalar value, surrogates omitted; label U+ and 6 upper-case hexadecimal digits.",
+    "focused_prefix_extensions": "Zero-based seed index, 1-based prefix length, zero-based suffix index; label seed:prefix:suffix.",
+    "seeds_hex": [
+      "e0a080",
+      "ed9fbf",
+      "eda080",
+      "efbfbd",
+      "f0908080",
+      "f48fbfbf",
+      "f4908080"
+    ],
+    "suffixes_hex": [
+      "",
+      "22",
+      "5c",
+      "0a",
+      "c2a2"
+    ]
+  },
+  "labels": {
+    "all_le_2": 65793,
+    "all_scalars": 1112064,
+    "focused_prefix_extensions": 120
+  },
+  "selected_inputs": [
+    {
+      "label": "empty",
+      "input_hex": ""
+    },
+    {
+      "label": "five short escapes",
+      "input_hex": "080c0a0d09"
+    },
+    {
+      "label": "other controls",
+      "input_hex": "00010b1f"
+    },
+    {
+      "label": "quote backslash solidus DEL",
+      "input_hex": "225c2f7f"
+    },
+    {
+      "label": "UTF-8 line-like codepoints",
+      "input_hex": "c285e280a8e280a9"
+    },
+    {
+      "label": "literal replacement",
+      "input_hex": "efbfbd"
+    },
+    {
+      "label": "invalid byte A",
+      "input_hex": "80"
+    },
+    {
+      "label": "invalid byte B",
+      "input_hex": "81"
+    },
+    {
+      "label": "truncated restricted lead",
+      "input_hex": "e0a0"
+    },
+    {
+      "label": "illegal surrogate prefix",
+      "input_hex": "eda080"
+    },
+    {
+      "label": "valid scalar after two-byte invalid prefix",
+      "input_hex": "e0a0c2a2"
+    },
+    {
+      "label": "quote byte after two-byte invalid prefix",
+      "input_hex": "e0a022"
+    },
+    {
+      "label": "largest scalar",
+      "input_hex": "f48fbfbf"
+    },
+    {
+      "label": "past largest scalar",
+      "input_hex": "f4908080"
+    }
+  ],
+  "mutation_inputs": [
+    {
+      "name": "bare_lf",
+      "input_hex": "0a",
+      "expected_class": "parse"
+    },
+    {
+      "name": "bare_quote",
+      "input_hex": "22",
+      "expected_class": "parse"
+    },
+    {
+      "name": "bare_backslash",
+      "input_hex": "5c",
+      "expected_class": "parse"
+    },
+    {
+      "name": "uppercase_hex",
+      "input_hex": "0b",
+      "expected_class": "byte-only"
+    },
+    {
+      "name": "solidus_escape",
+      "input_hex": "2f",
+      "expected_class": "byte-only"
+    },
+    {
+      "name": "double_escape",
+      "input_hex": "0a",
+      "expected_class": "semantic"
+    },
+    {
+      "name": "swallow_ascii",
+      "input_hex": "c241",
+      "expected_class": "semantic"
+    },
+    {
+      "name": "literal_as_escape",
+      "input_hex": "efbfbd",
+      "expected_class": "byte-only"
+    },
+    {
+      "name": "origin_only",
+      "input_hex": "efbfbd",
+      "expected_class": "observationally indistinguishable"
+    }
+  ]
+}
