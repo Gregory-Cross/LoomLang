@@ -1,0 +1,26 @@
+DESK CHECK START UTC 2026-12-21T20:50:19Z
+bash (with errexit and pipefail), from delivery:
+ulimit -v 1048576; export LC_ALL=C; time python3 -B check.py
+virtual-memory ceiling (KiB): 1048576
+Bash 5.2.37(1)-release
+Python 3.12.16
+ff2b7a9ec327bfd3e40612668ae0e4ea91d34b3ecfcef42128d1934d19f6fcf8  FIXTURES.json
+4f4d40b31410259b1b5f06eca12b0239eb300882d4524b052f468462023b8141  PAPER-TRACES.tsv
+02e67f6df4def6bb25edcb63319be3ef763bd7798b8157789de4f4633699ce2f  paper_prefix.py
+8bc280231b961cb55891f360f6cca1ac9a3a0371f75abfa7a81c883b40f290e4  PREDICTIONS.jsonl
+b43b4b372c4de56d69ba5d322f32c2080b977bae39eebebdc02f3ef769857bd3  check.py
+PASS: fixtures=12 calibrations=12 compared=99 equal=99 returned=24 insufficient=75
+attempts=345 paid=270 unpaid=75 max_reached_events=5/32 max_balances_per_body=9/68
+calibration_budget=4096 peak_RSS_KiB=10496
+REJECT skip-right: changed=48/99 first=add-TL@1 first_terminal_or_return_change=add-NL@11 max_reached_events=5/32
+REJECT wrong-kind-wide-as-one: changed=36/99 first=add-NL@6 first_terminal_or_return_change=add-NL@11 max_reached_events=5/32
+REJECT none-before-payment: changed=45/99 first=add-NL@2 first_terminal_or_return_change=add-NL@4 max_reached_events=4/32
+elapsed_s=0.050 user_s=0.046 sys_s=0.004
+cmp -s PREDICTIONS.jsonl ACTUAL.jsonl
+byte comparison: equal
+8bc280231b961cb55891f360f6cca1ac9a3a0371f75abfa7a81c883b40f290e4  ACTUAL.jsonl
+74a4606138133663278c7d27d215e058df068c7ee43f38885ea09a85578a8b55  MUTATIONS.json
+DESK CHECK END UTC 2026-12-21T20:50:19Z
+FORMAT UTC 2026-12-21T20:51:39Z
+ulimit -v 1048576; LC_ALL=C python3 -B render_tables.py >> REPORT.md
+formatted already compared evidence only; no additional fixture runs
