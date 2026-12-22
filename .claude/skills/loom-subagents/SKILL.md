@@ -34,15 +34,14 @@ Skip a child in three cases:
 
 | Work | Agent tool call |
 |---|---|
-| Purely rote, fully specified | `subagent_type: "rote-haiku"`, `effort: "high"` |
-| Rote, where a slip is possible | `subagent_type: "rote-haiku"` (Haiku 5.5 at `max`, its own setting) |
-| Finding things across many files | `subagent_type: "Explore"`, `model: "haiku"`, `effort: "xhigh"` |
-| Bounded reading that needs some sense | `subagent_type: "general-purpose"`, `model: "haiku"`, `effort: "max"`, the cheap default; or `model: "sonnet"`, `effort: "low"` (`"medium"` when long) where nuance in reading or wording matters |
+| Rote or mechanical, fully specified | `subagent_type: "general-purpose"`, `model: "sonnet"`, `effort: "low"` |
+| Finding things across many files | `subagent_type: "Explore"`, `model: "sonnet"`, `effort: "low"` |
+| Bounded reading that needs some sense | `subagent_type: "general-purpose"`, `model: "sonnet"`, `effort: "low"`; `"medium"` when it is long or nuance in reading or wording matters |
 | The same, with intricate rules | `subagent_type: "general-purpose"`, `model: "opus"`, `effort: "low"` (Opus 5.6 `low` is ahead of Sonnet `high`); never Sonnet above `medium` |
 | A part that needs your judgment | `subagent_type: "general-purpose"`, `model` set to your own, `effort` your own (for example `model: "opus"`, `effort: "medium"`), or one level up with a reason |
 | The same, when the child needs your conversation | `subagent_type: "fork"`: it runs on your model and effort and carries your context, so it costs about what you do |
 
-Owner, 2026-11-10: Haiku 5.5 is good at rote work, and at `max` it scores slightly above Sonnet `low` on the Artificial Analysis index at far less cost. Sonnet has strengths those benchmarks don't capture.
+No Haiku (owner, 2026-12-22): Sonnet at `low` is cheap enough for the mechanical work. Opus at `low` is far ahead of Sonnet, but more than much of this work needs, so take it where the rules are intricate.
 
 Set `effort` as the table says; this skill is the instruction the tool asks for. **Rule of thumb (owner, 2026-11-10): same model, at most one effort level up, or send it back to Claude A.** Send independent children in one message so they run at once, and keep working while they do.
 

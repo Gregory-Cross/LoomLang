@@ -22,15 +22,6 @@ cannot prove full correctness or defect absence. More findings or more prose
 are not automatically better evidence. Report contradictions without inventing
 adoption, acceptance or implementation status.
 
-Use existing specialized skills when their tasks actually apply:
-
-- [loom-architecture](../loom-architecture/SKILL.md) for selecting compiler or
-  semantic authority; stale routing stays unresolved.
-- [loom-adversarial-review](../loom-adversarial-review/SKILL.md) for compiler
-  caller/type/precharge or closure work. This skill alone does not close it.
-- [rust-dependency-source](../rust-dependency-source/SKILL.md) for exact locked
-  dependency APIs, subject to the executing role's allowed commands.
-
 These procedures do not widen read/write/command scope. Missing authority,
 dependencies or necessary checks must qualify the result or return to the parent.
 Output a concise claim-to-source account, relevant counterexamples, checked

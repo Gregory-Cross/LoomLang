@@ -1,6 +1,6 @@
 ---
 name: loom-delegate
-description: Split a Codex card's work across subagents and check what comes back. Independent parts run at once, at your own model and effort when they need it, and bulky mechanical work goes to a cheap Terra leaf. Use it whenever work splits into parts or briefing a task is much faster than doing it. Also plan, dispatch and integrate larger Loom subagent work as the primary or an explicitly authorized direct Astra coordinator.
+description: Split a Codex card's work across subagents and check what comes back. Independent parts run at once, at your own model and effort when they need it, and bulky mechanical work goes to a cheap Terra leaf. Use it whenever work splits into parts or briefing a task is much faster than doing it.
 ---
 
 # Compose and delegate
@@ -29,113 +29,47 @@ AGENTS.md lets a session assigned a card delegate one level, unless the card for
   - checking a list of citations against their sources;
   - mechanical tables or file sets built by exact rules.
 - **Keep:** the final verdict, findings you will sign, owner or authority questions, and an independent review the card gives you. A child may gather evidence or draft a part for these, but the judgment and the check stay yours. Also keep anything you could finish faster than you could brief it.
-- **Model:** set both model and effort on every spawn, with an exact model ID from the table below: `gpt-6.3-astra`, `gpt-6.2-sol` or `gpt-6.1-terra`. The spawn list also offers previous generations (`gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` and older); never use them, and never ask for a bare "Sol" or "Astra" (owner, 2026-11-24: helpers asked for as "Sol" ran on `gpt-6.1-sol`).
-  - Mechanical work: `gpt-6.1-terra` at `low` when it is purely rote and at `medium` when anything in it could go wrong; intricate rules go to `gpt-6.2-sol` at `high`. Don't use `gpt-6-luna` (owner, 2026-11-10: not until a new version).
-  - Reading that needs sense, tracing, or a part that needs your judgment: `gpt-6.2-sol` at `high` (owner, 2026-12-17, replacing `gpt-6.3-astra` at `low`); plain lookups at `medium`. Drafting or editing code: `gpt-6.3-astra` at `medium` (owner, 2026-12-18), never above your own effort. Work that needs more goes back to Claude A.
-  - Easy, bounded work: `gpt-6.2-sol` at `low` or `medium`.
-  - If a pair is refused, do the work yourself and say so; never substitute silently.
+- **Model:** set both model and effort on every spawn, with an exact model ID from the table below. The spawn list also offers previous generations (`gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` and older); never use them, and never ask for a bare "Sol" or "Astra" (owner, 2026-11-24: helpers asked for as "Sol" ran on `gpt-6.1-sol`). If a pair is refused, do the work yourself and say so; never substitute silently.
+
+| Work | Model | Effort |
+|---|---|---|
+| Purely rote, by exact rules (inventories, hashes, extraction) | `gpt-6.1-terra` | `low`; `medium` when anything in it could go wrong |
+| Plain lookups and easy, bounded work | `gpt-6.2-sol` | `low` or `medium` |
+| Reading that needs sense, tracing, intricate rules, a part that needs your judgment | `gpt-6.3-astra` | `medium` |
+| Drafting or editing code | `gpt-6.3-astra` | `medium` |
+
+  No other model or level: Sol at `high` costs more usage than Astra at `medium` (owner, 2026-12-21). A child never runs above your own effort, and work that needs more goes back to Claude A. More effort can't make up for missing inputs.
 - **Run independent children at once,** and work on your own part while they run.
-- **Keep the child small:** use `fork_turns="none"`. Give it one outcome, exact input paths or hashes, the output's shape and size limit, where it may write (its own scratch only), and this line: "You are a leaf: no subagents, Git, network, native builds, slots or repository writes." Batch related questions into one child. Don't pass it the card or this conversation.
+- **Keep the child small:** use `fork_turns="none"`. Give it one outcome, exact input paths or hashes, the output's shape and size limit, where it may write (its own scratch only), and this line: "You are a leaf: no subagents, Git, network, native builds, slots or repository writes. Use full paths in shell commands. If you refuse a part or a safeguard stops you, say so and stop." Batch related questions into one child. Don't pass it the card or this conversation.
 - **Check before relying on it:** re-derive a sample with your own finite check, such as a re-hash, a regex or a spot read, and check everything decisive in full. A child's word is not evidence. If the sample fails, do that part yourself rather than stepping up through models.
+- **Refusals:** if a child refuses or a safeguard stops it, stop that work and tell Claude A in your HANDOFF. Don't reword the brief to get past it, and don't give it to another child.
 - **Time:** waiting for children counts against your card's seal target. Children running in parallel usually shorten it.
 - **Report:** one line in the HANDOFF: what went to which child, the requested model and effort (and the effective ones if exposed), and what you checked. No grades or telemetry.
 
-The rest of this skill covers larger splits and the coordinator envelope.
+The rest of this skill covers larger splits.
 
 ## Larger splits
 
-Use this workflow when useful independent work can run while the primary works.
-Do not manufacture a split for a trivial tool operation or force every task
-through every role. Keep tiny tasks local and batch related questions when that
-saves context and integration work. The primary owns the team plan and may grant a direct Astra
-coordinator the bounded delegation envelope in the role guide. Children and other
-workers return scheduling needs; loading this skill does not grant delegation authority.
+Split only where useful independent work can run while you do your own part. Keep dependent steps in order: for example, one child gathers evidence, then another edits, then a third checks the edited bytes. You own the plan, and children never delegate.
 
-## Choose the entry point
+**Roles.** `.codex/agents/` holds five: `loom_extractor`, `loom_investigator`, `loom_tracer` and `loom_reviewer` read only, and `loom_finisher` writes on the paths you assign. A role defines a responsibility, a skill defines a method, and neither gives a permission. Roles name no model, so choose it from the table. If the spawn tool has no role selector, put the role's text in the brief and don't claim that the role file or its sandbox was applied. Never invent spawn parameters.
 
-- **Skill-first:** start from the requested workflow and its required outputs.
-  Assign useful independent steps to suitable roles, and keep dependent steps
-  ordered. For example, a documentation handoff may need an investigator's
-  evidence before a finisher edits, followed by a reviewer checking that postimage.
-- **Role-first:** start from one responsibility, such as reviewing a source-bound
-  report. Load that role and only the procedures needed for its specific question.
+**The brief for a larger part** holds:
 
-Select from the [role guide](../../../docs/tooling/LOOM_SUBAGENT_ROLES.md).
-Roles define responsibilities and boundaries; skills define methods. Choose a
-supported model/effort pair separately using the table below and the guide. Named-role
-pins can defeat explicit model selection, so the project roles are unpinned.
-If the host lacks a named-role selector, read and pass the role instructions
-explicitly, with selected skills and task card; do not claim native TOML loading
-or sandbox application. Never invent spawn parameters or alter host permissions.
+- one outcome and a few criteria for success;
+- exact input paths with their hashes;
+- the role, and the skills it needs, as text or as paths it can read;
+- what it may read, where alone it may write, and the exact commands it may run;
+- the output's shape and size limit, when to stop, and what is excluded.
 
-Owner model preferences (moved from AGENTS.md, 2026-11-09). GPT-6 models only:
+**Capacity.** Choose the number of children by useful independent work and by what the host allows. A refusal by the host is no reason to spawn around its limit. After a passing capacity failure, check the child's status, wait, and try the same assignment again while other work continues; don't start a second copy or change the model.
 
-| Model | Use | Efforts |
-|---|---|---|
-| `gpt-6-luna` | Not used until a new version (owner, 2026-11-10) | none |
-| `gpt-6.2-sol` | Default for reading subagents (owner, 2026-12-17): reading that needs sense, tracing, judgment parts at `high`; plain lookups and easy, bounded work at `low` or `medium` | `low` to `high` |
-| `gpt-6.3-astra` | Drafting or editing code, and intricate parts, at `medium` (owner, 2026-12-18); never above your own effort | `medium` |
-| `gpt-6.1-terra` | Purely mechanical work (inventories, hashes, extraction by exact rules) | `low`, `medium` |
-
-No other model: a model the spawn list offers but this table does not name is not used.
-
-Prefer Sol at `high` over Astra at `low` (owner, 2026-12-17, reversing 2026-12-16: Sol
-should give better mileage). Use `ultra` only when a card asks for it.
-Higher effort cannot fix missing inputs.
-
-## Bind and dispatch
-
-Give each assignment a unique task-instance ID and a compact task card:
-
-- one concrete outcome and a few proportionate success criteria;
-- exact worktree and scoped input hashes or a source-bound inventory;
-- role, selected skill paths and the needed instruction/reference dependencies;
-- allowed reads, exclusive writes or scratch outputs, and exact permitted commands;
-- output/size limit, verification owner/scope, stop condition and material exclusions;
-- requested model/effort and a short task-fit reason.
-
-For a coordinator also bind its direct-parent identity, authorized child roles,
-reserved team slots, writer-slot owner and transfer protocol, exact child command
-allowlist, and the root-owned verification/acceptance boundary. Children receive
-their parent task-instance ID and an explicit leaf/no-delegation restriction.
-
-Include selected skill bodies or exact accessible paths; minimal context still
-needs all applicable instructions. Do not include the whole conversation or
-review archive. Use `fork_turns="none"` or verified minimal history. Reuse an
-idle agent only when its existing context is relevant. Choose team size from
-useful independent work, coordination cost and available host capacity; there is
-no repository count cap. The one active repository writer may be the primary, coordinator or a
-leaf, never two at once. Transfer the slot explicitly after the prior owner stops.
-Keep heavy compiler matrices singular. Check open retained sessions as well as
-active work; a host refusal is not permission to spawn around its cap. For a
-transient model-capacity failure, the owner authorizes retrying the same still-useful
-assignment with backoff while other work continues. Report material dispatch blockers;
-check status before retrying and do not duplicate an active task or switch models
-without a fresh selection decision.
-
-Performance scoring/logging is paused by owner direction (2026-09-15). Do not
-load the records workflow or create grading/telemetry events for ordinary tasks.
-Keep route reasons in the normal task card. A coordinator supplies child cards
-and exact results for integration, not grading. Historical analysis or explicit
-resumption uses [loom-delegation-records](../loom-delegation-records/SKILL.md).
-A source
-mismatch stops the assignment; refresh its input authority before resuming.
+**Writing.** Children write only in their own scratch. If your card makes you the repository writer, you make the repository writes yourself.
 
 ## Integrate and verify
 
-Read every changed path and decisive evidence. Check required answers, qualifiers,
-preserved bytes and the assigned verification; passing tests alone do not establish
-quality. Use [loom-source-evidence](../loom-source-evidence/SKILL.md) for material
-claim checks and [rust-change-gates](../rust-change-gates/SKILL.md) for an applicable
-verification plan. Required operations outside worker permissions stay with the
-primary; a delegated report does not replace a mandatory gate.
+Read every changed path and all decisive evidence. Check the required answers, their conditions, and that everything else is unchanged; passing tests alone don't show quality. Use [loom-source-evidence](../loom-source-evidence/SKILL.md) to check claims against their sources.
 
-Bind downstream tasks to the actual returned or integrated bytes. If the primary
-changes a reviewed artifact, prior review covers only its earlier subject.
-Retain the delivered artifact and relevant defects when repairing it; this is
-ordinary engineering evidence, not a requirement for performance records.
-Check applicable owner decisions and independent acceptance separately.
-Only when a review package is requested or required, explicitly invoke
-[loom-review-package](../loom-review-package/SKILL.md); do not package every task.
-Finish with the result, checks/omissions and any actual blocker, not an invented
-adoption, freeze, production or publication claim.
+Bind later work to the bytes that were really returned or merged. If you change something that was reviewed, the review covers only the earlier bytes. When you repair a delivery, keep the original and its faults.
+
+Finish with the result, the checks, what was left out, and any real blocker. Claim no adoption, freeze, acceptance or publication.
