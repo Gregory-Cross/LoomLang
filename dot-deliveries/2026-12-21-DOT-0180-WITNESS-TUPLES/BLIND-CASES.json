@@ -1,0 +1,1406 @@
+[
+  {
+    "bill": "Top (1,0) then arity 0 (1,1), no rooted empty in A2a.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "formed": 1,
+      "paid": 2,
+      "public": {
+        "result": [],
+        "sample": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "unseeded-empty",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-tuple-pair"
+        },
+        "export": "b",
+        "program": "unseeded-empty",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 2
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                []
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "unseeded-empty"
+    }
+  },
+  {
+    "bill": "Same paid quote in A2b, but installed empty already names content.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "formed": 0,
+      "paid": 2,
+      "public": {
+        "result": [],
+        "sample": [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "builtin-empty",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "builtin-empty",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 2
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                []
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "builtin-empty"
+    }
+  },
+  {
+    "bill": "Top fails before selected root; zero purchased debit.",
+    "expected": {
+      "available": [
+        0,
+        1
+      ],
+      "class": "run",
+      "first_stop": [
+        "d0",
+        "[entry]",
+        1,
+        1
+      ],
+      "paid": 0,
+      "public": {
+        "sample": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "stop": "work"
+      }
+    },
+    "id": "unreached-root",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "unreached-root",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 0
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                []
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "unreached-root"
+    }
+  },
+  {
+    "bill": "Three (1,0); pair h=2+3; quote (8,3).",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "paid": 4,
+      "public": {
+        "result": [
+          2,
+          5
+        ],
+        "sample": [
+          [
+            8,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "ordered-pair",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "ordered-pair",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 3,
+        "W": 11
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                [
+                  "n1",
+                  "n2"
+                ]
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "ordered-pair"
+    }
+  },
+  {
+    "bill": "Three (1,0); pair h=2+3; quote (8,3).",
+    "expected": {
+      "available": [
+        7,
+        2
+      ],
+      "class": "run",
+      "first_stop": [
+        "d0",
+        "n0",
+        1,
+        1
+      ],
+      "paid": 3,
+      "public": {
+        "sample": [
+          [
+            0,
+            0
+          ],
+          [
+            7,
+            2
+          ]
+        ],
+        "stop": "work"
+      }
+    },
+    "id": "both-short",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "both-short",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 2,
+        "W": 10
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                [
+                  "n1",
+                  "n2"
+                ]
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "both-short"
+    }
+  },
+  {
+    "bill": "Three (1,0); pair h=2+3; quote (8,3).",
+    "expected": {
+      "available": [
+        8,
+        2
+      ],
+      "class": "run",
+      "first_stop": [
+        "d0",
+        "n0",
+        1,
+        1
+      ],
+      "paid": 3,
+      "public": {
+        "sample": [
+          [
+            0,
+            0
+          ],
+          [
+            8,
+            2
+          ]
+        ],
+        "stop": "construction"
+      }
+    },
+    "id": "pair-C-short",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "pair-C-short",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 2,
+        "W": 11
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                [
+                  "n1",
+                  "n2"
+                ]
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "pair-C-short"
+    }
+  },
+  {
+    "bill": "Both written reads pay; two slots and two equal contributions, quote (7,3).",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "paid": 4,
+      "public": {
+        "result": [
+          2,
+          2
+        ],
+        "sample": [
+          [
+            7,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "repeat-pays",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "repeat-pays",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 3,
+        "W": 10
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                [
+                  "n1",
+                  "n2"
+                ]
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "local",
+                "d0.x"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "repeat-pays"
+    }
+  },
+  {
+    "bill": "Three reads/entry work plus h(t)+h(i)+1; construction zero.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "last_route": "inside",
+      "paid": 4,
+      "public": {
+        "result": 5,
+        "sample": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "slot-one",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "slot-one",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 0,
+        "W": 6
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "index": 1,
+        "input": [
+          "tuple",
+          [
+            "two",
+            "five"
+          ]
+        ],
+        "two": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "get",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "index"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "slot-one"
+    }
+  },
+  {
+    "bill": "Three reads/entry work plus h(t)+h(i)+1; construction zero.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "last_route": "outside",
+      "paid": 4,
+      "public": {
+        "result": {
+          "none": []
+        },
+        "sample": [
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "slot-boundary",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "slot-boundary",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 0,
+        "W": 7
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": [
+          "tuple",
+          [
+            "two",
+            "five"
+          ]
+        ],
+        "two": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "get",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "two"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "slot-boundary"
+    }
+  },
+  {
+    "bill": "Three reads/entry work plus h(t)+h(i)+1; construction zero.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "last_route": "outside",
+      "paid": 4,
+      "public": {
+        "result": {
+          "none": []
+        },
+        "sample": [
+          [
+            3,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "zero-arity-get",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "zero-arity-get",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 0,
+        "W": 6
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "index": 1,
+        "input": [
+          "tuple",
+          []
+        ],
+        "two": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "get",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "index"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "zero-arity-get"
+    }
+  },
+  {
+    "bill": "Three reads/entry work plus h(t)+h(i)+1; construction zero.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "last_route": "wrong-kind",
+      "paid": 4,
+      "public": {
+        "result": {
+          "none": []
+        },
+        "sample": [
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "wrong-kind-get",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "wrong-kind-get",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 0,
+        "W": 7
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "index": 1,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "get",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "index"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "wrong-kind-get"
+    }
+  },
+  {
+    "bill": "Existing natural 2 still costs (3,2); entry and read (2,0).",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "formed": 0,
+      "paid": 3,
+      "public": {
+        "result": 2,
+        "sample": [
+          [
+            3,
+            2
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "length-two",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "length-two",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 2,
+        "W": 5
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": [
+          "tuple",
+          [
+            "two",
+            "five"
+          ]
+        ],
+        "two": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "length",
+                "n1"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "length-two"
+    }
+  },
+  {
+    "bill": "Zero uses one digit. Tuple length uses arity header, not slots.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "formed": 1,
+      "paid": 3,
+      "public": {
+        "result": 0,
+        "sample": [
+          [
+            2,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "length-empty",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "length-empty",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 4
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "input": [
+          "tuple",
+          []
+        ]
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "length",
+                "n1"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "length-empty"
+    }
+  },
+  {
+    "bill": "Widths (2,3), p=4, q=(2+3+4+16+8,3).",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "paid": 4,
+      "public": {
+        "result": 7,
+        "sample": [
+          [
+            33,
+            3
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "add-measured",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "add-measured",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 3,
+        "W": 36
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "add",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "add-measured"
+    }
+  },
+  {
+    "bill": "Same headers except R=a=2; result zero and c=1.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": null,
+      "paid": 4,
+      "public": {
+        "result": 0,
+        "sample": [
+          [
+            31,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "id": "sub-truncated",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "sub-truncated",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 34
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "sub",
+                "n1",
+                "n2"
+              ],
+              "n1": [
+                "local",
+                "d0.x"
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n0",
+        1
+      ],
+      "start": "sub-truncated"
+    }
+  },
+  {
+    "bill": "Top and n1 pay; n2 pays from remaining (1,0); n3 cuts. Purchased n1 stays.",
+    "expected": {
+      "available": [
+        0,
+        0
+      ],
+      "class": "run",
+      "first_stop": [
+        "d0",
+        "n3",
+        1,
+        1
+      ],
+      "paid": 3,
+      "public": {
+        "sample": [
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "stop": "work"
+      }
+    },
+    "id": "keep-earlier-sample",
+    "start": {
+      "admissions": {
+        "h": "input"
+      },
+      "batch": "DESK",
+      "context": {
+        "descriptors": {
+          "profile": "a2-pair"
+        },
+        "export": "b",
+        "program": "keep-earlier-sample",
+        "schedule": "no-external-interruption",
+        "scope": "serial-root"
+      },
+      "declarations": {},
+      "grant": {
+        "C": 1,
+        "W": 3
+      },
+      "offered": [
+        "h"
+      ],
+      "pool": {
+        "five": 5,
+        "input": 2
+      },
+      "program": {
+        "definitions": {
+          "d0": {
+            "parameters": [
+              "x"
+            ],
+            "root": "n0",
+            "sites": {
+              "n0": [
+                "tuple",
+                [
+                  "n1",
+                  "n2",
+                  "n3"
+                ]
+              ],
+              "n1": [
+                "tuple",
+                []
+              ],
+              "n2": [
+                "literal",
+                "five"
+              ],
+              "n3": [
+                "literal",
+                "five"
+              ]
+            }
+          }
+        },
+        "entry": "d0"
+      },
+      "selection": [
+        "d0",
+        "n1",
+        1
+      ],
+      "start": "keep-earlier-sample"
+    }
+  }
+]

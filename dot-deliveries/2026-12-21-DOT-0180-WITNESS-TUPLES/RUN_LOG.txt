@@ -1,0 +1,49 @@
+Author start UTC: 2026-12-22T02:41:27Z
+Python: Python 3.12.16
+$ (ulimit -v 1048576; python -B blind_cases.py > BLIND-CASES.json)\nPass: 16 hand controls under both observers, 32 model outcomes.\nPhase 1 sealed UTC: 2026-12-22T02:43:43Z
+a8a5d7b98ebc7496a333c18a60393a81d89f86e506d4005d1770c3bc1414c123  evaluator_v0.py
+1185e15bc8cfafcd0e3d298f72605a71c269259e125fe883e1dbe768c0da14c9  blind_cases.py
+12b4ed80c0b70bd8ed2a1565b67680338d92287fab94b77a4f9264586ce8cfbd  BLIND-CASES.json
+d020fe2591dc1426f3aa69b399e2b662c0120bbd01b2195f6a67afcbf8d89527  PREDICTIONS.md
+fa9cff3a9b2a8a2a2f8441f077ed790914358676e739a800a4830636b30730d9  RULE-BASIS.tsv
+$ (ulimit -v 1048576; python -B blind_panel.py ../inputs V0-PANEL.jsonl)\n{"classes": {"CAPPED": 16, "NOT RUN": 6, "document-error": 142, "multiple-grounds": 23, "pre-entry": 56, "run": 495}, "observations": 738, "starts": 369}
+Phase 2 sealed UTC: 2026-12-22T02:45:35Z
+a8a5d7b98ebc7496a333c18a60393a81d89f86e506d4005d1770c3bc1414c123  evaluator_v0.py
+590f9b904d6b62e56a4ab018a43f22da1dbf716b0173f52cac3d908a122bb23b  blind_panel.py
+8a82336889c3d51023f9d5033b9de85114c9ff5d5fd33a1c347fca8d94310eb2  V0-PANEL.jsonl
+b94b7bf5df5bebdb9aea9afe6170df5e004e157d338b5cc5cc4d9347674119f1  PHASE2-COUNTS.json
+
+All following commands were run serially; shell was bash with pipefail for the final scoring.
+$ ulimit -v 1048576; ulimit -v
+1048576
+$ (ulimit -v 1048576; python -B reconcile.py ../inputs RECONCILIATION.jsonl)
+{"bound_observations":731,"deduplicated_metadata_rows":703,"panel_counts":[["E2-A2A","AGREES",240],["E2-A2A","DIFF",1],["E2-A2A","NO FROZEN OBSERVATION",7],["E2-A2A","UNAVAILABLE",12],["E2-A2B","AGREES",466],["E2-A2B","DIFF",2],["E2-A2B","UNAVAILABLE",10]],"unavailable_reasons":[["desk independent catalogue expansion","",8],["desk independent catalogue expansion","unmodeled projection surface",2],["desk independent catalogue inventory","",6],["legacy profile outside E2 core","",6]]}
+$ (ulimit -v 1048576; python -B resolve_v1.py --replace-post-reveal)
+$ (ulimit -v 1048576; python -B mutants.py > MUTATION-CATALOGUE.json)
+See SCORE-ATTEMPT0.txt for an aborted initial model optimization; no score results from that attempt. See SCORE-LOG-PASS1.txt for the completed preliminary scoring before one length mutation was narrowed. The final scoring freeze was:
+Final scoped mutation freeze UTC: 2026-12-22T02:54:52Z
+66ab52eafc7e1f4e7cf848abca5adc969f210ec15d477402bd62a3df9367856a  evaluator_v1.py
+97e9948463561cd15aafe35ad82148024ce1cd384fba4f73ff6b6dacefe29adb  reconcile.py
+cf1ff0782f11bb75763a283eb99821f07e88914859fc2ab5009aace7d17b887d  mutants.py
+b382c588f75901739acfafa52e0b0c10dd3ba2ba7ee397acb8193f9bb52161a2  MUTATION-CATALOGUE.json
+ef51b207db80e066b54f45fee89e9d5d10723b00d287d7136d28c46e8a07de72  score.py
+3973ba97d198ee2fb3abfdf38fb9c450d6109a661c22e56a01df83b9803a9251  witnesses.py
+cbf784deda9bbc8c2bdf8b8fadf53b3308b459941348079a45d0381613821121  limits.py
+$ (ulimit -v 1048576; python -B score.py ../inputs .) | tee SCORE-LOG.txt
+{"detections":{"linked-exact-only":11,"no-qualified-frozen-detector":4,"ordinary":78,"private-only":30},"pairs":2,"scored":123}
+$ (ulimit -v 1048576; python -B witnesses.py) | tee WITNESS-LOG.txt
+IN_IGNORE_UNREACHED_SITE 24065 alleged-extra-site
+G_EQUIVALENT_GE 0 NONE
+T_FOLDED_CONTRIB_EQUIVALENT 0 NONE
+L_EQUIVALENT_WIDTH 0 NONE
+limits.py was frozen separately after correcting inventory metadata handling (a few records lacked a numeric emitted byte field); this did not change the synthetic boundary logic. The copy limits_pre_inventory.py is the exact earlier frozen version.
+$ (ulimit -v 1048576; python -B limits.py ../inputs > LIMITS.json)
+Independent limit inventory replay UTC: 2026-12-22T02:56:03Z
+72e9e6ea80ee1a20858170feaf76854fbe266932e388d7f654322ec8ecbc81f5  limits.py
+$ (ulimit -v 1048576; python -B manual_checks.py ../inputs > CROSSCHECK.json)
+{"independent_arithmetic_checks": 6, "names": ["B4-G11", "B4-G02", "TI04", "B11-G01/G02", "ZEntry", "ZOtherEntry"], "result": "pass"}
+$ (ulimit -v 1048576; python -B render_matrix.py)
+$ (ulimit -v 1048576; python -B orphan_inventory.py ../inputs > ORPHAN-INVENTORY.json)
+$ (ulimit -v 1048576; python -B capped_rows.py ../inputs > MUTANT-CAPS.json)
+$ (ulimit -v 1048576; python -B resolve_v1.py)  # verifies existing v1 bytes
+Author end UTC: 2026-12-22T02:57:52Z

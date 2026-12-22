@@ -1,0 +1,271 @@
+{
+  "observed_roster": {
+    "image_frames_executed": 0,
+    "largest_emitted_offer_metadata_bytes": 1728310,
+    "named_expected_controls": [
+      {
+        "bytes_claimed": 1728294,
+        "exit": 0,
+        "id": "TI06",
+        "result_rendered_characters": 1,
+        "source_bytes": 1728285,
+        "steps": 2,
+        "stream_bytes": 3295,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 4619,
+        "exit": 0,
+        "id": "bytes-first-over",
+        "result_rendered_characters": 4097,
+        "source_bytes": 4611,
+        "steps": 2,
+        "stream_bytes": 7442,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 4619,
+        "exit": 0,
+        "id": "bytes-last-pass",
+        "result_rendered_characters": 4096,
+        "source_bytes": 4611,
+        "steps": 2,
+        "stream_bytes": 7445,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 2069,
+        "exit": 0,
+        "id": "depth-first-over",
+        "result_rendered_characters": 131,
+        "source_bytes": 2061,
+        "steps": 2,
+        "stream_bytes": 18417,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 2043,
+        "exit": 0,
+        "id": "depth-last-pass",
+        "result_rendered_characters": 129,
+        "source_bytes": 2035,
+        "steps": 2,
+        "stream_bytes": 18180,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 837,
+        "exit": 0,
+        "id": "expansion-first-over",
+        "result_rendered_characters": 8189,
+        "source_bytes": 829,
+        "steps": 2,
+        "stream_bytes": 924546,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 805,
+        "exit": 0,
+        "id": "expansion-last-pass",
+        "result_rendered_characters": 4093,
+        "source_bytes": 797,
+        "steps": 2,
+        "stream_bytes": 463733,
+        "suite": "E2-A2A"
+      },
+      {
+        "bytes_claimed": 138297,
+        "exit": 0,
+        "id": "ZDepthReturn",
+        "result_rendered_characters": 10001,
+        "source_bytes": 138288,
+        "steps": 2,
+        "stream_bytes": 1190017,
+        "suite": "E2-A2B"
+      },
+      {
+        "bytes_claimed": 1728285,
+        "exit": 0,
+        "id": "ZTI06",
+        "result_rendered_characters": 1,
+        "source_bytes": 1728275,
+        "steps": 2,
+        "stream_bytes": 3278,
+        "suite": "E2-A2B"
+      }
+    ],
+    "physical_projection_limits": "NOT RUN; limits and corresponding image receipts unbound in allowed inputs"
+  },
+  "synthetic_only": {
+    "frames": [
+      {
+        "bytes": 3,
+        "class": "frame-accepted",
+        "exit": 0,
+        "id": "frame-smallest-object"
+      },
+      {
+        "bytes": 1,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-LF-alone"
+      },
+      {
+        "bytes": 0,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-empty"
+      },
+      {
+        "bytes": 2,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-unterminated"
+      },
+      {
+        "bytes": 4,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-trailing-content"
+      },
+      {
+        "bytes": 4,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-double-LF"
+      },
+      {
+        "bytes": 7999999,
+        "class": "frame-accepted",
+        "exit": 0,
+        "id": "frame-max-minus-one"
+      },
+      {
+        "bytes": 8000000,
+        "class": "frame-accepted",
+        "exit": 0,
+        "id": "frame-max-inclusive"
+      },
+      {
+        "bytes": 8000001,
+        "class": "intake-incomplete",
+        "exit": 3,
+        "id": "frame-first-non-LF-at-limit"
+      },
+      {
+        "bytes": 8000001,
+        "class": "intake-incomplete",
+        "exit": 3,
+        "id": "frame-malformed-prefix-still-incomplete"
+      },
+      {
+        "bytes": 7999999,
+        "class": "framing-invalid",
+        "exit": 2,
+        "id": "frame-allowed-payload-but-missing-LF"
+      },
+      {
+        "bytes": 8000000,
+        "class": "intake-incomplete",
+        "exit": 3,
+        "id": "frame-too-long-unterminated"
+      }
+    ],
+    "reader": [
+      {
+        "frame": 0,
+        "opener_count": 63,
+        "reader_depth_gate": 0
+      },
+      {
+        "frame": 0,
+        "opener_count": 64,
+        "reader_depth_gate": 0
+      },
+      {
+        "frame": 0,
+        "opener_count": 65,
+        "reader_depth_gate": 2
+      },
+      {
+        "frame": 0,
+        "opener_count": 66,
+        "reader_depth_gate": 2
+      }
+    ],
+    "synthetic_mutants": [
+      {
+        "differences": [
+          {
+            "expected_exit": 0,
+            "other_exit": 3,
+            "start": "frame-max-inclusive"
+          },
+          {
+            "expected_exit": 2,
+            "other_exit": 3,
+            "start": "frame-allowed-payload-but-missing-LF"
+          }
+        ],
+        "id": "LIMIT_CAP_MINUS_ONE"
+      },
+      {
+        "differences": [
+          {
+            "expected_exit": 3,
+            "other_exit": 0,
+            "start": "frame-first-non-LF-at-limit"
+          },
+          {
+            "expected_exit": 3,
+            "other_exit": 0,
+            "start": "frame-malformed-prefix-still-incomplete"
+          },
+          {
+            "expected_exit": 3,
+            "other_exit": 2,
+            "start": "frame-too-long-unterminated"
+          }
+        ],
+        "id": "LIMIT_CAP_PLUS_ONE"
+      },
+      {
+        "differences": [
+          {
+            "expected_exit": 2,
+            "other_exit": 0,
+            "start": "frame-trailing-content"
+          },
+          {
+            "expected_exit": 2,
+            "other_exit": 0,
+            "start": "frame-double-LF"
+          }
+        ],
+        "id": "LIMIT_ACCEPT_AFTER_LF"
+      },
+      {
+        "differences": [
+          {
+            "expected_exit": 3,
+            "other_exit": 2,
+            "start": "frame-malformed-prefix-still-incomplete"
+          }
+        ],
+        "id": "LIMIT_PARSE_PREFIX_FIRST"
+      },
+      {
+        "id": "LIMIT_READ_DEPTH_63",
+        "opener_counts": [
+          64
+        ]
+      },
+      {
+        "id": "LIMIT_READ_DEPTH_65",
+        "opener_counts": [
+          65
+        ]
+      }
+    ]
+  }
+}

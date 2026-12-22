@@ -1,0 +1,39 @@
+# Independent desk audit: Card 0180
+
+**INFERENCE · PASS for the bounded cross-check.** The checked orphan separator and three exact equivalences hold under the stated E2 reader and row scope. A separate archive parser verifies the roster, reached-event prefix/debit accounting, selected samples, staged-slot/access-list counts and representative observation-channel controls. It imports neither author evaluator, scorer nor mutation code. This is author-team evidence, not a native run, installed behavior, independent project-lane review, an exhaustive mutation reimplementation or a claim of complete byte/transport validation.
+
+## Archive, source and model are different layers
+
+**SOURCE.** The named public E2-A2A and E2-A2B `CONTROLS.json` metadata bind starts and expected stdout/stderr. Raw files are those in the pinned public input roster. `EDITION.md` at lines 61 and 73–78 separates identity, framing, reader error, sole pre-entry fault and counted grounds; lines 118–130 distinguish private records from ordinary and linked-exact. The audit does not follow other references within the metadata.
+
+**INFERENCE · Independently checked.** There are 130+239 source files and 738 source/observer candidates. The two metadata arrays contain 478+956 rows, with 703 identical-signature same-key reuses. The 731 bound observations have matching source/stdout/stderr sizes and SHA-256. Seven E2-A2A source/observer keys are missing, as itemized in the audit log. Twenty-two bound observations are not comparative evidence here: 16 desk caps and six legacy `NOT RUN`, not absent archives or matches. The 709 comparable archived classes are 495 entered, 50 sole pre-entry, 21 counted multi-ground and 143 document errors. The first model has three genuinely different comparable judgements in the linked-exact lane (grounds-5, ZEntry, ZOtherEntry); each raw class/ground is separately located. The corrected agreement and private semantic comparisons are author-model claims checked in that packet, not inferred from this roster count.
+
+**INFERENCE · Raw projection and ledger check.** For 495 entered archives, the separate checker starts from the source grant, subtracts each recorded event debit, checks prefix steps and Commit ordinals, and independently recovers the first cut and the purchased pair. It checks 3,632 event anchors/debits, 283 returned projections, both refusal axes, 244 linked-exact selections (including zero for no selected Commit), 664 ordered Stage slot lists and 188 Get/Length Stage access lists. The latter two figures are the numbers of typed fields independently present in raw streams, not inferences from returned public values.
+
+## Minimal orphan and the three rewrites
+
+**SOURCE.** `EDITION.md` line 21 requires every written site to have exactly one path from its definition root. Lines 73–76 require document validation before judgments or entry; ordinary ignores a well-shaped selected occurrence; lines 84 and 86 charge (1,0) for entry and local. Line 130 defines the selected Commit's own debit and immediate balance.
+
+**INFERENCE.** Use one unary definition, root `n0`, sites `n0=local(d0.x)` and `n1=local(d0.x)`, an offer of natural 0, and selection `(d0,n0,1)`. Both forms and references are individually legal, but the local at n1 is a leaf not reached from n0. The reference document refuses before any event. Suppressing only the full rooted-tree check runs entry. At grant (0,0) it gives a work refusal before any Commit, still distinct from document error. At grant (2,0) it pays entry and root local, returns 0, and buys (1,0) with (0,0) available. Dropping only n1 gives the passing control with the same paid return. One rooted site is mandatory, so a disjoint written site in that definition requires at least two written sites. The unary offered input requires one pool value, and both allowances are nonnegative; (0,0) is minimal for **any** visible difference, (2,0) for this witness to return a value. This is a modeled reader fault, not a compiler finding.
+
+**INFERENCE · Applicability on the existing roster.** From each written site of a recognized graph, independently traverse the reverse parent relation and check that its definition root is reachable. All known sites of 361 sources have a rooted path; four have earlier raw grammar failures, four other syntax/resolution faults (ZAnalysis, ZBadDiagnostic, ZLoop and ZPrim). No isolated orphan is present among any of the recognized graphs. This reachability check alone is not an affirmative document-validation verdict.
+
+**INFERENCE · Equivalence within admitted types and exact naturals.**
+- `G_EQUIVALENT_GE`: once the position comparison is reached it compares a natural index and natural tuple arity. By total order, not (i<j) iff i≥j. The rewrite changes no kind or width shortcut, digit read, slot test, price or sample. See EDITION 96–98 and 108; GET.md lines 44 and 89–90. Do not generalize to a partial or effectful comparison.
+- `T_FOLDED_CONTRIB_EQUIVALENT`: EDITION 95,102,104 requires exact bit width on a natural (one at zero), one on a tuple or built-in none, and includes repeats once per position in written order. Expanding that exact function pointwise preserves every ordered contribution, all accesses already accounted for by the model, the sum s, invoice (s+j+1,j+1), and therefore the calculated checks. It is not a claim about host digit-access cost or other admitted sorts.
+- `L_EQUIVALENT_WIDTH`: for nonnegative arity j, j.bit_length is zero exactly at zero and positive otherwise. Choosing one at zero and the bit length otherwise equals max(1,bit_length), so both components of (1+bits(j),bits(j)) and all resulting Length decisions stay unchanged, including the empty tuple. See EDITION 99–100,104,108 and LENGTH.md 27–29.
+
+## Four source-and-stream channel controls
+
+**INFERENCE.** Independently derived the displayed fields and checked the exact archived events. The following mutations themselves are modeled, not edits or executed production faults.
+
+| Frozen start and raw fact | Difference and observer |
+|---|---|
+| E2-A2A B4-G11 offers 2 and literal 5 with (11,3). Entry and two reads consume (3,0); the tuple Stage lists v0 then v1 and pays (8,3). Ordinary returns ⟨2,5⟩. | Reversing staged slots, without reversing field visits, gives ⟨5,2⟩ at the same debit if published. Ordinary sees it. |
+| E2-A2A B4-G04 retains (6,2) when the tuple asks (7,3), both deficits one, no paid tuple. | EDITION 104 gives primary work, not construction. Swapping which check decides is already visible to ordinary. |
+| E2-A2A Call2 buys parent d0.n0 visit 1, the (1,0) Commit with (1,0) immediately left. Callee then spends the last unit, returning ⟨0⟩ at final (0,0). | Substituting final for bought availability changes only linked-exact, not the ordinary result. |
+| E2-A2A MIX3 Length d0.n1 sees arity 2 and pays (3,2). Its raw fragments are Quote, PairCheck, Hold, Stage and Commit; no SizePass. Final result is 2. | An added sizing record on that paid Length is a private-evidence discrepancy, not an ordinary or selected-debit discrepancy. The model's normalized FullHold name is not asserted as the raw Hold spelling. |
+
+**INFERENCE.** Separately regrouping first-notice keys in the authored result index yields 78 with ordinary evidence, 11 linked-exact-only, 30 frozen-private-only, and four with no qualified frozen detector, disjoint (123 total). Every claimed first qualified notice points to a bound, comparable frozen observer key. The four survivors are exactly the orphan and the three rewrites above. This recount is not an independently executed mutation panel.
+
+**Replay.** From common scratch, `(ulimit -v 1048576; python -B q0180-cross/audit_0180.py)`. The companion audit log gives the actual tool version, recorded clock and script hash. The checker requires the cited sealed inputs and authored comparison artifacts. No raw expected streams are republished by this note.

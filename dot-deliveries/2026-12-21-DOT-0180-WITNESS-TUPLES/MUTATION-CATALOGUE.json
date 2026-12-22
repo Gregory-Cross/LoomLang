@@ -1,0 +1,1000 @@
+{
+  "mutations": [
+    {
+      "family": "input-document",
+      "fault": "Suppress whole-catalogue validation failure for a nonmapped, unreferenced entry.",
+      "id": "IN_SKIP_UNROOTED_CATALOGUE",
+      "new": "    requisite=set(adm.values())|{v[1] for f in defs.values() for v in f['sites'].values() if isinstance(v,list) and len(v)==2 and v[0]=='literal'}\n    for r in source:\n        try: decode(r)\n        except Invalid:\n            visiting.clear()\n            if r in requisite: raise",
+      "old": "    for r in source:\n        decode(r)",
+      "standing": "fault"
+    },
+    {
+      "family": "input-document",
+      "fault": "Permit duplicate catalogue contents under two labels.",
+      "id": "IN_SKIP_EQUAL_CONTENT",
+      "new": "        if False:\n            raise Invalid('equal catalogue contents')",
+      "old": "        if x in contents:\n            raise Invalid('equal catalogue contents')",
+      "standing": "fault"
+    },
+    {
+      "family": "input-document",
+      "fault": "Accept a site with no rooted path.",
+      "id": "IN_IGNORE_UNREACHED_SITE",
+      "new": "        if False:\n            raise Invalid('unused unrooted sites')",
+      "old": "        if seen != set(sites):\n            raise Invalid('unused unrooted sites')",
+      "standing": "fault"
+    },
+    {
+      "family": "input-document",
+      "fault": "Ignore any revisit in the syntax walk (shared child or cycle), skipping its obligation.",
+      "id": "IN_ALLOW_EXTRA_SITE_PATH",
+      "new": "            if s in seen:\n                return\n            if s not in sites:\n                raise Invalid('tree membership')",
+      "old": "            if s not in sites or s in seen:\n                raise Invalid('tree membership')",
+      "standing": "fault"
+    },
+    {
+      "family": "input-document",
+      "fault": "Permit a zero-arity call on a matching nullary target.",
+      "id": "IN_EMPTY_CALL",
+      "new": "            if op == 'call' and (t[1] not in defs or",
+      "old": "            if op == 'call' and (not ch or t[1] not in defs or",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Treat a supplied zero balance as an absent configuration field.",
+      "id": "GROUND_ZERO_MISSING",
+      "new": "    if not doc['grant'].get('W') or not doc['grant'].get('C'):",
+      "old": "    if 'W' not in doc['grant'] or 'C' not in doc['grant']:",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Pick one of several distinct grounds instead of classifying multiple.",
+      "id": "GROUND_PICK_ONE",
+      "new": "            if grounds:\n                return {'class':'pre-entry','grounds':grounds[:1]}",
+      "old": "            if len(grounds)==1:\n                return {'class':'pre-entry','grounds':grounds}",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Validate selected site and numbered visit under ordinary.",
+      "id": "GROUND_ORDINARY_BUYS_SELECTION",
+      "new": "    if observer in ('ordinary','linked-exact'):",
+      "old": "    if observer == 'linked-exact':",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Treat nonexistent selected site as a valid never reached event.",
+      "id": "GROUND_UNKNOWN_SELECTION_OK",
+      "new": "            pass",
+      "old": "            g.append(('configuration', 'unknown-selected-occurrence'))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Allow structural selection as a zero event.",
+      "id": "GROUND_STRUCTURAL_SELECTION_OK",
+      "new": "            pass",
+      "old": "            g.append(('admission', 'structural-selection'))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Allow visit zero on a valid event selection.",
+      "id": "GROUND_VISIT_ZERO_OK",
+      "new": "            pass",
+      "old": "            g.append(('configuration', 'selection-visit-out-of-range'))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Ignore independently unsupported sites in definitions other than entry (including truly dead ones).",
+      "id": "GROUND_SKIP_UNCALLED_DEFS",
+      "new": "    for d,s,op in unsupported:\n        if d==entry:\n            g.append(('profile','missing-operation-row',d,s,op))",
+      "old": "    for d,s,op in unsupported:\n        g.append(('profile','missing-operation-row',d,s,op))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Count unsupported forms by name, not each written occurrence.",
+      "id": "GROUND_UNSUPPORTED_ONLY_BY_OPERATOR",
+      "new": "    found=set()\n    for d,s,op in unsupported:\n        if op not in found:\n            g.append(('profile','missing-operation-row',d,s,op)); found.add(op)",
+      "old": "    for d,s,op in unsupported:\n        g.append(('profile','missing-operation-row',d,s,op))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Replace an unadmitted handle by the first catalogue entry.",
+      "id": "GROUND_HANDLES_DEFAULT_FIRST",
+      "new": "        doc['admissions'][doc['offered'][0]]=next(iter(doc['pool']))",
+      "old": "        g.append(('admission', 'unadmitted-handle'))",
+      "standing": "fault"
+    },
+    {
+      "family": "grounds",
+      "fault": "Ignore independent choice and number grounds.",
+      "id": "GROUND_CASE_CHOICES_SKIP",
+      "new": "    g.extend(())",
+      "old": "    g.extend(bad_cases)",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Charge no work at top commit.",
+      "id": "ENTRY_FREE",
+      "new": "            bound=self.charge(e,'top',0,0,",
+      "old": "            bound=self.charge(e,'top',1,0,",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Charge no work at literal commit.",
+      "id": "LITERAL_FREE",
+      "new": "            return self.charge(e,op,0 if op=='literal' else 1,0,lambda row:(v,{}),",
+      "old": "            return self.charge(e,op,1,0,lambda row:(v,{}),",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Charge no work at local commit.",
+      "id": "LOCAL_FREE",
+      "new": "            return self.charge(e,op,0 if op=='local' else 1,0,lambda row:(v,{}),",
+      "old": "            return self.charge(e,op,1,0,lambda row:(v,{}),",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Charge reads according to content width instead of constant one.",
+      "id": "READS_CHARGE_VALUE_WIDTH",
+      "new": "            return self.charge(e,op,h(v.content),0,lambda row:(v,{}),",
+      "old": "            return self.charge(e,op,1,0,lambda row:(v,{}),",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Read first available reference rather than the resolved lexical binder.",
+      "id": "LOCAL_FIRST_BINDER",
+      "new": "            v = next(iter(env.values())) if op=='local' else Value(self.pool[t[1]],t[1])",
+      "old": "            v = env[t[1]] if op=='local' else Value(self.pool[t[1]],t[1])",
+      "standing": "fault"
+    },
+    {
+      "family": "reads-entry",
+      "fault": "Read first catalogue reference instead of the resolved literal.",
+      "id": "LITERAL_FIRST_POOL",
+      "new": "            v = env[t[1]] if op=='local' else Value(next(iter(self.pool.values())),next(iter(self.pool)))",
+      "old": "            v = env[t[1]] if op=='local' else Value(self.pool[t[1]],t[1])",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Charge k work for k arguments.",
+      "id": "CALL_ARITY_PRICE",
+      "new": "            paid = self.charge(e,op,len(vs),0,",
+      "old": "            paid = self.charge(e,op,1,0,",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Charge another entry at a callee despite the paid transfer.",
+      "id": "CALL_BODY_SECOND_ENTRY",
+      "new": "            ee=self.reach(t[1],TOP,self.act)\n            self.charge(ee,'top',1,0,lambda row:(Value(None,None),{}))\n            result = self.run_site(t[1],target['root'],binder,self.act,depth+1)",
+      "old": "            result = self.run_site(t[1],target['root'],binder,self.act,depth+1)",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Evaluate arguments right-to-left, while assigning their written positions.",
+      "id": "CALL_ARGUMENT_VISITS_REVERSED",
+      "new": "        ks=children(t)\n        vs = tuple(reversed(tuple(get(k) for k in reversed(ks)))) if op==\"call\" else tuple(get(k) for k in ks)",
+      "old": "        vs = tuple(get(k) for k in children(t))",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Stage arguments to the reversed order of parameters.",
+      "id": "CALL_BOUND_POSITIONS_REVERSED",
+      "new": "            binder = {t[1]+'.'+k:v for k,v in zip(target['parameters'],reversed(vs),strict=True)}",
+      "old": "            binder = {t[1]+'.'+k:v for k,v in zip(target['parameters'],vs,strict=True)}",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Report one shared supplying Commit even where positions have distinct origins.",
+      "id": "CALL_RECORD_LAST_SUPPLIER_TWICE",
+      "new": "operands=vs,details={'assigned':refs[-1:]*len(refs),'target':t[1]})",
+      "old": "operands=vs,details={'assigned':refs,'target':t[1]})",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "A returned nested call lends its body origin rather than its caller-site Commit.",
+      "id": "CALL_SUPPLY_BODY_EVENT",
+      "new": "            return Value(result.content,result.name,result.origin)",
+      "old": "            return Value(result.content,result.name,paid.origin)",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Price free structural binding extension.",
+      "id": "LET_CHARGE_EXTENSION",
+      "new": "            first = get(t[1])\n            self.charge(e,'let',1,0,lambda row:(first,{}))\n            return self.run_site",
+      "old": "            first = get(t[1])\n            return self.run_site",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "A completed let lends the initializer event instead of the returned body event.",
+      "id": "LET_ORIGIN_INITIALIZER",
+      "new": "            ans=self.run_site(d,t[2],{**env,d+'.'+s:first},act,depth+1)\n            return Value(ans.content,ans.name,first.origin)",
+      "old": "            return self.run_site(d,t[2],{**env,d+'.'+s:first},act,depth+1)",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Bind an already present outer value rather than the obtained initializer.",
+      "id": "LET_REUSE_INPUT",
+      "new": "            return self.run_site(d,t[2],{**env,d+'.'+s:next(iter(env.values()))},act,depth+1)",
+      "old": "            return self.run_site(d,t[2],{**env,d+'.'+s:first},act,depth+1)",
+      "standing": "fault"
+    },
+    {
+      "family": "call-let",
+      "fault": "Elide even paid initializer evaluation for a syntactically unused binder.",
+      "id": "LET_SKIP_UNUSED_INIT",
+      "new": "            first = next(iter(env.values())) if d+'.'+s not in [z[1] for z in self.defs[d]['sites'].values() if z[0]=='local'] else get(t[1])",
+      "old": "            first = get(t[1])",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Visit tuple fields right-to-left but stage them in original order.",
+      "id": "T_VISITS_REVERSED",
+      "new": "        ks=children(t)\n        vs=tuple(reversed(tuple(get(k) for k in reversed(ks)))) if op==\"tuple\" else tuple(get(k) for k in ks)",
+      "old": "        vs = tuple(get(k) for k in children(t))",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Reverse staged slots while keeping evaluation order and price.",
+      "id": "T_SLOTS_REVERSED",
+      "new": "lambda row:reserve(tuple(reversed(x))),check='PairCheck',operands=vs,",
+      "old": "lambda row:reserve(x),check='PairCheck',operands=vs,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Fill every staged slot from the first obtained reference.",
+      "id": "T_SLOT_LEFT_DUPLICATED",
+      "new": "lambda row:reserve(x[:1]*len(x)),check='PairCheck',operands=vs,",
+      "old": "lambda row:reserve(x),check='PairCheck',operands=vs,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Charge each distinct child class once rather than every written contribution.",
+      "id": "T_REPEAT_BILL_ONCE",
+      "new": "            terms = tuple(h(k) for k in dict.fromkeys(x))",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Charge construction once per distinct child class.",
+      "id": "T_REPEAT_CELL_ONCE",
+      "new": "sum(terms)+len(x)+1,len(set(x))+1,",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Omit field contributions to work.",
+      "id": "T_OMIT_CONTRIBUTION",
+      "new": "            terms = ()",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Treat natural-width contributions as one.",
+      "id": "T_ONE_FOR_NATURAL",
+      "new": "            terms = (1,)*len(x)",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Charge a tuple field by recursively summing contained widths.",
+      "id": "T_DEEP_TUPLE_CONTRIBUTION",
+      "new": "            def deep(k):\n                return h(k) if natural(k) or k==NONE or not k else sum(map(deep,k))\n            terms=tuple(map(deep,x))",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Use width zero for a zero natural field.",
+      "id": "T_ZERO_WIDTH_ZERO",
+      "new": "            terms = tuple(0 if k==0 else h(k) for k in x)",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Omit header work.",
+      "id": "T_FREE_HEADER_WORK",
+      "new": "sum(terms)+len(x),len(x)+1,",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Omit the one-cell header.",
+      "id": "T_FREE_HEADER_CELLS",
+      "new": "sum(terms)+len(x)+1,len(x),",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Overcharge one work per tuple-header formation.",
+      "id": "T_WORK_PLUS_ONE",
+      "new": "sum(terms)+len(x)+2,len(x)+1,",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Omit the per-slot work term.",
+      "id": "T_OMIT_SLOT_WORK",
+      "new": "sum(terms)+1,len(x)+1,",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Make empty formation free (both axes of one special path).",
+      "id": "T_ZERO_ARITY_FREE",
+      "new": "sum(terms)+len(x)+int(bool(x)),len(x)+int(bool(x)),",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Suppress construction bill on a tuple interning hit.",
+      "id": "T_INTERN_HIT_DISCOUNT",
+      "new": "sum(terms)+len(x)+1,0 if x in self.canon else len(x)+1,",
+      "old": "sum(terms)+len(x)+1,len(x)+1,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Mislabel the paired check as a work check.",
+      "id": "T_QUOTE_WRONG_PHASE",
+      "new": "lambda row:reserve(x),check='WorkCheck',operands=vs,",
+      "old": "lambda row:reserve(x),check='PairCheck',operands=vs,",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Seed all unrooted tuple names instead of only roots.",
+      "id": "IN_SEED_UNROOTED_TUPLES",
+      "new": "        self.canon = {x:r for r,x in self.pool.items()}",
+      "old": "        self.canon = {x:r for r,x in self.pool.items() if natural(x) or r in live}",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Forget the shared preseed of unrooted catalogue naturals.",
+      "id": "IN_ONLY_ROOTED_NATURALS",
+      "new": "        self.canon = {x:r for r,x in self.pool.items() if r in live}",
+      "old": "        self.canon = {x:r for r,x in self.pool.items() if natural(x) or r in live}",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Install reserved empty and none in A2a, where no constants are installed.",
+      "id": "IN_A2A_INSTALLS_EMPTY",
+      "new": "        if profile in ('a2-tuple-pair','a2-pair'):\n            self.canon.setdefault((), ('builtin','empty-tuple'))",
+      "old": "        if profile == 'a2-pair':\n            self.canon.setdefault((), ('builtin','empty-tuple'))",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Lose the existing rooted empty reference while installing the constant.",
+      "id": "IN_A2B_REPLACES_ROOTED_EMPTY",
+      "new": "            self.canon[()]=('builtin','empty-tuple')",
+      "old": "            self.canon.setdefault((), ('builtin','empty-tuple'))",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Fail previously formed interning hits, keeping original prices.",
+      "id": "F_NO_FORMED_HITS",
+      "new": "        if content in self.canon and not (isinstance(self.canon[content],tuple) and self.canon[content][0]==\"formed\"):\n            return (Value(content, self.canon[content]), True)",
+      "old": "        if content in self.canon:\n            return (Value(content, self.canon[content]), True)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Consume an ordinal on a hit, shifting the next genuine miss.",
+      "id": "F_ADVANCE_ON_HIT",
+      "new": "        if content in self.canon:\n            self.number+=1\n            return (Value(content, self.canon[content]), True)",
+      "old": "        if content in self.canon:\n            return (Value(content, self.canon[content]), True)",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Use separate ordinal streams for natural and tuple formations.",
+      "id": "F_SEPARATE_KIND_ORDINALS",
+      "new": "        name=('formed',1+sum(isinstance(a,tuple) and a[0]=='formed' and natural(k)==natural(content) for k,a in self.canon.items()))\n        self.canon[content] = name",
+      "old": "        name = ('formed', self.number)\n        self.canon[content] = name",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Intern tuples by unordered bag of children; may reuse a different ordered result.",
+      "id": "T_INTERN_UNORDERED_KEY",
+      "new": "        self.check_formed_shape(content)\n        if kind(content)=='tuple':\n            for old,ref in self.canon.items():\n                if kind(old)=='tuple' and Counter(old)==Counter(content):\n                    return Value(old,ref),True\n        if content in self.canon:",
+      "old": "        self.check_formed_shape(content)\n        if content in self.canon:",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "An in-range get reads slot zero irrespective of i.",
+      "id": "G_ALWAYS_SLOT_ZERO",
+      "new": "return self.leaf(x[0][0]), {'route':'inside','accesses':(*accesses,('slot',0))}",
+      "old": "return self.leaf(x[0][i]), {'route':'inside','accesses':(*accesses,('slot',i))}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "An in-range get always reads the last slot.",
+      "id": "G_ALWAYS_LAST_SLOT",
+      "new": "return self.leaf(x[0][-1]), {'route':'inside','accesses':(*accesses,('slot',j-1))}",
+      "old": "return self.leaf(x[0][i]), {'route':'inside','accesses':(*accesses,('slot',i))}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Read using one-origin indices.",
+      "id": "G_ONE_BASED",
+      "new": "                i=i-1\n                if i<0 or i>=j:",
+      "old": "                if i>=j:",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Treat exact upper boundary as the last valid field.",
+      "id": "G_ACCEPT_AT_BOUNDARY",
+      "new": "                if i==j and j>0: i=j-1\n                if i>=j:",
+      "old": "                if i>=j:",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Reject the legal last field.",
+      "id": "G_REJECT_LAST",
+      "new": "                if i>=j-1:",
+      "old": "                if i>=j:",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Read index digits even on the E2 paid width/empty shortcut. Permitted by base GET but not the frozen exact route.",
+      "id": "G_UNNEEDED_POSITION_DIGITS",
+      "new": "accesses = ('position-payload',)",
+      "old": "accesses = () if j==0 or bits(i)>bits(j) else ('position-payload',)",
+      "standing": "E2-exact-route"
+    },
+    {
+      "family": "get",
+      "fault": "Lose the required paid index-value access witness.",
+      "id": "G_OMIT_REQUIRED_INDEX_DIGITS",
+      "new": "accesses = ()",
+      "old": "accesses = () if j==0 or bits(i)>bits(j) else ('position-payload',)",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Record a slot access on a paid out-of-range route.",
+      "id": "G_RECORD_SLOT_AFTER_OUTSIDE",
+      "new": "return self.leaf(NONE), {'route':'outside','accesses':(*accesses,('slot',0))}",
+      "old": "return self.leaf(NONE), {'route':'outside','accesses':accesses}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Read selected field payload instead of merely retaining the field reference.",
+      "id": "G_RECORD_FIELD_CONTENT_READ",
+      "new": "return self.leaf(x[0][i]), {'route':'inside','accesses':(*accesses,('slot',i),'field-payload')}",
+      "old": "return self.leaf(x[0][i]), {'route':'inside','accesses':(*accesses,('slot',i))}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Clamp any out-of-range index to the final field if arity is nonzero.",
+      "id": "G_CLAMP_OUTSIDE",
+      "new": "                if i>=j and j>0: i=j-1\n                if i>=j:",
+      "old": "                if i>=j:",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Return admitted empty tuple rather than option.none outside range.",
+      "id": "G_OUTSIDE_RETURNS_EMPTY",
+      "new": "return self.leaf(()), {'route':'outside','accesses':accesses}",
+      "old": "return self.leaf(NONE), {'route':'outside','accesses':accesses}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Return the subject instead of built-in none on wrong kind.",
+      "id": "G_WRONG_KIND_RETURNS_SUBJECT",
+      "new": "return vs[0], {'route':'wrong-kind','accesses':()}",
+      "old": "return self.leaf(NONE), {'route':'wrong-kind','accesses':()}",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Use fixed work 3 instead of both operand contributions plus one.",
+      "id": "G_WIDTH_NOT_INVOICE",
+      "new": "return self.charge(e,op,3,0,pick,operands=vs,",
+      "old": "return self.charge(e,op,sum(map(h,x))+1,0,pick,operands=vs,",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Charge a constructed cell for retaining an existing value.",
+      "id": "G_CONSTRUCTION_ONE",
+      "new": "return self.charge(e,op,sum(map(h,x))+1,1,pick,operands=vs,",
+      "old": "return self.charge(e,op,sum(map(h,x))+1,0,pick,operands=vs,",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Evaluate the index before the subject without exchanging their meanings.",
+      "id": "G_EVAL_INDEX_FIRST",
+      "new": "        ks=children(t)\n        vs=tuple(reversed(tuple(get(k) for k in reversed(ks)))) if op==\"get\" else tuple(get(k) for k in ks)",
+      "old": "        vs = tuple(get(k) for k in children(t))",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Same comparison by logical negation on natural i and j.",
+      "id": "G_EQUIVALENT_GE",
+      "new": "                if not i<j:",
+      "old": "                if i>=j:",
+      "standing": "equivalent"
+    },
+    {
+      "family": "length",
+      "fault": "Return last position rather than arity, keeping tested quote.",
+      "id": "L_RETURN_ARITY_MINUS_ONE",
+      "new": "lambda row:reserve(max(0,j-1)),\n                                   check='PairCheck'",
+      "old": "lambda row:reserve(j),\n                                   check='PairCheck'",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Incorrect width zero for length(⟨⟩).",
+      "id": "L_EMPTY_ZERO_BITS",
+      "new": "return self.charge(e,op,1+j.bit_length(),j.bit_length(),",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Bill arity instead of binary digit count.",
+      "id": "L_ARITY_AS_WIDTH",
+      "new": "return self.charge(e,op,1+j,j,",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Treat each tuple position as one result construction digit.",
+      "id": "L_CELLS_PER_ARITY",
+      "new": "return self.charge(e,op,1+bits(j),j,",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Omit one work unit on the tuple branch.",
+      "id": "L_NO_WORK_HEADER",
+      "new": "return self.charge(e,op,bits(j),bits(j),",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Turn wrong kind into a computed zero instead of none.",
+      "id": "L_WRONG_RETURNS_ZERO",
+      "new": "return self.charge(e,op,h(a)+1,0,lambda row:(self.form(0)[0],{'route':'wrong-kind'}),",
+      "old": "return self.charge(e,op,h(a)+1,0,lambda row:(self.leaf(NONE),{'route':'wrong-kind'}),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Use one result digit for every arity.",
+      "id": "L_LESS_THAN_TWO_CONSTANT",
+      "new": "return self.charge(e,op,2,1,",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Discount construction on a pre-existing length result.",
+      "id": "L_REDUCE_HIT_PRICE",
+      "new": "return self.charge(e,op,1+bits(j),0 if j in self.canon else bits(j),",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Add an unnecessary funded size-pass fragment on the header-known length route; preserve quote and affordability.",
+      "id": "L_SIZE_PASS_ON_TUPLE",
+      "new": "return self.charge(e,op,1+bits(j),bits(j),lambda row:(row['phases'].append('SizePass') or reserve(j)),",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),lambda row:reserve(j),",
+      "standing": "fault"
+    },
+    {
+      "family": "get",
+      "fault": "Coerce a non-natural index to zero rather than giving wrong-kind none.",
+      "id": "G_WRONG_KIND_INDEX_AS_ZERO",
+      "new": "if not isinstance(x[0],tuple) or x[0]==NONE:\n                    return self.leaf(NONE), {'route':'wrong-kind','accesses':()}\n                row['phases'].append('PositionCheck')\n                j,i = len(x[0]),(x[1] if natural(x[1]) else 0)",
+      "old": "if not isinstance(x[0],tuple) or x[0]==NONE or not natural(x[1]):\n                    return self.leaf(NONE), {'route':'wrong-kind','accesses':()}\n                row['phases'].append('PositionCheck')\n                j,i = len(x[0]),x[1]",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Treat every wrong-kind subject as contribution one.",
+      "id": "L_WRONG_NATURAL_WIDTH_IGNORED",
+      "new": "return self.charge(e,op,2,0,lambda row:(self.leaf(NONE),{'route':'wrong-kind'}),",
+      "old": "return self.charge(e,op,h(a)+1,0,lambda row:(self.leaf(NONE),{'route':'wrong-kind'}),",
+      "standing": "fault"
+    },
+    {
+      "family": "length",
+      "fault": "Report a tuple field access on the header-only length route.",
+      "id": "L_RECORD_SLOT_ACCESS",
+      "new": "lambda row:(lambda v,e:(v,{**e,'accesses':(('slot',0),)}))(*reserve(j)),\n                                   check='PairCheck'",
+      "old": "lambda row:reserve(j),\n                                   check='PairCheck'",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Implement natural Add as truncated subtraction.",
+      "id": "A_NATURAL_SUBSTITUTED_SUB",
+      "new": "                val=lambda:max(0,x[0]-x[1])",
+      "old": "                val=lambda:x[0]+x[1]",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Exchange order of natural Sub values.",
+      "id": "S_OPERANDS_REVERSED",
+      "new": "                val=lambda:max(0,x[1]-x[0])",
+      "old": "                val=lambda:max(0,x[0]-x[1])",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Use magnitude instead of truncating negative subtraction to zero.",
+      "id": "S_ABSOLUTE_DIFFERENCE",
+      "new": "                val=lambda:abs(x[0]-x[1])",
+      "old": "                val=lambda:max(0,x[0]-x[1])",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Use the smaller width to size natural Add work.",
+      "id": "A_WIDTH_MAX_IS_MIN",
+      "new": "            m,p = (min(a,b) if op==\"add\" else max(a,b)),bits(2*(a+b+2))",
+      "old": "            m,p = max(a,b),bits(2*(a+b+2))",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Drop the extra result digit from Add work R.",
+      "id": "A_RESULT_WORK_NO_TOP_DIGIT",
+      "new": "                r=m\n                en=",
+      "old": "                r=m+1\n                en=",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Use max operand width, not left width, in Sub work R.",
+      "id": "S_RESULT_WORK_BY_MAX",
+      "new": "                r=m\n                en=",
+      "old": "                r=a\n                en=",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Omit Add temporary term 4p.",
+      "id": "A_IGNORE_TEMPORARY",
+      "new": "return self.charge(e,op,a+b+r+(0 if op==\"add\" else 4*p)+2*(m+1),lambda:bits(val()),",
+      "old": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:bits(val()),",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Omit Sub temporary term 4p.",
+      "id": "S_IGNORE_TEMPORARY",
+      "new": "return self.charge(e,op,a+b+r+(0 if op==\"sub\" else 4*p)+2*(m+1),lambda:bits(val()),",
+      "old": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:bits(val()),",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Use p without the documented 2 factor.",
+      "id": "ARITH_TEMP_WRONG_WIDTH",
+      "new": "            m,p = max(a,b),bits(a+b+2)",
+      "old": "            m,p = max(a,b),bits(2*(a+b+2))",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Omit one natural arithmetic scan from the work quote.",
+      "id": "ARITH_ONE_SCAN_BILL",
+      "new": "return self.charge(e,op,a+b+r+4*p+(m+1),lambda:bits(val()),",
+      "old": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:bits(val()),",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Charge upper header bound in place of measured normalized width.",
+      "id": "ARITH_BOUND_AS_MEASURED_SIZE",
+      "new": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:en[1],",
+      "old": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:bits(val()),",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Charge no constructed digit for a natural zero result.",
+      "id": "ARITH_ZERO_HAS_NO_DIGITS",
+      "new": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:val().bit_length(),",
+      "old": "return self.charge(e,op,a+b+r+4*p+2*(m+1),lambda:bits(val()),",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Measure arithmetic result width before funding work on a refusal.",
+      "id": "ARITH_MEASURE_BEFORE_WORK",
+      "new": "            if callable(c): phases.append(\"SizePass\")\n            lo,hi=(c(),c()) if callable(c) else (c,c)",
+      "old": "            lo,hi = widths if widths is not None else (c,c)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Forget exact singleton width on equal Add widths >=2.",
+      "id": "A_WIDTH_EQUAL_NOT_SINGLETON",
+      "new": "                en=(m,r)",
+      "old": "                en=(r,r) if a==b and a>=2 else (m,r)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Forget the single width-one outcome on narrower dividend operand.",
+      "id": "S_UNDERWIDTH_NOT_SINGLETON",
+      "new": "                en=(1,b) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "old": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Overstate the equal-width maximum Sub demand by one.",
+      "id": "S_WIDTH_EQUAL_NOT_CLIPPED",
+      "new": "                en=(1,1) if a<b else (1,a) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "old": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Exclude possible width one from the adjacent-width Sub enclosure.",
+      "id": "S_ADJACENT_EXCLUDES_ONE",
+      "new": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (2,a) if a==b+1 else (a-1,a)",
+      "old": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Widen the large-width-gap Sub lower endpoint from a−1 to one.",
+      "id": "S_GAP_FORGETS_LOWER_BOUND",
+      "new": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a)",
+      "old": "                en=(1,1) if a<b else (1,max(1,a-1)) if a==b else (1,a) if a==b+1 else (a-1,a)",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Drop compound argument kind before computing the wrong-kind tariff.",
+      "id": "ARITH_WRONG_TUPLE_AS_ZERO",
+      "new": "            if not all(map(natural,x)):\n                x=tuple(z if natural(z) else 0 for z in x)\n                return self.charge(e,op,sum(map(h,x))+1,0,",
+      "old": "            if not all(map(natural,x)):\n                return self.charge(e,op,sum(map(h,x))+1,0,",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Replace existing none with constructed zero on wrong kind.",
+      "id": "ARITH_WRONG_RETURNS_ZERO",
+      "new": "lambda row:(self.form(0)[0],{'route':'wrong-kind'}),\n                                   operands=vs",
+      "old": "lambda row:(self.leaf(NONE),{'route':'wrong-kind'}),\n                                   operands=vs",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Visit right operand before left while preserving their ordered meanings.",
+      "id": "ARITH_RIGHT_EVAL_FIRST",
+      "new": "        ks=children(t)\n        vs=tuple(reversed(tuple(get(k) for k in reversed(ks)))) if op in ARITH else tuple(get(k) for k in ks)",
+      "old": "        vs = tuple(get(k) for k in children(t))",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Omit release on the measured construction-refusal branch.",
+      "id": "ARITH_SKIP_WORK_RELEASE",
+      "new": "                if widths is not None:\n                    phases.append('ConstructionCheck')",
+      "old": "                if widths is not None:\n                    phases.extend(['ConstructionCheck','Release'])",
+      "standing": "fault"
+    },
+    {
+      "family": "arith",
+      "fault": "Omit the size-pass evidence if the construction balance is zero.",
+      "id": "ARITH_C_REFUSAL_NO_MEASURE",
+      "new": "            if callable(c):\n                phases.extend(['WorkHold'] if self.c==0 else ['WorkHold','SizePass'])",
+      "old": "            if callable(c):\n                phases.extend(['WorkHold','SizePass'])",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Use the wrong side of the exact-work boundary.",
+      "id": "CHECK_EXACT_WORK_REFUSES",
+      "new": "        if self.w <= w:",
+      "old": "        if self.w < w:",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Reject exact positive construction balance.",
+      "id": "CHECK_EXACT_C_REFUSES",
+      "new": "            if c>0 and self.c <= c:",
+      "old": "            if self.c < c:",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Give construction priority when a known pair falls short on both axes.",
+      "id": "CHECK_C_BEFORE_W",
+      "new": "        if type(c) is int and self.c<c:\n            axis='construction'\n            row['deficits']=(max(0,w-self.w),(c-self.c,c-self.c))\n        elif self.w < w:",
+      "old": "        if self.w < w:",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Spend work on an event that refuses rather than preserving the paid prefix.",
+      "id": "CHECK_CHARGE_REFUSED_WORK",
+      "new": "            row.update(axis=axis, debit=(min(w,self.w),0), post=(max(0,self.w-w),self.c))\n            self.w=max(0,self.w-w)",
+      "old": "            row.update(axis=axis, debit=(0,0), post=(self.w,self.c))",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Flatten construction cut into work cut.",
+      "id": "STOP_LOSE_PRIMARY_AXIS",
+      "new": "            obs = {'stop':'work'}",
+      "old": "            obs = {'stop':e.row['axis']}",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Propagate the root expression site instead of original first refusing site.",
+      "id": "STOP_PARENT_ORIGIN",
+      "new": "            first=self.reached[1] if len(self.reached)>1 else e.row['e']",
+      "old": "            first=e.row['e']",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Continue attempting later siblings after the first child refusal, then propagate that original cut.",
+      "id": "STOP_VISIT_LATER_CHILD",
+      "new": "        vals=[]; first=None\n        for k in children(t):\n            try: vals.append(get(k))\n            except Cut as stopped:\n                if first is None: first=stopped\n        if first is not None: raise first\n        vs=tuple(vals)",
+      "old": "        vs = tuple(get(k) for k in children(t))",
+      "standing": "fault"
+    },
+    {
+      "family": "transfers",
+      "fault": "Fail to retain the private refusal record while returning the same primary stop.",
+      "id": "STOP_SUPPRESS_INNER_RECORD",
+      "new": "            raise Cut(row)",
+      "old": "            self.rows.append(row)\n            raise Cut(row)",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Buy final available pair instead of immediately post-selected Commit balance.",
+      "id": "SAMPLE_ALWAYS_END",
+      "new": "            obs['sample']=(self.sample[0] if self.sample is not None else (0,0),(self.w,self.c))",
+      "old": "            obs['sample']=self.sample if self.sample is not None else ((0,0),(self.w,self.c))",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Return previous debit instead of zero when no selected event paid.",
+      "id": "SAMPLE_LATEST_PAID_IF_UNREACHED",
+      "new": "            obs['sample']=self.sample if self.sample is not None else (next((r['debit'] for r in reversed(self.rows) if 'axis' not in r),(0,0)),(self.w,self.c))",
+      "old": "            obs['sample']=self.sample if self.sample is not None else ((0,0),(self.w,self.c))",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Buy first matching site rather than requested visit.",
+      "id": "SAMPLE_IGNORE_VISIT",
+      "new": "        if tuple(self.d['selection'][:2]) == e[:2] and self.sample is None:",
+      "old": "        if tuple(self.d['selection']) == e[:3]:",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Invent an event record from an explicit no-Commit public purchase.",
+      "id": "SAMPLE_MAKE_ATTEMPT_FROM_ZERO",
+      "new": "            obs['sample']=self.sample if self.sample is not None else ((0,0),(self.w,self.c))\n            if self.sample is None:\n                self.rows.append({'e':tuple(self.d['selection'])+(1,),'op':'invented-attempt','debit':(0,0),'post':(self.w,self.c)})",
+      "old": "            obs['sample']=self.sample if self.sample is not None else ((0,0),(self.w,self.c))",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Project tuple slots in reverse at every nesting level.",
+      "id": "PROJ_REVERSE_TUPLES",
+      "new": "    return [public(x, fuel) for x in reversed(v)]",
+      "old": "    return [public(x, fuel) for x in v]",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Expand only distinct children in ordinary output.",
+      "id": "PROJ_DROP_REPEATED_SLOT",
+      "new": "    return [public(x, fuel) for x in dict.fromkeys(v)]",
+      "old": "    return [public(x, fuel) for x in v]",
+      "standing": "fault"
+    },
+    {
+      "family": "sampling",
+      "fault": "Erase the distinction between none and its empty payload.",
+      "id": "PROJ_NONE_AS_UNIT",
+      "new": "        return []",
+      "old": "        return {'none': []}",
+      "standing": "fault"
+    },
+    {
+      "family": "tuple",
+      "fault": "Expand h inline with exact widths and one at compound positions.",
+      "id": "T_FOLDED_CONTRIB_EQUIVALENT",
+      "new": "            terms = tuple((k.bit_length() or 1) if natural(k) else 1 for k in x)",
+      "old": "            terms = tuple(h(k) for k in x)",
+      "standing": "equivalent"
+    },
+    {
+      "family": "length",
+      "fault": "For all natural arities, bit_length() or 1 equals max(1, bit_length()).",
+      "id": "L_EQUIVALENT_WIDTH",
+      "new": "return self.charge(e,op,1+(j.bit_length() or 1),(j.bit_length() or 1),",
+      "old": "return self.charge(e,op,1+bits(j),bits(j),",
+      "standing": "equivalent"
+    }
+  ],
+  "pairs": [
+    [
+      "T_SLOTS_REVERSED",
+      "PROJ_REVERSE_TUPLES",
+      "A flat paid tuple can look normal after a second reversal, but private origins and nested use can differ."
+    ],
+    [
+      "ENTRY_FREE",
+      "T_WORK_PLUS_ONE",
+      "One released top work and one excess header work cancel the terminal work total on a single funded tuple; they do not generally cancel the selected sample or a cut."
+    ]
+  ]
+}
