@@ -64,6 +64,40 @@ def visits(occ, item):
             yield occ, None, k, "end arm"
 
 
+# The graph against the source.
+
+def check_source(written, definitions, nodes):
+    """Does the graph have the analyses that are written? The later checks compare the code with the graph alone.
+
+    Read here from the written form itself, not through what Name uses: which sites are analyses, their subject, the order
+    of their paths, the arms' numbers and binders, and for each `local` the cell and the site of the name it reads. The
+    choice's own name isn't in the graph, and neither are its rules: those are choices.py's. Cells may be numbered freely,
+    as long as no two names share one."""
+    require(len(written) == len(definitions), "Source definitions")
+    for f, (source, definition) in enumerate(zip(written, definitions)):
+        at = {nodes[i].occ: i for i in definition.sites}
+        require(len(at) == len(definition.sites) and at.keys() == source.sites.keys() and at[source.root] == definition.root
+                and all(nodes[i].definition == f for i in at.values()), "Source sites")
+        named = [(f"{source.name}.{formal}", cell, 0) for cell, formal in enumerate(source.parameters)]
+        for occ, item in source.sites.items():
+            i, node = at[occ], nodes[at[occ]]
+            require((node.op == OP) == (item[0] == WRITTEN), "Source analysis")
+            listed = ()
+            if item[0] == "let":
+                named.append((f"{source.name}.{occ}", node.binding, i))
+            elif item[0] == WRITTEN:
+                _, subject, _, listed, otherwise = item
+                paths = [subject, *(body for _, body in listed)] + ([] if otherwise is None else [otherwise])
+                require(node.args == tuple(at[site] for site in paths), "Source order of the paths")
+                require(len(node.binders) == len(listed), "Source binder for each arm")
+                named.extend((f"{source.name}.{occ}.b{k}", cell, i) for k, cell in enumerate(node.binders))
+            require(node.alternatives == tuple(j for j, _ in listed), "Source alternatives")
+        cells = {name: (cell, i) for name, cell, i in named}
+        require(len(cells) == len({cell for _, cell, _ in named}) == len(named), "Source cells of the names")
+        require(all((nodes[at[occ]].binding, nodes[at[occ]].binder_site) == cells.get(item[1])
+                    for occ, item in source.sites.items() if item[0] == "local"), "Source name that is read")
+
+
 # Positions in the resolved tree.
 
 def carried(nodes, i):

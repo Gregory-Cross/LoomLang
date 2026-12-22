@@ -60,6 +60,7 @@ class Node:
     callee: int | None = None
     binder_site: int = 0
     binders: tuple = ()  # of the arms of an analysis
+    alternatives: tuple = ()  # their numbers j, in written order
 
 
 def written_children(item):
@@ -192,7 +193,9 @@ def dependencies(definitions, nodes):
 
 
 def resolve(written):
-    return _resolve(written, None)
+    definitions, nodes, order = _resolve(written, None)
+    arms.check_source(written, definitions, nodes)
+    return definitions, nodes, order
 
 
 def _resolve(written, trace):
@@ -263,11 +266,12 @@ def _resolve(written, trace):
             callee = None
             child_ids = tuple(ids[c] for c in written_children(item))
             slot = slots[holders[occ]]
-            binders = ()
+            binders = alternatives = ()
             if operation == "let":
                 binding = binder_cells[definition.name + "." + occ]
             elif operation == arms.WRITTEN:
                 binders = tuple(binder_cells[arms.binder_name(definition.name + "." + occ, k)] for k in range(len(item[3])))
+                alternatives = tuple(j for j, _ in item[3])
                 operation = arms.OP
             if operation == "local":
                 if binder is not None:
@@ -294,7 +298,7 @@ def _resolve(written, trace):
                 operation = value
             nodes.append(Node(owner, occ, operation, slot, child_ids,
                               ids.get(parent, 0), position, binding,
-                              value if operation == "literal" else None, callee, binder_site, binders))
+                              value if operation == "literal" else None, callee, binder_site, binders, alternatives))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
                                       len(binder_cells) + len(temporaries) - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
@@ -1129,6 +1133,7 @@ def _capture(raw, data):
     trace = Trace(raw, data)
     written = _read(data, True, trace)
     definitions, nodes, order = _resolve(written, trace)
+    arms.check_source(written, definitions, nodes)
     return trace.freeze(written, definitions, nodes, order)
 
 

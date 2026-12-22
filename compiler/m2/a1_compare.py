@@ -189,7 +189,9 @@ def tp1_event(row,out,err,code,actions,healthy):
 # Seeding ends before the first record, and no planted failure can reach it.
 SEEDING=b"catalogue storage"
 RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
-                 (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard",SEEDING)}
+                 (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard",SEEDING,
+                  # The printer's own limits. Such a stop says nothing about the program's result.
+                  b"projection depth",b"projection accesses",b"projection bytes")}
 
 
 MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")

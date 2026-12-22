@@ -271,7 +271,11 @@ m1_status a1_root(run *r) {
         !strcmp(shape,"fresh")?fresh(p0):false;
     return ok?M1_DONE:M1_INVALID;
 }
+/* One unchecked run crashes, as it should. Without this, Windows Error Reporting shows a box or holds
+   the process. The harness asks for it itself, so its parent's mode doesn't matter. */
+__declspec(dllimport) unsigned int __stdcall SetErrorMode(unsigned int);
 int main(int argc,char **argv) {
+    SetErrorMode(3); /* SEM_FAILCRITICALERRORS and SEM_NOGPFAULTERRORBOX */
     static const m1_natural_entry naturals[]={{"v0","0"},{"v1","1"}};
     static const m1_admission admissions[]={{"h0","v0"}};
     static const m1_offer offer={.subject_sha256="s",.batch="b",.start="s",.admission="a",.admission_map="m",.build="u",

@@ -6,6 +6,9 @@
 #include <string.h>
 static void append(line *l, const char *s, size_t n) {
     if (l->failed || !n) return;
+#ifdef LOOM_A2
+    if (l->limit && n > l->limit - l->length) { l->over = l->failed = true; return; } /* before any growth */
+#endif
     if (n > (size_t)PTRDIFF_MAX - l->length) { l->failed = true; return; }
     size_t need = l->length + n;
     if (need > l->capacity) {
@@ -447,6 +450,9 @@ bool a1_transport(run *r,line *l) {
 }
 static bool finish_line(run *r,line *l,const char *reason) {
     P("\n");
+#ifdef LOOM_A2
+    if (l->over) reason=l->at_limit;
+#endif
     if (!l->failed) ++r->published;
     bool ok=a1_transport(r,l);
     free(l->data); *l=(line){0};
@@ -508,22 +514,104 @@ static void cause_field(line *l,run *r) {
     if (r->stop==HOST || r->stop==AFTER) { P("\"cause\":"); S(r->cause); }
     else { P("\"axis\":"); S(axis(r,r->stop)); }
 }
+#ifdef LOOM_A2
+/* The printer's three limits. Each is the last value that passes. A stop at one is a limit of this tool: exit 3, a text of
+   its own, no projection record, and nothing said about the program's result.
+   PROVISIONAL. The bytes count the whole record with its LF. They rest only on the 8,000,000 bytes that the launcher takes
+   from each stream: half of them are for the last record (S2 5.4). When another comparer replaces that cap, set them again. */
+#ifndef A1_PROJECTION_BYTES
+#define A1_PROJECTION_BYTES 4000000
+#endif
+#define A1_ACCESS_BYTES 87 /* of the shortest access with its comma: a natural, an ordinary observer, an empty name */
+/* The default for the accesses and for the tuples that are open at once. It follows from the bytes, here and nowhere else: the
+   next power of two above the accesses that fit. So the bytes always stop a record first, and these two only bound the walk. */
+static size_t walk_limit(void) {
+    size_t most=1;
+    while (most<=(size_t)A1_PROJECTION_BYTES/A1_ACCESS_BYTES) most*=2;
+    return most;
+}
+#ifndef A1_PROJECTION_ACCESSES
+#define A1_PROJECTION_ACCESSES walk_limit()
+#endif
+#ifndef A1_PROJECTION_DEPTH
+#define A1_PROJECTION_DEPTH walk_limit()
+#endif
+static void stop_at(line *l,const char *limit) { l->at_limit=limit; l->over=l->failed=true; }
+typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple, and the slot to read next */
+/* One access of a tuple: its header, or one slot, counted from 1. */
+static void access_tuple(line *l,run *r,const block *t,size_t position) {
+    P("{\"access\":"); S(position?"construction-slot":"construction-header"); P(",\"observer\":"); S(r->o->observer);
+    if (position) { P(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
+    P(",\"phase\":\"Projection\"");
+    if (position) { P(",\"position\":"); N(position); }
+    P(",\"reference\":"); ref(l,t); P("}");
+}
+/* Print the value from its root: each header, each slot in order, and after a slot all of its child. A child that two slots
+   share is printed at each. The accesses go to l and the value's text to `text`. The path lies in `open`, one cursor for each
+   open tuple, so nothing recurses. */
+static void walk_value(line *l,line *text,run *r,block *v) {
+    cursor *open=NULL;
+    size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
+    while (!l->failed && !text->failed && (v || depth)) {
+        if (v && v->kind==A1_CASE) { refuse(l,r,"case projection is not in this image"); break; }
+        if (v && v->kind==A1_TUPLE && depth==deepest) { stop_at(l,"projection depth"); break; }
+        cursor *c=v?NULL:open+depth-1;
+        if (c && c->next==c->tuple->arity) { put(text,"\xe2\x9f\xa9"); --depth; continue; }
+        if (c && !a1_live_slot(r,c->tuple,c->next)) { l->failed=true; break; }
+        if (accesses==most) { stop_at(l,"projection accesses"); break; }
+        if (accesses++) P(",");
+        if (c) {
+            if (c->next) put(text,",");
+            v=c->tuple->slot[c->next++];
+            access_tuple(l,r,c->tuple,c->next);
+            continue;
+        }
+        if (v->kind==A1_NATURAL) { access_value(l,r,v); natural(text,&v->n); v=NULL; continue; }
+        if (depth==capacity) {
+            size_t more=capacity?2*capacity:16;
+            cursor *p=realloc(open,more*sizeof *open);
+            if (!p) { l->failed=true; break; }
+            open=p; capacity=more;
+        }
+        access_tuple(l,r,v,0); put(text,"\xe2\x9f\xa8");
+        open[depth++]=(cursor){v,0};
+        v=NULL;
+    }
+    free(open);
+    if (text->failed && !l->failed) { l->failed=true; l->over=text->over; }
+}
+#endif
 bool a1_project(run *r) {
     line out={0},*l=&out; const m1_offer *o=r->o;
     block *b=r->stop==PAID?r->result->box:NULL;
     if (!b && r->stop==PAID) { r->fault="missing projection owner"; return false; }
     if (b && !a1_live(r,b,"projection","project")) return false;
 #ifdef LOOM_A2
-    if (b && b->tuple) { r->fault="tuple projection is not in this image"; return false; }
+    line text={.limit=A1_PROJECTION_BYTES};
+    l->limit=text.limit; l->at_limit="projection bytes";
 #endif
     A1_WATCH(l,r,4);
     bool linked=!strcmp(o->observer,"linked-exact");
     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);
-    P(",\"private_projection_accesses\":["); if (b) access_value(l,r,b);
+    P(",\"private_projection_accesses\":[");
+#ifdef LOOM_A2
+    if (b) walk_value(l,&text,r,b);
+#else
+    if (b) access_value(l,r,b);
+#endif
     P("],\"projection\":{");
     if (linked) { P("\"available\":"); available(l,r,r->sampled?r->sample_spent:r->spent); P(","); }
     P("\"later_readable_state\":{},\"public_actions\":[]");
+#ifdef LOOM_A2
+    if (b) {
+        /* A natural is a number, a tuple one string. */
+        const char *quote=b->kind==A1_NATURAL?"":"\"";
+        P(",\"result\":"); P(quote); append(l,text.data,text.length); P(quote);
+    }
+    free(text.data);
+#else
     if (b) { P(",\"result\":"); natural(l,&b->n); }
+#endif
     if (linked) { P(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
     if (!b) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
     P("}"); reading(l,o); P(",\"start\":"); S(o->start); P("}");

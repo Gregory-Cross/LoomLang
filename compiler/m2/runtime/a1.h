@@ -14,16 +14,23 @@ typedef struct { const char *pool; uint64_t formed; } name;
 /* One value. A slot of a tuple owns its child, without a ticket. Formation
    fills the slots, and only the release loop empties one. */
 typedef enum { PRIVATE,LIVE,DYING,FREED } block_state;
+/* What a block holds. A case has one slot, its payload. No image makes one yet. */
+enum { A1_NATURAL,A1_TUPLE,A1_CASE };
 typedef struct block {
     size_t refs;        /* the owners. While the block dies, the next slot to release */
     block_state state;
     bool pool,mark;     /* mark: the walk at S1 has met this block */
-    bool tuple;         /* the kind. An empty tuple has no slot either */
+    unsigned char kind; /* an empty tuple has no slot either, so the slots don't tell */
     struct block *link; /* the next block on the release stack, or on the walk's */
     name id;
     m1_nat n;
     size_t width;       /* what a quote adds for it: a natural's width, 1 for a tuple */
     size_t arity;       /* its slots, 0 for a natural. A width is never a slot count */
+#ifdef LOOM_A2
+    struct { size_t choice,number; } tag; /* of a case: its choice, and which alternative of it. option, order and truth
+                                             are the choices 0, 1 and 2, then come the program's own in the byte order of
+                                             their names (S3 A03) */
+#endif
     struct block *slot[];
 } block;
 #define A1_POISON (SIZE_MAX/255*221) /* the owners of a freed block, in development */
@@ -84,6 +91,11 @@ typedef struct {
 typedef struct { size_t w,c; } pair_t;
 typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
 typedef struct { char *data; size_t length,capacity; bool failed;
+#ifdef LOOM_A2
+    size_t limit;         /* the most bytes that it may hold, or 0 */
+    const char *at_limit; /* the name of the limit that it met, if `over`. A full store has no name */
+    bool over;
+#endif
 #ifdef A1_FAIL_KIND
     size_t *witness;
     unsigned growth;
@@ -166,6 +178,9 @@ bool a1_tail(run *,activation *,size_t);
 bool a1_jump(run *,activation *,size_t);
 bool a1_release(run *,activation *,size_t,bool);
 bool a1_live(run *,const block *,const char *,const char *);
+#ifdef LOOM_A2
+bool a1_live_slot(run *,const block *,size_t);
+#endif
 bool a1_move(run *,activation *,size_t);
 bool a1_project(run *);
 bool a1_report(run *,const char *);

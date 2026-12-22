@@ -60,6 +60,16 @@ static bool live(const block *b) { return b->state==LIVE && b->refs; }
 bool a1_live(run *r,const block *b,const char *holder,const char *use) {
     return live(b) || fail_holder(r,b,holder,use);
 }
+#ifdef LOOM_A2
+/* The same check before the printer reads through a slot. */
+bool a1_live_slot(run *r,const block *t,size_t i) {
+    const block *b=t->slot[i];
+    if (b && live(b)) return true;
+    char text[96],holder[192];
+    snprintf(holder,sizeof holder,"slot %zu of %s",i,block_name(text,sizeof text,t));
+    return fail_holder(r,b,holder,"project");
+}
+#endif
 /* A fresh block is private and has no owner. Its first acquisition makes it live. */
 static block *allocate_block(size_t slots) {
     if (slots>(PTRDIFF_MAX-sizeof(block))/sizeof(block *)) return NULL;
@@ -184,8 +194,9 @@ static m1_status seed(run *r) {
     return (!input || r->input)?M1_OK:M1_INVALID;
 }
 #else
-/* The catalogue of an E2 offer. The checks look each label up once. After them
-   an entry is a number, and a tuple's slots are numbers of entries. */
+/* The catalogue of an E2 offer. The checks look each label up, a slot's label
+   again after its child is finished. After them an entry is a number, and a
+   tuple's slots are numbers of entries. */
 typedef struct { const char **text; size_t *at,mask; } text_index; /* at: a number plus one, or 0 */
 typedef enum { NEW,OPEN,CHECKED,MADE } progress;
 typedef struct {
@@ -253,7 +264,7 @@ static bool make_block(run *r,catalogue *c,size_t i) {
     const m1_natural_entry *e=r->o->pool+i;
     block *b=allocate_block(e->arity);
     if (!b) { r->resource="memory guard"; return false; }
-    b->tuple=!e->decimal; b->width=1;
+    b->kind=e->decimal?A1_NATURAL:A1_TUPLE; b->width=1;
     if (e->decimal && (m1_nat_parse(&b->n,e->decimal)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
         discard(r,b); r->resource="memory guard";
         return false;

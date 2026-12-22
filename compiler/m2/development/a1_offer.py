@@ -55,6 +55,41 @@ def subject(document):
     return hashlib.sha256(a2_subject.record(document)).hexdigest()
 
 
+def printed(document, observer="ordinary", available=(7, 0), sees=lambda label, path: True):
+    """The last record of a run that returns its input, made here from the pool. The value is taken apart by recursion, which the
+    runtime never does. `sees` is for a twin that leaves out some tuple."""
+    pool, accesses = document["pool"], []
+
+    def access(kind, label, **more):
+        accesses.append(dict(more, access=kind, observer=observer, phase="Projection", reference=label))
+
+    def text(label, path):
+        value = pool[label]
+        if type(value) is int:
+            access("natural-payload", label)
+            return str(value)
+        if not sees(label, path):
+            return ""
+        access("construction-header", label)
+        below = []
+        for position, slot in enumerate(value[1], 1):
+            access("construction-slot", label, position=position, obtained_reference=slot)
+            below.append(text(slot, path + (position,)))
+        return "⟨" + ",".join(below) + "⟩"
+
+    root = document["admissions"][document["offered"][0]]
+    result = pool[root] if type(pool[root]) is int else None
+    whole = text(root, ())
+    projection = dict(later_readable_state={}, public_actions=[], result=whole if result is None else result)
+    if observer == "linked-exact":
+        projection.update(available=list(available), selected_debit=[1, 0])
+    return last(dict(batch="OWN", kind="public-projection", observer=observer, private_projection_accesses=accesses, projection=projection, start="OWN"))
+
+
+def last(record):
+    return ("last", json.dumps(record, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
+
+
 def account(blocks, slots, owners):
     held = blocks + slots
     return dict(zip(LIVE, (held, held, blocks, blocks, owners, owners, 0, 0, "ok")))
@@ -71,8 +106,33 @@ CHAIN = {**{"x%d" % i: T("x%d" % (i - 1), "k") for i in range(50000, 1, -1)}, "x
 CHAIN = {"o" if n == "x50000" else n: v for n, v in CHAIN.items()}
 WIDE = dict(o=T(*["k"] * 100001), k=0)
 
+RETURN = dict(d0=tree(n0=["local", "d0.p"]))
+back = lambda pool, **more: start(pool, RETURN, **more)
+PAIR = back(dict(o=T("x", "y"), x=2, y=5))
+# By hand, not from `printed`.
+BY_HAND = ('{"batch":"OWN","kind":"public-projection","observer":"ordinary","private_projection_accesses":['
+           '{"access":"construction-header","observer":"ordinary","phase":"Projection","reference":"o"},'
+           '{"access":"construction-slot","observer":"ordinary","obtained_reference":"x","phase":"Projection","position":1,"reference":"o"},'
+           '{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":"x"},'
+           '{"access":"construction-slot","observer":"ordinary","obtained_reference":"y","phase":"Projection","position":2,"reference":"o"},'
+           '{"access":"natural-payload","observer":"ordinary","phase":"Projection","reference":"y"}],'
+           '"projection":{"later_readable_state":{},"public_actions":[],"result":"⟨2,5⟩"},"start":"OWN"}')
+MIXED = back({"o": T("e", "", "p", "e", "k"), "e": T(), "": 0, "p": T("k", "e"), "k": 12})
+PATH = back({**{"x%d" % i: T("x%d" % (i - 1)) for i in range(1, 10000)}, "x0": 0, "o": T("x9999")})
+CUT = last(dict(batch="OWN", kind="public-projection", observer="ordinary", private_projection_accesses=[], start="OWN",
+                projection=dict(later_readable_state={}, public_actions=[], stop=dict(axis="work"))))
+UNPRINTED = ("unprinted",)  # the records before the projection, and no projection
+over = lambda limit: "m1 child: projection %s\n" % limit
 # name, start, exit, stderr of the child, live record, result or report
 RUNS = [
+    ("print a pair", PAIR, 0, "", account(3, 2, 2), ("last", BY_HAND)),
+    ("print a shared child at both slots", back(SHARED), 0, "", account(4, 4, 2), None),
+    ("print the empty tuple", back(dict(o=T(), k=1)), 0, "", account(1, 0, 2), None),
+    ("print empty tuples, an empty name and naturals", MIXED, 0, "", account(5, 7, 2), None),
+    ("print a natural of 20,000 digits in a tuple", back(dict(o=T("k"), k=10 ** 19999)), 0, "", account(2, 1, 2), None),
+    ("print a path of 10,000 tuples", PATH, 0, "", account(10001, 10000, 2), None),
+    ("print 100,001 slots", back(WIDE), 3, over("bytes"), account(2, 100001, 2), UNPRINTED),
+    ("a tuple returned too late", back(SHARED, grant=dict(W=1, C=0)), 0, "", account(4, 4, 1), CUT),
     ("natural", start(dict(o=4, k=6)), 0, "", account(2, 0, 2), 6),
     ("shared child", start(SHARED), 0, "", account(4, 4, 2), 2),
     ("order", start(ORDER_POOL, ORDER, dict(W=3, C=0)), 0, "", account(7, 7, 3), 5),
@@ -112,7 +172,6 @@ GROUNDS = [
     ("no such choice", start(OK, dict(d0=tree(n0=["case", "maybe", 0, "n1"], n1=READ))), 2, COUNT % 2, NONE, ""),
     ("tuple step", start(OK, dict(d0=tree(n0=T()))), 2, "m1 child: tuple formation is not in this image\n",
      dict(account(1, 0, 1), owners_released=0, held_before_close=1, held_by_walk=1), None),
-    ("tuple result", start(SHARED, dict(d0=tree(n0=READ))), 2, "m1 child: tuple projection is not in this image\n", None, None),
 ]
 CATALOGUE = [
     ("two equal naturals", dict(OK, j=6), "two entries hold one value"),
@@ -168,8 +227,30 @@ def owed(blocks, drops):
 by_name = {r[0]: r for r in RUNS}
 O = by_name["order"]
 S = by_name["shared child"]
+P = by_name["print a pair"]
+Q = by_name["print a shared child at both slots"]
+size = lambda row: len((row[5] or printed(row[1]))[1].encode("utf-8")) + 1  # with the LF
+BYTES = lambda n: [("m1_records.c", "#define A1_PROJECTION_BYTES 4000000", "#define A1_PROJECTION_BYTES %d" % n)]
+WALK = lambda name, n: [("m1_records.c", "#define A1_PROJECTION_%s walk_limit()" % name, "#define A1_PROJECTION_%s %d" % (name, n))]
+SEEN = ("m1_records.c", "    if (b) walk_value(l,&text,r,b);", "    %s\n    if (b) walk_value(l,&text,r,b);")
 # name, edits, the row it changes, exit, stderr, live record, result
 TWINS = [
+    ("the record just fits", BYTES(size(P)), P, 0, "", P[4], P[5]),
+    ("one byte too many", BYTES(size(P) - 1), P, 3, over("bytes"), P[4], UNPRINTED),
+    ("no room for the first access", BYTES(100), P, 3, over("bytes"), P[4], UNPRINTED),
+    ("13 accesses of 13", WALK("ACCESSES", 13), Q, 0, "", Q[4], printed(Q[1])),
+    ("13 accesses of 12", WALK("ACCESSES", 12), Q, 3, over("accesses"), Q[4], UNPRINTED),
+    ("two open tuples of 2", WALK("DEPTH", 2), Q, 0, "", Q[4], printed(Q[1])),
+    ("two open tuples of 1", WALK("DEPTH", 1), Q, 3, over("depth"), Q[4], UNPRINTED),
+    ("the walk's default at 87 bytes", BYTES(size(P)) + [("m1_records.c", "    size_t depth=0,capacity=0,", "    fprintf(stderr,\"walk %zu\\n\",walk_limit());\n    size_t depth=0,capacity=0,")],
+     P, 0, "walk %d\n" % 2 ** (size(P) // 87).bit_length(), P[4], P[5]),
+    ("no storage for the path", [("m1_records.c", "cursor *p=realloc(open,more*sizeof *open);", "cursor *p=NULL; (void)more;")], P, 3,
+     "m1 child: record storage\n", P[4], UNPRINTED),
+    ("a shared tuple printed once", [("m1_records.c", "        if (accesses==most)", "        static const block *seen;\n        if (v && v==seen) { v=NULL; continue; }\n        if (v && v->kind==A1_TUPLE && depth) seen=v;\n        if (accesses==most)")],
+     Q, 0, "", Q[4], printed(Q[1], sees=lambda label, path: path != (2,))),
+    ("a dead child", [(*SEEN[:2], SEEN[2] % "b->slot[0]->state=DYING;")], P, 2, "m1 child: dead block pool x in slot 0 of pool o, project\n", None, UNPRINTED),
+    ("a hole", [(*SEEN[:2], SEEN[2] % "b->slot[1]=NULL;")], P, 2, "m1 child: no block in slot 1 of pool o, project\n", None, UNPRINTED),
+    ("a case", [(*SEEN[:2], SEEN[2] % "b->slot[1]->kind=A1_CASE;")], P, 2, "m1 child: case projection is not in this image\n", None, UNPRINTED),
     ("traced", TRACE, O, 0, lines("made", "tkosbca") + lines("freed", "acbsokt"), O[4], 5),
     ("literals by number", [*TRACE, ("c->literal+i)) return fail(r,\"catalogue: a literal", "c->literal+r->im->written_count-1-i)) return fail(r,\"catalogue: a literal"),
                             ("r->literals[r->im->written[i]]=", "r->literals[r->im->written[r->im->written_count-1-i]]=")],
@@ -384,11 +465,12 @@ def main():
 
     def build(name, document, mode, edits):
         units, _ = a1_bundle.bundle(raw(document), mode, None, 160 if mode == "development" else 0)
-        for old, new in edits:
-            text = units["m1_runtime.c"].decode("utf-8")
+        for *unit, old, new in edits:
+            unit = unit[0] if unit else "m1_runtime.c"
+            text = units[unit].decode("utf-8")
             if text.count(old) != 1:
                 raise SystemExit("%s: found %d times: %r" % (name, text.count(old), old[:90]))
-            units["m1_runtime.c"] = text.replace(old, new).encode("utf-8")
+            units[unit] = text.replace(old, new).encode("utf-8")
         program = out / (hashlib.sha256(name.encode()).hexdigest()[:12] + "-" + mode + ".exe")
         made = subprocess.run([str(gcc), *(str(compiled(units, n)) for n in sorted(units) if n.endswith(".c")), "-o", str(program)],
                               capture_output=True, text=True, timeout=120)
@@ -409,17 +491,27 @@ def main():
                 differ[k] = [v, record.get(k)]
         if isinstance(result, str) and text != result:
             differ["stdout"] = [result, text[-600:]]
+        end = text.splitlines()[-1] if text.endswith("\n") else ""
         if isinstance(result, int):
-            last = json.loads(text.splitlines()[-1]) if text else {}
-            if last.get("kind") != "public-projection" or last.get("projection", {}).get("result") != result:
-                differ["result"] = [result, str(last)[:300]]
+            record_ = json.loads(end or "{}")
+            if record_.get("kind") != "public-projection" or record_.get("projection", {}).get("result") != result:
+                differ["result"] = [result, str(record_)[:300]]
+        if isinstance(result, tuple) and result[0] == "last" and end != result[1]:
+            at = next((i for i, (a, b) in enumerate(zip(end, result[1])) if a != b), min(len(end), len(result[1])))
+            differ["last record"] = [at, result[1][at:at + 200], end[at:at + 200]]
+        if result == UNPRINTED and (not end or '"kind":"public-projection"' in text or json.loads(end)["kind"] != "private-event"):
+            differ["records"] = ["no projection after whole events", end[:300]]
         return dict(case=name, differ=differ, seconds=round(time.perf_counter() - begun, 2))
 
-    offered = lambda document: a1_emit.prepare(raw(document), "ordinary")[1]
+    offered = lambda document, observer="ordinary": a1_emit.prepare(raw(document), observer)[1]
     jobs = []  # name, start of the image, mode, edits, offer, exit, stderr, live, result
     for mode in ("production", "development"):
         for name, document, code, err, live, result in [*RUNS, *GROUNDS]:
-            jobs.append((mode + " " + name, document, mode, [], offered(document), code, err, live, result))
+            whole = result is None and not code
+            jobs.append((mode + " " + name, document, mode, [], offered(document), code, err, live, printed(document) if whole else result))
+            if whole or document is PAIR:
+                jobs.append((mode + " " + name + ", linked-exact", document, mode, [], offered(document, "linked-exact"), code, err, live,
+                             printed(document, "linked-exact")))
     for name, pool, why in CATALOGUE:
         for more in ({}, dict(handles=dict(h="none", g="none")) if why == "a handle names no entry" else dict(grant={})):
             jobs.append((name + (", " + ", ".join(more) if more else ""), start(OK), "development", [], offer(start(pool, **more), subject(start(OK))), 2,
@@ -445,7 +537,7 @@ def main():
     plans = {}
     for j in jobs:
         plans.setdefault((subject(j[1]), j[2], json.dumps(j[3])), ("image %d" % len(plans), j[1], j[2], j[3]))
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(3) as pool:  # four compilers at once came near 1 GB
         made = dict(zip(plans, pool.map(lambda p: build(*p), plans.values())))
         built = round(time.perf_counter() - began, 1)
         rows = list(pool.map(lambda j: judge(j[0], made[subject(j[1]), j[2], json.dumps(j[3])], *j[4:]), jobs))
@@ -465,4 +557,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.setrecursionlimit(50000)  # for `printed`
     sys.exit(main())

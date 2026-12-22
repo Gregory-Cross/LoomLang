@@ -1042,7 +1042,7 @@ def resource_texts(units):
     joined = "\0".join(tokens)
     need(joined.count("\0".join(split(PROGRAM_END))) == 1, "end of m1_program_run")
     found = {"record transport", "memory guard"}
-    passed = calls = 0
+    passed = calls = limits = stops = 0
     for i, t in enumerate(tokens):
         if t == "resource" and tokens[i + 1] == "=":
             value, end = tokens[i + 2:i + 4]
@@ -1057,7 +1057,20 @@ def resource_texts(units):
             else:
                 need(call[:-1] == ["(", "r", ",", "l", ","] and call[-1].startswith('"'), "reason of finish_line")
                 found.add(json.loads(call[-1]))
-    need(passed == calls == 1, "one definition of finish_line")
+        elif t == "at_limit" and tokens[i + 1] == "=":  # the name of a printer's limit, which finish_line hands on
+            value = tokens[i + 2]
+            need(tokens[i + 3] == ";" and (value == "limit" or value.startswith('"')), "text of a limit")
+            limits += value == "limit"
+            if value != "limit":
+                found.add(json.loads(value))
+        elif t == "stop_at":
+            call = tokens[i + 1:tokens.index(")", i)]
+            if call == ["(", "line", "*", "l", ",", "const", "char", "*", "limit"]:
+                stops += 1
+            else:
+                need(call[:-1] == ["(", "l", ","] and call[-1].startswith('"'), "text of stop_at")
+                found.add(json.loads(call[-1]))
+    need(passed == calls == limits == stops == 1, "one definition of finish_line and of stop_at")
     return found
 
 
@@ -1108,6 +1121,8 @@ def known(b):
             "a new text": texts(edit("m1_runtime.c", 'r.resource="catalogue storage"', 'r.resource="pool storage"'), table),
             "a new reason": texts(edit("m1_records.c", 'P("}"); return finish_line(r,l,"reader storage");',
                                        'P("}"); return finish_line(r,l,"answer storage");'), table),
+            "a new limit": texts(edit("m1_records.c", 'stop_at(l,"projection depth")', 'stop_at(l,"projection height")'), table),
+            "a new name for the bytes": texts(edit("m1_records.c", 'l->at_limit="projection bytes"', 'l->at_limit="projection size"'), table),
             "a text from a variable": texts(edit("m1_runtime.c", 'r.resource="catalogue storage"', "r.resource=cause"), table),
             "another end": texts(edit("m1_runtime.c", 'r.fault="memory guard";', 'r.fault="host guard";'), table),
             "the table lacks one": texts(units, table - {"catalogue storage"}),

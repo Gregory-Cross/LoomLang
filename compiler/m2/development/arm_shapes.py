@@ -345,15 +345,83 @@ def name_cases(results):
         reject(results, "Name: " + name, "Name analysis form", c.resolve, sites(a=item))
     reject(results, "Name: one body for two arms", "Name repeated or cyclic occurrence", c.resolve, sites(a=["case_of", "s", "c", [[1, "t"], [0, "t"]], "e"]))
     reject(results, "Name: a body that is no site", "Name child", c.resolve, sites(a=["case_of", "s", "c", [[1, "t"], [0, "z"]], "e"]))
-    # Site n of the read names the arm by its cell. The alternative's number is not used.
+    # Site n of the read names the arm by its cell. The alternative's number stands in the node only.
     definitions, nodes, _ = compiled(CHOICE)
     turned = compiled(*sites(a=["case_of", "s", "c", [[0, "t"], [1, "u"]], "e"]))
-    c.require(turned[1:] == (nodes, c.lower(definitions, nodes)), "the lowering does not depend on the alternatives' numbers")
+    c.require(turned[1:] == (tuple(replace(n, alternatives=(0, 1)) if n.alternatives else n for n in nodes), c.lower(definitions, nodes)),
+              "the lowering does not depend on the alternatives' numbers")
     read = next(i for i, node in enumerate(nodes) if node.occ == "u")
     for name, node in {"a read of the first arm's binder in the second arm": replace(nodes[read], binding=2),
                        "a read of the let's cell through the analysis": replace(nodes[read], binding=1)}.items():
         reject(results, "Form: " + name, "Form binder", c.form, definitions, (*nodes[:read], node, *nodes[read + 1:]),
                c.lower(definitions, nodes), (definitions[0].cells,))
+
+
+def source_cases(results):
+    """Graphs of another program than the written one. Those marked True are sound in themselves, so the checks of the
+    code accept them: only the comparison with the source refuses them."""
+    definitions, nodes, _ = compiled(CHOICE)
+    entry = definitions[0]
+    at = {nodes[i].occ: i for i in entry.sites}
+    a, subject, first, second, other = at["a"], at["s"], at["t"], at["u"], at["e"]
+
+    def graph(changes, surplus=0, up=0):
+        """The graph with some nodes changed, and room for `up` more binders below the temporaries."""
+        found = list(nodes)
+        for i, members in changes.items():
+            found[i] = replace(found[i], **members)
+        found = [replace(n, destination=n.destination + up) if n.occ != "entry" else n for n in found]
+        return (replace(entry, surplus=entry.surplus + surplus),), tuple(found)
+
+    turned = {a: dict(args=(subject, second, first, other), binders=(3, 2)), first: dict(position=3), second: dict(position=2)}
+    # What a Name makes that visits the arms from the last to the first: everything is numbered in that order.
+    backwards = replace(CHOICE, sites={**CHOICE.sites, "a": ["case_of", "s", "c", [[0, "u"], [1, "t"]], "e"],
+                                       "l": ["local", "d0.a.b1"], "u": ["local", "d0.a.b0"]})
+    visited = c._resolve((backwards,), None)[:2]
+    numbered = visited[0], tuple(replace(n, alternatives=(1, 0)) if n.alternatives else n for n in visited[1])
+    for name, (changed, expected, sound) in {
+        "the arms visited in another order": (visited, "Source order of the paths", True),
+        "the arms visited in another order, their numbers not": (numbered, "Source order of the paths", True),
+        "the arms exchanged in the node only": (graph(turned), "Source order of the paths", False),
+        "the else as the second arm": (graph({a: dict(args=(subject, first, other, second)), other: dict(position=3), second: dict(position=4)}),
+                                       "Source order of the paths", False),
+        "the numbers exchanged": (graph({a: dict(alternatives=(0, 1))}), "Source alternatives", True),
+        "a number of no arm": (graph({a: dict(alternatives=(1, 2))}), "Source alternatives", True),
+        "one number too few": (graph({a: dict(alternatives=(1,))}), "Source alternatives", True),
+        "a number for the else": (graph({a: dict(alternatives=(1, 0, 2))}), "Source alternatives", True),
+        "a number on a let": (graph({entry.root: dict(alternatives=(0,))}), "Source alternatives", True),
+        "a binder for the else": (graph({a: dict(binders=(2, 3, 4))}, 1, 1), "Source binder for each arm", True),
+        "no binder for the second arm": (graph({a: dict(binders=(2,))}), "Source binder for each arm", False),
+        "one cell for two arms": (graph({a: dict(binders=(2, 2)), second: dict(binding=2)}), "Source cells of the names", False),
+        "the let's name read as the arm's": (graph({at["m"]: dict(binding=2, binder_site=a)}), "Source name that is read", True),
+        "the arm's name read as the let's": (graph({at["l"]: dict(binding=1, binder_site=entry.root)}), "Source name that is read", True),
+        "the arm's name read as the formal's": (graph({second: dict(binding=0, binder_site=0)}), "Source name that is read", True),
+        "the other arm's cell read": (graph({second: dict(binding=2)}), "Source name that is read", False),
+        "the right cell read at another site": (graph({second: dict(binder_site=entry.root)}), "Source name that is read", False),
+        "a let for the analysis": (graph({a: dict(op="let", binders=(), alternatives=())}), "Source analysis", False),
+        "a site with another name": (graph({other: dict(occ="z")}), "Source sites", True),
+        "a site of another definition": (graph({other: dict(definition=1)}), "Source sites", False),
+        "another root": (((replace(entry, root=a),), nodes), "Source sites", False),
+        "no definition": (((), nodes), "Source definitions", False),
+    }.items():
+        c.require(changed != (definitions, nodes), name + ": no change")
+        reject(results, "Source: " + name, expected, arms.check_source, (CHOICE,), *changed)
+        try:
+            check(*changed, c.lower(*changed))
+            accepted = True
+        except (ValueError, LookupError):
+            accepted = False
+        c.require(accepted == sound, f"{name}: the checks of the code " + ("accept it" if accepted else "refuse it"))
+    arms.check_source((CHOICE,), definitions, nodes)
+    # Another numbering of the cells is no fault: the two arms' cells exchanged, with their reads.
+    arms.check_source((CHOICE,), *graph({a: dict(binders=(3, 2)), at["l"]: dict(binding=3), second: dict(binding=2)}))
+    # Name calls the comparison. With a Name that turns the paths round, no graph comes out.
+    right = c._resolve
+    try:
+        c._resolve = lambda written, trace: (*numbered, (0,))
+        reject(results, "Source: Name calls the comparison", "Source order of the paths", c.resolve, (CHOICE,))
+    finally:
+        c._resolve = right
 
 
 def bound_cases(results):
@@ -410,7 +478,7 @@ def refusal_cases(results):
 
 def exercise():
     results = {}
-    for cases in (lowering_cases, order_cases, check_cases, jump_cases, text_cases, nullary_cases, name_cases, bound_cases, refusal_cases):
+    for cases in (lowering_cases, order_cases, check_cases, jump_cases, text_cases, nullary_cases, name_cases, source_cases, bound_cases, refusal_cases):
         cases(results)
     return results
 

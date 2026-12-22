@@ -106,6 +106,14 @@ def verdicts(root):
         b.more_blocks(pool=-b.decoded["pool_acquired"], blocks=-b.decoded["blocks_allocated"]), owners_acquired=0, owners_released=0,
         final_acquired=0, final_released=0, status="incomplete", records_published=0, stdout_bytes=0)),
         "incomplete", "incomplete", "PASS", False, "unplanted resource stop")
+    # The printer stops at a limit of its own: no projection, and no word on whether the program is right. An earlier difference stays.
+    unprinted = lambda b, out: b.child(exit=3, stdout=out.hex(), stderr=b"m1 child: projection bytes\r\n".hex(), live=dict(
+        b.decoded, status="incomplete", records_published=out.count(b"\n"), stdout_bytes=len(out)))
+    before = lambda b: b.reference[:b.reference[:-1].rindex(b"\n") + 1]
+    ask("a limit of the printer", "TI01", lambda b: unprinted(b, before(b)), "incomplete", "incomplete", "PASS", False, "unplanted resource stop")
+    ask("a wrong record, then a limit of the printer", "TI01", lambda b: unprinted(b, before(b).replace(b'"commit_ordinal":1', b'"commit_ordinal":2', 1)),
+        MISMATCH, MISMATCH, "PASS", False, "published records")
+    ask("a projection and a limit of the printer", "TI01", lambda b: unprinted(b, b.reference), "incomplete", "incomplete", "PASS", False, "unplanted resource stop")
 
     for control, text in (("bad-self-cycle", "catalogue: an entry contains itself"), ("bad-malformed-selection", DECODER),
                           ("width-path", "catalogue: a slot names no entry"), ("gate-handle-C", next(t for t in WORDS if "2 pre-" in t))):
