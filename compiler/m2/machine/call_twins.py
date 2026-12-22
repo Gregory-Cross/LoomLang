@@ -181,5 +181,5 @@ def emit(raw, mode, plant):
                     'A1_OBS(r,A1_CONTROL,frame[1].box && frame[1].index==pass[0].index && '
                     'frame[1].gen==pass[0].gen && r->im->tickets[frame[1].index].ordinal==2);')
     source = text.encode()
-    meta.update(plant=plant, generated=digest(source))
+    meta.update(plant=plant, generated=digest(source), export="none: a planted program")
     return source, meta

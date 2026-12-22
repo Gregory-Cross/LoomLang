@@ -1,0 +1,104 @@
+"""The one way from an E2 wire to the bytes that may be sent. Match only: every other answer is withheld.
+
+The caller hands over what it has: bytes, the frozen row, the manifest and the bytes of the locked image. It hands over no
+answer and no digest that it made itself. What each byte string must be comes from the row, which was frozen before the
+build, and from the manifest. An exception, like an answer of type Withheld, releases nothing.
+"""
+
+from dataclasses import dataclass
+from hashlib import sha256
+import re
+
+from p2_receive import LACKS, Enter, Offer, Report, Several, judge, read
+from p2_resolve import Budget, Capped, resolve
+from p2_verify import Answer, BuildExport, ByteBinding, ExpectedPurchase, Limits, Match, verify_before_entry
+
+
+LIMITS = Limits(items=10_000_000, text_bytes=100_000_000, record_bytes=32_000_000, mismatch_bytes=64_000_000, start_bytes=16_000_000)
+
+
+@dataclass(frozen=True)
+class Release(Answer):
+    """Send frame to the child of this image, and nothing else. answer is what the image must say to it."""
+
+    frame: bytes
+    image: str
+    answer: object
+    purchase: ExpectedPurchase
+
+
+@dataclass(frozen=True)
+class Withheld(Answer):
+    """Nothing is sent. It has no member frame. detail is the answer of the part that stopped the way, or None."""
+
+    part: str  # row, build, receiver, verifier, judge or limit
+    reason: str
+    detail: object = None
+
+
+class _Stop(Exception):
+    pass
+
+
+def _need(good, part, reason, detail=None):
+    if not good:
+        raise _Stop(Withheld(part, reason, detail))
+
+
+def _digest(value):
+    return type(value) is str and re.fullmatch("[0-9a-f]{64}", value) is not None
+
+
+def _file(row, name, raw):
+    """The bytes that the frozen row names, with the row's own size and digest."""
+    binding = row.get(name)
+    _need(type(binding) is dict and type(binding.get("bytes")) is int and _digest(binding.get("sha256")), "row", "no binding of " + name)
+    _need(type(raw) is bytes and len(raw) == binding["bytes"] and sha256(raw).hexdigest() == binding["sha256"], "row", "other bytes than the row's " + name)
+    return ByteBinding(raw, binding["bytes"], binding["sha256"])
+
+
+def _purchase(row, start, frame, record, manifest, approved, image):
+    _need(type(row) is dict and type(manifest) is dict, "row", "no row or no manifest")
+    _need(type(row.get("profile")) is str and row["profile"] in LACKS, "row", "no profile of E2")
+    texts = [row.get(name) for name in ("suite", "fixture_key", "variant", "observer", "build_mode")]
+    _need(all(type(text) is str and text for text in texts), "row", "no name of its own")
+    source, offered = _file(row, "source", start), _file(row, "emitted_offer", frame)
+    _need(_digest(approved) and image == approved, "build", "the locked image is not the approved one")
+    built = [manifest.get(name) for name in ("source", "profile", "mode")]
+    _need(built == [source.digest, row["profile"], row["build_mode"]], "build", "the manifest of another start, profile or mode")
+    _need("plant" in manifest and manifest["plant"] is None, "build", "the manifest of a planted image")
+    export = manifest.get("export")
+    _need(_digest(export), "build", "the manifest has no export")
+    _need(type(record) is bytes and sha256(record).hexdigest() == export, "build", "other bytes than the manifest's export")
+    return ExpectedPurchase(" ".join(texts), row["profile"], source, "frozen emitted_offer", row["observer"], offered,
+                            BuildExport(image, ByteBinding(record, len(record), export)))
+
+
+def release(*, wire, row, start, frame, record, manifest, approved, image):
+    """Release or Withheld. Ask for the type.
+
+    wire      the bytes that the launcher is about to send
+    row       the frozen row of this launch; start and frame are the bytes of its source and its emitted_offer
+    record    the bytes that the build exported; manifest is what production_profile.edition returned
+    approved  the image digest of the plan that edition() tied to that manifest
+    image     the bytes of the locked file, read under the lock; their digest is made here
+    """
+    try:
+        _need(type(image) is bytes, "build", "no bytes of the locked image")
+        image = sha256(image).hexdigest()
+        purchase = _purchase(row, start, frame, record, manifest, approved, image)
+        offer = read(wire)
+        _need(type(offer) is Offer, "receiver", "no correct document", offer)
+        result = verify_before_entry(offer.validated, purchase, LIMITS)
+        _need(type(result) is Match and result.purchase is purchase, "verifier", "no Match", result)
+        # The image carries the digest of its own subject and refuses an offer for another one. This comes after the Match: a
+        # wrong export differs from the subject too, and then the verifier has to say what is wrong with it.
+        _need(manifest.get("subject") == manifest["export"], "build", "the image was printed for another subject than its export")
+        program = resolve(start, purchase.profile, Budget(LIMITS.items, LIMITS.text_bytes))
+        answer = judge(offer, program.entry, program.definitions)
+        _need(type(answer) in (Enter, Report, Several), "judge", "no answer of a correct document", answer)
+        return Release(result.purchase.frame.data, image, answer, purchase)
+    except _Stop as stopped:
+        return stopped.args[0]
+    except (Capped, MemoryError, OverflowError, RecursionError) as error:
+        return Withheld("limit", type(error).__name__)

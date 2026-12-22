@@ -1,0 +1,221 @@
+"""Does the lowered tree keep every value of every form that the reader takes? No build, no image.
+Run: python -B compiler/m2/development/form_values.py
+
+From one program with all forms come many others, each with one value replaced, or two exchanged, or a name changed everywhere.
+Those that the reader accepts, and all frozen programs, must have different trees if they are different programs. The order of the
+members in the JSON text is no part of a program here: the tree leaves it out on purpose, and the record gets it from beside.
+`EXPECTED` is written by hand, so a value that no accepted change reaches is a failure too."""
+
+from dataclasses import replace
+from itertools import combinations
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "machine"))
+import calls as c
+
+TWO = {name: dict(parameters=["q", "r"], root="s", sites=dict(s=["let", "t", "u"], t=["local", name + ".q"], u=["local", name + ".r"])) for name in "fg"}
+OTHER = dict(parameters=["q"], root="s", sites=dict(s=["local", "o.q"]))
+E2 = dict(entry="d", definitions=dict(
+    d=dict(parameters=["p"], root="a", sites=dict(
+        a=["let", "b", "e"], b=["tuple", ["b1", "b2"]], b1=["local", "d.p"], b2=["literal", "x"],
+        e=["let", "e1", "g"], e1=["case", "truth", 0, "e2"], e2=["length", "e3"], e3=["local", "d.a"],
+        g=["get", "h", "i"], h=["call", "f", ["h1", "h2"]], h1=["local", "d.e"], h2=["literal", "y"],
+        i=["add", "j", "k"], j=["local", "d.p"], k=["sub", "k1", "k2"], k1=["literal", "x"], k2=["local", "d.a"])),
+    **TWO, z=dict(parameters=[], root="s", sites=dict(s=["tuple", []])), o=OTHER))
+A1 = dict(entry="d", definitions=dict(
+    d=dict(parameters=["p"], root="a", sites=dict(
+        a=["let", "b", "e"], b=["prim", "add", ["b1", "b2"]], b1=["local", "d.p"], b2=["literal", "x"],
+        e=["let", "e1", "g"], e1=["prim", "sub", ["j", "k"]], j=["local", "d.a"], k=["literal", "y"],
+        g=["call", "f", ["h1", "h2"]], h1=["local", "d.e"], h2=["local", "d.p"])),
+    **TWO, o=OTHER))
+ONE = {name: dict(parameters=["q"], root="s", sites=dict(s=["let", "t", "u"], t=["local", name + ".q"], u=["local", name + ".s"])) for name in "fg"}
+UNARY = dict(entry="d", definitions=dict(
+    d=dict(parameters=["p"], root="a", sites=dict(
+        a=["let", "b", "g"], b=["prim", "add", ["b1", "b2"]], b1=["let", "v", "w"], v=["local", "d.p"], w=["literal", "y"],
+        b2=["prim", "sub", ["j", "k"]], j=["local", "d.p"], k=["literal", "y"],
+        g=["prim", "add", ["g1", "g2"]], g1=["call", "f", ["h"]], h=["local", "d.p"], g2=["local", "d.a"])),
+    **ONE))
+# The root isn't here: it is the one site that is nobody's child, so no other value fits it.
+NAMES = {"entry", "definition's name", "parameter's name", "site's name", "parameters exchanged"}
+WRITTEN = {"local 1", "literal 1", "let 1", "let 2", "call 1", "call 2 item"}
+PRIM = WRITTEN | {"prim 1", "prim 2 item"}
+FORMS = WRITTEN | {"tuple 1 item", "add 0", "sub 0", "add 1", "add 2", "sub 1", "sub 2", "get 1", "get 2", "length 1", "case 1", "case 2", "case 3"}
+# The E3 profiles get their own reader with patch C1. Until then this one takes what E3 shares with A-1.
+EXPECTED = {"a2-tuple-pair": (E2, NAMES | FORMS), "a2-pair": (E2, NAMES | FORMS), "a3a-pair": (A1, NAMES | PRIM),
+            "a1-add-pair": (UNARY, NAMES - {"parameters exchanged"} | PRIM)}
+OPERATIONS = ("local", "literal", "let", "call", "tuple", "add", "sub", "get", "length", "case", "prim")
+
+
+def copy(x):
+    return json.loads(json.dumps(x))
+
+
+def text(x):
+    """Equal for two programs that differ only in the order of their members."""
+    return json.dumps(x, sort_keys=True)
+
+
+def values(program):
+    """Each single value: its kind, the list or object that holds it, its key there, and its definition."""
+    yield "entry", program, "entry", None
+    for name, d in program["definitions"].items():
+        yield "root", d, "root", name
+        for item in d["sites"].values():
+            for i, x in enumerate(item):
+                if isinstance(x, list):
+                    yield from ((f"{item[0]} {i} item", x, j, name) for j in range(len(x)))
+                else:
+                    yield f"{item[0]} {i}", item, i, name
+
+
+def renamed(program):
+    """Each name changed everywhere, so that only the name is another one."""
+    def through(old, new, prefix, local):
+        p = copy(program)
+        for f, d in p["definitions"].items():
+            inside = local in (None, f)
+            for item in d["sites"].values():
+                if item[0] == "local" and inside:
+                    head, _, tail = item[1].partition(".")
+                    item[1] = (new if prefix and head == old else head) + "." + (new if not prefix and tail == old else tail)
+        return p
+    for f, d in program["definitions"].items():
+        new = f + "1"  # it keeps its place among the sorted names
+        p = through(f, new, True, f)
+        p["definitions"] = {new if g == f else g: e for g, e in p["definitions"].items()}
+        p["entry"] = new if p["entry"] == f else p["entry"]
+        for e in p["definitions"].values():
+            for item in e["sites"].values():
+                if item[0] == "call" and item[1] == f:
+                    item[1] = new
+        yield "definition's name", p
+        for old in d["parameters"]:
+            p = through(old, old + "1", False, f)
+            p["definitions"][f]["parameters"] = [old + "1" if x == old else x for x in d["parameters"]]
+            yield "parameter's name", p
+        for old in d["sites"]:
+            p = through(old, old + "1", False, f)
+            e = p["definitions"][f]
+            swap = lambda x: old + "1" if x == old else x
+            children = {"let": lambda i: [i[0], *map(swap, i[1:])], "add": lambda i: [i[0], *map(swap, i[1:])], "tuple": lambda i: [i[0], list(map(swap, i[1]))],
+                        "case": lambda i: [*i[:3], swap(i[3])], "call": lambda i: [*i[:2], list(map(swap, i[2]))]}
+            children.update(sub=children["add"], get=children["add"], length=children["add"], prim=children["call"])
+            e["sites"] = {swap(s): children.get(i[0], list)(i) for s, i in e["sites"].items()}
+            e["root"] = swap(e["root"])
+            yield "site's name", p
+        if len(d["parameters"]) > 1:
+            p = copy(program)
+            p["definitions"][f]["parameters"].reverse()
+            yield "parameters exchanged", p
+
+
+def changes(program):
+    """Pairs of the kinds that changed and the changed program. Most are no programs, and the reader refuses them."""
+    yield from ((frozenset([kind]), p) for kind, p in renamed(program))
+    count = len(list(values(program)))
+    names = {x for d in program["definitions"].values() for x in d["sites"]} | set(program["definitions"])
+    names |= {f"{f}.{x}" for f, d in program["definitions"].items() for x in (*d["parameters"], *d["sites"])}
+    pool = [*sorted(names), "x", "y", "option", "truth", "order", 0, 1, 2, *OPERATIONS]
+    for k in range(count):
+        for value in pool:
+            p = copy(program)
+            kind, holder, key, _ = list(values(p))[k]
+            if holder[key] != value:
+                holder[key] = value
+                yield frozenset([kind]), p
+    where = [name for *_, name in values(program)]
+    for k, m in combinations(range(count), 2):
+        if where[k] == where[m]:
+            p = copy(program)
+            rows = list(values(p))
+            (one, a, i, _), (two, b, j, _) = rows[k], rows[m]
+            if a[i] != b[j]:
+                a[i], b[j] = b[j], a[i]
+                yield frozenset([one, two]), p
+
+
+def start(program, profile):
+    return dict(program=program, context=dict(descriptors=dict(profile=profile)))
+
+
+def tree(program, profile):
+    try:
+        definitions, nodes, _ = c.resolve(c.read(start(program, profile)))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return definitions, nodes
+
+
+def collisions(trees, view=lambda definitions, nodes: (definitions, nodes)):
+    """Pairs of different programs with one tree, as `view` shows it."""
+    seen, found = {}, []
+    for program, (definitions, nodes) in trees.items():
+        key = hashlib.sha256(repr(view(definitions, nodes)).encode()).digest()
+        if key in seen:
+            found.append((seen[key], program))
+        seen.setdefault(key, program)
+    return found
+
+
+def without(field):
+    kind = c.Definition if field in ("name", "parameters") else c.Node
+    blank = lambda rows: tuple(replace(row, **{field: None}) for row in rows)
+    return lambda definitions, nodes: (blank(definitions), nodes) if kind is c.Definition else (definitions, blank(nodes))
+
+
+def check(profile, frozen):
+    program, expected = EXPECTED[profile]
+    trees, reached = {text(program): tree(program, profile)}, set()
+    assert trees[text(program)], "the first program"
+    tried = 0
+    for kinds, changed in changes(program):
+        tried += 1
+        key = text(changed)
+        if key not in trees:
+            made = tree(changed, profile)
+            if not made:
+                continue
+            trees[key] = made
+        reached |= kinds
+    accepted = len(trees)
+    assert expected <= reached, ("no accepted change of", sorted(expected - reached))
+    unknown = {k for k in reached - expected if not k.endswith(" 0")}
+    assert not unknown, ("a value that the table doesn't list", sorted(unknown))
+    for changed in frozen:
+        made = tree(changed, profile)
+        if made:
+            trees[text(changed)] = made
+    lost = collisions(trees)
+    assert not lost, ("two programs, one tree", lost[0])
+    # The same comparison must see the loss of a field. The children are not in this list: their numbers and parents tell them too.
+    needed = ["parameters", "occ", "op", "literal", "callee"]
+    if "parameters exchanged" in expected:  # else the binder's site tells the binder
+        needed.append("binding")
+    if profile in c.E2_PROFILES:  # a definition without parameters is named here alone
+        needed += ["name", "choice"]
+    for field in needed:
+        assert collisions(trees, without(field)), ("nothing notices the loss of " + field)
+    print(f"{profile}: {len(expected)} kinds of value, {tried} changes, {accepted} programs, {len(trees)} with the frozen ones, all trees different; "
+          f"the loss of any of {len(needed)} parts of the tree is seen")
+
+
+def frozen():
+    found = {}
+    for path in sorted((HERE.parent / "frozen").rglob("starts/*.json")):
+        try:
+            d = json.loads(path.read_bytes())
+            found.setdefault(d["context"]["descriptors"]["profile"], []).append(d["program"])
+        except (ValueError, KeyError, TypeError):
+            pass  # frozen as a malformed start
+    return found
+
+
+if __name__ == "__main__":
+    programs = frozen()
+    assert set(EXPECTED) - {"a3a-pair"} <= set(programs), "the frozen starts"
+    for profile in EXPECTED:
+        check(profile, programs.get(profile, []))

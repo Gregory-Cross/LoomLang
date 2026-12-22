@@ -557,7 +557,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
                     variant=row["variant"],observer=row["observer"],mode=selection["mode"],
                     stdout=None,unavailable=True)
     if not r["capture"]["launched"]:
-        return unavailable("no child",{})
+        gate=r.get("gate") or {}
+        return unavailable("withheld by the gate: "+gate["part"] if gate.get("decision")=="withheld" else "no child",{})
     g=r["g2"]
     m=decode(manifest)
     k=arm(row)

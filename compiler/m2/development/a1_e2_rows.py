@@ -49,7 +49,11 @@ class Bench(S.Bench):
         side = S.a1_emit.whole_floors(self.row, json.loads(self.floors.read_bytes())["rows"][at], self.reference)
         self.whole = S.a1_emit.completed(self.row, self.reference, side["triples"])
         frames = dict.fromkeys(S.a1_bundle.generated(self.source), 160)
-        self.units, meta = S.a1_bundle.finish(self.source, mode, None, frames, 160 if mode == "development" else 0)
+        kept = []
+        self.units, meta = S.a1_bundle.finish(self.source, mode, None, frames, 160 if mode == "development" else 0, kept.append)
+        self.record = root / "export.p2" if kept else None
+        for record in kept:
+            self.record.write_bytes(record)
         self.manifest = S.a1_bundle.encode(meta)
         self.meta = json.loads(self.manifest)
         subject = S.a1_bundle.prepare(self.source, "ordinary")[0]
@@ -63,6 +67,13 @@ class Bench(S.Bench):
                             records_published=self.reference.count(b"\n"), stdout_bytes=len(self.reference), stdout_transport="ok")
         self.zero = dict(dict.fromkeys(NEW.COUNTERS, 0), edition="M2-live-2", evidence="ok", phase="before-decode", observer=None,
                          subject=None, status="invalid", records_published=0, stdout_transport="ok")
+
+    def plan(self):
+        """The plan binds the build's own record, or the gate withholds the run."""
+        plan = super().plan()
+        if self.record:
+            plan["g2"]["export"] = self.item(self.record)
+        return plan
 
     def more_blocks(self, pool=0, blocks=0):
         """The live record of a run that made more than the row says, and gave it all back."""

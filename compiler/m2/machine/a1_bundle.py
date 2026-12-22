@@ -6,8 +6,8 @@ import argparse
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
 HEADERS=("a1.h","a1_nat.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-def bundle(raw,mode,plant,fill):
-    generated,meta=emit(raw,mode,plant)
+def bundle(raw,mode,plant,fill,keep=None):
+    generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"
     prefix=b"#define LOOM_A1 1\n"
     for flag in meta["flags"][2:]:
@@ -106,7 +106,7 @@ def stack_walk(frames,called):
 def stack_bound(frames,called):
     return stack_walk(frames,called)[0]
 
-def finish(raw,mode,plant,frames,fill_frame):
+def finish(raw,mode,plant,frames,fill_frame,keep=None):
     called=generated(raw)
     require(type(frames) is dict and type(fill_frame) is int,"frame measurements")
     for f in sorted(called.keys()|frames.keys()):
@@ -117,7 +117,7 @@ def finish(raw,mode,plant,frames,fill_frame):
     require(fill_frame<PROBE_BOUNDARY,"fill frame reaches stack probe boundary")
     fill=max(frames.values()) if mode=="development" else 0
     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
-    units,meta=bundle(raw,mode,plant,fill)
+    units,meta=bundle(raw,mode,plant,fill,keep)
     bound,walk=stack_walk(frames,called)
     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
                 stack=dict(D=DEPTH,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
@@ -154,15 +154,18 @@ def main():
     plant=single(args.plant,"--plant")
     fill_frame=single(args.fill_frame,"--fill-frame")
     frames=measurements(args.frame)
+    kept=[]
     if not frames or fill_frame is None:
-        units,meta=bundle(raw,args.mode,plant,max(frames.values(),default=1) if args.mode=="development" else 0)
+        units,meta=bundle(raw,args.mode,plant,max(frames.values(),default=1) if args.mode=="development" else 0,kept.append)
         meta["sizing_only"]=True
     else:
-        units,meta=finish(raw,args.mode,plant,frames,fill_frame)
+        units,meta=finish(raw,args.mode,plant,frames,fill_frame,kept.append)
     args.out.mkdir()
     for name,b in units.items():
         (args.out/name).write_bytes(b)
     (args.out/"manifest.json").write_bytes(encode(meta))
+    for record in kept: # the build's own record, with the digest that the manifest has
+        (args.out/"export.p2").write_bytes(record)
     (args.out/"subject.json").write_bytes(prepare(raw,"ordinary")[0])
 if __name__=="__main__":
     main()

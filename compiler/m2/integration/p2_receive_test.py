@@ -1,7 +1,10 @@
 """The receiver of E2 on documents written by hand from the edition. No frozen stream and no other reader is used here."""
 
+from dataclasses import is_dataclass
 import unittest
 
+import p2_receive
+import p2_verify
 from p2_receive import (
     Enter, FRAME_BYTES, Offer, OtherRoute, Refusal, Report, Several, judge, payload, read, receive, scan, _Stop)
 from p2_verify import PriorFailure, ValidatedOffer
@@ -321,6 +324,25 @@ class P2ReceiveTests(unittest.TestCase):
                 with self.assertRaises(_Stop) as stopped:
                     scan(spread[:size])
                 self.assertEqual(stopped.exception.args[0].offset, size)
+
+    def test_no_answer_has_a_truth_value(self):
+        offer = read(GOOD)
+        for answer in (offer, offer.validated, read(b"{}\n"), receive(b"{}\n"), OtherRoute("b2-pair"), Enter(), Report(b""), Several(2)):
+            for ask in (bool, lambda x: not x, lambda x: x and 1, lambda x: any([x])):
+                with self.assertRaises(TypeError):
+                    ask(answer)
+            self.assertEqual(answer, answer)
+
+    def test_every_kind_of_answer_is_an_answer(self):
+        # A dataclass added later has to be an Answer, or to be named here as something that no caller gets as an answer.
+        data = {"Limits", "SubjectData", "ByteBinding", "BuildExport", "ExpectedPurchase", "PendingMismatchEvidence", "_EncodedAtom"}
+        for module in (p2_verify, p2_receive):
+            kinds = [c for c in vars(module).values() if isinstance(c, type) and c.__module__ == module.__name__ and is_dataclass(c)]
+            self.assertTrue(kinds)
+            for kind in kinds:
+                if kind.__name__ not in data:
+                    self.assertTrue(issubclass(kind, p2_verify.Answer), kind.__name__)
+                    self.assertIs(kind.__bool__, p2_verify.Answer.__bool__, kind.__name__)
 
     def test_deep_and_wide_catalogues(self):
         # A chain of 20,000 tuples, the outermost first, and one tuple of 100,001 fields: no recursion, no stack of siblings.

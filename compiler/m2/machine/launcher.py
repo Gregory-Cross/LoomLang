@@ -12,6 +12,7 @@ from pathlib import Path
 import subprocess
 import threading
 import time
+from types import ModuleType
 
 from image import PE, frontier, GateError, agree, blob, bound, checked_file, digest, read_json, require
 from machine import read_plan, write_record
@@ -110,6 +111,45 @@ def prepared_input(plan, original, observer):
     return m1_offer(original, checked_file(plan["subject"]), observer)
 
 
+def gate_order(plan, control, row, manifest):
+    """What the gate has to say to this run: None, or its functions, the entry for the receipt and the files of the row."""
+    if "a1" not in plan and "gate" not in plan["g2"]:
+        return None
+    path = Path(__file__).resolve().parents[1] / "integration/p2_runs.py"
+    raw = path.read_bytes()
+    runs = ModuleType("p2_runs")
+    runs.__file__ = str(path)
+    exec(compile(raw, runs.__file__, "exec"), runs.__dict__)
+
+    def load(name):
+        """Bytes, or None. Each file lies beside the row's source, whose path the plan binds. The gate checks what it gets."""
+        item = plan["g2"].get("export") if name == "export" else row[name]
+        try:
+            path = item["path"] if name == "export" else plan["a1"]["source"]["path"].replace("\\", "/")[:-len(row["source"]["path"])] + item["path"]
+            return checked_file(dict(item, path=path))
+        except (GateError, OSError, KeyError, TypeError):
+            return None
+    try:
+        entry = runs.order(plan, row, manifest, control, load)
+    except ValueError as error:
+        raise GateError("INCOMPLETE", "kind of this run", detail=str(error)) from error
+    return None if entry is None else (runs, digest(raw), entry, load, row, manifest)
+
+
+def through_gate(order, plan, original, wire, image, result):
+    """The bytes for the child. Without a release this raises, and no child exists yet."""
+    if order is None:
+        return wire
+    runs, own, entry, load, row, manifest = order
+    if entry["decision"] == "excepted":
+        return wire
+    frame = runs.ask(entry, own, wire=wire, row=row, start=original, frame=load("emitted_offer"), record=load("export"),
+                     manifest=manifest, approved=plan["image"]["sha256"], image=image)
+    if frame is None:
+        raise GateError(entry["status"], "withheld by the gate", part=entry["part"], reason=entry["reason"], phase="gate")
+    return frame
+
+
 def join_worker(worker, name, seconds, phase):
     worker.join(seconds)
     if worker.is_alive():
@@ -151,10 +191,11 @@ def run(plan, static, original, observer, cwd, *, control=None, stream=None):
         unfrozen = online(plan)
         # Only the stream comparer runs a development plan, and only when it was told to.
         agree(unfrozen, stream is not None and stream.online, "selected answer mode")
+        row = None
         if "a1" in plan and not unfrozen:
             from a1_emit import expectations
             try:
-                expectations(plan["a1"], checked_file)
+                row = expectations(plan["a1"], checked_file)[0]
             except (GateError, OSError, KeyError, ValueError, TypeError, IndexError, AttributeError, RecursionError):
                 result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)
                 raise
@@ -163,10 +204,14 @@ def run(plan, static, original, observer, cwd, *, control=None, stream=None):
         result["g2"] = plan["g2"]
         agree(manifest, static["source_set"], "approved G2 translation units")
         result.update(build=plan["build"], image=plan["image"], control=control)
+        order = gate_order(plan, control, row, manifest)
+        if order is not None:
+            # From here on the receipt says that this run needs the gate, also if it ends before the gate is asked.
+            result["gate"] = order[2]
         if stream is None:
-            run_child(plan, static, original, observer, cwd, result, live, control)
+            run_child(plan, static, original, observer, cwd, result, live, control, order)
         else:
-            run_child(plan, static, original, observer, cwd, result, live, control, stream=stream)
+            run_child(plan, static, original, observer, cwd, result, live, control, order, stream=stream)
     except Exception as error:
         # This boundary owns the receipt across the exit of every context manager.
         record_failure(result, error, "launch or resource teardown")
@@ -182,7 +227,7 @@ def run(plan, static, original, observer, cwd, *, control=None, stream=None):
     return final_receipt(result)
 
 
-def run_child(plan, static, original, observer, cwd, result, live, control, *, stream=None):
+def run_child(plan, static, original, observer, cwd, result, live, control, order, *, stream=None):
     production_decision = None
     production = plan.get("profile") == "m1-integrated-regular"
     if not production:
@@ -247,6 +292,8 @@ def run_child(plan, static, original, observer, cwd, result, live, control, *, s
         for name, item in plan["system_modules"].items():
             _, dep_ids[name] = stack.enter_context(locked_image(item))
         result["pinned_dependencies"] = dep_ids
+        # The image is locked, and no pipe and no child exist yet.
+        wire = through_gate(order, plan, original, wire, raw, result)
         rr, wr = os.pipe()
         ready = stack.enter_context(os.fdopen(rr, "rb", buffering=0))
         writer = stack.enter_context(os.fdopen(wr, "wb", buffering=0))
@@ -335,6 +382,8 @@ def run_child(plan, static, original, observer, cwd, result, live, control, *, s
                         stdin_eof[0] = True
                 except OSError as exc:
                     send_error.append(str(exc))
+            if order is not None and result["gate"]["decision"] != "excepted":
+                agree(binding(wire), result["gate"].get("frame"), "the bytes that the gate released")
             result["release_authorized"] = True
             sender = threading.Thread(target=send, name="m1-stdin", daemon=True)
             sender.start()

@@ -7,11 +7,11 @@ import re
 if __package__:
     from .a1_emit import (DEPTH, E2_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier,
                           require, start)
-    from . import a2_subject, arms
+    from . import a2_export, a2_subject, arms
 else:
     from a1_emit import (DEPTH, E2_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier,
                          require, start)
-    import a2_subject, arms
+    import a2_export, a2_subject, arms
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
@@ -61,6 +61,7 @@ class Node:
     binder_site: int = 0
     binders: tuple = ()  # of the arms of an analysis
     alternatives: tuple = ()  # their numbers j, in written order
+    choice: tuple = ()  # of a case: the choice's name and the number
 
 
 def written_children(item):
@@ -101,6 +102,9 @@ def _read(data, p2_graph, trace):
     definitions = program["definitions"]
     require(isinstance(definitions, dict) and entry in definitions, "Read entry definition")
     profile = data["context"]["descriptors"]["profile"]
+    # A member that nothing reads would be in no record, so a start with one could pass for the start without it.
+    strict = profile in E2_PROFILES
+    require(not strict or set(program) <= {"entry", "definitions"}, "Read program members")
     if p2_graph:
         require(profile in P2_GRAPH_PROFILES, "Read P2 graph profile")
     e2 = not p2_graph and profile in E2_PROFILES
@@ -109,6 +113,7 @@ def _read(data, p2_graph, trace):
     for name in (entry, *sorted(set(definitions) - {entry})):
         identifier(name)
         definition = definitions[name]
+        require(not strict or set(definition) <= {"parameters", "root", "sites"}, "Read definition members")
         parameters = definition["parameters"]
         require(isinstance(parameters, list) and (p2_graph or e2 or bool(parameters)),
                 "Read zero arity outside A-1")
@@ -298,7 +303,8 @@ def _resolve(written, trace):
                 operation = value
             nodes.append(Node(owner, occ, operation, slot, child_ids,
                               ids.get(parent, 0), position, binding,
-                              value if operation == "literal" else None, callee, binder_site, binders, alternatives))
+                              value if operation == "literal" else None, callee, binder_site, binders, alternatives,
+                              tuple(item[1:3]) if operation == "case" else ()))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
                                       len(binder_cells) + len(temporaries) - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
@@ -929,10 +935,9 @@ def print_roots(line, program, definitions, nodes):
     require(list(left) == ["0"], "Print written literals count")
 
 
-def choice_faults(program):
+def choice_faults(nodes):
     """How many case sites name no built-in choice, or an alternative that it lacks. Each is a ground of its own."""
-    sites = [item for d in program["definitions"].values() for item in d["sites"].values() if item[0] == "case"]
-    return sum(item[2] >= CHOICES.get(item[1], 0) for item in sites)
+    return sum(node.choice[1] >= CHOICES.get(node.choice[0], 0) for node in nodes if node.op == "case")
 
 
 # The emitted C subset has one spelling for each unsigned decimal operand.
@@ -1157,8 +1162,9 @@ def capture_graph(raw):
     return _capture(raw, data)
 
 
-def emit(raw, mode, plant=None):
-    return _emit(raw, mode, plant, None)
+def emit(raw, mode, plant=None, keep=None):
+    """`keep` gets the bytes of the build's own record, if this program has one. The manifest has its digest, or why there is none."""
+    return _emit(raw, mode, plant, None, keep)
 
 
 def emit_with_capture(raw, mode, sink):
@@ -1167,7 +1173,7 @@ def emit_with_capture(raw, mode, sink):
     return _emit(raw, mode, None, sink)
 
 
-def _emit(raw, mode, plant, sink):
+def _emit(raw, mode, plant, sink, keep=None):
     require(mode in MODES and plant is None, "mode or part 1 plant")
     data = start(raw)
     profile = data["context"]["descriptors"]["profile"]
@@ -1223,7 +1229,7 @@ def _emit(raw, mode, plant, sink):
         roots = literal_roots(data["program"], definitions, nodes)
         metadata.append("static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};")
         print_roots(metadata[-1], data["program"], definitions, nodes)
-        columns.extend(["written", str(len(roots)), str(choice_faults(data["program"])), a2_subject.edition_name(profile)[1:]])
+        columns.extend(["written", str(len(roots)), str(choice_faults(nodes)), a2_subject.edition_name(profile)[1:]])
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
                   "static const image program={" + ",".join(columns) + "};",
                   "const image *a1_image(void) { return &program; }",
@@ -1239,11 +1245,15 @@ def _emit(raw, mode, plant, sink):
     lines.append("m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }")
     lines.extend(print_diagnostics(definitions, nodes))
     source = ("\n".join(lines) + "\n").encode()
+    # The very tree that the text above was printed from.
+    record, export = a2_export.export(data, definitions, nodes)
     product = source, dict(actions=[], mode=mode, plant=plant,
                         flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *(["-DLOOM_A2"] if e2 else [])],
                         descriptor=edition(profile), subject=subject, profile=profile, source=digest(raw),
-                        generated=digest(source), missing=missing, guard="A1_GUARD", limit=2**62 - 1,
+                        generated=digest(source), export=export, missing=missing, guard="A1_GUARD", limit=2**62 - 1,
                         widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), **bounds)
     if sink is not None:
         sink(frozen)
+    if keep is not None and record is not None:
+        keep(record)
     return product

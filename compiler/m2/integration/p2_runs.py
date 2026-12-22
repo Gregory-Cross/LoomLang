@@ -1,0 +1,280 @@
+"""Which runs need the gate, what the launcher hands to it, what a receipt says of it, and how runs are counted.
+
+The kind of a run is computed from its frozen row, its build mode, its plant and its control. A plan may order the gate by
+name; the name is an order and no evidence. A run is gated only if its receipt holds the gate's release.
+"""
+
+from dataclasses import fields, is_dataclass
+from hashlib import sha256
+from pathlib import Path
+import sys
+import time
+from types import ModuleType
+
+
+NAME = "p2-gate-1"
+MODULES = ("p2_resolve", "p2_verify", "p2_receive", "p2_gate")
+# The build makes an export since the commit that brought the gate into the launcher. p2_runs_test.py ties the two.
+EXPORT_REQUIRED = True
+MODES = ("production", "development")
+A1_PROFILES = ("a1-add-pair", "b13-pair", "b2-pair", "b3-pair", "unknown-pair")
+E2_SUITES = ("E2-A2A", "E2-A2B")
+E2_PROFILES = ("a2-pair", "a2-tuple-pair")
+# Frozen rows of E2 whose start has another profile. The receiver has no way for them.
+OUTSIDE = {"TI07": "b2-pair", "gate-b4": "b4-pair", "gate-b8": "b8-pair", "grounds-5": "unregistered", "grounds-5b": "unregistered"}
+PLANT, C29A, NO_OFFER = "a planted image", "control 29a", "a row without a frozen offer"
+UNKNOWN, REFUSAL = "the unknown profile", "a frozen refusal"
+# The closed list. A reason that is not here is no exception.
+EXCEPTIONS = (PLANT, C29A, NO_OFFER, UNKNOWN, "TI07", "gate-b4", "gate-b8", REFUSAL)
+IDENTITY = ("suite", "fixture_key", "variant", "observer", "build_mode")
+
+
+def _need(good, why):
+    if not good:
+        raise ValueError(why)
+
+
+def _bound(raw):
+    return dict(bytes=len(raw), sha256=sha256(raw).hexdigest())
+
+
+def _same(raw, binding):
+    return type(raw) is bytes and type(binding) is dict and _bound(raw) == {k: binding.get(k) for k in ("bytes", "sha256")}
+
+
+def identity(row):
+    return " ".join(row[name] for name in IDENTITY)
+
+
+def family(row, mode):
+    """A-1 or E2. A run that is neither stops: a new edition must be entered here first."""
+    _need(mode in MODES, "a run of no known kind: build mode")
+    suite, profile = row.get("suite"), row.get("profile")
+    if suite in E2_SUITES:
+        _need(profile in E2_PROFILES or profile is not None and OUTSIDE.get(row.get("control")) == profile, "a run of no known kind: profile of E2")
+        _need(row.get("build_mode") == mode, "a run of no known kind: mode of another row")
+        return "E2"
+    _need(profile in A1_PROFILES, "a run of no known kind: profile")
+    return "A-1"
+
+
+def exception(row, stderr, plant=None, control=None):
+    """The reason from the closed list why this run of E2 goes without the gate, or None. stderr: the row's frozen file."""
+    if plant is not None:
+        return PLANT
+    if control is not None:
+        _need(control == "29a", "a run of no known kind: control")
+        return C29A
+    if "sha256" not in row["emitted_offer"]:
+        return NO_OFFER
+    if row["profile"] not in E2_PROFILES:
+        # family() has tied the control to the profile. grounds-5 has no offer, so it does not get here.
+        return UNKNOWN if row["profile"] == "unregistered" else row["control"]
+    _need(_same(stderr, row["reference_stderr"]), "other bytes than the row's reference_stderr")
+    # A start with several faults has a record and an answer of the judge. It goes through the gate, not around it.
+    if row["exit"] and b" pre-entry faults" not in stderr:
+        return REFUSAL
+    return None
+
+
+def ordered(plan):
+    """Does the plan name the gate? A name that this launcher doesn't know stops, and so does a name in one part only."""
+    names = [plan[part].get("gate") for part in ("a1", "g2") if part in plan]
+    _need(all(name is None or name == NAME for name in names), "the plan names a gate that this launcher doesn't know")
+    _need(len(set(names)) < 2, "the plan names the gate in one part only")
+    return NAME in names
+
+
+def order(plan, row, manifest, control, load):
+    """What the launcher must do: None (this run is as before the gate), or an entry for the receipt.
+
+    row is None for a run without a frozen row. load(name) gives the bytes of a file that the row binds, or None.
+    """
+    named = ordered(plan)
+    if row is None:
+        _need(not named, "the plan names the gate for a run without a frozen row")
+        return None
+    # prepared_input compares the plan's profile with that of the start. So a row of another start can't choose the kind.
+    _need(plan["a1"].get("profile") == row.get("profile"), "a run of no known kind: the plan has another profile than the row")
+    if family(row, plan["a1"]["mode"]) == "A-1":
+        _need(not named, "the plan names the gate for a run of A-1")
+        return None
+    if not (named or EXPORT_REQUIRED or "export" in manifest):
+        return None
+    # The plant of an A1 plan is its control too.
+    plant = plan["a1"]["plant"]
+    reason = exception(row, load("reference_stderr"), plant, None if control == plant else control)
+    start = dict(gate=NAME, kind="E2", row=identity(row))
+    return dict(start, decision="asked") if reason is None else dict(start, decision="excepted", reason=reason)
+
+
+def load_gate():
+    """The gate, made from the bytes whose digests go into the receipt. The caller's own imports stay as they are."""
+    here = Path(__file__).resolve().parent
+    raw = {name: (here / (name + ".py")).read_bytes() for name in MODULES}
+    kept = {name: sys.modules.get(name) for name in MODULES}
+    try:
+        for name in MODULES:
+            module = sys.modules[name] = ModuleType(name)
+            module.__file__ = str(here / (name + ".py"))
+            exec(compile(raw[name], module.__file__, "exec"), module.__dict__)
+        return sys.modules["p2_gate"], {name + ".py": sha256(raw[name]).hexdigest() for name in MODULES}
+    finally:
+        for name, module in kept.items():
+            if module is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+
+
+def shown(value, depth=6):
+    """An answer as JSON. Long bytes and texts are named by size and digest and shown from their start."""
+    if value is None or type(value) in (bool, int):
+        return value
+    if type(value) is str:
+        return value if len(value) <= 2000 else dict(_bound(value.encode("utf-8", "surrogatepass")), first=value[:2000])
+    if type(value) is bytes:
+        return dict(_bound(value), hex=value[:2000].hex())
+    if not depth:
+        return "deeper: " + type(value).__name__
+    if is_dataclass(value):
+        return dict(type=type(value).__name__, **{f.name: shown(getattr(value, f.name), depth - 1) for f in fields(value)})
+    if type(value) in (tuple, list):
+        rest = ["and %d more" % (len(value) - 100)] if len(value) > 100 else []
+        return [shown(v, depth - 1) for v in value[:100]] + rest
+    if type(value) is dict:
+        return {str(k): shown(v, depth - 1) for k, v in list(value.items())[:100]}
+    return type(value).__name__
+
+
+def ask(entry, own, *, wire, row, start, frame, record, manifest, approved, image):
+    """Ask the gate once and fill entry. Returns the frozen frame, or None. entry says why, also after an exception.
+
+    own is the digest of this file as the launcher read it.
+    """
+    began = time.perf_counter()
+    given = dict(wire=wire, start=start, frame=frame, record=record)
+    entry.update(decision="withheld", part="gate", reason="no answer", image=sha256(image).hexdigest(), files={"p2_runs.py": own},
+                 given={k: None if v is None else _bound(v) for k, v in given.items()}, export=shown(manifest.get("export")))
+    try:
+        gate, files = load_gate()
+        entry["files"].update(files)
+        answer = gate.release(row=row, manifest=manifest, approved=approved, image=image, **given)
+        if type(answer) is gate.Withheld:
+            entry.update(part=answer.part, reason=answer.reason, detail=shown(answer.detail))
+            detail = answer.detail
+            capped = answer.part == "limit" or str(getattr(detail, "reason", "")).startswith("CAPPED")
+            entry["status"] = "CAPPED" if capped else "MISMATCH" if answer.part == "build" or type(detail).__name__ == "Mismatch" else "INCOMPLETE"
+            return None
+        _need(type(answer) is gate.Release, "the gate gave no answer of its own")
+        _need(answer.purchase.identity == entry["row"] == identity(row), "a release for another row")
+        _need(answer.image == entry["image"], "a release for another image")
+        _need(type(answer.frame) is bytes and _same(answer.frame, row["emitted_offer"]), "a release of other bytes than the row's")
+        entry.update(decision="released", frame=_bound(answer.frame), answer=shown(answer.answer))
+        del entry["part"], entry["reason"]
+        return answer.frame
+    except Exception as error:
+        entry.update(decision="withheld", part="gate", reason=type(error).__name__ + ": " + str(error)[:2000], status="INCOMPLETE")
+        return None
+    finally:
+        entry["seconds"] = round(time.perf_counter() - began, 3)
+
+
+PARTS = ("gated and passed", "gated and failed", "withheld", "excepted", "not run")
+
+
+def _entry(row, receipt, passed, files, stderr):
+    """The part of the table for one run of an E2 row, and the reason of an exception. None: a run from before the gate.
+    An entry that doesn't hold is no failed run and no passed one: nothing is counted with it."""
+    entry = receipt.get("gate")
+    if entry is None:
+        return None, None
+    name = identity(row)
+    _need(entry.get("gate") == NAME and entry.get("row") == name, "a gate entry of another gate or row: " + name)
+    decision = entry.get("decision")
+    if decision == "excepted":
+        reason = entry.get("reason")
+        _need(reason in EXCEPTIONS, "an exception outside the closed list: " + name)
+        # What the row itself says must be what the receipt says. A plant and control 29a lie outside the row.
+        if reason == PLANT:
+            _need(receipt.get("control") not in (None, "29a"), "an exception that the run doesn't show: " + name)
+        elif reason == C29A:
+            _need(receipt.get("control") == "29a", "an exception that the run doesn't show: " + name)
+        else:
+            _need(reason == exception(row, stderr(row)), "an exception that the row doesn't show: " + name)
+        return "excepted", reason
+    if decision == "asked":
+        # It ended after its kind was known and before the gate was asked, for example because the image could not be locked.
+        _need(not passed and receipt.get("input_released") is False and "process" not in receipt, "a run without a decision that passed or ran: " + name)
+        return "withheld", None
+    _need(entry.get("files") == files, "a run with another gate: " + name)
+    if decision == "withheld":
+        _need(not passed and receipt.get("input_released") is False and "process" not in receipt, "a withheld run that passed or ran: " + name)
+        return "withheld", None
+    _need(decision == "released", "a gate entry without a decision: " + name)
+    _need(exception(row, stderr(row)) is None, "a release for a row that has an exception: " + name)
+    offer = {k: row["emitted_offer"][k] for k in ("bytes", "sha256")}
+    _need(entry.get("frame") == offer and entry.get("image") == receipt["image"]["sha256"], "a release of other bytes or for another image: " + name)
+    if not passed:
+        return "gated and failed", None
+    sent = receipt.get("actual_child_stdin") or {}
+    _need(receipt.get("status") == "ATTESTED" and receipt.get("input_released") is True
+          and {k: sent.get(k) for k in offer} == offer, "a passed run that took other bytes than the released ones: " + name)
+    return "gated and passed", None
+
+
+def table(rows, runs, files, stderr, older=(), aside=None):
+    """Every frozen row once, by kind. rows: rows of CONTROLS.json. runs: index of a row -> (receipt, row_pass), one run each.
+
+    A row without a frozen offer has no launch: its run is (None, the verdict on its build). files: the digests of the gate's
+    files in the commit that is measured, by file name. stderr(row): the bytes of the row's reference_stderr. A run without a frozen row has no place here.
+    older: the indices of the runs that a launcher older than the gate made. Without an entry and not named there, a run is not counted.
+    aside: index of a row -> texts, one for each run of it that is not in runs, because it was repeated, interrupted or lost. The table shows them.
+    """
+    aside = aside or {}
+    _need(set(runs) | set(older) | set(aside) <= set(range(len(rows))), "a run without a row")
+    _need(set(older) <= set(runs), "an older run that is not there")
+    _need(all(texts and all(type(text) is str and text for text in texts) for texts in aside.values()), "a run set aside without a reason")
+    out = {}
+    for index, row in enumerate(rows):
+        kind = family(row, row.get("build_mode") or "production")
+        e2 = kind == "E2"
+        t = out.setdefault(kind, dict({"rows": 0}, **dict.fromkeys(PARTS if e2 else ("passed", "failed", "not run"), 0)))
+        t["rows"] += 1
+        if index not in runs:
+            t["not run"] += 1
+            continue
+        receipt, passed = runs[index]
+        _need(type(passed) is bool, "a verdict that is no truth value")
+        word = "passed" if passed else "failed"
+        if not e2:
+            _need(receipt.get("gate") is None, "a gate entry for a run of A-1")
+            t[word] += 1
+            continue
+        if receipt is None:
+            _need("sha256" not in row["emitted_offer"], "no receipt: " + identity(row))
+            part, reason = "excepted", NO_OFFER
+        else:
+            part, reason = _entry(row, receipt, passed, files, stderr)
+            if part is None and index not in older and not passed and receipt.get("input_released") is False and "process" not in receipt:
+                # It ended before its kind was known, for example because the manifest is another build's. So the row says what the run
+                # was to be. An older run that nobody named lands here too: that can only add a failure, never hide one.
+                reason = exception(row, stderr(row))
+                part = "withheld" if reason is None else "excepted"
+        _need((part is None) == (index in older), "a run without an entry, or an older run with one: " + identity(row))
+        if part is None:
+            # It keeps its count under its own name, and the row still waits for its gated run.
+            t["not run"] += 1
+            before = out.setdefault("E2, before the gate", dict(rows=0, passed=0, failed=0))
+            before["rows"] += 1
+            before[word] += 1
+            continue
+        t[part] += 1
+        if reason is not None:
+            of = t.setdefault("exceptions", {}).setdefault(reason, dict(passed=0, failed=0))
+            of[word] += 1
+    for name, t in out.items():
+        _need(t["rows"] == sum(n for k, n in t.items() if k not in ("rows", "exceptions")), "the parts don't add up: " + name)
+    if aside:
+        out["set aside"] = {index: list(texts) for index, texts in sorted(aside.items())}
+    return out

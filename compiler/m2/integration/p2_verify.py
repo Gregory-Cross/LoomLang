@@ -18,6 +18,13 @@ PREDICATES = ("record", "subject", "observer", "wire")
 EXHAUSTED = (_Capped, MemoryError, OverflowError, RecursionError)
 
 
+class Answer:
+    """One kind of answer. Every kind would be true, so a test for truth would let everything through: it raises."""
+
+    def __bool__(self):
+        raise TypeError("ask for the type of an answer, not for its truth")
+
+
 @dataclass(frozen=True)
 class Limits:
     """Caller's verification workspace limits, separate from input validity."""
@@ -72,7 +79,7 @@ class ExpectedPurchase:
 
 
 @dataclass(frozen=True)
-class ValidatedOffer:
+class ValidatedOffer(Answer):
     """One successful receiver report, whose fields come from its own frame."""
 
     frame: bytes
@@ -82,21 +89,21 @@ class ValidatedOffer:
 
 
 @dataclass(frozen=True)
-class PriorFailure:
+class PriorFailure(Answer):
     """An unchanged framing or document outcome from the owning receiver."""
 
     outcome: object
 
 
 @dataclass(frozen=True)
-class Unavailable:
+class Unavailable(Answer):
     """Local verification state. It carries no program diagnostic or exit."""
 
     reason: str
 
 
 @dataclass(frozen=True)
-class Match:
+class Match(Answer):
     purchase: ExpectedPurchase
 
 
@@ -116,7 +123,7 @@ class PendingMismatchEvidence:
 
 
 @dataclass(frozen=True)
-class Mismatch:
+class Mismatch(Answer):
     purchase: ExpectedPurchase
     failures: tuple[str, ...]
     evidence: bytes | None
@@ -368,7 +375,7 @@ def verify_before_entry(received, expected, limits):
     Framing and document precedence belong to the receiver. The caller binds
     each report to the capture it validates and supplies the independent purchase
     with the build's export. Only Match permits entry; ask for its type, because
-    every result is true. A PriorFailure is returned unread: it says nothing about
+    no result has a truth value. A PriorFailure is returned unread: it says nothing about
     this purchase.
     """
 

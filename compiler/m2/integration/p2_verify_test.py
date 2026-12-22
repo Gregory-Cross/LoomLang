@@ -182,6 +182,13 @@ class P2VerifyTests(unittest.TestCase):
             expected.build.record.data, rebuilt, frame, observer or expected.observer, names,
         ))
 
+    def test_no_result_has_a_truth_value(self):
+        for result in (ValidatedOffer(b"", None, "", ""), Match(None), Mismatch(None, ("record",), None), Unavailable("x"), PriorFailure(None)):
+            for ask in (bool, lambda x: not x, lambda x: x or 1, lambda x: any([x])):
+                with self.assertRaises(TypeError):
+                    ask(result)
+            self.assertEqual(result, result)
+
     def test_three_exact_goldens_and_no_publication(self):
         predictions = (
             (0, 203, RECORD_DIGESTS[0]),

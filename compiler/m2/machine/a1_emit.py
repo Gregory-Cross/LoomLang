@@ -313,7 +313,8 @@ def uses_calls(d):
                                       for fn in definitions.values() for x in fn["sites"].values())
 
 
-def emit(raw,mode,plant=None):
+def emit(raw,mode,plant=None,keep=None):
+    """keep: see calls.emit. Only a program that calls.py prints, without a plant, has a record of the build's own."""
     if plant and plant not in PLANTS:
         import call_twins
         if plant in call_twins.STARTS:
@@ -325,7 +326,7 @@ def emit(raw,mode,plant=None):
     profile=d["context"]["descriptors"]["profile"]
     calls.check_profile(d)
     if uses_calls(d):
-        return calls.emit(raw,mode,plant)
+        return calls.emit(raw,mode,plant,keep)
     entry,binder,order=resolve(read(d))
     rows={"local","literal"}
     if profile in ("b13-pair","a1-add-pair"): rows.add("sub")
@@ -419,7 +420,7 @@ def emit(raw,mode,plant=None):
     if actions: flags.append("-DA1_OBSERVE")
     source=("\n".join(lines)+"\n").encode()
     return source,dict(actions=actions,mode=mode,plant=plant,flags=flags,descriptor=edition(),subject=subject,profile=profile,
-        source=digest(raw),generated=digest(source),missing=missing,guard="A1_GUARD",
+        source=digest(raw),generated=digest(source),export="none: printed without calls.py",missing=missing,guard="A1_GUARD",
         T=t,entry_cells=n,nonframe=1,arguments=0,override=3 if plant=="PF1" else None,
         limit=2**62-1,widths=dict(commit=64,visit=64,activation=64,formed=64,generation=32))
 

@@ -8,7 +8,7 @@ because an offer has no program. Work and memory are bounded by the size of the 
 from dataclasses import dataclass
 import re
 
-from p2_verify import PriorFailure, SubjectData, ValidatedOffer
+from p2_verify import Answer, PriorFailure, SubjectData, ValidatedOffer
 
 
 FRAME_BYTES = 8_000_000  # with the final LF (E2-a 2)
@@ -27,7 +27,7 @@ CHOICES = {"option": 2, "order": 3, "truth": 2}
 
 
 @dataclass(frozen=True)
-class Refusal:
+class Refusal(Answer):
     """No document. status is the image's exit for it: 3 for an intake that never ended, else 2.
 
     offset counts the payload's bytes from zero, or the frame's for stage "frame". pointer is a JSON Pointer.
@@ -41,14 +41,14 @@ class Refusal:
 
 
 @dataclass(frozen=True)
-class OtherRoute:
+class OtherRoute(Answer):
     """A profile of another edition. This reader gives no verdict on it."""
 
     profile: str
 
 
 @dataclass(frozen=True)
-class Offer:
+class Offer(Answer):
     """A correct document, and what it says beyond the data that p2_verify compares."""
 
     validated: ValidatedOffer
@@ -78,17 +78,17 @@ class Offer:
 
 
 @dataclass(frozen=True)
-class Enter:
+class Enter(Answer):
     pass
 
 
 @dataclass(frozen=True)
-class Report:
+class Report(Answer):
     line: bytes
 
 
 @dataclass(frozen=True)
-class Several:
+class Several(Answer):
     count: int
 
 
