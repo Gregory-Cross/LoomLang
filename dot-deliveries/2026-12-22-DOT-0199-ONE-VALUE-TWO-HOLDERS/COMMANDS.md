@@ -1,0 +1,11 @@
+# Reproduction
+INFERENCE / PROPOSED. From the delivered directory (all paths below relative), with Python 3.12.16 and standard library only:
+
+1. Verify original and revised freezes and starts: `sha256sum -c FREEZE.sha256 FREEZE-R1.sha256 FREEZE-R2.sha256 STARTS.sha256 STARTS-SUPPLEMENT.sha256`.
+2. Starting from the original frozen evaluator, the first syntax version and R1 were sealed before author replay; R2 is the corrected execution variant. Do not replace original files. To reproduce the 28 author starts and one supplemental start into a disposable copy: `flock ../check.lock bash -c 'ulimit -v 1048576; python -B starts_generator.py; python -B supplemental_start.py'`; check the same seals again.
+3. `flock ../check.lock bash -c 'ulimit -v 1048576; python -B replay.py' > REPLAY.log 2>&1`. Expected 29 starts, 218 paid full events, 44 witnessed pairs, 320 rectangles, 941 corner replays, 4188 symbolic mutation runs and 12 classes.
+4. `flock ../check.lock bash -c 'ulimit -v 1048576; python -B cross_checks.py' > CROSS-CHECK.log`.
+5. The first unsuccessful replay had a syntax error (FIRST-RUN.log); second check rejected zeros versus absent zero (SECOND-RUN.log). The machine-specific workspace prefix is removed from those diagnostic logs, leaving the exact exception and code lines. Later replay outputs are unchanged.
+6. Full traces use the exact funded pair from SUMMARY.json; each source document is initially generously funded. CUT-REGIONS-01.jsonl stores inclusive integer rectangle boundaries with null upper bound meaning unbounded. Replay its representative by passing that grant to Eval; trace suffix begins at refusal, with digest of compact sorted-key JSON trace array. Compare sample as [selected debit,available], including zero-debit final available when selected event was not paid. The evaluator emits a logical observation, no actual E3 JSON wire translation. OUT records do not attest native image state. The paid microstep is an explanatory book entry not actual event-publication observation. No existing repository code runs.
+
+All checks use separate scratch, no system changes and no native work. Cap 200 priced events and 10,000 modeled actions per replay; no cap reached. The accounting perturbations are purely integer ledger rules in a mathematical model.
