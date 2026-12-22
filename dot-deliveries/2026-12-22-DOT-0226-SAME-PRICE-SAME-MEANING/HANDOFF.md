@@ -1,0 +1,6 @@
+**PARTIAL · 0226** Conditional paper theorem for E2 lowering, not proved against actual runtime or complete wire. Final separately frozen panel: 5,120 distinct written terminating programs plus 16 tail-loop inputs; all 559,320 normalized comparisons agree. Corrected start-distinct 534,888 comparisons agree as well; original generator setup defects corrected transparently, all three logs retained. Root publication/independent review separate. All 25 listed source SHA-256 checked. No repository source imported/executed, no native compiler, no unlisted source read and no repository write by this author.
+Lessons: exact prices and successful values do not establish funded-only accesses or private trace agreement. A logical name is not a paid producer; proof obligations at argument transfer, tail staging and ownership boundaries must independently preserve both.
+New ideas: design each runtime helper against a local simulation contract over ordered supplier identities, name index and phase fragments; use those contracts as the premises for the global scheduling lemma rather than re-prove full evaluator equivalence at every new form.
+Subagent: private q226 author lane assigned by root; no further subagents started. Root verifies and handles delivery. 
+Started UTC: 2026-12-22 12:39:50 (command observation).
+Ended UTC: 2026-12-22 12:44:53

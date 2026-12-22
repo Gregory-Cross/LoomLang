@@ -1,0 +1,6 @@
+# from delivery directory; serialized resource bound; models.py newly authored, no repository imports
+flock ../../queue-check.lock bash -c 'ulimit -v 1048576; python -B models.py' > comparison.log 2>&1
+# separately documented generator/selection correction after first run; first results retained
+flock ../../queue-check.lock bash -c 'ulimit -v 1048576; python -B models_corrected.py' > corrected.log 2>&1
+# separately frozen stronger distinct-written-program follow-up
+flock ../../queue-check.lock bash -c 'ulimit -v 1048576; python -B models_syntax.py' > syntax.log 2>&1
