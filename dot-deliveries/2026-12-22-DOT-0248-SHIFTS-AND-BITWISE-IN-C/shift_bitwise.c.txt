@@ -1,0 +1,169 @@
+/* PROPOSED value kernels; standalone C11 paper text, not a runtime postimage.
+   The caller owns exact logical sizing, paid phases, private allocation and publication. */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <limits.h>
+
+_Static_assert(CHAR_BIT == 8 && sizeof(uint32_t) == 4, "32-bit words required");
+_Static_assert(sizeof(uint64_t) == 8, "64-bit widening required");
+_Static_assert(SIZE_MAX >= UINT32_MAX, "size_t must have at least 32 value bits");
+
+typedef struct { size_t count; uint32_t *limbs; } word_nat;
+typedef struct { size_t c, d; bool zero_fill; } shift_plan;
+
+/* c is an exact positive bit count, not a reference reservation. */
+bool sb_space(size_t c, size_t *count) {
+    if (!c) return false;
+    size_t k = (c - 1) / 32 + 1;
+    if (k > SIZE_MAX / sizeof(uint32_t) ||
+        (uintmax_t)k > (uintmax_t)PTRDIFF_MAX / sizeof(uint32_t))
+        return false;
+    *count = k;
+    return true;
+}
+
+static uint32_t sb_limb(const word_nat *x, size_t i) {
+    return i < x->count ? x->limbs[i] : UINT32_C(0);
+}
+static unsigned sb_bit(const word_nat *x, size_t i) {
+    return (unsigned)(((uint64_t)x->limbs[i / 32] >> (i % 32)) & UINT64_C(1));
+}
+static size_t sb_bits_size(size_t a) {
+    size_t s = 0;
+    for (; a; a >>= 1) ++s;
+    return s ? s : 1;
+}
+
+/* Funded scan: every amount digit is inspected, even if not size_t-representable.
+   out is written only on true. Nothing here forms a shifted value. */
+static bool sb_decode(const word_nat *n, size_t b, size_t *out) {
+    size_t v = 0;
+    bool fits = true;
+    for (size_t i = b; i != 0;) {
+        --i;
+        unsigned k = sb_bit(n, i);
+        if (fits) {
+            if (v > (SIZE_MAX - k) / 2) fits = false;
+            else v = v * 2 + k;
+        }
+    }
+    if (fits) *out = v;
+    return fits;
+}
+
+/* false is a host representation limit, not a Loom allowance stop. */
+bool sb_size_left(const word_nat *x, size_t a,
+                  const word_nat *n, size_t b, shift_plan *p) {
+    size_t d = 0;
+    bool fits = sb_decode(n, b, &d);
+    if (a == 1 && !x->limbs[0]) {
+        *p = (shift_plan){1, 0, true};
+        return true;
+    }
+    if (!fits || d > SIZE_MAX - a) return false;
+    *p = (shift_plan){a + d, d, false};
+    return true;
+}
+
+bool sb_size_right(size_t a, const word_nat *n, size_t b, shift_plan *p) {
+    if (b > sb_bits_size(a)) {
+        *p = (shift_plan){1, 0, true};
+        return true;
+    }
+    size_t d = 0;
+    if (!sb_decode(n, b, &d)) return false; /* unreachable on stated premises */
+    if (d >= a) *p = (shift_plan){1, 0, true};
+    else *p = (shift_plan){a - d, d, false};
+    return true;
+}
+
+/* p is the plan from the corresponding size function; z is private and
+   exactly sb_space(p->c) words, disjoint from all inputs and plan storage. */
+bool sb_left(word_nat *z, const word_nat *x, const shift_plan *p) {
+    size_t cap;
+    if (!sb_space(p->c, &cap) || z->count != cap) return false;
+    if (p->zero_fill) {
+        z->limbs[0] = 0;
+        return true;
+    }
+    size_t q = p->d / 32;
+    unsigned r = (unsigned)(p->d % 32);
+    for (size_t j = 0; j < cap; ++j) {
+        uint64_t v = 0;
+        if (j >= q) {
+            size_t k = j - q;
+            v = (uint64_t)sb_limb(x, k) << r;
+            if (r && k) v |= (uint64_t)sb_limb(x, k - 1) >> (32 - r);
+        }
+        z->limbs[j] = (uint32_t)v;
+    }
+    return true;
+}
+
+bool sb_right(word_nat *z, const word_nat *x, const shift_plan *p) {
+    size_t cap;
+    if (!sb_space(p->c, &cap) || z->count != cap) return false;
+    if (p->zero_fill) {
+        z->limbs[0] = 0;
+        return true;
+    }
+    size_t q = p->d / 32;
+    unsigned r = (unsigned)(p->d % 32);
+    for (size_t j = 0; j < cap; ++j) {
+        size_t k = q + j;
+        uint64_t v = (uint64_t)x->limbs[k] >> r;
+        if (r && k + 1 < x->count)
+            v |= (uint64_t)x->limbs[k + 1] << (32 - r);
+        z->limbs[j] = (uint32_t)v;
+    }
+    return true;
+}
+
+typedef enum { SB_AND, SB_OR, SB_XOR } sb_op;
+static uint32_t sb_apply(sb_op op, uint32_t a, uint32_t b) {
+    if (op == SB_AND) return a & b;
+    if (op == SB_OR) return a | b;
+    return a ^ b; /* all callers select SB_AND, SB_OR or SB_XOR */
+}
+
+/* Funded read-only size pass: header-zero and exact top-down columns. */
+static size_t sb_size_binary(sb_op op, const word_nat *x, size_t a,
+                             const word_nat *y, size_t b) {
+    size_t width = op == SB_AND ? (a < b ? a : b) : (a > b ? a : b);
+    for (size_t i = width; i != 0;) {
+        --i;
+        unsigned u = i < a ? sb_bit(x, i) : 0;
+        unsigned v = i < b ? sb_bit(y, i) : 0;
+        if (sb_apply(op, (uint32_t)u, (uint32_t)v)) return i + 1;
+    }
+    return 1;
+}
+size_t sb_size_and(const word_nat *x, size_t a, const word_nat *y, size_t b) {
+    return sb_size_binary(SB_AND, x, a, y, b);
+}
+size_t sb_size_or(const word_nat *x, size_t a, const word_nat *y, size_t b) {
+    return sb_size_binary(SB_OR, x, a, y, b);
+}
+size_t sb_size_xor(const word_nat *x, size_t a, const word_nat *y, size_t b) {
+    return sb_size_binary(SB_XOR, x, a, y, b);
+}
+
+/* c is the matching funded measurement on still-immutable operands. */
+static bool sb_binary(sb_op op, word_nat *z, const word_nat *x,
+                      const word_nat *y, size_t c) {
+    size_t cap;
+    if (!sb_space(c, &cap) || z->count != cap) return false;
+    for (size_t j = 0; j < cap; ++j)
+        z->limbs[j] = sb_apply(op, sb_limb(x, j), sb_limb(y, j));
+    return true;
+}
+bool sb_and(word_nat *z, const word_nat *x, const word_nat *y, size_t c) {
+    return sb_binary(SB_AND, z, x, y, c);
+}
+bool sb_or(word_nat *z, const word_nat *x, const word_nat *y, size_t c) {
+    return sb_binary(SB_OR, z, x, y, c);
+}
+bool sb_xor(word_nat *z, const word_nat *x, const word_nat *y, size_t c) {
+    return sb_binary(SB_XOR, z, x, y, c);
+}
