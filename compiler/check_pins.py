@@ -364,6 +364,8 @@ def check(root, limit, selected):
         if not match:
             raise ValueError("no fixture binding " + file)
         pin(run, file, match[1], ref / file)
+    stream = c / "m2/development/stream_reference.py"
+    pin(stream, "RUNNER_SHA256", literals(stream)["RUNNER_SHA256"], run)
     graph = ref / "src/resolved_graph.ml"
     for name, digest in zip(("add", "sub"), HEX.findall(read(graph).decode()), strict=True):
         pin(graph, name, digest, ref / (name + "-descriptor.json"))

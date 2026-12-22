@@ -4,6 +4,14 @@
 #include <io.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef LOOM_A2
+/* The most bytes of one record, with its LF. PROVISIONAL. It rests only on the 8,000,000 bytes that the launcher takes from each
+   stream: half of them are for one record (S2 5.4). When another comparer replaces that cap, set it again. A stop at it is a limit
+   of this tool, with a text of its own, and says nothing about the program's result. */
+#ifndef A1_RECORD_BYTES
+#define A1_RECORD_BYTES 4000000
+#endif
+#endif
 static void append(line *l, const char *s, size_t n) {
     if (l->failed || !n) return;
 #ifdef LOOM_A2
@@ -127,24 +135,55 @@ static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,boo
     if (primitive) { P(",\"site\":{"); loc(l,r->im->nodes+i); P("}"); }
     P("}");
 }
+#ifdef LOOM_A2
+/* The first n fields of a tuple, as the price counts them: a natural's width, and 1 for a tuple. */
+static void contributions(line *l,run *r,const activation *f,const node *p,size_t n) {
+    P("\"contribution_reads\":[");
+    for (size_t j=0;j<n;++j) {
+        const block *b=destination(r,f,p->args[j])->box;
+        if (!b) { refuse(l,r,"record cell"); return; }
+        if (j) P(",");
+        P("{\"access\":\"argument-contribution\",\"contribution\":"); N(b->width);
+        P(",\"phase\":\"OperandObtained\",\"position\":"); N(j+1); P(",\"reference\":"); ref(l,b); P("}");
+    }
+    P("]");
+}
+#endif
 static void pending_site(line *l,run *r,const activation *f,const node *p,const node *child,bool primitive) {
     P("{\"activation\":"); N(f->number); P(",\"child\":"); S(child->occ); P(",\"completed\":[");
     bool comma=false;
     for (size_t j=0;j+1<child->position;++j) {
+#ifdef LOOM_A2
+        size_t site=p->args[j];
+#else
         size_t site=primitive?p->left:p->args[j];
+#endif
         if (!destination(r,f,site)->box) continue;
         if (comma) P(",");
         completed(l,r,f,site,j+1,primitive);
         comma=true;
     }
+#ifdef LOOM_A2
+    P("]");
+    if (p->op==TUPLE) { P(","); contributions(l,r,f,p,child->position-1); }
+    P(",\"definition\":"); S(p->definition);
+#else
     P("],\"definition\":"); S(p->definition);
+#endif
     if (primitive) { P(",\"event\":"); S(op(p->op)); }
     P(",\"occurrence\":"); S(p->occ); P(",\"position\":"); N(child->position);
     P(",\"site\":"); S(p->site);
     if (!primitive) { P(",\"target\":"); S(p->callee); }
     P("}");
 }
+#ifdef LOOM_A2
+/* The three lists of sites that wait for this one, and the list of an operation. The first two are the values of `primitive`. */
+enum { CALLS,PRIMITIVES,TUPLES,NOWHERE };
+static unsigned waits(operation n) { return n==CALL?CALLS:n==TUPLE?TUPLES:n>=ADD?PRIMITIVES:NOWHERE; }
+static void pending(line *l,run *r,const activation *f,size_t site,unsigned primitive,bool always) {
+#else
 static void pending(line *l,run *r,const activation *f,size_t site,bool primitive,bool always) {
+#endif
     const node *nodes=r->im->nodes;
     bool opened=!primitive || always,comma=false;
     if (opened) P(primitive?",\"pending_primitives\":[":",\"pending_arguments\":[");
@@ -163,7 +202,12 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
         while (p!=at) {
             const node *child=at;
             while (nodes+child->parent!=p) child=nodes+child->parent;
+#ifdef LOOM_A2
+            if (primitive==TUPLES && p->op==TUPLE && !opened) { P(",\"pending_construction\":["); opened=true; }
+            if (waits(p->op)==primitive) {
+#else
             if (primitive?(p->op==ADD || p->op==SUB):p->op==CALL) {
+#endif
                 if (!opened) { P(",\"pending_primitives\":["); opened=true; }
                 if (comma) P(",");
                 pending_site(l,r,frame,p,child,primitive);
@@ -227,7 +271,20 @@ static void evidence(line *l,run *r,event *e,const node *p) {
     P("],\"price_row\":"); S(op(p->op)); P(",\"profile\":"); S(r->o->profile);
     P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}}");
 }
+#ifdef LOOM_A2
+static void tuple_publication(line *l,event *e,bool stage) {
+    const block *b=e->box;
+    P("{\"header\":{\"arity\":"); N(b->arity); P(",\"kind\":\"tuple\"},\"interned\":"); P(e->hit?"true":"false");
+    if (stage) P(",\"phase\":\"Stage\"");
+    P(",\"reference\":"); ref(l,b); P(",\"slots\":[");
+    for (size_t j=0;j<b->arity;++j) { if (j) P(","); ref(l,b->slot[j]); }
+    P("]}");
+}
+#endif
 static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
+#ifdef LOOM_A2
+    if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
+#endif
     P("{");
     if (p->op==ENTRY || p->op==CALL) {
         bool call=p->op==CALL;
@@ -242,7 +299,7 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
         }
         P("],\"definition\":"); S(call?p->callee:p->definition); if (stage) P(",\"phase\":\"Stage\"");
     } else {
-        if (e->x) {
+        if (A1_ARITHMETIC(e)) {
             P("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
             ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
             ref(l,e->y); P("}],\"binary_digits\":\"");
@@ -251,12 +308,22 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
         }
         if (stage) P("\"phase\":\"Stage\",");
         P("\"reference\":"); ref(l,e->box);
-        if (e->x) { P(",\"width\":"); N(e->box->width); }
+        if (A1_ARITHMETIC(e)) { P(",\"width\":"); N(e->box->width); }
     }
     P("}");
 }
 static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
-    P("[{"); if (e->x) price(l,e,p->op==ADD);
+#ifdef LOOM_A2
+    if (e->route==FORMING) {
+        P("[{\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity);
+        P(",\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
+        if (e->state!=WORK) { P("\"construction_affordable\":"); P(e->state==CONSTRUCTION?"false,":"true,"); }
+        P("\"phase\":\"PairCheck\",\"work_affordable\":"); P(e->state==WORK?"false}":"true}");
+        if (e->state==WORK || e->state==CONSTRUCTION) { P("]"); return; }
+        P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Hold\"");
+    } else {
+#endif
+    P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
     P("\"phase\":\"Quote\"");
     if (p->op==CALL) {
         P(",\"prepayment\":[");
@@ -266,14 +333,18 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         }
         P("]");
     }
+#ifdef LOOM_A2
+    P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
+#else
     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
+#endif
     P("},{\"affordable\":"); P(e->state==WORK?"false":"true"); P(",\"phase\":\"WorkCheck\"");
     if (e->state==WORK) {
-        if (e->x) evidence(l,r,e,p);
+        if (A1_ARITHMETIC(e)) evidence(l,r,e,p);
         P("}]"); return;
     }
     P("},{\"pair\":");
-    if (e->x) {
+    if (A1_ARITHMETIC(e)) {
         pair(l,e->request.w,0); P(",\"phase\":\"WorkHold\",\"unreserved\":");
         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
         P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
@@ -286,6 +357,9 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         }
         P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"FullHold\",\"replaces\":"); pair(l,e->request.w,0);
     } else P("[1,0],\"phase\":\"Hold\"");
+#ifdef LOOM_A2
+    }
+#endif
     P(",\"unreserved\":"); available(l,r,after); P("},");
     if (e->state==HOST) {
         P("{\"after\":\"hold\",\"cause\":"); S(e->cause); P(",\"outstanding\":"); amount(l,e->request,false);
@@ -337,6 +411,10 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pair_t settled={r->spent.w+debit.w,r->spent.c+debit.c};
     pair_t tentative={r->spent.w+e->request.w,r->spent.c+e->request.c};
     const char *phase=ok?"Commit":e->state==WORK?"WorkCheck":e->state==CONSTRUCTION?"ConstructionCheck":"HostStop";
+#ifdef LOOM_A2
+    if (e->route==FORMING && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
+    l->limit=A1_RECORD_BYTES;
+#endif
     P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
     if (ok) amount(l,debit,false); else P("null");
     P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
@@ -350,20 +428,26 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     P(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
     P("],\"holds_reached\":[");
     if (e->state!=WORK && !e->before) {
-        if (e->x) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) P(","); }
+        if (A1_ARITHMETIC(e)) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) P(","); }
         if (e->state!=CONSTRUCTION) amount(l,e->request,false);
     }
     P("],\"holds_released\":[");
     if (e->state==HOST && !e->before) amount(l,e->request,false);
+#ifdef LOOM_A2
+    if (e->route!=FORMING) /* a tuple takes no hold before its whole price is checked */
+#endif
     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
     P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
     amount(l,ok?debit:r->latest,false); P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
     P(",\"outstanding\":[0,0]");
     pending(l,r,f,e->i,false,false);
+#ifdef LOOM_A2
+    pending(l,r,f,e->i,TUPLES,false);
+#endif
     if (e->before) P(",\"pending_loops\":[]");
     pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
-    if (e->x) {
+    if (A1_ARITHMETIC(e)) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
         if (!ok) P("\"unreached\",\"route\":\"unreached\"}");
         else {
@@ -374,9 +458,18 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     reading(l,o); P(",\"request_prefix\":[],\"requested\":");
     if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
+#ifdef LOOM_A2
+    if (p->op>=ADD) {
+        P("\"operands\":[");
+        for (size_t j=0;j<p->arity;++j) { if (j) P(","); completed(l,r,f,p->args[j],j+1,true); }
+        P("]");
+    } else
+#else
     if (p->op>=ADD) {
         P("\"operands\":["); completed(l,r,f,p->left,1,true); P(","); completed(l,r,f,p->right,2,true); P("]");
-    } else if (p->op==CALL) {
+    } else
+#endif
+    if (p->op==CALL) {
         P("\"child_sites\":[");
         for (size_t j=0;j<p->arity;++j) {
             if (j) P(",");
@@ -517,10 +610,9 @@ static void cause_field(line *l,run *r) {
 #ifdef LOOM_A2
 /* The printer's three limits. Each is the last value that passes. A stop at one is a limit of this tool: exit 3, a text of
    its own, no projection record, and nothing said about the program's result.
-   PROVISIONAL. The bytes count the whole record with its LF. They rest only on the 8,000,000 bytes that the launcher takes
-   from each stream: half of them are for the last record (S2 5.4). When another comparer replaces that cap, set them again. */
+   PROVISIONAL, as the bytes of any record are. */
 #ifndef A1_PROJECTION_BYTES
-#define A1_PROJECTION_BYTES 4000000
+#define A1_PROJECTION_BYTES A1_RECORD_BYTES
 #endif
 #define A1_ACCESS_BYTES 87 /* of the shortest access with its comma: a natural, an ordinary observer, an empty name */
 /* The default for the accesses and for the tuples that are open at once. It follows from the bytes, here and nowhere else: the
@@ -557,7 +649,7 @@ static void walk_value(line *l,line *text,run *r,block *v) {
         if (v && v->kind==A1_TUPLE && depth==deepest) { stop_at(l,"projection depth"); break; }
         cursor *c=v?NULL:open+depth-1;
         if (c && c->next==c->tuple->arity) { put(text,"\xe2\x9f\xa9"); --depth; continue; }
-        if (c && !a1_live_slot(r,c->tuple,c->next)) { l->failed=true; break; }
+        if (c && !a1_live_slot(r,c->tuple,c->next,"project")) { l->failed=true; break; }
         if (accesses==most) { stop_at(l,"projection accesses"); break; }
         if (accesses++) P(",");
         if (c) {

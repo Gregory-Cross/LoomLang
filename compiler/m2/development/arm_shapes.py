@@ -461,7 +461,8 @@ def refusal_cases(results):
                         try:
                             route(start(written, profile, reading), mode)
                         except ValueError as fault:
-                            c.require(str(fault) == "analysis not supported yet", f"{case} {profile}: {fault}")
+                            reason = "E3 subject record" if c.a2_subject.edition_name(profile) == "E3" else "analysis not supported yet"
+                            c.require(str(fault) == reason, f"{case} {profile}: {fault}")
                         else:
                             raise ValueError(f"{case} {profile}: an image")
     results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes"

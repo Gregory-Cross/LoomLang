@@ -170,8 +170,6 @@ GROUNDS = [
     ("order 2 of 3", start(OK, dict(d0=tree(n0=["case", "order", 2, "n1"], n1=READ))), 0, "", NONE, lacks("d0", "n0", "case")),
     ("order 3 of 3", start(OK, dict(d0=tree(n0=["case", "order", 3, "n1"], n1=READ))), 2, COUNT % 2, NONE, ""),
     ("no such choice", start(OK, dict(d0=tree(n0=["case", "maybe", 0, "n1"], n1=READ))), 2, COUNT % 2, NONE, ""),
-    ("tuple step", start(OK, dict(d0=tree(n0=T()))), 2, "m1 child: tuple formation is not in this image\n",
-     dict(account(1, 0, 1), owners_released=0, held_before_close=1, held_by_walk=1), None),
 ]
 CATALOGUE = [
     ("two equal naturals", dict(OK, j=6), "two entries hold one value"),
@@ -211,8 +209,8 @@ SPACED = [
 ]
 SHORT = ("m1 child: memory guard\n", 3)
 FAIL_ALLOCATION = ("    if (slots>(PTRDIFF_MAX", "    static size_t left=%d; if (!left--) return NULL;\n    if (slots>(PTRDIFF_MAX")
-FAIL_STAGED = ("    b->id=(name){e->key,0}; b->pool=true;",
-               "    static size_t left=%d; if (!left--) { discard(r,b); r->resource=\"memory guard\"; return false; }\n    b->id=(name){e->key,0}; b->pool=true;")
+FAIL_STAGED = ("    b->pool=true; b->state=LIVE;",
+               "    static size_t left=%d; if (!left--) { discard(r,b); r->resource=\"memory guard\"; return false; }\n    b->pool=true; b->state=LIVE;")
 TRACE = [("    c->made[i]=b; r->pool", '    fprintf(stderr,"made %s\\n",b->id.pool);\n    c->made[i]=b; r->pool'),
          ("    m1_nat_clear(&b->n);\n    live_freed();", '    if (b->id.pool) fprintf(stderr,"freed %s\\n",b->id.pool);\n    m1_nat_clear(&b->n);\n    live_freed();')]
 lines = lambda verb, names: "".join("%s %s\n" % (verb, n) for n in names)
@@ -230,7 +228,7 @@ S = by_name["shared child"]
 P = by_name["print a pair"]
 Q = by_name["print a shared child at both slots"]
 size = lambda row: len((row[5] or printed(row[1]))[1].encode("utf-8")) + 1  # with the LF
-BYTES = lambda n: [("m1_records.c", "#define A1_PROJECTION_BYTES 4000000", "#define A1_PROJECTION_BYTES %d" % n)]
+BYTES = lambda n: [("m1_records.c", "#define A1_PROJECTION_BYTES A1_RECORD_BYTES", "#define A1_PROJECTION_BYTES %d" % n)]
 WALK = lambda name, n: [("m1_records.c", "#define A1_PROJECTION_%s walk_limit()" % name, "#define A1_PROJECTION_%s %d" % (name, n))]
 SEEN = ("m1_records.c", "    if (b) walk_value(l,&text,r,b);", "    %s\n    if (b) walk_value(l,&text,r,b);")
 # name, edits, the row it changes, exit, stderr, live record, result
@@ -258,7 +256,7 @@ TWINS = [
     ("dropped forward", [*TRACE, ("for (size_t i=r->registered;i-->0;)", "for (size_t i=0;i<r->registered;++i)")],
      O, 0, lines("made", "tkosbca") + lines("freed", "tobcksa"), O[4], 5),
     ("literals before the offered root", [*TRACE, ("    if (!descend(r,c,c->offered,MADE)) return false;\n    r->input", "    r->input"),
-                                          ("    return true;\n}\n#endif\n/* Enter a run", "    if (!descend(r,c,c->offered,MADE)) return false;\n    r->input=c->made[c->offered];\n    return true;\n}\n#endif\n/* Enter a run")],
+                                          ("    return name_numerals(r);\n}\n#endif\n/* Enter a run", "    if (!descend(r,c,c->offered,MADE)) return false;\n    r->input=c->made[c->offered];\n    return name_numerals(r);\n}\n#endif\n/* Enter a run")],
      O, 0, lines("made", "ksbcato") + lines("freed", "otacbsk"), O[4], 5),
     ("every entry gets a block", [("    if (!descend(r,c,c->offered,MADE)) return false;", "    for (size_t i=0;i<r->o->pool_count;++i) if (!descend(r,c,i,MADE)) return false;")],
      O, 0, "", account(9, 8, 3), 5),
@@ -364,9 +362,50 @@ def subjects():
     return rows
 
 
+def starts_in(x):
+    """Every start in a decoded JSON file."""
+    if isinstance(x, dict):
+        if isinstance(x.get("context"), dict) and "program" in x:
+            yield x
+        x = list(x.values())
+    if isinstance(x, list):
+        for y in x:
+            yield from starts_in(y)
+
+
+def refusal(f, *args):
+    try:
+        f(*args)
+    except Exception as e:
+        return str(e)
+    return "accepted"
+
+
+def editions():
+    """The edition of a start, and that no start of E3 gets an offer, an image or a record as long as its own record isn't written."""
+    root = a1_emit.ROOT / "editions"
+    pins = {name: hashlib.sha256((root / name / "descriptor.json").read_bytes()).hexdigest() for name in ("E1", "E2", "E3")}
+    rows = [dict(case="the edition of " + str(profile), ok=a2_subject.edition_name(profile) == name and a1_emit.edition(profile) == pins[name])
+            for profile, name in ((None, "E1"), ("a1-add-pair", "E1"), ("a2-pair", "E1"), ("a2-tuple-pair", "E2"), ("a3a-pair", "E3"), ("a3b-pair", "E3"))]
+    found = [s for p in sorted((root / "E3").rglob("*.json")) for s in starts_in(json.loads(p.read_bytes()))]
+    # A small program that the A-1 route and the E2 route could both print. So only its profile can stop it.
+    found.append(start(dict(k=3), dict(d0=tree(n0=["literal", "k"])), profile="a3a-pair"))
+    for name, reason, f in (
+        ("offer", "E3 subject record", lambda s: a1_emit.prepare(raw(s), "ordinary")),
+        ("production image", "E3 subject record", lambda s: a1_emit.emit(raw(s), "production")),
+        ("development image", "E3 subject record", lambda s: a1_emit.emit(raw(s), "development")),
+        ("image without the first emitter", "E3 subject record", lambda s: calls.emit(raw(s), "production")),
+        ("captured image", "E3 subject record", lambda s: calls.emit_with_capture(raw(s), "production", print)),
+        ("record", "Subject version for edition E3", a2_subject.record)):
+        seen = sorted({refusal(f, s) for s in found})
+        rows.append(dict(case="E3 gets no " + name, ok=len(found) == 239 and seen == [reason], seen=seen[:3], starts=len(found)))
+    rows.append(dict(case="E3 goes to calls.py", ok=all(a1_emit.uses_calls(s) for s in found)))
+    return rows
+
+
 def emitter():
     """What the emitter writes, against bytes written here, and what it refuses."""
-    rows = subjects()
+    rows = subjects() + editions()
     d = start(ORDER_POOL, ORDER)
     record, wire, meta = a1_emit.prepare(raw(d), "linked-exact")
     tail = ',"format":"M2-offer-1","subject":"%s","observer":"linked-exact"}\n' % subject(d)
@@ -431,12 +470,8 @@ def child(program, wire):
     return p.returncode, out.decode("utf-8"), err.decode("utf-8").replace("\r\n", "\n"), json.loads(bytes(channel.prefix) or b"{}")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
-    out = parser.parse_args().folder
-    out.mkdir()
-    began = time.perf_counter()
+def workshop(out):
+    """The functions that build an image under `out` and judge a run of it."""
     if not pinned():
         raise SystemExit("the pinned compiler changed")
     gcc, lock, objects = TOOLS[0][0], threading.Lock(), {}
@@ -503,6 +538,16 @@ def main():
             differ["records"] = ["no projection after whole events", end[:300]]
         return dict(case=name, differ=differ, seconds=round(time.perf_counter() - begun, 2))
 
+    return build, judge
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
+    out = parser.parse_args().folder
+    out.mkdir()
+    began = time.perf_counter()
+    build, judge = workshop(out)
     offered = lambda document, observer="ordinary": a1_emit.prepare(raw(document), observer)[1]
     jobs = []  # name, start of the image, mode, edits, offer, exit, stderr, live, result
     for mode in ("production", "development"):

@@ -191,7 +191,8 @@ SEEDING=b"catalogue storage"
 RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
                  (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard",SEEDING,
                   # The printer's own limits. Such a stop says nothing about the program's result.
-                  b"projection depth",b"projection accesses",b"projection bytes")}
+                  # The last one is the same limit for the record of a step.
+                  b"projection depth",b"projection accesses",b"projection bytes",b"record bytes")}
 
 
 MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")

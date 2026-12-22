@@ -4,6 +4,8 @@ The record binds the resolved program, the literals with all that their tuples h
 An offer carries its digest. This is the writer's own copy: the build exports its record by itself, and a verifier compares
 the two before a purchase counts. Positions count from zero in written order, so they are not the numbers of calls.py.
 """
+# The edition of a start is that of its profile. Every profile that is not here is one of E1.
+EDITIONS = {"a2-tuple-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
 IDENTITIES = {"canonical", "hash", "profile"}
 KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "length", "case"}
 
@@ -11,6 +13,10 @@ KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "lengt
 def require(test, stage):
     if not test:
         raise ValueError("Subject " + stage)
+
+
+def edition_name(profile):
+    return EDITIONS.get(profile, "E1")
 
 
 def encode(x):
@@ -99,6 +105,9 @@ def record(start):
     arity = {name: len(d["parameters"]) for name, d in definitions.items()}
     require(program["entry"] in targets, "entry")
     require(set(descriptors) == IDENTITIES, "descriptors")
+    # The one place that chooses the version. E3 needs P2-2, which isn't written yet. It must never get P2-1, whose digest leaves out
+    # the declarations. The page writes P2-1 for `a2-pair` too, which goes the route of A-1 until A-2b.
+    require(edition_name(descriptors["profile"]) != "E3", "version for edition E3")
     tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity) for name, d in definitions.items()]]
     literals = [[f, s, item[1]] for f, d in enumerate(definitions.values())
                 for s, item in enumerate(d["sites"].values()) if item[0] == "literal"]

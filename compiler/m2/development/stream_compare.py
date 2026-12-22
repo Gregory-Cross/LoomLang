@@ -1,0 +1,698 @@
+"""Compare the reference and an A1 image while both run. Windows, development only, a fresh interpreter.
+
+Exit 0 is agreement, 2 is incomplete, 3 is an established mismatch. Python itself exits 1 when it fails,
+so 1 is no verdict.
+
+Agreement is never the absence of a complaint. Each item of evidence() must be seen, and one that was not
+seen is named in the receipt under "missing_evidence". A mismatch needs either two present bytes that
+differ, or bytes that are missing after a normal end of the short side. It also needs the reference's own
+exit 0: "Consume a program purchase only after exit 0" (reference/ocaml/PROGRAM-INPUT.md). One difference is
+none of these: the image may stop at its own stack or memory guard, which the reference does not have. It then
+writes a stop record in place of the paid one, and the run is incomplete.
+
+A difference that doesn't count is still in the receipt under "first", with the reasons in "not_counted", and
+is printed. If the reference had no time to end, a run with more --seconds decides it.
+"""
+import argparse, collections, contextlib, hashlib, json, math, queue, re, subprocess, sys, threading, time
+from pathlib import Path
+from stream_reference import reference
+
+BLOCK = 65536
+CONTEXT = 5.0     # seconds to wait for the records after a difference
+EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
+
+
+def setup(m2):
+    """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
+    global stop_record, envelopes, DEPTH
+    m1 = m2.parent / "m1"
+    sys.path.insert(0, str(m2))
+    from a1_compare import stop_record, envelopes
+    for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
+        del sys.modules[name]
+    sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
+    import launcher, compare
+    from a1_emit import DEPTH
+    return launcher, compare
+
+
+def before(now, deadline):
+    return now < deadline
+
+
+# What a run without a frozen answer leaves out. Every other check is the same code in both modes.
+UNCHECKED = (
+    "the frozen stream: no output fixed in advance; the reference's output of this run stands in its place",
+    "errors that both programs share: for example events that name another start, or lines that end in CR LF",
+    "the frozen row: start, variant, observer, terminal class and control are joined to no table",
+    "the frozen floors: least numbers of pool entries, owners and blocks, at the end and at each record",
+)
+
+
+# With a frozen plan the reference's output must be the frozen stream. The launcher binds the row and the floors, but
+# this tool does not compare the run with them.
+NOT_COMPARED = (
+    "the frozen row's terminal class: not compared with the ending of this run",
+    "the frozen floors: bound by the launcher, not compared with the counters of this run",
+)
+
+
+class End(Exception):
+    """The comparison cannot go on. This is never a verdict on the program."""
+
+
+class Session:
+    def __init__(self, seconds, limit, record):
+        if (type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds <= 0
+                or type(limit) is not int or limit <= 0 or type(record) is not int or record <= 0):
+            raise ValueError("positive finite seconds, bytes and record bytes required")
+        self.seconds, self.limit, self.record = seconds, limit, record
+        self.grace = 15         # seconds for a killed process to end
+        self.patience = 25      # seconds for all workers to stop, the launcher's own cleanup included
+        self.cancel = threading.Event()
+        self.queues = [queue.Queue(4), queue.Queue(4)]
+        self.start = time.monotonic()
+        self.deadline = self.start + seconds
+        self.errors = []
+        self.drains = [None, None]
+        self.compared = [0, 0]                       # bytes handed to the comparison
+        self.tails = [bytearray(), bytearray()]      # bytes read after the last whole record
+        self.until = math.inf                        # an earlier end for records()
+        self.children = {}
+        self.online = False     # the plan has no frozen answer; the launcher compares this with the plan
+
+    def check(self, until=math.inf):
+        if self.cancel.is_set():
+            raise End("cancelled")
+        if not before(time.monotonic(), min(self.deadline, until)):
+            raise End("deadline")
+
+    def fail(self, reason):
+        self.errors.append(str(reason))
+        self.cancel.set()
+
+    def reader(self, pipe, side=1):
+        self.drains[side] = Reader(pipe, self, side)
+        return self.drains[side]
+
+    def records(self, side):
+        """Records with their LF, then the bytes after the last LF if there are any."""
+        tail = self.tails[side]
+        while True:
+            self.check(self.until)
+            try:
+                block = self.queues[side].get(timeout=.02)
+            except queue.Empty:
+                drain = self.drains[side]
+                if drain is not None and not drain.is_alive() and self.queues[side].empty():
+                    raise End("reader stopped without an end")
+                continue
+            if not block:
+                if tail:
+                    row = bytes(tail)
+                    self.compared[side] += len(row)
+                    yield row
+                return
+            i = 0
+            while i < len(block):
+                j = block.find(b"\n", i)
+                end = len(block) if j < 0 else j+1
+                room = self.record-len(tail)
+                if end-i > room:
+                    tail.extend(block[i:i+room])
+                    raise End("record byte limit")
+                tail.extend(block[i:end])
+                if j >= 0:
+                    row = bytes(tail)
+                    tail.clear()
+                    self.compared[side] += len(row)
+                    yield row
+                i = end
+
+
+class Reader(threading.Thread):
+    def __init__(self, pipe, session, side):
+        super().__init__(daemon=True)
+        self.pipe, self.s, self.side = pipe, session, side
+        self.failure = self.error = None
+        self.eof = self.capped = False
+        self.h = hashlib.sha256()
+        self.n = self.lines = 0
+
+    @property
+    def binding(self):
+        return dict(bytes=self.n, sha256=self.h.hexdigest(), records=self.lines)
+
+    def run(self):
+        try:
+            while True:
+                self.s.check()
+                data = self.pipe.read(min(BLOCK, self.s.limit-self.n+1))
+                if not isinstance(data, bytes):
+                    raise End("lost pipe")
+                self.n += len(data)
+                self.h.update(data)
+                self.lines += data.count(b"\n")
+                if self.n > self.s.limit:
+                    self.capped = True
+                    raise End("stdout byte limit")
+                while True:
+                    self.s.check()
+                    try:
+                        self.s.queues[self.side].put(data, timeout=.02)
+                        break
+                    except queue.Full:
+                        pass
+                if not data:
+                    self.eof = True
+                    return
+        except BaseException as e:
+            self.error = f"{type(e).__name__}: {e}"
+            self.s.fail(self.error)
+            from image import GateError
+            self.failure = GateError("CAPPED" if self.capped else "INCOMPLETE",
+                                     "stream reader", detail=self.error)
+
+
+class Ending:
+    """The order that a stream must have: events, one projection, one reader line if the start has a reading,
+    and nothing more. After a stop no event may follow."""
+    def __init__(self, start, observer):
+        self.names = {k: start[k] for k in ("batch", "start", "reading") if k in start}
+        self.names["observer"] = observer
+        self.due = ["public-projection"] + ["check-reader"]*("reading" in start)
+        self.events = 0
+        self.stop = self.projected = False
+
+    def take(self, row):
+        """The reason why this record cannot stand here, or None."""
+        if not row.endswith(b"\n"):
+            return "record without LF"
+        try:
+            item = json.loads(row, parse_int=str)
+            kind = item["kind"]
+            if kind == "private-event":
+                if self.projected:
+                    return "event after the projection"
+                if self.stop:
+                    return "event after a stop"
+                if set(item["terminal"]) not in ({"commit"}, {"stop"}):
+                    return "event without one commit or stop"
+                self.stop = "stop" in item["terminal"]
+                self.events += 1
+                return None
+            if not self.events:
+                return "no event before "+str(kind)
+            if not self.due:
+                return "record after the final record"
+            if kind != self.due[0]:
+                return f"{kind} in place of {self.due[0]}"
+            if any(item.get(k) != v for k, v in self.names.items()) or ("reading" in item) != ("reading" in self.names):
+                return "record of another purchase"
+            if kind == "public-projection":
+                ends = {"result", "stop"} & set(item["projection"])
+                if len(ends) != 1:
+                    return "projection without one result or stop"
+                if self.stop and ends != {"stop"}:
+                    return "result after a stop"
+                self.stop, self.projected = ends == {"stop"}, True
+            self.due.pop(0)
+            return None
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError) as error:
+            return f"unreadable record: {type(error).__name__}"
+
+    @property
+    def complete(self):
+        return self.projected and not self.due
+
+
+def where(left, right):
+    """The first place where two unequal rows part, and the side that has no byte there (None if both have one)."""
+    left, right = left or b"", right or b""
+    n = min(len(left), len(right))
+    if left[:n] == right[:n]:
+        return n, int(len(right) < len(left))
+    return next(i for i in range(n) if left[i] != right[i]), None
+
+
+def guard_stop(previous, paid, row):
+    """Is the image's row the stop record of a guard, in place of this paid row of the reference?
+
+    The cause, or None for any other row, or "undecided" if the reference's row is not whole. A row that was
+    cut off counts as a stop record as long as its bytes are those of one.
+    """
+    if not paid.endswith(b"\n"):
+        return "undecided"
+    try:
+        latest = json.loads(previous)["latest_debit"] if previous else [0, 0]
+        event = json.loads(paid)
+        for cause in ("stack guard", "memory guard"):
+            if cause == "stack guard" and (event["event"] != "call" or event["activation"] < DEPTH):
+                continue        # each open frame has its own activation, so 64 frames need 64 of them
+            if stop_record(event, latest, cause).startswith(row):
+                return cause
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+        pass
+    return None
+
+
+def after_guard(paid, rows):
+    """May these whole image rows follow a guard's stop record? Only a stopped projection and the reader line may."""
+    try:
+        end = envelopes(rows, json.loads(paid))
+        return not rows or "stop" in end["projection"] and "result" not in end["projection"]
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+        return False
+
+
+def compare_rows(s, result, ending, ended):
+    """Compare record by record. Return True when both streams have ended equal.
+
+    result["first"] keeps a difference, with up to two records on each side of it.
+    ended(side) waits until a side has finished, and says whether it ended normally.
+    """
+    streams = [s.records(k) for k in (0, 1)]
+    previous = collections.deque(maxlen=2)
+    index = offset = 0
+    rows = [None, None]
+
+    def part(pair):
+        pos, short = where(*pair)
+        windows = [list(previous)+[row] for row in pair]
+        result["first"] = dict(index=index, byte=offset+pos, window_start=index-len(previous),
+                               kind="bytes differ" if short is None else "bytes missing",
+                               short_side=None if short is None else ("reference", "image")[short],
+                               short_side_ended=None, image_guard=None if short is not None else "undecided")
+        if short is None:
+            result["first"]["image_guard"] = guard_stop(previous[-1] if previous else None, *pair)
+        return short, windows
+
+    def keep(windows):
+        result["first"]["hex"] = [[None if row is None else row.hex() for row in w] for w in windows]
+
+    while True:
+        rows = [None, None]
+        try:
+            s.check()
+            for k in (0, 1):
+                rows[k] = next(streams[k], None)
+        except End:
+            # Bytes that are already here can still differ. Bytes that are not here say nothing.
+            pair = [rows[k] if rows[k] is not None else bytes(s.tails[k]) for k in (0, 1)]
+            if all(pair) and pair[0] != pair[1] and where(*pair)[1] is None:
+                keep(part(pair)[1])
+            elif any(pair):
+                result["partial"] = dict(index=index, byte=offset, hex=[x.hex() for x in pair])
+            raise
+        left, right = rows
+        if left != right:
+            short, windows = part(rows)
+            keep(windows)
+            try:
+                if short is not None:
+                    result["first"]["short_side_ended"] = False
+                    if not ended(short):
+                        raise End("the short side did not end normally")
+                    result["first"]["short_side_ended"] = True
+                s.until = time.monotonic()+CONTEXT
+                if result["first"]["image_guard"]:
+                    # A projection, a reader line and nothing more may follow a guard. See one record beyond them.
+                    windows[1].extend(next(streams[1], None) for _ in range(3))
+                    windows[0].extend(next(streams[0], None) for _ in range(2))
+                else:
+                    for _ in range(2):
+                        for w, it in zip(windows, streams):
+                            w.append(next(it, None))
+            finally:
+                keep(windows)
+                late = [row for row in windows[1][len(previous)+1:] if row and row.endswith(b"\n")]
+                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, late):
+                    result["first"]["image_guard"] = None
+            return False
+        if left is None:
+            if not ending.complete:
+                raise End("the stream ends before its final record")
+            return True
+        fault = ending.take(left)
+        if fault:
+            # Both sides hold this record, so it is no difference between them.
+            result["malformed"] = dict(reason=fault, index=index, byte=offset, hex=left.hex())
+            raise End("malformed stream: "+fault)
+        previous.append(left)
+        offset += len(left)
+        index += 1
+
+
+def live_object(mod, r):
+    """The one live line of this launch, or an exception."""
+    state = r["capture"]
+    raw = bytes.fromhex(r["live"]["hex"])
+    if (not state["eof_before_deadline"] or not state["eof"] or state["overflow"] or r["live"]["error"]
+            or not mod._matches_bytes(raw, r["live"]) or not 0 < len(raw) == state["live_bytes"] <= mod.LIMIT
+            or raw.count(b"\n") != 1 or not raw.endswith(b"\n") or b"\r" in raw):
+        raise End("live line")
+    return mod._live_object(raw[:-1])
+
+
+def live_whole(mod, r, subject, observer, out):
+    v = live_object(mod, r)
+    fields = set(mod.COUNTERS) | {"phase", "status", "edition", "observer", "subject", "challenge",
+                                  "evidence", "records_published", "stdout_transport"}
+    return (set(v) == fields and v["edition"] == "M2-live-2" and v["phase"] == "decoded"
+            and v["status"] == "done" and v["evidence"] == v["stdout_transport"] == "ok"
+            and v["observer"] == observer and v["subject"] == subject
+            and v["challenge"] == r["capture"]["challenge"] == r["environment"]["LOOM_M2_CHALLENGE"]
+            and bool(re.fullmatch("[0-9a-f]{32}", v["challenge"]))
+            and all(type(v[k]) is int and 0 <= v[k] <= mod.MAX for k in (*mod.COUNTERS, "records_published"))
+            and v["stdout_bytes"] == out["bytes"] and v["records_published"] == out["records"])
+
+
+def zero(*codes):
+    return all(type(c) is int and c == 0 for c in codes)
+
+
+def finished(worker):
+    return worker is not None and worker.ident is not None and not worker.is_alive()
+
+
+REFERENCE_END = ("reference stdout read to its end", "reference stderr read to its end",
+                 "reference stderr empty", "reference exit 0")
+IMAGE_END = ("image launch attested", "image is one process", "image took the whole input",
+             "image stdout read to its end", "image stderr read to its end", "image stderr empty",
+             "image exit 0", "image ended in time and was not killed", "image workers finished",
+             "image live line whole")
+
+
+def is_frozen(drain, expected):
+    return all(drain.binding[k] == expected[k] for k in ("bytes", "sha256"))
+
+
+def evidence(s, mod, child, diagnostic, launch, image, plan, observer, state, expected):
+    """Everything that agreement claims, each as one test of something seen. A test that cannot run is not passed."""
+    ref, img = s.drains
+    tests = {
+        "reference stdout read to its end": lambda: ref.eof and not ref.failure and finished(ref),
+        "reference stderr read to its end": lambda: diagnostic.eof and not diagnostic.failure and finished(diagnostic),
+        "reference stderr empty": lambda: diagnostic is not None and not diagnostic.data,
+        "reference exit 0": lambda: zero(child.poll()),
+        "image launch attested": lambda: (finished(launch) and image["status"] == "ATTESTED"
+                                          and not image.get("failures") and image["input_released"] is True),
+        "image is one process": lambda: (image["process"] == image["loaded"]["process"]
+                                         == image["completed_process"]),
+        "image took the whole input": lambda: (image["actual_child_stdin"] ==
+                                               dict(image["offered_wire"], EOF=True, final=True)),
+        "image stdout read to its end": lambda: (
+            img.eof and not img.failure and finished(img) and image["stdout"]["final"] is True
+            and all(image["stdout"][k] == v for k, v in img.binding.items())),
+        "image stderr read to its end": lambda: image["stderr"]["final"] is True,
+        "image stderr empty": lambda: zero(image["stderr"]["bytes"]),
+        "image exit 0": lambda: zero(image["exit"], image["terminal_exit"], image["capture"]["exit"]),
+        "image ended in time and was not killed": lambda: mod._unchecked(image["capture"]) is None,
+        "image workers finished": lambda: image["worker_stopped"] == dict.fromkeys(
+            ("ready", "stdin", "stdout", "stderr"), True),
+        "image live line whole": lambda: live_whole(mod, image, plan["subject"]["sha256"], observer, img.binding),
+        "nothing held": lambda: (zero(live_object(mod, image)["held_before_close"])
+                                 and mod._first_identity(live_object(mod, image)) is None),
+        "every byte read was compared": lambda: s.compared == [ref.n, img.n],
+        "both outputs equal": lambda: ref.binding == img.binding,
+        "streams ended together after the final record": lambda: state["together"] is True,
+        "ended with a result, not a stop": lambda: state["ending"].complete and not state["ending"].stop,
+        "no error and no limit reached": lambda: not s.errors and not s.cancel.is_set(),
+        "within the time limit": lambda: before(time.monotonic(), s.deadline),
+    }
+    if expected is not None:
+        tests["reference output is the frozen stream"] = lambda: ref.eof and is_frozen(ref, expected)
+    seen = {}
+    for name, test in tests.items():
+        try:
+            seen[name] = test() is True
+        except Exception:
+            seen[name] = False
+    return seen
+
+
+def clean_up(s, launcher, child, diagnostic, workers, result):
+    """End everything. No step depends on the success of another. True only if all of it is seen to be over."""
+    problems = result["cleanup"] = []
+    def attempt(name, step, *args):
+        try:
+            return step(*args)
+        except BaseException as error:
+            problems.append(f"{name}: {type(error).__name__}: {error}")
+
+    def stop(name, process):
+        """Say whether this ended the process. kill() gives exit 1; any other exit is the process's own."""
+        if attempt("poll "+name, process.poll) is not None:
+            return False
+        attempt("kill "+name, process.kill)
+        attempt("wait for "+name, process.wait, s.grace)
+        return process.returncode in (None, 1)
+
+    def join(names):
+        limit = time.monotonic()+s.patience
+        for name in names:
+            if name in workers:
+                attempt("join "+name, workers[name].join, max(0, limit-time.monotonic()))
+
+    s.cancel.set()
+    result["reference_ended_by_tool"] = child is not None and stop("reference", child)
+    # The launcher ends its own child. Do it here only if the launcher is stuck: when its child does not die,
+    # live_channel closes a pipe that its thread still reads, and that waits for the child.
+    join(("image launch", "reference stdout", "reference stderr", "reference rest"))
+    image = s.children.get("image")
+    if image is not None and attempt("poll image", image.poll) is None:
+        stop("image", image)
+        join(("image launch",))
+    result["workers_running"] = [name for name, t in workers.items() if t.is_alive()]
+    if child is not None:
+        for name in ("stdout", "stderr"):
+            readers = ("reference "+name, "reference rest") if name == "stdout" else ("reference "+name,)
+            if any(k in result["workers_running"] for k in readers):
+                problems.append(f"reference {name}: left open, its reader still runs")
+            else:
+                attempt("close reference "+name, getattr(child, name).close)
+    # A process without an observed exit may still run. Name it by its PID and creation time.
+    result["unconfirmed"] = []
+    for name, process in (("reference", child), ("image", image)):
+        if process is not None and process.returncode is None:
+            result["unconfirmed"].append(dict(side=name, pid=process.pid,
+                                              process=attempt("identify "+name, launcher.process_identity, process)))
+    return not problems and not result["workers_running"] and not result["unconfirmed"]
+
+
+def own_exit(s, child, workers, decides):
+    """After a difference, let the reference end by itself: only its own exit 0 lets the difference count.
+
+    It ends only if somebody reads the rest of its output, which is not kept. Its reader does that while it lives.
+    After an error or a limit this function reads. If the exit decides the verdict, the time is what is left until
+    the deadline, and at least CONTEXT seconds, also past the deadline.
+    """
+    def rest():
+        try:
+            while child.stdout.read(BLOCK):
+                pass
+        except (OSError, ValueError):
+            pass
+
+    until = time.monotonic()+CONTEXT
+    if decides:
+        until = max(until, s.deadline)
+    while child.poll() is None and before(time.monotonic(), until):
+        if workers["reference stdout"].is_alive():
+            try:
+                s.queues[0].get(timeout=.002)
+                continue
+            except queue.Empty:
+                pass
+        elif "reference rest" not in workers:
+            thread = threading.Thread(target=rest, daemon=True)
+            thread.start()
+            workers["reference rest"] = thread
+        time.sleep(.002)
+
+
+def follows_frozen(launcher, expected, first):
+    """Does the image have the frozen stream's bytes where the two outputs part? Then the reference is wrong there."""
+    try:
+        left, right = (b"" if w[first["index"]-first["window_start"]] is None else
+                       bytes.fromhex(w[first["index"]-first["window_start"]]) for w in first["hex"])
+        frozen = launcher.checked_file(expected)
+        start = first["byte"]-where(left, right)[0]
+        if first["short_side"] == "image":
+            return frozen[start:] == right
+        return frozen[start:start+len(right)] == right
+    except Exception:
+        return False
+
+
+def not_counted(first, checked, own_zero, right):
+    """The reasons why this difference is no mismatch. Without any it is one."""
+    short = first["kind"] == "bytes missing"
+    reasons = (
+        (not checked, "the image was not checked before its input was released"),
+        (not own_zero, "the reference did not end by itself with exit 0"),
+        (right, "the image follows the frozen stream here"),
+        (not short and first["image_guard"] is not None, "the image stopped at its own guard, or the reference's record is cut"),
+        (short and first["short_side_ended"] is not True, "the short side did not end normally"))
+    return [text for holds, text in reasons if holds]
+
+
+def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds, limit, record, online=False):
+    s = Session(seconds, limit, record)
+    s.online = online
+    result = dict(seconds=seconds, bytes_per_stdout=limit, record_bytes=record, first=None)
+    image, workers, seen = {}, {}, {}
+    child = diagnostic = None
+    state = dict(together=False, ending=None)
+    # Only the named development mode is without a frozen stream. The launcher checks that mode against the plan.
+    expected = plan["a1"]["expected"] if "a1" in plan and not online else None
+
+    def launch():
+        try:
+            image.update(launcher.run(plan, static, raw, observer, root/"image", stream=s))
+            if image.get("status") != "ATTESTED" or image.get("failures"):
+                s.fail("image launch or capture")
+        except BaseException as e:
+            s.fail(repr(e))
+
+    def look():
+        return evidence(s, mod, child, diagnostic, workers.get("image launch"), image, plan, observer, state, expected)
+
+    def ended(side):
+        names = ("reference stdout", "reference stderr") if side == 0 else ("image launch",)
+        while any(workers[k].is_alive() for k in names) or (side == 0 and child.poll() is None):
+            s.check()
+            time.sleep(.002)
+        now = look()
+        return all(now[name] for name in (IMAGE_END if side else REFERENCE_END))
+
+    try:
+        state["ending"] = Ending(json.loads(raw, parse_int=str), observer)
+        child = subprocess.Popen(argv, cwd=root, env=env, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        diagnostic = launcher.Drainer(child.stderr, limit=min(launcher.LIMIT, limit))
+        for name, t in (("reference stdout", s.reader(child.stdout, 0)), ("reference stderr", diagnostic),
+                        ("image launch", threading.Thread(target=launch, daemon=True))):
+            t.start()
+            workers[name] = t
+        result["reference_process"] = launcher.process_identity(child)
+        state["together"] = compare_rows(s, result, state["ending"], ended)
+        if state["together"]:
+            while any(t.is_alive() for t in workers.values()) or child.poll() is None:
+                s.check()
+                time.sleep(.002)
+    except Exception as e:
+        s.fail(repr(e))
+    finally:
+        try:
+            if result["first"]:
+                own_exit(s, child, workers, result["first"]["image_guard"] is None)
+        except Exception as e:
+            s.fail(repr(e))
+        finally:
+            seen = look()
+            seen["cleanup complete"] = clean_up(s, launcher, child, diagnostic, workers, result)
+
+    missing = [name for name, ok in seen.items() if not ok]
+    verdict = "incomplete"
+    first = result["first"]
+    if first:
+        # Bytes count against the image only if they come from the image that the launcher checked.
+        checked = image.get("input_released") is True and "verified-mapped-image" in image.get("events", ())
+        # Our kill gives exit 1, so 0 is the reference's own.
+        own_zero = child is not None and zero(child.returncode)
+        right = first["image_follows_frozen"] = expected is not None and follows_frozen(launcher, expected, first)
+        first["not_counted"] = not_counted(first, checked, own_zero, right)
+        if not first["not_counted"]:
+            verdict = "established mismatch"
+    elif not missing:
+        verdict = "agreement"
+    diagnostics = bytes(diagnostic.data) if diagnostic else b""
+    result.update(
+        comparison=verdict, conclusion=verdict, evidence=seen, missing_evidence=missing,
+        ended_in_a_stop=state["ending"].stop if state["ending"] else None,
+        frozen_stream=None if expected is None else dict(
+            expected={k: expected[k] for k in ("bytes", "sha256")},
+            reference_equal=is_frozen(s.drains[0], expected) if s.drains[0] and s.drains[0].eof else None),
+        reference_exit=child.returncode if child is not None else None,
+        reference_stderr=dict(bytes=len(diagnostics), first_4096=diagnostics[:4096].hex()),
+        streams=[dict(t.binding, eof=t.eof, error=t.error) if t else None for t in s.drains],
+        image=image, errors=s.errors, elapsed=time.monotonic()-s.start)
+    return result
+
+
+@contextlib.contextmanager
+def held_files(launcher, bindings, argv):
+    """Keep the evaluator and its DLLs unchanged from this check until the reference has ended."""
+    root = Path(bindings["toolchain_root"])
+    items = [dict(bindings["executable"], path=argv[0])]
+    items += [dict(entry, path=str(root/entry["path"])) for entry in bindings["runtime_dlls"]]
+    with contextlib.ExitStack() as stack:
+        for item in items:
+            stack.enter_context(launcher.locked_image(item))
+        yield
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    for name in ("plan", "comparison", "build", "reference-build", "offer", "out"):
+        parser.add_argument("--"+name, type=Path, required=True)
+    for name in ("plan-sha256", "comparison-sha256"):
+        parser.add_argument("--"+name, required=True)
+    parser.add_argument("--answer", choices=("frozen", "online-reference"), required=True,
+                        help="online-reference: a development plan for a start without a frozen answer")
+    parser.add_argument("--observer", choices=("ordinary", "linked-exact"), required=True)
+    parser.add_argument("--seconds", type=float, required=True)
+    parser.add_argument("--bytes", type=int, required=True)
+    parser.add_argument("--record-bytes", type=int, required=True, help="includes LF")
+    a = parser.parse_args()
+    Session(a.seconds, a.bytes, a.record_bytes)
+    root = a.out.resolve()
+    root.mkdir(parents=True, exist_ok=False)
+    receipt = dict(conclusion="incomplete", comparison="harness failure", seconds=a.seconds,
+                   bytes_per_stdout=a.bytes, record_bytes=a.record_bytes, observer=a.observer,
+                   plan_sha256=a.plan_sha256, comparison_sha256=a.comparison_sha256,
+                   answer=a.answer, frozen_row_pass=False,
+                   claim="development comparison of this one run; no frozen row passes by it")
+    online = a.answer == "online-reference"
+    receipt["unchecked"] = UNCHECKED if online else NOT_COMPARED
+    try:
+        launcher, mod = setup(Path(__file__).resolve().parents[1])
+        plan = launcher.read_plan(a.plan, a.plan_sha256)
+        if plan["input_transport"] != "M2-offer-1" or plan["a1"]["plant"] is not None:
+            raise ValueError("requires unplanted A1 plan")
+        from production_profile import online as planned
+        if planned(plan) is not online:
+            raise ValueError("the plan and --answer name different modes")
+        if a.build.resolve(strict=True) != Path(plan["build"]["path"]).resolve(strict=True):
+            raise ValueError("selected build")
+        launcher.checked_file(plan["build"])
+        static_bytes = launcher.blob(a.comparison, 8_000_000)
+        if launcher.digest(static_bytes) != a.comparison_sha256:
+            raise ValueError("static comparison binding")
+        static = launcher.read_json(static_bytes)
+        if static["plan_sha256"] != a.plan_sha256 or static["status"] != "MATCH":
+            raise ValueError("static plan gate")
+        raw = launcher.blob(a.offer, 8_000_000)
+        launcher.prepared_input(plan, raw, a.observer)
+        with reference(a.reference_build, root, raw, a.observer) as (argv, env, bindings), \
+                held_files(launcher, bindings, argv):
+            receipt["reference"] = bindings
+            receipt.update(execute(launcher, mod, plan, static, raw, a.observer, root,
+                                   argv, env, a.seconds, a.bytes, a.record_bytes, online))
+    except Exception as e:
+        # Also a failure on the way out, after a verdict. Agreement does not outlive it.
+        receipt["failure"] = repr(e)
+        if receipt["conclusion"] == "agreement":
+            receipt.update(conclusion="incomplete", comparison="incomplete")
+    with (root/"receipt.json").open("x", encoding="utf8") as f:
+        json.dump(receipt, f, indent=2)
+    print(receipt["conclusion"])
+    first = receipt.get("first")
+    if first and first["not_counted"]:
+        print(f"the outputs differ at record {first['index']}, byte {first['byte']}, not counted: "+"; ".join(first["not_counted"]))
+    return EXITS[receipt["conclusion"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

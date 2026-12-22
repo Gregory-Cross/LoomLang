@@ -48,9 +48,10 @@ def locked_image(item):
 
 
 class Drainer(threading.Thread):
-    def __init__(self, stream):
+    def __init__(self, stream, *, limit=None):
         super().__init__(daemon=True)
         self.stream = stream
+        self.limit = limit
         self.data = bytearray()
         self.eof = False
         self.failure = None
@@ -74,7 +75,7 @@ class Drainer(threading.Thread):
                     return
                 yield from block
         try:
-            for byte in frontier(octets(), LIMIT, "child stream bytes"):
+            for byte in frontier(octets(), LIMIT if self.limit is None else self.limit, "child stream bytes"):
                 self.data.append(byte)
         except GateError as fault:
             self.failure = fault
@@ -100,8 +101,10 @@ def prepared_input(plan, original, observer):
         agree(subject, checked_file(plan["subject"]), "A1 subject")
         for field in ("profile", "key", "offer", "descriptor"):
             agree(receipt[field], a[field], "A1 "+field)
+        from production_profile import online
+        answer = {"answer": a["answer"]} if online(plan) else {"expected": a["expected"]["sha256"]}
         receipt.update(mode=a["mode"], variant=a["variant"], image=plan["image"]["sha256"],
-                       expected=a["expected"]["sha256"], child_stdin=binding(wire))
+                       **answer, child_stdin=binding(wire))
         return wire, receipt
     require(mode == "M1-offer-1", "unsupported native input transport")
     return m1_offer(original, checked_file(plan["subject"]), observer)
@@ -138,14 +141,17 @@ def final_receipt(result):
     return {**result, **primary, "failures": list(failures)}
 
 
-def run(plan, static, original, observer, cwd, *, control=None):
+def run(plan, static, original, observer, cwd, *, control=None, stream=None):
     live = Channel()
     result = {"status": "INCOMPLETE", "input_released": False, "events": []}
     try:
         agree(plan["profile"], "m1-integrated-regular", "G2 requires production attestation")
         agree(plan["input_transport"], "M2-offer-1" if "a1" in plan else "M1-offer-1", "production offer")
-        from production_profile import edition
-        if "a1" in plan:
+        from production_profile import edition, online
+        unfrozen = online(plan)
+        # Only the stream comparer runs a development plan, and only when it was told to.
+        agree(unfrozen, stream is not None and stream.online, "selected answer mode")
+        if "a1" in plan and not unfrozen:
             from a1_emit import expectations
             try:
                 expectations(plan["a1"], checked_file)
@@ -157,16 +163,26 @@ def run(plan, static, original, observer, cwd, *, control=None):
         result["g2"] = plan["g2"]
         agree(manifest, static["source_set"], "approved G2 translation units")
         result.update(build=plan["build"], image=plan["image"], control=control)
-        run_child(plan, static, original, observer, cwd, result, live, control)
+        if stream is None:
+            run_child(plan, static, original, observer, cwd, result, live, control)
+        else:
+            run_child(plan, static, original, observer, cwd, result, live, control, stream=stream)
     except Exception as error:
         # This boundary owns the receipt across the exit of every context manager.
         record_failure(result, error, "launch or resource teardown")
     finally:
-        live.finish(result)
+        try:
+            live.finish(result)
+        except BaseException:
+            if stream is not None:
+                stream.cancel.set()
+            raise
+        if stream is not None and (result.get("failures") or result["status"] != "ATTESTED"):
+            stream.cancel.set()
     return final_receipt(result)
 
 
-def run_child(plan, static, original, observer, cwd, result, live, control):
+def run_child(plan, static, original, observer, cwd, result, live, control, *, stream=None):
     production_decision = None
     production = plan.get("profile") == "m1-integrated-regular"
     if not production:
@@ -181,16 +197,37 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
     result["offered_sha256"] = digest(original)
     require(cwd.is_absolute() and not cwd.exists(), "fresh child directory")
     cwd.mkdir(parents=True)
-    result.update(offer=offer, cwd=str(cwd), limits={"seconds": INTERVAL, "bytes_per_stream": LIMIT})
+    seconds = INTERVAL if stream is None else stream.seconds
+    limit = LIMIT if stream is None else stream.limit
+    limits = {"seconds": seconds, "bytes_per_stream": limit}
+    if stream is not None:
+        limits["stderr_bytes"] = min(LIMIT, limit)
+    result.update(offer=offer, cwd=str(cwd), limits=limits)
     child = None
     readers = []
     sender = waiter = None
     transfer_lock = threading.Lock()
     def remaining(phase="child run"):
+        if stream is not None:
+            for name, reader in zip(("stdout", "stderr"), readers):
+                if reader.failure:
+                    reader.failure.record.setdefault("stream", name)
+                    raise reader.failure
+            if stream.cancel.is_set():
+                raise GateError("INCOMPLETE", "stream cancelled", phase=phase)
         x = deadline-time.monotonic()
         if x <= 0:
-            raise GateError("CAPPED", "child deadline", seconds=INTERVAL, phase=phase)
+            raise GateError("CAPPED", "child deadline", seconds=seconds, phase=phase)
         return x
+
+    def wait_worker(worker, name, phase, budget):
+        if stream is None:
+            join_worker(worker, name, remaining(budget), phase)
+            return
+        while worker.is_alive():
+            worker.join(min(remaining(budget), 0.01))
+        remaining(budget)
+
     image = plan["image"]
     if control == "30":
         image = dict(image, path=str(cwd / "deliberately-absent.exe"))
@@ -223,26 +260,33 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
         require(Path(approved_path).is_absolute(), "absolute image path")
         result.update(argv=[approved_path], environment=env, pinned_file=start_id)
         try:
-            deadline = time.monotonic()+INTERVAL
+            deadline = time.monotonic()+INTERVAL if stream is None else stream.deadline
+            if stream is not None:
+                remaining("before spawn")
             os.set_handle_inheritable(target, True)
             try:
                 child = subprocess.Popen([approved_path], executable=approved_path, cwd=cwd, env=env, startupinfo=si,
                                        close_fds=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                        creationflags=subprocess.CREATE_NO_WINDOW, bufsize=0)
                 live.deadline = deadline
+                if stream is not None:
+                    stream.children["image"] = child
             finally:
                 live.sent()
                 os.set_handle_inheritable(target, False)
                 writer.close()
             result["process"] = process_identity(child)
             result["events"].append("spawn")
-            readers = [Drainer(child.stdout), Drainer(child.stderr)]
+            if stream is None:
+                readers = [Drainer(child.stdout), Drainer(child.stderr)]
+            else:
+                readers = [stream.reader(child.stdout), Drainer(child.stderr, limit=limits["stderr_bytes"])]
             for reader in readers:
                 reader.start()
             if control not in ("15a", "22b"):
                 live.start(early=control == "14")
                 if control == "14":
-                    join_worker(live.thread, "early close", remaining(), "capture")
+                    wait_worker(live.thread, "early close", "capture", "child run")
             marker = []
             read_error = []
             def receive_ready():
@@ -253,7 +297,7 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                     read_error.append(str(exc))
             waiter = threading.Thread(target=receive_ready, daemon=True)
             waiter.start()
-            join_worker(waiter, "ready", remaining("join ready"), "pre-entry")
+            wait_worker(waiter, "ready", "pre-entry", "join ready")
             require(not read_error and marker == [b"R", b""], "trusted gate readiness/EOF", observed=[x.hex() for x in marker])
             require(child.poll() is None, "child exited before gate")
             result["events"].append("trusted-ready-stdin-withheld")
@@ -307,11 +351,11 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
             if control == "22b":
                 live.start()
                 result["late_reader_after_exit"] = True
-            join_worker(sender, "stdin", remaining("join stdin"), "capture")
+            wait_worker(sender, "stdin", "capture", "join stdin")
             require(not send_error and written[0] == len(wire) and stdin_eof[0], "exact child stdin and EOF", sent=written[0], errors=send_error)
             agree(sent_hash.hexdigest(), digest(wire), "transferred input digest")
             for name, r in zip(("stdout", "stderr"), readers):
-                join_worker(r, name, remaining("join "+name), "capture")
+                wait_worker(r, name, "capture", "join "+name)
                 if r.failure:
                     r.failure.record.setdefault("stream", name)
                     raise r.failure
@@ -322,6 +366,8 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
             result.update(status="ATTESTED", exit=child.returncode)
             result["events"].append("capture-complete")
         except Exception as error:
+            if stream is not None:
+                stream.cancel.set()
             record_failure(result, error, "capture")
         finally:
             if child is not None:
@@ -342,7 +388,7 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                         child.kill()
 
                 cleanup("terminate child", stop_child)
-                cleanup("wait for child", child.wait, 3)
+                cleanup("wait for child", child.wait, 3 if stream is None else stream.grace)
                 if child.returncode is not None:
                     # kill() ends a child with exit 1. Any other exit is the
                     # child's own: it had ended before this kill, which did
@@ -363,17 +409,24 @@ def run_child(plan, static, original, observer, cwd, result, live, control):
                 for name, r in zip(("stdout", "stderr"), readers):
                     stopped = result["worker_stopped"].get(name, False)
                     eof = stopped and r.eof
-                    data = bytes(r.data)
+                    if stream is not None and name == "stdout":
+                        captured = dict(r.binding)
+                    else:
+                        data = bytes(r.data)
+                        captured = {**binding(data), "hex": data.hex()}
                     error = r.error
                     if not eof and not r.capped and error is None:
                         error = "child stream EOF not observed"
-                    result[name] = {**binding(data), "hex": data.hex(), "capped": r.capped, "error": error,
+                    result[name] = {**captured, "capped": r.capped, "error": error,
                                     "EOF": eof, "final": eof and r.failure is None}
                     if not result[name]["final"]:
                         result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)
-                for name, stream in (("stdin", child.stdin), ("stdout", child.stdout), ("stderr", child.stderr)):
-                    if stream is not None and not stream.closed:
-                        cleanup("close "+name, close_stream, stream)
+                for name, pipe in (("stdin", child.stdin), ("stdout", child.stdout), ("stderr", child.stderr)):
+                    if stream is not None and result["worker_stopped"].get(name) is False:
+                        # Closing a pipe that a worker still reads or writes can block.
+                        result.setdefault("pipes_left_open", []).append(name)
+                    elif pipe is not None and not pipe.closed:
+                        cleanup("close "+name, close_stream, pipe)
                 result["terminal_exit"] = child.returncode
-                result["elapsed_seconds"] = round(time.monotonic()-(deadline-INTERVAL), 6)
+                result["elapsed_seconds"] = round(time.monotonic()-(deadline-seconds), 6)
     return result

@@ -5,11 +5,16 @@ import re
 import sys
 from pathlib import Path
 
+if __package__:
+    from .a2_subject import EDITIONS,edition_name
+else:
+    from a2_subject import EDITIONS,edition_name
+
 sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
 # The programs of edition E2 that A-2a runs. Every other profile keeps the A-1 route.
-E2_PROFILES = {"a2-tuple-pair"}
+E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
 E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
 SELECTOR = "A1_DEVELOPMENT"
 MODES = {"production", "development"}
@@ -79,7 +84,7 @@ def decode(raw):
     return json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
 
 def edition(profile=None):
-    name="E2" if profile in E2_PROFILES else "E1"
+    name=edition_name(profile)
     folder=ROOT/"editions"/name
     raw=(folder/"descriptor.json").read_bytes()
     pin=decode((folder/"checks.json").read_bytes())["descriptor_sha256"]
@@ -100,7 +105,9 @@ def outside(text):
 def start(raw):
     """The decoded start. One of edition E2 has exactly its own members, plain strings and canonical naturals."""
     d=decode(raw)
-    if d["context"]["descriptors"]["profile"] not in E2_PROFILES:
+    name=edition_name(d["context"]["descriptors"]["profile"])
+    require(name!="E3","E3 subject record") # not written yet, and no other digest may stand for it
+    if name=="E1":
         return d
     require(b"\\" not in raw,"E2 escaped string")
     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
@@ -115,7 +122,7 @@ def prepare(raw,observer,mixed=False):
     d=start(raw)
     require(observer in ("ordinary","linked-exact"),"observer")
     profile=d["context"]["descriptors"]["profile"]
-    if profile in E2_PROFILES:
+    if edition_name(profile)!="E1":
         # The members keep their order. The program goes out, and three members follow in this order.
         subject=a2_subject.record(d)
         del d["program"]
@@ -293,9 +300,9 @@ def transport_flags(plant,raw):
 
 
 def uses_calls(d):
-    """Does calls.py print this program? It prints every program of edition E2, also a single tree."""
+    """Does calls.py print this program? It prints every program of a later edition than E1, also a single tree."""
     definitions=d["program"]["definitions"]
-    return d["context"]["descriptors"]["profile"] in E2_PROFILES or len(definitions)!=1 or any(x and x[0] in ("call","let")
+    return edition_name(d["context"]["descriptors"]["profile"])!="E1" or len(definitions)!=1 or any(x and x[0] in ("call","let")
                                       for fn in definitions.values() for x in fn["sites"].values())
 
 
@@ -307,7 +314,7 @@ def emit(raw,mode,plant=None):
     require(mode in MODES and (plant is None or plant in PLANTS),"mode or plant")
     if plant:
         require((mode=="production")== (plant=="OB1p"),"named mode")
-    d=decode(raw)
+    d=start(raw)
     profile=d["context"]["descriptors"]["profile"]
     calls.check_profile(d)
     if uses_calls(d):

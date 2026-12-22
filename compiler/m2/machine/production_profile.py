@@ -35,6 +35,25 @@ FAULT_BUILDS = _m1.FAULT_BUILDS
 MAPPING = "d86b7772968c54de579f8bee47458f7d658456e98a34fc58c57ac415082c77f2"
 ARCHIVE = "01e4068969a84354d15c596bc00c1c322d141d90a06f46a3b002bf846ff05369"
 
+# A development plan for a start that has no frozen answer. The reference gives the answer while the image runs.
+ONLINE = "online-reference-1"
+FROZEN = ("expected", "controls", "minima", "capacity", "healthy_stream", "healthy_controls", "healthy_minima",
+          "tp1_plan", "tp2_plan")
+
+
+def online(plan):
+    """Does the plan name the development mode? A missing frozen answer never selects it, and a present one excludes it."""
+    if "a1" not in plan:
+        return False
+    named = [plan[part].get("answer") for part in ("a1", "g2")]
+    if named == [None, None]:
+        return False
+    agree(named, [ONLINE, ONLINE], "development answer in both parts of the plan")
+    agree([key for part in ("a1", "g2") for key in FROZEN if key in plan[part]], [], "frozen fields in a development plan")
+    agree([plan["a1"]["plant"], plan["g2"]["control"], plan.get("fault_twin")], [None]*3, "development plan without a plant")
+    return True
+
+
 def edition(plan):
     g = plan["g2"]
     agree(g["image_sha256"], plan["image"]["sha256"], "G2 approved image")
@@ -44,7 +63,9 @@ def edition(plan):
         from a1_bundle import finish
         from a1_emit import digest as a1_digest, expectations
         spec = plan["a1"]
-        expectations(spec, checked_file)
+        unfrozen = online(plan)
+        if not unfrozen:
+            expectations(spec, checked_file)
         source = checked_file(spec["source"])
         units, expected = finish(source, spec["mode"], spec["plant"], spec["frames"], spec["S_fill"])
         agree(manifest, expected, "A1 regenerated unit bundle")
@@ -52,8 +73,9 @@ def edition(plan):
         agree(spec["descriptor"], manifest["descriptor"], "A1 descriptor")
         agree(spec["variant"], g["variant"], "A1 variant")
         agree(spec["observer"], g["observer"], "A1 observer")
-        agree(spec["expected"], g["expected"], "A1 expected stream")
-        agree(a1_digest(checked_file(spec["expected"])), spec["expected"]["sha256"], "A1 expected stream bytes")
+        if not unfrozen:
+            agree(spec["expected"], g["expected"], "A1 expected stream")
+            agree(a1_digest(checked_file(spec["expected"])), spec["expected"]["sha256"], "A1 expected stream bytes")
     else:
         agree(manifest["mapping"], MAPPING, "G2 non-author mapping")
         agree(manifest["archive"], ARCHIVE, "G2 M1 archive")

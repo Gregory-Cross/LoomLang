@@ -726,11 +726,16 @@ def c_string(value):
     return "NULL" if value is None else json.dumps(value)
 
 
-def row(definitions, i, node):
+def listed(node, e2):
+    """Does the row name an array of children? In E2 it is the only place that names them."""
+    return node.op == "call" or e2 and bool(node.args)
+
+
+def row(definitions, i, node, e2=False):
     definition = definitions[node.definition].name
     callee = definitions[node.callee].name if node.callee is not None else None
-    children = node.args if node.op in {"add", "sub", "let"} else (0, 0)
-    args = f"args_{i}" if node.op == "call" or node.op in VECTORS and node.args else "NULL"
+    children = node.args if not e2 and node.op in {"add", "sub", "let"} else (0, 0)
+    args = f"args_{i}" if listed(node, e2) else "NULL"
     formals = f"formals_{node.callee}" if node.op == "call" else "NULL"
     columns = (c_string(node.occ), c_string(definition + "." + node.occ), c_string(node.literal),
                node.op.upper(), *children, node.parent, node.position, c_string(definition),
@@ -857,7 +862,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
                 and definition.name + "." + node.occ not in definition.parameters,
                 "Print site identity")
         identities.add(identity)
-        children = node.args if node.op in {"add", "sub", "let"} else (0, 0)
+        children = node.args if not e2 and node.op in {"add", "sub", "let"} else (0, 0)
         require(columns[4:9] == [*map(str, (*children, node.parent, node.position)), c_string(definition.name)]
                 and columns[10:13] == list(map(str, (len(node.args), node.binding, node.destination)))
                 and columns[15] == str(node.binder_site),
@@ -868,7 +873,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
                     and arrays.get(columns[13]) == list(map(str, node.args))
                     and arrays.get(columns[14]) == [c_string(p) for p in callee.parameters], "Print call roles")
             widths[i] = (len(arrays[columns[13]]), len(arrays[columns[14]]))
-        elif node.op in VECTORS and node.args:
+        elif listed(node, e2):
             require([columns[9], columns[14]] == ["NULL"] * 2
                     and arrays.get(columns[13]) == list(map(str, node.args)), "Print ordered children")
         else:
@@ -1160,7 +1165,7 @@ def _emit(raw, mode, plant, sink):
     profile = data["context"]["descriptors"]["profile"]
     e2 = profile in E2_PROFILES
     check_profile(data)
-    identity = lambda: digest(a2_subject.record(data) if e2 else encode(data["program"]))
+    identity = lambda: digest(encode(data["program"]) if a2_subject.edition_name(profile) == "E1" else a2_subject.record(data))
     if sink is None:
         definitions, nodes, order = resolve(read(data))
     else:
@@ -1188,10 +1193,10 @@ def _emit(raw, mode, plant, sink):
         formals = ",".join(map(c_string, definitions[f].parameters))
         metadata.append(f"static const char *const formals_{f}[]={{{formals}}};")
     for i, node in enumerate(nodes):
-        if node.op == "call" or node.op in VECTORS and node.args:
+        if listed(node, e2):
             args = ",".join(map(str, node.args))
             metadata.append(f"static const size_t args_{i}[]={{{args}}};")
-    rows = [row(definitions, i, node) for i, node in enumerate(nodes)]
+    rows = [row(definitions, i, node, e2) for i, node in enumerate(nodes)]
     bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
               for f, definition in enumerate(definitions)]
     wrapper = None

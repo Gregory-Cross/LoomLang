@@ -61,13 +61,13 @@ bool a1_live(run *r,const block *b,const char *holder,const char *use) {
     return live(b) || fail_holder(r,b,holder,use);
 }
 #ifdef LOOM_A2
-/* The same check before the printer reads through a slot. */
-bool a1_live_slot(run *r,const block *t,size_t i) {
+/* The same check of the block in a slot, before the printer reads it or a commit retains it. */
+bool a1_live_slot(run *r,const block *t,size_t i,const char *use) {
     const block *b=t->slot[i];
     if (b && live(b)) return true;
     char text[96],holder[192];
     snprintf(holder,sizeof holder,"slot %zu of %s",i,block_name(text,sizeof text,t));
-    return fail_holder(r,b,holder,"project");
+    return fail_holder(r,b,holder,use);
 }
 #endif
 /* A fresh block is private and has no owner. Its first acquisition makes it live. */
@@ -159,6 +159,61 @@ static key *lookup(run *r,const m1_nat *n) {
         if (!nat_compare(&k->digits,n)) return k;
     return NULL;
 }
+#ifdef LOOM_A2
+static size_t mixed(size_t h,size_t x) { return (h^x)*UINT64_C(1099511628211); }
+static size_t text_hash(const char *s) {
+    size_t h=UINT64_C(14695981039346656037);
+    for (;*s;++s) h=mixed(h,(unsigned char)*s);
+    return h^(h>>32);
+}
+/* The index of tuples (S2 2.2). A hash chooses the chain, and only equal arity and equal names in order decide. The offer has each
+   label once, so a pool name is the address of its text. */
+static bool same_name(name a,name b) { return a.pool==b.pool && a.formed==b.formed; }
+static size_t slots_hash(const block *b) {
+    size_t h=b->arity;
+    for (size_t j=0;j<b->arity;++j) {
+        name n=b->slot[j]->id;
+        h=mixed(h,n.pool?text_hash(n.pool):(size_t)n.formed);
+    }
+    return h^(h>>32);
+}
+static content *find_content(const run *r,const block *b,size_t hash) {
+    for (content *c=r->contents[hash&r->content_mask];c;c=c->next) {
+        size_t j=0;
+        if (c->hash!=hash || c->arity!=b->arity) continue;
+        while (j<c->arity && same_name(c->slot[j],b->slot[j]->id)) ++j;
+        if (j==c->arity) return c;
+    }
+    return NULL;
+}
+/* Room for one content more, private until it is installed. A larger table is taken here too, before any commit. If there is no
+   storage for it, the old one stays: its chains grow, and the answers are the same. */
+static content *reserve_content(run *r,const block *b,size_t hash) {
+    if (b->arity>(PTRDIFF_MAX-sizeof(content))/sizeof(name)) return NULL;
+    content *c=calloc(1,sizeof *c+b->arity*sizeof *c->slot);
+    if (!c) return NULL;
+    c->hash=hash; c->arity=b->arity;
+    for (size_t j=0;j<b->arity;++j) c->slot[j]=b->slot[j]->id;
+    size_t mask=2*r->content_mask+1;
+    if (r->content_count<=r->content_mask || mask>=PTRDIFF_MAX/sizeof(content *)) return c;
+    content **larger=calloc(mask+1,sizeof *larger);
+    if (!larger) return c;
+    for (size_t i=0;i<=r->content_mask;++i)
+        for (content *k=r->contents[i],*next;k;k=next) {
+            next=k->next;
+            k->next=larger[k->hash&mask]; larger[k->hash&mask]=k;
+        }
+    free(r->contents);
+    r->contents=larger; r->content_mask=mask;
+    return c;
+}
+/* This can't fail. */
+static void install_content(run *r,content *c) {
+    content **chain=r->contents+(c->hash&r->content_mask);
+    c->next=*chain; *chain=c;
+    ++r->content_count;
+}
+#endif
 #ifndef LOOM_A2
 static m1_status seed(run *r) {
     const m1_offer *o=r->o;
@@ -209,12 +264,6 @@ typedef struct {
     size_t offered;
     block **made;
 } catalogue;
-static size_t mixed(size_t h,size_t x) { return (h^x)*UINT64_C(1099511628211); }
-static size_t text_hash(const char *s) {
-    size_t h=UINT64_C(14695981039346656037);
-    for (;*s;++s) h=mixed(h,(unsigned char)*s);
-    return h^(h>>32);
-}
 static bool open_index(text_index *x,size_t count,size_t size) {
     x->text=calloc(count+1,sizeof *x->text);
     x->at=calloc(size,sizeof *x->at);
@@ -274,7 +323,14 @@ static bool make_block(run *r,catalogue *c,size_t i) {
         if (!child || !live(child)) { fail_holder(r,child,"pool slot","install"); discard(r,b); return false; }
         b->slot[j]=child;
     }
-    b->id=(name){e->key,0}; b->pool=true; b->state=LIVE; b->refs=1; live_pool_acquire();
+    b->id=(name){e->key,0};
+    if (b->kind==A1_TUPLE) {
+        content *k=reserve_content(r,b,slots_hash(b));
+        if (!k) { discard(r,b); r->resource="memory guard"; return false; }
+        k->id=b->id;
+        install_content(r,k);
+    }
+    b->pool=true; b->state=LIVE; b->refs=1; live_pool_acquire();
     for (size_t j=0;j<e->arity;++j) { ++b->slot[j]->refs; live_pool_acquire(); }
     c->made[i]=b; r->pool[r->registered++]=b;
     return true;
@@ -329,9 +385,11 @@ static bool check_catalogue(run *r,catalogue *c) {
     c->made=calloc(n+1,sizeof(block *));
     r->pool=calloc(n+1,sizeof(block *));
     r->literals=calloc(r->im->count,sizeof(block *));
+    r->contents=calloc(size,sizeof *r->contents);
+    r->content_mask=size-1;
     if (!open_index(&c->keys,n,size) || !open_index(&c->handles,o->admission_count,table_size(o->admission_count)) ||
         !c->contents || !c->entry || !c->next || !c->above || !c->state || !c->literal || !c->made ||
-        !r->pool || !r->literals) { r->resource="memory guard"; return false; }
+        !r->pool || !r->literals || !r->contents) { r->resource="memory guard"; return false; }
     for (size_t i=0;i<n;++i)
         if (!enter_text(&c->keys,i,o->pool[i].key)) return fail(r,"catalogue: a label occurs twice");
     for (size_t i=0;i<o->admission_count;++i)
@@ -346,6 +404,20 @@ static bool check_catalogue(run *r,catalogue *c) {
         if (!find_text(&c->keys,r->im->nodes[r->im->written[i]].literal,c->literal+i)) return fail(r,"catalogue: a literal names no entry");
     return true;
 }
+/* Each numeral of the offer has its pool name before entry, also one that no
+   root reaches (P2 section 4). Such a one gets no block. */
+static bool name_numerals(run *r) {
+    for (size_t i=0;i<r->o->pool_count;++i) {
+        const m1_natural_entry *e=r->o->pool+i;
+        if (!e->decimal) continue;
+        m1_nat value={0};
+        key *k=m1_nat_parse(&value,e->decimal)==NAT_OK?make_key(&value,(name){e->key,0}):NULL;
+        m1_nat_clear(&value);
+        if (!k) { r->resource="memory guard"; return false; }
+        k->next=r->names; r->names=k;
+    }
+    return true;
+}
 /* The pool: the offered root, then the written literals, each after its
    children. An entry that none of them reaches gets no block. */
 static bool install(run *r,catalogue *c) {
@@ -355,7 +427,7 @@ static bool install(run *r,catalogue *c) {
         if (!descend(r,c,c->literal[i],MADE)) return false;
         r->literals[r->im->written[i]]=c->made[c->literal[i]];
     }
-    return true;
+    return name_numerals(r);
 }
 #endif
 /* Enter a run block once. Pool blocks answer to the pool's own count. */
@@ -414,6 +486,9 @@ static void close_run(run *r) {
     for (size_t i=r->registered;i-->0;) /* the last made goes first */
         if (!stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
     free(r->literals);
+    for (size_t i=0;r->contents && i<=r->content_mask;++i)
+        while (r->contents[i]) { content *k=r->contents[i]; r->contents[i]=k->next; free(k); }
+    free(r->contents);
 #else
     if (r->pool) for (size_t i=0;i<r->o->pool_count;++i)
         if (r->pool[i] && !stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
@@ -564,8 +639,8 @@ void a1_abandon(run *r,activation *f) {
 }
 bool a1_bind(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
-    cell *src=f->cells+r->im->nodes[s->left].dest,*dst=f->cells+s->binding;
-    ticket *t=owner(r,f,src,r->im->nodes[s->left].dest,"bind");
+    cell *src=f->cells+r->im->nodes[A1_LEFT(s)].dest,*dst=f->cells+s->binding;
+    ticket *t=owner(r,f,src,r->im->nodes[A1_LEFT(s)].dest,"bind");
     if (!t) return false;
     A1_GUARD(binder_empty,if (dst->box) return fail(r,a1_cell_full(f->call,s->binding));)
     *dst=*src; t->holder=dst; *src=(cell){0};
@@ -756,6 +831,11 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         }
 #endif
     }
+#ifdef LOOM_A2
+    if (e->fresh) { install_content(r,e->fresh); r->formed=e->fresh->id.formed; e->fresh=NULL; }
+    if (e->route==FORMING)
+        for (size_t j=0;j<e->box->arity;++j) { ++e->box->slot[j]->refs; live_acquire(); }
+#endif
     if (k) { k->next=r->names; r->names=k; r->formed=k->id.formed;
 #ifdef A1_PLANT_NM1X
         ++r->per_op[r->im->nodes[e->i].op==ADD];
@@ -782,6 +862,10 @@ static bool prepare_stop(run *r,activation *f,event *e) {
     e->state=HOST;
     a1_record(r,f,e,&r->fallback);
     if (r->fault) return false;
+#ifdef LOOM_A2
+    if (r->fallback.over) { r->resource="record bytes"; return false; }
+    e->lined=!r->fallback.failed;
+#endif
     if (r->fallback.failed) { r->resource="stop record storage"; return false; }
     e->state=PAID;
     return true;
@@ -794,9 +878,12 @@ static bool scheduled(const run *r,size_t i) {
 }
 static bool arith(run *r,activation *f,event *e,key **reservation) {
     const node *s=r->im->nodes+e->i;
-    ticket *l=owner(r,f,f->cells+r->im->nodes[s->left].dest,r->im->nodes[s->left].dest,"read");
+#ifdef LOOM_A2
+    e->route=ARITHMETIC;
+#endif
+    ticket *l=owner(r,f,f->cells+r->im->nodes[A1_LEFT(s)].dest,r->im->nodes[A1_LEFT(s)].dest,"read");
     if (!l) return false;
-    ticket *right=owner(r,f,f->cells+r->im->nodes[s->right].dest,r->im->nodes[s->right].dest,"read");
+    ticket *right=owner(r,f,f->cells+r->im->nodes[A1_RIGHT(s)].dest,r->im->nodes[A1_RIGHT(s)].dest,"read");
     if (!right) return false;
     block *x=e->x=l->box,*y=e->y=right->box;
     bool add=s->op==ADD;
@@ -890,10 +977,58 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #endif
     return true;
 }
+#ifdef LOOM_A2
+/* O10, S2 4.2. The fields are paid and lie in their cells. Quote and check both parts of the price, work first. Write the line of a
+   possible stop. Then, under the whole hold, make the block with borrowed fields, look its content up, and reserve what is new.
+   Nothing is published here, and a stop drops the block without touching a field. */
+static bool form(run *r,activation *f,event *e) {
+    const node *s=r->im->nodes+e->i;
+    size_t n=s->arity,sum=0;
+    e->route=FORMING;
+    for (size_t j=0;j<n;++j) {
+        size_t at=r->im->nodes[s->args[j]].dest;
+        const ticket *t=owner(r,f,f->cells+at,at,"read");
+        if (!t) return false;
+        if (t->box->width>SIZE_MAX-sum) return fail(r,"quote capacity");
+        sum+=t->box->width;
+    }
+    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return fail(r,"quote capacity");
+    e->request=(pair_t){sum+n+1,n+1};
+    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
+    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+    if (!prepare_stop(r,f,e)) return false;
+    block *b=e->box=allocate_block(n);
+    if (!b) { e->state=HOST; return true; }
+    b->kind=A1_TUPLE; b->width=1;
+    for (size_t j=0;j<n;++j) b->slot[j]=f->cells[r->im->nodes[s->args[j]].dest].box;
+    size_t hash=slots_hash(b);
+    const content *found=find_content(r,b,hash);
+    if (found) { e->hit=true; b->id=found->id; return true; }
+    e->fresh=reserve_content(r,b,hash);
+    if (!e->fresh) { e->state=HOST; return true; }
+    if (r->formed==A1_LIMIT) return fail(r,"formed");
+    e->fresh->id=b->id=(name){NULL,r->formed+1};
+    return true;
+}
+/* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
+static bool fields_ready(run *r,const block *b) {
+    for (size_t j=0;j<b->arity;++j) {
+        if (!live(b->slot[j])) return a1_live_slot(r,b,j,"retain");
+        if (b->slot[j]->refs>SIZE_MAX-b->arity) return fail(r,"retain overflow");
+    }
+    return true;
+}
+/* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
+static bool attempt(run *r,activation *f,event *e,key **reservation) {
+    if (r->im->nodes[e->i].op==TUPLE) return form(r,f,e);
+    return arith(r,f,e,reservation);
+}
+#endif
 static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
 #ifdef LOOM_A2
-    if (A1_VECTOR(s->op)) return fail(r,"tuple formation is not in this image");
+    if (s->op>TUPLE) return fail(r,"the operation is not in this image");
 #endif
 #ifdef A1_PLANT_A430
     if (r->prefix==5 && s->binder_site) {
@@ -941,7 +1076,11 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     } else
 #endif
     if (primitive) {
+#ifdef LOOM_A2
+        if (!attempt(r,f,&e,&k)) goto cancel;
+#else
         if (!arith(r,f,&e,&k)) goto cancel;
+#endif
     } else {
         if (s->op==CALL && !check_call(r,f,i)) goto cancel;
         if (r->spent.w==SIZE_MAX) { fail(r,"account capacity"); goto cancel; }
@@ -982,8 +1121,15 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
                   primitive?2:!i?3:s->op==LOCAL?8:9);
         a1_record(r,f,&e,&record);
         if (r->fault) goto cancel;
+#ifdef LOOM_A2
+        if (record.over) { r->resource="record bytes"; goto cancel; }
+#endif
         if (record.failed) {
+#ifdef LOOM_A2
+            if (!e.lined || (e.state!=PAID && e.state!=AFTER)) {
+#else
             if ((!primitive && s->op!=CALL) || (e.state!=PAID && e.state!=AFTER)) {
+#endif
                 r->resource="record storage";
                 goto cancel;
             }
@@ -1014,6 +1160,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
                 fail_holder(r,e.box,cell_name(f,destination),"retain"); goto cancel;
             }
             if (e.box->refs==SIZE_MAX) { fail(r,"retain overflow"); goto cancel; }
+#ifdef LOOM_A2
+            if (e.route==FORMING && !fields_ready(r,e.box)) goto cancel;
+#endif
             idx=preflight(r,f,destination,i,&position);
             if (idx==SIZE_MAX) goto cancel;
         }
@@ -1032,6 +1181,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     if (e.state==HOST) {
         if (e.box && !e.box->refs) discard(r,e.box);
         e.box=NULL; forget(k); k=NULL;
+#ifdef LOOM_A2
+        free(e.fresh); e.fresh=NULL;
+#endif
     }
     r->stop=e.state; r->cause=e.cause;
     if (!r->pending.data) ++r->published;
@@ -1051,12 +1203,23 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
 cancel:
     if (primitive && e.box && !e.box->refs) discard(r,e.box);
     forget(k);
+#ifdef LOOM_A2
+    free(e.fresh);
+#endif
     free(record.data); free(e.reads.data);
     return !r->fault && !r->resource && !r->transport_stop && e.state==PAID;
 }
 bool a1_step(run *r,activation *f,size_t i) { return event_step(r,f,i,false); }
 /* The paid event of a self tail call. It needs no new frame, so no depth test. */
 bool a1_tail(run *r,activation *f,size_t i) { return event_step(r,f,i,true); }
+#ifdef LOOM_A2
+/* How many children a form has. For a call and a tuple the row says it. */
+static size_t children(const node *p) {
+    if (p->op==CALL || p->op==TUPLE) return p->arity;
+    if (p->op==LET || p->op==ADD || p->op==SUB || p->op==GET) return 2;
+    return p->op==LENGTH || p->op==CASE;
+}
+#endif
 /* G1 unary entry, G2 closed leaves, G3 ordered binary roles, G4 tree per definition. */
 static bool valid(const image *im) {
     if (!im || !im->nodes || !im->profile || !im->definition || !im->binder ||
@@ -1068,25 +1231,33 @@ static bool valid(const image *im) {
         const node *p=im->nodes+i;
         if (!p->site || !p->occ || p->op<LOCAL ||
 #ifdef LOOM_A2
-            p->op>CASE || (p->op==GET && p->arity!=2) || (p->op>GET && p->arity!=1) ||
-            (p->op>SUB && (p->callee || p->formals || (p->arity!=0)!=(p->args!=NULL))) ||
+            p->op>CASE || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
+            (p->op==CALL?!p->callee || !p->formals || !p->arity:p->callee || p->formals) ||
 #else
             p->op>SUB ||
 #endif
             (p->literal!=NULL)!=(p->op==LITERAL)) return false;
-        if (p->op>=LET && !A1_VECTOR(p->op)) {
+#ifdef LOOM_A2
+        for (size_t j=0;j<p->arity;++j) {
+            size_t child=p->args[j];
+            if (!child || child>=i || im->nodes[child].parent!=i || im->nodes[child].position!=j+1) return false;
+        }
+        if (p->arity && p->args[p->arity-1]!=i-1) return false;
+#else
+        if (p->op>=LET) {
             if (!p->left || p->right!=i-1 || p->left>=p->right) return false;
             const node *a=im->nodes+p->left,*b=im->nodes+p->right;
             if (a->parent!=i || b->parent!=i || a->position!=1 || b->position!=2) return false;
         } else if (p->left || p->right) return false;
-        if (p->op==CALL || A1_VECTOR(p->op)) {
-            if (!A1_VECTOR(p->op) && (!p->callee || !p->args || !p->formals || !p->arity)) return false;
+        if (p->op==CALL) {
+            if (!p->callee || !p->args || !p->formals || !p->arity) return false;
             for (size_t j=0;j<p->arity;++j) {
                 size_t child=p->args[j];
                 if (!child || child>=i || im->nodes[child].parent!=i ||
                     im->nodes[child].position!=j+1) return false;
             }
         }
+#endif
         if (!p->parent) {
             if (p->position || (i+1<im->count &&
                 !strcmp(p->definition,im->nodes[i+1].definition))) return false;
@@ -1094,10 +1265,14 @@ static bool valid(const image *im) {
             if (!p->position || p->parent<=i || p->parent>=im->count) return false;
             const node *parent=im->nodes+p->parent;
             if (strcmp(parent->definition,p->definition)) return false;
-            if (parent->op==CALL || A1_VECTOR(parent->op)) {
+#ifdef LOOM_A2
+            if (!parent->args || p->position>parent->arity || parent->args[p->position-1]!=i) return false;
+#else
+            if (parent->op==CALL) {
                 if (!parent->args || p->position>parent->arity || parent->args[p->position-1]!=i) return false;
             } else if (parent->op<LET || p->position>2 ||
                        (p->position==1?parent->left:parent->right)!=i) return false;
+#endif
         }
     }
 #ifdef LOOM_A2

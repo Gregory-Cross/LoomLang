@@ -55,12 +55,28 @@ typedef struct key {
     m1_nat digits; name id; struct key *next;
 } key;
 #ifdef LOOM_A2
+/* A tuple's content: how many slots, and their names in order. It holds no
+   block, so it outlives the block that it first named. */
+typedef struct content {
+    size_t hash,arity; name id;
+    struct content *next; /* in its chain */
+    name slot[];
+} content;
+#endif
+#ifdef LOOM_A2
 /* The last three are known only for the report that a profile lacks them. */
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,TUPLE,GET,LENGTH,CASE } operation;
-#define A1_VECTOR(op) ((op)>SUB) /* its children lie in args, in order */
+/* In E2 every form with children has them in args, in order. */
+#define A1_LEFT(p) ((p)->args[0])
+#define A1_RIGHT(p) ((p)->args[1])
+#define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
+/* The way of an event through its steps. An operation can have more than one. */
+typedef enum { PLAIN,ARITHMETIC,FORMING } route;
 #else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
-#define A1_VECTOR(op) false
+#define A1_LEFT(p) ((p)->left)
+#define A1_RIGHT(p) ((p)->right)
+#define A1_ARITHMETIC(e) ((e)->x)
 #endif
 typedef struct {
     const char *occ,*site,*literal;
@@ -114,6 +130,8 @@ typedef struct {
     size_t registered; /* pool holds this many blocks, in the order of their making */
     block **literals;  /* by site */
     bool unmapped;
+    content **contents; /* chains by hash: each tuple of the pool that has a block, and each one formed */
+    size_t content_mask,content_count;
 #endif
     key *names;
     cell *result;
@@ -158,6 +176,11 @@ typedef struct {
     const char *cause;
     outcome state;
     block *box,*x,*y;
+#ifdef LOOM_A2
+    content *fresh; /* reserved for a new content, installed by the commit */
+    route route;
+    bool lined; /* the line of a possible stop is ready */
+#endif
     line reads;
 #ifdef A1_PLANT_A17_PAD
     run *trace;
@@ -179,7 +202,7 @@ bool a1_jump(run *,activation *,size_t);
 bool a1_release(run *,activation *,size_t,bool);
 bool a1_live(run *,const block *,const char *,const char *);
 #ifdef LOOM_A2
-bool a1_live_slot(run *,const block *,size_t);
+bool a1_live_slot(run *,const block *,size_t,const char *);
 #endif
 bool a1_move(run *,activation *,size_t);
 bool a1_project(run *);
