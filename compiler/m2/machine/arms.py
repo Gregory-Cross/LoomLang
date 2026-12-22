@@ -26,6 +26,7 @@ WRITTEN = "case_of"
 OP = "analysis"
 # These forms hand on the value of a later argument: a let that of its body, an analysis that of the path taken.
 CARRIERS = {"let", OP}
+PRIMITIVES = {"add", "sub", "compare", "get", "length"}
 
 
 # The written form ["case_of", subject, choice, [[j, body], ...], else or null].
@@ -316,6 +317,27 @@ def check_endings(nodes, again, silent, code, releases, finish):
     require(len(jumps) == len(again) and set(jumps) == again, "Form jumps")
 
 
+def screened(definitions, nodes):
+    """An analysis that is an operand of a primitive, also at the end of lets, in a definition that calls reach from the entry, or None.
+    The edition runs no such program, since the operand could be a none that no event paid for (S3 B14)."""
+    reached, waiting = set(), [0]
+    while waiting:
+        f = waiting.pop()
+        if f in reached:
+            continue
+        reached.add(f)
+        for i in definitions[f].sites:
+            if nodes[i].op == "call":
+                waiting.append(nodes[i].callee)
+            elif nodes[i].op in PRIMITIVES:
+                for operand in nodes[i].args:
+                    while nodes[operand].op == "let":
+                        operand = nodes[operand].args[1]
+                    if nodes[operand].op == OP:
+                        return operand
+    return None
+
+
 # Print. `b` is the number of the path taken. One variable serves every analysis of a body: a chain of `else if` reads
 # it before any step of a path can set it again. Separate `if` statements would not do.
 
@@ -334,6 +356,22 @@ def opening(definition, nodes):
 
 def text(action, i):
     return FIRST_ARM if (action, i) == ("arm", 0) else TEXT[action].format(i)
+
+
+_TABLE = re.compile(r"static const arm arms_(\d+)\[\]=\{(\{[^{}]+\}(?:,\{[^{}]+\})*)\};")
+
+
+def table(i, node, names):
+    """The arms of analysis i for the runtime. `names`: those of the variables, as C prints them. C reads a plain number as signed."""
+    return "static const arm arms_%d[]={%s};" % (i, ",".join(
+        "{%d%s,%d,%s}" % (j, "u" * (j >= 1 << 63), cell, name) for j, cell, name in zip(node.alternatives, node.binders, names)))
+
+
+def read_table(line):
+    """The site of a printed table and its rows, or None if the line is no such table."""
+    found = _TABLE.fullmatch(line)
+    return found and (int(found[1]), [(int(j.removesuffix("u")), int(cell), name) for j, cell, name in
+                                      (row.split(",") for row in found[2][1:-1].split("},{"))])
 
 
 class Text:

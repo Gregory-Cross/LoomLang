@@ -31,7 +31,9 @@ class WrittenDefinition:
     root: str
     sites: dict
     free: bool = False  # in E3 a name can be any text without a dot, and a label any text
-    tags: dict | None = None  # in E3, for each site of a case: the number of its choice in the image's table, and the alternative
+    # In E3, for each site of a case: the number of its choice in the image's table, and the alternative. Of an analysis: the number of the
+    # choice, and how many arms there are.
+    tags: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -64,7 +66,7 @@ class Node:
     binders: tuple = ()  # of the arms of an analysis
     alternatives: tuple = ()  # their numbers j, in written order
     choice: tuple = ()  # of a case: the choice's name and the number. Of an analysis: the choice's name alone
-    tag: tuple = ()  # of a case in E3: both as numbers. Only records use the name again
+    tag: tuple = ()  # in E3, the two numbers of WrittenDefinition.tags. Only records use the name again
 
 
 def written_children(item):
@@ -104,8 +106,11 @@ def read_e3(data):
     definitions, entry = data["program"]["definitions"], data["program"]["entry"]
     require(all("root" in d for d in definitions.values()), "rules not supported yet")
     tags = {name: {} for name in definitions}
-    for (name, occ), tag in choices.tables(data).tags.items():
+    tables = choices.tables(data)
+    for (name, occ), tag in tables.tags.items():
         tags[name][occ] = tag
+    for (name, occ), analysis in tables.analyses.items():
+        tags[name][occ] = analysis.choice, len(analysis.alternatives)
     return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], d["sites"], True, tags[name])
                  for name in (entry, *sorted(set(definitions) - {entry})) for d in (definitions[name],))
 
@@ -321,7 +326,7 @@ def _resolve(written, trace):
                               ids.get(parent, 0), position, binding,
                               value if operation == "literal" else None, callee, binder_site, binders, alternatives,
                               tuple(item[1:3]) if operation == "case" else (item[2],) if operation == arms.OP else (),
-                              definition.tags[occ] if operation == "case" and definition.tags is not None else ()))
+                              definition.tags[occ] if operation in ("case", arms.OP) and definition.tags is not None else ()))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
                                       len(binder_cells) + len(temporaries) - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
@@ -353,7 +358,7 @@ A1_ROWS = {
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
     "a3a-pair": E3_FORMS,
-    "a3b-pair": E3_FORMS,
+    "a3b-pair": E3_FORMS | {"case_of"},
 }
 
 
@@ -376,8 +381,8 @@ def check_profile(data):
         choices.document(data)
         if program_grounds(data):
             return
-    # Until the runtime has a1_enter and a1_select. No report: what a row says about this program is not known.
-    require(not arms.written(data["program"]), "analysis not supported yet")
+    # Only an image of E3 has a1_enter and a1_select. No report: what a row of another profile says about this program is not known.
+    require(profile in E3_PROFILES or not arms.written(data["program"]), "analysis not supported yet")
     if profile in E3_PROFILES:
         for form in choices.waiting(data):
             raise ValueError(form + " not supported yet")
@@ -404,12 +409,15 @@ def price(definitions, nodes, profile):
         children = set()
         for i in definition.sites:
             node = nodes[i]
-            require(node.definition == f and (node.op in OPS or e2 and node.op in VECTORS), "Price definition and operation")
+            require(node.definition == f and (node.op in OPS or e2 and node.op in VECTORS or profile in E3_PROFILES and node.op == arms.OP),
+                    "Price definition and operation")
             if node.op == "call":
                 require(node.callee is not None and 0 <= node.callee < len(definitions), "Price callee")
                 arity = len(definitions[node.callee].parameters)
             elif node.op in VECTORS:
                 arity = len(node.args) if node.op == "tuple" else VECTORS[node.op]
+            elif node.op == arms.OP:  # the subject, the arms, and perhaps an else
+                arity = 1 + len(node.binders) + (len(node.args) > 1 + len(node.binders))
             else:
                 arity = 2 if node.op in {"add", "sub", "let"} else 0
             require(len(node.args) == arity, "Price arity")
@@ -417,7 +425,7 @@ def price(definitions, nodes, profile):
                 require(0 < child < i and child not in children and nodes[child].definition == f
                         and (nodes[child].parent, nodes[child].position) == (i, position), "Price child")
                 children.add(child)
-            if node.op not in rows:
+            if (arms.WRITTEN if node.op == arms.OP else node.op) not in rows:
                 missing.append(i)
         require(children == set(definition.sites) - {definition.root}, "Price tree")
     return missing
@@ -728,6 +736,32 @@ def checked_sum(left, right):
     return left + right
 
 
+def longest(weights, edges):
+    """For each definition, the largest sum of each weight over a chain of at most DEPTH live frames that starts there."""
+    chain = weights  # one live frame
+    for _ in range(DEPTH - 1):
+        longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
+                        for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
+        if longer == chain:
+            break
+        chain = longer
+    return chain
+
+
+def subjects(definitions, nodes):
+    """How many subjects of analyses can run at once. One is open from its analysis's start to the selection, so not while a path runs."""
+    nesting = [0] * len(nodes)
+    for definition in definitions:
+        for i in definition.sites:
+            node = nodes[i]
+            nesting[i] = max((nesting[child] + (node.op == arms.OP and nodes[child].position == 1) for child in node.args), default=0)
+    edges = []
+    for f, definition in enumerate(definitions):
+        again = arms.tail_calls(f, definition, nodes)
+        edges.append({nodes[i].callee for i in definition.sites if nodes[i].op == "call" and i not in again})
+    return longest([(nesting[definition.root],) for definition in definitions], edges)[0][0]
+
+
 def storage(definitions, nodes):
     """Local needs, then the largest sum of them over at most DEPTH live frames.
 
@@ -752,13 +786,7 @@ def storage(definitions, nodes):
             nesting[i] = (sets, positions)
         weights.append((definition.cells, *nesting[definition.root]))
         edges.append(callees)
-    chain = weights  # one live frame
-    for _ in range(DEPTH - 1):
-        longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
-                        for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
-        if longer == chain:
-            break
-        chain = longer
+    chain = longest(weights, edges)
     terms = [dict(cells=own[0], sets=own[1], positions=own[2], ticket_chain=total[0], set_chain=total[1],
                   position_chain=total[2]) for own, total in zip(weights, chain)]
     entry = terms[0]
@@ -789,7 +817,8 @@ def row(definitions, i, node, e2=False, e3=False):
     columns = (c_string(node.occ), c_string(definition + "." + node.occ), c_string(node.literal),
                node.op.upper(), *children, node.parent, node.position, c_string(definition),
                c_string(callee), len(node.args), node.binding, node.destination, args, formals, node.binder_site,
-               *(("%d" % n if n < 1 << 63 else "%du" % n for n in node.tag or (0, 0)) if e3 else ()))  # C reads a plain number as signed
+               *((*("%d" % n if n < 1 << 63 else "%du" % n for n in node.tag or (0, 0)),  # C reads a plain number as signed
+                  f"arms_{i}" if node.binders else "NULL") if e3 else ()))
     return "{" + ",".join(str(column) for column in columns) + "},"
 
 
@@ -893,7 +922,12 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     check_arities(definitions, nodes, "Print", e2)
     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
     arrays = {}
+    branches = {}
     for line in metadata:
+        if table := arms.read_table(line):
+            require(table[0] not in branches, "Print arms twice")
+            branches[table[0]] = table[1]
+            continue
         declaration = re.fullmatch(r"static const (?:size_t |char \*const )(\w+)\[\]=\{([^{}]+)\};", line)
         require(declaration and declaration[1] not in arrays, "Print array declaration")
         arrays[declaration[1]] = declaration[2].split(",")
@@ -902,10 +936,15 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     for i, (node, line) in enumerate(zip(nodes, rows)):
         require(line.startswith("{") and line.endswith("},"), "Print initializer")
         columns = line[1:-2].split(",")
-        require(len(columns) == (18 if e3 else 16), "Print fields")
-        if e3:
-            require((node.op == "case") == (len(node.tag) == 2) and tuple(int(x.removesuffix("u")) for x in columns[16:]) == (node.tag or (0, 0)), "Print tag")
+        require(len(columns) == (19 if e3 else 16), "Print fields")
         definition = definitions[node.definition]
+        if e3:
+            require((node.op in ("case", arms.OP)) == (len(node.tag) == 2)
+                    and tuple(int(x.removesuffix("u")) for x in columns[16:18]) == (node.tag or (0, 0)), "Print tag")
+            site = definition.name + "." + node.occ
+            wanted = [(j, cell, c_string(arms.binder_name(site, k))) for k, (j, cell) in enumerate(zip(node.alternatives, node.binders))]
+            require(columns[18] == (f"arms_{i}" if wanted else "NULL") and branches.pop(i, []) == wanted
+                    and (node.op != arms.OP or node.tag[1] == len(node.binders) == len(node.alternatives)), "Print arms")
         require(columns[:4] == [c_string(node.occ), c_string(definition.name + "." + node.occ),
                                c_string(node.literal), node.op.upper()], "Print identity")
         identity = (columns[8], columns[0])
@@ -930,6 +969,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
                     and arrays.get(columns[13]) == list(map(str, node.args)), "Print ordered children")
         else:
             require([columns[9], *columns[13:15]] == ["NULL"] * 3, "Print noncall roles")
+    require(not branches, "Print arms of no analysis")
     receives = {}
     passes = {}
     for f, (code, body) in enumerate(zip(instructions, bodies)):
@@ -1248,7 +1288,7 @@ def report_only(raw, data, mode, grounds):
     require(profile in E3_PROFILES and bool(grounds), "Report without a ground")
     entry = program["entry"]
     sites = [(name, occ, item) for name, d in program["definitions"].items() for occ, item in d["sites"].items()]
-    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0}," % (
+    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0,NULL}," % (
         c_string(occ), c_string(name + "." + occ), c_string(literal), op, c_string(name))
     rows = [line(entry, "entry", "ENTRY")]
     for name, occ, item in sites:
@@ -1259,7 +1299,7 @@ def report_only(raw, data, mode, grounds):
     subject = digest(a2_subject.record(data))
     image = [c_string(subject), c_string(profile), c_string(entry), c_string(program["definitions"][entry]["parameters"][0]),
              "nodes", str(len(rows)), "1", "loom_a1_tickets", "loom_a1_visits", "&loom_a1_projection", "NULL", "NULL", "0", "0",
-             "written", str(len(roots)), str(len(grounds)), "3", *columns]
+             "written", str(len(roots)), str(len(grounds)), "3", *columns, "NULL", "0", "NULL"]
     source = ("\n".join([
         '#include "a1.h"', "ticket loom_a1_tickets[1]={0};", f"uint64_t loom_a1_visits[{len(rows)}]={{0}};", "cell loom_a1_projection={0};",
         "static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};", *arrays, "static const node nodes[]={", *rows, "};",
@@ -1277,7 +1317,7 @@ def report_only(raw, data, mode, grounds):
                         export=a2_export.NONE + "the program has a ground, so its image only reports", missing=[], guard="A1_GUARD",
                         limit=2**62 - 1, widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), T=1, entry_cells=1,
                         nonframe=1, arguments=0, set_bound=0, position_bound=0, override=None, set_override=None,
-                        position_override=None, bounds={})
+                        position_override=None, bounds={}, subject_bound=0)
 
 
 def flags(mode, profile):
@@ -1324,6 +1364,9 @@ def _emit(raw, mode, plant, sink, keep=None):
         if listed(node, e2):
             args = ",".join(map(str, node.args))
             metadata.append(f"static const size_t args_{i}[]={{{args}}};")
+        if node.binders:
+            site = definitions[node.definition].name + "." + node.occ
+            metadata.append(arms.table(i, node, [c_string(arms.binder_name(site, k)) for k in range(len(node.binders))]))
     e3 = profile in E3_PROFILES
     rows = [row(definitions, i, node, e2, e3) for i, node in enumerate(nodes)]
     bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
@@ -1348,7 +1391,12 @@ def _emit(raw, mode, plant, sink, keep=None):
     if profile in E3_PROFILES:
         arrays, more = choice_columns(data, ())
         metadata.extend(arrays)
-        columns.extend(more)
+        bounds["subject_bound"] = subjects(definitions, nodes)
+        operand = arms.screened(definitions, nodes)
+        columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else
+                        c_string("analysis as a live primitive operand at " + definitions[nodes[operand].definition].name + "." + nodes[operand].occ)])
+        if bounds["subject_bound"]:
+            lines.append(f'open_subject loom_a1_subjects[{bounds["subject_bound"]}]={{0}};')
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
                   "static const image program={" + ",".join(columns) + "};",
                   "const image *a1_image(void) { return &program; }",

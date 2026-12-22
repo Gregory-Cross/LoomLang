@@ -131,12 +131,20 @@ static void paid(line *l,run *r,const activation *f,size_t i,uint64_t ordinal,ui
 static const cell *destination(const run *r,const activation *f,size_t site) {
     return f->cells+r->im->nodes[site].dest;
 }
+#ifdef LOOM_A3
+#define A1_ORIGIN_PRINTER
+#include "a1_analysis.h"
+#endif
 static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,bool primitive) {
     const cell *c=destination(r,f,i);
     if (!c->box || c->index>=r->im->capacity) { refuse(l,r,"record cell"); return; }
     if (!a1_live(r,c->box,a1_cell_full(f->call,r->im->nodes[i].dest)+sizeof "full destination","record")) { l->failed=true; return; }
     const ticket *t=r->im->tickets+c->index;
+#ifdef LOOM_A3
+    P("{"); supplier(l,r,f,t,"");
+#else
     P("{\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+#endif
     P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,c->box);
     if (primitive) { P(",\"site\":{"); loc(l,r->im->nodes+i); P("}"); }
     P("}");
@@ -185,7 +193,12 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
 #ifdef LOOM_A2
 /* The three lists of sites that wait for this one, and the list of an operation. The first two are the values of `primitive`. */
 enum { CALLS,PRIMITIVES,TUPLES,NOWHERE };
-static unsigned waits(operation n) { return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES:n>=ADD?PRIMITIVES:NOWHERE; }
+static unsigned waits(operation n) {
+#ifdef LOOM_A3
+    if (n==ANALYSIS) return NOWHERE; /* it waits in lines of its own */
+#endif
+    return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES:n>=ADD?PRIMITIVES:NOWHERE;
+}
 static void pending(line *l,run *r,const activation *f,size_t site,unsigned primitive,bool always) {
 #else
 static void pending(line *l,run *r,const activation *f,size_t site,bool primitive,bool always) {
@@ -417,7 +430,11 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         P(",\"prepayment\":[");
         for (size_t j=0;j<p->arity;++j) {
             if (j) P(",");
+#ifdef LOOM_A3
+            prepaid(l,r,f,p->args[j],j+1);
+#else
             completed(l,r,f,p->args[j],j+1,false);
+#endif
         }
         P("]");
     }
@@ -525,6 +542,11 @@ static const char *axis(run *r,outcome state) {
     return state==WORK?"work":"construction";
 #endif
 }
+#ifdef LOOM_A3
+#define MARK(at) (l->at=l->length)
+#else
+#define MARK(at) ((void)0)
+#endif
 void a1_record(run *r,activation *f,event *e,line *l) {
     const m1_offer *o=r->o;
     const node *p=r->im->nodes+e->i;
@@ -616,15 +638,21 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         }
         P("],\"target\":"); S(p->callee);
     } else {
+#ifdef LOOM_A3
+        bool arm=p->binder_site && arm_source(l,r,f,p);
+        if (arm) {}
+        else
+#endif
         if (p->op==LITERAL) { P("\"literal\":"); S(p->literal); }
         else if (p->binder_site) {
             const node *binder=r->im->nodes+p->binder_site;
             const ticket *t=r->im->tickets+f->cells[p->binding].index;
             P("\"activation\":"); N(f->number); P(",\"binder\":"); S(binder->site);
 #ifdef LOOM_A3
-            P(",\"bound_at_prefix\":"); N(t->bound);
-#endif
+            P(",\"bound_at_prefix\":"); N(t->bound); P(","); supplier(l,r,f,t,"initializer_");
+#else
             P(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+#endif
             P(",\"let_site\":{"); loc(l,binder); P("}");
         }
         else {
@@ -632,12 +660,16 @@ void a1_record(run *r,activation *f,event *e,line *l) {
             if (!e->i) { P(",\"handle\":"); S(o->offered); }
             else { P(",\"bound_by_commit\":"); N(f->bound); }
         }
-        P(",\"reference\":"); ref(l,e->box);
+#ifdef LOOM_A3
+        if (!arm)
+#endif
+        { P(",\"reference\":"); ref(l,e->box); }
     }
     P("},\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"terminal\":{");
     if (ok) { P("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
     if (e->state==HOST || e->state==AFTER) {
         if (ok) P(",");
+        MARK(from);
         P("\"stop\":{\"after\":"); S(ok?"commit":e->before?"before-quote":"hold");
         P(",\"cause\":"); S(e->cause); P(",\"committed_pair\":"); amount(l,settled,false);
         P(",\"committed_prefix\":"); N(r->prefix+ok);
@@ -646,10 +678,13 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         P(",\"phase\":\"HostStop\"");
         if (!e->before) { P(",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold"); }
         P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
+        MARK(to);
     } else if (!ok) {
+        MARK(from);
         P("\"stop\":{\"axis\":"); S(axis(r,e->state)); P(",\"definition\":"); S(p->definition);
         P(",\"limiting_scope\":"); S(o->scope); P(",\"occurrence\":"); S(p->occ);
         P(",\"phase\":"); S(phase); P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
+        MARK(to);
     }
     P("},\"trail_prefix\":[],\"visit\":"); N(r->im->visits[e->i]); P("}\n");
 }
@@ -692,6 +727,8 @@ static bool finish_line(run *r,line *l,const char *reason) {
 #ifdef LOOM_A3
 #define A1_LET_PRINTER
 #include "a1_case.h"
+#define A1_ANALYSIS_PRINTER
+#include "a1_analysis.h"
 /* The one ground that a walk of the roots found, with the labels on the path to it. */
 static void root_report(line *l,run *r) {
     const m1_offer *o=r->o;

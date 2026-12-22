@@ -61,6 +61,7 @@ def tree(definitions, nodes, places):
         require(all(p.startswith(prefix) for p in definition.parameters), "parameter names")
         cells = [(cell, ["param", cell]) for cell in range(len(definition.parameters))]
         cells += [(nodes[i].binding, ["let", k]) for i, k in spot.items() if nodes[i].op == "let"]
+        cells += [(cell, ["arm", k, b]) for i, k in spot.items() for b, cell in enumerate(nodes[i].binders)]
         binders = dict(cells)
         require(len(binders) == len(cells), "one cell for each binder")
         out = []
@@ -68,11 +69,10 @@ def tree(definitions, nodes, places):
             node = nodes[sites[site]]
             require(all(i in spot for i in node.args), "child")
             below = [spot[i] for i in node.args]
-            cover(node.op != arms.OP, "an analysis, which this record can't write yet")
             if node.op == "local":
                 require(node.binding in binders, "binder")
                 form = ["local", *binders[node.binding]]
-                require((spot.get(node.binder_site) if node.binder_site else None) == (form[2] if form[1] == "let" else None), "binder site")
+                require((spot.get(node.binder_site) if node.binder_site else None) == (None if form[1] == "param" else form[2]), "binder site")
             elif node.op == "literal":
                 form = ["literal", node.literal]
                 literals.append([place, k, node.literal])
@@ -81,6 +81,10 @@ def tree(definitions, nodes, places):
                 form = ["call", at[node.callee], below]
             elif node.op == "tuple":
                 form = ["tuple", below]
+            elif node.op == arms.OP:  # the subject, the choice, each arm with its number, and a list with the else or without one
+                count = len(node.alternatives)
+                require(len(node.choice) == 1 and len(node.binders) == count and len(below) - 1 - count in (0, 1), "analysis")
+                form = [arms.WRITTEN, below[0], *node.choice, [[j, body] for j, body in zip(node.alternatives, below[1:])], below[1 + count:]]
             else:
                 require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
                 form = [node.op, *node.choice, *below]

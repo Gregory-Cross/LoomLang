@@ -164,7 +164,7 @@ case("gate-unused-rule, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later"
 ANALYSIS = fn("s", dict(s=["case_of", "u", "option", [[1, "w"]], "x"], u=L("o"), w=["local", "d.s.b0"], x=L("z")))
 O = dict(z=0, o=["case", "option", 2, 1, "z"])
 both("gate-analysis", doc(ANALYSIS, O), lambda o: ["count", 2] if o != "ordinary" else line("missing-operation-row", "profile", dict(kind="occurrence", definition="d", occurrence="s"), o, operation="analysis", profile="a3a-pair"))
-case("gate-analysis, a3b", doc(ANALYSIS, O, profile="a3b-pair"), ["later", "analysis"])
+case("gate-analysis, a3b", doc(ANALYSIS, O, profile="a3b-pair"), ["enter", 0])
 case("two missing rows", doc(ANALYSIS, O, f=UNUSED), ["count", 2])
 # The selection.
 SEL = lambda cause, category, triple: line(cause, category, dict(kind="selection", selection=triple), "linked-exact")

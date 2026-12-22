@@ -5,8 +5,8 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
+HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
 def bundle(raw,mode,plant,fill,keep=None):
     generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"
@@ -74,13 +74,26 @@ def jumping(raw):
     printed=generated(raw)
     return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in printed]
 
-def formals(raw):
-    """How many parameters each definition has, by the name of its generated function."""
+def call_sites(raw):
+    """For each generated function: how many parameters its definition has, the sites that jump, and the sites that call, each with its callee.
+
+    A site is decided by itself: one definition can jump at one site and call at another (S3 B09). The number of a site is the one that the
+    printed function gives to the runtime.
+    """
     data=decode(raw)
     if not uses_calls(data):
         return {}
+    import arms
     import calls
-    return {"definition_"+str(f):len(d.parameters) for f,d in enumerate((calls.lowered(raw) or ((),))[0])}
+    if not (tree:=calls.lowered(raw)):
+        return {}
+    definitions,nodes,_=tree
+    rows={}
+    for f,d in enumerate(definitions):
+        again=arms.tail_calls(f,d,nodes)
+        rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),
+            calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
+    return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
 
 def stack_walk(frames,called):
     """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.

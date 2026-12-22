@@ -378,8 +378,25 @@ def stop_record(paid,latest,cause):
         record["primitive"]=dict.fromkeys(("position_check","result_source","route"),"unreached")
     return encode(record)
 
-def envelopes(records,paid):
-    """What an interrupted run may print after its stop record: a projection, then a reader line if it has a reading."""
+def open_subjects(raw):
+    """The enter lines of analyses whose selection has not come yet, the innermost first. No string of a record can hold these bytes."""
+    found=[]
+    for m in re.finditer(rb'"transition":"analysis-(enter|select)"',raw):
+        if m[1]==b"enter":
+            found.append(raw[raw.rfind(b"\n",0,m.start())+1:raw.index(b"\n",m.start())])
+        else:
+            found.pop()
+    return [decode(line) for line in reversed(found)]
+
+def subject_cut(enter,stopped):
+    """The line that the record of a stop brings for one open subject: its enter line again, with the account and the stop of that record."""
+    return dict(enter,transition="analysis-subject-cut",committed_prefix=stopped["committed_prefix_after"],
+                available=stopped["settled"],stop=stopped["terminal"]["stop"])
+
+def envelopes(records,paid,cuts=()):
+    """What an interrupted run may print after its stop record: the cut of each open subject, a projection, then a reader line if it has a reading."""
+    require(all(raw+b"\n"==encode(cut) for raw,cut in zip(records,cuts)),"interrupted subjects")
+    records=records[len(cuts):]
     kinds=[("public-projection","projection")]+[("check-reader","answer")]*("reading" in paid)
     require(len(records)<=len(kinds),"interrupted length")
     result=dict(projection=None,reader=None)
@@ -391,14 +408,14 @@ def envelopes(records,paid):
         result["reader" if key=="answer" else key]=item[key]
     return result
 
-def interrupted(line,expected,latest,suffix,complete):
+def interrupted(line,expected,latest,suffix,complete,opened=()):
     paid=decode(expected)
     require(line+b"\n"==stop_record(paid,latest,"memory guard"),"stop record")
-    require(not complete or len(suffix)==1+("reading" in paid),"interrupted length")
-    return envelopes(suffix,paid)
+    require(not complete or len(suffix)==len(opened)+1+("reading" in paid),"interrupted length")
+    return envelopes(suffix,paid,[subject_cut(enter,decode(line)) for enter in opened])
 
 def last_debit(out,end):
-    """The debit before out[end:]. The last event has it. The line of a let, which E3 may have after that event, has none."""
+    """The debit before out[end:]. The last event has it. A line of a let or an analysis, which E3 may have after that event, has none."""
     while end:
         start=out.rfind(b"\n",0,end-1)+1
         line=decode(out[start:end])
@@ -437,7 +454,7 @@ def violation(out,end,frozen):
                            for x in ("kind","site","visit","observer","batch","start","reading"))
         if not any(stop_record(paid,latest,cause).startswith(line) for cause in ("memory guard","stack guard")):
             return True
-        envelopes(rest.split(b"\n")[:-1],paid)
+        envelopes(rest.split(b"\n")[:-1],paid,[subject_cut(enter,decode(line)) for enter in open_subjects(out[:end])] if lf else ())
         return False
     except INVALID:
         return True
@@ -477,19 +494,21 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
         require(not broken,"published records")
         require(all(checks.values()),"resource diagnostic or length")
         extra=count-k
-        require(extra<=3,"excess interrupted records")
+        opened=open_subjects(out[:end]) if extra else ()
+        require(extra<=3+len(opened),"excess interrupted records")
         if extra:
             part=out[end:].split(b"\n",extra)
             target,sep,_=frozen[end:].partition(b"\n")
             require(sep,"missing frozen event")
-            result.update(interrupted(part[0],target,last_debit(out,end),part[1:-1],guard))
+            result.update(interrupted(part[0],target,last_debit(out,end),part[1:-1],guard,opened))
         else:
             if guard and not pool:
                 # A real failure can precede an IN1 plant with identical frozen bytes.
-                n=2+int(bool(row.get("reading")))
+                n=2+int(bool(row.get("reading")))+out.count(b'"transition":"analysis-subject-cut"')
                 require(count>=n,"short guard")
                 last=out[:-1].rsplit(b"\n",n)[-n:]
-                result.update(interrupted(last[0],last[0],decode(last[0])["latest_debit"],last[1:],True))
+                opened=open_subjects(out[:len(out)-len(b"\n".join(last))-1])
+                result.update(interrupted(last[0],last[0],decode(last[0])["latest_debit"],last[1:],True,opened))
         if failed:
             stream=healthy if row["control"]=="TP1" else frozen
             start=0

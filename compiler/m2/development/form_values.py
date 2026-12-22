@@ -44,14 +44,18 @@ NAMES = {"entry", "definition's name", "parameter's name", "site's name", "param
 WRITTEN = {"local 1", "literal 1", "let 1", "let 2", "call 1", "call 2 item"}
 PRIM = WRITTEN | {"prim 1", "prim 2 item"}
 FORMS = WRITTEN | {"tuple 1 item", "add 0", "sub 0", "add 1", "add 2", "sub 1", "sub 2", "get 1", "get 2", "length 1", "case 1", "case 2", "case 3"}
-# E3 writes add and sub as A-1 does, and the rest as E2. An analysis and rules are not in the lowered tree yet. The patches
-# that bring them (N2, R) add them here.
+# E3 writes add and sub as A-1 does, and the rest as E2. Only a3b-pair has an analysis. Rules are not in the lowered tree yet. The patch
+# that brings them (R) adds them here.
 E3 = json.loads(json.dumps(E2))
 E3["definitions"]["d"]["sites"].update(i=["prim", "add", ["j", "k"]], k=["prim", "sub", ["k1", "k2"]], k2=["prim", "compare", ["k3", "k4"]],
                                           k3=["literal", "y"], k4=["local", "d.a"])
 E3_FORMS = PRIM | {"tuple 1 item", "get 1", "get 2", "length 1", "case 1", "case 2", "case 3"}
+E3B = json.loads(json.dumps(E3))
+E3B["definitions"]["d"]["sites"].update(b1=["case_of", "m0", "m", [[0, "m1"], [2, "m2"]], "m3"], m0=["local", "d.p"], m1=["local", "d.b1.b0"], m2=["literal", "x"],
+                                          m3=["local", "d.p"])
+E3B_FORMS = E3_FORMS | {"case_of 1", "case_of 2", "case_of 4", "case_of arm's number", "case_of arm's body"}
 EXPECTED = {"a2-tuple-pair": (E2, NAMES | FORMS), "a2-pair": (E2, NAMES | FORMS),
-            "a3a-pair": (E3, NAMES | E3_FORMS), "a3b-pair": (E3, NAMES | E3_FORMS),
+            "a3a-pair": (E3, NAMES | E3_FORMS), "a3b-pair": (E3B, NAMES | E3B_FORMS),
             "a1-add-pair": (UNARY, NAMES - {"parameters exchanged"} | PRIM)}
 OPERATIONS = ("local", "literal", "let", "call", "tuple", "add", "sub", "get", "length", "case", "prim", "compare")
 
@@ -72,7 +76,9 @@ def values(program):
         yield "root", d, "root", name
         for item in d["sites"].values():
             for i, x in enumerate(item):
-                if isinstance(x, list):
+                if item[0] == "case_of" and i == 3:
+                    yield from ((f"case_of arm's {what}", arm, j, name) for arm in x for j, what in enumerate(("number", "body")))
+                elif isinstance(x, list):
                     yield from ((f"{item[0]} {i} item", x, j, name) for j in range(len(x)))
                 else:
                     yield f"{item[0]} {i}", item, i, name
@@ -87,7 +93,7 @@ def renamed(program):
             for item in d["sites"].values():
                 if item[0] == "local" and inside:
                     head, _, tail = item[1].partition(".")
-                    item[1] = (new if prefix and head == old else head) + "." + (new if not prefix and tail == old else tail)
+                    item[1] = (new if prefix and head == old else head) + "." + (new + tail[len(old):] if not prefix and tail.split(".")[0] == old else tail)
         return p
     for f, d in program["definitions"].items():
         new = f + "1"  # it keeps its place among the sorted names
@@ -109,7 +115,8 @@ def renamed(program):
             swap = lambda x: old + "1" if x == old else x
             children = {"let": lambda i: [i[0], *map(swap, i[1:])], "add": lambda i: [i[0], *map(swap, i[1:])], "tuple": lambda i: [i[0], list(map(swap, i[1]))],
                         "case": lambda i: [*i[:3], swap(i[3])], "call": lambda i: [*i[:2], list(map(swap, i[2]))]}
-            children.update(sub=children["add"], get=children["add"], length=children["add"], prim=children["call"])
+            children.update(sub=children["add"], get=children["add"], length=children["add"], prim=children["call"],
+                            case_of=lambda i: [i[0], swap(i[1]), i[2], [[j, swap(body)] for j, body in i[3]], swap(i[4])])
             e["sites"] = {swap(s): children.get(i[0], list)(i) for s, i in e["sites"].items()}
             e["root"] = swap(e["root"])
             yield "site's name", p
@@ -144,13 +151,13 @@ def changes(program):
                 yield frozenset([one, two]), p
 
 
-def start(program, profile, declarations=()):
+def start(program, profile, declarations=(("m", 3),)):
     """Only the reader of E3 looks at the pool and the choices: it wants an entry for each literal, and the list of declared choices."""
     return dict(program=program, pool=dict(x=1, y=2), context=dict(descriptors=dict(profile=profile)),
-                **(dict(declarations=declarations if type(declarations) is dict else list(declarations)) if profile in c.E3_PROFILES else {}))
+                **(dict(declarations=declarations if type(declarations) is dict else [list(x) for x in declarations]) if profile in c.E3_PROFILES else {}))
 
 
-def tree(program, profile, pool=None, declarations=()):
+def tree(program, profile, pool=None, declarations=(("m", 3),)):
     try:
         definitions, nodes, _ = c.resolve(c.read(start(program, profile, declarations) | ({} if pool is None else dict(pool=pool))))
     except (ValueError, KeyError, TypeError, AttributeError):
@@ -205,6 +212,8 @@ def check(profile, frozen):
         needed.append("binding")
     if profile in c.E2_PROFILES | c.E3_PROFILES:  # a definition without parameters is named here alone
         needed += ["name", "choice"]
+    if profile == "a3b-pair":
+        needed.append("alternatives")
     for field in needed:
         # In E3 the numbers of a choice and of its case, `tag`, stand beside their names, so only the loss of both can show.
         assert collisions(trees, without(*(field, "tag") if field == "choice" else (field,))), ("nothing notices the loss of " + field)

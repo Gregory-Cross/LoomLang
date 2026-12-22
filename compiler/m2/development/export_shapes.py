@@ -73,6 +73,22 @@ def later():
         assert a2_export.export(document, *c.resolve(c.read(document))[:2]) == (want, digest(want))
 
 
+# d(p) = let c = (case p of m.2(x) => x | m.0(y) => (case y of truth.1(z) => y, truth.0(q) => q) | else => k) in p, with the sites in no order. Each arm has its variable.
+CHOICE = start(dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="c", sites=dict(
+    x=["local", "d.a.b0"], a=["case_of", "s", "m", [[2, "x"], [0, "i"]], "e"], i=["case_of", "y", "truth", [[1, "z"], [0, "q"]], None], e=["literal", "k"],
+    s=["local", "d.p"], c=["let", "a", "r"], y=["local", "d.a.b1"], z=["local", "d.a.b1"], q=["local", "d.i.b1"], r=["local", "d.p"])))),
+               "a3b-pair", pool=dict(k=3, z=9, x=5), builtin_pool=[], declarations=[["m", 3]])
+
+
+def choice():
+    """The record of CHOICE by hand: an analysis has its subject, its choice, each arm's number and body in written order, and the else in a list."""
+    d = ["d", ["p"], ["root", 5], [["x", ["local", "arm", 1, 0]], ["a", ["case_of", 4, "m", [[2, 0], [0, 2]], [3]]], ["i", ["case_of", 6, "truth", [[1, 7], [0, 8]], []]],
+                         ["e", ["literal", "k"]], ["s", ["local", "param", 0]], ["c", ["let", 1, 9]], ["y", ["local", "arm", 1, 1]],
+                         ["z", ["local", "arm", 1, 1]], ["q", ["local", "arm", 2, 1]], ["r", ["local", "param", 0]]]]
+    return framed(["P2-2", framed(["P", 0, [d]]), [["m", 3]], [[0, 3, "k"]], [["k", ["natural", 3]]], "a3b-pair", "B",
+                   [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+
+
 def printed(data, mode="production", plant=None):
     kept = []
     source, meta = a1_emit.emit(data, mode, plant, kept.append)
@@ -186,6 +202,26 @@ FAULTS = {
 }
 
 
+def of_analysis(**change):
+    return edit("d", "a", **change)
+
+
+# The same for CHOICE.
+FAULTS3 = {
+    "a local reads the other arm's variable": (edit("d", "x", binding=lambda n, at: n.binding + 1), "record"),
+    "an inner path reads the inner variable": (edit("d", "z", binding=lambda n, at: n.binding + 1, binder_site=lambda n, at: at["d", "i"]), "record"),
+    "a local names the inner analysis, its cell is right": (edit("d", "z", binder_site=lambda n, at: at["d", "i"]), "Export binder site"),
+    "two arms with each other's number": (of_analysis(alternatives=lambda n, at: n.alternatives[::-1]), "record"),
+    "two arms with each other's body": (of_analysis(args=lambda n, at: (n.args[0], n.args[2], n.args[1], n.args[3])), "record"),
+    "the else as the first arm's body": (of_analysis(args=lambda n, at: (n.args[0], n.args[3], n.args[2], n.args[1])), "record"),
+    "no else": (of_analysis(args=lambda n, at: n.args[:-1]), "record"),
+    "an arm too few": (of_analysis(alternatives=lambda n, at: n.alternatives[:1], binders=lambda n, at: n.binders[:1]), "Export analysis"),
+    "a variable too few": (of_analysis(binders=lambda n, at: n.binders[:1]), "Export analysis"),
+    "another choice of an analysis": (of_analysis(choice=lambda n, at: ("truth",)), "record"),
+    "an analysis without its choice": (of_analysis(choice=lambda n, at: ()), "Export analysis"),
+}
+
+
 def faults(document=None, table=None):
     """For each fault: what the record alone says, and what stops the printer, if anything does."""
     document = document or HAND
@@ -232,13 +268,11 @@ def refusals():
     plant, sources = next((p, s) for p, s in call_twins.STARTS.items() if p == "A435")
     path = next(p for p in sorted((HERE.parent / "frozen").rglob("starts/*.json")) if digest(p.read_bytes()) in sources.values())
     assert printed(path.read_bytes(), plant=plant) == (None, "none: a planted program")
-    # An analysis can't be printed yet. The lowered tree has the name of its choice, so two that differ only there are two trees.
+    # The lowered tree has the name of an analysis's choice, so two that differ only there are two trees.
     written = lambda choice: c.WrittenDefinition("d", ("p",), "a", dict(a=["case_of", "s", choice, [[1, "t"], [0, "u"]], None], s=["local", "d.p"], t=["local", "d.a.b0"], u=["local", "d.p"]))
     one, two = (c.resolve((written(x),)) for x in ("m", "n"))
     assert one != two and [[n.choice for n in x[1] if n.op == "analysis"] for x in (one, two)] == [[("m",)], [("n",)]]
-    document = start(dict(entry="d", definitions=dict(d=dict(sites=written("m").sites))), "a3a-pair")
-    assert a2_export.export(document, *one[:2]) == (None, "none: an analysis, which this record can't write yet")
-    return len(rows) + 2
+    return len(rows) + 1
 
 
 def beside():
@@ -288,9 +322,10 @@ if __name__ == "__main__":
     seen = frozen()
     print(json.dumps(dict(seen)))
     assert seen == SEEN, seen
-    for name, alone, whole in faults():
+    assert printed(raw(CHOICE)) == (choice(), digest(choice())), "the hand record of an analysis"
+    for name, alone, whole in faults() + faults(CHOICE, FAULTS3):
         print(f"{name}: {alone} | {whole}")
     later()
     beside()
     files()
-    print(f"export shapes: {seen['equal']} frozen records, 2 by hand, {len(FAULTS)} wrong lowerings, {refusals()} kinds without a record: pass")
+    print(f"export shapes: {seen['equal']} frozen records, 3 by hand, {len(FAULTS) + len(FAULTS3)} wrong lowerings, {refusals()} kinds without a record: pass")

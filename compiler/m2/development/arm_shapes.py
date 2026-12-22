@@ -441,11 +441,30 @@ def bound_cases(results):
     bounds = c.storage(definitions, nodes)
     c.require((bounds["T"], bounds["set_bound"]) == (11, 1), "a jump in an arm needs no second frame")
     results["bounds of a jump in an arm"] = bounds["T"]
+    # A subject is open until its selection. So an analysis in a subject adds one, and one in a path adds none.
+    one = ["case_of", "s", "c", [], "e"]
+    leaf = {"s": READ, "e": READ, "a": one}
+    called = lambda x: program("a", {"a": ["case_of", "s", "c", [], "e"], "s": ["local", "h.x"], "e": x, **({"y": ["local", "h.x"]} if x[0] == "call" else {})}, ("x",), "h")
+    seen = {}
+    for name, written in {
+        "no analysis": (program("s", {"s": READ}),), "one": (program("a", leaf),),
+        "one in the subject": (program("b", {**leaf, "b": ["case_of", "a", "c", [], "f"], "f": READ}),),
+        "one in the path": (program("b", {**leaf, "b": ["case_of", "t", "c", [], "a"], "t": READ}),),
+        "in a call in the subject": (program("b", {"b": ["case_of", "k", "c", [], "e"], "k": ["call", "h", ["s"]], "s": READ, "e": READ}), called(["local", "h.x"])),
+        "in a call in the path": (program("b", {"b": ["case_of", "s", "c", [], "k"], "k": ["call", "h", ["e"]], "s": READ, "e": READ}), called(["local", "h.x"])),
+        "a call of itself in the subject": (program("b", {"b": ["case_of", "k", "c", [], "e"], "k": ["call", "d0", ["s"]], "s": READ, "e": READ}),),
+    }.items():
+        definitions, nodes, _ = compiled(*written)
+        seen[name] = c.subjects(definitions, nodes)
+    # The bound of a call in a path is one too large: it is the sum over the frames, wherever the call stands.
+    c.require(seen == {"no analysis": 0, "one": 1, "one in the subject": 2, "one in the path": 1, "in a call in the subject": 2,
+                       "in a call in the path": 2, "a call of itself in the subject": c.DEPTH}, f"open subjects: {seen}")
+    results["open subjects"] = seen
 
 
 def refusal_cases(results):
-    """No image that would run an analysis until the runtime has its two steps: a tool error on every route, never a report. Profile
-    a3a-pair has no row for one, so there each analysis is a ground, and the image that says so never runs."""
+    """Only a3b-pair runs an analysis, also with a jump out of an arm. The older editions give a tool error on every route, never a
+    report. Profile a3a-pair has no row for an analysis, so there each one is a ground, and the image that says so never runs."""
     def start(written, profile, reading=None):
         data = {"context": {"descriptors": {"profile": profile}}, "program": {"entry": "d0", "definitions": {
             w.name: {"parameters": list(w.parameters), "root": w.root, "sites": w.sites} for w in written}}}
@@ -472,15 +491,17 @@ def refusal_cases(results):
                     for route in (emit, c.emit):
                         e3 = c.a2_subject.edition_name(profile) == "E3"
                         reports = profile == "a3a-pair" and not reading
+                        runs = profile == "a3b-pair" and not reading
+                        document = start(written, profile, reading)
                         try:
-                            made = route(start(written, profile, reading), mode)[1]
+                            made = route(document, mode)[1]
                         except ValueError as fault:
-                            wanted = "E3 members" if e3 and reading else "analysis not supported yet"
-                            c.require(not reports and str(fault) == wanted, f"{case} {profile}: {fault}")
+                            wanted = "E3 members" if e3 else "analysis not supported yet"
+                            c.require(not reports and not runs and str(fault) == wanted, f"{case} {profile}: {fault}")
                         else:
-                            c.require(reports and made["export"] == "none: the program has a ground, so its image only reports",
-                                      f"{case} {profile}: an image")
-    results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes; with a3a-pair and no reading, an image that only reports"
+                            wanted = c.digest(c.a2_subject.record(c.decode(document))) if runs else "none: the program has a ground, so its image only reports"
+                            c.require((reports or runs) and made["export"] == wanted, f"{case} {profile}: an image")
+    results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes; with a3a-pair and no reading, an image that only reports; with a3b-pair, four images"
     # A second line of defence, for a graph that did not come through emit.
     definitions, nodes, _ = compiled(CHOICE)
     reject(results, "Price: an analysis", "Price definition and operation", c.price, definitions, nodes, "a1-add-pair")

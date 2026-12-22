@@ -12,7 +12,7 @@ bool a1_extension(run *r,const activation *f,const node *s,const ticket *t) {
     A1_WATCH(l,r,12);
     P("{\"activation\":"); N(f->number); P(",\"available\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
     P(",\"binder\":"); S(s->site); P(",\"bound_at_prefix\":"); N(r->prefix); P(",\"committed_prefix\":"); N(r->prefix);
-    P(",\"definition\":"); S(s->definition); P(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+    P(",\"definition\":"); S(s->definition); P(","); supplier(l,r,f,t,"initializer_");
     P(",\"kind\":\"private-structure\",\"let_site\":{"); loc(l,s); P("},\"observer\":"); S(o->observer);
     P(",\"occurrence\":"); S(s->occ); P(",\"reference\":"); ref(l,t->box); P(",\"site\":"); S(s->site);
     P(",\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"transition\":\"let-extension\"}");
@@ -46,8 +46,10 @@ static bool extend(run *r,const activation *f,const node *s,ticket *t) {
     t->bound=r->prefix;
     return true;
 }
-/* The tag of a written case names a row of the image's table, and one of its alternatives. No other site has a tag. */
+/* The tag of a written case names a row of the image's table, and one of its alternatives. No other site has a tag. An analysis has a choice
+   and arms, which valid_analysis looks at. */
 static bool valid_tag(const image *im,const node *p) {
+    if (p->op==ANALYSIS) return true;
     if (p->op!=CASE) return !p->choice && !p->alternative;
     char number[3*sizeof(size_t)+1];
     if (p->choice>=im->choice_count) return false;

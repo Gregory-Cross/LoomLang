@@ -1,6 +1,7 @@
 """G2 static comparison entry point. Independent selection is external."""
 import argparse
 from bisect import bisect_right
+from graphlib import CycleError, TopologicalSorter
 import json
 from pathlib import Path
 import re
@@ -92,49 +93,203 @@ def planned_bound(plan, manifest, record):
         agree(called.get(name), manifest["calls"].get(name), "planned calls", unit="program.o", symbol=name)
 
 
-# M2, A-1c. AMD64-O8-BACK. A self tail call is one direct jump back to the body
-# head of the same function: after the whole entry sequence, before the first
-# helper of the body. The frame stays and nothing of the entry runs again. The
-# reader has matched the assembly, and so each label, with the image's bytes.
-# No generated function has another unconditional jump backwards. formals gives
-# the number of parameters of each definition, from the program.
-def planned_jumps(plan, manifest, record, assembly, formals):
+# M2, A-1c and A-3b. AMD64-O8-BACK, S3 B09 and B10. Each self tail call goes back
+# to the body head of its own function: after the whole entry sequence, before the
+# first helper of the body. The frame stays and nothing of the entry runs again.
+# One function can jump at one site and call at another. So the check is by site.
+# It follows every path through the assembly of the function and keeps the number
+# in r8, which is the site that the helpers and the generated functions get. The
+# sites that pay as a jump, those that move their arguments and those that call
+# must be the ones of the program. How many instructions do it is free: a compiler
+# may let two sites share one jump, or print a site twice. It may not hide which
+# site a call belongs to, or the check refuses the image. The reader has matched
+# the assembly with the image's bytes. sites is from the program.
+STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_bind", "a1_move", "a1_return"}
+RETURNS = {"ret", "ud2"}
+CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
+
+
+class Body:
+    """The instructions of one function of the assembly, without directives, and the place of each label among them."""
+    def __init__(self, lines, where):
+        self.at, self.code, self.where = {}, [], where
+        for line in lines:
+            if line.endswith(":"):
+                self.at[line[:-1]] = len(self.code)
+            elif not line.startswith("."):
+                self.code.append((*line.split(None, 1), "")[:2])
+
+    def target(self, i):
+        word, rest = self.code[i]
+        require(rest in self.at and self.at[rest] < len(self.code), "jump to no label of the function", actual=word + " " + rest, **self.where)
+        return self.at[rest]
+
+    def lands(self, i):
+        """The next instruction from i on that does something."""
+        for _ in self.code:
+            if i < len(self.code) and self.code[i][0] in ("nop", "jmp"):
+                i = i + 1 if self.code[i][0] == "nop" else self.target(i)
+        return i
+
+    def answers(self, i):
+        """Where the call at i goes on if the helper says yes, and where if it says no."""
+        words = [*self.code[i + 1:i + 4], ("", "")]
+        turned = words[0] == ("xorl", "$1, %eax")
+        test, branch = words[turned], i + 2 + turned
+        require(test == ("testb", "%al, %al") and self.code[branch][0] in ("je", "jne"), "answer of a helper", actual=" ".join(test), **self.where)
+        zero, other = self.target(branch), branch + 1
+        if self.code[branch][0] == "jne":
+            zero, other = other, zero
+        return (zero, other) if turned else (other, zero)
+
+    def next_call(self, i):
+        while i < len(self.code) and self.code[i][0] != "call":
+            require(self.code[i][0] not in RETURNS | {"jmp"}, "end before the next call", **self.where)
+            i += 1
+        require(i < len(self.code), "end before the next call", **self.where)
+        return i
+
+    def head(self, entry):
+        """The first instruction after the entry sequence. A call that can fail goes on where it says yes."""
+        i = self.next_call(0)
+        i = i + 1 if self.code[i][1] == CLEARS else 0
+        for name in entry:
+            i = self.next_call(i)
+            agree(self.code[i][1], name, "entry sequence before the jump head", **self.where)
+            i = self.lands(i + 1 if name == "a1_close" else self.answers(i)[0])
+        return i
+
+
+def number(word, rest, known):
+    """What r8 holds after an instruction that is no call."""
+    operands = rest.split(", ")
+    if not re.fullmatch(r"%r8[dwb]?", operands[-1]) or word.startswith(("cmp", "test", "j", "push")):
+        return known
+    if word in ("movl", "movq") and re.fullmatch(r"\$\d+", operands[0]):
+        return int(operands[0][1:])
+    return 0 if word in ("xorl", "xorq") and operands[0] == operands[1] else None
+
+
+def checked_sites(name, body, planned):
+    """Compare the sites of one function with the program's. planned: parameters, jumps, calls."""
+    where, code, jumps = body.where, body.code, planned["jumps"]
+    head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
+    if jumps:
+        first = code[body.next_call(head)][1]
+        require(first in ("a1_step", "a1_open", "a1_enter"), "first helper at the jump head", actual=first, **where)
+    paid, moved, called = set(), set(), set()
+    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, and whether the last call may enter the head.
+    seen, left = set(), [(0, None, None, False)]
+    while left:
+        state = left.pop()
+        if state in seen:
+            continue
+        seen.add(state)
+        i, site, jumping, enters = state
+        require(i < len(code), "end without a return", **where)
+        word, rest = code[i]
+        if i == head:
+            require(enters, "way into the jump head", **where)
+        if word in RETURNS:
+            continue
+        if word == "call":
+            require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
+            enters = rest == ("a1_step" if name == "root" else "a1_close") and not paid | moved | called
+            if rest in ("a1_tail", "a1_jump") or GENERATED.fullmatch(rest):
+                require(site is not None, "site of a call", actual=rest, **where)
+            if rest in ("a1_tail", "a1_jump"):
+                require(site in jumps, "planned jump sites", actual=site, expected=jumps, **where)
+            if rest == "a1_jump":
+                agree(jumping, site, "paid site of a jump", **where)
+                moved.add(site)
+                yes, no = body.answers(i)
+                require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
+                jumping, enters = None, True
+            elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
+                require(jumping is None, "step after a paid jump", actual=rest, site=jumping, **where)
+                if rest == "a1_tail":
+                    paid.add(site)
+                    jumping = site
+                elif GENERATED.fullmatch(rest):
+                    called.add((site, rest))
+            left.append((i + 1, None, jumping, enters))
+        elif word.startswith("j"):
+            left.append((body.target(i), site, jumping, enters))
+            if word != "jmp":
+                left.append((i + 1, site, jumping, enters))
+        else:
+            left.append((i + 1, number(word, rest, site), jumping, enters))
+    agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
+    agree(sorted(paid), jumps, "planned jump sites", **where)
+    agree(sorted(moved), jumps, "planned jump sites", **where)
+    # Only the head brings an instruction again, but for two loops. GCC clears a frame with one before the first call. The cleanup releases cell after
+    # cell, so the text has no number for it.
+    first = next((i for i, (word, _) in enumerate(code) if word == "call"), len(code))
+    fixed = {i for i, site, *_ in seen if site is not None}
+    after, ways, ends = {}, {}, set()
+    for i in {i for i, *_ in seen}:
+        word, rest = code[i]
+        after[i] = {body.target(i)} if word.startswith("j") else set()
+        if i < first and word != "jmp":
+            after[i] = {to for to in after[i] if to > i}
+        if word not in RETURNS | {"jmp"}:
+            after[i].add(i + 1)
+        if word in RETURNS or head in after[i]:
+            ends.add(i)
+        after[i].discard(head)
+        ways[i] = after[i]
+        if (word, rest) == ("call", "a1_release") and i not in fixed:
+            after[i] = set()
+    try:
+        TopologicalSorter(after).prepare()
+    except CycleError as error:
+        require(False, "other way back", actual=sorted({" ".join(code[i]) for i in error.args[1]}), **where)
+    # The cleanup's loop calls nothing else, and it can end.
+    back = {}
+    for i, following in ways.items():
+        for to in following:
+            back.setdefault(to, set()).add(i)
+
+    def reached(i, steps):
+        met, left = set(), [i]
+        while left:
+            new = steps.get(left.pop(), set()) - met
+            met |= new
+            left += new
+        return met
+    for i in sorted(i for i in ways if code[i] == ("call", "a1_release") and i not in fixed):
+        beyond = reached(i, ways)
+        others = {" ".join(code[at]) for at in beyond & reached(i, back) if code[at][0] == "call" and code[at][1] != "a1_release"}
+        require(not others, "other way back", actual=sorted(others), **where)
+        require(beyond & ends, "way without an end", actual=" ".join(code[i]), **where)
+
+
+def planned_jumps(plan, manifest, record, assembly, sites):
     if "a1" not in plan:
         return
     unit = record["owned_assembly"]["program.o"]
-    helpers = {rva: name for owner in ("program.o", "m1_runtime.o")
-               for name, (rva, _) in record["owned_assembly"][owner]["functions"].items()}
+    helpers = {rva: name for owned in record["owned_assembly"].values() for name, (rva, _) in owned["functions"].items()}
+    texts, name = {}, None
+    for line in map(str.strip, assembly.splitlines()):
+        if line[:-1] in unit["functions"] and line.endswith(":"):
+            name = line[:-1]
+            texts[name] = []
+        elif line == ".seh_endproc":
+            name = None
+        elif name:
+            texts[name].append(line)
     for name, (start, end) in sorted(unit["functions"].items()):
         if not GENERATED.fullmatch(name):
             continue
         where = dict(unit="program.o", symbol=name)
+        require(name in texts, "function without its assembly", **where)
+        planned = sites.get(name, dict(parameters=0, jumps=[], calls=[]))
+        agree(name in manifest["jumps"], bool(planned["jumps"]), "planned jumps", **where)
+        body = Body(texts[name], where)
         edges = sorted((e for e in unit["control_edges"] if start <= e["rva"] < end), key=lambda e: e["rva"])
-        back = [e for e in edges if e["operation"] == "jmp" and e["target_rva"] <= e["rva"]]
-        agree(len(back), int(name in manifest["jumps"]), "planned jumps", **where)
-        if not back:
-            continue
-        head = back[0]["target_rva"]
-        before = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < head]
-        after = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] >= head]
-        entry = ["a1_step"] if name == "root" else ["a1_receive"] * formals[name] + ["a1_close"]
-        agree(before, entry, "entry sequence before the jump head", **where)
-        require(after[:1] in (["a1_step"], ["a1_open"]), "first helper at the jump head", actual=after[:1], **where)
-        last = [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call" and e["rva"] < back[0]["rva"]][-1]
-        agree(last, "a1_jump", "transfer before the jump", **where)
-        # The head is the first instruction after the entry, but for GCC's one nop.
-        lines = [line.strip() for line in assembly.splitlines()]
-        lines = lines[lines.index(name + ":"):]
-        lines = lines[:lines.index(".seh_endproc")]
-        at = {line[:-1]: i for i, line in enumerate(lines) if line.endswith(":")}
-        jumps = [(i, line.split()[1]) for i, line in enumerate(lines) if line.startswith("jmp")]
-        jumps = [(i, label) for i, label in jumps if at[label] < i]
-        require(len(jumps) == 1, "one backward jump in the assembly", **where)
-        i = at[jumps[0][1]] - 1
-        if lines[i] == "nop":
-            i -= 1
-        closing = lines[i].split()
-        require(closing[0] == "jne" if name == "root" else closing == ["call", "a1_close"],
-                "instruction before the jump head", actual=lines[i], **where)
+        agree([rest for word, rest in body.code if word == "call"], [helpers.get(e["target_rva"], CLEARS) for e in edges if e["operation"] == "call"],
+              "calls of the assembly", **where)
+        checked_sites(name, body, planned)
 
 
 # M2, B4b, ERRATUM-24. The generated frames, the fill and an assumed margin fit
@@ -176,10 +331,10 @@ def main():
         planned_frames(plan, manifest, result)
         planned_bound(plan, manifest, result)
         if "a1" in plan:
-            from a1_bundle import formals
+            from a1_bundle import call_sites
             outputs = json.loads(checked_file(plan["build"]))["outputs"]
             planned_jumps(plan, manifest, result, checked_file(outputs["program.s"]).decode("utf-8"),
-                          formals(checked_file(plan["a1"]["source"])))
+                          call_sites(checked_file(plan["a1"]["source"])))
         stack = planned_reserve(plan, manifest, result)
         result["source_set"] = manifest
         if stack:

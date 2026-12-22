@@ -863,6 +863,7 @@ void a1_abandon(run *r,activation *f) {
 }
 #ifdef LOOM_A3
 #include "a1_case.h"
+#include "a1_analysis.h"
 #endif
 bool a1_bind(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
@@ -877,8 +878,15 @@ bool a1_bind(run *r,activation *f,size_t i) {
     *dst=*src; t->holder=dst; *src=(cell){0};
     return true;
 }
+/* The place that this commit supplies, if the value goes on to an argument: up through the bodies of lets. In E3 also through an analysis,
+   from its subject and from the path that ran. The last commit on that way counts: the path's, or else the subject's, which then stands for
+   the bare none (S3 B04). */
 static producer *landing(run *r,activation *f,const node *s) {
+#ifdef LOOM_A3
+    while (s->parent && (r->im->nodes[s->parent].op==ANALYSIS || (s->position==2 && r->im->nodes[s->parent].op==LET)))
+#else
     while (s->parent && s->position==2 && r->im->nodes[s->parent].op==LET)
+#endif
         s=r->im->nodes+s->parent;
     if (!s->parent || r->im->nodes[s->parent].op!=CALL) return NULL;
     argument_set *a=find_set(r,f,s->parent);
@@ -910,6 +918,9 @@ static bool check_call(run *r,activation *f,size_t i) {
         if (t->box!=c->box) return argument_fault(r,j,"block");
         if (!live(t->box)) return fail_holder(r,t->box,cell_name(f,r->im->nodes[s->args[j]].dest),"call");
         if (t->assigned) return argument_fault(r,j,"assigned");
+#ifdef LOOM_A3
+        if (!t->ordinal) return argument_fault(r,j,"without a payment"); /* an empty place has the same 0 */
+#endif
         if (t->ordinal!=r->im->positions[a->offset+j].ordinal) return argument_fault(r,j,"producer");
     }
     for (size_t j=0;j<s->arity;++j)
@@ -948,6 +959,9 @@ bool a1_return(run *r,activation *f,size_t i) {
     t->site=f->origin.site;
     t->visit=f->origin.visit;
     t->ordinal=f->origin.ordinal;
+#ifdef LOOM_A3
+    t->origin=(producer){0}; /* for the caller the call has paid for it, whatever gave it in here */
+#endif
     *src=(cell){0};
 #if defined(A1_PLANT_CA1_ticket) || defined(A1_PLANT_CA1_set)
     if (s->parent) {
@@ -971,13 +985,28 @@ bool a1_return(run *r,activation *f,size_t i) {
    the caller, the call and the level stay, for the return of this frame. */
 bool a1_jump(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
+#ifdef LOOM_A3
+    /* Every check of every move comes before the first move, so a refusal leaves each owner in its place (S3 B10). A ticket has one holder, and
+       the call has found the commits of its arguments distinct. So the sources are still distinct if each one holds the ticket of its commit. */
+    const argument_set *a=find_set(r,f,i);
+    if (!a) return false;
+    for (size_t j=0;j<s->arity;++j) {
+        const ticket *t=owner(r,f,argument(r,f,s,j),r->im->nodes[s->args[j]].dest,"jump");
+        if (!t) return false;
+        if (!t->assigned || t->ordinal!=r->im->positions[a->offset+j].ordinal) return argument_fault(r,j,"producer");
+        A1_GUARD(jump_empty,if (f->cells[j].box)
+            return fail_numbers(r,"jump full destination",s->formals[j],f->number,"source",t->ordinal);)
+    }
+#endif
     for (size_t j=0;j<s->arity;++j) {
         cell *from=argument(r,f,s,j),*to=f->cells+j;
         ticket *t=r->im->tickets+from->index;
+#ifndef LOOM_A3
         /* The old formals went after the call's check. */
         if (!from->box || !live(from->box)) return fail_holder(r,from->box,cell_name(f,r->im->nodes[s->args[j]].dest),"jump");
         A1_GUARD(jump_empty,if (to->box)
             return fail_numbers(r,"jump full destination",s->formals[j],f->number,"source",t->ordinal);)
+#endif
         *to=*from;
         t->holder=to;
         t->activation=r->activation;
@@ -1038,7 +1067,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         bool collision=t->box && t->ordinal==3 && t->holder==f->caller->cells+r->im->nodes[t->site].dest;
 #endif
 #ifdef LOOM_A3
-        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0}; /* only a let sets `bound` */
+        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0,{0},{0}}; /* a let sets `bound` */
 #else
         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
 #endif
@@ -1524,7 +1553,11 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     r->stop=e.state; r->cause=e.cause;
     if (!r->pending.data) ++r->published;
     line *send=r->pending.data?&r->pending:e.state==HOST?&r->fallback:&record;
+#ifdef LOOM_A3
+    if (a1_transport(r,send) && e.state!=PAID) a1_cut(r,f,send); /* before the sweep and the projection, while the stop line is there */
+#else
     a1_transport(r,send);
+#endif
     free(r->pending.data); r->pending=(line){0};
 #ifdef A1_PLANT_CP3b
         if (r->prefix==5) {
@@ -1551,6 +1584,9 @@ bool a1_tail(run *r,activation *f,size_t i) { return event_step(r,f,i,true); }
 #ifdef LOOM_A2
 /* How many children a form has. For a call and a tuple the row says it. */
 static size_t children(const node *p) {
+#ifdef LOOM_A3
+    if (p->op==ANALYSIS) return p->arity; /* valid_analysis compares it with the arms */
+#endif
     if (p->op==CALL || p->op==TUPLE) return p->arity;
     if (p->op==LET || p->op==ADD || p->op==SUB || p->op==COMPARE || p->op==GET) return 2;
     return p->op==LENGTH || p->op==CASE;
@@ -1573,7 +1609,12 @@ static bool valid(const image *im) {
 #endif
         if (!p->site || !p->occ || p->op<LOCAL ||
 #ifdef LOOM_A2
-            p->op>CASE || (p->op==COMPARE && im->edition<3) || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
+#ifdef LOOM_A3
+            p->op>ANALYSIS ||
+#else
+            p->op>CASE ||
+#endif
+            (p->op==COMPARE && im->edition<3) || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
             (p->op==CALL?!p->callee || !p->formals || !p->arity:p->callee || p->formals) ||
 #else
             p->op>SUB ||
@@ -1626,7 +1667,9 @@ static bool valid(const image *im) {
 #endif
 #ifdef LOOM_A3
     if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
-    for (size_t i=0;i<im->count;++i) if (!valid_tag(im,im->nodes+i)) return false;
+    if (!im->subjects!=!im->subject_count) return false;
+    for (size_t i=0;i<im->count;++i)
+        if (!valid_tag(im,im->nodes+i) || (!im->choice_faults && !valid_analysis(im,im->nodes+i))) return false;
 #endif
     return true;
 }
@@ -1721,6 +1764,8 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     /* The program's own grounds were counted when the image was made, the missing rows of its profile among them. */
     if (im->choice_faults) cause="of the program";
     if (r.root_faults) { grounds+=r.root_faults; cause=r.found.cause; }
+    /* The edition refuses this program without a record, whatever the grant is and whatever the value would be. */
+    if (!grounds && im->screened) { free_catalogue(&entries); fail(&r,im->screened); goto done; }
     if (!grounds && !o->schedule) { free_catalogue(&entries); fail(&r,"a scheduled stop in E3 is not supported yet"); goto done; }
 #else
     bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */

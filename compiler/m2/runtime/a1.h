@@ -48,14 +48,27 @@ typedef struct block {
 } block;
 #define A1_POISON (SIZE_MAX/255*221) /* the owners of a freed block, in development */
 typedef struct { block *box; size_t index; uint32_t gen; } cell;
+typedef struct { size_t site; uint64_t visit,ordinal; } producer;
 typedef struct {
     block *box; cell *holder; uint64_t activation,ordinal,visit;
     uint32_t gen; bool assigned; size_t site;
 #ifdef LOOM_A3
-    uint64_t bound; /* of the value in a let's binder: the prefix when the let bound it, for the reads of it */
+    uint64_t bound; /* of the value in the binder of a let or an arm: the prefix when it was bound, for the reads of it */
+    /* Of a none that an analysis gave by itself: that analysis and its visit, with ordinal 0. Its site, visit and ordinal above are the
+       subject's payment, which stands for it (S3 B02). Of the variable of an arm: what gave the subject, and `subject` is the subject's name.
+       Such a ticket has the analysis as its site and no ordinal, so it can never pass for a payment. Any other ticket has zeros here. */
+    producer origin;
+    name subject;
 #endif
 } ticket;
-typedef struct { size_t site; uint64_t visit,ordinal; } producer;
+#ifdef LOOM_A3
+/* What gave this value. */
+#define A1_SOURCE(t) ((t)->origin.site?(t)->origin:(producer){(t)->site,(t)->visit,(t)->ordinal})
+/* An analysis whose subject is running, as it was entered. */
+typedef struct { size_t site; uint64_t number,visit,prefix; } open_subject;
+/* One arm: its alternative, the cell of its variable, and the variable's name. */
+typedef struct { size_t number,cell; const char *name; } arm;
+#endif
 /* One frame. A self tail jump changes number and bound only. The origin, the
    caller and the call are the witness of the ordinary entry, for the return. */
 typedef struct activation {
@@ -87,7 +100,7 @@ typedef struct content {
    wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
 #ifdef LOOM_A3
-    ,ANALYSIS /* known only in an image that can do no more than report */
+    ,ANALYSIS /* no event. a1_enter and a1_select are its steps */
 #endif
 } operation;
 /* In E2 every form with children has them in args, in order. */
@@ -125,7 +138,8 @@ typedef struct {
     const char *const *formals;
     size_t binder_site;
 #ifdef LOOM_A3
-    size_t choice,alternative; /* the tag of a written case, as in `case_tag`. Else 0 */
+    size_t choice,alternative; /* the tag of a written case, as in `case_tag`. Of an analysis: its choice, and how many arms it has. Else 0 */
+    const arm *arms;           /* in written order. The children of an analysis are the subject, the arms' bodies and the else */
 #endif
 } node;
 typedef struct { uint64_t number; size_t site,offset; } argument_set;
@@ -151,6 +165,8 @@ typedef struct {
     const m1_choice *choices; size_t choice_count;    /* by number: option, order, truth, then the program's own by their bytes */
     const char *const *spoiled; size_t spoiled_count; /* by their bytes: names with more than one declaration, so without a count */
     const char *report[2];                            /* of a sole ground: the text before the program's name, and after it */
+    open_subject *subjects; size_t subject_count;     /* for as many as can be open at once */
+    const char *screened;                             /* an analysis that is an operand of a primitive, where a run could reach it (S3 B14) */
 #endif
 } image;
 typedef struct { size_t w,c; } pair_t;
@@ -164,6 +180,9 @@ typedef struct { char *data; size_t length,capacity; bool failed;
 #ifdef A1_FAIL_KIND
     size_t *witness;
     unsigned growth;
+#endif
+#ifdef LOOM_A3
+    size_t from,to; /* where the member `stop` of a stop line begins and ends */
 #endif
 } line;
 #ifdef A1_FAIL_KIND
@@ -191,6 +210,7 @@ typedef struct {
         size_t site,depth,*path; /* entries, from the root to the faulty one */
     } found;
     bool zero;          /* the catalogue has a natural zero */
+    size_t open;        /* how many subjects are running */
 #endif
     key *names;
     cell *result;
@@ -271,6 +291,11 @@ bool a1_report(run *,const char *);
 void a1_record(run *,activation *,event *,line *);
 #ifdef LOOM_A3
 bool a1_extension(run *,const activation *,const node *,const ticket *);
+bool a1_enter(run *,activation *,size_t);
+int a1_select(run *,activation *,size_t);
+bool a1_entered(run *,const activation *,const open_subject *);
+bool a1_selected(run *,const activation *,const open_subject *,const ticket *,size_t,const ticket *);
+void a1_cut(run *,const activation *,const line *);
 #endif
 bool a1_transport(run *,line *);
 const char *a1_full(size_t);

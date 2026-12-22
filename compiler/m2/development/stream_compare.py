@@ -24,10 +24,10 @@ EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
 
 def setup(m2):
     """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
-    global stop_record, envelopes, DEPTH, E3_PROFILES
+    global stop_record, envelopes, subject_cut, DEPTH, E3_PROFILES
     m1 = m2.parent / "m1"
     sys.path.insert(0, str(m2))
-    from a1_compare import stop_record, envelopes
+    from a1_compare import stop_record, envelopes, subject_cut
     for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
         del sys.modules[name]
     sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
@@ -195,8 +195,9 @@ class Feeder(threading.Thread):
 
 class Ending:
     """The order that a stream must have: events, one projection, one reader line if the start has a reading,
-    and nothing more. After a stop no event may follow. In E3 a paid event may have the line of a let after it, and
-    that line has no debit: `last` is the last event."""
+    and nothing more. After a stop no event may follow. In E3 a paid event may have lines of lets and analyses after it, and
+    those have no debit: `last` is the last event. An analysis is open from its enter line to its selection. After a stop each
+    open one has its cut, the innermost first, and `open` has the enter lines that still wait for theirs."""
     def __init__(self, start, observer):
         self.names = {k: start[k] for k in ("batch", "start", "reading") if k in start}
         self.names["observer"] = observer
@@ -204,6 +205,8 @@ class Ending:
         self.events = 0
         self.stop = self.projected = False
         self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
+        self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
+        self.open = []
         self.last = None
 
     def take(self, row):
@@ -225,11 +228,28 @@ class Ending:
                 self.last = row
                 return None
             if kind == "private-structure" and self.lets and self.events:
+                step = item["transition"]
+                if step == "analysis-subject-cut" and self.analyses:
+                    if self.projected or not self.stop or not self.open:
+                        return "a cut without a stop or an open subject"
+                    if item != subject_cut(*(json.loads(x, parse_int=str) for x in (self.open.pop(), self.last))):
+                        return "a cut that its analysis and the stop don't give"
+                    return None
                 if self.projected or self.stop:
-                    return "a let after the projection or a stop"
-                return None if item["transition"] == "let-extension" else "unknown structure"
+                    return "a structure after the projection or a stop"
+                if step == "analysis-enter" and self.analyses:
+                    self.open.append(row)
+                elif step == "analysis-select" and self.analyses:
+                    enter = json.loads(self.open.pop(), parse_int=str) if self.open else {}
+                    if any(item[k] != enter.get(k) for k in ("site", "activation", "visit")):
+                        return "a selection of an analysis that isn't the innermost"
+                elif step != "let-extension":
+                    return "unknown structure"
+                return None
             if not self.events:
                 return "no event before "+str(kind)
+            if self.open:
+                return "an open subject before "+str(kind)
             if not self.due:
                 return "record after the final record"
             if kind != self.due[0]:
@@ -283,11 +303,11 @@ def guard_stop(previous, paid, row):
     return None
 
 
-def after_guard(paid, rows):
-    """May these whole image rows follow a guard's stop record? Only a stopped projection and the reader line may."""
+def after_guard(paid, stopped, opened, rows):
+    """May these whole image rows follow a guard's stop record? Only the cuts of the open subjects, a stopped projection and the reader line may."""
     try:
-        end = envelopes(rows, json.loads(paid))
-        return not rows or "stop" in end["projection"] and "result" not in end["projection"]
+        end = envelopes([row[:-1] for row in rows], json.loads(paid), [subject_cut(json.loads(enter), json.loads(stopped)) for enter in reversed(opened)] if rows else ())
+        return end["projection"] is None or "stop" in end["projection"] and "result" not in end["projection"]
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         return False
 
@@ -343,8 +363,8 @@ def compare_rows(s, result, ending, ended):
                     result["first"]["short_side_ended"] = True
                 s.until = time.monotonic()+CONTEXT
                 if result["first"]["image_guard"]:
-                    # A projection, a reader line and nothing more may follow a guard. See one record beyond them.
-                    windows[1].extend(next(streams[1], None) for _ in range(3))
+                    # The cuts of open subjects, a projection, a reader line and nothing more may follow a guard. See one record beyond them.
+                    windows[1].extend(next(streams[1], None) for _ in range(3+len(ending.open)))
                     windows[0].extend(next(streams[0], None) for _ in range(2))
                 else:
                     for _ in range(2):
@@ -353,7 +373,7 @@ def compare_rows(s, result, ending, ended):
             finally:
                 keep(windows)
                 late = [row for row in windows[1][len(previous)+1:] if row and row.endswith(b"\n")]
-                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, late):
+                if result["first"]["image_guard"] in ("stack guard", "memory guard") and not after_guard(left, windows[1][len(previous)], ending.open, late):
                     result["first"]["image_guard"] = None
             return False
         if left is None:

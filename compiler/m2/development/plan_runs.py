@@ -5,8 +5,8 @@ Run: python -B compiler/m2/development/plan_runs.py            all parts, under 
 `Plan` runs the C text that the emitter prints, line by line, as a1_runtime.c does: a full cell is one holder of a value with the
 payment that made it. `Meaning` runs the written program by the pages alone and has no cells. At every payment both must have
 the same record, and the full cells of every frame must be the names in scope and the operands already obtained. A plan that keeps a
-value too long can show only there. After a cut or the end nothing may be left. The lines of lets, which have no payment,
-are compared too: where they stand and what they bind.
+value too long can show only there. After a cut or the end nothing may be left. The lines of lets and analyses, which have no payment,
+are compared too: where they stand, what they bind or give, and after a cut the subjects that are still open.
 
 Both ask `price`, so its numbers and the order of the events are held against two outside sources: the frozen streams of E1
 and E2, and the desk predictions of edition E3 in its checks.json, which no implementation has made.
@@ -37,15 +37,17 @@ import calls as c
 sys.setrecursionlimit(20000)
 FROZEN = HERE.parent / "frozen/A1"
 E3 = HERE.parent / "editions/E3"
-SEED, PROGRAMS = 11, 100  # programs for each profile and shape
+SEED, PROGRAMS = 12, 100  # programs for each profile and shape
 
 # The forms for which each profile has a row in the emitter, with the number of children. None: any number.
 LEAVES = {"local": 0, "literal": 0}
 E1 = {**LEAVES, "call": None, "let": 2}
 E2 = {**E1, "tuple": None, "add": 2, "sub": 2, "get": 2, "length": 1}
 LATER = {**E2, "compare": 2, "case": 1}
+CHOOSING = {**LATER, "case_of": None}  # its children: the subject, the bodies of the arms, and the else
 FORMS = {"b2-pair": LEAVES, "b3-pair": E1, "b4-pair": LEAVES, "b8-pair": LEAVES, "b13-pair": {**E1, "sub": 2},
-         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": LATER}
+         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING}
+FREE = {"let", "case_of"}  # no payment and no place in a list of unfinished forms
 OPERATORS = ("add", "sub", "compare", "get", "length")
 
 GUARD = "stack guard"
@@ -155,11 +157,21 @@ class Account:
         self.given = self.pool[document["admissions"][document["offered"][0]]]
         self.work, self.construction = grant
         self.limit, self.visits, self.events, self.owed, self.prefix, self.axis = limit, Counter(), [], [], 0, None
-        self.lines = []  # what has no payment
+        self.lines, self.subjects = [], []  # what has no payment, and the analyses whose subject is running
 
     def line(self, kind, site, activation, *more):
         """A line without a payment. It stands after the payments so far. `more` holds values and not only names: equal ones are one object."""
         self.lines.append((len(self.events), kind, site, activation, *more))
+
+    def enter(self, site, activation):
+        self.visits[site] += 1
+        self.subjects.append((site, activation, self.visits[site]))
+        self.line("enter", site, activation, self.visits[site])
+
+    def select(self, site, activation, path, value):
+        """path: the number of the arm, "else" or "none". value: what the arm's variable gets, or none."""
+        self.line("select", site, activation, self.visits[site], path, value)
+        self.subjects.pop()
 
     def pay(self, op, site, activation, operands, value, guarded, pending, tag=None):
         """operands: pairs (value, payment). Returns the new pair, or raises Cut. `value` is that of a read."""
@@ -198,7 +210,7 @@ class Meaning(Account):
         super().__init__(document, grant, limit)
         self.program, self.open, self.activation = document["program"], [], 0
         self.frames = [dict(activation=None, names={}, done=[])]
-        self.result = None
+        self.result, self.from_arms = None, 0
         try:
             entry = self.program["entry"]
             _, first = self.pay("entry", entry + ".entry", None, [], self.given, False, pending([]))
@@ -233,6 +245,8 @@ class Meaning(Account):
             value = self.term(name, rest[1], frame, last)
             frame["names"].pop(site, None)
             return value
+        if op == "case_of":
+            return self.choose(name, site, rest, frame, last)
         if op == "local":
             return self.pay(op, site, frame["activation"], [], frame["names"][rest[0]][0], False, pending(self.open))
         if op == "literal":
@@ -252,13 +266,38 @@ class Meaning(Account):
             self.open.append((site, frame["activation"], op, position, child, done))
             done.append(self.term(name, child, frame, False))
             self.open.pop()
-        jumps = op == "call" and last and target == name
+        jumps = op == "call" and target == name and last  # "arm": in last place inside an arm
         paid = self.pay(op, site, frame["activation"], done, None, op == "call" and not jumps and len(self.frames) == c.DEPTH, pending(self.open), tag)
         frame["done"].pop()
         if op != "call":
             return paid
         self.activation += 1
+        self.from_arms += jumps == "arm"
         return done if jumps else (self.body(target, done)[0], paid[1])
+
+
+    def choose(self, name, site, form, frame, last):
+        """An analysis (S3 B01, B02). While its subject runs, nothing of it is in a cell. Then the variable of the arm is in scope until the arm
+        ends. A value of another choice, or no case at all, gives none, and the subject's payment stands for it."""
+        subject, choice, listed, otherwise = form
+        self.enter(site, frame["activation"])
+        value, paid = self.term(name, subject, frame, False)
+        if type(value) is int or value.head == "tuple" or value.head[0] != choice:
+            self.select(site, frame["activation"], "none", NONE)
+            return NONE, paid
+        k = next((k for k, (number, _) in enumerate(listed) if number == value.head[1]), None)
+        if k is None:
+            self.select(site, frame["activation"], "else", None)
+            return self.term(name, otherwise, frame, last and "arm")
+        self.select(site, frame["activation"], k, value.parts[0])
+        frame["names"][f"{site}.b{k}"] = value.parts[0], paid + BOUND
+        value = self.term(name, listed[k][1], frame, last and "arm")
+        frame["names"].pop(f"{site}.b{k}", None)
+        return value
+
+
+# The variable of an arm has no payment. In the lists of holders it stands right after the payment of the subject that it came from.
+BOUND = .5
 
 
 def holders(pairs):
@@ -270,7 +309,9 @@ def holders(pairs):
 
 BAD = "(?:M1_INVALID|false)"
 LINES = [(kind, re.compile(pattern)) for kind, pattern in (
-    ("do", r"if\(!a1_(step|tail|open|bind|return|jump)\(r,&f,(\d+)\)\) goto stop;"),
+    ("do", r"if\(!a1_(step|tail|open|bind|return|jump|enter)\(r,&f,(\d+)\)\) goto stop;"),
+    ("select", r"b=a1_select\(r,&f,(\d+)\); if\(b<0\) goto stop;"),
+    ("path", r"if\(b==(\d+)\) \{"), ("next path", r"\} else if\(b==(\d+)\) \{"), ("paths end", r"\}"), ("nothing", "int b;"),
     ("move", r"if\(!a1_move\(r,&f,(\d+)\)\) goto stop;"),
     ("receive", r"if\(!a1_receive\(r,&f,(\d+),pass\+(\d+)\)\) return false;"),
     ("release projection", r"if\(!a1_release\(r,&f,SIZE_MAX,false\)\) return M1_INVALID;"),
@@ -289,8 +330,8 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
                           ".call=call,.bound=r->prefix,.level=caller->level+1};")))]
 # The printer for a single tree of E1 has these two steps in one line.
 JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
-FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n)", re.S)
-Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag")
+FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n(?:static|m1_status|const) )", re.S)
+Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms")
 
 
 def read_line(line):
@@ -302,6 +343,15 @@ def read_line(line):
                 return [(kind, (int(found[1]), tuple(int(x) for x in re.findall(r"frame\[(\d+)\]", found[2]))))]
             return [(kind, tuple(int(x) if x.isdigit() else x for x in found.groups()))]
     raise ValueError("unknown line " + line)
+
+
+def past(code, at):
+    """The next path of the same analysis, or its end. `at` is the place after the head of a path."""
+    depth = 0
+    while depth or code[at][0] not in ("next path", "paths end"):
+        depth += (code[at][0] == "path") - (code[at][0] == "paths end")
+        at += 1
+    return at
 
 
 def c_text(column):
@@ -318,19 +368,24 @@ def read_plan(source):
     arrays = {found[1]: tuple(map(int, found[2].split(","))) for found in re.finditer(r"static const size_t (args_\d+)\[\]=\{([^{}]+)\};", text)}
     texts = lambda found: [x.split(",") for x in re.findall(r"\{([^{}]*)\}", found[1])] if found else []
     choices = [c_text(x[0]) for x in texts(re.search(r"static const m1_choice choices\[\]=\{(.*)\};", text))]
+    listed = {found[1]: tuple((int(x[0]), int(x[1])) for x in texts(re.match(r"(.*)", found[2]))) for found in re.finditer(r"static const arm (arms_\d+)\[\]=\{(.*)\};", text)}
     rows = []
     for line in re.search(r"static const node nodes\[\]=\{\n(.*?)\n\};", text, re.S)[1].split("\n"):
         columns = line[1:-2].split(",")
-        c.require(line[0] == "{" and line[-2:] == "}," and len(columns) in (16, 18), "unknown row " + line)
+        c.require(line[0] == "{" and line[-2:] == "}," and len(columns) in (16, 19), "unknown row " + line)
         op = columns[3].lower()
         left, right, parent, position, arity, binding, cell = (int(columns[k]) for k in (4, 5, 6, 7, 10, 11, 12))
         children = arrays[columns[13]] if columns[13] != "NULL" else (left, right) if op in ("add", "sub", "let") else ()
-        tag = (choices[int(columns[16])], int(columns[17].rstrip("u"))) if op == "case" else None
-        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag))
+        tag, branches = None, ()
+        if op in ("case", "analysis"):
+            tag = choices[int(columns[16])], int(columns[17].rstrip("u"))
+            branches = listed[columns[18]] if columns[18] != "NULL" else ()
+            c.require(op == "case" or len(branches) == tag[1], "unknown arms " + line)
+        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches))
     bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
     size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
     c.require("root" in bodies and len(bodies) - 1 == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
-    return rows, bodies, (size("ticket"), size("argument_set"), size("producer"))
+    return rows, bodies, (size("ticket"), size("argument_set"), size("producer"), size("open_subject"))
 
 
 class Plan(Account):
@@ -377,7 +432,7 @@ class Plan(Account):
                 i = up
             for up, position, i in reversed(line):
                 form = self.rows[up]
-                if form.op != "let":
+                if form.op not in ("let", "analysis"):
                     done = [frame["cells"][self.rows[k].cell] for k in form.children[:position - 1]]
                     if None in done:
                         raise Fault("a pending operand is gone")
@@ -400,8 +455,8 @@ class Plan(Account):
                 raise Fault("argument set")
             if any(x[3] for x in operands) or len({x[1] for x in operands}) != len(operands):
                 raise Fault("argument that is no new payment")
-        elif form.op == "let":
-            raise Fault("a let has no event")
+        elif form.op in ("let", "analysis"):
+            raise Fault(form.op + " has no event")
         value, payment = self.pay(form.op, form.site, frame["activation"], operands, value,
                                   form.op == "call" and not tail and len(self.frames) == c.DEPTH, pending(self.opened()), form.tag)
         if form.op == "entry":
@@ -416,9 +471,35 @@ class Plan(Account):
         if self.holders > self.sizes[0]:
             raise Fault("more holders than tickets")
 
+    def choose(self, frame, i):
+        """The step after the subject. The new holder comes first and the subject goes after it, so for a moment both have a ticket."""
+        form = self.rows[i]
+        if self.subjects[-1:] != [(form.site, frame["activation"], self.visits[form.site])]:
+            raise Fault("the selection of another analysis")
+        cell = self.rows[form.children[0]].cell
+        value, paid = self.look(frame, cell, "subject")[:2]
+        path = len(form.children) - 1
+        if type(value) is Compound and value.head[0] == form.tag[0] and value.head != "tuple":
+            path = next((k for k, (number, _) in enumerate(form.arms) if number == value.head[1]), len(form.arms))
+            if path == len(form.children) - 1:
+                raise Fault("an analysis without a path for this case")
+        self.walked.add(i)
+        if path == len(form.arms) < len(form.children) - 1:
+            self.select(form.site, frame["activation"], "else", None)
+        else:
+            arm = path < len(form.arms)
+            if self.holders == self.sizes[0]:
+                raise Fault("no ticket for the variable of an arm")
+            self.select(form.site, frame["activation"], path if arm else "none", value.parts[0] if arm else NONE)
+            self.put(frame, form.arms[path][1] if arm else form.cell, [value.parts[0], paid + BOUND, frame["activation"], False] if arm else [NONE, paid, frame["activation"], False])
+            self.holders += 1
+        self.take(frame, cell, "subject")
+        self.holders -= 1
+        return path
+
     def call(self, name, caller, site, given):
         """One function. True after its normal end, False after a cut. `site` and `payment` are those of the call."""
-        code, at, payment, handed, returned = self.bodies[name], 0, self.prefix, None, False
+        code, at, payment, handed, returned, path = self.bodies[name], 0, self.prefix, None, False, None
         frame = dict(cells=(), activation=self.activation if caller else None, site=0)
         self.frames.append(frame)
         while True:
@@ -442,6 +523,18 @@ class Plan(Account):
                 self.sets.append((frame["activation"], i, self.rows[i].arity))
                 if len(self.sets) > self.sizes[1] or sum(x[2] for x in self.sets) > self.sizes[2]:
                     raise Fault("more argument sets than planned")
+            elif kind == "enter":
+                self.enter(self.rows[i].site, frame["activation"])
+                if len(self.subjects) > self.sizes[3]:
+                    raise Fault("more open subjects than planned")
+            elif kind == "select":
+                path = self.choose(frame, i)
+            elif kind == "path":
+                while code[at - 1][0] != "paths end" and code[at - 1][1][0] != path:
+                    at = past(code, at) + 1
+            elif kind == "next path":  # the end of the path that ran
+                while code[at - 1][0] != "paths end":
+                    at = past(code, at) + 1
             elif kind == "bind":
                 value = self.look(frame, self.rows[self.rows[i].children[0]].cell, "bind")
                 self.line("let", self.rows[i].site, frame["activation"], *value[:2])
@@ -504,7 +597,7 @@ class Plan(Account):
                 self.frames.pop()
                 return kind == "done"
             else:
-                c.require(kind in ("nothing", "body", "stop"), "unknown step " + kind)
+                c.require(kind in ("nothing", "body", "stop", "paths end"), "unknown step " + kind)
 
     def shut(self, frame, site):
         if self.sets[-1:] != [(frame["activation"], site, self.rows[site].arity)]:
@@ -521,8 +614,8 @@ def difference(plan, meaning):
             return f"record: event {k} {b['site']} {name}: plan {a[name]}, program {b[name]}"
         if plan.owed[k] != meaning.owed[k]:
             return f"cells: event {k} {b['site']}: plan {plan.owed[k]}, program {meaning.owed[k]}"
-    if plan.lines != meaning.lines:
-        a, b = next((a, b) for a, b in zip([*plan.lines, "no line"], [*meaning.lines, "no line"]) if a != b)
+    if plan.lines != meaning.lines or plan.subjects != meaning.subjects:
+        a, b = next(((a, b) for a, b in zip([*plan.lines, "no line"], [*meaning.lines, "no line"]) if a != b), (plan.subjects, meaning.subjects))
         return f"record: lines without a payment: plan {a}, program {b}"
     a, b = ((len(x.events), x.axis, x.result) for x in (plan, meaning))
     return None if a == b else f"record: end: plan {a}, program {b}"
@@ -576,14 +669,17 @@ class Reached:
         """Count a program by its text and the order of its sites, not by its start."""
         self.programs.add(sha256(json.dumps(document["program"], ensure_ascii=False).encode()).digest())
         for definition in document["program"]["definitions"].values():
-            sites = {occ: arms.said(item)[:2] for occ, item in definition["sites"].items()}
+            named = lambda op, children: ("case_of" if op == arms.OP else op, children)
+            sites = {occ: named(*arms.said(item)[:2]) for occ, item in definition["sites"].items()}
             self.places.update((op, min(position, 3), sites[child][0]) for op, children in sites.values() for position, child in enumerate(children, 1))
 
     def run(self, profile, meaning):
         edition = c.a2_subject.edition_name(profile)
         for e in meaning.events:
             self.outcomes.add((edition, e["event"] + " of a wrong kind" * e["none"], e["stop"] or "paid"))
-        self.lines.update(x[1] for x in meaning.lines)
+        self.lines.update(x[1] if x[1] != "select" else "select " + (x[5] if type(x[5]) is str else "arm") for x in meaning.lines)
+        self.steps["jump out of an arm"] += meaning.from_arms
+        self.lines["cut with %s open" % min(len(meaning.subjects), 2)] += bool(meaning.axis and meaning.subjects)
 
 
 def never(reached):
@@ -595,15 +691,15 @@ def never(reached):
     for edition, table in forms.items():
         free = {"entry", "local", "literal", "call", "get"}  # these construct nothing
         wrong = [op + " of a wrong kind" for op in OPERATORS if op in table and edition != "E1"]
-        for op in ("entry", *(x for x in table if x != "let"), *wrong):
+        for op in ("entry", *(x for x in table if x not in FREE), *wrong):
             for stop in ("paid", "work", *(() if op in free or op in wrong else ("construction",)), *((GUARD,) if op == "call" else ())):
                 if (edition, op, stop) not in reached.outcomes:
                     lines.append(f"{edition} {op} {stop}")
     every = {op: arity for table in forms.values() for op, arity in table.items()}
     lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
               for child in every if (op, position, child) not in reached.places]
-    lines += [] if reached.lines["let"] else ["line let"]
-    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+    lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
+    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
     return lines
 
 
@@ -672,10 +768,18 @@ def examples(reached):
         if c.program_grounds(document):
             count["only reports"] += 1
             continue
+        source = emitted(raw)
+        screened = c_text(re.search(rb'static const image program=\{.*,("[^"]*"|NULL)\};\n', source)[1].decode()) if row["profile"] == "a3b-pair" else None
+        if screened or row["outcome"] == "tool-error":  # the image refuses it, and no plan runs (S3 B14)
+            seen = bool(screened and screened.startswith("analysis as a live primitive operand at ")) and row["outcome"] == "tool-error"
+            count["refused by its image" if seen else "DIFFERENT"] += 1
+            if not seen:
+                wrong.append((name, screened))
+            continue
         reached.document(document)
         grant = tuple(document["grant"][k] for k in "WC")
         meaning = Meaning(document, grant)
-        found = judged(emitted(raw), document, grant, meaning, reached.steps)
+        found = judged(source, document, grant, meaning, reached.steps)
         reached.run(row["profile"], meaning)
         paid = [grant[0] - meaning.work, grant[1] - meaning.construction]
         want = (row["paid"], row["outcome"] == "return", predicted(row["result"]) if row["outcome"] == "return" else None)
@@ -720,22 +824,38 @@ def written(rng, profile, single):
         parameters = [label(f"p{k}") for k in range(arity)]
         sites = {}
 
-        def term(scope, depth, last):
+        def fitting(scope, depth, choice, count):
+            occ = free.pop()
+            sites[occ] = ["case", choice, rng.randrange(count), term(scope, depth - 1, False)]
+            return occ
+
+        def term(scope, depth, last, plain=False):
+            """last: in last place, also inside arms, where a call of itself is a jump. plain: an operand, which may be no analysis."""
             occ = free.pop()
             op = rng.choice(inner) if inner and depth > 0 and rng.random() < .8 else rng.choice(["local", "literal"])
             if last and "call" in inner and depth > 0 and rng.random() < .15:
                 op = "self"
-            below = lambda: term(scope, depth - 1, False)
+            if "case_of" in inner and depth > 0 and rng.random() < .25:
+                op = "case_of"
+            if op == "case_of" and plain:
+                op = "case"
+            below = lambda plain=False: term(scope, depth - 1, False, plain)
             if op == "local":
                 item = [op, rng.choice(scope)]
             elif op == "literal":
                 item = [op, rng.choice(list(values))]
+            elif op == "let":
+                first = below()
+                item = [op, first, term([*scope, f"{name}.{occ}"], depth - 1, last, plain)]
             elif op == "case":
                 choice, count = rng.choice(CHOICES)
                 item = [op, choice, rng.randrange(count), below()]
-            elif op == "let":
-                first = below()
-                item = [op, first, term([*scope, f"{name}.{occ}"], depth - 1, last)]
+            elif op == "case_of":
+                choice, count = rng.choice(CHOICES)
+                numbers = rng.sample(range(count), rng.randint(0, count))
+                subject = below() if rng.random() < .3 else fitting(scope, depth, choice, count)  # a term drawn at random rarely gives a case of it
+                bodies = [[j, term([*scope, f"{name}.{occ}.b{k}"], depth - 1, last)] for k, j in enumerate(numbers)]
+                item = [op, subject, choice, bodies, term(scope, depth - 1, last) if len(numbers) < count or rng.random() < .3 else None]
             elif op in ("call", "self"):
                 target = name if op == "self" else rng.choice(list(names))
                 item = ["call", target, [below() for _ in range(names[target])]]
@@ -743,7 +863,7 @@ def written(rng, profile, single):
                 item = [op, [below() for _ in range(rng.choice([0, 1, 2, 2, 3]))]]
             else:
                 c.require(op in ("add", "sub", "compare", "get", "length"), "no program with " + op)
-                children = [below() for _ in range(forms[op])]
+                children = [below(True) for _ in range(forms[op])]
                 item = ["prim", op, children] if op == "compare" or edition != "E2" and op in ("add", "sub") else [op, *children]
             sites[occ] = item
             return occ
@@ -803,7 +923,7 @@ def randoms(reached):
     for profile in FORMS:
         alone = c.a2_subject.edition_name(profile) == "E1"
         for single in ((False, True) if alone else (False,)):
-            for _ in range(PROGRAMS // 3 if FORMS[profile] is LEAVES else 2 * PROGRAMS if FORMS[profile] is LATER else PROGRAMS):
+            for _ in range(PROGRAMS // 3 if FORMS[profile] is LEAVES else 2 * PROGRAMS if "case" in FORMS[profile] else PROGRAMS):
                 data = document(profile, *written(rng, profile, single))
                 source = read_plan(emitted(data))
                 reached.document(data)
@@ -816,15 +936,18 @@ def randoms(reached):
                     count["ends: " + (meaning.axis or "result")] += 1
                     if found:
                         wrong.append((profile, grant, found))
-    # 64 live frames, which no short run reaches.
-    for profile in ("b3-pair", "a2-pair", "a3a-pair"):
+    # 64 live frames, which no short run reaches. In the last program each of them has an open subject.
+    for profile in ("b3-pair", "a2-pair", "a3a-pair", "a3b-pair"):
         body = dict(r=["call", "g", ["x"]], x=["call", "d", ["y"]], y=["local", "d.p"])
+        if profile == "a3b-pair":
+            body = dict(r=["case_of", "x", "option", [], "z"], x=["call", "d", ["y"]], y=["local", "d.p"], z=["local", "d.p"])
         data = document(profile, "d", dict(d=dict(parameters=["p"], root="r", sites=body), g=dict(parameters=["q"], root="z", sites=dict(z=["local", "g.q"]))),
                         dict(v=7), "v")
         meaning = Meaning(data, (9999, 9999))
         found = judged(emitted(data), data, (9999, 9999), meaning, reached.steps)
         reached.document(data)
         reached.run(profile, meaning)
+        assert len(meaning.subjects) == (c.DEPTH if profile == "a3b-pair" else 0)
         count["equal" if found is None and meaning.axis == GUARD else "DIFFERENT"] += 1
         count["ends: " + str(meaning.axis)] += 1
         if found:
@@ -982,15 +1105,17 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
         "another binder": member("binding", lambda rows, row: range(4), {"local", "let"}),
         "another cell": member("cell", lambda rows, row: range(8)),
         "children reversed": member("children", lambda rows, row: [row.children[::-1]]),
-        "another choice or number": member("tag", lambda rows, row: [(x, j) for x, n in CHOICES for j in range(n)], {"case"})}
+        "another choice or number": member("tag", lambda rows, row: [(x, j) for x, n in CHOICES for j in ([row.tag[1]] if row.op == "analysis" else range(n))], {"case", "analysis"}),
+        "arms in another order": member("arms", lambda rows, row: [row.arms[1:] + row.arms[:1]], {"analysis"}),
+        "arms with each other's cell": member("arms", lambda rows, row: [tuple((x[0], y[1]) for x, y in zip(row.arms, row.arms[1:] + row.arms[:1]))], {"analysis"})}
 
 
 def texts():
     """Faults in the printed plan itself, only in steps and rows that the healthy runs of this program reach. Who sees them? Some
     change nothing: two releases exchanged, a step left out that does nothing in these runs, a cell renumbered with nobody in the way."""
     rng, seen, quiet = random.Random(SEED + 1), {name: Counter() for name in (*STEPS, *ROWS)}, Counter()
-    for k in range(60):
-        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair")[k % 4]
+    for k in range(100):
+        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair")[k % 5]
         data = document(profile, *written(rng, profile, False))
         plan = read_plan(emitted(data))
         runs = [(grant, Meaning(data, grant)) for grant in grants(rng, first_events(data, 40), BUDGET)]
@@ -1024,22 +1149,25 @@ def texts():
 SEEN = {
     "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
-    "examples": {"equal": 158, "only reports": 2, "refused: analysis not supported yet": 6, "refused: rules not supported yet": 2,
+    "examples": {"equal": 161, "only reports": 2, "refused by its image": 2, "refused: rules not supported yet": 3,
         "refused: shared operand not supported yet": 12},
-    "random": {"ends: construction": 1641, "ends: result": 923, "ends: stack guard": 3, "ends: work": 5920, "equal": 8487,
-        "events": 159048},
-    "a step left out": {"cells": 6, "fault": 182, "nothing": 40, "record": 12},
-    "two steps exchanged": {"cells": 14, "fault": 102, "nothing": 114, "record": 3},
-    "a release one step late": {"cells": 21},
-    "another operation": {"fault": 162, "record": 41},
-    "another literal": {"cells": 78, "record": 41},
-    "another binder": {"cells": 15, "fault": 106, "nothing": 14, "record": 10},
-    "another cell": {"fault": 170, "nothing": 48},
-    "children reversed": {"fault": 46},
-    "another choice or number": {"cells": 33},
-    "programs": 1590,
+    "random": {"ends: construction": 1672, "ends: result": 941, "ends: stack guard": 4, "ends: work": 5895,
+        "equal": 8512, "events": 157157},
+    "a step left out": {"cells": 14, "fault": 302, "nothing": 64, "record": 20},
+    "two steps exchanged": {"cells": 26, "fault": 149, "nothing": 206, "record": 5},
+    "a release one step late": {"cells": 43},
+    "another operation": {"fault": 275, "nothing": 1, "record": 72},
+    "another literal": {"cells": 126, "nothing": 1, "record": 94},
+    "another binder": {"cells": 28, "fault": 177, "nothing": 15, "record": 3},
+    "another cell": {"fault": 286, "nothing": 72, "record": 1},
+    "children reversed": {"fault": 59},
+    "another choice or number": {"cells": 51, "nothing": 1, "record": 22},
+    "arms in another order": {"fault": 13, "nothing": 3},
+    "arms with each other's cell": {"fault": 9, "nothing": 4},
+    "programs": 1589,
 }
-NEVER = []
+# The edition refuses an analysis as an operand (S3 B14).
+NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2))]
 
 
 def main(parts):
