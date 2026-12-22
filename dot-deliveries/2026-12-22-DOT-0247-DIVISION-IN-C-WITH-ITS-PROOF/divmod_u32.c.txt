@@ -1,0 +1,111 @@
+/* Candidate standalone value-only C99; not compiled or installed.
+   Requires actual, pairwise disjoint valid arrays and output length objects.
+   Input x and v may include canonical zero only for x; v must be positive.
+   Every supplied pointer covers the element count it claims; scratch and output
+   private to the caller. No allocation, record production, or publication here.
+   The capacity contract is uniform, even on the short and one-word paths. */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+static size_t trim32(const uint32_t *a, size_t n) {
+    while (n > 1 && a[n-1] == 0) --n;
+    return n;
+}
+
+bool dot_divmod_u32(const uint32_t *x, size_t nx,
+                    const uint32_t *v, size_t nv,
+                    uint32_t *q, size_t qc, size_t *nq,
+                    uint32_t *r, size_t rc, size_t *nr,
+                    uint32_t *u, size_t uc,
+                    uint32_t *d, size_t dc) {
+    const uint64_t B = UINT64_C(1) << 32;
+    const size_t max = (size_t)PTRDIFF_MAX / sizeof(uint32_t);
+    if (!x || !v || !q || !r || !u || !d || !nq || !nr) return false;
+    if (!nx || !nv || nx >= max || nv > max ||
+        qc > max || rc > max || uc > max || dc > max) return false;
+    const size_t k = nx < nv ? 1 : nx - nv + 1;
+    if (qc < k || rc < nv || uc < nx + 1 || dc < nv) return false;
+    if ((nx > 1 && x[nx-1] == 0) || v[nv-1] == 0) return false;
+
+    if (nx < nv) {
+        q[0] = 0;
+        for (size_t i = 0; i < nx; ++i) r[i] = x[i];
+        *nq = 1; *nr = nx;
+        return true;
+    }
+    if (nv == 1) {
+        uint64_t rem = 0;
+        for (size_t i = nx; i > 0;) {
+            --i;
+            uint64_t h = (rem << 32) | x[i];
+            q[i] = (uint32_t)(h / v[0]);
+            rem = h % v[0];
+        }
+        r[0] = (uint32_t)rem;
+        *nq = trim32(q, k); *nr = 1;
+        return true;
+    }
+
+    unsigned s = 0;
+    uint64_t top = v[nv-1];
+    while (top < (B >> 1)) { top <<= 1; ++s; }
+    uint64_t c = 0;
+    for (size_t i = 0; i < nv; ++i) {
+        uint64_t z = ((uint64_t)v[i] << s) | c;
+        d[i] = (uint32_t)z; c = z >> 32;
+    }
+    /* The normalized divisor has no carry beyond nv limbs. */
+    c = 0;
+    for (size_t i = 0; i < nx; ++i) {
+        uint64_t z = ((uint64_t)x[i] << s) | c;
+        u[i] = (uint32_t)z; c = z >> 32;
+    }
+    u[nx] = (uint32_t)c;
+    for (size_t jj = k; jj > 0;) {
+        const size_t j = --jj;
+        uint64_t h = ((uint64_t)u[j+nv] << 32) | u[j+nv-1];
+        uint64_t a = h / d[nv-1];
+        if (a >= B) a = B-1;
+        uint64_t rem = h - a*d[nv-1];
+        while (rem < B && a*d[nv-2] >
+               ((rem << 32) | u[j+nv-2])) {
+            --a; rem += d[nv-1];
+        }
+
+        uint64_t carry = 0, borrow = 0;
+        for (size_t i = 0; i < nv; ++i) {
+            uint64_t p = a*d[i] + carry;
+            carry = p >> 32;
+            uint64_t sub = (uint64_t)(uint32_t)p + borrow;
+            uint64_t old = u[j+i];
+            borrow = old < sub ? 1 : 0;
+            u[j+i] = (uint32_t)(old + borrow*B - sub);
+        }
+        uint64_t sub = carry + borrow, old = u[j+nv];
+        bool neg = old < sub;
+        u[j+nv] = (uint32_t)(old + (neg ? B : 0) - sub);
+        if (neg) {
+            --a;
+            carry = 0;
+            for (size_t i = 0; i < nv; ++i) {
+                uint64_t z = (uint64_t)u[j+i] + d[i] + carry;
+                u[j+i] = (uint32_t)z; carry = z >> 32;
+            }
+            /* Reduction modulo B at the top limb is intentional. */
+            u[j+nv] = (uint32_t)((uint64_t)u[j+nv] + carry);
+        }
+        q[j] = (uint32_t)a;
+    }
+
+    for (size_t i = 0; i < nv; ++i) {
+        if (s == 0) r[i] = u[i];
+        else {
+            uint32_t hi = i+1 < nv ? u[i+1] : 0;
+            r[i] = (uint32_t)(((uint64_t)hi << (32-s)) |
+                              ((uint64_t)u[i] >> s));
+        }
+    }
+    *nq = trim32(q, k); *nr = trim32(r, nv);
+    return true;
+}
