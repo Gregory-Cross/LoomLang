@@ -1,0 +1,43 @@
+start	sheet_line	outcome	work_paid	content_or_nearest_target	check_or_stop	hand_path
+G10	168	stop	20	-	d2.n1@9	entry,arg1,arg2.inner-read,arg2.call=4; eight self iterations ×2; next d2.n1 refuses
+G11	169	stop	4	-	d2.n1@1	same first four; first recursive body local refuses
+G01	154	return	10	ch0.0	-	entry+2 args=3; T1+d2 literal plus T1+rule0 literal=4; written call,body read,final read=3
+G02	155	guard	7	d1	ch:membership:2	as G01 but d3 fallback false; ordered refs ch0.1,ch0.1
+G03	156	guard	5	d1	ch0.0:membership:1	entry+2 args=3; numeric member 0 uses d3 false before text key1/d2; +2
+G04	157	guard	6	d1	ch0.0:condition:1	entry+arg=2, membership true=2, condition false=2
+G05	158	guard	4	d1	ch0.0:membership:1	entry+arg=2, membership false=2, condition unreached
+G06	159	guard	6	d1	ch0.0:condition:2	entry+arg=2, condition 1 true=2, condition 2 false=2
+G07	160	guard	4	d1	ch0.1:condition:1	entry+arg=2, condition 1 fallback false=2, condition 2 unreached
+G08	161	return	8	ch0.0	-	entry+arg+literal=3, first of two ordered condition inputs matches=2, written/body/final=3
+G09	162	guard	5	d1	ch0.1:condition:1	entry+2 args=3, first condition position fails rule0, fallback false=2; refs ch0.1,ch0.0
+G12	170	unmatched	4	d2	-	entry+first-read+inner-read=3; paid d2 call=1; no matching head
+G13	171	guard	7	d1	ch0.1:membership:1	as G12 but d2 matches, literal 0 paid; first outer guard fails in two; refs ch0.1,0
+G14	177	return	7	ch0.0	-	entry+arg=2, membership true=2, written call/body/final=3
+G15	178	guard	4	d1	ch0.1:membership:1	entry+arg=2, membership fallback false=2
+G16	179	return	7	0	-	funded P09 as G14, d1 itself matches and uses literal 0
+G17	180	guard	4	d1	ch0.1:membership:1	implicit tester rejects before d1 ruled invocation or matching
+G18	181	return	7	ch0.0	-	implicit d2 sole rule matches, then writes d1 and forwards
+G19	182	unmatched	3	d2	-	entry,argument,T1 paid; d2 sole head rejects, no body or outer d1
+G20	183	guard	8	d2	ch0.0:membership:1	entry+arg=2, outer member true 2, d1 call1, inner argument1, inner d4 member false2
+G21	184	return	9	0	-	entry+read+d1=3, payload read1, T1 and true literal2, recursive call1, fallback literal0 and final read2
+G22	185	guard	6	d1	v7:membership:1	entry+read+d1=3, payload read1, T1 and false literal2; retains ch0.1(ch0.0)
+G23	186	return	5	ch0.0	-	entry+arg+call+body+final at one each, no guard or result check
+G24	192	return	7	ch0.0	-	G14 with exact grant, final read is last payer
+G25	193	stop	6	-	d0.n0@1	entry,arg,test,lit,written,body all paid; final local cuts
+G26	194	stop	3	-	d2.n0@1	entry,arg,T1 paid; matched test body's true literal cuts
+G27	195	guard	4	d1	ch0.1:membership:1	fallback false test paid fully at exact W4; rejection has no extra event
+G28	196	stop	3	-	d2.n1@1	entry,arg,T1 paid; fallback test body's false literal cuts, not yet a rejection
+G29	197	stop	2	-	d0.n2.membership(1)@1	entry,arg paid; test quote refuses before an activation
+G30	198	stop	4	-	d0.n2.condition(1)@1	entry,arg,member,member body paid; condition quote now unpaid
+G31	199	guard	6	d1	ch0.0:condition:1	ch0.0 passes membership, condition commits and rejects exactly at six paid
+G32	200	guard	4	d1	ch0.1:condition:1	first condition fallback returns false at exact four; no condition2
+G33	206	return	5	1	-	entry,arg,call,literal and final; R1 accepts between body and final
+G34	207	result	4	d1	1	entry,arg,call,body pay; R2 rejects returned v2=1 before let/body
+G35	208	exhausted	4	-	d0.n2@1	entry,arg,call,body pay; R3 exhausted; no debit for lookup
+G36	209	return	5	ch0.0	-	entry,arg,call,body,final; R4 accepts returned v5
+G37	210	result	4	d1	ch0.1	entry,arg,call,body pay; R4 rejects returned v6
+G38	211	return	5	1	-	G33 at exact W5, result check consumes no execution allowance
+G39	217	pre-entry	0	P17	missing-membership-test	P17 explicitly null at d0.n2 parameter 1, not omitted
+G40	218	pre-entry	0	P18	unadmitted-handle	h0 absent from A06 complete map
+G41	219	pre-entry	0	P18	missing-c-grant	C absent, not supplied zero
+G42	220	guard	4	d1	0:membership:1	offered 0 makes constructor pattern fail, fallback false test completes

@@ -1,0 +1,7 @@
+# Blind freeze and campaign split
+
+- SOURCE: the approved LoomLang source pin is `e16ecadc9603b60efedd6017fb4caf82bba72dd3`. Fifteen named inputs were verified before their use; `CASES-GUARDS.md` was withheld from the model author until after the first freeze.
+- EVIDENCE: the first pre-reveal freeze was 2026-12-22 03:41:10–11 UTC. `FREEZE-V1.sha256` (SHA-256 `c2e0c6a3c89ad1070944dfb8113f3bb905727c51b73cb4baf1296b1ed9b67d99`) binds the demand table, evaluator and all 84 first predictions. Its three contents were independently checked before the case sheet was released. The frozen evaluator was not altered after that freeze.
+- SOURCE: `CASES-GUARDS.md:3,7,150–220,243–299` is a derivation prompt, fixed queue, inputs and rules, not a table of expected answers or a captured implementation replay.
+- EVIDENCE: `HAND-B15.tsv` is the source-derived handwritten comparison, filed after the sheet reveal. `check_hand.py` compares it to the frozen output. This is not a comparison to old author/native answers.
+- EVIDENCE: the isolated mutation rules, authored paper fixtures and scoring procedure were frozen at 2026-12-22 03:45:59 UTC before running any variant. The first `MUTATION-FREEZE.sha256` has SHA-256 `5dc7710d23e4b71eb1bcdf141f2861ecbc8a74c19e5f6320560f0b6b341e182f`. Proposed document/grant/selection variations are controls, not fixed B15 starts and not native-installed fixtures. Follow any separate replication or correction described in `RUN-LOG.md`.

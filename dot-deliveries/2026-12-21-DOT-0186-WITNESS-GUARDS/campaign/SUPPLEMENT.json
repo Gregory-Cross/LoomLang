@@ -1,0 +1,668 @@
+[
+  {
+    "name": "phantom-held-guard",
+    "first": "Q04-mapped-guard-reject",
+    "W": 5,
+    "C": 0,
+    "selection": [
+      "d0",
+      "go",
+      1
+    ],
+    "outcomes": {
+      "ordinary": {
+        "baseline": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              [
+                "case",
+                "ch0",
+                0,
+                [
+                  "tuple",
+                  []
+                ]
+              ]
+            ],
+            "held": [],
+            "kind": "guard",
+            "check": [
+              "membership",
+              1
+            ]
+          }
+        },
+        "variant": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              [
+                "case",
+                "ch0",
+                0,
+                [
+                  "tuple",
+                  []
+                ]
+              ]
+            ],
+            "held": [
+              "v5"
+            ],
+            "kind": "guard",
+            "check": [
+              "membership",
+              1
+            ]
+          }
+        }
+      },
+      "linked-exact": {
+        "baseline": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              [
+                "case",
+                "ch0",
+                0,
+                [
+                  "tuple",
+                  []
+                ]
+              ]
+            ],
+            "held": [],
+            "kind": "guard",
+            "check": [
+              "membership",
+              1
+            ]
+          },
+          "selected": {
+            "debit": [
+              0,
+              0
+            ],
+            "available": [
+              1,
+              0
+            ]
+          }
+        },
+        "variant": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              [
+                "case",
+                "ch0",
+                0,
+                [
+                  "tuple",
+                  []
+                ]
+              ]
+            ],
+            "held": [
+              "v5"
+            ],
+            "kind": "guard",
+            "check": [
+              "membership",
+              1
+            ]
+          },
+          "selected": {
+            "debit": [
+              0,
+              0
+            ],
+            "available": [
+              1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "phantom-held-result",
+    "first": "Q13-rejected-result-keeps-sample",
+    "W": 5,
+    "C": 0,
+    "selection": [
+      "d0",
+      "go",
+      1
+    ],
+    "outcomes": {
+      "ordinary": {
+        "baseline": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [],
+            "kind": "result",
+            "check": "result"
+          }
+        },
+        "variant": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [
+              "v2"
+            ],
+            "kind": "result",
+            "check": "result"
+          }
+        }
+      },
+      "linked-exact": {
+        "baseline": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [],
+            "kind": "result",
+            "check": "result"
+          },
+          "selected": {
+            "debit": [
+              1,
+              0
+            ],
+            "available": [
+              2,
+              0
+            ]
+          }
+        },
+        "variant": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [
+              "v2"
+            ],
+            "kind": "result",
+            "check": "result"
+          },
+          "selected": {
+            "debit": [
+              1,
+              0
+            ],
+            "available": [
+              2,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "lose-history-on-rejected-result",
+    "first": "Q13-rejected-result-keeps-sample",
+    "W": 5,
+    "C": 0,
+    "selection": [
+      "d0",
+      "go",
+      1
+    ],
+    "outcomes": {
+      "ordinary": "identical",
+      "linked-exact": {
+        "baseline": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [],
+            "kind": "result",
+            "check": "result"
+          },
+          "selected": {
+            "debit": [
+              1,
+              0
+            ],
+            "available": [
+              2,
+              0
+            ]
+          }
+        },
+        "variant": {
+          "failure": {
+            "definition": "d1",
+            "args": [
+              1
+            ],
+            "held": [],
+            "kind": "result",
+            "check": "result"
+          },
+          "selected": {
+            "debit": [
+              0,
+              0
+            ],
+            "available": [
+              1,
+              0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "paircheck-4-0",
+    "first": "Q18-positive-formation-in-test",
+    "W": 4,
+    "C": 0,
+    "selection": [
+      "t",
+      "ret",
+      1
+    ],
+    "purchased": {
+      "stop": "work",
+      "selected": {
+        "debit": [
+          0,
+          0
+        ],
+        "available": [
+          0,
+          0
+        ]
+      }
+    },
+    "formation": {
+      "kind": "case",
+      "key": [
+        "t",
+        "ret",
+        1
+      ],
+      "activation": 2,
+      "before": [
+        0,
+        0
+      ],
+      "request": [
+        3,
+        2
+      ],
+      "prefix": 4,
+      "quote": [
+        {
+          "ref": "v0",
+          "witness": 4,
+          "producer": {
+            "event": [
+              "t",
+              "unit",
+              1
+            ],
+            "activation": 2
+          }
+        }
+      ],
+      "phases": [
+        "Quote",
+        "PairCheck"
+      ],
+      "terminal": "PairCheck",
+      "axis": "work",
+      "deficit": [
+        3,
+        2
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "committed": false,
+      "hold": [
+        0,
+        0
+      ]
+    },
+    "last_attempt": {
+      "kind": "case",
+      "key": [
+        "t",
+        "ret",
+        1
+      ],
+      "activation": 2,
+      "before": [
+        0,
+        0
+      ],
+      "request": [
+        3,
+        2
+      ],
+      "prefix": 4,
+      "quote": [
+        {
+          "ref": "v0",
+          "witness": 4,
+          "producer": {
+            "event": [
+              "t",
+              "unit",
+              1
+            ],
+            "activation": 2
+          }
+        }
+      ],
+      "phases": [
+        "Quote",
+        "PairCheck"
+      ],
+      "terminal": "PairCheck",
+      "axis": "work",
+      "deficit": [
+        3,
+        2
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "committed": false,
+      "hold": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "paircheck-7-1",
+    "first": "Q18-positive-formation-in-test",
+    "W": 7,
+    "C": 1,
+    "selection": [
+      "t",
+      "ret",
+      1
+    ],
+    "purchased": {
+      "stop": "construction",
+      "selected": {
+        "debit": [
+          0,
+          0
+        ],
+        "available": [
+          3,
+          1
+        ]
+      }
+    },
+    "formation": {
+      "kind": "case",
+      "key": [
+        "t",
+        "ret",
+        1
+      ],
+      "activation": 2,
+      "before": [
+        3,
+        1
+      ],
+      "request": [
+        3,
+        2
+      ],
+      "prefix": 4,
+      "quote": [
+        {
+          "ref": "v0",
+          "witness": 4,
+          "producer": {
+            "event": [
+              "t",
+              "unit",
+              1
+            ],
+            "activation": 2
+          }
+        }
+      ],
+      "phases": [
+        "Quote",
+        "PairCheck"
+      ],
+      "terminal": "PairCheck",
+      "axis": "construction",
+      "deficit": [
+        0,
+        1
+      ],
+      "after": [
+        3,
+        1
+      ],
+      "committed": false,
+      "hold": [
+        0,
+        0
+      ]
+    },
+    "last_attempt": {
+      "kind": "case",
+      "key": [
+        "t",
+        "ret",
+        1
+      ],
+      "activation": 2,
+      "before": [
+        3,
+        1
+      ],
+      "request": [
+        3,
+        2
+      ],
+      "prefix": 4,
+      "quote": [
+        {
+          "ref": "v0",
+          "witness": 4,
+          "producer": {
+            "event": [
+              "t",
+              "unit",
+              1
+            ],
+            "activation": 2
+          }
+        }
+      ],
+      "phases": [
+        "Quote",
+        "PairCheck"
+      ],
+      "terminal": "PairCheck",
+      "axis": "construction",
+      "deficit": [
+        0,
+        1
+      ],
+      "after": [
+        3,
+        1
+      ],
+      "committed": false,
+      "hold": [
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "name": "paircheck-7-2",
+    "first": "Q18-positive-formation-in-test",
+    "W": 7,
+    "C": 2,
+    "selection": [
+      "t",
+      "ret",
+      1
+    ],
+    "purchased": {
+      "stop": "work",
+      "selected": {
+        "debit": [
+          3,
+          2
+        ],
+        "available": [
+          0,
+          0
+        ]
+      }
+    },
+    "formation": {
+      "kind": "case",
+      "key": [
+        "t",
+        "ret",
+        1
+      ],
+      "activation": 2,
+      "before": [
+        3,
+        2
+      ],
+      "request": [
+        3,
+        2
+      ],
+      "prefix": 4,
+      "quote": [
+        {
+          "ref": "v0",
+          "witness": 4,
+          "producer": {
+            "event": [
+              "t",
+              "unit",
+              1
+            ],
+            "activation": 2
+          }
+        }
+      ],
+      "phases": [
+        "Quote",
+        "PairCheck",
+        "Hold",
+        "Stage",
+        "Commit"
+      ],
+      "stage": {
+        "ref": "v4",
+        "fresh": false,
+        "slots": [
+          "v0"
+        ]
+      },
+      "terminal": "Commit",
+      "after": [
+        0,
+        0
+      ],
+      "committed": true,
+      "hold": [
+        3,
+        2
+      ],
+      "debit": [
+        3,
+        2
+      ],
+      "ordinal": 5
+    },
+    "last_attempt": {
+      "kind": "call",
+      "key": [
+        "d0",
+        "go",
+        1
+      ],
+      "activation": 1,
+      "before": [
+        0,
+        0
+      ],
+      "request": [
+        1,
+        0
+      ],
+      "prefix": 5,
+      "quote": {
+        "target": "d1",
+        "args": [
+          {
+            "ref": "v1",
+            "witness": 2,
+            "producer": {
+              "event": [
+                "d0",
+                "x",
+                1
+              ],
+              "activation": 1
+            }
+          }
+        ],
+        "witness": [
+          2
+        ]
+      },
+      "phases": [
+        "Quote",
+        "WorkCheck"
+      ],
+      "terminal": "WorkCheck",
+      "axis": "work",
+      "deficit": [
+        1,
+        0
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "committed": false,
+      "hold": [
+        0,
+        0
+      ]
+    }
+  }
+]

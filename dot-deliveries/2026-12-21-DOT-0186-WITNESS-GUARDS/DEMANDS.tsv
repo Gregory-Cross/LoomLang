@@ -1,0 +1,155 @@
+id	source	consequence	premise and deciding observation	proposed isolated fault or limit
+G001	GUARDS.md:3,9	Obtain arguments from first written position to last	Two arguments; inspect the first reached child or visible cut	ARG_REVERSED
+G002	GUARDS.md:3,9	An argument work or construction cut prevents later arguments	Argument i cuts; no later paid event	CUT_RUNS_LATER_ARG
+G003	GUARDS.md:3,12	An argument failure prevents later arguments	Argument i fails, another position exists; no later event	FAIL_RUNS_LATER_ARG
+G004	GUARDS.md:3,9	Run no guard before the last argument returns	Partial vector; open guarded call, first argument returned	GUARD_BEFORE_READY
+G005	GUARDS.md:9	Keep ordered obtained references in ready vector	Two different values; inspect readiness record	READY_REVERSES_REFS
+G006	GUARDS.md:9,23	Keep each position's original supplying witness in ready vector	Two paid reads of aliasing values discriminate origins	READY_COLLAPSES_ORIGINS
+G007	GUARDS.md:9	Carry the actual remaining execution balances into readiness	Argument pays; compare ready balance to paid prefix	READY_WRONG_BALANCE
+G008	GUARDS.md:9	Readiness has no extra work event	Full ready vector; count event and debit	READY_EXTRA_DEBIT
+G009	GUARDS.md:9	Readiness has no extra construction event	Complete vector, fixed C=0 or near grant edge	READY_CELL
+G010	GUARDS.md:10	Run membership in ascending numeric parameter order	Writer order differs; two distinguishable tests	MEMBER_REVERSED
+G011	GUARDS.md:10	Every guarded position has its own invocation	Two positions; same test/ref must not eliminate second	SKIP_SECOND_MEMBER
+G012	GUARDS.md:10	Only the position's obtained reference feeds its test	Two genuinely distinct arguments; test observes changed input	MEMBER_WRONG_POSITION
+G013	GUARDS.md:3,10	Run memberships before any condition	Both exist; condition and membership order is distinguishable	CONDITIONS_FIRST
+G014	GUARDS.md:10	Run conditions in written order	Two conditions; inspect order or rejection index	CONDITIONS_REVERSED
+G015	GUARDS.md:10	Every written condition has its own invocation	Second condition rejects or pays	SKIP_SECOND_CONDITION
+G016	GUARDS.md:10	Use condition's declared argument positions	Two-position predicate selecting the second actual input	CONDITION_WRONG_POSITION
+G017	GUARDS.md:10	Use declared condition-position order, not sorted order	Reversed two-position condition; positions distinguishable	CONDITION_SORT_POSITIONS
+G018	GUARDS.md:10	Do not charge a second read for an already obtained position	Any ready tested call; extra charged read changes ledger	REREAD_GUARD_ARG
+G019	GUARDS.md:11	Test invocation is not memoized	Repeated same definition/input; repeated invocation witnesses guards	MEMO_TEST
+G020	GUARDS.md:11	Test arity is positive, limited to one or two	Declared test has arity zero or three (outside supported rule)	ADMIT_TEST_ARITY
+G021	GUARDS.md:11	T1 test Work cost is one	Reached implicit quote; an exact work edge exposes free test	TEST_ZERO_WORK
+G022	GUARDS.md:11	T1 test construction cost is zero	Reached implicit quote at C=0	TEST_ONE_CELL
+G023	GUARDS.md:11	The implicit quote is exempt from earlier-witness assignment	Test follows already paid operands; private assignment separate	TEST_ASSIGNS_WITNESS
+G024	GUARDS.md:11	Reserve at affordable test before staging	Paid test; phases ordered	TEST_STAGE_BEFORE_HOLD
+G025	GUARDS.md:11	Stage test parameters in reused reference order	Two-position condition, different values; compare Stage, not Quote	TEST_REVERSES_STAGE
+G026	GUARDS.md:11	Paid test commits before executing its reached body	Body executes after test Commit; observed phase sequence	TEST_COMMIT_AFTER_BODY
+G027	GUARDS.md:11	Each paid test opens its own fresh activation	Repeated occurrences; inspect activation and test body	TEST_REUSE_ACTIVATION
+G028	GUARDS.md:11	A plain test evaluates its own root	Reach plain definition; changing dispatch is visible	PLAIN_TEST_SKIPS_BODY
+G029	GUARDS.md:11	A rule-defined test tries first-match heads	Reach rule-defined test; default cannot supplant match	TEST_LAST_HEAD
+G030	GUARDS.md:11	Charge each reached event in test body	Test reaches read etc.; same definition shouldn't make ticks free	TEST_FREE_BODY
+G031	GUARDS.md:12	Exactly truth.1 of empty tuple means accept	Returned admissible truth true; next check or quote reached	ACCEPT_TRUTH_ONE_AS_FALSE
+G032	GUARDS.md:12	Exactly truth.0 of empty tuple means reject	Returned admissible false; no next check	REJECT_TRUTH_ZERO_AS_TRUE
+G033	GUARDS.md:12; PROGRAM-INPUT.md:65	A non-truth returned value is not a verdict	Malformed value after paid prefix; diagnostic only, no valid purchase	COERCE_NONTRUTH
+G034	GUARDS.md:12; PROGRAM-INPUT.md:65	A truth tag with nonempty payload is not a verdict	Constructed truth.1 of non-empty admissible payload, diagnostic	NONEMPTY_TRUTH_AS_VALID
+G035	GUARDS.md:12	Acceptance advances to the next check	Two-check ready vector, first passes	ACCEPT_ENDS_TESTS
+G036	GUARDS.md:3,12	Rejection blocks every later test	Reject first of at least two, no later private event	REJECT_RUNS_NEXT
+G037	GUARDS.md:3,12	Rejection blocks the written call's quote	Rejected ready call; no Quote at written site	REJECT_QUOTE_ONLY
+G038	GUARDS.md:12	Unpaid implicit quote leaves check unsettled	Grant cuts exactly at T1 quote	UNPAID_AS_REJECT
+G039	GUARDS.md:12	Unpaid implicit quote propagates its original stop	Do not move cut to triggering call's site	UNPAID_RELABEL_STOP
+G040	GUARDS.md:12	Committed test body cut leaves check unsettled	Commit T1 then exhausting body affordability	BODY_CUT_AS_REJECT
+G041	GUARDS.md:12	Test body cut keeps original refused site and number	Use private stop/refusal record, not just axis	BODY_CUT_RELABEL
+G042	GUARDS.md:12	Test's own failure retains failing definition and payload	Rule-defined test unmatched, or guard rejection in test body	TEST_FAILURE_REWRAP
+G043	GUARDS.md:12	Test's own held account stays unchanged	Family admits no use-once values	OUTSIDE: no nonempty held account
+G044	GUARDS.md:12	Failure of a test blocks all later tests	First fails, second present	FAILED_TEST_NEXT
+G045	GUARDS.md:12	Test stop blocks guarded call quote	Test cut; no written operation remains	CUT_TEST_WRITTEN_QUOTE
+G046	GUARDS.md:13	With no checks, quote written call immediately after readiness	Unconditional helper, no event between	NO_GUARDS_COST
+G047	GUARDS.md:13	Only after all tests accept reach the written quote	Paid tests precede written call quote	QUOTE_BEFORE_TESTS
+G048	GUARDS.md:13	At written quote use ordered obtained positions	Two distinct values; alter quote evidence without changing Stage	WRITTEN_QUOTE_SWAP_REFS
+G049	GUARDS.md:13	Assign original position-specific earlier witnesses at written Quote	Two provided refs or test body witnesses exist; original witnesses required	WRITTEN_WITNESS_TEST_EVENT
+G050	GUARDS.md:13	Written witnesses must be distinct, including aliases	Two paid occurrences same reference; inspect private origins	WRITTEN_WITNESS_COLLAPSE
+G051	GUARDS.md:13	Unpaid written quote preserves earlier test prefix	Exactly sufficiently funded tests but no written call	WRITTEN_REFUSAL_LOSES_TEST
+G052	GUARDS.md:13,25	Unpaid written quote leaves rule selection unreached	Rule target, T1 checks pass, written call unaffordable	WRITTEN_REFUSAL_SELECTS
+G053	GUARDS.md:13	Written call commits before target dispatch	After passing checks, inspect actual activation/paid order	WRITTEN_DISPATCH_BEFORE_COMMIT
+G054	GUARDS.md:17	Guard failure names guarded target	Any guard rejection; public target legitimate	REJECTION_NAMES_TEST
+G055	GUARDS.md:17	Membership failure reports parameter index, one based	Rejected membership at a later position	REJECTION_MEMBER_ZERO_BASED
+G056	GUARDS.md:17	Condition failure reports written condition index, one based	Rejected condition (especially second)	REJECTION_COND_ZERO_BASED
+G057	GUARDS.md:17	Guard failure retains every obtained argument in parameter order	Two distinguishable values, condition may use only first	REJECTION_REVERSES_ARGS
+G058	GUARDS.md:17	Trial guard failure has empty held account	No use-once in domain	OUTSIDE: no logical held value can distinguish genuine retention
+G059	GUARDS.md:17	Failure call site is private diagnostic origin	Failure observation may retain same projected content	REJECTION_WRONG_SITE
+G060	GUARDS.md:19	Verdict interpretation adds no separate debit	Event following paid test is next test or written call	VERDICT_CHARGE
+G061	GUARDS.md:19	Rejection adds no construction debit	Fixed C=0; preserve logical retained refs, don't materialize payload	REJECT_CELL
+G062	GUARDS.md:19	Forwarding adds no new event	After checked call returns a reference; next written read or terminal	FORWARD_CHARGE
+G063	GUARDS.md:19	Physical capacity and payload serialization have no fixed rule here	No production/tool replay; no physical count purchased	OPEN: capacity and exact serialization
+G064	GUARDS.md:23	Implicit priced site is written call plus declared check tag	Two positions or membership+condition; compare paid records	IMPLICIT_SITE_COLLAPSE
+G065	GUARDS.md:23	Visits number separately at each call/check pair from one	Recursive guarded reach; linked can buy visit2	IMPLICIT_VISIT_RESET
+G066	GUARDS.md:23	Implicit origin binds triggering written call's numbered visit	Recur to same guarded site; same test name, different visit	ORIGIN_TRIGGER_VISIT_ONE
+G067	GUARDS.md:23	Implicit origin binds check tag and test definition	Multiple tests or reused definition; check origin metadata	ORIGIN_MISSING_CHECK
+G068	GUARDS.md:23	Implicit origin binds reused references in order	Test quote has reused positions distinct in order	ORIGIN_REVERSES_REFS
+G069	GUARDS.md:23	Unpaid test does not bind them to a new activation	Unpaid implicit event, test activation never opens	UNPAID_ALLOCATES_TEST
+G070	GUARDS.md:23	Ready vector precedes test state records	Call with reached test; private order demonstrable	READY_RECORD_LATE
+G071	GUARDS.md:25	Preserve accepted versus rejected test settlement	New verdict changes typed status and often public outcome	VERDICT_RECORD_MERGE
+G072	GUARDS.md:25	Distinguish test failure, unpaid, and inner stop statuses	Same ordinary stop axis at different paths	LOSS_OF_TEST_DISPOSITION
+G073	GUARDS.md:25	Inner-cut record names the containing test/check	Committed test's body cuts; do not replace original event key	INNER_DROP_ENCLOSING_TEST
+G074	GUARDS.md:25	Inner-cut record names the original refused site and visit	Containing test is a different site; retained suffix evidence	INNER_DROP_CUT_ORIGIN
+G075	GUARDS.md:25	Keep paid fragments of test prefix on propagated failure or stop	Inspect actual Commit sequence, not synthetic linked zero	DROP_PRIOR_PAID_RECORD
+G076	GUARDS.md:25	Keep matcher rule indices on tested dispatch	Rule-defined test selects after test event; private matcher row	TEST_MATCH_RULE_ID
+G077	GUARDS.md:25	Keep matcher substitution identities	Rule-defined test variable actually binds a reference	TEST_MATCH_OMIT_SUBST
+G078	GUARDS.md:25	Private stop location is not ordinarily purchased	Two versions differ solely in private site	PROJECT_PRIVATE_STOP
+M001	MEMBERSHIP.md:3	Membership comparison uses checked sort and substituted parameter sort	Resolved sorts/index substitution absent in supplied maps	OUTSIDE: no executable settlement proof in B15
+M002	MEMBERSHIP.md:3	Identical resolved sort nodes establish yes	No dynamic public sort graph in start document	OUTSIDE: supplied yes is only a premise
+M003	MEMBERSHIP.md:3	Unequal nodes leave unknown, not no	Dynamic sort relation is not an input	OUTSIDE: no resolved sort evidence supplied
+M004	MEMBERSHIP.md:3	Applicable named test guards unknown membership	Named test position, same activation references when reached	UNKNOWN_ASSUME_YES
+M005	MEMBERSHIP.md:3	Unknown without supplied test refuses	Position explicitly null; noun check independent of other faults	NULL_ASSUME_YES
+M006	MEMBERSHIP.md:3	Do not settle by matching printed names	No name-only sort credential is present	OUTSIDE: no actual sort proof or sort names
+M007	MEMBERSHIP.md:3,9	Run guard on every reached evaluation of that site	Recursive calls, same site visits 1/2; test stays reached	SKIP_REVISIT_MEMBER
+M008	MEMBERSHIP.md:3	Rejected membership fails, no slower branch	Sufficient work for call and body; rejection instead of fallback	MEMBER_REJECT_FALLTHROUGH
+M009	MEMBERSHIP.md:5	Omitted argument membership requires no test	Omitted position, reached call; no phantom guard	MISSING_AS_UNKNOWN
+M010	MEMBERSHIP.md:5	Use supplied condition list separately from membership map	Both types present and distinct tags	CONDITION_AS_MEMBERSHIP_TAG
+M011	MEMBERSHIP.md:5	Admitted settlement is conditional not a new proof	Only supplied decisions/test declarations are modeled	OUTSIDE: no proof of catalogue or index substitution
+M012	MEMBERSHIP.md:7	Missing-test refusal identifies subject	P17 sole ground, pre-entry subject	MISSING_WRONG_SUBJECT
+M013	MEMBERSHIP.md:7	Missing-test refusal identifies affected call	One null position; private/ordinary disposition locus	MISSING_WRONG_CALL
+M014	MEMBERSHIP.md:7	Missing-test refusal identifies affected parameter position	One-based logical index in admission locus	MISSING_WRONG_POSITION
+M015	MEMBERSHIP.md:7	Missing-test refusal identifies cause	Unknown without test distinct from missing handle	MISSING_WRONG_CAUSE
+M016	MEMBERSHIP.md:7	Missing-test refusal precedes any runtime event	Even a dead written call with null member establishes ground	DEFER_MISSING_TO_REACH
+M017	MEMBERSHIP.md:7	No admission debit before execution	Granted execution budget untouched by refusal	PREENTRY_SUBTRACT_GRANT
+M018	MEMBERSHIP.md:7	No linked execution projection for pre-entry refusal	No selected event; do not purchase a synthetic zero	PREENTRY_SYNTH_SAMPLE
+M019	MEMBERSHIP.md:7	Meaning manifest records possible guarded-call failure	Admitted guard sites; private manifest possible effect	OMIT_GUARD_EFFECT
+M020	MEMBERSHIP.md:7	Build report binds inserted guard to call site	Private inserted_guards list, not public result	BUILD_GUARD_WRONG_SITE
+M021	MEMBERSHIP.md:7	Build report binds correct inserted test	Positions may reuse same or distinct tests	BUILD_GUARD_WRONG_TEST
+M022	MEMBERSHIP.md:7	Build report binds T1 charging rule separately	Test invocation identity private record	BUILD_GUARD_WRONG_TARIFF
+M023	MEMBERSHIP.md:9	Condition truth does not excuse separately rejecting membership	True condition, false member; earlier stop still failure	TRUE_COND_BYPASSES_MEMBER
+R001	RESULT.md:3	Check body result before its use	Named result map and caller continuation	REACH_RESULT_LATE
+R002	RESULT.md:3	Arguments to checked actions are already checked	Map supplied; no independent checked-sort proof	OUTSIDE: admission/build derivation absent
+R003	RESULT.md:3	Literal uses result sort's literal check	Supplied map does not execute literal-check mechanism	OUTSIDE: no literal checker supplied
+R004	RESULT.md:3	Constructor uses field-by-field admission	No independently supplied checked-action construction proof	OUTSIDE: no field checks or sort metadata supplied
+R005	RESULT.md:3	Keep five checked-action parts distinct where present	Body and result modeled; others supplied or not reached	OUTSIDE: no build/literal-check execution present
+R006	RESULT.md:3	Result literal-check allowance is distinct from execution fuel	Exhaustion leaves W/C untouched	EXHAUST_AS_WORK
+R007	RESULT.md:3	Amount and pricing of literal-check allowance not fixed	Exhausted result is supplied enum, no numeric allowance	OPEN: amount, charge, mechanism
+R008	RESULT.md:5	Check only mapped evaluated symbol	Unmapped helper returns, no result record	UNMAPPED_FAKE_CHECK
+R009	RESULT.md:5	Look up by obtained result's pooled reference, not its argument	Map distinguishes returned constant from original input	RESULT_LOOKUP_ARGUMENT
+R010	RESULT.md:5	Use the called definition's own named map	Multiple different maps share same keys	RESULT_USE_FIRST_MAP
+R011	RESULT.md:5	Record map acceptance, rejection and exhaustion distinctly	Mapped outcomes all exist, serial root held invariant	MERGE_RESULT_KINDS
+R012	RESULT.md:5	Acceptance record supplies no totality or underlying check proof	Only supplied record, no external plan proof	OUTSIDE: no literal/field run or totality theorem
+R013	RESULT.md:9	Read result record once	Only one private result check; duplicate does not mimic second call	RESULT_READ_TWICE
+R014	RESULT.md:9	Read only after body returns	Body cut before result is ready	RESULT_ON_BODY_CUT
+R015	RESULT.md:9	Read result no earlier than after body, before forwarding	At check sees true returned value and old balances	RESULT_BEFORE_BODY
+R016	RESULT.md:9	Result record read does not charge W	Mapped accepting or failing result; tight budget	RESULT_ONE_WORK
+R017	RESULT.md:9	Result record read does not charge C	Mapped accepting or failing result; C=0	RESULT_ONE_CELL
+R018	RESULT.md:9	Result read emits no separate priced event	A report-only fake event would be private, no quote/debit	RESULT_PHANTOM_EVENT
+R019	RESULT.md:9	Guard rejection suppresses mapped check	Guarded checked symbol, guard rejects	RESULT_ON_GUARD_REJECT
+R020	RESULT.md:9	Body failure suppresses mapped check	Checked body fails prior to result; no lookup	RESULT_ON_BODY_FAIL
+R021	RESULT.md:11	Accepted record forwards the same obtained reference	Ref/identity observable privately or later guard	ACCEPT_WRONG_REF
+R022	RESULT.md:11	Acceptance retained privately through later caller steps	Accepted check before later read/cut	OMIT_ACCEPTED_RECORD
+R023	RESULT.md:12	Rejected record names the checked definition	Rejecting map; f in failure payload	RESULT_FAIL_WRONG_DEF
+R024	RESULT.md:12	Rejected record tags result check, not guard or unmatched	Public RJ1 failure tag	RESULT_FAIL_WRONG_TAG
+R025	RESULT.md:12	Rejected record retains actual returned result in full	Mapped return differs from offered arguments	RESULT_FAIL_WRONG_VALUE
+R026	RESULT.md:12	Rejected result has empty held account	No use-once values in family	OUTSIDE: nonempty held state absent
+R027	RESULT.md:12	Rejected reference is not forwarded	Rejected map; caller cannot bind/result-use	RESULT_REJECT_FORWARDS
+R028	RESULT.md:13	Exhausted check stops without forwarding result	Exhausted map; no later binding/event	RESULT_EXHAUSTED_FORWARDS
+R029	RESULT.md:13	Keep exact execution pair after body through result stop	Charge no execution work or construction; subsequent sample	EXHAUST_DISCARDS_EXECUTION_DEBIT
+R030	RESULT.md:15	Ordinary rejection is failure not allowance stop	Result map rejects	RESULT_REJECT_AS_STOP
+R031	RESULT.md:15	Ordinary exhaustion is own allowance stop not failure	Result map exhausted	RESULT_EXHAUST_AS_FAILURE
+R032	RESULT.md:15	Linked sample retains selected debit from an earlier paid occurrence	If selected earlier then result failure/exhaustion, retain Commit	SAMPLE_LOSE_ON_RESULT_CUT
+R033	RESULT.md:15	Linked sample retains immediately available execution pair	Earlier selected Commit, subsequent result check	EXACT_SAMPLE_AT_FINISH
+R034	RESULT.md:15	Check's separate balance is outside both observers	No numerical own allowance supplied	OUTSIDE: no separate numerical allowance in document
+R035	RESULT.md:15	Private result-check record is outside purchased projection	Result disposition remains visible, private internals not purchased	PROJECT_PRIVATE_RESULT
+R036	RESULT.md:15	Preserve paid event prefix through terminal result reject/exhaustion	Paid body then failed/stopped result; changed private kept ledger	RESULT_LOSE_LAST_PAID_RECORD
+R037	RESULT.md:15	Payload bytes and physical record resource obligations not fixed	Desk report cannot qualify host layout	OPEN: serialization and capacity
+R038	RESULT.md:17	Meaning manifest includes possible checked-result rejection	Private manifest, regardless of actual selected map row	OMIT_RESULT_REJECT_EFFECT
+R039	RESULT.md:17	Meaning manifest includes possible separate result-check exhaustion	Private manifest, same alongside rejection	OMIT_RESULT_STOP_EFFECT
+R040	RESULT.md:17	Manifest identifies checked definition and check role	Private manifest; role result not guard	RESULT_MANIFEST_WRONG_ROLE
+R041	RESULT.md:17	Manifest places check after body and before use	Private semantic promise in manifest	RESULT_MANIFEST_WRONG_TIME
+R042	RESULT.md:17	Manifest part 5 only if actual bounded literal check invoked	No literal check executed by supplied map	OUTSIDE: no actual separate literal checker
+R043	RESULT.md:17	Accepted lookup cannot certify totality or no refusal	No declared totality proof in submitted start	OUTSIDE: cannot equate sample acceptance with totality
+P001	PROGRAM-INPUT.md:161	Linked selection binds to declared implicit tag at that written call	Buy an implicit visit1 or visit2, no unrelated role	EXACT_IGNORE_IMPLICIT_TAG
+P002	PROGRAM-INPUT.md:161	Implicit test definition having conditions is document error	Even if otherwise funded, before entry	ADMIT_IMPLICIT_CONDITIONS
+P003	PROGRAM-INPUT.md:161	Result check itself is structural for linked-exact	Private lookup role, no price row	ACCEPT_RESULT_SELECTION
+P004	PROGRAM-INPUT.md:163	Own exhausted named map is result-check-exhausted for current test	Test executes checked result, not its caller	Test_OWN_RESULT_AS_BODY_CUT
+P005	PROGRAM-INPUT.md:163	Containing test still executing body should be body-cut	Funded nested test, inner check exhausted; original stop kept	CONTAINING_LABELS_OWN_RESULT
+P006	LINKED-EXACT.md:3–6	Use numbered visit, not just written occurrence	Two reaches of same implicit role, requested second	EXACT_IGNORE_VISIT
+P007	LINKED-EXACT.md:6	No selected Commit buys zero, not last paid debt	Current panel selects final local unreached at many failures	EXACT_FALLBACK_LAST_PAID
+P008	LINKED-EXACT.md:6	No selected Commit uses final post-cleanup execution pair	Some payments precede stop; don't report initial limits	EXACT_FALLBACK_INITIAL_BALANCE
+P009	MATCH.md:3; GUARDS.md:3,12–13	Definition-level guard failure is not a failed head	No per-head guard syntax; false test does not enter matcher	FALSE_HEAD_FALLTHROUGH
+P010	GUARDS.md:11; PROGRAM-INPUT.md:161	Nested guarded calls inside plain test bodies allowed	Inner written call is distinct from the implicit test having own conditions	IGNORE_NESTED_GUARD
