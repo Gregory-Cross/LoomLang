@@ -1,0 +1,7 @@
+PARTIAL — replacement source revalidation and bounded author desk evidence only. Native execution and independent installation not performed.
+All 84 named public files independently verified on read-only local computer and after cloud public bare fetch at the named commit. The owner authorized using prior unpublished desk work as starting material. Rechecked all 26 laws, 19 separating shapes and 20 model variants against 19 additional operation pages. The entire primary numerical matrix, ranking and ten digest shards remain byte-identical; normalized work-short refusal evidence refined before rerun. Thirteen targeted source-derived refusal checks pass after two recorded paper-invoice corrections. No actual compiler or wire claims.
+Helpers: Max original author reactivated for source recheck, revision and replay; Max independent source and ten refusal-case cross-check. Root checked the source standing, original/new counts and delta. All desk runs serial under 1 GiB.
+Start: 2026-12-22T07:24:33.2651765Z (verified inputs)
+End: 2026-12-22T07:34:04Z
+Lessons: a singleton possible-width set proves the exact requested construction; a singleton deficit set may exist even when that width is unknown. More source coverage reinforces restricted premises rather than automatically importing old trial behavior.
+New ideas: retain absolute expected-output anchors beside relational laws; distinguish allowance evidence from physical access evidence.

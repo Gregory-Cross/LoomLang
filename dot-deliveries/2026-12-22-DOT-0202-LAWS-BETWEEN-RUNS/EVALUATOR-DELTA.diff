@@ -1,0 +1,39 @@
+--- evaluator_frozen.py	2026-12-22 01:29:31.539663446 -0600
++++ evaluator.py	2026-12-22 01:29:31.588559227 -0600
+@@ -73,17 +73,32 @@
+             if kind=='host':t['cause']=self.d['context']['schedule']['cause']
+             else:
+                 t['axis']=axis
++                av=self.avail()
++                t['pre_attempt']=av
++                t['event_debit']=[0,0]
+                 t['requested_work']=q[0]
+-                # E3 53: unknown actual construction at natural work refusal.
+-                t['requested_construction']=None if axis=='W' and row in ('add.natural','sub.natural') else q[1]
+-                if t['requested_construction'] is None:
++                t['work_deficit']=max(0,q[0]-av[0])
++                # E3 53, ADD 9, SUB 24/37. This is a mathematical bound
++                # expression with model references, not an actual private-wire
++                # field or a verified external descriptor identity.
++                if axis=='W' and row in ('add.natural','sub.natural'):
+                     x,y=vals;aa,bb=bits(x),bits(y);mm=max(aa,bb)
+                     if row.startswith('add'): S=[aa+1] if aa==bb and aa>=2 else [mm,mm+1]
+                     elif aa<bb:S=[1]
+                     elif aa==bb:S=list(range(1,max(1,aa-1)+1))
+                     elif aa==bb+1:S=list(range(1,aa+1))
+                     else:S=[aa-1,aa]
+-                    t['possible_C_deficits']=sorted(set(max(0,z-self.avail()[1]) for z in S))
++                    D=sorted(set(max(0,z-av[1]) for z in S))
++                    t['requested_construction']=S[0] if len(S)==1 else None
++                    t['possible_C_widths']=S
++                    t['possible_C_deficits']=D
++                    t['construction_deficit']=D[0] if len(D)==1 else None
++                    t['construction_status']='sufficient' if D[-1]==0 else 'short' if D[0]>0 else 'undetermined'
++                    t['construction_lower_deficit']=D[0]
++                    t['symbolic_deficit']={'operation':row.split('.')[0],'profile_label':self.d['context']['descriptors']['profile'],'row':row,'site':k,'arguments':[self.names.get(z) for z in vals],'effective_C':av[1]}
++                else:
++                    t['requested_construction']=q[1]
++                    t['construction_deficit']=max(0,q[1]-av[1])
+             if outstanding is not None:t['outstanding']=outstanding
+             raise Stop(t)
+         if self.hook('before-quote',k):stop('before-quote','host',outstanding=[0,0])
