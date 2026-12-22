@@ -11,7 +11,22 @@
 #endif
 
 typedef struct { const char *pool; uint64_t formed; } name;
-typedef struct { m1_nat n; size_t width,refs; name id; } block;
+/* One value. A slot of a tuple owns its child, without a ticket. Formation
+   fills the slots, and only the release loop empties one. */
+typedef enum { PRIVATE,LIVE,DYING,FREED } block_state;
+typedef struct block {
+    size_t refs;        /* the owners. While the block dies, the next slot to release */
+    block_state state;
+    bool pool,mark;     /* mark: the walk at S1 has met this block */
+    bool tuple;         /* the kind. An empty tuple has no slot either */
+    struct block *link; /* the next block on the release stack, or on the walk's */
+    name id;
+    m1_nat n;
+    size_t width;       /* what a quote adds for it: a natural's width, 1 for a tuple */
+    size_t arity;       /* its slots, 0 for a natural. A width is never a slot count */
+    struct block *slot[];
+} block;
+#define A1_POISON (SIZE_MAX/255*221) /* the owners of a freed block, in development */
 typedef struct { block *box; size_t index; uint32_t gen; } cell;
 typedef struct {
     block *box; cell *holder; uint64_t activation,ordinal,visit;
@@ -32,7 +47,14 @@ typedef struct activation {
 typedef struct key {
     m1_nat digits; name id; struct key *next;
 } key;
+#ifdef LOOM_A2
+/* The last three are known only for the report that a profile lacks them. */
+typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,TUPLE,GET,LENGTH,CASE } operation;
+#define A1_VECTOR(op) ((op)>SUB) /* its children lie in args, in order */
+#else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
+#define A1_VECTOR(op) false
+#endif
 typedef struct {
     const char *occ,*site,*literal;
     operation op;
@@ -54,6 +76,10 @@ typedef struct {
     argument_set *sets;
     producer *positions;
     size_t set_count,position_count;
+#ifdef LOOM_A2
+    const size_t *written; /* the literal sites, in the written order of definitions and sites */
+    size_t written_count,choice_faults;
+#endif
 } image;
 typedef struct { size_t w,c; } pair_t;
 typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
@@ -72,6 +98,11 @@ typedef struct {
     const image *im;
     const m1_offer *o;
     block **pool,*input;
+#ifdef LOOM_A2
+    size_t registered; /* pool holds this many blocks, in the order of their making */
+    block **literals;  /* by site */
+    bool unmapped;
+#endif
     key *names;
     cell *result;
     uint64_t prefix,activation,formed,published;
@@ -100,6 +131,11 @@ typedef struct {
     const char *fault;
     size_t missing,depth,used;
     FILE *sink;
+    block *dying; /* the release stack. Between releases it is empty, except after a fault */
+    bool closing;
+    /* Freed blocks stay until close ends, so a stale holder meets the poison. */
+    A1_GUARD(release_account,block *quarantine;
+        size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
 } run;
 typedef struct {
     size_t i;
@@ -129,6 +165,7 @@ bool a1_step(run *,activation *,size_t);
 bool a1_tail(run *,activation *,size_t);
 bool a1_jump(run *,activation *,size_t);
 bool a1_release(run *,activation *,size_t,bool);
+bool a1_live(run *,const block *,const char *,const char *);
 bool a1_move(run *,activation *,size_t);
 bool a1_project(run *);
 bool a1_report(run *,const char *);

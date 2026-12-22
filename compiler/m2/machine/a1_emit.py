@@ -2,10 +2,15 @@
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
 
+sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
+# The programs of edition E2 that A-2a runs. Every other profile keeps the A-1 route.
+E2_PROFILES = {"a2-tuple-pair"}
+E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
 SELECTOR = "A1_DEVELOPMENT"
 MODES = {"production", "development"}
 # The most live frames of generated functions, the root being the first. Provisional.
@@ -73,20 +78,59 @@ def decode(raw):
     require(len(raw)<=8000000,"CAPPED frame")
     return json.loads(raw.decode("utf-8"),object_pairs_hook=unique)
 
-def edition():
-    raw=(ROOT/"editions/E1/descriptor.json").read_bytes()
-    pin=decode((ROOT/"editions/E1/checks.json").read_bytes())["descriptor_sha256"]
-    require(digest(raw)==pin and pin in (ROOT/"editions/E1/EDITION.md").read_text(encoding="utf8"),"E1 pin")
+def edition(profile=None):
+    name="E2" if profile in E2_PROFILES else "E1"
+    folder=ROOT/"editions"/name
+    raw=(folder/"descriptor.json").read_bytes()
+    pin=decode((folder/"checks.json").read_bytes())["descriptor_sha256"]
+    require(digest(raw)==pin and pin in (folder/"EDITION.md").read_text(encoding="utf8"),name+" pin")
     return pin
 
-def prepare(raw,observer,mixed=False):
+def written(x):
+    """Compact JSON with every member in its written order, and one line feed."""
+    return (json.dumps(x,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
+
+def canonical(digits):
+    require(re.fullmatch("0|[1-9][0-9]*",digits),"E2 numeral")
+    return int(digits)
+
+def outside(text):
+    raise ValueError("E2 number "+text)
+
+def start(raw):
+    """The decoded start. One of edition E2 has exactly its own members, plain strings and canonical naturals."""
     d=decode(raw)
-    require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
+    if d["context"]["descriptors"]["profile"] not in E2_PROFILES:
+        return d
+    require(b"\\" not in raw,"E2 escaped string")
+    d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+    require(set(d)==E2_MEMBERS,"E2 members")
+    c=d["context"]
+    require(type(d["declarations"]) is dict and not d["declarations"],"E2 declarations")
+    require((c["export"],c["scope"],c["schedule"])==("b","serial-root","no-external-interruption"),"E2 context")
+    require(type(d["offered"]) is list and len(d["offered"])==1,"E2 one offered handle")
+    return d
+
+def prepare(raw,observer,mixed=False):
+    d=start(raw)
     require(observer in ("ordinary","linked-exact"),"observer")
+    profile=d["context"]["descriptors"]["profile"]
+    if profile in E2_PROFILES:
+        # The members keep their order. The program goes out, and three members follow in this order.
+        import a2_subject
+        subject=a2_subject.record(d)
+        del d["program"]
+        pin=edition(profile)
+        d.update(format="M2-offer-1",subject=digest(subject),observer=observer)
+        offer=written(d)
+        require(len(offer)<=8000000,"CAPPED offer")
+        return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),observer=observer,
+                                  descriptor=pin,profile=profile,key=d["batch"]+"/"+d["start"])
+    require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
+    require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
     require(not {"format","subject","observer"}.intersection(d),"reserved")
     subject=encode(d.pop("program"))
     pin=edition()
-    profile=d["context"]["descriptors"]["profile"]
     if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):
         require(d.get("fixture_key")==d["batch"]+"/"+d["start"]+"@"+pin,"mixed key")
     require(d["declarations"] in ([],{}),"declarations")
@@ -250,8 +294,9 @@ def transport_flags(plant,raw):
 
 
 def uses_calls(d):
+    """Does calls.py print this program? It prints every program of edition E2, also a single tree."""
     definitions=d["program"]["definitions"]
-    return len(definitions)!=1 or any(x and x[0] in ("call","let")
+    return d["context"]["descriptors"]["profile"] in E2_PROFILES or len(definitions)!=1 or any(x and x[0] in ("call","let")
                                       for fn in definitions.values() for x in fn["sites"].values())
 
 

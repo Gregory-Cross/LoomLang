@@ -1,15 +1,20 @@
-"""A-1b calls and lets, A-1c recursion. Number the written sites once and emit one function per definition."""
+"""A-1b calls and lets, A-1c recursion, A-2a tuples. Number the written sites once and emit one function per definition."""
 
 from dataclasses import dataclass
 import json
 import re
 
-from a1_emit import DEPTH, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier, require
+from a1_emit import (DEPTH, E2_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier,
+                     require, start)
+import a2_subject
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
 P2_GRAPH_PROFILES = {"a2-tuple-pair", "a2-pair"}
 OPS = {"local", "literal", "add", "sub", "call", "let"}
+# Edition E2. These sites have their children in an array, in order, as a call has its arguments.
+VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1}
+CHOICES = {"option": 2, "truth": 2, "order": 3}
 # The existing frame guard bounds the byte size of each array by signed 64-bit size.
 ARRAY_LIMIT = (1 << 63) // 64 - 1
 
@@ -54,11 +59,28 @@ def written_children(item):
         return item[1:]
     if item[0] == "tuple":
         return item[1]
+    if item[0] in {"add", "sub", "get", "length"}:  # E2 writes the operation first
+        return item[1:]
+    if item[0] == "case":
+        return item[3:]
     return item[2] if item[0] in {"prim", "call"} else ()
 
 
+def e2_form(item):
+    """The shape of a site that only edition E2 has. A case site is read for the report on it, never to run."""
+    operation = item[0]
+    if operation == "tuple":
+        return len(item) == 2 and isinstance(item[1], list)
+    if operation in {"add", "sub", "get"}:
+        return len(item) == 3
+    if operation == "length":
+        return len(item) == 2
+    return (operation == "case" and len(item) == 4 and isinstance(item[1], str)
+            and type(item[2]) is int and item[2] >= 0)
+
+
 def read(data, *, p2_graph=False):
-    """Read an A-1 program, or the two P2 graph-only extensions for A-2."""
+    """Read an A-1 or E2 program, or the two P2 graph-only extensions for A-2."""
     return _read(data, p2_graph, None)
 
 
@@ -70,13 +92,14 @@ def _read(data, p2_graph, trace):
     profile = data["context"]["descriptors"]["profile"]
     if p2_graph:
         require(profile in P2_GRAPH_PROFILES, "Read P2 graph profile")
+    e2 = not p2_graph and profile in E2_PROFILES
     result = []
     site_count = 0
     for name in (entry, *sorted(set(definitions) - {entry})):
         identifier(name)
         definition = definitions[name]
         parameters = definition["parameters"]
-        require(isinstance(parameters, list) and (p2_graph or bool(parameters)),
+        require(isinstance(parameters, list) and (p2_graph or e2 or bool(parameters)),
                 "Read zero arity outside A-1")
         if name == entry or profile in UNARY_PROFILES:
             require(len(parameters) == 1, "Read unary definition")
@@ -97,7 +120,7 @@ def _read(data, p2_graph, trace):
                         "Read let children")
             elif operation in {"local", "literal"}:
                 require(len(item) == 2 and isinstance(item[1], str), "Read leaf")
-            elif operation == "prim":
+            elif operation == "prim" and not e2:
                 require(len(item) == 3 and item[1] in ("add", "sub")
                         and isinstance(item[2], list) and len(item[2]) == 2, "Read primitive arity")
             elif operation == "call":
@@ -108,6 +131,8 @@ def _read(data, p2_graph, trace):
                     require(len(item[2]) == 1, "Read unary call")
             elif p2_graph and operation == "tuple":
                 require(len(item) == 2 and item[1] == [], "Read P2 empty tuple")
+            elif e2 and operation != "prim":
+                require(e2_form(item), "Read E2 form")
             else:
                 raise ValueError("Read form")
         pending = [definition["root"]]
@@ -234,7 +259,10 @@ def _resolve(written, trace):
                 callee = targets[value]
                 require(len(item[2]) == len(written[callee].parameters) > 0, "Name call arity")
             elif operation == "tuple":
-                require(len(item) == 2 and value == ([] if type(item) is list else ()), "Name P2 empty tuple")
+                # The P2 route gives frozen sites, and of tuples only the empty one.
+                require(len(item) == 2 and (isinstance(value, list) if type(item) is list else value == ()), "Name tuple")
+            elif operation in {"add", "sub", "get", "length", "case"}:
+                require(e2_form(item), "Name E2 form")
             elif operation != "let":
                 require(operation == "prim" and value in ("add", "sub") and len(item[2]) == 2,
                         "Name primitive arity")
@@ -256,6 +284,7 @@ REFERENCE_ROWS = {
     "b8-pair": LEAVES | {"let"},
     "b13-pair": CALLS_AND_LETS | {"sub"},
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
+    "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
 }
 A1_ROWS = {
     "b2-pair": LEAVES,
@@ -264,6 +293,7 @@ A1_ROWS = {
     "b8-pair": LEAVES,
     "b13-pair": CALLS_AND_LETS | {"sub"},
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
+    "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
 }
 
 
@@ -289,16 +319,19 @@ def check_profile(data):
 
 def price(definitions, nodes, profile):
     rows = prices(profile)
+    e2 = profile in E2_PROFILES
     missing = []
     for f, definition in enumerate(definitions):
-        require(bool(definition.parameters), "Price zero arity outside A-1")
+        require(bool(definition.parameters) or e2 and f > 0, "Price zero arity outside A-1")
         children = set()
         for i in definition.sites:
             node = nodes[i]
-            require(node.definition == f and node.op in OPS, "Price definition and operation")
+            require(node.definition == f and (node.op in OPS or e2 and node.op in VECTORS), "Price definition and operation")
             if node.op == "call":
                 require(node.callee is not None and 0 <= node.callee < len(definitions), "Price callee")
                 arity = len(definitions[node.callee].parameters)
+            elif node.op in VECTORS:
+                arity = len(node.args) if node.op == "tuple" else VECTORS[node.op]
             else:
                 arity = 2 if node.op in {"add", "sub", "let"} else 0
             require(len(node.args) == arity, "Price arity")
@@ -312,11 +345,11 @@ def price(definitions, nodes, profile):
     return missing
 
 
-def check_arities(definitions, nodes, stage):
+def check_arities(definitions, nodes, stage, e2=False):
     # Each stage admits its own input, including independently supplied graphs.
-    require(all(d.parameters for d in definitions), stage + " zero arity outside A-1")
+    require(all(d.parameters for d in definitions[:1 if e2 else None]), stage + " zero arity outside A-1")
     for node in nodes:
-        require(node.op != "tuple", stage + " tuple outside A-1")
+        require(e2 or node.op not in VECTORS, stage + " tuple outside A-1")
         if node.op == "call":
             target = node.callee
             require(type(target) is int and 0 <= target < len(definitions)
@@ -391,13 +424,13 @@ def lower_body(f, definition, nodes, top):
     return tuple(code)
 
 
-def lower(definitions, nodes):
-    check_arities(definitions, nodes, "Lower")
+def lower(definitions, nodes, e2=False):
+    check_arities(definitions, nodes, "Lower", e2)
     return tuple(lower_body(f, definition, nodes, top=f == 0) for f, definition in enumerate(definitions))
 
 
-def verify_order(definitions, nodes, instructions):
-    check_arities(definitions, nodes, "Lower")
+def verify_order(definitions, nodes, instructions, e2=False):
+    check_arities(definitions, nodes, "Lower", e2)
     require(len(instructions) == len(definitions), "Lower definition count")
     for f, (definition, code) in enumerate(zip(definitions, instructions)):
         verify_definition(f, definition, nodes, code, top=f == 0)
@@ -528,8 +561,8 @@ def verify_definition(f, definition, nodes, code, top):
             "Lower complete definition")
 
 
-def form(definitions, nodes, instructions, cell_counts):
-    check_arities(definitions, nodes, "Form")
+def form(definitions, nodes, instructions, cell_counts, e2=False):
+    check_arities(definitions, nodes, "Form", e2)
     require(len(cell_counts) == len(instructions) == len(definitions), "Form definition count")
     for f, (definition, code, count) in enumerate(zip(definitions, instructions, cell_counts)):
         parameters = len(definition.parameters)
@@ -633,7 +666,7 @@ def row(definitions, i, node):
     definition = definitions[node.definition].name
     callee = definitions[node.callee].name if node.callee is not None else None
     children = node.args if node.op in {"add", "sub", "let"} else (0, 0)
-    args = f"args_{i}" if node.op == "call" else "NULL"
+    args = f"args_{i}" if node.op == "call" or node.op in VECTORS and node.args else "NULL"
     formals = f"formals_{node.callee}" if node.op == "call" else "NULL"
     columns = (c_string(node.occ), c_string(definition + "." + node.occ), c_string(node.literal),
                node.op.upper(), *children, node.parent, node.position, c_string(definition),
@@ -705,8 +738,8 @@ def verify_wrapper_order(entry, nodes, code):
     require(next(actual, end) is end, "Print entry wrapper order")
 
 
-def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None):
-    check_arities(definitions, nodes, "Print")
+def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None, e2=False):
+    check_arities(definitions, nodes, "Print", e2)
     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
     arrays = {}
     for line in metadata:
@@ -739,6 +772,9 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
                     and arrays.get(columns[13]) == list(map(str, node.args))
                     and arrays.get(columns[14]) == [c_string(p) for p in callee.parameters], "Print call roles")
             widths[i] = (len(arrays[columns[13]]), len(arrays[columns[14]]))
+        elif node.op in VECTORS and node.args:
+            require([columns[9], columns[14]] == ["NULL"] * 2
+                    and arrays.get(columns[13]) == list(map(str, node.args)), "Print ordered children")
         else:
             require([columns[9], *columns[13:15]] == ["NULL"] * 3, "Print noncall roles")
     receives = {}
@@ -759,12 +795,45 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
         require(positions == formals == passes.get(i) == taken, "Print transfer arity")
 
 
+def literal_roots(program, definitions, nodes):
+    """The literal sites in the written order of definitions and sites, also in definitions that nothing calls.
+
+    The numbers of the sites follow the tree and the sorted names. The pool follows this order instead."""
+    number = {(definitions[node.definition].name, node.occ): i for i, node in enumerate(nodes)}
+    return [number[name, occ] for name, definition in program["definitions"].items()
+            for occ, item in definition["sites"].items() if item[0] == "literal"]
+
+
+def print_roots(line, program, definitions, nodes):
+    """Read the printed array back against the written program."""
+    declaration = re.fullmatch(r"static const size_t written\[\]=\{([0-9,]*)\};", line)
+    require(declaration, "Print written literals")
+    left = iter(declaration[1].split(","))
+    for name, definition in program["definitions"].items():
+        for occ, item in definition["sites"].items():
+            if item[0] != "literal":
+                continue
+            i = int(next(left, "") or 0)
+            node = nodes[i]
+            require(i and (definitions[node.definition].name, node.occ, node.op, node.literal)
+                    == (name, occ, "literal", item[1]), "Print written literals order")
+    require(list(left) == ["0"], "Print written literals count")
+
+
+def choice_faults(program):
+    """How many case sites name no built-in choice, or an alternative that it lacks. Each is a ground of its own."""
+    sites = [item for d in program["definitions"].values() for item in d["sites"].values() if item[0] == "case"]
+    return sum(item[2] >= CHOICES.get(item[1], 0) for item in sites)
+
+
 # The emitted C subset has one spelling for each unsigned decimal operand.
 # In particular, a leading zero would select C's octal grammar.
 DECIMAL = r"(0|[1-9][0-9]*)"
+# Only E2 has a definition without parameters. Nothing can call it.
+UNUSED = "(void)pass;"
 
 
-def body_forms(f, cells, top):
+def body_forms(f, cells, top, parameters):
     """The checker's complete grammar for one printed body."""
     bad = "M1_INVALID" if top else "false"
     opening = (("static __attribute__((noinline)) m1_status root(run *r) {",
@@ -782,6 +851,8 @@ def body_forms(f, cells, top):
         "release": rf"if\(!a1_release\(r,&f,{DECIMAL},false\)\) return {bad};",
         "sweep": rf"for\(size_t i={DECIMAL};i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {bad};",
     }
+    if not top and not parameters:
+        opening += (UNUSED,)
     boundaries = {"body:": "body", "stop:": "stop", f"if(r->fault) return {bad};": "fault",
                   "a1_abandon(r,&f);": "abandon", "}": "end"}
     if top:
@@ -799,7 +870,7 @@ def body_forms(f, cells, top):
 
 
 def verify_body(f, definition, nodes, code, body, top):
-    opening, boundaries, forms = body_forms(f, definition.cells, top)
+    opening, boundaries, forms = body_forms(f, definition.cells, top, len(definition.parameters))
     lines = iter(body)
     require(all(next(lines, None) == line for line in opening), "Print opening")
     require(("sweep", definition.cells) in code, "Print frame dimension")
@@ -864,6 +935,8 @@ def print_body(f, definition, nodes, code, top):
         lines = [f"static __attribute__((noinline,unused)) bool definition_{f}(run *r,activation *caller,size_t call,cell *pass) {{",
                  f"cell frame[{definition.cells}]={{0}};",
                  "activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,.call=call,.bound=r->prefix,.level=caller->level+1};"]
+        if not definition.parameters:
+            lines.append(UNUSED)
         bad = "false"
     tail = {
         "project": "if(!a1_project(r)) { if(r->transport_stop || r->resource) goto stop; return M1_INVALID; }",
@@ -977,22 +1050,24 @@ def emit_with_capture(raw, mode, sink):
 
 def _emit(raw, mode, plant, sink):
     require(mode in MODES and plant is None, "mode or part 1 plant")
-    data = decode(raw)
+    data = start(raw)
     profile = data["context"]["descriptors"]["profile"]
+    e2 = profile in E2_PROFILES
     check_profile(data)
+    identity = lambda: digest(a2_subject.record(data) if e2 else encode(data["program"]))
     if sink is None:
         definitions, nodes, order = resolve(read(data))
     else:
-        subject = digest(encode(data["program"]))
+        subject = identity()
         frozen = _capture(raw, data)
         definitions, nodes, order = frozen.definitions, frozen.nodes, frozen.dependency_order
     missing = price(definitions, nodes, profile)
-    code = lower(definitions, nodes)
-    verify_order(definitions, nodes, code)
-    form(definitions, nodes, code, tuple(d.cells for d in definitions))
+    code = lower(definitions, nodes, e2)
+    verify_order(definitions, nodes, code, e2)
+    form(definitions, nodes, code, tuple(d.cells for d in definitions), e2)
     bounds = storage(definitions, nodes)
     if sink is None:
-        subject = digest(encode(data["program"]))
+        subject = identity()
     entry = definitions[0]
     spelling = "".join("\\%03o" % b for b in profile.encode("utf8"))
     lines = ['#include "a1.h"', f'ticket loom_a1_tickets[{bounds["T"]}]={{0}};',
@@ -1007,7 +1082,7 @@ def _emit(raw, mode, plant, sink):
         formals = ",".join(map(c_string, definitions[f].parameters))
         metadata.append(f"static const char *const formals_{f}[]={{{formals}}};")
     for i, node in enumerate(nodes):
-        if node.op == "call":
+        if node.op == "call" or node.op in VECTORS and node.args:
             args = ",".join(map(str, node.args))
             metadata.append(f"static const size_t args_{i}[]={{{args}}};")
     rows = [row(definitions, i, node) for i, node in enumerate(nodes)]
@@ -1020,10 +1095,16 @@ def _emit(raw, mode, plant, sink):
         ordinary = lower_body(0, entry, nodes, top=False)
         verify_definition(0, entry, nodes, ordinary, top=False)
         wrapper = ordinary, print_body(0, entry, nodes, ordinary, top=False)
-    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper)
+    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper, e2)
     columns = [c_string(subject), f'"{spelling}"', c_string(entry.name), c_string(entry.parameters[0]),
                "nodes", str(len(nodes)), str(bounds["T"]), "loom_a1_tickets", "loom_a1_visits",
                "&loom_a1_projection", sets, positions, str(bounds["set_bound"]), str(bounds["position_bound"])]
+    if e2:
+        # One more element, so that the array is never empty.
+        roots = literal_roots(data["program"], definitions, nodes)
+        metadata.append("static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};")
+        print_roots(metadata[-1], data["program"], definitions, nodes)
+        columns.extend(["written", str(len(roots)), str(choice_faults(data["program"]))])
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
                   "static const image program={" + ",".join(columns) + "};",
                   "const image *a1_image(void) { return &program; }",
@@ -1040,8 +1121,8 @@ def _emit(raw, mode, plant, sink):
     lines.extend(print_diagnostics(definitions, nodes))
     source = ("\n".join(lines) + "\n").encode()
     product = source, dict(actions=[], mode=mode, plant=plant,
-                        flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}"],
-                        descriptor=edition(), subject=subject, profile=profile, source=digest(raw),
+                        flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *(["-DLOOM_A2"] if e2 else [])],
+                        descriptor=edition(profile), subject=subject, profile=profile, source=digest(raw),
                         generated=digest(source), missing=missing, guard="A1_GUARD", limit=2**62 - 1,
                         widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), **bounds)
     if sink is not None:

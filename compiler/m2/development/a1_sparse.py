@@ -972,9 +972,11 @@ def literals():
 
 
 # m1_program_run, from its label to its end: which text a run has at exit 3 or 4.
+# A fault that close meets first gives exit 2, also after a resource stop.
 PROGRAM_END = """
 done:
     live_transport(r.published,r.transport_stop);
+    close_run(&r);
     if (r.fault) status=M1_INVALID;
     else if (r.resource || r.transport_stop) {
         status=M1_INCOMPLETE;
@@ -986,7 +988,6 @@ done:
         status=M1_INCOMPLETE;
         r.fault="memory guard";
     }
-    close_run(&r);
     *why=r.fault;
     return status;
 }

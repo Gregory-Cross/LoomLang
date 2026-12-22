@@ -1,0 +1,468 @@
+"""The offer of an E2 program, from its start to the pool and back. python -B a1_offer.py NEW_FOLDER
+
+Hold the shared build and run slots and the memory cap. The starts are this file's own, not frozen rows. Each image is a
+real bundle, compiled with the pinned compiler; its frames are not measured, so it is good for this test only. The expected
+values follow from SPEC-P2 R3 sections 1 to 4, its page on the subject and E2 d by hand. They are not taken from a run. A twin is an image whose
+runtime has an edited text. Each edit must occur once, and each twin must give its own values.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent / "machine")]
+import a1_bundle
+import a1_emit
+import a2_subject
+import calls
+from c_forms import FLAGS, TOOLS, pinned
+
+LIVE = ("pool_acquired", "pool_released_at_close", "blocks_allocated", "blocks_freed", "owners_acquired", "owners_released",
+        "held_before_close", "held_by_walk", "evidence")
+
+
+def tree(root="n0", parameters=("p",), **sites):
+    return dict(parameters=list(parameters), root=root, sites=sites)
+
+
+def start(pool, program=None, grant=None, handles=None, select=("d0", "n0", 1), name="OWN", profile="a2-tuple-pair"):
+    return dict(admissions={"h": "o"} if handles is None else handles, batch="OWN",
+                context=dict(admission="A0", admission_map="h=o", build="B0",
+                             descriptors=dict(canonical="K0", hash="H0", profile=profile),
+                             export="b", program=name, schedule="no-external-interruption", scope="serial-root"),
+                declarations={}, grant=dict(W=9, C=0) if grant is None else grant, offered=["h"], pool=pool,
+                program=dict(definitions=program or dict(d0=tree(n0=["literal", "k"])), entry="d0"), selection=list(select), start=name)
+
+
+def raw(document):
+    return a1_emit.written(document)
+
+
+def offer(document, subject, observer="ordinary"):
+    """The offer's bytes, written here. The catalogue may be malformed, and the subject may be that of another start."""
+    body = {k: v for k, v in document.items() if k != "program"}
+    return raw(dict(body, format="M2-offer-1", subject=subject, observer=observer))
+
+
+def subject(document):
+    return hashlib.sha256(a2_subject.record(document)).hexdigest()
+
+
+def account(blocks, slots, owners):
+    held = blocks + slots
+    return dict(zip(LIVE, (held, held, blocks, blocks, owners, owners, 0, 0, "ok")))
+
+
+NONE = account(0, 0, 0)
+T = lambda *labels: ["tuple", list(labels)]
+# Written: q.b, then d0's c and a. The site numbers give a, c, b, and the sorted labels a, b, c.
+ORDER = dict(q=tree(parameters=("u",), n0=["literal", "b"]),
+             d0=tree(n2=["literal", "c"], n1=["literal", "a"], n0=["let", "n1", "n2"]))
+ORDER_POOL = dict(w=T("u0"), u0=7, a=T("s", "s"), o=T("t", "k"), s=T("k"), t=T(), k=3, b=T("s", "k"), c=5)
+SHARED = dict(o=T("x", "x"), x=T("a", "k"), a=1, k=2)  # SPEC-P2 R3's TI02 with other labels
+CHAIN = {**{"x%d" % i: T("x%d" % (i - 1), "k") for i in range(50000, 1, -1)}, "x1": T("k", "k"), "k": 0}
+CHAIN = {"o" if n == "x50000" else n: v for n, v in CHAIN.items()}
+WIDE = dict(o=T(*["k"] * 100001), k=0)
+
+# name, start, exit, stderr of the child, live record, result or report
+RUNS = [
+    ("natural", start(dict(o=4, k=6)), 0, "", account(2, 0, 2), 6),
+    ("shared child", start(SHARED), 0, "", account(4, 4, 2), 2),
+    ("order", start(ORDER_POOL, ORDER, dict(W=3, C=0)), 0, "", account(7, 7, 3), 5),
+    ("empty tuple, unused parts", start(dict(z=T("o", "o"), o=T(), k=1, y=2)), 0, "", account(2, 0, 2), 1),
+    ("order of slots is content", start(dict(o=T("k", "j"), v=T("j", "k"), k=1, j=2)), 0, "", account(3, 2, 2), 1),
+    ("chain of 50,000", start(CHAIN, grant=dict(W=2, C=0)), 0, "", account(50001, 100000, 2), 0),
+    ("a literal of 20,000 digits", start(dict(o=4, k=10 ** 19999)), 0, "", account(2, 0, 2), 10 ** 19999),
+    ("100,001 slots", start(WIDE, grant=dict(W=2, C=0)), 0, "", account(2, 100001, 2), 0),
+]
+FLAT = '{"batch":"OWN","kind":"pre-entry","observer":"ordinary","report":{%s},"start":"OWN"}\n'
+ROW = ('"category":"profile","detail":"missing-operation-row","operations":[{"occurrence":{"definition":"%s","occurrence":"%s",'
+       '"site":"%s.%s"},"operation":"%s"}],"profile":"a2-tuple-pair","program":"OWN"')
+COUNT = "m1 child: the start has %d pre-entry faults; the pages fix no order among them, so no report is defined\n"
+OK = dict(o=4, k=6)
+READ = ["local", "d0.p"]
+
+
+def lacks(definition, site, operation):
+    return FLAT % (ROW % (definition, site, definition, site, operation))
+
+
+CASE = dict(d0=tree(n0=T("n1"), n1=["case", "truth", 0, "n2"], n2=READ))
+DEAD = dict(d0=tree(n0=READ), z=tree(parameters=(), n0=["get", "n1", "n2"], n1=["literal", "o"], n2=["literal", "k"]))
+GROUNDS = [
+    ("no mapping", start(OK, handles=dict(g="o")), 0, "", NONE, FLAT % '"category":"admission","detail":"unadmitted-handle"'),
+    ("no C", start(OK, grant=dict(W=1)), 0, "", NONE, FLAT % '"category":"configuration","detail":"missing-required-grant"'),
+    ("no W, no C", start(OK, grant={}), 0, "", NONE, FLAT % '"category":"configuration","detail":"missing-required-grant"'),
+    ("no mapping, no C", start(OK, handles={}, grant=dict(W=1)), 2, COUNT % 2, NONE, ""),
+    ("case under a tuple", start(OK, CASE), 0, "", NONE, lacks("d0", "n1", "case")),
+    ("the same, no mapping", start(OK, CASE, handles={}), 2, COUNT % 2, NONE, ""),
+    ("get in dead code", start(OK, DEAD), 0, "", NONE, lacks("z", "n0", "get")),
+    ("length", start(OK, dict(d0=tree(n0=["length", "n1"], n1=READ))), 0, "", NONE, lacks("d0", "n0", "length")),
+    ("add", start(OK, dict(d0=tree(n0=["add", "n1", "n2"], n1=READ, n2=READ))), 0, "", NONE, lacks("d0", "n0", "add")),
+    ("sub", start(OK, dict(d0=tree(n0=["sub", "n1", "n2"], n1=READ, n2=READ))), 0, "", NONE, lacks("d0", "n0", "sub")),
+    ("order 2 of 3", start(OK, dict(d0=tree(n0=["case", "order", 2, "n1"], n1=READ))), 0, "", NONE, lacks("d0", "n0", "case")),
+    ("order 3 of 3", start(OK, dict(d0=tree(n0=["case", "order", 3, "n1"], n1=READ))), 2, COUNT % 2, NONE, ""),
+    ("no such choice", start(OK, dict(d0=tree(n0=["case", "maybe", 0, "n1"], n1=READ))), 2, COUNT % 2, NONE, ""),
+    ("tuple step", start(OK, dict(d0=tree(n0=T()))), 2, "m1 child: tuple formation is not in this image\n",
+     dict(account(1, 0, 1), owners_released=0, held_before_close=1, held_by_walk=1), None),
+    ("tuple result", start(SHARED, dict(d0=tree(n0=READ))), 2, "m1 child: tuple projection is not in this image\n", None, None),
+]
+CATALOGUE = [
+    ("two equal naturals", dict(OK, j=6), "two entries hold one value"),
+    ("two empty tuples", dict(OK, i=T(), j=T()), "two entries hold one value"),
+    ("two equal tuples", dict(OK, i=T("o", "k"), j=T("o", "k")), "two entries hold one value"),
+    ("unused missing slot", dict(OK, i=T("o", "none")), "a slot names no entry"),
+    ("itself", dict(OK, i=T("k", "i")), "an entry contains itself"),
+    ("two in a ring", dict(OK, i=T("j"), j=T("i")), "an entry contains itself"),
+    ("a ring below", dict(OK, a=T("i"), i=T("k", "j"), j=T("k", "i")), "an entry contains itself"),
+    ("no literal", dict(o=4), "a literal names no entry"),
+    ("no target", dict(k=6), "a handle names no entry"),
+]
+ENVELOPE = "m1 child: invalid M1-offer-1 envelope\n"
+# name, change of the offer's bytes, its text or None for a good run
+SPACED = [
+    ("blanks between tokens", (b'"pool":{"o":["tuple",["x","x"]]', b' "pool" :\t{ "o" : [ "tuple" ,\r[ "x" , "x" ] ]'), None),
+    ("blanks around the root", None, None),
+    ("last three members turned", "turn", None),
+    ("blank inside a label", (b'"x":["tuple"', b'"x ":["tuple"'), "m1 child: catalogue: a slot names no entry\n"),
+    ("escaped label", (b'"x":["tuple"', b'"\\u0078":["tuple"'), ENVELOPE),
+    ("label twice", (b'"a":1', b'"a":1,"a":3'), "m1 child: catalogue: a label occurs twice\n"),
+    ("handle twice", (b'{"h":"o"}', b'{"h":"o","h":"o"}'), "m1 child: catalogue: a handle occurs twice\n"),
+    ("leading zero", (b'"a":1', b'"a":01'), ENVELOPE),
+    ("fraction", (b'"a":1', b'"a":1.0'), ENVELOPE),
+    ("sign", (b'"a":1', b'"a":-1'), ENVELOPE),
+    ("a case entry", (b'"a":1', b'"a":["case","option",0,0,"k"]'), ENVELOPE),
+    ("a bare list", (b'"a":1', b'"a":["k"]'), ENVELOPE),
+    ("a comma too many", (b'["x","x"]', b'["x","x",]'), ENVELOPE),
+    ("a declaration", (b'"declarations":{}', b'"declarations":{"o":4}'), ENVELOPE),
+    ("a list of declarations", (b'"declarations":{}', b'"declarations":[]'), ENVELOPE),
+    ("a reading", (b'"declarations":{}', b'"declarations":{},"reading":"metered"'), ENVELOPE),
+    ("an unknown member", (b'"declarations":{}', b'"declarations":{},"labels":{}'), ENVELOPE),
+    ("a missing member", (b'"declarations":{},', b''), ENVELOPE),
+    ("another scope", (b'serial-root', b'serial-tree'), "m1 child: image or offer\n"),
+    ("another export", (b'"export":"b"', b'"export":"c"'), "m1 child: image or offer\n"),
+    ("two frames", (b'"declarations":{},', b'"declarations":\n{},'), "m1 child: expected one nonempty JSON frame followed by LF and EOF\n"),
+]
+SHORT = ("m1 child: memory guard\n", 3)
+FAIL_ALLOCATION = ("    if (slots>(PTRDIFF_MAX", "    static size_t left=%d; if (!left--) return NULL;\n    if (slots>(PTRDIFF_MAX")
+FAIL_STAGED = ("    b->id=(name){e->key,0}; b->pool=true;",
+               "    static size_t left=%d; if (!left--) { discard(r,b); r->resource=\"memory guard\"; return false; }\n    b->id=(name){e->key,0}; b->pool=true;")
+TRACE = [("    c->made[i]=b; r->pool", '    fprintf(stderr,"made %s\\n",b->id.pool);\n    c->made[i]=b; r->pool'),
+         ("    m1_nat_clear(&b->n);\n    live_freed();", '    if (b->id.pool) fprintf(stderr,"freed %s\\n",b->id.pool);\n    m1_nat_clear(&b->n);\n    live_freed();')]
+lines = lambda verb, names: "".join("%s %s\n" % (verb, n) for n in names)
+COLLIDE = [("static size_t text_hash(const char *s) {\n", "static size_t text_hash(const char *s) {\n    if (*s) return 7;\n"),
+           ("    size_t h=e->arity;\n", "    if (e) return 7;\n    size_t h=e->arity;\n")]
+
+
+def owed(blocks, drops):
+    return dict(zip(LIVE, (drops, drops, blocks, blocks, 0, 0, 0, 0, "ok")))
+
+
+by_name = {r[0]: r for r in RUNS}
+O = by_name["order"]
+S = by_name["shared child"]
+# name, edits, the row it changes, exit, stderr, live record, result
+TWINS = [
+    ("traced", TRACE, O, 0, lines("made", "tkosbca") + lines("freed", "acbsokt"), O[4], 5),
+    ("literals by number", [*TRACE, ("c->literal+i)) return fail(r,\"catalogue: a literal", "c->literal+r->im->written_count-1-i)) return fail(r,\"catalogue: a literal"),
+                            ("r->literals[r->im->written[i]]=", "r->literals[r->im->written[r->im->written_count-1-i]]=")],
+     O, 0, lines("made", "tkosacb") + lines("freed", "bcasokt"), O[4], 5),
+    ("dropped forward", [*TRACE, ("for (size_t i=r->registered;i-->0;)", "for (size_t i=0;i<r->registered;++i)")],
+     O, 0, lines("made", "tkosbca") + lines("freed", "tobcksa"), O[4], 5),
+    ("literals before the offered root", [*TRACE, ("    if (!descend(r,c,c->offered,MADE)) return false;\n    r->input", "    r->input"),
+                                          ("    return true;\n}\n#endif\n/* Enter a run", "    if (!descend(r,c,c->offered,MADE)) return false;\n    r->input=c->made[c->offered];\n    return true;\n}\n#endif\n/* Enter a run")],
+     O, 0, lines("made", "ksbcato") + lines("freed", "otacbsk"), O[4], 5),
+    ("every entry gets a block", [("    if (!descend(r,c,c->offered,MADE)) return false;", "    for (size_t i=0;i<r->o->pool_count;++i) if (!descend(r,c,i,MADE)) return false;")],
+     O, 0, "", account(9, 8, 3), 5),
+    ("one drop too few for a slot", [("++b->slot[j]->refs; live_pool_acquire(); }", "++b->slot[j]->refs; }")],
+     S, 0, "", dict(account(4, 4, 2), pool_acquired=4, pool_released_at_close=4, evidence="negative-balance"), 2),
+    ("all hashes equal", COLLIDE, S, 0, "", S[4], 2),
+    ("equal hashes, no comparison", [*COLLIDE, ("    if (a->decimal || b->decimal) return a->decimal && b->decimal && !strcmp(a->decimal,b->decimal);", "    if (a->decimal && b->decimal) return true;")],
+     S, 2, "m1 child: catalogue: two entries hold one value\n", NONE, ""),
+    ("no storage for the checks", [("    c->made=calloc(n+1,sizeof(block *));\n", "    c->made=NULL;\n")], S, SHORT[1], SHORT[0], NONE, ""),
+    *(("no storage for block %d" % (k + 1), [(FAIL_ALLOCATION[0], FAIL_ALLOCATION[1] % k)], S, SHORT[1], SHORT[0], owed(k, d), "")
+      for k, d in enumerate((0, 1, 2, 5))),
+    *(("block %d stopped before publication" % (k + 1), [(FAIL_STAGED[0], FAIL_STAGED[1] % k)], S, SHORT[1], SHORT[0],
+       dict(owed(k + 1, d)), "") for k, d in enumerate((0, 1, 2, 5))),
+]
+# name, start or its bytes, the reason
+EMITTER = [
+    ("escape", raw(start(OK)).replace(b'"k":6', b'"\\u006b":6'), "E2 escaped string"),
+    ("leading zero", raw(start(OK)).replace(b'"k":6', b'"k":06'), None),
+    ("minus zero", raw(start(OK)).replace(b'"k":6', b'"k":-0'), "E2 numeral"),
+    ("fraction", raw(start(OK)).replace(b'"k":6', b'"k":6.0'), "E2 number 6.0"),
+    ("member twice", raw(start(OK)).replace(b'"k":6', b'"k":6,"k":7'), "duplicate key"),
+    ("a reading", dict(start(OK), reading="metered"), "E2 members"),
+    ("no pool", {k: v for k, v in start(OK).items() if k != "pool"}, "E2 members"),
+    ("list of declarations", dict(start(OK), declarations=[]), "E2 declarations"),
+    ("two handles", dict(start(OK), offered=["h", "g"]), "E2 one offered handle"),
+    ("prim", start(OK, dict(d0=tree(n0=["prim", "add", ["n1", "n2"]], n1=READ, n2=READ))), "Subject site kind"),
+    ("none", start(OK, dict(d0=tree(n0=["none", "n1"], n1=READ))), "Subject site kind"),
+    ("get of one", start(OK, dict(d0=tree(n0=["get", "n1"], n1=READ))), "Read E2 form"),
+    ("a dangling child", start(OK, dict(d0=tree(n0=T("n1")))), "Subject child"),
+    ("one child twice", start(OK, dict(d0=tree(n0=T("n1", "n1"), n1=READ))), "Subject repeated site"),
+    ("a literal without an entry", start(dict(o=4)), "Subject reference k"),
+    ("a slot without an entry", start(dict(o=4, k=T("o", "none"))), "Subject reference none"),
+    ("a case in the pool", start(dict(OK, z=["case", "option", 0, 0, "k"])), "Subject pool value"),
+    ("a local out of scope", start(OK, dict(d0=tree(n0=["let", "n1", "n2"], n1=["local", "d0.n0"], n2=READ))), "Subject binder of a local"),
+    ("a bad case payload", start(OK, dict(d0=tree(n0=["case", "truth", 0, "n9"]))), "Subject child"),
+    ("empty call", start(OK, dict(d0=tree(n0=["call", "z", []]), z=tree(parameters=(), n0=["literal", "k"]))), "Subject call arity"),
+    ("wrong arity", start(OK, dict(d0=tree(n0=["call", "z", ["n1"]], n1=READ), z=tree(parameters=("a", "b"), n0=["literal", "k"]))), "Subject call arity"),
+    ("entry with two", start(OK, dict(d0=tree(parameters=("p", "q"), n0=READ))), "Read unary definition"),
+    ("a tuple entry on b2-pair", start(dict(o=T(), k=6), profile="b2-pair"), "pool value outside A-1"),
+]
+
+
+# SUBJECT-RECORD.md of SPEC-P2 R3 has these two records, made by hand there: the start and the bytes.
+def page(program, pool):
+    d = start(pool, dict(d=program), handles=dict(h="n"), name="P", profile="a2-pair")
+    d["program"]["entry"] = "d"
+    d["context"].update(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K", hash="H", profile="a2-pair"))
+    return d
+
+
+END = "A7:a2-pairA1:BL3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA7:a2-pairL2:A1:AA1:ML1:L2:A1:hA1:n"
+PAGE = [
+    (page(tree("s", s=["local", "d.p"]), dict(n=5)),
+     "L9:A4:P2-1A65:L3:A1:PA1:0L1:L4:A1:dL1:A1:pA1:0L1:L2:A1:sL3:A5:localA5:paramA1:0L0:L0:" + END),
+    (page(tree("s", s=T("u", "v"), u=["literal", "t"], v=["literal", "t"]), dict(t=T("n", "n"), n=5)),
+     "L9:A4:P2-1A112:L3:A1:PA1:0L1:L4:A1:dL1:A1:pA1:0L3:L2:A1:sL2:A5:tupleL2:A1:1A1:2L2:A1:uL2:A7:literalA1:tL2:A1:vL2:A7:literal"
+     "A1:tL2:L3:A1:0A1:1A1:tL3:A1:0A1:2A1:tL2:L2:A1:tL2:A5:tupleL2:A1:nA1:nL2:A1:nL2:A7:naturalA1:5" + END),
+]
+# Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
+MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
+    q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
+    d0=tree(n9=["local", "d0.n0"], n0=["let", "n1", "n2"], n2=["call", "q", ["n9", "n3"]], n3=["get", "n5", "n4"], n4=["literal", "k"],
+            n5=READ, n1=["case", "order", 2, "n6"], n6=["sub", "n7", "n8"], n7=["length", "na"], n8=["add", "nb", "nc"], na=READ,
+            nb=["literal", "k"], nc=READ)), handles=dict(h="o", g="z"))
+MIXED_TREE = ["OWN", 1, [
+    ["q", ["u", "v"], 1, [["a", ["local", "param", 1]], ["m", ["tuple", [2, 0]]], ["b", ["literal", "t"]]]],
+    ["d0", ["p"], 1, [["n9", ["local", "let", 1]], ["n0", ["let", 6, 2]], ["n2", ["call", 0, [0, 3]]], ["n3", ["get", 5, 4]],
+                      ["n4", ["literal", "k"]], ["n5", ["local", "param", 0]], ["n1", ["case", "order", 2, 7]], ["n6", ["sub", 8, 9]],
+                      ["n7", ["length", 10]], ["n8", ["add", 11, 12]], ["na", ["local", "param", 0]], ["nb", ["literal", "k"]],
+                      ["nc", ["local", "param", 0]]]]]]
+MIXED_REST = [[[0, 2, "t"], [1, 4, "k"], [1, 11, "k"]],
+              [["t", ["tuple", ["s", "s", "k"]]], ["e", ["tuple", []]], ["s", ["tuple", ["e"]]], ["k", ["natural", 3]]],
+              "a2-tuple-pair", "B0", [["canonical", "K0"], ["hash", "H0"], ["profile", "a2-tuple-pair"]], ["A0", "h=o"],
+              [["h", "o"], ["g", "z"]]]
+
+
+def framed(x):
+    """The page's framing, written a second time."""
+    if isinstance(x, list):
+        return "L%d:" % len(x) + "".join(framed(y) for y in x)
+    return "A%d:%s" % (len(str(x).encode()), x)
+
+
+def subjects():
+    """The record against bytes made by hand, and what it must and must not depend on."""
+    rows = []
+    for i, (document, text) in enumerate(PAGE, 1):
+        rows.append(dict(case="record: the page's example %d" % i, ok=a2_subject.record(json.loads(raw(document))) == text.encode()))
+    rows.append(dict(case="record: every site kind", ok=a2_subject.record(MIXED) == framed(["P2-1", framed(MIXED_TREE), *MIXED_REST]).encode()))
+    literal = start(dict(o=4, t=T("a", "b"), a=1, b=2, y=T("a"), w=8), dict(d0=tree(n0=["literal", "t"])))
+    pool = literal["pool"]
+    for name, other, same in [
+        ("a digit below a literal", dict(literal, pool=dict(pool, a=3)), False),
+        ("two slots exchanged", dict(literal, pool=dict(pool, t=T("b", "a"))), False),
+        ("one slot twice", dict(literal, pool=dict(pool, t=T("a", "a"))), False),
+        ("the admission map", dict(literal, admissions=dict(h="w")), False),
+        ("the build", dict(literal, context=dict(literal["context"], build="B1")), False),
+        ("the program's name", dict(literal, context=dict(literal["context"], program="NWO")), False),
+        ("an entry that no literal reaches", dict(literal, pool=dict(pool, y=T("b"), w=7, o=5)), True),
+        ("the grant and the selection", dict(literal, grant=dict(W=1, C=0), selection=["d0", "n0", 2]), True),
+    ]:
+        rows.append(dict(case="subject: " + name, ok=(subject(other) == subject(literal)) == same))
+    return rows
+
+
+def emitter():
+    """What the emitter writes, against bytes written here, and what it refuses."""
+    rows = subjects()
+    d = start(ORDER_POOL, ORDER)
+    record, wire, meta = a1_emit.prepare(raw(d), "linked-exact")
+    tail = ',"format":"M2-offer-1","subject":"%s","observer":"linked-exact"}\n' % subject(d)
+    head = raw({k: v for k, v in d.items() if k != "program"}).decode()[:-2]
+    rows.append(dict(case="offer bytes", ok=wire.decode() == head + tail and wire == offer(d, subject(d), "linked-exact")
+                     and record == a2_subject.record(d) and meta["key"] == "OWN/OWN"))
+    text, made = a1_emit.emit(raw(d), "production")
+    rows.append(dict(case="written literals", ok=b"static const size_t written[]={4,2,1,0};" in text and made["flags"][2:] == ["-DLOOM_A2"]
+                     and made["subject"] == subject(d) and made["descriptor"] == a1_emit.edition("a2-tuple-pair")))
+    # The P2 capture reads the same start. Its product must be the emitter's own, and it reads no form that only E2 has.
+    seen = []
+    again = calls.emit_with_capture(raw(d), "production", seen.append)
+    rows.append(dict(case="the capture changes nothing", ok=again == (text, made) and [c.start for c in seen] == [raw(d)]))
+    for site in (T("n1", "n2"), ["get", "n1", "n2"]):
+        other = start(ORDER_POOL, dict(ORDER, zz=tree(n0=site, n1=["local", "zz.p"], n2=["local", "zz.p"])))
+        try:
+            reason = calls.emit_with_capture(raw(other), "production", seen.append)
+        except ValueError as e:
+            reason = str(e)
+        rows.append(dict(case="the capture refuses " + site[0], ok=reason in ("Read P2 empty tuple", "unsupported capture form")
+                         and len(seen) == 1, seen=str(reason)[:80]))
+    for name, document, reason in EMITTER:
+        data = document if isinstance(document, bytes) else raw(document)
+        try:
+            a1_emit.prepare(data, "ordinary")
+            a1_emit.emit(data, "production")
+            seen = "accepted"
+        except (ValueError, KeyError) as e:
+            seen = str(e)
+        rows.append(dict(case="refused: " + name, ok=seen == reason if reason else seen != "accepted", seen=seen))
+    return rows
+
+
+def child(program, wire):
+    """One raw run, with the ready pipe and the live channel."""
+    import msvcrt
+    from live_channel import Channel
+    channel = Channel()
+    env = dict(SystemRoot=os.environ["SystemRoot"], WINDIR=os.environ["SystemRoot"])
+    reading, writing = os.pipe()
+    handle = msvcrt.get_osfhandle(writing)
+    os.set_handle_inheritable(handle, True)
+    env["LOOM_M1_READY"] = str(handle)
+    info = subprocess.STARTUPINFO()
+    info.lpAttributeList = {"handle_list": [handle, channel.open(env)]}
+    channel.deadline = time.monotonic() + 60
+    with subprocess.Popen([str(program)], cwd=Path(program).parent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                          startupinfo=info, env=env, close_fds=True) as p:
+        os.close(writing)
+        channel.sent()
+        channel.start()
+        try:
+            with os.fdopen(reading, "rb", buffering=0) as ready:
+                assert ready.read(2) == b"R", "ready"
+            out, err = p.communicate(wire, timeout=60)
+        finally:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
+            channel.observed_exit()
+            channel.finish({"terminal_exit": p.returncode})
+    return p.returncode, out.decode("utf-8"), err.decode("utf-8").replace("\r\n", "\n"), json.loads(bytes(channel.prefix) or b"{}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
+    out = parser.parse_args().folder
+    out.mkdir()
+    began = time.perf_counter()
+    if not pinned():
+        raise SystemExit("the pinned compiler changed")
+    gcc, lock, objects = TOOLS[0][0], threading.Lock(), {}
+
+    def compiled(units, name):
+        """The object of one unit. Equal unit and headers give one object for all images."""
+        headers = b"".join(units[h] for h in sorted(units) if h.endswith(".h"))
+        key = hashlib.sha256(units[name] + headers).hexdigest()[:20]
+        with lock:
+            mine = key not in objects
+            event = objects.setdefault(key, threading.Event())
+        folder = out / "objects" / key
+        if not mine:
+            event.wait()
+        else:
+            folder.mkdir(parents=True)
+            for n, b in units.items():
+                if n == name or n.endswith(".h"):
+                    (folder / n).write_bytes(b)
+            made = subprocess.run([str(gcc), *FLAGS, "-c", name, "-o", "unit.o"], cwd=folder, capture_output=True, text=True, timeout=120)
+            event.failed = made.stderr if made.returncode else ""
+            event.set()
+        if event.failed:
+            raise SystemExit("%s: %s" % (name, event.failed[-2500:]))
+        return folder / "unit.o"
+
+    def build(name, document, mode, edits):
+        units, _ = a1_bundle.bundle(raw(document), mode, None, 160 if mode == "development" else 0)
+        for old, new in edits:
+            text = units["m1_runtime.c"].decode("utf-8")
+            if text.count(old) != 1:
+                raise SystemExit("%s: found %d times: %r" % (name, text.count(old), old[:90]))
+            units["m1_runtime.c"] = text.replace(old, new).encode("utf-8")
+        program = out / (hashlib.sha256(name.encode()).hexdigest()[:12] + "-" + mode + ".exe")
+        made = subprocess.run([str(gcc), *(str(compiled(units, n)) for n in sorted(units) if n.endswith(".c")), "-o", str(program)],
+                              capture_output=True, text=True, timeout=120)
+        if made.returncode:
+            raise SystemExit("%s: %s" % (name, made.stderr[-2500:]))
+        return program
+
+    def judge(name, program, wire, code, err, live, result):
+        begun = time.perf_counter()
+        got, text, error, record = child(program, wire)
+        differ = {}
+        if got != code:
+            differ["exit"] = [code, got]
+        if error != err:
+            differ["stderr"] = [err[-300:], error[-300:]]
+        for k, v in (live or {}).items():
+            if record.get(k) != v:
+                differ[k] = [v, record.get(k)]
+        if isinstance(result, str) and text != result:
+            differ["stdout"] = [result, text[-600:]]
+        if isinstance(result, int):
+            last = json.loads(text.splitlines()[-1]) if text else {}
+            if last.get("kind") != "public-projection" or last.get("projection", {}).get("result") != result:
+                differ["result"] = [result, str(last)[:300]]
+        return dict(case=name, differ=differ, seconds=round(time.perf_counter() - begun, 2))
+
+    offered = lambda document: a1_emit.prepare(raw(document), "ordinary")[1]
+    jobs = []  # name, start of the image, mode, edits, offer, exit, stderr, live, result
+    for mode in ("production", "development"):
+        for name, document, code, err, live, result in [*RUNS, *GROUNDS]:
+            jobs.append((mode + " " + name, document, mode, [], offered(document), code, err, live, result))
+    for name, pool, why in CATALOGUE:
+        for more in ({}, dict(handles=dict(h="none", g="none")) if why == "a handle names no entry" else dict(grant={})):
+            jobs.append((name + (", " + ", ".join(more) if more else ""), start(OK), "development", [], offer(start(pool, **more), subject(start(OK))), 2,
+                         "m1 child: catalogue: " + why + "\n", NONE, ""))
+    for name, other in [("a literal's other digit", dict(o=4, k=7)), ("another admission map", dict(OK, z=1))]:
+        d = start(other, handles=dict(h="o", g="z") if "z" in other else None)
+        jobs.append(("offer of another start: " + name, start(OK), "development", [], offered(d), 2, "m1 child: image or offer\n", NONE, ""))
+    jobs.append(("offer of another start: an unreached entry", start(OK), "development", [], offered(start(dict(OK, z=1))), 0, "", account(2, 0, 2), 6))
+    base = offered(S[1])
+    for name, change, why in SPACED:
+        if change == "turn":
+            cut = base.index(b',"format"')
+            body = json.loads(base)
+            wire = base[:cut] + b"".join(b',"%s":"%s"' % (k.encode(), body[k].encode()) for k in ("observer", "format", "subject")) + b"}\n"
+        elif change is None:
+            wire = b" \t" + base[:-1] + b"\r \n"
+        else:
+            assert base.count(change[0]) == 1, name
+            wire = base.replace(*change)
+        jobs.append((name, S[1], "development", [], wire, 2 if why else 0, why or "", None if why else S[4], "" if why else 2))
+    for name, edits, row, code, err, live, result in TWINS:
+        jobs.append(("twin " + name, row[1], "development", edits, offered(row[1]), code, err, live, result))
+    plans = {}
+    for j in jobs:
+        plans.setdefault((subject(j[1]), j[2], json.dumps(j[3])), ("image %d" % len(plans), j[1], j[2], j[3]))
+    with ThreadPoolExecutor(6) as pool:
+        made = dict(zip(plans, pool.map(lambda p: build(*p), plans.values())))
+        built = round(time.perf_counter() - began, 1)
+        rows = list(pool.map(lambda j: judge(j[0], made[subject(j[1]), j[2], json.dumps(j[3])], *j[4:]), jobs))
+    writes = emitter()
+    failed = [r["case"] for r in rows if r["differ"]] + [r["case"] for r in writes if not r["ok"]]
+    summary = dict(seconds=[built, round(time.perf_counter() - began, 1)], images=len(plans), runs=len(rows), twins=len(TWINS),
+                   emitter=len(writes), failed=failed)
+    (out / "report.json").write_text(json.dumps(dict(summary, rows=rows, writes=writes), indent=1) + "\n", encoding="utf-8", newline="\n")
+    for r in rows:
+        if r["differ"]:
+            print("BAD", json.dumps(r)[:1200])
+    for r in writes:
+        if not r["ok"]:
+            print("BAD", r)
+    print(json.dumps(summary))
+    return int(bool(failed))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

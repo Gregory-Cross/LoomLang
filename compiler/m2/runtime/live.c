@@ -41,6 +41,11 @@ void live_transport(uint64_t published, int failed)
     c.published = published;
     c.failed = failed;
 }
+/* The walk met a freed block, or a live block with an empty slot. */
+void live_inconsistent(void)
+{
+    if (c.fault == OK_COUNT) c.fault = INCONSISTENT;
+}
 #endif
 void live_stdout(size_t n) { add(&c.bytes, n); }
 void live_allocated(void) { inc(&c.allocated); }
@@ -71,6 +76,14 @@ void live_backstop(void)
     else negative();
 }
 
+#ifdef LOOM_A1
+/* A pool block that dies before close. Only a wrong count can bring this. */
+void live_pool_release(void)
+{
+    if (c.pool_released < c.pool) debit(&c.pool_released);
+    else negative();
+}
+#endif
 void live_pool_close(void)
 {
     if (c.pool_released <= c.pool && c.teardown < c.pool - c.pool_released)

@@ -27,7 +27,7 @@ CASES = (
     ("addenda/POP4/starts/NC1.json", (None,)),
     ("batch-B/starts/CB1.json", ("CB3",)),
     ("batch-B/starts/G05.json", ("TP2",)),
-    ("batch-C/starts/DC6.json", (None,)),
+    ("batch-C/starts/DC6.json", (None, "DC6x")),
     ("batch-C/starts/DC5.json", (None,)),
     ("batch-C/starts/DC3.json", (None,)),
     ("batch-C/starts/G34.json", (None,)),
@@ -37,8 +37,8 @@ EXPECTED = {
     RUNTIME: (
         ("if (b) live_allocated();",
          r'if (b) fprintf(stderr,"K1 allocated\n");'),
-        ("if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }",
-         r'if (b) fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);'),
+        ("m1_nat_clear(&b->n);",
+         r'fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);'),
         ("*c=(cell){0};",
          r'fprintf(stderr,"K1 release %zu cleanup=%d activation=%llu refs=%zu\n",'
          r'i,cleanup,(unsigned long long)t->activation,b->refs); '
@@ -78,10 +78,10 @@ EXPECTED = {
         ("if (e.state!=HOST) {",
          r'if (primitive) fprintf(stderr,"K1 stage outcome=%d box=%d hit=%d name=%llu\n",'
          r'e.state,e.box!=NULL,e.hit,(unsigned long long)(e.box?e.box->id.formed:0));'),
-        ("if (e.box && !e.box->refs) discard(e.box);",
+        ("if (e.box && !e.box->refs) discard(r,e.box);",
          r'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu key=%d\n",'
          r'e.box && !e.box->refs,(unsigned long long)r->prefix,k!=NULL);'),
-        ("if (primitive && e.box && !e.box->refs) discard(e.box);",
+        ("if (primitive && e.box && !e.box->refs) discard(r,e.box);",
          r'if (r->fault || r->resource) '
          r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
          r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
@@ -100,6 +100,9 @@ EXPECTED = {
          r'fprintf(stderr,"K3 O8 adopt from=%llu to=%llu level=%zu entry_call=%zu entry_commit=%llu bound=%llu\n",'
          r'(unsigned long long)f->number,(unsigned long long)r->activation,f->level,f->call,'
          r'(unsigned long long)f->origin.ordinal,(unsigned long long)r->prefix);'),
+        ("A1_OBS(r,A1_CONTROL,c->box && t->holder==c && t->activation==f->number && f->number+1==r->activation);",
+         r'fprintf(stderr,"K3 retained %zu activation=%llu ordinal=%llu next=%llu\n",i,'
+         r'(unsigned long long)t->activation,(unsigned long long)t->ordinal,(unsigned long long)r->activation);'),
     ),
     RECORDS: (
         ("bool linked=!strcmp",

@@ -96,7 +96,11 @@ static void ref(line *l,const block *b) {
     else { P("[\"formed\","); N(b->id.formed); P("]"); }
 }
 static const char *op(operation n) {
-    static const char *const labels[]={"entry","local","literal","call","let","add","sub"};
+    static const char *const labels[]={"entry","local","literal","call","let","add","sub"
+#ifdef LOOM_A2
+        ,"tuple","get","length","case"
+#endif
+    };
     return labels[n];
 }
 static void loc(line *l,const node *p) {
@@ -113,6 +117,7 @@ static const cell *destination(const run *r,const activation *f,size_t site) {
 static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,bool primitive) {
     const cell *c=destination(r,f,i);
     if (!c->box || c->index>=r->im->capacity) { refuse(l,r,"record cell"); return; }
+    if (!a1_live(r,c->box,a1_cell_full(f->call,r->im->nodes[i].dest)+sizeof "full destination","record")) { l->failed=true; return; }
     const ticket *t=r->im->tickets+c->index;
     P("{\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
     P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,c->box);
@@ -453,6 +458,9 @@ bool a1_report(run *r,const char *cause) {
     const m1_offer *o=r->o;
     A1_WATCH(l,r,10);
     bool missing=r->missing!=0,handle=!r->input;
+#ifdef LOOM_A2
+    handle=r->unmapped; /* the pool is made only after the grounds */
+#endif
     bool structural=!strcmp(cause,"structural-selection");
     bool unknown=!strcmp(cause,"unknown-occurrence"),zero=!strcmp(cause,"visit-zero");
     bool selection=structural || unknown || zero;
@@ -504,6 +512,10 @@ bool a1_project(run *r) {
     line out={0},*l=&out; const m1_offer *o=r->o;
     block *b=r->stop==PAID?r->result->box:NULL;
     if (!b && r->stop==PAID) { r->fault="missing projection owner"; return false; }
+    if (b && !a1_live(r,b,"projection","project")) return false;
+#ifdef LOOM_A2
+    if (b && b->tuple) { r->fault="tuple projection is not in this image"; return false; }
+#endif
     A1_WATCH(l,r,4);
     bool linked=!strcmp(o->observer,"linked-exact");
     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);

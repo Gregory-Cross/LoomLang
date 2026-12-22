@@ -3,6 +3,7 @@ from hashlib import sha256
 
 
 # SHA-256 of each frozen start's raw bytes, as carried in bundle metadata.
+# check_pins.py reads these rows by position. Keep their order.
 _PLANTS = {
     "a0db8c9f7d583c392ccab513d9db8d728a50eb32d8b3f13184020cf5ac8bcfe3": (None,),  # LET3
     "ce3bc5ef0986960d1cac90a677a64b6e15772bccc1ad4e6a5dc5f29fbe153f34": (None,),  # LET4
@@ -16,7 +17,7 @@ _PLANTS = {
     "8625f6fb148b30af3d59d5203ffc36fb36b30baaf316cbc725d1c8f9b0160eca": (None,),  # NC1
     "6273777823de67419914ef12711fb9cadc16c39261463738338d62bc82474a6d": ("CB3",),  # CB1
     "8086ba76174849142c4315b0fcd0b24b7c6a880960c06d9caaa1f0cdec4acb61": ("TP2",),  # G05
-    "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e": (None,),  # DC6
+    "a9e4eae0385167ae00c07be273b95c79b045775b5764a32199b570e21995bf8e": (None, "DC6x"),  # DC6
     "a9931c70e85611015e1f34c8bc97cbf22200caec0637c205eaa237222541d345": (None,),  # DC5
     "0657490e688a09e039e662efacfa4e739f2891928ad0639e56de0ffda1f3d563": (None,),  # DC3
     "9a19e502727ac38ce3cb1de297f54ad7cd67996d0e8bd8ceaca102e73a8a364b": (None,),  # G34
@@ -43,8 +44,8 @@ def instrument(units, meta):
     unit = "m1_runtime.c"
     put(unit, "if (b) live_allocated();",
         r'if (b) fprintf(stderr,"K1 allocated\n");')
-    put(unit, "if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }",
-        r'if (b) fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);')
+    put(unit, "m1_nat_clear(&b->n);",
+        r'fprintf(stderr,"K1 discard/free refs=%zu\n",b->refs);')
     put(unit, "*c=(cell){0};",
         r'fprintf(stderr,"K1 release %zu cleanup=%d activation=%llu refs=%zu\n",'
         r'i,cleanup,(unsigned long long)t->activation,b->refs); '
@@ -85,10 +86,10 @@ def instrument(units, meta):
         r'if (primitive) fprintf(stderr,"K1 stage outcome=%d box=%d hit=%d name=%llu\n",'
         r'e.state,e.box!=NULL,e.hit,(unsigned long long)(e.box?e.box->id.formed:0));')
     # Sample private objects before their discard or forget.
-    put(unit, "if (e.box && !e.box->refs) discard(e.box);",
+    put(unit, "if (e.box && !e.box->refs) discard(r,e.box);",
         r'fprintf(stderr,"K1 cancel discarded=%d prefix=%llu key=%d\n",'
         r'e.box && !e.box->refs,(unsigned long long)r->prefix,k!=NULL);')
-    put(unit, "if (primitive && e.box && !e.box->refs) discard(e.box);",
+    put(unit, "if (primitive && e.box && !e.box->refs) discard(r,e.box);",
         r'if (r->fault || r->resource) '
         r'fprintf(stderr,"K1 abandon discarded=%d prefix=%llu fault=%d resource=%d key=%d\n",'
         r'primitive && e.box && !e.box->refs,(unsigned long long)r->prefix,'
@@ -107,6 +108,10 @@ def instrument(units, meta):
         r'fprintf(stderr,"K3 O8 adopt from=%llu to=%llu level=%zu entry_call=%zu entry_commit=%llu bound=%llu\n",'
         r'(unsigned long long)f->number,(unsigned long long)r->activation,f->level,f->call,'
         r'(unsigned long long)f->origin.ordinal,(unsigned long long)r->prefix);')
+    # DC6x keeps the old formal. U7 has no field for its witness, so print it here.
+    put(unit, "A1_OBS(r,A1_CONTROL,c->box && t->holder==c && t->activation==f->number && f->number+1==r->activation);",
+        r'fprintf(stderr,"K3 retained %zu activation=%llu ordinal=%llu next=%llu\n",i,'
+        r'(unsigned long long)t->activation,(unsigned long long)t->ordinal,(unsigned long long)r->activation);')
     put("m1_records.c", "bool linked=!strcmp",
         r'fprintf(stderr,"K1 projection result=%d\n",b!=NULL);')
 

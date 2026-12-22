@@ -38,15 +38,102 @@ static bool jumped(const activation *f) { return f->bound>f->origin.ordinal; }
 static const char *cell_name(const activation *f,size_t i) {
     return a1_cell_full(f->call,i)+sizeof "full destination";
 }
-static block *allocate_block(void) {
-    block *b=calloc(1,sizeof *b);
+static const char *block_name(char *out,size_t n,const block *b) {
+    if (b->id.pool) snprintf(out,n,"pool %s",b->id.pool);
+    else snprintf(out,n,"formed %llu",(unsigned long long)b->id.formed);
+    return out;
+}
+/* The fault of a holder: an empty slot, or a block that is not live. Only the
+   development build keeps the header of a freed block, so only it reads the name. */
+static bool fail_holder(run *r,const block *b,const char *holder,const char *use) {
+    if (r->fault) return false; /* the first diagnostic stays */
+    static char diagnostic[384]={1};
+    char text[96];
+    const char *which="";
+    (void)text;
+    A1_GUARD(dead_name,if (b) which=block_name(text,sizeof text,b);)
+    snprintf(diagnostic,sizeof diagnostic,"%s%s%s in %s, %s",b?"dead block":"no block",*which?" ":"",which,holder,use);
+    return fail(r,diagnostic);
+}
+/* The live check. It comes before every count, transfer and read of a block. */
+static bool live(const block *b) { return b->state==LIVE && b->refs; }
+bool a1_live(run *r,const block *b,const char *holder,const char *use) {
+    return live(b) || fail_holder(r,b,holder,use);
+}
+/* A fresh block is private and has no owner. Its first acquisition makes it live. */
+static block *allocate_block(size_t slots) {
+    if (slots>(PTRDIFF_MAX-sizeof(block))/sizeof(block *)) return NULL;
+    block *b=calloc(1,sizeof *b+slots*sizeof *b->slot);
     if (b) live_allocated();
+    if (b) b->arity=slots;
     return b;
 }
-static void discard(block *b) {
-    if (b) { m1_nat_clear(&b->n); free(b); live_freed(); }
+/* The one place where a block ends. No slot of it is released here. */
+static void expire(run *r,block *b) {
+    (void)r;
+    m1_nat_clear(&b->n);
+    live_freed();
+    A1_GUARD(quarantine,b->state=FREED; b->refs=A1_POISON; b->link=r->quarantine; r->quarantine=b; b=NULL;)
+    free(b);
 }
-static void drop(block *b) { if (--b->refs==0) discard(b); }
+/* The slots of a private block are borrowed. A dying block has no owner either,
+   so the state decides. */
+static void discard(run *r,block *b) { if (b && b->state==PRIVATE) expire(r,b); }
+/* The last owner is gone. A block with slots waits on the release stack. Its
+   count, now 0, is the next slot to release. */
+static void died(run *r,block *b) {
+    if (!b->arity) { expire(r,b); return; }
+    b->state=DYING; b->link=r->dying; r->dying=b;
+    A1_GUARD(stack_push,if (++r->stacked>r->tallest) r->tallest=r->stacked;)
+}
+/* The class of a release belongs to the block whose slot it is. */
+static void count_slot(const run *r,const block *t) {
+    if (t->pool) { if (r->closing) live_pool_close(); else live_pool_release(); }
+    else if (r->closing) live_backstop();
+    else live_release();
+}
+static bool fail_slot(run *r,const block *t,size_t i,const block *b) {
+    char text[96],holder[192];
+    snprintf(holder,sizeof holder,"slot %zu of %s, cursor %zu",i,block_name(text,sizeof text,t),t->refs);
+    return fail_holder(r,b,holder,"release");
+}
+/* Release the slots of every dying block, depth first, in slot order. The stack
+   lies in the dying blocks, so this neither recurses nor allocates. A fault
+   leaves the slot, the cursor and the stack as they are, for the walk and the
+   drain. During close a bad slot is cleared where it is met. */
+static bool release_slots(run *r) {
+    while (r->dying) {
+        block *t=r->dying;
+        size_t i=t->refs;
+        if (i==t->arity) {
+            r->dying=t->link;
+            A1_GUARD(stack_pop,--r->stacked;)
+            expire(r,t);
+            continue;
+        }
+        block *b=t->slot[i];
+        if (!b || !live(b)) {
+            if (!r->fault) fail_slot(r,t,i,b);
+            if (!r->closing) return false;
+            A1_GUARD(abandoned_slot,if (b) ++r->abandoned;)
+            t->slot[i]=NULL; ++t->refs;
+            continue;
+        }
+        t->slot[i]=NULL; ++t->refs;
+        count_slot(r,t);
+        if (!--b->refs) died(r,b);
+    }
+    return true;
+}
+/* One release. The caller has checked the block, counted the release and
+   cleared the holder. */
+static bool drop(run *r,block *b) {
+    bool released=true;
+    A1_GUARD(release_enter,if (++r->nesting>r->deepest) r->deepest=r->nesting;)
+    if (!--b->refs) { died(r,b); released=release_slots(r); }
+    A1_GUARD(release_leave,--r->nesting;)
+    return released;
+}
 static key *make_key(const m1_nat *n,name id) {
     key *k=calloc(1,sizeof *k);
     if (!k) return NULL;
@@ -62,6 +149,7 @@ static key *lookup(run *r,const m1_nat *n) {
         if (!nat_compare(&k->digits,n)) return k;
     return NULL;
 }
+#ifndef LOOM_A2
 static m1_status seed(run *r) {
     const m1_offer *o=r->o;
     if (o->pool_count>PTRDIFF_MAX/sizeof(block *)) return M1_INCOMPLETE;
@@ -86,31 +174,245 @@ static m1_status seed(run *r) {
         if (!k) { m1_nat_clear(&value); return M1_INCOMPLETE; }
         k->next=r->names; r->names=k;
         if (!root) { m1_nat_clear(&value); continue; }
-        block *b=allocate_block();
+        block *b=allocate_block(0);
         if (!b) { m1_nat_clear(&value); return M1_INCOMPLETE; }
-        b->n=value; b->id=k->id; b->refs=1;
+        b->n=value; b->id=k->id; b->state=LIVE; b->pool=true; b->refs=1;
         r->pool[i]=b; live_pool_acquire();
         if (m1_nat_width(&value,&b->width)!=NAT_OK) return M1_INCOMPLETE;
         if (admitted) r->input=b;
     }
     return (!input || r->input)?M1_OK:M1_INVALID;
 }
-static void close_run(run *r) {
-    size_t n=0;
-    for (size_t i=0;i<r->im->capacity;++i)
-        if (r->im->tickets[i].box) ++n;
-    live_walk(n);
-    for (size_t i=0;i<r->im->capacity;++i) {
-        ticket *t=r->im->tickets+i;
-        if (t->box) { drop(t->box); t->box=NULL; live_backstop(); }
+#else
+/* The catalogue of an E2 offer. The checks look each label up once. After them
+   an entry is a number, and a tuple's slots are numbers of entries. */
+typedef struct { const char **text; size_t *at,mask; } text_index; /* at: a number plus one, or 0 */
+typedef enum { NEW,OPEN,CHECKED,MADE } progress;
+typedef struct {
+    text_index keys,handles;
+    size_t *contents;     /* a table as in text_index, by content */
+    size_t *entry;        /* for each slot of the offer, the entry it names */
+    size_t *next,*above;  /* for each entry, its next slot, and the entry above it plus one */
+    progress *state;
+    size_t *literal;      /* for each written literal, its entry */
+    size_t offered;
+    block **made;
+} catalogue;
+static size_t mixed(size_t h,size_t x) { return (h^x)*UINT64_C(1099511628211); }
+static size_t text_hash(const char *s) {
+    size_t h=UINT64_C(14695981039346656037);
+    for (;*s;++s) h=mixed(h,(unsigned char)*s);
+    return h^(h>>32);
+}
+static bool open_index(text_index *x,size_t count,size_t size) {
+    x->text=calloc(count+1,sizeof *x->text);
+    x->at=calloc(size,sizeof *x->at);
+    x->mask=size-1;
+    return x->text && x->at;
+}
+/* Number i gets this text, unless an earlier number has it. */
+static bool enter_text(text_index *x,size_t i,const char *text) {
+    size_t at=text_hash(text)&x->mask;
+    for (;x->at[at];at=(at+1)&x->mask)
+        if (!strcmp(x->text[x->at[at]-1],text)) return false;
+    x->text[i]=text; x->at[at]=i+1;
+    return true;
+}
+static bool find_text(const text_index *x,const char *text,size_t *i) {
+    for (size_t at=text_hash(text)&x->mask;x->at[at];at=(at+1)&x->mask)
+        if (!strcmp(x->text[x->at[at]-1],text)) { *i=x->at[at]-1; return true; }
+    return false;
+}
+static size_t content_hash(const run *r,const catalogue *c,size_t i) {
+    const m1_natural_entry *e=r->o->pool+i;
+    if (e->decimal) return text_hash(e->decimal);
+    size_t h=e->arity;
+    for (size_t j=0;j<e->arity;++j) h=mixed(h,c->entry[e->first+j]);
+    return h^(h>>32);
+}
+/* All earlier contents differ, so equal children are the same entry. */
+static bool same_content(const run *r,const catalogue *c,size_t i,size_t k) {
+    const m1_natural_entry *a=r->o->pool+i,*b=r->o->pool+k;
+    if (a->decimal || b->decimal) return a->decimal && b->decimal && !strcmp(a->decimal,b->decimal);
+    if (a->arity!=b->arity) return false;
+    for (size_t j=0;j<a->arity;++j)
+        if (c->entry[a->first+j]!=c->entry[b->first+j]) return false;
+    return true;
+}
+static bool enter_content(run *r,catalogue *c,size_t i) {
+    size_t at=content_hash(r,c,i)&c->keys.mask;
+    for (;c->contents[at];at=(at+1)&c->keys.mask)
+        if (same_content(r,c,i,c->contents[at]-1)) return fail(r,"catalogue: two entries hold one value");
+    c->contents[at]=i+1;
+    return true;
+}
+/* Fill a private block with borrowed children, then publish it in one step that
+   cannot fail. The offer has fewer slots and entries than 2^32, so no count
+   overflows. The entry has one holder, the pool, and each slot is one more. */
+static bool make_block(run *r,catalogue *c,size_t i) {
+    const m1_natural_entry *e=r->o->pool+i;
+    block *b=allocate_block(e->arity);
+    if (!b) { r->resource="memory guard"; return false; }
+    b->tuple=!e->decimal; b->width=1;
+    if (e->decimal && (m1_nat_parse(&b->n,e->decimal)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+        discard(r,b); r->resource="memory guard";
+        return false;
     }
+    for (size_t j=0;j<e->arity;++j) {
+        block *child=c->made[c->entry[e->first+j]];
+        if (!child || !live(child)) { fail_holder(r,child,"pool slot","install"); discard(r,b); return false; }
+        b->slot[j]=child;
+    }
+    b->id=(name){e->key,0}; b->pool=true; b->state=LIVE; b->refs=1; live_pool_acquire();
+    for (size_t j=0;j<e->arity;++j) { ++b->slot[j]->refs; live_pool_acquire(); }
+    c->made[i]=b; r->pool[r->registered++]=b;
+    return true;
+}
+/* Finish this entry after the entries in its slots, from left to right. The
+   path lies in the arrays, so neither depth nor width uses the C stack, and no
+   list of waiting siblings grows. To finish is to check, or later to make. */
+static bool descend(run *r,catalogue *c,size_t root,progress done) {
+    const m1_offer *o=r->o;
+    if (c->state[root]==done) return true;
+    size_t top=root+1;
+    c->next[root]=c->above[root]=0; c->state[root]=OPEN;
+    while (top) {
+        size_t i=top-1;
+        const m1_natural_entry *e=o->pool+i;
+        if (c->next[i]==e->arity) {
+            if (!(done==MADE?make_block(r,c,i):enter_content(r,c,i))) return false;
+            c->state[i]=done; top=c->above[i];
+            continue;
+        }
+        size_t slot=e->first+c->next[i];
+        if (done==CHECKED && !find_text(&c->keys,o->slots[slot],c->entry+slot)) return fail(r,"catalogue: a slot names no entry");
+        size_t child=c->entry[slot];
+        if (c->state[child]==OPEN) return fail(r,"catalogue: an entry contains itself");
+        if (c->state[child]==done) { ++c->next[i]; continue; }
+        c->next[child]=0; c->above[child]=top; c->state[child]=OPEN;
+        top=child+1;
+    }
+    return true;
+}
+static void free_catalogue(catalogue *c) {
+    free(c->keys.text); free(c->keys.at); free(c->handles.text); free(c->handles.at);
+    free(c->contents); free(c->entry); free(c->next); free(c->above); free(c->state); free(c->literal); free(c->made);
+}
+static size_t table_size(size_t count) {
+    size_t size=16;
+    while (size<2*count) size*=2;
+    return size;
+}
+/* Every entry, used or not, then the mapping and the literals. No name is
+   seeded and no block is made here. The counts come from an offer of at most
+   8,000,000 bytes, so the sums and products fit. */
+static bool check_catalogue(run *r,catalogue *c) {
+    const m1_offer *o=r->o;
+    size_t n=o->pool_count,size=table_size(n);
+    c->contents=calloc(size,sizeof *c->contents);
+    c->entry=calloc(o->slot_count+1,sizeof *c->entry);
+    c->next=calloc(n+1,sizeof *c->next);
+    c->above=calloc(n+1,sizeof *c->above);
+    c->state=calloc(n+1,sizeof *c->state);
+    c->literal=calloc(r->im->written_count+1,sizeof *c->literal);
+    c->made=calloc(n+1,sizeof(block *));
+    r->pool=calloc(n+1,sizeof(block *));
+    r->literals=calloc(r->im->count,sizeof(block *));
+    if (!open_index(&c->keys,n,size) || !open_index(&c->handles,o->admission_count,table_size(o->admission_count)) ||
+        !c->contents || !c->entry || !c->next || !c->above || !c->state || !c->literal || !c->made ||
+        !r->pool || !r->literals) { r->resource="memory guard"; return false; }
+    for (size_t i=0;i<n;++i)
+        if (!enter_text(&c->keys,i,o->pool[i].key)) return fail(r,"catalogue: a label occurs twice");
+    for (size_t i=0;i<o->admission_count;++i)
+        if (!enter_text(&c->handles,i,o->admissions[i].handle)) return fail(r,"catalogue: a handle occurs twice");
+    for (size_t i=0;i<n;++i) if (!descend(r,c,i,CHECKED)) return false;
+    size_t target=0;
+    for (size_t i=0;i<o->admission_count;++i)
+        if (!find_text(&c->keys,o->admissions[i].reference,&target)) return fail(r,"catalogue: a handle names no entry");
+    r->unmapped=!find_text(&c->handles,o->offered,&target);
+    if (!r->unmapped) (void)find_text(&c->keys,o->admissions[target].reference,&c->offered);
+    for (size_t i=0;i<r->im->written_count;++i)
+        if (!find_text(&c->keys,r->im->nodes[r->im->written[i]].literal,c->literal+i)) return fail(r,"catalogue: a literal names no entry");
+    return true;
+}
+/* The pool: the offered root, then the written literals, each after its
+   children. An entry that none of them reaches gets no block. */
+static bool install(run *r,catalogue *c) {
+    if (!descend(r,c,c->offered,MADE)) return false;
+    r->input=c->made[c->offered];
+    for (size_t i=0;i<r->im->written_count;++i) {
+        if (!descend(r,c,c->literal[i],MADE)) return false;
+        r->literals[r->im->written[i]]=c->made[c->literal[i]];
+    }
+    return true;
+}
+#endif
+/* Enter a run block once. Pool blocks answer to the pool's own count. */
+static block *meet(block *b,block *top) {
+    if (!live(b)) { live_inconsistent(); return top; }
+    if (b->pool || b->mark) return top;
+    b->mark=true; b->link=top;
+    return b;
+}
+/* S1. Count the holders: each live ticket, each full slot that a suspended
+   release left, and each slot of a run block reached from these. The stack
+   lies in the links of live blocks, which no release uses. */
+static void walk(run *r) {
+    size_t n=0;
+    block *top=NULL;
+    for (size_t i=0;i<r->im->capacity;++i) {
+        block *b=r->im->tickets[i].box;
+        if (b) { ++n; top=meet(b,top); }
+    }
+    for (block *t=r->dying;t;t=t->link)
+        for (size_t i=0;!t->pool && i<t->arity;++i)
+            if (t->slot[i]) { ++n; top=meet(t->slot[i],top); }
+    while (top) {
+        block *t=top;
+        top=t->link; t->link=NULL;
+        for (size_t i=0;i<t->arity;++i) {
+            if (!t->slot[i]) { live_inconsistent(); continue; }
+            ++n; top=meet(t->slot[i],top);
+        }
+    }
+    live_walk(n);
+}
+/* A holder that close finds. If its block is dead, there is nothing to release. */
+static bool stale(run *r,const block *b,const char *holder) {
+    if (live(b)) return false;
+    if (!r->fault) fail_holder(r,b,holder,"close");
+    A1_GUARD(abandoned_holder,++r->abandoned;)
+    return true;
+}
+static void close_run(run *r) {
+    walk(r);
+    r->closing=true;
+    /* First what a fault left on the release stack, each block from its first
+       slot, so that the drain visits what the walk counted. */
+    for (block *t=r->dying;t;t=t->link) {
+        A1_GUARD(missing_edge,for (size_t i=t->refs;i<t->arity;++i) if (!t->slot[i]) ++r->missing_edges;)
+        t->refs=0;
+    }
+    release_slots(r);
+    for (size_t i=0;i<r->im->capacity;++i) {
+        block *b=r->im->tickets[i].box;
+        r->im->tickets[i].box=NULL;
+        if (b && !stale(r,b,"ticket")) { live_backstop(); drop(r,b); }
+    }
+#ifdef LOOM_A2
+    for (size_t i=r->registered;i-->0;) /* the last made goes first */
+        if (!stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
+    free(r->literals);
+#else
     if (r->pool) for (size_t i=0;i<r->o->pool_count;++i)
-        if (r->pool[i]) { drop(r->pool[i]); live_pool_close(); }
+        if (r->pool[i] && !stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
+#endif
     free(r->fallback.data);
     free(r->pool);
     while (r->names) { key *k=r->names; r->names=k->next; forget(k); }
+    A1_GUARD(quarantine_end,while (r->quarantine) { block *b=r->quarantine; r->quarantine=b->link; free(b); })
 }
-static ticket *owner(run *r,activation *f,cell *c,size_t index) {
+static ticket *owner(run *r,activation *f,cell *c,size_t index,const char *use) {
     if (!c->box) { fail(r,a1_cell_name(f->call,index,true)); return NULL; }
     if (c->index>=r->im->capacity) { fail(r,"ticket index"); return NULL; }
     ticket *t=r->im->tickets+c->index;
@@ -125,6 +427,7 @@ static ticket *owner(run *r,activation *f,cell *c,size_t index) {
 #endif
     if (t->holder!=c || t->activation!=(c==r->result?0:f->number)) { fail(r,"holder pair"); return NULL; }
     if (t->box!=c->box) { fail(r,"block comparison"); return NULL; }
+    if (!live(t->box)) { fail_holder(r,t->box,cell_name(f,index),use); return NULL; }
     return t;
 }
 bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
@@ -183,7 +486,7 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
     }
 #endif
     if (!c->box) return cleanup || fail(r,a1_cell_name(f->call,i,false));
-    ticket *t=owner(r,f,c,i);
+    ticket *t=owner(r,f,c,i,"release");
     if (!t) return false;
     block *b=t->box;
 #ifdef A1_PLANT_IX0C
@@ -195,12 +498,12 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
 #endif
     *c=(cell){0};
     *t=(ticket){.gen=t->gen+1u};
-    live_release(); drop(b);
-    return true;
+    live_release();
+    return drop(r,b);
 }
 bool a1_move(run *r,activation *f,size_t i) {
     cell *src=f->cells+i;
-    ticket *t=owner(r,f,src,i);
+    ticket *t=owner(r,f,src,i,"move");
     if (!t) return false;
     A1_GUARD(move_empty,if (r->result->box) return fail(r,"full projection destination");)
     *r->result=*src; t->holder=r->result; t->activation=0;
@@ -251,7 +554,7 @@ void a1_abandon(run *r,activation *f) {
 bool a1_bind(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
     cell *src=f->cells+r->im->nodes[s->left].dest,*dst=f->cells+s->binding;
-    ticket *t=owner(r,f,src,r->im->nodes[s->left].dest);
+    ticket *t=owner(r,f,src,r->im->nodes[s->left].dest,"bind");
     if (!t) return false;
     A1_GUARD(binder_empty,if (dst->box) return fail(r,a1_cell_full(f->call,s->binding));)
     *dst=*src; t->holder=dst; *src=(cell){0};
@@ -288,6 +591,7 @@ static bool check_call(run *r,activation *f,size_t i) {
         if (t->gen!=c->gen) return argument_fault(r,j,"generation");
         if (t->holder!=c || t->activation!=f->number) return argument_fault(r,j,"holder pair");
         if (t->box!=c->box) return argument_fault(r,j,"block");
+        if (!live(t->box)) return fail_holder(r,t->box,cell_name(f,r->im->nodes[s->args[j]].dest),"call");
         if (t->assigned) return argument_fault(r,j,"assigned");
         if (t->ordinal!=r->im->positions[a->offset+j].ordinal) return argument_fault(r,j,"producer");
     }
@@ -318,7 +622,7 @@ bool a1_return(run *r,activation *f,size_t i) {
     (void)landing(r,f->caller,s);
     if (r->fault) return false;
     cell *src=f->cells+i,*dst=f->caller->cells+s->dest;
-    ticket *t=owner(r,f,src,i);
+    ticket *t=owner(r,f,src,i,"return");
     if (!t) return false;
     A1_GUARD(return_empty,if (dst->box) return fail(r,a1_cell_full(f->caller->call,s->dest));)
     *dst=*src;
@@ -353,6 +657,8 @@ bool a1_jump(run *r,activation *f,size_t i) {
     for (size_t j=0;j<s->arity;++j) {
         cell *from=argument(r,f,s,j),*to=f->cells+j;
         ticket *t=r->im->tickets+from->index;
+        /* The old formals went after the call's check. */
+        if (!from->box || !live(from->box)) return fail_holder(r,from->box,cell_name(f,r->im->nodes[s->args[j]].dest),"jump");
         A1_GUARD(jump_empty,if (to->box)
             return fail_numbers(r,"jump full destination",s->formals[j],f->number,"source",t->ordinal);)
         *to=*from;
@@ -416,7 +722,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
 #endif
         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
         *dst=(cell){e->box,i,t->gen};
-        ++e->box->refs; live_acquire();
+        e->box->state=LIVE; ++e->box->refs; live_acquire();
 #ifdef A1_PLANT_A433
         if (r->prefix==7) A1_OBS(r,A1_CONTROL,collision && t->holder==dst && t->ordinal==7 && t->gen==prior);
 #endif
@@ -477,9 +783,9 @@ static bool scheduled(const run *r,size_t i) {
 }
 static bool arith(run *r,activation *f,event *e,key **reservation) {
     const node *s=r->im->nodes+e->i;
-    ticket *l=owner(r,f,f->cells+r->im->nodes[s->left].dest,r->im->nodes[s->left].dest);
+    ticket *l=owner(r,f,f->cells+r->im->nodes[s->left].dest,r->im->nodes[s->left].dest,"read");
     if (!l) return false;
-    ticket *right=owner(r,f,f->cells+r->im->nodes[s->right].dest,r->im->nodes[s->right].dest);
+    ticket *right=owner(r,f,f->cells+r->im->nodes[s->right].dest,r->im->nodes[s->right].dest,"read");
     if (!right) return false;
     block *x=e->x=l->box,*y=e->y=right->box;
     bool add=s->op==ADD;
@@ -544,7 +850,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
         }
     }
 #endif
-    block *b=e->box=allocate_block();
+    block *b=e->box=allocate_block(0);
     if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
     if (!(add?nat_add(&b->n,&x->n,&y->n):nat_sub_floor(&b->n,&x->n,&y->n)) ||
         m1_nat_width(&b->n,&b->width)!=NAT_OK) return fail(r,"digit fill");
@@ -575,6 +881,9 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 }
 static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
+#ifdef LOOM_A2
+    if (A1_VECTOR(s->op)) return fail(r,"tuple formation is not in this image");
+#endif
 #ifdef A1_PLANT_A430
     if (r->prefix==5 && s->binder_site) {
         r->current=i;
@@ -597,15 +906,20 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     bool primitive=s->op>=ADD;
     if (!primitive) {
         if (s->op==LITERAL) {
+#ifdef LOOM_A2
+            e.box=r->literals[i];
+#else
             for (size_t j=0;j<r->o->pool_count;++j)
                 if (!strcmp(s->literal,r->o->pool[j].key)) e.box=r->pool[j];
+#endif
         } else if (s->op==ENTRY) e.box=r->input;
         else if (s->op==LOCAL) {
-            ticket *root=owner(r,f,f->cells+s->binding,s->binding);
+            ticket *root=owner(r,f,f->cells+s->binding,s->binding,"read");
             if (!root) goto cancel;
             e.box=root->box;
         }
         if (s->op!=CALL && !e.box) { fail(r,a1_empty(i,true)); goto cancel; }
+        if (e.box && !live(e.box)) { fail_holder(r,e.box,"pool","read"); goto cancel; }
     }
 #ifndef A1_PLANT_G34_after_hold
     if (scheduled(r,i)) {
@@ -685,6 +999,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             if (r->prefix==A1_LIMIT) { fail(r,"commit ordinal"); goto cancel; }
         } else {
             dest=f->cells+destination;
+            if (e.box->state!=PRIVATE && !live(e.box)) {
+                fail_holder(r,e.box,cell_name(f,destination),"retain"); goto cancel;
+            }
             if (e.box->refs==SIZE_MAX) { fail(r,"retain overflow"); goto cancel; }
             idx=preflight(r,f,destination,i,&position);
             if (idx==SIZE_MAX) goto cancel;
@@ -702,7 +1019,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
         k=NULL;
     }
     if (e.state==HOST) {
-        if (e.box && !e.box->refs) discard(e.box);
+        if (e.box && !e.box->refs) discard(r,e.box);
         e.box=NULL; forget(k); k=NULL;
     }
     r->stop=e.state; r->cause=e.cause;
@@ -716,12 +1033,12 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             ticket *entry=r->im->tickets+saved->index;
             r->current=r->im->nodes[1].parent;
             A1_OBS(r,A1_CONTROL,saved->gen==0 && entry->box && entry->gen==1 && saved->index==f->cells[s->dest].index);
-            (void)owner(r,f,saved,1);
+            (void)owner(r,f,saved,1,"read");
             r->current=i;
         }
 #endif
 cancel:
-    if (primitive && e.box && !e.box->refs) discard(e.box);
+    if (primitive && e.box && !e.box->refs) discard(r,e.box);
     forget(k);
     free(record.data); free(e.reads.data);
     return !r->fault && !r->resource && !r->transport_stop && e.state==PAID;
@@ -738,15 +1055,21 @@ static bool valid(const image *im) {
         entry->right || entry->literal || !entry->occ || strcmp(entry->occ,"entry")) return false;
     for (size_t i=1;i<im->count;++i) {
         const node *p=im->nodes+i;
-        if (!p->site || !p->occ || p->op<LOCAL || p->op>SUB ||
+        if (!p->site || !p->occ || p->op<LOCAL ||
+#ifdef LOOM_A2
+            p->op>CASE || (p->op==GET && p->arity!=2) || (p->op>GET && p->arity!=1) ||
+            (p->op>SUB && (p->callee || p->formals || (p->arity!=0)!=(p->args!=NULL))) ||
+#else
+            p->op>SUB ||
+#endif
             (p->literal!=NULL)!=(p->op==LITERAL)) return false;
-        if (p->op>=LET) {
+        if (p->op>=LET && !A1_VECTOR(p->op)) {
             if (!p->left || p->right!=i-1 || p->left>=p->right) return false;
             const node *a=im->nodes+p->left,*b=im->nodes+p->right;
             if (a->parent!=i || b->parent!=i || a->position!=1 || b->position!=2) return false;
         } else if (p->left || p->right) return false;
-        if (p->op==CALL) {
-            if (!p->callee || !p->args || !p->formals || !p->arity) return false;
+        if (p->op==CALL || A1_VECTOR(p->op)) {
+            if (!A1_VECTOR(p->op) && (!p->callee || !p->args || !p->formals || !p->arity)) return false;
             for (size_t j=0;j<p->arity;++j) {
                 size_t child=p->args[j];
                 if (!child || child>=i || im->nodes[child].parent!=i ||
@@ -760,12 +1083,19 @@ static bool valid(const image *im) {
             if (!p->position || p->parent<=i || p->parent>=im->count) return false;
             const node *parent=im->nodes+p->parent;
             if (strcmp(parent->definition,p->definition)) return false;
-            if (parent->op==CALL) {
+            if (parent->op==CALL || A1_VECTOR(parent->op)) {
                 if (!parent->args || p->position>parent->arity || parent->args[p->position-1]!=i) return false;
             } else if (parent->op<LET || p->position>2 ||
                        (p->position==1?parent->left:parent->right)!=i) return false;
         }
     }
+#ifdef LOOM_A2
+    size_t literals=0;
+    for (size_t i=1;i<im->count;++i) literals+=im->nodes[i].op==LITERAL;
+    if (!im->written || im->written_count!=literals) return false;
+    for (size_t i=0;i<literals;++i)
+        if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
+#endif
     return true;
 }
 /* The one scheduled stop of A-1, at a site that has an event. */
@@ -787,15 +1117,23 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
         (strcmp(o->observer,"ordinary") && strcmp(o->observer,"linked-exact")) ||
+#ifdef LOOM_A2
+        !o->schedule || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
+#endif
         !valid_schedule(im,o)) {
         fail(&r,"image or offer"); goto done;
     }
+#ifdef LOOM_A2
+    catalogue entries={0};
+    if (!check_catalogue(&r,&entries)) { free_catalogue(&entries); goto done; }
+#else
     m1_status seeded=seed(&r);
     if (seeded!=M1_OK) {
         if (seeded==M1_INCOMPLETE) r.resource="catalogue storage";
         else fail(&r,"catalogue");
         goto done;
     }
+#endif
     static char multiple[144]={1};
     unsigned grounds=0; const char *cause=NULL;
     if (!strcmp(o->observer,"linked-exact") && !strcmp(o->select_visit,"0")) {
@@ -817,6 +1155,14 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         }
     }
     if (!o->work || !o->construction) { ++grounds; cause="missing-required-grant"; }
+#ifdef LOOM_A2
+    if (r.unmapped) { ++grounds; cause="unadmitted-handle"; }
+    grounds+=im->choice_faults; /* each stands beside its site's missing row */
+    for (size_t i=1;i<im->count;++i) {
+        operation op=im->nodes[i].op;
+        if (op==ADD || op==SUB || op>TUPLE) { ++grounds; cause="missing-operation-row"; r.missing=i; }
+    }
+#else
     if (!r.input) { ++grounds; cause="unadmitted-handle"; }
     bool add_profile=!strcmp(o->profile,"a1-add-pair");
     bool sub_profile=add_profile || !strcmp(o->profile,"b13-pair");
@@ -836,6 +1182,12 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         }
 #endif
     }
+#endif
+#ifdef LOOM_A2
+    bool made=grounds || install(&r,&entries);
+    free_catalogue(&entries);
+    if (!made) goto done;
+#endif
     if (grounds>1) {
         snprintf(multiple,sizeof multiple,"the start has %u pre-entry faults; the pages fix no order among them, so no report is defined",grounds);
         fail(&r,multiple); goto done;
@@ -844,6 +1196,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     else status=a1_root(&r);
 done:
     live_transport(r.published,r.transport_stop);
+    close_run(&r); /* before the status: close can meet the first fault */
     if (r.fault) status=M1_INVALID;
     else if (r.resource || r.transport_stop) {
         status=M1_INCOMPLETE;
@@ -855,7 +1208,6 @@ done:
         status=M1_INCOMPLETE;
         r.fault="memory guard";
     }
-    close_run(&r);
     *why=r.fault;
     return status;
 }

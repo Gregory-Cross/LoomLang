@@ -20,7 +20,12 @@ typedef struct {
     /* Local: formal slot. Literal: constant index. Call: binary callee definition. */
     size_t operand, child[2]; /* child indexes address origins, in source order */
 } m1_origin;
-typedef struct { const char *key, *decimal; } m1_natural_entry;
+typedef struct {
+    const char *key, *decimal;
+#ifdef LOOM_A2
+    size_t first, arity; /* a tuple has no decimal. Its labels are slots[first] and on */
+#endif
+} m1_natural_entry;
 typedef struct { const char *handle, *reference; } m1_admission;
 typedef struct {
     const char *subject_sha256, *profile;
@@ -41,6 +46,9 @@ typedef struct {
 #endif
     const char *work, *construction; /* NULL means absent, "0" means present. */
     const m1_natural_entry *pool; size_t pool_count;
+#ifdef LOOM_A2
+    const char *const *slots; size_t slot_count;
+#endif
     const m1_admission *admissions; size_t admission_count;
 } m1_offer;
 

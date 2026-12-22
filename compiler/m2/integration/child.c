@@ -23,6 +23,10 @@ typedef struct {
     m1_offer offer;
     m1_natural_entry *pool;
     m1_admission *admissions;
+#ifdef LOOM_A2
+    const char **slots;
+    size_t slot_capacity;
+#endif
 } wire;
 
 static bool ready(void)
@@ -94,6 +98,27 @@ static bool take(wire *w, int byte)
     ++w->next;
     return true;
 }
+
+#ifdef LOOM_A2
+/* Edition E2 tolerates these three bytes between tokens and around the root. */
+static void blanks(wire *w)
+{
+    while (peek(w) == ' ' || peek(w) == '\t' || peek(w) == '\r') ++w->next;
+}
+
+static bool token(wire *w, int byte)
+{
+    blanks(w);
+    return take(w, byte);
+}
+#define ESCAPES false /* its strings are written without escapes */
+#define KEYED 0
+#else
+#define blanks(w) ((void)0)
+#define token take
+#define ESCAPES true
+#define KEYED 0x7000 /* fixture_key, reading and statement */
+#endif
 
 static bool digit(int byte)
 {
@@ -177,7 +202,7 @@ static void emit_utf8(wire *w, unsigned scalar)
 
 static const char *string(wire *w)
 {
-    if (!take(w, '"')) return NULL;
+    if (!token(w, '"')) return NULL;
     const char *start = (const char *)w->text;
     while (!take(w, '"')) {
         int c = peek(w);
@@ -185,7 +210,7 @@ static const char *string(wire *w)
         ++w->next;
         unsigned scalar = (unsigned)c;
         if (c == '\\') {
-            if (!escape(w, &scalar)) return NULL;
+            if (!ESCAPES || !escape(w, &scalar)) return NULL;
         } else if (c >= 0x80 && !utf8_tail(w, (unsigned)c, &scalar)) return NULL;
         emit_utf8(w, scalar);
     }
@@ -195,6 +220,7 @@ static const char *string(wire *w)
 
 static const char *natural(wire *w)
 {
+    blanks(w);
     if (!digit(peek(w))) return NULL;
     const char *start = (const char *)w->text;
     bool zero = peek(w) == '0';
@@ -220,11 +246,11 @@ static bool object(wire *w, const field *fields, size_t count, bool required,
 {
     unsigned seen = 0;
     size_t position = 0;
-    if (!take(w, '{')) return false;
-    if (!take(w, '}')) {
+    if (!token(w, '{')) return false;
+    if (!token(w, '}')) {
         do {
             const char *key = string(w);
-            if (!key || !take(w, ':')) return false;
+            if (!key || !token(w, ':')) return false;
             size_t i = 0;
             while (i < count && strcmp(key, fields[i].name)) ++i;
             if (i == count || (seen & (1u << i)) ||
@@ -238,11 +264,11 @@ static bool object(wire *w, const field *fields, size_t count, bool required,
                 *fields[i].text = string(w);
                 if (!*fields[i].text) return false;
             }
-        } while (take(w, ','));
-        if (!take(w, '}')) return false;
+        } while (token(w, ','));
+        if (!token(w, '}')) return false;
     }
 #ifdef LOOM_A1
-    if (count==15) return seen==0xfff || seen==0x7fff;
+    if (count==15) return seen==0xfff || seen==(0xfff | KEYED);
 #endif
     return !required || position == count;
 }
@@ -258,9 +284,9 @@ static bool descriptors(wire *w)
 #ifdef LOOM_A1
 static bool stop_selection(wire *w)
 {
-    return take(w, '[') && (w->offer.stop_definition = string(w)) && take(w, ',') &&
-           (w->offer.stop_occurrence = string(w)) && take(w, ',') &&
-           (w->offer.stop_visit = natural(w)) && take(w, ']');
+    return token(w, '[') && (w->offer.stop_definition = string(w)) && token(w, ',') &&
+           (w->offer.stop_occurrence = string(w)) && token(w, ',') &&
+           (w->offer.stop_visit = natural(w)) && token(w, ']');
 }
 
 /* The branch is apart, so the field table's own function is straight code. */
@@ -274,6 +300,7 @@ static bool schedule_fields(wire *w)
 
 static bool schedule(wire *w)
 {
+    blanks(w);
     if (peek(w) == '"') return (w->offer.schedule = string(w)) != NULL;
     return schedule_fields(w);
 }
@@ -307,33 +334,72 @@ static bool grant(wire *w)
 
 static bool selection(wire *w)
 {
-    return take(w, '[') && (w->offer.select_definition = string(w)) && take(w, ',') &&
-           (w->offer.select_occurrence = string(w)) && take(w, ',') &&
-           (w->offer.select_visit = natural(w)) && take(w, ']');
+    return token(w, '[') && (w->offer.select_definition = string(w)) && token(w, ',') &&
+           (w->offer.select_occurrence = string(w)) && token(w, ',') &&
+           (w->offer.select_visit = natural(w)) && token(w, ']');
 }
 
 static bool offered(wire *w)
 {
-    return take(w, '[') && (w->offer.offered = string(w)) && take(w, ']');
+    return token(w, '[') && (w->offer.offered = string(w)) && token(w, ']');
 }
 
-static bool declarations(wire *w) { return take(w, '{') && take(w, '}'); }
+static bool declarations(wire *w) { return token(w, '{') && token(w, '}'); }
+
+#ifdef LOOM_A2
+/* ["tuple",[label,...]]. The labels of all tuples lie in one array, in order. */
+static bool tuple(wire *w, m1_natural_entry *entry)
+{
+    const char *tag;
+    size_t *count = &w->offer.slot_count;
+    if (!token(w, '[') || !(tag = string(w)) || strcmp(tag, "tuple") ||
+        !token(w, ',') || !token(w, '[')) return false;
+    entry->first = *count;
+    if (!token(w, ']')) {
+        do {
+            const char *label = string(w);
+            if (!label) return false;
+            if (*count == w->slot_capacity) {
+                void *larger = grow(w->slots, &w->slot_capacity, sizeof *w->slots);
+                if (!larger) {
+                    w->resource_error = "child catalogue storage unavailable";
+                    return false;
+                }
+                w->slots = larger;
+            }
+            w->slots[(*count)++] = label;
+        } while (token(w, ','));
+        if (!token(w, ']')) return false;
+    }
+    entry->arity = *count - entry->first;
+    return token(w, ']');
+}
+#endif
 
 static bool catalogue(wire *w, bool pool)
 {
     size_t capacity = 0;
     size_t *count = pool ? &w->offer.pool_count : &w->offer.admission_count;
-    if (!take(w, '{')) return false;
-    if (take(w, '}')) return true;
+    if (!token(w, '{')) return false;
+    if (token(w, '}')) return true;
     do {
         const char *key = string(w);
-        if (!key || !take(w, ':')) return false;
+        if (!key || !token(w, ':')) return false;
+#ifdef LOOM_A2
+        /* The runtime finds a repeated label, with the index that it needs anyway. */
+        m1_natural_entry entry = {.key = key};
+        blanks(w);
+        if (pool && peek(w) == '[') {
+            if (!tuple(w, &entry)) return false;
+        } else if (!(entry.decimal = pool ? natural(w) : string(w))) return false;
+#else
         const char *value = pool ? natural(w) : string(w);
         if (!value) return false;
         for (size_t i = 0; i < *count; ++i) {
             const char *previous = pool ? w->pool[i].key : w->admissions[i].handle;
             if (!strcmp(key, previous)) return false;
         }
+#endif
         if (*count == capacity) {
             void *old = pool ? (void *)w->pool : (void *)w->admissions;
             size_t size = pool ? sizeof *w->pool : sizeof *w->admissions;
@@ -345,11 +411,16 @@ static bool catalogue(wire *w, bool pool)
             if (pool) w->pool = larger;
             else w->admissions = larger;
         }
+#ifdef LOOM_A2
+        if (pool) w->pool[*count] = entry;
+        else w->admissions[*count] = (m1_admission){key, entry.decimal};
+#else
         if (pool) w->pool[*count] = (m1_natural_entry){key, value};
         else w->admissions[*count] = (m1_admission){key, value};
+#endif
         ++*count;
-    } while (take(w, ','));
-    return take(w, '}');
+    } while (token(w, ','));
+    return token(w, '}');
 }
 
 static bool pool(wire *w) { return catalogue(w, true); }
@@ -388,7 +459,7 @@ static bool offer(wire *w)
 #endif
     };
 #ifdef LOOM_A1
-    if (!object(w,fields,COUNT(fields),true,0) || w->next!=w->end ||
+    if (!object(w,fields,COUNT(fields),true,0) || (blanks(w),w->next!=w->end) ||
         strcmp(format,"M2-offer-1") || (w->offer.reading && strcmp(w->offer.reading,"metered"))) return false;
 #else
     if (!object(w, fields, COUNT(fields), true, 3) || w->next != w->end ||
@@ -396,6 +467,9 @@ static bool offer(wire *w)
 #endif
     w->offer.pool = w->pool;
     w->offer.admissions = w->admissions;
+#ifdef LOOM_A2
+    w->offer.slots = w->slots;
+#endif
     return true;
 }
 
@@ -442,6 +516,9 @@ int main(void)
         status = m1_program_run(&w.offer, stdout, &why);
     }
     int exit_code = finish(status, why, decoded);
+#ifdef LOOM_A2
+    free(w.slots);
+#endif
     free(w.admissions);
     free(w.pool);
     free(text);

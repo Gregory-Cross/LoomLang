@@ -15,6 +15,8 @@ void live_stdout(size_t);
 #ifdef LOOM_A1
 #include <stdint.h>
 void live_transport(uint64_t published, int failed);
+void live_pool_release(void);
+void live_inconsistent(void);
 #endif
 void live_send(m1_status, const m1_offer *);
 #endif
