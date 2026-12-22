@@ -1,0 +1,27 @@
++ cd cross/old_replay
++ ulimit -v 1048576
++ python3 -B packet/prepare_b8.py source
++ test '!' -x /usr/bin/time
++ echo 'external GNU time not present; using Bash time'
+external GNU time not present; using Bash time
++ PYTHONHASHSEED=0
++ python3 -B -c 'import sys,itertools;from pathlib import Path;sys.path.insert(0,"packet");import score_b8;score_b8.itertools=itertools;score_b8.main(Path("source"))'
+{"clauses":109,"alternatives":50,"base_observations":102,"fixed_mutant_observations":5100,"raw_candidates":2126,"unique_candidates":915,"max_axis":12,"minimized_found":1,"exhausted":14,"surviving_fixed":["REVERSE_OPERAND_ORDER","TUPLE_CHARGE_UNIQUE","REVERSE_TUPLE_FIELDS","WRONG_KIND_CLASSIFIES","ZERO_USE_OPERAND_ORIGIN","QUOTE_PAYLOAD","SIZE_ON_UNPAID","NO_SIZE_AT_ZERO","NO_SYMBOLIC_BIND","DROP_EXACT_BIND","NO_INTERVAL","COERCE_INTERVAL","OMIT_OTHER_DEFICIT","REFUSE_STAGE","STAGE_BEFORE_HOST"],"counts":{"return":28,"allowance:construction":9,"allowance:work":10,"report:admission":1,"report:configuration":1,"physical:memory guard":2},"max_occurrences":8,"controls":3}
+
+real	0m1.992s
+user	0m1.947s
+sys	0m0.040s
++ mv packet/MINIMAL.json RAW-MINIMAL.json
++ PYTHONHASHSEED=0
++ python3 -B packet/replay_b8.py source
+{"clauses":109,"alternatives":50,"base_observations":102,"fixed_mutant_observations":5100,"raw_candidates":2126,"unique_candidates":915,"max_axis":12,"minimized_found":1,"exhausted":14,"surviving_fixed":["REVERSE_OPERAND_ORDER","TUPLE_CHARGE_UNIQUE","REVERSE_TUPLE_FIELDS","WRONG_KIND_CLASSIFIES","ZERO_USE_OPERAND_ORIGIN","QUOTE_PAYLOAD","SIZE_ON_UNPAID","NO_SIZE_AT_ZERO","NO_SYMBOLIC_BIND","DROP_EXACT_BIND","NO_INTERVAL","COERCE_INTERVAL","OMIT_OTHER_DEFICIT","REFUSE_STAGE","STAGE_BEFORE_HOST"],"counts":{"return":28,"allowance:construction":9,"allowance:work":10,"report:admission":1,"report:configuration":1,"physical:memory guard":2},"max_occurrences":8,"controls":3}
+
+real	0m2.013s
+user	0m1.991s
+sys	0m0.021s
++ sha256sum RAW-MINIMAL.json packet/MINIMAL.json ../../inputs/prior/MINIMAL.json
+510a63eaffff69806f6199d051506106220aa59eeed16e04db08c7d1513210bd  RAW-MINIMAL.json
+76c9c5a5d6ae09275e5bfd0d2dbd16021ad387197ea76f49a3e8f7895b9f4c54  packet/MINIMAL.json
+76c9c5a5d6ae09275e5bfd0d2dbd16021ad387197ea76f49a3e8f7895b9f4c54  ../../inputs/prior/MINIMAL.json
++ python3 -B -
+PASS: raw scorer order differs; old replay reserializes exactly to archived bytes, same data.

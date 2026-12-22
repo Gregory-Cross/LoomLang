@@ -1,0 +1,18 @@
+$ python3 -B --version
+Python 3.12.16
+start=2026-12-22T00:46:34Z
+$ ulimit -v 1048576; time python3 -B delivery/score_b8.py inputs delivery/evidence
+{"candidate_count":915,"fixed_changed_observations":12036,"fixed_max_occurrences":8,"fixed_observations":102,"fixed_partition":{"O":46,"X":19,"survive":53},"focal_search":{"finite exhaustion":76,"separator":7},"focal_start_clause_mutant_pairs":72968,"global_search":{"finite exhaustion":50,"separator":68},"global_start_mutant_pairs":74617,"max_axis":12,"old_bad_credit_controls":10,"paid_natural_comparisons":12,"positive_anchor_controls":11,"raw_candidates":2126,"rules":194,"rules_partition":{"absent":29,"fixed public":86,"private/fixed reached only":47,"threshold private/reached":26,"threshold public":6},"variants":118}
+real 14.444 s; user 14.383 s; system 0.048 s
+scorer_exit=0
+end=2026-12-22T00:46:49Z
+$ ulimit -v 1048576; python3 -B delivery/audit_b8.py inputs delivery/evidence
+PASS: 102 independent algebraic projections; 915 independently rekeyed starts; 176 earlier equal observations; 1830 tuple-price public exhaustion checks; per-event conservation and phase order.
+PASS: independent G30 construction-slot separator; P12 W=1 C=0 R45 unreached n0 sample.
+$ python3 -B delivery/inspect_probes.py inputs > delivery/FOCAL-PROBES.jsonl
+16 delivery/FOCAL-PROBES.jsonl
+$ time python3 -B delivery/replay_b8.py inputs replay-check
+{"candidate_count":915,"fixed_changed_observations":12036,"fixed_max_occurrences":8,"fixed_observations":102,"fixed_partition":{"O":46,"X":19,"survive":53},"focal_search":{"finite exhaustion":76,"separator":7},"focal_start_clause_mutant_pairs":72968,"global_search":{"finite exhaustion":50,"separator":68},"global_start_mutant_pairs":74617,"max_axis":12,"old_bad_credit_controls":10,"paid_natural_comparisons":12,"positive_anchor_controls":11,"raw_candidates":2126,"rules":194,"rules_partition":{"absent":29,"fixed public":86,"private/fixed reached only":47,"threshold private/reached":26,"threshold public":6},"variants":118}
+PASS: byte-identical fresh outputs (11 files); archive unchanged; MINIMAL SHA-256 e364f4fbb43d7d765a7d8ba43434a9ffed13e3048c1cc25a77b9ee1083885d81.
+real 16.188 s; user 16.126 s; system 0.049 s
+validation_ended=2026-12-22T00:48:01Z
