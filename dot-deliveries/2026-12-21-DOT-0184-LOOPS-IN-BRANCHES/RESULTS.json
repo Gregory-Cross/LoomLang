@@ -1,0 +1,569 @@
+{
+  "bounded_dimensions": {
+    "frozen_atoms": [
+      "ANY_CHOSEN_LAST",
+      "ARG_LAST",
+      "DISCARD_PENDING_LET",
+      "DROP_ALIASED_ARGUMENT",
+      "DUPLICATE_ARGUMENT_WITNESS",
+      "GET_LAST",
+      "INIT_LAST",
+      "LEAK_OLD_SLOTS",
+      "LENGTH_LAST",
+      "NO_BRANCH",
+      "NO_ELSE",
+      "NO_LET",
+      "NO_NESTED",
+      "NO_ROOT",
+      "OVERWRITE_INNER_BRANCH",
+      "OVERWRITE_OUTER_BINDER",
+      "PAYLOAD_LAST",
+      "PRIMITIVE_LAST",
+      "RELEASE_OLD_BEFORE_ARGUMENTS",
+      "REUSE_LOGICAL_ACTIVATION",
+      "REUSE_OTHER",
+      "REUSE_OTHER_AS_SELF",
+      "STALE_ALTERNATING_BRANCH",
+      "SUBJECT_LAST",
+      "TUPLE_LAST",
+      "VISITS_PER_ACTIVATION",
+      "WRITE_ARGUMENTS_IN_PLACE",
+      "lets-only"
+    ],
+    "model_frame_limit": 220,
+    "program_cases": 34
+  },
+  "counts": {
+    "all_paper_purchases": 1345,
+    "classification_counts_by_first_channel": {
+      "frame-instrument": 64,
+      "held-slot-instrument": 10,
+      "linked-exact": 32,
+      "modeled-private-trace": 30,
+      "ordinary": 14,
+      "same": 802
+    },
+    "documents": 34,
+    "explicit_64_frame_capped_probes": 17,
+    "matrix_cells": 952,
+    "matrix_rows": 34,
+    "max_held_scope_slots": 3028,
+    "max_model_frames": 194,
+    "max_output_doc_bytes": 8000,
+    "max_reaches": 34491,
+    "shortage_purchases": 68,
+    "styles": 68,
+    "variants": 28
+  },
+  "cross_source_0176": {
+    "H4": {
+      "case_aware": {
+        "construction": 346,
+        "max_frames": 5,
+        "paid": 1009,
+        "printed_lines": 1250,
+        "record_sha256": "804e2feb72177339d6a487693136b05986c3a5486b7bf535d51cc5a208f66d3f",
+        "result": {
+          "kind": "return",
+          "value": 2
+        },
+        "work": 4460
+      },
+      "input_sha256": "8e25b995957e7f9e45cb682fccf9fb6b8ac1f7a3438de4d1fc7b97b4de0471bb",
+      "lets_only": {
+        "first_over64": null,
+        "max_frames": 11,
+        "printed_lines": 1250,
+        "record_sha256": "804e2feb72177339d6a487693136b05986c3a5486b7bf535d51cc5a208f66d3f"
+      }
+    },
+    "H6": {
+      "case_aware": {
+        "construction": 10929,
+        "max_frames": 17,
+        "paid": 30255,
+        "printed_lines": 36462,
+        "record_sha256": "f76fc47720feab27b5334777533d6989587eee302985674693708e1cbe497926",
+        "result": {
+          "kind": "return",
+          "value": 4
+        },
+        "work": 146731
+      },
+      "input_sha256": "a566aa45b05a9bde47860a880904da227c23063a88ef55a4ba9a2c8ddf2587c6",
+      "lets_only": {
+        "first_over64": {
+          "activation": 1098,
+          "depth": 65,
+          "paid_prefix": 22548,
+          "root": "s0000",
+          "target": "comb"
+        },
+        "max_frames": 194,
+        "printed_lines": 36462,
+        "record_sha256": "f76fc47720feab27b5334777533d6989587eee302985674693708e1cbe497926"
+      }
+    }
+  },
+  "definitions": {
+    "T01-else": "Selected else returns the whole function; no binder made by else.",
+    "T02-nested-let": "Selected arm in selected arm in let body; last call reads the outer branch binder.",
+    "T03-root": "Entry root is a direct self call; finite work forces exit from this otherwise nonreturning test.",
+    "T04-let-join": "Selected arm is a let initializer; paid read and Add follow the join.",
+    "T05-subject": "The subject is a self call; choosing a branch and forming its value still remain.",
+    "T06-field": "Tuple field contains self call, with another field and the formation pending.",
+    "T07-payload": "Case payload contains self call, with resolved tag formation pending.",
+    "T08-arguments": "Either a self call in a call operand or a chosen arm in a let/local-bridged operand.",
+    "T09-operands": "Arithmetic, tuple selection and length operands remain non-last (position controls).",
+    "T10-other": "Resolved different definitions in tail position still open a frame.",
+    "T11-handoff": "Atomic left-to-right staging, alternating branches, last argument reads old inner/outer/let.",
+    "T12-duplicate": "Two positions obtain one reference through distinct reads; buy recursive call visit two."
+  },
+  "inventory_minimum_witnesses": {
+    "ARG_LAST": [
+      "T08-arguments-direct"
+    ],
+    "GET_LAST": [
+      "T09-operands-get-subject",
+      "T09-operands-get-index"
+    ],
+    "INIT_LAST": [
+      "T04-let-join"
+    ],
+    "LENGTH_LAST": [
+      "T09-operands-length"
+    ],
+    "NO_ELSE": [
+      "T01-else"
+    ],
+    "NO_ROOT": [
+      "T03-root"
+    ],
+    "OVERWRITE_INNER_BRANCH": [
+      "T11-handoff"
+    ],
+    "PAYLOAD_LAST": [
+      "T07-payload"
+    ],
+    "PRIMITIVE_LAST": [
+      "T09-operands-left",
+      "T09-operands-right"
+    ],
+    "REUSE_OTHER_AS_SELF": [
+      "T10-other"
+    ],
+    "SUBJECT_LAST": [
+      "T05-subject"
+    ],
+    "TUPLE_LAST": [
+      "T06-field"
+    ]
+  },
+  "ranked_cover": [
+    {
+      "new_notices": [
+        "DROP_ALIASED_ARGUMENT",
+        "DUPLICATE_ARGUMENT_WITNESS",
+        "LEAK_OLD_SLOTS",
+        "NO_BRANCH",
+        "NO_LET",
+        "NO_NESTED",
+        "OVERWRITE_INNER_BRANCH",
+        "OVERWRITE_OUTER_BINDER",
+        "RELEASE_OLD_BEFORE_ARGUMENTS",
+        "REUSE_LOGICAL_ACTIVATION",
+        "REUSE_OTHER",
+        "STALE_ALTERNATING_BRANCH",
+        "VISITS_PER_ACTIVATION",
+        "WRITE_ARGUMENTS_IN_PLACE",
+        "lets-only"
+      ],
+      "program": "T11-handoff",
+      "program_sha256": "c55fbc484476f9ec5ff53c1c17abc435098a2f84a727125e39a082dc9886d6a5",
+      "remaining": 13
+    },
+    {
+      "new_notices": [
+        "ANY_CHOSEN_LAST",
+        "DISCARD_PENDING_LET",
+        "INIT_LAST"
+      ],
+      "program": "T04-let-join",
+      "program_sha256": "5d1024460de1c2b0ded8347e4b8ae6b7e03b4e830802990f4e319158efdfcec1",
+      "remaining": 10
+    },
+    {
+      "new_notices": [
+        "NO_ELSE"
+      ],
+      "program": "T01-else",
+      "program_sha256": "0aed3e20d649c81e20b0b43fb608f318d8cc2f6e698249a213d20006639235a0",
+      "remaining": 9
+    },
+    {
+      "new_notices": [
+        "NO_ROOT"
+      ],
+      "program": "T03-root",
+      "program_sha256": "3ac0c1cc6afd9ec1e84266215c3e20b5f78d96253342baf370c5f7dde8423145",
+      "remaining": 8
+    },
+    {
+      "new_notices": [
+        "SUBJECT_LAST"
+      ],
+      "program": "T05-subject",
+      "program_sha256": "67b71f6db4752b75b036da6e0d54c2b21e0b9f2e038abc77d690b43c3afc806d",
+      "remaining": 7
+    },
+    {
+      "new_notices": [
+        "TUPLE_LAST"
+      ],
+      "program": "T06-field",
+      "program_sha256": "ddfca4ee119d196433847414ecad4e3121be494881d34e1c8884d7a55f815d11",
+      "remaining": 6
+    },
+    {
+      "new_notices": [
+        "PAYLOAD_LAST"
+      ],
+      "program": "T07-payload",
+      "program_sha256": "4c6350a4c3b4870e4e0fd1442691cef66a0dda478e84979809dfb644c6e80f58",
+      "remaining": 5
+    },
+    {
+      "new_notices": [
+        "ARG_LAST"
+      ],
+      "program": "T08-arguments-direct",
+      "program_sha256": "983dd8a500617c1a80bd658cceda442f7fc424cd6e9da36f725362e9915f051e",
+      "remaining": 4
+    },
+    {
+      "new_notices": [
+        "PRIMITIVE_LAST"
+      ],
+      "program": "T09-operands-left",
+      "program_sha256": "5a451998b2df99db5f28ca5b6a5b6deb6d62c09f1e18d8ae3c34328744cf66f7",
+      "remaining": 3
+    },
+    {
+      "new_notices": [
+        "GET_LAST"
+      ],
+      "program": "T09-operands-get-subject",
+      "program_sha256": "834b3dd5408b6719928f97c3fc11a9821c60c06209f0789bfa1402f40fac20a2",
+      "remaining": 2
+    },
+    {
+      "new_notices": [
+        "LENGTH_LAST"
+      ],
+      "program": "T09-operands-length",
+      "program_sha256": "0b79e2bb24f1bd1b159aae3130e82c069374ce6e9a0d639f8eef0a6ac0af65a7",
+      "remaining": 1
+    },
+    {
+      "new_notices": [
+        "REUSE_OTHER_AS_SELF"
+      ],
+      "program": "T10-other",
+      "program_sha256": "b2805ab500b56e2e7e0a014e17d68a49b5672c8b0908fea06e66a3416fe19943",
+      "remaining": 0
+    }
+  ],
+  "small_hand": {
+    "T01-else-2": {
+      "exact": [
+        [
+          140,
+          10
+        ],
+        22,
+        29,
+        [
+          0
+        ]
+      ],
+      "linked": {
+        "available": [
+          82,
+          7
+        ],
+        "debit": [
+          1,
+          0
+        ]
+      },
+      "max_frames": 2,
+      "paid_by_kind": {
+        "call": [
+          3,
+          3,
+          0
+        ],
+        "compare": [
+          3,
+          71,
+          6
+        ],
+        "entry": [
+          1,
+          1,
+          0
+        ],
+        "literal": [
+          6,
+          6,
+          0
+        ],
+        "local": [
+          6,
+          6,
+          0
+        ],
+        "sub": [
+          2,
+          50,
+          2
+        ],
+        "tuple": [
+          1,
+          3,
+          2
+        ]
+      },
+      "records": {
+        "private-event": 22,
+        "private-structure": 6,
+        "public-projection": 1
+      },
+      "result": {
+        "kind": "return",
+        "value": [
+          0
+        ]
+      },
+      "stop": null
+    },
+    "T02-nested-let-2": {
+      "exact": [
+        [
+          25,
+          6
+        ],
+        19,
+        33,
+        [
+          0
+        ]
+      ],
+      "linked": {
+        "available": [
+          14,
+          4
+        ],
+        "debit": [
+          1,
+          0
+        ]
+      },
+      "max_frames": 2,
+      "paid_by_kind": {
+        "call": [
+          3,
+          3,
+          0
+        ],
+        "case": [
+          2,
+          6,
+          4
+        ],
+        "entry": [
+          1,
+          1,
+          0
+        ],
+        "literal": [
+          2,
+          2,
+          0
+        ],
+        "local": [
+          10,
+          10,
+          0
+        ],
+        "tuple": [
+          1,
+          3,
+          2
+        ]
+      },
+      "records": {
+        "private-event": 19,
+        "private-structure": 13,
+        "public-projection": 1
+      },
+      "result": {
+        "kind": "return",
+        "value": [
+          0
+        ]
+      },
+      "stop": null
+    },
+    "T03-root-2": {
+      "exact": [
+        [
+          12,
+          4
+        ],
+        7,
+        9,
+        null
+      ],
+      "linked": {
+        "available": [
+          5,
+          2
+        ],
+        "debit": [
+          1,
+          0
+        ]
+      },
+      "max_frames": 1,
+      "paid_by_kind": {
+        "call": [
+          2,
+          2,
+          0
+        ],
+        "entry": [
+          1,
+          1,
+          0
+        ],
+        "local": [
+          2,
+          2,
+          0
+        ],
+        "tuple": [
+          2,
+          7,
+          4
+        ]
+      },
+      "records": {
+        "private-event": 8,
+        "public-projection": 1
+      },
+      "result": {
+        "kind": "allowance-stop",
+        "primary": "work"
+      },
+      "stop": {
+        "activation": 3,
+        "before": [
+          0,
+          0
+        ],
+        "deficits": [
+          1,
+          0
+        ],
+        "phase": "WorkCheck",
+        "prefix": 7,
+        "primary": "work",
+        "requested": [
+          1,
+          0
+        ],
+        "site": [
+          "main",
+          "s2"
+        ],
+        "visit": 3
+      }
+    },
+    "T12-duplicate-1": {
+      "exact": [
+        [
+          94,
+          8
+        ],
+        20,
+        25,
+        [
+          2,
+          2
+        ]
+      ],
+      "linked": {
+        "available": [
+          0,
+          0
+        ],
+        "debit": [
+          0,
+          0
+        ]
+      },
+      "max_frames": 2,
+      "paid_by_kind": {
+        "call": [
+          2,
+          2,
+          0
+        ],
+        "compare": [
+          2,
+          48,
+          4
+        ],
+        "entry": [
+          1,
+          1,
+          0
+        ],
+        "literal": [
+          5,
+          5,
+          0
+        ],
+        "local": [
+          8,
+          8,
+          0
+        ],
+        "sub": [
+          1,
+          23,
+          1
+        ],
+        "tuple": [
+          1,
+          7,
+          3
+        ]
+      },
+      "records": {
+        "private-event": 20,
+        "private-structure": 4,
+        "public-projection": 1
+      },
+      "result": {
+        "kind": "return",
+        "value": [
+          2,
+          2
+        ]
+      },
+      "stop": null
+    }
+  }
+}

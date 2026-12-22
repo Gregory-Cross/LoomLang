@@ -1,0 +1,182 @@
+{
+  "batch": "DOT0184",
+  "start": "T02-nested-let-2-exact",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A0",
+    "build": "paper-0184-not-installed",
+    "descriptors": {
+      "canonical": "fixture-0184",
+      "hash": "dc3748c9870ee32d6bb2de733a57bac8cfb5096d946e1d97926dc5790a7c5484",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "T02-nested-let",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "n0": 0,
+    "n1": 1,
+    "n2": 2,
+    "n3": 3,
+    "n5": 5,
+    "n7": 7,
+    "n8": 8,
+    "n9": 9,
+    "n10": 10,
+    "n11": 11,
+    "n41": 41,
+    "z0": [
+      "case",
+      "gate",
+      2,
+      0,
+      "n0"
+    ],
+    "z1": [
+      "case",
+      "gate",
+      2,
+      1,
+      "z0"
+    ],
+    "z2": [
+      "case",
+      "gate",
+      2,
+      1,
+      "z1"
+    ]
+  },
+  "admissions": {
+    "h0": "z2"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 25,
+    "C": 6
+  },
+  "declarations": {
+    "gate": 2,
+    "hold": 2,
+    "flip": 2,
+    "mark": 2
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "call",
+            "f",
+            [
+              "s1"
+            ]
+          ],
+          "s1": [
+            "local",
+            "main.x"
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "d"
+        ],
+        "root": "s0",
+        "sites": {
+          "s0": [
+            "let",
+            "s1",
+            "s2"
+          ],
+          "s1": [
+            "local",
+            "f.d"
+          ],
+          "s2": [
+            "case_of",
+            "s3",
+            "gate",
+            [
+              [
+                0,
+                "s4"
+              ],
+              [
+                1,
+                "s6"
+              ]
+            ],
+            null
+          ],
+          "s3": [
+            "local",
+            "f.s0"
+          ],
+          "s4": [
+            "tuple",
+            [
+              "s5"
+            ]
+          ],
+          "s5": [
+            "local",
+            "f.s2.b0"
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "mark",
+            [
+              [
+                1,
+                "s9"
+              ]
+            ],
+            "s11"
+          ],
+          "s7": [
+            "case",
+            "mark",
+            1,
+            "s8"
+          ],
+          "s8": [
+            "literal",
+            "n1"
+          ],
+          "s9": [
+            "call",
+            "f",
+            [
+              "s10"
+            ]
+          ],
+          "s10": [
+            "local",
+            "f.s2.b1"
+          ],
+          "s11": [
+            "literal",
+            "n0"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "f",
+    "s9",
+    1
+  ],
+  "builtin_pool": []
+}
