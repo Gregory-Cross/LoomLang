@@ -1,0 +1,10 @@
+Each command below executed in q0225/delivery under flock ../../queue-check.lock, ulimit -v 1048576; Python -B. No installed evaluator, repo code, native build, or prior author scripts run.
+python -B generate.py
+python -B model_a.py < BASE-SUFFICIENT-TEMPLATES.jsonl > A-TEMPLATE-RECORDS.jsonl
+python -B prepare.py
+python -B model_a.py < STARTS.jsonl > RECORDS-A.jsonl
+python -B model_a.py < REFUSED-STARTS.jsonl > REFUSED-A.jsonl
+# hash freeze expected records + input bytes (before B)
+python -B model_b.py < STARTS.jsonl > RECORDS-B.jsonl
+python -B model_b.py < REFUSED-STARTS.jsonl > REFUSED-B.jsonl
+python -B audit.py > AUDIT.log
