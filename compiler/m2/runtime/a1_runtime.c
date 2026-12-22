@@ -43,6 +43,10 @@ static const char *block_name(char *out,size_t n,const block *b) {
     if (b->id.pool && b->id.formed==A1_BUILTIN) snprintf(out,n,"builtin %s",b->id.pool);
     else
 #endif
+#ifdef LOOM_A3
+    if (b->id.pool && b->id.formed==A1_CANONICAL) snprintf(out,n,"canonical %s",b->id.pool);
+    else
+#endif
     if (b->id.pool) snprintf(out,n,"pool %s",b->id.pool);
     else snprintf(out,n,"formed %llu",(unsigned long long)b->id.formed);
     return out;
@@ -269,6 +273,12 @@ typedef struct {
     size_t *literal;      /* for each written literal, its entry */
     size_t offered;
     block **made;
+#ifdef LOOM_A3
+    size_t count;         /* of the values */
+    m1_nat *value;        /* of a natural, however it is spelled */
+    size_t *reserved;     /* for each reserved label, its entry */
+    size_t *counted,*entered; /* for each entry that a reserved walk has left, its grounds plus one, and the count before it */
+#endif
 } catalogue;
 static bool open_index(text_index *x,size_t count,size_t size) {
     x->text=calloc(count+1,sizeof *x->text);
@@ -289,17 +299,34 @@ static bool find_text(const text_index *x,const char *text,size_t *i) {
         if (!strcmp(x->text[x->at[at]-1],text)) { *i=x->at[at]-1; return true; }
     return false;
 }
+#ifdef LOOM_A3
+static bool is_natural(const m1_natural_entry *e) { return e->decimal || e->bits; }
+#else
+#define is_natural(e) ((e)->decimal)
+#endif
 static size_t content_hash(const run *r,const catalogue *c,size_t i) {
     const m1_natural_entry *e=r->o->pool+i;
+#ifndef LOOM_A3
     if (e->decimal) return text_hash(e->decimal);
+#endif
     size_t h=e->arity;
+#ifdef LOOM_A3
+    for (size_t j=0;j<c->value[i].count;++j) h=mixed(h,c->value[i].limbs[j]);
+    if (e->choice) h=mixed(mixed(mixed(h,text_hash(e->choice)),text_hash(e->count)),text_hash(e->number));
+#endif
     for (size_t j=0;j<e->arity;++j) h=mixed(h,c->entry[e->first+j]);
     return h^(h>>32);
 }
 /* All earlier contents differ, so equal children are the same entry. */
 static bool same_content(const run *r,const catalogue *c,size_t i,size_t k) {
     const m1_natural_entry *a=r->o->pool+i,*b=r->o->pool+k;
+#ifdef LOOM_A3
+    /* One natural in two spellings is one value. A case is its written descriptor, whatever the program declares. */
+    if (is_natural(a) || is_natural(b)) return is_natural(a) && is_natural(b) && m1_nat_equal(c->value+i,c->value+k);
+    if (!a->choice!=!b->choice || (a->choice && (strcmp(a->choice,b->choice) || strcmp(a->count,b->count) || strcmp(a->number,b->number)))) return false;
+#else
     if (a->decimal || b->decimal) return a->decimal && b->decimal && !strcmp(a->decimal,b->decimal);
+#endif
     if (a->arity!=b->arity) return false;
     for (size_t j=0;j<a->arity;++j)
         if (c->entry[a->first+j]!=c->entry[b->first+j]) return false;
@@ -312,6 +339,113 @@ static bool enter_content(run *r,catalogue *c,size_t i) {
     c->contents[at]=i+1;
     return true;
 }
+#ifdef LOOM_A3
+static bool read_natural(m1_nat *n,const m1_natural_entry *e) {
+    if (!e->bits) return m1_nat_parse(n,e->decimal)==NAT_OK;
+    size_t width=strlen(e->bits);
+    if (!a1_reserve(n,width)) return false;
+    for (size_t j=0;j<width;++j) if (e->bits[j]=='1') n->limbs[j/32]|=UINT32_C(1)<<(j%32);
+    return true;
+}
+static bool read_values(run *r,catalogue *c) {
+    for (size_t i=0;i<r->o->pool_count;++i) {
+        const m1_natural_entry *e=r->o->pool+i;
+        m1_nat *n=c->value+i;
+        if (!is_natural(e)) continue;
+        if (!read_natural(n,e)) { r->resource="memory guard"; return false; }
+        r->zero|=m1_nat_zero(n);
+    }
+    return true;
+}
+static name natural_name(const char *label,const m1_nat *n) {
+    static const char natural_zero[]="natural-zero";
+    return m1_nat_zero(n)?(name){natural_zero,A1_CANONICAL}:(name){label,0};
+}
+static int by_length(const char *a,const char *b) { /* two decimal texts without leading zeros */
+    size_t m=strlen(a),n=strlen(b);
+    return m!=n?(m>n?1:-1):strcmp(a,b);
+}
+/* What a name of the pool denotes in this program: a number, or SPOILED with no single count, or UNDECLARED. */
+#define SPOILED (SIZE_MAX-1)
+#define UNDECLARED SIZE_MAX
+static size_t choice_number(const image *im,const char *text) {
+    for (size_t low=0,high=im->spoiled_count;low<high;) {
+        size_t i=low+(high-low)/2;
+        int d=strcmp(text,im->spoiled[i]);
+        if (!d) return SPOILED;
+        if (d<0) high=i; else low=i+1;
+    }
+    for (size_t i=0;i<A1_BUILT_IN;++i) if (!strcmp(text,im->choices[i].name)) return i;
+    for (size_t low=A1_BUILT_IN,high=im->choice_count;low<high;) {
+        size_t i=low+(high-low)/2;
+        int d=strcmp(text,im->choices[i].name);
+        if (!d) return i;
+        if (d<0) high=i; else low=i+1;
+    }
+    return UNDECLARED;
+}
+/* One limit for the entries that the offered and the literal roots reach together, counted on every path, one for the labels that
+   the reserved roots reach, each counted once, and one for the grounds below the reserved roots, on every path (S3 A04). */
+#define A1_WALK 100000
+static bool excess(run *r) { return fail(r,"the walk of the admitted roots reached its bound of 100000 entries"); }
+/* One ground at the entry on top of the path. */
+static bool note(run *r,const catalogue *c,size_t i,int kind,size_t site,const char *cause) {
+    if (r->root_faults++) return true;
+    size_t depth=0;
+    for (size_t at=i+1;at;at=c->above[at-1]) ++depth;
+    r->found.path=malloc(depth*sizeof *r->found.path);
+    if (!r->found.path) { r->resource="memory guard"; return false; }
+    r->found.cause=cause; r->found.kind=kind; r->found.site=site; r->found.depth=depth;
+    for (size_t at=i+1;at;at=c->above[at-1]) r->found.path[--depth]=at-1;
+    return true;
+}
+/* Every case that the root reaches is checked against the program's declaration and, apart from it, its number against its own
+   count (E3-d). A label that a reserved root has reached before gives its grounds again without another walk. Another root walks
+   it again. The path lies in the arrays, as in descend, and no entry is twice on one path. */
+static bool walk_root(run *r,catalogue *c,size_t root,int kind,size_t site,size_t *steps,size_t *grounds) {
+    size_t top=0,i=root;
+    for (;;) {
+        const m1_natural_entry *e=r->o->pool+i;
+        if (kind==RESERVED_ROOT && c->counted[i]) {
+            *grounds+=c->counted[i]-1; r->root_faults+=c->counted[i]-1;
+        } else {
+            if (++*steps>A1_WALK) return excess(r);
+            size_t before=*grounds;
+            c->next[i]=0; c->above[i]=top; top=i+1;
+            if (kind==RESERVED_ROOT) c->entered[i]=before;
+            if (e->choice) {
+                size_t k=choice_number(r->im,e->choice);
+                if (k==UNDECLARED || (k!=SPOILED && strcmp(e->count,r->im->choices[k].count))) {
+                    ++*grounds;
+                    if (!note(r,c,i,kind,site,"choice-descriptor-outside-program")) return false;
+                }
+                if (by_length(e->number,e->count)>=0) {
+                    ++*grounds;
+                    if (!note(r,c,i,kind,site,"root-case-number-out-of-range")) return false;
+                }
+            }
+        }
+        if (kind==RESERVED_ROOT && *grounds>A1_WALK) return excess(r);
+        while (top && c->next[top-1]==r->o->pool[top-1].arity) {
+            i=top-1; top=c->above[i];
+            if (kind==RESERVED_ROOT) c->counted[i]=*grounds-c->entered[i]+1;
+        }
+        if (!top) return true;
+        e=r->o->pool+top-1;
+        i=c->entry[e->first+c->next[top-1]++];
+    }
+}
+static bool check_roots(run *r,catalogue *c) {
+    size_t steps=0,grounds=0;
+    if (!r->unmapped && !walk_root(r,c,c->offered,INPUT_ROOT,0,&steps,&grounds)) return false;
+    for (size_t i=0;i<r->im->written_count;++i)
+        if (!walk_root(r,c,c->literal[i],LITERAL_ROOT,r->im->written[i],&steps,&grounds)) return false;
+    steps=grounds=0;
+    for (size_t i=0;i<r->o->builtin_count;++i)
+        if (!walk_root(r,c,c->reserved[i],RESERVED_ROOT,0,&steps,&grounds)) return false;
+    return true;
+}
+#endif
 /* Fill a private block with borrowed children, then publish it in one step that
    cannot fail. The offer has fewer slots and entries than 2^32, so no count
    overflows. The entry has one holder, the pool, and each slot is one more. */
@@ -319,8 +453,17 @@ static bool make_block(run *r,catalogue *c,size_t i) {
     const m1_natural_entry *e=r->o->pool+i;
     block *b=allocate_block(e->arity);
     if (!b) { r->resource="memory guard"; return false; }
+#ifdef LOOM_A3
+    b->kind=is_natural(e)?A1_NATURAL:e->choice?A1_CASE:A1_TUPLE; b->width=1;
+    if (e->choice) {
+        b->tag=(struct case_tag){choice_number(r->im,e->choice),clamped(e->number)}; /* no ground is left, so the choice is declared */
+        if (b->tag.number==SIZE_MAX) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
+    }
+    if (is_natural(e) && (m1_nat_copy(&b->n,c->value+i)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+#else
     b->kind=e->decimal?A1_NATURAL:A1_TUPLE; b->width=1;
     if (e->decimal && (m1_nat_parse(&b->n,e->decimal)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+#endif
         discard(r,b); r->resource="memory guard";
         return false;
     }
@@ -329,8 +472,13 @@ static bool make_block(run *r,catalogue *c,size_t i) {
         if (!child || !live(child)) { fail_holder(r,child,"pool slot","install"); discard(r,b); return false; }
         b->slot[j]=child;
     }
+#ifdef LOOM_A3
+    b->id=is_natural(e)?natural_name(e->key,&b->n):(name){e->key,0};
+    if (b->kind!=A1_NATURAL) {
+#else
     b->id=(name){e->key,0};
     if (b->kind==A1_TUPLE) {
+#endif
         content *k=reserve_content(r,b,slots_hash(b));
         if (!k) { discard(r,b); r->resource="memory guard"; return false; }
         k->id=b->id;
@@ -368,6 +516,10 @@ static bool descend(run *r,catalogue *c,size_t root,progress done) {
     return true;
 }
 static void free_catalogue(catalogue *c) {
+#ifdef LOOM_A3
+    for (size_t i=0;i<c->count;++i) m1_nat_clear(c->value+i);
+    free(c->value); free(c->reserved); free(c->counted); free(c->entered);
+#endif
     free(c->keys.text); free(c->keys.at); free(c->handles.text); free(c->handles.at);
     free(c->contents); free(c->entry); free(c->next); free(c->above); free(c->state); free(c->literal); free(c->made);
 }
@@ -396,6 +548,15 @@ static bool check_catalogue(run *r,catalogue *c) {
     if (!open_index(&c->keys,n,size) || !open_index(&c->handles,o->admission_count,table_size(o->admission_count)) ||
         !c->contents || !c->entry || !c->next || !c->above || !c->state || !c->literal || !c->made ||
         !r->pool || !r->literals || !r->contents) { r->resource="memory guard"; return false; }
+#ifdef LOOM_A3
+    c->value=calloc(n+1,sizeof *c->value);
+    c->reserved=calloc(o->builtin_count+1,sizeof *c->reserved);
+    c->counted=calloc(n+1,sizeof *c->counted);
+    c->entered=calloc(n+1,sizeof *c->entered);
+    if (!c->value || !c->reserved || !c->counted || !c->entered) { r->resource="memory guard"; return false; }
+    c->count=n;
+    if (!read_values(r,c)) return false;
+#endif
     for (size_t i=0;i<n;++i)
         if (!enter_text(&c->keys,i,o->pool[i].key)) return fail(r,"catalogue: a label occurs twice");
     for (size_t i=0;i<o->admission_count;++i)
@@ -408,6 +569,10 @@ static bool check_catalogue(run *r,catalogue *c) {
     if (!r->unmapped) (void)find_text(&c->keys,o->admissions[target].reference,&c->offered);
     for (size_t i=0;i<r->im->written_count;++i)
         if (!find_text(&c->keys,r->im->nodes[r->im->written[i]].literal,c->literal+i)) return fail(r,"catalogue: a literal names no entry");
+#ifdef LOOM_A3
+    for (size_t i=0;i<o->builtin_count;++i)
+        if (!find_text(&c->keys,o->builtin[i],c->reserved+i)) return fail(r,"catalogue: a reserved label names no entry");
+#endif
     return true;
 }
 /* Each numeral of the offer has its pool name before entry, also one that no
@@ -415,9 +580,13 @@ static bool check_catalogue(run *r,catalogue *c) {
 static bool name_numerals(run *r) {
     for (size_t i=0;i<r->o->pool_count;++i) {
         const m1_natural_entry *e=r->o->pool+i;
-        if (!e->decimal) continue;
+        if (!is_natural(e)) continue;
         m1_nat value={0};
+#ifdef LOOM_A3
+        key *k=read_natural(&value,e)?make_key(&value,natural_name(e->key,&value)):NULL;
+#else
         key *k=m1_nat_parse(&value,e->decimal)==NAT_OK?make_key(&value,(name){e->key,0}):NULL;
+#endif
         m1_nat_clear(&value);
         if (!k) { r->resource="memory guard"; return false; }
         k->next=r->names; r->names=k;
@@ -436,9 +605,9 @@ static bool hold_constant(run *r,block *b,const char *word) {
     r->pool[r->registered++]=b;
     return true;
 }
-/* The constants of a2-pair (S2 2.2), after all that the roots reach. If the pool has a block of the empty tuple, it is the constant, with
-   no second holder. Else one is made, and a paid formation of the empty tuple finds it. None is case 0 of option and holds it. No case is
-   in the pool yet, so none is always made here. An edition with cases in its pool must look for it first, as for the empty tuple. */
+/* The constants of a2-pair (S2 2.2) and of E3 (S3 A06), after all that the roots reach. If the pool has a block of the empty tuple, it
+   is the constant, with no second holder. Else one is made, and a paid formation of the empty tuple finds it. None is case 0 of option
+   and holds it. In E2 no case is in the pool, so none is always made here. In E3 it is looked for first, as the empty tuple is. */
 static bool install_constants(run *r) {
     static const char empty_tuple[]="empty-tuple",none[]="none";
     block *e=NULL;
@@ -450,6 +619,12 @@ static bool install_constants(run *r) {
         e->kind=A1_TUPLE;
         if (!hold_constant(r,e,empty_tuple)) return false;
     }
+#ifdef LOOM_A3
+    for (size_t i=0;i<r->registered;++i) {
+        block *p=r->pool[i];
+        if (p->kind==A1_CASE && !p->tag.choice && !p->tag.number && p->slot[0]==e) { r->none=p; return true; }
+    }
+#endif
     block *b=allocate_block(1);
     if (!b) { r->resource="memory guard"; return false; }
     b->kind=A1_CASE;
@@ -467,7 +642,12 @@ static bool install(run *r,catalogue *c) {
         if (!descend(r,c,c->literal[i],MADE)) return false;
         r->literals[r->im->written[i]]=c->made[c->literal[i]];
     }
+#ifdef LOOM_A3
+    for (size_t i=0;i<r->o->builtin_count;++i) if (!descend(r,c,c->reserved[i],MADE)) return false;
+    if (!install_constants(r)) return false;
+#else
     if (!strcmp(r->o->profile,"a2-pair") && !install_constants(r)) return false;
+#endif
     return name_numerals(r);
 }
 #endif
@@ -533,6 +713,9 @@ static void close_run(run *r) {
 #else
     if (r->pool) for (size_t i=0;i<r->o->pool_count;++i)
         if (r->pool[i] && !stale(r,r->pool[i],"pool")) { live_pool_close(); drop(r,r->pool[i]); }
+#endif
+#ifdef LOOM_A3
+    free(r->found.path);
 #endif
     free(r->fallback.data);
     free(r->pool);
@@ -1365,6 +1548,12 @@ static bool valid(const image *im) {
         entry->right || entry->literal || !entry->occ || strcmp(entry->occ,"entry")) return false;
     for (size_t i=1;i<im->count;++i) {
         const node *p=im->nodes+i;
+#ifdef LOOM_A3
+        if (im->choice_faults) { /* only a list of the sites */
+            if (!p->site || !p->occ || !p->definition || p->op<LOCAL || p->op>ANALYSIS || (p->literal!=NULL)!=(p->op==LITERAL)) return false;
+            continue;
+        }
+#endif
         if (!p->site || !p->occ || p->op<LOCAL ||
 #ifdef LOOM_A2
             p->op>CASE || (p->op==COMPARE && im->edition<3) || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
@@ -1418,8 +1607,31 @@ static bool valid(const image *im) {
     for (size_t i=0;i<literals;++i)
         if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
 #endif
+#ifdef LOOM_A3
+    if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
+#endif
     return true;
 }
+#ifdef LOOM_A3
+#define STRUCTURAL(op) ((op)==LET || (op)==ANALYSIS)
+/* The offer states the declarations again, in either form. */
+static bool same_declarations(const image *im,const m1_offer *o) {
+    if (im->declared_count!=o->declared_count) return false;
+    for (size_t i=0;i<o->declared_count;++i)
+        if (strcmp(im->declared[i].name,o->declared[i].name) || strcmp(im->declared[i].count,o->declared[i].count)) return false;
+    return true;
+}
+/* The target of a stop is a part of the document, so it is checked before any ground is counted (E3-e). */
+static bool valid_schedule(const image *im,const m1_offer *o) {
+    if (o->schedule) return !strcmp(o->schedule,"no-external-interruption");
+    if ((strcmp(o->stop_after,"before-quote") && strcmp(o->stop_after,"hold") && strcmp(o->stop_after,"commit")) || !strcmp(o->stop_visit,"0")) return false;
+    for (size_t i=0;i<im->count;++i)
+        if (!STRUCTURAL(im->nodes[i].op) && !strcmp(im->nodes[i].definition,o->stop_definition) &&
+            !strcmp(im->nodes[i].occ,o->stop_occurrence)) return true;
+    return false;
+}
+#else
+#define STRUCTURAL(op) ((op)==LET)
 /* The one scheduled stop of A-1, at a site that has an event. */
 static bool valid_schedule(const image *im,const m1_offer *o) {
     if (o->schedule) return !strcmp(o->schedule,"no-external-interruption");
@@ -1430,6 +1642,7 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
             !strcmp(im->nodes[i].occ,o->stop_occurrence)) return true;
     return false;
 }
+#endif
 m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     const image *im=a1_image();
     run r={.im=im,.o=o,.result=im->projection,.sink=sink};
@@ -1439,7 +1652,9 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
         (strcmp(o->observer,"ordinary") && strcmp(o->observer,"linked-exact")) ||
-#ifdef LOOM_A2
+#ifdef LOOM_A3
+        !same_declarations(im,o) || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
+#elif defined LOOM_A2
         !o->schedule || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
 #endif
         !valid_schedule(im,o)) {
@@ -1447,7 +1662,11 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     }
 #ifdef LOOM_A2
     catalogue entries={0};
-    if (!check_catalogue(&r,&entries)) { free_catalogue(&entries); goto done; }
+    if (!check_catalogue(&r,&entries)
+#ifdef LOOM_A3
+        || !check_roots(&r,&entries)
+#endif
+        ) { free_catalogue(&entries); goto done; }
 #else
     m1_status seeded=seed(&r);
     if (seeded!=M1_OK) {
@@ -1469,7 +1688,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
             if (!strcmp(o->select_occurrence,"entry")) {
                 known=true; structural=strcmp(s->definition,im->definition)!=0;
             } else if (!strcmp(s->occ,o->select_occurrence)) {
-                known=true; structural=s->op==LET;
+                known=true; structural=STRUCTURAL(s->op);
             }
         }
         if (!known || structural) {
@@ -1479,12 +1698,19 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     if (!o->work || !o->construction) { ++grounds; cause="missing-required-grant"; }
 #ifdef LOOM_A2
     if (r.unmapped) { ++grounds; cause="unadmitted-handle"; }
-    grounds+=im->choice_faults; /* each stands beside its site's missing row */
+    grounds+=im->choice_faults; /* in E2 each stands beside its site's missing row */
+#ifdef LOOM_A3
+    /* The program's own grounds were counted when the image was made, the missing rows of its profile among them. */
+    if (im->choice_faults) cause="of the program";
+    if (r.root_faults) { grounds+=r.root_faults; cause=r.found.cause; }
+    if (!grounds && !o->schedule) { free_catalogue(&entries); fail(&r,"a scheduled stop in E3 is not supported yet"); goto done; }
+#else
     bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
     for (size_t i=1;i<im->count;++i) {
         operation op=im->nodes[i].op;
         if (op==CASE || (!whole && (op==ADD || op==SUB || op==COMPARE || op>TUPLE))) { ++grounds; cause="missing-operation-row"; r.missing=i; }
     }
+#endif
 #else
     if (!r.input) { ++grounds; cause="unadmitted-handle"; }
     bool add_profile=!strcmp(o->profile,"a1-add-pair");

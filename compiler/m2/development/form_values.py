@@ -44,10 +44,16 @@ NAMES = {"entry", "definition's name", "parameter's name", "site's name", "param
 WRITTEN = {"local 1", "literal 1", "let 1", "let 2", "call 1", "call 2 item"}
 PRIM = WRITTEN | {"prim 1", "prim 2 item"}
 FORMS = WRITTEN | {"tuple 1 item", "add 0", "sub 0", "add 1", "add 2", "sub 1", "sub 2", "get 1", "get 2", "length 1", "case 1", "case 2", "case 3"}
-# The E3 profiles get their own reader with patch C1. Until then this one takes what E3 shares with A-1.
-EXPECTED = {"a2-tuple-pair": (E2, NAMES | FORMS), "a2-pair": (E2, NAMES | FORMS), "a3a-pair": (A1, NAMES | PRIM),
+# E3 writes add and sub as A-1 does, and the rest as E2. An analysis and rules are not in the lowered tree yet. The patches
+# that bring them (N2, R) add them here.
+E3 = json.loads(json.dumps(E2))
+E3["definitions"]["d"]["sites"].update(i=["prim", "add", ["j", "k"]], k=["prim", "sub", ["k1", "k2"]], k2=["prim", "compare", ["k3", "k4"]],
+                                          k3=["literal", "y"], k4=["local", "d.a"])
+E3_FORMS = PRIM | {"tuple 1 item", "get 1", "get 2", "length 1", "case 1", "case 2", "case 3"}
+EXPECTED = {"a2-tuple-pair": (E2, NAMES | FORMS), "a2-pair": (E2, NAMES | FORMS),
+            "a3a-pair": (E3, NAMES | E3_FORMS), "a3b-pair": (E3, NAMES | E3_FORMS),
             "a1-add-pair": (UNARY, NAMES - {"parameters exchanged"} | PRIM)}
-OPERATIONS = ("local", "literal", "let", "call", "tuple", "add", "sub", "get", "length", "case", "prim")
+OPERATIONS = ("local", "literal", "let", "call", "tuple", "add", "sub", "get", "length", "case", "prim", "compare")
 
 
 def copy(x):
@@ -139,12 +145,13 @@ def changes(program):
 
 
 def start(program, profile):
-    return dict(program=program, context=dict(descriptors=dict(profile=profile)))
+    """Only the reader of E3 looks at the pool: it wants an entry for each literal."""
+    return dict(program=program, pool=dict(x=1, y=2), context=dict(descriptors=dict(profile=profile)))
 
 
-def tree(program, profile):
+def tree(program, profile, pool=None):
     try:
-        definitions, nodes, _ = c.resolve(c.read(start(program, profile)))
+        definitions, nodes, _ = c.resolve(c.read(start(program, profile) | ({} if pool is None else dict(pool=pool))))
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     return definitions, nodes
@@ -186,7 +193,7 @@ def check(profile, frozen):
     unknown = {k for k in reached - expected if not k.endswith(" 0")}
     assert not unknown, ("a value that the table doesn't list", sorted(unknown))
     for changed in frozen:
-        made = tree(changed, profile)
+        made = tree(changed, profile, {x[1]: 0 for d in changed["definitions"].values() for x in d["sites"].values() if x[0] == "literal"})
         if made:
             trees[text(changed)] = made
     lost = collisions(trees)
@@ -195,7 +202,7 @@ def check(profile, frozen):
     needed = ["parameters", "occ", "op", "literal", "callee"]
     if "parameters exchanged" in expected:  # else the binder's site tells the binder
         needed.append("binding")
-    if profile in c.E2_PROFILES:  # a definition without parameters is named here alone
+    if profile in c.E2_PROFILES | c.E3_PROFILES:  # a definition without parameters is named here alone
         needed += ["name", "choice"]
     for field in needed:
         assert collisions(trees, without(field)), ("nothing notices the loss of " + field)
@@ -216,6 +223,9 @@ def frozen():
 
 if __name__ == "__main__":
     programs = frozen()
-    assert set(EXPECTED) - {"a3a-pair"} <= set(programs), "the frozen starts"
+    assert set(EXPECTED) - c.E3_PROFILES <= set(programs), "the frozen starts"
+    for path in sorted((HERE.parent / "editions/E3").glob("*/*.json")):
+        d = json.loads(path.read_bytes())
+        programs.setdefault(d["context"]["descriptors"]["profile"], []).append(d["program"])
     for profile in EXPECTED:
         check(profile, programs.get(profile, []))

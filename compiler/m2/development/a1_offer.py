@@ -6,6 +6,7 @@ values follow from SPEC-P2 R3 sections 1 to 4, its page on the subject and E2 d 
 runtime has an edited text. Each edit must occur once, and each twin must give its own values.
 """
 import argparse
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
@@ -386,6 +387,9 @@ PAGE3 = [
 ]
 # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
+# Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
+REASONS_E3 = {"an image": 160, "an image that only reports": 17, "analysis not supported yet": 18, "rules not supported yet": 13,
+              "case not supported yet": 16, "let not supported yet": 3, "shared operand not supported yet": 12}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -513,7 +517,7 @@ def refusal(f, *args):
 
 
 def editions():
-    """The edition of a start. A start of E3 gets its own record and an offer, and no image as long as nothing can read it."""
+    """The edition of a start. A start of E3 gets its own record and an offer, and an image if every form in it can be lowered."""
     root = a1_emit.ROOT / "editions"
     pins = {name: hashlib.sha256((root / name / "descriptor.json").read_bytes()).hexdigest() for name in ("E1", "E2", "E3")}
     rows = [dict(case="the edition of " + str(profile), ok=a2_subject.edition_name(profile) == name and a1_emit.edition(profile) == pins[name])
@@ -530,15 +534,39 @@ def editions():
                 and meta["subject"] == subject(s)):
             wrong.append(s["start"])
     rows.append(dict(case="E3 gets its offer", ok=not wrong, seen=wrong[:3], starts=len(found)))
-    # Patch C1 takes this refusal away, and then these four cases change.
-    reason = "E3 image: no reader and no child offer yet (patch C1)"
+    # A program with a ground of its own gets an image that only reports. Any other is refused by the first of its forms that no
+    # patch lowers yet, or it gets a whole image. Each patch that lowers a form changes the counts here.
+    reports = {r["offer"]["start"] for r in json.loads((root / "E3/byte-cases.json").read_bytes())["reports"]
+               if json.loads(r["expected_line"])["report"]["locus"]["kind"] not in ("export", "handle", "selection", "input", "literal", "builtin")}
+
+    def called_for(s):
+        definitions = s["program"]["definitions"].values()
+        words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
+        if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
+            return "an image that only reports"
+        for form, there in (("analysis", "case_of" in words), ("rules", any("rules" in d for d in definitions)), ("case", "case" in words), ("let", "let" in words),
+                            ("shared operand", any(x[0] == "prim" and x[2][0] == x[2][1] for d in definitions for x in d["sites"].values()))):
+            if there:
+                return form + " not supported yet"
+        return "an image"
+
+    def seen_of(f, s):
+        try:
+            made = f(s)[1]
+        except ValueError as e:
+            return str(e)
+        return "an image that only reports" if made["export"].startswith("none: ") else "an image" if made["export"] == subject(s) else "another record"
+
+    rows.append(dict(case="the reasons of the starts of E3", ok=dict(Counter(map(called_for, found))) == REASONS_E3, seen=dict(Counter(map(called_for, found)))))
     for name, f in (
         ("production image", lambda s: a1_emit.emit(raw(s), "production")),
         ("development image", lambda s: a1_emit.emit(raw(s), "development")),
         ("image without the first emitter", lambda s: calls.emit(raw(s), "production")),
         ("captured image", lambda s: calls.emit_with_capture(raw(s), "production", print))):
-        seen = sorted({refusal(f, s) for s in found})
-        rows.append(dict(case="E3 gets no " + name, ok=len(found) == 239 and seen == [reason], seen=seen[:3], starts=len(found)))
+        captured = name == "captured image"  # the capture reads no program of E3 yet
+        want = lambda s: called_for(s) if not captured or called_for(s).endswith("yet") else "capture profile"
+        seen = [(s["start"], want(s), seen_of(f, s)) for s in found if want(s) != seen_of(f, s)]
+        rows.append(dict(case="E3 gets its " + name + " or its reason", ok=not seen, seen=seen[:3], starts=len(found)))
     # Signs that only look like a mark of the printed form: full width brackets and comma, two other pairs of angle brackets.
     names = ["a" + chr(c) + "b" for c in (0xFF08, 0xFF09, 0xFF0C, 0xFF0E, 0x3008, 0x3009, 0x27EA, 0x27EB)] + [""]
     seen = sorted({refusal(lambda s: a1_emit.prepare(raw(s), "ordinary") and "", third(OK, [[name, 2]])) for name in names})

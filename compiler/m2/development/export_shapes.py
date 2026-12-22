@@ -59,7 +59,7 @@ def framed(x):
     return f"A{len(str(x).encode())}:{x}"
 
 
-# In E3 nothing is printed yet, so this one goes from today's reader straight to the export.
+# A let of E3 isn't printed before patch C2, so this one goes from the reader straight to the export.
 LATER = start(dict(entry="d", definitions=dict(d=dict(parameters=["p"], root="s", sites=dict(v=["literal", "k"], s=["let", "t", "u"], u=["local", "d.s"],
                                                                                           t=["prim", "add", ["v", "w"]], w=["local", "d.p"])))),
               "a3b-pair", pool=dict(n=["natural", 3, "101"], z=9, k=["case", "m", 2, 1, "n"]), builtin_pool=[], declarations=[["m", 2], ["a", 1]])

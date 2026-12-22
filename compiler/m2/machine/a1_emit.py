@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
 # The programs of edition E2. Every profile of E1 keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
+E3_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E3"}
 E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
 E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
 SELECTOR = "A1_DEVELOPMENT"
@@ -96,6 +97,16 @@ def written(x):
     """Compact JSON with every member in its written order, and one line feed."""
     return (json.dumps(x,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 
+def nesting(x):
+    """How many arrays and objects lie in one another."""
+    deepest,waiting=0,[(x,1)]
+    while waiting:
+        x,depth=waiting.pop()
+        if type(x) in (dict,list):
+            deepest=max(deepest,depth)
+            waiting.extend((y,depth+1) for y in (x.values() if type(x) is dict else x))
+    return deepest
+
 def start(raw):
     """The decoded start. One of edition E2 or E3 has exactly its edition's members, plain strings and canonical naturals.
 
@@ -114,6 +125,7 @@ def start(raw):
     require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
     if name=="E3":
+        require(nesting(d)<=64,"E3 nesting beyond 64")
         pairs=declared.items() if type(declared) is dict else declared
         require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
                 "E3 declarations")

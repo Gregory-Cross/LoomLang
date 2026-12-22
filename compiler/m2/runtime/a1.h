@@ -18,11 +18,16 @@
 enum { A1_ORDER=1 };
 enum { A1_LESS,A1_EQUAL,A1_GREATER };
 #endif
+#ifdef LOOM_A3
+/* In E3 a zero of the catalogue has one name of its own, whatever its label is (S3 A07). The same sign beside a word of the edition. */
+#define A1_CANONICAL (UINT64_MAX-1)
+#define A1_BUILT_IN 3 /* option, order and truth come first in the table of choices */
+#endif
 typedef struct { const char *pool; uint64_t formed; } name;
 /* One value. A slot of a tuple owns its child, without a ticket. Formation
    fills the slots, and only the release loop empties one. */
 typedef enum { PRIVATE,LIVE,DYING,FREED } block_state;
-/* What a block holds. A case has one slot, its payload. The cases yet are the built-in none and the results of comparisons. */
+/* What a block holds. A case has one slot, its payload. In E2 the only case is the built-in none. E3 has any, also as the result of a comparison. */
 enum { A1_NATURAL,A1_TUPLE,A1_CASE };
 typedef struct block {
     size_t refs;        /* the owners. While the block dies, the next slot to release */
@@ -77,7 +82,11 @@ typedef struct content {
 #ifdef LOOM_A2
 /* CASE has no event yet. It is known only for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
    wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
-typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE } operation;
+typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
+#ifdef LOOM_A3
+    ,ANALYSIS /* known only in an image that can do no more than report */
+#endif
+} operation;
 /* In E2 every form with children has them in args, in order. */
 #define A1_LEFT(p) ((p)->args[0])
 #define A1_RIGHT(p) ((p)->args[1])
@@ -123,6 +132,14 @@ typedef struct {
     size_t written_count,choice_faults;
     unsigned edition;      /* 2 or 3. The records of the two differ in a few spellings */
 #endif
+#ifdef LOOM_A3
+    /* In E3 choice_faults counts every ground that the program has by itself, whatever is offered. An image with one can only
+       report. Its nodes are then a plain list, for the selection and the literal roots, and name neither parents nor children. */
+    const m1_choice *declared; size_t declared_count; /* as written, to compare the offer with */
+    const m1_choice *choices; size_t choice_count;    /* by number: option, order, truth, then the program's own by their bytes */
+    const char *const *spoiled; size_t spoiled_count; /* by their bytes: names with more than one declaration, so without a count */
+    const char *report[2];                            /* of a sole ground: the text before the program's name, and after it */
+#endif
 } image;
 typedef struct { size_t w,c; } pair_t;
 typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
@@ -153,6 +170,15 @@ typedef struct {
     block *none;       /* the built-in none, in a profile that has it. Its slot holds the empty tuple */
     content **contents; /* chains by hash: each tuple of the pool that has a block, and each one formed */
     size_t content_mask,content_count;
+#endif
+#ifdef LOOM_A3
+    size_t root_faults; /* the grounds that the walks of the roots found */
+    struct {            /* the first of them, for its report if it is the only one */
+        const char *cause;
+        enum { INPUT_ROOT,LITERAL_ROOT,RESERVED_ROOT } kind;
+        size_t site,depth,*path; /* entries, from the root to the faulty one */
+    } found;
+    bool zero;          /* the catalogue has a natural zero */
 #endif
     key *names;
     cell *result;

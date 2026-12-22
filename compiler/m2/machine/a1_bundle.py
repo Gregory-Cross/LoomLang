@@ -6,6 +6,7 @@ import argparse
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
 HEADERS=("a1.h","a1_nat.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+LATER={"a1_order.h":"-DLOOM_A2"} # no image without this flag includes it, and the reader of the build refuses an unused file
 def bundle(raw,mode,plant,fill,keep=None):
     generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"
@@ -15,7 +16,7 @@ def bundle(raw,mode,plant,fill,keep=None):
         prefix+=("#define "+key+" "+(value or "1")+"\n").encode()
     require(isinstance(fill,int) and 0<=fill<=2**63-1 and (mode=="development")==bool(fill),"stack fill")
     prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(DEPTH)+"\n").encode()
-    result={name:(directory/name).read_bytes() for name in HEADERS}
+    result={name:(directory/name).read_bytes() for name in HEADERS if name not in LATER or LATER[name] in meta["flags"]}
     # Specialize just the guard definition. No mode switch in a generated unit.
     guard=("#if "+SELECTOR).encode()
     require(result["a1.h"].count(guard)==1,"guard definition")
@@ -46,7 +47,9 @@ def generated(raw):
         return {"root":[]}
     import arms
     import calls
-    definitions,nodes,_=calls.resolve(calls.read(data))
+    if not (tree:=calls.lowered(raw)): # it only reports
+        return {"root":[]}
+    definitions,nodes,_=tree
     called=[]
     for f,d in enumerate(definitions):
         again=arms.tail_calls(f,d,nodes)
@@ -63,7 +66,9 @@ def jumping(raw):
         return []
     import arms
     import calls
-    definitions,nodes,_=calls.resolve(calls.read(data))
+    if not (tree:=calls.lowered(raw)):
+        return []
+    definitions,nodes,_=tree
     again={f for f,d in enumerate(definitions) if arms.tail_calls(f,d,nodes)}
     name=lambda f:"definition_"+str(f)
     printed=generated(raw)
@@ -75,7 +80,7 @@ def formals(raw):
     if not uses_calls(data):
         return {}
     import calls
-    return {"definition_"+str(f):len(d.parameters) for f,d in enumerate(calls.resolve(calls.read(data))[0])}
+    return {"definition_"+str(f):len(d.parameters) for f,d in enumerate((calls.lowered(raw) or ((),))[0])}
 
 def stack_walk(frames,called):
     """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.

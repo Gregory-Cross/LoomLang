@@ -5,13 +5,13 @@ import json
 import re
 
 if __package__:
-    from .a1_emit import (DEPTH, E2_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier,
-                          require, start)
-    from . import a2_export, a2_subject, arms
+    from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+                          identifier, require, start)
+    from . import a2_export, a2_subject, arms, choices
 else:
-    from a1_emit import (DEPTH, E2_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode, identifier,
-                         require, start)
-    import a2_export, a2_subject, arms
+    from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+                         identifier, require, start)
+    import a2_export, a2_subject, arms, choices
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
@@ -30,6 +30,7 @@ class WrittenDefinition:
     parameters: tuple
     root: str
     sites: dict
+    free: bool = False  # in E3 a name can be any text without a dot, and a label any text
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,17 @@ def read(data, *, p2_graph=False):
     return _read(data, p2_graph, None)
 
 
+def read_e3(data):
+    choices.document(data)
+    definitions, entry = data["program"]["definitions"], data["program"]["entry"]
+    require(all("root" in d for d in definitions.values()), "rules not supported yet")
+    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], d["sites"], True)
+                 for name in (entry, *sorted(set(definitions) - {entry})) for d in (definitions[name],))
+
+
 def _read(data, p2_graph, trace):
+    if not p2_graph and data["context"]["descriptors"]["profile"] in E3_PROFILES:
+        return read_e3(data)
     program = data["program"]
     entry = identifier(program["entry"])
     definitions = program["definitions"]
@@ -286,7 +297,7 @@ def _resolve(written, trace):
                     require(value in parameters, "Name foreign binder")
                     binding = parameters[value]
             elif operation == "literal":
-                require(isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z_0-9-]*", value),
+                require(isinstance(value, str) and (definition.free or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9-]*", value)),
                         "Name literal")
             elif operation == "call":
                 require(value in targets, "Name unknown callee")
@@ -313,6 +324,7 @@ def _resolve(written, trace):
 # program.ml rows restricted to written A-1 operations. Entry is implicit.
 LEAVES = frozenset({"local", "literal"})
 CALLS_AND_LETS = LEAVES | {"call", "let"}
+E3_FORMS = CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length", "case", "compare"}
 REFERENCE_ROWS = {
     "b2-pair": LEAVES,
     "b3-pair": CALLS_AND_LETS,
@@ -322,6 +334,8 @@ REFERENCE_ROWS = {
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
+    "a3a-pair": E3_FORMS,
+    "a3b-pair": E3_FORMS | {"case_of"},
 }
 A1_ROWS = {
     "b2-pair": LEAVES,
@@ -332,6 +346,9 @@ A1_ROWS = {
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
+    # C2 adds let and case to both.
+    "a3a-pair": E3_FORMS - {"let", "case"},
+    "a3b-pair": E3_FORMS - {"let", "case"},
 }
 
 
@@ -339,16 +356,26 @@ def prices(profile):
     return A1_ROWS.get(profile, frozenset())
 
 
+def program_grounds(data):
+    """The grounds that a program of E3 has by itself, whatever is offered. One with a ground never runs, so its image only reports."""
+    return choices.grounds(data) if data["context"]["descriptors"]["profile"] in E3_PROFILES else ()
+
+
 def check_profile(data):
-    """Every way to an image comes through here first."""
-    # An E3 start has its record and its offer, but no image: patch C1 brings its reader and the child's offer, and takes this
-    # line away. Forms that C1 doesn't lower stay refused by name until C2, C3, N2 and R. For an analysis the next line does that.
-    # For rules and a comparison no line does it yet, so C1 adds one for each.
-    require(a2_subject.edition_name(data["context"]["descriptors"]["profile"]) != "E3",
-            "E3 image: no reader and no child offer yet (patch C1)")
+    """Every way to an image comes through here first.
+
+    In E3 a fault of the document comes first. A ground comes next, since a program that is only reported needs no lowering. What is
+    left would run, and a form that no patch lowers yet is refused by its name. That refusal is the tool's and no report."""
+    profile = data["context"]["descriptors"]["profile"]
+    if profile in E3_PROFILES:
+        choices.document(data)
+        if program_grounds(data):
+            return
     # Until the runtime has a1_enter and a1_select. No report: what a row says about this program is not known.
     require(not arms.written(data["program"]), "analysis not supported yet")
-    profile = data["context"]["descriptors"]["profile"]
+    if profile in E3_PROFILES:
+        for form in choices.waiting(data):
+            raise ValueError(form + " not supported yet")
     reading = data.get("reading")
     require(reading in (None, "metered"), "reading")
     if reading is not None:
@@ -365,7 +392,7 @@ def check_profile(data):
 
 def price(definitions, nodes, profile):
     rows = prices(profile)
-    e2 = profile in E2_PROFILES
+    e2 = profile in E2_PROFILES | E3_PROFILES
     missing = []
     for f, definition in enumerate(definitions):
         require(bool(definition.parameters) or e2 and f > 0, "Price zero arity outside A-1")
@@ -737,7 +764,10 @@ def storage(definitions, nodes):
 
 
 def c_string(value):
-    return "NULL" if value is None else json.dumps(value)
+    """A name of E1 or E2 stands as it is. E3 also has others, and what could end the text, the row or the array is written in octal."""
+    if value is None:
+        return "NULL"
+    return '"' + re.sub(r"[^A-Za-z0-9_. -]", lambda x: "".join("\\%03o" % b for b in x[0].encode("utf-8")), value) + '"'
 
 
 def listed(node, e2):
@@ -1118,11 +1148,11 @@ def print_diagnostics(definitions, nodes):
     entry = cell_names(definitions[0], nodes, top=True)
     lines = ["const char *a1_empty(size_t i,bool read) {"]
     for j, name in enumerate(entry):
-        lines.append(f'if(i=={j}) return read?"empty read source {name}":"empty {name}";')
+        lines.append(f'if(i=={j}) return read?{c_string("empty read source " + name)}:{c_string("empty " + name)};')
     lines.extend(['return read?"empty read source projection":"empty projection"; }',
                   "const char *a1_full(size_t i) {"])
     for j, name in enumerate(entry):
-        lines.append(f'if(i=={j}) return "full destination {name}";')
+        lines.append(f'if(i=={j}) return {c_string("full destination " + name)};')
     lines.append('return "full destination projection"; }')
     calls = {}
     for i, node in enumerate(nodes):
@@ -1133,14 +1163,14 @@ def print_diagnostics(definitions, nodes):
     for f, sites in calls.items():
         lines.extend(f"case {i}:" for i in sites)
         for j, name in enumerate(names[f]):
-            lines.append(f'if(i=={j}) return read?"empty read source {name}":"empty {name}";')
+            lines.append(f'if(i=={j}) return read?{c_string("empty read source " + name)}:{c_string("empty " + name)};')
         lines.append("break;")
     lines.extend(["} return a1_empty(i,read); }", "const char *a1_cell_full(size_t call,size_t i) {",
                   "if(i==SIZE_MAX) return a1_full(i);", "switch(call) {"])
     for f, sites in calls.items():
         lines.extend(f"case {i}:" for i in sites)
         for j, name in enumerate(names[f]):
-            lines.append(f'if(i=={j}) return "full destination {name}";')
+            lines.append(f'if(i=={j}) return {c_string("full destination " + name)};')
         lines.append("break;")
     lines.append("} return a1_full(i); }")
     return lines
@@ -1173,12 +1203,86 @@ def emit_with_capture(raw, mode, sink):
     return _emit(raw, mode, None, sink)
 
 
+def lowered(raw):
+    """What `resolve` gives for this start, or None if its image can only report."""
+    data = decode(raw)
+    return None if program_grounds(data) else resolve(read(data))
+
+
+def choice_columns(data, grounds):
+    """What an E3 image knows of the choices: the arrays, and their columns in `image`."""
+    pairs = choices.declarations(data)
+    names = choices.Names(pairs)
+    pair = lambda name, count: f'{{{c_string(name)},"{count}"}},'
+    spoiled = sorted(names.spoiled, key=lambda name: name.encode("utf-8"))
+    # One more element in each array, so that none is empty.
+    arrays = ["static const m1_choice declared[]={" + "".join(pair(*p) for p in pairs) + "{NULL,NULL}};",
+              "static const m1_choice choices[]={" + "".join(pair(c.name, c.count) for c in names.choices) + "{NULL,NULL}};",
+              "static const char *const spoiled[]={" + "".join(c_string(name) + "," for name in spoiled) + "NULL};"]
+    report = "{NULL,NULL}"
+    if len(grounds) == 1:
+        ground, = grounds
+        # The offer gives the program's name. No name in a start has a control character, so this one is found once.
+        body = dict(ground.extras, category=ground.category, cause=ground.cause, detail=ground.cause, locus=ground.locus,
+                    phase="pre-entry", subject=dict(kind="program", program="\0"))
+        halves = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).split('"\\u0000"')
+        require(len(halves) == 2, "Print report")
+        report = "{" + ",".join(map(c_string, halves)) + "}"
+    return arrays, ["declared", str(len(pairs)), "choices", str(len(names.choices)), "spoiled", str(len(spoiled)), report]
+
+
+def report_only(raw, data, mode, grounds):
+    """The image of an E3 program with a ground. It checks its offer and counts the offer's grounds as every image does. It has no
+    body: its nodes are the written sites in order, for a selection, a stop's target and the roots of the literals."""
+    profile, program = data["context"]["descriptors"]["profile"], data["program"]
+    require(profile in E3_PROFILES and bool(grounds), "Report without a ground")
+    entry = program["entry"]
+    sites = [(name, occ, item) for name, d in program["definitions"].items() for occ, item in d["sites"].items()]
+    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0}," % (
+        c_string(occ), c_string(name + "." + occ), c_string(literal), op, c_string(name))
+    rows = [line(entry, "entry", "ENTRY")]
+    for name, occ, item in sites:
+        op = arms.OP if item[0] == arms.WRITTEN else item[1] if item[0] == "prim" else item[0]
+        rows.append(line(name, occ, op.upper(), item[1] if op == "literal" else None))
+    roots = [i for i, (_, _, item) in enumerate(sites, 1) if item[0] == "literal"]
+    arrays, columns = choice_columns(data, grounds)
+    subject = digest(a2_subject.record(data))
+    image = [c_string(subject), c_string(profile), c_string(entry), c_string(program["definitions"][entry]["parameters"][0]),
+             "nodes", str(len(rows)), "1", "loom_a1_tickets", "loom_a1_visits", "&loom_a1_projection", "NULL", "NULL", "0", "0",
+             "written", str(len(roots)), str(len(grounds)), "3", *columns]
+    source = ("\n".join([
+        '#include "a1.h"', "ticket loom_a1_tickets[1]={0};", f"uint64_t loom_a1_visits[{len(rows)}]={{0}};", "cell loom_a1_projection={0};",
+        "static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};", *arrays, "static const node nodes[]={", *rows, "};",
+        "static const image program={" + ",".join(image) + "};", "const image *a1_image(void) { return &program; }",
+        "A1_GUARD(stack_helper,static __attribute__((noinline)) void fill(void) {",
+        "volatile unsigned char p[A1_FILL]; for(size_t i=0;i<sizeof p;++i) p[i]=0xa5; })",
+        "static __attribute__((noinline)) m1_status root(run *r) { (void)r; return M1_INVALID; }",
+        "m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }",
+        'const char *a1_empty(size_t i,bool read) { (void)i; return read?"empty read source projection":"empty projection"; }',
+        'const char *a1_full(size_t i) { (void)i; return "full destination projection"; }',
+        "const char *a1_cell_name(size_t call,size_t i,bool read) { (void)call; return a1_empty(i,read); }",
+        "const char *a1_cell_full(size_t call,size_t i) { (void)call; return a1_full(i); }"]) + "\n").encode()
+    return source, dict(actions=[], mode=mode, plant=None, flags=flags(mode, profile), descriptor=edition(profile), subject=subject,
+                        profile=profile, source=digest(raw), generated=digest(source),
+                        export=a2_export.NONE + "the program has a ground, so its image only reports", missing=[], guard="A1_GUARD",
+                        limit=2**62 - 1, widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), T=1, entry_cells=1,
+                        nonframe=1, arguments=0, set_bound=0, position_bound=0, override=None, set_override=None,
+                        position_override=None, bounds={})
+
+
+def flags(mode, profile):
+    later = ["-DLOOM_A2"] if profile in E2_PROFILES else ["-DLOOM_A2", "-DLOOM_A3"] if profile in E3_PROFILES else []
+    return ["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *later]
+
+
 def _emit(raw, mode, plant, sink, keep=None):
     require(mode in MODES and plant is None, "mode or part 1 plant")
     data = start(raw)
     profile = data["context"]["descriptors"]["profile"]
-    e2 = profile in E2_PROFILES
+    e2 = profile in E2_PROFILES | E3_PROFILES
     check_profile(data)
+    if sink is None and (grounds := program_grounds(data)):
+        return report_only(raw, data, mode, grounds)
     identity = lambda: digest(encode(data["program"]) if a2_subject.edition_name(profile) == "E1" else a2_subject.record(data))
     if sink is None:
         definitions, nodes, order = resolve(read(data))
@@ -1230,6 +1334,10 @@ def _emit(raw, mode, plant, sink, keep=None):
         metadata.append("static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};")
         print_roots(metadata[-1], data["program"], definitions, nodes)
         columns.extend(["written", str(len(roots)), str(choice_faults(nodes)), a2_subject.edition_name(profile)[1:]])
+    if profile in E3_PROFILES:
+        arrays, more = choice_columns(data, ())
+        metadata.extend(arrays)
+        columns.extend(more)
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
                   "static const image program={" + ",".join(columns) + "};",
                   "const image *a1_image(void) { return &program; }",
@@ -1248,7 +1356,7 @@ def _emit(raw, mode, plant, sink, keep=None):
     # The very tree that the text above was printed from.
     record, export = a2_export.export(data, definitions, nodes)
     product = source, dict(actions=[], mode=mode, plant=plant,
-                        flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *(["-DLOOM_A2"] if e2 else [])],
+                        flags=flags(mode, profile),
                         descriptor=edition(profile), subject=subject, profile=profile, source=digest(raw),
                         generated=digest(source), export=export, missing=missing, guard="A1_GUARD", limit=2**62 - 1,
                         widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), **bounds)

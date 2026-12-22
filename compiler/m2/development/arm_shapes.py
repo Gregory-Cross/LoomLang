@@ -444,13 +444,18 @@ def bound_cases(results):
 
 
 def refusal_cases(results):
-    """No image with an analysis until the runtime has its two steps: a tool error on every route, never a report."""
+    """No image that would run an analysis until the runtime has its two steps: a tool error on every route, never a report. Profile
+    a3a-pair has no row for one, so there each analysis is a ground, and the image that says so never runs."""
     def start(written, profile, reading=None):
         data = {"context": {"descriptors": {"profile": profile}}, "program": {"entry": "d0", "definitions": {
             w.name: {"parameters": list(w.parameters), "root": w.root, "sites": w.sites} for w in written}}}
         if c.a2_subject.edition_name(profile) == "E3":  # its whole envelope, so that only the image is refused. It has no member "reading".
-            data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption")
-            data.update(batch="X", start="X", pool={}, admissions={}, offered=["h"], grant={}, declarations=[], selection=[], builtin_pool=[])
+            data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption", program="X", build="B",
+                                   admission="A", admission_map="M")
+            data["context"]["descriptors"].update(canonical="K0", hash="H0")
+            count = max([j + 1 for w in written for x in w.sites.values() if x[0] == "case_of" for j, _ in x[3]], default=1)
+            data.update(batch="X", start="X", pool={"v1": 1}, admissions={}, offered=["h"], grant={}, declarations=[["c", count]], selection=[],
+                        builtin_pool=[])
         if c.a2_subject.edition_name(profile) == "E2":  # the same for this edition, which has no reading
             data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption")
             data.update(batch="X", start="X", pool={}, admissions={}, offered=["h"], grant={}, declarations={}, selection=[])
@@ -465,15 +470,17 @@ def refusal_cases(results):
             for reading in (None, "metered"):
                 for mode in c.MODES:
                     for route in (emit, c.emit):
+                        e3 = c.a2_subject.edition_name(profile) == "E3"
+                        reports = profile == "a3a-pair" and not reading
                         try:
-                            route(start(written, profile, reading), mode)
+                            made = route(start(written, profile, reading), mode)[1]
                         except ValueError as fault:
-                            e3 = c.a2_subject.edition_name(profile) == "E3"
-                            wanted = "analysis not supported yet" if not e3 else "E3 members" if reading else "E3 image: no reader and no child offer yet (patch C1)"
-                            c.require(str(fault) == wanted, f"{case} {profile}: {fault}")
+                            wanted = "E3 members" if e3 and reading else "analysis not supported yet"
+                            c.require(not reports and str(fault) == wanted, f"{case} {profile}: {fault}")
                         else:
-                            raise ValueError(f"{case} {profile}: an image")
-    results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes"
+                            c.require(reports and made["export"] == "none: the program has a ground, so its image only reports",
+                                      f"{case} {profile}: an image")
+    results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes; with a3a-pair and no reading, an image that only reports"
     # A second line of defence, for a graph that did not come through emit.
     definitions, nodes, _ = compiled(CHOICE)
     reject(results, "Price: an analysis", "Price definition and operation", c.price, definitions, nodes, "a1-add-pair")

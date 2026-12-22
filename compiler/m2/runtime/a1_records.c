@@ -106,6 +106,9 @@ static void ref(line *l,const block *b) {
 #ifdef LOOM_A2
     if (b->id.pool && b->id.formed==A1_BUILTIN) { P("[\"builtin\","); S(b->id.pool); P("]"); } else
 #endif
+#ifdef LOOM_A3
+    if (b->id.pool && b->id.formed==A1_CANONICAL) { P("[\"canonical\","); S(b->id.pool); P("]"); } else
+#endif
     if (b->id.pool) S(b->id.pool);
     else { P("[\"formed\","); N(b->id.formed); P("]"); }
 }
@@ -458,15 +461,42 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
 static void reading(line *l,const m1_offer *o) {
     if (o->reading) { P(",\"reading\":"); S(o->reading); }
 }
+/* E3 has no reading, and its records say where a start or a fault is as those with a reading do. */
+#ifdef LOOM_A3
+#define LOCATED(o) ((void)(o),true)
+/* The three built-in choices are in the order of their names, and so are the others. This is the order of all of them. */
+static void choices(line *l,const image *im) {
+    size_t i=0,j=A1_BUILT_IN;
+    P("{");
+    while (i<A1_BUILT_IN || j<im->choice_count) {
+        bool first=j==im->choice_count || (i<A1_BUILT_IN && strcmp(im->choices[i].name,im->choices[j].name)<0);
+        const m1_choice *c=im->choices+(first?i++:j++);
+        if (i+j>A1_BUILT_IN+1) P(",");
+        S(c->name); P(":"); P(c->count);
+    }
+    P("}");
+}
+#else
+#define LOCATED(o) ((o)->reading)
+#endif
 static void context(line *l,run *r) {
     const m1_offer *o=r->o;
     P("{\"admission\":"); S(o->admission); P(",\"admission_map\":"); S(o->admission_map);
-    if (o->reading) { P(",\"admitted_input\":"); ref(l,r->input); }
-    P(",\"build\":"); S(o->build); P(",\"descriptors\":{\"canonical\":"); S(o->canonical);
+    if (LOCATED(o)) { P(",\"admitted_input\":"); ref(l,r->input); }
+    P(",\"build\":"); S(o->build);
+#ifdef LOOM_A3
+    if (r->zero) P(",\"canonical_zero\":[\"canonical\",\"natural-zero\"]");
+    P(",\"choices\":"); choices(l,r->im);
+#endif
+    P(",\"descriptors\":{\"canonical\":"); S(o->canonical);
     P(",\"hash\":"); S(o->hash); P(",\"profile\":"); S(o->profile); P("}");
-    if (o->reading) { P(",\"entry\":"); S(r->im->definition); }
+    if (LOCATED(o)) { P(",\"entry\":"); S(r->im->definition); }
     P(",\"export\":"); S(o->export_name);
-    if (o->reading) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
+    if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
+#ifdef LOOM_A3
+    /* Only a program without rules runs yet, so no head can be uncovered and no call unmatched. */
+    if (!strcmp(o->profile,"a3b-pair")) P(",\"meaning_manifest\":{\"head_coverage\":{},\"possible_effects\":[]}");
+#endif
     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
     P(",\"schedule\":");
     if (o->schedule) S(o->schedule);
@@ -646,10 +676,37 @@ static bool finish_line(run *r,line *l,const char *reason) {
     if (!ok && !r->fault && !r->transport_stop) r->resource=reason;
     return ok;
 }
+#ifdef LOOM_A3
+/* The one ground that a walk of the roots found, with the labels on the path to it. */
+static void root_report(line *l,run *r) {
+    const m1_offer *o=r->o;
+    const m1_natural_entry *root=o->pool+r->found.path[0],*bad=o->pool+r->found.path[r->found.depth-1];
+    const node *site=r->im->nodes+r->found.site;
+    P("{\"alternative\":"); P(bad->number); P(",\"catalogue_reference\":"); S(bad->key);
+    P(",\"category\":\"admission\",\"cause\":"); S(r->found.cause); P(",\"choice\":"); S(bad->choice);
+    P(",\"count\":"); P(bad->count); P(",\"detail\":"); S(r->found.cause); P(",\"locus\":{");
+    if (r->found.kind==LITERAL_ROOT) { P("\"definition\":"); S(site->definition); P(",\"kind\":\"literal\",\"occurrence\":"); S(site->occ); }
+    else if (r->found.kind==INPUT_ROOT) { P("\"handle\":"); S(o->offered); P(",\"kind\":\"input\""); }
+    else P("\"kind\":\"builtin\"");
+    P(",\"reference\":"); S(root->key);
+    if (r->found.kind==LITERAL_ROOT) { P(",\"site\":"); S(site->site); }
+    P("},\"path\":[");
+    for (size_t i=0;i<r->found.depth;++i) { if (i) P(","); S(o->pool[r->found.path[i]].key); }
+    P("],\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); P("}}");
+}
+#endif
 bool a1_report(run *r,const char *cause) {
     line out={0},*l=&out;
     const m1_offer *o=r->o;
     A1_WATCH(l,r,10);
+#ifdef LOOM_A3
+    if (r->im->choice_faults || r->root_faults) {
+        P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer); P(",\"report\":");
+        if (r->root_faults) root_report(l,r);
+        else { P(r->im->report[0]); S(o->program); P(r->im->report[1]); }
+        P(",\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
+    }
+#endif
     bool missing=r->missing!=0,handle=!r->input;
 #ifdef LOOM_A2
     handle=r->unmapped; /* the pool is made only after the grounds */
@@ -659,11 +716,11 @@ bool a1_report(run *r,const char *cause) {
     bool selection=structural || unknown || zero;
     P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer);
     reading(l,o); P(",\"report\":{\"category\":"); S(missing?"profile":(handle || structural)?"admission":"configuration");
-    if (o->reading) { P(",\"cause\":"); S(cause); }
+    if (LOCATED(o)) { P(",\"cause\":"); S(cause); }
     P(",\"detail\":");
-    S(!o->reading && zero?"selection-visit-out-of-range":
-      !o->reading && unknown?"unknown-selected-occurrence":cause);
-    if (o->reading) {
+    S(!LOCATED(o) && zero?"selection-visit-out-of-range":
+      !LOCATED(o) && unknown?"unknown-selected-occurrence":cause);
+    if (LOCATED(o)) {
         P(",\"locus\":{");
         if (selection) {
             P("\"kind\":\"selection\",\"selection\":["); S(o->select_definition);
@@ -739,7 +796,9 @@ static void walk_value(line *l,line *text,run *r,block *v) {
     cursor *open=NULL;
     size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
     while (!l->failed && !text->failed && (v || depth)) {
+#ifndef LOOM_A3
         if (v && v->kind==A1_CASE && v->tag.choice>=BUILT_IN_CHOICES) { refuse(l,r,"a case of another choice is not in this image"); break; }
+#endif
         if (v && v->kind!=A1_NATURAL && depth==deepest) { stop_at(l,"projection depth"); break; }
         cursor *c=v?NULL:open+depth-1;
         if (c && c->next==c->tuple->arity) { put(text,c->tuple->kind==A1_CASE?")":"\xe2\x9f\xa9"); --depth; continue; }
@@ -760,7 +819,11 @@ static void walk_value(line *l,line *text,run *r,block *v) {
             open=p; capacity=more;
         }
         access_tuple(l,r,v,0);
+#ifdef LOOM_A3
+        if (v->kind==A1_CASE) { put(text,r->im->choices[v->tag.choice].name); put(text,"."); integer(text,v->tag.number); put(text,"("); }
+#else
         if (v->kind==A1_CASE) { put(text,built_in_choices[v->tag.choice].name); put(text,"."); integer(text,v->tag.number); put(text,"("); }
+#endif
         else put(text,"\xe2\x9f\xa8");
         open[depth++]=(cursor){v,0};
         v=NULL;

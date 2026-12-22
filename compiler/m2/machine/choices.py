@@ -1,14 +1,18 @@
 """A-3, choices: what a program's declarations, constructors, analyses and rule heads say, before any name of a choice is lost.
 
+First `document` reads the program of a start of E3 whole: its members, names, forms, scopes and trees, also in definitions that
+nothing calls. What it refuses is a fault of the document, and no report exists for it: ValueError "E3 ...". The record of the
+program doesn't show every such fault, so no digest would find it later (Rev2).
+
 A choice is a name with a count of alternatives, 0 or more. `grounds` lists every fault of the program for which edition E3
 has a report, in the order declarations, constructors, analyses, heads, missing rows. It is data: who prints it adds the
 subject, the phase and the detail, and the faults of the offer count beside it. `tables` gives the resolved numbers, and
 only for a program without an admission ground. After it nobody needs the name of a choice, except to write a record.
 
-Both read the whole program, also what nothing calls. The reader has already checked the members of the start and that each
-site is a list with an operation. A declaration, constructor, analysis, rule or pattern of a wrong form is no ground:
+Both read the whole program, also what nothing calls, and rely on `document`, or on another reader, for the members of the
+start and for sites that are lists with an operation. A declaration, constructor, analysis, rule or pattern of a wrong form is no ground:
 ValueError "Choice form". Neither is a declared name with a mark of the printed form: ValueError "Choice name".
-The names of sites and variables are not looked at here."""
+The names of sites and variables are not looked at there."""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -71,6 +75,117 @@ class Tables:
     tags: dict  # (definition, occurrence) of a constructor -> (choice, alternative)
     analyses: dict  # (definition, occurrence) -> Analysis
     heads: dict  # definition -> its rules in written order
+
+
+# The document.
+
+def text(x):
+    return isinstance(x, str)
+
+
+def texts(x):
+    return isinstance(x, list) and all(map(text, x))
+
+
+def named(x):
+    """Definitions, sites, parameters and variables may have any name but the empty one, and no dot, which joins two names."""
+    return text(x) and bool(x) and "." not in x
+
+
+FORMS = {  # what follows the operation, in every site
+    "local": (text,), "literal": (text,), "let": (text, text), "call": (text, texts), "tuple": (texts,), "length": (text,),
+    "get": (text, text), "case": (text, lambda x: natural(x), text),
+    "prim": (lambda x: x in ("add", "sub", "compare"), lambda x: texts(x) and len(x) == 2),
+    "case_of": (text, text, lambda x: isinstance(x, list) and all(listed(arm, 2) and natural(arm[0]) and text(arm[1]) for arm in x),
+                lambda x: x is None or text(x))}
+
+
+def below(item):
+    """The child sites in the order of evaluation. Both operands of one prim may be one site, which then is there twice."""
+    operation = item[0]
+    if operation in ("local", "literal"):
+        return []
+    if operation == "case_of":
+        return [item[1], *(body for _, body in item[3]), *([] if item[4] is None else [item[4]])]
+    return item[1] if operation == "tuple" else item[2] if operation in ("call", "prim") else item[3:] if operation == "case" else item[1:]
+
+
+def walk(name, sites, root, bound, seen):
+    """One body: `root` and all below it, each site once. `bound` has the names of the binders around it. A local must mean one binder.
+
+    A let is in scope in its body, and an arm's variable in that arm. Two binders can have one spelling: rule 0's variable b0 is
+    r0.b0, and so is the first arm's at a site r0. A local that could read either is refused."""
+    scope = Counter(bound)
+    waiting = [("enter", root)]
+    while waiting:
+        action, what = waiting.pop()
+        if action != "enter":
+            scope[what] += 1 if action == "open" else -1
+            continue
+        require(what in sites, f"E3 {name}: no site {what}")
+        require(what not in seen, f"E3 {name}: site {what} has two parents")
+        seen.add(what)
+        item = sites[what]
+        if item[0] == "local":
+            require(scope[item[1]] == 1, f"E3 {name}: {item[1]} is not the name of one binder in scope")
+            continue
+        steps = []
+        for k, child in enumerate(dict.fromkeys(below(item)) if item[0] == "prim" else below(item)):
+            binder = (f"{name}.{what}" if item[0] == "let" and k else
+                      f"{name}.{what}.b{k-1}" if item[0] == "case_of" and 0 < k <= len(item[3]) else None)
+            steps += [("enter", child)] if binder is None else [("open", binder), ("enter", child), ("close", binder)]
+        waiting.extend(reversed(steps))
+
+
+def document(start):
+    """The program of a start of E3, by EDITION.md E3-a, E3-c and E3-f."""
+    program, pool = start["program"], start["pool"]
+    require(isinstance(program, dict) and set(program) == {"entry", "definitions"}, "E3 members of the program")
+    entry, definitions = program["entry"], program["definitions"]
+    require(isinstance(definitions, dict) and all(isinstance(d, dict) for d in definitions.values()), "E3 definitions")
+    require(isinstance(pool, dict), "E3 pool")
+    require(text(entry) and entry in definitions and "root" in definitions[entry], "E3 entry with one body")
+    for name, d in definitions.items():
+        body = "rules" if "rules" in d else "root"
+        require(set(d) == {"parameters", "sites", body}, f"E3 {name}: members of a definition")
+        parameters, sites = d["parameters"], d["sites"]
+        require(named(name) and texts(parameters) and isinstance(sites, dict) and all(map(named, (*parameters, *sites))),
+                f"E3 {name}: names")
+        require(len(set(parameters)) == len(parameters) and not {"entry", *sites}.intersection(parameters) and "entry" not in sites,
+                f"E3 {name}: two things with one name")
+        require(name != entry or len(parameters) == 1, "E3 entry with one parameter")
+        for occ, item in sites.items():
+            require(isinstance(item, list) and item and text(item[0]) and item[0] in FORMS, f"E3 {name}.{occ}: unknown form")
+            shape = FORMS[item[0]]
+            require(len(item) == 1 + len(shape) and all(fits(x) for fits, x in zip(shape, item[1:])), f"E3 {name}.{occ}: parts")
+            require(item[0] != "literal" or item[1] in pool, f"E3 {name}.{occ}: a literal without an entry")
+        seen = set()
+        if body == "root":
+            require(text(d["root"]), f"E3 {name}: root")
+            walk(name, sites, d["root"], [f"{name}.{p}" for p in parameters], seen)
+        else:
+            for r, (root, patterns) in enumerate(rules_of(d)):
+                variables = {variable for _, variable in patterns} - {None}  # one name in two places of a head is one binder
+                require(all(map(named, variables)), f"E3 {name}: names of rule {r}")
+                walk(name, sites, root, [f"{name}.r{r}.{x}" for x in variables], seen)
+        require(len(seen) == len(sites), f"E3 {name}: a site that nothing reaches")
+    for name, d in definitions.items():
+        for occ, item in d["sites"].items():
+            require(item[0] != "call" or item[1] in definitions and len(item[2]) == len(definitions[item[1]]["parameters"]) > 0,
+                    f"E3 {name}.{occ}: a call that fits no definition")
+
+
+def waiting(start):
+    """The forms of a sound program that no patch lowers yet, one text for each. Each patch takes away its own.
+
+    C2 brings the constructor and the let, R the rules. The analysis has its line in
+    calls.check_profile, for all editions."""
+    definitions = start["program"]["definitions"].values()
+    items = [item for d in definitions for item in d["sites"].values()]
+    forms = {item[1] if item[0] == "prim" else item[0] for item in items}
+    return [word for word, there in (
+        ("rules", any("rules" in d for d in definitions)), ("case", "case" in forms), ("let", "let" in forms),
+        ("shared operand", any(item[0] == "prim" and item[2][0] == item[2][1] for item in items))) if there]
 
 
 # The written forms.
@@ -137,11 +252,14 @@ def ruled(start):
     for name, definition in start["program"]["definitions"].items():
         require(("root" in definition) != ("rules" in definition), "Choice form of a definition")
         if "rules" in definition:
-            rules = definition["rules"]
-            require(isinstance(rules, list) and all(isinstance(rule, dict) and set(rule) == {"patterns", "body"}
-                    and isinstance(rule["patterns"], list) and isinstance(rule["body"], str) for rule in rules),
-                    "Choice form of a rule")
-            yield name, len(definition["parameters"]), [(rule["body"], [line(p) for p in rule["patterns"]]) for rule in rules]
+            yield name, len(definition["parameters"]), rules_of(definition)
+
+
+def rules_of(definition):
+    rules = definition["rules"]
+    require(isinstance(rules, list) and all(isinstance(rule, dict) and set(rule) == {"patterns", "body"}
+            and isinstance(rule["patterns"], list) and isinstance(rule["body"], str) for rule in rules), "Choice form of a rule")
+    return [(rule["body"], [line(p) for p in rule["patterns"]]) for rule in rules]
 
 
 # The names of choices.

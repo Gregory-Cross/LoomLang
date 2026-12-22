@@ -192,7 +192,9 @@ RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
                  (b"record transport",b"record storage",b"reader storage",b"stop record storage",b"memory guard",SEEDING,
                   # The printer's own limits. Such a stop says nothing about the program's result.
                   # The last one is the same limit for the record of a step.
-                  b"projection depth",b"projection accesses",b"projection bytes",b"record bytes")}
+                  b"projection depth",b"projection accesses",b"projection bytes",b"record bytes",
+                  # E3 only: the evaluator can read this number, the image can't hold it.
+                  b"a case number beyond a machine word")}
 
 
 MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")

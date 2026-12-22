@@ -27,6 +27,10 @@ typedef struct {
     const char **slots;
     size_t slot_capacity;
 #endif
+#ifdef LOOM_A3
+    m1_choice *declared;
+    const char **builtin;
+#endif
 } wire;
 
 static bool ready(void)
@@ -281,7 +285,7 @@ static bool descriptors(wire *w)
     return object(w, fields, COUNT(fields), true, 0);
 }
 
-#if defined LOOM_A1 && !defined LOOM_A2 /* a tuple program has no scheduled stop: its schedule is a string */
+#if defined LOOM_A1 && (!defined LOOM_A2 || defined LOOM_A3) /* a program of E2 has no scheduled stop: its schedule is a string */
 static bool stop_selection(wire *w)
 {
     return token(w, '[') && (w->offer.stop_definition = string(w)) && token(w, ',') &&
@@ -314,7 +318,7 @@ static bool context(wire *w)
                             {"descriptors", NULL, descriptors},
                             {"export", &w->offer.export_name, NULL},
                             {"program", &w->offer.program, NULL},
-#if defined LOOM_A1 && !defined LOOM_A2
+#if defined LOOM_A1 && (!defined LOOM_A2 || defined LOOM_A3)
                             {"schedule", NULL, schedule},
 #else
                             {"schedule", &w->offer.schedule, NULL},
@@ -344,7 +348,55 @@ static bool offered(wire *w)
     return token(w, '[') && (w->offer.offered = string(w)) && token(w, ']');
 }
 
+#ifdef LOOM_A3
+/* The place after the last of `count` items, or NULL. */
+static void *room(wire *w, void *items, size_t count, size_t *capacity, size_t item_size)
+{
+    if (count < *capacity) return items;
+    items = grow(items, capacity, item_size);
+    if (!items) w->resource_error = "child catalogue storage unavailable";
+    return items;
+}
+
+/* An object, or a list of pairs, which alone can name a choice twice. */
+static bool declarations(wire *w)
+{
+    size_t capacity = 0, *count = &w->offer.declared_count;
+    blanks(w);
+    bool pairs = peek(w) == '[';
+    int close = pairs ? ']' : '}';
+    if (!token(w, pairs ? '[' : '{')) return false;
+    if (token(w, close)) return true;
+    do {
+        m1_choice one = {0};
+        if ((pairs && !token(w, '[')) || !(one.name = string(w)) || !token(w, pairs ? ',' : ':') ||
+            !(one.count = natural(w)) || (pairs && !token(w, ']'))) return false;
+        void *larger = room(w, w->declared, *count, &capacity, sizeof *w->declared);
+        if (!larger) return false;
+        w->declared = larger;
+        w->declared[(*count)++] = one;
+    } while (token(w, ','));
+    return token(w, close);
+}
+
+static bool builtin_pool(wire *w)
+{
+    size_t capacity = 0, *count = &w->offer.builtin_count;
+    if (!token(w, '[')) return false;
+    if (token(w, ']')) return true;
+    do {
+        const char *label = string(w);
+        if (!label) return false;
+        void *larger = room(w, w->builtin, *count, &capacity, sizeof *w->builtin);
+        if (!larger) return false;
+        w->builtin = larger;
+        w->builtin[(*count)++] = label;
+    } while (token(w, ','));
+    return token(w, ']');
+}
+#else
 static bool declarations(wire *w) { return token(w, '{') && token(w, '}'); }
+#endif
 
 #ifdef LOOM_A2
 /* ["tuple",[label,...]]. The labels of all tuples lie in one array, in order. */
@@ -376,6 +428,47 @@ static bool tuple(wire *w, m1_natural_entry *entry)
 }
 #endif
 
+#ifdef LOOM_A3
+/* The width is written beside the digits and must agree with them. The highest digit is 1, except in the single digit 0. */
+static bool binary(const char *width, const char *digits)
+{
+    char text[32];
+    size_t n = strspn(digits, "01");
+    if (!n || digits[n] || (n > 1 && digits[n - 1] == '0')) return false;
+    snprintf(text, sizeof text, "%zu", n);
+    return !strcmp(width, text);
+}
+
+/* ["tuple",[label,...]], ["natural",width,digits] or ["case",choice,count,number,label]. */
+static bool compound(wire *w, m1_natural_entry *entry)
+{
+    const unsigned char *next = w->next;
+    unsigned char *text = w->text;
+    const char *tag, *width, *payload;
+    if (!token(w, '[') || !(tag = string(w))) return false;
+    if (!strcmp(tag, "tuple")) {
+        w->next = next;
+        w->text = text;
+        return tuple(w, entry);
+    }
+    if (!strcmp(tag, "natural"))
+        return token(w, ',') && (width = natural(w)) && token(w, ',') && (entry->bits = string(w)) &&
+               binary(width, entry->bits) && token(w, ']');
+    if (strcmp(tag, "case") || !token(w, ',') || !(entry->choice = string(w)) || !token(w, ',') ||
+        !(entry->count = natural(w)) || !token(w, ',') || !(entry->number = natural(w)) || !token(w, ',') ||
+        !(payload = string(w)) || !token(w, ']')) return false;
+    entry->first = w->offer.slot_count;
+    entry->arity = 1;
+    void *larger = room(w, w->slots, w->offer.slot_count, &w->slot_capacity, sizeof *w->slots);
+    if (!larger) return false;
+    w->slots = larger;
+    w->slots[w->offer.slot_count++] = payload;
+    return true;
+}
+#else
+#define compound tuple
+#endif
+
 static bool catalogue(wire *w, bool pool)
 {
     size_t capacity = 0;
@@ -390,7 +483,7 @@ static bool catalogue(wire *w, bool pool)
         m1_natural_entry entry = {.key = key};
         blanks(w);
         if (pool && peek(w) == '[') {
-            if (!tuple(w, &entry)) return false;
+            if (!compound(w, &entry)) return false;
         } else if (!(entry.decimal = pool ? natural(w) : string(w))) return false;
 #else
         const char *value = pool ? natural(w) : string(w);
@@ -426,7 +519,7 @@ static bool catalogue(wire *w, bool pool)
 static bool pool(wire *w) { return catalogue(w, true); }
 static bool admissions(wire *w) { return catalogue(w, false); }
 
-#ifdef LOOM_A1
+#if defined LOOM_A1 && !defined LOOM_A3
 static bool accept_code(wire *w) { return (w->offer.accept=natural(w))!=NULL; }
 static bool reject_code(wire *w) { return (w->offer.reject=natural(w))!=NULL; }
 static bool statement_fields(wire *w) {
@@ -453,7 +546,9 @@ static bool offer(wire *w)
                             {"format", &format, NULL},
                             {"subject", &w->offer.subject_sha256, NULL},
                             {"observer", &w->offer.observer, NULL}
-#ifdef LOOM_A1
+#ifdef LOOM_A3
+                            ,{"builtin_pool", NULL, builtin_pool}
+#elif defined LOOM_A1
                             ,{"fixture_key",&w->offer.fixture_key,NULL},
                             {"reading",&w->offer.reading,NULL},{"statement",NULL,statement}
 #endif
@@ -469,6 +564,10 @@ static bool offer(wire *w)
     w->offer.admissions = w->admissions;
 #ifdef LOOM_A2
     w->offer.slots = w->slots;
+#endif
+#ifdef LOOM_A3
+    w->offer.declared = w->declared;
+    w->offer.builtin = w->builtin;
 #endif
     return true;
 }
@@ -518,6 +617,10 @@ int main(void)
     int exit_code = finish(status, why, decoded);
 #ifdef LOOM_A2
     free(w.slots);
+#endif
+#ifdef LOOM_A3
+    free(w.declared);
+    free(w.builtin);
 #endif
     free(w.admissions);
     free(w.pool);

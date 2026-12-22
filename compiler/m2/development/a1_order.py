@@ -1,16 +1,13 @@
 """The comparison of two naturals (S3 A09 to A11) against the reference evaluator's streams. python -B a1_order.py NEW_FOLDER
 
-Hold the shared build and run slots and the memory cap. a1_order.json has the starts, as documents of a3a-pair, and for each observer the
-SHA-256 of the reference's stream and of what an image must print here. No emitter takes a program of edition E3 yet, so each start is built as
-the same program under the profile a2-pair, with `sub` where it has a comparison. This process alone then turns those sites into comparisons
-after the reader, and the image says that its edition is 3. So the expected stream has the other profile's name, and it lacks the members of
-`start_context` that the reader of E3 brings (admitted_input, canonical_zero, choices, entry, grant) and the schedule, and a zero has its label of the pool, not
-the edition's name for it. A run here is no pass of a frozen row.
+Hold the shared build and run slots and the memory cap. a1_order.json has the starts, as documents of a3a-pair, and for each observer, as
+`reference`, the SHA-256 of the evaluator's whole stream. An image must print just that stream. (`expected` is older: it is for a run without the
+reader of E3.) The runtime doesn't run a scheduled stop in E3 yet, so the images of the two starts that have one lack that refusal.
+A run here is no pass of a frozen row.
 The twins are images whose runtime has an edited text. What they must print is made here from a stream that has passed.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
@@ -22,30 +19,10 @@ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
 import a1_emit
 import a1_form
 import a1_offer
-import calls
 
 ROWS = {r["name"]: r for r in json.loads((HERE / "a1_order.json").read_bytes())}
 OBSERVERS = ("ordinary", "linked-exact")
 ORDER, RUNTIME, RECORDS = "a1_order.h", "m1_runtime.c", "m1_records.c"
-EDITION = ("program.c", ",0,2};", ",0,3};")
-resolve = calls.resolve
-
-
-def compared(written):
-    """No start of this file has a subtraction of its own."""
-    definitions, nodes, order = resolve(written)
-    return definitions, tuple(replace(n, op="compare") if n.op == "sub" else n for n in nodes), order
-
-
-def document(start):
-    """The start under a2-pair."""
-    def site(item):
-        return [{"compare": "sub"}.get(item[1], item[1]), *item[2]] if item[0] == "prim" else item
-    d = {k: v for k, v in start.items() if k != "builtin_pool"}
-    c = start["context"]
-    definitions = {n: dict(f, sites={k: site(s) for k, s in f["sites"].items()}) for n, f in start["program"]["definitions"].items()}
-    return dict(d, declarations={}, program=dict(start["program"], definitions=definitions),
-                context=dict(c, schedule="no-external-interruption", descriptors=dict(c["descriptors"], profile="a2-pair")))
 
 
 def counts(start, records):
@@ -77,11 +54,8 @@ def lines(text):
     return [json.loads(x) for x in text.splitlines()]
 
 
-# The boundary before the quote, at the first comparison. An offer of E2 can't hold a schedule, so the image has it.
-BEFORE = [(RUNTIME, "    return !o->schedule && !strcmp(o->stop_definition,s->definition) &&\n"
-                    "        !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];",
-           "    (void)o; return s->op==COMPARE;"),
-          (RUNTIME, "e.cause=r->o->stop_cause;", 'e.cause="host cancel";')]
+# The boundary before the quote, by the start's own schedule. The patch that runs the stops of E3 takes this edit away.
+BEFORE = [(RUNTIME, '    if (!grounds && !o->schedule) { free_catalogue(&entries); fail(&r,"a scheduled stop in E3 is not supported yet"); goto done; }\n', "")]
 TOLD = (RECORDS, "    if (e->before) P(\"null\"); else amount(l,e->request,e->unknown_c);",
         "    if (e->before) N(destination(r,f,p->args[0])->box->width); else amount(l,e->request,e->unknown_c);")
 HELD = "    if (!prepare_stop(r,f,e)) return false;\n    size_t number"
@@ -125,7 +99,7 @@ TWINS = [
     ("no room in the count of the empty tuple", [(ORDER, SLOT, SLOT + "    b->slot[0]->refs=SIZE_MAX;\n")], "cmp-4-7-F", 2, "m1 child: retain overflow\n", None),
     ("the empty tuple is dead", [(ORDER, SLOT, SLOT + "    b->slot[0]->state=DYING;\n")], "cmp-4-7-F", 2, None, None),
     ("an order without its hold on the empty tuple", [("a1.h", "|| (e)->route==ORDERED)", "|| false)")], "cmp-4-7-F", 2, "m1 child: dead block builtin empty-tuple in pool, close\n", SAME),
-    ("a comparison in edition 2", [("program.c", ",0,3};", ",0,2};")], "cmp-4-7-F", 2, "m1 child: Admission shape\n", None),
+    ("a comparison in edition 2", [("program.c", ",0,3,declared,", ",0,2,declared,")], "cmp-4-7-F", 2, "m1 child: Admission shape\n", None),
 ]
 
 
@@ -141,19 +115,18 @@ def main():
     out = parser.parse_args().folder
     out.mkdir()
     began = time.perf_counter()
-    calls.resolve = compared
     build = a1_offer.workshop(out)[0]
-    plans = {("", name, mode): [EDITION, *(BEFORE if name.startswith("before") else [])]
+    plans = {("", name, mode): BEFORE if name.startswith("before") else []
              for name, row in ROWS.items() for mode in ("development", "production")
              if mode == "development" or name.endswith("-F") or "-" not in name}
-    plans.update({(twin, name, "development"): [EDITION, *edits] for twin, edits, name, *_ in TWINS})
+    plans.update({(twin, name, "development"): edits for twin, edits, name, *_ in TWINS})
     runs, right, report = [], {}, []
     with ThreadPoolExecutor(3) as pool:
-        made = dict(zip(plans, pool.map(lambda p: build(" ".join(p[0]), document(ROWS[p[0][1]]["start"]), p[0][2], p[1]), plans.items())))
+        made = dict(zip(plans, pool.map(lambda p: build(" ".join(p[0]), ROWS[p[0][1]]["start"], p[0][2], p[1]), plans.items())))
         built = round(time.perf_counter() - began, 1)
 
         def run(key, observer):
-            return a1_offer.child(made[key], a1_emit.prepare(a1_offer.raw(document(ROWS[key[1]]["start"])), observer)[1])
+            return a1_offer.child(made[key], a1_emit.prepare(a1_offer.raw(ROWS[key[1]]["start"]), observer)[1])
 
         def healthy(job):
             (_, name, mode), observer = job
@@ -161,7 +134,7 @@ def main():
             differ = {}
             if (code, err) != (0, ""):
                 differ["exit"] = [code, err[-200:]]
-            if hashlib.sha256(text.encode("utf-8")).hexdigest() != ROWS[name]["streams"][observer]["expected"]:
+            if hashlib.sha256(text.encode("utf-8")).hexdigest() != ROWS[name]["streams"][observer]["reference"]:
                 differ["stream"] = text[-300:]
             want = counts(ROWS[name]["start"], lines(text))
             for k, v in want.items():
@@ -205,8 +178,8 @@ def main():
         # What a record before the quote may not show: with it, the two starts would print two streams.
         texts = {}
         for name in ("before-narrow", "before-wide"):
-            program = build("told " + name, document(ROWS[name]["start"]), "development", [EDITION, *BEFORE, TOLD])
-            texts[name] = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document(ROWS[name]["start"])), "ordinary")[1])[1]
+            program = build("told " + name, ROWS[name]["start"], "development", [*BEFORE, TOLD])
+            texts[name] = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(ROWS[name]["start"]), "ordinary")[1])[1]
         pair = {right.get((n, "ordinary")) for n in texts}
         report.append(dict(case="before the quote the widths don't show", differ={} if len(pair) == 1 and None not in pair and len(set(texts.values())) == 2 else dict(streams=len(pair))))
     failed = [r["case"] for r in report if r["differ"]]

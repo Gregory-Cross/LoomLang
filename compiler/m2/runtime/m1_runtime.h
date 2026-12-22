@@ -25,8 +25,15 @@ typedef struct {
 #ifdef LOOM_A2
     size_t first, arity; /* a tuple has no decimal. Its labels are slots[first] and on */
 #endif
+#ifdef LOOM_A3
+    const char *bits;                    /* a binary natural has no decimal either: its digits, the lowest first */
+    const char *choice, *count, *number; /* a case. Its payload is its one slot */
+#endif
 } m1_natural_entry;
 typedef struct { const char *handle, *reference; } m1_admission;
+#ifdef LOOM_A3
+typedef struct { const char *name, *count; } m1_choice; /* the count is a decimal text, since it can exceed a machine word */
+#endif
 typedef struct {
     const char *subject_sha256, *profile;
     size_t entry_origin;
@@ -48,6 +55,10 @@ typedef struct {
     const m1_natural_entry *pool; size_t pool_count;
 #ifdef LOOM_A2
     const char *const *slots; size_t slot_count;
+#endif
+#ifdef LOOM_A3
+    const m1_choice *declared; size_t declared_count; /* as written */
+    const char *const *builtin; size_t builtin_count; /* the reserved labels */
 #endif
     const m1_admission *admissions; size_t admission_count;
 } m1_offer;
