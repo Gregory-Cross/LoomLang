@@ -1,0 +1,62 @@
+Author start UTC: 2026-12-22T00:03:45.075536687Z
+Git version: git version 2.56.1
+Interpreter: Python 3.12.16
+Cap: ulimit -v 1048576; Python standard library, one check at a time.
+Pins verified by git fetch and named-blob SHA-256; see INPUT_HASH_LOG.txt.
+Rule/model freeze UTC: 2026-12-22T00:04:03.396059155Z
+d6af5e67748f0441c88f6b0df2ebb08eff334238b50b9f8ac87b3de8adcf4f87  out/RULE_MAP.json
+1b28a2cb89c31491b6c5fc56a91c431f8356ba127cdde0585c4213268b94461b  out/paired_model.py
+558364518f07926a37d0eed9b4881a0334e9370f4ac299adae7c013d5f07a1fc  out/FREEZE.md
+Command: python -B out/paired_model.py --public-root public --output out/PREDICTIONS.json
+Starts 51 projections 102 max events 3
+[(('Add', 'construction'), 4), (('Add', 'controlled_host_interruption'), 2), (('Add', 'returned'), 6), (('Add', 'work'), 11), (('Sub', 'construction'), 6), (('Sub', 'returned'), 10), (('Sub', 'work'), 12)]
+Sealing frozen prediction bytes before any compare text access UTC: 2026-12-22T00:04:03.459739754Z
+d6af5e67748f0441c88f6b0df2ebb08eff334238b50b9f8ac87b3de8adcf4f87  RULE_MAP.json
+1b28a2cb89c31491b6c5fc56a91c431f8356ba127cdde0585c4213268b94461b  paired_model.py
+558364518f07926a37d0eed9b4881a0334e9370f4ac299adae7c013d5f07a1fc  FREEZE.md
+6ebb6465354d9395514afe24c393705e9b5a76d60ec873a985d1f74947de9f0e  PREDICTIONS.json
+Comparison source reveal UTC: 2026-12-22T00:04:06.404394463Z
+Baseline root type and keys dict ['format', 'base', 'what', 'build', 'fixtures', 'receipt', 'runner_input_map']
+format str 21
+base str 7
+what str 180
+build dict 10
+fixtures list 12
+first {'path': 'graphs/add-three.json', 'bytes': 62, 'sha256': '52bb164d6a9cfe14c8b320120132ff54d5b4c42559be3819e3f3ae170e00ba4d'}
+last {'path': 'sub-obtained-starts.json', 'bytes': 3177, 'sha256': 'ad44548fc3493b62ad1221d492edb9031988976bbf4ae4e022a1b1e02cff38be'}
+receipt dict 6
+runner_input_map list 94
+first {'key': 'BASE47/exact-grant', 'case': 'exact-grant', 'table': 'add-graph-starts.json', 'observer': 'ordinary', 'argv': ['exact-grant', 'ordinary', 'c329f863a3612d9bc09869ec47726c4fbe20101f70f190af75eb635b209a5608', '52bb164d6a9cfe14c8b320120132ff54d5b4c42559be3819e3f3ae170e00ba4d', '52bb164d6a9cfe14c8b320120132ff54d5b4c42559be3819e3f3ae170e00ba4d', 'graph', '2', '32', '3', 'normal', '5b22756e6172792d6e61747572616c222c5b5b226c6f63616c222c315d2c5b226c69746572616c222c2233225d2c5b22616464222c302c315d5d2c325d0a', '5b22756e6172792d6e61747572616c222c5b5b226c6f63616c222c315d2c5b226c69746572616c222c2233225d2c5b22616464222c302c315d5d2c325d0a', 'serial-root', 'i1', 'i1'], 'exit': 0, 'lines': {'start': 1, 'witness': 4, 'projection': 1}, 'bytes': 2958, 'sha256': '854f15e431d2f7eadd0b75ef76e177fbf822a17c81a6ba223245e76007ed1cc1', 'offset': 0}
+last {'key': 'BASE47/S28', 'case': 'S28', 'table': 'sub-obtained-starts.json', 'observer': 'trial-exact', 'argv': ['S28', 'trial-exact', 'ca2932e7f3c4b6ad6a17e9455b6a72bc7522de1cd964f7cc5b8ac04dd94ce7e6', 'adfc2c586f9dd1c124f582661a14c5471edd4cdf1f5e351eb3e0eb6ca7878a5f', 'adfc2c586f9dd1c124f582661a14c5471edd4cdf1f5e351eb3e0eb6ca7878a5f', 'obtained', '0', '27', '2', 'normal', 'sub.site', 'sub.site', 'Sub', '2', '0', 'none'], 'exit': 0, 'lines': {'start': 1, 'witness': 1, 'projection': 1}, 'bytes': 1435, 'sha256': '7450319ad601a3b785fa864406bb94816780553e4df4a08f450a985f5fea9630', 'offset': 186747}
+Post-freeze scoring UTC: 2026-12-22T00:05:47.183440713Z
+Exploratory BASELINE summary initially indexed the witness key on graph rows; a graph pre-entry metadata row lacks it. No obtained comparison affected. Graph rows are inventory only.
+Command: python -B out/compare_editions.py --public-root public --out out
+paper 49 model 51 joins 49
+field scores Counter({('private', 'MATCH'): 572, ('linked-exact', 'MATCH'): 384, ('ordinary', 'MATCH'): 49}) unavailable Counter({'paper opaque identity': 22, 'ordinary': 2, 'linked-exact': 2, 'scope': 2})
+baseline Counter({'OBTAINED_METADATA_ONLY': 66, 'GRAPH_NOT_COMPARED': 28}) metadata checks Counter({('ordered_request', True): 66, ('schedule_tokens', True): 66, ('selected', True): 66, ('baseline_inventory_count', True): 66, ('witness_count_convention', True): 66, ('one_projection_count', True): 66, ('obtained_invocation', True): 66, ('observer_label_coverage', True): 66}) outside 36 witness labels 70
+Command: python -B out/check_controls.py --predictions out/PREDICTIONS.json --output out/CONTROL_RESULTS.json
+Guard: payload access before work hold ; duplicate input: duplicate key: site
+premature_read [('private', 46, 'add-obtained:add-work-cut', '$.events[0].transitions[2].phase'), ('ordinary', 0, None, None), ('linked-exact', 0, None, None)]
+signed_underflow [('private', 6, 'sub-obtained:S03', '$.events[0].quote.measured_construction'), ('ordinary', 2, 'sub-obtained:S04', '$.result'), ('linked-exact', 3, 'sub-obtained:S03', '$.bought.requested_construction')]
+construction_first [('private', 102, 'add-obtained:held-third', '$.events[0].transitions[1].phase'), ('ordinary', 14, 'add-obtained:add-work-cut', '$.stop.cause'), ('linked-exact', 18, 'add-obtained:add-work-cut', '$.ordinary.stop.cause')]
+omit_preparation_debit [('private', 2, 'add-obtained:held-third', '$.events[0].debit[0]'), ('ordinary', 0, None, None), ('linked-exact', 1, 'add-obtained:held-third', '$.bought.remaining[0]')]
+publish_staged [('private', 4, 'add-obtained:held-third', '$.events[2].transitions[8].phase'), ('ordinary', 2, 'add-obtained:held-third', '$.later_readable_state.length'), ('linked-exact', 2, 'add-obtained:held-third', '$.ordinary.later_readable_state.length')]
+preceding_debit [('private', 0, None, None), ('ordinary', 0, None, None), ('linked-exact', 1, 'add-obtained:held-third', '$.bought.debit[0]')]
+Post-check freeze seal:
+RULE_MAP.json: OK
+paired_model.py: OK
+FREEZE.md: OK
+PREDICTIONS.json: OK
+Scoring completion UTC: 2026-12-22T00:05:47.471783214Z
+
+Independent packet check command: python -B out/audit_packet.py out
+PASS: 51 joined source-labelled starts, 102 observable runs, 106 event ledgers, 46 guarded permission cuts, 1005 scoped field comparisons, 94 historical entries, 612 variant predictions.
+[(('Add', 'construction'), 4), (('Add', 'controlled_host_interruption'), 2), (('Add', 'returned'), 6), (('Add', 'work'), 11), (('Sub', 'construction'), 6), (('Sub', 'returned'), 10), (('Sub', 'work'), 12)]
+Audit finished UTC: 2026-12-22T00:06:12.982666285Z
+Final reproducibility check: python -B out/paired_model.py --public-root public --output replay.json; cmp out/PREDICTIONS.json replay.json
+Starts 51 projections 102 max events 3
+[(('Add', 'construction'), 4), (('Add', 'controlled_host_interruption'), 2), (('Add', 'returned'), 6), (('Add', 'work'), 11), (('Sub', 'construction'), 6), (('Sub', 'returned'), 10), (('Sub', 'work'), 12)]
+Final packet audit: python -B out/audit_packet.py out
+PASS: 51 joined source-labelled starts, 102 observable runs, 106 event ledgers, 46 guarded permission cuts, 1005 scoped field comparisons, 94 historical entries, 612 variant predictions.
+[(('Add', 'construction'), 4), (('Add', 'controlled_host_interruption'), 2), (('Add', 'returned'), 6), (('Add', 'work'), 11), (('Sub', 'construction'), 6), (('Sub', 'returned'), 10), (('Sub', 'work'), 12)]
+Author end UTC: 2026-12-22T00:07:33.678722541Z

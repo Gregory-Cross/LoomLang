@@ -1,0 +1,7 @@
+# Blind comparison freeze
+
+**SOURCE** — Add, Sub and Linked-exact rule clauses are listed in RULE_MAP.json. Two independent paid value calculations use direct mathematics and digit-by-digit carry/borrow. Neither of them is permitted on an unfunded attempt. Author derivation receives the three start files as data, never the historical outputs. ADD.md line 20 itself identifies case 21 and its prior-pair interpretation; SUB.md includes both rules and paper predictions, and only lines 1–51 were displayed to this author before freezing. The rest was held unread, except for verifying SHA-256 over the opaque raw bytes and locating the heading at 52.
+
+**PROPOSED before revealing comparison targets** — Predict all 51 labelled starts under both observers (102 runs). Predict the isolated Add work/construction and Sub width cases agree in arithmetic with their paper intentions whenever the full start and observation match. Equal mathematical values alone will not be used to equate the schedules. Predict all printed reference baselines bind roster metadata, not executable answers. For the held Add prefix, predict selected debit differs from both prior cumulative and most recent committed pair.
+
+The frozen files' digests appear in PRECOMPARISON.sha256. Make no edits to the rule map, frozen model, model output, or freeze record after reading comparison sources. Preserve comparison differences and unsupported proof obligations in separate files.
