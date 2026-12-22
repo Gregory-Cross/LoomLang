@@ -1,0 +1,48 @@
+$ ulimit -v
+1048576
+$ python -B --version
+Python 3.12.16
+$ date -u +%FT%TZ
+2026-12-22T03:41:23Z
++ python -B panel.py groups --prior ../inputs/dot-deliveries/2026-12-21-DOT-0178-ONE-PROGRAM-ANY-SIZE --out GROUPS.json
+4 fold group returned 2 2365 {'W': 6430, 'C': 743} 5 3128 686086 17160 None 0.048
+4 1 group returned 2 2321 {'W': 6356, 'C': 728} 5 3071 673241 17026 None 0.044
+4 2 group returned 2 2309 {'W': 6342, 'C': 728} 5 3061 670405 17960 None 0.048
+4 4 group returned 2 2302 {'W': 6333, 'C': 728} 5 3055 668730 19954 None 0.044
+4 8 group returned 2 2302 {'W': 6333, 'C': 728} 5 3055 668730 23950 None 0.047
+4 16 group returned 2 2302 {'W': 6333, 'C': 728} 5 3055 668730 31944 None 0.048
+4 32 group returned 2 2302 {'W': 6333, 'C': 728} 5 3055 668730 47928 None 0.055
+6 fold group returned 4 36192 {'W': 74186, 'C': 8688} 5 47417 10642035 17160 None 0.691
+6 1 group returned 4 32048 {'W': 66682, 'C': 7008} 17 42209 9427586 17026 None 0.618
+6 2 group returned 4 31145 {'W': 65751, 'C': 7008} 10 41481 9207247 17960 None 0.612
+6 4 group returned 4 30662 {'W': 65240, 'C': 7008} 6 41089 9089133 19954 None 0.62
+6 8 group returned 4 30452 {'W': 65030, 'C': 7008} 5 40921 9038565 23950 None 0.629
+6 16 group returned 4 30312 {'W': 64890, 'C': 7008} 5 40809 9004282 31944 None 0.596
+6 32 group returned 4 30312 {'W': 64890, 'C': 7008} 5 40809 9004282 47928 None 0.597
+8 fold group returned 8 2161985 {'W': 3697635, 'C': 500145} 5 2817351 654548665 17160 None 36.803
+8 1 group CAPPED None 740371 {'W': 1244700, 'C': 76682} 64 961319 218244413 17026 {'reason': '64 open-frame ceiling'} 12.54
+8 2 group returned 8 1624101 {'W': 2790103, 'C': 315525} 55 2186475 497161286 17960 None 30.538
+8 4 group returned 8 1577872 {'W': 2743780, 'C': 315525} 29 2149473 485392009 19954 None 29.49
+8 8 group returned 8 1554338 {'W': 2720152, 'C': 315525} 16 2130627 479356666 23950 None 29.048
+8 16 group returned 8 1542665 {'W': 2708291, 'C': 315525} 9 2121251 476040984 31944 None 27.828
+8 32 group returned 8 1536785 {'W': 2702411, 'C': 315525} 6 2116547 474258477 47928 None 29.236
++ python -B panel.py let-only --prior ../inputs/dot-deliveries/2026-12-21-DOT-0178-ONE-PROGRAM-ANY-SIZE --out LET-ONLY.json
+4 fold let-only returned 2 2365 {'W': 6430, 'C': 743} 17 3128 687487 17160 None 0.048
+6 fold let-only CAPPED None 28532 {'W': 61197, 'C': 6473} 64 37391 8375496 17160 {'reason': '64 open-frame ceiling'} 0.567
+6 fold let-only returned 4 36192 {'W': 74186, 'C': 8688} 194 47417 10680021 17160 None 0.783
++ python -B panel.py alternatives --t 4 6 8 --k 8 --arm skinny trim sym trim-sym --prior ../inputs/dot-deliveries/2026-12-21-DOT-0178-ONE-PROGRAM-ANY-SIZE --out ALTERNATIVES.json
+4 8 skinny returned 2 2298 {'W': 6325, 'C': 722} 5 3051 667706 23856 None 0.046
+4 8 trim returned 2 2284 {'W': 6289, 'C': 700} 5 3044 664876 33210 None 0.047
+4 8 sym returned 2 2210 {'W': 6338, 'C': 799} 5 2913 641366 24200 None 0.043
+4 8 trim-sym returned 2 2196 {'W': 6302, 'C': 777} 5 2906 638535 33568 None 0.046
+6 8 skinny returned 4 30368 {'W': 64890, 'C': 6924} 5 40837 9016668 23856 None 0.578
+6 8 trim returned 4 30055 {'W': 63539, 'C': 6300} 5 41376 9033884 33210 None 0.578
+6 8 sym returned 4 26881 {'W': 61632, 'C': 8189} 5 35824 7982726 24200 None 0.588
+6 8 trim-sym returned 4 26568 {'W': 60281, 'C': 7565} 5 36363 8000023 33568 None 0.558
+8 8 skinny returned 8 1549109 {'W': 2714139, 'C': 314349} 16 2125398 477947517 23856 None 28.264
+8 8 trim returned 8 1535019 {'W': 2617347, 'C': 271723} 16 2209403 486101133 33210 None 28.465
+8 8 sym returned 8 1328827 {'W': 2466629, 'C': 370424} 16 1816710 411413394 24200 None 33.309
+8 8 trim-sym returned 8 1314737 {'W': 2369837, 'C': 327798} 16 1900715 419555553 33568 None 26.899
++ set +x
+$ date -u +%FT%TZ
+2026-12-22T03:46:45Z

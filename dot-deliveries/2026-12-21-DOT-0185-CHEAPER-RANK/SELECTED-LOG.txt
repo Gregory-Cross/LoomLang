@@ -1,0 +1,37 @@
+$ ulimit -v
+1048576
+$ python -B --version
+Python 3.12.16
+$ date -u +%FT%TZ
+2026-12-22T03:47:57Z
++ python -B selected.py --prior ../inputs/dot-deliveries/2026-12-21-DOT-0178-ONE-PROGRAM-ANY-SIZE --style compact-trim --k 2 --calibration COMPACT-PANEL.json
+selected/controls 4 returned 2 2365 {'W': 6430, 'C': 743} 5 3128 636685 0.041
+selected/controls 4 allowance-stop None 2364 {'W': 6429, 'C': 743} 5 3128 636688 0.043
+selected/controls 4 allowance-stop None 2355 {'W': 6416, 'C': 741} 5 3115 634113 0.04
+selected/controls 6 returned 4 36192 {'W': 74186, 'C': 8688} 5 47417 10041600 0.697
+selected/controls 6 allowance-stop None 36191 {'W': 74185, 'C': 8688} 5 47417 10041598 0.668
+selected/controls 6 allowance-stop None 36182 {'W': 74172, 'C': 8686} 5 47404 10038978 0.669
+selected/controls 8 returned 8 1492393 {'W': 2546984, 'C': 327574} 55 2078764 427314633 29.043
+selected/controls 8 allowance-stop None 1492392 {'W': 2546983, 'C': 327574} 55 2078764 427314635 29.841
+selected/controls 8 allowance-stop None 1491696 {'W': 2546073, 'C': 327572} 55 2077852 427123273 29.93
+peak_rss_kib 94624
++ python -B verify_values.py OBSERVED-VALUES.json --out VALUE-CHECKS.json
+[{'t': 4, 'matching_keys': 3, 'entries_independently_checked': 9, 'ones': 6, 'span_members': 4, 'rank': 2}, {'t': 6, 'matching_keys': 15, 'entries_independently_checked': 225, 'ones': 120, 'span_members': 16, 'rank': 4}, {'t': 8, 'matching_keys': 105, 'entries_independently_checked': 11025, 'ones': 5040, 'span_members': 256, 'rank': 8}]
++ python -B probe_groups.py --k 2
+correct 11 {'W': 396, 'C': 73} 144 4
+drop-final-group 5 {'W': 291, 'C': 63} 121 3
+repeat-final-group 23 {'W': 546, 'C': 88} 189 5
+wrong-truth 15 {'W': 415, 'C': 75} 140 4
++ python -B suffix_cases.py
+[{'name': 'left-longer', 'rows': ((1, 0, 1), (1,)), 'actual': 9, 'expected': 9, 'debit': {'W': 275, 'C': 50}, 'document': 'suffix-fixtures/left-longer.json', 'sha256': '0aff932def2e9f56f7a139590abfe8964e464295031a29f5d46748799d62be50'}, {'name': 'right-longer', 'rows': ((1,), (1, 0, 1)), 'actual': 9, 'expected': 9, 'debit': {'W': 270, 'C': 50}, 'document': 'suffix-fixtures/right-longer.json', 'sha256': '5c01b703bfc553ad95d78b9f297b7bc7b6be2b1127f9033d92aeaf361ef6b65e'}, {'name': 'left-empty', 'rows': ((), (1, 0, 1)), 'actual': 13, 'expected': 13, 'debit': {'W': 255, 'C': 42}, 'document': 'suffix-fixtures/left-empty.json', 'sha256': '83996a40606f00c48c934afea994316ee60cb25710a0ecfe9afedb4d491b5064'}, {'name': 'right-empty', 'rows': ((1, 0, 1), ()), 'actual': 13, 'expected': 13, 'debit': {'W': 256, 'C': 42}, 'document': 'suffix-fixtures/right-empty.json', 'sha256': 'd2754f654e312f770f8db7488ad60021544e7fcaaa5ac4efdd8a69e7f2ff1b10'}, {'name': 'bad-left-tail-shape', 'document': 'suffix-fixtures/bad-left-tail-shape.json', 'sha256': '12e066b6c9ea71c5cd744315665f092d62804562c7f4b5ea1ed47bc510338d09', 'expected': 9, 'status': 'refused by desk model', 'diagnostic': 'this packet promises a natural result'}]
++ sha256sum PROFILE.md programs/H4.json programs/H6.json programs/H8.json compact/H4.json compact/H6.json compact/H8.json
+ca2db4e918cf6d205b3618fdf5ed847f07bc8c1c337a55f1c9fc19fce98fed71  PROFILE.md
+3fdd39075b86c1c416b49256479613c4b0b89d46f0e8a9e5d1d187238d6100f2  programs/H4.json
+eccdc3d4ee6c1931f94a2e61013772129e6ce133bb11e490af51bb76f277c6de  programs/H6.json
+aeec149177c0924fa306eb97270acd534d7a4a8047b78fd27265254ea725943b  programs/H8.json
+d268fd9c839de665df66a8331f7edaa8683d8a9b2652ff3cba7a9770d51c6077  compact/H4.json
+84d89e48b28b01eb91faf13dd9f4512877b5051ff71956aa9395bd400b3cfbc0  compact/H6.json
+a7052e47550cd96f3156f721ab463866b9eb937a5fa0085d6e58c08290179a8a  compact/H8.json
++ set +x
+$ date -u +%FT%TZ
+2026-12-22T03:49:29Z
