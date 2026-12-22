@@ -1,0 +1,46 @@
+id	domain	question	bounded literal finder	independent check	standing
+G01	graphs	Root-labelled component-size histogram of forests on [n], two fixed roots	n=4..7, (n-1)^(n-2) maps of nonroots to other vertices	verify each profile by binomial allocation and two Prüfer bijections	MEMORY UNVERIFIED: Cayley/Prüfer, rooted-forest count
+G02	graphs	Parity-vector histogram of all labelled graphs on n vertices	n<=6, 2^(n(n-1)/2) graphs	each even parity vector has 2^((n-1)(n-2)/2) preimages by star completion	MEMORY UNVERIFIED: graph incidence over two elements
+G03	graphs	Spanning-tree count of K(a,b) for 2<=a,b<=4	choose(ab,a+b-1) edge sets	a^(b-1)b^(a-1), theorem needed	MEMORY UNVERIFIED: bipartite tree formula
+G04	graphs	Ladder graph spanning-tree counts at <=8 rungs	2^(3r-2) edge sets	fixed-width forest recurrence, prove state transitions	MEMORY UNVERIFIED: ladder recurrences
+G05	graphs	Proper q-colouring count of labelled cycle at n<=10,q<=3	q^n colour words	closed walk count or (q-1)^n + (-1)^n(q-1), recurrence proof	MEMORY UNVERIFIED: chromatic polynomial
+G06	graphs	Closed walk counts by length in cycle C5	n*2^k walks, k<=15	5-state step count recurrence	MEMORY UNVERIFIED: adjacency matrix walk counting
+G07	graphs	Subset-size histogram of independent sets in paths of length n	n<=20, 2^n subsets	binom(n-k+1,k), gap-compression bijection	MEMORY UNVERIFIED: path independent-set formula
+G08	graphs	Total labelled triangles across graphs with exactly m edges	n<=6, 2^15 graphs	select triangle then remaining edges, binom(n,3)binom(N-3,m-3)	MEMORY UNVERIFIED: double counting
+G09	graphs	Leaf-count histogram on labelled trees	n<=6, 2^15 edge subsets	Prüfer word occurrence histogram via occupancy DP	MEMORY UNVERIFIED: Prüfer code
+C01	combinatorics	Fixed-weight binary necklaces by least period	n<=12,2^n words	upstream primitive-word counts via divisor recurrence	MEMORY UNVERIFIED: primitive necklaces
+C02	combinatorics	Integer partitions by number of positive parts	n<=20,2^(n-1) compositions	recurrence p(n,k)=p(n-1,k-1)+p(n-k,k)	MEMORY UNVERIFIED: partition recurrence
+C03	combinatorics	Derangements by cycle-size profile	n<=8,n! permutations	n! / product(i^m_i m_i!)	MEMORY UNVERIFIED: cycle class sizes
+C04	combinatorics	Dyck paths by maximum height	n<=9,2^(2n) up/down words	capped-height walk recurrence then differences	MEMORY UNVERIFIED: bounded Dyck path counting
+C05	combinatorics	Set partitions by block-size vector	n<=7,n^n label assignments	divide multinomial by permutations of equal-size blocks; canonical labels	MEMORY UNVERIFIED: set partition counts
+C06	combinatorics	Permutations by descent number	n<=8,n! words	Eulerian recurrence by inserting maximal element	MEMORY UNVERIFIED: Eulerian numbers
+C07	combinatorics	Monotone grid walks with fixed endpoints	m,n<=10,2^(m+n) words	binom(m+n,m)	MEMORY UNVERIFIED: lattice paths
+C08	combinatorics	Compositions into 1 and 2 by number of twos	n<=20,2^(n-1) compositions	binom(n-j,j) from positions	MEMORY UNVERIFIED: Fibonacci refinement
+C09	combinatorics	Joint letter-count histogram of fixed-length three-letter words	n<=10,3^n words	multinomial from two binomial tables	MEMORY UNVERIFIED: multinomial theorem
+N01	number theory	Visible positive lattice pairs up to N and gcd-size histogram	N<=50, N^2 pairs, each d<=N tested by repeated subtraction	C(m)=m^2-sum_{d=2}^m C(floor(m/d)) by common-divisor classes	MEMORY UNVERIFIED: coprime grid counts
+N02	number theory	Digit-sum histogram for n-digit strings with leading zeros	n<=5,10^n strings	coefficient recurrence of (1+x+...+x^9)^n	MEMORY UNVERIFIED: digit-sum distribution
+N03	number theory	Representations of small n as sum of three triangular numbers	index each a,b,c<=30,31^3 triples	convolution of triangular-number indicator polynomials	MEMORY UNVERIFIED: triangular-number problems (no novelty claim)
+N04	number theory	Collision histogram of ordered bounded sums of two squares	a,b<=40,41^2 pairs	convolution of square indicator polynomials	MEMORY UNVERIFIED: square representation counts
+N05	number theory	Partition counts into distinct parts vs odd parts	n<=15,2^15 distinct subsets; bounded compositions filter odd	coefficient products truncated to n; binary multiplicity bijection	MEMORY UNVERIFIED: Euler distinct/odd theorem
+N06	number theory	Sum of squares census up to N	N<=1000, N terms	N(N+1)(2N+1)/6, inductive proof	MEMORY UNVERIFIED: classical power sum, too easy
+N07	number theory	Sum-of-digits parity count across all length-k binary strings	k<=18,2^k words	pair by complementing first digit, two equal counts	MEMORY UNVERIFIED: elementary parity
+N08	number theory	Counts of bounded triples of nonnegative integers with given sum	coordinates<=50,51^3 triples	truncated polynomial of interval, inclusion-exclusion	MEMORY UNVERIFIED: bounded compositions
+N09	number theory	Number of compositions of fixed n with only odd parts	n<=20,2^(n-1) compositions	Fibonacci-type recurrence, prove last part recurrence	MEMORY UNVERIFIED: odd compositions
+F01	finite geometry	Exact incidence of affine lines over 3 and 5 residues in two dimensions	q=3,5, choose(q^2,q) point sets	slope/intercept and vertical lines give q(q+1), unique normal form and pair incidence	MEMORY UNVERIFIED: affine plane formula
+F02	finite geometry	Plane incidence in the eight-point 3D binary vector space	choose(8,4)=70 quadruples	7 nonzero linear forms times two affine cosets	MEMORY UNVERIFIED: affine binary geometry
+F03	finite geometry	Axis-aligned rectangles by area in n by n point grid	n<=20, choose(n,2)^2 rectangles	dimensions u,v each count (n-u)(n-v)	MEMORY UNVERIFIED: rectangle count
+F04	finite geometry	Incidence matrix of Fano points and lines	choose(7,3)=35 triples	enumerate distinct two-dimensional subspaces and their 3 points	MEMORY UNVERIFIED: Fano plane
+F05	finite geometry	Axis-parallel line incidence in d-dimensional m-point grids	d<=4,m<=4, enumerate m-subsets of m^d (too large for first run); cap at d=2	d m^(d-1), unique direction and fixed coordinates	MEMORY UNVERIFIED: elementary grids
+F06	finite geometry	Axis-aligned right triangles by anchor and side lengths	n<=12, choose(n^2,3) triples	direct anchor/direction/length counts	MEMORY UNVERIFIED: elementary lattice geometry
+F07	finite geometry	Central reflection invariant point sets of given size in odd grid	n<=3,2^(n^2) subsets	orbit factors (1+x)(1+x^2)^((n^2-1)/2)	MEMORY UNVERIFIED: elementary two-element action
+F08	finite geometry	Hyperplane count over residues modulo 3 in 3 dimensions	q=3 only, choose(27,9) subsets (reject initial cost)	normalize first nonzero coefficient, assign constant	MEMORY UNVERIFIED: affine hyperplane counts
+F09	finite geometry	Unordered point pairs in a square grid by displacement length squared	n<=20,choose(n^2,2) pairs	offset (dx,dy) contributes (n-|dx|)(n-|dy|), handle orientation	MEMORY UNVERIFIED: elementary grid distance counts
+A01	small algebra	Idempotent self-maps of an n-point set by image size	n<=6,n^n maps	choose image S then assign each outside point freely: binom(n,k)k^(n-k)	MEMORY UNVERIFIED: transformation monoid count
+A02	small algebra	Order ideals of product of two finite chains by size	m,n<=4,2^(mn) subsets	nonincreasing row-length DP; full count binom(m+n,m)	MEMORY UNVERIFIED: Gaussian binomial
+A03	small algebra	Bottom-preserving join endomorphisms of Boolean lattice B2	4^4=256 maps; d=3 ceiling 8^8, use d=2 only	for each atom arbitrary image; union uniquely extends	MEMORY UNVERIFIED: free finite join-semilattice
+A04	small algebra	Monotone maps from chain of m elements to n-chain	m,n<=7,n^m functions	weakly increasing words via multiset coefficients	MEMORY UNVERIFIED: stars and bars
+A05	small algebra	Involutions of n-point set by number of fixed points	n<=8,n! permutations	disjoint transpositions; choose and pair moved elements	MEMORY UNVERIFIED: involution count
+A06	small algebra	Equivalence relations on n elements	n<=5,2^(n(n-1)/2) symmetric-reflexive relations	block-size recurrence/Bell numbers	MEMORY UNVERIFIED: partition lattices
+A07	small algebra	Ordered pairs of subsets by meet/join cardinalities	n<=9,4^n pairs	multinomial partition of universe into four membership types	MEMORY UNVERIFIED: Boolean lattice
+A08	small algebra	All associative binary operation tables n=2	n^n^2 tables; for n=3,3^9=19683	check associativity per table; no cheap completeness theorem identified (reject hard gate)	UNKNOWN: classification, no claim
+A09	small algebra	Closure under intersection of all principal initial segments of finite chain	n<=10,2^n families; enumerate pair checks	every nonempty family chain closed under min; elementary count 2^n-1	MEMORY UNVERIFIED: trivial chain lattice
