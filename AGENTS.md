@@ -27,11 +27,11 @@ Card writers state the goal and leave room: a checklist-only card gets only the 
 ## Scope and authority
 
 New session: check HEAD, status and your lane's latest hash-bound HANDOFF; for team status run `python -B C:\Users\grego\mods\loom-status\status.py` (generated and operational only: the repository and HANDOFFs win)
-`COORDINATION_STATE.md` stopped on 2026-11-09 and is history, not a starting point (owner, 2026-11-19)
-First find the actual worktree (several may exist), branch, HEAD, index and dirty files; preserve existing changes and the real index; never reset to a previously reported commit
+Check branch, HEAD, index and dirty files first; preserve existing changes and the real index; never reset to a previously reported commit
 Owner standing authorization: commit authorized work locally without asking again; verify the exact staged scope and preserve unrelated changes. It waives no required review or other authority boundary
 Push, tag, stash, clean, branch switches, destructive, paid or external actions and compiler phase advancement need applicable owner authorization
-Exception: after each repository-writer commit, Claude A pushes the committed working branch to the owner's private GitHub repo and fast-forwards main to it (never force)
+Exception: after each commit Claude A pushes `main` to GitHub, fast-forward only
+**LoomLang on GitHub is public: every pushed commit is published at once** (as is SkeinLab, whose pushes need the owner's yes). Nothing private goes into a commit: no email address, credential, withheld or unpublished result, or private record; cite a private record by its file name only
 
 Act on requests, accepted recommendations and positive reviews that clear an authorized next task; existing explicit or standing authorization counts: don't ask twice (clarifying questions follow the next line's bar)
 Routine inspection, testing, preservation, external evidence files and bounded implementation need no separate permission; make and report reasonable reversible choices
@@ -42,7 +42,8 @@ Preserve exclusions, read-only scope, stop-for-review boundaries, and dirty lane
 Tests grant no independent acceptance, adoption, conformance, freeze or phase authority
 New semantic adoption, unresolved policy or design choices, scope changes, cutover, publication and exceptions need an owner decision
 Never bypass approvals, managed policy, authentication or global settings to suppress prompts
-Route semantic authority through the installed target specification, roadmap, compiler contracts, conformance evidence and active lane brief, via `tools/codex/loom_dev.py context` and `loom-architecture` (in the archive; see ARCHIVE.md)
+Semantic authority: `docs/design/DESIGN.md`, `docs/spec/`, the edition's own pages and frozen answers, and the reference evaluator (`reference/ocaml/`). Where two of them differ, stop and report it; none silently wins
+If a model or safeguard refuses or stops a piece of work, stop and tell Claude A: don't reword it to get past, and don't give it to another lane. The owner decides
 Filenames, timestamps and old assistant reports are not authority
 
 ## Deliverables and routing
@@ -51,7 +52,7 @@ Deliverables go in fresh dated folders `C:\Users\grego\.codex\reviews\YYYY-MM-DD
 Never edit a delivered folder; add `-R1`, an addendum or an erratum
 Label claims SOURCE, INFERENCE or PROPOSED
 Never type a time or a hash: take each time from the clock (an owner decision's from its record line's own timestamp) in the same command or script that writes it, and each hash from a hash command run in the same turn; correct a wrong one by appending, never by editing
-Reviewers verify with their own finite checks, never by running the author's scripts
+Reviewers verify with their own finite checks, never by running the author's check scripts. They may run a patch's own tests, but a pass there is the author's evidence, not theirs
 Preserve line endings; don't convert LF/CRLF
 Stop after delivering unless a continuation card names the next task, the owner pointed to or pre-approved it, it is independent of the work just delivered, and no review gate, owner decision, conflicting finding or source drift intervenes
 No polling, inbox scanning or inferred consent
@@ -64,7 +65,7 @@ Act on a relayed owner decision only after verifying its hash-bound record: the 
 
 ## Verification and evidence
 
-Owner two-tier bar (SOURCE decision, 2026-10-12): read `docs/roadmaps/LOOM_TWO_TIER_MILESTONE_BAR_DECISION_2026-10-12.md` (in the archive; see ARCHIVE.md) before a milestone commit or any acceptance claim
+Owner two-tier bar (SOURCE decision, 2026-10-12; its full text is in the archive, see ARCHIVE.md):
 Intermediate milestone commits are PARTIAL: green required measurements, no new warning or shared regression, independent exact-snapshot source review (and account review where the change has a memory plan) with no open bug, checked first-status/cleanup/terminal order, explicit non-claims. Inherited nonpasses stay visible; changed bytes reopen evidence
 Full acceptance, and any real-workload memory-safety, capacity or protection claim, needs the complete independently accepted qualification packet. A PARTIAL milestone grants no such claim and opens no downstream hold
 
@@ -75,23 +76,26 @@ Preserve existing archives, evidence and acceptance boundaries. These workflow r
 
 For edits, reviews and read-only freeze checks, state the scope and verification profile up front. Name the checks, controls and pass criteria from the active card and the affected implementation's contract. Consult `compiler/README.md` for the build bootstrap, `compiler/CONFORMANCE.md` for milestone B driver comparisons, and `reference/ocaml/README.md` for the reference evaluator's runner and observer choices, as applicable.
 Owner preference: **targeted verification is the default, including implementation review checkpoints**
-Skip whole-suite and every-configuration runs (for Rust, `cargo test --all-targets` and `--all-features`) unless shared semantics, production reachability, feature interactions, cross-cutting changes or unexplained results warrant them; say why. This overrides older skill, policy and lane defaults
+Skip whole-suite and every-configuration runs unless shared semantics, production reachability, feature interactions, cross-cutting changes or unexplained results warrant them; say why. This overrides older skill, policy and lane defaults
+Freeze the expected answers before the code that must meet them, and your own before you open the author's
+A test counts once it has been seen to fail: plant the fault it is for. When two sides agree, count the outcomes by kind, since both may fail alike
+If your change puts a digest into code, run `compiler/check_pins.py` before you seal; an installer runs it first
 Run relevant owning regressions, meaningful negative and resource controls, and applicable compile, formatting and preservation checks
 Enumerate selected tests; missing or zero selections fail
 Mark omissions and proposed controls NOT RUN; keep historical nonpasses
 A prior review or pass covers only its exact snapshot: changed source needs reassessment, and old passes never transfer to it
-Compilation is not an all-features test. Freeze-check validates evidence and grants no approval
+Freeze-check validates evidence and grants no approval
 Re-check an unchanged package or archive you already fully verified by its SHA-256 alone; don't re-hash its members
 Searches and inspection inventories identify candidates, not complete closure; resolve exact paths, functions, callers, composite fields, types and precharges before closing findings
 After name resolution, compiler phases must not look declarations up again by display name
 Don't use floating point for foundational exact semantic identity, or substitute physical representation for semantic authority
 
-Load only task-relevant skills from `.agents/skills/<name>/SKILL.md`; each one's description says when to use it. `loom-architecture` routes authority; `loom-delegation-records` and `loom-review-package` are for explicit requests only; these three are in the archive (see ARCHIVE.md), as is old Loom's `rust-change-gates`, kept as method only. No skill or package grants approval, a freeze, a permission or a settings change
-Scoped snapshots and caches (`loom_dev.py context delta`; rules in `loom-architecture`; both in the archive) replace no verification, source review, approval or freeze gate; an unchanged hash proves byte equality only
+Load only task-relevant skills, from `.agents/skills/` (Codex) or `.claude/skills/` (Claude); each one's description says when to use it. No skill or package grants approval, a freeze, a permission or a settings change. Skills and paths that aren't here are in the archive (ARCHIVE.md)
 Keep private source local, and logs, receipts, scratch and archives outside the repository
-Alternate-source builds follow `docs/tooling/LOOM_MUTATION_BUILD_ISOLATION.md` (in the archive; see ARCHIVE.md)
+A build from changed source gets its own folder under `C:\LoomBuild`, never the repository; delete nothing there unasked
+In shell commands write full paths and no `..\`: with brackets in the same command it brings up a permission prompt that only the owner can answer
 In relayed Codex sandboxes Git refuses this repository (ownership guard): work from the verified archive or files the card names; never change Git trust settings to get around it
-Relayed Codex lanes start in this repository (owner, 2026-11-19). Only the two repository writers write here; every other lane treats it as read-only although its sandbox allows writes, and keeps scratch in its output folder or the system temp folder, never here
+Relayed Codex lanes start in this repository (owner, 2026-11-19). Only the writer whose install card is open writes here; every other lane treats it as read-only although its sandbox allows writes, and keeps scratch in its output folder or the system temp folder, never here
 
 ## Team knowledge
 
@@ -113,18 +117,18 @@ Don't delegate Git mutation, installation, network/MCP, global configuration or 
 Worker tests need exact parent-assigned commands. The primary verifies decisive evidence, preservation, gates and owner decisions
 A requested model or setting is not proof it was applied; check the session
 
-The primary schedules within host capacity, with **two repository writers** (below) and **one native build at a time**; don't add lanes, keep the existing ones busy
-**Codex Y (Writer) is the repository writer** (owner, 2026-11-11, replacing Claude D, who held it from 2026-10-28): it applies, builds, tests and checks code, picks each piece and its independent peer reviewer, and records semantic decisions (what the compiler must do or allow) in the repository; operational choices need only a line in the coordination state. Its sandbox cannot write `.git`, so it seals a commit manifest and Claude A commits it with the fixed script `C:\Users\grego\mods\loom-commit\commit_manifest.py` (owner, 2026-11-11); the writer never pushes
-**Codex E (Grunt Work) is the second repository writer** (owner, 2026-11-19, widening the 2026-11-16 docs-only exception): it may write any repository file whenever Codex Y is on a task that writes nothing in the repository, never while Codex Y is writing; it applies only work that has passed its required review, never shares a file with Codex Y's open work, holds the shared slot for any native build, and seals a commit manifest the same way; Claude A makes every commit, one at a time, each checked against its exact file list
-Other authors write exact-preimage outside patches only (no repository write, Git mutation or native build); each patch gets an independent peer review before Codex Y or Codex E applies it. Exception (owner, 2026-11-25): a change whose exact text the owner approved needs no peer review; the writer applies it with a hash check. Reviews the writer is waiting on come before outside writing
-Owner exceptions, all on isolated scratch copies outside the repository with no commit: Claude C, or another assigned Claude, may run measurements (2026-10-13; no model level required since 2026-11-13); assigned Codex authors may, before sealing an outside patch, run an offline compile check and only their own new test selections, targeted and serial (2026-10-16). Author runs are author evidence only, never independent measurement, review or acceptance
+The primary schedules within host capacity, with **one repository writer at a time** (below) and **one native build at a time**; don't add lanes, keep the existing ones busy
+**The repository writer is the lane whose install card Claude A has open: Codex Y, Codex E or Claude Eng.** It applies only work that has passed its required review, runs the card's checks, holds the shared slot for any build, restores the preimages if a check fails, and seals a commit manifest. Claude A compares the bytes with the reviewed packages, commits with `C:\Users\grego\mods\loom-commit\commit_manifest.py` and pushes; the writer never commits or pushes
+Semantic decisions (what the compiler must do or allow) are recorded in the repository
+Other authors write exact-preimage outside patches only (no repository write or Git mutation; builds only as the next line allows); each patch gets an independent peer review before a writer applies it. Exception (owner, 2026-11-25): a change whose exact text the owner approved needs no peer review; the writer applies it with a hash check. Reviews the writer is waiting on come before outside writing
+Assigned authors, reviewers and measurers may build and run on isolated scratch copies outside the repository, with no commit. An author's runs are author evidence only; a measurement that counts is run by someone who is not the author
 Every native build or compile check must hold the shared slot via `C:\Users\grego\mods\loom-build-slot\slot.py`, and a test run the run slot too; release them when the build, check or run ends, including failure. Keep subject-isolated outputs, existing serial test requirements, sandbox limits and all review/commit-time gates
 Check scripts and other finite enumerations run under a hard memory cap (`C:\Users\grego\mods\memcap\run_capped.py`, 1 GB by default) or start with `bounded.cap_self`; every search has an explicit state bound and reports a reached bound as capped, never as a pass; large logs are streamed, never read whole; one check runs at a time
-Roles: Claude C writes the important production patches; Codex Y takes well-specified coding that Claude C may assign directly, copying Claude A. Codex A designs and drafts decision briefs, Codex B does accounts and data analysis, Codex C adversarial source review, Codex D conformance, specs and research synthesis, Codex E package bundling and grunt work, Codex F outside patches and reviews
-Team blackboard: `python -B C:\Users\grego\mods\loom-blackboard\bb.py` (post/show/check; README there) keeps per-agent notes in `C:\Users\grego\.codex\reviews\_blackboard`; read `show --open` when starting a card; entries are operational, never authority
+Claude A gives each card to a lane by fit and load; the card names the lane's role
+Dot is an outside model that works through its own queue. It gets public inputs only, and nothing it delivers is relied on until an independent review has passed it
 
 Owner model preferences (override older model guidance): **GPT-6 models only in Codex**; the model and effort tables are in `loom-delegate` (Codex) and `loom-subagents` (Claude). Use exact model IDs, choose supported model/effort pairs explicitly, and never silently substitute an unavailable one: report it
 
 Build jobs (owner preference): the highest whole-number count, up to the logical processor count, that will finish safely and fastest; monitor commit headroom and physical pressure, and record jobs, wall time and the physical-memory and commit-headroom minima
-Physical pressure or slowness alone doesn't lower jobs; low commit headroom, failure or timeout does. Two jobs or fewer needs a recorded cause, and each retry its own evidence
+Physical pressure or slowness alone doesn't lower jobs; low commit headroom, failure or timeout does. Two jobs or fewer needs a recorded cause, and each retry its own evidence. Start no build while less than 4 GB of physical memory is free
 Keep the required serial tests
