@@ -59,6 +59,10 @@ def written_children(item):
 
 def read(data, *, p2_graph=False):
     """Read an A-1 program, or the two P2 graph-only extensions for A-2."""
+    return _read(data, p2_graph, None)
+
+
+def _read(data, p2_graph, trace):
     program = data["program"]
     entry = identifier(program["entry"])
     definitions = program["definitions"]
@@ -114,6 +118,9 @@ def read(data, *, p2_graph=False):
             reached.add(site)
             pending.extend(reversed(written_children(sites[site])))
         require(len(reached) == len(sites), "Read disconnected site")
+        if p2_graph:
+            from resolution_capture import freeze_sites
+            sites = freeze_sites(sites, trace)
         result.append(WrittenDefinition(name, tuple(parameters), definition["root"], sites))
     return tuple(result)
 
@@ -150,6 +157,10 @@ def dependencies(definitions, nodes):
 
 
 def resolve(written):
+    return _resolve(written, None)
+
+
+def _resolve(written, trace):
     targets = {definition.name: i for i, definition in enumerate(written)}
     definitions = []
     nodes = [Node(0, "entry", "entry", 0)]
@@ -176,6 +187,8 @@ def resolve(written):
             elif action == "leave":
                 binder = active_binders.get(item[1]) if item[0] == "local" else None
                 ids[occ] = len(nodes) + len(sequence)
+                if trace is not None:
+                    trace.assign(owner, ids[occ], item)
                 sequence.append((occ, parent, position, binder))
                 if item[0] == "let":
                     del active_binders[name]
@@ -221,7 +234,7 @@ def resolve(written):
                 callee = targets[value]
                 require(len(item[2]) == len(written[callee].parameters) > 0, "Name call arity")
             elif operation == "tuple":
-                require(len(item) == 2 and value == [], "Name P2 empty tuple")
+                require(len(item) == 2 and value == ([] if type(item) is list else ()), "Name P2 empty tuple")
             elif operation != "let":
                 require(operation == "prim" and value in ("add", "sub") and len(item[2]) == 2,
                         "Name primitive arity")
@@ -937,18 +950,49 @@ def print_diagnostics(definitions, nodes):
     return lines
 
 
+def _capture(raw, data):
+    from resolution_capture import Trace
+    trace = Trace(raw, data)
+    written = _read(data, True, trace)
+    definitions, nodes, order = _resolve(written, trace)
+    return trace.freeze(written, definitions, nodes, order)
+
+
+def capture_graph(raw):
+    """Resolution only. No pricing, lowering, emission or validation claim."""
+    data = decode(raw)
+    check_profile(data)
+    return _capture(raw, data)
+
+
 def emit(raw, mode, plant=None):
+    return _emit(raw, mode, plant, None)
+
+
+def emit_with_capture(raw, mode, sink):
+    """Publish the resolved input only after successful rendering."""
+    require(callable(sink), "capture sink")
+    return _emit(raw, mode, None, sink)
+
+
+def _emit(raw, mode, plant, sink):
     require(mode in MODES and plant is None, "mode or part 1 plant")
     data = decode(raw)
     profile = data["context"]["descriptors"]["profile"]
     check_profile(data)
-    definitions, nodes, order = resolve(read(data))
+    if sink is None:
+        definitions, nodes, order = resolve(read(data))
+    else:
+        subject = digest(encode(data["program"]))
+        frozen = _capture(raw, data)
+        definitions, nodes, order = frozen.definitions, frozen.nodes, frozen.dependency_order
     missing = price(definitions, nodes, profile)
     code = lower(definitions, nodes)
     verify_order(definitions, nodes, code)
     form(definitions, nodes, code, tuple(d.cells for d in definitions))
     bounds = storage(definitions, nodes)
-    subject = digest(encode(data["program"]))
+    if sink is None:
+        subject = digest(encode(data["program"]))
     entry = definitions[0]
     spelling = "".join("\\%03o" % b for b in profile.encode("utf8"))
     lines = ['#include "a1.h"', f'ticket loom_a1_tickets[{bounds["T"]}]={{0}};',
@@ -995,8 +1039,11 @@ def emit(raw, mode, plant=None):
     lines.append("m1_status a1_root(run *r) { A1_GUARD(stack_entry,fill();) return root(r); }")
     lines.extend(print_diagnostics(definitions, nodes))
     source = ("\n".join(lines) + "\n").encode()
-    return source, dict(actions=[], mode=mode, plant=plant,
+    product = source, dict(actions=[], mode=mode, plant=plant,
                         flags=["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}"],
                         descriptor=edition(), subject=subject, profile=profile, source=digest(raw),
                         generated=digest(source), missing=missing, guard="A1_GUARD", limit=2**62 - 1,
                         widths=dict(commit=64, visit=64, activation=64, formed=64, generation=32), **bounds)
+    if sink is not None:
+        sink(frozen)
+    return product
