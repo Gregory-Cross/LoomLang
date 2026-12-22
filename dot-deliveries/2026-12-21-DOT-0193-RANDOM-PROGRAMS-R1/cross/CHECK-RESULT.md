@@ -1,0 +1,25 @@
+# Independent 0193 author-side check
+
+**INFERENCE · Verdict.** The bounded R1 model, its separately reported deck counts, reducer, and trusted-adapter runner pass the controls below. This is not the independent integration lane, not a native/compiler result, and not an assertion of exact wire or arbitrary-input equivalence.
+
+| Evidence | Observation |
+|---|---|
+| Frozen source cases | 83 documents, 166 observer starts: 126 classified, 36 capped at the chosen catalogue depth, 4 malformed-catalogue domain results. All matched. The 32 imported Get/Length check observations also matched. The 12 E3 binary wrong-kind placeholder tokens are counted separately and not treated as an exact private binding. |
+| Legacy public baseline | Exact 300 bound documents as data, 600 observer starts. No discrepancy in any compared public/status/outcome/accounting field; 42 changed private digests (8 B8, 18 a3a, 16 a3b). Changing just the corrected check token and the refused terminal phase rederived all 42 old digests, without executing old code. B8 contains three wrong-kind Commits and one WorkCheck refusal in each observer. |
+| Catalogue bounds follow-up | In both key orders, a three-position unrooted tuple over one leaf is at size four and accepted, four positions is above bound four and refused; the once-routed size-four tuple plus one other root fails the separate aggregate path budget. These six tiny tests are explicitly post-discovery, not entries in the frozen 83. No claim about dynamic tuple expansion or native heap. |
+| Recount of seed and fixed panels | Recreated the exact 121 fixed documents, 242 observer purchases, and three independent recounts of 300 seeded documents, 1800 total observer purchases. Every published per-profile and observer state, event, row reach, decision, occurrence count and strict positive below 1% list agreed. Every positive below the stronger three-decision threshold has a deciding fixed case in the same profile/observer. This is independence of counting and controls, not a second complete evaluator. |
+| Generic shrinking | Six fresh properties retain a real paper disagreement, preserve profile and two allowed observation classes, remove uncalled code and end at candidate-set fixpoints: B8 work-check evidence, E3 last legal Get, tuple duplicate positions, retained sample, work before measurement and first complete match. Totals 874→735, 753→631, 745→622, 741→608, 723→602 and 891→769 bytes in 16, 41, 50, 16, 17 and 44 candidate attempts. Independently check all accepted size deltas, each attempt/predicate accounting identity, cause and profile, and predicate nonuse on invalid initial input. These are local, not universal, minimizations. |
+| B8 correction during review | PI 169 requires the constants to be installed from valid offered/literal/reserved roots. A natural-v-natural B8 Compare whose raw catalogue contains empty and none but whose roots do not install them is now domain-unclassified and the reducer makes zero predicate calls. Valid candidates encountered by the independent B8 predicate are rechecked with a separate closure walk. The argument for adding this guard is not based on trace/balance agreement. |
+| Runner | Independent owned adapter classified all fourteen single-observer tests: correct return, bool substituted for a numeric result, timeout, nonzero exit, stdout over bound, stderr over bound and malformed reply, each under both observers. Mixed four-document run reported two each timeout, crash, stdout cap and wrong and processed all eight purchases. First of each kind reduced under small bounded budgets, then was rerun to verify that kind. Timeout/overflow tests use only local toy Python stand-ins. Wrong-model shrinking compares the defined failing field-set/category; that is not a diagnosis of underlying cause. |
+
+**SOURCE / PROPOSED · Review boundary.** The source locators, exact expected starts, omissions and two orthogonal observers are in INDEPENDENT-CONTROLS.md. No legacy Python ran. No actual compiler, target, credentials, network, native transport, physical fault reproduction, exact E3 descriptor or unlisted captures were used. A green result checks the declared model-and-adapter relation for these finite starts, not absence of compiler defects. The future runner should run only intentionally chosen trusted processes. Its time and output controls are not a sandbox or an OS memory qualification.
+
+**Reproduction (from separately acquired card root).** Explicit independent log and results names correspond to these serial 1 GiB standard-library commands. The lock is shared among the card's authors. Inputs remain unchanged.
+
+```sh
+(cd delivery/cross && sha256sum -c FREEZE.sha256)
+flock check.lock bash -c 'ulimit -v 1048576; exec python -B delivery/cross/freeze_cases.py'
+flock check.lock bash -c 'ulimit -v 1048576; exec python -B delivery/cross/check_r1.py inputs'
+flock check.lock bash -c 'ulimit -v 1048576; exec python -B delivery/cross/check_decks.py'
+flock check.lock bash -c 'ulimit -v 1048576; exec python -B delivery/cross/check_runner.py'
+```
