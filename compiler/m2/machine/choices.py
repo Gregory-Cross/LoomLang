@@ -178,13 +178,13 @@ def document(start):
 def waiting(start):
     """The forms of a sound program that no patch lowers yet, one text for each. Each patch takes away its own.
 
-    C2 brings the constructor and the let, R the rules. The analysis has its line in
-    calls.check_profile, for all editions."""
+    R brings the rules. The analysis has its line in calls.check_profile, for all editions. The evaluator takes a case's number of any
+    size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
     definitions = start["program"]["definitions"].values()
     items = [item for d in definitions for item in d["sites"].values()]
-    forms = {item[1] if item[0] == "prim" else item[0] for item in items}
     return [word for word, there in (
-        ("rules", any("rules" in d for d in definitions)), ("case", "case" in forms), ("let", "let" in forms),
+        ("rules", any("rules" in d for d in definitions)),
+        ("a case number beyond a machine word", any(item[0] == "case" and item[2] >= 1 << 64 for item in items)),
         ("shared operand", any(item[0] == "prim" and item[2][0] == item[2][1] for item in items))) if there]
 
 

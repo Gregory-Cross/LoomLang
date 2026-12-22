@@ -398,7 +398,14 @@ def interrupted(line,expected,latest,suffix,complete):
     return envelopes(suffix,paid)
 
 def last_debit(out,end):
-    return decode(out[out.rfind(b"\n",0,end-1)+1:end])["latest_debit"] if end else [0,0]
+    """The debit before out[end:]. The last event has it. The line of a let, which E3 may have after that event, has none."""
+    while end:
+        start=out.rfind(b"\n",0,end-1)+1
+        line=decode(out[start:end])
+        if line["kind"]!="private-structure":
+            return line["latest_debit"]
+        end=start
+    return [0,0]
 
 def violation(out,end,frozen):
     """Do the bytes after the equal records show a violation? No later interruption undoes one (CONFORMANCE.md).
@@ -409,8 +416,9 @@ def violation(out,end,frozen):
     if not line or target.startswith(line):
         return False
     if not target:
-        # A whole stream ends in an envelope or a report. One that a plant cut short doesn't say what comes next.
-        return bool(end) and decode(frozen[frozen.rfind(b"\n",0,end-1)+1:])["kind"]!="private-event"
+        # A whole stream ends in an envelope or a report. One that a plant cut short, after an event or after the line of a let,
+        # doesn't say what comes next.
+        return bool(end) and decode(frozen[frozen.rfind(b"\n",0,end-1)+1:])["kind"] not in ("private-event","private-structure")
     try:
         paid=decode(target)
         latest=last_debit(out,end)

@@ -110,8 +110,8 @@ AB = dict(v=0, x=["case", "a", 3, 2, "v"], y=["case", "b", 2, 0, "v"], t=["tuple
 for name, declared in (("decl-ab", [["a", 3], ["b", 2]]), ("decl-ba", [["b", 2], ["a", 3]]), ("decl object", dict(b=2, a=3)), ("decl with more", [["zz", 9], ["b", 2], ["", 1], ["a", 3], ["Z", 0]])):
     both(name + ", offered", doc(pool=AB, declare=declared, offer="t"), ["enter", "⟨a.2(0),b.0(0)⟩"])
 TWO = fn("s", dict(s=["tuple", ["x", "y"]], x=["case", "a", 0, "u"], y=["case", "b", 0, "w"], u=P, w=P))
-case("decl-ab", doc(TWO, declare=[["a", 2], ["b", 2]]), ["later", "case"])
-case("decl-ba", doc(TWO, declare=[["b", 2], ["a", 2]]), ["later", "case"])
+case("decl-ab", doc(TWO, declare=[["a", 2], ["b", 2]]), ["enter", "⟨a.0(0),b.0(0)⟩"])
+case("decl-ba", doc(TWO, declare=[["b", 2], ["a", 2]]), ["enter", "⟨a.0(0),b.0(0)⟩"])
 case("dead-missing", doc(TWO, declare=[["a", 2], ["b", 2]], f=fn("t", dict(t=["case", "missing", 0, "u"], u=["local", "f.q"]), "q")),
      line("undeclared-choice", "admission", dict(kind="constructor", definition="f", occurrence="t"), choice="missing", alternative=0))
 case("redeclare-option", doc(TWO, declare=[["a", 2], ["b", 2], ["option", 2]]), line("built-in-choice-redeclared", "admission", dict(kind="declaration", declaration_position=2), choice="option"))
@@ -176,7 +176,7 @@ for name, triple, answer in (("visit-zero", ["d", "s", 0], SEL("visit-zero", "co
     d = doc(f=ID, select=triple)
     case("selection, " + name, d, answer, "linked-exact")
     case("selection, " + name + ", ordinary", d, ["enter", 0])
-case("a let", doc(LET), ["later", "let"])
+case("a let", doc(LET), ["enter", 0])
 case("a rule's site selected", doc(READ0, f=UNUSED, select=("f", "t", 1)), line("missing-operation-row", "profile", dict(kind="definition", definition="f"), "linked-exact", operation="rule-selection", profile="a3a-pair"), "linked-exact")
 case("an analysis selected", doc(ANALYSIS, O), ["count", 2], "linked-exact")
 case("a let selected beside a ground", doc(LET, declare=[["option", 2]]), ["count", 2], "linked-exact")
@@ -187,7 +187,10 @@ case("a mapping to no entry", dict(doc(READ0), admissions=dict(h="z", g="no")), 
 # What runs, and what waits.
 case("compare", doc(fn("s", dict(s=["prim", "compare", ["a", "b"]], a=P, b=L("z")))), ["enter", "order.1(⟨⟩)"])
 case("less, a3b", doc(fn("s", dict(s=["prim", "compare", ["a", "b"]], a=P, b=L("v"))), dict(z=0, v=9), profile="a3b-pair"), ["enter", "order.0(⟨⟩)"])
-case("a case", doc(fn("s", dict(s=["case", "a", 0, "u"], u=P))), ["later", "case"])
+case("a case", doc(fn("s", dict(s=["case", "a", 0, "u"], u=P))), ["enter", "a.0(0)"])
+WIDE = lambda n: doc(fn("s", dict(s=["case", "a", n, "u"], u=P)), declare=[["a", 10**30]])
+case("the largest number of a written case", WIDE(2**64 - 1), ["enter", "a.18446744073709551615(0)"])
+case("a written case beyond a machine word", WIDE(2**64), ["later", "a case number beyond a machine word"])  # the evaluator runs it
 case("rules, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
 case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["later", "shared operand"])
 ADD = fn("s", dict(s=["prim", "add", ["a", "b"]], a=P, b=L("v")))
@@ -286,7 +289,7 @@ BOUND = "the walk of the admitted roots reached its bound of 100000 entries"
 
 # SHA-256 over one line "CASE, OBSERVER DIGEST" for each case of a3a-pair that enters and whose value is known, in the order of CASES. Each
 # digest is that of the reference evaluator's own standard output for the start, not of ours.
-REFERENCE_STREAMS = "222cee47185ea782e11fa836feb543e7a05cebce7dd35be99b5f4cad09487b50"
+REFERENCE_STREAMS = "4964d01faeb2fceaa0de2dae828d67ca75f9dbbe68663d5ddb114bd1a927c8b7"
 
 
 def streamed(name, start, answer):

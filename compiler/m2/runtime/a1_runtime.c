@@ -861,12 +861,19 @@ void a1_close(run *r,activation *f) {
 void a1_abandon(run *r,activation *f) {
     while (r->depth && r->im->sets[r->depth-1].number==f->number) pop_set(r,true);
 }
+#ifdef LOOM_A3
+#include "a1_case.h"
+#endif
 bool a1_bind(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
     cell *src=f->cells+r->im->nodes[A1_LEFT(s)].dest,*dst=f->cells+s->binding;
     ticket *t=owner(r,f,src,r->im->nodes[A1_LEFT(s)].dest,"bind");
     if (!t) return false;
+#ifdef LOOM_A3
+    if (!extend(r,f,s,t)) return false; /* the record of the let. Until it is sent no owner moves */
+#else
     A1_GUARD(binder_empty,if (dst->box) return fail(r,a1_cell_full(f->call,s->binding));)
+#endif
     *dst=*src; t->holder=dst; *src=(cell){0};
     return true;
 }
@@ -1030,7 +1037,11 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         uint32_t prior=t->gen;
         bool collision=t->box && t->ordinal==3 && t->holder==f->caller->cells+r->im->nodes[t->site].dest;
 #endif
+#ifdef LOOM_A3
+        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0}; /* only a let sets `bound` */
+#else
         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
+#endif
         *dst=(cell){e->box,i,t->gen};
         e->box->state=LIVE; ++e->box->refs; live_acquire();
 #ifdef A1_PLANT_A433
@@ -1240,7 +1251,8 @@ static bool name_content(run *r,event *e,block *b) {
     e->fresh->id=b->id=(name){NULL,r->formed+1};
     return true;
 }
-/* O10, S2 4.2. The fields are paid and lie in their cells. Quote and check both parts of the price, work first. Write the line of a
+/* O10, S2 4.2, and in E3 also a case (S3 A06), which is priced as a tuple of one slot.
+   The fields are paid and lie in their cells. Quote and check both parts of the price, work first. Write the line of a
    possible stop. Then, under the whole hold, make the block with borrowed fields, look its content up, and reserve what is new.
    Nothing is published here, and a stop drops the block without touching a field. */
 static bool form(run *r,activation *f,event *e) {
@@ -1263,6 +1275,9 @@ static bool form(run *r,activation *f,event *e) {
     block *b=e->box=allocate_block(n);
     if (!b) { e->state=HOST; return true; }
     b->kind=A1_TUPLE; b->width=1;
+#ifdef LOOM_A3
+    if (s->op==CASE) { b->kind=A1_CASE; b->tag=(struct case_tag){s->choice,s->alternative}; }
+#endif
     for (size_t j=0;j<n;++j) b->slot[j]=f->cells[r->im->nodes[s->args[j]].dest].box;
     return name_content(r,e,b);
 }
@@ -1337,7 +1352,7 @@ static bool fields_ready(run *r,const block *b) {
 /* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
 static bool attempt(run *r,activation *f,event *e,key **reservation) {
     operation op=r->im->nodes[e->i].op;
-    if (op==TUPLE) return form(r,f,e);
+    if (A1_SLOTTED(op)) return form(r,f,e);
     if (op==GET) return choose(r,f,e);
     if (op==LENGTH) return measure(r,f,e,reservation);
     if (op==COMPARE) return compare(r,f,e);
@@ -1346,7 +1361,9 @@ static bool attempt(run *r,activation *f,event *e,key **reservation) {
 #endif
 static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
-#ifdef LOOM_A2
+#ifdef LOOM_A3
+    if (s->op>CASE) return fail(r,"the operation is not in this image");
+#elif defined LOOM_A2
     if (s->op>LENGTH) return fail(r,"the operation is not in this image");
 #endif
 #ifdef A1_PLANT_A430
@@ -1609,6 +1626,7 @@ static bool valid(const image *im) {
 #endif
 #ifdef LOOM_A3
     if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
+    for (size_t i=0;i<im->count;++i) if (!valid_tag(im,im->nodes+i)) return false;
 #endif
     return true;
 }

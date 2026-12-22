@@ -1,6 +1,6 @@
 """Does a bundle hold just the files that GCC reads for its image? The reader of the build refuses any other (production_profile.py, "A1 complete
 local source set"). python -B bundle_files.py NEW_FOLDER     Only the preprocessor runs. Hold the build slot and the memory cap.
-One start of A-1 and two of edition E2, in both modes. The control puts every header into every bundle: that must be seen for A-1."""
+One start of A-1, two of edition E2 and one of E3, in both modes. The control puts every header into every bundle: that must be seen for A-1."""
 import json
 from pathlib import Path
 import subprocess
@@ -12,7 +12,7 @@ import a1_bundle
 from c_forms import FLAGS, TOOLS, pinned
 
 STARTS = {"A-1": "frozen/A1/batch-C/starts/DC1.json", "E2, a tuple": "frozen/A1/addenda/E2-A2A/starts/width-deep.json",
-          "E2, length": "frozen/A1/addenda/E2-A2B/starts/Rlength.json"}
+          "E2, length": "frozen/A1/addenda/E2-A2B/starts/Rlength.json", "E3": "editions/E3/mixed/G28.json"}
 
 
 def differ(folder, start, mode):

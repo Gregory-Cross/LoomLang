@@ -68,7 +68,7 @@ def tree(definitions, nodes, places):
             node = nodes[sites[site]]
             require(all(i in spot for i in node.args), "child")
             below = [spot[i] for i in node.args]
-            cover(node.op != arms.OP, "an analysis, whose choice the lowered tree doesn't name")
+            cover(node.op != arms.OP, "an analysis, which this record can't write yet")
             if node.op == "local":
                 require(node.binding in binders, "binder")
                 form = ["local", *binders[node.binding]]

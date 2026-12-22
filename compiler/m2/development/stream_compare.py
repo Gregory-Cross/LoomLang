@@ -24,7 +24,7 @@ EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
 
 def setup(m2):
     """Import a1_compare first. It takes m2/machine as a package, and the launcher takes m1's machine.py by that name."""
-    global stop_record, envelopes, DEPTH
+    global stop_record, envelopes, DEPTH, E3_PROFILES
     m1 = m2.parent / "m1"
     sys.path.insert(0, str(m2))
     from a1_compare import stop_record, envelopes
@@ -32,7 +32,7 @@ def setup(m2):
         del sys.modules[name]
     sys.path[:0] = list(map(str, (m2/"machine", m1/"machine", m1/"integration")))
     import launcher, compare
-    from a1_emit import DEPTH
+    from a1_emit import DEPTH, E3_PROFILES
     return launcher, compare
 
 
@@ -195,13 +195,16 @@ class Feeder(threading.Thread):
 
 class Ending:
     """The order that a stream must have: events, one projection, one reader line if the start has a reading,
-    and nothing more. After a stop no event may follow."""
+    and nothing more. After a stop no event may follow. In E3 a paid event may have the line of a let after it, and
+    that line has no debit: `last` is the last event."""
     def __init__(self, start, observer):
         self.names = {k: start[k] for k in ("batch", "start", "reading") if k in start}
         self.names["observer"] = observer
         self.due = ["public-projection"] + ["check-reader"]*("reading" in start)
         self.events = 0
         self.stop = self.projected = False
+        self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
+        self.last = None
 
     def take(self, row):
         """The reason why this record cannot stand here, or None."""
@@ -219,7 +222,12 @@ class Ending:
                     return "event without one commit or stop"
                 self.stop = "stop" in item["terminal"]
                 self.events += 1
+                self.last = row
                 return None
+            if kind == "private-structure" and self.lets and self.events:
+                if self.projected or self.stop:
+                    return "a let after the projection or a stop"
+                return None if item["transition"] == "let-extension" else "unknown structure"
             if not self.events:
                 return "no event before "+str(kind)
             if not self.due:
@@ -303,7 +311,7 @@ def compare_rows(s, result, ending, ended):
                                short_side=None if short is None else ("reference", "image")[short],
                                short_side_ended=None, image_guard=None if short is not None else "undecided")
         if short is None:
-            result["first"]["image_guard"] = guard_stop(previous[-1] if previous else None, *pair)
+            result["first"]["image_guard"] = guard_stop(ending.last, *pair)
         return short, windows
 
     def keep(windows):

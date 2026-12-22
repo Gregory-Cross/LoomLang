@@ -51,6 +51,9 @@ typedef struct { block *box; size_t index; uint32_t gen; } cell;
 typedef struct {
     block *box; cell *holder; uint64_t activation,ordinal,visit;
     uint32_t gen; bool assigned; size_t site;
+#ifdef LOOM_A3
+    uint64_t bound; /* of the value in a let's binder: the prefix when the let bound it, for the reads of it */
+#endif
 } ticket;
 typedef struct { size_t site; uint64_t visit,ordinal; } producer;
 /* One frame. A self tail jump changes number and bound only. The origin, the
@@ -80,7 +83,7 @@ typedef struct content {
 } content;
 #endif
 #ifdef LOOM_A2
-/* CASE has no event yet. It is known only for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
+/* CASE has an event in E3 only. In E2 it is known for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
    wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
 #ifdef LOOM_A3
@@ -98,6 +101,12 @@ typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURE
 #define A1_WRONG_SUM(e,p) ((e)->route==WRONG_KIND && (p)->op<TUPLE)
 /* The quote knows both parts of the price, and nothing is held before both are checked. */
 #define A1_PAIRED(e) ((e)->route==FORMING || (e)->route>=MEASURED)
+/* A form of slots, whose record shows what each operand adds to the price, also while it waits. */
+#ifdef LOOM_A3
+#define A1_SLOTTED(op) ((op)==TUPLE || (op)==CASE)
+#else
+#define A1_SLOTTED(op) ((op)==TUPLE)
+#endif
 /* The commit makes a block that owns its slots. */
 #define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED)
 #else
@@ -115,6 +124,9 @@ typedef struct {
     const size_t *args;
     const char *const *formals;
     size_t binder_site;
+#ifdef LOOM_A3
+    size_t choice,alternative; /* the tag of a written case, as in `case_tag`. Else 0 */
+#endif
 } node;
 typedef struct { uint64_t number; size_t site,offset; } argument_set;
 typedef struct {
@@ -257,6 +269,9 @@ bool a1_move(run *,activation *,size_t);
 bool a1_project(run *);
 bool a1_report(run *,const char *);
 void a1_record(run *,activation *,event *,line *);
+#ifdef LOOM_A3
+bool a1_extension(run *,const activation *,const node *,const ticket *);
+#endif
 bool a1_transport(run *,line *);
 const char *a1_full(size_t);
 const char *a1_empty(size_t,bool);

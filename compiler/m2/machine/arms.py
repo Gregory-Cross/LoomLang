@@ -71,7 +71,8 @@ def said(item):
     form, *rest = item
     literal, callee, choice = None, None, ()
     if form == WRITTEN:
-        subject, _, listed, otherwise = rest
+        subject, name, listed, otherwise = rest
+        choice = (name,)
         form, children = OP, [subject, *(body for _, body in listed)] + ([] if otherwise is None else [otherwise])
     elif form == "local":
         children = ()
@@ -97,8 +98,8 @@ def check_source(written, definitions, nodes):
 
     Read here from the written form itself, not through what Name uses: the names of the definitions and parameters, each
     site's operation, children, literal, callee and choice, the arms' numbers and binders, and for each `local` the cell and
-    the site of the name it reads. The name of an analysis's choice isn't in the graph, and neither are the rules of
-    choices: those are choices.py's. Cells may be numbered freely, as long as no two names share one."""
+    the site of the name it reads. The rules of choices aren't in the graph: those are choices.py's. Cells may be numbered
+    freely, as long as no two names share one."""
     require([(d.name, d.parameters) for d in definitions]
             == [(w.name, tuple(f"{w.name}.{formal}" for formal in w.parameters)) for w in written], "Source definitions")
     for f, (source, definition) in enumerate(zip(written, definitions)):

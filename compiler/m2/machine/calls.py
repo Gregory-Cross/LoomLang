@@ -31,6 +31,7 @@ class WrittenDefinition:
     root: str
     sites: dict
     free: bool = False  # in E3 a name can be any text without a dot, and a label any text
+    tags: dict | None = None  # in E3, for each site of a case: the number of its choice in the image's table, and the alternative
 
 
 @dataclass(frozen=True)
@@ -62,7 +63,8 @@ class Node:
     binder_site: int = 0
     binders: tuple = ()  # of the arms of an analysis
     alternatives: tuple = ()  # their numbers j, in written order
-    choice: tuple = ()  # of a case: the choice's name and the number
+    choice: tuple = ()  # of a case: the choice's name and the number. Of an analysis: the choice's name alone
+    tag: tuple = ()  # of a case in E3: both as numbers. Only records use the name again
 
 
 def written_children(item):
@@ -101,7 +103,10 @@ def read_e3(data):
     choices.document(data)
     definitions, entry = data["program"]["definitions"], data["program"]["entry"]
     require(all("root" in d for d in definitions.values()), "rules not supported yet")
-    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], d["sites"], True)
+    tags = {name: {} for name in definitions}
+    for (name, occ), tag in choices.tables(data).tags.items():
+        tags[name][occ] = tag
+    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], d["sites"], True, tags[name])
                  for name in (entry, *sorted(set(definitions) - {entry})) for d in (definitions[name],))
 
 
@@ -315,7 +320,8 @@ def _resolve(written, trace):
             nodes.append(Node(owner, occ, operation, slot, child_ids,
                               ids.get(parent, 0), position, binding,
                               value if operation == "literal" else None, callee, binder_site, binders, alternatives,
-                              tuple(item[1:3]) if operation == "case" else ()))
+                              tuple(item[1:3]) if operation == "case" else (item[2],) if operation == arms.OP else (),
+                              definition.tags[occ] if operation == "case" and definition.tags is not None else ()))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
                                       len(binder_cells) + len(temporaries) - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
@@ -346,9 +352,8 @@ A1_ROWS = {
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
-    # C2 adds let and case to both.
-    "a3a-pair": E3_FORMS - {"let", "case"},
-    "a3b-pair": E3_FORMS - {"let", "case"},
+    "a3a-pair": E3_FORMS,
+    "a3b-pair": E3_FORMS,
 }
 
 
@@ -775,7 +780,7 @@ def listed(node, e2):
     return node.op == "call" or e2 and bool(node.args)
 
 
-def row(definitions, i, node, e2=False):
+def row(definitions, i, node, e2=False, e3=False):
     definition = definitions[node.definition].name
     callee = definitions[node.callee].name if node.callee is not None else None
     children = node.args if not e2 and node.op in {"add", "sub", "let"} else (0, 0)
@@ -783,7 +788,8 @@ def row(definitions, i, node, e2=False):
     formals = f"formals_{node.callee}" if node.op == "call" else "NULL"
     columns = (c_string(node.occ), c_string(definition + "." + node.occ), c_string(node.literal),
                node.op.upper(), *children, node.parent, node.position, c_string(definition),
-               c_string(callee), len(node.args), node.binding, node.destination, args, formals, node.binder_site)
+               c_string(callee), len(node.args), node.binding, node.destination, args, formals, node.binder_site,
+               *(("%d" % n if n < 1 << 63 else "%du" % n for n in node.tag or (0, 0)) if e3 else ()))  # C reads a plain number as signed
     return "{" + ",".join(str(column) for column in columns) + "},"
 
 
@@ -883,7 +889,7 @@ def verify_wrapper_order(entry, nodes, code):
     require(next(actual, end) is end, "Print entry wrapper order")
 
 
-def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None, e2=False):
+def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None, e2=False, e3=False):
     check_arities(definitions, nodes, "Print", e2)
     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
     arrays = {}
@@ -896,7 +902,9 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     for i, (node, line) in enumerate(zip(nodes, rows)):
         require(line.startswith("{") and line.endswith("},"), "Print initializer")
         columns = line[1:-2].split(",")
-        require(len(columns) == 16, "Print fields")
+        require(len(columns) == (18 if e3 else 16), "Print fields")
+        if e3:
+            require((node.op == "case") == (len(node.tag) == 2) and tuple(int(x.removesuffix("u")) for x in columns[16:]) == (node.tag or (0, 0)), "Print tag")
         definition = definitions[node.definition]
         require(columns[:4] == [c_string(node.occ), c_string(definition.name + "." + node.occ),
                                c_string(node.literal), node.op.upper()], "Print identity")
@@ -966,8 +974,10 @@ def print_roots(line, program, definitions, nodes):
 
 
 def choice_faults(nodes):
-    """How many case sites name no built-in choice, or an alternative that it lacks. Each is a ground of its own."""
-    return sum(node.choice[1] >= CHOICES.get(node.choice[0], 0) for node in nodes if node.op == "case")
+    """How many case sites name no built-in choice, or an alternative that it lacks. Each is a ground of its own.
+
+    In E3 program_grounds has counted them all before the lowering, and a site with a tag has none."""
+    return sum(node.choice[1] >= CHOICES.get(node.choice[0], 0) for node in nodes if node.op == "case" and not node.tag)
 
 
 # The emitted C subset has one spelling for each unsigned decimal operand.
@@ -1238,7 +1248,7 @@ def report_only(raw, data, mode, grounds):
     require(profile in E3_PROFILES and bool(grounds), "Report without a ground")
     entry = program["entry"]
     sites = [(name, occ, item) for name, d in program["definitions"].items() for occ, item in d["sites"].items()]
-    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0}," % (
+    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0}," % (
         c_string(occ), c_string(name + "." + occ), c_string(literal), op, c_string(name))
     rows = [line(entry, "entry", "ENTRY")]
     for name, occ, item in sites:
@@ -1314,7 +1324,8 @@ def _emit(raw, mode, plant, sink, keep=None):
         if listed(node, e2):
             args = ",".join(map(str, node.args))
             metadata.append(f"static const size_t args_{i}[]={{{args}}};")
-    rows = [row(definitions, i, node, e2) for i, node in enumerate(nodes)]
+    e3 = profile in E3_PROFILES
+    rows = [row(definitions, i, node, e2, e3) for i, node in enumerate(nodes)]
     bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
               for f, definition in enumerate(definitions)]
     wrapper = None
@@ -1324,7 +1335,7 @@ def _emit(raw, mode, plant, sink, keep=None):
         ordinary = lower_body(0, entry, nodes, top=False)
         verify_definition(0, entry, nodes, ordinary, top=False)
         wrapper = ordinary, print_body(0, entry, nodes, ordinary, top=False)
-    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper, e2)
+    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper, e2, e3)
     columns = [c_string(subject), f'"{spelling}"', c_string(entry.name), c_string(entry.parameters[0]),
                "nodes", str(len(nodes)), str(bounds["T"]), "loom_a1_tickets", "loom_a1_visits",
                "&loom_a1_projection", sets, positions, str(bounds["set_bound"]), str(bounds["position_bound"])]

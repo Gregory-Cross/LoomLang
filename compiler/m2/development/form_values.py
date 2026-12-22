@@ -144,14 +144,15 @@ def changes(program):
                 yield frozenset([one, two]), p
 
 
-def start(program, profile):
-    """Only the reader of E3 looks at the pool: it wants an entry for each literal."""
-    return dict(program=program, pool=dict(x=1, y=2), context=dict(descriptors=dict(profile=profile)))
+def start(program, profile, declarations=()):
+    """Only the reader of E3 looks at the pool and the choices: it wants an entry for each literal, and the list of declared choices."""
+    return dict(program=program, pool=dict(x=1, y=2), context=dict(descriptors=dict(profile=profile)),
+                **(dict(declarations=declarations if type(declarations) is dict else list(declarations)) if profile in c.E3_PROFILES else {}))
 
 
-def tree(program, profile, pool=None):
+def tree(program, profile, pool=None, declarations=()):
     try:
-        definitions, nodes, _ = c.resolve(c.read(start(program, profile) | ({} if pool is None else dict(pool=pool))))
+        definitions, nodes, _ = c.resolve(c.read(start(program, profile, declarations) | ({} if pool is None else dict(pool=pool))))
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
     return definitions, nodes
@@ -168,9 +169,9 @@ def collisions(trees, view=lambda definitions, nodes: (definitions, nodes)):
     return found
 
 
-def without(field):
-    kind = c.Definition if field in ("name", "parameters") else c.Node
-    blank = lambda rows: tuple(replace(row, **{field: None}) for row in rows)
+def without(*fields):
+    kind = c.Definition if fields[0] in ("name", "parameters") else c.Node
+    blank = lambda rows: tuple(replace(row, **dict.fromkeys(fields)) for row in rows)
     return lambda definitions, nodes: (blank(definitions), nodes) if kind is c.Definition else (definitions, blank(nodes))
 
 
@@ -192,8 +193,8 @@ def check(profile, frozen):
     assert expected <= reached, ("no accepted change of", sorted(expected - reached))
     unknown = {k for k in reached - expected if not k.endswith(" 0")}
     assert not unknown, ("a value that the table doesn't list", sorted(unknown))
-    for changed in frozen:
-        made = tree(changed, profile, {x[1]: 0 for d in changed["definitions"].values() for x in d["sites"].values() if x[0] == "literal"})
+    for changed, declarations in frozen:
+        made = tree(changed, profile, {x[1]: 0 for d in changed["definitions"].values() for x in d["sites"].values() if x[0] == "literal"}, declarations)
         if made:
             trees[text(changed)] = made
     lost = collisions(trees)
@@ -205,7 +206,11 @@ def check(profile, frozen):
     if profile in c.E2_PROFILES | c.E3_PROFILES:  # a definition without parameters is named here alone
         needed += ["name", "choice"]
     for field in needed:
-        assert collisions(trees, without(field)), ("nothing notices the loss of " + field)
+        # In E3 the numbers of a choice and of its case, `tag`, stand beside their names, so only the loss of both can show.
+        assert collisions(trees, without(*(field, "tag") if field == "choice" else (field,))), ("nothing notices the loss of " + field)
+    if profile in c.E3_PROFILES:
+        for field in ("choice", "tag"):
+            assert not collisions(trees, without(field)), ("the other of choice and tag doesn't tell all programs apart without " + field)
     print(f"{profile}: {len(expected)} kinds of value, {tried} changes, {accepted} programs, {len(trees)} with the frozen ones, all trees different; "
           f"the loss of any of {len(needed)} parts of the tree is seen")
 
@@ -215,7 +220,7 @@ def frozen():
     for path in sorted((HERE.parent / "frozen").rglob("starts/*.json")):
         try:
             d = json.loads(path.read_bytes())
-            found.setdefault(d["context"]["descriptors"]["profile"], []).append(d["program"])
+            found.setdefault(d["context"]["descriptors"]["profile"], []).append((d["program"], d.get("declarations", ())))
         except (ValueError, KeyError, TypeError):
             pass  # frozen as a malformed start
     return found
@@ -226,6 +231,6 @@ if __name__ == "__main__":
     assert set(EXPECTED) - c.E3_PROFILES <= set(programs), "the frozen starts"
     for path in sorted((HERE.parent / "editions/E3").glob("*/*.json")):
         d = json.loads(path.read_bytes())
-        programs.setdefault(d["context"]["descriptors"]["profile"], []).append(d["program"])
+        programs.setdefault(d["context"]["descriptors"]["profile"], []).append((d["program"], d["declarations"]))
     for profile in EXPECTED:
         check(profile, programs.get(profile, []))

@@ -388,8 +388,8 @@ PAGE3 = [
 # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
-REASONS_E3 = {"an image": 160, "an image that only reports": 17, "analysis not supported yet": 18, "rules not supported yet": 13,
-              "case not supported yet": 16, "let not supported yet": 3, "shared operand not supported yet": 12}
+REASONS_E3 = {"an image": 179, "an image that only reports": 17, "analysis not supported yet": 18, "rules not supported yet": 13,
+              "shared operand not supported yet": 12}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -544,7 +544,7 @@ def editions():
         words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
         if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
             return "an image that only reports"
-        for form, there in (("analysis", "case_of" in words), ("rules", any("rules" in d for d in definitions)), ("case", "case" in words), ("let", "let" in words),
+        for form, there in (("analysis", "case_of" in words), ("rules", any("rules" in d for d in definitions)),
                             ("shared operand", any(x[0] == "prim" and x[2][0] == x[2][1] for d in definitions for x in d["sites"].values()))):
             if there:
                 return form + " not supported yet"

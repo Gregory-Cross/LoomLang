@@ -5,8 +5,8 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-LATER={"a1_order.h":"-DLOOM_A2"} # no image without this flag includes it, and the reader of the build refuses an unused file
+HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
 def bundle(raw,mode,plant,fill,keep=None):
     generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"

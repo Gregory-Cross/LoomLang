@@ -171,7 +171,7 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
     }
 #ifdef LOOM_A2
     P("]");
-    if (p->op==TUPLE) { P(","); contributions(l,r,f,p,child->position-1); }
+    if (A1_SLOTTED(p->op)) { P(","); contributions(l,r,f,p,child->position-1); }
     P(",\"definition\":"); S(p->definition);
 #else
     P("],\"definition\":"); S(p->definition);
@@ -185,7 +185,7 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
 #ifdef LOOM_A2
 /* The three lists of sites that wait for this one, and the list of an operation. The first two are the values of `primitive`. */
 enum { CALLS,PRIMITIVES,TUPLES,NOWHERE };
-static unsigned waits(operation n) { return n==CALL?CALLS:n==TUPLE?TUPLES:n>=ADD?PRIMITIVES:NOWHERE; }
+static unsigned waits(operation n) { return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES:n>=ADD?PRIMITIVES:NOWHERE; }
 static void pending(line *l,run *r,const activation *f,size_t site,unsigned primitive,bool always) {
 #else
 static void pending(line *l,run *r,const activation *f,size_t site,bool primitive,bool always) {
@@ -209,7 +209,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
             const node *child=at;
             while (nodes+child->parent!=p) child=nodes+child->parent;
 #ifdef LOOM_A2
-            if (primitive==TUPLES && p->op==TUPLE && !opened) { P(",\"pending_construction\":["); opened=true; }
+            if (primitive==TUPLES && A1_SLOTTED(p->op) && !opened) { P(",\"pending_construction\":["); opened=true; }
             if (waits(p->op)==primitive) {
 #else
             if (primitive?(p->op==ADD || p->op==SUB):p->op==CALL) {
@@ -307,6 +307,10 @@ static void selection_publication(line *l,const event *e,bool stage) {
     if (e->route==MEASURED) { P(",\"width\":"); N(e->box->width); }
     P("}");
 }
+#ifdef LOOM_A3
+#define A1_CASE_PRINTER
+#include "a1_case.h"
+#endif
 #define A1_ORDER_PRINTER
 #include "a1_order.h"
 static void wrong_kind_price(line *l,const event *e,bool add) {
@@ -352,6 +356,9 @@ static void tuple_publication(line *l,event *e,bool stage) {
 #endif
 static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
 #ifdef LOOM_A2
+#ifdef LOOM_A3
+    if (p->op==CASE) { case_publication(l,r,e,stage); return; }
+#endif
     if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
     if (e->route==ORDERED) { order_publication(l,e,stage); return; }
     if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
@@ -584,6 +591,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
 #ifdef LOOM_A2
     if (p->op>=ADD) {
+#ifdef LOOM_A3
+        if (p->op==CASE) { tag_members(l,r,p->choice,p->alternative); P(","); }
+#endif
         P("\"operands\":[");
         for (size_t j=0;j<p->arity;++j) { if (j) P(","); completed(l,r,f,p->args[j],j+1,true); }
         P("]");
@@ -611,6 +621,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
             const node *binder=r->im->nodes+p->binder_site;
             const ticket *t=r->im->tickets+f->cells[p->binding].index;
             P("\"activation\":"); N(f->number); P(",\"binder\":"); S(binder->site);
+#ifdef LOOM_A3
+            P(",\"bound_at_prefix\":"); N(t->bound);
+#endif
             P(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
             P(",\"let_site\":{"); loc(l,binder); P("}");
         }
@@ -677,6 +690,8 @@ static bool finish_line(run *r,line *l,const char *reason) {
     return ok;
 }
 #ifdef LOOM_A3
+#define A1_LET_PRINTER
+#include "a1_case.h"
 /* The one ground that a walk of the roots found, with the labels on the path to it. */
 static void root_report(line *l,run *r) {
     const m1_offer *o=r->o;

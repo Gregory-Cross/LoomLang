@@ -232,12 +232,12 @@ def refusals():
     plant, sources = next((p, s) for p, s in call_twins.STARTS.items() if p == "A435")
     path = next(p for p in sorted((HERE.parent / "frozen").rglob("starts/*.json")) if digest(p.read_bytes()) in sources.values())
     assert printed(path.read_bytes(), plant=plant) == (None, "none: a planted program")
-    # An analysis can't be printed yet, and the lowered tree doesn't have the name of its choice. The patch that prints it must bring it.
+    # An analysis can't be printed yet. The lowered tree has the name of its choice, so two that differ only there are two trees.
     written = lambda choice: c.WrittenDefinition("d", ("p",), "a", dict(a=["case_of", "s", choice, [[1, "t"], [0, "u"]], None], s=["local", "d.p"], t=["local", "d.a.b0"], u=["local", "d.p"]))
     one, two = (c.resolve((written(x),)) for x in ("m", "n"))
-    assert one == two
+    assert one != two and [[n.choice for n in x[1] if n.op == "analysis"] for x in (one, two)] == [[("m",)], [("n",)]]
     document = start(dict(entry="d", definitions=dict(d=dict(sites=written("m").sites))), "a3a-pair")
-    assert a2_export.export(document, *one[:2]) == (None, "none: an analysis, whose choice the lowered tree doesn't name")
+    assert a2_export.export(document, *one[:2]) == (None, "none: an analysis, which this record can't write yet")
     return len(rows) + 2
 
 
