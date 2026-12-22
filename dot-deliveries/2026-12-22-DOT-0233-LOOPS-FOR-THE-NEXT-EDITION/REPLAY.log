@@ -1,0 +1,18 @@
+Replay commands from q0233 (models generated after freeze); freeze verified; cap and serial lock:
+sha256sum -c delivery/FREEZE.sha256
+delivery/FREEZE.md: OK
+delivery/SOURCE-LEDGER.md: OK
+delivery/PANEL.json: OK
+flock /workspace/scratch/c972a23ff0da/queue-check.lock bash -c 'ulimit -v 1048576; python -B delivery/model_a.py delivery/PANEL.json > delivery/A.jsonl; python -B delivery/model_b.py delivery/PANEL.json > delivery/B.jsonl; cmp delivery/A.jsonl delivery/B.jsonl; python -B delivery/check.py'
+base {'attempts': 272, 'commits': 258, 'returns': 24, 'work': 8, 'construction': 4, 'scheduled-before': 1, 'scheduled-hold': 1, 'scheduled-commit': 2}
+F {'attempts': 275, 'commits': 262, 'returns': 25, 'work': 7, 'construction': 4, 'scheduled-before': 1, 'scheduled-hold': 1, 'scheduled-commit': 2}
+K {'attempts': 267, 'commits': 253, 'returns': 24, 'work': 8, 'construction': 4, 'scheduled-before': 1, 'scheduled-hold': 1, 'scheduled-commit': 2}
+R {'attempts': 275, 'commits': 264, 'returns': 27, 'work': 8, 'scheduled-before': 1, 'scheduled-hold': 1, 'scheduled-commit': 2, 'construction': 1}
+F Counter({'record+linked': 24, 'none': 12, 'record': 3, 'record+ordinary+linked': 1})
+K Counter({'none': 37, 'record+linked': 3})
+R Counter({'record+linked': 22, 'none': 12, 'record': 3, 'record+ordinary+linked': 3})
+Agreement: 160 full records, 320 observer projections. All invariants pass.
+6a63c25c0a481a8efce3e46fbf64920a49bba425a7bc576f53258a3d41b01aaa  delivery/A.jsonl
+6a63c25c0a481a8efce3e46fbf64920a49bba425a7bc576f53258a3d41b01aaa  delivery/B.jsonl
+Python 3.12.16
+python -B delivery/shard.py  # concatenation verified before removing only the generated unsplit trace copies
