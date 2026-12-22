@@ -66,14 +66,41 @@ def visits(occ, item):
 
 # The graph against the source.
 
-def check_source(written, definitions, nodes):
-    """Does the graph have the analyses that are written? The later checks compare the code with the graph alone.
+def said(item):
+    """What a site says of itself: its operation, its children in written order, and its literal, its callee and its choice."""
+    form, *rest = item
+    literal, callee, choice = None, None, ()
+    if form == WRITTEN:
+        subject, _, listed, otherwise = rest
+        form, children = OP, [subject, *(body for _, body in listed)] + ([] if otherwise is None else [otherwise])
+    elif form == "local":
+        children = ()
+    elif form == "literal":
+        (literal,), children = rest, ()
+    elif form == "prim":
+        form, children = rest
+    elif form == "call":
+        callee, children = rest
+    elif form == "case":
+        *choice, child = rest
+        children = (child,)
+    elif form == "tuple":
+        children, = rest
+    else:
+        require(form in {"let", "add", "sub", "get", "length"}, "Source form")
+        children = rest
+    return form, children, (literal, callee, tuple(choice))
 
-    Read here from the written form itself, not through what Name uses: which sites are analyses, their subject, the order
-    of their paths, the arms' numbers and binders, and for each `local` the cell and the site of the name it reads. The
-    choice's own name isn't in the graph, and neither are its rules: those are choices.py's. Cells may be numbered freely,
-    as long as no two names share one."""
-    require(len(written) == len(definitions), "Source definitions")
+
+def check_source(written, definitions, nodes):
+    """Does the graph have the program that is written? The later checks compare the code with the graph alone.
+
+    Read here from the written form itself, not through what Name uses: the names of the definitions and parameters, each
+    site's operation, children, literal, callee and choice, the arms' numbers and binders, and for each `local` the cell and
+    the site of the name it reads. The name of an analysis's choice isn't in the graph, and neither are the rules of
+    choices: those are choices.py's. Cells may be numbered freely, as long as no two names share one."""
+    require([(d.name, d.parameters) for d in definitions]
+            == [(w.name, tuple(f"{w.name}.{formal}" for formal in w.parameters)) for w in written], "Source definitions")
     for f, (source, definition) in enumerate(zip(written, definitions)):
         at = {nodes[i].occ: i for i in definition.sites}
         require(len(at) == len(definition.sites) and at.keys() == source.sites.keys() and at[source.root] == definition.root
@@ -92,6 +119,11 @@ def check_source(written, definitions, nodes):
                 require(len(node.binders) == len(listed), "Source binder for each arm")
                 named.extend((f"{source.name}.{occ}.b{k}", cell, i) for k, cell in enumerate(node.binders))
             require(node.alternatives == tuple(j for j, _ in listed), "Source alternatives")
+            operation, children, names = said(item)
+            require(node.op == operation, "Source operation")
+            require(node.args == tuple(at[site] for site in children), "Source children")
+            callee = None if node.callee is None else written[node.callee].name
+            require((node.literal, callee, node.choice) == names, "Source literal, callee or choice")
         cells = {name: (cell, i) for name, cell, i in named}
         require(len(cells) == len({cell for _, cell, _ in named}) == len(named), "Source cells of the names")
         require(all((nodes[at[occ]].binding, nodes[at[occ]].binder_site) == cells.get(item[1])

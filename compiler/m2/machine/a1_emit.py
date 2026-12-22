@@ -231,6 +231,14 @@ def resolve(parsed):
     require(len(order)==len(sites),"Name disconnected")
     return entry,binder,order
 
+def check_source(parsed,entry,binder,order):
+    """The tree against the written program, as arms.check_source does it for calls.py. What follows knows the tree alone."""
+    name,formal,_,sites=parsed
+    require((entry,binder)==(name,formal),"Source names")
+    said={n:(x[1],None,tuple(x[2])) if x[0]=="prim" else (x[0],x[1] if x[0]=="literal" else None,()) for n,x in sites.items()}
+    found={n:(op,lit,tuple(order[j-1][0] for j in args)) for n,op,lit,args in order}
+    require(len(order)==len(found) and found==said,"Source tree")
+
 def price(order,profile,rows):
     # G3-G4 on resolved roles.
     absent=[]
@@ -340,7 +348,9 @@ def emit(raw,mode,plant=None,keep=None):
     calls.check_profile(d)
     if uses_calls(d):
         return calls.emit(raw,mode,plant,keep)
-    entry,binder,order=resolve(read(d))
+    parsed=read(d)
+    entry,binder,order=resolve(parsed)
+    check_source(parsed,entry,binder,order)
     rows={"local","literal"}
     if profile in ("b13-pair","a1-add-pair"): rows.add("sub")
     if profile=="a1-add-pair": rows.add("add")

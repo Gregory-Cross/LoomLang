@@ -1,0 +1,1045 @@
+"""Does the printed plan do what the program says? No build, no image.
+Run: python -B compiler/m2/development/plan_runs.py            all parts, under a minute
+     python -B compiler/m2/development/plan_runs.py PART ...   some of frozen, examples, random, trees, texts
+
+`Plan` runs the C text that the emitter prints, line by line, as a1_runtime.c does: a full cell is one holder of a value with the
+payment that made it. `Meaning` runs the written program by the pages alone and has no cells. At every payment both must have
+the same record, and the full cells of every frame must be the names in scope and the operands already obtained. A plan that keeps a
+value too long can show only there. After a cut or the end nothing may be left.
+
+Both ask `price`, so its numbers and the order of the events are held against two outside sources: the frozen streams of E1
+and E2, and the desk predictions of edition E3 in its checks.json, which no implementation has made.
+
+A form, a line of C or a row that this file doesn't know is an error and never skipped. Whoever adds one to the emitter adds
+it here: to FORMS and `price`, to `Meaning.term` and `written`, to LINES and `Plan.call`. What no program of this test reaches is
+printed and must equal NEVER.
+
+It doesn't look at the image header, the names of definitions and the binders' sites in the rows, the arrays of formals and of
+written literals, the diagnostics, or C itself."""
+
+from collections import Counter, namedtuple
+from dataclasses import replace
+from hashlib import sha256
+import json
+from pathlib import Path
+import random
+import re
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "machine"))
+import a1_emit
+import arms
+import calls as c
+
+sys.setrecursionlimit(20000)
+FROZEN = HERE.parent / "frozen/A1"
+E3 = HERE.parent / "editions/E3"
+SEED, PROGRAMS = 11, 100  # programs for each profile and shape
+
+# The forms for which each profile has a row in the emitter, with the number of children. None: any number.
+LEAVES = {"local": 0, "literal": 0}
+E1 = {**LEAVES, "call": None, "let": 2}
+E2 = {**E1, "tuple": None, "add": 2, "sub": 2, "get": 2, "length": 1}
+LATER = {name: arity for name, arity in E2.items() if name != "let"} | {"compare": 2}
+FORMS = {"b2-pair": LEAVES, "b3-pair": E1, "b4-pair": LEAVES, "b8-pair": LEAVES, "b13-pair": {**E1, "sub": 2},
+         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": LATER}
+
+GUARD = "stack guard"
+
+
+class Fault(Exception):
+    """The plan broke a rule of the runtime: an empty read, a full destination, something left at the end."""
+
+
+class Cut(Exception):
+    """The run stops at an event that it can't pay."""
+
+
+class TooLong(Exception):
+    pass
+
+
+# Values and prices. A natural is an int. Equal compounds are one object, since a loop can double a tuple at each turn.
+
+class Compound:
+    def __init__(self, head, parts):
+        self.head, self.parts = head, parts  # "tuple", or a case's choice and number
+
+    def __repr__(self):
+        return f"{self.head} of {len(self.parts)}"
+
+
+MADE = {}
+
+
+def made(head, *parts):
+    return MADE.setdefault((head, parts), Compound(head, parts))
+
+
+EMPTY = made("tuple")
+NONE = made(("option", 0), EMPTY)
+
+
+def is_tuple(v):
+    return type(v) is Compound and v.head == "tuple"
+
+
+def bits(n):
+    return n.bit_length() or 1
+
+
+def header(v):
+    return bits(v) if type(v) is int else 1
+
+
+def shown(v):
+    if type(v) is int:
+        return str(v)
+    parts = ",".join(map(shown, v.parts))
+    return f"⟨{parts}⟩" if is_tuple(v) else f"{v.head[0]}.{v.head[1]}({parts})"
+
+
+def price(op, v):
+    """Work, construction and value of a paid form over the values of its operands."""
+    naturals = all(type(x) is int for x in v)
+    if op in ("entry", "local", "literal", "call"):
+        return 1, 0, None
+    if op == "tuple":
+        return sum(map(header, v)) + len(v) + 1, len(v) + 1, made("tuple", *v)
+    if op == "length" and is_tuple(v[0]):
+        n = len(v[0].parts)
+        return 1 + bits(n), bits(n), n
+    if op == "get" and is_tuple(v[0]) and type(v[1]) is int and v[1] < len(v[0].parts):
+        return 2 + bits(v[1]), 0, v[0].parts[v[1]]
+    if op in ("add", "sub", "compare") and naturals:
+        a, b = map(bits, v)
+        m, p = max(a, b), 4 * bits(2 * (a + b + 2))
+        if op == "compare":
+            return a + b + 3 + p + 1 + 2 * m * (a == b), 2, made(("order", (v[0] > v[1]) - (v[0] < v[1]) + 1), EMPTY)
+        value = v[0] + v[1] if op == "add" else max(v[0] - v[1], 0)
+        return a + b + (m + 1 if op == "add" else a) + p + 2 * (m + 1), bits(value), value
+    c.require(op in ("length", "get", "add", "sub", "compare"), "no price for " + op)
+    return sum(map(header, v)) + 1, 0, NONE
+
+
+def pool(document):
+    values = {}
+
+    def of(label):
+        if label not in values:
+            x = document["pool"][label]
+            if type(x) is not list:
+                values[label] = int(x)
+            elif x[0] == "natural":
+                values[label] = sum(1 << i for i, digit in enumerate(x[2]) if digit == "1")
+            else:
+                c.require(x[0] in ("tuple", "case"), "unknown value")
+                values[label] = made("tuple", *map(of, x[1])) if x[0] == "tuple" else made((x[1], x[3]), of(x[4]))
+        return values[label]
+    for label in document["pool"]:
+        of(label)
+    return values
+
+
+class Account:
+    """What both sides do at a payment."""
+
+    def __init__(self, document, grant, limit):
+        self.pool = pool(document)
+        self.given = self.pool[document["admissions"][document["offered"][0]]]
+        self.work, self.construction = grant
+        self.limit, self.visits, self.events, self.owed, self.prefix, self.axis = limit, Counter(), [], [], 0, None
+
+    def pay(self, op, site, activation, operands, value, guarded, pending):
+        """operands: pairs (value, payment). Returns the new pair, or raises Cut. `value` is that of a read."""
+        if len(self.events) >= self.limit:
+            raise TooLong
+        self.visits[site] += 1
+        w, k, result = price(op, [x[0] for x in operands])
+        self.axis = ("work" if w > self.work else "construction" if k > self.construction else GUARD if guarded else None)
+        self.events.append(dict(site=site, event=op, visit=self.visits[site], activation=activation, before=[self.work, self.construction],
+                                prefix=self.prefix, request=[w, k], none=result is NONE, stop=self.axis, origins=[x[1] for x in operands], **pending))
+        self.owed.append(self.live())
+        if self.axis:
+            raise Cut
+        self.work, self.construction, self.prefix = self.work - w, self.construction - k, self.prefix + 1
+        return result if value is None else value, self.prefix
+
+
+PENDING = {"call": "pending_arguments", "tuple": "pending_construction"}  # any other form: pending_primitives
+
+
+def pending(open_forms):
+    """The forms whose operands are being obtained, outer first: site, activation, op, position, child, operands so far."""
+    lists = dict(pending_arguments=[], pending_construction=[], pending_primitives=[])
+    for site, activation, op, position, child, done in open_forms:
+        row = [site, activation, position, child, [[j, x[1]] for j, x in enumerate(done, 1)]]
+        if op == "tuple":
+            row.append([[j, header(x[0])] for j, x in enumerate(done, 1)])
+        lists[PENDING.get(op, "pending_primitives")].append(row)
+    return lists
+
+
+# The written program.
+
+class Meaning(Account):
+    def __init__(self, document, grant, limit=400):
+        super().__init__(document, grant, limit)
+        self.program, self.open, self.activation = document["program"], [], 0
+        self.frames = [dict(activation=None, names={}, done=[])]
+        self.result = None
+        try:
+            entry = self.program["entry"]
+            _, first = self.pay("entry", entry + ".entry", None, [], self.given, False, pending([]))
+            self.activation, self.frames = 1, []
+            self.result = self.body(entry, [(self.given, first)])[0]
+        except Cut:
+            pass
+
+    def live(self):
+        return [(f["activation"], holders([*f["names"].values(), *(x for done in f["done"] for x in done)])) for f in self.frames]
+
+    def body(self, name, arguments):
+        definition = self.program["definitions"][name]
+        frame = dict(activation=self.activation, names={}, done=[])
+        self.frames.append(frame)
+        while True:
+            frame["names"] = {f"{name}.{p}": x for p, x in zip(definition["parameters"], arguments)}
+            value = self.term(name, definition["root"], frame, True)
+            if type(value) is tuple:
+                self.frames.pop()
+                return value
+            arguments = value  # a list: the body goes on with these, for a call of itself in last place
+            frame["activation"] = self.activation
+
+    def term(self, name, occ, frame, last):
+        op, *rest = self.program["definitions"][name]["sites"][occ]
+        site = f"{name}.{occ}"
+        if op == "let":
+            value = self.term(name, rest[0], frame, False)
+            frame["names"][site] = value
+            value = self.term(name, rest[1], frame, last)
+            frame["names"].pop(site, None)
+            return value
+        if op == "local":
+            return self.pay(op, site, frame["activation"], [], frame["names"][rest[0]][0], False, pending(self.open))
+        if op == "literal":
+            return self.pay(op, site, frame["activation"], [], self.pool[rest[0]], False, pending(self.open))
+        if op in ("prim", "call"):
+            target, children = rest
+            op = target if op == "prim" else op
+        else:
+            c.require(op in ("tuple", "get", "length", "add", "sub"), "no meaning for " + op)
+            children = rest[0] if op == "tuple" else rest
+        done = []
+        frame["done"].append(done)
+        for position, child in enumerate(children, 1):
+            self.open.append((site, frame["activation"], op, position, child, done))
+            done.append(self.term(name, child, frame, False))
+            self.open.pop()
+        jumps = op == "call" and last and target == name
+        paid = self.pay(op, site, frame["activation"], done, None, op == "call" and not jumps and len(self.frames) == c.DEPTH, pending(self.open))
+        frame["done"].pop()
+        if op != "call":
+            return paid
+        self.activation += 1
+        return done if jumps else (self.body(target, done)[0], paid[1])
+
+
+def holders(pairs):
+    """Every holder has a payment of its own."""
+    return sorted(pairs, key=lambda pair: pair[1])
+
+
+# The printed plan.
+
+BAD = "(?:M1_INVALID|false)"
+LINES = [(kind, re.compile(pattern)) for kind, pattern in (
+    ("do", r"if\(!a1_(step|tail|open|bind|return|jump)\(r,&f,(\d+)\)\) goto stop;"),
+    ("move", r"if\(!a1_move\(r,&f,(\d+)\)\) goto stop;"),
+    ("receive", r"if\(!a1_receive\(r,&f,(\d+),pass\+(\d+)\)\) return false;"),
+    ("release projection", r"if\(!a1_release\(r,&f,SIZE_MAX,false\)\) return M1_INVALID;"),
+    ("release", rf"if\(!a1_release\(r,&f,(\d+),false\)\) return {BAD};"),
+    ("sweep", rf"for\(size_t i=(\d+);i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {BAD};"),
+    ("copy", r"\{ cell pass\[(\d+)\]=\{([^{}]+)\};"), ("clear", r"frame\[(\d+)\]=\(cell\)\{0\};"),
+    ("invoke", r"if\(!definition_(\d+)\(r,&f,(\d+),pass\)\) goto stop; \}"),
+    ("frame", r"cell frame\[(\d+)\]=\{0\};(?: activation f=\{\.cells=frame\};)?"),
+    ("close", r"a1_close\(r,&f\);"), ("goto", "goto body;"), ("body", "body:"), ("stop", "stop:"), ("abandon", r"a1_abandon\(r,&f\);"),
+    ("done", "return (?:true|M1_DONE);"), ("stopped", r"return (?:false|a1_project\(r\)\?M1_DONE:M1_INCOMPLETE);"),
+    ("project", r"if\(!a1_project\(r\)\) \{ if\(r->transport_stop \|\| r->resource\) goto stop; return M1_INVALID; \}"),
+    # Nothing to do in a run without a fault of the runtime, of the host or of the transport.
+    ("nothing", rf"if\(r->fault\) return {BAD};"), ("nothing", r"A1_GUARD\(stack_call,fill\(\);\)"), ("nothing", r"\(void\)pass;"),
+    ("nothing", r"if\(r->transport_stop \|\| r->resource\) \{ if\(!a1_release\(r,&f,SIZE_MAX,true\)\) return M1_INVALID; return M1_INCOMPLETE; \}"),
+    ("nothing", re.escape("activation f={.cells=frame,.number=r->activation,.origin={call,r->im->visits[call],r->prefix},.caller=caller,"
+                          ".call=call,.bound=r->prefix,.level=caller->level+1};")))]
+# The printer for a single tree of E1 has these two steps in one line.
+JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
+FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n)", re.S)
+Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children")
+
+
+def read_line(line):
+    if joined := JOINED.fullmatch(line):
+        return [("move", (int(joined[1]),)), ("release", (int(joined[2]),))]
+    for kind, pattern in LINES:
+        if found := pattern.fullmatch(line):
+            if kind == "copy":
+                return [(kind, (int(found[1]), tuple(int(x) for x in re.findall(r"frame\[(\d+)\]", found[2]))))]
+            return [(kind, tuple(int(x) if x.isdigit() else x for x in found.groups()))]
+    raise ValueError("unknown line " + line)
+
+
+def c_text(column):
+    if column == "NULL":
+        return None
+    c.require(column[0] == column[-1] == '"', "unknown text " + column)
+    raw = re.sub(rb"\\([0-7]{3})", lambda x: bytes([int(x[1], 8)]), column[1:-1].encode("latin-1"))
+    return raw.decode("utf-8")
+
+
+def read_plan(source):
+    """The rows, the bodies, and the sizes of the three tables."""
+    text = source.decode()
+    arrays = {found[1]: tuple(map(int, found[2].split(","))) for found in re.finditer(r"static const size_t (args_\d+)\[\]=\{([^{}]+)\};", text)}
+    rows = []
+    for line in re.search(r"static const node nodes\[\]=\{\n(.*?)\n\};", text, re.S)[1].split("\n"):
+        columns = line[1:-2].split(",")
+        c.require(line[0] == "{" and line[-2:] == "}," and len(columns) == 16, "unknown row " + line)
+        op = columns[3].lower()
+        left, right, parent, position, arity, binding, cell = (int(columns[k]) for k in (4, 5, 6, 7, 10, 11, 12))
+        children = arrays[columns[13]] if columns[13] != "NULL" else (left, right) if op in ("add", "sub", "let") else ()
+        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children))
+    bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
+    size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
+    c.require("root" in bodies and len(bodies) - 1 == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
+    return rows, bodies, (size("ticket"), size("argument_set"), size("producer"))
+
+
+class Plan(Account):
+    """A cell is None or [value, payment, activation of its frame, already an argument]."""
+
+    def __init__(self, plan, document, grant, limit=400, steps=None):
+        super().__init__(document, grant, limit)
+        self.rows, self.bodies, self.sizes = plan
+        self.steps = Counter() if steps is None else steps
+        self.walked = set()  # the steps by body and place, and the rows
+        self.frames, self.sets, self.holders, self.activation, self.projection, self.result = [], [], 0, 0, None, None
+        done = self.call("root", None, 0, ())
+        if self.holders or self.sets or self.projection or done == bool(self.axis):
+            raise Fault(f"left: {self.holders} holders, {len(self.sets)} sets")
+
+    def live(self):
+        return [(f["activation"], holders([tuple(x[:2]) for x in f["cells"] if x])) for f in self.frames]
+
+    def look(self, frame, i, why):
+        cells = frame["cells"]
+        if not i < len(cells) or not cells[i]:
+            raise Fault(f"{why}: empty cell {i}")
+        if cells[i][2] != frame["activation"]:
+            raise Fault(f"{why}: holder of another activation in cell {i}")
+        return cells[i]
+
+    def take(self, frame, i, why):
+        found = self.look(frame, i, why)
+        frame["cells"][i] = None
+        return found
+
+    def put(self, frame, i, holder):
+        if not i < len(frame["cells"]) or frame["cells"][i]:
+            raise Fault(f"full cell {i}")
+        frame["cells"][i] = holder
+
+    def opened(self):
+        """The forms around the current site of each frame, by the links of the rows."""
+        for frame in self.frames:
+            line, i = [], frame["site"]
+            while self.rows[i].parent:
+                up, position = self.rows[i].parent, self.rows[i].position
+                line.append((up, position, i))
+                i = up
+            for up, position, i in reversed(line):
+                form = self.rows[up]
+                if form.op != "let":
+                    done = [frame["cells"][self.rows[k].cell] for k in form.children[:position - 1]]
+                    if None in done:
+                        raise Fault("a pending operand is gone")
+                    yield form.site, frame["activation"], form.op, position, self.rows[i].occ, done
+
+    def event(self, frame, i, tail):
+        form = self.rows[i]
+        self.walked.add(i)
+        frame["site"] = i
+        operands = [self.look(frame, self.rows[k].cell, "operand") for k in form.children]
+        value = None
+        if form.op == "entry":
+            value = self.given
+        elif form.op == "literal":
+            value = self.pool[form.literal]
+        elif form.op == "local":
+            value = self.look(frame, form.binding, "read")[0]
+        elif form.op == "call":
+            if self.sets[-1:] != [(frame["activation"], i, form.arity)] or form.arity != len(operands):
+                raise Fault("argument set")
+            if any(x[3] for x in operands) or len({x[1] for x in operands}) != len(operands):
+                raise Fault("argument that is no new payment")
+        elif form.op == "let":
+            raise Fault("a let has no event")
+        value, payment = self.pay(form.op, form.site, frame["activation"], operands, value,
+                                  form.op == "call" and not tail and len(self.frames) == c.DEPTH, pending(self.opened()))
+        if form.op == "entry":
+            self.activation = frame["activation"] = 1
+        if form.op == "call":
+            self.activation += 1
+            for x in operands:
+                x[3] = True
+            return payment
+        self.put(frame, form.cell, [value, payment, frame["activation"], False])
+        self.holders += 1
+        if self.holders > self.sizes[0]:
+            raise Fault("more holders than tickets")
+
+    def call(self, name, caller, site, given):
+        """One function. True after its normal end, False after a cut. `site` and `payment` are those of the call."""
+        code, at, payment, handed, returned = self.bodies[name], 0, self.prefix, None, False
+        frame = dict(cells=(), activation=self.activation if caller else None, site=0)
+        self.frames.append(frame)
+        while True:
+            if at == len(code):
+                raise Fault("the body has no end")
+            kind, numbers = code[at]
+            self.walked.add((name, at))
+            at += 1
+            i = numbers[-1] if numbers else None
+            self.steps[numbers[0] if kind == "do" else kind] += 1
+            if kind == "do":
+                kind = numbers[0]
+            if kind in ("step", "tail"):
+                try:
+                    self.event(frame, i, kind == "tail")
+                except Cut:
+                    at = code.index(("stop", ()))
+            elif kind == "frame":
+                frame["cells"] = [None] * i
+            elif kind == "open":
+                self.sets.append((frame["activation"], i, self.rows[i].arity))
+                if len(self.sets) > self.sizes[1] or sum(x[2] for x in self.sets) > self.sizes[2]:
+                    raise Fault("more argument sets than planned")
+            elif kind == "bind":
+                self.put(frame, self.rows[i].binding, self.take(frame, self.rows[self.rows[i].children[0]].cell, "bind"))
+            elif kind == "return":
+                holder = self.take(frame, i, "return")
+                holder[1:] = payment, caller["activation"], False
+                self.put(caller, self.rows[site].cell, holder)
+                returned = True
+            elif kind == "jump":
+                for j, k in enumerate(self.rows[i].children):
+                    holder = self.take(frame, self.rows[k].cell, "jump")
+                    self.put(frame, j, holder)
+                    holder[2] = self.activation
+                self.shut(frame, i)
+                frame["activation"] = self.activation
+            elif kind == "receive":
+                if numbers[1] >= len(given):
+                    raise Fault("receive")
+                self.put(frame, numbers[0], given[numbers[1]])
+                given[numbers[1]][2] = frame["activation"]
+            elif kind == "close":
+                self.shut(caller, site)
+            elif kind == "release":
+                self.take(frame, i, "release")
+                self.holders -= 1
+            elif kind == "copy":
+                handed = [self.look(frame, k, "argument") for k in i]
+                if numbers[0] != len(handed):
+                    raise Fault("width of the transfer")
+            elif kind == "clear":
+                frame["cells"][i] = None
+            elif kind == "invoke":
+                if self.rows[i].op != "call" or not self.call(numbers[0], frame, i, handed):
+                    at = code.index(("stop", ()))
+            elif kind == "goto":
+                at = code.index(("body", ()))
+            elif kind == "move":
+                self.projection = self.take(frame, i, "move")
+            elif kind == "project":
+                if not self.projection:
+                    raise Fault("no projection")
+                self.result = self.projection[0]
+            elif kind == "release projection":
+                self.projection = None
+                self.holders -= 1
+            elif kind == "sweep":
+                if i != len(frame["cells"]):
+                    raise Fault("a sweep of another size than the frame")
+                self.holders -= sum(map(bool, frame["cells"][:i]))
+                frame["cells"][:i] = [None] * i
+            elif kind == "abandon":
+                while self.sets and self.sets[-1][0] == frame["activation"]:
+                    self.sets.pop()
+            elif kind in ("done", "stopped"):
+                if any(frame["cells"]):
+                    raise Fault("a cell is left")
+                if kind == "done" and returned != (caller is not None):
+                    raise Fault("an end without a value")
+                self.frames.pop()
+                return kind == "done"
+            else:
+                c.require(kind in ("nothing", "body", "stop"), "unknown step " + kind)
+
+    def shut(self, frame, site):
+        if self.sets[-1:] != [(frame["activation"], site, self.rows[site].arity)]:
+            raise Fault("another argument set")
+        self.sets.pop()
+
+
+# Comparisons. Each gives the first difference as text, or None.
+
+def difference(plan, meaning):
+    for k, (a, b) in enumerate(zip(plan.events, meaning.events)):
+        if a != b:
+            name = next(x for x in a if a[x] != b[x])
+            return f"record: event {k} {b['site']} {name}: plan {a[name]}, program {b[name]}"
+        if plan.owed[k] != meaning.owed[k]:
+            return f"cells: event {k} {b['site']}: plan {plan.owed[k]}, program {meaning.owed[k]}"
+    a, b = ((len(x.events), x.axis, x.result) for x in (plan, meaning))
+    return None if a == b else f"record: end: plan {a}, program {b}"
+
+
+def judged(source, document, grant, meaning, steps=None):
+    """The same for a printed text. A fault of the runtime is a difference too."""
+    try:
+        return difference(Plan(source if type(source) is tuple else read_plan(source), document, grant, len(meaning.events) + 5, steps), meaning)
+    except Fault as fault:
+        return "fault: " + str(fault)
+    except TooLong:
+        return "record: more events"
+
+
+def against_stream(meaning, stream):
+    events = [x for x in stream if x["kind"] == "private-event"]
+    for k, (e, x) in enumerate(zip(meaning.events, events)):
+        if e["stop"] == GUARD:
+            return None  # the evaluator has no such limit
+        w, k2 = e["request"]
+        pairs = dict(site=x["site"], event=x["event"], visit=x["visit"], activation=x["activation"], before=x["balances_before"],
+                     prefix=x["committed_prefix_before"], stop=x["terminal"].get("stop", {}).get("axis"),
+                     request=[x["requested"][0], k2 if x["requested"][1] is None else x["requested"][1]])
+        for name in ("pending_arguments", "pending_construction", "pending_primitives"):
+            pairs[name] = [[p["site"], p["activation"], p["position"], p["child"], [[q["position"], q["paid_event"]["commit_ordinal"]] for q in p["completed"]],
+                            *([[[q["position"], q["contribution"]] for q in p["contribution_reads"]]] if name == "pending_construction" else [])]
+                           for p in x.get(name, [])]
+        for name, theirs in pairs.items():
+            if e[name] != theirs:
+                return f"event {k} {x['site']} {name}: here {e[name]}, stream {theirs}"
+        if x["event_debit"] != ([0, 0] if e["stop"] else [w, k2]):
+            return f"event {k} {x['site']}: debit"
+        paid = x["fragments"][0]["prepayment"] if x["event"] == "call" else x["source"]["operands"] if e["origins"] and "operands" in (x.get("source") or {}) else None
+        if paid is not None and e["origins"] != [q["paid_event"]["commit_ordinal"] for q in paid]:
+            return f"event {k} {x['site']}: payments of the operands"
+    if len(events) != len(meaning.events):
+        return "number of events"
+    end = next(x["projection"] for x in stream if x["kind"] == "public-projection")
+    theirs = (end["stop"]["axis"], None) if "stop" in end else (None, str(end["result"]))
+    return None if (meaning.axis, None if meaning.axis else shown(meaning.result)) == theirs else f"end: here {meaning.axis} {meaning.result!r}, stream {theirs}"
+
+
+# What was reached.
+
+class Reached:
+    def __init__(self):
+        self.programs, self.outcomes, self.places, self.steps = set(), set(), set(), Counter()
+
+    def document(self, document):
+        """Count a program by its text and the order of its sites, not by its start."""
+        self.programs.add(sha256(json.dumps(document["program"], ensure_ascii=False).encode()).digest())
+        for definition in document["program"]["definitions"].values():
+            sites = {occ: arms.said(item)[:2] for occ, item in definition["sites"].items()}
+            self.places.update((op, min(position, 3), sites[child][0]) for op, children in sites.values() for position, child in enumerate(children, 1))
+
+    def run(self, profile, meaning):
+        edition = c.a2_subject.edition_name(profile)
+        for e in meaning.events:
+            self.outcomes.add((edition, e["event"] + " of a wrong kind" * e["none"], e["stop"] or "paid"))
+
+
+def never(reached):
+    """What the forms allow and nothing reached."""
+    forms = {}
+    for profile, table in FORMS.items():
+        forms.setdefault(c.a2_subject.edition_name(profile), {}).update(table)
+    lines = []
+    for edition, table in forms.items():
+        free = {"entry", "local", "literal", "call", "get"}  # these construct nothing
+        wrong = [op + " of a wrong kind" for op in ("add", "sub", "compare", "get", "length") if op in table and edition != "E1"]
+        for op in ("entry", *(x for x in table if x != "let"), *wrong):
+            for stop in ("paid", "work", *(() if op in free or op in wrong else ("construction",)), *((GUARD,) if op == "call" else ())):
+                if (edition, op, stop) not in reached.outcomes:
+                    lines.append(f"{edition} {op} {stop}")
+    every = {op: arity for table in forms.values() for op, arity in table.items()}
+    lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
+              for child in every if (op, position, child) not in reached.places]
+    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+    return lines
+
+
+# The parts.
+
+def emitted(document):
+    raw = document if type(document) is bytes else json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode()
+    return a1_emit.emit(raw, "production")[0]
+
+
+def frozen(reached):
+    """The frozen starts of E1 and E2: plan against program, and program against the frozen stream."""
+    count, wrong = Counter(), []
+    for path in sorted(FROZEN.rglob("starts/*.json")):
+        stream = path.parent.parent / "streams" / f"{path.stem}-ordinary.jsonl"
+        raw = path.read_bytes()
+        if len(raw) > 20000:
+            count["left out: longer than 20,000 bytes"] += 1
+            continue
+        records = [json.loads(x) for x in stream.read_bytes().splitlines()] if stream.is_file() else []
+        if not any(x["kind"] == "private-event" for x in records):
+            count["left out: no frozen run"] += 1
+            continue
+        document = json.loads(raw)
+        if document["context"]["schedule"] != "no-external-interruption":
+            count["left out: interrupted from outside"] += 1
+            continue
+        try:
+            source = emitted(raw)
+        except ValueError as refusal:
+            count["refused: " + str(refusal)] += 1
+            continue
+        grant = tuple(int(document["grant"][k]) for k in "WC")
+        reached.document(document)
+        try:
+            meaning = Meaning(document, grant, 1000)
+        except TooLong:
+            count["left out: more than 1,000 events"] += 1
+            continue
+        found = judged(source, document, grant, meaning, reached.steps) or against_stream(meaning, records)
+        reached.run(document["context"]["descriptors"]["profile"], meaning)
+        count["equal" if found is None else "DIFFERENT"] += 1
+        if found:
+            wrong.append((path.stem, found))
+    return count, wrong
+
+
+def predicted(x):
+    """A result in checks.json: a natural, a printed value, a tuple as a list, or a case as [choice, number, payload]."""
+    if type(x) is not list:
+        return str(x)
+    return f"{x[0]}.{x[1]}({predicted(x[2])})" if x and type(x[0]) is str else "⟨" + ",".join(map(predicted, x)) + "⟩"
+
+
+def examples(reached):
+    """The starts of edition E3 with their predicted result, payment and stop."""
+    count, wrong = Counter(), []
+    for name, row in json.loads((E3 / "checks.json").read_bytes())["examples"].items():
+        raw = (E3 / row["file"]).read_bytes()
+        document = json.loads(raw)
+        try:
+            c.check_profile(document)
+        except ValueError as refusal:
+            count["refused: " + str(refusal)] += 1
+            continue
+        if c.program_grounds(document):
+            count["only reports"] += 1
+            continue
+        reached.document(document)
+        grant = tuple(document["grant"][k] for k in "WC")
+        meaning = Meaning(document, grant)
+        found = judged(emitted(raw), document, grant, meaning, reached.steps)
+        reached.run(row["profile"], meaning)
+        paid = [grant[0] - meaning.work, grant[1] - meaning.construction]
+        want = (row["paid"], row["outcome"] == "return", predicted(row["result"]) if row["outcome"] == "return" else None)
+        got = (paid, meaning.axis is None, None if meaning.axis else shown(meaning.result))
+        if found is None and want != got:
+            found = f"predicted {want}, here {got}"
+        count["equal" if found is None else "DIFFERENT"] += 1
+        if found:
+            wrong.append((name, found))
+    return count, wrong
+
+
+# Parts of names that only E3 allows. Some would end a row or an array of C if they were printed as they are.
+ODD = [",", "π", " ", "1", "};", "%d", "é"]
+
+
+def written(rng, profile, single):
+    """A random program and its pool. `single`: one definition without a call, for the other printer of E1."""
+    forms, edition = FORMS[profile], c.a2_subject.edition_name(profile)
+    unary = profile in ("b13-pair", "a1-add-pair")
+    names = {"d": 1} if single else {"d": 1, "f": 1 if unary else rng.randint(1, 3), "g": 1 if unary else 2}
+    label = (lambda x: x) if edition != "E3" else (lambda x: rng.choice(["", *ODD]) + x)
+    names = {label(name): arity for name, arity in names.items()}
+    entry = next(iter(names))
+    labels = {k: label(k) for k in ("v0", "v1", "v2", "v300", *(("t0", "t2") if edition != "E1" else ()))}
+    values = {labels["v0"]: 0, labels["v1"]: 1, labels["v2"]: 2, labels["v300"]: 300}
+    if edition != "E1":
+        values.update({labels["t0"]: ["tuple", []], labels["t2"]: ["tuple", [labels["v300"], labels["v1"]]]})
+    usable = [op for op in forms if not (single and op in ("call", "let"))]
+    inner = [op for op in usable if op not in LEAVES]
+    definitions = {}
+    for name, arity in names.items():
+        free = [label(f"n{k}") for k in range(400)]
+        rng.shuffle(free)
+        parameters = [label(f"p{k}") for k in range(arity)]
+        sites = {}
+
+        def term(scope, depth, last):
+            occ = free.pop()
+            op = rng.choice(inner) if inner and depth > 0 and rng.random() < .8 else rng.choice(["local", "literal"])
+            if last and "call" in inner and depth > 0 and rng.random() < .15:
+                op = "self"
+            below = lambda: term(scope, depth - 1, False)
+            if op == "local":
+                item = [op, rng.choice(scope)]
+            elif op == "literal":
+                item = [op, rng.choice(list(values))]
+            elif op == "let":
+                first = below()
+                item = [op, first, term([*scope, f"{name}.{occ}"], depth - 1, last)]
+            elif op in ("call", "self"):
+                target = name if op == "self" else rng.choice(list(names))
+                item = ["call", target, [below() for _ in range(names[target])]]
+            elif op == "tuple":
+                item = [op, [below() for _ in range(rng.choice([0, 1, 2, 2, 3]))]]
+            else:
+                c.require(op in ("add", "sub", "compare", "get", "length"), "no program with " + op)
+                children = [below() for _ in range(forms[op])]
+                item = ["prim", op, children] if op == "compare" or edition != "E2" and op in ("add", "sub") else [op, *children]
+            sites[occ] = item
+            return occ
+        root = term([f"{name}.{p}" for p in parameters], 4 if name == entry else 2, True)
+        order = list(sites)
+        rng.shuffle(order)
+        definitions[name] = dict(parameters=parameters, root=root, sites={occ: sites[occ] for occ in order})
+    order = list(definitions)
+    rng.shuffle(order)
+    return entry, {name: definitions[name] for name in order}, values, rng.choice(list(values))
+
+
+def document(profile, entry, definitions, values, given):
+    edition = c.a2_subject.edition_name(profile)
+    data = dict(batch="PLAN", start="S", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K", hash="H", profile=profile),
+                export="b", program="P", schedule="no-external-interruption", scope="serial-root"), pool=values, admissions=dict(h=given), offered=["h"],
+                grant=dict(W=0, C=0), declarations=[] if edition == "E3" else {}, selection=[entry, "entry", 1], program=dict(entry=entry, definitions=definitions))
+    if edition == "E3":
+        data["builtin_pool"] = []
+    if profile in ("b13-pair", "a1-add-pair"):
+        data["reading"] = "metered"
+    return data
+
+
+def grants(rng, meaning, budget):
+    """Up to the end or the 60th event, and cuts by one unit of work or construction at events drawn from the whole run."""
+    paid = [tuple(b - e["before"][k] + e["request"][k] for k, b in enumerate(budget)) for e in meaning.events if not e["stop"]]
+    if not paid:
+        return [(0, 0)]
+    w, k = paid[-1]
+    found = [(w, k)]
+    for x, y in rng.sample(paid, min(5, len(paid))):
+        found.append((x - 1, k))
+    grows = [(x, y) for (_, before), (x, y) in zip([(0, 0), *paid], paid) if y > before]
+    for x, y in rng.sample(grows, min(3, len(grows))):
+        found.append((w, y - 1))
+    return list(dict.fromkeys(found))
+
+
+BUDGET = (10 ** 9, 10 ** 9)
+
+
+def first_events(data, limit):
+    """The run on a large grant, or its first events if it is longer."""
+    class Short(Meaning):
+        def pay(self, *arguments):
+            if len(self.events) == limit:
+                self.axis = "long"
+                raise Cut
+            return super().pay(*arguments)
+    return Short(data, BUDGET, limit + 1)
+
+
+def randoms(reached):
+    count, wrong = Counter(), []
+    rng = random.Random(SEED)
+    for profile in FORMS:
+        alone = c.a2_subject.edition_name(profile) == "E1"
+        for single in ((False, True) if alone else (False,)):
+            for _ in range(PROGRAMS // 3 if FORMS[profile] is LEAVES else PROGRAMS):
+                data = document(profile, *written(rng, profile, single))
+                source = read_plan(emitted(data))
+                reached.document(data)
+                for grant in grants(rng, first_events(data, 60), BUDGET):
+                    meaning = Meaning(data, grant)
+                    found = judged(source, data, grant, meaning, reached.steps)
+                    reached.run(profile, meaning)
+                    count["equal" if found is None else "DIFFERENT"] += 1
+                    count["events"] += len(meaning.events)
+                    count["ends: " + (meaning.axis or "result")] += 1
+                    if found:
+                        wrong.append((profile, grant, found))
+    # 64 live frames, which no short run reaches.
+    for profile in ("b3-pair", "a2-pair", "a3a-pair"):
+        body = dict(r=["call", "g", ["x"]], x=["call", "d", ["y"]], y=["local", "d.p"])
+        data = document(profile, "d", dict(d=dict(parameters=["p"], root="r", sites=body), g=dict(parameters=["q"], root="z", sites=dict(z=["local", "g.q"]))),
+                        dict(v=7), "v")
+        meaning = Meaning(data, (9999, 9999))
+        found = judged(emitted(data), data, (9999, 9999), meaning, reached.steps)
+        reached.document(data)
+        reached.run(profile, meaning)
+        count["equal" if found is None and meaning.axis == GUARD else "DIFFERENT"] += 1
+        count["ends: " + str(meaning.axis)] += 1
+        if found:
+            wrong.append((profile, "deep", found))
+    return count, wrong
+
+
+# Planted faults.
+
+def small(profile):
+    """d(p) = f(sub(let a = p in a, two), p) or without f's second argument, with f(q, r) = q, and g like f."""
+    e1, unary = c.a2_subject.edition_name(profile) == "E1", profile in ("b13-pair", "a1-add-pair")
+    e3 = profile in ("a3a-pair", "a3b-pair")
+    sites = dict(r=["call", "f", ["s"] if unary else ["s", "p2"]], s=["prim", "sub", ["l", "k"]] if e1 or e3 else ["sub", "l", "k"], k=["literal", "two"],
+                 **(dict(l=["local", "d.p"]) if e3 else dict(l=["let", "v", "a"], v=["local", "d.p"], a=["local", "d.l"])),
+                 **({} if unary else dict(p2=["local", "d.p"])))
+    one = lambda name, read: dict(parameters=["q"] if unary else ["q", "r"], root="t", sites=dict(t=["literal", "two"] if read is None else ["local", f"{name}.{read}"]))
+    return document(profile, "d", dict(d=dict(parameters=["p"], root="r", sites=sites), f=one("f", "q"), g=one("g", None)), dict(two=2, seven=7), "seven")
+
+
+def change(occ, **members):
+    def planted(definitions, nodes):
+        i = next(i for i, n in enumerate(nodes) if (n.definition, n.occ) == (0, occ))
+        return definitions, tuple(replace(n, **{k: v(n) for k, v in members.items()}) if j == i else n for j, n in enumerate(nodes))
+    return planted
+
+
+def exchanged(definitions, nodes):
+    """The two operands of s in each other's place, sound in itself: the graph of sub(k, l)."""
+    other = small(exchanged.profile)
+    pair = other["program"]["definitions"]["d"]["sites"]["s"]
+    pair = pair[2] if pair[0] == "prim" else pair
+    pair[-2:] = pair[-1], pair[-2]
+    return c._resolve.right(c.read(other), None)[:2]
+
+
+def renamed(definitions, nodes):
+    return tuple(replace(d, name={"f": "g", "g": "f"}.get(d.name, d.name)) for d in definitions), nodes
+
+
+TREES = {
+    "add for sub": (change("s", op=lambda n: "add"), "Source operation"),
+    "two operands exchanged": (exchanged, "Source children"),
+    "two operands exchanged in the row only": (change("s", args=lambda n: n.args[::-1]), "Source children"),
+    "another literal": (change("k", literal=lambda n: "seven"), "Source literal, callee or choice"),
+    "another callee": (change("r", callee=lambda n: 3 - n.callee), "Source literal, callee or choice"),
+    "two definitions with each other's name": (renamed, "Source definitions"),
+}
+
+
+def trees():
+    """A wrong graph comes out of Name. The emitter refuses it. Without that check the plan runs and differs, unless a later check of
+    the emitter, which knows only the graph, refuses the graph as unsound."""
+    rows = []
+    right, check = c._resolve, arms.check_source
+    for profile in ("a1-add-pair", "a2-pair", "a3a-pair"):
+        data = small(profile)
+        meaning = Meaning(data, (500, 50))
+        assert meaning.axis is None and judged(emitted(data), data, (500, 50), meaning) is None, profile
+        for name, (planted, refusal) in TREES.items():
+            exchanged.profile = profile
+            faulty = []
+
+            def wrong(written, trace):
+                found = right(written, trace)
+                changed = planted(*found[:2])
+                assert changed != found[:2], name
+                faulty.append(name)
+                return (*changed, c.dependencies(*changed))
+            wrong.right = right
+            c._resolve = wrong
+            try:
+                try:
+                    emitted(data)
+                    said = "PRINTED"
+                except ValueError as e:
+                    said = str(e)
+                arms.check_source = lambda *_: None
+                try:
+                    without = judged(emitted(data), data, (500, 50), meaning) or "NOTHING"
+                except ValueError as e:
+                    without = "refused: " + str(e)
+            finally:
+                c._resolve, arms.check_source = right, check
+            assert len(faulty) == 2 and said == refusal and without != "NOTHING", (profile, name, said, without)
+            rows.append(f"{profile}, {name}: {said} | without the check: {without[:90]}")
+    # The printer for a single tree of E1 has a Name and a comparison of its own: sub(p, two).
+    data = document("a1-add-pair", "d", dict(d=dict(parameters=["p"], root="s", sites=dict(s=["prim", "sub", ["l", "k"]], l=["local", "d.p"], k=["literal", "two"]))),
+                    dict(two=2, seven=7), "seven")
+    meaning, right_tree, check_tree = Meaning(data, (500, 50)), a1_emit.resolve, a1_emit.check_source
+    assert judged(emitted(data), data, (500, 50), meaning) is None
+    for name, planted in {"add for sub": lambda l, k, s: [l, k, ("s", "add", *s[2:])], "two operands exchanged": lambda l, k, s: [k, l, s],
+                          "another literal": lambda l, k, s: [l, (*k[:2], "seven", k[3]), s]}.items():
+        a1_emit.resolve = lambda parsed: (*right_tree(parsed)[:2], planted(*right_tree(parsed)[2]))
+        try:
+            try:
+                emitted(data)
+                said = "PRINTED"
+            except ValueError as e:
+                said = str(e)
+            a1_emit.check_source = lambda *_: None
+            without = judged(emitted(data), data, (500, 50), meaning) or "NOTHING"
+        finally:
+            a1_emit.resolve, a1_emit.check_source = right_tree, check_tree
+        assert said == "Source tree" and without != "NOTHING", (name, said, without)
+        rows.append(f"a single tree of E1, {name}: {said} | without the check: {without[:90]}")
+    # A case can't run yet. Only the diagnostic image of E2 has one.
+    data = small("a2-pair")
+    data["program"]["definitions"]["f"]["sites"] = dict(t=["case", "truth", 1, "u"], u=["local", "f.q"])
+    graph = right(c.read(data), None)[:2]
+    check(c.read(data), *graph)
+    for name, choice in {"another choice": ("option", 1), "another number": ("truth", 0), "no choice": ()}.items():
+        nodes = tuple(replace(n, choice=choice) if n.op == "case" else n for n in graph[1])
+        try:
+            check(c.read(data), graph[0], nodes)
+            raise AssertionError(name)
+        except ValueError as e:
+            assert str(e) == "Source literal, callee or choice", e
+            rows.append(f"a case with {name}: {e}")
+    return rows
+
+
+def with_body(plan, name, body):
+    return plan[0], {**plan[1], name: body}, plan[2]
+
+
+def dropped(plan, body, at, rng):
+    return with_body(plan, body, plan[1][body][:at] + plan[1][body][at + 1:])
+
+
+def swapped(plan, body, at, rng):
+    code = plan[1][body]
+    return with_body(plan, body, [*code[:at], code[at + 1], code[at], *code[at + 2:]]) if at + 1 < len(code) else None
+
+
+def late(plan, body, at, rng):
+    """A release after the payment that follows it, where neither uses the other's cell. Only the cells can show it."""
+    return swapped(plan, body, at, rng) if plan[1][body][at][0] == "release" and plan[1][body][at + 1][1][:1] == ("step",) else None
+
+
+def member(name, values, ops=None):
+    """Another value in one column of a row."""
+    def plant(plan, i, rng):
+        if ops and plan[0][i].op not in ops:
+            return None
+        new = plan[0][i]._replace(**{name: rng.choice(values(plan[0], plan[0][i]))})
+        return [*plan[0][:i], new, *plan[0][i + 1:]], *plan[1:]
+    return plant
+
+
+STEPS = {"a step left out": dropped, "two steps exchanged": swapped, "a release one step late": late}
+ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x in rows[1:]})),
+        "another literal": member("literal", lambda rows, row: sorted(x.literal for x in rows if x.literal is not None), {"literal"}),
+        "another binder": member("binding", lambda rows, row: range(4), {"local", "let"}),
+        "another cell": member("cell", lambda rows, row: range(8)),
+        "children reversed": member("children", lambda rows, row: [row.children[::-1]])}
+
+
+def texts():
+    """Faults in the printed plan itself, only in steps and rows that the healthy runs of this program reach. Who sees them? Some
+    change nothing: two releases exchanged, a step left out that does nothing in these runs, a cell renumbered with nobody in the way."""
+    rng, seen, quiet = random.Random(SEED + 1), {name: Counter() for name in (*STEPS, *ROWS)}, Counter()
+    for k in range(60):
+        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair")[k % 4]
+        data = document(profile, *written(rng, profile, False))
+        plan = read_plan(emitted(data))
+        runs = [(grant, Meaning(data, grant)) for grant in grants(rng, first_events(data, 40), BUDGET)]
+        walked = set().union(*(Plan(plan, data, grant).walked for grant, _ in runs))
+        rows, steps = sorted(x for x in walked if type(x) is int and x), sorted((x for x in walked if type(x) is tuple), key=str)
+        for name, plant in (*STEPS.items(), *ROWS.items()):
+            for _ in range(8 if plant is late else 4):
+                if name in STEPS:
+                    body, at = rng.choice(steps)
+                    wrong, what = plant(plan, body, at, rng), plan[1][body][at:at + (1 if plant is dropped else 2)]
+                else:
+                    at = rng.choice(rows) if rows else 0
+                    wrong, what = plant(plan, at, rng) if at else None, [plan[0][at].op]
+                if wrong is None or wrong == plan:
+                    continue
+                kinds = set()
+                for grant, meaning in runs:
+                    try:
+                        kinds.add((judged(wrong, data, grant, meaning) or "nothing").split(":")[0])
+                    except (LookupError, ValueError, TypeError):  # this plan can't even be walked
+                        kinds.add("fault")
+                by = next(x for x in ("fault", "record", "cells", "nothing") if x in kinds)
+                seen[name][by] += 1
+                if by == "nothing":
+                    quiet[name, " ".join(x if type(x) is str else x[1][0] if x[0] == "do" else x[0] for x in what)] += 1
+    return seen, quiet
+
+
+# The counts of a full run. A change of the programs, of the emitter's refusals or of what a fault meets changes them.
+SEEN = {
+    "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
+        "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
+    "examples": {"equal": 140, "only reports": 2, "refused: analysis not supported yet": 6, "refused: case not supported yet": 16,
+        "refused: let not supported yet": 2, "refused: rules not supported yet": 2, "refused: shared operand not supported yet": 12},
+    "random": {"ends: construction": 1300, "ends: result": 768, "ends: stack guard": 3, "ends: work": 4981, "equal": 7052,
+        "events": 137908},
+    "a step left out": {"cells": 14, "fault": 175, "nothing": 44, "record": 7},
+    "two steps exchanged": {"cells": 21, "fault": 80, "nothing": 130},
+    "a release one step late": {"cells": 20},
+    "another operation": {"fault": 161, "record": 48},
+    "another literal": {"cells": 15, "record": 23},
+    "another binder": {"cells": 7, "fault": 59, "nothing": 4},
+    "another cell": {"fault": 163, "nothing": 47},
+    "children reversed": {"fault": 35},
+    "programs": 1385,
+}
+# No profile that can run has both forms yet.
+NEVER = ["compare as child 1 of let", "compare as child 2 of let",
+         "let as child 1 of compare", "let as child 2 of compare"]
+
+
+def main(parts):
+    assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) for profile, rows in c.A1_ROWS.items()}, \
+        "the emitter has another table of forms: add the new ones here"
+    reached, failed = Reached(), False
+    for name, part in dict(frozen=frozen, examples=examples, random=randoms).items():
+        if parts and name not in parts:
+            continue
+        began = time.perf_counter()
+        count, wrong = part(reached)
+        print(f"{name}: {dict(sorted(count.items()))} {time.perf_counter() - began:.1f} s")
+        for row in wrong[:10]:
+            print("  DIFFERENT", row)
+        failed |= bool(wrong) or SEEN.get(name) != dict(count)
+    if not parts or "trees" in parts:
+        for row in trees():
+            print("tree:", row)
+    if not parts or "texts" in parts:
+        began = time.perf_counter()
+        seen, quiet = texts()
+        for name, row in seen.items():
+            print(f"text: {name}: {dict(sorted(row.items()))}")
+            failed |= SEEN.get(name) != dict(row)
+        print("  nobody sees:", "; ".join(f"{name}, {what} ({n})" for (name, what), n in sorted(quiet.items())))
+        print(f"texts {time.perf_counter() - began:.1f} s")
+    if not parts:
+        lines = never(reached)
+        print(f"{len(reached.programs)} distinct programs. Never reached: {len(lines)}")
+        for line in lines:
+            print("  never:", line)
+        failed |= lines != NEVER or len(reached.programs) != SEEN.get("programs")
+    print("plan runs:", "FAILED, or other counts than SEEN and NEVER" if failed else "pass")
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
