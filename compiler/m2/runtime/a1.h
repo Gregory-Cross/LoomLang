@@ -14,12 +14,15 @@
 /* The label of a pool entry, or the number of a formed content. A constant of the edition has the address of its word in `pool`
    and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
 #define A1_BUILTIN UINT64_MAX
+/* The choice `order` and its alternatives, as in the tag of a case below. */
+enum { A1_ORDER=1 };
+enum { A1_LESS,A1_EQUAL,A1_GREATER };
 #endif
 typedef struct { const char *pool; uint64_t formed; } name;
 /* One value. A slot of a tuple owns its child, without a ticket. Formation
    fills the slots, and only the release loop empties one. */
 typedef enum { PRIVATE,LIVE,DYING,FREED } block_state;
-/* What a block holds. A case has one slot, its payload. The only case yet is the built-in none. */
+/* What a block holds. A case has one slot, its payload. The cases yet are the built-in none and the results of comparisons. */
 enum { A1_NATURAL,A1_TUPLE,A1_CASE };
 typedef struct block {
     size_t refs;        /* the owners. While the block dies, the next slot to release */
@@ -72,17 +75,22 @@ typedef struct content {
 } content;
 #endif
 #ifdef LOOM_A2
-/* The last three are known only for the report that a profile lacks them. */
-typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,TUPLE,GET,LENGTH,CASE } operation;
+/* CASE has no event yet. It is known only for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
+   wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
+typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE } operation;
 /* In E2 every form with children has them in args, in order. */
 #define A1_LEFT(p) ((p)->args[0])
 #define A1_RIGHT(p) ((p)->args[1])
 #define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
 /* The way of an event through its steps. An operation can have more than one. */
-typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED } route;
+typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED,ORDERED } route;
 /* From WRONG_KIND on, the quote reads the headers of operands of any kind. A sum or a difference has more to say about a wrong kind. */
 #define A1_HEADERS(e) ((e)->route>=WRONG_KIND)
 #define A1_WRONG_SUM(e,p) ((e)->route==WRONG_KIND && (p)->op<TUPLE)
+/* The quote knows both parts of the price, and nothing is held before both are checked. */
+#define A1_PAIRED(e) ((e)->route==FORMING || (e)->route>=MEASURED)
+/* The commit makes a block that owns its slots. */
+#define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED)
 #else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
 #define A1_LEFT(p) ((p)->left)
@@ -192,7 +200,7 @@ typedef struct {
 #ifdef LOOM_A2
     content *fresh; /* reserved for a new content, installed by the commit */
     route route;
-    size_t index; /* the value of a get's index, if the event read it */
+    size_t index; /* the value of a get's index, if the event read it, or the first digit in which a comparison's operands differ */
     bool read;
     bool lined; /* the line of a possible stop is ready */
 #endif

@@ -82,7 +82,7 @@ def tree(definitions, nodes, places):
             elif node.op == "tuple":
                 form = ["tuple", below]
             else:
-                require(node.op in ("let", "add", "sub", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
+                require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
                 form = [node.op, *node.choice, *below]
             out.append([site, form])
         require(definition.root in spot, "root")

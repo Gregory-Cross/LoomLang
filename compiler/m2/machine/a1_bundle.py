@@ -5,7 +5,7 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+HEADERS=("a1.h","a1_nat.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
 def bundle(raw,mode,plant,fill,keep=None):
     generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"

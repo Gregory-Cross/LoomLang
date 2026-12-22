@@ -18,7 +18,7 @@ UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
 P2_GRAPH_PROFILES = {"a2-tuple-pair", "a2-pair"}
 OPS = {"local", "literal", "add", "sub", "call", "let"}
 # Edition E2. These sites have their children in an array, in order, as a call has its arguments.
-VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1}
+VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1, "compare": 2}  # E3 adds the last one, written as a prim
 CHOICES = {"option": 2, "truth": 2, "order": 3}
 # The existing frame guard bounds the byte size of each array by signed 64-bit size.
 ARRAY_LIMIT = (1 << 63) // 64 - 1
@@ -298,7 +298,7 @@ def _resolve(written, trace):
             elif operation in {"add", "sub", "get", "length", "case"}:
                 require(e2_form(item), "Name E2 form")
             elif operation not in arms.CARRIERS:
-                require(operation == "prim" and value in ("add", "sub") and len(item[2]) == 2,
+                require(operation == "prim" and value in ("add", "sub", "compare") and len(item[2]) == 2,
                         "Name primitive arity")
                 operation = value
             nodes.append(Node(owner, occ, operation, slot, child_ids,

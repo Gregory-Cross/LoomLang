@@ -874,7 +874,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
     }
 #ifdef LOOM_A2
     if (e->fresh) { install_content(r,e->fresh); r->formed=e->fresh->id.formed; e->fresh=NULL; }
-    if (e->route==FORMING)
+    if (A1_FILLED(e))
         for (size_t j=0;j<e->box->arity;++j) { ++e->box->slot[j]->refs; live_acquire(); }
 #endif
     if (k) { k->next=r->names; r->names=k; r->formed=k->id.formed;
@@ -979,6 +979,10 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
 #else
     size_t width=add?nat_size_add(&x->n,&y->n,&e->q,e):nat_size_sub(&x->n,&y->n,&e->q,e);
 #endif
+#ifdef LOOM_A2
+    /* Every line from here on holds the digits, so no line of this event fits. */
+    if (e->reads.over) { r->resource="record bytes"; return false; }
+#endif
     if (e->reads.failed) { r->resource="record storage"; return false; }
     e->request.c=width;
 #ifdef A1_PLANT_A16_ROUND
@@ -1042,6 +1046,17 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
     return true;
 }
 #ifdef LOOM_A2
+/* Under the hold: the name of the content of this block. A content that has one keeps it, else the next number is reserved. */
+static bool name_content(run *r,event *e,block *b) {
+    size_t hash=slots_hash(b);
+    const content *found=find_content(r,b,hash);
+    if (found) { e->hit=true; b->id=found->id; return true; }
+    e->fresh=reserve_content(r,b,hash);
+    if (!e->fresh) { e->state=HOST; return true; }
+    if (r->formed==A1_LIMIT) return fail(r,"formed");
+    e->fresh->id=b->id=(name){NULL,r->formed+1};
+    return true;
+}
 /* O10, S2 4.2. The fields are paid and lie in their cells. Quote and check both parts of the price, work first. Write the line of a
    possible stop. Then, under the whole hold, make the block with borrowed fields, look its content up, and reserve what is new.
    Nothing is published here, and a stop drops the block without touching a field. */
@@ -1066,14 +1081,7 @@ static bool form(run *r,activation *f,event *e) {
     if (!b) { e->state=HOST; return true; }
     b->kind=A1_TUPLE; b->width=1;
     for (size_t j=0;j<n;++j) b->slot[j]=f->cells[r->im->nodes[s->args[j]].dest].box;
-    size_t hash=slots_hash(b);
-    const content *found=find_content(r,b,hash);
-    if (found) { e->hit=true; b->id=found->id; return true; }
-    e->fresh=reserve_content(r,b,hash);
-    if (!e->fresh) { e->state=HOST; return true; }
-    if (r->formed==A1_LIMIT) return fail(r,"formed");
-    e->fresh->id=b->id=(name){NULL,r->formed+1};
-    return true;
+    return name_content(r,e,b);
 }
 /* O11, S2 4.3. The price needs the headers of both operands, and all of it is work. The line of a possible stop comes before the hold, so it
    says nothing about the position. Under the hold: the index becomes a machine number only if it is no wider than the arity. An empty tuple
@@ -1142,12 +1150,14 @@ static bool fields_ready(run *r,const block *b) {
     }
     return true;
 }
+#include "a1_order.h"
 /* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
 static bool attempt(run *r,activation *f,event *e,key **reservation) {
     operation op=r->im->nodes[e->i].op;
     if (op==TUPLE) return form(r,f,e);
     if (op==GET) return choose(r,f,e);
     if (op==LENGTH) return measure(r,f,e,reservation);
+    if (op==COMPARE) return compare(r,f,e);
     return arith(r,f,e,reservation);
 }
 #endif
@@ -1248,7 +1258,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
         a1_record(r,f,&e,&record);
         if (r->fault) goto cancel;
 #ifdef LOOM_A2
-        if (record.over) { r->resource="record bytes"; goto cancel; }
+        if (record.over || e.reads.over) { r->resource="record bytes"; goto cancel; }
 #endif
         if (record.failed) {
 #ifdef LOOM_A2
@@ -1287,7 +1297,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             }
             if (e.box->refs==SIZE_MAX) { fail(r,"retain overflow"); goto cancel; }
 #ifdef LOOM_A2
-            if (e.route==FORMING && !fields_ready(r,e.box)) goto cancel;
+            if (A1_FILLED(&e) && !fields_ready(r,e.box)) goto cancel;
 #endif
             idx=preflight(r,f,destination,i,&position);
             if (idx==SIZE_MAX) goto cancel;
@@ -1342,7 +1352,7 @@ bool a1_tail(run *r,activation *f,size_t i) { return event_step(r,f,i,true); }
 /* How many children a form has. For a call and a tuple the row says it. */
 static size_t children(const node *p) {
     if (p->op==CALL || p->op==TUPLE) return p->arity;
-    if (p->op==LET || p->op==ADD || p->op==SUB || p->op==GET) return 2;
+    if (p->op==LET || p->op==ADD || p->op==SUB || p->op==COMPARE || p->op==GET) return 2;
     return p->op==LENGTH || p->op==CASE;
 }
 #endif
@@ -1357,7 +1367,7 @@ static bool valid(const image *im) {
         const node *p=im->nodes+i;
         if (!p->site || !p->occ || p->op<LOCAL ||
 #ifdef LOOM_A2
-            p->op>CASE || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
+            p->op>CASE || (p->op==COMPARE && im->edition<3) || p->left || p->right || p->arity!=children(p) || (p->arity!=0)!=(p->args!=NULL) ||
             (p->op==CALL?!p->callee || !p->formals || !p->arity:p->callee || p->formals) ||
 #else
             p->op>SUB ||
@@ -1473,7 +1483,7 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
     for (size_t i=1;i<im->count;++i) {
         operation op=im->nodes[i].op;
-        if (op==CASE || (!whole && (op==ADD || op==SUB || op>TUPLE))) { ++grounds; cause="missing-operation-row"; r.missing=i; }
+        if (op==CASE || (!whole && (op==ADD || op==SUB || op==COMPARE || op>TUPLE))) { ++grounds; cause="missing-operation-row"; r.missing=i; }
     }
 #else
     if (!r.input) { ++grounds; cause="unadmitted-handle"; }

@@ -84,7 +84,7 @@ def forms(row):
 BLOCK = ("    block *b=e->box=allocate_block(n);\n", "    static size_t left=%d; block *b=e->box=left--?allocate_block(n):NULL;\n")
 ENTRY = ("    e->fresh=reserve_content(r,b,hash);\n", "    static size_t left=%d; e->fresh=left--?reserve_content(r,b,hash):NULL;\n")
 FIELD = "    size_t hash=slots_hash(b);\n    const content *found"
-READY = "            if (e.route==FORMING && !fields_ready(r,e.box)) goto cancel;\n"  # after the record, which checks the fields itself
+READY = "            if (A1_FILLED(&e) && !fields_ready(r,e.box)) goto cancel;\n"  # after the record, which checks the fields itself
 HASHES = [("    size_t h=b->arity;\n", "    if (b) return 7;\n    size_t h=b->arity;\n")]
 SMALL = [("    r->contents=calloc(size,sizeof *r->contents);\n    r->content_mask=size-1;\n", "    r->contents=calloc(1,sizeof *r->contents);\n    r->content_mask=0;\n")]
 NAMES = "same_name(c->slot[j],b->slot[j]->id)"

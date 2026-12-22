@@ -112,7 +112,7 @@ static void ref(line *l,const block *b) {
 static const char *op(operation n) {
     static const char *const labels[]={"entry","local","literal","call","let","add","sub"
 #ifdef LOOM_A2
-        ,"tuple","get","length","case"
+        ,"compare","tuple","get","length","case"
 #endif
     };
     return labels[n];
@@ -224,12 +224,19 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
 }
 void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
     event *e=data; line *l=&e->reads;
+#ifdef LOOM_A2
+    l->limit=A1_RECORD_BYTES; /* the event's record holds this text whole, so a longer one ends the run at that record anyway */
+#endif
 #ifdef A1_PLANT_A17_PAD
     if (pos==2 && i>=e->q.b) A1_OBS(e->trace,"extra-right",i==e->trace->observation && !v);
 #endif
     if (l->length) P(",");
     P("{\"digit\":"); N(v); P(",\"index\":"); N(i); P(",\"position\":"); N(pos);
-    P(",\"reference\":"); ref(l,pos==1?e->x:e->y); P("}");
+    P(",\"reference\":"); ref(l,pos==1?e->x:e->y);
+#ifdef LOOM_A2
+    if (e->route==ORDERED) P(",\"sweep\":\"compare\"");
+#endif
+    P("}");
 }
 static void price(line *l,event *e,bool add) {
     a1_quote q=e->q;
@@ -297,6 +304,8 @@ static void selection_publication(line *l,const event *e,bool stage) {
     if (e->route==MEASURED) { P(",\"width\":"); N(e->box->width); }
     P("}");
 }
+#define A1_ORDER_PRINTER
+#include "a1_order.h"
 static void wrong_kind_price(line *l,const event *e,bool add) {
     size_t x=e->x->width,y=e->y->width;
     P(add?",\"wrong_kind_add_price\":":",\"wrong_kind_sub_price\":");
@@ -341,6 +350,7 @@ static void tuple_publication(line *l,event *e,bool stage) {
 static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
 #ifdef LOOM_A2
     if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
+    if (e->route==ORDERED) { order_publication(l,e,stage); return; }
     if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
 #endif
     P("{");
@@ -375,9 +385,10 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
 }
 static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
 #ifdef LOOM_A2
-    if (e->route==FORMING || e->route==MEASURED) { /* the quote knows both parts of the price */
+    if (A1_PAIRED(e)) {
         P("[{");
-        if (e->route==MEASURED) headers(l,r,e,p);
+        if (e->route==ORDERED) order_price(l,e);
+        if (A1_HEADERS(e)) headers(l,r,e,p);
         else { P("\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity); P(","); }
         P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
         if (e->state!=WORK || third(r)) { P("\"construction_affordable\":"); P(e->deficit.c?"false,":"true,"); }
@@ -388,6 +399,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
 #endif
     P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
 #ifdef LOOM_A2
+    if (A1_HEADERS(e) && p->op==COMPARE) order_price(l,e);
     if (A1_HEADERS(e)) headers(l,r,e,p);
 #endif
     P("\"phase\":\"Quote\"");
@@ -401,7 +413,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     }
 #ifdef LOOM_A2
     P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
-    if (A1_WRONG_SUM(e,p)) wrong_kind_price(l,e,p->op==ADD);
+    if (A1_WRONG_SUM(e,p) && p->op!=COMPARE) wrong_kind_price(l,e,p->op==ADD);
 #else
     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
 #endif
@@ -485,7 +497,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pair_t tentative={r->spent.w+e->request.w,r->spent.c+e->request.c};
     const char *phase=ok?"Commit":e->state==WORK?"WorkCheck":e->state==CONSTRUCTION?"ConstructionCheck":"HostStop";
 #ifdef LOOM_A2
-    bool paired=e->route==FORMING || e->route==MEASURED; /* no hold before the whole price is checked */
+    bool paired=A1_PAIRED(e);
     if (paired && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
     l->limit=A1_RECORD_BYTES;
 #endif
@@ -522,7 +534,8 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
 #ifdef LOOM_A2
-    if (A1_WRONG_SUM(e,p) && ok) {
+    if (e->route==ORDERED) order_primitive(l,e,ok);
+    else if (A1_WRONG_SUM(e,p) && ok) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
         P("},\"route\":\"wrong-kind\"}");
     } else if (A1_ARITHMETIC(e) || A1_WRONG_SUM(e,p)) {
@@ -726,7 +739,7 @@ static void walk_value(line *l,line *text,run *r,block *v) {
     cursor *open=NULL;
     size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
     while (!l->failed && !text->failed && (v || depth)) {
-        if (v && v->kind==A1_CASE && v->tag.choice) { refuse(l,r,"a case of another choice is not in this image"); break; }
+        if (v && v->kind==A1_CASE && v->tag.choice>=BUILT_IN_CHOICES) { refuse(l,r,"a case of another choice is not in this image"); break; }
         if (v && v->kind!=A1_NATURAL && depth==deepest) { stop_at(l,"projection depth"); break; }
         cursor *c=v?NULL:open+depth-1;
         if (c && c->next==c->tuple->arity) { put(text,c->tuple->kind==A1_CASE?")":"\xe2\x9f\xa9"); --depth; continue; }
@@ -747,7 +760,7 @@ static void walk_value(line *l,line *text,run *r,block *v) {
             open=p; capacity=more;
         }
         access_tuple(l,r,v,0);
-        if (v->kind==A1_CASE) { put(text,"option."); integer(text,v->tag.number); put(text,"("); }
+        if (v->kind==A1_CASE) { put(text,built_in_choices[v->tag.choice].name); put(text,"."); integer(text,v->tag.number); put(text,"("); }
         else put(text,"\xe2\x9f\xa8");
         open[depth++]=(cursor){v,0};
         v=NULL;

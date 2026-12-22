@@ -259,7 +259,7 @@ TWINS = [
      Q, 0, "", Q[4], printed(Q[1], sees=lambda label, path: path != (2,))),
     ("a dead child", [(*SEEN[:2], SEEN[2] % "b->slot[0]->state=DYING;")], P, 2, "m1 child: dead block pool x in slot 0 of pool o, project\n", None, UNPRINTED),
     ("a hole", [(*SEEN[:2], SEEN[2] % "b->slot[1]=NULL;")], P, 2, "m1 child: no block in slot 1 of pool o, project\n", None, UNPRINTED),
-    ("a case of another choice", [(*SEEN[:2], SEEN[2] % "b->slot[1]->kind=A1_CASE; b->slot[1]->tag.choice=1;")], P, 2,
+    ("a case of another choice", [(*SEEN[:2], SEEN[2] % "b->slot[1]->kind=A1_CASE; b->slot[1]->tag.choice=3;")], P, 2,
      "m1 child: a case of another choice is not in this image\n", None, UNPRINTED),
     ("traced", TRACE, O, 0, lines("made", "tkosbca") + lines("freed", "acbsokt"), O[4], 5),
     ("literals by number", [*TRACE, ("c->literal+i)) return fail(r,\"catalogue: a literal", "c->literal+r->im->written_count-1-i)) return fail(r,\"catalogue: a literal"),
