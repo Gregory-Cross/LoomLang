@@ -1,0 +1,3 @@
+# Separately frozen small completeness check
+
+The original selection P used the n=3 hand control and went directly to n=5. In reviewing the report I noticed n=4 is the natural first unverified size. To fill that omission without altering the first freeze, run both original P methods on n=4 (24 permutations each) under the same cap, report the complete table separately, and check the paper T/Y small-case arithmetic using standalone literal translations; no change to any earlier table or selected families. No numerical prediction for P at n=4 beyond agreement and total retained <=24. Predicted paper outputs tuple(12,4) and tuple(8,1,6) as documented.

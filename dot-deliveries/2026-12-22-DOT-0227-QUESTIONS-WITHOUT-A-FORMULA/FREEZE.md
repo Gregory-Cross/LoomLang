@@ -1,0 +1,11 @@
+# Frozen candidate gate — 0227
+
+The question is a precisely specified finite exact object, table or integer; a next case is explicitly chosen with a finite arithmetic count of the candidates and state/cell bound. No asymptotic or universal inference from a small run.
+
+I will reject a task if I know a formula, generating function, recurrence or other method that is clearly faster than the proposed search, or if its two enumerations are merely the same generation order with a different loop language. I prefer two descriptions with different combinatorial carriers or tests, each deriving both soundness and completeness on its little domain. Elementary bijections that validate an exhaustive generator are permitted; a known direct numerical answer disqualifies the question.
+
+I will also reject unbounded conjecture searches, tasks requiring externally sourced data not in the card, general-purpose solvers, TSP, cryptographic computations, and novelty claims. This card has no mathematical publications among its verified inputs. All literature/table-end recollections, including an assertion that I know no shortcut, are MEMORY UNVERIFIED. The candidate gate can establish only suitability for a bounded trial, not the global absence of a formula. A "next unseen case" is a case not previously known to this author, not an asserted unpublished case. If the exact literature requirement cannot be established, report PARTIAL.
+
+A certificate must separate a positive witness from completeness of a count. Prefer independently checkable partitions or generation identities; if checking completeness requires comparable work, report that cost honestly and consider who would use the number. First two examples will use explicit finite counters and lists of natural values, in a paper E3 program with legal case-analysis placement. No native code, external source, or existing project code is run.
+
+Bounds: 1 GiB virtual memory, a single serial Python process under the shared lock. Maximum 2,000,000 generated candidates for any method/size, with a measured count and explicit non-result if exceeded. Candidate selection occurs after this freeze and before new experiment outputs. All selected cases and enumeration methods recorded and frozen before running.
