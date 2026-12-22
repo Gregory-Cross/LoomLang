@@ -1,0 +1,242 @@
+[
+  {
+    "case": "missing-entry-semicolon",
+    "text": "input 3; entry main main(x)=x;",
+    "line": 1,
+    "column": 21,
+    "expected": "';'",
+    "found": "main"
+  },
+  {
+    "case": "missing-input-semicolon",
+    "text": "input 3 entry main; main(x)=x;",
+    "line": 1,
+    "column": 9,
+    "expected": "';'",
+    "found": "entry"
+  },
+  {
+    "case": "missing-close",
+    "text": "input 3;\nentry main;\nmain(x)=add(x,1;",
+    "line": 3,
+    "column": 16,
+    "expected": "')'",
+    "found": ";"
+  },
+  {
+    "case": "forgot-comma",
+    "text": "input 3;\nentry main;\nmain(x)=tuple(x 1);",
+    "line": 3,
+    "column": 17,
+    "expected": "')'",
+    "found": "1"
+  },
+  {
+    "case": "missing-equals",
+    "text": "input 3;\nentry main;\nmain(x) x;",
+    "line": 3,
+    "column": 9,
+    "expected": "'='",
+    "found": "x"
+  },
+  {
+    "case": "forgot-let-semi",
+    "text": "input 3;\nentry main;\nmain(x)=let y=x y;",
+    "line": 3,
+    "column": 17,
+    "expected": "';'",
+    "found": "y"
+  },
+  {
+    "case": "unknown-local",
+    "text": "input 3;\nentry main;\nmain(x)=y;",
+    "line": 3,
+    "column": 9,
+    "expected": "lexically bound local",
+    "found": "y"
+  },
+  {
+    "case": "unknown-function",
+    "text": "input 3;\nentry main;\nmain(x)=total(x);",
+    "line": 3,
+    "column": 9,
+    "expected": "defined function",
+    "found": "total"
+  },
+  {
+    "case": "wrong-call-arity",
+    "text": "input 3;\nentry main;\nmain(x)=helper(x,x); helper(y)=y;",
+    "line": 3,
+    "column": 9,
+    "expected": "1 argument(s) for helper",
+    "found": "helper"
+  },
+  {
+    "case": "primitive-arity",
+    "text": "input 3;\nentry main;\nmain(x)=add(x);",
+    "line": 3,
+    "column": 9,
+    "expected": "2 operand(s) for add",
+    "found": "add"
+  },
+  {
+    "case": "empty-parameters",
+    "text": "input 3;\nentry main;\nmain()=0;",
+    "line": 3,
+    "column": 6,
+    "expected": "at least one item",
+    "found": ")"
+  },
+  {
+    "case": "duplicate-formals",
+    "text": "input 3;\nentry main;\nmain(x)=f(x,x); f(y,y)=y;",
+    "line": 3,
+    "column": 21,
+    "expected": "fresh distinct name",
+    "found": "y"
+  },
+  {
+    "case": "entry-arity",
+    "text": "input 3; entry main; main(x,y)=x;",
+    "line": 1,
+    "column": 16,
+    "expected": "plain unary entry",
+    "found": "main"
+  },
+  {
+    "case": "unknown-entry",
+    "text": "input 3; entry mn; main(x)=x;",
+    "line": 1,
+    "column": 16,
+    "expected": "defined entry",
+    "found": "mn"
+  },
+  {
+    "case": "duplicate-function",
+    "text": "input 3;\nentry main;\nmain(x)=x; main(y)=y;",
+    "line": 3,
+    "column": 12,
+    "expected": "fresh distinct name",
+    "found": "main"
+  },
+  {
+    "case": "unknown-choice",
+    "text": "input 3;\nentry main;\nmain(x)=colour.0(x);",
+    "line": 3,
+    "column": 9,
+    "expected": "declared choice",
+    "found": "colour"
+  },
+  {
+    "case": "tag-range",
+    "text": "input 3;\nentry main;\nmain(x)=option.2(x);",
+    "line": 3,
+    "column": 16,
+    "expected": "case number below 2",
+    "found": "2"
+  },
+  {
+    "case": "duplicate-choice",
+    "text": "colour has 2 cases; colour has 3 cases; input 3;\nentry main;\nmain(x)=x;",
+    "line": 1,
+    "column": 21,
+    "expected": "fresh declared choice",
+    "found": "colour"
+  },
+  {
+    "case": "missing-cases-word",
+    "text": "colour has 2; input 3;\nentry main;\nmain(x)=x;",
+    "line": 1,
+    "column": 13,
+    "expected": "'cases'",
+    "found": ";"
+  },
+  {
+    "case": "missing-of",
+    "text": "input 3;\nentry main;\nmain(x)=case x option { else => 0; };",
+    "line": 3,
+    "column": 16,
+    "expected": "'of'",
+    "found": "option"
+  },
+  {
+    "case": "wrong-branch-choice",
+    "text": "input 3;\nentry main;\nmain(x)=case x of option { truth.0(p)=>p; else=>x; };",
+    "line": 3,
+    "column": 28,
+    "expected": "option",
+    "found": "truth"
+  },
+  {
+    "case": "duplicate-arm",
+    "text": "input 3;\nentry main;\nmain(x)=case x of option { option.0(p)=>p; option.0(q)=>q; else=>x; };",
+    "line": 3,
+    "column": 51,
+    "expected": "case number not already listed",
+    "found": "0"
+  },
+  {
+    "case": "missing-else",
+    "text": "input 3;\nentry main;\nmain(x)=case x of option { option.0(p)=>p; };",
+    "line": 3,
+    "column": 44,
+    "expected": "else or complete case coverage",
+    "found": "}"
+  },
+  {
+    "case": "missing-arrow",
+    "text": "input 3;\nentry main;\nmain(x)=case x of option { else = x; };",
+    "line": 3,
+    "column": 33,
+    "expected": "'=>'",
+    "found": "="
+  },
+  {
+    "case": "else-binder",
+    "text": "input 3;\nentry main;\nmain(x)=case x of option { option.0(p)=>p; else=>p; };",
+    "line": 3,
+    "column": 50,
+    "expected": "lexically bound local",
+    "found": "p"
+  },
+  {
+    "case": "head-arity",
+    "text": "input 3;\nentry main;\nmain(x)=f(x); rules f(p) { (a,b)=a; }",
+    "line": 3,
+    "column": 33,
+    "expected": "1 head pattern(s)",
+    "found": "="
+  },
+  {
+    "case": "duplicate-head-var",
+    "text": "input 3;\nentry main;\nmain(x)=f(x,x); rules f(p,q) { (a,a)=a; }",
+    "line": 3,
+    "column": 35,
+    "expected": "head variable not already used",
+    "found": "a"
+  },
+  {
+    "case": "empty-rules",
+    "text": "input 3;\nentry main;\nmain(x)=f(x); rules f(p) { }",
+    "line": 3,
+    "column": 28,
+    "expected": "at least one rule",
+    "found": "}"
+  },
+  {
+    "case": "missing-definition-semicolon",
+    "text": "input 3;\nentry main;\nmain(x)=x",
+    "line": 3,
+    "column": 10,
+    "expected": "';'",
+    "found": "<eof>"
+  },
+  {
+    "case": "direct-analysis-operand",
+    "text": "input 3;\nentry main;\nmain(x)=add(case x of option { else=>0; },1);",
+    "line": 3,
+    "column": 13,
+    "expected": "named analysis result before primitive",
+    "found": "case"
+  }
+]

@@ -1,0 +1,3 @@
+# Pre-test correction, PROPOSED
+
+Inspection before running the first experiment exposed a collision: a formal parameter named s0 and a let at s0 would both resolve to d.s0, contrary to unique binding. Keep the frozen preorder scheme but exclude every formal parameter spelling s[0-9]+ from this small subset (including ruled formal parameter vectors). Local source let names and pattern names may retain these spellings because their resolved namespaces differ. This is a restriction of the prototype, not E3. A future general translator should reserve parameter names during numbering. No measured result or generator seed informed this correction. The original FREEZE.md is unchanged.
