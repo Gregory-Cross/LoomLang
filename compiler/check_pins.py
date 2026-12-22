@@ -463,6 +463,8 @@ def check(root, limit, selected):
         (c / "m2/development/twins.py", ("MAP_SHA", "ZIP_SHA"), dynamic),
         (g2, ("M1_RUNTIME_DIGEST", "MAPPING", "ARCHIVE"), dynamic),
         (c / "scope_trace.py", ("DISPOSITION_R2",), "outside decision record identity"),
+        (c / "m2/development/a1_offer.py", ("FROZEN_E3",), "SHA-256 of the sorted subject digests of the frozen E3 starts"),
+        (c / "m2/integration/p2_verify_test.py", ("RECORD_DIGESTS",), "SHA-256 of three written subject records"),
     ):
         table = literals(file)
         for key in keys:

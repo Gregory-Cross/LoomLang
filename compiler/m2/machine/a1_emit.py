@@ -16,6 +16,7 @@ PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
 # The programs of edition E2 that A-2a runs. Every other profile keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
 E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
+E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
 SELECTOR = "A1_DEVELOPMENT"
 MODES = {"production", "development"}
 # The most live frames of generated functions, the root being the first. Provisional.
@@ -95,27 +96,33 @@ def written(x):
     """Compact JSON with every member in its written order, and one line feed."""
     return (json.dumps(x,ensure_ascii=False,separators=(",",":"),allow_nan=False)+"\n").encode()
 
-def canonical(digits):
-    require(re.fullmatch("0|[1-9][0-9]*",digits),"E2 numeral")
-    return int(digits)
-
-def outside(text):
-    raise ValueError("E2 number "+text)
-
 def start(raw):
-    """The decoded start. One of edition E2 has exactly its own members, plain strings and canonical naturals."""
+    """The decoded start. One of edition E2 or E3 has exactly its edition's members, plain strings and canonical naturals.
+
+    This is the envelope only. The program and the pool are for the reader."""
     d=decode(raw)
     name=edition_name(d["context"]["descriptors"]["profile"])
-    require(name!="E3","E3 subject record") # not written yet, and no other digest may stand for it
     if name=="E1":
         return d
-    require(b"\\" not in raw,"E2 escaped string")
+    require(b"\\" not in raw,name+" escaped string")
+    def canonical(digits):
+        require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
+        return int(digits)
+    def outside(text):
+        raise ValueError(name+" number "+text)
     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
-    require(set(d)==E2_MEMBERS,"E2 members")
-    c=d["context"]
-    require(type(d["declarations"]) is dict and not d["declarations"],"E2 declarations")
-    require((c["export"],c["scope"],c["schedule"])==("b","serial-root","no-external-interruption"),"E2 context")
-    require(type(d["offered"]) is list and len(d["offered"])==1,"E2 one offered handle")
+    require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
+    c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
+    if name=="E3":
+        pairs=declared.items() if type(declared) is dict else declared
+        require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
+                "E3 declarations")
+        require(type(d["builtin_pool"]) is list and all(type(x) is str for x in d["builtin_pool"]),"E3 builtin pool")
+    else:
+        require(type(declared) is dict and not declared,"E2 declarations")
+    require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
+            name=="E3" and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
+    require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
     return d
 
 def prepare(raw,observer,mixed=False):

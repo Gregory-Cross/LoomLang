@@ -448,6 +448,9 @@ def refusal_cases(results):
     def start(written, profile, reading=None):
         data = {"context": {"descriptors": {"profile": profile}}, "program": {"entry": "d0", "definitions": {
             w.name: {"parameters": list(w.parameters), "root": w.root, "sites": w.sites} for w in written}}}
+        if c.a2_subject.edition_name(profile) == "E3":  # its whole envelope, so that only the image is refused. It has no member "reading".
+            data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption")
+            data.update(batch="X", start="X", pool={}, admissions={}, offered=["h"], grant={}, declarations=[], selection=[], builtin_pool=[])
         return c.encode(data if reading is None else {**data, "reading": reading})
 
     alone = program("a", {"s": READ, "a": ["case_of", "s", "c", [[0, "x"]], None], "x": ["local", "d0.a.b0"]})
@@ -461,8 +464,9 @@ def refusal_cases(results):
                         try:
                             route(start(written, profile, reading), mode)
                         except ValueError as fault:
-                            reason = "E3 subject record" if c.a2_subject.edition_name(profile) == "E3" else "analysis not supported yet"
-                            c.require(str(fault) == reason, f"{case} {profile}: {fault}")
+                            e3 = c.a2_subject.edition_name(profile) == "E3"
+                            wanted = "analysis not supported yet" if not e3 else "E3 members" if reading else "E3 image: no reader and no child offer yet (patch C1)"
+                            c.require(str(fault) == wanted, f"{case} {profile}: {fault}")
                         else:
                             raise ValueError(f"{case} {profile}: an image")
     results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes"

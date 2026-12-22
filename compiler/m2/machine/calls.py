@@ -332,6 +332,12 @@ def prices(profile):
 
 
 def check_profile(data):
+    """Every way to an image comes through here first."""
+    # An E3 start has its record and its offer, but no image: patch C1 brings its reader and the child's offer, and takes this
+    # line away. Forms that C1 doesn't lower stay refused by name until C2, C3, N2 and R. For an analysis the next line does that.
+    # For rules and a comparison no line does it yet, so C1 adds one for each.
+    require(a2_subject.edition_name(data["context"]["descriptors"]["profile"]) != "E3",
+            "E3 image: no reader and no child offer yet (patch C1)")
     # Until the runtime has a1_enter and a1_select. No report: what a row says about this program is not known.
     require(not arms.written(data["program"]), "analysis not supported yet")
     profile = data["context"]["descriptors"]["profile"]

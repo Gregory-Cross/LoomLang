@@ -1,13 +1,18 @@
-"""The subject record P2-1 of a start of edition E2, as the page SUBJECT-RECORD.md of SPEC-P2 R3 writes it.
+"""The subject record of a start: P2-1 for edition E2, as the page SUBJECT-RECORD.md of SPEC-P2 R3 writes it, and P2-2 for E3,
+as the page SUBJECT-RECORD-E3.md writes it.
 
-The record binds the resolved program, the literals with all that their tuples hold, and the build and admission identities.
-An offer carries its digest. This is the writer's own copy: the build exports its record by itself, and a verifier compares
-the two before a purchase counts. Positions count from zero in written order, so they are not the numbers of calls.py.
+The record binds the resolved program, the literals with all that they hold, and the build and admission identities. P2-2 binds
+the declarations too, since they decide what a choice means. An offer carries its digest. This is the writer's own copy: the
+build exports its record by itself, and a verifier compares the two before a purchase counts. Positions count from zero in
+written order, so they are not the numbers of calls.py. The writer is given a start that the reader accepts. It refuses what
+it can't resolve, and doesn't look for other faults of a document.
 """
 # The edition of a start is that of its profile. Every profile that is not here is one of E1.
 EDITIONS = {"a2-tuple-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
 IDENTITIES = {"canonical", "hash", "profile"}
 KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "length", "case"}
+E3_KINDS = KINDS - {"add", "sub"} | {"prim", "case_of"}
+PRIMS = {"add", "sub", "compare"}
 
 
 def require(test, stage):
@@ -21,47 +26,108 @@ def edition_name(profile):
 
 def encode(x):
     """A byte string or text is an atom, a number is the atom of its digits, a list holds its elements in order."""
-    if isinstance(x, list):
-        return b"L%d:" % len(x) + b"".join(map(encode, x))
-    require(type(x) in (bytes, str, int), "atom")
-    raw = x if isinstance(x, bytes) else str(x).encode("utf-8")
-    return b"A%d:" % len(raw) + raw
+    out, waiting = [], [x]
+    while waiting:  # no recursion: a pattern may be deep
+        x = waiting.pop()
+        if isinstance(x, list):
+            out.append(b"L%d:" % len(x))
+            waiting.extend(reversed(x))
+            continue
+        require(type(x) in (bytes, str, int), "atom")
+        raw = x if isinstance(x, bytes) else str(x).encode("utf-8")
+        out += [b"A%d:" % len(raw), raw]
+    return b"".join(out)
 
 
 def children(item):
-    """The child sites, in evaluation order."""
+    """The child sites, in evaluation order. Those of an analysis are its subject, its arms' bodies as written, and its else."""
     kind = item[0]
     if kind in {"local", "literal"}:
         return []
-    return item[1] if kind == "tuple" else item[2] if kind == "call" else item[3:] if kind == "case" else item[1:]
+    if kind == "case_of":
+        return [item[1], *(body for _, body in item[3]), *([] if item[4] is None else [item[4]])]
+    return item[1] if kind == "tuple" else item[2] if kind in {"call", "prim"} else item[3:] if kind == "case" else item[1:]
 
 
-def definition(name, d, targets, arity):
-    """[name, parameters, root, sites]. One walk from the root resolves each local to the binder in whose scope it stands."""
+def variable(pattern):
+    """The one variable of a pattern, or None. A constructor has at most one pattern below it."""
+    while pattern[0] == "con":
+        require(len(pattern) == 4 and len(pattern[3]) <= 1, "pattern")
+        if not pattern[3]:
+            return None
+        pattern = pattern[3][0]
+    require(pattern[0] == "var" and len(pattern) == 2 and isinstance(pattern[1], str), "pattern")
+    return pattern[1]
+
+
+def definition(name, d, targets, arity, e3):
+    """[name, parameters, root, sites], in E3 with a form in the root's place. One walk resolves each local to its binder.
+
+    `scope` has the binders around the present site, by their names after the definition's: a parameter or a let by its name, an arm or
+    a rule variable by its two parts. Joined strings would copy a long name once for each binder. A local must find exactly one."""
     parameters, sites = d["parameters"], d["sites"]
     at = {site: i for i, site in enumerate(sites)}
-    scope = {name + "." + p: ["param", i] for i, p in enumerate(parameters)}
-    binders, seen, stack = {}, set(), [(d["root"], "enter")]
+    rules = d["rules"] if e3 and "rules" in d else None
+    require(rules is None or "root" not in d, "root and rules")
+    require(all(isinstance(p, str) for p in parameters), "parameter name")
+    prefix, scope, binders, seen, stack = name + ".", {}, {}, set(), []
+
+    def visible(written):
+        """The binders around the present site whose name after the definition's is `written`. It can be split in two ways."""
+        head, _, variable = written.partition(".")  # the rule has no dot
+        site, _, arm = written.rpartition(".")  # the arm has none
+        keys = {written, (head, variable), (site, arm)} if "." in written else {written}
+        return [binder for key in keys for binder in scope.get(key, ())]
+
+    def under(binders, site):
+        """Visit `site` with these binders [name's key, binder] in scope, and only it."""
+        stack.extend([*(("close", key, None) for key, _ in binders), ("enter", site, None),
+                      *(("open", key, binder) for key, binder in binders)])
+
+    if rules is None:
+        under([(p, ["param", i]) for i, p in enumerate(parameters)], d["root"])
+    else:  # a ruled body sees its own rule's variables and no parameter
+        for r, rule in enumerate(rules):
+            first = {}
+            for i, pattern in enumerate(rule["patterns"]):
+                first.setdefault(variable(pattern), i)
+            under([((f"r{r}", x), ["rule", r, i]) for x, i in first.items() if x is not None], rule["body"])
     while stack:
-        site, action = stack.pop()
-        require(site in at, "child")
-        item = sites[site]
-        require(item[0] in KINDS, "site kind")
+        action, what, binder = stack.pop()
         if action == "open":
-            require(name + "." + site not in scope, "binder")
-            scope[name + "." + site] = ["let", at[site]]
-        elif action == "close":
-            del scope[name + "." + site]
+            require(binder[0] != "let" or not visible(what), "binder")
+            scope.setdefault(what, []).append(binder)
+            continue
+        if action == "close":
+            scope[what].pop()
+            continue
+        require(what in at, "child")
+        item = sites[what]
+        kind = item[0]
+        require(kind in (E3_KINDS if e3 else KINDS), "site kind")
+        require(what not in seen, "repeated site")
+        seen.add(what)
+        if kind == "local":
+            require(isinstance(item[1], str) and item[1].startswith(prefix), "binder of a local")
+            found = visible(item[1][len(prefix):])
+            require(len(found) == 1, "binder of a local")
+            binders[what] = found[0]
+        elif kind == "let":  # the binder is in scope in the body alone
+            under([(what, ["let", at[what]])], item[2])
+            under([], item[1])
+        elif kind == "case_of":  # an arm's binder is in scope in its body alone
+            if item[4] is not None:
+                under([], item[4])
+            for k, (_, body) in reversed(list(enumerate(item[3]))):
+                under([((what, f"b{k}"), ["arm", at[what], k])], body)
+            under([], item[1])
         else:
-            require(site not in seen, "repeated site")
-            seen.add(site)
-            if item[0] == "local":
-                require(item[1] in scope, "binder of a local")
-                binders[site] = scope[item[1]]
-            elif item[0] == "let":  # the binder is in scope in the body alone
-                stack += [(site, "close"), (item[2], "enter"), (site, "open"), (item[1], "enter")]
-            else:
-                stack += [(child, "enter") for child in reversed(children(item))]
+            below = children(item)
+            if kind == "prim":
+                require(len(item) == 3 and item[1] in PRIMS and len(below) == 2, "primitive")
+                below = list(dict.fromkeys(below))  # its two places may name one child
+            for child in reversed(below):
+                under([], child)
     require(len(seen) == len(sites), "disconnected site")
 
     def node(site, item):
@@ -76,25 +142,46 @@ def definition(name, d, targets, arity):
             return [kind, targets[item[1]], below]
         if kind == "case":
             return [kind, item[1], item[2], *below]
+        if kind == "case_of":
+            arms = [[j, at[body]] for j, body in item[3]]
+            return [kind, below[0], item[2], arms, below[1 + len(arms):]]
+        if kind == "prim":
+            return [item[1], *below]
         return [kind, below] if kind == "tuple" else [kind, *below]
 
-    return [name, list(parameters), at[d["root"]], [[site, node(site, item)] for site, item in sites.items()]]
+    if rules is not None:
+        form = ["rules", [[rule["patterns"], at[rule["body"]]] for rule in rules]]
+    else:
+        form = ["root", at[d["root"]]] if e3 else at[d["root"]]
+    return [name, list(parameters), form, [[site, node(site, item)] for site, item in sites.items()]]
 
 
-def closure(pool, labels):
-    """The entries that these labels reach through the slots of tuples, once each, in the pool's written order."""
-    for value in pool.values():
-        require(type(value) is int or isinstance(value, list) and len(value) == 2 and value[0] == "tuple"
-                and isinstance(value[1], list) and all(isinstance(label, str) for label in value[1]), "pool value")
+def entry(value, e3):
+    """What the table says of a pool entry, and the labels directly below it."""
+    if type(value) is int:
+        return ["natural", value], []
+    require(isinstance(value, list) and value, "pool value")
+    if value[0] == "tuple":
+        require(len(value) == 2 and isinstance(value[1], list) and all(isinstance(label, str) for label in value[1]), "pool value")
+        return ["tuple", list(value[1])], value[1]
+    if e3 and value[0] == "natural":  # keep the spelling, lowest bit first
+        require(len(value) == 3 and isinstance(value[2], str) and value[1] == len(value[2]) > 0 and not value[2].strip("01"), "pool value")
+        return ["binary", value[2]], []
+    require(e3 and value[0] == "case" and len(value) == 5 and isinstance(value[4], str), "pool value")
+    return list(value), value[4:]
+
+
+def closure(pool, labels, e3):
+    """The entries that these labels reach through tuples and payloads, once each, in the pool's written order."""
+    table = {label: entry(value, e3) for label, value in pool.items()}
     reached, waiting = set(labels), list(set(labels))
     while waiting:
         label = waiting.pop()
-        require(label in pool, "reference " + label)
-        below = set(pool[label][1]) - reached if isinstance(pool[label], list) else set()
+        require(label in table, "reference " + label)
+        below = set(table[label][1]) - reached
         reached |= below
         waiting += below
-    return [[label, ["tuple", list(value[1])] if isinstance(value, list) else ["natural", value]]
-            for label, value in pool.items() if label in reached]
+    return [[label, value] for label, (value, _) in table.items() if label in reached]
 
 
 def record(start):
@@ -105,12 +192,13 @@ def record(start):
     arity = {name: len(d["parameters"]) for name, d in definitions.items()}
     require(program["entry"] in targets, "entry")
     require(set(descriptors) == IDENTITIES, "descriptors")
-    # The one place that chooses the version. E3 needs P2-2, which isn't written yet. It must never get P2-1, whose digest leaves out
-    # the declarations. The page writes P2-1 for `a2-pair` too, which goes the route of A-1 until A-2b.
-    require(edition_name(descriptors["profile"]) != "E3", "version for edition E3")
-    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity) for name, d in definitions.items()]]
+    # The one place that chooses the version. The page writes P2-1 for `a2-pair` too, which goes the route of A-1 until A-2b.
+    e3 = edition_name(descriptors["profile"]) == "E3"
+    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3) for name, d in definitions.items()]]
     literals = [[f, s, item[1]] for f, d in enumerate(definitions.values())
                 for s, item in enumerate(d["sites"].values()) if item[0] == "literal"]
-    return encode(["P2-1", encode(tree), literals, closure(start["pool"], [label for _, _, label in literals]), descriptors["profile"],
-                   context["build"], [list(pair) for pair in descriptors.items()], [context["admission"], context["admission_map"]],
-                   [list(pair) for pair in start["admissions"].items()]])
+    declared = start["declarations"]
+    pairs = [[list(pair) for pair in (declared.items() if isinstance(declared, dict) else declared)]] if e3 else []
+    return encode(["P2-2" if e3 else "P2-1", encode(tree), *pairs, literals, closure(start["pool"], [label for _, _, label in literals], e3),
+                   descriptors["profile"], context["build"], [list(pair) for pair in descriptors.items()],
+                   [context["admission"], context["admission_map"]], [list(pair) for pair in start["admissions"].items()]])

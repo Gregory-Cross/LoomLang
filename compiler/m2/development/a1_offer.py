@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+import tracemalloc
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "machine")]
@@ -43,6 +44,16 @@ def start(pool, program=None, grant=None, handles=None, select=("d0", "n0", 1), 
 
 def raw(document):
     return a1_emit.written(document)
+
+
+def third(pool, declarations=(), d=None, **more):
+    """A start of edition E3."""
+    made = start(pool, d and dict(d0=d), profile="a3b-pair", **more)
+    return dict(made, declarations=list(declarations) if isinstance(declarations, tuple) else declarations, builtin_pool=[])
+
+
+def timed(document, schedule):
+    return dict(document, context=dict(document["context"], schedule=schedule))
 
 
 def offer(document, subject, observer="ordinary"):
@@ -296,6 +307,31 @@ EMITTER = [
     ("wrong arity", start(OK, dict(d0=tree(n0=["call", "z", ["n1"]], n1=READ), z=tree(parameters=("a", "b"), n0=["literal", "k"]))), "Subject call arity"),
     ("entry with two", start(OK, dict(d0=tree(parameters=("p", "q"), n0=READ))), "Read unary definition"),
     ("a tuple entry on b2-pair", start(dict(o=T(), k=6), profile="b2-pair"), "pool value outside A-1"),
+    ("a let named as the parameter", start(OK, dict(d0=tree(n0=["let", "n1", "n2"], n1=["local", "d0.n0"], n2=["literal", "k"], parameters=("n0",)))), "Subject binder"),
+    ("a local that is a number", start(OK, dict(d0=tree(n0=["local", 5]))), "Subject binder of a local"),
+    ("a parameter that is a number", start(OK, dict(d0=tree(n0=["literal", "k"], parameters=(5,)))), "Subject parameter name"),
+    ("E3 a rule's variable that is a number", dict(third(OK), program=dict(entry="d0", definitions=dict(d0=dict(
+        parameters=["p"], rules=[dict(patterns=[["var", 5]], body="g")], sites=dict(g=["literal", "k"])))) ), "Subject pattern"),
+    ("E3 a rule's name without its variable", dict(third(OK), program=dict(entry="d0", definitions=dict(d0=dict(
+        parameters=["p"], rules=[dict(patterns=[["var", ""]], body="g")], sites=dict(g=["local", "d0.r0"]))))), "Subject binder of a local"),
+    ("E3 without its builtin pool", start(OK, profile="a3a-pair"), "E3 members"),
+    ("E3 with an old mode", dict(third(OK), rule_mode="located"), "E3 members"),
+    ("E3 escape", raw(third(OK)).replace(b'"k":6', b'"\\u006b":6'), "E3 escaped string"),
+    ("E3 minus zero", raw(third(OK)).replace(b'"k":6', b'"k":-0'), "E3 numeral"),
+    ("E3 declaration of three", third(OK, [["a", 2, 3]]), "E3 declarations"),
+    ("E3 declaration with a truth value", third(OK, {"a": True}), "E3 declarations"),
+    ("E3 declarations as text", third(OK, "ab"), "E3 declarations"),
+    ("E3 builtin pool of numbers", dict(third(OK), builtin_pool=[1]), "E3 builtin pool"),
+    ("E3 schedule without a cause", timed(third(OK), dict(selection=["d0", "n0", 1], after="hold")), "E3 context"),
+    ("E3 another scope", dict(third(OK), context=dict(third(OK)["context"], scope="x")), "E3 context"),
+    ("E3 a schedule in other words", timed(third(OK), "later"), "E3 context"),
+    ("E3 a definition with a root and rules", dict(third(OK), program=dict(entry="d0", definitions=dict(d0=dict(tree(n0=["literal", "k"]), rules=[])))),
+     "Subject root and rules"),
+    ("E2 with a timed schedule", timed(start(OK), dict(selection=["d0", "n0", 1], after="hold", cause="c")), "E2 context"),
+    ("E3 two handles", dict(third(OK), offered=["h", "g"]), "E3 one offered handle"),
+    ("E3 add without prim", third(OK, d=tree(n0=["add", "n1", "n2"], n1=READ, n2=READ)), "Subject site kind"),
+    ("E3 unknown primitive", third(OK, d=tree(n0=["prim", "divmod", ["n1", "n2"]], n1=READ, n2=READ)), "Subject primitive"),
+    ("E3 natural of another width", third(dict(OK, z=["natural", 2, "101"])), "Subject pool value"),
 ]
 
 
@@ -315,6 +351,30 @@ PAGE = [
      "L9:A4:P2-1A112:L3:A1:PA1:0L1:L4:A1:dL1:A1:pA1:0L3:L2:A1:sL2:A5:tupleL2:A1:1A1:2L2:A1:uL2:A7:literalA1:tL2:A1:vL2:A7:literal"
      "A1:tL2:L3:A1:0A1:1A1:tL3:A1:0A1:2A1:tL2:L2:A1:tL2:A5:tupleL2:A1:nA1:nL2:A1:nL2:A7:naturalA1:5" + END),
 ]
+# SUBJECT-RECORD-E3.md, version P2-2, has these two records, also made by hand there: an analysis, and a comparison of one call with
+# itself over a definition by two rules.
+def page3(definitions, pool, handle):
+    d = page(None, pool)
+    d["context"]["descriptors"]["profile"] = "a3b-pair"
+    return dict(d, admissions=dict(h=handle), declarations=[["a", 2]], builtin_pool=[], program=dict(entry="d", definitions=definitions))
+
+
+PAGE3 = [
+    (page3(dict(d=tree("s", s=["case_of", "u", "a", [[1, "v"]], "w"], u=["local", "d.p"], v=["local", "d.s.b0"], w=["literal", "n"])), dict(n=5), "n"),
+     "L10:A4:P2-2A180:L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L4:L2:A1:sL5:A7:case_ofA1:1A1:aL1:L2:A1:1A1:2L1:A1:3L2:A1:uL3:A5:l"
+     "ocalA5:paramA1:0L2:A1:vL4:A5:localA3:armA1:0A1:0L2:A1:wL2:A7:literalA1:nL1:L2:A1:aA1:2L1:L3:A1:0A1:3A1:nL1:L2:A1:nL2:A7:natu"
+     "ralA1:5A8:a3b-pairA1:BL3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:n"),
+    (page3(dict(d=tree("s", s=["prim", "compare", ["u", "u"]], u=["call", "f", ["v"]], v=["local", "d.p"]),
+                f=dict(parameters=["q"], sites=dict(g=["local", "f.r0.x"], k=["literal", "x"]),
+                       rules=[dict(patterns=[["con", "a", 1, [["var", "x"]]]], body="g"), dict(patterns=[["var", "y"]], body="k")])),
+           dict(x=["case", "a", 2, 1, "n"], n=["natural", 3, "101"]), "x"),
+     "L10:A4:P2-2A285:L3:A1:PA1:0L2:L4:A1:dL1:A1:pL2:A4:rootA1:0L3:L2:A1:sL3:A7:compareA1:1A1:1L2:A1:uL3:A4:callA1:1L1:A1:2L2:A1:v"
+     "L3:A5:localA5:paramA1:0L4:A1:fL1:A1:qL2:A5:rulesL2:L2:L1:L4:A3:conA1:aA1:1L1:L2:A3:varA1:xA1:0L2:L1:L2:A3:varA1:yA1:1L2:L2:A"
+     "1:gL4:A5:localA4:ruleA1:0A1:0L2:A1:kL2:A7:literalA1:xL1:L2:A1:aA1:2L1:L3:A1:1A1:1A1:xL2:L2:A1:xL5:A4:caseA1:aA1:2A1:1A1:nL2:"
+     "A1:nL2:A6:binaryA3:101A8:a3b-pairA1:BL3:L2:A9:canonicalA1:KL2:A4:hashA1:HL2:A7:profileA8:a3b-pairL2:A1:AA1:ML1:L2:A1:hA1:x"),
+]
+# The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
+FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -340,10 +400,32 @@ def framed(x):
     return "A%d:%s" % (len(str(x).encode()), x)
 
 
+def named():
+    """Starts with one long name and many binders around it: about 100 KB each, and 40 MB as joined names. The second value is the last
+    binder, as a local in its scope must find it."""
+    long, n = "L" * 20000, 2000
+    empty = ["tuple", []]
+    lets = {"x%d" % k: ["let", "i%d" % k, "x%d" % (k + 1)] for k in range(n)}
+    lets.update({"i%d" % k: empty for k in range(n)}, **{"x%d" % n: ["local", long + ".x%d" % (n - 1)]})
+    e2 = lambda **sites: start(dict(o=4), {long: tree("x0", **sites)})
+    arms = lambda name, site: third(dict(o=4), d=None) | dict(program=dict(entry=name, definitions={name: tree(
+        site, **{site: ["case_of", "s", "a", [[k, "v%d" % k] for k in range(n)], None], "s": empty,
+                 **{"v%d" % k: empty for k in range(n - 1)}, "v%d" % (n - 1): ["local", "%s.%s.b%d" % (name, site, n - 1)]})}))
+    e2_lets = e2(**lets)
+    e2_lets["program"]["entry"] = long
+    many = start(dict(o=4), dict(d0=tree(n0=["literal", "o"]), **{long: tree("s", ["q%d" % k for k in range(n)], s=["local", long + ".q%d" % (n - 1)])}))
+    rules = third(dict(o=4), d=tree(n0=["literal", "o"]))
+    rules["program"]["definitions"][long] = dict(parameters=["p"], sites=dict(g=["local", long + ".r0.v%d" % (n - 1)]),
+                                                 rules=[dict(patterns=[["var", "v%d" % k] for k in range(n)], body="g")])
+    return [("parameters of a long definition", many, ["local", "param", n - 1]), ("lets in a long definition", e2_lets, ["local", "let", n - 1]),
+            ("arms in a long definition", arms(long, "n0"), ["local", "arm", 0, n - 1]), ("arms of a long site", arms("d0", long), ["local", "arm", 0, n - 1]),
+            ("variables of a rule in a long definition", rules, ["local", "rule", 0, n - 1])]
+
+
 def subjects():
     """The record against bytes made by hand, and what it must and must not depend on."""
     rows = []
-    for i, (document, text) in enumerate(PAGE, 1):
+    for i, (document, text) in enumerate(PAGE + PAGE3, 1):
         rows.append(dict(case="record: the page's example %d" % i, ok=a2_subject.record(json.loads(raw(document))) == text.encode()))
     rows.append(dict(case="record: every site kind", ok=a2_subject.record(MIXED) == framed(["P2-1", framed(MIXED_TREE), *MIXED_REST]).encode()))
     literal = start(dict(o=4, t=T("a", "b"), a=1, b=2, y=T("a"), w=8), dict(d0=tree(n0=["literal", "t"])))
@@ -359,6 +441,44 @@ def subjects():
         ("the grant and the selection", dict(literal, grant=dict(W=1, C=0), selection=["d0", "n0", 2]), True),
     ]:
         rows.append(dict(case="subject: " + name, ok=(subject(other) == subject(literal)) == same))
+    analysis = tree(n0=["case_of", "n1", "a", [], "n2"], n1=READ, n2=READ)
+    e3 = third(OK, [["a", 2]], analysis)
+    for name, other, same in [
+        ("another count", third(OK, [["a", 3]], analysis), False),
+        ("a declaration that nothing uses", third(OK, [["a", 2], ["b", 1]], analysis), False),
+        ("the unused declaration first", third(OK, [["b", 1], ["a", 2]], analysis), False),
+        ("a declaration twice", third(OK, [["a", 2], ["a", 2]], analysis), False),
+        ("declarations as an object", third(OK, {"a": 2}, analysis), True),
+        ("the builtin pool", dict(e3, builtin_pool=["k"]), True),
+        ("the descriptors in another order", dict(e3, context=dict(e3["context"], descriptors=dict(
+            reversed(e3["context"]["descriptors"].items())))), False),
+        ("a timed schedule", timed(e3, dict(selection=["d0", "n0", 1], after="hold", cause="c")), True),
+    ]:
+        rows.append(dict(case="subject in E3: " + name, ok=(subject(other) == subject(e3)) == same))
+    both = third(OK, [["b", 1], ["a", 2]], analysis)
+    rows.append(dict(case="subject in E3: the order of two declarations", ok=subject(both) != subject(dict(both, declarations=[["a", 2], ["b", 1]]))))
+    twice = third(OK)
+    twice["program"]["definitions"]["f"] = dict(parameters=["q", "r"], rules=[dict(patterns=[["var", "x"], ["var", "x"]], body="g")],
+                                                sites=dict(g=["local", "f.r0.x"]))
+    rows.append(dict(case="record: a variable twice in one head", ok=b"L4:A5:localA4:ruleA1:0A1:0" in a2_subject.record(twice)))
+    # The reader refuses a dot in a name. The writer isn't asked to, and then the whole spelling decides, however it is split.
+    dotted = third(OK, d=tree(parameters=("p", "a.b"), **{"n0": ["case_of", "n1", "a", [[0, "n2"]], None], "n1": ["local", "d0.a.b"], "n2": ["case_of", "n3", "a", [[0, "n4"]], None],
+                              "n3": READ, "n4": ["let", "n5", "s.t"], "n5": READ, "s.t": ["case_of", "n6", "a", [[0, "n7"]], None], "n6": READ, "n7": ["local", "d0.s.t.b0"]}))
+    dotted["program"]["definitions"]["f"] = dict(parameters=["q"], rules=[dict(patterns=[["var", "x.y"]], body="g")], sites=dict(g=["local", "f.r0.x.y"]))
+    record = a2_subject.record(dotted)
+    rows.append(dict(case="record: names with dots", ok=all(framed([site, node]).encode() in record for site, node in (
+        ("n1", ["local", "param", 1]), ("n7", ["local", "arm", 6, 0]), ("g", ["local", "rule", 0, 0])))))
+    for name, document, binder in named():
+        tracemalloc.start()
+        record = a2_subject.record(document)
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        rows.append(dict(case="memory: " + name, ok=peak < 8 << 20 and framed(binder).encode() in record, seen="%d KB" % (peak >> 10)))
+    deep = ["var", "x"]
+    for _ in range(5000):
+        deep = ["con", "a", 0, [deep]]
+    e3["program"]["definitions"]["f"] = dict(parameters=["q"], rules=[dict(patterns=[deep], body="g")], sites=dict(g=["local", "f.r0.x"]))
+    rows.append(dict(case="record: a deep pattern", ok=a2_subject.record(e3).count(b"A3:con") == 5000))
     return rows
 
 
@@ -382,21 +502,30 @@ def refusal(f, *args):
 
 
 def editions():
-    """The edition of a start, and that no start of E3 gets an offer, an image or a record as long as its own record isn't written."""
+    """The edition of a start. A start of E3 gets its own record and an offer, and no image as long as nothing can read it."""
     root = a1_emit.ROOT / "editions"
     pins = {name: hashlib.sha256((root / name / "descriptor.json").read_bytes()).hexdigest() for name in ("E1", "E2", "E3")}
     rows = [dict(case="the edition of " + str(profile), ok=a2_subject.edition_name(profile) == name and a1_emit.edition(profile) == pins[name])
             for profile, name in ((None, "E1"), ("a1-add-pair", "E1"), ("a2-pair", "E1"), ("a2-tuple-pair", "E2"), ("a3a-pair", "E3"), ("a3b-pair", "E3"))]
     found = [s for p in sorted((root / "E3").rglob("*.json")) for s in starts_in(json.loads(p.read_bytes()))]
+    digests = "\n".join(sorted(map(subject, found)))
+    rows.append(dict(case="the frozen starts of E3", ok=len(found) == 238 and hashlib.sha256(digests.encode()).hexdigest() == FROZEN_E3, starts=len(found)))
     # A small program that the A-1 route and the E2 route could both print. So only its profile can stop it.
-    found.append(start(dict(k=3), dict(d0=tree(n0=["literal", "k"])), profile="a3a-pair"))
-    for name, reason, f in (
-        ("offer", "E3 subject record", lambda s: a1_emit.prepare(raw(s), "ordinary")),
-        ("production image", "E3 subject record", lambda s: a1_emit.emit(raw(s), "production")),
-        ("development image", "E3 subject record", lambda s: a1_emit.emit(raw(s), "development")),
-        ("image without the first emitter", "E3 subject record", lambda s: calls.emit(raw(s), "production")),
-        ("captured image", "E3 subject record", lambda s: calls.emit_with_capture(raw(s), "production", print)),
-        ("record", "Subject version for edition E3", a2_subject.record)):
+    found.append(dict(third(dict(k=3)), context=start({}, profile="a3a-pair")["context"]))
+    wrong = []
+    for s in found:
+        record, wire, meta = a1_emit.prepare(raw(s), "linked-exact")
+        if not (record == a2_subject.record(s) and wire == offer(s, subject(s), "linked-exact") and meta["descriptor"] == pins["E3"]
+                and meta["subject"] == subject(s)):
+            wrong.append(s["start"])
+    rows.append(dict(case="E3 gets its offer", ok=not wrong, seen=wrong[:3], starts=len(found)))
+    # Patch C1 takes this refusal away, and then these four cases change.
+    reason = "E3 image: no reader and no child offer yet (patch C1)"
+    for name, f in (
+        ("production image", lambda s: a1_emit.emit(raw(s), "production")),
+        ("development image", lambda s: a1_emit.emit(raw(s), "development")),
+        ("image without the first emitter", lambda s: calls.emit(raw(s), "production")),
+        ("captured image", lambda s: calls.emit_with_capture(raw(s), "production", print))):
         seen = sorted({refusal(f, s) for s in found})
         rows.append(dict(case="E3 gets no " + name, ok=len(found) == 239 and seen == [reason], seen=seen[:3], starts=len(found)))
     rows.append(dict(case="E3 goes to calls.py", ok=all(a1_emit.uses_calls(s) for s in found)))
