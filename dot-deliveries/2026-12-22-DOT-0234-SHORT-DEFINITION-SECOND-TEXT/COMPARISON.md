@@ -1,0 +1,22 @@
+# Old-to-new comparison, separating aggregate from exact record replay
+
+## Acquired historical evidence
+
+Sealed prior inputs include DEFINITION.md, RECORD-CONTRACT.md, PROOFS.md, LINES.md, REPORT.md, 05-GUARDS.md and the text of support.py, recursive.py, machine.py, run.py. **Not listed or acquired:** 0221's raw synthetic result ledger, FROZEN-RESULTS or FROZEN-RECORDS, original 62 start files, stage timestamp ledger, earlier 0207 runtime records. All paths in historical source to these files are opaque. The requested exact old per-record comparison is **NOT RUN**; no opening or execution of unlisted files.
+
+## What could be checked without those records
+
+New panel.py independently transcribes the *generator's* mathematical cases from sealed run.py 20–102, in a pre-admitted nested expression convention. The generator has eight families, 20×15 numerical pairs each = 2400 documents, but exactly 28 written skeletons when literal contents/grants are omitted and written tags/choice branches/literal keys are retained. Family counts: compare 1; case/tuple 2; analysis 8; ruled 8; guard 3; tail self 2; tuple/get 3; let/arithmetic 1; sum 28. This is much less structural coverage than the headline 2400. New check compares whole *new normalized* records between independently structured engines. Aggregate matches the old report line 60–63 exactly (see SYNTHETIC-AGGREGATE.json), including priced reaches and Commits. Per-row prior digest is not available. New SYNTHETIC shards contain new record identities and ending/debit summaries, not old hashes. Ten old hand controls transcribed from run.py 113–142 match all the explicit old hand terminal/debit predictions. Prior 0221 report 48–58 (62 starts × two observer routes) is cited as historical only, not repeated.
+
+## Known record differences (source comparison)
+
+1. Zero init: prior executable read seed from S185–191 and already did the corrected thing. Text corrected; new controls include zero miss and hit and next formation names. No semantic change intended for old seeded-zero cases. Old synthetic generator includes zero explicitly; doesn't separate the missing-zero premise.
+2. Guard ready and reached rows precede every implicit test-call; check-state closes accept/reject (prior `guard-verdict` spelling replaced), original propagated failure or stop, or outside diagnostic. This adds evidence to formerly missing states; no extra priced event or fee. The ready count is a trial choice, different from written priced visit.
+3. Nontruth completed test remains outside, not a return, guard rejection or paid terminal. Projection absent. A smaller grant can give a genuine unsettled cut. Corrected theorem domain, not a change in price or quiet adoption of a failure outcome.
+4. New record uses concise keys loc/op/formed, return vs returned, different compound internal carrier tags; two jointly derived projections not independent installed purchases. No byte equivalence to prior rows. Prior field-source/binder metadata and A pending snapshots are not replayed. In printed output guard tag and failure representation follow this delivery's local contract, **not** the edition's actual canonical bytes. 
+5. Rule 2 explicitly records repeated primitive positions, Rule 19 describes existing special top terminal origin convention, Rule 5/12 acknowledges that the logical model cannot establish physically timed contribution reads, Rule 3 and 24 reinforce admission scope. No adoption of a new entry identity, tariff or result check. 
+6. Host stop: historical model code contains hooks, old report lists no three executed host-stop cases. Current narrowed models do not implement hooks, so all three phases NOT RUN; proof excludes host stops. No controlled physical-host event has been demonstrated.
+
+All seven old stage files are reported in the review as carrying the same second. The exact timestamp ledger and six other stage files were not among the sealed inputs; this observation is **not independently verified here**. Same-second times alone cannot prove temporal order: the separate document hashes and an ordered freeze record are the needed evidence. Our own model/generator freeze and separate tag-control freeze are supplied with times and file hashes from commands; the integrated text and audit were written afterwards, not claimed as pre-run freezes.
+
+No further every-record difference list can be certified from unsealed historical files. Differences not visible from source or aggregate counts stay UNKNOWN.
