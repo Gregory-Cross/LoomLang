@@ -54,7 +54,7 @@ A *locus* is ⟨definition, site, visit⟩, with the activation when known. Only
 - A runner record whose locus the run never reaches is listed as unreached and changes nothing.
 - A record without facts for either case is diagnostic only. Conflicting reports at one edge retain their attribution and leave the disputed cause unverified.
 
-**Rule O5 · Deferred build.** For a participating build record b naming definition f, a service error and a locus ℓ that calls f, emit ⟨build of f, first-call build, ℓ, cause, failed⟩. The enclosing run stops cleanly at ℓ before entering f. Report its committed prefix, committed pair and available pair. The synthetic first-call build belongs to slice 2. Its resource classification and the general order of the call debit remain open. [L06, L20, L34, L35, L36].
+**Rule O5 · Deferred build.** For a participating build record b naming definition f, a service error and a locus ℓ that calls f, emit ⟨build of f, first-call build, ℓ, cause, failed⟩. The enclosing run stops cleanly at ℓ before entering f. Report its committed prefix, committed pair and available pair. The synthetic first-call build belongs to the end of slice 3. Slice 2 reads a record of a failed one, written by hand (DESIGN section 12.4). Its resource classification and the general order of the call debit remain open. [L06, L20, L34, L35, L36].
 
 **Paper premise · build before call Quote.** Under this premise the failed build precedes Quote and the call contributes no debit. For the alternative conditional account, commit the ordinary call before attempting the build and include that debit. Identify the assumed order and distinguish the supplied prefix from any hypothetical added Commit. Defer a general charge order.
 
