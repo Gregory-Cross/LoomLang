@@ -1,11 +1,10 @@
-"""The built-in none and operands of a wrong kind, against the frozen table E2-A2B. python -B a1_kinds.py NEW_FOLDER
+"""The profile a2-pair (none, wrong kinds, get and length) against the frozen table E2-A2B. python -B a1_kinds.py NEW_FOLDER
 
-Hold the shared build and run slots and the memory cap. Every control of the table that needs neither `get` nor `length` runs here, for each
-observer. A program that is entered, or stopped by a report, must give the frozen stream byte for byte, with the frozen counts exactly. A
+Hold the shared build and run slots and the memory cap. Every control of the table runs here, for each observer. A program that is entered, or stopped by a report, must give the frozen stream byte for byte, with the frozen counts exactly. A
 refused document must give exit 2, no output, and the words that WORDS has for it. If the emitter takes the refused start, the image is its
 own; else the frozen offer goes to the image of ZEntry. A start without an offer must stop the emitter with the words in STOPPED.
 The frames are not measured, so this is no purchase. The twins are images whose runtime has an edited text. What they must print is made
-here from the frozen stream and from the pages (S2 2.2 and O13; the edition of E3), not taken from a run.
+here from the frozen stream and from the pages (S2 2.2 and O11 to O13; the edition of E3), not taken from a run.
 """
 import argparse
 import json
@@ -36,19 +35,10 @@ WORDS = {
 STOPPED = {"ZAnalysis": "analysis not supported yet", "ZBadDiagnostic": "Read child", "ZBadEntry": "Read unary definition", "ZSharedSite": "Read child",
            "ZEmptyCall": "Read zero call arity outside A-1", "ZGateFirst": "Subject pool value", "ZInvalidLiteral": "Subject reference absent",
            "ZLoop": "Read E2 form", "ZPrim": "Read form"}
-LATER = {"get", "length"}
-
-
-def needs_later(row):
-    try:
-        definitions = json.loads(row.start)["program"]["definitions"].values()
-    except ValueError:
-        return False  # one frozen start is no JSON
-    return any(isinstance(s, list) and s and s[0] in LATER for d in definitions for s in d["sites"].values())
 
 
 def refusals():
-    """Every refused row of the table, also those of `get` and `length`: the reference's text has the words above."""
+    """Every refused row of the table: the reference's text has the words above."""
     hand, bad = {c: t for t, names in WORDS.items() for c in names.split()}, []
     refused = {r["control"] for r in ROWS if r["exit"]}
     if refused != set(hand) | set(STOPPED):
@@ -71,7 +61,6 @@ def refusals():
 def chosen():
     """The rows that run, each control once for each observer. In production if the table has it."""
     rows = [Row(r) for r in ROWS if r["control"] not in STOPPED]
-    rows = [r for r in rows if not needs_later(r)]
     has = {r.row["control"] for r in rows if r.row["build_mode"] == "production"}
     return [r for r in rows if (r.row["build_mode"] == "production") == (r.row["control"] in has)]
 
@@ -192,13 +181,69 @@ def twins():
     return own
 
 
+def paid(row, event):
+    """The numbers of the commits of this operation."""
+    return [i for i, r in enumerate(row.records) if json.loads(r).get("event") == event and json.loads(r)["phase"] == "Commit"]
+
+
+FOUND = "    e->route=IN_RANGE;\n    e->box=x->slot[e->index];\n"
+STOP = "    e->state=HOST; return true;\n"
+CHILD = "            if (e.box->state!=PRIVATE && !live(e.box)) {\n"
+
+
+def selections():
+    """The twins of get and length, as twins() gives them. A twin of FAULTY must not print the frozen stream."""
+    row = lambda c: pick(c, "production", table=ROWS)
+    field, fresh, left, own = row("B11-G03"), row("Dead"), row("addLeft"), []
+    at, made, wrong = paid(field, "get")[0], paid(fresh, "length")[0], paid(left, "add")[0]
+
+    def upto(r, event, more=0):
+        p, o, b = r.triples()[event]
+        return balanced(p, o, b + more)
+
+    # A stop after the hold: the frozen events before it, then the line of the stop. It says nothing about the position.
+    for name, edits, r, event, more in (
+            ("a get stops after its slot was read", [(FOUND, FOUND + STOP)], field, at, 0),
+            ("a wrong kind stops after its hold", [("    e->box=r->none;\n", "    e->box=r->none;\n" + STOP)], left, wrong, 0),
+            ("no storage for the block of a length", [("    block *b=e->box=allocate_block(0);\n    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }\n    b->width",
+                                                       "    block *b=e->box=NULL;\n    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }\n    b->width")], fresh, made, 0),
+            ("no storage for the digits of a length", [("{ e->state=HOST; return true; }\n    b->width=width;", "{ e->state=HOST; return true; }\n    e->state=HOST; return true;")], fresh, made, 1),
+            ("no storage for the key of a length", [("    if (found) { e->hit=true; b->id=found->id; return true; }\n    key *k=*reservation=make_key(&b->n,(name){0});\n",
+                                                     "    if (found) { e->hit=true; b->id=found->id; return true; }\n    key *k=*reservation=NULL;\n")], fresh, made, 1)):
+        own.append((name, edits, r, 3, GUARD, upto(r, event, more), a1_form.stopped(r, event)))
+    before = b"".join(field.records[:at])
+    own += [("the field is dead", [(FOUND, FOUND + "    e->box->state=DYING;\n")], field, 2, None, None, before),
+            ("no room in the field's count", [(FOUND, FOUND + "    e->box->refs=SIZE_MAX;\n")], field, 2, "m1 child: retain overflow\n", None, before)]
+    own += [(name, [edit], row(c), 0, "", None, None) for name, edit, c in FAULTY]
+    wide = Own("an index of 65 bits", a1_offer.start(dict(t=a1_offer.T("a", "b", "c"), a=5, b=6, c=7, k=2**64), dict(
+        d0=a1_offer.tree(n0=["get", "n1", "n2"], n1=a1_offer.READ, n2=["literal", "k"])), grant=dict(W=99, C=0), handles=dict(h="t"), profile="a2-pair"))
+    clean = dict(held_before_close=0, held_by_walk=0, evidence="ok")
+    own += [("an index of 65 bits", [], wide, 0, "", clean, None), ("an index of 65 bits, cut to 64", [FAULTY[0][1]], wide, 0, "", clean, None)]
+    rooted = Own("a one-tuple in the pool", a1_offer.start(dict(e=a1_offer.T(), o=a1_offer.T("e")), dict(d0=a1_offer.tree(n0=a1_offer.T("n1"), n1=a1_offer.T())),
+                                                           grant=dict(W=9, C=9), handles=dict(h="o"), profile="a2-pair"))
+    own += [("a one-tuple that the pool has beside none", [], rooted, 0, "", clean, None),
+            ("a one-tuple that the pool has beside none, without the kind", [FLAT, (KIND, "")], rooted, 0, "", clean, None)]
+    own += [third(row(c)) for c in ("B11-G01", "Rget", "Rlength", "B11-G30", "B11-G34", "RW", "RC", "GetSameName")]
+    return own
+
+
+# A fault, the smallest edit that makes it, and a frozen row that notices it. In each the result stays right, and only the record is wrong.
+FAULTY = [
+    ("an index is cut to 64 bits before its width is known", ("x->arity && y->width<=bits(x->arity);", "x->arity;"), "B11-G05"),
+    ("an index is read for an empty tuple", ("e->read=x->arity && ", "e->read="), "PGA22"),
+    ("the length of an empty tuple is found as a new natural", ("    if (found) { e->hit=true; b->id=found->id; return true; }\n    key *k=*reservation",
+                                                                 "    if (found && 0) { e->hit=true; b->id=found->id; return true; }\n    key *k=*reservation"), "B11-G30"),
+    ("a selection says that its kind was wrong", ("    e->route=OUT_OF_RANGE;\n", ""), "B11-G02"),
+]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
     out = parser.parse_args().folder
     out.mkdir()
     checked, bad = refusals()
-    rows, own = chosen(), twins()
+    rows, own = chosen(), twins() + selections()
 
     def finish(results):
         """The twins without a fixed output: only what the page says about each is read here."""
@@ -216,6 +261,25 @@ def main():
             seen = [last(name), paid["reference"], paid["interned"], paid["slots"]]
             if seen != [want, ["formed", 1], False, [["builtin", "empty-tuple"]]]:
                 results["twin " + name][0]["differ"]["publication"] = seen
+        for name, _, control in FAULTY:
+            stream = pick(control, "production", table=ROWS).stream
+            right, got = (json.loads(x.splitlines()[-1])["projection"].get("result") for x in (stream, results["twin " + name][1]))
+            if results["twin " + name][1] == stream or right != got:
+                results["twin " + name][0]["differ"]["fault"] = ["not seen as expected", right, got]
+        for name, want in (("an index of 65 bits", "option.0(⟨⟩)"), ("an index of 65 bits, cut to 64", 5)):
+            if last(name) != want:
+                results["twin " + name][0]["differ"]["result"] = [want, last(name)]
+        for name, want in (("a one-tuple that the pool has beside none", "o"), ("a one-tuple that the pool has beside none, without the kind", ["builtin", "none"])):
+            made = json.loads(results["twin " + name][1].splitlines()[-2])["fragments"][-1]["publication"]
+            seen = [last(name), made["reference"], made["interned"], made["slots"]]
+            if seen != ["⟨⟨⟩⟩", want, True, ["e"]]:
+                results["twin " + name][0]["differ"]["publication"] = seen
+        # GN1: none out of a slot and none for an index out of range. The results are equal, and only the trace tells them apart.
+        pair = [results["%s, production, ordinary" % c] for c in ("B11-G01", "B11-G02")]
+        ends = [json.loads(text.splitlines()[-1])["projection"]["result"] for _, text in pair]
+        routes = [[f["route"] for r in map(json.loads, text.splitlines()) if r.get("event") == "get" for f in r["fragments"] if f["phase"] == "Stage"] for _, text in pair]
+        if ends != ["option.0(\u27e8\u27e9)"] * 2 or routes != [["in-range"], ["out-of-range"]]:
+            pair[0][0]["differ"]["GN1"] = [ends, routes]
         name = "the same, without the kind"
         paid = json.loads(results["twin " + name][1].splitlines()[-2])["fragments"][-1]["publication"]
         if (paid["reference"], paid["interned"]) != (["builtin", "none"], True):

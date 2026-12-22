@@ -918,8 +918,10 @@ static bool scheduled(const run *r,size_t i) {
         !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];
 }
 #ifdef LOOM_A2
-/* The operands have a wrong kind (S2 O13). The headers fix the price, all of it work, and no payload is read. Under the hold the
-   event takes the block of none, which lives in the pool. So it makes nothing and reserves nothing, and the commit adds one owner. */
+static size_t bits(size_t n) { size_t k=1; while (n>>=1) ++k; return k; }
+/* The operands have a wrong kind (S2 O11 to O13), or an index is out of range. The headers fix the price, all of it work, and no payload
+   is read here. Under the hold the event takes the block of none, which lives in the pool. So it makes nothing and reserves nothing, and
+   the commit adds one owner. */
 static bool retain_none(run *r,activation *f,event *e,size_t work) {
     e->route=WRONG_KIND;
     e->request=(pair_t){work,0};
@@ -1073,6 +1075,65 @@ static bool form(run *r,activation *f,event *e) {
     e->fresh->id=b->id=(name){NULL,r->formed+1};
     return true;
 }
+/* O11, S2 4.3. The price needs the headers of both operands, and all of it is work. The line of a possible stop comes before the hold, so it
+   says nothing about the position. Under the hold: the index becomes a machine number only if it is no wider than the arity. An empty tuple
+   settles the answer without it. One slot is read once, and its address is kept. That block has its owners, so nothing is made here, and a
+   stop leaves it alone. The commit adds the new owner, before the generated code releases the index and then the tuple. */
+static bool choose(run *r,activation *f,event *e) {
+    const node *s=r->im->nodes+e->i;
+    size_t at=r->im->nodes[s->args[0]].dest;
+    const ticket *t=owner(r,f,f->cells+at,at,"read");
+    if (!t) return false;
+    at=r->im->nodes[s->args[1]].dest;
+    const ticket *u=owner(r,f,f->cells+at,at,"read");
+    if (!u) return false;
+    const block *x=e->x=t->box,*y=e->y=u->box;
+    if (!r->none) return fail(r,"a selection in a profile without none");
+    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
+    size_t work=x->width+y->width+1;
+    if (x->kind!=A1_TUPLE || y->kind!=A1_NATURAL) return retain_none(r,f,e,work);
+    if (!retain_none(r,f,e,work)) return false;
+    e->route=OUT_OF_RANGE;
+    if (e->state==WORK) return true;
+    e->read=x->arity && y->width<=bits(x->arity);
+    if (!e->read) return true;
+    for (size_t i=y->n.count;i--;) e->index=e->index<<32|y->n.limbs[i];
+    if (e->index>=x->arity) return true;
+    e->route=IN_RANGE;
+    e->box=x->slot[e->index];
+    return true;
+}
+/* O12, S2 4.3. The arity stands in the header, so the whole price is known at the quote, and there is no size pass. The natural goes through
+   the same index as a sum: a content that has a name keeps it, and the block is new either way. */
+static bool measure(run *r,activation *f,event *e,key **reservation) {
+    const node *s=r->im->nodes+e->i;
+    size_t at=r->im->nodes[s->args[0]].dest;
+    const ticket *t=owner(r,f,f->cells+at,at,"read");
+    if (!t) return false;
+    const block *x=e->x=t->box;
+    if (!r->none) return fail(r,"a length in a profile without none");
+    if (x->width==SIZE_MAX) return fail(r,"quote capacity");
+    if (x->kind!=A1_TUPLE) return retain_none(r,f,e,x->width+1);
+    size_t width=bits(x->arity);
+    e->route=MEASURED;
+    e->request=(pair_t){width+1,width};
+    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
+    e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+    if (!prepare_stop(r,f,e)) return false;
+    block *b=e->box=allocate_block(0);
+    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
+    b->width=width;
+    for (size_t i=0;i<b->n.count;++i) b->n.limbs[i]=(uint32_t)(x->arity>>(32*i));
+    const key *found=lookup(r,&b->n);
+    if (found) { e->hit=true; b->id=found->id; return true; }
+    key *k=*reservation=make_key(&b->n,(name){0});
+    if (!k) { e->state=HOST; return true; }
+    if (r->formed==A1_LIMIT) return fail(r,"formed");
+    b->id.formed=r->formed+1;
+    k->id=b->id;
+    return true;
+}
 /* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
 static bool fields_ready(run *r,const block *b) {
     for (size_t j=0;j<b->arity;++j) {
@@ -1083,14 +1144,17 @@ static bool fields_ready(run *r,const block *b) {
 }
 /* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
 static bool attempt(run *r,activation *f,event *e,key **reservation) {
-    if (r->im->nodes[e->i].op==TUPLE) return form(r,f,e);
+    operation op=r->im->nodes[e->i].op;
+    if (op==TUPLE) return form(r,f,e);
+    if (op==GET) return choose(r,f,e);
+    if (op==LENGTH) return measure(r,f,e,reservation);
     return arith(r,f,e,reservation);
 }
 #endif
 static bool event_step(run *r,activation *f,size_t i,bool tail) {
     const node *s=r->im->nodes+i;
 #ifdef LOOM_A2
-    if (s->op>TUPLE) return fail(r,"the operation is not in this image");
+    if (s->op>LENGTH) return fail(r,"the operation is not in this image");
 #endif
 #ifdef A1_PLANT_A430
     if (r->prefix==5 && s->binder_site) {

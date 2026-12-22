@@ -331,7 +331,7 @@ A1_ROWS = {
     "b13-pair": CALLS_AND_LETS | {"sub"},
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
-    "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub"},  # an image can't run `get` and `length` yet, so the emitter refuses them
+    "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
 }
 
 

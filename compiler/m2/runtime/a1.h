@@ -79,7 +79,10 @@ typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,TUPLE,GET,LENGTH,CASE } oper
 #define A1_RIGHT(p) ((p)->args[1])
 #define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
 /* The way of an event through its steps. An operation can have more than one. */
-typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND } route;
+typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED } route;
+/* From WRONG_KIND on, the quote reads the headers of operands of any kind. A sum or a difference has more to say about a wrong kind. */
+#define A1_HEADERS(e) ((e)->route>=WRONG_KIND)
+#define A1_WRONG_SUM(e,p) ((e)->route==WRONG_KIND && (p)->op<TUPLE)
 #else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
 #define A1_LEFT(p) ((p)->left)
@@ -189,6 +192,8 @@ typedef struct {
 #ifdef LOOM_A2
     content *fresh; /* reserved for a new content, installed by the commit */
     route route;
+    size_t index; /* the value of a get's index, if the event read it */
+    bool read;
     bool lined; /* the line of a possible stop is ready */
 #endif
     line reads;

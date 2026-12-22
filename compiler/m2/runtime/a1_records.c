@@ -255,12 +255,13 @@ static void price(line *l,event *e,bool add) {
 static bool third(const run *r) { return r->im->edition==3; }
 static const char *hold_name(const run *r) { return third(r)?"FullHold":"Hold"; } /* of an event with one hold */
 /* The headers that a quote reads when an operand can be of any kind. */
-static void headers(line *l,const run *r,const event *e) {
+static void headers(line *l,const run *r,const event *e,const node *p) {
     P("\"operand_headers\":[");
-    for (unsigned i=1;i<=2;++i) {
+    for (unsigned i=1;i<=p->arity;++i) {
         const block *b=i==1?e->x:e->y;
         if (i>1) P(",");
         P("{\"access\":\"operand-header\",");
+        if (e->route==MEASURED) { P("\"arity\":"); N(b->arity); P(","); }
         if (b->kind==A1_CASE && !third(r)) { P("\"builtin_none\":"); P(b==r->none?"true,":"false,"); }
         P("\"contribution\":"); N(b->width);
         P(",\"kind\":"); S(b->kind==A1_NATURAL?"natural":b->kind==A1_TUPLE?"tuple":"case");
@@ -269,6 +270,32 @@ static void headers(line *l,const run *r,const event *e) {
         P("}");
     }
     P("],");
+}
+/* What a get learns under its hold: the index, if its value was read, and whether the tuple has that slot. */
+static void position_check(line *l,const event *e) {
+    P("{\"accesses\":[");
+    if (e->read) {
+        P("{\"access\":\"index-value\",\"phase\":\"PositionCheck\",\"position\":2,\"reference\":"); ref(l,e->y);
+        P(",\"value\":"); N(e->index); P("}");
+    }
+    P("],\"arity\":"); N(e->x->arity); P(",\"in_range\":"); P(e->route==IN_RANGE?"true":"false");
+    P(",\"index\":"); ref(l,e->y); P(",\"phase\":\"PositionCheck\",\"tuple\":"); ref(l,e->x); P("},");
+}
+/* The result of a get or a length: which block, where it comes from, and by which route. */
+static void selection_publication(line *l,const event *e,bool stage) {
+    P("{\"accesses\":[");
+    if (e->route==IN_RANGE) {
+        P("{\"access\":\"field-slot\",\"index\":"); N(e->index); P(",\"obtained_reference\":"); ref(l,e->box);
+        P(",\"phase\":\"Stage\",\"position\":1,\"reference\":"); ref(l,e->x); P("}");
+    }
+    P("]");
+    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); P(",\"interned\":"); P(e->hit?"true":"false"); }
+    if (stage) P(",\"phase\":\"Stage\"");
+    P(",\"reference\":"); ref(l,e->box); P(",\"result_source\":{\"kind\":");
+    S(e->route==IN_RANGE?"field-slot":e->route==MEASURED?"arity":"admitted-none"); P(",\"reference\":"); ref(l,e->box); P("},\"route\":");
+    S(e->route==IN_RANGE?"in-range":e->route==OUT_OF_RANGE?"out-of-range":e->route==MEASURED?"tuple":"wrong-kind");
+    if (e->route==MEASURED) { P(",\"width\":"); N(e->box->width); }
+    P("}");
 }
 static void wrong_kind_price(line *l,const event *e,bool add) {
     size_t x=e->x->width,y=e->y->width;
@@ -314,6 +341,7 @@ static void tuple_publication(line *l,event *e,bool stage) {
 static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
 #ifdef LOOM_A2
     if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
+    if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
 #endif
     P("{");
     if (p->op==ENTRY || p->op==CALL) {
@@ -347,9 +375,11 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
 }
 static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
 #ifdef LOOM_A2
-    if (e->route==FORMING) {
-        P("[{\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity);
-        P(",\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
+    if (e->route==FORMING || e->route==MEASURED) { /* the quote knows both parts of the price */
+        P("[{");
+        if (e->route==MEASURED) headers(l,r,e,p);
+        else { P("\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity); P(","); }
+        P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
         if (e->state!=WORK || third(r)) { P("\"construction_affordable\":"); P(e->deficit.c?"false,":"true,"); }
         P("\"phase\":\"PairCheck\",\"work_affordable\":"); P(e->state==WORK?"false}":"true}");
         if (e->state==WORK || e->state==CONSTRUCTION) { P("]"); return; }
@@ -358,7 +388,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
 #endif
     P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
 #ifdef LOOM_A2
-    if (e->route==WRONG_KIND) headers(l,r,e);
+    if (A1_HEADERS(e)) headers(l,r,e,p);
 #endif
     P("\"phase\":\"Quote\"");
     if (p->op==CALL) {
@@ -371,7 +401,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     }
 #ifdef LOOM_A2
     P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
-    if (e->route==WRONG_KIND) wrong_kind_price(l,e,p->op==ADD);
+    if (A1_WRONG_SUM(e,p)) wrong_kind_price(l,e,p->op==ADD);
 #else
     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
 #endif
@@ -395,7 +425,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"FullHold\",\"replaces\":"); pair(l,e->request.w,0);
     }
 #ifdef LOOM_A2
-    else { amount(l,e->request,false); P(",\"phase\":"); S(e->route==WRONG_KIND?"FullHold":hold_name(r)); }
+    else { amount(l,e->request,false); P(",\"phase\":"); S(A1_WRONG_SUM(e,p)?"FullHold":hold_name(r)); }
     }
 #else
     else P("[1,0],\"phase\":\"Hold\"");
@@ -405,6 +435,9 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
         P("{\"after\":\"hold\",\"cause\":"); S(e->cause); P(",\"outstanding\":"); amount(l,e->request,false);
         P(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Release\"}]"); return;
     }
+#ifdef LOOM_A2
+    if (e->route==IN_RANGE || e->route==OUT_OF_RANGE) position_check(l,e);
+#endif
     publication(l,r,f,e,p,true); P(",{\"debit\":"); amount(l,e->request,false);
     P(",\"paid_event\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); P(",\"phase\":\"Commit\",\"publication\":");
     publication(l,r,f,e,p,false); P("}]");
@@ -452,7 +485,8 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pair_t tentative={r->spent.w+e->request.w,r->spent.c+e->request.c};
     const char *phase=ok?"Commit":e->state==WORK?"WorkCheck":e->state==CONSTRUCTION?"ConstructionCheck":"HostStop";
 #ifdef LOOM_A2
-    if (e->route==FORMING && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
+    bool paired=e->route==FORMING || e->route==MEASURED; /* no hold before the whole price is checked */
+    if (paired && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
     l->limit=A1_RECORD_BYTES;
 #endif
     P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
@@ -474,7 +508,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     P("],\"holds_released\":[");
     if (e->state==HOST && !e->before) amount(l,e->request,false);
 #ifdef LOOM_A2
-    if (e->route!=FORMING) /* a tuple takes no hold before its whole price is checked */
+    if (!paired)
 #endif
     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
     P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
@@ -488,10 +522,10 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
 #ifdef LOOM_A2
-    if (e->route==WRONG_KIND && ok) {
+    if (A1_WRONG_SUM(e,p) && ok) {
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
         P("},\"route\":\"wrong-kind\"}");
-    } else if (A1_ARITHMETIC(e) || e->route==WRONG_KIND) {
+    } else if (A1_ARITHMETIC(e) || A1_WRONG_SUM(e,p)) {
 #else
     if (A1_ARITHMETIC(e)) {
 #endif

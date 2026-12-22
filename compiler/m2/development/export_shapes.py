@@ -102,8 +102,8 @@ def frozen():
     return seen
 
 
-# The intake or the reader stops 151: bad starts, and those with `get` or `length`, which wait for G2.
-SEEN = {"equal": 199, "of another start": 2, "none: printed without calls.py": 4, "not printed": 151}
+# The intake or the reader stops 39 bad starts.
+SEEN = {"equal": 311, "of another start": 2, "none: printed without calls.py": 4, "not printed": 39}
 
 
 # Wrong lowerings of HAND: what changes in the lowered tree, and who sees it if the printer gets that tree.
