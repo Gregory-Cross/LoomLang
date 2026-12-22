@@ -1,0 +1,1029 @@
+{
+  "batch": "DOT0179",
+  "start": "CANON-P3",
+  "context": {
+    "admission": "a3b-paper",
+    "admission_map": "h0=v4",
+    "build": "paper-no-installed-image",
+    "descriptors": {
+      "canonical": "A3B-paper",
+      "hash": "722ef36efa44539401acb768af759774cbf8210818fdf423a6af55009d082e07",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "CANON-P3",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "v0": 0,
+    "v1": 1,
+    "v2": [
+      "tuple",
+      [
+        "v0",
+        "v1",
+        "v0"
+      ]
+    ],
+    "v3": [
+      "tuple",
+      [
+        "v1",
+        "v0",
+        "v1"
+      ]
+    ],
+    "v4": [
+      "tuple",
+      [
+        "v2",
+        "v3",
+        "v2"
+      ]
+    ],
+    "v5": 2
+  },
+  "admissions": {
+    "h0": "v4"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 17435,
+    "C": 1163
+  },
+  "declarations": {},
+  "builtin_pool": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "input"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "prim",
+            "add",
+            [
+              "s0001",
+              "s0011"
+            ]
+          ],
+          "s0001": [
+            "let",
+            "s0002",
+            "s0004"
+          ],
+          "s0002": [
+            "length",
+            "s0003"
+          ],
+          "s0003": [
+            "local",
+            "main.input"
+          ],
+          "s0004": [
+            "call",
+            "perm",
+            [
+              "s0005",
+              "s0006",
+              "s0007",
+              "s0008",
+              "s0009",
+              "s0010"
+            ]
+          ],
+          "s0005": [
+            "local",
+            "main.input"
+          ],
+          "s0006": [
+            "local",
+            "main.s0001"
+          ],
+          "s0007": [
+            "literal",
+            "v0"
+          ],
+          "s0008": [
+            "tuple",
+            []
+          ],
+          "s0009": [
+            "literal",
+            "v0"
+          ],
+          "s0010": [
+            "literal",
+            "v0"
+          ],
+          "s0011": [
+            "literal",
+            "v0"
+          ]
+        }
+      },
+      "perm": {
+        "parameters": [
+          "adj",
+          "n",
+          "depth",
+          "trail",
+          "i",
+          "best"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0004"
+              ]
+            ],
+            "s0023"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0003"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "perm.depth"
+          ],
+          "s0003": [
+            "local",
+            "perm.n"
+          ],
+          "s0004": [
+            "let",
+            "s0005",
+            "s0012"
+          ],
+          "s0005": [
+            "call",
+            "rowcode",
+            [
+              "s0006",
+              "s0007",
+              "s0008",
+              "s0009",
+              "s0010",
+              "s0011"
+            ]
+          ],
+          "s0006": [
+            "local",
+            "perm.adj"
+          ],
+          "s0007": [
+            "local",
+            "perm.n"
+          ],
+          "s0008": [
+            "local",
+            "perm.trail"
+          ],
+          "s0009": [
+            "literal",
+            "v0"
+          ],
+          "s0010": [
+            "literal",
+            "v1"
+          ],
+          "s0011": [
+            "literal",
+            "v1"
+          ],
+          "s0012": [
+            "case_of",
+            "s0013",
+            "order",
+            [
+              [
+                1,
+                "s0016"
+              ]
+            ],
+            "s0017"
+          ],
+          "s0013": [
+            "prim",
+            "compare",
+            [
+              "s0014",
+              "s0015"
+            ]
+          ],
+          "s0014": [
+            "local",
+            "perm.best"
+          ],
+          "s0015": [
+            "literal",
+            "v0"
+          ],
+          "s0016": [
+            "local",
+            "perm.s0004"
+          ],
+          "s0017": [
+            "case_of",
+            "s0018",
+            "order",
+            [
+              [
+                0,
+                "s0021"
+              ]
+            ],
+            "s0022"
+          ],
+          "s0018": [
+            "prim",
+            "compare",
+            [
+              "s0019",
+              "s0020"
+            ]
+          ],
+          "s0019": [
+            "local",
+            "perm.s0004"
+          ],
+          "s0020": [
+            "local",
+            "perm.best"
+          ],
+          "s0021": [
+            "local",
+            "perm.s0004"
+          ],
+          "s0022": [
+            "local",
+            "perm.best"
+          ],
+          "s0023": [
+            "case_of",
+            "s0024",
+            "order",
+            [
+              [
+                1,
+                "s0027"
+              ]
+            ],
+            "s0028"
+          ],
+          "s0024": [
+            "prim",
+            "compare",
+            [
+              "s0025",
+              "s0026"
+            ]
+          ],
+          "s0025": [
+            "local",
+            "perm.i"
+          ],
+          "s0026": [
+            "local",
+            "perm.n"
+          ],
+          "s0027": [
+            "local",
+            "perm.best"
+          ],
+          "s0028": [
+            "case_of",
+            "s0029",
+            "order",
+            [
+              [
+                1,
+                "s0036"
+              ]
+            ],
+            "s0045"
+          ],
+          "s0029": [
+            "prim",
+            "compare",
+            [
+              "s0030",
+              "s0035"
+            ]
+          ],
+          "s0030": [
+            "call",
+            "used",
+            [
+              "s0031",
+              "s0032",
+              "s0033",
+              "s0034"
+            ]
+          ],
+          "s0031": [
+            "local",
+            "perm.trail"
+          ],
+          "s0032": [
+            "local",
+            "perm.depth"
+          ],
+          "s0033": [
+            "literal",
+            "v0"
+          ],
+          "s0034": [
+            "local",
+            "perm.i"
+          ],
+          "s0035": [
+            "literal",
+            "v1"
+          ],
+          "s0036": [
+            "call",
+            "perm",
+            [
+              "s0037",
+              "s0038",
+              "s0039",
+              "s0040",
+              "s0041",
+              "s0044"
+            ]
+          ],
+          "s0037": [
+            "local",
+            "perm.adj"
+          ],
+          "s0038": [
+            "local",
+            "perm.n"
+          ],
+          "s0039": [
+            "local",
+            "perm.depth"
+          ],
+          "s0040": [
+            "local",
+            "perm.trail"
+          ],
+          "s0041": [
+            "prim",
+            "add",
+            [
+              "s0042",
+              "s0043"
+            ]
+          ],
+          "s0042": [
+            "local",
+            "perm.i"
+          ],
+          "s0043": [
+            "literal",
+            "v1"
+          ],
+          "s0044": [
+            "local",
+            "perm.best"
+          ],
+          "s0045": [
+            "let",
+            "s0046",
+            "s0057"
+          ],
+          "s0046": [
+            "call",
+            "perm",
+            [
+              "s0047",
+              "s0048",
+              "s0049",
+              "s0052",
+              "s0055",
+              "s0056"
+            ]
+          ],
+          "s0047": [
+            "local",
+            "perm.adj"
+          ],
+          "s0048": [
+            "local",
+            "perm.n"
+          ],
+          "s0049": [
+            "prim",
+            "add",
+            [
+              "s0050",
+              "s0051"
+            ]
+          ],
+          "s0050": [
+            "local",
+            "perm.depth"
+          ],
+          "s0051": [
+            "literal",
+            "v1"
+          ],
+          "s0052": [
+            "tuple",
+            [
+              "s0053",
+              "s0054"
+            ]
+          ],
+          "s0053": [
+            "local",
+            "perm.i"
+          ],
+          "s0054": [
+            "local",
+            "perm.trail"
+          ],
+          "s0055": [
+            "literal",
+            "v0"
+          ],
+          "s0056": [
+            "local",
+            "perm.best"
+          ],
+          "s0057": [
+            "call",
+            "perm",
+            [
+              "s0058",
+              "s0059",
+              "s0060",
+              "s0061",
+              "s0062",
+              "s0065"
+            ]
+          ],
+          "s0058": [
+            "local",
+            "perm.adj"
+          ],
+          "s0059": [
+            "local",
+            "perm.n"
+          ],
+          "s0060": [
+            "local",
+            "perm.depth"
+          ],
+          "s0061": [
+            "local",
+            "perm.trail"
+          ],
+          "s0062": [
+            "prim",
+            "add",
+            [
+              "s0063",
+              "s0064"
+            ]
+          ],
+          "s0063": [
+            "local",
+            "perm.i"
+          ],
+          "s0064": [
+            "literal",
+            "v1"
+          ],
+          "s0065": [
+            "local",
+            "perm.s0045"
+          ]
+        }
+      },
+      "used": {
+        "parameters": [
+          "trail",
+          "end",
+          "scan",
+          "point"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0004"
+              ]
+            ],
+            "s0005"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0003"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "used.scan"
+          ],
+          "s0003": [
+            "local",
+            "used.end"
+          ],
+          "s0004": [
+            "literal",
+            "v0"
+          ],
+          "s0005": [
+            "case_of",
+            "s0006",
+            "order",
+            [
+              [
+                1,
+                "s0011"
+              ]
+            ],
+            "s0012"
+          ],
+          "s0006": [
+            "prim",
+            "compare",
+            [
+              "s0007",
+              "s0010"
+            ]
+          ],
+          "s0007": [
+            "get",
+            "s0008",
+            "s0009"
+          ],
+          "s0008": [
+            "local",
+            "used.trail"
+          ],
+          "s0009": [
+            "literal",
+            "v0"
+          ],
+          "s0010": [
+            "local",
+            "used.point"
+          ],
+          "s0011": [
+            "literal",
+            "v1"
+          ],
+          "s0012": [
+            "call",
+            "used",
+            [
+              "s0013",
+              "s0016",
+              "s0017",
+              "s0020"
+            ]
+          ],
+          "s0013": [
+            "get",
+            "s0014",
+            "s0015"
+          ],
+          "s0014": [
+            "local",
+            "used.trail"
+          ],
+          "s0015": [
+            "literal",
+            "v1"
+          ],
+          "s0016": [
+            "local",
+            "used.end"
+          ],
+          "s0017": [
+            "prim",
+            "add",
+            [
+              "s0018",
+              "s0019"
+            ]
+          ],
+          "s0018": [
+            "local",
+            "used.scan"
+          ],
+          "s0019": [
+            "literal",
+            "v1"
+          ],
+          "s0020": [
+            "local",
+            "used.point"
+          ]
+        }
+      },
+      "rowcode": {
+        "parameters": [
+          "adj",
+          "n",
+          "trail",
+          "i",
+          "j",
+          "code"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0004"
+              ]
+            ],
+            "s0005"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0003"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "rowcode.i"
+          ],
+          "s0003": [
+            "local",
+            "rowcode.n"
+          ],
+          "s0004": [
+            "local",
+            "rowcode.code"
+          ],
+          "s0005": [
+            "case_of",
+            "s0006",
+            "order",
+            [
+              [
+                1,
+                "s0009"
+              ]
+            ],
+            "s0020"
+          ],
+          "s0006": [
+            "prim",
+            "compare",
+            [
+              "s0007",
+              "s0008"
+            ]
+          ],
+          "s0007": [
+            "local",
+            "rowcode.j"
+          ],
+          "s0008": [
+            "local",
+            "rowcode.n"
+          ],
+          "s0009": [
+            "call",
+            "rowcode",
+            [
+              "s0010",
+              "s0011",
+              "s0012",
+              "s0013",
+              "s0016",
+              "s0019"
+            ]
+          ],
+          "s0010": [
+            "local",
+            "rowcode.adj"
+          ],
+          "s0011": [
+            "local",
+            "rowcode.n"
+          ],
+          "s0012": [
+            "local",
+            "rowcode.trail"
+          ],
+          "s0013": [
+            "prim",
+            "add",
+            [
+              "s0014",
+              "s0015"
+            ]
+          ],
+          "s0014": [
+            "local",
+            "rowcode.i"
+          ],
+          "s0015": [
+            "literal",
+            "v1"
+          ],
+          "s0016": [
+            "prim",
+            "add",
+            [
+              "s0017",
+              "s0018"
+            ]
+          ],
+          "s0017": [
+            "local",
+            "rowcode.i"
+          ],
+          "s0018": [
+            "literal",
+            "v5"
+          ],
+          "s0019": [
+            "local",
+            "rowcode.code"
+          ],
+          "s0020": [
+            "let",
+            "s0021",
+            "s0025"
+          ],
+          "s0021": [
+            "call",
+            "nth",
+            [
+              "s0022",
+              "s0023",
+              "s0024"
+            ]
+          ],
+          "s0022": [
+            "local",
+            "rowcode.trail"
+          ],
+          "s0023": [
+            "literal",
+            "v0"
+          ],
+          "s0024": [
+            "local",
+            "rowcode.i"
+          ],
+          "s0025": [
+            "let",
+            "s0026",
+            "s0030"
+          ],
+          "s0026": [
+            "call",
+            "nth",
+            [
+              "s0027",
+              "s0028",
+              "s0029"
+            ]
+          ],
+          "s0027": [
+            "local",
+            "rowcode.trail"
+          ],
+          "s0028": [
+            "literal",
+            "v0"
+          ],
+          "s0029": [
+            "local",
+            "rowcode.j"
+          ],
+          "s0030": [
+            "call",
+            "rowcode",
+            [
+              "s0031",
+              "s0032",
+              "s0033",
+              "s0034",
+              "s0035",
+              "s0038"
+            ]
+          ],
+          "s0031": [
+            "local",
+            "rowcode.adj"
+          ],
+          "s0032": [
+            "local",
+            "rowcode.n"
+          ],
+          "s0033": [
+            "local",
+            "rowcode.trail"
+          ],
+          "s0034": [
+            "local",
+            "rowcode.i"
+          ],
+          "s0035": [
+            "prim",
+            "add",
+            [
+              "s0036",
+              "s0037"
+            ]
+          ],
+          "s0036": [
+            "local",
+            "rowcode.j"
+          ],
+          "s0037": [
+            "literal",
+            "v1"
+          ],
+          "s0038": [
+            "prim",
+            "add",
+            [
+              "s0039",
+              "s0042"
+            ]
+          ],
+          "s0039": [
+            "prim",
+            "add",
+            [
+              "s0040",
+              "s0041"
+            ]
+          ],
+          "s0040": [
+            "local",
+            "rowcode.code"
+          ],
+          "s0041": [
+            "local",
+            "rowcode.code"
+          ],
+          "s0042": [
+            "get",
+            "s0043",
+            "s0046"
+          ],
+          "s0043": [
+            "get",
+            "s0044",
+            "s0045"
+          ],
+          "s0044": [
+            "local",
+            "rowcode.adj"
+          ],
+          "s0045": [
+            "local",
+            "rowcode.s0020"
+          ],
+          "s0046": [
+            "local",
+            "rowcode.s0025"
+          ]
+        }
+      },
+      "nth": {
+        "parameters": [
+          "trail",
+          "at",
+          "goal"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0004"
+              ]
+            ],
+            "s0007"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0003"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "nth.at"
+          ],
+          "s0003": [
+            "local",
+            "nth.goal"
+          ],
+          "s0004": [
+            "get",
+            "s0005",
+            "s0006"
+          ],
+          "s0005": [
+            "local",
+            "nth.trail"
+          ],
+          "s0006": [
+            "literal",
+            "v0"
+          ],
+          "s0007": [
+            "call",
+            "nth",
+            [
+              "s0008",
+              "s0011",
+              "s0014"
+            ]
+          ],
+          "s0008": [
+            "get",
+            "s0009",
+            "s0010"
+          ],
+          "s0009": [
+            "local",
+            "nth.trail"
+          ],
+          "s0010": [
+            "literal",
+            "v1"
+          ],
+          "s0011": [
+            "prim",
+            "add",
+            [
+              "s0012",
+              "s0013"
+            ]
+          ],
+          "s0012": [
+            "local",
+            "nth.at"
+          ],
+          "s0013": [
+            "literal",
+            "v1"
+          ],
+          "s0014": [
+            "local",
+            "nth.goal"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "s0000",
+    1
+  ]
+}

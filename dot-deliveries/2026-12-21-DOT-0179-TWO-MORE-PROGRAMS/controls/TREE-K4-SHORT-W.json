@@ -1,0 +1,980 @@
+{
+  "batch": "DOT0179",
+  "start": "TREE-K4-SHORT-W",
+  "context": {
+    "admission": "a3b-paper",
+    "admission_map": "h0=v12",
+    "build": "paper-no-installed-image",
+    "descriptors": {
+      "canonical": "A3B-paper",
+      "hash": "722ef36efa44539401acb768af759774cbf8210818fdf423a6af55009d082e07",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "TREE-K4-SHORT-W",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "v0": 4,
+    "v1": 0,
+    "v2": 1,
+    "v3": [
+      "tuple",
+      [
+        "v1",
+        "v2"
+      ]
+    ],
+    "v4": 2,
+    "v5": [
+      "tuple",
+      [
+        "v1",
+        "v4"
+      ]
+    ],
+    "v6": 3,
+    "v7": [
+      "tuple",
+      [
+        "v1",
+        "v6"
+      ]
+    ],
+    "v8": [
+      "tuple",
+      [
+        "v2",
+        "v4"
+      ]
+    ],
+    "v9": [
+      "tuple",
+      [
+        "v2",
+        "v6"
+      ]
+    ],
+    "v10": [
+      "tuple",
+      [
+        "v4",
+        "v6"
+      ]
+    ],
+    "v11": [
+      "tuple",
+      [
+        "v3",
+        "v5",
+        "v7",
+        "v8",
+        "v9",
+        "v10"
+      ]
+    ],
+    "v12": [
+      "tuple",
+      [
+        "v0",
+        "v11"
+      ]
+    ]
+  },
+  "admissions": {
+    "h0": "v12"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 46094,
+    "C": 3212
+  },
+  "declarations": {},
+  "builtin_pool": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "input"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "prim",
+            "add",
+            [
+              "s0001",
+              "s0019"
+            ]
+          ],
+          "s0001": [
+            "let",
+            "s0002",
+            "s0005"
+          ],
+          "s0002": [
+            "get",
+            "s0003",
+            "s0004"
+          ],
+          "s0003": [
+            "local",
+            "main.input"
+          ],
+          "s0004": [
+            "literal",
+            "v1"
+          ],
+          "s0005": [
+            "let",
+            "s0006",
+            "s0009"
+          ],
+          "s0006": [
+            "get",
+            "s0007",
+            "s0008"
+          ],
+          "s0007": [
+            "local",
+            "main.input"
+          ],
+          "s0008": [
+            "literal",
+            "v2"
+          ],
+          "s0009": [
+            "let",
+            "s0010",
+            "s0012"
+          ],
+          "s0010": [
+            "length",
+            "s0011"
+          ],
+          "s0011": [
+            "local",
+            "main.s0005"
+          ],
+          "s0012": [
+            "call",
+            "choices",
+            [
+              "s0013",
+              "s0014",
+              "s0015",
+              "s0016",
+              "s0017",
+              "s0018"
+            ]
+          ],
+          "s0013": [
+            "local",
+            "main.s0001"
+          ],
+          "s0014": [
+            "local",
+            "main.s0005"
+          ],
+          "s0015": [
+            "local",
+            "main.s0009"
+          ],
+          "s0016": [
+            "literal",
+            "v1"
+          ],
+          "s0017": [
+            "literal",
+            "v1"
+          ],
+          "s0018": [
+            "tuple",
+            []
+          ],
+          "s0019": [
+            "literal",
+            "v1"
+          ]
+        }
+      },
+      "choices": {
+        "parameters": [
+          "n",
+          "edges",
+          "m",
+          "i",
+          "picked",
+          "trail"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0006"
+              ]
+            ],
+            "s0009"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0005"
+            ]
+          ],
+          "s0002": [
+            "prim",
+            "add",
+            [
+              "s0003",
+              "s0004"
+            ]
+          ],
+          "s0003": [
+            "local",
+            "choices.picked"
+          ],
+          "s0004": [
+            "literal",
+            "v2"
+          ],
+          "s0005": [
+            "local",
+            "choices.n"
+          ],
+          "s0006": [
+            "call",
+            "score",
+            [
+              "s0007",
+              "s0008"
+            ]
+          ],
+          "s0007": [
+            "local",
+            "choices.n"
+          ],
+          "s0008": [
+            "local",
+            "choices.trail"
+          ],
+          "s0009": [
+            "case_of",
+            "s0010",
+            "order",
+            [
+              [
+                1,
+                "s0013"
+              ]
+            ],
+            "s0014"
+          ],
+          "s0010": [
+            "prim",
+            "compare",
+            [
+              "s0011",
+              "s0012"
+            ]
+          ],
+          "s0011": [
+            "local",
+            "choices.i"
+          ],
+          "s0012": [
+            "local",
+            "choices.m"
+          ],
+          "s0013": [
+            "literal",
+            "v1"
+          ],
+          "s0014": [
+            "prim",
+            "add",
+            [
+              "s0015",
+              "s0030"
+            ]
+          ],
+          "s0015": [
+            "call",
+            "choices",
+            [
+              "s0016",
+              "s0017",
+              "s0018",
+              "s0019",
+              "s0022",
+              "s0025"
+            ]
+          ],
+          "s0016": [
+            "local",
+            "choices.n"
+          ],
+          "s0017": [
+            "local",
+            "choices.edges"
+          ],
+          "s0018": [
+            "local",
+            "choices.m"
+          ],
+          "s0019": [
+            "prim",
+            "add",
+            [
+              "s0020",
+              "s0021"
+            ]
+          ],
+          "s0020": [
+            "local",
+            "choices.i"
+          ],
+          "s0021": [
+            "literal",
+            "v2"
+          ],
+          "s0022": [
+            "prim",
+            "add",
+            [
+              "s0023",
+              "s0024"
+            ]
+          ],
+          "s0023": [
+            "local",
+            "choices.picked"
+          ],
+          "s0024": [
+            "literal",
+            "v2"
+          ],
+          "s0025": [
+            "tuple",
+            [
+              "s0026",
+              "s0029"
+            ]
+          ],
+          "s0026": [
+            "get",
+            "s0027",
+            "s0028"
+          ],
+          "s0027": [
+            "local",
+            "choices.edges"
+          ],
+          "s0028": [
+            "local",
+            "choices.i"
+          ],
+          "s0029": [
+            "local",
+            "choices.trail"
+          ],
+          "s0030": [
+            "call",
+            "choices",
+            [
+              "s0031",
+              "s0032",
+              "s0033",
+              "s0034",
+              "s0037",
+              "s0038"
+            ]
+          ],
+          "s0031": [
+            "local",
+            "choices.n"
+          ],
+          "s0032": [
+            "local",
+            "choices.edges"
+          ],
+          "s0033": [
+            "local",
+            "choices.m"
+          ],
+          "s0034": [
+            "prim",
+            "add",
+            [
+              "s0035",
+              "s0036"
+            ]
+          ],
+          "s0035": [
+            "local",
+            "choices.i"
+          ],
+          "s0036": [
+            "literal",
+            "v2"
+          ],
+          "s0037": [
+            "local",
+            "choices.picked"
+          ],
+          "s0038": [
+            "local",
+            "choices.trail"
+          ]
+        }
+      },
+      "score": {
+        "parameters": [
+          "n",
+          "trail"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "call",
+            "accept",
+            [
+              "s0001",
+              "s0002",
+              "s0003",
+              "s0004"
+            ]
+          ],
+          "s0001": [
+            "local",
+            "score.n"
+          ],
+          "s0002": [
+            "local",
+            "score.trail"
+          ],
+          "s0003": [
+            "literal",
+            "v1"
+          ],
+          "s0004": [
+            "tuple",
+            []
+          ]
+        }
+      },
+      "accept": {
+        "parameters": [
+          "n",
+          "trail",
+          "k",
+          "history"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0006"
+              ]
+            ],
+            "s0007"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0005"
+            ]
+          ],
+          "s0002": [
+            "prim",
+            "add",
+            [
+              "s0003",
+              "s0004"
+            ]
+          ],
+          "s0003": [
+            "local",
+            "accept.k"
+          ],
+          "s0004": [
+            "literal",
+            "v2"
+          ],
+          "s0005": [
+            "local",
+            "accept.n"
+          ],
+          "s0006": [
+            "literal",
+            "v2"
+          ],
+          "s0007": [
+            "let",
+            "s0008",
+            "s0011"
+          ],
+          "s0008": [
+            "get",
+            "s0009",
+            "s0010"
+          ],
+          "s0009": [
+            "local",
+            "accept.trail"
+          ],
+          "s0010": [
+            "literal",
+            "v1"
+          ],
+          "s0011": [
+            "let",
+            "s0012",
+            "s0018"
+          ],
+          "s0012": [
+            "call",
+            "rootof",
+            [
+              "s0013",
+              "s0014",
+              "s0015"
+            ]
+          ],
+          "s0013": [
+            "local",
+            "accept.history"
+          ],
+          "s0014": [
+            "local",
+            "accept.k"
+          ],
+          "s0015": [
+            "get",
+            "s0016",
+            "s0017"
+          ],
+          "s0016": [
+            "local",
+            "accept.s0007"
+          ],
+          "s0017": [
+            "literal",
+            "v1"
+          ],
+          "s0018": [
+            "let",
+            "s0019",
+            "s0025"
+          ],
+          "s0019": [
+            "call",
+            "rootof",
+            [
+              "s0020",
+              "s0021",
+              "s0022"
+            ]
+          ],
+          "s0020": [
+            "local",
+            "accept.history"
+          ],
+          "s0021": [
+            "local",
+            "accept.k"
+          ],
+          "s0022": [
+            "get",
+            "s0023",
+            "s0024"
+          ],
+          "s0023": [
+            "local",
+            "accept.s0007"
+          ],
+          "s0024": [
+            "literal",
+            "v2"
+          ],
+          "s0025": [
+            "case_of",
+            "s0026",
+            "order",
+            [
+              [
+                1,
+                "s0029"
+              ]
+            ],
+            "s0030"
+          ],
+          "s0026": [
+            "prim",
+            "compare",
+            [
+              "s0027",
+              "s0028"
+            ]
+          ],
+          "s0027": [
+            "local",
+            "accept.s0011"
+          ],
+          "s0028": [
+            "local",
+            "accept.s0018"
+          ],
+          "s0029": [
+            "literal",
+            "v1"
+          ],
+          "s0030": [
+            "call",
+            "accept",
+            [
+              "s0031",
+              "s0032",
+              "s0035",
+              "s0038"
+            ]
+          ],
+          "s0031": [
+            "local",
+            "accept.n"
+          ],
+          "s0032": [
+            "get",
+            "s0033",
+            "s0034"
+          ],
+          "s0033": [
+            "local",
+            "accept.trail"
+          ],
+          "s0034": [
+            "literal",
+            "v2"
+          ],
+          "s0035": [
+            "prim",
+            "add",
+            [
+              "s0036",
+              "s0037"
+            ]
+          ],
+          "s0036": [
+            "local",
+            "accept.k"
+          ],
+          "s0037": [
+            "literal",
+            "v2"
+          ],
+          "s0038": [
+            "tuple",
+            [
+              "s0039",
+              "s0042"
+            ]
+          ],
+          "s0039": [
+            "tuple",
+            [
+              "s0040",
+              "s0041"
+            ]
+          ],
+          "s0040": [
+            "local",
+            "accept.s0011"
+          ],
+          "s0041": [
+            "local",
+            "accept.s0018"
+          ],
+          "s0042": [
+            "local",
+            "accept.history"
+          ]
+        }
+      },
+      "rootof": {
+        "parameters": [
+          "history",
+          "k",
+          "point"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "let",
+            "s0001",
+            "s0006"
+          ],
+          "s0001": [
+            "call",
+            "lookup",
+            [
+              "s0002",
+              "s0003",
+              "s0004",
+              "s0005"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "rootof.history"
+          ],
+          "s0003": [
+            "local",
+            "rootof.k"
+          ],
+          "s0004": [
+            "literal",
+            "v1"
+          ],
+          "s0005": [
+            "local",
+            "rootof.point"
+          ],
+          "s0006": [
+            "case_of",
+            "s0007",
+            "order",
+            [
+              [
+                1,
+                "s0010"
+              ]
+            ],
+            "s0011"
+          ],
+          "s0007": [
+            "prim",
+            "compare",
+            [
+              "s0008",
+              "s0009"
+            ]
+          ],
+          "s0008": [
+            "local",
+            "rootof.s0000"
+          ],
+          "s0009": [
+            "local",
+            "rootof.point"
+          ],
+          "s0010": [
+            "local",
+            "rootof.point"
+          ],
+          "s0011": [
+            "call",
+            "rootof",
+            [
+              "s0012",
+              "s0013",
+              "s0014"
+            ]
+          ],
+          "s0012": [
+            "local",
+            "rootof.history"
+          ],
+          "s0013": [
+            "local",
+            "rootof.k"
+          ],
+          "s0014": [
+            "local",
+            "rootof.s0000"
+          ]
+        }
+      },
+      "lookup": {
+        "parameters": [
+          "history",
+          "k",
+          "scan",
+          "point"
+        ],
+        "root": "s0000",
+        "sites": {
+          "s0000": [
+            "case_of",
+            "s0001",
+            "order",
+            [
+              [
+                1,
+                "s0004"
+              ]
+            ],
+            "s0005"
+          ],
+          "s0001": [
+            "prim",
+            "compare",
+            [
+              "s0002",
+              "s0003"
+            ]
+          ],
+          "s0002": [
+            "local",
+            "lookup.scan"
+          ],
+          "s0003": [
+            "local",
+            "lookup.k"
+          ],
+          "s0004": [
+            "local",
+            "lookup.point"
+          ],
+          "s0005": [
+            "let",
+            "s0006",
+            "s0009"
+          ],
+          "s0006": [
+            "get",
+            "s0007",
+            "s0008"
+          ],
+          "s0007": [
+            "local",
+            "lookup.history"
+          ],
+          "s0008": [
+            "literal",
+            "v1"
+          ],
+          "s0009": [
+            "case_of",
+            "s0010",
+            "order",
+            [
+              [
+                1,
+                "s0015"
+              ]
+            ],
+            "s0018"
+          ],
+          "s0010": [
+            "prim",
+            "compare",
+            [
+              "s0011",
+              "s0014"
+            ]
+          ],
+          "s0011": [
+            "get",
+            "s0012",
+            "s0013"
+          ],
+          "s0012": [
+            "local",
+            "lookup.s0005"
+          ],
+          "s0013": [
+            "literal",
+            "v1"
+          ],
+          "s0014": [
+            "local",
+            "lookup.point"
+          ],
+          "s0015": [
+            "get",
+            "s0016",
+            "s0017"
+          ],
+          "s0016": [
+            "local",
+            "lookup.s0005"
+          ],
+          "s0017": [
+            "literal",
+            "v2"
+          ],
+          "s0018": [
+            "call",
+            "lookup",
+            [
+              "s0019",
+              "s0022",
+              "s0023",
+              "s0026"
+            ]
+          ],
+          "s0019": [
+            "get",
+            "s0020",
+            "s0021"
+          ],
+          "s0020": [
+            "local",
+            "lookup.history"
+          ],
+          "s0021": [
+            "literal",
+            "v2"
+          ],
+          "s0022": [
+            "local",
+            "lookup.k"
+          ],
+          "s0023": [
+            "prim",
+            "add",
+            [
+              "s0024",
+              "s0025"
+            ]
+          ],
+          "s0024": [
+            "local",
+            "lookup.scan"
+          ],
+          "s0025": [
+            "literal",
+            "v2"
+          ],
+          "s0026": [
+            "local",
+            "lookup.point"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "s0000",
+    1
+  ]
+}
