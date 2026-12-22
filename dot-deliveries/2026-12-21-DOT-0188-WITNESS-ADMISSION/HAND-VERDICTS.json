@@ -1,0 +1,487 @@
+[
+  {
+    "id": "H01-zero-grant",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Both zero fields present. A means reach the entry attempt, not payment."
+  },
+  {
+    "id": "H02-one-grant-ground",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "configuration",
+          "cause": "missing-required-grant",
+          "detail": "missing-required-grant",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "export",
+            "export": "b"
+          }
+        }
+      },
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"configuration\",\"cause\":\"missing-required-grant\",\"detail\":\"missing-required-grant\",\"locus\":{\"export\":\"b\",\"kind\":\"export\"},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"}},\"start\":\"w\"}\n"
+    },
+    "derivation": "Missing both W and C counts once; exact canonical envelope is fixed."
+  },
+  {
+    "id": "H03-doc-before-ground",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "dangling-admission"
+    },
+    "derivation": "Unselected mapping must resolve before grant is counted."
+  },
+  {
+    "id": "H04-ordinary-ignores-selection",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Syntax valid; nonexistence and zero are ignored by ordinary."
+  },
+  {
+    "id": "H05-linked-two-selection-grounds",
+    "observer": "linked-exact",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 2
+    },
+    "derivation": "Zero and unknown occurrence are independent for linked-exact."
+  },
+  {
+    "id": "H06-offer-unadmitted",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "unadmitted-handle",
+          "detail": "unadmitted-handle",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "handle",
+            "admission_map": "map-label",
+            "offered": [
+              "hole"
+            ]
+          }
+        }
+      }
+    },
+    "derivation": "Offered handle not mapped, so no offered root. Locus retains vector."
+  },
+  {
+    "id": "H07-equal-paths-and-independent-faults",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 6
+    },
+    "derivation": "Two identical input paths and one reserved path, two grounds per path."
+  },
+  {
+    "id": "H08-dead-literal-root",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "root-case-number-out-of-range",
+          "detail": "root-case-number-out-of-range",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "literal",
+            "definition": "unused",
+            "occurrence": "root",
+            "reference": "t",
+            "site": "unused.root"
+          },
+          "choice": "truth",
+          "count": 2,
+          "catalogue_reference": "c",
+          "alternative": 2,
+          "path": [
+            "t",
+            "c"
+          ]
+        }
+      }
+    },
+    "derivation": "Unused definition still roots literals. Stored and resolved count agree; only ordinal fails."
+  },
+  {
+    "id": "H09-unrooted-bad-tag",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Globally valid content graph; no rooted tag or ordinal obligation for c."
+  },
+  {
+    "id": "H10-reserved-adds-root",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 2
+    },
+    "derivation": "Same pool c now a root. Its missing descriptor and own ordinal are independent."
+  },
+  {
+    "id": "H11-ambiguous-count-but-independent-grounds",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 3
+    },
+    "derivation": "Duplicate declaration + duplicate branch + stored range; no undeclared/coverage/count comparison."
+  },
+  {
+    "id": "H12-duplicate-range-coverage",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 4
+    },
+    "derivation": "Two ranges, one duplicate, one incomplete coverage of 0 and 1; no else."
+  },
+  {
+    "id": "H13-lexical-binding-before-bind",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    },
+    "derivation": "Initializer not in new let binder's scope, even though body is."
+  },
+  {
+    "id": "H14-lexical-binding-body",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Initializer references parameter; body references let."
+  },
+  {
+    "id": "H15-cross-kind-display-collision",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    },
+    "derivation": "At branch b, arm 0 of analysis r0 and rule 0's b0 have same display, different identities."
+  },
+  {
+    "id": "H16-cross-kind-collision-outside-branch",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Subject and else read the rule variable only. Collision in a potential display is not blanket ban."
+  },
+  {
+    "id": "H17-written-position-not-ordinal",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Case number 1 is first written; b0 binds position zero."
+  },
+  {
+    "id": "H18-order-swap-changes-branch",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    },
+    "derivation": "After swapping branches the same read is not in scope; object key order is immaterial."
+  },
+  {
+    "id": "H19-repeat-prim-written-once",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "profile",
+          "cause": "missing-operation-row",
+          "detail": "missing-operation-row",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "occurrence",
+            "definition": "e",
+            "occurrence": "an"
+          },
+          "operation": "analysis",
+          "profile": "a3a-pair"
+        }
+      }
+    },
+    "derivation": "Allowed duplicated prim child. One written analysis, no B14 before the single report."
+  },
+  {
+    "id": "H20-b14-live-but-zero-fuel",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "post-ground-screen",
+      "exit": 2,
+      "canonical": ""
+    },
+    "derivation": "No ground. Live primitive direct operand is analysis despite zero grant."
+  },
+  {
+    "id": "H21-dead-pattern-still-validated",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "pattern-alternative-out-of-range",
+          "detail": "pattern-alternative-out-of-range",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "rule-head",
+            "definition": "f",
+            "rule": 1,
+            "parameter_position": 1,
+            "payload_depth": 0
+          },
+          "choice": "truth",
+          "alternative": 2,
+          "count": 2
+        }
+      }
+    },
+    "derivation": "Uncalled definition and shadowed head still validated."
+  },
+  {
+    "id": "H22-nested-pattern-coordinate",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "duplicate-pattern-variable",
+          "detail": "duplicate-pattern-variable",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "rule-head",
+            "definition": "f",
+            "rule": 0,
+            "parameter_position": 2,
+            "payload_depth": 1
+          },
+          "variable": "v"
+        }
+      }
+    },
+    "derivation": "Earlier parameter binds v. Duplicate at second parameter's payload at depth one."
+  },
+  {
+    "id": "H23-zero-choice-empty-spelling",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "Under the literal rules, 0 is natural and empty coverage vacuous; explicit nonempty constraint absent."
+  },
+  {
+    "id": "H24-low-bit-first-and-global-interning",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "duplicate-pool-content"
+    },
+    "derivation": "01 is two in low-bit-first representation; unrooted two still duplicates bin."
+  },
+  {
+    "id": "H25-exact-spelling-no-unicode-fold",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    },
+    "derivation": "NFC and decomposed labels have distinct bytes and values."
+  },
+  {
+    "id": "H26-schedule-not-observer-selection",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "schedule-visit"
+    },
+    "derivation": "Ordinary's ignoring selection semantics does not exempt schedule targets."
+  },
+  {
+    "id": "H27-no-general-sharing",
+    "observer": "ordinary",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "shared-site"
+    },
+    "derivation": "Two child positions are not a general sharing exception. Only a prim pair can repeat."
+  },
+  {
+    "id": "H28-nonentry-entry-is-structural",
+    "observer": "linked-exact",
+    "purchase_key": null,
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "linked-exact",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "structural-selection",
+          "detail": "structural-selection",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "selection",
+            "selection": [
+              "f",
+              "entry",
+              1
+            ]
+          }
+        }
+      }
+    },
+    "derivation": "Known definition's virtual entry is structural, not unknown or priced."
+  }
+]

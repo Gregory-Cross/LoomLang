@@ -1,0 +1,757 @@
+[
+  {
+    "file": "H02-one-grant-ground.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "59132c35cea303a3efaa8da1f39fe6f15fb48269e029af542beba0f31b1a0af9",
+    "bytes": 568,
+    "rationale": "Pure one-ground control for H03.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "configuration",
+          "cause": "missing-required-grant",
+          "detail": "missing-required-grant",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "export",
+            "export": "b"
+          }
+        }
+      },
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"configuration\",\"cause\":\"missing-required-grant\",\"detail\":\"missing-required-grant\",\"locus\":{\"export\":\"b\",\"kind\":\"export\"},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"}},\"start\":\"w\"}\n"
+    }
+  },
+  {
+    "file": "H03-doc-before-ground.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "f935ec4d929b04482522efc7dfdabc5a10551bd7f6dff93c74ebda3099b0370a",
+    "bytes": 587,
+    "rationale": "Add a dangling unoffered mapping: document fault preempts grant.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "dangling-admission"
+    }
+  },
+  {
+    "file": "H04-ordinary-ignores-selection.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "bc657fa7e28b8b97400f9f5c4a4cc26a9c61cf26f05ec3eb57bfef690852f566",
+    "bytes": 585,
+    "rationale": "Same bytes as H05; ordinary purchase accepts at entry.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H05-linked-two-selection-grounds.json",
+    "observer": "linked-exact",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "bc657fa7e28b8b97400f9f5c4a4cc26a9c61cf26f05ec3eb57bfef690852f566",
+    "bytes": 585,
+    "rationale": "Change only observer: two independent faults.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 2
+    }
+  },
+  {
+    "file": "H08-dead-literal-root.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "28c4083fc458cd06a5633d929ba7141810ff486ecc2f720eff9629f6dd3ab94f",
+    "bytes": 705,
+    "rationale": "Unused definition's literal is still a named root.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "root-case-number-out-of-range",
+          "detail": "root-case-number-out-of-range",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "literal",
+            "definition": "unused",
+            "occurrence": "root",
+            "reference": "t",
+            "site": "unused.root"
+          },
+          "choice": "truth",
+          "count": 2,
+          "catalogue_reference": "c",
+          "alternative": 2,
+          "path": [
+            "t",
+            "c"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "file": "H09-unrooted-bad-tag.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "ddc78d2948d8ce093fca00baeca11cb44cdd6db61f03162b2c7e3a0c405810a6",
+    "bytes": 611,
+    "rationale": "Catalogue is shape-valid; dormant tag produces no semantic ground.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H10-reserved-adds-root.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "329f82824ff23ad8efdcc9b2fca75ad3c5104212ab177d7c772154f962df1d7b",
+    "bytes": 614,
+    "rationale": "Add just a reserved root; two stored tag predicates fail.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 2
+    }
+  },
+  {
+    "file": "H13-lexical-binding-before-bind.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "cbf3614a5cd1f06bc19f1e8f9a1d8ee3027de728f1bd4265cf9f3f5c1b3dff35",
+    "bytes": 637,
+    "rationale": "The let name is not visible in its own initializer.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    }
+  },
+  {
+    "file": "H14-lexical-binding-body.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "38075c18d72c94f6812d981a88deafa6b2bdca9dd0da7295628d7d879207ed97",
+    "bytes": 634,
+    "rationale": "Change only initializer's local to the visible parameter.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H15-cross-kind-display-collision.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "643dda52fef2f026b72e355cafb4bd9314c711815bf14215be60c160a4cd324c",
+    "bytes": 799,
+    "rationale": "Only a read actually in the arm meets both distinct identities.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    }
+  },
+  {
+    "file": "H16-cross-kind-collision-outside-branch.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "0c1f4b264544a4cdff7484b168f3db0833ecb407ddafee162c38aa0aac447b3a",
+    "bytes": 792,
+    "rationale": "Replace the arm local by empty tuple. Subject/else still read rule variable.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H17-written-position-not-ordinal.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "c218ff1818374aff6568639e6dcf1af063405149a6adb8dc42c7150450db5af3",
+    "bytes": 683,
+    "rationale": "Ordinal 1 is written first, so b0 is the correct binder.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H18-order-swap-changes-branch.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "e67ef0d0619d4003b1d2c47a12e60153079523dfbf1f3f8ce96e3553aa88c18e",
+    "bytes": 683,
+    "rationale": "Only reorder the branch vector. A prior valid local is no longer in scope.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "local-resolution"
+    }
+  },
+  {
+    "file": "H19-repeat-prim-written-once.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "4d25b2206d4823e4ca28c42ae55592772f0d90c4bcebeda32c70c0e6a5c5c738",
+    "bytes": 671,
+    "rationale": "One repeated child is one written missing row.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "profile",
+          "cause": "missing-operation-row",
+          "detail": "missing-operation-row",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "occurrence",
+            "definition": "e",
+            "occurrence": "an"
+          },
+          "operation": "analysis",
+          "profile": "a3a-pair"
+        }
+      }
+    }
+  },
+  {
+    "file": "H20-b14-live-but-zero-fuel.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "baa821a392dee3cc40394b86ad5092b680e400f233c6f17dc075c28c670fbd84",
+    "bytes": 671,
+    "rationale": "Change only profile. Zero grounds but live analysis-as-operand is screened.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "post-ground-screen",
+      "exit": 2,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H23-zero-choice-empty-spelling.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "817e05d51403bfddf22358c8ea3fac6c0a3e25134298278eaea7aebc1da98668",
+    "bytes": 616,
+    "rationale": "Vacuous zero-choice case analysis, empty choice string and no else or branches.",
+    "required_or_model_inference": "model-inference",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "H24-low-bit-first-and-global-interning.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "89fb12d6d2a8896d080786c45577d0e8bd5e6a2657b96ce2e568db77b28f160c",
+    "bytes": 614,
+    "rationale": "The spelled \"01\" is 2, not 1; duplicate catalogue content.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "duplicate-pool-content"
+    }
+  },
+  {
+    "file": "H25-exact-spelling-no-unicode-fold.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "be5d1a8472d8761b01e35c44fb216e025f77b6087470ed7e93d537e6bc244a40",
+    "bytes": 595,
+    "rationale": "Two labels whose normalized spellings match can remain distinct.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "D16-noncanonical-high.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "3787151197ce79e1196d4b82a1e41bfb79a54d29a7c7ac7924218200187adb1a",
+    "bytes": 604,
+    "rationale": "The spelled \"10\" has gratuitous high zero (low bit first).",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "document-error",
+      "exit": 2,
+      "canonical": "",
+      "model_diagnostic": "binary-high-digit"
+    }
+  },
+  {
+    "file": "D19-text-and-tuple-ordered.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "75da308492af7c1b4760d262224214eae12050ae5d8733a6a807862a0093399c",
+    "bytes": 648,
+    "rationale": "Reversed tuple contents differ, so unique catalogue content holds.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "W14-object-order-original.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "3d42622af6c64df84bd5e206f379ee7f79730a112a543e1919c07d566df316c0",
+    "bytes": 623,
+    "rationale": "Map member order control, kept as supplied.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "W14-object-order-permuted.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "b8431c4074600ae7131154ae408aa5780e1fdb39a98369faee247758621ddd91",
+    "bytes": 623,
+    "rationale": "Same lookup and accepts; map reordering is not array reordering.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "G10-disjoint-groups-exact-count.json",
+    "observer": "linked-exact",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "8d31e314a8d97bc84e27f1ec8be40c4a2f3cbe8c0f46b319378149d246508ef7",
+    "bytes": 717,
+    "rationale": "2 offered, 2 literal, 1 reserved, 1 grant, 2 linked grounds.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "multiple-grounds",
+      "exit": 2,
+      "canonical": "",
+      "count": 8
+    }
+  },
+  {
+    "file": "R06-canonical-utf8-no-escape.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "c827627bb94b33d6124f650471e72a5f109ca7080e145ff27878de0f2367cce8",
+    "bytes": 580,
+    "rationale": "One report requiring literal non-ASCII UTF-8 bytes.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "unadmitted-handle",
+          "detail": "unadmitted-handle",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          },
+          "locus": {
+            "kind": "handle",
+            "admission_map": "map-label",
+            "offered": [
+              "é"
+            ]
+          }
+        }
+      },
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"admission\",\"cause\":\"unadmitted-handle\",\"detail\":\"unadmitted-handle\",\"locus\":{\"admission_map\":\"map-label\",\"kind\":\"handle\",\"offered\":[\"é\"]},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"}},\"start\":\"w\"}\n"
+    }
+  },
+  {
+    "file": "S01-uncalled-b14-inactive.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "7ad2b12663265d5abee1132db02c168f32a019555e242e015babfa39b540974e",
+    "bytes": 762,
+    "rationale": "B14 inactive in an uncalled definition, separate from document walk.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "S02-dead-later-rule-body.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "a82703eb4585285c3c9720ab1ca521084c81a735a7d010e4a9a0556987cc87f1",
+    "bytes": 892,
+    "rationale": "A valid unconditional head prevents B14 scanning the later rule body.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "S02-earlier-conditional-head-no-prediction.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "6f09f674b27138235cc25c73e5fe51582a665f6ea379adcb2cdce7aada33da85",
+    "bytes": 912,
+    "rationale": "Change only that head to valid conditional; later body now counts.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "post-ground-screen",
+      "exit": 2,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "S03-second-operand-through-let.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "6075691c8190a6f23e8b5a707768b2686a8c6725226cbead5ed015767aa8511c",
+    "bytes": 725,
+    "rationale": "B14 examines right operand and follows the let body.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "post-ground-screen",
+      "exit": 2,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "S03-do-not-peel-initializer.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "ead92aca1c08c6ab001a1654936c7b919ee90d1feefa0c9c483159a583445abf",
+    "bytes": 716,
+    "rationale": "An analysis only in initializer does not trigger the screen.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "S03-do-not-look-through-call.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "c0f638be89c74be4435a4cb1e4a169b16e33164741fe76cc62c21b7ff8b65acb",
+    "bytes": 763,
+    "rationale": "B14 operand test does not substitute callee's result.",
+    "required_or_model_inference": "E3-paper-witness",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "O03-empty-definition-and-occurrence.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "cbf1fbc4035447840c57cc51afd772b42fbcd3dd34e7e93ff98c40b2f9ff8511",
+    "bytes": 568,
+    "rationale": "Literal name grammar allows these spellings unless another clause adds a constraint.",
+    "required_or_model_inference": "model-inference",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "O03-empty-parameter-name.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "ce462771e19bf15876fb2f0112fe5c146bd54b4dad6f1803eafe59b3c562f9a4",
+    "bytes": 577,
+    "rationale": "A second legal-odd input, not a collision of names.",
+    "required_or_model_inference": "model-inference",
+    "expected": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": ""
+    }
+  },
+  {
+    "file": "OPEN-zero-count.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "366a3eeb38d7c571686e9cff7abbfd5efff4a00b1f06bda75c12ba9808d557a3",
+    "bytes": 618,
+    "rationale": "Is a zero-count declaration allowed? E3/PI natural count and CH:12 allow it on the literal reading; an editor may expressly fix nonempty choices. The paired count-one version has exactly one coverage ground.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "accept-to-entry",
+      "exit": null,
+      "canonical": "",
+      "model_bindings": [
+        [
+          "e",
+          "s",
+          "parameter",
+          [
+            "e",
+            "p"
+          ]
+        ]
+      ],
+      "model_choice_order": [
+        "option",
+        "order",
+        "truth",
+        "Z"
+      ],
+      "model_path_visits": 1
+    }
+  },
+  {
+    "file": "OPEN-zero-count-control-by-one.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "f62d56c6c7c200de92da316a90b9c179ba776917dc3d18d82849e11c9673b50d",
+    "bytes": 618,
+    "rationale": "Changes only count. No else and no branches cover none of one.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"admission\",\"cause\":\"incomplete-case-coverage\",\"detail\":\"incomplete-case-coverage\",\"locus\":{\"definition\":\"e\",\"kind\":\"occurrence\",\"occurrence\":\"root\"},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"}},\"start\":\"w\"}\n",
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "incomplete-case-coverage",
+          "locus": {
+            "kind": "occurrence",
+            "definition": "e",
+            "occurrence": "root"
+          },
+          "detail": "incomplete-case-coverage",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "OPEN-duplicate-unused-parameters.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "dc9eb42b28260ba543e2ec118276579bf66daeb9379532421f0332788124d3e9",
+    "bytes": 652,
+    "rationale": "Only an uncalled ordinary two-parameter definition with unused repeated names. Whether the declaration itself is malformed or only any ambiguous read is not explicit in the allowlisted pages.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "outside-paper-domain",
+      "exit": null,
+      "canonical": "",
+      "reason": "duplicate parameter declarations not fixed by allowlisted clauses"
+    }
+  },
+  {
+    "file": "OPEN-duplicate-pattern-read.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "25e142039b758cacdb890ffec5813a4708bd985b510fa3d89adb502d5bf937fc",
+    "bytes": 701,
+    "rationale": "Both written variables have the same kind-and-parts display. Clarify whether a read is a shape error in addition to the duplicate-pattern-variable ground. The model takes one structural identity per head/name; this is not a production answer.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"admission\",\"cause\":\"duplicate-pattern-variable\",\"detail\":\"duplicate-pattern-variable\",\"locus\":{\"definition\":\"f\",\"kind\":\"rule-head\",\"parameter_position\":2,\"payload_depth\":0,\"rule\":0},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"},\"variable\":\"v\"},\"start\":\"w\"}\n",
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "duplicate-pattern-variable",
+          "locus": {
+            "kind": "rule-head",
+            "definition": "f",
+            "rule": 0,
+            "parameter_position": 2,
+            "payload_depth": 0
+          },
+          "variable": "v",
+          "detail": "duplicate-pattern-variable",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "OPEN-duplicate-pattern-read-control.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "a34fb58479cd61f883daaa55963759543d63c73cb901f3da88c2715a96941565",
+    "bytes": 695,
+    "rationale": "Dropping the read leaves precisely the source-fixed duplicate variable ground.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "pre-entry-report",
+      "exit": 0,
+      "canonical": "{\"batch\":\"PAPER0188\",\"kind\":\"pre-entry\",\"observer\":\"ordinary\",\"report\":{\"category\":\"admission\",\"cause\":\"duplicate-pattern-variable\",\"detail\":\"duplicate-pattern-variable\",\"locus\":{\"definition\":\"f\",\"kind\":\"rule-head\",\"parameter_position\":2,\"payload_depth\":0,\"rule\":0},\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":\"program-label\"},\"variable\":\"v\"},\"start\":\"w\"}\n",
+      "record": {
+        "batch": "PAPER0188",
+        "start": "w",
+        "observer": "ordinary",
+        "kind": "pre-entry",
+        "report": {
+          "category": "admission",
+          "cause": "duplicate-pattern-variable",
+          "locus": {
+            "kind": "rule-head",
+            "definition": "f",
+            "rule": 0,
+            "parameter_position": 2,
+            "payload_depth": 0
+          },
+          "variable": "v",
+          "detail": "duplicate-pattern-variable",
+          "phase": "pre-entry",
+          "subject": {
+            "kind": "program",
+            "program": "program-label"
+          }
+        }
+      }
+    }
+  },
+  {
+    "file": "OPEN-extra-top-member.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "2138e6e31f84fde4f5a562b03c93de5e44c947249e5f66dcccd0503b6ef4cfc0",
+    "bytes": 590,
+    "rationale": "No listed forbidden field; no supplied rule for arbitrary extras after ordinary E3 fields.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "outside-paper-domain",
+      "exit": null,
+      "canonical": "",
+      "reason": "extra top-level member not settled by allowlisted examples"
+    }
+  },
+  {
+    "file": "OPEN-extra-context-member.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "756383a441182f8d0719abc02daf88f00053fc0d11e108d215910989940dcf50",
+    "bytes": 590,
+    "rationale": "Same question for extra context metadata; needs actual schema or allowlisted example.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "outside-paper-domain",
+      "exit": null,
+      "canonical": "",
+      "reason": "unsettled extra members at /context"
+    }
+  },
+  {
+    "file": "OPEN-non-E3-profile-route.json",
+    "observer": "ordinary",
+    "purchase_key": "PAPER0188/w",
+    "sha256": "61c7435294c0a980e82793dccb2e1c77e4d3453ec7550147f13f3453d905b6d8",
+    "bytes": 578,
+    "rationale": "E3:100 sends this elsewhere. The model cannot supply legacy dispatch behavior.",
+    "required_or_model_inference": "open-boundary-control",
+    "model_only": {
+      "verdict": "outside-paper-domain",
+      "exit": null,
+      "canonical": "",
+      "reason": "profile dispatched on a non-E3 route"
+    }
+  }
+]
