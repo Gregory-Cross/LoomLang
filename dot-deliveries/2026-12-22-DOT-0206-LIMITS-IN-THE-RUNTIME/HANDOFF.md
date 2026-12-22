@@ -1,0 +1,4 @@
+# PARTIAL
+Started 2026-12-22T09:08:52.967950580Z; completed 2026-12-22T09:15:38.729173634Z. Three Max private helpers: natural arithmetic and range/extent proofs; legitimate runtime holder/size/cleanup contracts; ingress bounds and independent root/ownership premises. Parent checked mathematical positive bounds and cross-read summaries against named source. Full native fault-start and every-address completeness are not established; no fault inputs or attempts to induce memory corruption. Eight named C/header files, 3377 lines, source only. No build or native tests.
+Lessons: Grant bounds and physical allocation limits are different obligations; counter consistency alone cannot prove a physical address live. A checked receipt needs independent origin and its actual covered fields.
+New ideas: attach explicit generated-image extent and ownership contracts to source-to-image correspondence; make independent helper representation and cleanup ownership claims checkable.
