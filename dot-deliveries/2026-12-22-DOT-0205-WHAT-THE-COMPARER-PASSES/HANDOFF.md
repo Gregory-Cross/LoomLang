@@ -1,0 +1,4 @@
+# PARTIAL
+Started 2026-12-22T09:08:52.967950580Z; completed 2026-12-22T09:13:25.475364938Z. Two independent Max private helpers: source state/byte/timing audit and frozen-row/contract cross-check. Parent compared their findings against cited source and ran abstract independent finite model (111111 sequences; 10800 complete/failure permutations); no actual comparer or compiled/reference run. Author evidence only.
+Lessons: Distinguish observed byte difference, qualified terminal/capture receipt and established verdict. A matched row pass is not necessarily agreement. A completed comparison can be marked incomplete if the deadline is evaluated after the evidence arrives.
+New ideas: Record evidence-completion time separately from comparison-verdict and cleanup time; make each frozen metadata field's consumer and scope explicit.
