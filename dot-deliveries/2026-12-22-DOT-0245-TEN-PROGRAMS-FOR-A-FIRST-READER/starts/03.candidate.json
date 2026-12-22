@@ -1,0 +1,90 @@
+{
+  "batch": "dot0245-tutorial-draft",
+  "start": "03",
+  "context": {
+    "admission": "tutorial-draft",
+    "admission_map": "tutorial-map",
+    "build": "UNBOUND-reviewed-image",
+    "descriptors": {
+      "canonical": "UNBOUND-canonical-identity",
+      "hash": "e72c0d21614c333e4a4f9c92c7f45d6eea9b1cce69246ea524d5b57d4b45e72e",
+      "profile": "a3a-pair"
+    },
+    "export": "b",
+    "program": "tutorial-03",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "one": 1,
+    "two": 2,
+    "three": 3
+  },
+  "admissions": {
+    "arg": "one"
+  },
+  "offered": [
+    "arg"
+  ],
+  "grant": {
+    "W": 1000,
+    "C": 100
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "input"
+        ],
+        "sites": {
+          "s1": [
+            "let",
+            "s2",
+            "s5"
+          ],
+          "s2": [
+            "prim",
+            "add",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "main.input"
+          ],
+          "s4": [
+            "literal",
+            "two"
+          ],
+          "s5": [
+            "prim",
+            "add",
+            [
+              "s6",
+              "s7"
+            ]
+          ],
+          "s6": [
+            "local",
+            "main.s1"
+          ],
+          "s7": [
+            "literal",
+            "three"
+          ]
+        },
+        "root": "s1"
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "s5",
+    1
+  ],
+  "builtin_pool": []
+}

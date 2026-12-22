@@ -1,0 +1,173 @@
+{
+  "batch": "dot0245-tutorial-draft",
+  "start": "09",
+  "context": {
+    "admission": "tutorial-draft",
+    "admission_map": "tutorial-map",
+    "build": "UNBOUND-reviewed-image",
+    "descriptors": {
+      "canonical": "UNBOUND-canonical-identity",
+      "hash": "e72c0d21614c333e4a4f9c92c7f45d6eea9b1cce69246ea524d5b57d4b45e72e",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "tutorial-09",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "six": 6,
+    "four": 4
+  },
+  "admissions": {
+    "arg": "six"
+  },
+  "offered": [
+    "arg"
+  ],
+  "grant": {
+    "W": 1000,
+    "C": 100
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "input"
+        ],
+        "sites": {
+          "s1": [
+            "call",
+            "g",
+            [
+              "s2",
+              "s3"
+            ]
+          ],
+          "s2": [
+            "local",
+            "main.input"
+          ],
+          "s3": [
+            "literal",
+            "four"
+          ]
+        },
+        "root": "s1"
+      },
+      "g": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "sites": {
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s5"
+              ],
+              [
+                1,
+                "s10"
+              ],
+              [
+                2,
+                "s11"
+              ]
+            ],
+            null
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s3": [
+            "local",
+            "g.a"
+          ],
+          "s4": [
+            "local",
+            "g.b"
+          ],
+          "s5": [
+            "call",
+            "g",
+            [
+              "s6",
+              "s7"
+            ]
+          ],
+          "s6": [
+            "local",
+            "g.a"
+          ],
+          "s7": [
+            "prim",
+            "sub",
+            [
+              "s8",
+              "s9"
+            ]
+          ],
+          "s8": [
+            "local",
+            "g.b"
+          ],
+          "s9": [
+            "local",
+            "g.a"
+          ],
+          "s10": [
+            "local",
+            "g.a"
+          ],
+          "s11": [
+            "call",
+            "g",
+            [
+              "s12",
+              "s15"
+            ]
+          ],
+          "s12": [
+            "prim",
+            "sub",
+            [
+              "s13",
+              "s14"
+            ]
+          ],
+          "s13": [
+            "local",
+            "g.a"
+          ],
+          "s14": [
+            "local",
+            "g.b"
+          ],
+          "s15": [
+            "local",
+            "g.b"
+          ]
+        },
+        "root": "s1"
+      }
+    }
+  },
+  "selection": [
+    "g",
+    "s2",
+    3
+  ],
+  "builtin_pool": []
+}
