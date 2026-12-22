@@ -1,0 +1,45 @@
+# PARTIAL — 0242: unmatched-call failure, logical owners and resource separation
+
+**Verdict.** SOURCE (proposed E3): the unmatched ordinary call first pays (1,0), tests complete heads in written order, and, if none matches, retains the ordered incoming argument vector, including duplicated positions. Failure adds no construction or unwind fee. INFERENCE (conditional): under healthy abstract ownership/preflight and a reserved report sink, a single run-owned failure vector and structural unwinding suffice to preserve this result, including through self replacement. This is **not** a physical capacity theorem, a complete E3-wire oracle, a compiler review pass or an installation result.
+
+## Results
+
+INFERENCE / executed desk model (frozen before execution): 21 base runs, 18 paid unmatched failures and 3 successful returns. 95 one-work-short and 3 one-construction-short variants stop before the selected paid step; 92 steps have no meaningful C-minus-one variant because their construction request is zero. 119 runs in total, 378 priced-event attempts across all runs (280 committed, 98 refused), all checks passed. All projection and ownership comparisons refer to the model. The granted-prefix cross-check compares event identity/visit, request, debit and ordinal, not grant-dependent pre/post availability bytes. The four record shards preserve each exact/one-short run's ordered events, structural decisions, pending frames, owner census and normalized public projections. No supplied program image is executed.
+
+| Context (two bases each) | Exact grants, W,C | Paid events | Main distinguishing observation |
+|---|---|---|---|
+| Entry | (3,0); (4,0) | 3;4 | nearest failing definition and entire ordered vector |
+| Argument | (4,0); (5,0) | 4;5 | prior argument preserved in private pending frame; enclosing call absent |
+| Tuple field | (4,0); (5,0) | 4;5 | earlier field retained in evidence; no tuple quote |
+| Primitive operand | (4,0); (5,0) | 4;5 | earlier operand evidence; no primitive quote or sizing |
+| Analysis subject | (3,0); (4,0) | 3;4 | one/two open subjects; no select or cut on failure |
+| Let body | (7,2); (8,2) | 5;6 | paid initializer, lexical binder ends without unwind fee |
+| Selected branch | (4,0); (5,0) | 4;5 | branch selected before failure; subject acquisition and release stay in prefix |
+| Matched outer rule | (5,0); (6,0) | 5;6 | paid outer call and completed outer match; inner failure unchanged |
+| Self replacement | (5,0); (7,0) | 5;7 | same depth, latest incoming vector not original caller vector |
+
+INFERENCE: these are matched normal semantic separations, not runtime mutation detections. Maximum abstract position-owner peak among bases is 6 (tail-2); maximum modeled ordinary frame depth is 3 (rule cases). A logical owner count is not a cell or byte count. Three successful bases: return-match1 (4,0), return-match2 (5,0), return-empty (2,1). Direct, branch, let, and argument contexts are matched on same failure vectors across distinct enclosing syntax.
+
+## Source decisions and consequences
+
+SOURCE anchors refer to the sealed LoomLang public pin in INPUT_BINDINGS.json. All proposed edition clauses retain that standing.
+
+- **Paid unmatched vs refusal.** E3/EDITION.md L69: “Charge the call once before transfer.” docs/spec/evaluator/UNMATCHED.md L9: prior allowance refusal “ends the run as a stop before this failure.” MATCH.md L17,32–38. The last committed event on all 18 failing bases is the nearest failing call; a refused-call control does not reach head tests, preserving the previous paid prefix. An enclosing paid call is not refunded.
+- **Payload and aliases.** E3 L69: “all ordered arguments including duplicates and held=[]” and “Check the entire vector against this activation's incoming call before moving any position.” INFERENCE: two positions with equal content are two ownership/evidence obligations. The public meaning's held set excludes the internal live references; do not infer no internal owners from held=[].
+- **Child continuation.** UNMATCHED.md L11,17–21: “Propagation adds no event or debit”; the private evidence retains each pending site, activation, current position and acquired references and origins. ARGS.md L3–13, LET.md L5–13, TUPLE.md L9–15, ANALYSIS.md L9–27 and E3 L49,65–69: later children and containing quote are absent; failed subject chooses nothing; failure of a selected body preserves previous selection and prefix.
+- **Boundary discipline.** E3 L51–55 and L120–128: WorkCheck is work-primary; a funded arithmetic work hold may precede sizing. Scheduled before-quote stops assign nothing; after-hold release the full reservation once and publish no Commit; after-Commit preserve paid row/sample and interrupt before normal transfer. A ruled call interrupted at these boundaries gives no matcher; WorkCheck refusal emits unreached. Real stops close open subject records inner-first; L69 explicitly says “No subject-cut on failure.” No actual interruption schedules executed here. No priority rule invented for arbitrary simultaneous physical faults.
+- **Tail replacement.** E3 L71: “Preserve the creator for return and latest incoming call for failure.” Whole-result self calls only, staged all positions, preflight all moves before first write; release nested binders then parameters in reverse, maintain depth. Arm checks in compiler/m2/machine/arms.py L138–176,284–317 describe the normal selection and tail positions. The model's tail-2 uses the original two-parameter activation and a new input [3,7]; no original-vector substitution.
+- **Projection.** E3 L116: failure (definition, ordered arguments and held []); expand repeated argument accesses, one-based failure_argument. Ordinary has no sample; linked selects its own Commit debit and immediate availability, otherwise zero debit/final pair. Naturals numeric; compound content full REF text. Full exact compound text/wire and raw private projection bytes are not bound here. Model emits normalized logical values and owner/access information, not installed schema bytes.
+- **Logical vs physical.** UNMATCHED.md L11: “Physical capacity, serialization and decoding have separate open obligations.” CALL.md L23 treats storage separately; OWNERSHIP.md L63–70 separates terminal report backing from semantic fee. E3 L55,67 require prepare/preflight, no borrowed drops, and keep source owners intact if structural report preparation/send fails. OUTCOME.md L9,34–55 and OBSERVATION.md L29–49 distinguish logical outcomes and incomplete physical reporting. These do not prove a physical reserve bound.
+
+## Implementation standing (source inspection, no execution)
+
+SOURCE: compiler/m2/machine/calls.py L104–107 presently limits direct read_e3 to root definitions and says “rules not supported yet”; compiler/m2/machine/choices.py L251–263,329–355,382–383 describes the proposed head syntax/order. compiler/m2/runtime/a1_records.c L521–522 comments that only a program without rules runs yet. Therefore no matched source-backed ruled-call executable path was established in the supplied pin. Runtime a1.h L27–63,72–96 provides block/slot, ticket, frame/origin identifiers but not an independent proof of actual backing, lifetime or report capacity. a1_runtime.c L982–990 and a1_analysis.h L58–64,118–121 describe healthy tail and subject-release order only. No bug or runtime failure demonstrated. E3/REFERENCE.md L15,19–21 and QUESTIONS.md L3,9–11 still distinguish semantic comparison, exact record binding and cleanup evidence.
+
+## Prior comparison and omissions
+
+SOURCE: dot-deliveries/2026-12-22-DOT-0225-ANSWERS-BEFORE-THE-EVALUATOR/REPORT.md. That report's 80 base cases (79 return, 1 failure) and 217 funded/short variants established a wider prior *paper* panel with more selected controls, including focused tuple failure and tail replacement. This card concentrates on 18 nearest-failure contexts and 98 one-short runs. No old source/input raw replay claimed; comparison is sealed report only. No change to prior numerical claims.
+
+**NOT RUN / OPEN:** 40 implementation fault/mutation tests; native compiler or actual installed E3 records; malformed programs or physical execution probes; physical allocation, retain/release, report size/reserve and cleanup proof; installed source/offer/image/map and complete raw byte correspondence; actual stop hook and transport evidence; independent reviewer and integration. PROOFS.md gives the abstract invariant and conditional resource arguments, not a replacement for these missing demonstrations. OBSERVATIONS.md gives exactly forty ordinary desk observations and explicitly marks missing evidence. This is why PARTIAL is mandatory.
+
+PROPOSED: integrate failure as a single run-owned typed vector of ordered holders, with independently bound report storage and a separate physical cleanup audit, rather than materializing a new charged Loom object or copying the vector at every caller. Before authorizing native work, bind the exact proposed record grammar and the independent private view. Use ordinary grant-short cases first to validate priority before introducing actual interruption evidence.
