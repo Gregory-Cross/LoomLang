@@ -185,6 +185,46 @@ def malformed():
     }
 
 
+# The six marks by their numbers, not taken from choices.py: full stop, brackets, comma, and the two angle brackets of a tuple.
+MARKS = [chr(c) for c in (0x2E, 0x28, 0x29, 0x2C, 0x27E8, 0x27E9)]
+# Signs that look like a mark, or stand near one, or share its bytes. A name may have them.
+NEIGHBOURS = [chr(c) for c in (0xFF0E, 0xFF08, 0xFF09, 0xFF0C, 0x3008, 0x3009, 0x2329, 0x232A, 0x27E6, 0x27E7, 0x27EA, 0x27EB,
+                               0x3C, 0x3E, 0x201A, 0x2024, 0xB7, 0x3002, 0x3001, 0x3B, 0x3A, 0x5B, 0x5D, 0x7B, 0x7D, 0x2D, 0x2F,
+                               0x20, 0x7E8, 0x7E9, 0x1D7E8)]
+
+
+def declared_names():
+    """Which declared names are refused. Both forms of the declarations, and a name that nothing uses."""
+    tried = 0
+    for profile in ("a3a-pair", "a3b-pair"):
+        for mark in MARKS:
+            for name in (mark, mark + "ab", "a" + mark + "b", "ab" + mark, "option" + mark + "0"):
+                said = f"Choice name {name} has a mark of the printed form, one of {' '.join(MARKS)}"
+                for declared in ([["c", 1], [name, 2]], {"c": 1, name: 2}, [["c", 1], ["c", 1], [name, 0]]):
+                    for call in (choices.declarations, grounds, tables):
+                        if not refused(lambda: call(start(declared, profile=profile)), said):
+                            raise AssertionError(f"accepted name: {name!a} by {call.__name__}")
+                        tried += 1
+        for sign in NEIGHBOURS:
+            for name in (sign, sign + "ab", "a" + sign + "b", "ab" + sign):
+                item = start([[name, 2]], of(name, [0, 1]), profile=profile)
+                if tables(item).choices[3:] != (Choice(name, 2),) or choices.declarations(item) != [[name, 2]]:
+                    raise AssertionError(f"lost name: {name!a}")
+                tried += 1
+        same("the empty name", grounds(start([["", 1]], profile=profile)), [])
+    # The built-in choices need no declaration, and to declare one stays a fault with a report.
+    if tables(start([])).choices != (Choice("option", 2), Choice("order", 3), Choice("truth", 2)):
+        raise AssertionError("built-in choices")
+    for name in ("option", "order", "truth"):
+        same(name, grounds(start([[name, 2]])), [ground("built-in-choice-redeclared", declaration(0), choice=name)])
+    # The rule is for declared names. A name that is only used stays undeclared, which has a report. A wrong form comes first.
+    same("an undeclared name with a mark", grounds(start([], {"c": ["case", "a.b", 0, "p"]})), [
+        ground("undeclared-choice", constructor("c"), choice="a.b", alternative=0)])
+    if not refused(lambda: grounds(start([["a.b", 1], ["c", -1]])), "Choice form of a declaration"):
+        raise AssertionError("a wrong form after a name with a mark")
+    return tried
+
+
 def refused(call, stage):
     try:
         call()
@@ -251,8 +291,9 @@ def main():
     for name, item in forms.items():
         if not refused(lambda: grounds(item), "Choice form"):
             raise AssertionError("accepted form: " + name)
+    tried = declared_names()
     print(f"choice shapes: {len(lines)} reports of E3, {sum(seen.values())} frozen starts, {len(SMALL)} small programs, "
-          f"{len(forms)} refused forms: pass")
+          f"{len(forms)} refused forms, {tried} answers about names: pass")
     if "--reached" in sys.argv:
         for cause, names in sorted(reached.items()):
             print(cause, *names)

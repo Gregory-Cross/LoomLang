@@ -513,6 +513,17 @@ open Input
 
 let name_ok x = x <> "" && not (String.contains x '.')
 
+(* The marks of the printed form: . ( ) , and U+27E8 and U+27E9. The reader has
+   checked that the name is UTF-8, so these three bytes are always one mark and
+   a look-alike is another scalar. *)
+let has_print_mark name =
+  let rec scan = function
+    | [] -> false
+    | ('.' | '(' | ')' | ',') :: _ -> true
+    | '\xe2' :: '\x9f' :: ('\xa8' | '\xa9') :: _ -> true
+    | _ :: rest -> scan rest
+  in scan (List.of_seq (String.to_seq name))
+
 (* These searches bind each examined key before deciding to advance. *)
 let lookup_key operation key pairs =
   let rec search = function
@@ -1498,6 +1509,16 @@ let structure ~has_add s =
     List.iteri (fun index (choice, _) -> if (has_key "declaration-builtin" choice builtins) then fail (if s.declaration_list then indexed_path "/declarations" index ^ "/0" else Input.path "/declarations" choice) "declaration %s repeats a built-in choice" choice)
       s.declarations
   end;
+  (* The printed form writes the name of a declared choice bare, so two values
+     could read alike. The owner's rule of 2026-12-21 may be loosened once such
+     names are printed in quotes. *)
+  List.iteri (fun index (choice, _) ->
+    if has_print_mark choice then begin
+      (* probe only *)pre_read "declaration-print-mark" ["choice", str choice];(* end probe only *)
+      fail (if s.declaration_list then indexed_path "/declarations" index ^ "/0" else Input.path "/declarations" choice)
+        "choice name %s has a mark of the printed form, one of . ( ) , ⟨ ⟩" choice
+    end)
+    s.declarations;
   if s.definitions = [] then fail "/program/definitions" "no definition";
   if not (distinct_at "definition-domain" (List.map (fun d -> d.name) s.definitions)) then fail "/program/definitions" "a definition is written twice";
   (* Positions survive the order-preserving map below. Defer every

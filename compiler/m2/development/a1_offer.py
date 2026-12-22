@@ -330,6 +330,8 @@ EMITTER = [
     ("E3 declaration of three", third(OK, [["a", 2, 3]]), "E3 declarations"),
     ("E3 declaration with a truth value", third(OK, {"a": True}), "E3 declarations"),
     ("E3 declarations as text", third(OK, "ab"), "E3 declarations"),
+    *(("E3 a choice's name " + ascii(name), third(OK, declared), "Choice name %s has a mark of the printed form, one of . ( ) , ⟨ ⟩" % name)
+      for mark in ".(),⟨⟩" for name in (mark + "a", "a" + mark + "a", "a" + mark) for declared in ([["b", 1], [name, 2]], {name: 2})),
     ("E3 builtin pool of numbers", dict(third(OK), builtin_pool=[1]), "E3 builtin pool"),
     ("E3 schedule without a cause", timed(third(OK), dict(selection=["d0", "n0", 1], after="hold")), "E3 context"),
     ("E3 another scope", dict(third(OK), context=dict(third(OK)["context"], scope="x")), "E3 context"),
@@ -537,6 +539,10 @@ def editions():
         ("captured image", lambda s: calls.emit_with_capture(raw(s), "production", print))):
         seen = sorted({refusal(f, s) for s in found})
         rows.append(dict(case="E3 gets no " + name, ok=len(found) == 239 and seen == [reason], seen=seen[:3], starts=len(found)))
+    # Signs that only look like a mark of the printed form: full width brackets and comma, two other pairs of angle brackets.
+    names = ["a" + chr(c) + "b" for c in (0xFF08, 0xFF09, 0xFF0C, 0xFF0E, 0x3008, 0x3009, 0x27EA, 0x27EB)] + [""]
+    seen = sorted({refusal(lambda s: a1_emit.prepare(raw(s), "ordinary") and "", third(OK, [[name, 2]])) for name in names})
+    rows.append(dict(case="E3 names near the marks", ok=seen == ["accepted"], seen=seen[:3]))
     rows.append(dict(case="E3 goes to calls.py", ok=all(a1_emit.uses_calls(s) for s in found)))
     return rows
 

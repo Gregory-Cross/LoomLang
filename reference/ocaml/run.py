@@ -263,14 +263,14 @@ fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245 15515 arithmeti
 f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
 3f6364fc65f7b330bb372536b5b0fa445bd70d442e74e1ac0706ea379b542430 13294 core.ml
 54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
-127bb0a316d42d39beb7aabd890eabe55a7d9571f93ec283d35af9b7b5109569 29694 driver.ml
+f2afc524f36c2ebae8b1d1959cf1cf73922bfd01adb33e7d43dd305581b6d2f1 31105 driver.ml
 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
 caa8ffc7d6c4444ebaa32aa925f340ef89d03228cf17fe9e3932163afe3a1d66 861 json.mli
 9bc3e4e3a436ef28a2ccc9c713449d47187b4a3d3603bc1e5f9a24277591337d 5782 json_in.ml
 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
 aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
-8317043a5173ef3ba1c63e5b27da1b5174f37c3652c33c3c832dec6d3cf7041a 407290 program.ml
+6f431e57bd78e669ffe9ce7365b6fc52be479d6f057eb5df6e1ed2bdcf3d5d97 408345 program.ml
 ad02bfdbc7bd2a6d66b55a5eef345a5f9fe84310b2b7998965eda7682b41e4cc 3475 program.mli
 f8ad9227413f9e8ce732106329242b1782acfbb469facf4511598df96b973180 8023 resolved_graph.ml
 c96ffe0da852814594ad2dc3a693d73b636dd64fc664e7e0ac04c8ce9942a724 807 resolved_graph.mli
@@ -291,7 +291,7 @@ READ_REGIONS = {'admission.mli': 1,
  'driver.ml': 43,
  'json_in.ml': 5,
  'json_in.mli': 2,
- 'program.ml': 288,
+ 'program.ml': 289,
  'program.mli': 2,
  'resolved_graph.ml': 16,
  'resolved_graph.mli': 1}
@@ -301,16 +301,16 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
  'core.ml': (10847, '3c26eb68b5c7667dcdd7ed9ef6d739be0af41d76afaf5f70a70efc5f7ca8b2d1'),
  'core.mli': (2011, '0c63e774c7c0bcaed068b15f0a946987f6954f32b34bb6f68e4ae630b7452282'),
- 'driver.ml': (18124, 'e9b306dfd7f5a6b304ae3bdacdea6e7c35bed0cc90666cac722f50f0178e1eda'),
+ 'driver.ml': (19342, 'be63522af0250a84900336b0b6ad1990fe5d02b6b77b9eb025d0f922b7235581'),
  'json_in.ml': (5504, 'ee94f2e06f92b4e05f2292ee2b17c5cb6f7e75359fc8b73bac8395029320dae1'),
  'json_in.mli': (925, '59a8d4e4f11c4254d84832331231fda8f77125f8e646741803159efb8f71533c'),
- 'program.ml': (355841, '9384b4775684f003caf17961cd62766a3c342fe4302b4ee15e20d56faa3aab27'),
+ 'program.ml': (356803, 'a0385b91256868e517d8407180a28161262707456d082c6ec12ccd9f26745324'),
  'program.mli': (1766, '9d311b283ab7206bba6b714efcb8c2b91a8556b90a95c2ada87b3fe373abefdd'),
  'resolved_graph.ml': (5089, '46f32e3bf78a53ffaafa64c0c6ef814212f5564ce37698623ce7a87c8283c100'),
  'resolved_graph.mli': (718, '15f6014c123501a54d386c5a9a916dfa78dad7920a332ad9b111a8d78937db62')}
 REFERENCE_IMAGES = {
-    "regular": (5067571, "31f4fc024415ffaf988a79d8a7c4be23278c801ea0e290dc4260f2e6fc8489b0"),
-    "probe": (5642574, "4a53b8034bd3aa7ffe4cd45e7c62f4141bdc766f5ac5dfe8c1b5bc1afd54c76c"),
+    "regular": (5072268, "9ea5bb2dceea5e276ddc913c0986f5658087f1df9bae84c69b7e33e7827226fc"),
+    "probe": (5647425, "37426e9e67a658d7842ddcfe4ae8d9d7558098ba0ebbd295298617cd88b642a1"),
 }
 REFERENCE_RECORDS = {
     "b13": {None: (383091, "a9ab3aeb5cd5624379352c956e2048d91439e0870f92174e49963ca66ad382ae")},
@@ -638,14 +638,14 @@ def instrument_sites(data, table, module):
     chunks.append(data[last:])
     return b"".join(chunks)
 
-SITE_TABLES = {'program': (224391, '2ec549baa7695fa13849398c7edbc56266eb95fb6e54b45578e78b3ff0d20597'),
+SITE_TABLES = {'program': (224413, '12a81189db13e889e4881b5385340b85ee98a78d0447aef59a45d234e26fbc72'),
  'admission': (30369, '3efa130d80d150c954c2d93917ce3a28cdf090c3f7aaa5b03e9bd37eaeda7bab')}
 PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
  'admission.ml': (91779, '3b14f3edd46b8c0ae6e4d6d5af19b7c505a7627e59cde6756883e2c29cebb5d3'),
  'arithmetic.ml': (15559, '7d8a5963a3aaf5971602d3fba5afeaef671ef7711374868c527cdefe7b892abd'),
  'core.ml': (13512, '91ad426a0734e90d636cc0c004f7d1e98a91f22942b249414c122f4ce2813aff'),
- 'driver.ml': (30922, '07e1344c3ab2c48f82f862b5b72ba567fa960b763f433813ae34dd67cc8b0726'),
- 'program.ml': (537398, '68f96b4e02c2b8494feb684ad45c7cf0f1316181203113060c179040b75a7f9b'),
+ 'driver.ml': (32399, '3ab87f93a530a485114b6f5f8e90bac823acae1d79b7d3d1557a886aa4122289'),
+ 'program.ml': (538453, '719fe1f19773408e78ce6dc17ab03802c5e6db362631b23b90fb12a9ba07411a'),
  'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
 
 
@@ -782,7 +782,7 @@ def instrument_guard_sites(data, spec):
     return b"".join(chunks)
 
 
-GUARD_SITES = (17323, '3f954f4c9366b9fdc5cd1ebe6445c18a95ac512661a9d68839ac145b5b84bd0e')
+GUARD_SITES = (17331, '68310bd467530753a4e0c0334f834d52ad991e119439b25013d38025d6ac88ab')
 
 
 def stage_sources(out, probe, source_locks):

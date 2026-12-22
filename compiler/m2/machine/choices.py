@@ -7,7 +7,7 @@ only for a program without an admission ground. After it nobody needs the name o
 
 Both read the whole program, also what nothing calls. The reader has already checked the members of the start and that each
 site is a list with an operation. A declaration, constructor, analysis, rule or pattern of a wrong form is no ground:
-ValueError "Choice form".
+ValueError "Choice form". Neither is a declared name with a mark of the printed form: ValueError "Choice name".
 The names of sites and variables are not looked at here."""
 
 from collections import Counter
@@ -19,6 +19,9 @@ else:
     from a1_emit import require
 
 BUILT_IN = (("option", 2), ("order", 3), ("truth", 2))
+# The printed form of a value writes the name of its choice bare. With one of these marks in a name, two values could read alike.
+# This serves the printer only and is no principle: quoted names would take the rule away (owner, 2026-12-21).
+MARKS = ".(),⟨⟩"
 CAUSES = frozenset({
     "built-in-choice-redeclared", "duplicate-choice-declaration", "undeclared-choice", "case-number-out-of-range",
     "undeclared-analysis-choice", "branch-number-out-of-range", "duplicate-branch-number", "incomplete-case-coverage",
@@ -86,6 +89,9 @@ def declarations(start):
     pairs = [list(pair) for pair in written.items()] if isinstance(written, dict) else written
     require(isinstance(pairs, list) and all(listed(p, 2) and isinstance(p[0], str) and natural(p[1]) for p in pairs),
             "Choice form of a declaration")
+    for name, _ in pairs:
+        require(not any(mark in name for mark in MARKS),
+                f"Choice name {name} has a mark of the printed form, one of {' '.join(MARKS)}")
     return pairs
 
 

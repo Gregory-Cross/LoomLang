@@ -104,7 +104,7 @@ class Session:
                 block = self.queues[side].get(timeout=.02)
             except queue.Empty:
                 drain = self.drains[side]
-                if drain is not None and not drain.is_alive() and self.queues[side].empty():
+                if drain is not None and drain.begun and not drain.is_alive() and self.queues[side].empty():
                     raise End("reader stopped without an end")
                 continue
             if not block:
@@ -135,9 +135,13 @@ class Reader(threading.Thread):
         super().__init__(daemon=True)
         self.pipe, self.s, self.side = pipe, session, side
         self.failure = self.error = None
-        self.eof = self.capped = False
+        self.eof = self.capped = self.begun = False
         self.h = hashlib.sha256()
         self.n = self.lines = 0
+
+    def start(self):
+        super().start()
+        self.begun = True       # before this, is_alive() is false for a reader that has not started
 
     @property
     def binding(self):
@@ -172,6 +176,21 @@ class Reader(threading.Thread):
             from image import GateError
             self.failure = GateError("CAPPED" if self.capped else "INCOMPLETE",
                                      "stream reader", detail=self.error)
+
+
+class Feeder(threading.Thread):
+    """Write the start to the reference's standard input and close it. That the reference read it all is shown by its exit 0."""
+    def __init__(self, pipe, data):
+        super().__init__(daemon=True)
+        self.pipe, self.data, self.sent, self.error = pipe, data, 0, None
+
+    def run(self):
+        try:
+            with self.pipe:
+                while self.sent < len(self.data):
+                    self.sent += self.pipe.write(self.data[self.sent:self.sent+BLOCK])
+        except (OSError, ValueError) as e:      # the reference has ended; its own exit says why
+            self.error = f"{type(e).__name__}: {e}"
 
 
 class Ending:
@@ -387,10 +406,12 @@ def is_frozen(drain, expected):
     return all(drain.binding[k] == expected[k] for k in ("bytes", "sha256"))
 
 
-def evidence(s, mod, child, diagnostic, launch, image, plan, observer, state, expected):
+def evidence(s, mod, child, feeder, diagnostic, launch, image, plan, observer, state, expected):
     """Everything that agreement claims, each as one test of something seen. A test that cannot run is not passed."""
     ref, img = s.drains
     tests = {
+        "reference was sent the whole input": lambda: (finished(feeder) and feeder.error is None
+                                                       and feeder.sent == len(feeder.data)),
         "reference stdout read to its end": lambda: ref.eof and not ref.failure and finished(ref),
         "reference stderr read to its end": lambda: diagnostic.eof and not diagnostic.failure and finished(diagnostic),
         "reference stderr empty": lambda: diagnostic is not None and not diagnostic.data,
@@ -458,7 +479,7 @@ def clean_up(s, launcher, child, diagnostic, workers, result):
     result["reference_ended_by_tool"] = child is not None and stop("reference", child)
     # The launcher ends its own child. Do it here only if the launcher is stuck: when its child does not die,
     # live_channel closes a pipe that its thread still reads, and that waits for the child.
-    join(("image launch", "reference stdout", "reference stderr", "reference rest"))
+    join(("image launch", "reference stdin", "reference stdout", "reference stderr", "reference rest"))
     image = s.children.get("image")
     if image is not None and attempt("poll image", image.poll) is None:
         stop("image", image)
@@ -556,7 +577,7 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
             s.fail(repr(e))
 
     def look():
-        return evidence(s, mod, child, diagnostic, workers.get("image launch"), image, plan, observer, state, expected)
+        return evidence(s, mod, child, workers.get("reference stdin"), diagnostic, workers.get("image launch"), image, plan, observer, state, expected)
 
     def ended(side):
         names = ("reference stdout", "reference stderr") if side == 0 else ("image launch",)
@@ -568,10 +589,11 @@ def execute(launcher, mod, plan, static, raw, observer, root, argv, env, seconds
 
     try:
         state["ending"] = Ending(json.loads(raw, parse_int=str), observer)
-        child = subprocess.Popen(argv, cwd=root, env=env, stdin=subprocess.DEVNULL,
+        child = subprocess.Popen(argv, cwd=root, env=env, stdin=subprocess.PIPE,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
         diagnostic = launcher.Drainer(child.stderr, limit=min(launcher.LIMIT, limit))
-        for name, t in (("reference stdout", s.reader(child.stdout, 0)), ("reference stderr", diagnostic),
+        for name, t in (("reference stdin", Feeder(child.stdin, raw)),
+                        ("reference stdout", s.reader(child.stdout, 0)), ("reference stderr", diagnostic),
                         ("image launch", threading.Thread(target=launch, daemon=True))):
             t.start()
             workers[name] = t

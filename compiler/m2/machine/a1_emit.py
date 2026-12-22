@@ -117,6 +117,7 @@ def start(raw):
         pairs=declared.items() if type(declared) is dict else declared
         require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
                 "E3 declarations")
+        choices.declarations(d) # refuses a name with a mark of the printed form
         require(type(d["builtin_pool"]) is list and all(type(x) is str for x in d["builtin_pool"]),"E3 builtin pool")
     else:
         require(type(declared) is dict and not declared,"E2 declarations")
@@ -426,9 +427,9 @@ def emit(raw,mode,plant=None,keep=None):
 
 
 if __package__:
-    from . import a2_subject, call_twins, calls
+    from . import a2_subject, call_twins, calls, choices
 else:
-    import a2_subject, call_twins, calls
+    import a2_subject, call_twins, calls, choices
 
 
 def call_twin(control):

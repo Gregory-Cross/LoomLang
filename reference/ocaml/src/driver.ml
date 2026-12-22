@@ -31,6 +31,25 @@ let bytes k h =
         ((* guard Byte hex-range-high *)byte (* compare *)<=(* with *) high(* end guard *)) in
       let first_is_hex = in_range '0' '9' || in_range 'a' 'f' || in_range 'A' 'F' in
       argument_error k (Printf.sprintf "invalid hex digit at %d" (2*j + if first_is_hex then 1 else 0)))
+(* A start on standard input: the argument is its exact number of bytes. The
+   command line has room for about 16,000 bytes of a start, and this way needs a
+   limit of its own: the 8,000,000 bytes that the launcher of compiled runs
+   accepts for the same file. The nesting limit stands in Json_in. *)
+let input_bound = 8_000_000
+let standard_input k text =
+  let size = match int_of_string_opt text with
+    | Some size when ((* guard Text stdin-size-spelling *)string_of_int size (* compare *)=(* with *) text(* end guard *)) -> size
+    | _ -> argument_error k "byte count" in
+  if ((* guard Int stdin-size-low *)size (* compare *)<(* with *) 0(* end guard *)) then argument_error k "byte count";
+  if ((* guard Int stdin-size-high *)size (* compare *)>(* with *) input_bound(* end guard *)) then
+    argument_error k (Printf.sprintf "a start of more than %d bytes" input_bound);
+  set_binary_mode_in stdin true;
+  match In_channel.really_input_string stdin size with
+  | None -> argument_error k "standard input ends before the stated byte count"
+  | Some document ->
+      match In_channel.input_char stdin with
+      | None -> document
+      | Some _ -> argument_error k "standard input goes on after the stated byte count"
 let outcome = function
   | Ok v -> "return",Json.Num_ref (Core.id v)
   | Error why -> "stop",s why
@@ -64,7 +83,8 @@ let () =
     | 2 when Sys.argv.(1) = "stale-control" -> `Control
     | 5 -> (match Sys.argv.(3) with
         | "admission" as selector -> `Admission selector
-        | "program" as selector -> `Program selector
+        | "program" as selector -> `Program (selector, bytes)
+        | "program-stdin" as selector -> `Program (selector, standard_input)
         | "certificate" as selector -> `Certificate selector
         | selector -> `Positional (Some selector))
     | _ -> `Positional None in
@@ -80,11 +100,12 @@ let () =
     (* probe only *)Probe_switch.admission_transport (key,observer);(* end probe only *)
     Admission.main ~route:(argc,selector) ~key ~observer (bytes 4 Sys.argv.(4))
   end)
-  | `Program _selector -> (let _loom_order_3503_0 = (Sys.argv.(1)) in
+  | `Program (_selector, read) -> (let _loom_order_3503_0 = (Sys.argv.(1)) in
                            let _loom_order_3503_1 = (Sys.argv.(2)) in
                            begin
     (* A resolved program start: key, observer, "program", hex of the start
-       document (PROGRAM-INPUT.md). Program writes its records. The probe
+       document, or "program-stdin" and its number of bytes, which then come on
+       standard input (PROGRAM-INPUT.md). Program writes its records. The probe
        image also writes to stderr, in one order, every read of a stored
        value and every step that prepares or changes what the run keeps, and
        closes the stream with its count. A tool error exits inside
@@ -92,7 +113,7 @@ let () =
        stream's run key and its counter are made for the probe image alone:
        the regular image goes from its arguments to Program.main. *)
     let key = (_loom_order_3503_0) and observer = (_loom_order_3503_1) in
-    let main () = Program.main ~key ~observer (bytes 4 Sys.argv.(4)) stdout in
+    let main () = Program.main ~key ~observer (read 4 Sys.argv.(4)) stdout in
     (* probe only *)let run = key ^ "/" ^ observer and seq = ref 0 in
     if Probe_switch.enabled then begin
       Probe_switch.Guard.listen (fun row ->

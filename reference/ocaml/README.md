@@ -81,3 +81,9 @@ The least completion of a turn's price is searched for at most 4,004 events. The
 **SOURCE - Replay scope.** A committed unmatched call keeps its failure inside a tuple field, a case payload or an analysis subject. The earlier refusal described in the increment 2 history belongs to that edition. The separate checks on argument form and the origin of `none` still apply. See [the program input rules](PROGRAM-INPUT.md).
 
 **SOURCE - Verification.** The regular and probe builds reproduced the canonical records for all 12 suites. Nine probe diagnostic streams changed with the reads in the operand check. The [second A1 replay record](../../compiler/m2/frozen/A1/addenda/REPIN-2/REPIN.json) compares the two regular images on 180 input paths under both observers. For derived stops it covers the underlying input only. Earlier receipts retain their original image identities. Independent review of these bindings remains open.
+
+## Starts on standard input and names of choices
+
+**PARTIAL, author evidence only.** The selector `program-stdin` takes a start of up to 8,000,000 bytes from standard input. The limit is `input_bound` in `src/driver.ml`. The limit of 64 open containers is `depth_bound` in `src/json_in.ml` and applies to both ways in. A declared choice name with one of the marks `.`, `(`, `)`, `,`, `⟨` and `⟩` is a tool error, checked in `structure` of `src/program.ml` on every profile that takes declarations. [Program start format](PROGRAM-INPUT.md)
+
+The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.

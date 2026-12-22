@@ -1,10 +1,13 @@
 # Program start format
 
-A *start document* fixes one start of the program mode: the resolved program, the starting pool, the admission map, the offered handles, the grant, the declarations and the selected event. The driver takes it whole:
+A *start document* fixes one start of the program mode: the resolved program, the starting pool, the admission map, the offered handles, the grant, the declarations and the selected event. The driver takes it whole, in one of two ways:
 
 ~~~
 evaluator.exe <purchase-key> <observer> program <hexadecimal encoding of the document bytes in UTF-8>
+evaluator.exe <purchase-key> <observer> program-stdin <number of document bytes>
 ~~~
+
+With `program` the document has to fit on the command line. Windows allows 32,767 characters there, so about 16,000 bytes. With `program-stdin` the driver reads the document bytes themselves from standard input: exactly the stated number of bytes, then the end of the input. The number is a canonical decimal numeral of at most 8,000,000. Fewer bytes, more bytes and any other number are tool errors. Both ways hand the bytes to the same reader, so the same bytes give the same canonical records, the same document diagnostics and the same exit code. The probe also records how it read its arguments, so its stream shows which way was used. A caller that has checked the bytes writes those same bytes to the pipe. A named file could change between the check and the reading, so the driver takes no file name. Revisit the 8,000,000 when a start needs more.
 
 The observer is `ordinary` or `linked-exact`. Use the document's `fixture_key` as the first argument when it is present; a start with a `reading` adds `/` and the reading. Otherwise join `batch` and `start` with `/`.
 
@@ -26,7 +29,7 @@ Revisit strict UTF-8 when an interchange consumer first needs to preserve a byte
 | `admissions` | Handle to pool reference: the complete admission map. |
 | `offered` | The offered handles in order. This increment defines one handle and a unary entry. |
 | `grant` | The members present among `W` and `C`, each a natural. An absent member is an absent limit, not zero. |
-| `declarations` | The program's complete declarations: an object from choice name to count, or a list of `[name, count]` pairs in written order (the only form that can write a name twice). The built-in choices `option` (2), `order` (3) and `truth` (2) are added by the evaluator. |
+| `declarations` | The program's complete declarations: an object from choice name to count, or a list of `[name, count]` pairs in written order (the only form that can write a name twice). The built-in choices `option` (2), `order` (3) and `truth` (2) are added by the evaluator. A declared name has none of the marks `.`, `(`, `)`, `,`, `⟨` and `⟩`. A breach is a tool error. This rule serves the printed form, in which two values could otherwise read alike. It may be loosened once such names are printed in quotes. |
 | `program` | `entry`: the entry definition. `definitions`: name to `parameters` (names in order), `sites` (occurrence to node) and either `root` (a site) or, with `rule_mode`, `rules`: a list of `{"patterns": […], "body": site}` in written order. The entry has a root. |
 | `selection` | `[definition, occurrence, visit]` identifies the event whose debit the linked-exact observer purchases. A linked-exact visit must be a positive natural and may be wider than a machine integer. |
 

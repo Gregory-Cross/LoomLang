@@ -4,12 +4,10 @@ from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
-from subprocess import list2cmdline
 from types import ModuleType
 
 
-COMMAND_LINE = 32767  # Windows: CreateProcessW, characters with the final NUL
-RUNNER_SHA256 = "02bdd2e8bd00717d0f9a65c293f0eb67d160328c5a79f8d50e644ee98091b6f1"
+RUNNER_SHA256 = "5ab311e2af752545d9499ccbb86b3ef41cf27ce68db752af1965bdcb27737e81"
 
 
 def _runner(path):
@@ -38,7 +36,11 @@ def _purchase_key(original):
 @contextmanager
 def reference(build: Path, cwd: Path, original: bytes, observer: str, *,
               runner_path: Path | None = None):
-    """Yield argv, environment and bindings. The caller owns cwd and execution."""
+    """Yield argv, environment and bindings. The caller owns cwd and execution.
+
+    The caller writes the same original bytes to the evaluator's standard input and closes it. No file stands
+    between the check of these bytes and their reading, and the evaluator refuses any other number of bytes.
+    """
     runner, source = _runner(runner_path)
     if observer not in runner.PROGRAM_OBSERVERS:
         raise ValueError(f"unknown program observer: {observer}")
@@ -82,9 +84,5 @@ def reference(build: Path, cwd: Path, original: bytes, observer: str, *,
         "observer": observer,
         "program": {"bytes": len(original), "sha256": sha256(original).hexdigest()},
     }
-    argv = [str(exe), key, observer, "program", original.hex()]
-    # The evaluator takes the start as hexadecimal text on its command line.
-    size = len(list2cmdline(argv))+1
-    if size > COMMAND_LINE:
-        raise ValueError(f"start too large for the reference's command line: {size} characters, limit {COMMAND_LINE}")
+    argv = [str(exe), key, observer, "program-stdin", str(len(original))]
     yield argv, runner.environment(root, cwd), receipt
