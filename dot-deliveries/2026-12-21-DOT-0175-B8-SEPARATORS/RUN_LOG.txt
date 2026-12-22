@@ -1,0 +1,71 @@
+start: 2026-12-22T00:02:49.856604912Z
+Python 3.12.16
+git version 2.56.1
+ulimit -v 1048576 (all Python runs); git fetched exact supplied commit, only public file objects used
+docs/spec/evaluator/CASES-DIVMOD-COMPARE.md	8692	d991d7712ccfcfe939db8be1fea07630eeb999227c65bf42cdae0ae96f0647ce	60db27e0db83d4e62583be185496c4a7de527261
+docs/spec/evaluator/B8-RECORDS.md	9914	5c1730574f5a074983173d11fec36e9630cb01aed4204d46d3690170c6fefe64	baf8e67df6f9d535e4f18d76ef03e6d3260b7cf9
+docs/spec/evaluator/DIVMOD.md	7087	796291e7fb9da66f85f03c3fe984bd17438eadd691000890b98d73b9a328b1fd	58c54345ae9d44e9bfbe9748f8e4c049ee2020f7
+docs/spec/evaluator/DIVMOD-ZERO.md	3270	0e3531e5935caf13e713ba1b4cf0d6956089f9ec578583d817b852ffd5fea52b	2d7314d0c9d4c515af28d3bd1dc387f56c6c9731
+docs/spec/evaluator/COMPARE.md	3171	1ad442cfd9ea8f76452108cf16ce13cf6a74949bd4bc121132cd1d8786c4599e	dbeea34ab45de45ee9551186ddba7fb873875308
+docs/spec/evaluator/WRONG-KIND-B8.md	1654	e3aeea7d4314cdac1d4cec3e38cd169a3d8c022949e564af74adcdbaf9f91fe8	4a0a7c4a790668158e12fa35d2784192825a46fd
+docs/spec/evaluator/LINKED-EXACT.md	2586	ff83571b533738512c75ade829980ce524a8114a8585ab433a4c3cabac0934f8	a38c494c5454c9fa5e0d89d04b37ffdb1b1dc685
+2026-12-22T00:06:11.916028513Z
+ulimit -v 1048576; python3 -B out/score_b8.py source
+Traceback (most recent call last):
+  File "out/score_b8.py", line 179, in <module>
+    if __name__=='__main__':main(Path(sys.argv[1]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "out/score_b8.py", line 80, in main
+    s=(source/a['source']).read_text().splitlines();i=int(a['line'])
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'source/DIVMOD'
+2026-12-22T00:06:19.379626261Z
+Stem aliases now prepared (same pinned bytes); immutable freeze retained.
+/bin/bash: line 19: /usr/bin/time: No such file or directory
+2026-12-22T00:06:21.456735446Z
+time shell keyword (no /usr/bin/time available)
+Traceback (most recent call last):
+  File "out/score_b8.py", line 179, in <module>
+    if __name__=='__main__':main(Path(sys.argv[1]))
+                            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "out/score_b8.py", line 125, in main
+    opts=[{'W':w,'C':c} for w,c in itertools.product(sorted(W),sorted(C))]
+                                   ^^^^^^^^^
+NameError: name 'itertools' is not defined. Did you forget to import 'itertools'?
+
+real	0m0.470s
+user	0m0.440s
+sys	0m0.029s
+2026-12-22T00:06:25.986735427Z
+ulimit -v 1048576; python3 -B out/replay_b8.py source (stdlib import shim, no rule/map modifications)
+{"clauses":109,"alternatives":50,"base_observations":102,"fixed_mutant_observations":5100,"raw_candidates":2126,"unique_candidates":915,"max_axis":12,"minimized_found":1,"exhausted":14,"surviving_fixed":["REVERSE_OPERAND_ORDER","TUPLE_CHARGE_UNIQUE","REVERSE_TUPLE_FIELDS","WRONG_KIND_CLASSIFIES","ZERO_USE_OPERAND_ORIGIN","QUOTE_PAYLOAD","SIZE_ON_UNPAID","NO_SIZE_AT_ZERO","NO_SYMBOLIC_BIND","DROP_EXACT_BIND","NO_INTERVAL","COERCE_INTERVAL","OMIT_OTHER_DEFICIT","REFUSE_STAGE","STAGE_BEFORE_HOST"],"counts":{"return":28,"allowance:construction":9,"allowance:work":10,"report:admission":1,"report:configuration":1,"physical:memory guard":2},"max_occurrences":8,"controls":3}
+
+real	0m2.849s
+user	0m2.787s
+sys	0m0.060s
+2026-12-22T00:07:11.737663492Z
+ulimit -v 1048576; python3 -B out/audit_b8.py source
+PASS: 102 independent algebraic projections; 915 independently rekeyed starts; 176 earlier equal observations; 1830 tuple-price public exhaustion checks; per-event conservation and phase order.
+2026-12-22T00:08:45.935395347Z
+python3 -B out/derive_tables.py source
+{'selected commit; return': 28, 'selected refusal': 14, 'selected event unreached': 3, 'no projection': 2, 'selected commit; later stop': 2, 'selected before-stage host stop': 1, 'selected commit; post-commit stop': 1}
+comparisons in minima certificates 25797
+fixed ordinary/preentry 22
+fixed extra exact only 13
+fixed only private 8
+2026-12-22T00:08:57.008765769Z
+Final replay, launcher canonicalizes only JSON property order for MINIMAL.json; rules and premises unchanged.
+{"clauses":109,"alternatives":50,"base_observations":102,"fixed_mutant_observations":5100,"raw_candidates":2126,"unique_candidates":915,"max_axis":12,"minimized_found":1,"exhausted":14,"surviving_fixed":["REVERSE_OPERAND_ORDER","TUPLE_CHARGE_UNIQUE","REVERSE_TUPLE_FIELDS","WRONG_KIND_CLASSIFIES","ZERO_USE_OPERAND_ORIGIN","QUOTE_PAYLOAD","SIZE_ON_UNPAID","NO_SIZE_AT_ZERO","NO_SYMBOLIC_BIND","DROP_EXACT_BIND","NO_INTERVAL","COERCE_INTERVAL","OMIT_OTHER_DEFICIT","REFUSE_STAGE","STAGE_BEFORE_HOST"],"counts":{"return":28,"allowance:construction":9,"allowance:work":10,"report:admission":1,"report:configuration":1,"physical:memory guard":2},"max_occurrences":8,"controls":3}
+{'selected commit; return': 28, 'selected refusal': 14, 'selected event unreached': 3, 'no projection': 2, 'selected commit; later stop': 2, 'selected before-stage host stop': 1, 'selected commit; post-commit stop': 1}
+comparisons in minima certificates 25797
+fixed ordinary/preentry 22
+fixed extra exact only 13
+fixed only private 8
+PASS: 102 independent algebraic projections; 915 independently rekeyed starts; 176 earlier equal observations; 1830 tuple-price public exhaustion checks; per-event conservation and phase order.
+2026-12-22T00:08:59.339905364Z
