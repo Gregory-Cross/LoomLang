@@ -1,0 +1,43 @@
+37/37 public blobs hash match
+17 table quotations exact
+fixture BareArg a3b-pair {'C': 0, 'W': 4} ruled [] selected ['d', 'n0', 1]
+fixture BareField a3b-pair {'C': 2, 'W': 5} ruled [] selected ['d', 'n0', 1]
+fixture BarePayload a3b-pair {'C': 2, 'W': 5} ruled [] selected ['d', 'n0', 1]
+fixture CallShort a3b-pair {'C': 0, 'W': 2} ruled ['f'] selected ['d', 'n0', 1]
+fixture Direct a3b-pair {'C': 0, 'W': 0} ruled [] selected ['d', 'n0', 1]
+fixture Entry a3a-pair {'C': 0, 'W': 0} ruled [] selected ['d', 'entry', 1]
+fixture Fail a3b-pair {'C': 0, 'W': 3} ruled ['f'] selected ['d', 'n0', 1]
+fixture G28 a3a-pair {'C': 10, 'W': 20} ruled [] selected ['d', 'n0', 1]
+fixture G28C a3a-pair {'C': 3, 'W': 9} ruled [] selected ['d', 'n0', 1]
+fixture G28W a3a-pair {'C': 4, 'W': 8} ruled [] selected ['d', 'n0', 1]
+fixture G28WC a3a-pair {'C': 3, 'W': 8} ruled [] selected ['d', 'n0', 1]
+fixture Literal a3a-pair {'C': 0, 'W': 1} ruled [] selected ['d', 'n0', 1]
+fixture Local a3a-pair {'C': 0, 'W': 1} ruled [] selected ['d', 'n0', 1]
+fixture MixA a3a-pair {'C': 4, 'W': 56} ruled [] selected ['d', 'n0', 1]
+fixture MixB a3b-pair {'C': 6, 'W': 43} ruled ['f'] selected ['d', 'n3', 1]
+fixture NoAnalysis a3a-pair {'C': 0, 'W': 0} ruled [] selected ['d', 'n1', 1]
+fixture NoRules a3a-pair {'C': 0, 'W': 0} ruled ['f'] selected ['d', 'n0', 1]
+fixture ThroughLet a3b-pair {'C': 0, 'W': 0} ruled [] selected ['d', 'n0', 1]
+fixture ZeroNew a3a-pair {'C': 9, 'W': 108} ruled [] selected ['d', 'n4', 1]
+fixture ZeroSeed a3a-pair {'C': 9, 'W': 108} ruled [] selected ['d', 'n4', 1]
+toy A return 0 any wildcard True last wildcard True census True
+toy B return 0 any wildcard True last wildcard False census True
+toy C return 1 any wildcard False last wildcard False census True
+toy D return 1 any wildcard False last wildcard False census True
+toy E unmatched None any wildcard False last wildcard False census False
+ledger G1 ('return', 6, 0, (1, 1))
+ledger G2 ('failed', 4, 2, (0, 2))
+ledger G3 ('stop:f', 4, 0, (0, 0))
+ledger G4 ('stop:qbody', 3, 0, (0, 0))
+ledger G5 ('stop:q', 2, 0, (0, 0))
+ledger U1 ('return', 4, 2, (1, 3))
+ledger U2 ('return', 4, 0, (1, 1))
+ledger Fail ('failed', 3, 0, (1, 0))
+ledger CallShort ('stop:f', 2, 0, (0, 0))
+ledger E2 ('stop:f', 2, 0, (0, 0))
+G6 and NoRules are pre-entry cases, not event-ledger runs
+cartesian count 1 2 3 bound 4
+cartesian count 2 4 10 bound 16
+cartesian count 3 8 28 bound 48
+cartesian count 4 16 72 bound 128
+PAPER CONTROLS PASS; no compiler/evaluator replay
