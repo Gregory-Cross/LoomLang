@@ -1,0 +1,166 @@
+{
+  "start": {
+    "batch": "trial",
+    "start": "synthetic",
+    "context": {
+      "descriptors": {
+        "profile": "guard-trial"
+      },
+      "schedule": "no-external-interruption"
+    },
+    "pool": {
+      "e": [
+        "tuple",
+        []
+      ],
+      "none": [
+        "case",
+        "option",
+        2,
+        0,
+        "e"
+      ],
+      "x": 1,
+      "y": 21,
+      "z": 0,
+      "yes": [
+        "case",
+        "truth",
+        1,
+        "e"
+      ],
+      "no": [
+        "case",
+        "truth",
+        0,
+        "e"
+      ]
+    },
+    "admissions": {
+      "h": "x"
+    },
+    "offered": [
+      "h"
+    ],
+    "builtin_pool": [
+      "e",
+      "none"
+    ],
+    "declarations": [
+      [
+        "a",
+        2
+      ],
+      [
+        "b",
+        2
+      ]
+    ],
+    "grant": {
+      "W": 70,
+      "C": 4
+    },
+    "program": {
+      "entry": "d",
+      "definitions": {
+        "d": {
+          "parameters": [
+            "p"
+          ],
+          "root": "r",
+          "sites": {
+            "r": [
+              "call",
+              "f",
+              [
+                "s",
+                "j"
+              ],
+              {
+                "0": "test"
+              }
+            ],
+            "s": [
+              "local",
+              "d.p"
+            ],
+            "j": [
+              "literal",
+              "y"
+            ]
+          }
+        },
+        "f": {
+          "parameters": [
+            "p",
+            "q"
+          ],
+          "root": "r",
+          "sites": {
+            "r": [
+              "local",
+              "f.q"
+            ]
+          }
+        },
+        "test": {
+          "parameters": [
+            "p"
+          ],
+          "root": "r",
+          "sites": {
+            "r": [
+              "case_of",
+              "cmp",
+              "order",
+              [
+                [
+                  1,
+                  "yes"
+                ]
+              ],
+              "no"
+            ],
+            "cmp": [
+              "prim",
+              "compare",
+              [
+                "a",
+                "b"
+              ]
+            ],
+            "a": [
+              "local",
+              "test.p"
+            ],
+            "b": [
+              "literal",
+              "y"
+            ],
+            "yes": [
+              "literal",
+              "yes"
+            ],
+            "no": [
+              "literal",
+              "no"
+            ]
+          }
+        }
+      }
+    },
+    "selection": [
+      "d",
+      "r",
+      1
+    ]
+  },
+  "classification": {
+    "status": "outside",
+    "reason": "list index out of range",
+    "family": 4,
+    "x": 1,
+    "y": 21,
+    "program_sha": "264f173192d3c40c4ea3a045c38c609d213cbe081bd0bc0104dc78a1a9ba4fcd"
+  }
+}
