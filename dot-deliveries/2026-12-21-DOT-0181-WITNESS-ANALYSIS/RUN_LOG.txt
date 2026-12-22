@@ -1,0 +1,47 @@
+Bounded B6/B8 desk replay, all paths relative to the packet. See FREEZE-V1.md for blind first-run commands.
+$ date -u +%FT%TZ
+2026-12-22T02:48:21Z
+$ python -B --version
+Python 3.12.16
+$ ulimit -v
+1048576
+$ sha256sum -c FREEZE-V1.sha256
+model_v1.py: OK
+B6-PREDICTIONS-V1.json: OK
+B8-PREDICTIONS-V1.json: OK
+$ python -B model.py ../inputs/reference/ocaml/b6-program-starts.json B6-PREDICTIONS-RECONCILED.json
+38 starts / 76 fresh purchases: {'return': 20, 'pre-entry': 12, 'allowance-stop': 6}
+$ python -B b6_reconcile.py ../inputs/docs/spec/evaluator/CASES-ANALYSIS-CHOICE.md B6-PREDICTIONS-RECONCILED.json
+B6 sheet audit: {'starts': 38, 'modeled_observers': 76, 'sheet_counts': {'return': 20, 'pre-entry': 12, 'allowance-stop': 6}, 'reconciled_differences': 0, 'first_model_entry_label_differences': 52, 'independent_recorded_answers': 'NOT RUN: named sheet supplies starts/rules, not expected capture bytes'}
+$ python -B score.py
+{'fixed_specimens': 89, 'fixed_comparable': 60, 'proposed_documents': 30, 'bounded_grid_count': 1792, 'modeled_purchases': 485614, 'mutants': 128, 'fixed_counts': {'ordinary-or-pre-entry': 69, 'not-separated': 31, 'private-only': 18, 'linked-exact-only': 10}, 'b6_counts': {'return': 20, 'pre-entry': 12, 'allowance-stop': 6}, 'b8_counts': {'not-run': 29, 'allowance-stop': 7, 'pre-entry': 2, 'return': 13}, 'fixed_public_survivors': 49, 'clock_seconds': 23.878}
+$ date -u +%FT%TZ
+2026-12-22T02:48:45Z
+Internal cross-reader packet checked; the equivalent portable commands and replay appear below.
+separately derived model controls 18 match, 0 discrepancies
+$ date -u +%FT%TZ
+2026-12-22T02:48:52Z
+$ python -B pack_evidence.py ../mutation-evidence.raw.json evidence
+128 full rows roundtrip-verified, 6 groups; max bytes 246208
+$ python -B cross/inspect_shapes.py ../inputs/reference/ocaml (compared by SHA to packaged structural scan)
+0a5d494e7be0bb9fee11c73e9fc1a91d9c39f2245defbeaae345b84913ea6a92  -
+0a5d494e7be0bb9fee11c73e9fc1a91d9c39f2245defbeaae345b84913ea6a92  cross/SHAPES.json
+$ date -u +%FT%TZ
+2026-12-22T02:49:23Z
+Fresh-output check in the same verified packet; all temporary files are omitted.
+2026-12-22T02:52:06Z
+$ python -B model_v1.py .../b6-program-starts.json temporary-b6.json; cmp against frozen prediction
+38 starts / 76 fresh purchases: {'return': 20, 'pre-entry': 12, 'allowance-stop': 6}
+$ python -B model_v1.py .../b8-program-starts.json temporary-b8.json; cmp against frozen prediction
+51 starts / 102 fresh purchases: {'not-run': 29, 'allowance-stop': 7, 'pre-entry': 2, 'return': 13}
+Both regenerated first-prediction files byte-identical.
+$ python -B score.py; verify regenerated raw evidence, summaries and count excluding elapsed time
+{'fixed_specimens': 89, 'fixed_comparable': 60, 'proposed_documents': 30, 'bounded_grid_count': 1792, 'modeled_purchases': 485614, 'mutants': 128, 'fixed_counts': {'ordinary-or-pre-entry': 69, 'not-separated': 31, 'private-only': 18, 'linked-exact-only': 10}, 'b6_counts': {'return': 20, 'pre-entry': 12, 'allowance-stop': 6}, 'b8_counts': {'not-run': 29, 'allowance-stop': 7, 'pre-entry': 2, 'return': 13}, 'fixed_public_survivors': 49, 'clock_seconds': 25.881}
+MUTATION-MATRIX.tsv: OK
+PROPOSED-RESULTS.json: OK
+Raw evidence byte-identical; count and all notices agree (excluding elapsed seconds).
+$ python -B cross/rederive_controls.py; python -B cross_verify.py cross/PROPOSED-STARTS
+18 proposed forms with budget arithmetic checks; no evaluator execution
+separately derived model controls 18 match, 0 discrepancies
+CROSS-CHECK.json: OK
+2026-12-22T02:52:33Z

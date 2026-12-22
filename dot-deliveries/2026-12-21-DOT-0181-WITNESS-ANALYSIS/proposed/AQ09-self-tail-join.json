@@ -1,0 +1,106 @@
+{
+  "batch": "B6",
+  "start": "AQ09-self-tail-join",
+  "admission_mode": "program-choice-roots",
+  "context": {
+    "admission": "candidateA0",
+    "admission_map": "candidateMap",
+    "build": "candidateDeskOnly",
+    "descriptors": {
+      "canonical": "candidateK0",
+      "hash": "candidateH0",
+      "profile": "b4-pair"
+    },
+    "export": "b",
+    "program": "AQ09-self-tail-join",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "v0": 0,
+    "stop": [
+      "case",
+      "q",
+      2,
+      0,
+      "v0"
+    ],
+    "go": [
+      "case",
+      "q",
+      2,
+      1,
+      "stop"
+    ]
+  },
+  "admissions": {
+    "h0": "go"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 6,
+    "C": 0
+  },
+  "declarations": [
+    [
+      "q",
+      2
+    ]
+  ],
+  "program": {
+    "entry": "d0",
+    "definitions": {
+      "d0": {
+        "parameters": [
+          "p"
+        ],
+        "root": "r",
+        "sites": {
+          "r": [
+            "case_of",
+            "x",
+            "q",
+            [
+              [
+                1,
+                "c"
+              ],
+              [
+                0,
+                "b"
+              ]
+            ],
+            null
+          ],
+          "x": [
+            "local",
+            "d0.p"
+          ],
+          "c": [
+            "call",
+            "d0",
+            [
+              "a"
+            ]
+          ],
+          "a": [
+            "local",
+            "d0.r.b0"
+          ],
+          "b": [
+            "local",
+            "d0.r.b1"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "d0",
+    "x",
+    2
+  ],
+  "rule_mode": "guard-free-first-match"
+}
