@@ -1,0 +1,4 @@
+# PARTIAL
+Source and abstract model only. Started 2026-12-22T08:40:08.146221003Z; completed 2026-12-22T08:42:39.765264060Z. Verified 16 public inputs, 50 desk categories, 4,096 Boolean valuations and 4,096 cap cases plus 12 single-condition controls. Actual compiler, gate, child transfer and native replay NOT RUN. Independent Max private helper for release arguments and ordinary mistakes; second Max private helper for form/record coverage, run accounting and source-only cross-check. Parent cross-checked their findings and ran the bounded serial abstract model. No independent commissioning-lane acceptance or installation.
+Lessons: A release, a taken input and an ATTESTED row are different claims. A complete comparison does not establish truth of its producer without a provenance witness.
+New ideas: Keep a separate unverified gate-load accounting category, and attach an independent producer-origin binding to the attestation evidence.

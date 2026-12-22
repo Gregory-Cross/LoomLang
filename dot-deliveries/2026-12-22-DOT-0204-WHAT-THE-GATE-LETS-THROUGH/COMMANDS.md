@@ -1,0 +1,7 @@
+# Reproduction boundaries and commands
+
+SOURCE: Exactly 16 public technical files, pin 86824fcdbc3ceefc960fc11f040d1ec2fbb59a7a. Read-only owner-machine SHA-256 over each pinned blob matched. In separate cloud scratch, fetched the exact commit as a shallow bare repository (no checkout or build); confirmed FETCH_HEAD; copied only the listed blobs and recalculated SHA-256. No external routing records are included.
+
+Cloud command to stage: `git init --bare -q q0204/source.git`; then `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0 git --git-dir=q0204/source.git -c credential.helper= -c core.hooksPath=/dev/null fetch --depth=1 --no-tags https://github.com/Gregory-Cross/LoomLang.git 86824fcdbc3ceefc960fc11f040d1ec2fbb59a7a`. For each INPUT_BINDINGS entry: `git --git-dir=q0204/source.git cat-file blob <pin>:<path>`, SHA-256 the bytes, stage only on match. Freeze written before the technical acquisition, recorded SHA-256 eb957e9aa7b7e4ee33e1c04760efbbc623a12a3acfa42b882f70a8784b30fdce.
+
+`flock q0204/check.lock bash -c 'ulimit -v 1048576; python -B q0204/delivery/model.py'`. Python 3.12.16. Serial 1 GiB cap; 4,096 assignments plus 4,096 abstract cap controls and 12 single-predicate controls. No resource cap reached. This independent model is not an execution of the gate, and arbitrary Boolean valuations may not correspond to possible source input. No native or compiler import, no whole-suite execution, no actual launch or transfer, no exploit or bypass test.
