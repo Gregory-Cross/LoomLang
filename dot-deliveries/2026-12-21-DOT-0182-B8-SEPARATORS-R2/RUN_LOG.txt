@@ -1,0 +1,34 @@
+UTC task start 2026-12-22T03:07:33Z (clock before staging)
+$ ulimit -v 1048576
+$ python -B --version
+Python 3.12.16
+$ python -B freeze_r2.py ../inputs ../inputs/dot-deliveries/2026-12-21-DOT-0177-B8-SEPARATORS-R1
+Frozen 230 clauses; 128 variants CAPPED; SHA-256 23dea9c81d436172d0a9d341123da613e8516ffdf14042958397e13a709b58c0
+$ sha256sum FREEZE.json
+23dea9c81d436172d0a9d341123da613e8516ffdf14042958397e13a709b58c0  FREEZE.json
+2026-12-22T03:12:14Z
+$ ulimit -v
+1048576
+2026-12-22T03:12:16Z
+$ python -B score_r2.py ../inputs evidence
+{"candidate_count":915,"fixed_changed_observations":13056,"fixed_max_occurrences":8,"fixed_observations":102,"fixed_partition":{"O":48,"X":22,"survive":58},"focal_search":{"finite exhaustion":96,"separator":7},"focal_start_clause_mutant_pairs":91268,"global_search":{"finite exhaustion":55,"separator":73},"global_start_mutant_pairs":80573,"max_axis":12,"max_reached_occurrences_all":9,"mutant_capacity":"CAPPED","old_bad_credit_controls":10,"paid_natural_comparisons":12,"positive_anchor_controls":11,"r1_fixed_byte_identity":true,"r1_fixed_sha256":"3ac7d6ed0ddd756a3d663ea5a46555610a62e0a4f8dd10fc5d4c1cef170df290","r1_new_public_rows":6,"r1_threshold_clause_competitor_pairs":7,"r2_new_public_rows":7,"r2_threshold_clause_competitor_pairs":7,"raw_candidates":2126,"remedy_control_groups":8,"rules":230,"rules_partition":{"absent":30,"fixed public":97,"private/fixed reached only":66,"threshold private/reached":30,"threshold public":7},"variant_runs_including_controls_search_and_baselines":200861,"variants":128}
+23dea9c81d436172d0a9d341123da613e8516ffdf14042958397e13a709b58c0  FREEZE.json
+2026-12-22T03:12:35Z
+$ (ulimit -v 1048576; python -B replay_r2.py ../inputs)
+2026-12-22T03:13:28Z
+{"candidate_count":915,"fixed_changed_observations":13056,"fixed_max_occurrences":8,"fixed_observations":102,"fixed_partition":{"O":48,"X":22,"survive":58},"focal_search":{"finite exhaustion":96,"separator":7},"focal_start_clause_mutant_pairs":91268,"global_search":{"finite exhaustion":55,"separator":73},"global_start_mutant_pairs":80573,"max_axis":12,"max_reached_occurrences_all":9,"mutant_capacity":"CAPPED","old_bad_credit_controls":10,"paid_natural_comparisons":12,"positive_anchor_controls":11,"r1_fixed_byte_identity":true,"r1_fixed_sha256":"3ac7d6ed0ddd756a3d663ea5a46555610a62e0a4f8dd10fc5d4c1cef170df290","r1_new_public_rows":6,"r1_threshold_clause_competitor_pairs":7,"r2_new_public_rows":7,"r2_threshold_clause_competitor_pairs":7,"raw_candidates":2126,"remedy_control_groups":8,"rules":230,"rules_partition":{"absent":30,"fixed public":97,"private/fixed reached only":66,"threshold private/reached":30,"threshold public":7},"variant_runs_including_controls_search_and_baselines":200861,"variants":128}
+ALTERNATIVES.tsv 11864 2c324f355a654e8473f87db1dd2af41d9a8c544c9ed1775f5e82f0ea3508b10c
+CLAUSES.tsv 39912 2a5abd19d84dfcfff2d172b66592753650aa1900d90365b90e1fe82b3fc00314
+COMPARE-PROVENANCE.tsv 5326 021cf01621fbe940e00308bc3cefbf8f26ca31c8febc0e8129b23195a1e7460e
+CONTROLS.json 2739 af77bdfcb62c328c3e00a98dd118fc475bb26f09c47d14d111f9ba86fc2aadd0
+COUNTS.json 1017 e4842e409148433ef01cccd5fd8be9fe6503ffb1acfd78ca49065da5d8d09eea
+FIXED-PUBLIC-SURVIVORS.tsv 9248 1b1b5b0f1ad4bcf0a5d29fa018a62a24812f556acc6b39040953ec55443e131e
+FIXED.json 446254 3ac7d6ed0ddd756a3d663ea5a46555610a62e0a4f8dd10fc5d4c1cef170df290
+MATRIX.json 281044 24efc138172347b29908aef3b99ad532d90965fbbb7bf8bd43a71325618c54bb
+MINIMAL.json 100040 b82dfae78ca1f10e39e54eff0ce0800069dede9c84c8a5cbb5a46bdf41f46fb6
+MISSING-PUBLIC.tsv 12402 1b6b14eaaca686e72defcbdb936546ef5ada6ccd57f31d63c9ec072d3731f184
+OBSERVATION-CLASSES.tsv 3272 b364967200eb9767b3880535c2c45967b15c6595a7bbc47172ad23dcccbe630f
+REPAIR-CONTROLS.json 20104 bc386dd211434f6d7223355e21fc52328f947e04d676b618ec71a8be11f29b17
+THRESHOLDS.json 9244 39a55903acdde35313f89029d3d8826ed1521c37419e0dd9490c775ad0c02a9e
+13 evidence files byte-identical; original packet unchanged
+2026-12-22T03:13:47Z

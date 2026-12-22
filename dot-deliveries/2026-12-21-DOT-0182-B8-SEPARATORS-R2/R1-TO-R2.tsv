@@ -1,0 +1,53 @@
+row	change	old_alternative_or_parent	new_alternative	scope
+R24.b	refocus/split	HOLD_ON_PAIR_REFUSAL	HOLD_ON_REFUSAL	No hold on a failed PairCheck.
+D02.a	refocus/split	FUNDED_SPEND_FIVE,SHORT_FIXED_FIVE	FUNDED_SPEND_FIVE	Exact measured construction on the paid funded arm.
+D02.a.short	new consequence	D02.a	SHORT_FIXED_FIVE	Exact width-definite construction on the paid short arm.
+D05.a	refocus/split	WIDTH_ONE_IS_ZERO,WIDTH_ONE_IGNORE_IDENTITY	WIDTH_ONE_IS_ZERO	Positive width-one comparison is performed.
+D05.a.use	new consequence	D05.a	WIDTH_ONE_IGNORE_IDENTITY	The actual width-one comparison result is used.
+D09	refocus/split	SIZE_ON_UNPAID	SIZE_ON_UNPAID	Unpaid work check forbids scratch-only normalized sizing; no hold or stage changed.
+D11	refocus/split	KEEP_WORK_ON_C_REFUSAL,FUNDED_FORGET_RELEASE	KEEP_WORK_ON_C_REFUSAL	A construction refusal does not charge held work.
+D11.release	new consequence	D11	FUNDED_FORGET_RELEASE	A construction refusal releases the outstanding work reservation.
+D23	refocus/split	SIZE_ON_UNPAID	SIZE_ON_UNPAID	On work refusal there is no size pass, isolated from the hold and stage.
+D23.hold	new consequence	D23	HOLD_ON_REFUSAL	On work refusal there is no work hold, isolated from sizing and staging.
+D23.stage	new consequence	D23	REFUSE_STAGE	On work refusal there is no stage, isolated from sizing and holding.
+D23.debit	new consequence	D23	—	See ranked cap inventory: no work or construction charge even if refusal evidence is emitted.
+D24	refocus/split	KEEP_WORK_ON_C_REFUSAL,FUNDED_FORGET_RELEASE	FUNDED_FORGET_RELEASE	Release the held work after the construction refusal.
+D24.debit	new consequence	D24	KEEP_WORK_ON_C_REFUSAL	Do not settle a charge on construction refusal.
+D24.size	new consequence	D24	FUNDED_BOUND_AS_CHARGE	Deficit uses measured construction rather than the safe bound.
+D25.b.record	new consequence	D25.b	DROP_REQUIRED_COMMIT_RECORD	Keep the paid Commit record on a reached after-Commit positive-division stop.
+Z02.b	refocus/split	DUPLICATE_DIVISION_EVENT	ZERO_SELECTED_CHILD_CELL	A selected child adds no construction charge inside the original quote.
+Z09.b	refocus/split	DUPLICATE_DIVISION_EVENT	DUPLICATE_DIVISION_EVENT	A successful zero request publishes once, with no second requested event after Commit.
+Z07.order	new consequence	Z07	REVERSE_PAIR_TESTS_ONLY	The paired work comparison precedes construction, distinct from its primary cause.
+Z09.a.hold	new consequence	Z09.a	HOLD_ON_REFUSAL	No reservation on a failed zero PairCheck.
+Z09.a.stage	new consequence	Z09.a	REFUSE_STAGE	No staging on a failed zero PairCheck, independent of the reservation.
+C11.order	new consequence	C11.b	REVERSE_PAIR_TESTS_ONLY	Keep component comparison order separable from the primary work cause.
+K01	refocus/split	WRONG_RESULT_TUPLE,ZERO_BEFORE_KIND	WRONG_RESULT_TUPLE	Select the admitted none on successful wrong-kind payment.
+K01.domain	new consequence	K01	ZERO_BEFORE_KIND	Dispatch on kind before trying a zero-divisor route.
+K03	refocus/split	WRONG_PRICE_NO_UNIT	WRONG_PRICE_NO_UNIT	One work unit pays for the selected wrong-kind result, in addition to both input contributions.
+K03.c	new consequence	K03	UNEARNED_SELECTION_C	Wrong-kind selection has zero construction, independent of work.
+K04	refocus/split	REFUSE_STAGE	REFUSE_STAGE	A wrong-kind WorkCheck refusal does not stage.
+K04.hold	new consequence	K04	HOLD_ON_REFUSAL	A wrong-kind WorkCheck refusal does not reserve a hold.
+K04.deficit	new consequence	K04	OMIT_OTHER_DEFICIT	The refusal records its exact construction deficit of zero.
+R06.a.c	new consequence	R06.a	UNEARNED_SELECTION_C	Entry has zero construction.
+R06.b.hold	new consequence	R06.b	HOLD_ON_REFUSAL	A refused entry does not reserve.
+R07.a.c	new consequence	R07.a	UNEARNED_SELECTION_C	Literal read has zero construction.
+R07.b.hold	new consequence	R07.b	HOLD_ON_REFUSAL	A refused literal retains no hold.
+R08.a.c	new consequence	R08.a	UNEARNED_SELECTION_C	Local read has zero construction.
+R08.c	new consequence	R08.a	REFUSE_STAGE	A refused local never stages a value.
+R08.d	new consequence	R08.a	HOLD_ON_REFUSAL	A refused local never reserves a hold.
+R09.d	new consequence	R09.a	ROLL_BACK_PRIOR_OPERAND	An actually paid earlier child stays paid after a later operand cuts, keyed by its own site/visit.
+R09.e	new consequence	R09.a	DROP_REQUIRED_COMMIT_RECORD	Retain the earlier paid child Commit record, independently of the debit.
+R14.d	new consequence	R14.a	CASE_STAGE_ORDINAL_ONLY	Stage the written resolved ordinal, independently of price, timing, choice and payload.
+R23.c	new consequence	R23.a	REVERSE_PAIR_TESTS_ONLY	Place work comparison first inside the compound fragment; current record cannot identify this order by itself.
+R27	refocus/split	KEEP_WORK_ON_C_REFUSAL,FUNDED_FORGET_RELEASE	KEEP_WORK_ON_C_REFUSAL	Failed construction settles no actual debit.
+R27.release	new consequence	R27	FUNDED_FORGET_RELEASE	Failed construction releases the work reservation last.
+R34	refocus/split	IGNORE_COMMIT_STOP	IGNORE_COMMIT_STOP	Stop at the scheduled after-Commit boundary; no continuation.
+R34.record	new consequence	R34	DROP_REQUIRED_COMMIT_RECORD	Keep the paid Commit record, with actual ledger and sampling held fixed.
+R34.result	new consequence	R34	HOST_DROP_PAID_RESULT	Keep the committed value in the paid record, with the record, accounting and sample otherwise unchanged.
+R34.debit	new consequence	R34	HOST_ROLL_BACK_SETTLED_DEBIT	Keep the already settled debit on after-Commit stop, independently of the retained record and sample.
+R34.sample	new consequence	R34	HOST_DROP_SELECTED_SAMPLE	Retain the exact purchased Commit sample across an after-Commit stop, independently of the Commit record.
+R45.a	refocus/split	PRIOR_DEBIT_FOR_UNCOMMITTED,OMIT_UNCOMMITTED_SAMPLE	PRIOR_DEBIT_FOR_UNCOMMITTED	Valid unvisited positive selection has zero debit, not the earlier debit.
+R45.a.presence	new consequence	R45.a	OMIT_UNCOMMITTED_SAMPLE	Valid unvisited positive selection supplies a sample rather than no sample.
+L02	refocus/split	SAMPLE_AT_END	SAMPLE_AT_END	Buy available pair immediately after selected Commit rather than at run end; keep the purchased debit.
+L02.debit	new consequence	L02	ALTER_SELECTED_COMMIT_DEBIT	Buy the true selected debit separately from its sample time and available pair.
+L02.host	new consequence	L02	HOST_DROP_SELECTED_SAMPLE	Do not discard a bought Commit sample on later physical stop.
