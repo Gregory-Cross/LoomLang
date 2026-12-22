@@ -32,6 +32,10 @@ CASES = (
     ("batch-C/starts/DC3.json", (None,)),
     ("batch-C/starts/G34.json", (None,)),
     ("batch-C/starts/DC2.json", ("DC2-twin",)),
+    ("addenda/E2-A2A/starts/TI06.json", (None,)),
+    ("addenda/E2-A2A/starts/PO1.json", (None,)),
+    ("addenda/E2-A2A/starts/B4-G38.json", (None,)),
+    ("addenda/E2-A2A/starts/PP1.json", (None,)),
 )
 EXPECTED = {
     RUNTIME: (
@@ -109,13 +113,31 @@ EXPECTED = {
          r'fprintf(stderr,"K1 projection result=%d\n",b!=NULL);'),
     ),
 }
+# Only an image of edition E2 has these lines.
+POOL = (
+    ("c->made[i]=b; r->pool[r->registered++]=b;",
+     r'fprintf(stderr,"K4 made %s\n",b->id.pool);'),
+    ("r->input=c->made[c->offered];",
+     r'fprintf(stderr,"K4 root %s\n",c->made[c->offered]->id.pool);'),
+    ("r->literals[r->im->written[i]]=c->made[c->literal[i]];",
+     r'fprintf(stderr,"K4 root %s\n",c->made[c->literal[i]]->id.pool);'),
+    ("if (!--b->refs) { died(r,b); released=release_slots(r); }",
+     r'char text[96]; fprintf(stderr,"K4 drop %s %zu to %zu\n",block_name(text,sizeof text,b),b->refs,b->refs-1);'),
+    ("if (!--b->refs) died(r,b);",
+     r'char text[96],holder[96]; fprintf(stderr,"K4 drop %s %zu to %zu slot %zu of %s\n",'
+     r'block_name(text,sizeof text,b),b->refs,b->refs-1,i,block_name(holder,sizeof holder,t));'),
+)
+
+
+def expected(path):
+    return {**EXPECTED, RUNTIME: EXPECTED[RUNTIME] + POOL} if "E2-A2A" in path else EXPECTED
 
 
 class RecordingGuard(unittest.TestCase):
-    def check_insertions(self, original, actual):
+    def check_insertions(self, original, actual, table):
         self.assertEqual(list(actual), list(original))
-        self.assertEqual({k for k in original if original[k] != actual[k]}, set(EXPECTED))
-        for unit, pairs in EXPECTED.items():
+        self.assertEqual({k for k in original if original[k] != actual[k]}, set(table))
+        for unit, pairs in table.items():
             restored = actual[unit].splitlines(keepends=True)
             for anchor, statement in pairs:
                 marker = anchor.encode()
@@ -138,12 +160,12 @@ class RecordingGuard(unittest.TestCase):
                     original = units.copy()
                     actual = instrument(units, meta)
                     self.assertEqual(units, original)
-                    self.check_insertions(original, actual)
+                    self.check_insertions(original, actual, expected(path))
 
     def test_missing_and_repeated_anchors(self):
-        for path in (AG01, G08):
+        for path in (AG01, G08, "addenda/E2-A2A/starts/PP1.json"):
             units, meta = bundle((FROZEN / path).read_bytes(), "development", None, 160)
-            for unit, pairs in EXPECTED.items():
+            for unit, pairs in expected(path).items():
                 for anchor, _ in pairs:
                     marker = anchor.encode()
                     for copies in (0, 2):

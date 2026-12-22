@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
 from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
-from machine.a1_emit import call_twin, floor_triples, resolved_expectations
+from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, resolved_expectations
 
 def bound(raw,b):
     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
@@ -223,12 +223,89 @@ BEFORE_DECODE={
 def before_decode(out,err,code):
     return not out and err in BEFORE_DECODE.get(code,())
 
+# The reference's text for a refused E2 document, and the child's. The child names the kind of fault and not its place,
+# and None stands for the same words. An older profile has an image of A-1, whose decoder knows no tuple in the pool.
+ENVELOPE=BEFORE_DECODE[2][1]
+REFUSALS=[
+    (r"a2-tuple-pair requires an empty declaration object at /declarations",ENVELOPE),
+    (r"field outside a2-tuple-pair at /\w+",ENVELOPE),
+    (r"statement belongs to a start with a reading at /statement",ENVELOPE),
+    (r"case outside a2-tuple-pair at /pool/.+",ENVELOPE),
+    (r"the compound pool entry .+ needs admission_mode at /pool/.+",ENVELOPE),
+    (r"start document: noncanonical natural at byte \d+ \(/pool/.+\)",ENVELOPE),
+    (r"expected 3 elements, found \d+ at /selection/\d+",ENVELOPE),
+    (r"start document: repeated member .+ at byte \d+ \(/pool/.+\)",b"m1 child: catalogue: a label occurs twice\r\n"),
+    (r"unknown pool reference .+ at /pool/.+",b"m1 child: catalogue: a slot names no entry\r\n"),
+    (r"pool reference .+ holds itself at /pool/.+",b"m1 child: catalogue: an entry contains itself\r\n"),
+    (r"two pool references hold one (natural|value): the pool is interned by content at /pool/.+",
+     b"m1 child: catalogue: two entries hold one value\r\n"),
+    (r"admission to an unknown pool reference .+ at /admissions/.+",b"m1 child: catalogue: a handle names no entry\r\n"),
+    (r"the start has \d+ pre-entry faults; the pages fix no order among them, so no report is defined",None)]
+# A fault in the program or in a value that it names stops the writer. There is no image and no offer.
+BUILD_REFUSALS=[
+    (r"literal outside the pool at .+",r"Subject reference .+"),
+    (r"nullary call at .+",r"Read zero call arity .+"),
+    (r"argument count at .+",r"Name call arity"),
+    (r"unknown site form at .+",r"Read form")]
+
+def matching(table,row,root):
+    """The one entry of the table for the reference's text of this row, and that text."""
+    raw=(root/"addenda"/"E2-A2A"/row["reference_stderr"]["path"]).read_bytes()
+    require(bound(raw,row["reference_stderr"]) and raw.startswith(b"program: ") and raw.endswith(b"\n"),"reference refusal")
+    text=raw[9:-1].decode("utf-8")
+    found=[other for pattern,other in table if re.fullmatch(pattern,text)]
+    require(len(found)==1,"refusal without a counterpart")
+    return found[0],text
+
+def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,root):
+    """Both sides refuse the document. The child's words must be the ones for this fault, or the row could pass because of
+    another fault, such as the subject of another start."""
+    expected,text=matching(REFUSALS,row,root)
+    if expected is None:
+        expected=b"m1 child: "+text.encode("utf-8")+b"\r\n"
+    reason=("refusal exit" if code!=2 else "records before a refusal" if out else "refusal text" if err!=expected else
+            "live terminal status" if v.get("status")!="invalid" else None)
+    outcome="agreement" if reason is None else "established mismatch"
+    result=dict(conclusion=outcome,comparison=row["comparison"] if reason is None else outcome,actions=actions,first=None)
+    if reason:
+        result["reason"]=reason
+    else:
+        try:
+            transport(v,out)
+            require(v["stdout_transport"]=="ok","unexpected transport stop")
+        except INVALID as exc:
+            result.update(conclusion="incomplete",comparison="incomplete",invalid_capture=True,reason=str(exc) or "malformed capture")
+    return finish(row,mode,image,v,out,code,triples,0,reason is None,result,valid_live,before=before)
+
+def build_refusal(row,source,*,frozen_root=None):
+    """The verdict on a row without an offer. The writer of the units must refuse its start, for the same kind of fault.
+    Nothing is built, launched or measured, so the row has no image, no stream and no cleanup. `offer` tells what the writer
+    of the offer says. It decides nothing, because no image could read an offer."""
+    offer=row["emitted_offer"]
+    require(e2(row) and (offer["status"],offer["expected"],offer["launch"])==("none","build-refusal",False) and
+            bound(source,row["source"]),"a row without an offer")
+    root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
+    expected,_=matching(BUILD_REFUSALS,row,root)
+    def words(write,*given):
+        try:
+            write(source,*given)
+            return "accepted"
+        except (ValueError,KeyError) as error:
+            return str(error)
+    seen=words(emit,row["build_mode"])
+    passed=re.fullmatch(expected,seen) is not None
+    outcome="agreement" if passed else "established mismatch"
+    return dict(conclusion=outcome,comparison="matching refusal, without its place" if passed else outcome,row_pass=passed,
+                reason=seen,offer=words(prepare,row["observer"]),launched=False,image=None,stdout=None,cleanup=None,first=None,
+                observer=row["observer"],variant=row["variant"],mode=row["build_mode"])
+
 def diagnostic(err,code,out,row):
     if before_decode(out,err,code):
         return dict(exact=True,paired=True,minimum_length=True)
     name=RESOURCE_ERRORS.get(err)
-    length=(not out if name==SEEDING else
-            name!=b"memory guard" or out.count(b"\n")>=2+int(bool(row.get("reading"))))
+    # An E2 image makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
+    length=(not out if name==SEEDING else name!=b"memory guard" or e2(row) and not out or
+            out.count(b"\n")>=2+int(bool(row.get("reading"))))
     return dict(exact=name is not None,
                 paired=name is not None and (code==3 or code==4 and name not in (b"memory guard",SEEDING)),
                 minimum_length=length)
@@ -325,7 +402,9 @@ def violation(out,end,frozen):
             if not lf:
                 return False
             ran=decode(line)
-            if "cause" not in ran["terminal"].get("stop",{}):
+            other=ran["terminal"].get("stop",{})
+            # Past a stop before the quote, the event may be paid, or held and then stopped by a guard. Both depart alike.
+            if "cause" not in other or stop["after"]!="hold" and other["after"]=="hold":
                 if stop["after"]=="hold":
                     return stop_record(ran,latest,stop["cause"])!=target
                 return any(encode(ran.get(x))!=encode(paid.get(x))
@@ -360,9 +439,11 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
     name=RESOURCE_ERRORS.get(err)
     failed=name==b"record transport"
     guard=name==b"memory guard"
-    if name==SEEDING and not out:
+    pool=not out and (name==SEEDING or guard and e2(row))
+    if pool:
         triples=((0,0,0),)  # It can stop before any pool block. The frozen floor starts at the whole pool.
-    broken=violation(out,end,frozen if healthy is None else healthy)
+    # A refused document has no record, so any byte is wrong.
+    broken=bool(out) if row.get("terminal_class")=="refusal" else violation(out,end,frozen if healthy is None else healthy)
     result=dict(conclusion="established mismatch" if broken else "incomplete",comparison="incomplete",checks=checks,
                 actions=actions,complete=count,tail=tail,first=None,reason="unplanted resource stop")
     ending=False
@@ -377,7 +458,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
             require(sep,"missing frozen event")
             result.update(interrupted(part[0],target,last_debit(out,end),part[1:-1],guard))
         else:
-            if guard:
+            if guard and not pool:
                 # A real failure can precede an IN1 plant with identical frozen bytes.
                 n=2+int(bool(row.get("reading")))
                 require(count>=n,"short guard")
@@ -412,7 +493,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
 
 def terminated(r,capped=False):
     """Bind a launched child's exit and streams. The launcher writes these on every path it can judge.
-    With capped, a stream may also end at the launcher's limit."""
+    With capped, a stream may also end at the launcher's limit, and the error stream may have failed."""
     state=r["capture"]
     code=state["exit"]
     # A bool or a float can equal an exit code, so every recorded copy must itself be an integer.
@@ -422,7 +503,7 @@ def terminated(r,capped=False):
     out,err,live=(bytes.fromhex(r[f]["hex"]) for f in ("stdout","stderr","live"))
     require((state["overflow"] or bound(live,r["live"])) and all(bound(v,r[f]) for f,v in zip(("stdout","stderr"),(out,err)))
             and all((capped if r[f]["capped"] else r[f]["final"]) and not r[f]["error"]
-                    for f in ("stdout","stderr")),"capture bytes")
+                    for f in ("stdout","stderr")[:1 if capped else 2]),"capture bytes")
     return code,out,err,live
 
 def stopped_launch(r):
@@ -479,8 +560,16 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         if lost:
             return unavailable(lost,{})
         raise
+    def wrong(end):
+        target=reference if healthy is None else healthy
+        return bool(out) if row.get("terminal_class")=="refusal" else violation(out,end,target)
     def verdict(result):
-        return result if stopped is None else withheld(result,stopped)
+        if stopped is None:
+            return result
+        result=withheld(result,stopped)
+        if wrong(prefix(out,reference)[1]):
+            result["finding"]="published records"
+        return result
     checks=diagnostic(err,code,out,row) if code in (3,4) else {}
     try:
         spec=selection["a1"]
@@ -488,7 +577,8 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
                 spec["observer"]==obs and spec["mode"]==mode and spec["expected"]==g["expected"],"plan")
         bound_row,ref,triples,healthy,floor=resolved_expectations(
             spec,lambda item:selection["inputs"][item["sha256"]])
-        require(encode(row)==encode(bound_row) and reference==ref,"row bytes")
+        require(encode(completed(row,ref,triples))==encode(bound_row) and reference==ref,"row bytes")
+        row=bound_row
     except INVALID:
         if lost:
             return unavailable(lost,{})
@@ -520,9 +610,10 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         # attested and nothing but the child's own exit is out of order: the program crashed (CONFORMANCE.md).
         result=unavailable(lost,{})
         result["matched"],end=prefix(out,reference)
-        if violation(out,end,reference if healthy is None else healthy):
+        if wrong(end):
             result["finding"]="published records"
-            if stopped is None and lost=="launcher unexpected exit":
+            whole=(r["stderr"]["capped"] or r["stderr"]["final"]) and not r["stderr"]["error"]
+            if stopped is None and lost=="launcher unexpected exit" and whole:
                 result["conclusion"]="established mismatch"
         return result
     state=r["capture"]
@@ -547,11 +638,13 @@ def compare(row,selection,receipt,source,manifest,reference,*,frozen_root=None):
         # No child can decode an offer it was not fully sent. Every identity taken must be the spawned one.
         valid_live=bool(valid_live and (before or sent and bound(wire,sent)) and
                         r["process"]==r.get("completed_process",r["process"])==r.get("loaded",r)["process"])
+    root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
+    if row.get("terminal_class")=="refusal" and code not in (3,4):
+        return verdict(refused(row,mode,fields["image"],v,out,err,code,triples,m["actions"],valid_live,before=before,root=root))
     if before:
         return verdict(decode_stop(row,mode,fields["image"],v,code,m["actions"],valid_live))
     # No plant ends at exit 3. A known text in its place says that the image ran out of something, as any run can.
     if (call_twin(k) or P2_ADDENDA.get(k)=="POP4") and not (code==3 and all(checks.values())):
-        root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
         result=compare_p2(row,out=out,err=err,code=code,live=v,frozen=ref,
                           table_index=floor["source_index"],frozen_root=root,
                           healthy=healthy,manifest=m,floor=floor,capacity=spec.get("capacity"),

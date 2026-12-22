@@ -155,7 +155,8 @@ class Bench:
                    (TABLE, 132): "A13/AG01", (TABLE, 134): "A14/AG01", (TABLE, 166): "IN1/AG01",
                    (CALLS, 30): "healthy/CB1", (CALLS, 148): "CB3x/CB1",
                    (CALLS, 86): "healthy/CP1", (CALLS, 104): "ED1/AG01", (CALLS, 112): "CB3/CB1",
-                   (CALLS, 118): "CP1-omit/CP1", (TAILS, 2): "G17-visit/G17", (POP3, 0): "TP2/G05"}[table, index]
+                   (CALLS, 118): "CP1-omit/CP1", (TAILS, 2): "G17-visit/G17", (TAILS, 45): "healthy/G34",
+                   (POP3, 0): "TP2/G05"}[table, index]
         need((self.row["variant"], self.row["observer"]) == (variant, "ordinary"), "fixture row")
         need(NEW.arm(self.row) == plant, "fixture plant")
         self.mode = self.row.get("build_mode") or ("development" if plant else "production")
@@ -179,6 +180,7 @@ class Bench:
         self.decoded = dict(counts, edition="M2-live-2", evidence="ok", phase="decoded", observer="ordinary",
                             subject=sha(subject), status="report" if index == 12 else "done", records_published=self.reference.count(b"\n"),
                             stdout_bytes=len(self.reference), stdout_transport="ok")
+        self.whole = self.row  # A row of E2 gets the members of A-1's tables here
         self.zero = dict(dict.fromkeys(NEW.COUNTERS, 0), edition="M2-live-2", evidence="ok", phase="before-decode",
                          observer=None, subject=None, status="incomplete", records_published=0, stdout_transport="ok")
 
@@ -187,7 +189,7 @@ class Bench:
         return dict(path=str(path), bytes=len(data), sha256=sha(data))
 
     def plan(self):
-        r = self.row
+        r = self.whole
         image = self.item(self.root / "program.exe")
         expected = self.item(self.reference_path)
         a1 = dict(source=self.item(self.source_path), observer="ordinary", mixed=False, profile=r["profile"],
@@ -776,6 +778,18 @@ def interruptions(root, b):
     whole = b"".join(show + good[9:])
     rows += judged(late, [("a planted fault at a cut", late.child(stdout=whole.hex(), live=dict(late.decoded, stdout_bytes=len(whole))),
                            mismatch, late.row["comparison"], "PASS", True, None)])
+    before, paid = Bench(root / "G34", 45, TAILS), split((TABLE / "streams" / "IX0a-ordinary.jsonl").read_bytes())
+    calm = split(before.reference)  # G34 is G25 with a stop scheduled before the quote. IX0a prints G25's payments
+    schedule = ("start_context", "schedule", json.loads(calm[0])["start_context"]["schedule"])
+    paid = [edited(x, ("start", "G34"), schedule) for x in paid[:4]]
+    need(json.loads(calm[3])["terminal"]["stop"]["after"] == "before-quote" and calm[:3] == paid[:3], "schedule fixture")
+    held = NEW.stop_record(json.loads(paid[3]), json.loads(calm[2])["latest_debit"], "memory guard")
+    rows += ask(before,
+        ("past a stop before the quote", calm[:3] + [paid[3]], "record storage", 3, unfinished, mismatch,
+            "no hold"),
+        ("a guard after the hold, past a stop before the quote", calm[:3] + [held], "record storage", 3, unfinished, mismatch,
+            "no hold"),
+        ("the same, a wrong visit", calm[:3] + [edited(held, ("visit", 7))], "record storage", 3, *kept))
     return rows + ask(late,
         ("a planted fault, then storage", show, "reader storage", 3, *kept),
         ("a planted image before its fault", good[:8], "record storage", 3, unfinished, unfinished, STOP))
@@ -822,6 +836,27 @@ def lost_launches(root, b):
         fixed = (got.get("comparison"), got.get("cleanup"), got.get("row_pass")) == ("harness failure", "UNCHECKED", False)
         rows.append(dict(case=name, expected=want, observed=got.get("raised", seen), exit=receipt["terminal_exit"],
                          result="pass" if seen == want and fixed else "FAIL"))
+    # Three more ends, each with a check of its own.
+    receipt = b.launch("lost-another-build", b.child(stdout=wrong.hex(), **crash), plain)
+    got = b.judge(NEW.compare, rebind(receipt, build=dict(receipt["build"], sha256="0" * 64)))
+    rows.append(dict(case="a wrong record, then a crash, of another build", observed=got.get("raised"),
+                     result="pass" if got.get("raised") == "ValueError: build" else "FAIL"))
+    receipt = b.launch("lost-after-exit", b.child(stdout=wrong.hex(), live=dict(b.decoded, stdout_bytes=len(wrong), records_published=1)), late)
+    got = b.judge(NEW.compare, receipt)
+    seen = [receipt["status"], receipt["terminal_exit"], got.get("conclusion"), got.get("row_pass"), got.get("finding")]
+    rows.append(dict(case="a wrong record, then the launcher's own failure", observed=got.get("raised", seen),
+                     result="pass" if seen == ["CAPPED", 0, "incomplete", False, shown] else "FAIL"))
+    receipt = b.launch("lost-stderr", b.child(stdout=wrong.hex()), plain)
+    failed = rebind(receipt, stderr__error="OSError", stderr__final=False, capture__digests_ok=False)
+    got = b.judge(NEW.compare, failed)
+    seen = [got.get(k) for k in ("reason", "conclusion", "matched", "finding", "comparison")]
+    rows.append(dict(case="a wrong record, and the error stream failed", observed=got.get("raised", seen),
+                     result="pass" if seen == [digests, None, 0, shown, "harness failure"] else "FAIL"))
+    receipt = b.launch("lost-stderr-crash", b.child(stdout=wrong.hex(), **crash), plain)
+    got = b.judge(NEW.compare, rebind(receipt, stderr__error="OSError", stderr__final=False))
+    seen = [receipt["status"]] + [got.get(k) for k in ("reason", "conclusion", "matched", "finding", "comparison")]
+    rows.append(dict(case="a wrong record, then a crash, and the error stream failed", observed=got.get("raised", seen),
+                     result="pass" if seen == ["ATTESTED", ended, None, 0, shown, "harness failure"] else "FAIL"))
     return rows
 
 

@@ -28,6 +28,28 @@ arm = a1_compare.arm
 """),
     "a package, a1_emit first": ((M2,), "from machine.a1_emit import arm\n"),
     "a package, call_twins first": ((M2,), "import machine.call_twins\nfrom machine.a1_emit import arm\n"),
+    "the comparer writes E2 offers and units, after M1's machine.py": ((M2,), """
+import a1_compare
+from pathlib import Path
+import sys
+for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
+    del sys.modules[name]
+sys.path.append(sys.argv[3])
+import machine
+assert Path(machine.__file__) == Path(sys.argv[3]) / "machine.py"
+raw = (Path(a1_compare.__file__).parent / "frozen/A1/addenda/E2-A2A/starts/gate-base.json").read_bytes()
+offer, units = a1_compare.prepare(raw, "ordinary")[1], a1_compare.emit(raw, "production")
+assert offer and units and not {"a1_emit", "a2_subject", "calls"} & set(sys.modules)
+arm = a1_compare.arm
+"""),
+    "a package, arms first": ((M2,), """
+import machine.arms
+import sys
+from machine.a1_emit import arm
+assert not {"a1_emit", "arms", "calls"} & set(sys.modules)
+"""),
+    "a package, calls first": ((M2,), "import machine.calls\nfrom machine.a1_emit import arm\n"),
+    "plain modules, arms first": ((M2 / "machine",), "import arms\nfrom a1_emit import arm\n"),
     "plain modules, a1_emit first": ((M2 / "machine",), "from a1_emit import arm\n"),
     "plain modules, call_twins first": ((M2 / "machine",), "import call_twins\nfrom a1_emit import arm\n"),
 }

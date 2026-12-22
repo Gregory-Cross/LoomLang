@@ -383,7 +383,8 @@ def check(root, limit, selected):
     # table by digest, so its order is fixed here. Read all before any pin.
     batch = {"G07": "addenda/POP2", "G25": "addenda/POP2", "IX0L": "addenda/POP2", "NC1": "addenda/POP4",
              "LET3": "addenda/POP5", "LET4": "addenda/POP5",
-             **dict.fromkeys(("DC2", "DC3", "DC5", "DC6", "DC7", "G17", "G34", "TJ35"), "batch-C")}
+             **dict.fromkeys(("DC2", "DC3", "DC5", "DC6", "DC7", "G17", "G34", "TJ35"), "batch-C"),
+             **dict.fromkeys(("TI06", "PO1", "B4-G38", "PP1"), "addenda/E2-A2A")}
     starts = []
     twin_py = c / "m2/machine/call_twins.py"
     text, plants = digest_table(twin_py, "STARTS", 37)
@@ -400,7 +401,7 @@ def check(root, limit, selected):
         raise ValueError("review changed STARTS table")
     recorder = c / "m2/development/a1_recording.py"
     order = ("LET3", "LET4", "AG01", "G08", "CB4", "G07", "CB2", "G19", "G25", "NC1", "CB1", "G05",
-             "DC6", "DC5", "DC3", "G34", "DC2")
+             "DC6", "DC5", "DC3", "G34", "DC2", "TI06", "PO1", "B4-G38", "PP1")
     text, recorded = digest_table(recorder, "_PLANTS", len(order))
     for start, (node, _) in zip(order, recorded, strict=True):
         starts.append((recorder, "_PLANTS." + start, written_digest(text, node), start))

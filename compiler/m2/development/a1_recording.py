@@ -22,6 +22,10 @@ _PLANTS = {
     "0657490e688a09e039e662efacfa4e739f2891928ad0639e56de0ffda1f3d563": (None,),  # DC3
     "9a19e502727ac38ce3cb1de297f54ad7cd67996d0e8bd8ceaca102e73a8a364b": (None,),  # G34
     "d85879f13541f0276baf78f68d3dd3f57671fb7347dbf56eba9a1345ad40bb10": ("DC2-twin",),  # DC2
+    "76f6526cda2901cd5492e6d464f993b0b6920be709ac366c76fae16ab4b0037f": (None,),  # TI06, edition E2
+    "c2179f563776d1a83e36f1228e40b4334d7869516a182cf995a7ab0cad637461": (None,),  # PO1
+    "51e4dedced7bdb5ce75178fe6985c9adaf5afc79c6bd7d9df0cda3011d98bbf5": (None,),  # B4-G38, the start of SH1
+    "a7c73f5994e9323956fc351a6c798c65c4bf730e64e9b4545b75435388f92ad0": (None,),  # PP1
 }
 
 
@@ -114,6 +118,21 @@ def instrument(units, meta):
         r'(unsigned long long)t->activation,(unsigned long long)t->ordinal,(unsigned long long)r->activation);')
     put("m1_records.c", "bool linked=!strcmp",
         r'fprintf(stderr,"K1 projection result=%d\n",b!=NULL);')
+
+    if b"#define LOOM_A2" in units[unit]:
+        # Edition E2: the pool's roots and blocks in the order of their making, and each drop with the count before
+        # and after it. The live record has only totals.
+        put(unit, "c->made[i]=b; r->pool[r->registered++]=b;",
+            r'fprintf(stderr,"K4 made %s\n",b->id.pool);')
+        put(unit, "r->input=c->made[c->offered];",
+            r'fprintf(stderr,"K4 root %s\n",c->made[c->offered]->id.pool);')
+        put(unit, "r->literals[r->im->written[i]]=c->made[c->literal[i]];",
+            r'fprintf(stderr,"K4 root %s\n",c->made[c->literal[i]]->id.pool);')
+        put(unit, "if (!--b->refs) { died(r,b); released=release_slots(r); }",
+            r'char text[96]; fprintf(stderr,"K4 drop %s %zu to %zu\n",block_name(text,sizeof text,b),b->refs,b->refs-1);')
+        put(unit, "if (!--b->refs) died(r,b);",
+            r'char text[96],holder[96]; fprintf(stderr,"K4 drop %s %zu to %zu slot %zu of %s\n",'
+            r'block_name(text,sizeof text,b),b->refs,b->refs-1,i,block_name(holder,sizeof holder,t));')
 
     if {name: sha256(source).hexdigest() for name, source in units.items()} != meta["sources"]:
         raise ValueError("recording source")

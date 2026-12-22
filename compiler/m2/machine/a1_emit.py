@@ -117,7 +117,6 @@ def prepare(raw,observer,mixed=False):
     profile=d["context"]["descriptors"]["profile"]
     if profile in E2_PROFILES:
         # The members keep their order. The program goes out, and three members follow in this order.
-        import a2_subject
         subject=a2_subject.record(d)
         del d["program"]
         pin=edition(profile)
@@ -310,7 +309,6 @@ def emit(raw,mode,plant=None):
         require((mode=="production")== (plant=="OB1p"),"named mode")
     d=decode(raw)
     profile=d["context"]["descriptors"]["profile"]
-    import calls
     calls.check_profile(d)
     if uses_calls(d):
         return calls.emit(raw,mode,plant)
@@ -413,16 +411,23 @@ def emit(raw,mode,plant=None):
 
 
 if __package__:
-    from . import call_twins
+    from . import a2_subject, call_twins, calls
 else:
-    import call_twins
+    import a2_subject, call_twins, calls
 
 
 def call_twin(control):
     return control in call_twins.STARTS
 
 
+def e2(row):
+    """A row's table decides its edition. Its start can't: A-1 and E2 each have one with an unknown profile."""
+    return row.get("suite")=="E2-A2A"
+
+
 def arm(row):
+    if e2(row):
+        return None # the table has no planted row yet
     k=row["control"]
     if k=="A16":
         return "A16_ROUND" if row["start"] in ("SZ1","SZ3") else "A16_COUNT"
@@ -449,6 +454,44 @@ def floor_triples(side, index, row, ref, planted):
             and all(type(t) is list and len(t)==3 and
                     all(type(x) is int and 0<=x<2**64 for x in t) for t in triples),"floor length or value")
     return triples
+
+def whole_floors(row,side,ref):
+    """The floors with one entry for each record, as A-1's tables have them. The E2 table has one before the first record and
+    one after each commit, and none without an entry. A stop, the projection and a report acquire nothing."""
+    if not e2(row):
+        return side
+    records=[decode(x) for x in ref.splitlines()]
+    paid=[x.get("phase")=="Commit" for x in records]
+    entered=any(x["kind"]=="private-event" for x in records)
+    n,given=sum(paid),side["triples"]
+    require(all(paid[:n]) and side["records"]==n and len(given)==(n+1 if entered else 0),"commit floors")
+    given=given or [[0,0,0]]
+    return dict(side,records=len(records),triples=given+[given[-1]]*(len(records)+1-len(given)))
+
+
+def completed(row,ref,triples):
+    """The row with the members that A-1's tables write out. A row of A-1 has them. For E2 they follow from the stream and
+    the floors. A purchase without a plant closes clean, and its last floor is its whole account: each acquisition is one
+    that a step of S2 or P2 fixes."""
+    if not e2(row):
+        return row
+    require("sha256" in row["emitted_offer"],"a row without an offer has no image")
+    end=dict(zip(("pool_acquired","owners_acquired","blocks_allocated"),triples[-1]))
+    if row["exit"]:
+        require(row["exit"]==2 and not ref,"E2 refusal")
+        ending=("refusal","matching refusal, without its place")
+    else:
+        last=decode(ref[ref.rfind(b"\n",0,-1)+1:])
+        ending=(("pre-entry refusal","exact pre-entry report") if last["kind"]=="pre-entry" else
+                ("return","exact agreement") if "result" in last["projection"] else
+                ("allowance cut","fuel claim only, incomplete"))
+        require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"E2 ending")
+    pool,owners,blocks=triples[-1]
+    account=dict(minima=end,cleanup="PASS",evidence="ok",pool_acquired=pool,pool_released=0,pool_released_at_close=pool,owners_acquired=owners,
+                 owners_released=owners,held_before_close=0,held_by_walk=0,backstop_releases=0,abandoned_holders=0,residual_blocks=0,
+                 raw_S2=dict(blocks_allocated=blocks,blocks_freed=blocks,final_acquired=pool+owners,final_released=pool+owners))
+    return dict(row,account=account,cleanup="PASS",edition=edition(row["profile"]),terminal_class=ending[0],comparison=ending[1])
+
 
 def expectations(spec,load):
     """Resolve the independent plan before spawn and again from bound replay bytes."""
@@ -551,7 +594,9 @@ def resolved_expectations(spec,load):
     require(arm(row)==spec["plant"],"row plant identity")
     _,side=select(table["rows"])
     planted=spec["plant"] is not None
+    side=whole_floors(row,side,ref)
     triples=floor_triples(side,index,row,ref,planted)
+    row=completed(row,ref,triples)
     stream(row,table["source"],ref,side["stream"])
     endpoint=[row["account"]["minima"][key] for key in table["order"]]
     require(all(type(x) is int and 0<=x<2**64 for x in endpoint)

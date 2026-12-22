@@ -44,12 +44,13 @@ def generated(raw):
     data=decode(raw)
     if not uses_calls(data):
         return {"root":[]}
+    import arms
     import calls
     definitions,nodes,_=calls.resolve(calls.read(data))
     called=[]
     for f,d in enumerate(definitions):
-        again=calls.tail_call(f,d,nodes)
-        called.append([nodes[i].callee for i in d.sites if nodes[i].op=="call" and i!=again])
+        again=arms.tail_calls(f,d,nodes)
+        called.append([nodes[i].callee for i in d.sites if nodes[i].op=="call" and i not in again])
     first=0 if any(0 in c for c in called) else 1
     printed={"root":called[0],**{f:called[f] for f in range(first,len(called))}}
     name=lambda f:f if f=="root" else "definition_"+str(f)
@@ -60,9 +61,10 @@ def jumping(raw):
     data=decode(raw)
     if not uses_calls(data):
         return []
+    import arms
     import calls
     definitions,nodes,_=calls.resolve(calls.read(data))
-    again={f for f,d in enumerate(definitions) if calls.tail_call(f,d,nodes)}
+    again={f for f,d in enumerate(definitions) if arms.tail_calls(f,d,nodes)}
     name=lambda f:"definition_"+str(f)
     printed=generated(raw)
     return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in printed]

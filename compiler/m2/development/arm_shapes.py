@@ -1,0 +1,420 @@
+"""A-3b, bodies with arms: shape cases for arms.py and for the four checks in calls.py that walk a body. No build, no image.
+Run: python -B compiler/m2/development/arm_shapes.py
+
+Each check gets wrong lowerings of two kinds. In the first the steps stand in the right order and only a mark between
+paths has moved, so a walk that reads the steps as one line sees nothing. In the second the fault stands in a later path
+only, so a walk along the first path sees nothing. `wrong` tests that each case is of the kind that it claims."""
+
+from dataclasses import replace
+
+from call_shapes import c, reject
+import arms
+from a1_emit import emit
+
+MARKS = {"arm", "join"}
+READ = ["local", "d0.p"]
+
+
+def program(root, sites, parameters=("p",), name="d0"):
+    return c.WrittenDefinition(name, tuple(parameters), root, sites)
+
+
+# d0(p) = let b = p in case p of c.1(x) => add(x, b), c.0(y) => y, else => 1
+CHOICE = program("b", {
+    "v": READ, "b": ["let", "v", "a"], "s": READ, "a": ["case_of", "s", "c", [[1, "t"], [0, "u"]], "e"],
+    "t": ["prim", "add", ["l", "m"]], "l": ["local", "d0.a.b0"], "m": ["local", "d0.b"],
+    "u": ["local", "d0.a.b1"], "e": ["literal", "v1"]})
+# The same body, with d0(b) in the second arm.
+JUMP = replace(CHOICE, sites={**CHOICE.sites, "u": ["call", "d0", ["w"]], "w": ["local", "d0.b"]})
+
+
+def compiled(*written):
+    definitions, nodes, _ = c.resolve(written)
+    code = c.lower(definitions, nodes)
+    check(definitions, nodes, code)
+    return definitions, nodes, code
+
+
+def check(definitions, nodes, code):
+    c.verify_order(definitions, nodes, code)
+    c.form(definitions, nodes, code, tuple(d.cells for d in definitions))
+    for f, definition in enumerate(definitions):
+        c.verify_body(f, definition, nodes, code[f], c.print_body(f, definition, nodes, code[f], top=f == 0), top=f == 0)
+    wrapper = c.lower_body(0, definitions[0], nodes, top=False)
+    c.verify_definition(0, definitions[0], nodes, wrapper, top=False)
+    c.verify_wrapper_order(definitions[0], nodes, wrapper)
+    c.verify_body(0, definitions[0], nodes, wrapper, c.print_body(0, definitions[0], nodes, wrapper, top=False), top=False)
+    return wrapper
+
+
+def steps(code):
+    """The straight reading: the steps alone, in their order."""
+    return [step for step in code if step[0] not in MARKS]
+
+
+def along(code, taken):
+    """The steps on the path that takes path `taken` of the one analysis."""
+    first, last = code.index(("arm", 0)), next(k for k, step in enumerate(code) if step[0] == "join")
+    start = code.index(("arm", taken))
+    end = next(k for k in range(start + 1, last + 1) if code[k][0] in MARKS)
+    inside = code[start + 1:end]
+    return code[:first] + inside + (() if inside[-1][0] == "jump" else code[last + 1:])
+
+
+def lowering_cases(results):
+    """The lowerings, written by hand from S3 lines 62 to 74 and 108. Cells: p, the binders b, x and y, then v, s, the
+    operands l and m, and last the one cell of a, of its three paths and of the let."""
+    definitions, nodes, (code,) = compiled(CHOICE)
+    c.require([(nodes[i].occ, nodes[i].destination) for i in definitions[0].sites]
+              == [("v", 4), ("s", 5), ("l", 6), ("m", 7), ("t", 8), ("u", 8), ("e", 8), ("a", 8), ("b", 8)]
+              and definitions[0].cells == 9 and nodes[8].binders == (2, 3) and nodes[9].binding == 1, "cells of a choice")
+    before = (("step", 0), ("step", 1), ("bind", 9), ("enter", 8), ("step", 2), ("select", 8))
+    first = (("arm", 0), ("step", 3), ("step", 4), ("step", 5), ("release", 7), ("release", 6), ("release", 2))
+    after = (("arm", 2), ("step", 7), ("join", 8), ("release", 1), ("move", 8), ("release", 0), *c.path_tail(definitions[0], True))
+    c.require(code == (*before, *first, ("arm", 1), ("step", 6), ("release", 3), *after), "lowering of a choice")
+    results["choice"] = f"{len(code)} steps"
+
+    definitions, nodes, (code,) = compiled(JUMP)
+    c.require(definitions[0].cells == 10 and [i for i in definitions[0].sites if c.self_tail(nodes, i)] == [7]
+              and arms.tail_calls(0, definitions[0], nodes) == {7}, "cells and the tail call of a choice with a jump")
+    before = (("step", 0), ("body", 0), ("step", 1), ("bind", 10), ("enter", 9), ("step", 2), ("select", 9))
+    second = (("arm", 1), ("open", 7), ("step", 6), ("tail", 7), ("release", 3), ("release", 1), ("release", 0), ("jump", 7))
+    after = (("arm", 2), ("step", 8), ("join", 9), ("release", 1), ("move", 9), ("release", 0), *c.path_tail(definitions[0], True))
+    c.require(code == (*before, *first, *second, *after), "lowering of a choice with a jump")
+    results["choice with a jump"] = f"{len(code)} steps"
+
+    # A subject outside the choice comes back with none, so the normal ending stays when every written path jumps.
+    all_jump = program("a", {"s": READ, "a": ["case_of", "s", "c", [[0, "f"], [1, "g"]], None], "f": ["call", "d0", ["x"]],
+                             "x": ["local", "d0.a.b0"], "g": ["call", "d0", ["y"]], "y": ["local", "d0.a.b1"]})
+    definitions, nodes, (code,) = compiled(all_jump)
+    c.require(sum(action == "jump" for action, _ in code) == 2 and ("move", nodes[definitions[0].root].destination) in code
+              and ("finish", 0) in code and code[code.index(("join", definitions[0].root)) - 1][0] == "jump", "two jumps")
+    text = c.print_body(0, definitions[0], nodes, code, top=True)
+    c.require(text.count("goto body;") == 2 and text.count("body:") == 1 and text.count("return M1_DONE;") == 1, "one head")
+    results["every written path jumps"] = "two jumps, one head, one normal ending"
+
+    # An analysis as a subject, one without an arm, and one without any path (a choice of no alternatives).
+    nested = program("o", {"s": READ, "i": ["case_of", "s", "c", [], None], "o": ["case_of", "i", "c", [], "e"], "e": READ})
+    definitions, nodes, (code,) = compiled(nested)
+    c.require(code[1:9] == (("enter", 4), ("enter", 2), ("step", 1), ("select", 2), ("select", 4), ("arm", 0), ("step", 3), ("join", 4))
+              and definitions[0].cells == 4, "nested subjects")
+    results["nested subjects"] = f"{definitions[0].cells} cells"
+
+    # The body of a let with an analysis as its value, one as an operand, and one below an argument of a call.
+    helper = program("u", {"u": ["local", "h.x"]}, ("x",), "h")
+    inner = {"s": READ, "a": ["case_of", "s", "c", [[0, "x"]], "f"], "x": ["local", "d0.a.b0"], "f": ["call", "d0", ["q"]], "q": READ}
+    for name, root, more in (("a let's value", "b", {"b": ["let", "a", "r"], "r": ["local", "d0.b"]}),
+                             ("an operand", "r", {"r": ["prim", "add", ["a", "z"]], "z": READ}),
+                             ("an argument", "r", {"r": ["call", "h", ["a"]]}),
+                             ("an argument of a jump", "r", {"r": ["call", "d0", ["a"]]})):
+        definitions, nodes, (code, *_) = compiled(program(root, {**inner, **more}), helper)
+        call = next(i for i in definitions[0].sites if nodes[i].occ == "f")
+        c.require(("pass", call) in code and ("tail", call) not in code and not c.self_tail(nodes, call), "no tail call in " + name)
+        results["a call in " + name] = "ordinary"
+
+
+def order_cases(results):
+    """A stop drops the temporaries from the last cell to the first. At every step that must be the last one filled first."""
+    definitions, nodes, (code,) = compiled(CHOICE)
+    for taken in (0, 1, 2):
+        filled = []
+        for action, i in along(code, taken):
+            if action == "step":
+                filled.append(nodes[i].destination if i else 0)
+            elif action == "bind":
+                filled.remove(nodes[nodes[i].args[0]].destination)
+            elif action == "select":
+                filled.remove(nodes[nodes[i].args[0]].destination)
+            elif action in ("release", "move") and i in filled:
+                filled.remove(i)
+            temporaries = [cell for cell in filled if cell > 3]
+            c.require(temporaries == sorted(temporaries), f"order of the temporaries on path {taken}")
+    # With the cell of the first path's end as the join's, add(l, m) in a later path would be dropped after l and m.
+    results["temporaries fill upwards on every path"] = 3
+
+
+def wrong(results, name, kind, right, bad, expected, function, *args):
+    c.require(bad != right, name + ": no change")
+    if kind == "mark":
+        c.require(steps(bad) == steps(right), name + ": the line of steps differs")
+    else:
+        c.require(along(bad, 0) == along(right, 0) and steps(bad) != steps(right), name + ": the first path differs")
+    function(*args, right)
+    reject(results, name, expected, function, *args, bad)
+
+
+def moved(code, mark, by):
+    at = code.index(mark)
+    rest = code[:at] + code[at + 1:]
+    return rest[:at + by] + (mark,) + rest[at + by:]
+
+
+def without(code, step, after):
+    at = code.index(step, code.index(after))
+    return code[:at] + code[at + 1:]
+
+
+def exchanged(code, a, b, after):
+    start = code.index(after)
+    i, j = code.index(a, start), code.index(b, start)
+    code = list(code)
+    code[i], code[j] = b, a
+    return tuple(code)
+
+
+def check_cases(results):
+    definitions, nodes, (code,) = compiled(CHOICE)
+    entry, join = definitions[0], ("join", definitions[0].root - 1)
+    order = lambda changed: c.verify_order(definitions, nodes, (changed,))
+    form = lambda changed: c.form(definitions, nodes, (changed,), (entry.cells,))
+    wrapper = c.lower_body(0, entry, nodes, top=False)
+    wrapped = lambda changed: c.verify_wrapper_order(entry, nodes, changed)
+
+    # The let's binder must go on every path. Here it goes on the last written one only.
+    wrong(results, "Lower: a common release inside the last path", "mark", code, moved(code, join, 1), "Lower lexical or release order", order)
+    wrong(results, "Lower: a path's release in the next path", "mark", code, moved(code, ("arm", 2), -1),
+          "Lower lexical or release order", order)
+    wrong(results, "Lower: the second arm keeps its binder", "path", code, without(code, ("release", 3), ("arm", 1)),
+          "Lower lexical or release order", order)
+    # The result of the last path only, and an ending that the other paths never reach.
+    wrong(results, "Form: the common ending inside the last path", "mark", code, moved(code, join, 3), "Form result and parameter releases", form)
+    wrong(results, "Form: a path that ends before its release", "mark", code, moved(code, ("arm", 2), -1), "Form path without its ending", form)
+    wrong(results, "Form: a join before the last path's value", "mark", code, moved(code, join, -1), "Form path without its ending", form)
+    wrong(results, "Form: a step before the first path", "mark", code, moved(code, ("arm", 0), 1), "Form path without its selection", form)
+    wrong(results, "Form: the second arm keeps its binder", "path", code, without(code, ("release", 3), ("arm", 1)),
+          "Form path without its ending", form)
+    wrong(results, "Print wrapper: a common release inside the last path", "mark", wrapper, moved(wrapper, join, 1), "Print entry wrapper order", wrapped)
+    wrong(results, "Print wrapper: the second arm keeps its binder", "path", wrapper, without(wrapper, ("release", 3), ("arm", 1)),
+          "Print entry wrapper order", wrapped)
+
+    # The second arm releases the binder of the first, which is empty here.
+    for name, right, expected, function in (("Lower", code, "Lower lexical or release order", order), ("Form", code, "Form path without its ending", form),
+                                            ("Print wrapper", wrapper, "Print entry wrapper order", wrapped)):
+        wrong(results, name + ": the second arm releases the first arm's binder", "path", right,
+              tuple(("release", 2) if step == ("release", 3) else step for step in right), expected, function)
+
+    # The path marks themselves.
+    for name, changed in {
+        "two paths exchanged": tuple({("arm", 1): ("arm", 2), ("arm", 2): ("arm", 1)}.get(step, step) for step in code),
+        "a path without its mark": without(code, ("arm", 1), ("arm", 0)),
+        "no join": without(code, join, ("arm", 2)),
+        "a join of the let": tuple(("join", entry.root) if step == join else step for step in code),
+        "a return in a path": tuple(("move", 8) if step == ("release", 3) else step for step in code),
+        "no enter": without(code, ("enter", 8), code[0]),
+        "enter after the subject": exchanged(code, ("enter", 8), ("step", 2), code[0]),
+        "select before the subject": exchanged(code, ("step", 2), ("select", 8), code[0]),
+        "a second selection": code[:6] + (("select", 8),) + code[6:],
+        "a doubled first path": code[:7] + (("arm", 0),) + code[7:],
+    }.items():
+        reject(results, "Lower: " + name, "Lower", order, changed)
+
+    # add(p, case p of c.0(x) => x): the left operand is no part of the subject.
+    summed = program("r", {"r": ["prim", "add", ["z", "i"]], "z": READ, "s": READ, "i": ["case_of", "s", "c", [[0, "x"]], None],
+                           "x": ["local", "d0.i.b0"]})
+    graph = compiled(summed)
+    reject(results, "Lower: enter before the left operand", "Lower call set", c.verify_order, graph[0], graph[1],
+           (exchanged(graph[2][0], ("step", 1), ("enter", 4), ("step", 0)),))
+
+    # One state where paths meet: an end that writes a cell of its own.
+    own = tuple(replace(node, destination=9) if node.occ == "u" else node for node in nodes)
+    larger = (replace(entry, surplus=entry.surplus + 1),)
+    grown = c.lower(larger, own)
+    first = [[step for step in along(x, 0) if step[0] != "sweep"] for x in (code, grown[0])]
+    c.require(first[0] == first[1], "the first path writes the same cells")
+    reject(results, "Lower: a path that ends in its own cell", "Lower paths meet in different states", c.verify_order, larger, own, grown)
+    reject(results, "Form: a path that ends in its own cell", "Form join cell", c.form, larger, own, grown, (10,))
+    # The cell of the join before the temporaries of a later path.
+    swap = {8: 6, 6: 8}
+    turned = tuple(replace(node, destination=swap.get(node.destination, node.destination)) for node in nodes)
+    reject(results, "Form: a join's cell below an operand", "Form destination", c.form, definitions, turned, c.lower(definitions, turned), (9,))
+
+
+def jump_cases(results):
+    definitions, nodes, (code,) = compiled(JUMP)
+    entry = definitions[0]
+    order = lambda changed: c.verify_order(definitions, nodes, (changed,))
+    form = lambda changed: c.form(definitions, nodes, (changed,), (entry.cells,))
+    wrapper = c.lower_body(0, entry, nodes, top=False)
+    wrapped = lambda changed: c.verify_wrapper_order(entry, nodes, changed)
+    tail = ("tail", 7)
+    for name, change in {
+        "a jump keeps the arm's binder": lambda x: without(x, ("release", 3), tail),
+        "a jump keeps the let's binder": lambda x: without(x, ("release", 1), tail),
+        "a jump keeps a formal": lambda x: without(x, ("release", 0), tail),
+        "a jump releases the let's binder first": lambda x: exchanged(x, ("release", 3), ("release", 1), tail),
+        "a jump releases the formal first": lambda x: exchanged(x, ("release", 1), ("release", 0), tail),
+        "a path that goes on after its tail call": lambda x: without(x, ("jump", 7), tail),
+    }.items():
+        wrong(results, "Lower: " + name, "path", code, change(code), "Lower", order)
+        wrong(results, "Form: " + name, "path", code, change(code), "Form jump and its releases", form)
+        wrong(results, "Print wrapper: " + name, "path", wrapper, change(wrapper), "Print entry wrapper order", wrapped)
+    ordinary = tuple(("step", 7) if step == tail else step for step in code)
+    reject(results, "Lower: a tail call in an arm as an ordinary call", "Lower kind of edge", order, ordinary)
+    reject(results, "Form: a tail call in an arm as an ordinary call", "Form jumps", form, ordinary)
+    ending = code.index(("move", 9))
+    reject(results, "Lower: no normal ending beside the jump", "Lower", order, code[:ending] + code[ending + 2:])
+    reject(results, "Form: no normal ending beside the jump", "Form result", form, code[:ending] + code[ending + 2:])
+
+
+def text_cases(results):
+    definitions, nodes, (code,) = compiled(CHOICE)
+    entry = definitions[0]
+    text = c.print_body(0, entry, nodes, code, top=True)
+    verify = lambda lines: c.verify_body(0, entry, nodes, code, lines, top=True)
+    verify(text)
+    c.require(text[2] == "int b;" and [line for line in text if "b" in line and ("if(b" in line or "b=" in line)][:4]
+              == ["b=a1_select(r,&f,8); if(b<0) goto stop;", "if(b==0) {", "} else if(b==1) {", "} else if(b==2) {"], "text of the paths")
+    brace = len(text) - 1 - text[::-1].index("}", 1)
+    select, first, second = (text.index(line) for line in ("b=a1_select(r,&f,8); if(b<0) goto stop;", "if(b==0) {", "} else if(b==1) {"))
+    c.require(first == select + 1, "the paths follow the selection")
+    release = text.index("if(!a1_release(r,&f,3,false)) return M1_INVALID;")
+    plain = lambda lines: [line for line in lines if line != "}" and "if(b==" not in line]
+
+    def put(at, *lines, drop=1):
+        return [*text[:at], *lines, *text[at + drop:]]
+
+    late = [*text[:brace], text[brace + 1], "}", *text[brace + 2:]]
+    c.require(plain(late) == plain(text) and late != text, "the late brace changes no other line")
+    reject(results, "Print: the closing brace one line late", "Print instructions", verify, late)
+    early = [*text[:brace - 1], "}", text[brace - 1], *text[brace + 1:]]
+    c.require(plain(early) == plain(text) and early != text, "the early brace changes no other line")
+    reject(results, "Print: the closing brace one line early", "Print instructions", verify, early)
+    changed = put(release, "if(!a1_release(r,&f,2,false)) return M1_INVALID;")
+    c.require(changed[:second] == text[:second] and changed[brace:] == text[brace:], "the first path is unchanged")
+    reject(results, "Print: the second arm releases the first arm's binder", "Print instructions", verify, changed)
+    for name, lines in {
+        "separate ifs": put(second, "}", "if(b==1) {"),
+        "a repeated number": put(second, "} else if(b==0) {"),
+        "an octal number": put(second, "} else if(b==01) {"),
+        "a plain else": put(second, "} else {"),
+        "an assignment for a comparison": put(second, "} else if(b=1) {"),
+        "no brace": put(brace),
+        "a selection whose stop is ignored": put(select, "b=a1_select(r,&f,8);"),
+        "a selection of another site": put(select, "b=a1_select(r,&f,9); if(b<0) goto stop;"),
+        "a selection into another variable": put(select, "c=a1_select(r,&f,8); if(c<0) goto stop;"),
+        "a path before the selection": [*text[:select], text[first], text[select], *text[first + 1:]],
+        "no variable": put(2),
+        "a set variable": put(2, "int b=0;"),
+        "a second variable": put(2, "int b;", "int b;"),
+        "no enter": put(text.index("if(!a1_enter(r,&f,8)) goto stop;")),
+    }.items():
+        reject(results, "Print: " + name, "Print", verify, lines)
+    # A body without an analysis has no variable, and none of these lines belongs to its grammar.
+    straight = program("s", {"s": READ})
+    definitions, nodes, (code,) = compiled(straight)
+    text = c.print_body(0, definitions[0], nodes, code, top=True)
+    c.require("int b;" not in text, "no variable without an analysis")
+    for line in ("int b;", "if(!a1_enter(r,&f,1)) goto stop;", "if(b==0) {"):
+        reject(results, "Print: straight body with " + line, "Print instructions outside sequence",
+               lambda lines: c.verify_body(0, definitions[0], nodes, code, lines, top=True), [*text[:3], line, *text[3:]])
+
+
+def nullary_cases(results):
+    """A definition without parameters names its unused argument before the variable of its analysis. Only E2 has such."""
+    entry = program("s", {"s": READ})
+    nullary = program("a", {"s": ["literal", "v1"], "a": ["case_of", "s", "c", [[0, "t"]], "e"], "t": ["local", "z.a.b0"],
+                            "e": ["literal", "v1"]}, (), "z")
+    definitions, nodes, _ = c.resolve((entry, nullary))
+    code = c.lower(definitions, nodes, True)
+    c.verify_order(definitions, nodes, code, True)
+    c.form(definitions, nodes, code, tuple(d.cells for d in definitions), True)
+    text = c.print_body(1, definitions[1], nodes, code[1], top=False)
+    verify = lambda lines: c.verify_body(1, definitions[1], nodes, code[1], lines, top=False)
+    verify(text)
+    at = text.index("int b;")
+    c.require(text[at - 1] == c.UNUSED and text.count(c.UNUSED) == text.count("int b;") == 1, "opening of a body without parameters")
+    results["an analysis without parameters"] = f"{len(text)} lines"
+    for name, lines in {"the two opening lines swapped": [*text[:at - 1], text[at], text[at - 1], *text[at + 1:]],
+                        "no line for the unused argument": text[:at - 1] + text[at:],
+                        "no variable without parameters": text[:at] + text[at + 1:]}.items():
+        reject(results, "Print: " + name, "Print opening", verify, lines)
+
+
+def name_cases(results):
+    def sites(**changes):
+        return (replace(CHOICE, sites={**CHOICE.sites, **changes}),)
+
+    for name, changes in {
+        "a binder in another arm": dict(u=["local", "d0.a.b0"]), "an arm's binder in the else": dict(e=["local", "d0.a.b1"]),
+        "an arm's binder in the subject": dict(s=["local", "d0.a.b0"]), "an arm's binder in the let's value": dict(v=["local", "d0.a.b0"]),
+        "a binder for the else": dict(e=["local", "d0.a.b2"]), "the analysis itself as a binder": dict(u=["local", "d0.a"]),
+    }.items():
+        reject(results, "Name: " + name, "Name foreign binder", c.resolve, sites(**changes))
+    for name, item in {"no else": ["case_of", "s", "c", [[1, "t"], [0, "u"]]], "arms that are no list": ["case_of", "s", "c", "t", "e"],
+                       "an arm of one part": ["case_of", "s", "c", [["t"], [0, "u"]], "e"]}.items():
+        reject(results, "Name: " + name, "Name analysis form", c.resolve, sites(a=item))
+    reject(results, "Name: one body for two arms", "Name repeated or cyclic occurrence", c.resolve, sites(a=["case_of", "s", "c", [[1, "t"], [0, "t"]], "e"]))
+    reject(results, "Name: a body that is no site", "Name child", c.resolve, sites(a=["case_of", "s", "c", [[1, "t"], [0, "z"]], "e"]))
+    # Site n of the read names the arm by its cell. The alternative's number is not used.
+    definitions, nodes, _ = compiled(CHOICE)
+    turned = compiled(*sites(a=["case_of", "s", "c", [[0, "t"], [1, "u"]], "e"]))
+    c.require(turned[1:] == (nodes, c.lower(definitions, nodes)), "the lowering does not depend on the alternatives' numbers")
+    read = next(i for i, node in enumerate(nodes) if node.occ == "u")
+    for name, node in {"a read of the first arm's binder in the second arm": replace(nodes[read], binding=2),
+                       "a read of the let's cell through the analysis": replace(nodes[read], binding=1)}.items():
+        reject(results, "Form: " + name, "Form binder", c.form, definitions, (*nodes[:read], node, *nodes[read + 1:]),
+               c.lower(definitions, nodes), (definitions[0].cells,))
+
+
+def bound_cases(results):
+    """Tickets for every cell of every path. The sets are those of the deepest path, not of all paths together."""
+    helper = program("u", {"u": ["local", "h.x"]}, ("x",), "h")
+    calls = program("a", {"s": READ, "a": ["case_of", "s", "c", [[0, "f"], [1, "g"]], "e"], "f": ["call", "h", ["x"]],
+                          "x": ["local", "d0.a.b0"], "g": ["call", "h", ["k"]], "k": ["call", "h", ["y"]],
+                          "y": ["local", "d0.a.b1"], "e": READ})
+    definitions, nodes, _ = compiled(calls, helper)
+    bounds = c.storage(definitions, nodes)
+    # p, two binders, s, x, y, k and the one cell of a, f, g and e. Then the helper's x and u, and the projection.
+    c.require((definitions[0].cells, bounds["T"], bounds["set_bound"], bounds["position_bound"]) == (8, 8 + 2 + 1, 2, 2), "bounds of paths")
+    c.require(c.cell_names(definitions[0], nodes, top=False) == ["d0.p", "d0.a.b0", "d0.a.b1", "d0.t1", "d0.t2", "d0.t3", "d0.t4", "d0.t5"],
+              "names of the cells")
+    results["bounds of paths"] = bounds["bounds"]
+    definitions, nodes, _ = compiled(JUMP)
+    bounds = c.storage(definitions, nodes)
+    c.require((bounds["T"], bounds["set_bound"]) == (11, 1), "a jump in an arm needs no second frame")
+    results["bounds of a jump in an arm"] = bounds["T"]
+
+
+def refusal_cases(results):
+    """No image with an analysis until the runtime has its two steps: a tool error on every route, never a report."""
+    def start(written, profile, reading=None):
+        data = {"context": {"descriptors": {"profile": profile}}, "program": {"entry": "d0", "definitions": {
+            w.name: {"parameters": list(w.parameters), "root": w.root, "sites": w.sites} for w in written}}}
+        return c.encode(data if reading is None else {**data, "reading": reading})
+
+    alone = program("a", {"s": READ, "a": ["case_of", "s", "c", [[0, "x"]], None], "x": ["local", "d0.a.b0"]})
+    unused = program("a", {"s": ["local", "h.p"], "a": ["case_of", "s", "c", [], "e"], "e": ["local", "h.p"]}, name="h")
+    for case, written in (("alone", (alone,)), ("in a let", (CHOICE,)), ("with a jump", (JUMP,)),
+                          ("in an unused definition", (program("s", {"s": READ}), unused))):
+        for profile in ("b2-pair", "b3-pair", "b4-pair", "b8-pair", "b13-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair"):
+            for reading in (None, "metered"):
+                for mode in c.MODES:
+                    for route in (emit, c.emit):
+                        try:
+                            route(start(written, profile, reading), mode)
+                        except ValueError as fault:
+                            c.require(str(fault) == "analysis not supported yet", f"{case} {profile}: {fault}")
+                        else:
+                            raise ValueError(f"{case} {profile}: an image")
+    results["refused"] = "4 programs, 9 profiles, 2 readings, 2 modes, 2 routes"
+    # A second line of defence, for a graph that did not come through emit.
+    definitions, nodes, _ = compiled(CHOICE)
+    reject(results, "Price: an analysis", "Price definition and operation", c.price, definitions, nodes, "a1-add-pair")
+    # The same scan says nothing about a document of another shape. The reader refuses it as before.
+    for name, broken in {"definitions as a list": [], "a definition as a list": {"d0": []}, "sites as a list": {"d0": {"sites": [["case_of"]]}},
+                         "no definitions": None, "a site as text": {"d0": {"sites": {"a": "case_of"}}}}.items():
+        c.require(not arms.written({"definitions": broken}), name)
+    c.require(not arms.written(None) and not arms.written({}), "no program")
+    results["other shapes"] = "left to the reader"
+
+
+def exercise():
+    results = {}
+    for cases in (lowering_cases, order_cases, check_cases, jump_cases, text_cases, nullary_cases, name_cases, bound_cases, refusal_cases):
+        cases(results)
+    return results
+
+
+if __name__ == "__main__":
+    for name, result in exercise().items():
+        print(name, result)
