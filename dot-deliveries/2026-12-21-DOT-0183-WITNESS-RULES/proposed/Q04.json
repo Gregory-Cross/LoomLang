@@ -1,0 +1,171 @@
+{
+  "batch": "B14-PROPOSED",
+  "start": "Q04",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A-proposed",
+    "build": "paper",
+    "descriptors": {
+      "canonical": "paper",
+      "hash": "source-basis",
+      "profile": "b4-pair"
+    },
+    "export": "b",
+    "program": "Q04",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "admission_mode": "program-choice-roots",
+  "rule_mode": "guard-free-first-match",
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "a": [
+      "case",
+      "q",
+      1,
+      0,
+      "zero"
+    ],
+    "b0": [
+      "case",
+      "r",
+      2,
+      0,
+      "zero"
+    ],
+    "b1": [
+      "case",
+      "r",
+      2,
+      1,
+      "zero"
+    ]
+  },
+  "admissions": {
+    "h0": "a"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 5,
+    "C": 0
+  },
+  "declarations": [
+    [
+      "q",
+      1
+    ],
+    [
+      "r",
+      2
+    ]
+  ],
+  "program": {
+    "entry": "d0",
+    "definitions": {
+      "d0": {
+        "parameters": [
+          "p"
+        ],
+        "root": "n0",
+        "sites": {
+          "n0": [
+            "call",
+            "f",
+            [
+              "n1",
+              "n2"
+            ]
+          ],
+          "n1": [
+            "local",
+            "d0.p"
+          ],
+          "n2": [
+            "literal",
+            "b1"
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "p",
+          "r"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "q",
+                0,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ],
+              [
+                "con",
+                "r",
+                0,
+                [
+                  [
+                    "var",
+                    "y"
+                  ]
+                ]
+              ]
+            ],
+            "body": "r0"
+          },
+          {
+            "patterns": [
+              [
+                "con",
+                "q",
+                0,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ],
+              [
+                "con",
+                "r",
+                1,
+                [
+                  [
+                    "var",
+                    "y"
+                  ]
+                ]
+              ]
+            ],
+            "body": "r1"
+          }
+        ],
+        "sites": {
+          "r0": [
+            "literal",
+            "zero"
+          ],
+          "r1": [
+            "literal",
+            "one"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "d0",
+    "n0",
+    1
+  ]
+}

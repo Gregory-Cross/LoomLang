@@ -1,0 +1,34 @@
+SOURCE/INFERENCE · UTC · user-directed allowlist only · standard-library Python 3, serial.
+Inputs: 13 individual public blobs at the bound LoomLang pin, hash-verified on Acer1 and again on cloud; no clone in this card.
+Remote anchor/authorization logs are bound separately by the parent. No PC files changed.
+
+Blind: 2026-12-22T03:09:05Z freeze (model and result bytes, before CASES-MATCH release).
+  (ulimit -v 1048576; python -B model_v1.py ../inputs/reference/ocaml/b14-program-starts.json > B14-PREDICTIONS-V1.json)
+  sha256sum -c FREEZE-V1.sha256
+  43 original starts / 86 observations; seal 5c21b9077326f5926a9a30fdf11f4a6cda7cfb37ead39550a7112852d597639f.
+
+First mutation pass (retained and documented in first-mutant-pass/).
+  (ulimit -v 1048576; python -B score.py ../inputs/reference/ocaml/b14-program-starts.json evidence > SCORE-LOG.txt)
+  100 one-change alternatives; 1,896 distinct added grant documents; 391,678 purchases; elapsed 58,639 ms.
+  Fixed strongest: 34 ordinary/pre-entry, 6 linked-only, 25 private-only, 35 never distinguished.
+  First mutation freeze seal c8ef8695399dcecdff6fecaab083917a1127015ec7c59e4e1ded48bd776ea451.
+
+R2 freeze: 2026-12-22T03:16:42Z. One development-time anchor error was refused before scoring; corrected before new freeze. No scored results were substituted for the first pass.
+  (ulimit -v 1048576; python -B score.py ../inputs/reference/ocaml/b14-program-starts.json evidence-r2 > SCORE-R2-LOG.txt)
+  sha256sum -c MUTATION-FREEZE.sha256
+  Seal 9cd3dcd991c03d8be7ab3d0898eae63356f6539a605857f3bfa04706c63f6870.
+  101 rivals; 47 templates / 1,940 distinct added grant documents; 404,532 purchases; elapsed 57,757 ms.
+  Results completed by 2026-12-22T03:17:39Z; stdout in SCORE-R2-LOG.txt.
+  Fixed strongest: 34 ordinary/pre-entry, 6 linked-only, 24 private-only, 37 never distinguished.
+
+Replay: began 2026-12-22T03:18:59Z, result appended by 2026-12-22T03:19:59Z.
+  (ulimit -v 1048576; python -B score.py ../inputs/reference/ocaml/b14-program-starts.json ../replay-check > ../replay-score.txt)
+  diff -r -x COUNTS.json evidence-r2 ../replay-check
+  Exact deterministic result files matched (including each bound minimum); separately compared COUNTS.json with elapsed removed, equal. Replay elapsed 59,687 ms.
+  Re-ran model_v1.py and model.py separately from the same starts under the memory cap and cmp; both reproduced their published respective prediction bytes.
+  (ulimit -v 1048576; python -B hand_check.py; python -B audit.py)
+  hand_check output: {"dispositions": {"failure": 8, "pre-entry": 7, "result": 19, "stop": 9}, "observations": 86, "starts": 43}
+  audit output: {"extra_selected_witness_checks": 10, "fixed_paid_events_one_observer": 167, "fixed_starts": 43, "mutants": 101, "qualifier_assertions": 9, "result": "PASS", "worked_proposed_rows": 22}
+  Limits: serial, 1,024 MiB, 512 modeled syntax reaches and 64 model frames per purchase, 4,096 root-path model visits, 450,000 total purchases per score.
+  No fixed modeled differences lost to limits. Q45's two baseline observers NOT RUN for a missing formation-route premise, not a cap.
+  No external expected archive in allowlist and native/compiled replay NOT RUN.

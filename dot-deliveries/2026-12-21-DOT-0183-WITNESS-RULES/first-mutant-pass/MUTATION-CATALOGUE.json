@@ -1,0 +1,602 @@
+[
+  {
+    "id": "HEAD_LAST",
+    "group": "select",
+    "fault": "try later heads first",
+    "source": "MATCH:3,13,36"
+  },
+  {
+    "id": "POSITION_REVERSED_INSPECTION",
+    "group": "select",
+    "fault": "inspect positions in reverse but retain their numbers",
+    "source": "MATCH:13,36"
+  },
+  {
+    "id": "POSITION_SWAPPED_VALUES",
+    "group": "select",
+    "fault": "associate each pattern with the reversed argument vector",
+    "source": "MATCH:3,13"
+  },
+  {
+    "id": "ONLY_FIRST_POSITION",
+    "group": "select",
+    "fault": "accept a successful first position despite later mismatch",
+    "source": "MATCH:3,13"
+  },
+  {
+    "id": "FIRST_FAILED_HEAD_ENDS",
+    "group": "select",
+    "fault": "end selection after the first rejected head",
+    "source": "MATCH:13"
+  },
+  {
+    "id": "INSPECT_LATER_HEAD_AFTER_MATCH",
+    "group": "select",
+    "fault": "inspect next written head after committing to first complete match",
+    "source": "MATCH:13,36"
+  },
+  {
+    "id": "REJECT_POSITION_ZERO_BASED",
+    "group": "select",
+    "fault": "record failing position starting at zero",
+    "source": "MATCH:13,36"
+  },
+  {
+    "id": "LOSE_DISCARDED_SUBSTITUTION",
+    "group": "select",
+    "fault": "erase rejected head's tentative bindings in the record",
+    "source": "MATCH:36"
+  },
+  {
+    "id": "STALE_DISPLAY_NAME_BINDING",
+    "group": "select",
+    "fault": "a stale name from a rejected head wins over its later binding",
+    "source": "MATCH:13"
+  },
+  {
+    "id": "LOG_WRONG_RULE_ID",
+    "group": "select",
+    "fault": "retained rule index is offset; body selection unchanged",
+    "source": "MATCH:13,36"
+  },
+  {
+    "id": "LOSE_REJECTED_ROWS",
+    "group": "select",
+    "fault": "omit all rejected-head records, retaining chosen body",
+    "source": "MATCH:36"
+  },
+  {
+    "id": "MATCH_WRONG_KIND_AS_MATCH",
+    "group": "pattern",
+    "fault": "treat a noncase as the constructor (bind whole to a variable subpattern)",
+    "source": "MATCH:11"
+  },
+  {
+    "id": "MATCH_OMIT_NAME",
+    "group": "pattern",
+    "fault": "use count and ordinal but not choice name",
+    "source": "MATCH:9–11; CHOICE:12"
+  },
+  {
+    "id": "MATCH_OMIT_COUNT",
+    "group": "pattern",
+    "fault": "use same choice name and ordinal but not count at runtime only",
+    "source": "MATCH:9–11; CHOICE:9–12,46"
+  },
+  {
+    "id": "MATCH_OMIT_ORDINAL",
+    "group": "pattern",
+    "fault": "use descriptor but not alternative ordinal",
+    "source": "MATCH:11"
+  },
+  {
+    "id": "MATCH_NO_EMPTY_PAYLOAD_TEST",
+    "group": "pattern",
+    "fault": "treat a constructor with no subpattern as ignoring its field",
+    "source": "MATCH:11; PROGRAM-INPUT:46"
+  },
+  {
+    "id": "MATCH_EMPTY_IMPOSSIBLE",
+    "group": "pattern",
+    "fault": "always reject a no-subpattern constructor after matching its tag",
+    "source": "MATCH:11"
+  },
+  {
+    "id": "VARIABLE_READS_HEADER",
+    "group": "pattern",
+    "fault": "inspect value header when a variable should only bind",
+    "source": "PROGRAM-INPUT:135; MATCH:13"
+  },
+  {
+    "id": "VARIABLE_BINDS_CASE_PAYLOAD",
+    "group": "pattern",
+    "fault": "bind a variable to a case's payload instead of the whole obtained reference",
+    "source": "MATCH:11,13"
+  },
+  {
+    "id": "PAYLOAD_VARIABLE_BINDS_WHOLE_CASE",
+    "group": "pattern",
+    "fault": "take admitted reference rather than held reference at the variable subpattern",
+    "source": "MATCH:11,13; PROGRAM-INPUT:135"
+  },
+  {
+    "id": "NESTED_CONSTRUCTOR_NOT_TESTED",
+    "group": "pattern",
+    "fault": "unwrap a nested case without its nested tag test",
+    "source": "MATCH:11"
+  },
+  {
+    "id": "SLOT_BEFORE_TAG",
+    "group": "pattern",
+    "fault": "access the held slot before the tag has matched",
+    "source": "PROGRAM-INPUT:135; MATCH:11,34"
+  },
+  {
+    "id": "MATCH_HEADER_OMITTED",
+    "group": "pattern",
+    "fault": "matcher report drops required constructor header observation",
+    "source": "MATCH:34; PROGRAM-INPUT:135"
+  },
+  {
+    "id": "MATCH_CHARGES_EXTRA_UNIT",
+    "group": "select",
+    "fault": "attach one separate paid selection event after call Commit",
+    "source": "MATCH:19; PROGRAM-INPUT:129,135"
+  },
+  {
+    "id": "ARGS_REVERSE_EVALUATION",
+    "group": "eval",
+    "fault": "evaluate named argument sites backwards but assign results to their original positions",
+    "source": "CALL:9,11; MATCH:3,17"
+  },
+  {
+    "id": "CALL_EARLY_AFFORDABILITY",
+    "group": "eval",
+    "fault": "refuse at the call before evaluating its first argument when W=0",
+    "source": "MATCH:17; CALL:9–11"
+  },
+  {
+    "id": "CALL_ARITY_RATE",
+    "group": "pay",
+    "fault": "charge arity units of W in place of one",
+    "source": "CALL:17; CASES-MATCH:245"
+  },
+  {
+    "id": "CALL_CONSTRUCTION_ONE",
+    "group": "pay",
+    "fault": "charge one cell for binding references",
+    "source": "CALL:17; CASES-MATCH:245"
+  },
+  {
+    "id": "CALL_FREE",
+    "group": "pay",
+    "fault": "do not charge the reference-binding unit",
+    "source": "CALL:17; MATCH:17"
+  },
+  {
+    "id": "CALL_DOUBLE_ENTRY",
+    "group": "pay",
+    "fault": "charge an additional Top in the callee",
+    "source": "CALL:13; CASES-MATCH:247"
+  },
+  {
+    "id": "CALL_STAGE_REVERSED_SLOTS",
+    "group": "pay",
+    "fault": "reverse the staged parameter evidence without changing argument evaluation",
+    "source": "CALL:11,33; CASES-MATCH:247"
+  },
+  {
+    "id": "CALL_REFUSED_SELECTS",
+    "group": "select",
+    "fault": "try heads even when the call WorkCheck refused; no body is entered",
+    "source": "MATCH:17,32,36"
+  },
+  {
+    "id": "CALL_REFUSED_STAGES",
+    "group": "pay",
+    "fault": "record staged bindings on refusing quote, with unchanged payment",
+    "source": "CALL:11; MATCH:32"
+  },
+  {
+    "id": "CALL_REFUSED_DROPS_WITNESSES",
+    "group": "pay",
+    "fault": "drop ordered supplying Commit witnesses only in refused call evidence",
+    "source": "CALL:25,31; MATCH:36"
+  },
+  {
+    "id": "ALIASED_ARGUMENTS_COLLAPSE",
+    "group": "pay",
+    "fault": "collapse two independent argument-evaluation witnesses with equal reference",
+    "source": "CALL:11,25–31; CASES-MATCH:247"
+  },
+  {
+    "id": "NESTED_CALL_WRONG_WITNESS",
+    "group": "eval",
+    "fault": "use the returned body's Commit as enclosing argument's witness",
+    "source": "CALL:27"
+  },
+  {
+    "id": "LET_WRONG_WITNESS",
+    "group": "eval",
+    "fault": "a returned let names initializer's witness rather than body's witness",
+    "source": "CALL:27; LET:9–15"
+  },
+  {
+    "id": "RETURN_ARGUMENT_INSTEAD_OF_BODY",
+    "group": "eval",
+    "fault": "return first argument, not the selected rule body result",
+    "source": "CALL:11; MATCH:19"
+  },
+  {
+    "id": "LOGICAL_ACTIVATION_REUSED",
+    "group": "eval",
+    "fault": "reuse a logical activation identity on self-call",
+    "source": "MATCH:19,34; CALL:13"
+  },
+  {
+    "id": "SITE_VISIT_RESET_PER_ACTIVATION",
+    "group": "pay",
+    "fault": "number visits per activation rather than per site within the run",
+    "source": "MATCH:19,34; CASES-MATCH:13"
+  },
+  {
+    "id": "SECOND_RULE_TAIL_WRONG_FRAME",
+    "group": "eval",
+    "fault": "mistakenly reuse the logical caller identity only at a self-call written in the second rule",
+    "source": "MATCH:19; CALL:13"
+  },
+  {
+    "id": "ENTRY_FREE",
+    "group": "pay",
+    "fault": "omit the top entry work unit",
+    "source": "MATCH:27,32; CASES-MATCH:169–218"
+  },
+  {
+    "id": "LOCAL_FREE",
+    "group": "pay",
+    "fault": "lose the separate work unit for a reached local read",
+    "source": "MATCH:29,32; CASES-MATCH:231–235"
+  },
+  {
+    "id": "LITERAL_DOUBLE",
+    "group": "pay",
+    "fault": "charge two rather than one for a literal read",
+    "source": "MATCH:28,32; CASES-MATCH:225–227"
+  },
+  {
+    "id": "LET_EXTRA_DEBIT",
+    "group": "pay",
+    "fault": "make let extension a priced event",
+    "source": "CASES-MATCH:255–263; PROGRAM-INPUT:82,133"
+  },
+  {
+    "id": "UNMATCHED_REFUND_CALL",
+    "group": "failure",
+    "fault": "refund the committed ready call after a rejected whole vector",
+    "source": "UNMATCHED:5,7,9"
+  },
+  {
+    "id": "UNMATCHED_BEFORE_AFFORDABILITY",
+    "group": "failure",
+    "fault": "report inspected failure instead of WorkCheck stop when both are possible",
+    "source": "MATCH:17,36; UNMATCHED:5,9"
+  },
+  {
+    "id": "UNMATCHED_PAYLOAD_REVERSED",
+    "group": "failure",
+    "fault": "return the failing references in reverse parameter order",
+    "source": "UNMATCHED:3,7,13"
+  },
+  {
+    "id": "UNMATCHED_PAYLOAD_DROP_LAST",
+    "group": "failure",
+    "fault": "drop one retained argument although no use-once sort applies",
+    "source": "UNMATCHED:3,7"
+  },
+  {
+    "id": "UNMATCHED_INVENT_HELD",
+    "group": "failure",
+    "fault": "record a held argument in ordinary B14 failure",
+    "source": "UNMATCHED:3,7,13"
+  },
+  {
+    "id": "UNMATCHED_FAILING_WRAPPER_ID",
+    "group": "failure",
+    "fault": "name the enclosing callee instead of the nearest unmatched one",
+    "source": "UNMATCHED:7,11"
+  },
+  {
+    "id": "UNMATCHED_RETURNS_NONE",
+    "group": "failure",
+    "fault": "project a returned option-none in place of public failure",
+    "source": "UNMATCHED:13"
+  },
+  {
+    "id": "FAILED_ARG_RUNS_LATER",
+    "group": "failure",
+    "fault": "execute later arguments after a committed failure in one argument",
+    "source": "CALL:9; UNMATCHED:11"
+  },
+  {
+    "id": "FAILED_ARG_MAKES_OUTER_QUOTE",
+    "group": "failure",
+    "fault": "synthesize a non-paid enclosing call quote after failing argument",
+    "source": "MATCH:17; UNMATCHED:11"
+  },
+  {
+    "id": "FAILED_ARG_LOSES_OBTAINED_PREFIX",
+    "group": "failure",
+    "fault": "recover pending position but lose earlier obtained operands",
+    "source": "UNMATCHED:11,17"
+  },
+  {
+    "id": "UNWIND_ADDS_RECORD",
+    "group": "failure",
+    "fault": "append a fabricated unwind event on caught failure",
+    "source": "UNMATCHED:11,19"
+  },
+  {
+    "id": "LET_BINDS_AFTER_FAIL",
+    "group": "failure",
+    "fault": "fabricate a let binding after initializer fails",
+    "source": "UNMATCHED:11; CASES-MATCH:255–263"
+  },
+  {
+    "id": "STOP_REATTRIBUTION",
+    "group": "failure",
+    "fault": "overwrite a propagated child stop's source with the enclosing operand-consuming site",
+    "source": "CALL:9,11; MATCH:17"
+  },
+  {
+    "id": "STOP_DISCARDS_PREFIX",
+    "group": "failure",
+    "fault": "zero the retained private paid prefix on a work check refusal",
+    "source": "MATCH:32,34; UNMATCHED:9"
+  },
+  {
+    "id": "SAMPLE_TIME_FINAL",
+    "group": "observer",
+    "fault": "use end balance instead of immediately after selected Commit",
+    "source": "LINKED-EXACT:5"
+  },
+  {
+    "id": "SAMPLE_DEBIT_ZERO_WHEN_PAID",
+    "group": "observer",
+    "fault": "keep sample time but erase actual selected committed debit",
+    "source": "LINKED-EXACT:5"
+  },
+  {
+    "id": "SAMPLE_CANCEL_ON_LATER_FAIL",
+    "group": "observer",
+    "fault": "discard already purchased sample when run later fails",
+    "source": "LINKED-EXACT:5; UNMATCHED:13"
+  },
+  {
+    "id": "SAMPLE_IGNORE_VISIT",
+    "group": "observer",
+    "fault": "buy the last Commit at the named site regardless of visit",
+    "source": "LINKED-EXACT:3–6"
+  },
+  {
+    "id": "SAMPLE_LATEST_PAID_WHEN_UNREACHED",
+    "group": "observer",
+    "fault": "invent last committed unit for an uncommitted selection",
+    "source": "LINKED-EXACT:6"
+  },
+  {
+    "id": "SAMPLE_REFUSED_QUOTE_AS_DEBIT",
+    "group": "observer",
+    "fault": "sample the unpaid selected Quote as a debit",
+    "source": "LINKED-EXACT:6"
+  },
+  {
+    "id": "UNCONDITIONAL_ANY_VARIABLE",
+    "group": "manifest",
+    "fault": "call a mixed head unconditional because it has one variable",
+    "source": "MATCH:42; PROGRAM-INPUT:67,135"
+  },
+  {
+    "id": "MANIFEST_OMITS_POSSIBLE_UNMATCHED",
+    "group": "manifest",
+    "fault": "lose possible unmatched-call effect when coverage unproved",
+    "source": "MATCH:42,56; PROGRAM-INPUT:135"
+  },
+  {
+    "id": "ADMIT_EMPTY_RULES",
+    "group": "admission",
+    "fault": "let a definition with no rule enter",
+    "source": "MATCH:42; PROGRAM-INPUT:60"
+  },
+  {
+    "id": "ADMIT_DUPLICATE_HEAD_NAMES",
+    "group": "admission",
+    "fault": "admit repeated head variable across the vector",
+    "source": "MATCH:44; PROGRAM-INPUT:60"
+  },
+  {
+    "id": "ADMIT_PATTERN_ORDINAL",
+    "group": "admission",
+    "fault": "ignore pattern ordinal's admitted count",
+    "source": "MATCH:44; PROGRAM-INPUT:60"
+  },
+  {
+    "id": "ADMIT_HEAD_ARITY",
+    "group": "admission",
+    "fault": "allow a head of wrong length and match its available prefix",
+    "source": "MATCH:44; PROGRAM-INPUT:60"
+  },
+  {
+    "id": "ADMIT_UNKNOWN_PROFILE",
+    "group": "admission",
+    "fault": "treat unknown profile as the same priced trial",
+    "source": "PROGRAM-INPUT:57"
+  },
+  {
+    "id": "ADMIT_UNKNOWN_SELECTION",
+    "group": "admission",
+    "fault": "keep nonexistent selected event in linked execution",
+    "source": "PROGRAM-INPUT:57"
+  },
+  {
+    "id": "ADMIT_ZERO_SELECTION_VISIT",
+    "group": "admission",
+    "fault": "accept selected visit zero",
+    "source": "PROGRAM-INPUT:57; LINKED-EXACT:3"
+  },
+  {
+    "id": "ADMIT_STRUCTURAL_SELECTION",
+    "group": "admission",
+    "fault": "buy a structural let as though it were an event",
+    "source": "PROGRAM-INPUT:58; LINKED-EXACT:3"
+  },
+  {
+    "id": "ADMIT_REPEATED_DECLARATION",
+    "group": "admission",
+    "fault": "allow the same declaration name twice, including a built-in name",
+    "source": "CHOICE:9–11,25–26; PROGRAM-INPUT:59"
+  },
+  {
+    "id": "ADMIT_ROOT_WRONG_DESCRIPTOR",
+    "group": "admission",
+    "fault": "admit case whose rooted name/count does not match declarations",
+    "source": "CHOICE:19,44–46; PROGRAM-INPUT:59"
+  },
+  {
+    "id": "ADMIT_ROOT_WRONG_ORDINAL",
+    "group": "admission",
+    "fault": "admit case whose tag exceeds its own count",
+    "source": "CHOICE:12,19; PROGRAM-INPUT:59"
+  },
+  {
+    "id": "ADMIT_CONSTRUCTOR_UNKNOWN",
+    "group": "admission",
+    "fault": "ignore a written constructor's unknown choice",
+    "source": "MATCH:50; CASE:11"
+  },
+  {
+    "id": "ADMIT_CONSTRUCTOR_ORDINAL",
+    "group": "admission",
+    "fault": "ignore a written constructor with out-of-range ordinal",
+    "source": "MATCH:50; CASE:11"
+  },
+  {
+    "id": "ADMIT_PHANTOM_PATTERN_CHOICE",
+    "group": "admission",
+    "fault": "give an undeclared pattern a phantom locally resolved choice",
+    "source": "MATCH:44; PROGRAM-INPUT:60"
+  },
+  {
+    "id": "ADMIT_DEFAULT_OFFER",
+    "group": "admission",
+    "fault": "replace a missing handle by the first pool reference",
+    "source": "CHOICE:38; PROGRAM-INPUT:58"
+  },
+  {
+    "id": "ADMIT_MISSING_W_AS_ZERO",
+    "group": "admission",
+    "fault": "replace missing W by present zero",
+    "source": "CHOICE:38; PROGRAM-INPUT:57"
+  },
+  {
+    "id": "ADMIT_MISSING_C_AS_ZERO",
+    "group": "admission",
+    "fault": "replace missing C by present zero",
+    "source": "CHOICE:38; PROGRAM-INPUT:57"
+  },
+  {
+    "id": "ADMIT_VALIDATE_ONLY_TOP_CASE",
+    "group": "admission",
+    "fault": "skip descriptor and ordinal checks below each catalogue root",
+    "source": "CHOICE:19,34; PROGRAM-INPUT:59"
+  },
+  {
+    "id": "ADMIT_ALL_CATALOGUE_AS_ROOTED",
+    "group": "admission",
+    "fault": "erroneously check every unrooted entry as well",
+    "source": "CHOICE:34; PROGRAM-INPUT:59"
+  },
+  {
+    "id": "ADMIT_SKIP_LATE_HEAD_GROUNDS",
+    "group": "admission",
+    "fault": "discard faults after the earliest unconditional head",
+    "source": "MATCH:44; PROGRAM-INPUT:60,65,67"
+  },
+  {
+    "id": "ADMIT_ONLY_ONE_INDEPENDENT_GROUND",
+    "group": "admission",
+    "fault": "report one ground where multiple were established",
+    "source": "PROGRAM-INPUT:55,65"
+  },
+  {
+    "id": "ADMIT_ORPHAN_OCCURRENCE",
+    "group": "admission",
+    "fault": "allow a written site with no rooted path",
+    "source": "PROGRAM-INPUT:53"
+  },
+  {
+    "id": "ADMIT_MULTIPLE_SUBPATTERNS",
+    "group": "admission",
+    "fault": "accept a written constructor with more than one child",
+    "source": "PROGRAM-INPUT:46–47,65"
+  },
+  {
+    "id": "ADMIT_NULLARY_CALL",
+    "group": "admission",
+    "fault": "silently extend the priced call rule to zero args",
+    "source": "PROGRAM-INPUT:65,135; CALL:17"
+  },
+  {
+    "id": "TUPLE_LOSE_POSITION_UNIT",
+    "group": "formation",
+    "fault": "drop j position units from tuple work",
+    "source": "TUPLE:11; PROGRAM-INPUT:79"
+  },
+  {
+    "id": "TUPLE_NO_HEADER_CELL",
+    "group": "formation",
+    "fault": "drop tuple's header construction cell only",
+    "source": "TUPLE:11; PROGRAM-INPUT:79"
+  },
+  {
+    "id": "TUPLE_STAGE_REVERSE",
+    "group": "formation",
+    "fault": "keep field evaluations in order but stage and publish reverse slot order",
+    "source": "TUPLE:11,51"
+  },
+  {
+    "id": "CASE_LOSE_SELECTION_UNIT",
+    "group": "formation",
+    "fault": "wrong case work constant 1 rather than 2",
+    "source": "CASE:25; PROGRAM-INPUT:80"
+  },
+  {
+    "id": "CASE_NO_HELD_SLOT_CELL",
+    "group": "formation",
+    "fault": "case pays header but not payload reference slot",
+    "source": "CASE:25; PROGRAM-INPUT:80"
+  },
+  {
+    "id": "INTERN_HIT_FREE_CONSTRUCTION",
+    "group": "formation",
+    "fault": "zero construction when the formed value already has a reference",
+    "source": "TUPLE:21; CASE:27"
+  },
+  {
+    "id": "PAIRCHECK_CONSTRUCTION_PRIMARY",
+    "group": "formation",
+    "fault": "prefer construction when both dimensions refuse",
+    "source": "TUPLE:11,47; PROGRAM-INPUT:82"
+  },
+  {
+    "id": "PAIRCHECK_REFUSED_HOLDS",
+    "group": "formation",
+    "fault": "claim a hold at refusing pair before either debit",
+    "source": "TUPLE:11,47; CASE:25"
+  },
+  {
+    "id": "PAIRCHECK_TEST_ORDER_SAME_FIELDS",
+    "group": "formation",
+    "fault": "swap independent tests but retain the same priority, both deficits and single PairCheck fragment",
+    "source": "TUPLE:11,47; PROGRAM-INPUT:82"
+  }
+]

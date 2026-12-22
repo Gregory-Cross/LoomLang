@@ -1,0 +1,145 @@
+{
+  "batch": "B14-PROPOSED",
+  "start": "Q08",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A-proposed",
+    "build": "paper",
+    "descriptors": {
+      "canonical": "paper",
+      "hash": "source-basis",
+      "profile": "b4-pair"
+    },
+    "export": "b",
+    "program": "Q08",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "admission_mode": "program-choice-roots",
+  "rule_mode": "guard-free-first-match",
+  "pool": {
+    "a": 0,
+    "b": [
+      "case",
+      "q",
+      2,
+      0,
+      "a"
+    ],
+    "c": [
+      "case",
+      "q",
+      2,
+      1,
+      "b"
+    ],
+    "e": [
+      "case",
+      "q",
+      2,
+      1,
+      "c"
+    ]
+  },
+  "admissions": {
+    "h0": "e"
+  },
+  "offered": [
+    "h0"
+  ],
+  "grant": {
+    "W": 6,
+    "C": 0
+  },
+  "declarations": [
+    [
+      "q",
+      2
+    ]
+  ],
+  "program": {
+    "entry": "d0",
+    "definitions": {
+      "d0": {
+        "parameters": [
+          "p"
+        ],
+        "root": "n0",
+        "sites": {
+          "n0": [
+            "call",
+            "f",
+            [
+              "n1"
+            ]
+          ],
+          "n1": [
+            "local",
+            "d0.p"
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "p"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "q",
+                0,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ]
+            ],
+            "body": "r0"
+          },
+          {
+            "patterns": [
+              [
+                "con",
+                "q",
+                1,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ]
+            ],
+            "body": "r1"
+          }
+        ],
+        "sites": {
+          "r0": [
+            "local",
+            "f.r0.x"
+          ],
+          "r1": [
+            "call",
+            "f",
+            [
+              "a"
+            ]
+          ],
+          "a": [
+            "local",
+            "f.r1.x"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "f",
+    "r1",
+    2
+  ]
+}

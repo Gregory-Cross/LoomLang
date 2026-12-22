@@ -1,0 +1,145 @@
+{
+  "admission_mode": "program-choice-roots",
+  "admissions": {
+    "h0": "e"
+  },
+  "batch": "B14-PROPOSED",
+  "context": {
+    "admission": "A0",
+    "admission_map": "A-proposed",
+    "build": "paper",
+    "descriptors": {
+      "canonical": "paper",
+      "hash": "source-basis",
+      "profile": "b4-pair"
+    },
+    "export": "b",
+    "program": "Q07",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "declarations": [
+    [
+      "q",
+      2
+    ]
+  ],
+  "grant": {
+    "C": 0,
+    "W": 5
+  },
+  "offered": [
+    "h0"
+  ],
+  "pool": {
+    "a": 0,
+    "b": [
+      "case",
+      "q",
+      2,
+      0,
+      "a"
+    ],
+    "c": [
+      "case",
+      "q",
+      2,
+      1,
+      "b"
+    ],
+    "e": [
+      "case",
+      "q",
+      2,
+      1,
+      "c"
+    ]
+  },
+  "program": {
+    "definitions": {
+      "d0": {
+        "parameters": [
+          "p"
+        ],
+        "root": "n0",
+        "sites": {
+          "n0": [
+            "call",
+            "f",
+            [
+              "n1"
+            ]
+          ],
+          "n1": [
+            "local",
+            "d0.p"
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "p"
+        ],
+        "rules": [
+          {
+            "body": "r0",
+            "patterns": [
+              [
+                "con",
+                "q",
+                0,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ]
+            ]
+          },
+          {
+            "body": "r1",
+            "patterns": [
+              [
+                "con",
+                "q",
+                1,
+                [
+                  [
+                    "var",
+                    "x"
+                  ]
+                ]
+              ]
+            ]
+          }
+        ],
+        "sites": {
+          "a": [
+            "local",
+            "f.r1.x"
+          ],
+          "r0": [
+            "local",
+            "f.r0.x"
+          ],
+          "r1": [
+            "call",
+            "f",
+            [
+              "a"
+            ]
+          ]
+        }
+      }
+    },
+    "entry": "d0"
+  },
+  "rule_mode": "guard-free-first-match",
+  "selection": [
+    "f",
+    "r1",
+    2
+  ],
+  "start": "Q07"
+}
