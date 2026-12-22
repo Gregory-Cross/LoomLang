@@ -1,0 +1,36 @@
+import csv, json, re
+from pathlib import Path
+base = Path("q0228")
+manifest = json.loads((base / "public-inputs.json").read_text())
+# All source lines (including their entire paragraph) in the specifically relevant sections;
+# lexical candidates elsewhere. Exact source path/line retained. Standing tags are local;
+# no invented status for an untagged sentence. Review summary handles mixed standing.
+files = manifest["files"]
+if isinstance(files, dict):
+    paths = list(files)
+else:
+    paths = [x["path"] if isinstance(x, dict) else x for x in files]
+term = re.compile(r"\bsort(?:s|'s)?\b|\bmember(?:ship|s)?\b|\bguards?\b|\bguarded\b|\bconditions?\b|\bsignatures?\b|\bcarriers?\b|\bcoverage\b|\bunmatched\b|\bdeclarations?\b|\badmission\b|\badmitted\b|\bmanifest\b|\bchoice\b|\bliteral check\b|\btest(s|ing)?\b|\bevidence\b|\bparameters?\b|\bpatterns?\b|\bclaims?\b|\bchecks?\b|\bchecking\b|F-Same|F-Other|F-App|F-Rule|T1|GC1", re.I)
+tag = re.compile(r"\[\x60?\s*(decided|proposed[^\]]*|open|built:[^\]]*)\x60?\]|\*\*(SOURCE[^*]*|PROPOSED[^*]*|INFERENCE[^*]*)\*\*|\b(?:SOURCE|PROPOSED|INFERENCE)\s*·", re.I)
+with (base/"delivery"/"CENSUS.tsv").open("w",newline="",encoding="utf8") as out:
+    w=csv.writer(out,delimiter="\t")
+    w.writerow(["file","line","section","candidate_basis","standing_marker_as_written","source_line_exact"])
+    stats={}
+    for path in paths:
+        sec=""
+        count=0
+        for n,line in enumerate((base/"inputs"/path).read_text(encoding="utf8").splitlines(),1):
+            if line.startswith("#") or line.startswith("**§"):
+                sec=line[:180]
+            if not line.strip(): continue
+            # Keep the full admission chapter, full smaller evaluator pages, and E3,
+            # plus broad lexical search outside. This preserves neighbouring/untagged
+            # sentences; deliberately over-inclusive, not a semantic classifier.
+            force = path.startswith("docs/spec/evaluator/") or "/editions/E3/" in path or (path=="docs/design/DESIGN.md" and 960<=n<=1141) or (path.startswith("reference/ocaml/") and 154<=n<=167)
+            if not force and not term.search(line): continue
+            tags="; ".join(x.group() for x in tag.finditer(line))
+            w.writerow([path,n,sec,"section/page context" if force else "lexical",tags or "untagged: consult scope",""+line])
+            count+=1
+        stats[path]=count
+print(json.dumps(stats,indent=2))
+print("Total candidate/context lines:",sum(stats.values()))
