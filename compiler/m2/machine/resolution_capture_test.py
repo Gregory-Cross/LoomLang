@@ -154,7 +154,7 @@ class CaptureTests(unittest.TestCase):
             run(pack(fixture()), None)
         d = fixture()
         d["subject"] = "offered"
-        with self.assertRaisesRegex(ValueError, "original start"):
+        with self.assertRaisesRegex(ValueError, "E2 members"):
             capture(pack(d))
         d = fixture()
         del d["program"]["definitions"]["z"], d["program"]["definitions"]["f"]
@@ -166,7 +166,7 @@ class CaptureTests(unittest.TestCase):
         events = []
         d = fixture()
         d["program"]["definitions"]["d"]["sites"]["i"] = ["local", "d.s"]
-        with self.assertRaisesRegex(ValueError, "foreign binder"):
+        with self.assertRaisesRegex(ValueError, "Subject binder of a local"):
             run(pack(d), events.append)
         d = fixture()
         d["program"]["definitions"]["d"]["sites"]["b"][2].pop()
@@ -183,12 +183,16 @@ class CaptureTests(unittest.TestCase):
                                      ("parameters", [], "Read zero arity")):
             d = fixture()
             d["program"]["definitions"]["z"][field] = value
+            d["context"]["descriptors"]["profile"] = "b3-pair"
             with self.assertRaisesRegex(ValueError, reason):
                 calls.read(d)
+            # Edition E2 has both forms, so there the producer has no gap. The capture changes nothing.
+            d["context"]["descriptors"]["profile"] = "a2-pair"
             events = []
-            with self.assertRaises(ValueError):
-                run(pack(d), events.append)
-            self.assertFalse(events)
+            with patch.object(calls, "edition", return_value="desk-only"):
+                product = calls.emit(pack(d), "development")
+            self.assertEqual(run(pack(d), events.append), product)
+            self.assertEqual(len(events), 1)
 
     def test_graph_edges(self):
         for profile in ("a2-pair", "a2-tuple-pair"):

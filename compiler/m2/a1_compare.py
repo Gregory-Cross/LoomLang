@@ -230,16 +230,23 @@ def before_decode(out,err,code):
 # and None stands for the same words. An older profile has an image of A-1, whose decoder knows no tuple in the pool.
 ENVELOPE=BEFORE_DECODE[2][1]
 REFUSALS=[
-    (r"a2-tuple-pair requires an empty declaration object at /declarations",ENVELOPE),
-    (r"field outside a2-tuple-pair at /\w+",ENVELOPE),
+    (r"a2-(?:tuple-)?pair requires an empty declaration object at /declarations",ENVELOPE),
+    (r"field outside a2-(?:tuple-)?pair at /\w+",ENVELOPE),
     (r"statement belongs to a start with a reading at /statement",ENVELOPE),
-    (r"case outside a2-tuple-pair at /pool/.+",ENVELOPE),
+    (r"case outside a2-(?:tuple-)?pair at /pool/.+",ENVELOPE),
     (r"the compound pool entry .+ needs admission_mode at /pool/.+",ENVELOPE),
     (r"start document: noncanonical natural at byte \d+ \(/pool/.+\)",ENVELOPE),
     (r"expected 3 elements, found \d+ at /selection/\d+",ENVELOPE),
+    (r"unknown pool reference \S+ at /pool/[^/]+/4",ENVELOPE),  # the payload of a case, which the child's decoder doesn't take
+    (r"pool reference \S+ holds itself at /pool/[^/]+/4",ENVELOPE),
+    (r"expected a natural at /selection/\d+",ENVELOPE),
+    (r"expected (?:a string|an array) at /(?:pool|context)/.+",ENVELOPE),
+    (r"this increment defines a unary entry with one offered handle only at /offered",ENVELOPE),
+    (r"a handle is offered twice at /offered/\d+",ENVELOPE),
+    (r"a start has the B8 pool or a B13 reading, not both at /reading",ENVELOPE),
     (r"start document: repeated member .+ at byte \d+ \(/pool/.+\)",b"m1 child: catalogue: a label occurs twice\r\n"),
-    (r"unknown pool reference .+ at /pool/.+",b"m1 child: catalogue: a slot names no entry\r\n"),
-    (r"pool reference .+ holds itself at /pool/.+",b"m1 child: catalogue: an entry contains itself\r\n"),
+    (r"unknown pool reference .+ at /pool/[^/]+/1/\d+",b"m1 child: catalogue: a slot names no entry\r\n"),
+    (r"pool reference .+ holds itself at /pool/[^/]+/1/\d+",b"m1 child: catalogue: an entry contains itself\r\n"),
     (r"two pool references hold one (natural|value): the pool is interned by content at /pool/.+",
      b"m1 child: catalogue: two entries hold one value\r\n"),
     (r"admission to an unknown pool reference .+ at /admissions/.+",b"m1 child: catalogue: a handle names no entry\r\n"),
@@ -249,11 +256,17 @@ BUILD_REFUSALS=[
     (r"literal outside the pool at .+",r"Subject reference .+"),
     (r"nullary call at .+",r"Read zero call arity .+"),
     (r"argument count at .+",r"Name call arity"),
-    (r"unknown site form at .+",r"Read form")]
+    (r"unknown site form at .+",r"Read (?:E2 )?form"),
+    (r"unknown site \S+\.\S+ at .+",r"Read child"),
+    (r"site \S+ has two parents at .+",r"Read child"),
+    (r"this increment defines a unary entry with one offered handle only at /program/.+",r"Read unary definition"),
+    (r"case outside a2-pair at /pool/.+",r"Subject pool value"),
+    # Edition E2 has no such analysis at all. Until an image can run one, the writer's first word on it is this.
+    (r"the case analysis at \S+ needs admission_mode at .+",r"analysis not supported yet")]
 
 def matching(table,row,root):
     """The one entry of the table for the reference's text of this row, and that text."""
-    raw=(root/"addenda"/"E2-A2A"/row["reference_stderr"]["path"]).read_bytes()
+    raw=(root/"addenda"/row["suite"]/row["reference_stderr"]["path"]).read_bytes()
     require(bound(raw,row["reference_stderr"]) and raw.startswith(b"program: ") and raw.endswith(b"\n"),"reference refusal")
     text=raw[9:-1].decode("utf-8")
     found=[other for pattern,other in table if re.fullmatch(pattern,text)]

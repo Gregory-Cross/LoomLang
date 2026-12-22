@@ -39,6 +39,10 @@ static const char *cell_name(const activation *f,size_t i) {
     return a1_cell_full(f->call,i)+sizeof "full destination";
 }
 static const char *block_name(char *out,size_t n,const block *b) {
+#ifdef LOOM_A2
+    if (b->id.pool && b->id.formed==A1_BUILTIN) snprintf(out,n,"builtin %s",b->id.pool);
+    else
+#endif
     if (b->id.pool) snprintf(out,n,"pool %s",b->id.pool);
     else snprintf(out,n,"formed %llu",(unsigned long long)b->id.formed);
     return out;
@@ -166,11 +170,12 @@ static size_t text_hash(const char *s) {
     for (;*s;++s) h=mixed(h,(unsigned char)*s);
     return h^(h>>32);
 }
-/* The index of tuples (S2 2.2). A hash chooses the chain, and only equal arity and equal names in order decide. The offer has each
-   label once, so a pool name is the address of its text. */
+/* The index of contents (S2 2.2). A hash chooses the chain, and only an equal kind, tag and arity and equal names in order decide. So a
+   case never takes the name of a tuple with the same slot, nor that of a case with another tag. The offer has each label once, so a pool name is the address of its text. */
 static bool same_name(name a,name b) { return a.pool==b.pool && a.formed==b.formed; }
 static size_t slots_hash(const block *b) {
     size_t h=b->arity;
+    h=mixed(mixed(mixed(h,b->kind),b->tag.choice),b->tag.number);
     for (size_t j=0;j<b->arity;++j) {
         name n=b->slot[j]->id;
         h=mixed(h,n.pool?text_hash(n.pool):(size_t)n.formed);
@@ -181,6 +186,7 @@ static content *find_content(const run *r,const block *b,size_t hash) {
     for (content *c=r->contents[hash&r->content_mask];c;c=c->next) {
         size_t j=0;
         if (c->hash!=hash || c->arity!=b->arity) continue;
+        if (c->kind!=b->kind || c->tag.choice!=b->tag.choice || c->tag.number!=b->tag.number) continue;
         while (j<c->arity && same_name(c->slot[j],b->slot[j]->id)) ++j;
         if (j==c->arity) return c;
     }
@@ -192,7 +198,7 @@ static content *reserve_content(run *r,const block *b,size_t hash) {
     if (b->arity>(PTRDIFF_MAX-sizeof(content))/sizeof(name)) return NULL;
     content *c=calloc(1,sizeof *c+b->arity*sizeof *c->slot);
     if (!c) return NULL;
-    c->hash=hash; c->arity=b->arity;
+    c->hash=hash; c->arity=b->arity; c->kind=b->kind; c->tag=b->tag;
     for (size_t j=0;j<b->arity;++j) c->slot[j]=b->slot[j]->id;
     size_t mask=2*r->content_mask+1;
     if (r->content_count<=r->content_mask || mask>=PTRDIFF_MAX/sizeof(content *)) return c;
@@ -383,7 +389,7 @@ static bool check_catalogue(run *r,catalogue *c) {
     c->state=calloc(n+1,sizeof *c->state);
     c->literal=calloc(r->im->written_count+1,sizeof *c->literal);
     c->made=calloc(n+1,sizeof(block *));
-    r->pool=calloc(n+1,sizeof(block *));
+    r->pool=calloc(n+2,sizeof(block *)); /* with the two constants */
     r->literals=calloc(r->im->count,sizeof(block *));
     r->contents=calloc(size,sizeof *r->contents);
     r->content_mask=size-1;
@@ -418,6 +424,40 @@ static bool name_numerals(run *r) {
     }
     return true;
 }
+/* A private constant with its slot filled enters the index and gets the pool as its one holder. Without storage it is freed. */
+static bool hold_constant(run *r,block *b,const char *word) {
+    b->width=1; b->id=(name){word,A1_BUILTIN};
+    content *k=reserve_content(r,b,slots_hash(b));
+    if (!k) { discard(r,b); r->resource="memory guard"; return false; }
+    k->id=b->id;
+    install_content(r,k);
+    b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
+    if (b->arity) { ++b->slot[0]->refs; live_pool_acquire(); }
+    r->pool[r->registered++]=b;
+    return true;
+}
+/* The constants of a2-pair (S2 2.2), after all that the roots reach. If the pool has a block of the empty tuple, it is the constant, with
+   no second holder. Else one is made, and a paid formation of the empty tuple finds it. None is case 0 of option and holds it. No case is
+   in the pool yet, so none is always made here. An edition with cases in its pool must look for it first, as for the empty tuple. */
+static bool install_constants(run *r) {
+    static const char empty_tuple[]="empty-tuple",none[]="none";
+    block *e=NULL;
+    for (size_t i=0;!e && i<r->registered;++i)
+        if (r->pool[i]->kind==A1_TUPLE && !r->pool[i]->arity) e=r->pool[i];
+    if (!e) {
+        e=allocate_block(0);
+        if (!e) { r->resource="memory guard"; return false; }
+        e->kind=A1_TUPLE;
+        if (!hold_constant(r,e,empty_tuple)) return false;
+    }
+    block *b=allocate_block(1);
+    if (!b) { r->resource="memory guard"; return false; }
+    b->kind=A1_CASE;
+    b->slot[0]=e;
+    if (!hold_constant(r,b,none)) return false;
+    r->none=b;
+    return true;
+}
 /* The pool: the offered root, then the written literals, each after its
    children. An entry that none of them reaches gets no block. */
 static bool install(run *r,catalogue *c) {
@@ -427,6 +467,7 @@ static bool install(run *r,catalogue *c) {
         if (!descend(r,c,c->literal[i],MADE)) return false;
         r->literals[r->im->written[i]]=c->made[c->literal[i]];
     }
+    if (!strcmp(r->o->profile,"a2-pair") && !install_constants(r)) return false;
     return name_numerals(r);
 }
 #endif
@@ -876,6 +917,20 @@ static bool scheduled(const run *r,size_t i) {
     return !o->schedule && !strcmp(o->stop_definition,s->definition) &&
         !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];
 }
+#ifdef LOOM_A2
+/* The operands have a wrong kind (S2 O13). The headers fix the price, all of it work, and no payload is read. Under the hold the
+   event takes the block of none, which lives in the pool. So it makes nothing and reserves nothing, and the commit adds one owner. */
+static bool retain_none(run *r,activation *f,event *e,size_t work) {
+    e->route=WRONG_KIND;
+    e->request=(pair_t){work,0};
+    if (work>SIZE_MAX-r->spent.w) return fail(r,"account capacity");
+    e->deficit.w=a1_short(r->o->work,r->spent.w+work);
+    if (e->deficit.w) { e->state=WORK; return true; }
+    if (!prepare_stop(r,f,e)) return false;
+    e->box=r->none;
+    return true;
+}
+#endif
 static bool arith(run *r,activation *f,event *e,key **reservation) {
     const node *s=r->im->nodes+e->i;
 #ifdef LOOM_A2
@@ -886,6 +941,13 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
     ticket *right=owner(r,f,f->cells+r->im->nodes[A1_RIGHT(s)].dest,r->im->nodes[A1_RIGHT(s)].dest,"read");
     if (!right) return false;
     block *x=e->x=l->box,*y=e->y=right->box;
+#ifdef LOOM_A2
+    if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) {
+        if (!r->none) return fail(r,"a wrong kind in a profile without none");
+        if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
+        return retain_none(r,f,e,x->width+y->width+1);
+    }
+#endif
     bool add=s->op==ADD;
     if (!a1_price(add,x->width,y->width,&e->q)) return fail(r,"quote capacity");
     e->request.w=e->q.w;
@@ -1278,7 +1340,7 @@ static bool valid(const image *im) {
 #ifdef LOOM_A2
     size_t literals=0;
     for (size_t i=1;i<im->count;++i) literals+=im->nodes[i].op==LITERAL;
-    if (!im->written || im->written_count!=literals) return false;
+    if (!im->written || im->written_count!=literals || im->edition<2 || im->edition>3) return false;
     for (size_t i=0;i<literals;++i)
         if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
 #endif
@@ -1344,9 +1406,10 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
 #ifdef LOOM_A2
     if (r.unmapped) { ++grounds; cause="unadmitted-handle"; }
     grounds+=im->choice_faults; /* each stands beside its site's missing row */
+    bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
     for (size_t i=1;i<im->count;++i) {
         operation op=im->nodes[i].op;
-        if (op==ADD || op==SUB || op>TUPLE) { ++grounds; cause="missing-operation-row"; r.missing=i; }
+        if (op==CASE || (!whole && (op==ADD || op==SUB || op>TUPLE))) { ++grounds; cause="missing-operation-row"; r.missing=i; }
     }
 #else
     if (!r.input) { ++grounds; cause="unadmitted-handle"; }

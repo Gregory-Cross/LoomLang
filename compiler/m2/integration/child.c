@@ -281,7 +281,7 @@ static bool descriptors(wire *w)
     return object(w, fields, COUNT(fields), true, 0);
 }
 
-#ifdef LOOM_A1
+#if defined LOOM_A1 && !defined LOOM_A2 /* a tuple program has no scheduled stop: its schedule is a string */
 static bool stop_selection(wire *w)
 {
     return token(w, '[') && (w->offer.stop_definition = string(w)) && token(w, ',') &&
@@ -314,7 +314,7 @@ static bool context(wire *w)
                             {"descriptors", NULL, descriptors},
                             {"export", &w->offer.export_name, NULL},
                             {"program", &w->offer.program, NULL},
-#ifdef LOOM_A1
+#if defined LOOM_A1 && !defined LOOM_A2
                             {"schedule", NULL, schedule},
 #else
                             {"schedule", &w->offer.schedule, NULL},

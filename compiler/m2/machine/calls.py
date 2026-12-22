@@ -315,6 +315,7 @@ REFERENCE_ROWS = {
     "b13-pair": CALLS_AND_LETS | {"sub"},
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
+    "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
 }
 A1_ROWS = {
     "b2-pair": LEAVES,
@@ -324,6 +325,7 @@ A1_ROWS = {
     "b13-pair": CALLS_AND_LETS | {"sub"},
     "a1-add-pair": CALLS_AND_LETS | {"sub", "add"},
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
+    "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub"},  # an image can't run `get` and `length` yet, so the emitter refuses them
 }
 
 
@@ -1221,7 +1223,7 @@ def _emit(raw, mode, plant, sink):
         roots = literal_roots(data["program"], definitions, nodes)
         metadata.append("static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};")
         print_roots(metadata[-1], data["program"], definitions, nodes)
-        columns.extend(["written", str(len(roots)), str(choice_faults(data["program"]))])
+        columns.extend(["written", str(len(roots)), str(choice_faults(data["program"])), a2_subject.edition_name(profile)[1:]])
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",
                   "static const image program={" + ",".join(columns) + "};",
                   "const image *a1_image(void) { return &program; }",

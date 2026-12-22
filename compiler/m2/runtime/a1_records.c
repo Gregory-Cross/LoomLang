@@ -103,6 +103,9 @@ static void amount(line *l,pair_t q,bool unknown) {
 }
 static void ref(line *l,const block *b) {
     if (!b) { l->failed=true; return; }
+#ifdef LOOM_A2
+    if (b->id.pool && b->id.formed==A1_BUILTIN) { P("[\"builtin\","); S(b->id.pool); P("]"); } else
+#endif
     if (b->id.pool) S(b->id.pool);
     else { P("[\"formed\","); N(b->id.formed); P("]"); }
 }
@@ -247,6 +250,33 @@ static void price(line *l,event *e,bool add) {
     }
     P("],");
 }
+#ifdef LOOM_A2
+/* Where the records of edition E3 spell a thing in another way, the printer asks here and nowhere else. */
+static bool third(const run *r) { return r->im->edition==3; }
+static const char *hold_name(const run *r) { return third(r)?"FullHold":"Hold"; } /* of an event with one hold */
+/* The headers that a quote reads when an operand can be of any kind. */
+static void headers(line *l,const run *r,const event *e) {
+    P("\"operand_headers\":[");
+    for (unsigned i=1;i<=2;++i) {
+        const block *b=i==1?e->x:e->y;
+        if (i>1) P(",");
+        P("{\"access\":\"operand-header\",");
+        if (b->kind==A1_CASE && !third(r)) { P("\"builtin_none\":"); P(b==r->none?"true,":"false,"); }
+        P("\"contribution\":"); N(b->width);
+        P(",\"kind\":"); S(b->kind==A1_NATURAL?"natural":b->kind==A1_TUPLE?"tuple":"case");
+        P(",\"phase\":\"Quote\",\"position\":"); N(i); P(",\"reference\":"); ref(l,b);
+        if (b->kind==A1_NATURAL) { P(",\"width\":"); N(b->width); }
+        P("}");
+    }
+    P("],");
+}
+static void wrong_kind_price(line *l,const event *e,bool add) {
+    size_t x=e->x->width,y=e->y->width;
+    P(add?",\"wrong_kind_add_price\":":",\"wrong_kind_sub_price\":");
+    P("{\"R\":0,\"T\":0,\"alpha\":"); N(x+y); P(",\"contributions\":"); pair(l,x,y);
+    P(",\"gamma\":1,\"route\":\"wrong-kind\"}");
+}
+#endif
 static void domain(line *l,bool interval,size_t lo,size_t hi) {
     if (interval) {
         P("{\"kind\":\"interval\",\"lower\":"); N(lo); P(",\"upper\":"); N(hi); P("}");
@@ -306,6 +336,9 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
             P("\",\"interned\":"); P(e->hit?"true":"false"); P(",\"natural\":"); natural(l,&e->box->n); P(",");
         }
+#ifdef LOOM_A2
+        if (e->route==WRONG_KIND) P("\"construction\":0,");
+#endif
         if (stage) P("\"phase\":\"Stage\",");
         P("\"reference\":"); ref(l,e->box);
         if (A1_ARITHMETIC(e)) { P(",\"width\":"); N(e->box->width); }
@@ -317,13 +350,16 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     if (e->route==FORMING) {
         P("[{\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity);
         P(",\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
-        if (e->state!=WORK) { P("\"construction_affordable\":"); P(e->state==CONSTRUCTION?"false,":"true,"); }
+        if (e->state!=WORK || third(r)) { P("\"construction_affordable\":"); P(e->deficit.c?"false,":"true,"); }
         P("\"phase\":\"PairCheck\",\"work_affordable\":"); P(e->state==WORK?"false}":"true}");
         if (e->state==WORK || e->state==CONSTRUCTION) { P("]"); return; }
-        P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Hold\"");
+        P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":"); S(hold_name(r));
     } else {
 #endif
     P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
+#ifdef LOOM_A2
+    if (e->route==WRONG_KIND) headers(l,r,e);
+#endif
     P("\"phase\":\"Quote\"");
     if (p->op==CALL) {
         P(",\"prepayment\":[");
@@ -335,6 +371,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
     }
 #ifdef LOOM_A2
     P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
+    if (e->route==WRONG_KIND) wrong_kind_price(l,e,p->op==ADD);
 #else
     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
 #endif
@@ -356,9 +393,12 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
             P(",\"phase\":\"Release\"}]"); return;
         }
         P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"FullHold\",\"replaces\":"); pair(l,e->request.w,0);
-    } else P("[1,0],\"phase\":\"Hold\"");
-#ifdef LOOM_A2
     }
+#ifdef LOOM_A2
+    else { amount(l,e->request,false); P(",\"phase\":"); S(e->route==WRONG_KIND?"FullHold":hold_name(r)); }
+    }
+#else
+    else P("[1,0],\"phase\":\"Hold\"");
 #endif
     P(",\"unreserved\":"); available(l,r,after); P("},");
     if (e->state==HOST) {
@@ -447,7 +487,14 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     if (e->before) P(",\"pending_loops\":[]");
     pending(l,r,f,e->i,true,e->before);
     P(",\"phase\":"); S(phase);
+#ifdef LOOM_A2
+    if (e->route==WRONG_KIND && ok) {
+        P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
+        P("},\"route\":\"wrong-kind\"}");
+    } else if (A1_ARITHMETIC(e) || e->route==WRONG_KIND) {
+#else
     if (A1_ARITHMETIC(e)) {
+#endif
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
         if (!ok) P("\"unreached\",\"route\":\"unreached\"}");
         else {
@@ -629,8 +676,8 @@ static size_t walk_limit(void) {
 #define A1_PROJECTION_DEPTH walk_limit()
 #endif
 static void stop_at(line *l,const char *limit) { l->at_limit=limit; l->over=l->failed=true; }
-typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple, and the slot to read next */
-/* One access of a tuple: its header, or one slot, counted from 1. */
+typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple or case, and the slot to read next */
+/* One access of a tuple or a case: its header, or one slot, counted from 1. */
 static void access_tuple(line *l,run *r,const block *t,size_t position) {
     P("{\"access\":"); S(position?"construction-slot":"construction-header"); P(",\"observer\":"); S(r->o->observer);
     if (position) { P(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
@@ -645,10 +692,10 @@ static void walk_value(line *l,line *text,run *r,block *v) {
     cursor *open=NULL;
     size_t depth=0,capacity=0,accesses=0,deepest=A1_PROJECTION_DEPTH,most=A1_PROJECTION_ACCESSES;
     while (!l->failed && !text->failed && (v || depth)) {
-        if (v && v->kind==A1_CASE) { refuse(l,r,"case projection is not in this image"); break; }
-        if (v && v->kind==A1_TUPLE && depth==deepest) { stop_at(l,"projection depth"); break; }
+        if (v && v->kind==A1_CASE && v->tag.choice) { refuse(l,r,"a case of another choice is not in this image"); break; }
+        if (v && v->kind!=A1_NATURAL && depth==deepest) { stop_at(l,"projection depth"); break; }
         cursor *c=v?NULL:open+depth-1;
-        if (c && c->next==c->tuple->arity) { put(text,"\xe2\x9f\xa9"); --depth; continue; }
+        if (c && c->next==c->tuple->arity) { put(text,c->tuple->kind==A1_CASE?")":"\xe2\x9f\xa9"); --depth; continue; }
         if (c && !a1_live_slot(r,c->tuple,c->next,"project")) { l->failed=true; break; }
         if (accesses==most) { stop_at(l,"projection accesses"); break; }
         if (accesses++) P(",");
@@ -665,7 +712,9 @@ static void walk_value(line *l,line *text,run *r,block *v) {
             if (!p) { l->failed=true; break; }
             open=p; capacity=more;
         }
-        access_tuple(l,r,v,0); put(text,"\xe2\x9f\xa8");
+        access_tuple(l,r,v,0);
+        if (v->kind==A1_CASE) { put(text,"option."); integer(text,v->tag.number); put(text,"("); }
+        else put(text,"\xe2\x9f\xa8");
         open[depth++]=(cursor){v,0};
         v=NULL;
     }
@@ -696,7 +745,7 @@ bool a1_project(run *r) {
     P("\"later_readable_state\":{},\"public_actions\":[]");
 #ifdef LOOM_A2
     if (b) {
-        /* A natural is a number, a tuple one string. */
+        /* A natural is a number, any other value one string. */
         const char *quote=b->kind==A1_NATURAL?"":"\"";
         P(",\"result\":"); P(quote); append(l,text.data,text.length); P(quote);
     }

@@ -8,7 +8,7 @@ written order, so they are not the numbers of calls.py. The writer is given a st
 it can't resolve, and doesn't look for other faults of a document.
 """
 # The edition of a start is that of its profile. Every profile that is not here is one of E1.
-EDITIONS = {"a2-tuple-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
+EDITIONS = {"a2-tuple-pair": "E2", "a2-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
 IDENTITIES = {"canonical", "hash", "profile"}
 KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "length", "case"}
 E3_KINDS = KINDS - {"add", "sub"} | {"prim", "case_of"}
@@ -192,7 +192,7 @@ def record(start):
     arity = {name: len(d["parameters"]) for name, d in definitions.items()}
     require(program["entry"] in targets, "entry")
     require(set(descriptors) == IDENTITIES, "descriptors")
-    # The one place that chooses the version. The page writes P2-1 for `a2-pair` too, which goes the route of A-1 until A-2b.
+    # The one place that chooses the version.
     e3 = edition_name(descriptors["profile"]) == "E3"
     tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3) for name, d in definitions.items()]]
     literals = [[f, s, item[1]] for f, d in enumerate(definitions.values())

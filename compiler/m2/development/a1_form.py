@@ -20,9 +20,18 @@ import a1_emit
 import a1_offer
 
 FROZEN = HERE.parent / "frozen/A1"
+SIDE = {}
+
+
+def table(suite):
+    """The rows of one frozen table. Its floors go into SIDE."""
+    for r in json.loads((FROZEN / "addenda/MINIMA" / (suite + ".json")).read_bytes())["rows"]:
+        SIDE[suite, r["variant"], r["observer"], r["build_mode"]] = r
+    return json.loads((FROZEN / "addenda" / suite / "CONTROLS.json").read_bytes())["rows"]
+
+
 E2 = FROZEN / "addenda/E2-A2A"
-ROWS = json.loads((E2 / "CONTROLS.json").read_bytes())["rows"]
-SIDE = {(r["variant"], r["observer"], r["build_mode"]): r for r in json.loads((FROZEN / "addenda/MINIMA/E2-A2A.json").read_bytes())["rows"]}
+ROWS = table("E2-A2A")
 TAKEN = "a2-tuple-pair"
 
 
@@ -35,18 +44,18 @@ def balanced(pool, owners, blocks):
 class Row:
     def __init__(self, row):
         self.row, self.name = row, "%s, %s, %s" % (row["control"], row["build_mode"], row["observer"])
-        self.start = (E2 / row["source"]["path"]).read_bytes()
-        self.offer = (E2 / row["emitted_offer"]["path"]).read_bytes()
-        self.stream = (E2 / row["stream"]["path"]).read_bytes()
+        self.image = self  # the row whose start gives the image
+        self.start, self.offer, self.stream = ((FROZEN / "addenda" / row["suite"] / row[k]["path"]).read_bytes() if "path" in row[k] else None
+                                               for k in ("source", "emitted_offer", "stream"))
         self.records = self.stream.splitlines(keepends=True)
 
     def triples(self):
-        side = SIDE[self.row["variant"], self.row["observer"], self.row["build_mode"]]
+        side = SIDE[self.row["suite"], self.row["variant"], self.row["observer"], self.row["build_mode"]]
         return a1_emit.whole_floors(self.row, side, self.stream)["triples"]
 
 
-def pick(control, mode="development", observer="ordinary"):
-    found = [r for r in ROWS if (r["control"], r["build_mode"], r["observer"]) == (control, mode, observer)]
+def pick(control, mode="development", observer="ordinary", table=ROWS):
+    found = [r for r in table if (r["control"], r["build_mode"], r["observer"]) == (control, mode, observer)]
     return Row(found[0])
 
 
@@ -93,6 +102,25 @@ NAMED = [(QUOTE, """    for (size_t i=0;i<r->o->pool_count;++i) {
 """ + QUOTE)]
 
 
+class Late:
+    """Claude Rev2's start (review of part 4, section 5): each turn forms (v1, v1) again, and the index grows on the way."""
+    def __init__(self):
+        L, T, V = lambda b: ["local", "d0." + b], lambda *a: ["tuple", list(a)], ["literal", "v1"]
+        sites = dict(n0=["let", "a", "b"], a=T("a1", "a2"), a1=V, a2=V, b=["let", "x", "d"], x=T("x1"), x1=L("p"), d=["call", "d0", ["z"]],
+                     z=T("z1", "z2", "z3"), z1=L("b"), z2=T("y1"), y1=L("p"), z3=L("b"))
+        start = a1_offer.start(dict(v0=0, v1=5), dict(d0=a1_offer.tree(**sites)), grant=dict(W=273, C=102), handles=dict(h="v0"), select=("d0", "a", 1))
+        self.name, self.image, self.start = "a tuple found again in a larger table", self, a1_offer.raw(start)
+        self.row = dict(source=dict(sha256="late"), build_mode="development")
+        self.offer = a1_offer.offer(start, a1_offer.subject(start))
+
+    @staticmethod
+    def ninth(text):
+        """What the site `a` publishes in the ninth turn, the first after the index has grown, and the number of events."""
+        events = [r for r in map(json.loads, text.splitlines()) if r["kind"] == "private-event"]
+        shown = [r["fragments"][-1]["publication"] for r in events if (r["occurrence"], r["activation"], r["phase"]) == ("a", 9, "Commit")][0]
+        return [shown["reference"], shown["interned"], shown["slots"], len(events)]
+
+
 def twins():
     """name, edits, row, exit, stderr, live record or None, the output or a function of it"""
     g, ix, chain, own = pick("B4-G31"), pick("IX1"), pick("LC1-long"), []
@@ -120,6 +148,10 @@ def twins():
     ]
     # No program of this edition forms a natural, so only a look from inside shows the names of the pool's numerals.
     unused = pick("B4-G08", "production")  # nothing reaches its v0
+    clean = dict(held_before_close=0, held_by_walk=0, evidence="ok")
+    own += [("a tuple found again in a larger table", [], Late(), 0, "", clean, None),
+            ("a larger table without the old entries", [("        for (content *k=r->contents[i],*next;k;k=next) {", "        for (content *k=NULL,*next;k;k=next) {")],
+             Late(), 0, "", clean, None)]
     own += [("every numeral of the pool has its name", NAMED, unused, 0, "", balanced(*unused.triples()[-1]), unused.stream),
             ("the same look, without the names", [*NAMED, ("    return name_numerals(r);\n", "    (void)name_numerals;\n    return true;\n")],
              unused, 2, "m1 child: a numeral without its name\n", None, b"".join(unused.records[:forms(unused)[0]]))]
@@ -153,35 +185,50 @@ def main():
     parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
     out = parser.parse_args().folder
     out.mkdir()
+    rows = chosen()
+
+    def finish(results):
+        # Without the comparison the outer tuple takes the inner one's name. The page says Formed 2 and `interned` false.
+        text = results["twin equal hashes, no comparison"][1].splitlines()
+        outer = json.loads(text[forms(pick("IX1"))[-1]])["fragments"][-1]["publication"]
+        if (outer["interned"], outer["reference"], outer["slots"]) != (True, ["formed", 1], ["v0", ["formed", 1]]):
+            results["twin equal hashes, no comparison"][0]["differ"]["publication"] = [outer]
+        dead = results["twin a dead field"][0]
+        if not (dead["words"].startswith("m1 child: dead block") and dead["words"].endswith(", retain\n") and "in slot 1 of " in dead["words"]):
+            dead["differ"]["words"] = dead["words"]
+        # By hand: `a` is the first tuple of the run, so its content is Formed 1. A table without it gives the next free number instead.
+        for name, want in (("a tuple found again in a larger table", [["formed", 1], True, ["v1", "v1"], 104]),
+                           ("a larger table without the old entries", [["formed", 18], False, ["v1", "v1"], 104])):
+            seen = Late.ninth(results["twin " + name][1])
+            if seen != want:
+                results["twin " + name][0]["differ"]["publication"] = [want, seen]
+
+    return perform(out, [(r.name, r, [], 0, "", balanced(*r.triples()[-1]), r.stream) for r in rows], twins(), finish)
+
+
+def perform(out, jobs, own, finish, more={}, bad=()):
+    """Builds the images of all jobs and twins, runs them, writes report.json. `finish` looks at what no fixed text can say."""
     began, build = time.perf_counter(), a1_offer.workshop(out)[0]
-    rows, own = chosen(), twins()
-    jobs = [(r.name, r, [], 0, "", balanced(*r.triples()[-1]), r.stream) for r in rows]
-    jobs += [("twin " + n, r, edits, code, err, live, output) for n, edits, r, code, err, live, output in own]
+    rows = [j[1] for j in jobs]
+    jobs = jobs + [("twin " + n, r, edits, code, err, live, output) for n, edits, r, code, err, live, output in own]
     plans = {}
     for name, r, edits, *_ in jobs:
-        plans.setdefault((r.row["source"]["sha256"], r.row["build_mode"], json.dumps(edits)), ("image %d" % len(plans), json.loads(r.start), r.row["build_mode"], edits))
+        plans.setdefault((r.image.row["source"]["sha256"], r.row["build_mode"], json.dumps(edits)), ("image %d" % len(plans), json.loads(r.image.start), r.row["build_mode"], edits))
     with ThreadPoolExecutor(3) as pool:
         made = dict(zip(plans, pool.map(lambda p: build(*p), plans.values())))
         built = round(time.perf_counter() - began, 1)
-        seen = list(pool.map(lambda j: judge(j[0], made[j[1].row["source"]["sha256"], j[1].row["build_mode"], json.dumps(j[2])], j[1], *j[3:]), jobs))
+        seen = list(pool.map(lambda j: judge(j[0], made[j[1].image.row["source"]["sha256"], j[1].row["build_mode"], json.dumps(j[2])], j[1], *j[3:]), jobs))
     results = {r["case"]: (r, text) for r, text in seen}
-    # Without the comparison the outer tuple takes the inner one's name. The page says Formed 2 and `interned` false.
-    text = results["twin equal hashes, no comparison"][1].splitlines()
-    outer = json.loads(text[forms(pick("IX1"))[-1]])["fragments"][-1]["publication"]
-    if (outer["interned"], outer["reference"], outer["slots"]) != (True, ["formed", 1], ["v0", ["formed", 1]]):
-        results["twin equal hashes, no comparison"][0]["differ"]["publication"] = [outer]
-    dead = results["twin a dead field"][0]
-    if not (dead["words"].startswith("m1 child: dead block") and dead["words"].endswith(", retain\n") and "in slot 1 of " in dead["words"]):
-        dead["differ"]["words"] = dead["words"]
+    finish(results)
     failed = [r["case"] for r, _ in seen if r["differ"]]
     summary = dict(seconds=[built, round(time.perf_counter() - began, 1)], images=len(plans), frozen_rows=len(rows),
-                   controls=len({r.row["control"] for r in rows}), twins=len(own), failed=failed)
+                   controls=len({r.row["control"] for r in rows}), twins=len(own), failed=failed, **more)
     (out / "report.json").write_text(json.dumps(dict(summary, rows=[r for r, _ in seen]), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     for r, _ in seen:
         if r["differ"]:
             print("BAD", json.dumps(r, ensure_ascii=False)[:900])
     print(json.dumps(summary))
-    return int(bool(failed))
+    return int(bool(failed or bad))
 
 
 if __name__ == "__main__":

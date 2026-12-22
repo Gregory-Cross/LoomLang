@@ -13,7 +13,7 @@ else:
 sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
-# The programs of edition E2 that A-2a runs. Every other profile keeps the A-1 route.
+# The programs of edition E2. Every profile of E1 keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
 E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
 E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
@@ -436,7 +436,7 @@ def call_twin(control):
 
 def e2(row):
     """A row's table decides its edition. Its start can't: A-1 and E2 each have one with an unknown profile."""
-    return row.get("suite")=="E2-A2A"
+    return row.get("suite") in ("E2-A2A","E2-A2B")
 
 
 def arm(row):
@@ -470,15 +470,17 @@ def floor_triples(side, index, row, ref, planted):
     return triples
 
 def whole_floors(row,side,ref):
-    """The floors with one entry for each record, as A-1's tables have them. The E2 table has one before the first record and
-    one after each commit, and none without an entry. A stop, the projection and a report acquire nothing."""
+    """The floors with one entry for each record, as A-1's tables have them. The tables of E2 have one before the first record and
+    one after each commit, and none without an entry. E2-A2B also has one after an event that ends in a stop. A stop, the
+    projection and a report acquire nothing."""
     if not e2(row):
         return side
     records=[decode(x) for x in ref.splitlines()]
     paid=[x.get("phase")=="Commit" for x in records]
-    entered=any(x["kind"]=="private-event" for x in records)
-    n,given=sum(paid),side["triples"]
-    require(all(paid[:n]) and side["records"]==n and len(given)==(n+1 if entered else 0),"commit floors")
+    events=sum(x["kind"]=="private-event" for x in records)
+    n,given=side["records"],side["triples"]
+    require(all(paid[:sum(paid)]) and n==(events if row["suite"]=="E2-A2B" else sum(paid)) and
+            len(given)==(n+1 if events else 0) and (n==sum(paid) or given[-1]==given[-2]),"commit floors")
     given=given or [[0,0,0]]
     return dict(side,records=len(records),triples=given+[given[-1]]*(len(records)+1-len(given)))
 

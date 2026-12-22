@@ -259,7 +259,8 @@ TWINS = [
      Q, 0, "", Q[4], printed(Q[1], sees=lambda label, path: path != (2,))),
     ("a dead child", [(*SEEN[:2], SEEN[2] % "b->slot[0]->state=DYING;")], P, 2, "m1 child: dead block pool x in slot 0 of pool o, project\n", None, UNPRINTED),
     ("a hole", [(*SEEN[:2], SEEN[2] % "b->slot[1]=NULL;")], P, 2, "m1 child: no block in slot 1 of pool o, project\n", None, UNPRINTED),
-    ("a case", [(*SEEN[:2], SEEN[2] % "b->slot[1]->kind=A1_CASE;")], P, 2, "m1 child: case projection is not in this image\n", None, UNPRINTED),
+    ("a case of another choice", [(*SEEN[:2], SEEN[2] % "b->slot[1]->kind=A1_CASE; b->slot[1]->tag.choice=1;")], P, 2,
+     "m1 child: a case of another choice is not in this image\n", None, UNPRINTED),
     ("traced", TRACE, O, 0, lines("made", "tkosbca") + lines("freed", "acbsokt"), O[4], 5),
     ("literals by number", [*TRACE, ("c->literal+i)) return fail(r,\"catalogue: a literal", "c->literal+r->im->written_count-1-i)) return fail(r,\"catalogue: a literal"),
                             ("r->literals[r->im->written[i]]=", "r->literals[r->im->written[r->im->written_count-1-i]]=")],
@@ -301,6 +302,9 @@ EMITTER = [
     ("a literal without an entry", start(dict(o=4)), "Subject reference k"),
     ("a slot without an entry", start(dict(o=4, k=T("o", "none"))), "Subject reference none"),
     ("a case in the pool", start(dict(OK, z=["case", "option", 0, 0, "k"])), "Subject pool value"),
+    # Dot 0180: no frozen tuple row has a site that no path reaches, or an unbound local without any grant.
+    ("a site that no path reaches", start(OK, dict(d0=tree(n0=READ, n1=["literal", "k"])), grant=dict(W=0, C=0)), "Subject disconnected site"),
+    ("an unbound local, W = 0", start(OK, dict(d0=tree(n0=["local", "nobody"])), grant=dict(W=0, C=0)), "Subject binder of a local"),
     ("a local out of scope", start(OK, dict(d0=tree(n0=["let", "n1", "n2"], n1=["local", "d0.n0"], n2=READ))), "Subject binder of a local"),
     ("a bad case payload", start(OK, dict(d0=tree(n0=["case", "truth", 0, "n9"]))), "Subject child"),
     ("empty call", start(OK, dict(d0=tree(n0=["call", "z", []]), z=tree(parameters=(), n0=["literal", "k"]))), "Subject call arity"),
@@ -506,7 +510,7 @@ def editions():
     root = a1_emit.ROOT / "editions"
     pins = {name: hashlib.sha256((root / name / "descriptor.json").read_bytes()).hexdigest() for name in ("E1", "E2", "E3")}
     rows = [dict(case="the edition of " + str(profile), ok=a2_subject.edition_name(profile) == name and a1_emit.edition(profile) == pins[name])
-            for profile, name in ((None, "E1"), ("a1-add-pair", "E1"), ("a2-pair", "E1"), ("a2-tuple-pair", "E2"), ("a3a-pair", "E3"), ("a3b-pair", "E3"))]
+            for profile, name in ((None, "E1"), ("a1-add-pair", "E1"), ("a2-pair", "E2"), ("a2-tuple-pair", "E2"), ("a3a-pair", "E3"), ("a3b-pair", "E3"))]
     found = [s for p in sorted((root / "E3").rglob("*.json")) for s in starts_in(json.loads(p.read_bytes()))]
     digests = "\n".join(sorted(map(subject, found)))
     rows.append(dict(case="the frozen starts of E3", ok=len(found) == 238 and hashlib.sha256(digests.encode()).hexdigest() == FROZEN_E3, starts=len(found)))
@@ -565,6 +569,14 @@ def emitter():
         except (ValueError, KeyError) as e:
             seen = str(e)
         rows.append(dict(case="refused: " + name, ok=seen == reason if reason else seen != "accepted", seen=seen))
+    # `prepare` comes first above, so the emitter's own reader has not seen the two starts of Dot 0180 yet.
+    for name, words in (("a site that no path reaches", "Read disconnected site"), ("an unbound local, W = 0", "Name foreign binder")):
+        document, = [d for n, d, _ in EMITTER if n == name]
+        for profile in ("a2-tuple-pair", "a2-pair"):
+            other = json.loads(raw(document))
+            other["context"]["descriptors"]["profile"] = profile
+            seen = refusal(a1_emit.emit, raw(other), "production")
+            rows.append(dict(case="the emitter refuses %s, %s" % (name, profile), ok=seen == words, seen=seen))
     return rows
 
 

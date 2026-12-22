@@ -451,6 +451,10 @@ def refusal_cases(results):
         if c.a2_subject.edition_name(profile) == "E3":  # its whole envelope, so that only the image is refused. It has no member "reading".
             data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption")
             data.update(batch="X", start="X", pool={}, admissions={}, offered=["h"], grant={}, declarations=[], selection=[], builtin_pool=[])
+        if c.a2_subject.edition_name(profile) == "E2":  # the same for this edition, which has no reading
+            data["context"].update(export="b", scope="serial-root", schedule="no-external-interruption")
+            data.update(batch="X", start="X", pool={}, admissions={}, offered=["h"], grant={}, declarations={}, selection=[])
+            reading = None
         return c.encode(data if reading is None else {**data, "reading": reading})
 
     alone = program("a", {"s": READ, "a": ["case_of", "s", "c", [[0, "x"]], None], "x": ["local", "d0.a.b0"]})

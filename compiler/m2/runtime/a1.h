@@ -10,11 +10,16 @@
 #define A1_GUARD(site,...)
 #endif
 
+#ifdef LOOM_A2
+/* The label of a pool entry, or the number of a formed content. A constant of the edition has the address of its word in `pool`
+   and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
+#define A1_BUILTIN UINT64_MAX
+#endif
 typedef struct { const char *pool; uint64_t formed; } name;
 /* One value. A slot of a tuple owns its child, without a ticket. Formation
    fills the slots, and only the release loop empties one. */
 typedef enum { PRIVATE,LIVE,DYING,FREED } block_state;
-/* What a block holds. A case has one slot, its payload. No image makes one yet. */
+/* What a block holds. A case has one slot, its payload. The only case yet is the built-in none. */
 enum { A1_NATURAL,A1_TUPLE,A1_CASE };
 typedef struct block {
     size_t refs;        /* the owners. While the block dies, the next slot to release */
@@ -24,10 +29,10 @@ typedef struct block {
     struct block *link; /* the next block on the release stack, or on the walk's */
     name id;
     m1_nat n;
-    size_t width;       /* what a quote adds for it: a natural's width, 1 for a tuple */
+    size_t width;       /* what a quote adds for it: a natural's width, 1 for a tuple or a case */
     size_t arity;       /* its slots, 0 for a natural. A width is never a slot count */
 #ifdef LOOM_A2
-    struct { size_t choice,number; } tag; /* of a case: its choice, and which alternative of it. option, order and truth
+    struct case_tag { size_t choice,number; } tag; /* of a case, else 0: its choice, and which alternative of it. option, order and truth
                                              are the choices 0, 1 and 2, then come the program's own in the byte order of
                                              their names (S3 A03) */
 #endif
@@ -55,10 +60,13 @@ typedef struct key {
     m1_nat digits; name id; struct key *next;
 } key;
 #ifdef LOOM_A2
-/* A tuple's content: how many slots, and their names in order. It holds no
-   block, so it outlives the block that it first named. */
+/* The content of a tuple or a case: its kind, a case's tag, how many slots, and
+   their names in order. It holds no block, so it outlives the block that it
+   first named. */
 typedef struct content {
     size_t hash,arity; name id;
+    unsigned char kind;
+    struct case_tag tag;
     struct content *next; /* in its chain */
     name slot[];
 } content;
@@ -71,7 +79,7 @@ typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,TUPLE,GET,LENGTH,CASE } oper
 #define A1_RIGHT(p) ((p)->args[1])
 #define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
 /* The way of an event through its steps. An operation can have more than one. */
-typedef enum { PLAIN,ARITHMETIC,FORMING } route;
+typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND } route;
 #else
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
 #define A1_LEFT(p) ((p)->left)
@@ -102,6 +110,7 @@ typedef struct {
 #ifdef LOOM_A2
     const size_t *written; /* the literal sites, in the written order of definitions and sites */
     size_t written_count,choice_faults;
+    unsigned edition;      /* 2 or 3. The records of the two differ in a few spellings */
 #endif
 } image;
 typedef struct { size_t w,c; } pair_t;
@@ -130,6 +139,7 @@ typedef struct {
     size_t registered; /* pool holds this many blocks, in the order of their making */
     block **literals;  /* by site */
     bool unmapped;
+    block *none;       /* the built-in none, in a profile that has it. Its slot holds the empty tuple */
     content **contents; /* chains by hash: each tuple of the pool that has a block, and each one formed */
     size_t content_mask,content_count;
 #endif
