@@ -1,0 +1,76 @@
+Card 0178: bounded author replay; commands are relative to this delivery folder.
+Work start UTC 2026-12-22T02:41:37Z (recorded by date at setup).
+$ ulimit -v 1048576
+1048576
+$ python -B --version
+Python 3.12.16
+Original matrix-arm measurements (same 1 GiB ceiling, serial; first t=8 start UTC 02:45:24):
+$ python -B measure_ht.py --t 4 6 --out PANEL-46.json
+$ python -B measure_ht.py --t 8 --arms clock --out PANEL-8-clock.json # finished UTC 02:46:33
+$ python -B measure_ht.py --t 8 --arms index --out PANEL-8-index.json # finished UTC 02:47:51
+$ python -B measure_ht.py --t 8 --arms scan --out PANEL-8-scan.json # finished UTC 02:51:38
+arm t status rank paid W C frames bytes reaches seconds peak_rss_kib
+scan 4 returned 2 2085 6142 629 5 605483 2484 0.049 14976
+index 4 returned 2 2263 6587 668 5 656982 2712 0.041 15232
+clock 4 returned 2 2365 6430 743 5 686086 2819 0.044 15360
+scan 6 returned 4 67341 222635 16837 5 20055769 80558 1.525 16896
+index 6 returned 4 38624 106908 10814 5 11333827 45592 0.718 17372
+clock 6 returned 4 36192 74186 8688 5 10642035 42548 0.691 17372
+arm t status rank paid W C frames bytes reaches seconds peak_rss_kib
+clock 8 returned 8 2161985 3697635 500145 5 654548665 2521812 34.556 92808
+arm t status rank paid W C frames bytes reaches seconds peak_rss_kib
+index 8 returned 8 2365017 5948674 676833 5 713170665 2767995 37.987 124068
+arm t status rank paid W C frames bytes reaches seconds peak_rss_kib
+scan 8 returned 8 5089029 17307532 1248976 5 1561800419 6085781 112.186 119248
+Follow-up commands begin:
+2026-12-22T02:51:50Z
++ python -B assemble.py --parts PANEL-46.json PANEL-8-clock.json PANEL-8-index.json PANEL-8-scan.json --out PANEL.json --tables TABLES.md
++ python -B verify_ht.py PANEL.json --out VALUE-CHECKS.json
+{"completed_run_checks": [{"arm": "scan", "entries_verified": 9, "rank": 2, "span_members": 4, "t": 4}, {"arm": "index", "entries_verified": 9, "rank": 2, "span_members": 4, "t": 4}, {"arm": "clock", "entries_verified": 9, "rank": 2, "span_members": 4, "t": 4}, {"arm": "scan", "entries_verified": 225, "rank": 4, "span_members": 16, "t": 6}, {"arm": "index", "entries_verified": 225, "rank": 4, "span_members": 16, "t": 6}, {"arm": "clock", "entries_verified": 225, "rank": 4, "span_members": 16, "t": 6}, {"arm": "clock", "entries_verified": 11025, "rank": 8, "span_members": 256, "t": 8}, {"arm": "index", "entries_verified": 11025, "rank": 8, "span_members": 256, "t": 8}, {"arm": "scan", "entries_verified": 11025, "rank": 8, "span_members": 256, "t": 8}], "document_matrix_entries_checked": 33777, "truth": [{"entries_checked": 9, "ones": 6, "pairings": 3, "rank": 2, "row_weight": 2, "span": 4, "t": 4, "unoriented_tours": 3}, {"entries_checked": 225, "ones": 120, "pairings": 15, "rank": 4, "row_weight": 8, "span": 16, "t": 6, "unoriented_tours": 60}, {"entries_checked": 11025, "ones": 5040, "pairings": 105, "rank": 8, "row_weight": 48, "span": 256, "t": 8, "unoriented_tours": 2520}]}
++ python -B build_ht.py --measure PANEL.json --out generated-check
++ for t in 4 6 8
++ cmp programs/H4.json generated-check/H4.json
++ for t in 4 6 8
++ cmp programs/H6.json generated-check/H6.json
++ for t in 4 6 8
++ cmp programs/H8.json generated-check/H8.json
++ python -B -
++ python -B meter0176.py programs/H4.json programs/H6.json ../inputs/dot-deliveries/2026-12-21-DOT-0176-FIRST-PROGRAM/programs/H4-FORM.json ../inputs/dot-deliveries/2026-12-21-DOT-0176-FIRST-PROGRAM/programs/H6-FORM.json
++ python -B -
+untouched 0176: matchings-rank-clock returned 2 2365 {'C': 743, 'W': 6430} 5
+untouched 0176: matchings-rank-clock returned 4 36192 {'C': 8688, 'W': 74186} 5
+untouched 0176: H4-FORM returned 2 1009 {'C': 346, 'W': 4460} 5
+untouched 0176: H6-FORM returned 4 30255 {'C': 10929, 'W': 146731} 17
+all 3 exact documents differ only in admitted argument and grant
+common program: 7e90a0c360637bcfc16bf1fd15d776d0bee76c46fec5e1874fa5b750bcecb7f2
++ python -B mutants_ht.py
+Traceback (most recent call last):
+  File "mutants_ht.py", line 7, in <module>
+    from rank_alternatives import replace_def
+  File "rank_alternatives.py", line 28
+    body=seq(V("a"),nil(),"ap",
+            ^
+SyntaxError: '(' was never closed
+Fixed the missing closing delimiter in direct-cons; no successful initial mutant/rank result existed.
+2026-12-22T02:52:02Z
++ python -B mutants_ht.py
+[{"name": "drop-pair", "observable": {"expected_transmitted_pairings": 3, "mutated_transmitted_pairings": 2}, "rank": 2, "rows_seen_by_rank": [[0, 1], [1, 0]]}, {"name": "reverse-row-slots", "observable": {"actual_entry": 1, "coordinate": [0, 0], "expected_entry": 0}, "rank": 2, "rows_seen_by_rank": [[1, 1, 0], [1, 0, 1], [0, 1, 1]]}, {"bad_final_available": {"C": 1, "W": 0}, "bad_sample": {"available": {"C": 741, "W": 6401}, "basis": "selected-commit", "selected_debit": [1, 0]}, "name": "erase-constructed-cell-on-held-empty", "normal_final_available": {"C": 0, "W": 0}, "normal_sample": {"available": {"C": 740, "W": 6401}, "basis": "selected-commit", "selected_debit": [1, 1]}, "rank": 2, "site": ["main", "s0007", 1]}]
++ python -B rank_alternatives.py PANEL.json --out RANK-ALTERNATIVES.json
+direct-cons 4 returned 2 2321 {'W': 6356, 'C': 728} 5 {'paid_steps': 250, 'debit': {'W': 436, 'C': 72}, 'formed_misses': 10, 'descendant_reaches': 295, 'paid_by_operation': {'add': 2, 'call': 14, 'case': 19, 'get': 37, 'literal': 39, 'local': 122, 'tuple': 17}} 0.045
+two-at-a-time 4 returned 2 2309 {'W': 6342, 'C': 728} 5 {'paid_steps': 238, 'debit': {'W': 422, 'C': 72}, 'formed_misses': 10, 'descendant_reaches': 285, 'paid_by_operation': {'add': 2, 'call': 12, 'case': 19, 'get': 36, 'literal': 38, 'local': 114, 'tuple': 17}} 0.044
+direct-cons 6 returned 4 32048 {'W': 66682, 'C': 7008} 17 {'paid_steps': 11115, 'debit': {'W': 18555, 'C': 2819}, 'formed_misses': 368, 'descendant_reaches': 12970, 'paid_by_operation': {'add': 4, 'call': 556, 'case': 599, 'get': 2053, 'literal': 2057, 'local': 5251, 'tuple': 595}} 0.671
+two-at-a-time 6 returned 4 31145 {'W': 65751, 'C': 7008} 10 {'paid_steps': 10212, 'debit': {'W': 17624, 'C': 2819}, 'formed_misses': 368, 'descendant_reaches': 12242, 'paid_by_operation': {'add': 4, 'call': 381, 'case': 599, 'get': 2039, 'literal': 2043, 'local': 4551, 'tuple': 595}} 0.688
+direct-cons 8 CAPPED None 740371 {'W': 1244700, 'C': 76682} 64 {'paid_steps': 1579, 'debit': {'W': 2382, 'C': 101}, 'formed_misses': 39, 'descendant_reaches': 1980, 'paid_by_operation': {'add': 1, 'call': 83, 'case': 21, 'get': 331, 'literal': 332, 'local': 791, 'tuple': 20}} 11.931
+two-at-a-time 8 returned 8 1624101 {'W': 2790103, 'C': 315525} 55 {'paid_steps': 885309, 'debit': {'W': 1547785, 'C': 238944}, 'formed_misses': 27332, 'descendant_reaches': 1065776, 'paid_by_operation': {'add': 8, 'call': 29126, 'case': 48187, 'get': 188569, 'literal': 188577, 'local': 382663, 'tuple': 48179}} 30.025
++ python -B summarize_rank.py
++ set +x
+Evidence run finished (UTC):
+2026-12-22T02:52:46Z
+ca2db4e918cf6d205b3618fdf5ed847f07bc8c1c337a55f1c9fc19fce98fed71  PROFILE.md
+3fdd39075b86c1c416b49256479613c4b0b89d46f0e8a9e5d1d187238d6100f2  programs/H4.json
+eccdc3d4ee6c1931f94a2e61013772129e6ce133bb11e490af51bb76f277c6de  programs/H6.json
+e9659cf0735fa76a8b4de8f303fa2ab12cce198f94594c667cb167148174eb7e  programs/H8.json
+0faad7b19a005bda3c264c22e765d97e860492efb00fe8879b9ac24bc5a79c0e  PANEL.json
+dbe366adf7debf2b0bf0db8fc9e9f9669abeba1bb0658beacf4f2a8810e320a9  VALUE-CHECKS.json
+3bca1647f6af25f3b27b5f3bdd4dce4274e67243214606a490f63d242a6d4ea9  RANK-ALTERNATIVES.json
+99c2677cbc257f49ae0897d029ecc3fb02da3a6835613a5e2ffa65515bddc009  MUTANTS.json
