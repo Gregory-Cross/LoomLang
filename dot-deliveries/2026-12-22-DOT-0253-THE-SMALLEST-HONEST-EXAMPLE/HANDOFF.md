@@ -1,0 +1,9 @@
+# PARTIAL — author desk proof and check complete within requested author lane; independent actual Loom run unqualified
+
+The chosen known theorem is the absence of a square congruent to −1 modulo 127. Complete candidate E3 start 2,099 bytes, exact resolved-site correspondence and elementary reduction, normalized desk model and independently computed residue table, exact cost census, negative and zero-work controls are present. Each fresh observer model returns 1 with 1,334 paid events and debit [20622,1710]. Independent direct calculation of all 127 residues confirms zero target occurrences. Coordinator separately cross-checked the recurrence, sign coverage, and direct squaring of all 127 residues. No installed descriptor or actual canonical/native stream; independent lane must bind and replay those, and inspect theorem-to-graph correspondence before this can be an accepted computation-backed citation. All seven requested *desk* points answered, not a claim of finished integration.
+
+Lessons: a successful return must establish exactly a quantified finite assertion, via coverage, recurrence, termination and value-to-sentence correspondence; a stop is not false, nor is a matching price a proof.
+New ideas: a bounded universal-check carrier/enumeration certificate and a reviewed decreasing-call invariant could shrink the 40-site correspondence proof; an explicit checked start-to-theorem citation should bind the actual descriptor, result evidence and terminal completion. No adoption assumed.
+
+Private assignment: q253 (Max), author draft/model, independent direct-arithmetic calculations (separate algorithm, same author lane), coordinator cross-check/output verification. No independent reviewer contacted or claimed.
+Times from START.utc and END.utc; 1 GiB capped serial model checks. Inputs from individual pinned Git blobs, SHA-256 verified; no writes to Acer1 or source files.
