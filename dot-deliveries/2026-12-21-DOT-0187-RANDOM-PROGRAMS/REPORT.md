@@ -1,0 +1,77 @@
+# Card 0187 · Source-level result: the 300-document pack is replayable
+
+**PARTIAL · Bounded paper-model result.** No single E3 descriptor admits the requested union with division, and the independent descriptor bytes needed for a bound replay were not listed. The final fixed pack contains **250 admitted documents and 50 with one linked-exact pre-entry ground**. Two separate observers give 600 predictions. All in-scope measured runtime and admission rows decide at least twice in 300 linked-exact documents, in both final seed orders. The B14 screen is checked separately because its inputs do not belong in the valid/one-ground pack. Twenty synthetic deviations are distinguishable with the full logical evidence. Only ten are distinguishable by the ordinary projection, and fifteen by the linked projection. The remaining five require the paper model’s abstract private evidence. No actual compiler or reference image was run.
+
+**SOURCE · Acquisition.** The 18 listed public inputs were acquired individually from GitHub at the exact pin, with SHA-256 checked on read-only Acer1 and again on the acquired cloud copies. See [the independent corpus audit](cross/INDEPENDENT-AUDIT.md) for the author-team cross-check.
+
+## What the pack models
+
+- **SOURCE:** [E3 a, lines 3–15](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/compiler/m2/editions/E3/EDITION.md#L3-L15) calls E3 a draft. Both profiles have the common paid forms, including Get and Length; only `a3b-pair` adds analysis and rule selection. E3 excludes divmod. **INFERENCE:** this pack uses the two proposed E3 profiles and a separate B8 island. It does not claim a single installed profile that supports the union.
+- **SOURCE:** [E3 b–c, lines 17–71](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/compiler/m2/editions/E3/EDITION.md#L17-L71) supplies the exact invoices, kind dispatch, work-first arithmetic, scope and producer rules, and tail replacement clauses. Natural width is at least one. Every paid aliased tuple slot counts. There is only one payment for a written call. For an outside-case argument of a call, retain a separate analysis-none origin and use the subject’s supplying payment under E3-c. Analysis and matching do not debit. Unmatched failure keeps the paid call and the ordered argument vector. The model’s frame-depth and activation evidence are abstract, not a claim about storage or the compiler.
+- **SOURCE:** [Program start format, B8](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/reference/ocaml/PROGRAM-INPUT.md#L165-L171), [Divmod](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/docs/spec/evaluator/DIVMOD.md), [Divmod zero](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/docs/spec/evaluator/DIVMOD-ZERO.md), and [wrong kind](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/docs/spec/evaluator/WRONG-KIND-B8.md) supply the separate B8 envelope and the positive-width-dispatch, funded, zero and wrong-kind cases. No E3 call, matcher, general case contribution, or E3 report format is imported into B8. The B8 island covers input/literal reads and compare/divmod, not the legacy catalogue and sharing machinery in full.
+- **SOURCE:** [E3 d, lines 73–112](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/compiler/m2/editions/E3/EDITION.md#L73-L112) supplies independent ground counting and B14 live-form refusal after zero grounds. Ordinary ignores the well-formed selection’s semantic defects. A linked structural or zero-visit selection causes no paid event. A separately targeted B14 control tests direct analysis and through-let analysis; a call hiding an analysis is an accepted near-negative.
+- **SOURCE:** [Linked exact](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/docs/spec/evaluator/LINKED-EXACT.md) and [E3 e, lines 114–128](https://github.com/Gregory-Cross/LoomLang/blob/98674d8e11c8f7d144283a2d10c24384d5f12311/compiler/m2/editions/E3/EDITION.md#L114-L128) distinguish the selected Commit sample from an admitted end without it. The aggregate paid pair in this delivery is a study field, not promoted to an ordinary or linked purchase. Public results are full value content; pre-entry grounds have no event projection.
+
+## Counts, calibration and stopping boundaries
+
+**INFERENCE · Measured.** Release seed `18720261231` classified 66 returns, 2 unmatched failures and 182 stops under linked-exact, plus 50 single-ground refusals. Ordinary has 72 returns and 44 refusals, with the same 2 failures and 182 stops. The six extra ordinary runs have a linked-only selection ground, two each for zero visit, unknown occurrence and structural selection. The recheck seed `18720261232` gave 64 linked returns, 2 failures, 184 stops and 50 pre-entry refusals.
+
+The 182 release stops include 63 work-first cuts, 26 construction cuts and 93 supplied host markers (25 before Quote, 37 after hold and 31 after Commit). These markers are logical test inputs, not observed physical stops. For admitted linked cases, 119 buy a Commit sample and 131 use the admitted-end fallback. In the grant deck, separate W, C and WC frontiers are 36, 26 and 26 rows respectively. The targeted comparison found zero zero-commit paid events in the reference corpus, zero accounting mismatches and zero shared-admission projection mismatches after removing the linked fields.
+
+**INFERENCE · Coverage measure.** `MEASUREMENTS.json` gives both observers’ per-rule document and event counts, not just a branch metric. “Reached” records a checked row, an actual structural reach, or a matched gate. “Decides” means the row governed a quote, transition, evidence or refusal in that document; it does not mean the row alone determined the terminal answer. For Get, an underfunded quote or a hold interruption reaches only the common tariff, not the inside/outside decision. For admission, absent grounds are not reaches of their named fault. An ordinary selection ground is intentionally inapplicable and therefore zero in the ordinary column.
+
+**INFERENCE · Calibration gap and repair.** The first pass was a 275/25 deck. The final code's replay of those steering seeds differs from the preliminary prototype because the planted natural input now draws from the RNG; do not read the two sets as the same original bytes. The balanced 250/50 candidate gave each rare grounds class two opportunities but still reached the ready matcher refusal just once per seed. `BALANCED-INITIAL.json` retains that failure. The separately frozen fix targeted first ready ruled-call quotes only in the existing W-cut arm; seeds `18720261231` and `18720261232` then decide match-unreached in five and six documents respectively. This is targeted coverage, not representativeness. `FREEZE.md` and `FREEZE-BALANCED.md` show where the design changed. The final all-row minimum is two deciding documents, excluding B14 because the fixed pack cannot contain a screened nonadmitted, zero-ground document. Award no replay credit for any excluded runtime/native boundary.
+
+**INFERENCE · Extra controls.** 22 hand-calculated checks and 42 one-short frontier checks (22 distinct paid row/subrow labels) pass. The frontiers force the *first* unpaid event at the named charged site under a funded-prefix premise, not just at the end. These include an entry cut, an internal recursive/matcher boundary, Get funding before range checks, numerical work deficit intervals, work reservations released on construction refusal, B8 short/unit/zero division, and both retained and missing linked samples. Separate B14 checks are not in the 300-row denominator. The generator also emits 12 valid and 12 one-ground documents under smaller site, tree-depth, logical-frame, catalogue, natural-width and event caps. Full control evidence is in `CONTROLS.json`.
+
+## What detects the twenty deviations
+
+**PROPOSED · Variants.** Switches 01–20 are isolated paper alternatives, not suspected defects or inputs to an actual implementation. Variants 11, 16, 17, 18 and 20 count twice: branch-bound position after tag ordering; abstract early sizing; physical tail slot/frame held too long; logical activation reused when the tail slot is replaced; and an abstract payload read before testing the tag.
+
+**INFERENCE · Measured.** The release weighted scores are **11/25 ordinary**, **16/25 linked projection**, **16/25 either projection or paid pair**, and **25/25 with private logical evidence**. The fresh-seed replay also gives 25/25 with private logical evidence, but only 15/25 linked projection; an ordinary or linked pass cannot qualify an implementation’s private behavior. Arithmetic early sizing (16), tail-frame/activation alternatives (17/18), equal-position collapse (19) and premature payload (20) are private-only here. They are detected by a deliberately modeled logical record, not an observed physical access. Counting a paid pair outside the purchased projection is reported separately.
+
+The following shows the number of release documents detecting a deviation by any measured channel, and the earliest detection, 1-indexed. For the exact ordinary, linked, sample, paid and private splits, follow `MEASUREMENTS.json → panels → release → variants`. It also has fixed-order first-hit times per channel, right-censoring, ranges across 30 seeded reorderings of the same documents, and descriptive Wilson intervals. Those intervals are not an iid confidence guarantee for this stratified stress panel. “Time” in this comparison is documents to first difference, not wall-clock throughput.
+
+| Variant | Documents detecting | First | 30 reorderings min / median / max |
+|---|---:|---:|---:|
+| 01. omit literal toll | 140 | 2 | 1 / 2 / 7 |
+| 02. omit local toll | 193 | 1 | 1 / 1 / 5 |
+| 03. price structural let | 25 | 6 | 1 / 10.5 / 39 |
+| 04. forward initializer instead of let body | 8 | 6 | 2 / 19 / 139 |
+| 05. reverse written argument evaluation | 169 | 2 | 1 / 1 / 5 |
+| 06. double charge call entry | 43 | 4 | 1 / 5 / 16 |
+| 07. deduplicate tuple field contributions | 20 | 8 | 1 / 11 / 38 |
+| 08. omit construction on interning hit | 22 | 24 | 1 / 8 / 27 |
+| 09. recurse into case argument contribution | 9 | 5 | 1 / 25 / 138 |
+| 10. outside analysis takes else | 5 | 4 | 1 / 51 / 114 |
+| 11. use ordinal as written branch position | 4 | 26 | 3 / 52.5 / 152 |
+| 12. regroup constructor heads before generic heads | 4 | 49 | 5 / 33 / 221 |
+| 13. empty constructor pattern ignores payload | 2 | 119 | 1 / 99 / 236 |
+| 14. discard committed unmatched debit | 2 | 221 | 18 / 98.5 / 215 |
+| 15. sample terminal availability | 81 | 4 | 1 / 2 / 9 |
+| 16. early abstract arithmetic sizing | 5 | 22 | 5 / 36 / 138 |
+| 17. retain old physical tail frame | 7 | 78 | 2 / 25 / 111 |
+| 18. reuse old logical activation slot | 7 | 78 | 1 / 29 / 144 |
+| 19. collapse equal argument positions in grouped binding evidence | 6 | 32 | 3 / 33 / 121 |
+| 20. read abstract subject payload before testing matched tag | 23 | 4 | 1 / 4.5 / 20 |
+
+### Three local shrinks
+
+**INFERENCE · Measured.** The deterministic shrink sequence preserves both versions’ public projections and paid pair, as well as its stated disagreement premise. It does not prove smallest possible documents.
+
+1. **09 → 06 → 05 written sites, reversed call arguments (05).** The original left literal produces the purchased payment before the W cutoff. In the variant a right-hand case quote stops first; the selected left literal remains unpaid. The extra right-hand case and an unused definition can go.
+2. **07 → 03, nested case contribution (09).** In E3 `A.0(B.0(4))` prices the outer formation at (3,2). The variant prices it at (7,2). Removing the unused definition does not change the projected result, any purchased amount or either version’s total paid pair.
+3. **08 → 05 → 04, premature payload (20).** A valid case with choice B is an outside subject to analysis of A. Both versions return none at the same total. The correct evidence shows a tag read only; the alternate evidence shows a payload read before the tag. The never-taken extra arm and dead definition are dispensable.
+
+## What is not settled
+
+- **SOURCE / INFERENCE:** E3 expressly requires separately checking `descriptor.json` and other data for a bound replay. The approved sources include the stated descriptor digest and row equations, not that descriptor file or the fixed media/byte fixtures. The distributed profile metadata therefore labels source-level offers. This packet neither certifies native/installed profile admission nor emits exact implementation bytes. Its JSON content is a readable logical encoding, not claimed E3 private/public serialization or byte-order conformance.
+- **SOURCE / INFERENCE:** B14, one-ground precedence, prior payments, admitted-end samples, tail activations and the bounded partial operand logs are modeled within the explicit synthetic subset. Actual physical retain/drop, release order, grouped holder tickets, staging/send/storage failures, resource-stop qualification, workspace size and backend liveness require separate independently captured evidence. No fault data, guard/loop/port/build-order/result-check claims or inherited OUTCOME D1 tariff claims are supplied. The distinction between ordinary opacity and abstract private evidence is part of the result.
+- **INFERENCE:** The generator chooses among fixed compositional strata with random input and grants, not an exhaustive grammar enumerator. The replay is reproducibility of one paper interpreter’s specification; the hand anchors are independent arithmetic and rule checks, not a second complete interpreter. Coverage frequencies do not generalize to programs or real compiler errors. Multiple admissibility grounds, the primary deciding counts and all budget stops are reported within scope; no claimed unbounded adequacy.
+- **PROPOSED:** Keep the ordinary/linked/paid/private columns separate. If independent review later uses actual capture, map the three small discriminators to separately licensed trace facts rather than using a matching public result to certify writes or access order.
+
+## Replay and navigation
+
+- `model.py`: standalone standard-library logical evaluator; `generator.py`: pinned and configurable document generation; `controls.py`: independent hand anchors and bounded controls; `study.py`: runner, scoring and exporter.
+- `CORPUS.jsonl`: exactly 300 source-shaped documents, both observer predictions, and predicted private logical evidence digests. Run `python -B study.py export 1` for one file’s document, `--answers` for both predictions, or `--trace linked-exact` for its full logical trace. Footprint controls and first-detection data are in `CONTROLS.json` and `MEASUREMENTS.json`; `SHRINKS.json` carries the complete three examples.
+- From the delivery directory under Bash, run `(ulimit -v 1048576; python -B study.py verify)`. It reruns and compares exact bytes for the four data artifacts. `REPLAY.log` gives the observed interpreter, commands, durations and hashes. For configurable generation, try `python -B study.py generate --mode one-fault --seed 7 --count 12 --sites 9 --depth 3 --frames 2 --pool 8 --bits 3 --events 20` inside the same cap. Caps are bounds of this study, not an imported language or machine limit.

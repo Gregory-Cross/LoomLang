@@ -1,0 +1,15 @@
+# Separate balanced panel and named audit controls
+
+The frozen 275/25 census was first used without retuning: all dispatched E3/B8 execution rows met 2/300 decisions, but 18 of its admission-ground reasons reached 1/300 and B14 had zero. That is a measured gap, not source exclusion. Keep the 275/25 seeds 18720261221 and 18720261222 as steering/cross-check populations (report both), and freeze this balanced extension before its new seeds.
+
+- Release corpus: 300 documents, seed 18720261223, fixed shuffled deck of 250 valid and 50 single-ground papers. Duplicate the 25-slot fault inventory with independent payload/input naturals; use two generations for each reason. Keep the 8 repeats per valid stratum and two further valid controls. Replication: matching deck, seed 18720261224. Predictions: all in-scope operational and admission rows at 2/300 except B14, a tool-model screen that is neither an admitted program nor a one-ground refusal. Test it separately. No generated document may be passed to an actual tool.
+- Keep all twenty variants and scoring dimensions previously frozen; variant weights as clarified there. Score document first hit and comparison of replay ordering under 30 independently seeded permutations of the *same* fixed hit vector; report as ordering sensitivity, not a population interval. Also report Wilson intervals conditional on a purely binomial approximation, with a warning they are descriptive for the controlled, non-iid populations.
+- Keep standalone controls separate from all frequency denominators: deterministic one-short frontier per funded row and each eligible axis; E3 direct/through-let B14 excludes even at zero W, and through-call is a near negative; explicit arithmetic and B8 standalone hand anchors, repeated literal visits and pending tuple prefixes, as described in model source. No generic malformed-text or target stress. For shrink require both versions' public projection and paid pair remain exactly the same as before shrinking (within each version), plus the rule-specific discriminator; remove dead definitions, redundant case or never taken paths; no claim global minimum.
+
+Balanced extension frozen at UTC `2026-12-22T04:12:50Z`.
+
+## Narrow frontier amendment, before its fresh release seeds
+
+The first balanced release candidate was blocked by its declared coverage criterion: the ready ruled-call refusal was too rare. Its prerevision counts remain in `BALANCED-INITIAL.json`; never call this an out-of-scope rule. Keep the panel generator and all scoring; change only the already-W-cut mode of the predetermined ruled-call strata to target their first reached call quote of a ruled definition. Then let the model predict the unpaid call and unreached selector. It still must have reached and paid every argument. No model variant, weight, or score changes. Final release seed 18720261231 and replication 18720261232, set now before either panel is read. Expect at least two ready matcher refusals on both. Disclose this adaptation as deliberate coverage design, not a blind estimate.
+
+Narrow amendment frozen before new seeds at UTC `2026-12-22T04:13:42Z`.

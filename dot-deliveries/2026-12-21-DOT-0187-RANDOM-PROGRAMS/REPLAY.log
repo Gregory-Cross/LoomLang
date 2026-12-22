@@ -1,0 +1,39 @@
+UTC start of recorded deterministic replay:
+2026-12-22T04:14:18Z
+
+Interpreter: Python 3.12.16
+Command: ulimit -v 1048576; /usr/bin/time -f "wall=%es user=%Us system=%Ss peak_rss=%M_KiB" python -B study.py verify
+/bin/bash: line 12: /usr/bin/time: No such file or directory
+
+Commands: python -B study.py export 1
+
+Commands: python -B study.py export 1 --answers
+
+Commands: python -B study.py export 1 --trace linked-exact
+5e7c41be180fd779b1f1ecf7796f58a42f7a105d87d26a45ee91660f0847955f  -
+661f4096a1615df5f5d21ef8ab00b77722c39b2c8cd8b1b13446c1aaff5b3355  -
+d230f536f8b0fdb243a01c6021b796c467b0990eccd77a11dda2133cc371ceb2  -
+
+Caps sample commands (same 1 GiB virtual memory limit):
+python -B study.py generate --count 12 --mode valid --sites 2 --depth 2 --frames 1 --pool 2 --bits 1 --events 2 | wc -l
+12
+python -B study.py generate --count 12 --mode one-fault --sites 2 --depth 2 --frames 1 --pool 2 --bits 1 --events 2 | wc -l
+12
+
+UTC end of recorded replay: 2026-12-22T04:14:19Z
+
+Availability correction: the preceding external time tool was absent; the full replay below uses shell timing and Python resource accounting.
+2026-12-22T04:14:27Z
+Command: ulimit -v 1048576; time python -B -c 'import study,resource; study.main(); print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)' verify
+CORPUS.jsonl: 508202 bytes, sha256 c565934f8fbf95ad1143dabf88ed74ad3072b99d3f56d3245dfc798e08845f91
+MEASUREMENTS.json: 146825 bytes, sha256 cf0909108cac930ba1af47f212bc62b1084393192ed311a56b34865f56d7cec3
+CONTROLS.json: 53879 bytes, sha256 51314c1186c41bc3064c4e0dd9652abb2056ec6a8db4fa73be6461086e08cfb8
+SHRINKS.json: 19523 bytes, sha256 d9f874987cda7a168929e6f86f89349f7ecfd20fc4e5d317152ad265cc7e1aa4
+Verified deterministic results
+peak_host_rss_KiB 20684
+
+real	0m9.215s
+user	0m9.175s
+sys	0m0.040s
+
+UTC final replay end: 2026-12-22T04:14:36Z
