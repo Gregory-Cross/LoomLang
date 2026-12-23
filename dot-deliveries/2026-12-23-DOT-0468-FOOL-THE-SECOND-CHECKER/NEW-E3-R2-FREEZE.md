@@ -1,0 +1,1 @@
+R1 generation refused two names (site p and parameter p). R2 rename only the sites to arg, and use separate runtime object directory per exact bundle digest; old cached runtime guard intentionally refuses changes rather than mixing incompatible profiles. Same source program intent and mutations. Keep former results.

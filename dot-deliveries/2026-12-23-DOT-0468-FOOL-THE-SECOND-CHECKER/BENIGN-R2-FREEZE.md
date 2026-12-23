@@ -1,0 +1,1 @@
+New syntax-specific diagnostic control after R1 showed strict prefix refusal: preserve the required "empty read source" prefix; insert arbitrary suffix " note N " after the prefix, 12 variants on each of five distinct domain canonical texts. No charged events/records change on valid completed runs; checker should accept. Static-only unless actual slot becomes available.
