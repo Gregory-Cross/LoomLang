@@ -1,0 +1,10 @@
+--- trial/program.ml
++++ holdv/program.ml
+@@ -4084,6 +4084,7 @@
+       Printf.eprintf "LIVE %s %s %s %s %s %s %s\n" definition occurrence
+         (Nat.to_decimal v) (Nat.to_decimal !live_frames) (Nat.to_decimal g) (Nat.to_decimal need)
+         (if ok then "fits" else "refused");
++      if ok then live_peak := Nat.max !live_peak need;
+       ok
+     end
+   in

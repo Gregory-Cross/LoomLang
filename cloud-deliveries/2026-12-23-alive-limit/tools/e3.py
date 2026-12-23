@@ -54,7 +54,7 @@ def call(exe, doc, on=False, limit=None, obs='ordinary', timeout=60, mode='progr
         try: lines.append(json.loads(l))
         except ValueError: pass
     for x in lines:
-        if x.get('kind') == 'pre-entry': end = 'pre-entry:' + x['report']['cause']
+        if x.get('kind') == 'pre-entry': end = 'pre-entry:' + str(x['report'].get('cause', x['report'].get('category', '?')))
         if x.get('kind') == 'public-projection':
             p = x['projection']; end = p['stop'].get('axis') or json.dumps(p['stop'], sort_keys=True) if 'stop' in p else 'no-rule' if 'failure' in p else 'return'
         if 'settled' in x: led = x['settled']

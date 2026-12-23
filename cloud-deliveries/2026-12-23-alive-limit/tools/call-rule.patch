@@ -1,0 +1,61 @@
+--- trial/program.ml
++++ callv/program.ml
+@@ -4064,6 +4064,24 @@
+      | Ruled rules -> List.fold_left (fun v rule -> max v
+          (List.length (List.concat_map pattern_variables rule.patterns) + r rule.body)) 1 rules))
+   in
++  (* What a caller goes on holding while the call at a site runs: names in scope and earlier operands. *)
++  let held_at : (string * string, int) Hashtbl.t = Hashtbl.create 64 in
++  let () = if live_trial then List.iter (fun d ->
++    let rec w n site =
++      if not (Hashtbl.mem held_at (d.name,site)) then begin
++      Hashtbl.replace held_at (d.name,site) n;
++      let args xs = List.iteri (fun i x -> w (n+i) x) xs in
++      match site_node d site with
++      | Local _ | Literal _ -> ()
++      | Call (_,xs) | Tuple xs -> args xs
++      | Case (_,_,_,x) | Length x -> args [x]
++      | Primitive (_,(a,b)) | Sum (a,b) | Subtract (a,b) | Get (a,b) -> args [a;b]
++      | Let (a,b) -> w n a; w (n+1) b
++      | Case_of (x,_,_,branches,other) -> w n x; List.iter (fun (_,_,b) -> w (n+1) b) (Branch_map.entries branches); Option.iter (w n) other
++      | For _ -> () end in
++    let k = List.length d.parameters in
++    match d.shape with Plain root -> w k root
++     | Ruled rules -> List.iter (fun rule -> w (k + List.length (List.concat_map pattern_variables rule.patterns)) rule.body) rules) s.definitions in
+   let live_frames = ref Nat.zero and live_peak = ref Nat.zero in
+   let live_reserved = ref Nat.zero and live_candidate = ref Nat.zero in
+   let live_v () = Bodies.fold (fun _ b v -> if b.uses > 0 then Nat.add v b.live_cells else v)
+@@ -4071,10 +4089,9 @@
+   let live_accept definition occurrence kind qc =
+     if not live_trial then true else begin
+       let d = find_definition s definition in
+-      let frame = if kind="entry" then reserve_frame d
++      let frame = if kind="entry" then Nat.one
+         else if kind="call" && not (Hashtbl.mem jumps (definition,occurrence)) then
+-          (match site_node d occurrence with Call (callee,_) -> reserve_frame (definition_of s callee callee.label)
+-             | _ -> invalid_arg "live call site")
++          Nat.of_int (1 + Hashtbl.find held_at (definition,occurrence))
+         else Nat.zero in
+       let v = live_v () in
+       let g = Nat.add frame qc in
+@@ -4091,7 +4108,8 @@
+     live_frames := Nat.add !live_frames !live_reserved;
+     live_peak := Nat.max !live_peak !live_candidate
+   end in
+-  let live_return callee = if live_trial then live_frames := Nat.sub_trunc !live_frames (reserve_frame callee) in
++  let live_return room = if live_trial then live_frames := Nat.sub_trunc !live_frames room in
++  ignore reserve_frame;
+   let phase = ref 0 in
+   let reached_site = ref "" in
+   let attempt = ref None in
+@@ -6143,8 +6161,9 @@
+                                 
+                                                    );
+     (* A jump returns where the activation it leaves would have returned. *)
++    let room = !live_reserved in
+     let return = if jump then env.return else fun o ->
+-      live_return callee;
++      live_return room;
+       leave_scope (List.length completed);
+       if mixed then begin
+         let u = position 0 (current ()).owners.top in
