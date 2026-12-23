@@ -1,0 +1,17 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -4307,7 +4307,13 @@
+     fun (d : (binder, callee) definition) -> match Hashtbl.find_opt known d.name with
+       | Some n -> n
+       | None ->
+-        let rec at occurrence = match site_node d occurrence with
++        (* One operation can name a child twice, so a chain of sites has far
++           more paths than sites: each site is measured once. *)
++        let measured = Hashtbl.create 16 in
++        let rec at occurrence = match Hashtbl.find_opt measured occurrence with
++          | Some n -> n
++          | None -> let n = measure occurrence in Hashtbl.add measured occurrence n; n
++        and measure occurrence = match site_node d occurrence with
+           | Local _ | Literal _ -> 1
+           | Let (first, body) -> max (at first) (1 + at body)
+           | Case_of (subject, _, _, branches, otherwise) ->
