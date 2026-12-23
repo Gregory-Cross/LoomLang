@@ -1,0 +1,22 @@
+# STOPPED — ordered integration stopped before patch 7
+
+**Verdict first. SOURCE:** all 863 bound input byte lengths and SHA-256 values matched, but patch 7, `seven-in-compiled-programs/patches/2-mul-and-divmod.patch`, did not go on exactly: its calls.py first hunk is declared at old line 400, and git apply check --verbose locates the context at 399 (offset -1 lines). The card explicitly says stop at first patch that does not go on exactly. Applied exactly six patches; did not apply patch 7 or any of the four later patches. No proposed final integration tree, no native or reference build, no actual tests or ablations, no installation claim. This is an exact-order stop, not evidence that the displaced hunk is mathematically wrong.
+
+**SOURCE** Base `1c991f7bdef09df5be6f1f88a443ec2d409f3684`. The root fetched public GitHub commits, checked the sealed card and bound inputs; this card independently rehashed every staged input before use. The literal ordered plan comes from bound 0476 stage.py through repair-a, then card-specified 0482 limit.patch and peer reports-of-a4.patch. stage.py copies only individually bound files whose commit equals the base. No Git commit, repository change, installation, PC access, or unbound source. No fuzz/offset permitted; git apply check --verbose was used prior to each application. No changes applied after the stop. TREE-SHA256.tsv gives 481 bound base files and 487 partial-tree files: 464 unchanged, 17 modified, six added, zero deleted. These SHA values describe the partial tree only. The stopped patch check exits 0 because git apply can relocate a matching hunk; the offset diagnostic, not a check failure exit, triggers the stop. PATCH-RESULTS.json contains each exact patch SHA and status, STAGE.log its output.
+
+## SOURCE — independent read-only inventory
+The sealed test-set peer lists 508 start documents and 1,016 stored expected purchases (both observers for each document). Independently parsed starts.jsonl and expected.tsv and verified the SHA and byte length of all 1,016 stored record texts streamed from the bound records.jsonl.xz. Unique document names and exactly both observer keys per document verified. Of the stored expected exits, 908 are 0 and 108 are 2. This is source inventory, **not actual evaluator or compiled test evidence**, nor a claim the expected answers are correct. EXPECTED-INVENTORY.tsv contains every expected purchase with exact original document-line SHA including LF; all actual run fields are explicitly NOT RUN or blank, not zero or fabricated. No raw record content delivered. inventory.py is a reproducible read-only audit, 4GiB virtual memory cap and 90s time limit; no time limit reached.
+
+## Card points
+1. STOPPED as above, partial-tree hash list delivered.
+2. NOT RUN: 0 of 1,016 reference and 0 of 1,016 compiled comparisons.
+3. NOT RUN: no limit or report patch ablation.
+4. NOT RUN: no final-tree ten starts. TEN-STARTS.md contains source-only qualitative interpretations of the bound page diff, not a generated panel or a claimed exact tariff for absent page material.
+5. NOT RUN: E3 before/after compiled/program records; patch-chain source diffs do not establish runtime equivalence.
+6. EXPECTED-INVENTORY.tsv has 1,016 expected rows and explicitly absent actual fields; no actual-run table can exist when stopped. No synthetic actual timing.
+7. INSTALLATION.md lists requested order and stop; NOT ready to install.
+
+**INFERENCE:** ask the patch author for a sealed exact-context successor against this base and exact six-patch prefix (or an explicit owner/coordination decision allowing the offset on this card). Do not infer authorization from a successful nonexact git apply check. When the stop is resolved, run all three separate exact tree variants, the 20, 2,032, and E3 comparisons as prescribed, recording per-purchase digests (the ten starts are 20 purchases per lane if both observers). Independently recount the delivered public tables. No actual result is asserted for any of these.
+
+## Independent table recount (SOURCE)
+Separate reader independently counted dispositions 6 applied/1 stopped/4 not run, 23 changed paths (17 modified and 6 added), 487 total and 464 unchanged. Recounted 508 documents/1,016 expected rows, 908 exit0/108 exit2; each observer 454/54. Actual reference/compiled count both zero. All countable claims match; archive digest match was not independently checked by the table-only reader. See INDEPENDENT-READER.md.

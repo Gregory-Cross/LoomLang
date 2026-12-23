@@ -1,0 +1,3 @@
+# Frozen plan
+SOURCE: exact ordered chain from 0476 stage.py through repair-a, then 0482 limit.patch, then peer reports-of-a4.patch. INFERENCE: prior repair-a and peer report patch may touch the same report_only line. Stop on first failed preimage or reported offset/fuzz; do not apply subsequent patches, do not run a partial tree as final. Record every bound base file SHA before and after. If exact success, compare 508x2 expected digest rows per lane and separate ablations; report missing rows explicitly. No opaque record archive in delivery.
+Limits: 4GiB address space, 30s per regular run, 600s per whole panel, common heavy lock; no raw event output in delivery.
