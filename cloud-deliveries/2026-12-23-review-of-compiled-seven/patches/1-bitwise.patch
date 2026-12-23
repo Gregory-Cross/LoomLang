@@ -1,0 +1,1351 @@
+diff --git a/compiler/m2/editions/E4/EDITION.md b/compiler/m2/editions/E4/EDITION.md
+new file mode 100644
+index 0000000..ee45fd9
+--- /dev/null
++++ b/compiler/m2/editions/E4/EDITION.md
+@@ -0,0 +1,5 @@
++# E4 · The place of the next edition
++
++PROPOSED. No part of it is adopted. The text of the edition isn't here yet: it is the third text on the branch claude/cloud-2026-12-22-bitwise-in-the-evaluator, folder `text/`. This page only gives the writer what it needs, a descriptor with its digest.
++
++**a4-pair** is read as a3b-pair with the rows of `descriptor.json`, SHA-256 `a33e986677d0371067252102abf6c2f426ded2509e16e37371aec0750ed931a1`. The rows `and.natural`, `or.natural` and `xor.natural` have R+1 steps there, where the text has 2(m+1). That choice is the owner's and is open; with the other one this file and its digest change.
+diff --git a/compiler/m2/editions/E4/checks.json b/compiler/m2/editions/E4/checks.json
+new file mode 100644
+index 0000000..7f81558
+--- /dev/null
++++ b/compiler/m2/editions/E4/checks.json
+@@ -0,0 +1 @@
++{"descriptor_sha256":"a33e986677d0371067252102abf6c2f426ded2509e16e37371aec0750ed931a1"}
+diff --git a/compiler/m2/editions/E4/descriptor.json b/compiler/m2/editions/E4/descriptor.json
+new file mode 100644
+index 0000000..cbfc8ea
+--- /dev/null
++++ b/compiler/m2/editions/E4/descriptor.json
+@@ -0,0 +1 @@
++{"note":"The rows that E4 adds to those of a3b-pair (editions/E3/descriptor.json). Letters as in the text of the edition, table E4-b; p=bits(2(a+b+2)).","prerequisites":{"and":["and.natural","and.wrong-kind"],"divmod":["divmod.zero","divmod.short","divmod.funded","divmod.wrong-kind"],"mul":["mul.natural","mul.wrong-kind"],"or":["or.natural","or.wrong-kind"],"shl":["shl.natural","shl.wrong-kind"],"shr":["shr.natural","shr.wrong-kind"],"xor":["xor.natural","xor.wrong-kind"]},"profile":"a4-pair","rows":{"and.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+min(a,b)+4p+min(a,b)+1","bits(x and y)"],"steps":"sized","when":"two numbers"},"and.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"divmod.funded":{"kind":"event","page":"division/DIVISION-PRICE.md","price":["a+b+R+(B+8p)+2B+2K(3B+1)+2b+3, R=a+4, B=b+1, K=a-b+1","3+bits(q)+bits(r)"],"steps":"sized","when":"two numbers, divisor positive, a>=b"},"divmod.short":{"kind":"event","page":"DIVMOD.md","price":["a+b+R+8p+2R, R=a+4","a+4"],"steps":"paired","when":"two numbers, divisor positive, a<b"},"divmod.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"divmod.zero":{"kind":"event","page":"DIVMOD-ZERO.md","price":["a+b+4","3"],"steps":"paired","when":"two numbers, the divisor is zero by its mark"},"mul.natural":{"kind":"event","page":"MUL.md","price":["a+b+R+8p+2(ab+R), R=a+b","bits(xy)"],"steps":"sized","when":"two numbers"},"mul.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"or.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+m+4p+m+1","bits(x or y)"],"steps":"sized","when":"two numbers"},"or.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"shl.natural":{"kind":"event","page":"SHIFT.md","price":["a+b+R+4bits(2(R+2))+b+1+R, R=a+2^b-1. Certified stop if b>=bits(W)+2","a+y, or 1 if x=0"],"steps":"sized","when":"two numbers"},"shl.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"shr.natural":{"kind":"event","page":"SHIFT.md","price":["a+b+R+4bits(2(a+2))+s+R with (R,s)=(1,0) if b>bits(a), else (max(1,a-L),b), L=2^(b-1), L=0 at b=1","max(1,a-y)"],"steps":"sized","when":"two numbers"},"shr.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"xor.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+m+4p+m+1","bits(x xor y)"],"steps":"sized","when":"two numbers"},"xor.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"}},"standing":"PROPOSED"}
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index ae42d3a..e368df0 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -5,8 +5,10 @@ import argparse
+ 
+ UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
+        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
+-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
++HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","a4_nat.h","a4_event.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
++LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3","a4_nat.h":"-DLOOM_A4","a4_event.h":"-DLOOM_A4"} # no image without this flag includes it, and the reader of the build refuses an unused file
++# Text that goes behind a unit's own under a flag. So an image has the same seven units in every edition.
++BEHIND={"m1_admission":("a4_nat.c","-DLOOM_A4")}
+ def bundle(raw,mode,plant,fill,keep=None):
+     generated,meta=emit(raw,mode,plant,keep)
+     directory=ROOT/"runtime"
+@@ -22,6 +24,8 @@ def bundle(raw,mode,plant,fill,keep=None):
+     require(result["a1.h"].count(guard)==1,"guard definition")
+     result["a1.h"]=result["a1.h"].replace(guard,b"#if "+(b"1" if mode=="development" else b"0"))
+     result.update({stem+".c":prefix+(directory/src).read_bytes() for stem,src in UNITS.items()})
++    for stem,(src,flag) in BEHIND.items():
++        if flag in meta["flags"]: result[stem+".c"]+=(directory/src).read_bytes()
+     result["program.c"]=prefix+generated
+     meta.update(fill_bytes=fill,sources={name:digest(b) for name,b in result.items()},
+                 edition="M2-live-2",control=plant,arm=None,fault_twin=None)
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 57c9ac0..6c6e9ad 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -6,9 +6,9 @@ import sys
+ from pathlib import Path
+ 
+ if __package__:
+-    from .a2_subject import EDITIONS,edition_name
++    from .a2_subject import EDITIONS,LATER,edition_name
+ else:
+-    from a2_subject import EDITIONS,edition_name
++    from a2_subject import EDITIONS,LATER,edition_name
+ 
+ sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -17,7 +17,8 @@ PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
+ OUTSIDE = ("b4-pair", "b8-pair")
+ # The programs of edition E2. Every profile of E1 keeps the A-1 route.
+ E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
+-E3_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E3"}
++E3_PROFILES = {profile for profile,name in EDITIONS.items() if name in LATER} # with E4, whose documents and forms are those of E3
++E4_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E4"}
+ E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","declarations","selection","program"}
+ E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
+ SELECTOR = "A1_DEVELOPMENT"
+@@ -124,9 +125,9 @@ def start(raw):
+     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+     if name=="E1":
+         return d
+-    require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
++    require(set(d)==(E3_MEMBERS if name in LATER else E2_MEMBERS),name+" members")
+     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
+-    if name=="E3":
++    if name in LATER:
+         require(nesting(d)<=64,"E3 nesting beyond 64")
+         pairs=declared.items() if type(declared) is dict else declared
+         require(type(declared) in (dict,list) and all(type(p) in (list,tuple) and [type(x) for x in p]==[str,int] for p in pairs),
+@@ -136,7 +137,7 @@ def start(raw):
+     else:
+         require(type(declared) is dict and not declared,"E2 declarations")
+     require((c["export"],c["scope"])==("b","serial-root") and (stop=="no-external-interruption" or
+-            name=="E3" and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
++            name in LATER and type(stop) is dict and set(stop)=={"selection","after","cause"}),name+" context")
+     require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
+     return d
+ 
+diff --git a/compiler/m2/machine/a2_export.py b/compiler/m2/machine/a2_export.py
+index 065d00d..14eff8f 100644
+--- a/compiler/m2/machine/a2_export.py
++++ b/compiler/m2/machine/a2_export.py
+@@ -15,7 +15,8 @@ else:
+     from a1_emit import E2_PROFILES
+     import arms
+ 
+-VERSIONS = {"a2-pair": "P2-1", "a2-tuple-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2"}
++VERSIONS = {"a2-pair": "P2-1", "a2-tuple-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2", "a4-pair": "P2-3"}
++ROWS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")  # of E4
+ # In the manifest's place of a digest. No text that begins like this can be taken for one.
+ NONE = "none: "
+ 
+@@ -106,7 +107,7 @@ def tree(definitions, nodes, places):
+                 require(len(node.choice) == 1 and len(node.binders) == count and len(below) - 1 - count in (0, 1), "analysis")
+                 form = [arms.WRITTEN, below[0], *node.choice, [[j, body] for j, body in zip(node.alternatives, below[1:])], below[1 + count:]]
+             else:
+-                require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
++                require(node.op in ("let", "add", "sub", "compare", "get", "length", "case", *ROWS) and (node.op == "case") == (len(node.choice) == 2), "form")
+                 form = [node.op, *node.choice, *below]
+             require(out.setdefault(k, form) == form, "copies that differ")
+         if rules:
+@@ -144,7 +145,7 @@ def record(start, places, definitions, nodes):
+     context, descriptors = start["context"], start["context"]["descriptors"]
+     profile = descriptors["profile"]
+     cover(profile in VERSIONS, "no P2 record for profile " + str(profile))
+-    later = VERSIONS[profile] == "P2-2"
++    later = VERSIONS[profile] != "P2-1"
+     # P2-1 has no prim. The reader takes one under a profile of E2 that still goes the way of E1.
+     cover(later or profile in E2_PROFILES or not any(node.op in ("add", "sub") for node in nodes), "a prim under profile " + profile)
+     entry, rows, literals = tree(definitions, nodes, places)
+diff --git a/compiler/m2/machine/a2_subject.py b/compiler/m2/machine/a2_subject.py
+index d8b5f8b..b3349a5 100644
+--- a/compiler/m2/machine/a2_subject.py
++++ b/compiler/m2/machine/a2_subject.py
+@@ -1,5 +1,6 @@
+ """The subject record of a start: P2-1 for edition E2, as the page SUBJECT-RECORD.md of SPEC-P2 R3 writes it, and P2-2 for E3,
+-as the page SUBJECT-RECORD-E3.md writes it.
++as the page SUBJECT-RECORD-E3.md writes it. P2-3 for E4 is P2-2 with seven more operations of a prim. PROPOSED: it has a number of its own, so that
++a reader of P2-2 meets no word that it does not know.
+ 
+ The record binds the resolved program, the literals with all that they hold, and the build and admission identities. P2-2 binds
+ the declarations too, since they decide what a choice means. An offer carries its digest. This is the writer's own copy: the
+@@ -8,11 +9,13 @@ written order, so they are not the numbers of calls.py. The writer is given a st
+ it can't resolve, and doesn't look for other faults of a document.
+ """
+ # The edition of a start is that of its profile. Every profile that is not here is one of E1.
+-EDITIONS = {"a2-tuple-pair": "E2", "a2-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3"}
++EDITIONS = {"a2-tuple-pair": "E2", "a2-pair": "E2", "a3a-pair": "E3", "a3b-pair": "E3", "a4-pair": "E4"}
++LATER = ("E3", "E4")  # E4 has the document of E3, with more operations
+ IDENTITIES = {"canonical", "hash", "profile"}
+ KINDS = {"local", "literal", "call", "let", "tuple", "add", "sub", "get", "length", "case"}
+ E3_KINDS = KINDS - {"add", "sub"} | {"prim", "case_of"}
+ PRIMS = {"add", "sub", "compare"}
++E4_PRIMS = PRIMS | {"mul", "divmod", "shl", "shr", "and", "or", "xor"}
+ 
+ 
+ def require(test, stage):
+@@ -60,7 +63,7 @@ def variable(pattern):
+     return pattern[1]
+ 
+ 
+-def definition(name, d, targets, arity, e3):
++def definition(name, d, targets, arity, e3, prims=PRIMS):
+     """[name, parameters, root, sites], in E3 with a form in the root's place. One walk resolves each local to its binder.
+ 
+     `scope` has the binders around the present site, by their names after the definition's: a parameter or a let by its name, an arm or
+@@ -124,7 +127,7 @@ def definition(name, d, targets, arity, e3):
+         else:
+             below = children(item)
+             if kind == "prim":
+-                require(len(item) == 3 and item[1] in PRIMS and len(below) == 2, "primitive")
++                require(len(item) == 3 and item[1] in prims and len(below) == 2, "primitive")
+                 below = list(dict.fromkeys(below))  # its two places may name one child
+             for child in reversed(below):
+                 under([], child)
+@@ -193,12 +196,14 @@ def record(start):
+     require(program["entry"] in targets, "entry")
+     require(set(descriptors) == IDENTITIES, "descriptors")
+     # The one place that chooses the version.
+-    e3 = edition_name(descriptors["profile"]) == "E3"
+-    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3) for name, d in definitions.items()]]
++    edition = edition_name(descriptors["profile"])
++    e3 = edition in LATER
++    prims = E4_PRIMS if edition == "E4" else PRIMS
++    tree = [context["program"], targets[program["entry"]], [definition(name, d, targets, arity, e3, prims) for name, d in definitions.items()]]
+     literals = [[f, s, item[1]] for f, d in enumerate(definitions.values())
+                 for s, item in enumerate(d["sites"].values()) if item[0] == "literal"]
+     declared = start["declarations"]
+     pairs = [[list(pair) for pair in (declared.items() if isinstance(declared, dict) else declared)]] if e3 else []
+-    return encode(["P2-2" if e3 else "P2-1", encode(tree), *pairs, literals, closure(start["pool"], [label for _, _, label in literals], e3),
++    return encode(["P2-3" if edition == "E4" else "P2-2" if e3 else "P2-1", encode(tree), *pairs, literals, closure(start["pool"], [label for _, _, label in literals], e3),
+                    descriptors["profile"], context["build"], [list(pair) for pair in descriptors.items()],
+                    [context["admission"], context["admission_map"]], [list(pair) for pair in start["admissions"].items()]])
+diff --git a/compiler/m2/machine/arms.py b/compiler/m2/machine/arms.py
+index 24ac035..4170e90 100644
+--- a/compiler/m2/machine/arms.py
++++ b/compiler/m2/machine/arms.py
+@@ -41,7 +41,7 @@ SEARCH = "rules."  # the occurrence of that node. No site can have this name, si
+ PARTING = {OP: "select", RULES: "match"}  # the forms with paths, and the step after which they part
+ # These forms hand on the value of a later argument: a let that of its body, the others that of the path taken.
+ CARRIERS = {"let", OP, RULES}
+-PRIMITIVES = {"add", "sub", "compare", "get", "length"}
++PRIMITIVES = {"add", "sub", "compare", "get", "length", "mul", "divmod", "shl", "shr", "and", "or", "xor"}  # the last seven in E4
+ 
+ 
+ # The written form ["case_of", subject, choice, [[j, body], ...], else or null].
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index 85ce6c6..bd85f42 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -5,11 +5,11 @@ import json
+ import re
+ 
+ if __package__:
+-    from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
++    from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, E4_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+                           identifier, require, start)
+     from . import a2_export, a2_subject, arms, choices, shared
+ else:
+-    from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
++    from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, E4_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
+                          identifier, require, start)
+     import a2_export, a2_subject, arms, choices, shared
+ 
+@@ -18,7 +18,8 @@ UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
+ P2_GRAPH_PROFILES = {"a2-tuple-pair", "a2-pair"}
+ OPS = {"local", "literal", "add", "sub", "call", "let"}
+ # Edition E2. These sites have their children in an array, in order, as a call has its arguments.
+-VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1, "compare": 2}  # E3 adds the last one, written as a prim
++VECTORS = {"tuple": None, "get": 2, "length": 1, "case": 1, "compare": 2,  # E3 adds the last one, written as a prim
++           **dict.fromkeys(choices.E4_PRIMS, 2)}  # and E4 these
+ CHOICES = {"option": 2, "truth": 2, "order": 3}
+ # The existing frame guard bounds the byte size of each array by signed 64-bit size.
+ ARRAY_LIMIT = (1 << 63) // 64 - 1
+@@ -357,7 +358,7 @@ def _resolve(written, trace):
+             elif operation in {"add", "sub", "get", "length", "case"}:
+                 require(e2_form(item), "Name E2 form")
+             elif operation not in arms.CARRIERS:
+-                require(operation == "prim" and value in ("add", "sub", "compare") and len(item[2]) == 2,
++                require(operation == "prim" and value in choices.PRIMS + choices.E4_PRIMS and len(item[2]) == 2,
+                         "Name primitive arity")
+                 operation = value
+             nodes.append(Node(owner, occ, operation, slot, child_ids,
+@@ -385,6 +386,7 @@ REFERENCE_ROWS = {
+     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
+     "a3a-pair": E3_FORMS,
+     "a3b-pair": E3_FORMS | {"case_of", "rules"},
++    "a4-pair": E3_FORMS | {"case_of", "rules", *choices.E4_PRIMS},
+ }
+ A1_ROWS = {
+     "b2-pair": LEAVES,
+@@ -397,6 +399,7 @@ A1_ROWS = {
+     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
+     "a3a-pair": E3_FORMS,
+     "a3b-pair": E3_FORMS | {"case_of", "rules"},
++    "a4-pair": E3_FORMS | {"case_of", "rules", "shl", "shr", "and", "or", "xor"},
+ }
+ 
+ 
+@@ -1420,7 +1423,7 @@ def report_only(raw, data, mode, grounds):
+ 
+ 
+ def flags(mode, profile):
+-    later = ["-DLOOM_A2"] if profile in E2_PROFILES else ["-DLOOM_A2", "-DLOOM_A3"] if profile in E3_PROFILES else []
++    later = ["-DLOOM_A2"] if profile in E2_PROFILES else ["-DLOOM_A2", "-DLOOM_A3", *(["-DLOOM_A4"] if profile in E4_PROFILES else [])] if profile in E3_PROFILES else []
+     return ["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *later]
+ 
+ 
+diff --git a/compiler/m2/machine/choices.py b/compiler/m2/machine/choices.py
+index dd75592..1c3f657 100644
+--- a/compiler/m2/machine/choices.py
++++ b/compiler/m2/machine/choices.py
+@@ -18,9 +18,10 @@ from collections import Counter
+ from dataclasses import dataclass
+ 
+ if __package__:
+-    from . import shared  # here, and not where it is used: by then another module can have the name of this package
++    from . import a2_subject, shared  # here, and not where it is used: by then another module can have the name of this package
+     from .a1_emit import require
+ else:
++    import a2_subject
+     import shared
+     from a1_emit import require
+ 
+@@ -35,6 +36,9 @@ CAUSES = frozenset({
+     "pattern-alternative-out-of-range", "missing-operation-row"})
+ # This profile reads analyses and rules, but has no row for them.
+ WITHOUT_ROWS = "a3a-pair"
++PRIMS = ("add", "sub", "compare")
++# The operations that E4 adds. An operation of a later edition is a fault of the document, as any unknown one.
++E4_PRIMS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
+ 
+ 
+ @dataclass(frozen=True)
+@@ -97,7 +101,7 @@ def named(x):
+ FORMS = {  # what follows the operation, in every site
+     "local": (text,), "literal": (text,), "let": (text, text), "call": (text, texts), "tuple": (texts,), "length": (text,),
+     "get": (text, text), "case": (text, lambda x: natural(x), text),
+-    "prim": (lambda x: x in ("add", "sub", "compare"), lambda x: texts(x) and len(x) == 2),
++    "prim": (lambda x: x in PRIMS + E4_PRIMS, lambda x: texts(x) and len(x) == 2),
+     "case_of": (text, text, lambda x: isinstance(x, list) and all(listed(arm, 2) and natural(arm[0]) and text(arm[1]) for arm in x),
+                 lambda x: x is None or text(x))}
+ 
+@@ -144,6 +148,7 @@ def document(start):
+     program, pool = start["program"], start["pool"]
+     require(isinstance(program, dict) and set(program) == {"entry", "definitions"}, "E3 members of the program")
+     entry, definitions = program["entry"], program["definitions"]
++    e4 = a2_subject.edition_name(start["context"]["descriptors"]["profile"]) == "E4"
+     require(isinstance(definitions, dict) and all(isinstance(d, dict) for d in definitions.values()), "E3 definitions")
+     require(isinstance(pool, dict), "E3 pool")
+     require(text(entry) and entry in definitions and "root" in definitions[entry], "E3 entry with one body")
+@@ -160,6 +165,7 @@ def document(start):
+             require(isinstance(item, list) and item and text(item[0]) and item[0] in FORMS, f"E3 {name}.{occ}: unknown form")
+             shape = FORMS[item[0]]
+             require(len(item) == 1 + len(shape) and all(fits(x) for fits, x in zip(shape, item[1:])), f"E3 {name}.{occ}: parts")
++            require(item[0] != "prim" or e4 or item[1] in PRIMS, f"E3 {name}.{occ}: parts")
+             require(item[0] != "literal" or item[1] in pool, f"E3 {name}.{occ}: a literal without an entry")
+         seen = set()
+         if body == "root":
+@@ -190,6 +196,7 @@ def waiting(start):
+         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
+             [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))
+             or any(j >= 1 << 64 for rules in heads for head in rules for tags, _ in head for _, j in tags)),
++        *((f"the operation {op}", any(item[0] == "prim" and item[1] == op for item in items)) for op in ("mul", "divmod")),
+         ("so many copies of a shared operand", shared.beyond(definitions))) if there]
+ 
+ 
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 9469d75..d7d16d9 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -2,6 +2,9 @@
+ #define LOOM_A1_H
+ #include "live.h"
+ #include "a1_nat.h"
++#ifdef LOOM_A4
++#include "a4_nat.h"
++#endif
+ #include <stdint.h>
+ #define A1_LIMIT ((UINT64_C(1)<<62)-1)
+ #if A1_DEVELOPMENT
+@@ -103,12 +106,20 @@ typedef struct content {
+ #ifdef LOOM_A2
+ /* CASE has an event in E3 only. In E2 it is known for the report that a profile lacks it. Before TUPLE stand the operations that say more about a
+    wrong kind (A1_WRONG_SUM). COMPARE is in edition E3 only. */
+-typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
++typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,
++#ifdef LOOM_A4
++    MUL,DIVMOD,SHL,SHR,AND,OR,XOR, /* the operations with a row of table E4-b, in the order of a4_op */
++#endif
++    TUPLE,GET,LENGTH,CASE
+ #ifdef LOOM_A3
+     ,ANALYSIS /* no event. a1_enter and a1_select are its steps */
+     ,RULES    /* the root of a definition by rules. No site of the program, and no event. a1_match is its step */
+ #endif
+ } operation;
++#ifdef LOOM_A4
++#define A4_ROW(op) ((op)>=MUL && (op)<=XOR)
++#define A4_OP(op) ((a4_op)((op)-MUL))
++#endif
+ /* In E2 every form with children has them in args, in order. */
+ #define A1_LEFT(p) ((p)->args[0])
+ #define A1_RIGHT(p) ((p)->args[1])
+@@ -164,7 +175,7 @@ typedef struct {
+ #ifdef LOOM_A2
+     const size_t *written; /* the literal sites, in the written order of definitions and sites */
+     size_t written_count,choice_faults;
+-    unsigned edition;      /* 2 or 3. The records of the two differ in a few spellings */
++    unsigned edition;      /* 2, 3 or 4. The records of 2 and 3 differ in a few spellings */
+ #endif
+ #ifdef LOOM_A3
+     /* In E3 choice_faults counts every ground that the program has by itself, whatever is offered. An image with one can only
+@@ -227,6 +238,9 @@ typedef struct {
+ #endif
+ #ifndef LOOM_A3
+     key *names;
++#endif
++#ifdef LOOM_A4
++    m1_nat work,construction; /* the grant. A stop that is certified compares it with a power that no machine word holds */
+ #endif
+     cell *result;
+     uint64_t prefix,activation,formed,published;
+@@ -261,6 +275,12 @@ typedef struct {
+     A1_GUARD(release_account,block *quarantine;
+         size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
+ } run;
++#ifdef LOOM_A4
++/* The digits of the operands that a pass goes over (E4-b): each range as its first and its last digit in the order of reading. */
++#define A4_RANGES 3
++typedef struct { unsigned position; a4_sweep sweep; size_t first,last; } digit_range;
++typedef struct { size_t count; digit_range at[A4_RANGES]; } digit_pass;
++#endif
+ typedef struct {
+     size_t i;
+     a1_quote q;
+@@ -283,6 +303,15 @@ typedef struct {
+     bool lined; /* the line of a possible stop is ready */
+ #endif
+     line reads;
++#ifdef LOOM_A4
++    a4_quote u;
++    a4_shift shift;
++    bool certified;      /* the work is known to exceed the grant, and no price was formed */
++    bool far;            /* the headers give the width, so there is no size pass */
++    size_t short_lo,short_hi,short_point; /* of the widths that the headers allow, what the construction left does not cover. Of a certified stop: 0 or not */
++    digit_pass pass[2];  /* of the size pass and of the emission. A comparison has one pass. A sum's emission goes over the same digits as its size pass */
++    size_t emitting;     /* which of the two runs */
++#endif
+ #ifdef A1_PLANT_A17_PAD
+     run *trace;
+ #endif
+@@ -326,5 +355,8 @@ const char *a1_full(size_t);
+ const char *a1_empty(size_t,bool);
+ bool a1_at_least(const char *,size_t);
+ size_t a1_short(const char *,size_t);
++#ifdef LOOM_A4
++bool a4_printable(size_t);
++#endif
+ void live_walk(size_t);
+ #endif
+diff --git a/compiler/m2/runtime/a1_order.h b/compiler/m2/runtime/a1_order.h
+index 801944b..0c2e969 100644
+--- a/compiler/m2/runtime/a1_order.h
++++ b/compiler/m2/runtime/a1_order.h
+@@ -19,7 +19,11 @@ static void order_publication(line *l,const event *e,bool stage) {
+     P("{\"construction\":"); N(e->request.c);
+     P(",\"header\":{\"alternative\":"); N(b->tag.number); P(",\"choice\":"); S(built_in_choices[b->tag.choice].name);
+     P(",\"count\":"); N(built_in_choices[b->tag.choice].count); HIT(",\"kind\":\"case\"}");
++#ifdef LOOM_A4
++    P(",\"order_witness\":{"); digit_ranges(l,e,0); P(",");
++#else
+     P(",\"order_witness\":{\"digit_reads\":["); append(l,e->reads.data,e->reads.length); P("],");
++#endif
+     if (e->x->width==e->y->width) {
+         P("\"first_difference\":"); if (e->read) N(e->index); else P("null");
+         P(",\"method\":\"digits\"");
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 0b2ed00..ff88b56 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -105,6 +105,14 @@ static void remaining(line *l,run *r,const char *s,size_t spent) {
+ static void available(line *l,run *r,pair_t d) {
+     P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
+ }
++#ifdef LOOM_A4
++/* The two parts of a request or a deficit of an event. A certified stop has no number for the work. */
++static void parts(line *l,const event *e,pair_t q,bool unknown) {
++    P("["); if (e->certified) P("null"); else N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
++}
++#else
++#define parts(l,e,q,unknown) amount(l,q,unknown)
++#endif
+ static void amount(line *l,pair_t q,bool unknown) {
+     P("["); N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
+ }
+@@ -122,7 +130,11 @@ static void ref(line *l,const block *b) {
+ static const char *op(operation n) {
+     static const char *const labels[]={"entry","local","literal","call","let","add","sub"
+ #ifdef LOOM_A2
+-        ,"compare","tuple","get","length","case"
++        ,"compare"
++#ifdef LOOM_A4
++        ,"mul","divmod","shl","shr","and","or","xor"
++#endif
++        ,"tuple","get","length","case"
+ #endif
+     };
+     return labels[n];
+@@ -247,6 +259,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+     }
+     if (opened) P("]");
+ }
++#ifndef LOOM_A4 /* E4 shows the digits as ranges */
+ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
+     event *e=data; line *l=&e->reads;
+ #ifdef LOOM_A2
+@@ -263,6 +276,7 @@ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
+ #endif
+     P("}");
+ }
++#endif
+ static void price(line *l,event *e,bool add) {
+     a1_quote q=e->q;
+ #ifdef A1_PLANT_A18
+@@ -284,7 +298,11 @@ static void price(line *l,event *e,bool add) {
+ }
+ #ifdef LOOM_A2
+ /* Where the records of edition E3 spell a thing in another way, the printer asks here and nowhere else. */
++#ifdef LOOM_A4
++static bool third(const run *r) { (void)r; return true; } /* E4 spells them as E3 does */
++#else
+ static bool third(const run *r) { return r->im->edition==3; }
++#endif
+ static const char *hold_name(const run *r) { return third(r)?"FullHold":"Hold"; } /* of an event with one hold */
+ /* The headers that a quote reads when an operand can be of any kind. */
+ static void headers(line *l,const run *r,const event *e,const node *p) {
+@@ -333,6 +351,11 @@ static void selection_publication(line *l,const event *e,bool stage) {
+ #define A1_CASE_PRINTER
+ #include "a1_case.h"
+ #endif
++#ifdef LOOM_A4
++static void domain(line *,bool,size_t,size_t);
++#define A4_PRINTER
++#include "a4_event.h"
++#endif
+ #define A1_ORDER_PRINTER
+ #include "a1_order.h"
+ static void wrong_kind_price(line *l,const event *e,bool add) {
+@@ -400,11 +423,20 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
+         P("],\"definition\":"); S(call?p->callee:p->definition); if (stage) P(",\"phase\":\"Stage\"");
+     } else {
+         if (A1_ARITHMETIC(e)) {
++#ifdef LOOM_A4
++            P("\"binary_digits\":\"");
++#else
+             P("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
+             ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
+             ref(l,e->y); P("}],\"binary_digits\":\"");
++#endif
+             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
+-            HIT("\""); P(",\"natural\":"); natural(l,&e->box->n); P(",");
++#ifdef LOOM_A4
++            P("\","); digit_ranges(l,e,A4_ROW(p->op)); P(",\"natural\":");
++#else
++            HIT("\""); P(",\"natural\":");
++#endif
++            natural(l,&e->box->n); P(",");
+         }
+ #ifdef LOOM_A2
+         if (e->route==WRONG_KIND) P("\"construction\":0,");
+@@ -429,7 +461,13 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+         P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":"); S(hold_name(r));
+     } else {
+ #endif
++#ifdef LOOM_A4
++    P("[{");
++    if (A4_ROW(p->op)) { row_price(l,e,p); if (e->route==ARITHMETIC) headers(l,r,e,p); }
++    else if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
++#else
+     P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
++#endif
+ #ifdef LOOM_A2
+     if (A1_HEADERS(e) && p->op==COMPARE) order_price(l,e);
+     if (A1_HEADERS(e)) headers(l,r,e,p);
+@@ -448,13 +486,19 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+         P("]");
+     }
+ #ifdef LOOM_A2
+-    P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
++    P(",\"requested\":"); parts(l,e,e->request,A1_ARITHMETIC(e));
++#ifdef LOOM_A4
++    if (A4_ROW(p->op)) {} else
++#endif
+     if (A1_WRONG_SUM(e,p) && p->op!=COMPARE) wrong_kind_price(l,e,p->op==ADD);
+ #else
+     P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
+ #endif
+     P("},{\"affordable\":"); P(e->state==WORK?"false":"true"); P(",\"phase\":\"WorkCheck\"");
+     if (e->state==WORK) {
++#ifdef LOOM_A4
++        if (A4_ROW(p->op)) { if (e->route==ARITHMETIC) row_evidence(l,r,e,p); } else
++#endif
+         if (A1_ARITHMETIC(e)) evidence(l,r,e,p);
+         P("}]"); return;
+     }
+@@ -462,9 +506,14 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+     if (A1_ARITHMETIC(e)) {
+         pair(l,e->request.w,0); P(",\"phase\":\"WorkHold\",\"unreserved\":");
+         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
++#ifdef LOOM_A4
++        P("}");
++        if (!e->far) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\"}"); }
++#else
+         P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
+         append(l,e->reads.data,e->reads.length);
+         P("],\"phase\":\"SizePass\"}");
++#endif
+         if (e->state==CONSTRUCTION) {
+             P(",{\"affordable\":false,\"deficit\":"); N(e->deficit.c);
+             P(",\"phase\":\"ConstructionCheck\"},{\"pair\":"); pair(l,e->request.w,0);
+@@ -528,7 +577,11 @@ static void context(line *l,run *r) {
+     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
+ #ifdef LOOM_A3
+     /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
++#ifdef LOOM_A4
++    {
++#else
+     if (!strcmp(o->profile,"a3b-pair")) {
++#endif
+         P(",\"meaning_manifest\":{\"head_coverage\":{");
+         for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
+         P("},\"possible_effects\":[]}");
+@@ -579,7 +632,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
+     P(",\"committed_pair\":"); amount(l,settled,false);
+     P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
+     P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":");
+-    if (e->before) P("null"); else amount(l,e->deficit,e->unknown_d);
++    if (e->before) P("null"); else parts(l,e,e->deficit,e->unknown_d);
+     P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
+     P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":");
+     if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative);
+@@ -606,6 +659,9 @@ void a1_record(run *r,activation *f,event *e,line *l) {
+     pending(l,r,f,e->i,true,e->before);
+     P(",\"phase\":"); S(phase);
+ #ifdef LOOM_A2
++#ifdef LOOM_A4
++    if (A4_ROW(p->op) && !e->before) row_primitive(l,e,p,ok); else
++#endif
+     if (e->route==ORDERED) order_primitive(l,e,ok);
+     else if (A1_WRONG_SUM(e,p) && ok) {
+         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
+@@ -628,7 +684,11 @@ void a1_record(run *r,activation *f,event *e,line *l) {
+         }
+     }
+     reading(l,o); P(",\"request_prefix\":[],\"requested\":");
++#ifdef LOOM_A4
++    if (e->before) P("null"); else parts(l,e,e->request,e->unknown_c);
++#else
+     if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
++#endif
+     P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
+ #ifdef LOOM_A2
+     if (p->op>=ADD) {
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index f97d030..95ede0b 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -757,6 +757,9 @@ static void close_run(run *r) {
+ #endif
+     free(r->fallback.data);
+     free(r->pool);
++#ifdef LOOM_A4
++    m1_nat_clear(&r->work); m1_nat_clear(&r->construction);
++#endif
+ #ifndef LOOM_A3
+     while (r->names) { key *k=r->names; r->names=k->next; forget(k); }
+ #endif
+@@ -1497,6 +1500,9 @@ static bool fields_ready(run *r,const block *b) {
+     return true;
+ }
+ #include "a1_order.h"
++#ifdef LOOM_A4
++#include "a4_event.h"
++#endif
+ /* An operation on paid operands: quote, checks, the line of a possible stop, hold and Stage. Each has its own function. */
+ static bool attempt(run *r,activation *f,event *e,key **reservation) {
+     operation op=r->im->nodes[e->i].op;
+@@ -1504,6 +1510,9 @@ static bool attempt(run *r,activation *f,event *e,key **reservation) {
+     if (op==GET) return choose(r,f,e);
+     if (op==LENGTH) return measure(r,f,e,reservation);
+     if (op==COMPARE) return compare(r,f,e);
++#ifdef LOOM_A4
++    if (A4_ROW(op)) return reckon(r,f,e);
++#endif
+     return arith(r,f,e,reservation);
+ }
+ #endif
+@@ -1724,6 +1733,9 @@ static size_t children(const node *p) {
+     if (p->op>=ANALYSIS) return p->arity; /* valid_analysis compares it with the arms, valid_rules with the heads */
+ #endif
+     if (p->op==CALL || p->op==TUPLE) return p->arity;
++#ifdef LOOM_A4
++    if (A4_ROW(p->op)) return 2;
++#endif
+     if (p->op==LET || p->op==ADD || p->op==SUB || p->op==COMPARE || p->op==GET) return 2;
+     return p->op==LENGTH || p->op==CASE;
+ }
+@@ -1821,12 +1833,20 @@ static bool valid(const image *im) {
+ #ifdef LOOM_A3
+     for (size_t i=1;im->first && i<im->count;++i) literals-=im->nodes[i].op==LITERAL && im->first[i]!=i;
+ #endif
++#ifdef LOOM_A4
++    if (!im->written || im->written_count!=literals || im->edition!=4) return false;
++#else
+     if (!im->written || im->written_count!=literals || im->edition<2 || im->edition>3) return false;
++#endif
+     for (size_t i=0;i<literals;++i)
+         if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
+ #endif
+ #ifdef LOOM_A3
++#ifdef LOOM_A4
++    if (!im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
++#else
+     if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
++#endif
+     if (!im->subjects!=!im->subject_count) return false;
+     size_t rules=0;
+     for (size_t i=0;i<im->count;++i) {
+@@ -1991,6 +2011,12 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
+ #ifdef LOOM_A2
+     bool made=grounds || install(&r,&entries);
+     free_catalogue(&entries);
++#ifdef LOOM_A4
++    /* The reader has taken both as naturals without leading zeros, so only room can be missing. close_run gives them back. */
++    if (made && !grounds && (m1_nat_parse(&r.work,o->work)!=NAT_OK || m1_nat_parse(&r.construction,o->construction)!=NAT_OK)) {
++        r.resource="memory guard"; made=false;
++    }
++#endif
+     if (!made) goto done;
+ #endif
+     if (grounds>1) {
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+new file mode 100644
+index 0000000..4411105
+--- /dev/null
++++ b/compiler/m2/runtime/a4_event.h
+@@ -0,0 +1,185 @@
++/* What E4 adds: the operations that have a row of table E4-b. a1_records.c includes the first part for the spelling, a1_runtime.c the second. Both
++   are in images of E4 only. The numbers are made in a4_nat.c. */
++#ifdef A4_PRINTER
++/* The most binary digits that a record can hold. The Stage and the publication of a commit both show them, so a longer number fits in no record. */
++bool a4_printable(size_t width) { return width<=A1_RECORD_BYTES/2; }
++/* An access keeps only the ends of each range. A pass goes over its digits one by one in one direction, so the last one that it reports is the end. */
++static digit_range *range(event *e,unsigned position,a4_sweep sweep,size_t first) {
++    digit_pass *d=e->pass+e->emitting;
++    for (size_t k=0;k<d->count;++k) if (d->at[k].position==position && d->at[k].sweep==sweep) return d->at+k;
++    d->at[d->count]=(digit_range){position,sweep,first,first};
++    return d->at+d->count++; /* no row has more than A4_RANGES pairs of an operand and a sweep in one pass (table of a4_nat.h) */
++}
++void a1_bit(void *data,unsigned position,size_t i,unsigned v) {
++    event *e=data;
++    (void)v;
++    range(e,position,e->route==ORDERED?A4_COMPARE:A4_COLUMN,i)->last=i;
++}
++void a4_reads(void *data,unsigned position,size_t first,size_t last,a4_sweep sweep) { range(data,position,sweep,first)->last=last; }
++static void digit_ranges(line *l,const event *e,size_t emitting) {
++    static const char *const sweeps[]={"column","dividend","compare","subtract","remainder-emission","amount","zero-test","copy"};
++    const digit_pass *d=e->pass+emitting;
++    P("\"digit_ranges\":[");
++    for (size_t k=0;k<d->count;++k) {
++        const digit_range *g=d->at+k;
++        if (k) P(",");
++        P("{\"first\":"); N(g->first); P(",\"last\":"); N(g->last); P(",\"position\":"); N(g->position);
++        P(",\"reference\":"); ref(l,g->position==1?e->x:e->y); P(",\"sweep\":"); S(sweeps[g->sweep]); P("}");
++    }
++    P("]");
++}
++static void row_name(line *l,const node *p,bool natural) { P("\""); P(op(p->op)); P(natural?".natural\"":".wrong-kind\""); }
++/* The price stands before the headers, also that of a wrong kind. A certified stop has formed no price. */
++static void row_price(line *l,const event *e,const node *p) {
++    const a4_quote *q=&e->u;
++    size_t x=e->x->width,y=e->y->width;
++    P("\"e4_price\":{");
++    if (e->route==WRONG_KIND) {
++        P("\"R\":0,\"T\":0,\"alpha\":"); N(x+y); P(",\"contributions\":"); pair(l,x,y); P(",\"gamma\":1,\"route\":"); row_name(l,p,false); P("},");
++        return;
++    }
++    if (!e->certified) { P("\"R\":"); N(q->R); P(",\"T\":"); N(q->T); P(","); }
++    P("\"a\":"); N(x); P(",\"alpha\":"); N(x+y); P(",\"b\":"); N(y);
++    if (!e->certified) { P(",\"gamma\":"); N(q->gamma); P(",\"p\":"); N(q->p); }
++    P(",\"route\":"); row_name(l,p,true); P("},");
++    if (e->far) P("\"header_size\":{\"basis\":\"headers\",\"construction\":1,\"size_pass\":\"unreached\"},");
++}
++/* What is left of an allowance, and one more. */
++static void remaining_and_one(line *l,run *r,const char *s,size_t spent) {
++    if (spent) { remaining(l,r,s,spent-1); return; }
++    size_t length=strlen(s);
++    char *t=malloc(length+2);
++    if (!t) { l->failed=true; return; }
++    t[0]='0'; memcpy(t+1,s,length+1);
++    size_t i=length;
++    while (t[i]=='9') t[i--]='0'; /* t[0] is no 9 */
++    ++t[i];
++    put(l,t+(t[0]=='0')); free(t);
++}
++/* An end of a set of widths. At a certified stop it is 2^power+plus-minus and is not worked out. In the image of the set under s -> max(0,s-C), what
++   is left of C goes into `minus`, and an end that C covers is 0. */
++static void end(line *l,run *r,const event *e,bool high,bool image) {
++    size_t n=image?(high?e->short_hi:e->short_lo):(high?e->u.hi:e->u.lo);
++    if (!e->certified || (image && !n)) { N(n); return; }
++    P("{\"minus\":");
++    if (!image) N(high);
++    else if (high) remaining_and_one(l,r,r->o->construction,r->spent.c);
++    else remaining(l,r,r->o->construction,r->spent.c);
++    P(",\"plus\":"); N(e->u.a); P(",\"power\":"); N(high?e->u.b:e->u.b-1); P("}");
++}
++static void widths(line *l,run *r,const event *e,bool image) {
++    a4_form form=e->u.form;
++    if (form==A4_PAIR) { domain(l,false,image?e->short_lo:e->u.lo,image?e->short_hi:e->u.hi); return; }
++    if (image && !e->short_point && !e->short_lo) form=A4_INTERVAL; /* the point and the lower end are one piece */
++    P(form==A4_INTERVAL?"{\"kind\":\"interval\",\"lower\":":"{\"kind\":\"point-interval\",\"lower\":"); end(l,r,e,false,image);
++    if (form==A4_POINT_INTERVAL) { P(",\"point\":"); N(image?e->short_point:1); }
++    P(",\"upper\":"); end(l,r,e,true,image); P("}");
++}
++static void symbolic(line *l,run *r,const event *e,const node *p,bool work) {
++    static const char *const results[]={"left*right","","left<<right","left>>right","left&right","left|right","left^right"};
++    P("{\""); P(work?"W":"C"); P("\":"); remaining(l,r,work?r->o->work:r->o->construction,work?r->spent.w:r->spent.c);
++    P(",\"definition\":"); S(p->definition); P(",\"expression\":\"");
++    if (work) P("a+b+R+T+gamma-W");
++    else { P("max(0,bits("); P(results[A4_OP(p->op)]); P(")-C)"); }
++    P("\",\"occurrence\":"); S(p->occ); P(",\"operands\":["); ref(l,e->x); P(","); ref(l,e->y);
++    P("],\"price_row\":"); row_name(l,p,true); P(",\"profile\":"); S(r->o->profile);
++    P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
++}
++static void row_evidence(line *l,run *r,const event *e,const node *p) {
++    bool point=e->u.form==A4_POINT_INTERVAL && (e->short_point || e->short_lo);
++    P(",\"size_pass\":\"unreached\",\"width_evidence\":{\"classification\":");
++    S(!e->short_hi?"sufficient":(point?e->short_point:e->short_lo)?"short":"undetermined");
++    P(",\"deficit_image\":"); widths(l,r,e,true);
++    P(",\"exact_deficit\":"); if (e->unknown_d) P("null"); else N(e->deficit.c);
++    P(",\"exact_width\":"); if (e->unknown_c) P("null"); else N(e->request.c);
++    P(",\"minimum\":"); if (point) N(e->short_point); else end(l,r,e,false,true);
++    P(",\"possible_widths\":"); widths(l,r,e,false);
++    P(",\"symbolic_deficit\":"); symbolic(l,r,e,p,false); P("}");
++    if (!e->certified) return;
++    P(",\"work_certificate\":{\"available\":"); remaining(l,r,r->o->work,r->spent.w); P(",\"power\":"); N(e->u.b-1); P(",\"row\":"); row_name(l,p,true);
++    P(",\"symbolic_deficit\":"); symbolic(l,r,e,p,true); P(",\"width\":"); N(e->u.b); P("}");
++}
++/* The member `primitive`. Only a commit names the row; add and sub name theirs also at a scheduled stop under the full hold. */
++static void row_primitive(line *l,const event *e,const node *p,bool ok) {
++    P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
++    if (!ok) { P("\"unreached\",\"route\":\"unreached\"}"); return; }
++    P("{\"kind\":"); S(e->route==WRONG_KIND?"admitted-none":p->op==SHL || p->op==SHR?"constructed-shift":"constructed-bits");
++    P(",\"reference\":"); ref(l,e->box); P("},\"route\":"); row_name(l,p,e->route!=WRONG_KIND); P("}");
++}
++#else
++_Static_assert(A4_OP(SHL)==A4_SHL && A4_OP(SHR)==A4_SHR && A4_OP(AND)==A4_AND && A4_OP(OR)==A4_OR && A4_OP(XOR)==A4_XOR,"the order of the operations");
++/* bits(n-less), or 0 if n is below `less`. Nothing is stored: the words of the difference go by from the lowest up. */
++static size_t width_left(const m1_nat *n,size_t less) {
++    size_t top=0;
++    uint32_t high=0;
++    uint64_t borrow=0;
++    for (size_t i=0;i<n->count;++i) {
++        uint64_t take=(i<2?(uint32_t)(less>>(32*i)):0)+borrow; /* at most 2^32, and then the borrow comes back and the word stays */
++        uint32_t v=(uint32_t)(n->limbs[i]-take);
++        borrow=n->limbs[i]<take;
++        if (v) { top=i; high=v; }
++    }
++    return borrow || (n->count==1 && less>>32)?0:32*top+bits(high);
++}
++/* Is 2^power+a-minus over what is left of C? With k = C-spent-a+minus the question is whether 2^power > k, which the width of k tells. A stop is
++   certified for b >= 3 only, so power >= 2, and a k of 0 or below is no other case. */
++static bool over(const run *r,size_t power,size_t a,size_t minus) { return width_left(&r->construction,r->spent.c+a-minus)<=power; }
++/* The work is refused. What the two headers leave open of the construction, and what of it C would not cover. If only one number is possible, the
++   request and the deficit say it. */
++static void refuse_work(const run *r,event *e) {
++    const a4_quote *q=&e->u;
++    const char *c=r->o->construction;
++    e->state=WORK;
++    if (e->certified) { e->short_lo=over(r,q->b-1,q->a,0); e->short_hi=over(r,q->b,q->a,1); } /* only whether they are 0 */
++    else { e->short_lo=a1_short(c,r->spent.c+q->lo); e->short_hi=a1_short(c,r->spent.c+q->hi); }
++    e->short_point=q->form==A4_POINT_INTERVAL?a1_short(c,r->spent.c+1):0;
++    e->unknown_c=e->certified || q->form==A4_POINT_INTERVAL || q->lo!=q->hi;
++    e->request.c=e->unknown_c?0:q->lo;
++    e->unknown_d=e->short_lo!=e->short_hi || e->short_point || (e->certified && e->short_lo);
++    e->deficit.c=e->unknown_d?0:e->short_lo;
++}
++/* A row with a size pass. The quote takes the widths from the headers, and for a left shift the width of the work that is left. Then the order is that
++   of `arith`: the work, a pass that finds the width and stores nothing, the construction, the line of a possible stop, the room, the digits.
++   A price or a result that this build can't hold is no cut. The run is then incomplete and says which limit it met. */
++static bool reckon(run *r,activation *f,event *e) {
++    const node *s=r->im->nodes+e->i;
++    size_t at=r->im->nodes[s->args[0]].dest;
++    const ticket *t=owner(r,f,f->cells+at,at,"read");
++    if (!t) return false;
++    at=r->im->nodes[s->args[1]].dest;
++    const ticket *v=owner(r,f,f->cells+at,at,"read");
++    if (!v) return false;
++    const block *x=e->x=t->box,*y=e->y=v->box;
++    if (!r->none) return fail(r,"an operation of E4 in a profile without none");
++    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
++    if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
++    const a4_op op=A4_OP(s->op);
++    const a4_quote *q=&e->u;
++    e->route=ARITHMETIC;
++    a4_quoted quoted=a4_price(op,x->width,y->width,false,op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
++    if (quoted==A4_CAPACITY) { r->resource="quote capacity"; return false; }
++    e->certified=quoted==A4_CERTIFIED;
++    e->far=op==A4_SHR && y->width>bits(x->width);
++    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->hi)>SIZE_MAX-r->spent.c) { r->resource="account capacity"; return false; }
++    e->request.w=q->w;
++    e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
++    if (e->certified || e->deficit.w) { refuse_work(r,e); return true; }
++    size_t width;
++    if (op==A4_SHL) width=(e->shift=nat_size_shl(&x->n,&y->n,q,e)).width;
++    else if (op==A4_SHR) width=(e->shift=nat_size_shr(&y->n,q,e)).width;
++    else width=nat_size_bits(op,&x->n,&y->n,q,e);
++    e->request.c=width;
++    e->deficit.c=a1_short(r->o->construction,r->spent.c+width);
++    if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
++    if (!prepare_stop(r,f,e)) return false;
++    if (STOPPED(e)) return true;
++    if (!a4_printable(width)) { r->resource="record bytes"; return false; } /* before any room is taken for it */
++    e->emitting=1;
++    block *b=e->box=allocate_block(0);
++    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
++    bool made=op==A4_SHL?nat_shl(&b->n,&x->n,&e->shift,e):op==A4_SHR?nat_shr(&b->n,&x->n,&e->shift,e):nat_bits(op,&b->n,&x->n,&y->n,width,e);
++    if (!made || m1_nat_width(&b->n,&b->width)!=NAT_OK || b->width!=width) return fail(r,"digit fill");
++    b->id=(name){NULL,r->formed+1};
++    return true;
++}
++#endif
+diff --git a/compiler/m2/runtime/a4_nat.c b/compiler/m2/runtime/a4_nat.c
+new file mode 100644
+index 0000000..dbd64c1
+--- /dev/null
++++ b/compiler/m2/runtime/a4_nat.c
+@@ -0,0 +1,375 @@
++/* Multiplication, division, shifts and bitwise operations on naturals of any length. PROPOSED, for a later edition.
++
++   B = 2^32. A natural x has x->count = n >= 1 words, the lowest first, and V(x) = sum x_i B^i. Its highest word is not zero, except that
++   zero is the one word 0. So a positive x has B^(n-1) <= V(x) < B^n, and its width a = bits(V(x)) gives n = (a-1)/32+1. All operands are
++   like that (m1_nat.c and every emission below keep it), and a, b in a quote are their true widths. Operands are only read, so x and y may
++   be one and the same natural. Destinations and scratch are the caller's alone. */
++#include "a4_nat.h"
++#ifdef A4_WATCH
++void a4_watch(const m1_nat *,size_t);
++#endif
++
++/* Every digit that a pass uses comes through here. A check can watch it. The width and the zero mark belong to the number's header. An m1_nat
++   keeps no separate copy of them, so m1_nat_width and m1_nat_zero work them out from the count and one word. These are no reads of a pass. */
++static uint32_t word(const m1_nat *x,size_t i) {
++#ifdef A4_WATCH
++    a4_watch(x,i);
++#endif
++    return x->limbs[i];
++}
++static uint32_t padded(const m1_nat *x,size_t i) { return i<x->count ? word(x,i) : 0; }
++/* The steps of AND, OR and XOR. Not decided yet, so it stands here and nowhere else: 2*(m+1) are the two scans that the page reserves, R+1 are the
++   steps that they make together. m and R are the widths of the longer operand and of the highest column at which the result can have a 1. */
++#define A4_BIT_STEPS(m,R) ((R)+1)
++static size_t width(size_t n) { size_t k=1; while (n>>=1) ++k; return k; }
++
++/* MUL.md, DIVMOD-ZERO.md, SHIFT.md and BITWISE.md give each line, and DIVMOD.md the division, but for gamma of the row A4_FUNDED. That is the
++   shorter schedule: with B = b+1 cells and K = a-b+1 rounds, a pass loads the b-1 highest digits of the dividend into the B cells (B steps), makes K
++   rounds of 3B+1 steps (shift, compare, subtract, one digit of the quotient) and visits the b places of the remainder. The first b-1 digits need no
++   round: they are less than 2^(b-1), so less than the divisor. Two passes and the 3 cells of the tuple make 2B+2K(3B+1)+2b+3 = 6KB+2K+4B+1.
++
++   No sum or product here wraps. Let M = SIZE_MAX = 2^D-1 with D >= 32. After the first guard a, b <= M/64 < 2^(D-6). So 2(a+b+2) < 2^D, p <= D, and
++   8p+20 <= 8D+20 < M/16. Each term below is at most w, no term is negative, and w is
++     MUL            2ab + 4(a+b) + 8p              <= M/2 + M/8 + 8p,      as ab <= M/4
++     zero divisor   a+b+4
++     short          4a+b+12 + 8p                   <= 5M/64 + 12 + 8p
++     funded         6KB + 4(a+b) + 12 + 8p         <= 3M/4 + M/8 + 12 + 8p, as KB <= M/8
++     SHL            2^(b+1) + 3a+2b-1 + 4p         <= (M+1)/2 + 5M/64 + 4p, as b <= D-2. There 2(R+2) = 2^(b+1)+2a+2 < 2^D too, so p <= D
++     SHR            a+2b+2R + 4p, R <= a           <= 5M/64 + 4p. Powers are formed only for b <= bits(a) <= D-6, and 2*2^(b-1) <= 2^(D-6)
++     AND, OR, XOR   a+b+R+2m+2 + 4p, R <= m        <= 5M/64 + 2 + 4p, and less with R+1 in place of 2m+2
++   and each of these is less than M. The products ab and KB are formed only after a division has shown their bound: for whole numbers,
++   K > floor(floor(M/8)/B) says the same as KB > floor(M/8).
++   The guards are safe and simple, not sharp. Many prices that would fit are refused, for instance all products with ab from M/4 to nearly M/2.
++   The bound b <= D-2 of SHL is sharp: at b = D-1 already 2^(b+1)+3a+2b-1 > M. */
++a4_quoted a4_price(a4_op op,size_t a,size_t b,bool zero,size_t grant,a4_quote *q) {
++    size_t m=a>b ? a : b,least=a<b ? a : b;
++    if (!a || !b) return A4_CAPACITY;
++    /* SHL first: b >= bits(W)+2 proves w > 2^(b-1) > W, since W < 2^bits(W) <= 2^(b-2), b >= 3, and w > R = a+2^b-1 >= 2^b. */
++    if (op==A4_SHL && b>=2 && b-2>=grant) {
++        *q=(a4_quote){.a=a,.b=b,.m=m};
++        q->form=a==1 ? A4_POINT_INTERVAL : A4_INTERVAL;
++        return A4_CERTIFIED; /* lo and hi are a+2^(b-1) and a+2^b-1. The record writes them from a and b */
++    }
++    if (m>SIZE_MAX/64) return A4_CAPACITY;
++    const size_t digits=width(SIZE_MAX);
++    size_t p=width(2*(a+b+2)),R=0,T=4*p,gamma=0,c=0,lo=0,hi=0;
++    a4_row row=A4_ONE;
++    a4_form form=A4_INTERVAL;
++    switch (op) {
++    case A4_MUL:
++        if (a>SIZE_MAX/4/b) return A4_CAPACITY;
++        R=a+b; T=8*p; gamma=2*(a*b+R);
++        form=A4_PAIR;
++        if (least==1) { lo=1; hi=m; } else { lo=R-1; hi=R; }
++        break;
++    case A4_DIVMOD: {
++        if (zero) { row=A4_ZERO_DIVISOR; R=3; T=0; gamma=1; c=3; break; }
++        R=3+(a<b ? 1 : a-b+1)+least; T=8*p; gamma=2*R;
++        if (a<b) { row=A4_SHORT; c=a+4; break; }
++        const size_t B=b+1,K=a-b+1;
++        if (K>SIZE_MAX/8/B) return A4_CAPACITY;
++        row=A4_FUNDED; T+=B; gamma=2*B+2*K*(3*B+1)+2*b+3;
++        lo=b==1 ? a+4 : 5; hi=b==1 ? a+4 : R;
++        break;
++    }
++    case A4_SHL: {
++        if (b>digits-2) return A4_CAPACITY;
++        size_t most=((size_t)1<<b)-1,fewest=b==1 ? 0 : (size_t)1<<(b-1);
++        R=a+most; p=width(2*(R+2)); T=4*p; gamma=b+1+R;
++        lo=a+fewest; hi=R;
++        if (a==1 && b>1) form=A4_POINT_INTERVAL; /* at b==1 the widths are 1 and 2 */
++        break;
++    }
++    case A4_SHR: {
++        p=width(2*(a+2)); T=4*p;
++        bool gone=b>width(a); /* the amount is at least 2^(b-1) >= 2^bits(a) > a. Below, b <= bits(a), so the powers fit */
++        size_t fewest=gone || b==1 ? 0 : (size_t)1<<(b-1);
++        size_t most=gone ? a : b==1 ? 1 : 2*fewest-1;
++        R=gone ? 1 : a>fewest+1 ? a-fewest : 1;
++        gamma=(gone ? 0 : b)+R;
++        lo=a>most+1 ? a-most : 1; hi=R;
++        break;
++    }
++    case A4_AND:
++        R=least; gamma=A4_BIT_STEPS(m,R); lo=a==b ? a : 1; hi=least;
++        if (a==b) form=A4_PAIR; /* the edition writes a sole width of these three rows as a set */
++        break;
++    case A4_OR:
++        R=m; gamma=A4_BIT_STEPS(m,R); lo=hi=m;
++        form=A4_PAIR;
++        break;
++    case A4_XOR:
++        R=m; gamma=A4_BIT_STEPS(m,R); lo=a==b ? 1 : m; hi=a!=b ? m : a>1 ? a-1 : 1;
++        if (a!=b) form=A4_PAIR;
++        break;
++    }
++    *q=(a4_quote){.row=row,.a=a,.b=b,.m=m,.p=p,.R=R,.T=T,.gamma=gamma,.w=a+b+R+T+gamma,.c=c,.form=form,.lo=lo,.hi=hi};
++    return A4_QUOTED;
++}
++
++/* The columns 0..n-1 of the product, one after the other. Column k is the sum of x_i y_(k-i) and of the carry of column k-1, and gives the word k.
++   Only that sum and the highest word that is not zero are kept (MUL.md: "a bounded column index, input positions, sum/carry and highest
++   nonzero digit position"), so sizing needs no copy of the product, and z may be NULL.
++   The sum is high*2^64+low. A column has at most min(nx,ny) products. Each is at most (B-1)^2 = B^2-2B+1 < 2^64, so an addition to low
++   carries at most once, and high counts the carries. By induction the carry into a column is less than min(nx,ny)*B: a column's sum is less
++   than min(nx,ny)*(B^2-2B+1)+min(nx,ny)*B < min(nx,ny)*B^2, and its carry is that over B. min(nx,ny) < 2^62 words fit in memory, so
++   high <= min(nx,ny) fits, and so does the carry, in which the low part of high moves up by 32 places and the rest stays in high.
++   Before column k: z_0..z_(k-1), taken with the carry times B^k, are the sum of x_i y_j B^(i+j) over i+j < k. The step adds the products
++   with i+j = k and splits off the low word, which keeps this true for k+1. If n >= nx+ny-1, no product is left after the last column, so the
++   words and the final carry times B^n are V(x)V(y). The result is that carry, or 1 if a part of it is in high.
++   For n = nx+ny the product is less than B^n and the carry is 0. */
++static uint64_t columns(uint32_t *z,size_t n,const m1_nat *x,const m1_nat *y,size_t *top,uint32_t *digit) {
++    uint64_t low=0,high=0;
++    *top=0; *digit=0;
++    for (size_t k=0;k<n;++k) {
++        size_t i=k<y->count ? 0 : k-(y->count-1);
++        size_t end=k<x->count ? k+1 : x->count; /* i < end only if column k has a product */
++        for (;i<end;++i) {
++            uint64_t v=(uint64_t)word(x,i)*word(y,k-i);
++            low+=v;
++            high+=low<v;
++        }
++        uint32_t v=(uint32_t)low;
++        if (z) z[k]=v;
++        if (v) { *top=k; *digit=v; }
++        low=low>>32|high<<32;
++        high>>=32;
++    }
++    return high ? 1 : low;
++}
++size_t nat_size_mul(const m1_nat *x,const m1_nat *y,const a4_quote *q,void *ctx) {
++    size_t top;
++    uint32_t digit;
++    columns(NULL,x->count+y->count,x,y,&top,&digit);
++    a4_reads(ctx,1,0,q->a-1,A4_COLUMN);
++    a4_reads(ctx,2,0,q->b-1,A4_COLUMN);
++    return 32*top+width(digit); /* width(0) is 1, so a zero product has width 1. The width is at most a+b, which is q->R */
++}
++/* A width c of the product has (c-1)/32+1 words. For a positive product c >= a+b-1, so these are at least nx+ny-1: with a = 32(nx-1)+s and
++   b = 32(ny-1)+t, where s,t >= 1, c-1 >= 32(nx+ny-2)+s+t-2. So every product is in a column that is computed, or both sides are zero.
++   The scan ends at column c-1, so a zero product is done after digit 0 of each operand, and that is what the ranges say. */
++bool nat_mul(m1_nat *z,const m1_nat *x,const m1_nat *y,void *ctx) {
++    size_t top,a,b;
++    uint32_t digit;
++    if (m1_nat_width(x,&a) || m1_nat_width(y,&b) || z->count>x->count+y->count) return false;
++    uint64_t left=columns(z->limbs,z->count,x,y,&top,&digit);
++    bool zero=m1_nat_zero(x) || m1_nat_zero(y);
++    if (left || top!=z->count-1 || (zero ? z->count!=1 : z->count<x->count+y->count-1)) return false;
++    a4_reads(ctx,1,0,zero ? 0 : a-1,A4_COLUMN);
++    a4_reads(ctx,2,0,zero ? 0 : b-1,A4_COLUMN);
++    return true;
++}
++
++/* BITWISE.md: from the highest column at which the result can have a 1 (min(a,b)-1 for AND, else m-1) down to the first 1. Whole words show the
++   same: the digits of f(x,y) in word i are f of the two words, and padded words are the zeros above a width. The bound is a safe one, so
++   every word above it is zero, and so are the digits above the bound in its own word. The scan ends at the word that holds the highest 1,
++   or after word 0 with 0.
++   "At column i, a slot whose width is at most i supplies zero from its header and performs no payload read." So for OR and XOR on unequal
++   widths only the longer operand is read: the scan ends at its first digit, a 1. Otherwise both operands reach over the first column. */
++static uint32_t apply(a4_op op,uint32_t v,uint32_t w) { return op==A4_AND ? v&w : op==A4_OR ? v|w : v^w; }
++size_t nat_size_bits(a4_op op,const m1_nat *x,const m1_nat *y,const a4_quote *q,void *ctx) {
++    size_t top=q->R,i=(top-1)/32;
++    uint32_t v;
++    if (op!=A4_AND && q->a!=q->b) v=word(q->a>q->b ? x : y,i);
++    else while (!(v=apply(op,word(x,i),word(y,i))) && i) --i;
++    size_t c=32*i+width(v);
++    for (unsigned k=1;k<=2;++k) {
++        size_t own=k==1 ? q->a : q->b;
++        if (own>top) own=top;
++        if (own>=c) a4_reads(ctx,k,own-1,c-1,A4_COLUMN);
++    }
++    return c;
++}
++/* The columns 0..c-1 and no word above them: a look higher up would be a read that the ranges do not tell. So a destination that is too short is
++   found by c, the width that the size pass gave, and not by the digits that it would lose. */
++bool nat_bits(a4_op op,m1_nat *z,const m1_nat *x,const m1_nat *y,size_t c,void *ctx) {
++    size_t own[2];
++    if (m1_nat_width(x,own) || m1_nat_width(y,own+1) || !c || z->count!=(c-1)/32+1) return false;
++    for (size_t i=0;i<z->count;++i) z->limbs[i]=apply(op,padded(x,i),padded(y,i));
++    uint32_t top=z->limbs[z->count-1];
++    if (32*(z->count-1)+width(top)!=c || (z->count>1 && !top)) return false; /* width(0) is 1, so a highest word 0 needs its own test */
++    for (unsigned k=1;k<=2;++k) a4_reads(ctx,k,0,(c<own[k-1] ? c : own[k-1])-1,A4_COLUMN);
++    return true;
++}
++
++/* The amount, a number of width b. It fits: for SHL w was quoted, so b <= bits(size_t)-2. For SHR b <= bits(a). */
++static size_t amount_of(const m1_nat *n) {
++    size_t v=0;
++    for (size_t i=n->count;i--;) v=v<<16<<16|word(n,i); /* two steps, as a size_t may have 32 bits */
++    return v;
++}
++/* The width is a+n <= a+2^b-1 = R, so it fits as R does. Only a header a = 1 can stand for zero, and only then x is read. */
++a4_shift nat_size_shl(const m1_nat *x,const m1_nat *n,const a4_quote *q,void *ctx) {
++    size_t amount=amount_of(n);
++    a4_reads(ctx,2,q->b-1,0,A4_AMOUNT);
++    if (q->a==1) {
++        a4_reads(ctx,1,0,0,A4_ZERO_TEST);
++        if (!word(x,0)) return (a4_shift){1,amount,true};
++    }
++    return (a4_shift){q->a+amount,amount,false};
++}
++/* If b > bits(a), the amount is over a and is not read. The answer then holds a in its place, which gives the same number 0. A zero shifted by nothing has a = 1 > n = 0 and is copied, as the page has it. */
++a4_shift nat_size_shr(const m1_nat *n,const a4_quote *q,void *ctx) {
++    if (q->b>width(q->a)) return (a4_shift){1,q->a,true};
++    size_t amount=amount_of(n);
++    a4_reads(ctx,2,q->b-1,0,A4_AMOUNT);
++    return amount<q->a ? (a4_shift){q->a-amount,amount,false} : (a4_shift){1,amount,true};
++}
++/* n = 32k+s with s < 32. The word j of V(x)2^n is made of the word j-k, moved up by s, and of the top s digits of the word below it. The two
++   words side by side are one number of 64 digits, and what is wanted are its digits 32-s..63-s. So no shift is by more than 32 places.
++   Words of x outside 0..count-1 are zeros. A reserved destination is zero already, so a zero result needs no digit of x.
++   Otherwise the width is a+n, so the last digit of x is width-n-1.
++   The shift is held against x before a word is read or written: its mark against the zero, its width against a+n, without a sum that could run
++   over. So a shift that belongs to another number is refused, and the highest word written holds the highest digit of x: it is not zero. */
++bool nat_shl(m1_nat *z,const m1_nat *x,const a4_shift *shift,void *ctx) {
++    size_t a;
++    if (m1_nat_width(x,&a) || shift->zero!=m1_nat_zero(x) || (shift->zero ? shift->width!=1 : shift->width<a || shift->width-a!=shift->amount)) return false;
++    if (z->count!=(shift->width-1)/32+1) return false;
++    if (shift->zero) return true;
++    size_t k=shift->amount/32;
++    unsigned s=shift->amount%32;
++    for (size_t j=k;j<z->count;++j) {
++        uint64_t pair=(uint64_t)padded(x,j-k)<<32|(j>k ? padded(x,j-k-1) : 0);
++        z->limbs[j]=(uint32_t)(pair>>(32-s));
++    }
++    a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);
++    return true;
++}
++/* The word j of the quotient by 2^n: the digits s..s+31 of the words j+k and j+k+1 side by side. For n < a the words j+k are below
++   count, since j <= (a-n-1)/32 and so 32(j+k) <= a-1. Here the width is a-n, so the last digit of x is n+width-1.
++   A told shift with n >= a or another width than a-n is refused first, so j+k < count for every j. A shift marked zero must have n >= a. */
++bool nat_shr(m1_nat *z,const m1_nat *x,const a4_shift *shift,void *ctx) {
++    size_t a;
++    if (m1_nat_width(x,&a) || shift->zero!=(shift->amount>=a) || shift->width!=(shift->zero ? 1 : a-shift->amount)) return false;
++    if (z->count!=(shift->width-1)/32+1) return false;
++    if (shift->zero) return true;
++    size_t k=shift->amount/32;
++    unsigned s=shift->amount%32;
++    for (size_t j=0;j<z->count;++j) {
++        uint64_t pair=(uint64_t)(s ? padded(x,j+k+1) : 0)<<32|word(x,j+k);
++        z->limbs[j]=(uint32_t)(pair>>s);
++    }
++    a4_reads(ctx,1,shift->amount,shift->amount+shift->width-1,A4_COPY);
++    return true;
++}
++
++/* The priced schedule divides digit by digit with one rolling remainder below the divisor. This is the same division in base B, with the
++   estimate of Knuth's Algorithm D for a digit of the quotient. The remainder s is the only scratch: N words for a divisor of N words, thus fewer than
++   b+32 digits. Neither operand is copied. The divisor and the dividend are moved up by k places, digit by digit as they are used.
++
++   One word, N = 1. s < y before each step, so v = sB+x_i < yB: the digit v/y is less than B and the new s = v mod y is less than y.
++
++   N >= 2. k is the number of zeros above the top digit of y, 0 <= k <= 31. D = V(y)2^k has N words d_i, and d_(N-1) >= B/2.
++   U = V(x)2^k has the words u_0..u_nx, where u_nx < 2^k. The quotient of U by D is that of x by y, and its remainder is 2^k times that of x by y.
++   Start: s is the top N words of U. Its top word is u_nx < 2^k <= 2^31 <= d_(N-1), so s < D.
++   Step j, from nx-N down to 0: with s < D let M = sB+u_j, which is less than DB. Its digit q = floor(M/D) is less than B, and the new s is M-qD < D.
++   Then s and the digits so far are remainder and quotient of floor(U/B^j) by D, by induction, and for j = 0 of U.
++   Estimate. Let t, t', t'' be the three top words of M, e = d_(N-1), f = d_(N-2). t <= e because s < D. Take g = floor((tB+t')/e), or B-1 if
++   t = e, and r = tB+t'-ge.
++     q <= g: M >= qD gives tB+t' >= qe, and q <= B-1.
++     g <= q+2: M < (q+1)D gives tB+t' < (q+1)(e+1), so g < q+1+(q+1)/e <= q+3, as q+1 <= B <= 2e.
++     r does not wrap: it is less than e for t < e, and e+t' < 2B for t = e.
++     The test gf > rB+t'' has no more than 64 digits, as gf < B^2; for r >= B it is false, since rB >= B^2. With E = eB+f it says
++     gE > (tB+t')B+t''.
++       If it holds, then gD >= gEB^(N-2) >= ((tB+t')B+t''+1)B^(N-2) > M, so g > q, and taking 1 from g leaves q <= g <= q+1.
++       If not, then g <= q+1 already: g >= q+2 would give M >= gEB^(N-2) >= (q+2)EB^(N-2), but
++       M < (q+1)D < (q+1)(E+1)B^(N-2) <= (q+2)EB^(N-2), as q+1 <= B <= E.
++     So one test is enough. Repeating it, as is often done, would only save some of the rare additions below.
++   Subtraction of gD from M, from the lowest word up. M has the words u_j, s_0, .., s_(N-1). The word i of the difference goes to s_i, whose
++   old value is the word i+1 of M and is kept in `next` first. carry <= B-1 always: v = gd_i+carry <= (B-1)^2+(B-1) = (B-1)B, so its high part is
++   at most B-1, and if it is B-1, then v = (B-1)B, its low word is 0 and there is no borrow. After the N words the top word of M is left
++   in `next`. If g = q, the difference is below D < B^N, so next = carry. If g = q+1, the difference is negative and at least -D, so
++   next < carry. Then D is added once. The carry out of the N words is the one that the borrow took, and s = M-qD.
++
++   A quotient word goes to z only within z's words. The highest one that is not zero gives *quotient, which stays 0 for the quotient 0. The
++   width of the remainder is that of s without the k zeros below it, or 1. */
++static uint32_t moved(const m1_nat *x,size_t i,unsigned k) { /* the word i of V(x)2^k, for k <= 31 and i <= count */
++    uint64_t pair=(uint64_t)padded(x,i)<<32|(i ? word(x,i-1) : 0);
++    return (uint32_t)(pair>>(32-k));
++}
++static unsigned divide(m1_nat *z,uint32_t *s,const m1_nat *x,const m1_nat *y,size_t *quotient,size_t *remainder) {
++    size_t N=y->count,j=x->count-N+1;
++    unsigned k=0;
++    *quotient=0;
++    if (N==1) {
++        uint32_t d=word(y,0);
++        s[0]=0;
++        while (j--) {
++            uint64_t v=(uint64_t)s[0]<<32|word(x,j);
++            uint32_t g=(uint32_t)(v/d);
++            s[0]=(uint32_t)(v%d);
++            if (g && !*quotient) *quotient=32*j+width(g);
++            if (z && j<z->count) z->limbs[j]=g;
++        }
++        *remainder=width(s[0]);
++        return 0;
++    }
++    while (!(word(y,N-1)<<k>>31)) ++k;
++    const uint64_t e=moved(y,N-1,k),f=moved(y,N-2,k);
++    for (size_t i=0;i<N;++i) s[i]=moved(x,j+i,k);
++    while (j--) {
++        uint32_t next=moved(x,j,k);
++        const uint64_t head=(uint64_t)s[N-1]<<32|s[N-2],third=N>2 ? s[N-3] : next;
++        uint64_t g=s[N-1]==e ? UINT32_MAX : head/e;
++        const uint64_t r=head-g*e;
++        if (r<=UINT32_MAX && g*f>(r<<32|third)) --g;
++        uint64_t carry=0;
++        uint32_t below=0;
++        for (size_t i=0;i<N;++i) {
++            uint32_t digit=word(y,i),d=(uint32_t)(((uint64_t)digit<<32|below)>>(32-k)),old=next;
++            uint64_t v=g*d+carry;
++            below=digit;
++            next=s[i];
++            carry=(v>>32)+(old<(uint32_t)v);
++            s[i]=old-(uint32_t)v;
++        }
++        if (next<carry) {
++            --g;
++            carry=0;
++            for (size_t i=0;i<N;++i) {
++                carry+=(uint64_t)s[i]+moved(y,i,k);
++                s[i]=(uint32_t)carry;
++                carry>>=32;
++            }
++        }
++        if (g && !*quotient) *quotient=32*j+width(g);
++        if (z && j<z->count) z->limbs[j]=(uint32_t)g;
++    }
++    size_t i=N-1;
++    while (i && !s[i]) --i;
++    *remainder=s[i] ? 32*i+width(s[i])-k : 1;
++    return k;
++}
++/* What a funded pass uses, the same for sizing and emission. Every round compares, and there is at least one, so all digits of the divisor are
++   compared. A round subtracts exactly if its quotient digit is 1, so there is a subtraction exactly if the quotient is not 0. */
++static void divided(void *ctx,size_t a,size_t b,bool subtracted) {
++    a4_reads(ctx,1,a-1,0,A4_DIVIDEND);
++    a4_reads(ctx,2,b-1,0,A4_COMPARE);
++    if (subtracted) a4_reads(ctx,2,0,b-1,A4_SUBTRACT);
++}
++/* The row A4_FUNDED has a >= b, so x has at least as many words as y. The divisor is positive. */
++void nat_size_divmod(const m1_nat *x,const m1_nat *y,const a4_quote *q,uint32_t *scratch,void *ctx,size_t *quotient,size_t *remainder) {
++    divide(NULL,scratch,x,y,quotient,remainder);
++    divided(ctx,q->a,q->b,*quotient!=0);
++    if (!*quotient) *quotient=1; /* the width of 0 */
++}
++/* The row is told and not guessed from a missing scratch, and it is held against the operands. So neither a failed allocation nor a wrong row can
++   give a wrong number. Row A4_SHORT: a < b, so the quotient is the zero that is there already and the remainder is x (DIVMOD.md, "copies the
++   a-digit remainder"). */
++bool nat_divmod(a4_row row,m1_nat *quotient,m1_nat *remainder,const m1_nat *x,const m1_nat *y,uint32_t *scratch,void *ctx) {
++    size_t a,b,q,r;
++    if (m1_nat_width(x,&a) || m1_nat_width(y,&b)) return false;
++    if (row==A4_SHORT) {
++        if (a>=b || quotient->count!=1 || remainder->count!=x->count) return false;
++        for (size_t i=0;i<x->count;++i) remainder->limbs[i]=word(x,i);
++        a4_reads(ctx,1,a-1,0,A4_REMAINDER);
++        return true;
++    }
++    if (row!=A4_FUNDED || !scratch || a<b || m1_nat_zero(y)) return false;
++    unsigned k=divide(quotient,scratch,x,y,&q,&r);
++    if (quotient->count!=(q ? (q-1)/32+1 : 1) || remainder->count!=(r-1)/32+1) return false;
++    for (size_t i=0;i<remainder->count;++i)
++        remainder->limbs[i]=(uint32_t)(((uint64_t)(i+1<y->count ? scratch[i+1] : 0)<<32|scratch[i])>>k);
++    divided(ctx,a,b,q!=0);
++    return true;
++}
+diff --git a/compiler/m2/runtime/a4_nat.h b/compiler/m2/runtime/a4_nat.h
+new file mode 100644
+index 0000000..6a0d7ca
+--- /dev/null
++++ b/compiler/m2/runtime/a4_nat.h
+@@ -0,0 +1,72 @@
++#ifndef LOOM_A4_NAT_H
++#define LOOM_A4_NAT_H
++#include "a1_nat.h"
++
++typedef enum { A4_MUL,A4_DIVMOD,A4_SHL,A4_SHR,A4_AND,A4_OR,A4_XOR } a4_op;
++/* The rows that have a price of their own. DIVMOD has three, any other operation one. */
++typedef enum { A4_ONE,A4_ZERO_DIVISOR,A4_SHORT,A4_FUNDED } a4_row;
++/* A set that holds every width of the result which the two headers allow: {lo,hi}, all of lo..hi, or 1 and all of lo..hi. For a division it is
++   the construction that is meant, 3 and the two widths. The set is a safe enclosure. It can hold numbers that never occur: for the row A4_FUNDED
++   it is 5..R, and at the widths (3,2) no division gives 7. */
++typedef enum { A4_PAIR,A4_INTERVAL,A4_POINT_INTERVAL } a4_form;
++/* A price; or the proof that it exceeds the grant (SHL alone); or widths beyond the limits of this build, named below, which is no cut. */
++typedef enum { A4_QUOTED,A4_CERTIFIED,A4_CAPACITY } a4_quoted;
++typedef struct {
++    a4_row row;
++    size_t a,b,m,p,R,T,gamma,w;
++    size_t c;          /* the construction, if the quote knows it and checks both parts at once. Else 0 */
++    a4_form form;      /* of the widths, if c==0 */
++    size_t lo,hi;
++} a4_quote;
++
++/* The digits of an operand that a pass uses, as a range first..last in the order of the priced schedule, which goes digit by digit. The functions
++   here take whole words in an order of their own. No word is taken that has no digit in a range of the same pass. Both passes report, and the
++   caller writes the ranges into the record. An emission reports only when it succeeds. With a, b the widths of the operands and c that of the result:
++     MUL           size (1,0,a-1,COLUMN) (2,0,b-1,COLUMN); emission (1,0,min(a,c)-1,COLUMN) (2,0,min(b,c)-1,COLUMN), the same unless a factor is 0
++     A4_FUNDED     both passes (1,a-1,0,DIVIDEND) (2,b-1,0,COMPARE), and (2,0,b-1,SUBTRACT) if the quotient is not 0
++     A4_SHORT      no size pass; emission (1,a-1,0,REMAINDER)
++     SHL           size (2,b-1,0,AMOUNT), and (1,0,0,ZERO_TEST) if a = 1; emission (1,0,a-1,COPY), nothing if x = 0
++     SHR           size (2,b-1,0,AMOUNT), nothing if b > bits(a), as then there is no size pass; emission (1,n,a-1,COPY) if n < a, else nothing
++     AND, OR, XOR  size, with e = min(a,b) for AND, else max(a,b): (k,min(e,width k)-1,c-1,COLUMN) for each operand k with min(e,width k) >= c;
++                   emission (k,0,min(c,width k)-1,COLUMN) for k = 1, 2 */
++typedef enum { A4_COLUMN,A4_DIVIDEND,A4_COMPARE,A4_SUBTRACT,A4_REMAINDER,A4_AMOUNT,A4_ZERO_TEST,A4_COPY } a4_sweep;
++void a4_reads(void *ctx,unsigned position,size_t first,size_t last,a4_sweep sweep);
++
++/* a and b are the widths of the operands in order. zero: the divisor is the number 0. It comes from the mark that was recorded with the number when
++   it was formed or admitted, not from its name and not from its digits here. grant: the binary width of the work that is left, at least 1, which only
++   SHL asks for. No digit of an operand is an argument, so a quote cannot read one.
++
++   The limits of this build, which are its own choice. With M = SIZE_MAX and D its binary width (64 or 32), all quotients rounded down, the answer is
++   A4_CAPACITY exactly if a or b is 0, which no number has, or
++     MUL                     max(a,b) > M/64  or  ab > M/4
++     DIVMOD, zero divisor    max(a,b) > M/64
++     DIVMOD, a < b           max(a,b) > M/64
++     DIVMOD, a >= b          max(a,b) > M/64  or  (a-b+1)(b+1) > M/8
++     SHL                     max(a,b) > M/64  or  b > D-2, but first: A4_CERTIFIED, whatever a, if b >= grant+2
++     SHR                     max(a,b) > M/64
++     AND, OR, XOR            max(a,b) > M/64
++   M/64 is 2^58-1 digits for D = 64 and 2^26-1 digits (8 MiB) for D = 32. */
++a4_quoted a4_price(a4_op op,size_t a,size_t b,bool zero,size_t grant,a4_quote *q);
++
++/* The passes under the work hold. Each gives the exact width of the result and writes nothing but scratch. */
++size_t nat_size_mul(const m1_nat *x,const m1_nat *y,const a4_quote *q,void *ctx);
++size_t nat_size_bits(a4_op op,const m1_nat *x,const m1_nat *y,const a4_quote *q,void *ctx);
++/* A shift, once its amount has been read. zero: the result is the number zero and no digit of x goes into it. */
++typedef struct { size_t width,amount; bool zero; } a4_shift;
++a4_shift nat_size_shl(const m1_nat *x,const m1_nat *n,const a4_quote *q,void *ctx);
++a4_shift nat_size_shr(const m1_nat *n,const a4_quote *q,void *ctx);
++/* scratch has as many words as y and is not NULL. For the row A4_FUNDED only. The construction is 3 and the two widths. */
++void nat_size_divmod(const m1_nat *x,const m1_nat *y,const a4_quote *q,uint32_t *scratch,void *ctx,size_t *quotient,size_t *remainder);
++
++/* The emission under the full hold. Each destination comes from a1_reserve with the exact width, so its words are its own and zero.
++   false: a fault of the caller, and the destination is not a result: it has not the words of the result, or see below. */
++bool nat_mul(m1_nat *z,const m1_nat *x,const m1_nat *y,void *ctx);
++/* c is what nat_size_bits gave. false too if the columns below c do not have the width c. Digits above column c-1 are not looked at, so a c that is
++   too small can pass: only the size pass can tell it. */
++bool nat_bits(a4_op op,m1_nat *z,const m1_nat *x,const m1_nat *y,size_t c,void *ctx);
++bool nat_shl(m1_nat *z,const m1_nat *x,const a4_shift *shift,void *ctx);
++bool nat_shr(m1_nat *z,const m1_nat *x,const a4_shift *shift,void *ctx);
++/* A4_SHORT ignores scratch. A4_FUNDED needs it, as above, and answers false if it is NULL. false too for any other row (the zero divisor makes no
++   number) and for a row that is not that of the operands. */
++bool nat_divmod(a4_row row,m1_nat *quotient,m1_nat *remainder,const m1_nat *x,const m1_nat *y,uint32_t *scratch,void *ctx);
++#endif
