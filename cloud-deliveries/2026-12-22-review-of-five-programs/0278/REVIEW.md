@@ -108,7 +108,7 @@ The refusal starts between 5,000 and 5,210 of the 32,768 graphs.
 
 ## NOT RUN
 - certify at n=6 on the evaluator: 8.75 million events, half an hour or more at the speed seen (4,000 to 8,000 events a second).
-- canonical at n=7, by any route. The 0265 proof rules that the report cites were not opened. The evaluator's second observer, except in the shared run at n=4.
+- canonical at n=7, by any route. A proof check of report 0265 itself (a second look opened it: digest as bound, rule names used rightly). The evaluator's second observer, except in the shared run at n=4.
 - A web search. No compiler, no wire form beyond the evaluator's own.
 
 ## Worth

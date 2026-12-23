@@ -1,7 +1,7 @@
 # 0280, common divisor with evidence: review
 
 **Verdict: PASS WITH NITS.** The theorem, the invariants, the signs, the bounds and every number I recomputed are right. The checker accepts
-no false certificate in the stated domain. Nothing in the result must change. Five small things should be added to the text or the checker.
+no false certificate in the stated domain. Nothing in the result must change. Six small things should be added to the text or the checker.
 
 "SOURCE" below means I read it or ran it. Lines are lines of the author's REPORT.md. I read the author's scripts and did not run them.
 
@@ -23,6 +23,9 @@ no false certificate in the stated domain. Nothing in the result must change. Fi
 5. **(0,0) also has many accepted certificates** (line 15 says this only of nonzero inputs). x = 5, y = -7 is accepted, and correctly.
    With d = 0 and q_a = 5 all three equations hold, and the checker refuses by its extra rule. So "accepts exactly when the three equations hold"
    is false at (0,0). The exact rule is: equations, no negative zero, and zero quotients when d = 0. The REPORT has all three parts in different places.
+
+6. **Wrong rule names** (line 32, "INFERENCE using 0265 rules"). It says R7-R10 cover "exact Get" and R13 "terminal observations". In 0265
+   R13 *is* Get, R12 is Length and R10 is the case analysis; no rule of that report is about observations. Found in a second look. Repair: R13 for Get.
 
 ## Proof check (by hand, then on every state for pairs 0..200, `proof.py`)
 - Certificate theorem (line 15): holds. d divides a and b; each common divisor divides ax+by = d. d = 0 forces a = b = 0.

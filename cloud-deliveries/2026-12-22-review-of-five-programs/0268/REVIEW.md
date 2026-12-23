@@ -36,8 +36,9 @@ Still open:
 8. `K0`, `H0` and "paper-only" are labels. The documents do not name the digest of the E3 descriptor.
 9. The step from "no one-coloured K4 in this K17" to "R(4,4) >= 18" is a hand step (N1). No proof kernel has checked anything.
 10. No receipt: digests of both records are now in `record_digests.out`, but nobody else has reproduced them.
-11. The report rests its program proof on rules R0-R15 and premises A1-A6 of a report 0265 that has no branch in the public repository. So they
-    could not be checked at their source, and no outside reader can. Repair: publish 0265 or write the rules out. (0264 is public, on its own branch.)
+11. (Corrected.) The rules R0-R15 and premises A1-A6 come from report 0265, public on its own branch (commit c4e08b7). A second look opened it:
+    its digest is the bound one, and the table of section 3 uses every rule name for the right thing. The rules themselves are paper rules that this
+    review has not proved sound; A3 (the evaluator does what the page says) is a premise there, not a result.
 
 What the answers mean: 1 says only "above the diagonal, no four rows are joined by non-zero entries, and there are at most 17 rows".
 0 is ambiguous: more than 17 rows, or a K4. Other endings are none (wrong shape) and a stop (grant). Only 1 may be used, and only after check 2.
@@ -84,7 +85,7 @@ PROPOSED: deliver at least one control run with a lone K4, for instance on 13,14
 ## Program proof and tables (SOURCE unless marked)
 - Read from the sites, not from the readable text: the 108 sites are the program shown in lines 20-41. The invariant is right (INFERENCE).
 - Termination: expand 2l+1, siblings 2l; the falls are 1, at least 1, and 2. `range` and `filter` fall in n and in length. Correct.
-- Section 3 table: each row's content is right against E3-b and the event kinds. R11 is really unused. The rule names were not checked (item 11).
+- Section 3 table: each row's content is right against E3-b and the event kinds. R11 is really unused. The rule names agree with 0265 (item 11).
 - Section 5 table: right, with N3 and N4.
 | | cliques of size 0..4 | nodes | looks | paid | W | C | let | analyses | argument origins |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -105,7 +106,7 @@ and none with all entries 0. It returns 1 only then. It uses another search (is 
 - A return of 1 gives the theorem with N1 and the correctness of 187 sites; no second document and no outside decoding of the table.
 
 ## NOT RUN
-Compiled run; second evaluator; all 2,380 plants on the evaluator (sample only); the author's scripts; mutants on the evaluator except three; 0265 (not public).
+Compiled run; second evaluator; all 2,380 plants on the evaluator (sample only); the author's scripts; mutants on the evaluator except three; a proof check of 0265 itself.
 The upper bound R(4,4) <= 18 is not claimed. Literature: seen through search results only (Cambridge page of the paper, arXiv 1510.06102); the 1955
 text itself was not opened.
 
