@@ -1,4 +1,4 @@
-"""Documents for the faults that the pull request's own tests don't see (plant.py, blind-* and seen-*). Due answers worked out by hand.
+"""Documents for the faults that the pull request's own tests don't see (plant.py, blind-*, seen-* and also-*). Due answers worked out by hand.
 
   python3 -I -B blind.py [PROGRAM...]
 """

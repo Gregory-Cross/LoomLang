@@ -3,7 +3,7 @@
   python3 -I -B plant.py CRATE NEW_FOLDER      builds NEW_FOLDER/<name> for each fault, and NEW_FOLDER/blind-all with all blind-* at once
 
 rule-NN: a fault against rule NN of RULES-LIST.md; thirty.py must name that rule. blind-*: faults that the pull request's own tests don't see.
-seen-*: three that I took for such faults, and that its tests do see.
+seen-*: two that I took for such faults, and that its tests do see. also-*: passes those of its tests that were run on it.
 """
 import concurrent.futures as cf, os, shutil, subprocess, sys
 from pathlib import Path
@@ -43,7 +43,7 @@ FAULTS = {
     "blind-order-of-long-numbers": ("nat.rs", "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(60).cmp(b.iter().rev().take(60))"),
     "seen-order-at-20": ("nat.rs", "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(20).cmp(b.iter().rev().take(20))"),
     "blind-borrow-of-long-numbers": ("nat.rs", "borrow = under || again;", "borrow = (under || again) && i != 60;"),
-    "seen-borrow-at-24": ("nat.rs", "borrow = under || again;", "borrow = (under || again) && i != 24;"),
+    "also-borrow-at-24": ("nat.rs", "borrow = under || again;", "borrow = (under || again) && i != 24;"),
     "blind-deep-pattern": ("code.rs", "Value::Case(case) if case.tag == *tag => value = &case.payload,", "Value::Case(case) if case.tag == *tag || std::ptr::from_ref(tag) >= std::ptr::from_ref(self.tags.get(6).unwrap_or(tag)) && self.tags.len() > 6 => value = &case.payload,"),
     "blind-field-64": ("machine.rs", "tuple.fields.get(usize::try_from(i).ok()?)", "tuple.fields.get(usize::try_from(if i < 64 { i } else { u64::MAX }).ok()?)"),
     "seen-rule-ten": ("document.rs", "middle == format!(\"r{rule}\")", "middle == format!(\"r{}\", rule % 10)"),
