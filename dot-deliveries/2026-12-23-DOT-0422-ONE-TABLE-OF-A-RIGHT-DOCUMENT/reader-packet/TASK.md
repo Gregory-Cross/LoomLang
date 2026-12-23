@@ -1,0 +1,1 @@
+Read TABLE.md/TABLE.json only, then five documents D1–D5. For each say TOOL, PRE, or PASS (no listed fault, NOT admission), path/reason; give ordinary and linked if different. No checker or other source/data.
