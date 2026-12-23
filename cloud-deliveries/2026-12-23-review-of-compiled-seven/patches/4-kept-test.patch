@@ -211,6 +211,49 @@ index 0000000..15de711
 +
 +if __name__ == "__main__":
 +    sys.exit(a1_analysis.main(TABLE, TWINS, __doc__, lambda build, out: []))
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index 9632020..24e350b 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1161,7 +1161,8 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line
+ #endif
+         *dst=(cell){e->box,i,t->gen};
+ #ifdef LOOM_A3
+-        /* Only a block that this event formed is still private here, and an event forms one at most. An operation that changes either must count anew. */
++        /* Only a block that this event formed is still private here, and an event forms one at most, but for a division, whose two parts
++           are counted below. An operation that changes either must count anew. */
+         if (e->box->state==PRIVATE) ++r->formed; /* this event forms a value, and that is its number */
+ #endif
+         e->box->state=LIVE; ++e->box->refs; live_acquire();
+@@ -1405,7 +1406,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+ #ifdef LOOM_A2
+ #ifdef LOOM_A3
+ /* The name of a value that this event forms: it is the next one formed. No table has it, so nothing is left of it when the block dies.
+-   Each formation is one commit and the entry is another, so the number needs no limit of its own. */
++   A commit forms three values at most, so the number stays below 2^64 and needs no limit of its own. */
+ static bool name_content(run *r,event *e,block *b) { (void)e; b->id=(name){NULL,r->formed+1}; return true; }
+ #else
+ /* Under the hold: the name of the content of this block. A content that has one keeps it, else the next number is reserved. */
+@@ -1518,17 +1519,18 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
+     return true;
+ #endif
+ }
+-/* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
+ #ifdef LOOM_A4
+ /* What a division has made and nobody owns yet. */
+ static void discard_parts(run *r,event *e) {
+     for (size_t j=0;j<2;++j) { discard(r,e->part[j]); e->part[j]=NULL; }
+ }
+ #define OWN_PART(j) (e->part[0] && e->part[j]==b->slot[j]) /* fresh and private: the commit is its first owner */
++/* Before the commit: each field is live, or a part that this division has just made, and its count has room for every slot of this tuple. */
+ static bool fields_ready(run *r,const event *e,const block *b) {
+     for (size_t j=0;j<b->arity;++j) {
+         if (e->divided && OWN_PART(j)) continue;
+ #else
++/* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
+ static bool fields_ready(run *r,const block *b) {
+     for (size_t j=0;j<b->arity;++j) {
+ #endif
 diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
 index d4c95c9..709ae59 100644
 --- a/compiler/m2/runtime/a4_event.h
@@ -225,3 +268,18 @@ index d4c95c9..709ae59 100644
  bool a4_printable(size_t width) { return width<=A1_RECORD_BYTES/2; }
  /* An access keeps only the ends of each range. A pass goes over its digits one by one in one direction, so the last one that it reports is the end. */
  static digit_range *range(event *e,unsigned position,a4_sweep sweep,size_t first) {
+diff --git a/compiler/m2/runtime/a4_nat.h b/compiler/m2/runtime/a4_nat.h
+index 6a0d7ca..39cf8ac 100644
+--- a/compiler/m2/runtime/a4_nat.h
++++ b/compiler/m2/runtime/a4_nat.h
+@@ -32,8 +32,8 @@ typedef struct {
+ typedef enum { A4_COLUMN,A4_DIVIDEND,A4_COMPARE,A4_SUBTRACT,A4_REMAINDER,A4_AMOUNT,A4_ZERO_TEST,A4_COPY } a4_sweep;
+ void a4_reads(void *ctx,unsigned position,size_t first,size_t last,a4_sweep sweep);
+ 
+-/* a and b are the widths of the operands in order. zero: the divisor is the number 0. It comes from the mark that was recorded with the number when
+-   it was formed or admitted, not from its name and not from its digits here. grant: the binary width of the work that is left, at least 1, which only
++/* a and b are the widths of the operands in order. zero: the divisor is the number 0. The caller takes it from the
++   number (m1_nat_zero), as a header read, and not from its name. grant: the binary width of the work that is left, at least 1, which only
+    SHL asks for. No digit of an operand is an argument, so a quote cannot read one.
+ 
+    The limits of this build, which are its own choice. With M = SIZE_MAX and D its binary width (64 or 32), all quotients rounded down, the answer is

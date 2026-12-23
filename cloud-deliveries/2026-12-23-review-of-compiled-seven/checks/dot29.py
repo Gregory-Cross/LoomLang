@@ -1,15 +1,16 @@
 """The 2,000 starts of dot/0429, whose records an outside author worked out from the page alone, against the evaluator and the compiled programs.
-python3 -B dot29.py PACKED.json.xz.b64 PART OF    (settings as both.py says)"""
+python3 -B dot29.py PACKED.json.xz.b64 PART OF [FAULT]    (settings as both.py says; FAULT 0..11 of faults.py, as a control)"""
 import base64, collections, hashlib, json, lzma, sys
 from concurrent.futures import ProcessPoolExecutor
-import both
+import both, faults
+PLANT = faults.FAULTS[int(sys.argv[4])][1:] if len(sys.argv) > 4 else None
 text = lambda x: (json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
 def look(job):
     k, d, want = job; count, bad = collections.Counter(), []
     mode = both.MODES[k % 2]
-    try: path = both.image(d, mode)
+    try: path = both.image(d, mode, PLANT)
     except ValueError as why: path = None; reason = str(why)[:70]
     for o in both.OBSERVERS:
         code, records = want[o]; page = b"".join(map(text, records))

@@ -40,7 +40,16 @@ def look(job):
     return part, n, {k: (len(v), min(v, key=lambda t: t[0])) for k, v in seen.items()}
 
 
+def kept_before():
+    """What the repository has for a4-pair after patches 1 to 3: the one start of profile_names.py, which gives back its argument."""
+    sys.path[:0] = [str(both.TREE / "compiler/m2/development")]
+    d = {**programs.start("OWN", {"o": 4, "k": 6}, {"n0": ["local", "d.p"]}, offered="o", root="n0"), "grant": {"W": 9, "C": 0}}
+    e = both.evaluated(d, "ordinary"); saw = sum(bool(both.difference(e, both.compiled(both.image(d, "production", f[1:]), d, "ordinary"))) for f in FAULTS)
+    print("seen by a start that gives back its argument:", saw, "of", len(FAULTS))
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--row"]: kept_before(); sys.exit()
     which = [int(sys.argv[1])] if len(sys.argv) > 1 else list(range(len(FAULTS)))
     parts = ("grid", "hand", "borders", "drawn"); runs = collections.Counter(); seen = collections.defaultdict(collections.Counter); least = {}
     with ProcessPoolExecutor(4) as ex:
