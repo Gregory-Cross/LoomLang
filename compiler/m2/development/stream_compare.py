@@ -229,15 +229,20 @@ class Ending:
     and nothing more. After a stop no event may follow. In E3 a paid event may have lines of lets and analyses after it, and
     those have no debit: `last` is the last event. A call of a definition by rules has the line of their search next, also if there was no
     work for the call. An analysis is open from its enter line to its selection. After a stop each
-    open one has its cut, the innermost first, and `open` has the enter lines that still wait for theirs."""
+    open one has its cut, the innermost first, and `open` has the enter lines that still wait for theirs.
+    In E3 a schedule can stop a run after a paid event, and then the event has its commit and the stop. No run commits the event that its
+    schedule names and goes on. A call that no head of its rules matches
+    ends the run in a failure: nothing but the projection comes after its search, and an open subject has no cut. A start with one fault has
+    a report as its only record. Such a stream is in order, and it is no result."""
     def __init__(self, start, observer):
         self.names = {k: start[k] for k in ("batch", "start", "reading") if k in start}
         self.names["observer"] = observer
         self.due = ["public-projection"] + ["check-reader"]*("reading" in start)
         self.events = 0
-        self.stop = self.projected = False
+        self.stop = self.projected = self.failed = self.reported = False
         self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
         self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
+        self.schedule = start["context"].get("schedule")
         self.open = []
         self.last = None
         self.called = False  # must the next record be the search of the rules that the last one has called?
@@ -248,6 +253,17 @@ class Ending:
         """Every record of the profile with rules names the definitions that have some. After a paid call of one of them comes the search, and
         after a call without work the line that there was none. Any other stop has neither."""
         return call["source"]["target"] in call["start_context"].get("meaning_manifest", {}).get("head_coverage", {}) and ("stop" not in call["terminal"] or call["phase"] == "WorkCheck")
+
+    def scheduled(self, item):
+        """Is this the paid event after which the start's own schedule stops the run? Its stop must name this event too."""
+        stop = item["terminal"]["stop"]
+        return (self.lets and self.chosen(item) and self.schedule["after"] == stop.get("after") == "commit" and self.schedule["cause"] == stop["cause"]
+                and all(stop[k] == item[k] for k in ("site", "definition", "occurrence", "visit")) and stop["committed_prefix"] == item["committed_prefix_after"])
+
+    def chosen(self, item):
+        """Is this the event that the start's own schedule names?"""
+        at = self.schedule
+        return type(at) is dict and list(map(str, at["selection"])) == [item[k] for k in ("definition", "occurrence", "visit")]
 
     def take(self, row):
         """The reason why this record cannot stand here, or None."""
@@ -268,8 +284,12 @@ class Ending:
                     return "event after the projection"
                 if self.stop:
                     return "event after a stop"
-                if set(item["terminal"]) not in ({"commit"}, {"stop"}):
+                if self.failed or self.reported:
+                    return "event after a failure or a report"
+                if set(item["terminal"]) not in ({"commit"}, {"stop"}) and not (set(item["terminal"]) == {"commit", "stop"} and self.scheduled(item)):
                     return "event without one commit or stop"
+                if set(item["terminal"]) == {"commit"} and self.chosen(item):
+                    return "a commit without the stop that the schedule gives it"
                 self.stop = "stop" in item["terminal"]
                 self.events += 1
                 self.last = row
@@ -286,10 +306,13 @@ class Ending:
                     call = json.loads(self.last, parse_int=str)
                     if not called or any(item[k] != call[k] for k in ("site", "activation", "visit")) or item["target"] != call["source"]["target"] or item["committed_prefix"] != call["committed_prefix_after"]:
                         return "a selection of rules that doesn't follow its call"
+                    if item["selection"] == "unmatched" and not self.stop and call["start_context"]["meaning_manifest"]["head_coverage"][item["target"]] != "all-variable-head":
+                        self.failed, self.open = True, []
+                        return None
                     if item["selection"] != ("unreached" if self.stop else "matched"):
                         return "a selection of rules that its call doesn't give"
                     return None
-                if self.projected or self.stop:
+                if self.projected or self.stop or self.failed:
                     return "a structure after the projection or a stop"
                 if step == "analysis-enter" and self.analyses:
                     self.open.append(row)
@@ -300,6 +323,15 @@ class Ending:
                 elif step != "let-extension":
                     return "unknown structure"
                 return None
+            if kind == "pre-entry" and not self.events and not self.reported:
+                if any(item.get(k) != v for k, v in self.names.items()) or ("reading" in item) != ("reading" in self.names):
+                    return "record of another purchase"
+                if type(item["report"]) is not dict:
+                    return "a report without its fault"
+                self.reported = True
+                return None
+            if self.reported:
+                return "record after a report"
             if not self.events:
                 return "no event before "+str(kind)
             if self.open:
@@ -311,8 +343,8 @@ class Ending:
             if any(item.get(k) != v for k, v in self.names.items()) or ("reading" in item) != ("reading" in self.names):
                 return "record of another purchase"
             if kind == "public-projection":
-                ends = {"result", "stop"} & set(item["projection"])
-                if len(ends) != 1:
+                ends = {"result", "stop", *(["failure"] if self.lets else [])} & set(item["projection"])
+                if len(ends) != 1 or (ends == {"failure"}) != self.failed:
                     return "projection without one result or stop"
                 if self.stop and ends != {"stop"}:
                     return "result after a stop"
@@ -324,7 +356,12 @@ class Ending:
 
     @property
     def complete(self):
-        return self.projected and not self.due
+        return self.reported or self.projected and not self.due
+
+    @property
+    def result(self):
+        """Has the stream ended in a result? Only this can be agreement: a stop, a failure or a report is none."""
+        return self.complete and not (self.stop or self.failed or self.reported)
 
 
 def where(left, right):
@@ -519,7 +556,7 @@ def evidence(s, mod, child, feeder, diagnostic, launch, image, plan, observer, s
         "every byte read was compared": lambda: s.compared == [ref.n, img.n],
         "both outputs equal": lambda: ref.binding == img.binding,
         "streams ended together after the final record": lambda: state["together"] is True,
-        "ended with a result, not a stop": lambda: state["ending"].complete and not state["ending"].stop,
+        "ended with a result, not a stop": lambda: state["ending"].result,
         "no error and no limit reached": lambda: not s.errors and not s.cancel.is_set(),
         "within the time limit": lambda: before(time.monotonic(), s.deadline),
     }
