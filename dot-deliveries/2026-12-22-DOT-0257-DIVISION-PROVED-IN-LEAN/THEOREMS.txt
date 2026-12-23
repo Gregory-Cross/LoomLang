@@ -1,0 +1,79 @@
+23:theorem Bpos : 0 < B := by decide
+25:theorem halfPos : 0 < half := by decide
+27:theorem halfDouble : half + half = B := by decide
+29:theorem Bsq64 : B*B = 2^64 := by decide
+34:theorem splitSub (x y : Nat) (h : y ≤ x) : x = y + (x-y) := by
+40:theorem floorLower (x k : Nat) : k*(x/k) ≤ x := by
+47:theorem floorUpper (x k : Nat) (hk : 0 < k) :
+61:theorem euclideanUnique (x d q r : Nat) (hd : 0 < d)
+85:theorem twoEuclidean (x d q r q' r' : Nat) (hd : 0 < d)
+97:theorem prefixSandwich (W D q r k : Nat) (hk : 0 < k)
+120:theorem estimateBounds (q d h : Nat) (hq : q < B)
+151:theorem nextPrefix (W D q r k : Nat) (hk : 0 < k)
+168:theorem decKeeps (T A a q : Nat) (hl : q*T ≤ A) (ha : q≤a) :
+185:theorem twoTests (T A a q : Nat) (hl : q*T≤A)
+221:theorem prefixTwo (x k : Nat) (hk : 0<k) :
+253:theorem correctValue_eq (D W q r a : Nat) (hr : r<D)
+299:theorem normalizedStep_eq (D W k : Nat) (hk : 0<k)
+330:theorem fixed_length (n x : Nat) : (digitsFixed n x).length=n := by
+336:theorem fixed_words (n x : Nat) : words (digitsFixed n x) := by
+344:theorem fixed_value (n x : Nat) (h : x<B^n) :
+361:theorem value_lt_capacity (xs : List Nat) (h : words xs) :
+383:theorem productSplit (a d c : Nat) :
+388:theorem product64 (a d c : Nat) (ha : a<B) (hd : d<B) (hc : c<B) :
+399:theorem productWords (a d c : Nat) (ha : a<B) (hd : d<B) (hc : c<B) :
+409:theorem subDigit_ok (old sub : Nat) (ho : old<B) (hs : sub≤B) :
+446:theorem mulSub_ok (a : Nat) (ds us : List Nat) (c b : Nat)
+523:theorem addSumBound (x d c : Nat) (hx : x<B) (hd : d<B) (hc : c≤1) :
+531:theorem addWindow_ok (xs ds : List Nat) (c : Nat)
+569:theorem padZero_value (xs : List Nat) : value (xs++[0])=value xs := by
+575:theorem padZero_words (xs : List Nat) (h : words xs) : words (xs++[0]) := by
+583:theorem topBorrowSign (W D a z cap b : Nat) (hb : b≤1)
+608:theorem windowStep_ok (ds us : List Nat) (q r a : Nat)
+696:theorem powBpos (n : Nat) : 0<B^n := Nat.pow_pos Bpos
+702:theorem wordNormalizedStep_eq (D n W : Nat)
+756:theorem nextTestIdentity (a d e h rem u : Nat) (hh : h=a*d+rem) :
+766:theorem shortCircuit (a e rem u : Nat) (ha : a<B) (he : e<B) (hr : B≤rem) :
+780:theorem horner_append (xs ys : List Nat) (p : Nat) :
+787:theorem horner_reverse (xs : List Nat) (p : Nat) :
+805:theorem windowBound (D r x : Nat) (hr : r<D) (hx : x<B) :
+817:theorem scan_ok (D : Nat) (f : Nat → Nat × Nat) (hd : 0<D)
+858:theorem words_append (xs ys : List Nat) (hx : words xs) (hy : words ys) :
+865:theorem words_reverse (xs : List Nat) (hx : words xs) : words xs.reverse := by
+873:theorem oneWordWhole (D : Nat) (xs : List Nat) (hd : 0<D) (hx : words xs) :
+887:theorem normalizedScan_ok (D n Q U : Nat)
+917:theorem replaceWindow (D W q r low j : Nat) (hW : W=D*q+r) :
+925:theorem fixed_unique (xs ys : List Nat) (hx : words xs) (hy : words ys)
+948:theorem doublePow (top n : Nat) :
+957:theorem shiftChoice_ok (fuel top : Nat) (ht : top<B)
+983:theorem normalizationChoice (top : Nat) (hpos : 1≤top) (ht : top<B) :
+995:theorem scaleBound (top s : Nat) (hs : s≤32)
+1011:theorem normalizedDivisor (V n : Nat) (hl : B^(n+1)≤V) (hu : V<B^(n+2)) :
+1044:theorem denorm (X V t q r : Nat) (ht : 0<t) (hr : r<V*t)
+1081:theorem longDivision_ok (X V n Q : Nat)
+1107:theorem leftShiftValue (t : Nat) (xs : List Nat) (c : Nat) :
+1120:theorem leftShiftWordsOk (t : Nat) (xs : List Nat) (c : Nat)
+1136:theorem modHead (x : Nat) (xs : List Nat) (t f : Nat)
+1160:theorem rightShiftValue (t f : Nat) (xs : List Nat)
+1199:theorem trimAux_value (xs : List Nat) : value (trimAux xs)=value xs := by
+1216:theorem trim_value (xs : List Nat) : value (trim xs)=value xs := by
+1224:theorem trimAux_words (xs : List Nat) (hw : words xs) : words (trimAux xs) := by
+1239:theorem trim_words (xs : List Nat) (hw : words xs) : words (trim xs) := by
+1247:theorem trim_nonempty (xs : List Nat) : trim xs≠[] := by
+1260:theorem topLower (xs : List Nat) (ht : topNonzero xs) :
+1276:theorem powMono (m n : Nat) (h : m≤n) : B^m≤B^n := by
+1305:theorem divmod_ok (xs ds : List Nat) (hx : words xs) (hd : words ds)
+1362:theorem divmod_quotient_remainder_unique (xs ds : List Nat) (hx : words xs) (hd : words ds)
+1371:theorem pair64 (hi lo : Nat) (hh : hi<B) (hl : lo<B) : hi*B+lo<2^64 := by
+1381:theorem oneWord64 (r x D : Nat) (hr : r<D) (hd : D<B) (hx : x<B) :
+1391:theorem shift64 (x carry s : Nat) (hx : x<B) (hc : carry<B) (hs : s≤31) :
+1409:theorem subtractionIntermediate64 (old sub : Nat) (ho : old<B) (hs : sub≤B) :
+1415:theorem productIntermediate64 (a d c : Nat) (ha : a<B) (hd : d<B) (hc : c<B) :
+1419:theorem addBackIntermediate64 (x d c : Nat) (hx : x<B) (hd : d<B) (hc : c≤1) :
+1425:theorem correctionUpdate64 (rem d : Nat) (hr : rem<B) (hd : d<B) :
+1432:theorem correctionSides64 (a e rem u : Nat) (ha : a<B) (he : e<B) (hr : rem<B) (hu : u<B) :
+1442:theorem clippedRemBound (h d : Nat) (hd0 : 0<d) (hd : d<B)
+1474:theorem rightShiftWordsOk (t f : Nat) (xs : List Nat) (ht : 0<t)
+1495:theorem trimAux_top (xs : List Nat) :
+1515:theorem trim_canonical (xs : List Nat) : trim xs=[0] ∨ topNonzero (trim xs) := by
+1529:theorem estimateRemainderExact (h d : Nat) (hd : 0<d) :
