@@ -1,0 +1,1 @@
+python -B delivery/freeze.py; python -B delivery/run.py (under resource and shared lock in script); python -B delivery/summarize.py; python -B delivery/finalize.py. GCC -std=gnu11 -O1 -DA1_DEVELOPMENT=0 -I../shim; regular OCaml reference with 18 verified pins. Exact invocation per command in run.py. Timing is shared-machine bounded author evidence.
