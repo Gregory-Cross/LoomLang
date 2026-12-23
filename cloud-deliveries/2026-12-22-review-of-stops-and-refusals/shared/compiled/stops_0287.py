@@ -45,7 +45,7 @@ def main():
     plain = {}
     for name, _, d in docs:
         h = copy.deepcopy(d); h["context"]["schedule"] = "no-external-interruption"; plain.setdefault(program(d), h)
-    sweep = next(p for p, h in plain.items() if "loop" in h["program"]["definitions"])
+    sweep = next((p for p, h in plain.items() if "loop" in h["program"]["definitions"]), list(plain)[-1])
     whole = events(ref.run(REF, plain[sweep])[1])
     for e in whole:
         for q in POINTS:
