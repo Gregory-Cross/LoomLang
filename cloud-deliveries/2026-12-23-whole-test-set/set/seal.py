@@ -30,8 +30,8 @@ class Refused(Exception):
     pass
 
 
-def git(*argv):
-    p = subprocess.run(["git", "-C", str(HERE), *argv], capture_output=True, stdin=subprocess.DEVNULL)
+def git(*argv, where=HERE):
+    p = subprocess.run(["git", "-C", str(where), *argv], capture_output=True, stdin=subprocess.DEVNULL)
     if p.returncode:
         raise Refused("git %s: %s" % (argv[0], p.stderr.decode("utf-8", "replace").strip()[:300]))
     return p.stdout
@@ -52,7 +52,7 @@ def places(files):
     for name in ("checks.json", "byte-cases.json", "SST-map.json"):
         try:
             d = run.strict(files[name].decode("utf-8"))
-            given = [d["descriptor_sha256"]] if name != "SST-map.json" else [x["descriptor_sha256"] for x in d["purchases"].values()]
+            given = [d["descriptor_sha256"]] if name != "SST-map.json" else [x.get("descriptor_sha256", "nothing") for x in d["purchases"].values() if "file" in x or "descriptor_sha256" in x]      # those without a file are starts of older editions
         except (ValueError, KeyError, TypeError, AttributeError) as e:
             given = ["nothing (%r)" % e]
         if not given or set(given) != {due}:
@@ -179,7 +179,7 @@ def seal(trial, commit, program, why, without):
         if without is None and not wrong:
             tree = Path(folder) / "tree"
             tree.mkdir()
-            with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "compiler"))) as t:
+            with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "compiler", where=git("rev-parse", "--show-toplevel").decode("utf-8").rstrip("\r\n")))) as t:
                 t.extractall(tree, filter="data")
             for word in ("", "renamed"):
                 jobs["compiled " + word] = [copy / "run.py", "compiled", tree, run.digest("compiled", tree), *word.split()]
@@ -200,7 +200,7 @@ def seal(trial, commit, program, why, without):
             if not good:
                 wrong.append("%s ends with exit %d:\n    %s" % (name.strip(), code, "\n    ".join(said.strip().split("\n")[-25 if name != "sentences" else 0:])))
             else:
-                print("checked: %-20s %s" % (name, [x for x in said.strip().split("\n") if ":" in x and ("documents in the set" in x or "cases" in x or "sentences" in x)][-1:]))
+                print("checked: %-20s %s" % (name, next((x for x in reversed(said.strip().split("\n")) if re.search(r"documents in the set|\d cases|different sentences", x)), "")))
     if wrong:
         raise Refused("\n".join(wrong))
     if snapshot() != began:

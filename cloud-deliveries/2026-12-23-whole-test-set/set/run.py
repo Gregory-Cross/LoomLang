@@ -26,7 +26,7 @@ import collections, concurrent.futures as cf, fnmatch, gzip, hashlib, json, os, 
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SEAL = "00a005aed1074574402c33cea5d996b0924fb840af548905d5748731014018bc"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
+SEAL = "d2d70df340d6d3ffaf39df633b07e3ed48cebb195edad5a8bef27d5f0a5d6c5d"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
 LINE = re.compile(rb'(?m)^SEAL = "([^"\r\n]*)"')
 OBSERVERS = ("ordinary", "linked-exact")
 DATA = ("compiled.json", "expected.jsonl", "linux/io.h", "linux/windows.h", "open.json", "records.jsonl", "sentences.jsonl")      # records.jsonl is kept packed

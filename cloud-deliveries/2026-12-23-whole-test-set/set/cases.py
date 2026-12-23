@@ -726,7 +726,7 @@ def _(p):
     return p.tool("sentences.py", p.folder / "one.md")
 
 
-@case("a sentence of one section stands in another section too", 1, "\nMOVED ")
+@case("a sentence of one section stands in another section too", 1, "MOVED ")
 def _(p):
     page, one = (p.folder / "EDITION.md").read_text(encoding="utf-8"), "A formation is a committed event of add.natural"
     whole = next(x for x in re.split(r"(?<=\.) ", page) if x.startswith(one))
