@@ -1,0 +1,131 @@
+diff --git a/reference/ocaml/LINUX-QUICKSTART.md b/reference/ocaml/LINUX-QUICKSTART.md
+new file mode 100644
+index 00000000..348b7a4a
+--- /dev/null
++++ b/reference/ocaml/LINUX-QUICKSTART.md
+@@ -0,0 +1,46 @@
++# Run the reference evaluator on Linux
++
++This is a *teaching build* for looking and trying. It is **not** the pinned Windows build: another compiler makes another executable, so nothing you see here is a receipt or a conformance claim. What you can check is that it writes the same records as the pinned build, byte for byte, on the repository's 13 fixture suites.
++
++You need git, Python 3.10 or later, GCC and the OCaml native compiler 4.14 or later. On Debian or Ubuntu:
++
++```sh
++sudo apt-get update
++sudo apt-get install git python3 ocaml gcc
++```
++
++Then, in a folder where you can create new directories:
++
++```sh
++git clone https://github.com/Gregory-Cross/LoomLang LoomLang
++python3 LoomLang/reference/ocaml/linux-quickstart.py loom-linux build
++python3 LoomLang/reference/ocaml/linux-quickstart.py loom-linux one
++```
++
++`build` makes the new directory `loom-linux` and writes nothing in the clone. It checks the evaluator's sources against the digests that `run.py` holds, and adds two list functions that older OCaml versions lack. If `loom-linux` already exists, take another name, and use it in every command.
++
++`one` runs the start B2/T03, a definition that returns its parameter. The line to expect ends with `"result": 5`.
++
++## Compare all suites
++
++```sh
++python3 LoomLang/reference/ocaml/linux-quickstart.py loom-linux suites
++```
++
++Expect 13 lines that end in `PASS`, 904 runs in all, in a few seconds. `PASS` means that the records of that suite have exactly the length and SHA-256 that `run.py` binds. Anything else stops with a message and exit code 1.
++
++## Run a start of your own
++
++A program is a JSON document called a *start*: [program start format](PROGRAM-INPUT.md). Save one as `start.json`, then:
++
++```sh
++python3 LoomLang/reference/ocaml/linux-quickstart.py loom-linux run start.json
++```
++
++It prints the last record, which says how the run ended, and keeps all of them in `loom-linux/record.jsonl`. A fault in the document gives a message with its place and exit code 2. Add `linked-exact` at the end to see also what the selected event paid.
++
++## Limits
++
++One compile command may take 120 s, one run 12 s; each process may use 1 GiB of address space and write files of 8 MB.
++
++Tried on Ubuntu 24.04 with none of the OCaml packages installed before (OCaml 4.14.1, GCC 13.3), and by its author on Debian 13 (OCaml 4.14.1 and 5.2.1, GCC 14.2). For the pinned build see the [evaluator's README](README.md).
+diff --git a/reference/ocaml/linux-quickstart.py b/reference/ocaml/linux-quickstart.py
+new file mode 100644
+index 00000000..aa68893d
+--- /dev/null
++++ b/reference/ocaml/linux-quickstart.py
+@@ -0,0 +1,73 @@
++#!/usr/bin/env python3
++"""Linux teaching build; NOT the pinned Windows build."""
++import hashlib, json, os, pathlib, resource, runpy, subprocess, sys, tempfile, time
++P = pathlib.Path
++def need(ok, msg):
++    if not ok: raise SystemExit(msg)
++USAGE = "usage: python3 linux-quickstart.py BUILD {build|one|suites|run START.json [ordinary|linked-exact]}"
++need(len(sys.argv) >= 3, USAGE)
++repo, out, mode = P(__file__).resolve().parents[2], P(sys.argv[1]).resolve(), sys.argv[2]
++extra = sys.argv[3:]
++need(mode in ("build", "one", "suites") and not extra or mode == "run" and len(extra) in (1, 2), USAGE)
++observer = extra[1] if len(extra) == 2 else "ordinary"
++need(observer in ("ordinary", "linked-exact"), USAGE)
++need(not out.is_relative_to(repo), "build directory must be outside clone")
++source = repo / "reference/ocaml/run.py"
++need(source.is_file(), "reference/ocaml/run.py is missing: run this script inside a clone")
++sys.dont_write_bytecode = True
++r = runpy.run_path(str(source))
++resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
++resource.setrlimit(resource.RLIMIT_FSIZE, (8_000_001, 8_000_001))
++print("Linux teaching run; NOT pinned Windows build", flush=True)
++if mode == "build":
++    need(not out.exists(), "build directory already exists: choose a fresh sibling"); out.mkdir()
++    locks = r["lock_entries"](r["SOURCE_LOCK"] + r["SWITCH_LOCKS"]["regular"], 18)
++    for p, want in locks.items():
++        raw = "probe_switch_regular.ml" if p.name == "probe_switch.ml" else p
++        need(r["binding"](source.parent / "src" / raw, p.as_posix()) == want, f"raw source mismatch: {p}")
++    for n in r["stage_sources"](out, False, locks):
++        want = r["expected_binding"](n, r["REGULAR_SOURCES"][n]) if n in r["REGULAR_SOURCES"] else locks[P(n)]
++        need(r["binding"](out / n, n) == want, f"staged source mismatch: {n}")
++    (out / "compat.ml").write_text("""module List = struct
++include Stdlib.List
++let find_index f l = let rec go i = function [] -> None | x::r -> if f x then Some i else go (i+1) r in go 0 l
++let filter_mapi f l = let rec go i a = function [] -> rev a | x::r -> go (i+1) (match f i x with None -> a | Some y -> y::a) r in go 0 [] l
++end
++""")
++    def cc(*args): subprocess.run(["ocamlopt", *args], cwd=out, check=True, timeout=120)
++    subprocess.run(["ocamlopt", "-version"], check=True); cc("-c", "compat.ml")
++    for m in r["MODULES"]:
++        if (out / (m+".mli")).exists(): cc("-open", "Compat", "-c", m+".mli")
++        cc("-open", "Compat", "-c", m+".ml")
++    cc("-o", "evaluator", "compat.cmx", *(m+".cmx" for m in r["MODULES"]))
++    print("Built evaluator in", out); sys.exit(0)
++need((out/"evaluator").is_file(), "run build first")
++if mode == "run":
++    data = P(extra[0]).read_bytes()
++    try: doc = json.loads(data); key = doc.get("fixture_key") or doc["batch"]+"/"+doc["start"]
++    except (ValueError, KeyError, TypeError, AttributeError): key = "start/unread"   # the evaluator names the fault
++    else: key += "/"+doc["reading"] if "reading" in doc else ""
++    p = subprocess.run([str(out/"evaluator"), key, observer, "program-stdin", str(len(data))], input=data, capture_output=True, timeout=12)
++    rows = p.stdout.decode().splitlines()
++    (out/"record.jsonl").write_bytes(p.stdout)
++    print(f"evaluator exit {p.returncode}; {len(rows)} record lines, all in {out/'record.jsonl'}; the last one:")
++    print(rows[-1] if rows else "(none)"); sys.stderr.write(p.stderr.decode()); sys.exit(p.returncode)
++def capture(name, observer, args):
++    data = bytes.fromhex(args[1]) if args[0] == "program" and len(args[1]) >= 120000 else None
++    if data is not None: args = ["program-stdin", str(len(data))]
++    with tempfile.TemporaryFile() as f, tempfile.TemporaryFile() as err:
++        p = subprocess.run([str(out/"evaluator"), name, observer, *args], input=data, stdout=f, stderr=err, timeout=12)
++        need(p.returncode == 0, f"{name}/{observer}: evaluator exit {p.returncode}")
++        f.seek(0); b = f.read(8_000_001); err.seek(0); need(len(b)<=8_000_000 and not err.read(1), f"{name}: output limit or diagnostics")
++    return b
++if mode == "one":
++    name, obs, *args = next(row for row in r["SUITES"]["b2"][0]({}) if row[0] == "B2/T03")
++    rows = [json.loads(s) for s in capture(name, obs[0], args).splitlines()]
++    projection = next(x["projection"] for x in rows if x["kind"] == "public-projection")
++    print(name+": the evaluator returned" if "result" in projection else name+": the evaluator stopped", json.dumps(projection)); sys.exit(0)
++for suite, (gen, count) in r["SUITES"].items():
++    t=time.monotonic(); runs=[(n,o,a) for n,os_,*a in gen({}) for o in os_]
++    need(len(runs)==count and len({(n,o) for n,o,a in runs})==count, f"{suite}: incorrect plan")
++    b=b"".join(capture(n,o,a) for n,o,a in runs); actual=(len(b),hashlib.sha256(b).hexdigest())
++    need(actual==r["REFERENCE_RECORDS"][suite][None], f"{suite}: expected {r['REFERENCE_RECORDS'][suite][None]}, got {actual}")
++    print(suite, count, *actual, f"{time.monotonic()-t:.3f}s", "PASS", flush=True)
