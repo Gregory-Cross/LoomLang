@@ -6,6 +6,7 @@ The wanted answer of each case comes from the written rules, before either evalu
 evaluators have to give it.
 """
 
+import re
 import sys
 from multiprocessing import Pool
 
@@ -193,6 +194,11 @@ for visit, debit in ((1, [24, 1]), (2, [28, 2]), (3, [29, 3]), (10**30, [0, 0]))
     case(f"visit {visit} of a sum that contains itself",
          start(SUM, {"v": 3, "z": 0, "one": 1}, selection=["f", "s", visit]),
          {"end": "returned", "result": 6, "selected_debit": debit}, linked=True)
+# Before the innermost sum, entry and call cost 3, and f(3), f(2), f(1) and f(0) cost 56, 56, 53 and 27.
+for visit, paid in ((1, [195, 12]), (2, [195 + 24, 12 + 1]), (3, [195 + 24 + 28, 12 + 1 + 2])):
+    case(f"a stop before the quote of visit {visit} of that sum",
+         start(SUM, {"v": 3, "z": 0, "one": 1}, schedule=(["f", "s", visit], "before-quote", "c")),
+         {"end": "interrupted", "stop": {"cause": "c"}, "paid": paid})
 case("a grant of 1000 digits", start(grant=(10**1000, 10**1000)),
      returned(1, 2, selected_debit=[1, 0], available=[10**1000 - 1, 10**1000]), linked=True)
 
@@ -207,9 +213,79 @@ for constructors, child, levels in ((28, [["var", "x"]], 64), (29, [], 65), (29,
                 "f": ruled(["q"], [([pattern], "m"), ([pattern], "o")], m=["literal", "v"], o=["literal", "v"])},
                declarations=[["a", 1]]), returned(1, 2) if levels == 64 else refused("reader"))
 
+# Sentences that the pages got after the first version of this evaluator.
+case("a member format", start() | {"format": "loom"}, refused("document"))
+case("no member grant", {name: member for name, member in start().items() if name != "grant"}, refused("document"))
+for grant in ({}, {"W": 5}, {"C": 5}):
+    case(f"the grant {canonical(grant).decode()}", start() | {"grant": grant}, reported("missing-required-grant"))
+case("a grant of zero is no missing grant", start(grant=(0, 0)), AT_ONCE)
+SEVEN = {"v": ["case", "order", 3, 1, "seven"], "seven": 7}
+PASS = plain(["p"], "n", n=["call", "f", ["m"]], m=["local", "d.p"])
+for title, definitions in {
+    "node": {"d": plain(["p"], "n", n=["product", ["a"]], a=["local", "d.p"])},
+    "arithmetic operation": {"d": plain(["p"], "n", n=["prim", "divmod", ["a", "a"]], a=["local", "d.p"])},
+    "pattern": {"d": PASS, "f": ruled(["q"], [([["lit", 1]], "b")], b=["literal", "v"])},
+}.items():
+    case(f"an unknown form of {title}", start(definitions), refused("document"))
+case("a constructor pattern with two subpatterns",
+     start({"d": PASS, "f": ruled(["q"], [([["con", "order", 0, [["var", "x"], ["var", "y"]]]], "b")], b=["literal", "v"])}),
+     refused("document"))
+for entry in (["set", ["v"]], "v", None, ["natural", 1], ["tuple", "v"]):
+    case(f"the pool entry {canonical(entry).decode()}", start(pool={"v": 1, "w": entry}), refused("document"))
+for member, other in (("export", "c"), ("scope", "parallel")):
+    changed = start()
+    changed["context"][member] = other
+    case(f"another {member}", changed, refused("document"))
+for parameters in ([], ["p", "q"]):
+    case(f"an entry definition with {len(parameters)} parameters",
+         start({"d": plain(parameters, "n", n=["literal", "v"])}), refused("document"))
+case("a call without arguments that no run reaches",
+     start({"f": ZERO, "d": plain(["p"], "c", c=["case_of", "s", "order", [[0, "never"]], "o"], s=["local", "d.p"],
+                                  never=["call", "f", []], o=["literal", "v"])}, SEVEN), refused("document"))
+case("a call without arguments in a definition that nothing calls",
+     start({"f": ZERO, "g": plain(["q"], "n", n=["call", "f", []]), "d": plain(["p"], "n", n=["local", "d.p"])}),
+     refused("document"))
+case("a call with an argument to a definition without parameters",
+     start({"f": ZERO, "d": plain(["p"], "n", n=["call", "f", ["a"]], a=["local", "d.p"])}), refused("document"))
+# The name f.r0.b0 stands for the variable b0 of rule zero, and for the first arm of the analysis r0.
+ARM = dict(r0=["case_of", "s", "order", [[1, "b"]], "o"], o=["literal", "v"])
+case("the arm stands in rule zero, and the variable is read before and after it",
+     start({"d": PASS, "f": ruled(["q"], [([["var", "b0"]], "l")], l=["let", "r0", "after"], after=["local", "f.r0.b0"],
+                                  s=["local", "f.r0.b0"], b=["literal", "seven"], **ARM)}, SEVEN),
+     returned("order.1(7)", 6))
+for alternative, work in ((0, 4), (1, 5)):
+    case(f"the arm stands in rule one, and rule {alternative} is taken",
+         start({"d": PASS, "f": ruled(["q"], [([["con", "order", 0, [["var", "b0"]]]], "a"), ([["var", "x"]], "r0")],
+                                      a=["local", "f.r0.b0"], s=["local", "f.r1.x"], b=["local", "f.r0.b0"], **ARM)},
+               {"v": ["case", "order", 3, alternative, "seven"], "seven": 7}), returned(7, work))
+case("a site on no path from the root", start({"d": plain(["p"], "n", n=["local", "d.p"], idle=["literal", "v"])}),
+     refused("document"))
+case("two sites that name only each other",
+     start({"d": plain(["p"], "n", n=["local", "d.p"], a=["length", "b"], b=["length", "a"])}), refused("document"))
+case("a site in an arm that is not taken",
+     start({"d": plain(["p"], "c", c=["case_of", "s", "order", [[0, "never"]], "o"], s=["local", "d.p"],
+                       never=["length", "x"], x=["local", "d.p"], o=["literal", "seven"])}, SEVEN), returned(7, 3))
+case("the binder of a let is read in its initializer",
+     start({"d": plain(["p"], "n", n=["let", "i", "b"], i=["local", "d.n"], b=["local", "d.n"])}), refused("document"))
+case("option/2 declared twice", start(declarations=[["option", 2], ["option", 2]]), grounds(3))
+case("a branch number that is out of range twice",
+     start({"d": plain(["p"], "c", c=["case_of", "s", "a", [[5, "x"], [5, "y"]], "o"], s=["local", "d.p"],
+                       x=["literal", "v"], y=["literal", "v"], o=["literal", "v"])}, declarations=[["a", 2]]), grounds(3))
+UNMATCHED = {"end": "failed", "failure": {"held": [], "payload": {"arguments": [1], "definition": "f"}}}
+NEVER = ruled(["q"], [([["con", "order", 0, []]], "b")], b=["literal", "v"])
+FAILS = dict(c=["call", "f", ["a"]], a=["local", "d.p"])
+for title, root, before in (("left of a sum", ["prim", "add", ["c", "l"]], 0), ("right of a sum", ["prim", "add", ["l", "c"]], 1),
+                            ("a tuple whose length is taken", ["length", "c"], 0), ("an index", ["get", "l", "c"], 1)):
+    literal = {"l": ["literal", "v"]} if "'l'" in str(root) else {}
+    case(f"an unmatched call as an operand: {title}", start({"d": plain(["p"], "n", n=root, **FAILS, **literal), "f": NEVER}),
+         UNMATCHED | {"paid": [3 + before, 0]})
+case("a tuple with a bare none in it, printed",
+     start({"d": plain(["p"], "t", t=["tuple", ["a", "c"]], a=["local", "d.p"], c=["case_of", "s", "order", [], "a2"],
+                       s=["local", "d.p"], a2=["literal", "v"])}), returned("⟨1,option.0(⟨⟩)⟩", 3 + 5, 3))
+
 # The bytes.
-case("white space between the tokens, and a line feed at the end", start(), returned(1, 2),
-     spelled=lambda d: canonical(d).replace(b":", b" \t:\r\n ") + b"\n")
+case("white space around every token", start(), returned(1, 2),
+     spelled=lambda d: b" \t\r\n" + re.sub(rb"[\[\]{},:]", rb"\n \g<0>\r\t", canonical(d)) + b" \t\r\n")
 case("a byte order mark", start(), refused("reader"), spelled=lambda d: b"\xef\xbb\xbf" + canonical(d))
 
 
