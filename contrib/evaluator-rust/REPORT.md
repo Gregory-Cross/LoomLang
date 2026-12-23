@@ -1,5 +1,7 @@
 # Report: an evaluator for edition 3 of Loom, in Rust
 
+Made by [nnevess](https://github.com/nnevess) with Claude Code.
+
 Unless a line says otherwise, every result comes from one run of the scripts in `compare/` on commit
 `e3556c19a1cc`, started on 2026-12-23 16:56:18 UTC on Linux x86-64 with 4 processors and Rust 1.97.0.
 The rules and the reference are those of commit `93fdc265e41a` of Gregory-Cross/LoomLang. These are
