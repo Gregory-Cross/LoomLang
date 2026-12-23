@@ -1,0 +1,1 @@
+Main 100 selected stored starts lacked scheduled stop coverage. Separately freeze three schedule variants of bound add13-F and same-value twice (Fields-F renamed). Same external checker, same adaptive stride and caps. Expect partial checks accept correct scheduled boundaries and alias tuple; cannot infer ownership soundness. No changes to original 100.
