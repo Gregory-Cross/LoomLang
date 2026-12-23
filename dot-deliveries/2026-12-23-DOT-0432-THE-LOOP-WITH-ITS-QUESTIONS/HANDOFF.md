@@ -1,0 +1,3 @@
+PARTIAL — six choices conditional; full finite C432 definition and 2909/2909 normalized independent comparison done. Owner page wording clarified after independent R0 reading. Real canonical evaluator extension/native/live-resource proof and final owner adoption NOT RUN.
+Lessons: identical total price need not preserve first refusal, producer, visit or fresh name; a definition for a builder must pin the paid roles and exact reference witness, not just result and tariff.
+New ideas: use explicit causal origin strings plus per-role occurrence identities as invariant for optimizer proofs; separately test delayed first-append formation as an alternative profile (not equivalent price shortcut).
