@@ -39,6 +39,7 @@ Standing rules:
 | `src/code.rs`, `src/machine.rs` | the program with numbers for names, and the run |
 | `src/nat.rs`, `src/value.rs` | naturals without a size limit, values of any depth |
 | `src/memory.rs` | a count of the memory in use, the only unsafe code |
+| `compare/build_reference.py` | builds the reference on Linux and checks it against its suites |
 | `compare/evaluators.py` | runs both evaluators, puts the answers in one form |
 | `compare/edition.py` | test 1 |
 | `compare/generate.py`, `compare/random_programs.py` | test 2 and the counts of test 3 |
@@ -66,12 +67,12 @@ To run: `cargo build --release`, `cargo test --release`, then
 1. OCaml 5.5.2 and GCC 16.2.0, the versions that the Windows build pins, came from the nixpkgs
    channel `nixos-27.05pre1143916.23bf3288d87f`: unpack its `nixexprs.tar.xz`, then
    `nix-build TREE -A ocaml-ng.ocamlPackages_5_5.ocaml` and `nix-build TREE -A stdenv.cc`.
-2. Copy `reference/ocaml` out of the repository. The adapted build imports the copy's `run.py` and
-   keeps its staging, source hashes, compile flags, link order, suites and recorded hashes. It
+2. `python3 -B compare/build_reference.py --ocaml PREFIX --cc PREFIX --out NEW_FOLDER`. It copies
+   `reference/ocaml` out of the repository and imports the copy's `run.py`. It keeps that file's
+   preparation of the sources, hashes, compile flags, link order, suites and recorded hashes. It
    replaces only the Windows toolchain and link locks, the Windows link flags, the check of the
-   Windows file format, and the comparison of the executable's own hash.
-
-The script for step 2 is not in this folder yet (see below).
+   Windows file format, and the comparison of the executable's own hash. With `--probe` it builds
+   the image with diagnostics, whose recorded diagnostics match too.
 
 ## Decisions
 
@@ -107,9 +108,8 @@ The last column says whether the comparison has shown the reference to agree.
 
 ## What is left
 
-1. `compare/build_reference.py`: the adapted build, run once from scratch.
-2. The bounds of the walks: 100,000 visits, reserved labels and grounds, at the bound and one over.
-3. One small document for each unclear rule above, on both evaluators.
-4. Test 4: JSON nested over 64 levels and deep values (Rust only, not compared), long loops, speed.
-5. `REPORT.md`, with the output of one last run of every script.
-6. Push, once GitHub access is repaired.
+1. The bounds of the walks: 100,000 visits, reserved labels and grounds, at the bound and one over.
+2. One small document for each unclear rule above, on both evaluators.
+3. Test 4: JSON nested over 64 levels and deep values (Rust only, not compared), long loops, speed.
+4. `REPORT.md`, with the output of one last run of every script.
+5. Push, once GitHub access is repaired.
