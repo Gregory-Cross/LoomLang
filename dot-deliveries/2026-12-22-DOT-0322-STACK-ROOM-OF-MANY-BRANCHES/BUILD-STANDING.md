@@ -1,0 +1,7 @@
+# SOURCE — Linux execution standing
+Exact source objects old e674e4593585ad6bb6077faea7a2de9600e10587 and new e28a039cd2a833427b9fce6cfe2321a429c5151c. Reference ELF independently rebuilt by parent from exact new regular source stage with 18 validated locks; reference sources same between pins. ELF SHA256 c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad verified before use. REFERENCE-SOURCES.json binds public dependencies. Parent rebuilt on OCaml 4.14.1, Zarith 1.13, GMP 6.3.0; exact same regular stage. 
+Native Linux compiler recipe as pinned c_forms.py: -std=c11 -O0 -fno-inline -fno-lto -Wall -Wextra -Werror, sealed stand-in io.h and windows.h (-isystem), native Windows calls translated only through those exact headers. No Windows PE/installed strict checker. GCC -fstack-usage -S sizing and independent assembly prologue; measured a1_bundle.finish guards >=4000 before actual programs built. Object compile repeats -fstack-usage: compare exact static frames against sizing before link/run. 
+All native build/run/measurement batches hold shared exclusive slot at once; >5s single compile only as separately frozen approved ≤30s task. All subprocesses 1GiB address-space cap; native child 32MiB stream and bounded time, deterministic readiness/live pipe environment. Inherited Linux stack allowance checked against B + provisional 1MiB margin before run. No actual unsafe fault or guard bypass. 
+gcc (Debian 14.2.0-19) 14.2.0
+Python 3.12.16
+x86_64
