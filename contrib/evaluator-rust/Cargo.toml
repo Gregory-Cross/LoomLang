@@ -1,0 +1,14 @@
+[package]
+name = "loom-e3"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "An evaluator for edition 3 of Loom, written from its rules"
+
+[dependencies]
+
+[profile.release]
+# Exact arithmetic everywhere: an overflow stops the program instead of wrapping.
+overflow-checks = true
+lto = true
+codegen-units = 1
