@@ -1,0 +1,4 @@
+The frozen 25-line PAGE.md proved insufficient for a wholly unassisted runnable start. The exact executed starter.json supplies complete resolved wire envelope, natural literals as ["literal",label], tuple-valued root ["tuple",[labels...]], grant {"W":...,"C":...}, definitions map (parameters/sites/root), and one admitted unary handle. Every tree path has separate written nodes; only a single prim may repeat one child. The independent arithmetic of reader-0 gives 10.
+From the staged q0463 directory run (this precise start was already tried by extras.py):
+native-build/evaluator I463/reader-0 ordinary program-stdin $(wc -c < delivery/starter.json) < delivery/starter.json
+Under shared slot and 4GiB if doing heavier panels. The input SHA matches READER.jsonl. Verify terminal public-projection, where result is 10; input and output digests in READER.jsonl. This page supplements, does not replace the independent reader's frozen page or claim a text parser.
