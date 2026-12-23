@@ -41,7 +41,7 @@ class Prog:
                 x, y = a(e), b(e); return o(x, y) if nat(x) and nat(y) else NONE
             return prim
         if t == 'case_of':
-            a, ch, ar, df = c(z[1]), z[2], {k: c(j) for k, j in z[3]}, c(z[4])
+            a, ch, ar, df = c(z[1]), z[2], {k: c(j) for k, j in z[3]}, c(z[4]) if z[4] is not None else (lambda e: NONE)
             def case(e):
                 v = a(e)
                 return ar.get(v[1], df)(e) if type(v) is Case and v[0] == ch else NONE

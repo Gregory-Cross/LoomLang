@@ -1,0 +1,25 @@
+text bound = dearest path per activation x activations; numbers are extremes over the runs (keys up to 1000 bits, thin AVL trees up to height 18, interlaced full heaps)
+op | runs | their bound broken | my text bound broken | largest share of my bound: events W C | smallest slack of theirs: events W
+map_insert | 171 | 0 0 | 0.48 0.22 0.40 | 184 43688
+map_get | 171 | 0 0 | 0.98 0.44 0.80 | 1479 336414
+map_ok | 41 | 0 0 | 0.51 0.22 0.39 | 353 77414
+set_ok | 41 | 0 0 | 0.53 0.23 0.41 | 602 131946
+heap_meld | 39 | 0 0 | 0.92 0.38 0.82 | 247 59117
+heap_pop | 39 | 0 0 | 0.92 0.37 0.82 | 264 63848
+heap_push | 39 | 0 0 | 0.86 0.35 0.77 | 467 114170
+heap_ok | 33 | 0 0 | 0.91 0.37 0.80 | 265 60905
+queue_pop | 15 | 0 0 | 1.00 0.58 0.90 | 769 151659
+queue_ok | 15 | 0 0 | 1.00 0.63 0.86 | 750 112150
+events per activation, dearest path: {'map_insert': 371, 'map_get': 19, 'map_check': 223, 'set_values': 29, 'heap_meld': 91, 'heap_ok': 123, 'heap_child_ok': 21, 'reverse_into': 18, 'list_ok': 22} (they take 20000)
+queue, exact (W C events), sum = widths of the moved values:
+  push, front not empty: 91 + bits(v), 12, 29; push on empty: 222 + 2 bits(v), 25, 59
+  pop, two or more in front: 151 + bits(x), 18, 40; pop, one in front, n behind: 210 + bits(x) + 72 n + sum, 22 + 9 n, 52 + 18 n; 1600 random checks, wrong 0
+  the same version (1 in front, 10 behind) popped 10 times: 2320 events; one line of history with as many updates: 592
+  the same version (1 in front, 100 behind) popped 100 times: 185200 events; one line of history with as many updates: 5812
+  the same version (1 in front, 1000 behind) popped 1000 times: 18052000 events; one line of history with as many updates: 58012
+direct chain n = 1000: events/(n log n) 153.0, W/(n log n) 861, W/(n log^2 n) 86.4
+direct chain n = 4000: events/(n log n) 152.9, W/(n log n) 881, W/(n log^2 n) 73.6
+direct chain n = 16000: events/(n log n) 152.8, W/(n log n) 899, W/(n log^2 n) 64.4
+counting 0..n-1, n = 60..128: map cheaper in W from n = 80 and at every later n
+counting 0..n-1, n = 60..128: map cheaper in C from n = 81 and at every later n
+counting 0..n-1, n = 60..128: map cheaper in events from n = 74 and at every later n
