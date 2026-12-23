@@ -1,0 +1,111 @@
+--- a/run_set.py
++++ b/run_set.py
+@@ -16,6 +16,7 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE / "tools"))
+ import observe
++EXPECTED_COUNTS = {"set": 132, "more": 193}
+ SENTENCES = dict(l.rstrip("\n").split("\t", 1) for l in open(HERE / "rules/sentences.tsv", encoding="utf-8"))
+ def shape(code, out, err):
+     m = re.search(r"has (\d+) pre-entry faults", err)
+@@ -67,16 +68,53 @@
+ def main():
+     kind, program, *rest = sys.argv[1:]; began = time.time(); names = rest.pop(0) if rest and rest[0] in ("today", "frozen") else "today"
+     parts = ["set", "more"] if rest else ["set"]; rest = [x for x in rest if x != "all"]
+-    rows = [dict(json.loads(l), part=p) for p in parts for l in open(HERE / p / "EXPECTED.jsonl", encoding="utf-8")]; rows = [r for r in rows if not rest or r["name"] in rest]
+-    assert rows, "no document of that name"
++    all_rows = []
++    for part in parts:
++        chunk = [dict(json.loads(l), part=part) for l in open(HERE / part / "EXPECTED.jsonl", encoding="utf-8")]
++        names_in_part = [r["name"] for r in chunk]
++        if len(names_in_part) != len(set(names_in_part)):
++            raise ValueError("duplicate expected document name")
++        if not rest and (len(chunk) != EXPECTED_COUNTS[part] or
++                         set(names_in_part) != {p.stem for p in (HERE / part).glob("*.json")}):
++            raise ValueError("full suite manifest is incomplete or has extra documents")
++        all_rows.extend(chunk)
++    if len({r["name"] for r in all_rows}) != len(all_rows):
++        raise ValueError("duplicate document name across suites")
++    rows = [r for r in all_rows if not rest or r["name"] in rest]
++    if not rows or (rest and set(rest) != {r["name"] for r in rows}):
++        raise ValueError("no document of a requested name")
+     records = {}
+     for p in parts:
+-      for l in gzip.open(HERE / p / ("records-%s.jsonl.gz" % names), "rt", encoding="utf-8"): n, o, t = json.loads(l); records[n, o] = t
++      for l in gzip.open(HERE / p / ("records-%s.jsonl.gz" % names), "rt", encoding="utf-8"):
++        n, o, t = json.loads(l)
++        if (n,o) in records:
++            raise ValueError("duplicate expected stream")
++        records[n, o] = t
++    # On a default full run independently bind every required archived success
++    # and require that no refused purchase has an archived success stream.
++    if not rest:
++        expected_keys = {(r["name"],o) for r in rows for o in observe.OBSERVERS if r[names][o]["exit"] == 0}
++        if set(records) != expected_keys:
++            raise ValueError("expected-stream archive coverage mismatch")
++    for r in rows:
++      for o in observe.OBSERVERS:
++        want = r[names][o]
++        if want["exit"] == 0:
++            t = records.get((r["name"],o))
++            if not isinstance(t,str) or not t or not t.endswith("\n") or hashlib.sha256(t.encode("utf-8")).hexdigest() != want["sha256"]:
++                raise ValueError("bad archived successful stream: " + r["name"])
++            last = json.loads(t.rstrip("\n").split("\n")[-1])
++            if last.get("kind") not in ("pre-entry","public-projection"):
++                raise ValueError("archived stream lacks terminal: " + r["name"])
++        elif want["exit"] != 2 or (r["name"],o) in records:
++            raise ValueError("unexpected archived refusal descriptor: " + r["name"])
+     with tempfile.TemporaryDirectory() as folder:
+         if kind == "compiled":
+             import compiled; machine = compiled.Compiled(program, folder)
+         def one(r):
+-            raw = (HERE / r["part"] / (r["name"] + ".json")).read_bytes(); assert hashlib.sha256(raw).hexdigest() == r["document_sha256"], r["name"]
++            raw = (HERE / r["part"] / (r["name"] + ".json")).read_bytes()
++            if hashlib.sha256(raw).hexdigest() != r["document_sha256"]:
++                raise ValueError("document digest mismatch: " + r["name"])
+             if kind == "compiled": got = machine.answers(r["name"], raw, observe.OBSERVERS)
+             else:
+                 got = {}
+@@ -86,15 +124,20 @@
+             if isinstance(got, str): return r, None
+             bad = []
+             for o in observe.OBSERVERS:
+-                rule = "frozen" if r["labels"] and kind == "compiled" else names                 # compiled programs already refuse other labels
+-                want, have = r[rule][o], shape(*got[o]); want = {k: want[k] for k in ("exit", "sha256", "grounds")}
+-                if kind == "compiled" and have["grounds"] is None: have["grounds"] = want["grounds"] if have["exit"] == want["exit"] else None   # its reader in front doesn't count
++                rule = names    # do not silently mix label policies in today's mode
++                code, out, err = got[o]
++                if code != 0 and out:
++                    bad.append((o, "refused purchase emitted forbidden stdout")); continue
++                if code == 0 and not out:
++                    bad.append((o, "successful process emitted no record")); continue
++                want, have = r[rule][o], shape(code, out, err); want = {k: want[k] for k in ("exit", "sha256", "grounds")}
++                # Missing observed grounds are never filled from expectations.
+                 if want != have: bad.append((o, first(records.get((r["name"], o)) if rule == names else None, got[o][1], got[o][2], got[o][0]) if want["grounds"] == have["grounds"] or not have["exit"] else "%s grounds expected, %s found" % (want["grounds"], have["grounds"])))
+             return r, bad
+         with cf.ThreadPoolExecutor(os.cpu_count()) as pool: done = list(pool.map(one, rows))
+     waits = [r["name"] for r, bad in done if bad is None]; failed = [(r, bad) for r, bad in done if bad]
+     signs = [json.loads(l) for l in open(HERE / "faults/SIGNS.jsonl", encoding="utf-8")] if (HERE / "faults/SIGNS.jsonl").exists() else []
+-    if os.environ.get("PLACES"): print(json.dumps({r["name"]: place(bad[0][1]) for r, bad in failed})); return bool(failed)
++    if os.environ.get("PLACES"): print(json.dumps({r["name"]: place(bad[0][1]) for r, bad in failed})); return 1 if failed else 2 if waits else 0
+     for r, bad in failed:
+         print("FAILED %s   (%s)" % (r["name"], ", ".join(o for o, _ in bad))); print("   ", bad[0][1]); alone = {r["name"]: place(bad[0][1])}
+         s, f = blame(alone, [x for x in signs if r["name"] in x["seen"] and x["seen"][r["name"]] == alone[r["name"]]], {r["name"]: r["asks"]}, {r["name"]: r["asks"]})
+@@ -105,5 +148,5 @@
+         for x in s: print("    %s  %s" % (x, SENTENCES[x]))
+     if waits: print("waiting for rules in the compiler: %d documents" % len(waits))
+     print("%d documents, %d as expected, %d failed, %d waiting; names of %s; %.0f s" % (len(done), len(done) - len(failed) - len(waits), len(failed), len(waits), names, time.time() - began))
+-    return bool(failed)
++    return 1 if failed else 2 if waits else 0
+ if __name__ == "__main__": sys.exit(main())
+--- a/tools/observe.py
++++ b/tools/observe.py
+@@ -14,7 +14,7 @@
+     if code or not out:
+         several = err.partition(" pre-entry faults")[0].rpartition(" ")[2] if "pre-entry faults" in err else None
+         return dict(ending="%s grounds" % several if several else "analysis as operand" if "analysis" in err and "operand" in err else "document error" if code == 2 else "exit %d" % code, message=err)
+-    rs = [json.loads(l) for l in out.splitlines()]
++    rs = [json.loads(l) for l in out.split(b"\n") if l]
+     if rs[-1]["kind"] == "pre-entry":
+         r = rs[-1]["report"]; return dict(ending="report", result={k: v for k, v in r.items() if k not in ("detail", "phase", "subject")}, lines=len(rs))
+     ev, p = [r for r in rs if r["kind"] == "private-event"], rs[-1].get("projection", {}); stop = p.get("stop", {})
