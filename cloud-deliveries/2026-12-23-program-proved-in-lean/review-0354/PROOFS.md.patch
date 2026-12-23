@@ -1,0 +1,9 @@
+--- a/PROOFS.md
++++ b/PROOFS.md
+@@ -19,4 +19,6 @@
+ ## Separate integer obstruction
+ Check integer dimensions, A,b,y,q, integer g>0, t,r with 0<r<g, equations yA=gq (row vector) and yb=g t+r. If Ax=b with integer x, then yb=yAx=g(qx), so g divides yb, contradictory to strict positive remainder. Hence no integer solution. No claim of rational feasibility implied: supply rational solution separately and check it directly in example. No need for SNF certificates to check this obstruction. For n=0 empty q, yA empty holds; if yb nonmultiple then any empty-vector solution impossible. For m=0, yb=0 and no strict positive remainder equation is possible. Integer matrix congruence checker can give a sufficient certificate, not claimed complete solver.
+ 
++Conversely, every system Ax=b without an integer solution has a certificate. Take UAV=D in normal form and c=Ub. Then Ax=b has an integer solution x exactly when Dz=c has one (z=V⁻¹x). So for some row i either (1) i≤n, d_i>0 and d_i∤c_i, or (2) row i of D is zero and c_i≠0. Let y be row i of U, so yb=c_i and yA = row i of DV⁻¹. In case (1) yA=d_i·(row i of V⁻¹): take g=d_i, q=row i of V⁻¹, and t,r from the division c_i=g t+r. Then 0<r<g. In case (2) yA=0: take g=|c_i|+1, q=0, and t,r from the division of c_i by g. Again 0<r<g, since 0<|c_i|<g. Case (2) contains every system without a solution over the rationals. The checker accepts these certificates, because they satisfy all its equations.
++
+ SOURCE: E3 edition specifies prices and admissible constructs; bound 0332 defines signed rows and ladder arithmetic. The R1 checker uses these exact arithmetic helper graphs, shape/sequence checks, matrix dot loops, paid bridge calls inserted after R0 exposed B14 admission restriction.
