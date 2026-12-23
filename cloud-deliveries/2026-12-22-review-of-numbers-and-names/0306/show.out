@@ -1,0 +1,18 @@
+is_equal(value) = [["con", "order", 1, []]] -> 1; [["var", "rest"]] -> 0
+is_less(value) = [["con", "order", 0, []]] -> 1; [["var", "rest"]] -> 0
+equal(a,b) = is_equal((a ? b))
+less(a,b) = is_less((a ? b))
+main(g) = case (equal(|g|,17) ? 1) of {order.1(s1.b0): case (degrees(g,0) ? 1) of {order.1(s8.b0): case (validate_rows(g,0) ? 1) of {order.1(s14.b0): case (clique(g,0,0,0,0,0,0) ? 1) of {order.1(s20.b0): 0; else: case (clique(g,1,0,0,0,0,0) ? 1) of {order.1(s32.b0): 0; else: 1}}; else: 0}; else: 0}; else: 0}
+degrees(g,i) = case (equal(i,17) ? 1) of {order.1(s1.b0): 1; else: let s8=g[i] in case (equal(|s8|,17) ? 1) of {order.1(s12.b0): case (equal(((((s8[0] + s8[1]) + (s8[2] + s8[3])) + ((s8[4] + s8[5]) + (s8[6] + s8[7]))) + (((s8[8] + s8[9]) + (s8[10] + s8[11])) + ((s8[12] + s8[13]) + (s8[14] + (s8[15] + s8[16]))))),8) ? 1) of {order.1(s19.b0): degrees(g,(i + 1)); else: 0}; else: 0}}
+validate_rows(g,i) = case (equal(i,17) ? 1) of {order.1(s1.b0): 1; else: case (validate_row(g,i,g[i],0) ? 1) of {order.1(s8.b0): validate_rows(g,(i + 1)); else: 0}}
+validate_row(g,i,row,j) = case (equal(j,17) ? 1) of {order.1(s1.b0): 1; else: let s8=row[j] in case (less(s8,2) ? 1) of {order.1(s12.b0): case (equal(i,j) ? 1) of {order.1(s18.b0): case (equal(s8,0) ? 1) of {order.1(s24.b0): validate_row(g,i,row,(j + 1)); else: 0}; else: case (equal(s8,g[j][i]) ? 1) of {order.1(s38.b0): validate_row(g,i,row,(j + 1)); else: 0}}; else: 0}}
+adjoin(g,c,k,u,v,w,t) = case (equal(k,0) ? 1) of {order.1(s1.b0): 1; else: case (equal(g[u][t],c) ? 1) of {order.1(s8.b0): case (equal(k,1) ? 1) of {order.1(s18.b0): 1; else: case (equal(g[v][t],c) ? 1) of {order.1(s25.b0): case (equal(k,2) ? 1) of {order.1(s35.b0): 1; else: equal(g[w][t],c)}; else: 0}}; else: 0}}
+clique(g,c,k,u,v,w,t) = case (equal(t,17) ? 1) of {order.1(s1.b0): 0; else: case (adjoin(g,c,k,u,v,w,t) ? 1) of {order.1(s8.b0): let s19=case (equal(k,0) ? 1) of {order.1(s20.b0): clique(g,c,1,t,v,w,(t + 1)); else: case (equal(k,1) ? 1) of {order.1(s36.b0): clique(g,c,2,u,t,w,(t + 1)); else: case (equal(k,2) ? 1) of {order.1(s52.b0): clique(g,c,3,u,v,t,(t + 1)); else: 1}}} in case (s19 ? 1) of {order.1(s69.b0): 1; else: clique(g,c,k,u,v,w,(t + 1))}; else: clique(g,c,k,u,v,w,(t + 1))}}
+sites 378
+main(g) = case (|g| ? 17) of {order.1(s36.b0): case (table(g,17) ? 1) of {order.1(s34.b0): case (four(g,range(17,nil),4,1) ? 0) of {order.1(s32.b0): case (four(g,range(17,nil),4,0) ? 0) of {order.1(s30.b0): 1; else: 0}; else: 0}; else: 0}; else: 0}
+table(g,u) = case (u ? 0) of {order.1(s28.b0): 1; else: let s5=(u - 1) in case (|g[s5]| ? 17) of {order.1(s27.b0): case (row(g,s5,s5) ? 1) of {order.1(s25.b0): table(g,s5); else: 0}; else: 0}}
+row(g,u,v) = case (v ? 0) of {order.1(s42.b0): case (g[u][u] ? 0) of {order.1(s13.b0): 1; else: 0}; else: let s14=(v - 1) in let s18=g[u][s14] in case (s18 ? 2) of {order.0(s41.b0): case (s18 ? g[s14][u]) of {order.1(s39.b0): row(g,u,s14); else: 0}; else: 0}}
+range(n,p) = case (n ? 0) of {order.1(s15.b0): p; else: let s5=(n - 1) in range(s5,list.1<s5,p>)}
+keep(g,u,p,c) = case p of {list.0(s1.b0): nil; list.1(s1.b1): case (g[u][s1.b1[0]] ? c) of {order.1(s32.b0): list.1<s1.b1[0],keep(g,u,s1.b1[1],c)>; else: keep(g,u,s1.b1[1],c)}}
+four(g,p,k,c) = case (k ? 0) of {order.1(s34.b0): 1; else: case p of {list.0(s5.b0): 0; list.1(s5.b1): case (four(g,keep(g,s5.b1[0],s5.b1[1],c),(k - 1),c) ? 1) of {order.1(s33.b0): 1; else: four(g,s5.b1[1],k,c)}}}
+sites 187
