@@ -15,8 +15,12 @@ doc["program"] = {"entry": "d", "definitions": {
     "f": {"parameters": ["v"], "sites": {"j": ["call", "f", ["k"]], "k": ["call", "id", ["x"]], "x": ["local", "f.r0.x"], "y": ["local", "f.r1.y"]},
           "rules": [{"patterns": [["con", "a", 1, [["var", "x"]]]], "body": "j"}, {"patterns": [["con", "a", 0, [["var", "y"]]]], "body": "y"}]}}}
 handle = next(iter(doc["admissions"]))
-for label in ("ok", "bad"):
-    d = copy.deepcopy(doc); d["admissions"] = {handle: label}
+# x8 = ok: a.1(a.0(7)) under the two rules in the other order.
+back = {"parameters": ["v"], "sites": {"x": ["local", "f.r0.x"], "j": ["call", "f", ["z"]], "z": ["local", "f.r1.z"]},
+        "rules": [{"patterns": [["con", "a", 0, [["var", "x"]]]], "body": "x"}, {"patterns": [["con", "a", 1, [["var", "z"]]]], "body": "j"}]}
+# "x8" goes from rule 1 back to rule 0: only this one can see a matcher that does not restart. By hand: 7.
+for label in ("ok", "bad", "x8"):
+    d = copy.deepcopy(doc); d["program"]["definitions"]["f"] = back if label == "x8" else d["program"]["definitions"]["f"]; d["admissions"] = {handle: "ok" if label == "x8" else label}
     code, rows, err, _ = run(sys.argv[2], d)
     print("==", label, "exit", code, err.strip())
     for r in rows:

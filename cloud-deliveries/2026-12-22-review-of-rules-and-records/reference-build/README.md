@@ -9,3 +9,5 @@ SOURCE (run). The evaluator builds on Linux from the unchanged sources at commit
 NOT RUN: the probe image, `tools/source-gate`, any compiled program, Windows.
 
 A second plant, the main reader's own run (SUITES-COMPARE-PLANT.log): `compare` answers order.1 (equal) when the left operand is wider. **All 13 suites, 904 runs, stay byte-identical.** `compiler/m2/editions/E3/prices/compare21-F.json` shows it (order.2 becomes order.1), but no suite of `run.py` runs that file.
+
+A third plant (SUITES-NO-RESTART-PLANT.log): after a self call the matcher goes on from the rule chosen last instead of rule 0. **All 13 suites stay byte-identical again.** `main-reader/jump_check.py` (start x8), `0230/cases.py` (jump-earlier-head) and `0237/EXTRA-STARTS.json` (X8) each show it. The plant's text is in `0237/plants.py`.

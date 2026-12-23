@@ -1,0 +1,32 @@
+== ok exit 0 
+   event d.entry activation None paid [1, 0] -> 1
+   event d.r activation 1 paid [1, 0] -> ok
+   event d.c activation 1 paid [1, 0] -> 2
+   rules: call d.c activation 1 -> callee 2 rejected 0 rule 0
+   event f.x activation 2 paid [1, 0] -> u0
+   event f.k activation 2 paid [1, 0] -> 3
+   event id.r activation 3 paid [1, 0] -> u0
+   event f.j activation 2 paid [1, 0] -> 4
+   rules: call f.j activation 2 -> callee 4 rejected 1 rule 1
+   event f.y activation 4 paid [1, 0] -> n7
+   {"available": [39, 0], "later_readable_state": {}, "public_actions": [], "result": 7, "selected_debit": [1, 0]}
+== bad exit 0 
+   event d.entry activation None paid [1, 0] -> 1
+   event d.r activation 1 paid [1, 0] -> bad
+   event d.c activation 1 paid [1, 0] -> 2
+   rules: call d.c activation 1 -> callee 2 rejected 0 rule 0
+   event f.x activation 2 paid [1, 0] -> u2
+   event f.k activation 2 paid [1, 0] -> 3
+   event id.r activation 3 paid [1, 0] -> u2
+   event f.j activation 2 paid [1, 0] -> 4
+   rules: call f.j activation 2 -> callee 4 rejected 2 rule None
+   {"available": [39, 0], "failure": {"held": [], "payload": {"arguments": ["a.2(7)"], "definition": "f"}}, "later_readable_state": {}, "public_actions": [], "selected_debit": [1, 0]}
+== x8 exit 0 
+   event d.entry activation None paid [1, 0] -> 1
+   event d.r activation 1 paid [1, 0] -> ok
+   event d.c activation 1 paid [1, 0] -> 2
+   rules: call d.c activation 1 -> callee 2 rejected 1 rule 1
+   event f.z activation 2 paid [1, 0] -> u0
+   event f.j activation 2 paid [1, 0] -> 3
+   rules: call f.j activation 2 -> callee 3 rejected 1 rule None
+   {"available": [39, 0], "failure": {"held": [], "payload": {"arguments": ["a.0(7)"], "definition": "f"}}, "later_readable_state": {}, "public_actions": [], "selected_debit": [1, 0]}

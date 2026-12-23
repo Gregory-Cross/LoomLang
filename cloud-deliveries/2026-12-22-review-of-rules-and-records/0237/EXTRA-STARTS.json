@@ -1,0 +1,1111 @@
+[
+ {
+  "name": "X1-second-visit",
+  "answer_by_hand": "result 7; sample [1,0] [24,8]; bought event is the 8th commit",
+  "for_the_fault": "a sampler that takes the first or the last visit",
+  "start": {
+   "batch": "0237-review",
+   "start": "X1",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X1",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     1,
+     "c0"
+    ],
+    "c2": [
+     "case",
+     "a",
+     2,
+     0,
+     "c1"
+    ],
+    "c3": [
+     "case",
+     "a",
+     2,
+     0,
+     "c2"
+    ],
+    "c4": [
+     "case",
+     "a",
+     2,
+     0,
+     "c3"
+    ],
+    "c5": [
+     "tuple",
+     []
+    ],
+    "c6": [
+     "case",
+     "option",
+     2,
+     0,
+     "c5"
+    ]
+   },
+   "admissions": {
+    "h": "c4"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "call",
+        "f",
+        [
+         "n0"
+        ]
+       ]
+      },
+      "root": "n1"
+     },
+     "f": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "case_of",
+        "n4",
+        "a",
+        [
+         [
+          0,
+          "n2"
+         ],
+         [
+          1,
+          "n3"
+         ]
+        ],
+        null
+       ],
+       "n1": [
+        "local",
+        "f.n0.b0"
+       ],
+       "n2": [
+        "call",
+        "f",
+        [
+         "n1"
+        ]
+       ],
+       "n3": [
+        "local",
+        "f.n0.b1"
+       ],
+       "n4": [
+        "local",
+        "f.p"
+       ]
+      },
+      "root": "n0"
+     }
+    }
+   },
+   "selection": [
+    "f",
+    "n1",
+    2
+   ],
+   "builtin_pool": [
+    "c5",
+    "c6"
+   ]
+  }
+ },
+ {
+  "name": "X2-bought-refused",
+  "answer_by_hand": "stop work; sample [0,0] [0,0]; paid 2",
+  "for_the_fault": "a sampler that reports the initial pair when the bought event never commits",
+  "start": {
+   "batch": "0237-review",
+   "start": "X2",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X2",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     1,
+     "c0"
+    ],
+    "c2": [
+     "tuple",
+     []
+    ],
+    "c3": [
+     "case",
+     "option",
+     2,
+     0,
+     "c2"
+    ]
+   },
+   "admissions": {
+    "h": "c1"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 2,
+    "C": 0
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "call",
+        "f",
+        [
+         "n0"
+        ]
+       ]
+      },
+      "root": "n1"
+     },
+     "f": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "case_of",
+        "n4",
+        "a",
+        [
+         [
+          0,
+          "n2"
+         ],
+         [
+          1,
+          "n3"
+         ]
+        ],
+        null
+       ],
+       "n1": [
+        "local",
+        "f.n0.b0"
+       ],
+       "n2": [
+        "call",
+        "f",
+        [
+         "n1"
+        ]
+       ],
+       "n3": [
+        "local",
+        "f.n0.b1"
+       ],
+       "n4": [
+        "local",
+        "f.p"
+       ]
+      },
+      "root": "n0"
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "n1",
+    1
+   ],
+   "builtin_pool": [
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "name": "X3-two-subjects-cut",
+  "answer_by_hand": "stop work after main.entry; two analysis-subject-cut lines, inner first",
+  "for_the_fault": "only one pending analysis closed, or in the wrong order",
+  "start": {
+   "batch": "0237-review",
+   "start": "X3",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X3",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     1,
+     "c0"
+    ],
+    "c2": [
+     "case",
+     "a",
+     2,
+     0,
+     "c1"
+    ],
+    "c3": [
+     "tuple",
+     []
+    ],
+    "c4": [
+     "case",
+     "option",
+     2,
+     0,
+     "c3"
+    ]
+   },
+   "admissions": {
+    "h": "c2"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 1,
+    "C": 0
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "case_of",
+        "n3",
+        "a",
+        [
+         [
+          0,
+          "n1"
+         ],
+         [
+          1,
+          "n2"
+         ]
+        ],
+        null
+       ],
+       "n1": [
+        "local",
+        "main.n0.b0"
+       ],
+       "n2": [
+        "local",
+        "main.n0.b1"
+       ],
+       "n3": [
+        "case_of",
+        "n6",
+        "a",
+        [
+         [
+          0,
+          "n4"
+         ],
+         [
+          1,
+          "n5"
+         ]
+        ],
+        null
+       ],
+       "n4": [
+        "local",
+        "main.n3.b0"
+       ],
+       "n5": [
+        "local",
+        "main.n3.b1"
+       ],
+       "n6": [
+        "local",
+        "main.p"
+       ]
+      },
+      "root": "n0"
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c3",
+    "c4"
+   ]
+  }
+ },
+ {
+  "name": "X4-crosswise",
+  "answer_by_hand": "result a.0(7), paid 16 work, 2 construction",
+  "for_the_fault": "arguments of a self call written into the parameters one after the other",
+  "start": {
+   "batch": "0237-review",
+   "start": "X4",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X4",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     0,
+     "c0"
+    ],
+    "c2": [
+     "tuple",
+     []
+    ],
+    "c3": [
+     "case",
+     "option",
+     2,
+     0,
+     "c2"
+    ],
+    "c4": 9
+   },
+   "admissions": {
+    "h": "c1"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "literal",
+        "c4"
+       ],
+       "n2": [
+        "case",
+        "a",
+        1,
+        "n1"
+       ],
+       "n3": [
+        "call",
+        "f",
+        [
+         "n0",
+         "n2"
+        ]
+       ]
+      },
+      "root": "n3"
+     },
+     "f": {
+      "parameters": [
+       "p",
+       "q"
+      ],
+      "sites": {
+       "n0": [
+        "case_of",
+        "n5",
+        "a",
+        [
+         [
+          0,
+          "n3"
+         ],
+         [
+          1,
+          "n4"
+         ]
+        ],
+        null
+       ],
+       "n1": [
+        "local",
+        "f.q"
+       ],
+       "n2": [
+        "local",
+        "f.p"
+       ],
+       "n3": [
+        "call",
+        "f",
+        [
+         "n1",
+         "n2"
+        ]
+       ],
+       "n4": [
+        "local",
+        "f.q"
+       ],
+       "n5": [
+        "local",
+        "f.p"
+       ]
+      },
+      "root": "n0"
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "name": "X5-equal-tuple",
+  "answer_by_hand": "result ⟨⟨7⟩,⟨7⟩⟩, paid 18 work, 7 construction, second ⟨7⟩ interned (I first added up 17; the run and a second sum give 18)",
+  "for_the_fault": "a hit that is free, or a second node",
+  "start": {
+   "batch": "0237-review",
+   "start": "X5",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X5",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "tuple",
+     []
+    ],
+    "c2": [
+     "case",
+     "option",
+     2,
+     0,
+     "c1"
+    ]
+   },
+   "admissions": {
+    "h": "c0"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "tuple",
+        [
+         "n0"
+        ]
+       ],
+       "n2": [
+        "local",
+        "main.p"
+       ],
+       "n3": [
+        "tuple",
+        [
+         "n2"
+        ]
+       ],
+       "n4": [
+        "tuple",
+        [
+         "n1",
+         "n3"
+        ]
+       ]
+      },
+      "root": "n4"
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c1",
+    "c2"
+   ]
+  }
+ },
+ {
+  "name": "X6-name-again",
+  "answer_by_hand": "result a.1(7), paid 5",
+  "for_the_fault": "the binding of a rejected head kept",
+  "start": {
+   "batch": "0237-review",
+   "start": "X6",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X6",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     1,
+     "c0"
+    ],
+    "c2": [
+     "tuple",
+     []
+    ],
+    "c3": [
+     "case",
+     "option",
+     2,
+     0,
+     "c2"
+    ],
+    "c4": 9
+   },
+   "admissions": {
+    "h": "c1"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "literal",
+        "c4"
+       ],
+       "n1": [
+        "local",
+        "main.p"
+       ],
+       "n2": [
+        "call",
+        "f",
+        [
+         "n0",
+         "n1"
+        ]
+       ]
+      },
+      "root": "n2"
+     },
+     "f": {
+      "parameters": [
+       "u",
+       "v"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "f.r0.x"
+       ],
+       "n1": [
+        "local",
+        "f.r1.x"
+       ]
+      },
+      "rules": [
+       {
+        "patterns": [
+         [
+          "var",
+          "x"
+         ],
+         [
+          "con",
+          "a",
+          0,
+          [
+           [
+            "var",
+            "z"
+           ]
+          ]
+         ]
+        ],
+        "body": "n0"
+       },
+       {
+        "patterns": [
+         [
+          "var",
+          "y"
+         ],
+         [
+          "var",
+          "x"
+         ]
+        ],
+        "body": "n1"
+       }
+      ]
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c2",
+    "c3"
+   ]
+  }
+ },
+ {
+  "name": "X7-natural-to-a-tag",
+  "answer_by_hand": "result 7, paid 4",
+  "for_the_fault": "a constructor head that takes a natural",
+  "start": {
+   "batch": "0237-review",
+   "start": "X7",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X7",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "tuple",
+     []
+    ],
+    "c2": [
+     "case",
+     "option",
+     2,
+     0,
+     "c1"
+    ],
+    "c3": 9
+   },
+   "admissions": {
+    "h": "c0"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "call",
+        "f",
+        [
+         "n0"
+        ]
+       ]
+      },
+      "root": "n1"
+     },
+     "f": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "literal",
+        "c3"
+       ],
+       "n1": [
+        "local",
+        "f.r1.x"
+       ]
+      },
+      "rules": [
+       {
+        "patterns": [
+         [
+          "con",
+          "a",
+          0,
+          [
+           [
+            "var",
+            "z"
+           ]
+          ]
+         ]
+        ],
+        "body": "n0"
+       },
+       {
+        "patterns": [
+         [
+          "var",
+          "x"
+         ]
+        ],
+        "body": "n1"
+       }
+      ]
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c1",
+    "c2"
+   ]
+  }
+ },
+ {
+  "name": "X8-back-to-rule-0",
+  "answer_by_hand": "result 7, paid 6, rules 1 then 0",
+  "for_the_fault": "heads not restarted after a self call",
+  "start": {
+   "batch": "0237-review",
+   "start": "X8",
+   "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "B0",
+    "descriptors": {
+     "canonical": "K0",
+     "hash": "H0",
+     "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-X8",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+   },
+   "pool": {
+    "c0": 7,
+    "c1": [
+     "case",
+     "a",
+     2,
+     0,
+     "c0"
+    ],
+    "c2": [
+     "case",
+     "a",
+     2,
+     1,
+     "c1"
+    ],
+    "c3": [
+     "tuple",
+     []
+    ],
+    "c4": [
+     "case",
+     "option",
+     2,
+     0,
+     "c3"
+    ]
+   },
+   "admissions": {
+    "h": "c2"
+   },
+   "offered": [
+    "h"
+   ],
+   "grant": {
+    "W": 32,
+    "C": 8
+   },
+   "declarations": {
+    "a": 2,
+    "b": 2
+   },
+   "program": {
+    "entry": "main",
+    "definitions": {
+     "main": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "main.p"
+       ],
+       "n1": [
+        "call",
+        "f",
+        [
+         "n0"
+        ]
+       ]
+      },
+      "root": "n1"
+     },
+     "f": {
+      "parameters": [
+       "p"
+      ],
+      "sites": {
+       "n0": [
+        "local",
+        "f.r0.x"
+       ],
+       "n1": [
+        "local",
+        "f.r1.z"
+       ],
+       "n2": [
+        "call",
+        "f",
+        [
+         "n1"
+        ]
+       ]
+      },
+      "rules": [
+       {
+        "patterns": [
+         [
+          "con",
+          "a",
+          0,
+          [
+           [
+            "var",
+            "x"
+           ]
+          ]
+         ]
+        ],
+        "body": "n0"
+       },
+       {
+        "patterns": [
+         [
+          "con",
+          "a",
+          1,
+          [
+           [
+            "var",
+            "z"
+           ]
+          ]
+         ]
+        ],
+        "body": "n2"
+       }
+      ]
+     }
+    }
+   },
+   "selection": [
+    "main",
+    "entry",
+    1
+   ],
+   "builtin_pool": [
+    "c3",
+    "c4"
+   ]
+  }
+ }
+]
