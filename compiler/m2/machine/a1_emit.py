@@ -110,13 +110,11 @@ def nesting(x):
     return deepest
 
 def start(raw):
-    """The decoded start. One of edition E2 or E3 has exactly its edition's members, plain strings and canonical naturals.
+    """The decoded start. It has plain strings and canonical naturals. One of edition E2 or E3 has exactly its edition's members.
 
     This is the envelope only. The program and the pool are for the reader."""
     d=decode(raw)
     name=edition_name(d["context"]["descriptors"]["profile"])
-    if name=="E1":
-        return d
     require(b"\\" not in raw,name+" escaped string")
     def canonical(digits):
         require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
@@ -124,6 +122,8 @@ def start(raw):
     def outside(text):
         raise ValueError(name+" number "+text)
     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+    if name=="E1":
+        return d
     require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
     if name=="E3":
@@ -144,6 +144,8 @@ def prepare(raw,observer,mixed=False):
     d=start(raw)
     require(observer in ("ordinary","linked-exact"),"observer")
     profile=d["context"]["descriptors"]["profile"]
+    # The evaluator asks for these two texts in edition 3 alone, and every image wants them (OPEN-ITEM.md, Labels).
+    require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
     if edition_name(profile)!="E1":
         # The members keep their order. The program goes out, and three members follow in this order.
         subject=a2_subject.record(d)
@@ -186,10 +188,12 @@ def check_names(parameters, sites):
 
 def read(d):
     g=d["program"]
+    require(set(g)<={"entry","definitions"},"Read program members")
     entry=identifier(g["entry"])
     require(list(g["definitions"])==[entry],"Read definition")
     fn=g["definitions"][entry]
-    require(len(fn["parameters"])==1,"Read parameter")
+    require(set(fn)<={"parameters","root","sites"},"Read definition members")
+    require(type(fn["parameters"]) is list and len(fn["parameters"])==1,"Read parameter")
     sites=fn["sites"]
     check_names(fn["parameters"], sites)
     require(0<len(sites)<=8000000,"CAPPED site count")

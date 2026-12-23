@@ -5,7 +5,8 @@ Hold the shared build and run slots and the memory cap. Four parts:
             literal's definition, as the reference evaluator does (program.ml, "literal outside the pool"). The writer of the offer
             refuses it, and the image refuses an offer that has it. In E1 this was a find, in E2 and E3 it was so before.
   refusals  The rest of the reference's document check (program.ml, `structure` and the site forms), which an image of E1 left out:
-            handles that name nothing, export, scope, a missing reading, a sum without a reading, a stop at a sum without its row, b11-pair.
+            handles that name nothing, export, scope, a missing reading, a sum without a reading, a stop at a sum without its row, b11-pair, a key of another start, an escape,
+            a reading beside a call that isn't unary. The emitter refuses the last two, so the image sees them only in an offer from elsewhere.
   reports   From E2 on a pre-entry report has at most the bytes that the launcher takes. A stop there is a limit of this tool, exit 3.
   numerals  m1_nat_parse and m1_nat_decimal against Python's integers. Each block of storage ends in marked bytes.
 The wanted values are written here or come from Python. A twin has an edited text and must be seen to fail."""
@@ -117,9 +118,14 @@ def literals(build):
 
 
 METERED = dict(reading="metered", statement=None, fixture_key="OWN/OWN@E")
-OUTER, POOLED = "m1 child: image or offer\n", CATALOGUE
+OUTER, POOLED, ENVELOPE = "m1 child: image or offer\n", CATALOGUE, "m1 child: invalid M1-offer-1 envelope\n"
+WRONG_START = (OUTER, POOLED, ENVELOPE)
 BACK = dict(d0=tree("n0", n0=LOCAL))
 IDLE = dict(BACK, d1=tree("n0", ("q",), n0=["local", "d1.q"]))
+PASSED_TWICE = dict(d0=tree("n0", n0=["call", "d1", ["n1", "n2"]], n1=LOCAL, n2=LOCAL), d1=tree("n0", ("q", "s"), n0=["local", "d1.q"]))
+# The call with two arguments is the last node of the image: the definitions stand in the order of their names after the entry.
+PASSED_LAST = dict(d0=tree("n0", n0=["call", "d2", ["n1"]], n1=LOCAL), d1=PASSED_TWICE["d1"],
+                   d2=tree("n0", ("r",), n0=["call", "d1", ["n1", "n2"]], n1=["local", "d2.r"], n2=["local", "d2.r"]))
 CALLED = dict(d0=tree("n0", n0=["call", "d1", ["n1"]], n1=LOCAL), d1=IDLE["d1"])
 ONE = tree("n0", ("q",), n0=["prim", "sub", ["n1", "n2"]], n1=["local", "d1.q"], n2=LITERAL)
 SUM = dict(d0=tree("n0", n0=["prim", "add", ["n1", "n2"]], n1=LOCAL, n2=LITERAL))
@@ -130,7 +136,8 @@ IDLE_SUM = dict(BACK, d1=tree("n0", ("q",), n0=["prim", "add", ["n1", "n2"]], n1
 
 def documents():
     """What the reference's document check says of a start of E1, beside the literals: three wrong starts and three right ones for each
-    check. (check, name, the start, what is wrong with it: members to replace, or None to leave them out, and the wanted text or kind.)"""
+    check. (check, name, the start, what is wrong with it: members to replace, or None to leave them out;
+    `add`: more members; `wire`: a text of the offer and what stands there instead. Last: the wanted text or kind.)"""
     def context(**more):
         return dict(context=lambda c: dict(c, **more))
 
@@ -163,6 +170,19 @@ def documents():
           for k in ("OWN/OWN", "OWN/OWN@", "OWN/OW@E", "OW/OWN@E", "OWN/OWNN@E", "OWN", "OWN-OWN@E", "")),
         *(("key", "%s, %r" % (n, k), s, dict(fixture_key=k), read) for n, s in (("b13-pair", first(BACK, POOL, "b13-pair", **METERED)), ("a sum", sums["a1-add-pair"]))
           for k in ("OWN/OWN@another", "OWN/OWN@@", "OWN/OWN@OWN/OWN")),
+        ("arity", "a call with two arguments, b3-pair", first(PASSED_TWICE, POOL), dict(add=METERED), OUTER),
+        ("arity", "the same with a grant missing", first(PASSED_TWICE, POOL, grant={"C": 9}), dict(add=METERED), OUTER),
+        ("arity", "the same in a profile that no edition has", first(PASSED_TWICE, POOL, "unregistered"), dict(add=METERED), OUTER),
+        ("arity", "a call with two arguments at the end of the program", first(PASSED_LAST, POOL), dict(add=METERED), OUTER),
+        ("arity", "a call with two arguments without a reading", first(PASSED_TWICE, POOL), {}, run),
+        ("arity", "a call with one argument, b3-pair", first(CALLED, POOL), dict(add=METERED), report),
+        ("arity", "a call with one argument, b13-pair", first(CALLED, POOL, "b13-pair", **METERED), {}, read),
+        ("escape", "in a name of the pool", plain, dict(wire=(b'"v1":', b'"\\u00761":')), ENVELOPE),
+        ("escape", "in a value", called, dict(wire=(b'"build":"B0"', b'"build":"\\u00420"')), ENVELOPE),
+        ("escape", "a solidus, and a grant is missing", dict(idle, grant={"C": 9}), dict(wire=(b'"batch":"OWN"', b'"batch":"OWN\\/"')), ENVELOPE),
+        ("escape", "a letter beyond ASCII without one", plain, dict(wire=(b'"build":"B0"', '"build":"\u00e9\u2028"'.encode())), run),
+        ("escape", "a solidus without one", called, dict(wire=(b'"build":"B0"', b'"build":"/"')), run),
+        ("escape", "DEL without one", idle, dict(wire=(b'"build":"B0"', b'"build":"\x7f"')), run),
         ("forms", "a sum in b2-pair without a reading", sums["b2-pair"], bare, OUTER),
         ("forms", "a difference in a definition that nothing calls, b3-pair", first(dict(BACK, d1=ONE), POOL, "b3-pair", **METERED), bare, OUTER),
         ("forms", "a sum in a profile that no edition has", first(SUM, POOL, "unregistered", **METERED), bare, OUTER),
@@ -186,7 +206,7 @@ def documents():
 
 def changed(start, wrong):
     made = {k: (wrong[k](v) if callable(wrong.get(k)) else wrong[k]) if k in wrong else v for k, v in start.items()}
-    return {k: v for k, v in made.items() if not (k in wrong and wrong[k] is None)}
+    return {**{k: v for k, v in made.items() if not (k in wrong and wrong[k] is None)}, **wrong.get("add", {})}
 
 
 # Each check taken out of the runtime: a wrong start of that check must then get through.
@@ -195,6 +215,8 @@ UNCHECKED = dict(
     export=("m1_runtime.c", 'strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||', 'strcmp(o->scope,"serial-root") ||'),
     scope=("m1_runtime.c", 'strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||', 'strcmp(o->export_name,"b") ||'),
     reading=("m1_runtime.c", 'if (!strcmp(o->profile,"b13-pair") || !strcmp(o->profile,"a1-add-pair")) return false;', ""),
+    arity=("m1_runtime.c", "if (im->nodes[i].op==CALL && im->nodes[i].arity!=1) return false;", ";"),
+    escape=("child.c", "#define ESCAPES false ", "#define ESCAPES true "),
     key=("m1_runtime.c", " && k[b+1+s]=='@' && k[b+s+2];", ";"),
     forms=("m1_runtime.c", "if (im->nodes[i].op==ADD || im->nodes[i].op==SUB) return false;", ";"),
     profile=("m1_runtime.c", '    if (!strcmp(o->profile,"b11-pair")) return false;\n', ""),
@@ -207,14 +229,17 @@ def refusals(build):
     for check, name, start, wrong, want in documents():
         # The image is that of the start itself. A wrong start has the same program and profile, and only its offer is another.
         key = hashlib.sha256(a1_emit.encode([start["program"], start["context"]["descriptors"]["profile"]])).hexdigest()
-        twins = [("production", [UNCHECKED[check]], ", twin")] if want in (OUTER, POOLED) and check not in seen else []
+        twins = [("production", [UNCHECKED[check]], ", twin")] if want in WRONG_START and check not in seen else []
         seen.update([check] * len(twins))
         for mode, edits, mark in (*((m, [], "") for m in MODES), *twins):
             image = build("refusals %s %s" % (key, mark and check), start, mode, edits)
             for observer in OBSERVERS:
-                code, out, err, live = a1_offer.child(image, offered(changed(start, wrong), observer))
-                last = json.loads(out.splitlines()[-1])["kind"] if out else ""
-                if want in (OUTER, POOLED):
+                wire, (old, new) = offered(changed(start, wrong), observer), wrong.get("wire", (b"", b""))
+                if old and wire.count(old) != 1:
+                    raise AssertionError(name)
+                code, out, err, live = a1_offer.child(image, wire.replace(old, new) if old else wire)
+                last = json.loads(a1_offer.split(out)[-1])["kind"] if out else ""
+                if want in WRONG_START:
                     ok = (code, out, err) == (2, "", want)
                 elif want == "stopped":
                     ok = (code, err, last) == (0, "", "check-reader") and '"cause":"pause"' in out

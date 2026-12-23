@@ -39,7 +39,7 @@ def program(**calls):
             sites["c%d" % i] = ["call", callee, [last]]
             last = "c%d" % i
         definitions[name] = dict(parameters=["p"], root=last, sites=sites)
-    return encode(dict(context=dict(descriptors=dict(profile="b13-pair")), reading="metered",
+    return encode(dict(context=dict(descriptors=dict(canonical="K0", hash="H0", profile="b13-pair")), reading="metered",
                        program=dict(entry="d0", definitions=definitions)))
 
 

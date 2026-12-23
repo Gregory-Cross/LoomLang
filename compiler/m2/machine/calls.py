@@ -144,8 +144,7 @@ def _read(data, p2_graph, trace):
     require(isinstance(definitions, dict) and entry in definitions, "Read entry definition")
     profile = data["context"]["descriptors"]["profile"]
     # A member that nothing reads would be in no record, so a start with one could pass for the start without it.
-    strict = profile in E2_PROFILES
-    require(not strict or set(program) <= {"entry", "definitions"}, "Read program members")
+    require(set(program) <= {"entry", "definitions"}, "Read program members")
     if p2_graph:
         require(profile in P2_GRAPH_PROFILES, "Read P2 graph profile")
     e2 = not p2_graph and profile in E2_PROFILES
@@ -154,7 +153,7 @@ def _read(data, p2_graph, trace):
     for name in (entry, *sorted(set(definitions) - {entry})):
         identifier(name)
         definition = definitions[name]
-        require(not strict or set(definition) <= {"parameters", "root", "sites"}, "Read definition members")
+        require(set(definition) <= {"parameters", "root", "sites"}, "Read definition members")
         parameters = definition["parameters"]
         require(isinstance(parameters, list) and (p2_graph or e2 or bool(parameters)),
                 "Read zero arity outside A-1")
@@ -428,6 +427,7 @@ def check_profile(data):
     reading = data.get("reading")
     require(reading in (None, "metered"), "reading")
     if reading is not None:
+        require(all(len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
         return  # The runtime reports unresolvable profiles first.
     require(profile not in UNARY_PROFILES, f"reading required for {profile}")
     outside = REFERENCE_ROWS.get(profile, frozenset()) - prices(profile)

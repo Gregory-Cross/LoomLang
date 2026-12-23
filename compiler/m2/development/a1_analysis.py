@@ -126,6 +126,7 @@ TWINS = [
     ("each path's code under the other's number", [(PROGRAM, "b=a1_select(r,&f,8);", "b=1-a1_select(r,&f,8);")], "nested-both", ("local", 0), 0, "", OTHER, None),
     ("an arm beyond the choice", [(PROGRAM, '{1,1,"d.n0.b0"}', '{2,1,"d.n0.b0"}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an arm with the parameter's cell", [(PROGRAM, '{1,1,"d.n0.b0"}', '{1,0,"d.n0.b0"}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("an arm with the parameter's cell, in a definition that is called", [(PROGRAM, '{1,1,"f.n0.b0"}', '{1,0,"f.n0.b0"}')], "countdown-back", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an arm without a name", [(PROGRAM, '{1,1,"d.n0.b0"}', "{1,1,NULL}")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("more arms than paths", [(PROGRAM, ",3,2,arms_10,", ",3,3,arms_10,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("arms without their table", [(PROGRAM, ",3,2,arms_10,", ",3,2,NULL,"), (PROGRAM, 'static const arm arms_10[]={{1,1,"d.n0.b0"},{0,1,"d.n0.b1"}};\n', "")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
@@ -140,7 +141,7 @@ def limits(name, right):
     """The three lines are held to the bytes of a record. One byte less than it needs, and a line isn't sent."""
     text = right[name, "development", "ordinary"]
     for number, kind in ((13, ENTER), (14, SELECT), (15, CUT)):
-        size = len(text.splitlines(keepends=True)[place(text, (kind, 0))].encode("utf-8"))
+        size = len(a1_offer.split(text, True)[place(text, (kind, 0))].encode("utf-8"))
         for limit, code, err, output in ((size, 0, "", SAME), (size - 1, 3, FAULT("record bytes"), HEAD)):
             # Only the first line of this kind has the limit: another may be longer.
             yield ("a line %s of %d bytes at a limit of %d" % (kind, size, limit), [(HEADER, "    out.limit=A1_RECORD_BYTES;", "    static bool one; out.limit=A1_RECORD_BYTES;\n    if (kind==%d && !one) { one=true; out.limit=%d; }\n   " % (number, limit))],
@@ -295,7 +296,7 @@ def judged(build, row, good, document, healthy=None):
     if seen != code or err is not None and error != err:
         differ["exit"] = [code, seen, error[-200:]]
     at = place(good, what) if what else 0
-    head = "".join(good.splitlines(keepends=True)[:at])
+    head = "".join(a1_offer.split(good, True)[:at])
     if output == STOP:
         before, stop, cuts, end = stopped(good, at)
         wanted = (before + stop + b"".join(cuts) + end).decode("utf-8")
@@ -338,6 +339,8 @@ def main(table=TABLE, planted=TWINS, doc=__doc__, after=None):
     needed = {t[2] for t in twins} | ({"cut-mixed-W9", "tuple-in-two-subjects", "cut-N-N-W1", "N-N"} if more else set())
     every = list(rows(table, options.replay))
     chosen = [r for r in every if r[0] in needed] if options.twins else [r for r in every if options.only in r[0]][k - 1::n]
+    if not chosen:
+        parser.error("nothing is selected")
     report, starts, digests, waits = [], {}, {}, {}
     says = {r["name"]: r["says"] for r in table["own"] if "says" in r}
     alone, turn = {r["name"] for r in table["own"] if r.get("alone")}, threading.Lock()

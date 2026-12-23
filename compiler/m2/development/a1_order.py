@@ -74,7 +74,7 @@ def counts(start, records):
 
 
 def lines(text):
-    return [json.loads(x) for x in text.splitlines()]
+    return [json.loads(x) for x in a1_offer.split(text)]
 
 
 TOLD = (RECORDS, "    if (e->before) P(\"null\"); else amount(l,e->request,e->unknown_c);",
@@ -130,7 +130,7 @@ TWINS = [
 class Passed:
     """A run whose stream was right, in the shape that a1_form.stopped takes."""
     def __init__(self, text):
-        self.records = text.splitlines(keepends=True)
+        self.records = a1_offer.split(text, True)
 
 
 def main():
@@ -183,7 +183,7 @@ def main():
             if seen != code or err is not None and error != err:
                 differ["exit"] = [code, seen, error[-200:]]
             at = next(i for i, r in enumerate(lines(good)) if r.get("event") == "compare")
-            head = "".join(good.splitlines(keepends=True)[:at])
+            head = "".join(a1_offer.split(good, True)[:at])
             if output == STOP:
                 want = a1_form.stopped(Passed(good.encode("utf-8")), at).decode("utf-8")
             else:
@@ -195,7 +195,7 @@ def main():
                 differ["output"] = [spot, want[spot - 60:spot + 160], text[spot - 60:spot + 160]]
             if output == OTHER and not text.startswith(head):
                 differ["head"] = "it differs before the comparison"
-            if output == LATER and not text.startswith("".join(good.splitlines(keepends=True)[:at + 1])):
+            if output == LATER and not text.startswith("".join(a1_offer.split(good, True)[:at + 1])):
                 differ["head"] = "the first comparison differs"
             whole = live.get("evidence") == "ok" and live.get("held_before_close") == 0
             if code != 2 and not whole:

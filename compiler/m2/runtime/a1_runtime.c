@@ -476,7 +476,7 @@ static bool make_block(run *r,catalogue *c,size_t i) {
     b->kind=is_natural(e)?A1_NATURAL:e->choice?A1_CASE:A1_TUPLE; b->width=1;
     if (e->choice) {
         b->tag=(struct case_tag){choice_number(r->im,e->choice),clamped(e->number)}; /* no ground is left, so the choice is declared */
-        if (b->tag.number==SIZE_MAX) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
+        if (by_length(e->number,"18446744073709551615")>0) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
     }
     if (is_natural(e) && (m1_nat_copy(&b->n,c->value+i)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
 #else
@@ -1867,6 +1867,8 @@ static bool valid_reading(const image *im,const m1_offer *o) {
     /* The reference runs these two. Edition 1 doesn't have them, and their event lines need start_context.choices (OPEN-ITEM.md, F4). */
     if (!strcmp(o->profile,"b4-pair") || !strcmp(o->profile,"b8-pair")) return false;
     if (o->reading) { /* its key is the batch, a slash, the start, an at sign, and the name of an edition */
+        /* Its definitions are unary. The image sees that only of one that is called. The emitter checks all. */
+        for (size_t i=1;i<im->count;++i) if (im->nodes[i].op==CALL && im->nodes[i].arity!=1) return false;
         size_t b=strlen(o->batch),s=strlen(o->start);
         const char *k=o->fixture_key;
         return k && !strncmp(k,o->batch,b) && k[b]=='/' && !strncmp(k+b+1,o->start,s) && k[b+1+s]=='@' && k[b+s+2];

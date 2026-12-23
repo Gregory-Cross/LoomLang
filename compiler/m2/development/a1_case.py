@@ -42,7 +42,7 @@ def rows():
 
 
 def lines(text):
-    return [json.loads(x) for x in text.splitlines()]
+    return [json.loads(x) for x in a1_offer.split(text)]
 
 
 def slots(entry):
@@ -239,7 +239,7 @@ TWINS += [(name, edits, "shared-payload", ("tuple", 0), 2, err, HEAD, None) for 
 class Passed:
     """A run whose stream was right, in the shape that a1_form.stopped takes."""
     def __init__(self, text):
-        self.records = text.splitlines(keepends=True)
+        self.records = a1_offer.split(text, True)
 
 
 def place(text, what):
@@ -303,7 +303,7 @@ def named(right, start):
 def limits(name, right):
     """The line of a let is held to the bytes of a record. One byte less than it needs, and it isn't sent."""
     text = right[name, "ordinary"]
-    line = text.splitlines(keepends=True)[place(text, L1)]
+    line = a1_offer.split(text, True)[place(text, L1)]
     size = len(line.encode("utf-8"))
     for limit, code, err, output in ((size, 0, "", SAME), (size - 1, 3, "m1 child: record bytes\n", HEAD)):
         yield ("a let's line of %d bytes at a limit of %d" % (size, limit), [(CASE, "out.limit=A1_RECORD_BYTES;", "out.limit=%d;" % limit)], name, L1, code, err, output, {})
@@ -384,12 +384,12 @@ def main():
             if seen != code or err is not None and error != err:
                 differ["exit"] = [code, seen, error[-200:]]
             at = place(good, what)
-            head = "".join(good.splitlines(keepends=True)[:at])
-            wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: "", UNENDED: "".join(good.splitlines(keepends=True)[:-1])}.get(output)
+            head = "".join(a1_offer.split(good, True)[:at])
+            wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: "", UNENDED: "".join(a1_offer.split(good, True)[:-1])}.get(output)
             if output in (STOP, UNSTOPPED):
                 wanted = a1_form.stopped(Passed(good.encode("utf-8")), at).decode("utf-8")
                 if output == UNSTOPPED:
-                    wanted = "".join(wanted.splitlines(keepends=True)[:-1])
+                    wanted = "".join(a1_offer.split(wanted, True)[:-1])
             if output in (RETURN, REFUSAL):
                 ends = [[k for k in ("result", "stop") if k in lines(t)[-1].get("projection", {})] for t in (good, text)] if text else [[], []]
                 if ends != ([["stop"], ["result"]] if output == RETURN else [["result"], ["stop"]]) or not text.startswith(head):

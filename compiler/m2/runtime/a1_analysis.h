@@ -168,6 +168,13 @@ int a1_select(run *r,activation *f,size_t i) {
     }
     return a1_release(r,f,from,false)?(int)k:-1;
 }
+/* Cell 0 is the entry's or a called definition's first parameter. Only a definition without parameters, which nothing can call, has a variable there. */
+static bool first_cell_taken(const image *im,const char *definition) {
+    if (!strcmp(definition,im->definition)) return true;
+    for (size_t i=1;i<im->count;++i)
+        if (im->nodes[i].op==CALL && !strcmp(im->nodes[i].callee,definition)) return true;
+    return false;
+}
 /* An analysis names a row of the image's table of choices, and each arm one of its alternatives and a cell. It has a subject and at most one
    path after the arms. No other site has arms. */
 static bool valid_analysis(const image *im,const node *p) {
@@ -176,7 +183,7 @@ static bool valid_analysis(const image *im,const node *p) {
     if (p->choice>=im->choice_count || p->arity<p->alternative+1 || p->arity>p->alternative+2 || !p->arms!=!p->alternative) return false;
     for (size_t k=0;k<p->alternative;++k) {
         snprintf(number,sizeof number,"%zu",p->arms[k].number);
-        if (by_length(number,im->choices[p->choice].count)>=0 || !p->arms[k].cell || !p->arms[k].name) return false;
+        if (by_length(number,im->choices[p->choice].count)>=0 || !p->arms[k].name || (!p->arms[k].cell && first_cell_taken(im,p->definition))) return false;
     }
     return true;
 }

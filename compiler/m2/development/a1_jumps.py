@@ -145,7 +145,7 @@ def counted(build, chosen=None, starts=STARTS):
         code, text, err, _ = a1_offer.child(build("counted " + name, starts[name], "development", COUNTED), a1_emit.prepare(a1_offer.raw(starts[name]), "ordinary")[1])
         if code:
             return [code, err[-200:]]
-        paid = sum(a1_form.formed(json.loads(line)) for line in text.splitlines())
+        paid = sum(a1_form.formed(json.loads(line)) for line in a1_offer.split(text))
         return [*(int(x) for x in err.split()), paid, a1_form.misnamed(text)]
     chosen = chosen or [r for r in ROWS if not ("whole" in r or "of" in r) and (r["start"]["batch"] == "N3" or r["name"] in LONG)]
     with ThreadPoolExecutor(3) as pool:
@@ -167,7 +167,7 @@ def in_production(build):
     wire = a1_emit.prepare(a1_offer.raw(start), "ordinary")[1]
     good = a1_offer.child(build("production T2", start, "production", []), wire)
     code, text, err, live = a1_offer.child(build("production T2 leak", start, "production", LEAK), wire)
-    head = "".join(good[1].splitlines(keepends=True)[:a1_case.place(good[1], ("local", 19))])
+    head = "".join(a1_offer.split(good[1], True)[:a1_case.place(good[1], ("local", 19))])
     fine = good[0] == 0 and (code, text, err) == (2, head, FAULT("ticket table"))
     yield dict(case="in production: T2: the arm's variable is lost and its ticket stays", differ={} if fine else dict(seen=[good[0], code, err[-300:], len(text), len(head)]))
 
@@ -179,7 +179,7 @@ def without_jumps(build):
     try:
         for name, fits in (("T01-else-2", True), ("T01-else-63", False), ("M1-64", False), ("deep-then-loop", False)):
             code, text, err, _ = a1_offer.child(build("no jump " + name, STARTS[name], "development", []), a1_emit.prepare(a1_offer.raw(STARTS[name]), "ordinary")[1])
-            end = json.loads(text.splitlines()[-1])["projection"] if text else {}
+            end = json.loads(a1_offer.split(text)[-1])["projection"] if text else {}
             yield dict(case="without jumps: " + name, differ={} if ("result" in end, end.get("stop", {}).get("cause")) == (fits, None if fits else "stack guard") else dict(seen=[code, err[-200:], end]))
     finally:
         arms.tail_calls, calls.self_tail = kept

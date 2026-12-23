@@ -159,7 +159,7 @@ def limits(right):
     """Both lines are held to the bytes of a record. One byte less than it needs, and a line isn't sent."""
     for name, kind in (("jump-rule", 16), ("cut-jump-rule-W5", 17)):
         text = right[name]
-        size = len(text.splitlines(keepends=True)[place(text, FIRST)].encode("utf-8"))
+        size = len(a1_offer.split(text, True)[place(text, FIRST)].encode("utf-8"))
         for limit, code, err, output in ((size, 0, "", SAME), (size - 1, 3, FAULT("record bytes"), HEAD)):
             yield ("a line %s of %d bytes at a limit of %d" % (kind, size, limit), [(RULES, "    out.limit=A1_RECORD_BYTES;", "    static bool one; out.limit=A1_RECORD_BYTES;\n    if (kind==%d && !one) { one=true; out.limit=%d; }\n   " % (kind, limit))],
                    name, FIRST, code, err, output, {})

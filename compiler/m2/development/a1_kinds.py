@@ -248,40 +248,40 @@ def main():
     def finish(results):
         """The twins without a fixed output: only what the page says about each is read here."""
         def last(name):
-            return json.loads(results["twin " + name][1].splitlines()[-1])["projection"].get("result")
+            return json.loads(a1_offer.split(results["twin " + name][1])[-1])["projection"].get("result")
         for name, want in (("the wrong kind takes the empty tuple", "\u27e8\u27e9"), ("the pool's own empty tuple", "option.0(\u27e8\u27e9)")):
             if last(name) != want:
                 results["twin " + name][0]["differ"]["result"] = [want, last(name)]
-        end = json.loads(results["twin " + name][1].splitlines()[-1])
+        end = json.loads(a1_offer.split(results["twin " + name][1])[-1])
         seen = [[x["access"], x["reference"], x.get("obtained_reference")] for x in end["private_projection_accesses"]]
         if seen != OWN_ACCESS:
             results["twin " + name][0]["differ"]["accesses"] = [OWN_ACCESS, seen]
         for name, want in (("a case and a tuple with the same slot", "\u27e8\u27e8\u27e9\u27e9"), ("the same, and only the comparison tells", "\u27e8\u27e8\u27e9\u27e9")):
-            paid = json.loads(results["twin " + name][1].splitlines()[-2])["fragments"][-1]["publication"]
+            paid = json.loads(a1_offer.split(results["twin " + name][1])[-2])["fragments"][-1]["publication"]
             seen = [last(name), paid["reference"], paid["interned"], paid["slots"]]
             if seen != [want, ["formed", 1], False, [["builtin", "empty-tuple"]]]:
                 results["twin " + name][0]["differ"]["publication"] = seen
         for name, _, control in FAULTY:
             stream = pick(control, "production", table=ROWS).stream
-            right, got = (json.loads(x.splitlines()[-1])["projection"].get("result") for x in (stream, results["twin " + name][1]))
+            right, got = (json.loads(a1_offer.split(x)[-1])["projection"].get("result") for x in (stream, results["twin " + name][1]))
             if results["twin " + name][1] == stream or right != got:
                 results["twin " + name][0]["differ"]["fault"] = ["not seen as expected", right, got]
         for name, want in (("an index of 65 bits", "option.0(⟨⟩)"), ("an index of 65 bits, cut to 64", 5)):
             if last(name) != want:
                 results["twin " + name][0]["differ"]["result"] = [want, last(name)]
         for name, want in (("a one-tuple that the pool has beside none", "o"), ("a one-tuple that the pool has beside none, without the kind", ["builtin", "none"])):
-            made = json.loads(results["twin " + name][1].splitlines()[-2])["fragments"][-1]["publication"]
+            made = json.loads(a1_offer.split(results["twin " + name][1])[-2])["fragments"][-1]["publication"]
             seen = [last(name), made["reference"], made["interned"], made["slots"]]
             if seen != ["⟨⟨⟩⟩", want, True, ["e"]]:
                 results["twin " + name][0]["differ"]["publication"] = seen
         # GN1: none out of a slot and none for an index out of range. The results are equal, and only the trace tells them apart.
         pair = [results["%s, production, ordinary" % c] for c in ("B11-G01", "B11-G02")]
-        ends = [json.loads(text.splitlines()[-1])["projection"]["result"] for _, text in pair]
-        routes = [[f["route"] for r in map(json.loads, text.splitlines()) if r.get("event") == "get" for f in r["fragments"] if f["phase"] == "Stage"] for _, text in pair]
+        ends = [json.loads(a1_offer.split(text)[-1])["projection"]["result"] for _, text in pair]
+        routes = [[f["route"] for r in map(json.loads, a1_offer.split(text)) if r.get("event") == "get" for f in r["fragments"] if f["phase"] == "Stage"] for _, text in pair]
         if ends != ["option.0(\u27e8\u27e9)"] * 2 or routes != [["in-range"], ["out-of-range"]]:
             pair[0][0]["differ"]["GN1"] = [ends, routes]
         name = "the same, without the kind"
-        paid = json.loads(results["twin " + name][1].splitlines()[-2])["fragments"][-1]["publication"]
+        paid = json.loads(a1_offer.split(results["twin " + name][1])[-2])["fragments"][-1]["publication"]
         if (paid["reference"], paid["interned"]) != (["builtin", "none"], True):
             results["twin " + name][0]["differ"]["publication"] = paid
         name = "the empty tuple outside the index"

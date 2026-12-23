@@ -34,6 +34,15 @@ def tree(root="n0", parameters=("p",), **sites):
     return dict(parameters=list(parameters), root=root, sites=sites)
 
 
+def split(text, ends=False):
+    """The lines of a stream, with their ends if asked. Only a line feed ends one: str.splitlines also cuts at U+0085, U+2028 and U+2029, which a name may have.
+    Bytes have no such cut."""
+    if type(text) is bytes:
+        return text.splitlines(ends)
+    *whole, rest = text.split("\n")
+    return [x + "\n" * ends for x in whole] + [rest] * bool(rest)
+
+
 def start(pool, program=None, grant=None, handles=None, select=("d0", "n0", 1), name="OWN", profile="a2-tuple-pair"):
     return dict(admissions={"h": "o"} if handles is None else handles, batch="OWN",
                 context=dict(admission="A0", admission_map="h=o", build="B0",
@@ -291,6 +300,8 @@ TWINS = [
        dict(owed(k + 1, d)), "") for k, d in enumerate((0, 1, 2, 5))),
 ]
 # name, start or its bytes, the reason
+FIRST = start(OK, dict(d0=tree(n0=READ)), profile="b2-pair")
+TWO_OF_E1 = lambda **more: start(OK, dict(d0=tree(n0=READ), z=dict(tree(n0=["literal", "k"]), **more)), profile="b3-pair")
 EMITTER = [
     ("escape", raw(start(OK)).replace(b'"k":6', b'"\\u006b":6'), "E2 escaped string"),
     ("leading zero", raw(start(OK)).replace(b'"k":6', b'"k":06'), None),
@@ -309,6 +320,18 @@ EMITTER = [
     ("another member in a definition of a2-pair", start(OK, dict(d0=dict(tree(n0=READ), note=1)), profile="a2-pair"), "Read definition members"),
     ("another member in a program of a2-pair", dict(start(OK, profile="a2-pair"), program=dict(start(OK)["program"], note=1)), "Read program members"),
     ("get of one", start(OK, dict(d0=tree(n0=["get", "n1"], n1=READ))), "Read E2 form"),
+    # Edition 1 takes no more than the reference either.
+    ("E1 escape", raw(FIRST).replace(b'"k":6', b'"\\u006b":6'), "E1 escaped string"),
+    ("E1 escape in the program", raw(FIRST).replace(b'"entry":"d0"', b'"entry":"\\u00640"'), "E1 escaped string"),
+    ("E1 minus zero", raw(FIRST).replace(b'"k":6', b'"k":-0'), "E1 numeral"),
+    ("E1 fraction", raw(FIRST).replace(b'"k":6', b'"k":6.0'), "E1 number 6.0"),
+    ("E1 another member in the program", dict(FIRST, program=dict(FIRST["program"], note=1)), "Read program members"),
+    ("E1 another member in a definition", start(OK, dict(d0=dict(tree(n0=READ), note=1)), profile="b2-pair"), "Read definition members"),
+    ("E1 another member in a program of two definitions", dict(TWO_OF_E1(), program=dict(TWO_OF_E1()["program"], note=1)), "Read program members"),
+    ("E1 another member in a definition that nothing calls", TWO_OF_E1(note=1), "Read definition members"),
+    ("E1 parameters as a text", start(OK, dict(d0=dict(tree(n0=READ), parameters="p")), profile="b2-pair"), "Read parameter"),
+    ("E1 a reading, and a definition with two parameters that nothing calls", dict(TWO_OF_E1(parameters=["p", "q"]), reading="metered", statement=None, fixture_key="OWN/OWN@E"),
+     "Read unary definition"),
     ("a dangling child", start(OK, dict(d0=tree(n0=T("n1")))), "Subject child"),
     ("one child twice", start(OK, dict(d0=tree(n0=T("n1", "n1"), n1=READ))), "Subject repeated site"),
     ("a literal without an entry", start(dict(o=4)), "Subject reference k"),
@@ -601,6 +624,10 @@ def emitter():
     rows.append(dict(case="offer bytes", ok=wire.decode() == head + tail and wire == offer(d, subject(d), "linked-exact")
                      and record == a2_subject.record(d) and meta["key"] == "OWN/OWN"))
     text, made = a1_emit.emit(raw(d), "production")
+    names = "a\u2028b\x85c\u2029"
+    rows.append(dict(case="a stream is cut at line feeds only", ok=[split(x) for x in ("", names, names + "\n", "a\n\nb\n")] == [[], [names], [names], ["a", "", "b"]]
+                     and split("a\n\n" + names, True) == ["a\n", "\n", names] and split("a\nb\n", True) == ["a\n", "b\n"]
+                     and [x.decode() for x in split((names + "\nb\n").encode(), True)] == split(names + "\nb\n", True) == [names + "\n", "b\n"]))
     rows.append(dict(case="written literals", ok=b"static const size_t written[]={4,2,1,0};" in text and made["flags"][2:] == ["-DLOOM_A2"]
                      and made["subject"] == subject(d) and made["descriptor"] == a1_emit.edition("a2-tuple-pair")))
     # The P2 capture reads the same start. Its product must be the emitter's own, and it reads no form that only E2 has.
@@ -724,7 +751,7 @@ def workshop(out):
                 differ[k] = [v, record.get(k)]
         if isinstance(result, str) and text != result:
             differ["stdout"] = [result, text[-600:]]
-        end = text.splitlines()[-1] if text.endswith("\n") else ""
+        end = split(text)[-1] if text.endswith("\n") else ""
         if isinstance(result, int):
             record_ = json.loads(end or "{}")
             if record_.get("kind") != "public-projection" or record_.get("projection", {}).get("result") != result:

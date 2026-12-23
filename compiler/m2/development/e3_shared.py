@@ -230,7 +230,7 @@ def main():
                 differ["stream"] = text[-300:]
             if a1_form.misnamed(text):
                 differ["names"] = a1_form.misnamed(text)
-            want = a1_order.counts(start, list(map(json.loads, text.splitlines())))
+            want = a1_order.counts(start, list(map(json.loads, a1_offer.split(text))))
             differ.update({k: [v, live.get(k)] for k, v in want.items() if live.get(k) != v})
             return dict(case=" ".join(map(str, job[:5])), differ=differ), text
         done = list(pool.map(go, jobs))

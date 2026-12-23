@@ -93,7 +93,7 @@ def stopped(start, target, boundary, cause="timer"):
 
 
 def events(text):
-    return [r for r in map(json.loads, text.splitlines()) if r["kind"] == "private-event"]
+    return [r for r in map(json.loads, a1_offer.split(text)) if r["kind"] == "private-event"]
 
 
 def part(k, of):
@@ -138,7 +138,7 @@ def main():
 
     def account(start, got):
         """What differs between the live record and the counts that the stream gives."""
-        want = a1_order.counts(start, list(map(json.loads, got[1].splitlines())))
+        want = a1_order.counts(start, list(map(json.loads, a1_offer.split(got[1]))))
         return {k: [v, got[3].get(k)] for k, v in want.items() if got[3].get(k) != v}
 
     report = []
@@ -176,7 +176,7 @@ def main():
         only = {(n, tuple(t), b, o): digest for n, r in WANT.items() for t, b, o, digest in r.get("only", [])}
         for (n, mode, observer, target, boundary), (line, differ, got) in done.items():
             if (n, target, boundary, observer) in only:
-                digest, end = only[n, target, boundary, observer], json.loads(got[1].splitlines()[-1])["projection"]
+                digest, end = only[n, target, boundary, observer], json.loads(a1_offer.split(got[1])[-1])["projection"]
                 if digest is None and end.get("stop") != dict(cause="stack guard"):
                     differ["stop"] = end
                 if digest and line.split()[-1] != digest:
@@ -187,8 +187,8 @@ def main():
             code, text, err, _ = got = serve(made["case", str(i), "production"], c["offer"], c["observer"])
             differ = account(c["offer"], got)
             last = events(text)[-1:] or [dict(terminal={}, holds_released=None)]
-            seen = [code, err, text.splitlines(keepends=True)[-1:], last[0]["terminal"].get("stop"), sorted(last[0]["terminal"]), last[0]["holds_released"],
-                    sum(json.loads(x).get("transition") == "rule-selection" for x in text.splitlines())]
+            seen = [code, err, a1_offer.split(text, True)[-1:], last[0]["terminal"].get("stop"), sorted(last[0]["terminal"]), last[0]["holds_released"],
+                    sum(json.loads(x).get("transition") == "rule-selection" for x in a1_offer.split(text))]
             want = [0, "", [c["expected_projection_line"]], c["terminal_stop"], c["terminal_keys"], c["full_hold_released"], c["rule_selection_lines"]]
             if seen != want:
                 differ["case"] = [want, seen]

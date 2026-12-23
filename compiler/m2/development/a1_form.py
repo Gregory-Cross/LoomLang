@@ -147,7 +147,7 @@ class Late:
     @staticmethod
     def ninth(text):
         """What the site `a` publishes in the ninth turn, the first after the index has grown, and the number of events."""
-        events = [r for r in map(json.loads, text.splitlines()) if r["kind"] == "private-event"]
+        events = [r for r in map(json.loads, a1_offer.split(text)) if r["kind"] == "private-event"]
         shown = [r["fragments"][-1]["publication"] for r in events if (r["occurrence"], r["activation"], r["phase"]) == ("a", 9, "Commit")][0]
         return [shown["reference"], shown["interned"], shown["slots"], len(events)]
 
@@ -220,7 +220,7 @@ def main():
 
     def finish(results):
         # Without the comparison the outer tuple takes the inner one's name. The page says Formed 2 and `interned` false.
-        text = results["twin equal hashes, no comparison"][1].splitlines()
+        text = a1_offer.split(results["twin equal hashes, no comparison"][1])
         outer = json.loads(text[forms(pick("IX1"))[-1]])["fragments"][-1]["publication"]
         if (outer["interned"], outer["reference"], outer["slots"]) != (True, ["formed", 1], ["v0", ["formed", 1]]):
             results["twin equal hashes, no comparison"][0]["differ"]["publication"] = [outer]
