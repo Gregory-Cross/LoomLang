@@ -1,0 +1,256 @@
+--- a/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/START-HERE.md
++++ b/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/START-HERE.md
+@@ -0,0 +1,50 @@
++# Start here: test your record checker
++
++Loom is a small language for exact computations. A run is written down as a **record**: lines of JSON, one for each step, with its price, and a last line with the result. A **record checker** gets a start document and a record and says whether this is the record of that start. This folder tests such a checker: 386 right records, 480 wrong ones and 18 questions no record can answer.
++
++## Run it
++
++Needs Python 3.8 or later, no packages. Work in a copy of this folder.
++
++    python3 decode_archive.py requests.jsonl > requests.jsonl
++    python3 runner.py INDEX.tsv requests.jsonl -- python3 checker.py
++
++Put your own command after `--`. The last line begins with PASS (exit 0) or FAIL (exit 1 or 2). It takes one to two minutes with the sample checker. Then do the second, harder set, which is made from the first:
++
++    python3 more_wrong.py requests.jsonl more
++    python3 runner.py more/MORE.tsv more/more.jsonl -- your checker
++
++**Take both.** The 480 are easy: 200 of them change only the first line or the last LF, and a checker that knows almost nothing about Loom can pass all 884. The sample checker.py passes the first set and misses 166 of the 362 wrong records of the second. It is an example of the protocol, not a full checker.
++
++## What your checker gets and says
++
++It is started once for each question, gets one line of JSON on standard input and has 4 seconds. The line has four members:
++
++- `doc_b64`: the start document, in base64, exact bytes;
++- `record_b64`: the record, in base64, exact bytes, also when its last LF is missing;
++- `observer`: `ordinary` or `linked-exact` (the second also writes `selected_debit` and `available` in the last line);
++- `question`: `record` means "is this the record of this start and observer?". Any other text is a question in plain English.
++
++It writes `right`, `wrong` or `unknown`, then one LF, nothing else, and exits with 0. Notes go to standard error. A crash, silence, more text, CR LF or a late answer count as no answer, and the run fails.
++
++The checker has 1 GiB of address space. Java does not start under that: set `CHECK_MEM_MB=0`. `CHECK_SECONDS` changes the 4 seconds. The runner has no such limits on Windows and was not tried there.
++
++## What the labels mean
++
++- `right`: these are, byte for byte, the record that the rules fix for this start and observer. There is only one.
++- `wrong`: any other text. Each wrong record was made from a right one by one change. `python3 decode_archive.py index.jsonl` gives the change and the rule for each (don't show these to your checker).
++- `unknown`: the start and the record cannot settle the question, for example whether a machine really ran this. It is asked only when `question` is not `record`.
++
++## The rules
++
++They are in this repository: `compiler/m2/editions/E3/EDITION.md`, `docs/spec/evaluator/` and `reference/ocaml/PROGRAM-INPUT.md`. One rule here is newer than that page and replaces its text on names (E3-c):
++
++> The k-th value formed in a run is value k, written `["formed",k]`, also when an equal value was formed before or stands in the document. The record has no member `interned`. The labels `canonical` and `hash` in `context.descriptors` are `K0` and `H0`.
++
++Forming means: add, sub and compare on two naturals, a tuple, a case, and the length of a tuple. A refused or interrupted step that did not commit forms nothing. A value read from the document keeps its label, and a zero of the document is `["canonical","natural-zero"]`.
++
++The page alone does not give every member of every line. For the shape of a line, read a right record, or the reference evaluator (`reference/ocaml/src/program.ml`), which still writes the old names.
++
++## What the two sets do not cover
++
++Not in them: starts with a document error or several grounds (they have no record), two mistakes at once, large numbers (no number formed has more than four binary digits), long runs (the longest record has 37 lines). Only one start has a result width that is still open when the work is refused. A pass is a good sign, not a proof.
+--- a/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/more_wrong.py
++++ b/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/more_wrong.py
+@@ -0,0 +1,103 @@
++"""Usage: python more_wrong.py requests.jsonl OUTDIR   writes OUTDIR/more.jsonl and OUTDIR/MORE.tsv
++Makes wrong records of the kinds the 480 lack, from the 386 right ones, by rule (no random choice). EDITION.md E3-e asks for
++the exact bytes of a record, so every text that differs from the right record of its start and observer is wrong.
++The right record of each start used goes in as well, so no constant answer passes.
++"""
++import sys,json,base64,hashlib,copy
++from pathlib import Path
++def enc(x):return (json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True)+'\n').encode()
++def first(it):return next(iter(it))                       # StopIteration: this kind does not occur in this record
++def ev(rs,*names,paid=True):return [r for r in rs[1:] if r['kind']=='private-event' and (not names or r['event'] in names) and (not paid or 'commit' in r['terminal'])]
++def tr(rs,name,**kw):return first(r for r in rs if r.get('transition')==name and all(r[k]==v for k,v in kw.items()))
++def part(r,phase):return first(f for f in r['fragments'] if f['phase']==phase)
++def twice(r):return part(r,'Stage'),part(r,'Commit')['publication']      # the same fact stands in both
++def swap(a):
++ i=first(i for i in range(len(a)-1) if enc(a[i])!=enc(a[i+1]));a[i],a[i+1]=a[i+1],a[i]
++def walk(x):
++ yield x
++ for v in (x.values() if isinstance(x,dict) else x if isinstance(x,list) else ()):yield from walk(v)
++# Each kind changes the list of lines in place, or returns the new bytes.
++def price(rs):r=ev(rs,'add','sub','compare','tuple','case','length','get')[-1];r['requested'][0]+=1;part(r,'Quote')['requested'][0]+=1
++def balance(rs):ev(rs)[-1]['balances_before'][0]+=1
++def debit(rs):ev(rs)[-1]['event_debit'][0]+=1
++def visit(rs):r=ev(rs)[-1];r['visit']+=1;r['terminal']['commit']['visit']+=1;part(r,'Commit')['paid_event']['visit']+=1
++def activation(rs):first(r for r in rs if r.get('activation')==1)['activation']=2
++def binding(rs):
++ s=first(r['source'] for r in ev(rs,'local') if 'bound_at_prefix' in r['source'] or 'bound_by_commit' in r['source'])
++ k='bound_at_prefix' if 'bound_at_prefix' in s else 'bound_by_commit';s[k]+=1
++def origin(rs):first(o['paid_event'] for r in ev(rs) for o in r['source'].get('operands',[]) if 'paid_event' in o)['commit_ordinal']+=1
++def width(rs):
++ r=first(r for r in ev(rs,'add','sub') if 'natural' in part(r,'Stage'))
++ for g in twice(r):g['width']+=1
++def slots(rs):
++ r=first(r for r in ev(rs,'tuple') if len({enc(s) for s in part(r,'Stage')['slots']})>1)
++ for g in twice(r):swap(g['slots'])
++def fragment(rs):f=first(r for r in rs if r.get('fragments'))['fragments'];del f[first(i for i,g in enumerate(f) if g['phase'] in ('WorkCheck','PairCheck'))]
++def possible(rs):r=first(r for r in rs if None in (r.get('requested') or []));r['requested'][1]=1      # width not known yet, yet a number is given
++def contribution(rs):first(h for r in ev(rs) for h in part(r,'Quote').get('operand_headers',part(r,'Quote').get('contribution_reads',[])))['contribution']+=1
++def context(rs):
++ for r in rs:
++  if 'start_context' in r:r['start_context']['choices']['option']=3
++def manifest(rs):
++ for r in rs:
++  if 'start_context' in r:m=r['start_context']['meaning_manifest'];m['possible_effects']=[] if m['possible_effects'] else ['unmatched-call']
++def accesses(rs):swap(rs[-1]['private_projection_accesses'])
++def no_line(rs):del rs[first(i for i,r in enumerate(rs) if r['kind']=='private-structure')]
++def two_lines(rs):i=first(i for i,r in enumerate(rs) if r['kind']=='private-structure');rs.insert(i,rs[i])
++def rule(rs):tr(rs,'rule-selection',selection='matched')['selected']['rule']+=1
++def callee(rs):first(r for r in rs if 'callee_activation' in r)['callee_activation']+=1
++def branch(rs):first(r for r in rs if r.get('transition')=='analysis-select' and r['selection']['kind']=='branch')['selection']['position']+=1
++def axis(rs):                                             # everywhere at once, so the lines still agree with each other
++ other={'work':'construction','construction':'work'};n=0
++ for x in walk(rs):
++  if isinstance(x,dict) and x.get('axis') in other:x['axis']=other[x['axis']];n+=1
++ if not n:raise StopIteration
++def deficit(rs):first(r for r in rs if r['kind']=='private-event' and any(x or 0 for x in r.get('deficits') or []))['deficits'][0]+=1
++def sample(rs):rs[-1]['projection']['available'][0]+=1
++def failure(rs):a=rs[-1]['projection']['failure']['payload'];a['definition']+='x'
++def interned(rs):
++ for g in twice(first(r for r in ev(rs) if part(r,'Stage').get('reference',[0])[0]=='formed')):g['interned']=False
++def names(rs):                                            # every new name one too high, everywhere
++ n=0
++ for x in walk(rs):
++  if isinstance(x,list) and len(x)==2 and x[0]=='formed':x[1]+=1;n+=1
++ if not n:raise StopIteration
++def observer(rs):                                         # the ordinary record of the same start under the other name
++ p=rs[-1]['projection'];del p['selected_debit'],p['available']
++def report(rs):k=first(k for k in ('locus',) if rs[0]['kind']=='pre-entry');rs[0]['report'][k]['kind']+='x'
++def spacing(rs):b=b''.join(map(enc,rs));return b.replace(b':',b': ',1)
++def key_order(rs):r=rs[0];return (json.dumps(dict(reversed(sorted(r.items()))),ensure_ascii=False,separators=(',',':'))+'\n').encode()+b''.join(map(enc,rs[1:]))
++def extra_lf(rs):return b''.join(map(enc,rs))+b'\n'
++def no_end(rs):
++ if len(rs)<2:raise StopIteration
++ del rs[-1]
++KINDS=[('price-later','E3-b, table of prices',price),('balance-later','E3-e, committed_pair sums the debits',balance),('debit-later','E3-e, Commit with its debit',debit),
++('visit-later','E3 first lines, visits of one site',visit),('activation','E3 first lines, activations from 1',activation),('binding','E3-c, bound_at_prefix and bound_by_commit',binding),
++('origin','E3-c, the payment that supplied a value',origin),('width','E3-b, bits(x)',width),('slots','E3-b, written order',slots),('fragment','E3-e, one PairCheck or WorkCheck per priced event',fragment),
++('possible-width','E3-e, null while more than one width is possible',possible),('contribution','E3-b, h',contribution),('context','E3-e, start_context',context),('manifest','E3-e, possible_effects',manifest),
++('access-order','E3-e, accesses follow the text',accesses),('no-structure-line','E3-e, table of lines between the events',no_line),('two-structure-lines','same',two_lines),('rule','E3-c, first complete match',rule),
++('callee','E3-c, callee_activation',callee),('branch','E3-c, bind by written position',branch),('axis-everywhere','E3-b, work first',axis),('deficit','E3-b, (w-W,c-C)',deficit),('sample','E3-e, linked-exact sample',sample),
++('failure','E3-e, failure payload',failure),('interned','decided rule for names',interned),('names-shifted','decided rule for names',names),('no-sample','E3-e, linked projection',observer),
++('report','E3-d, table of grounds',report),('spacing','E3-d, compact bytes',spacing),('key-order','E3-d, sorted keys',key_order),('extra-lf','E3-d, one LF per record',extra_lf),('no-projection','E3-e, then projection',no_end)]
++def main():
++ rows=[json.loads(l) for l in Path(sys.argv[1]).read_text(encoding='utf-8').splitlines()]
++ right=sorted((x for x in rows if x['id'].startswith('P-')),key=lambda x:hashlib.sha256(x['id'].encode()).hexdigest())
++ out=[];index=['id\texpected\trequest_sha256'];used={};seen=set()
++ def push(i,label,q):
++  h=hashlib.sha256(enc(q)).hexdigest()
++  if h in seen:return False
++  seen.add(h);out.append(enc({'id':i,'request':q}));index.append(f'{i}\t{label}\t{h}');return True
++ for name,rule_text,change in KINDS:
++  n=0
++  for x in right:
++   if n==12:break
++   q=x['request'];raw=base64.b64decode(q['record_b64']);rs=[json.loads(l) for l in raw.split(b'\n')[:-1]]
++   try:new=change(rs) or b''.join(map(enc,rs))
++   except (StopIteration,KeyError,IndexError):continue
++   if new!=raw and push(f'Y-{name}-{n+1:02}','wrong',{**q,'record_b64':base64.b64encode(new).decode()}):n+=1;used[x['id']]=q
++  print(f'{name}: {n}  ({rule_text})')
++ for i,q in used.items():push(i,'right',q)
++ d=Path(sys.argv[2]);d.mkdir(parents=True,exist_ok=True)
++ (d/'more.jsonl').write_bytes(b''.join(out));(d/'MORE.tsv').write_bytes(('\n'.join(index)+'\n').encode())
++ print('wrong',len(out)-len(used),'right',len(used),'sha256 of MORE.tsv',hashlib.sha256(('\n'.join(index)+'\n').encode()).hexdigest())
++if __name__=='__main__':main()
+--- a/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/runner.py
++++ b/dot-deliveries/2026-12-23-DOT-0336-RIGHT-AND-WRONG-RECORDS-FOR-CHECKERS/runner.py
+@@ -1,48 +1,68 @@
+ """Usage: python runner.py INDEX.tsv requests.jsonl -- checker executable args ...
+ Each request is one UTF-8 JSON line on stdin, not a label; stdout one verdict+LF.
+-Exit1 any disagreement/incomplete response, exit2 inventory/transport error.
++Exit 0 all answers agree; exit 1 a disagreement or an incomplete answer; exit 2 a wrong list, a wrong corpus or a checker
++that does not start. The last line of stdout begins with PASS or FAIL. Optional settings in the environment:
++CHECK_MEM_MB  address-space cap of the checker, default 1024; 0 = none, for a runtime that does not start under it
++CHECK_SECONDS time for one answer, default 4        CHECK_LOCK a file to lock while a checker runs
+ """
+-import sys,csv,json,hashlib,subprocess,tempfile,resource,collections,fcntl,os
++import sys,csv,json,hashlib,subprocess,tempfile,collections,os,signal
+ from pathlib import Path
++try:import resource,fcntl
++except ImportError:resource=fcntl=None      # not on Windows: no caps and no lock there, only the time
++# A list counts only when its own bytes are known: so no label can change unseen.
++LISTS={'f532f6db5e3a9737dc5a51877577bcc987c51dc0086df11cdda33a77ddda60c5':(884,{'right':386,'wrong':480,'unknown':18}),    # INDEX.tsv
++ 'c6c8f3ed75ed66a02bb25ae50785cec4fa6c217769febc2c9af4c7a76daa3c86':(438,{'right':76,'wrong':362})}                         # MORE.tsv of more_wrong.py
+ def canonical(x):
+  return (json.dumps(x,ensure_ascii=False,separators=(',',':'),sort_keys=True)+'\n').encode()
+ def require(cond,why):
+  if not cond:raise ValueError(why)
+ def limit():
+- resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30))
++ mb=int(os.getenv('CHECK_MEM_MB','1024'))
++ if mb:resource.setrlimit(resource.RLIMIT_AS,(mb<<20,mb<<20))
+  resource.setrlimit(resource.RLIMIT_FSIZE,(1<<20,1<<20))
+  resource.setrlimit(resource.RLIMIT_CORE,(0,0))
++def ask(argv,data,seconds):
++ with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
++  try:p=subprocess.Popen(argv,stdin=subprocess.PIPE,stdout=out,stderr=err,preexec_fn=limit if resource else None,start_new_session=bool(resource))
++  except (OSError,subprocess.SubprocessError) as e:return 'INCOMPLETE','not started: '+str(e)
++  try:p.communicate(data,timeout=seconds);why='exit code %d or an answer other than one word and LF'%p.returncode
++  except subprocess.TimeoutExpired:why='no answer in %g s'%seconds
++  finally:                                  # also what the checker left running
++   try:os.killpg(p.pid,signal.SIGKILL) if resource else p.kill()
++   except OSError:pass
++   p.wait()
++  out.seek(0);got=out.read(100);err.seek(0);said=err.read(2000).decode(errors='replace').strip()
++ if p.returncode==0 and got in (b'right\n',b'wrong\n',b'unknown\n'):return got.decode().strip(),said
++ return 'INCOMPLETE',(why+' '+said).strip()
+ def main():
+  require(len(sys.argv)>4 and sys.argv[3]=='--','usage')
+- rows=list(csv.DictReader(Path(sys.argv[1]).open(),delimiter='\t'))
+- require(len(rows)==884,'fixed corpus inventory count')
+- require(collections.Counter(r['expected'] for r in rows)=={'right':386,'wrong':480,'unknown':18},'fixed verdict counts')
++ raw=Path(sys.argv[1]).read_bytes();known=LISTS.get(hashlib.sha256(raw).hexdigest())
++ require(known,'the list is not one of the known lists (cut short, changed or a wrong file)')
++ rows=list(csv.DictReader(raw.decode().splitlines(),delimiter='\t'))
++ require(len(rows)==known[0] and collections.Counter(r['expected'] for r in rows)==known[1],'fixed corpus inventory')
+  idx={r['id']:r for r in rows};require(len(idx)==len(rows),'duplicate index ID')
+- bank=[json.loads(l) for l in Path(sys.argv[2]).read_text().splitlines()]
++ bank=[json.loads(l) for l in Path(sys.argv[2]).read_text(encoding='utf-8').splitlines()]
+  require(len(bank)==len(rows) and set(x['id'] for x in bank)==set(idx),'missing/duplicate/extra request')
+- require(len({x['id'] for x in bank})==len(bank),'duplicate request ID')
+  for x in bank:
+   require(set(x)=={'id','request'},'request framing')
+   require(hashlib.sha256(canonical(x['request'])).hexdigest()==idx[x['id']]['request_sha256'],'request hash')
+- lock=os.getenv('CHECK_LOCK');require(lock,'CHECK_LOCK must name serial native slot')
+- result=collections.Counter();bad=0
+- with open(lock,'a') as l:
++ seconds=float(os.getenv('CHECK_SECONDS','4'));lock=os.getenv('CHECK_LOCK') if fcntl else None
++ result=collections.Counter();bad=0;asked=0;answered=False;kinds=collections.defaultdict(lambda:[0,0])
++ with open(lock or os.devnull,'a') as l:
+   for x in bank:
+-   fcntl.flock(l,fcntl.LOCK_EX)
+-   try:
+-    with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+-     try:
+-      p=subprocess.run(sys.argv[4:],input=canonical(x['request']),stdout=out,stderr=err,preexec_fn=limit,timeout=4)
+-      out.seek(0);got=out.read();err.seek(0);diagnostic=err.read(2000).decode(errors='replace').strip()
+-      observed=got.decode(errors='replace').strip() if p.returncode==0 and got in (b'right\n',b'wrong\n',b'unknown\n') else 'INCOMPLETE'
+-     except (subprocess.TimeoutExpired,OSError) as e:
+-      observed='INCOMPLETE';diagnostic=str(e)
+-   finally:fcntl.flock(l,fcntl.LOCK_UN)
+-   expected=idx[x['id']]['expected'];result[(expected,observed)]+=1
+-   if observed!=expected:
+-    bad+=1;print(json.dumps({'id':x['id'],'expected':expected,'observed':observed,'diagnostic':diagnostic},ensure_ascii=False))
+- print(json.dumps({'total':len(bank),'bad':bad,'matrix':{'/'.join(k):v for k,v in result.items()}},sort_keys=True))
++   if lock:fcntl.flock(l,fcntl.LOCK_EX)
++   try:observed,diagnostic=ask(sys.argv[4:],canonical(x['request']),seconds)
++   finally:
++    if lock:fcntl.flock(l,fcntl.LOCK_UN)
++   expected=idx[x['id']]['expected'];result[(expected,observed)]+=1;asked+=1;answered|=observed!='INCOMPLETE'
++   kind=x['id'].rsplit('-',1)[0] if x['id'][0] in 'XY' else expected;kinds[kind][1]+=1
++   if observed==expected:kinds[kind][0]+=1
++   else:
++    bad+=1;print(json.dumps({'id':x['id'],'expected':expected,'observed':observed,'diagnostic':diagnostic},ensure_ascii=True))
++   if asked==5 and not answered:print('FAIL: no usable answer to the first 5 requests, stopped:',diagnostic.encode('ascii','replace').decode());return 2
++ print(json.dumps({'total':asked,'bad':bad,'matrix':{'/'.join(k):v for k,v in result.items()},'agreed_by_kind':{k:'%d/%d'%tuple(v) for k,v in kinds.items()}},sort_keys=True))
++ print('PASS' if not bad else 'FAIL',f'{asked-bad} of {asked} answers agree')
+  return int(bool(bad))
+ if __name__=='__main__':
+  try:sys.exit(main())
+- except (OSError,ValueError,KeyError,TypeError) as e:print('inventory error:',str(e),file=sys.stderr);sys.exit(2)
++ except (OSError,ValueError,KeyError,TypeError) as e:print('FAIL inventory error:',str(e),file=sys.stderr);sys.exit(2)
