@@ -11,11 +11,12 @@ import json
 import sys
 from collections import Counter
 
-from evaluators import EDITION, canonical, reference, rust
+from evaluators import EDITION, canonical, reference, rust, step
 
 tally = Counter()
 faults = []
 answers = {}
+last_steps = {}
 
 
 def expect(name, what, found, wanted):
@@ -76,6 +77,7 @@ def predicted(name, file, wanted):
             events = sum(record["kind"] == "private-event" for record in records)
             expect(name, "reached events (reference only)", events, wanted["count"])
         answers[name] = answer
+        last_steps[name] = step(records[-1])
 
 
 checks = json.loads((EDITION / "checks.json").read_bytes())
@@ -90,6 +92,8 @@ for witness in checks["witnesses"].values():
     for grant, name in witness["starts"].items():
         paid = exact if grant == "F" else witness["prefix"]
         expect(name, "the price that a witness gives", answers[name]["paid"], paid)
+        if grant == "F":
+            expect(name, "the row that a witness names (reference only)", last_steps[name], witness["row"])
 
 cases = json.loads((EDITION / "byte-cases.json").read_bytes())
 for case in cases["reports"]:

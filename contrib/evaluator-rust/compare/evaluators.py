@@ -112,17 +112,30 @@ def steps(records):
     return Counter(step(record) for record in records)
 
 
+ROWS = {
+    "entry": "top.entry", "literal": "literal.read", "local": "local.read", "call": "call.ordinary",
+    "tuple": "tuple.form", "case": "case.form", "add": "add.natural", "sub": "sub.natural",
+    "length": "length.tuple",
+}
+
+
 def step(record):
+    """A paid event gives its row in the price table, by the name in descriptor.json."""
     if record["kind"] == "private-structure":
         if record["transition"] == "analysis-select":
             return f"analysis: {record['selection']['kind']}"
         if record["transition"] == "rule-selection":
             return f"rules: {record['selection']}"
         return record["transition"]
-    kind = record["event"]
+    event = record["event"]
+    if "commit" not in record["terminal"]:
+        return f"{event}, not paid"
     for fragment in record["fragments"]:
         if "in_range" in fragment:
-            kind += " inside" if fragment["in_range"] else " outside"
-        elif "wrong-kind" in (fragment.get("route"), (record.get("primitive") or {}).get("route")):
-            return kind + " of a wrong kind"
-    return kind if "commit" in record["terminal"] else kind + " refused or stopped"
+            return "get.inside" if fragment["in_range"] else "get.outside"
+        if "wrong-kind" in (fragment.get("route"), (record.get("primitive") or {}).get("route")):
+            return f"{event}.wrong-kind"
+        if event == "compare" and "b8_price" in fragment:
+            widths = fragment["b8_price"]["a"], fragment["b8_price"]["b"]
+            return "compare.same-width" if widths[0] == widths[1] else "compare.different-width"
+    return ROWS[event]

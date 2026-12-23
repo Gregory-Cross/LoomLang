@@ -21,6 +21,7 @@ use json::Document;
 use machine::{Axis, End, Machine, Outcome, Pair, Watch};
 use nat::Nat;
 use output::{Members, Out};
+use std::ffi::OsString;
 use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
 use value::{Tag, Value};
@@ -41,7 +42,7 @@ struct Options {
     linked_exact: bool,
     memory_limit: usize,
     result_limit: u64,
-    file: Option<String>,
+    file: Option<OsString>,
 }
 
 enum Failure {
@@ -63,6 +64,10 @@ impl From<Refusal> for Failure {
 }
 
 fn main() -> ExitCode {
+    if std::env::args_os().any(|argument| argument == "--help") {
+        let _ = writeln!(io::stdout(), "{USAGE}");
+        return ExitCode::SUCCESS;
+    }
     let (code, message) = match options().and_then(|options| run(&options)) {
         Ok(true) => return ExitCode::SUCCESS,
         Ok(false) => return ExitCode::from(3),
@@ -81,17 +86,19 @@ fn options() -> Result<Options, Failure> {
         result_limit: 1024 << 20,
         file: None,
     };
-    let mut arguments = std::env::args().skip(1);
+    let mut arguments = std::env::args_os().skip(1);
     while let Some(argument) = arguments.next() {
+        // An argument that is not Unicode can only be the name of a file.
+        let name = argument.to_str().unwrap_or_default();
         let mut mebibytes = || {
-            let number = arguments.next().and_then(|number| number.parse::<u32>().ok());
-            number.ok_or(Failure::Command(format!("{argument} needs a number of MiB")))
+            let number = arguments.next().and_then(|number| number.to_str()?.parse::<u32>().ok());
+            number.ok_or(Failure::Command(format!("{name} needs a number of MiB")))
         };
-        match argument.as_str() {
+        match name {
             "--linked-exact" => options.linked_exact = true,
             "--memory-limit" => options.memory_limit = (mebibytes()? as usize) << 20,
             "--result-limit" => options.result_limit = u64::from(mebibytes()?) << 20,
-            _ if argument.starts_with("--") || options.file.is_some() => {
+            _ if name.starts_with("--") || options.file.is_some() => {
                 return Err(Failure::Command(USAGE.to_string()))
             }
             _ => options.file = Some(argument),

@@ -4,7 +4,7 @@
 
 Makes that many programs for each profile and runs each with both observers. A program counts as
 accepted when the reference enters its run. The test fails on any difference, and also when a
-profile has fewer than 1000 accepted programs.
+profile has fewer than 1000 accepted programs or never pays some row of the price table.
 """
 
 import json
@@ -13,7 +13,7 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from evaluators import ENTERED, reference, rust, steps
+from evaluators import EDITION, ENTERED, reference, rust, steps
 from generate import Generator, spell
 
 # Enough for the loops that end. Programs that run without end stop here.
@@ -118,7 +118,11 @@ def main():
     print("\nSteps in the reference's records, ordinary observer:")
     for (profile, step), count in sorted(seen.items()):
         print(f"{count:8}  {profile}  {step}")
-    print("\nDifferent programs that the reference accepts:", dict(accepted))
+    table = json.loads((EDITION / "descriptor.json").read_bytes())["rows"]
+    priced = {row for row, what in table.items() if what["kind"] == "event"}
+    unpaid = [(profile, row) for profile in accepted for row in sorted(priced) if not seen[profile, row]]
+    print(f"\nPriced rows that each profile pays: {len(priced)} of {len(priced)}" if not unpaid else unpaid)
+    print("Different programs that the reference accepts:", dict(accepted))
     print("Differences:", len(faults))
     for (seed, profile), title, ours, theirs in faults[:20]:
         print(f"  {profile} seed {seed}, {title}")
@@ -127,7 +131,7 @@ def main():
     enough = min(accepted["a3a-pair"], accepted["a3b-pair"]) >= 1000
     if not enough:
         print("TOO FEW ACCEPTED PROGRAMS")
-    sys.exit(1 if faults or not enough else 0)
+    sys.exit(1 if faults or unpaid or not enough or not priced else 0)
 
 
 if __name__ == "__main__":

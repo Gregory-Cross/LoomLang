@@ -217,6 +217,12 @@ def doubling(n):
     return document(definitions, n), returned(2**n), paid, 10 * n + 8
 
 
+def large_number(n):
+    """A number of n digits is read and printed."""
+    x = 7 * 10 ** (n - 1) + 3
+    return document({"d": plain(["p"], "a", a=["local", "d.p"])}, x), returned(x), total(ENTRY, READ), 2
+
+
 def deep_program(n):
     """n written tuples inside each other, under n written lets, the last of which is read."""
     sites = {f"l{i}": ["let", f"i{i}", f"l{i + 1}"] for i in range(n)} | {f"i{i}": ["local", "d.p"] for i in range(n)}
@@ -249,6 +255,7 @@ FAMILIES = [
     (deep_failure, 100, 1_000_000),
     (deep_taken_apart, 100, 1_000_000),
     (doubling, 200, 100_000),
+    (large_number, 200, 1_000_000),
     (deep_program, 200, 100_000),
     (nested_patterns, 28, 99_999),
 ]
@@ -286,6 +293,17 @@ def spelled(value):
         rules[0]["patterns"] = ["DEEP"]
         deep = '["con","a",0,[' * depth + '["var","x"]' + "]]" * depth
         return canonical(value).replace(b'"DEEP"', deep.encode())
+
+
+def levels(text):
+    """The most brackets of a JSON text that are open at once."""
+    # What stands outside the quotes. A string here has no escapes.
+    marks = b"".join(text.split(b'"')[::2])
+    depth = most = 0
+    for mark in marks:
+        depth += (mark in b"[{") - (mark in b"]}")
+        most = max(most, depth)
+    return most
 
 
 def answer(end, paid):
@@ -326,17 +344,22 @@ def main():
         print(f"  {verdict(good)}  {family.__name__} {size:,}: {events:,} events, {seconds:.2f} s, "
               f"{peak:,.0f} MiB, document of {length:,} bytes" + ("" if good else f"\n{out!r}"))
 
-    print("The reference refuses JSON nested over 64 levels, so these are NOT COMPARED:")
-    text = canonical(nested_patterns(29)[0])
-    print(f"  {verdict(reference(text)[0] == refused('document'))}  the reference refuses 29 constructors")
-    print(f"  {verdict(rust(text)['result'] == 5)}  this evaluator accepts them")
+    print("The reference refuses JSON nested over 64 levels, so the last document is NOT COMPARED:")
+    for size, accepts in ((28, True), (29, False)):
+        text = canonical(nested_patterns(size)[0])
+        good = rust(text)["result"] == 5 and (reference(text)[0] == refused("document")) != accepts
+        what = "both accept" if accepts else "only this evaluator accepts"
+        print(f"  {verdict(good)}  {what} {size} constructors, nested {levels(text)} levels deep")
+    size = FAMILIES[-1][-1]
+    print(f"        {size} constructors are nested {levels(spelled(nested_patterns(size)[0]))} levels deep")
 
-    print("Speed of the long loop, three runs:")
-    made, end, paid, events = loop(10_000_000)
-    for _ in range(3):
-        code, out, seconds, _ = measured(canonical(made))
+    print("Speed of the long loop, three runs, and one of a loop that is ten times as long:")
+    for size in (10_000_000, 10_000_000, 10_000_000, 100_000_000):
+        made, end, paid, events = loop(size)
+        code, out, seconds, peak = measured(canonical(made))
         good = code == 0 and out == answer(end, paid)
-        print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s, {events / seconds / 1e6:.0f} million a second")
+        rate = events / seconds / 1e6
+        print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s, {rate:.0f} million a second, {peak:.0f} MiB")
     print("The same loop on the reference, which also writes a record of every event:")
     for size in (1000, 2000, 4000):
         made, end, paid, events = loop(size)
