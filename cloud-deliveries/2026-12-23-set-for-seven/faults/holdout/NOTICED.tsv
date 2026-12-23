@@ -1,0 +1,81 @@
+fault	small set as finished	whole set as finished	small set after the additions	what
+H-mul-p	3	7	3	p of mul is bits(2(a+b)+2)
+H-mul-S-right1	0	0	1	S of mul is {1,m} only if the left width is 1
+H-mul-S-1x1	1	2	1	S of a 1-by-1 product is {1,2}
+H-mul-zero-emission	1	5	1	a product of width 1 is emitted over all a+b columns
+H-mul-carry-long	2	9	2	the column carry keeps only four digits
+H-div-method	5	12	5	the method is zero-mark only for a zero divisor
+H-div-class-ref	2	4	2	the classification of a zero divisor names the canonical zero
+H-div-gamma-equal	4	12	4	gamma of a funded division is 2 less when both widths are equal
+H-div-K-short	7	19	7	divmod.short shows K = b-a+1
+H-div-L-short	7	19	7	divmod.short shows L = b
+H-div-top-digit	4	10	4	the comparison ignores the highest place of the buffer
+H-div-sub-by-one	4	7	4	dividing by 1 subtracts without reading the divisor
+H-div-names-short	4	13	4	a short division numbers the remainder before the quotient
+H-div-short-direction	3	8	3	a short division emits the remainder from the lowest digit up
+H-div-short-remainder-name	3	12	3	the remainder of a short division keeps the name of an admitted dividend
+H-div-quotient-zero-name	4	17	4	a quotient zero gets the canonical name
+H-div-zero-by-zero	1	1	1	0 by 0 has the canonical zero in both slots
+H-div-zero-number	1	2	1	the standing zero uses up a number when it is installed
+H-div-S-tight	1	2	1	S of a funded division starts at the least width of its quotient
+H-div-deficit-R	0	2	1	the ConstructionCheck of a division reports the deficit against R
+H-div-both-axis	1	3	1	a paired division or comparison with both checks failed stops for construction
+H-div-both-deficit	1	3	1	a pair refused for work gives construction deficit 0
+H-div-paid-visit	2	3	2	the payment of a division always has visit 1
+H-shl-cert-early	2	5	2	the certificate starts at b >= bits(W)+1
+H-shl-cert-grant	3	4	3	the certificate compares with the grant
+H-shl-zero-test-first	3	9	3	the zero test is made before the amount is read
+H-shl-zero-copy	1	4	1	shl of zero copies its digit
+H-shl-gamma-wide	4	25	5	gamma of shl counts the zero test only if a=1
+H-shl-p	2	12	2	p of shl is taken from a+b
+H-shl-S-1-1	1	2	1	S of shl at a=b=1 is a point and an interval
+H-shl-L-1	0	0	1	L is 1 at b=1 if a>=2
+H-shl-cert-point	2	8	2	a certified shl of a one-digit number leaves the point out of S
+H-shl-same-name	1	6	1	a shl that changes nothing returns the operand's name
+H-D-fold-minus	1	3	1	an expression in D takes C from plus when it can
+H-D-merge-early	2	7	2	point and interval merge as soon as the point is 0
+H-D-merge-not-all	2	4	2	point and interval don't merge if the whole of D is 0
+H-D-least-point	2	5	2	the minimum of a D with a point above 0 is the lower end of its interval
+H-D-power-tie	1	3	1	an expression equal to 0 is written out
+H-D-power-width	1	3	1	the quick test on widths is one digit too generous
+H-D-sole-interval	13	30	14	an interval with equal ends is not taken as one number
+H-D-sole-needs-S	5	19	6	the exact deficit is given only if S has one number
+H-D-set-twice	1	5	1	equal members of the image of a set stand twice
+H-shr-far-tie	5	12	5	the far row begins at b = bits(a)
+H-shr-p	7	22	7	p of shr is taken from a+b
+H-shr-gamma-1	3	6	3	a one-digit number pays a zero test in shr, as in shl
+H-shr-far-gamma	4	17	4	the far row pays the reading of the amount
+H-shr-S-low	2	5	2	the least width of shr uses 2^b instead of 2^b-1
+H-shr-R-tie	3	6	3	R of shr is 0 when L = a
+H-shr-L-1	1	6	1	L is 1 at b=1
+H-shr-all-out	2	6	2	a shr that drops every digit still reads the highest one
+H-shr-far-hold	1	3	1	a far shr refused for construction reports no work hold
+H-shr-far-requested	4	17	4	the Quote of the far row requests [w,1]
+H-shr-far-replaces	2	10	2	the full hold of a far shr has no replaces
+H-shr-zero-name	4	16	4	a shr with result zero gets the canonical name
+H-and-S-1	0	1	1	S of a one-digit and is an interval
+H-xor-S-top	1	3	1	S of xor at equal widths goes up to a
+H-or-S-unequal	2	7	2	S of or at unequal widths is the interval from the smaller to the greater
+H-and-p	0	6	1	p of and is taken from twice the smaller width
+H-and-gamma	4	21	5	gamma of and counts places up to the greater width
+H-and-size-left	2	10	3	the size pass of and starts at the left operand's highest digit
+H-xor-emission-all	4	10	4	xor emits over all m places
+H-andor-same-name	3	10	3	and/or of a value with itself returns the operand's name
+H-wrong-right-width	8	37	8	the number on the right of a tuple or case counts 1
+H-wrong-number	7	9	7	a wrong kind uses up a number
+H-wrong-shift-route	4	17	4	the shifts name the wrong kind by the old short name
+H-range-sweeps	14	47	17	the sweeps stand last first
+H-range-kept	20	106	21	the ranges of the size pass stay for the Stage
+H-hold-route-mul	1	1	1	mul shows its route at a stop under the hold
+H-hold-released	7	14	7	a sized row stopped under the hold releases the work hold too
+H-hold-reached-div	0	1	1	a funded division stopped under the hold shows only the full hold
+H-before-quote-construction	0	2	1	a division stopped before its quote loses the open tuples and cases
+H-commit-stop-pair	10	25	10	the stop after commit leaves this event out of committed_pair
+H-available-at-end	8	21	9	linked-exact shows what is left at the end
+H-selected-last-visit	0	1	1	the last visit from the selected one on is sampled
+H-size-pass-C0	6	15	6	no SizePass line if no construction is left
+H-same-child-bitwise	3	6	3	a shift or a bitwise operation may not have the same child twice
+H-screen-amount	2	4	2	the screen doesn't look at the amount of a shift
+H-screen-lets	7	8	7	the screen follows only one let
+H-pending-completed-div	25	84	28	while its divisor is evaluated a division shows no completed operand
+H-same-child-origin	3	6	3	the same child written twice gives the payment of the first reach for both

@@ -1,0 +1,1046 @@
+[
+ {
+  "id": "H-mul-p",
+  "group": "mul",
+  "what": "p of mul is bits(2(a+b)+2)",
+  "sentence": "mul.natural p = bits(2(a+b+2))",
+  "shows": "a mul whose widths put a power of two between 2(a+b)+2 and 2(a+b)+4, e.g. a+b=6",
+  "edits": [
+   {
+    "old": "let p = Nat.bits (n (2 * (a + b + 2))) in",
+    "new": "let p = Nat.bits (n (2 * (a + b) + 2)) in"
+   }
+  ]
+ },
+ {
+  "id": "H-mul-S-right1",
+  "group": "mul",
+  "what": "S of mul is {1,m} only if the left width is 1",
+  "sentence": "S mul: set {1,m} if min(a,b)=1",
+  "shows": "a mul with a>=2, b=1 refused for work",
+  "edits": [
+   {
+    "old": "(if min a b = 1 then [Nat.one; n (max a b)]",
+    "new": "(if a = 1 then [Nat.one; n (max a b)]"
+   }
+  ]
+ },
+ {
+  "id": "H-mul-S-1x1",
+  "group": "mul",
+  "what": "S of a 1-by-1 product is {1,2}",
+  "sentence": "S mul: set {1,m}; a set with equal members has them once",
+  "shows": "a mul of two one-digit numbers refused for work",
+  "edits": [
+   {
+    "old": "[Nat.one; n (max a b)]",
+    "new": "[Nat.one; n (max a b + if a = b then 1 else 0)]"
+   }
+  ]
+ },
+ {
+  "id": "H-mul-zero-emission",
+  "group": "mul",
+  "what": "a product of width 1 is emitted over all a+b columns",
+  "sentence": "mul emission: operand 1, 0 to min(a,c)-1",
+  "shows": "a wide number times zero, committed",
+  "edits": [
+   {
+    "old": "(fun read keep -> columns a b count read keep; false)",
+    "new": "(fun read keep -> columns a b (if count = 1 then a + b else count) read keep; false)"
+   }
+  ]
+ },
+ {
+  "id": "H-mul-carry-long",
+  "group": "mul",
+  "what": "the column carry keeps only four digits",
+  "sentence": "mul gives xy",
+  "shows": "a product of two dense numbers of more than about 32 digits",
+  "edits": [
+   {
+    "old": "      carry := !sum lsr 1\n    done\n\n  let measure",
+    "new": "      carry := (!sum lsr 1) land 15\n    done\n\n  let measure"
+   }
+  ]
+ },
+ {
+  "id": "H-div-method",
+  "group": "divmod",
+  "what": "the method is zero-mark only for a zero divisor",
+  "sentence": "divisor_classification.method: validated-width if b>=2, zero-mark if b=1",
+  "shows": "a division by the number 1",
+  "edits": [
+   {
+    "old": "(if width_positive then \"validated-width\" else \"zero-mark\")",
+    "new": "(if zero then \"zero-mark\" else \"validated-width\")"
+   }
+  ]
+ },
+ {
+  "id": "H-div-class-ref",
+  "group": "divmod",
+  "what": "the classification of a zero divisor names the canonical zero",
+  "sentence": "divisor_classification.reference: the divisor",
+  "shows": "a division by a computed zero",
+  "edits": [
+   {
+    "old": "\"zero-mark\"); \"reference\",reference_json right]",
+    "new": "\"zero-mark\"); \"reference\",reference_json (if zero then Canonical_zero else right)]"
+   }
+  ]
+ },
+ {
+  "id": "H-div-gamma-equal",
+  "group": "divmod",
+  "what": "gamma of a funded division is 2 less when both widths are equal",
+  "sentence": "divmod.funded gamma = 2B+2K(3B+1)+2b+3",
+  "shows": "a funded division with a=b",
+  "edits": [
+   {
+    "old": "(Nat.of_int (2*b+3))",
+    "new": "(Nat.of_int (2*b+(if a = b then 1 else 3)))"
+   }
+  ]
+ },
+ {
+  "id": "H-div-K-short",
+  "group": "divmod",
+  "what": "divmod.short shows K = b-a+1",
+  "sentence": "divmod.short and funded show K = max(1,a-b+1)",
+  "shows": "any short division",
+  "edits": [
+   {
+    "old": "((\"K\",i k))",
+    "new": "((\"K\",i (if a < b then b-a+1 else k)))"
+   }
+  ]
+ },
+ {
+  "id": "H-div-L-short",
+  "group": "divmod",
+  "what": "divmod.short shows L = b",
+  "sentence": "divmod.short and funded show L = min(a,b)",
+  "shows": "any short division",
+  "edits": [
+   {
+    "old": "((\"L\",i low)::common)",
+    "new": "((\"L\",i b)::common)"
+   }
+  ]
+ },
+ {
+  "id": "H-div-top-digit",
+  "group": "divmod",
+  "what": "the comparison ignores the highest place of the buffer",
+  "sentence": "x = yq+r and 0<=r<y",
+  "shows": "a division whose shifted remainder gets b+1 digits, e.g. 5 by 3",
+  "edits": [
+   {
+    "old": "let relation = ref buffer.(b) in",
+    "new": "let relation = ref 0 in"
+   }
+  ]
+ },
+ {
+  "id": "H-div-sub-by-one",
+  "group": "divmod",
+  "what": "dividing by 1 subtracts without reading the divisor",
+  "sentence": "divmod.funded: if q>0, operand 2, 0 to b-1, subtract",
+  "shows": "a division by 1 of a positive number",
+  "edits": [
+   {
+    "old": "let digit = if place<b then read 2 place \"subtract\" else 0 in",
+    "new": "let digit = if place<b then (if b = 1 then 1 else read 2 place \"subtract\") else 0 in"
+   }
+  ]
+ },
+ {
+  "id": "H-div-names-short",
+  "group": "names",
+  "what": "a short division numbers the remainder before the quotient",
+  "sentence": "the quotient takes the next number, the remainder the one after it",
+  "shows": "a short division, committed",
+  "edits": [
+   {
+    "old": "let qr,qs = stage_natural \"quotient\" qbits in let rr,rs = stage_natural \"remainder\" rbits in",
+    "new": "let (qr,qs),(rr,rs) = if plan.route = B8.Short then (let r = stage_natural \"remainder\" rbits in let q = stage_natural \"quotient\" qbits in q,r) else (let q = stage_natural \"quotient\" qbits in let r = stage_natural \"remainder\" rbits in q,r) in"
+   }
+  ]
+ },
+ {
+  "id": "H-div-short-direction",
+  "group": "ranges",
+  "what": "a short division emits the remainder from the lowest digit up",
+  "sentence": "divmod.short: operand 1, a-1 to 0, remainder-emission",
+  "shows": "a short division with a dividend of two or more digits",
+  "edits": [
+   {
+    "old": "for j=x-1 downto 0 do remainder.(j) <- digit \"Stage\" 1 j",
+    "new": "for j=0 to x-1 do remainder.(j) <- digit \"Stage\" 1 j"
+   }
+  ]
+ },
+ {
+  "id": "H-div-short-remainder-name",
+  "group": "names",
+  "what": "the remainder of a short division keeps the name of an admitted dividend",
+  "sentence": "each committed natural row forms its values anew, also if one equals an operand",
+  "shows": "a short division whose dividend is a value of the document",
+  "edits": [
+   {
+    "old": "            let reference = fresh () in\n            insert (staged_numbers numbers)",
+    "new": "            let reference = if role = \"remainder\" && plan.route = B8.Short && (match left with Formed _ -> false | _ -> true) then left else fresh () in\n            insert (staged_numbers numbers)"
+   }
+  ]
+ },
+ {
+  "id": "H-div-quotient-zero-name",
+  "group": "names",
+  "what": "a quotient zero gets the canonical name",
+  "sentence": "a computed zero is a value like any other",
+  "shows": "a short division, or a funded one with quotient 0 (a=b, x<y)",
+  "edits": [
+   {
+    "old": "            let reference = fresh () in\n            insert (staged_numbers numbers)",
+    "new": "            let reference = if role = \"quotient\" && B8.is_zero value then Canonical_zero else fresh () in\n            insert (staged_numbers numbers)"
+   }
+  ]
+ },
+ {
+  "id": "H-div-zero-by-zero",
+  "group": "names",
+  "what": "0 by 0 has the canonical zero in both slots",
+  "sentence": "slots of divmod.zero: canonical zero and the dividend's name",
+  "shows": "a computed zero divided by zero",
+  "edits": [
+   {
+    "old": "tuple ~edges [Canonical_zero;left]",
+    "new": "tuple ~edges [Canonical_zero;(if B8.is_zero (digits numbers left) then Canonical_zero else left)]"
+   }
+  ]
+ },
+ {
+  "id": "H-div-zero-number",
+  "group": "names",
+  "what": "the standing zero uses up a number when it is installed",
+  "sentence": "no number is used up for it",
+  "shows": "a division by a computed zero in a start without a zero in its pool",
+  "edits": [
+   {
+    "old": "          let zero = Core.of_b8_bits [|false|] in",
+    "new": "          ignore (fresh ()); let zero = Core.of_b8_bits [|false|] in"
+   }
+  ]
+ },
+ {
+  "id": "H-div-S-tight",
+  "group": "widths",
+  "what": "S of a funded division starts at the least width of its quotient",
+  "sentence": "S divmod.funded: interval 5..R; not every number need occur",
+  "shows": "a funded division with b>=2 and a>=b+2 refused for work",
+  "edits": [
+   {
+    "old": "Widths.Interval (bound 5, bound plan.bound)",
+    "new": "Widths.Interval (bound (4 + max 1 (x-y)), bound plan.bound)"
+   }
+  ]
+ },
+ {
+  "id": "H-div-deficit-R",
+  "group": "checks",
+  "what": "the ConstructionCheck of a division reports the deficit against R",
+  "sentence": "a refused ConstructionCheck gives [0,c-C]",
+  "shows": "a funded division refused for construction with c<R",
+  "edits": [
+   {
+    "old": "\"deficit\",Json.Num (deficit cost)]",
+    "new": "\"deficit\",Json.Num (deficit (Nat.of_int plan.bound))]"
+   }
+  ]
+ },
+ {
+  "id": "H-div-both-axis",
+  "group": "checks",
+  "what": "a paired division or comparison with both checks failed stops for construction",
+  "sentence": "if both fail, the stop is for work",
+  "shows": "divmod.zero or divmod.short with W and C both short",
+  "edits": [
+   {
+    "old": "refuse phase (if affordable then \"construction\" else \"work\")",
+    "new": "refuse phase (if c_ok then \"work\" else \"construction\")"
+   }
+  ]
+ },
+ {
+  "id": "H-div-both-deficit",
+  "group": "checks",
+  "what": "a pair refused for work gives construction deficit 0",
+  "sentence": "deficits of a paired row is [max(0,w-W),max(0,c-C)]",
+  "shows": "divmod.zero or divmod.short with W and C both short",
+  "edits": [
+   {
+    "old": "(Some (deficit c))\n",
+    "new": "(Some (if affordable then deficit c else Nat.zero))\n"
+   }
+  ]
+ },
+ {
+  "id": "H-div-paid-visit",
+  "group": "shared",
+  "what": "the payment of a division always has visit 1",
+  "sentence": "paid_event.visit: number of the visit",
+  "shows": "a division site committed a second time, or its interruption after commit at visit 2",
+  "edits": [
+   {
+    "old": "                p_visit=visit; run_token;",
+    "new": "                p_visit=1; run_token;"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-cert-early",
+  "group": "shl",
+  "what": "the certificate starts at b >= bits(W)+1",
+  "sentence": "certified if b >= bits(W)+2",
+  "shows": "a shl with b = bits(W)+1",
+  "edits": [
+   {
+    "old": "(Nat.add (Nat.bits available_work) (n 2)) >= 0",
+    "new": "(Nat.add (Nat.bits available_work) (n 1)) >= 0"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-cert-grant",
+  "group": "shl",
+  "what": "the certificate compares with the grant",
+  "sentence": "W is what is left at the event",
+  "shows": "a shl where the grant has more digits than what is left, b at the boundary",
+  "edits": [
+   {
+    "old": "Bits.quote op left_width right_width available_work",
+    "new": "Bits.quote op left_width right_width (fst grant)"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-zero-test-first",
+  "group": "ranges",
+  "what": "the zero test is made before the amount is read",
+  "sentence": "shl size pass: operand 2 amount; and if a=1, operand 1 zero-test",
+  "shows": "a shl with a=1 that reaches its size pass",
+  "edits": [
+   {
+    "old": "      let shift = amount b read in\n      if a = 1 && read \"zero-test\" 1 0 = 0 then Nat.one",
+    "new": "      let zero = a = 1 && read \"zero-test\" 1 0 = 0 in\n      let shift = amount b read in\n      if zero then Nat.one"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-zero-copy",
+  "group": "ranges",
+  "what": "shl of zero copies its digit",
+  "sentence": "shl emission: none if x=0",
+  "shows": "zero shifted left, committed",
+  "edits": [
+   {
+    "old": "= 0 then Nat.one, (fun _ _ -> true)\n      else Nat.add",
+    "new": "= 0 then Nat.one, (fun read _ -> ignore (read \"copy\" 1 0); true)\n      else Nat.add"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-gamma-wide",
+  "group": "shl",
+  "what": "gamma of shl counts the zero test only if a=1",
+  "sentence": "shl.natural gamma = b+1+R",
+  "shows": "a shl with a>=2",
+  "edits": [
+   {
+    "old": "(plus [n (b + 1); r])",
+    "new": "(plus [n (if a = 1 then b + 1 else b); r])"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-p",
+  "group": "shl",
+  "what": "p of shl is taken from a+b",
+  "sentence": "shl.natural p = bits(2(R+2))",
+  "shows": "a shl with b>=3 or so",
+  "edits": [
+   {
+    "old": "{ price = price r r (plus",
+    "new": "{ price = price r (n (a + b)) (plus"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-S-1-1",
+  "group": "shl",
+  "what": "S of shl at a=b=1 is a point and an interval",
+  "sentence": "shl a=1, b=1: interval 1..2",
+  "shows": "a one-digit number shifted by a one-digit amount, refused for work",
+  "edits": [
+   {
+    "old": "widths = if a >= 2 || b = 1 then interval low r",
+    "new": "widths = if a >= 2 then interval low r"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-L-1",
+  "group": "shl",
+  "what": "L is 1 at b=1 if a>=2",
+  "sentence": "L = 0 if b=1",
+  "shows": "a number of two or more digits shifted by a one-digit amount, refused for work",
+  "edits": [
+   {
+    "old": "let least = if b = 1 then Nat.zero else",
+    "new": "let least = if b = 1 && a = 1 then Nat.zero else"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-cert-point",
+  "group": "shl",
+  "what": "a certified shl of a one-digit number leaves the point out of S",
+  "sentence": "shl a=1, b>=2: point 1 and interval",
+  "shows": "a certified shl with a=1",
+  "edits": [
+   {
+    "old": "widths = if a >= 2 then Widths.Interval (low, high) else Widths.Point_interval (Nat.one, low, high)",
+    "new": "widths = Widths.Interval (low, high)"
+   }
+  ]
+ },
+ {
+  "id": "H-shl-same-name",
+  "group": "names",
+  "what": "a shl that changes nothing returns the operand's name",
+  "sentence": "each committed natural row forms its values anew, also if one equals an operand",
+  "shows": "a shl by zero, or of zero, committed",
+  "edits": [
+   {
+    "old": "let reference = if mixed then fresh_name () else begin",
+    "new": "let reference = if mixed then (match row with `Bits Shl when Core.id value = Core.id (digits naturals left) -> left | _ -> fresh_name ()) else begin"
+   }
+  ]
+ },
+ {
+  "id": "H-D-fold-minus",
+  "group": "widths",
+  "what": "an expression in D takes C from plus when it can",
+  "sentence": "otherwise the same expression with C added to minus",
+  "shows": "a certified shl with 0 < C <= a",
+  "edits": [
+   {
+    "old": "then Power { minus; plus; power } else Number Nat.zero",
+    "new": "then (if not (Nat.equal available Nat.zero) && Nat.compare plus minus >= 0 then Power { minus = Nat.zero; plus = Nat.sub_trunc plus minus; power } else Power { minus; plus; power }) else Number Nat.zero"
+   }
+  ]
+ },
+ {
+  "id": "H-D-merge-early",
+  "group": "widths",
+  "what": "point and interval merge as soon as the point is 0",
+  "sentence": "one exception: if the point and the lower end both become 0",
+  "shows": "a one-digit shl with b>=2 refused for work, 1 <= C < 1+L",
+  "edits": [
+   {
+    "old": "if Nat.equal point Nat.zero && is_zero low then Interval (low, high)",
+    "new": "if Nat.equal point Nat.zero then Interval (Number Nat.zero, high)"
+   }
+  ]
+ },
+ {
+  "id": "H-D-merge-not-all",
+  "group": "widths",
+  "what": "point and interval don't merge if the whole of D is 0",
+  "sentence": "if point and lower end both become 0, D is the interval from 0 to the image of the upper end",
+  "shows": "a one-digit shl with b>=2 refused for work with C >= 1+U",
+  "edits": [
+   {
+    "old": "if Nat.equal point Nat.zero && is_zero low then",
+    "new": "if Nat.equal point Nat.zero && is_zero low && not (is_zero high) then"
+   }
+  ]
+ },
+ {
+  "id": "H-D-least-point",
+  "group": "widths",
+  "what": "the minimum of a D with a point above 0 is the lower end of its interval",
+  "sentence": "if D has a point, minimum is the point",
+  "shows": "a one-digit shl with b>=2 refused for work at C=0",
+  "edits": [
+   {
+    "old": "Point_interval (point, _, _) -> Number point",
+    "new": "Point_interval (point, low, _) -> if Nat.equal point Nat.zero then Number point else low"
+   }
+  ]
+ },
+ {
+  "id": "H-D-power-tie",
+  "group": "widths",
+  "what": "an expression equal to 0 is written out",
+  "sentence": "the image is 0 if 2^power+plus <= minus+C",
+  "shows": "a certified shl with C exactly a+L or a+U",
+  "edits": [
+   {
+    "old": "|| Nat.compare (Nat.add (two_to power) plus) minus > 0",
+    "new": "|| Nat.compare (Nat.add (two_to power) plus) minus >= 0"
+   }
+  ]
+ },
+ {
+  "id": "H-D-power-width",
+  "group": "widths",
+  "what": "the quick test on widths is one digit too generous",
+  "sentence": "the image is 0 if 2^power+plus <= minus+C",
+  "shows": "a certified shl with C a little above a+L (or a+U)",
+  "edits": [
+   {
+    "old": "if Nat.compare (Nat.of_int power) (Nat.bits minus) >= 0",
+    "new": "if Nat.compare (Nat.of_int (power + 1)) (Nat.bits minus) >= 0"
+   }
+  ]
+ },
+ {
+  "id": "H-D-sole-interval",
+  "group": "widths",
+  "what": "an interval with equal ends is not taken as one number",
+  "sentence": "exact_width and exact_deficit are the sole number also if written as an interval with equal ends",
+  "shows": "a far shr, a xor with a=b<=2 or a division by 1, refused for work",
+  "edits": [
+   {
+    "old": "| Interval (Number low, Number high) -> equal low high",
+    "new": "| Interval (Number low, Number high) when false -> equal low high"
+   }
+  ]
+ },
+ {
+  "id": "H-D-sole-needs-S",
+  "group": "widths",
+  "what": "the exact deficit is given only if S has one number",
+  "sentence": "d is the number of D if D has only one",
+  "shows": "a sized row refused for work, S with several numbers, all covered by C",
+  "edits": [
+   {
+    "old": "let exact_deficit = Widths.sole image in",
+    "new": "let exact_deficit = if exact_width = None then None else Widths.sole image in"
+   }
+  ]
+ },
+ {
+  "id": "H-D-set-twice",
+  "group": "widths",
+  "what": "equal members of the image of a set stand twice",
+  "sentence": "a set with equal members has them once",
+  "shows": "a mul (or add) with a two-member S refused for work with C covering both",
+  "edits": [
+   {
+    "old": "Set (List.sort_uniq Nat.compare (List.map (fun n -> Nat.sub_trunc n available) members))",
+    "new": "Set (List.sort Nat.compare (List.map (fun n -> Nat.sub_trunc n available) members))"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-far-tie",
+  "group": "shr",
+  "what": "the far row begins at b = bits(a)",
+  "sentence": "near if b <= bits(a)",
+  "shows": "a shr with b = bits(a)",
+  "edits": [
+   {
+    "old": "let wide = Nat.compare (n b) (Nat.bits (n a)) > 0 in",
+    "new": "let wide = Nat.compare (n b) (Nat.bits (n a)) >= 0 in"
+   },
+   {
+    "old": "| Shr when Nat.compare (Nat.of_int b) (Nat.bits (Nat.of_int a)) > 0 ->",
+    "new": "| Shr when Nat.compare (Nat.of_int b) (Nat.bits (Nat.of_int a)) >= 0 ->"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-p",
+  "group": "shr",
+  "what": "p of shr is taken from a+b",
+  "sentence": "shr p = bits(2(a+2))",
+  "shows": "a shr where bits(2(a+b+2)) > bits(2(a+2))",
+  "edits": [
+   {
+    "old": "{ price = price (n r) (n a) (n (if wide",
+    "new": "{ price = price (n r) (n (a + b)) (n (if wide"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-gamma-1",
+  "group": "shr",
+  "what": "a one-digit number pays a zero test in shr, as in shl",
+  "sentence": "shr near gamma = b+R; one zero test for shl alone",
+  "shows": "a near shr with a=1",
+  "edits": [
+   {
+    "old": "(n (if wide then 1 else b + r))",
+    "new": "(n (if wide then 1 else if a = 1 then b + 1 + r else b + r))"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-far-gamma",
+  "group": "shr",
+  "what": "the far row pays the reading of the amount",
+  "sentence": "shr far gamma = 1",
+  "shows": "any far shr",
+  "edits": [
+   {
+    "old": "(n (if wide then 1 else b + r))",
+    "new": "(n (if wide then b + 1 else b + r))"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-S-low",
+  "group": "shr",
+  "what": "the least width of shr uses 2^b instead of 2^b-1",
+  "sentence": "shr near: interval max(1,a-U)..max(1,a-L), U = 2^b-1",
+  "shows": "a near shr with a > 2^b refused for work",
+  "edits": [
+   {
+    "old": "(max 1 (a - (1 lsl b - 1)))",
+    "new": "(max 1 (a - (1 lsl b)))"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-R-tie",
+  "group": "shr",
+  "what": "R of shr is 0 when L = a",
+  "sentence": "R = max(1,a-L)",
+  "shows": "a near shr with a = 2^(b-1), b>=2, e.g. a=2, b=2",
+  "edits": [
+   {
+    "old": "let r = if wide then 1 else max 1 (a - least) in",
+    "new": "let r = if wide then 1 else a - least in"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-L-1",
+  "group": "shr",
+  "what": "L is 1 at b=1",
+  "sentence": "L = 0 if b=1",
+  "shows": "a shr by a one-digit amount of a number of two or more digits",
+  "edits": [
+   {
+    "old": "let least = if wide || b = 1 then 0 else",
+    "new": "let least = if wide then 0 else"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-all-out",
+  "group": "ranges",
+  "what": "a shr that drops every digit still reads the highest one",
+  "sentence": "shr emission: none if y >= a",
+  "shows": "a near shr with y >= a, committed",
+  "edits": [
+   {
+    "old": "(fun read keep -> for index = shift to a - 1 do",
+    "new": "(fun read keep -> if shift >= a then ignore (read \"copy\" 1 (a - 1)); for index = shift to a - 1 do"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-far-hold",
+  "group": "checks",
+  "what": "a far shr refused for construction reports no work hold",
+  "sentence": "holds_reached: [w,0] if WorkHold was reached; the far row is as a sized row",
+  "shows": "a far shr with C=0",
+  "edits": [
+   {
+    "old": "~reached:[work_only] ~released:[released]",
+    "new": "~reached:(if from_headers then [] else [work_only]) ~released:[released]"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-far-requested",
+  "group": "shr",
+  "what": "the Quote of the far row requests [w,1]",
+  "sentence": "the null in Quote included, for the far row also",
+  "shows": "any far shr",
+  "edits": [
+   {
+    "old": "\"requested\",Json.Arr [nullable price;Json.Null]]",
+    "new": "\"requested\",Json.Arr [nullable price;if from_headers then i 1 else Json.Null]]"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-far-replaces",
+  "group": "checks",
+  "what": "the full hold of a far shr has no replaces",
+  "sentence": "FullHold: replaces [w,0] after WorkHold",
+  "shows": "a far shr, committed",
+  "edits": [
+   {
+    "old": "fragment \"FullHold\" [\"pair\",pair q;\"replaces\",work_only;\"unreserved\",pair (Core.available a)];",
+    "new": "fragment \"FullHold\" ([\"pair\",pair q] @ (if from_headers then [] else [\"replaces\",work_only]) @ [\"unreserved\",pair (Core.available a)]);"
+   }
+  ]
+ },
+ {
+  "id": "H-shr-zero-name",
+  "group": "names",
+  "what": "a shr with result zero gets the canonical name",
+  "sentence": "a formed zero is formed k, also if the pool has a zero",
+  "shows": "a shr that gives zero, committed",
+  "edits": [
+   {
+    "old": "let reference = if mixed then fresh_name () else begin",
+    "new": "let reference = if mixed && not (B8.is_zero value && (match row with `Bits Shr -> true | _ -> false)) then fresh_name () else begin"
+   }
+  ]
+ },
+ {
+  "id": "H-and-S-1",
+  "group": "bitwise",
+  "what": "S of a one-digit and is an interval",
+  "sentence": "and: set {a} if a=b",
+  "shows": "an and of two one-digit numbers refused for work",
+  "edits": [
+   {
+    "old": "| And -> if a = b then Widths.Set [n a]",
+    "new": "| And -> if a = b && a > 1 then Widths.Set [n a]"
+   }
+  ]
+ },
+ {
+  "id": "H-xor-S-top",
+  "group": "bitwise",
+  "what": "S of xor at equal widths goes up to a",
+  "sentence": "xor a=b: interval 1..max(1,a-1)",
+  "shows": "a xor with a=b>=2 refused for work",
+  "edits": [
+   {
+    "old": "| Xor when a = b -> interval Nat.one (n (max 1 (a - 1)))",
+    "new": "| Xor when a = b -> interval Nat.one (n a)"
+   }
+  ]
+ },
+ {
+  "id": "H-or-S-unequal",
+  "group": "bitwise",
+  "what": "S of or at unequal widths is the interval from the smaller to the greater",
+  "sentence": "or: set {m}",
+  "shows": "an or with a<>b refused for work",
+  "edits": [
+   {
+    "old": "        | _ -> Widths.Set [n widest] in",
+    "new": "        | Or when a <> b -> interval (n (min a b)) (n widest)\n        | _ -> Widths.Set [n widest] in"
+   }
+  ]
+ },
+ {
+  "id": "H-and-p",
+  "group": "bitwise",
+  "what": "p of and is taken from twice the smaller width",
+  "sentence": "and p = bits(2(a+b+2))",
+  "shows": "an and of quite different widths",
+  "edits": [
+   {
+    "old": "price = price (n r) (n (a + b)) (n (bitwise",
+    "new": "price = price (n r) (n (match op with And -> 2 * r | _ -> a + b)) (n (bitwise"
+   }
+  ]
+ },
+ {
+  "id": "H-and-gamma",
+  "group": "bitwise",
+  "what": "gamma of and counts places up to the greater width",
+  "sentence": "and gamma = R+1 with R = min(a,b)",
+  "shows": "an and with a<>b",
+  "edits": [
+   {
+    "old": "(bitwise_steps ~r ~widest)",
+    "new": "(bitwise_steps ~r:widest ~widest)"
+   }
+  ]
+ },
+ {
+  "id": "H-and-size-left",
+  "group": "ranges",
+  "what": "the size pass of and starts at the left operand's highest digit",
+  "sentence": "t is min(a,b) for and; from min(t,v)-1 down",
+  "shows": "an and with a>b that reaches its size pass",
+  "edits": [
+   {
+    "old": "let width = top ((match op with And -> min a b | _ -> max a b) - 1) in",
+    "new": "let width = top ((match op with And -> a | _ -> max a b) - 1) in"
+   }
+  ]
+ },
+ {
+  "id": "H-xor-emission-all",
+  "group": "ranges",
+  "what": "xor emits over all m places",
+  "sentence": "emission 0 to min(c,v)-1",
+  "shows": "a committed xor whose highest digits cancel",
+  "edits": [
+   {
+    "old": "for index = 0 to width - 1 do keep index (digit read index) done",
+    "new": "for index = 0 to (if op = Xor then max a b else width) - 1 do keep index (digit read index) done"
+   }
+  ]
+ },
+ {
+  "id": "H-andor-same-name",
+  "group": "names",
+  "what": "and/or of a value with itself returns the operand's name",
+  "sentence": "forms its values anew, also if one equals an operand",
+  "shows": "an and or an or with the same reference on both sides, committed",
+  "edits": [
+   {
+    "old": "let reference = if mixed then fresh_name () else begin",
+    "new": "let reference = if mixed then (match row with `Bits (And | Or) when left = right -> left | _ -> fresh_name ()) else begin"
+   }
+  ]
+ },
+ {
+  "id": "H-wrong-right-width",
+  "group": "wrong-kind",
+  "what": "the number on the right of a tuple or case counts 1",
+  "sentence": "w = h(x)+h(y)+1, h the width of a number",
+  "shows": "a tuple or case on the left and a number of two or more digits on the right",
+  "edits": [
+   {
+    "old": "B8.price ?wrong ?zero_mark op right x y natural_domain",
+    "new": "B8.price ?wrong ?zero_mark op right x (if ry && not lx then 1 else y) natural_domain"
+   }
+  ]
+ },
+ {
+  "id": "H-wrong-number",
+  "group": "wrong-kind",
+  "what": "a wrong kind uses up a number",
+  "sentence": "a wrong kind forms nothing; takes no number",
+  "shows": "a wrong kind followed by a formation",
+  "edits": [
+   {
+    "old": "if mixed then stage_action (Acquire (constants.c_none,0,2));",
+    "new": "if mixed then (ignore (fresh ()); stage_action (Acquire (constants.c_none,0,2)));"
+   }
+  ]
+ },
+ {
+  "id": "H-wrong-shift-route",
+  "group": "wrong-kind",
+  "what": "the shifts name the wrong kind by the old short name",
+  "sentence": "wrong_price route: the row's name",
+  "shows": "a shift with a tuple or a case as operand",
+  "edits": [
+   {
+    "old": "(match row with `Mul | `Bits _ -> Some (operation ^ \".wrong-kind\") | `Add | `Sub -> None)",
+    "new": "(match row with `Mul | `Bits (And | Or | Xor) -> Some (operation ^ \".wrong-kind\") | _ -> None)"
+   }
+  ]
+ },
+ {
+  "id": "H-range-sweeps",
+  "group": "ranges",
+  "what": "the sweeps stand last first",
+  "sentence": "the ranges stand in the order given (sweep order then operand)",
+  "shows": "a funded division or a one-digit shl that reaches its size pass",
+  "edits": [
+   {
+    "old": "else seen @ [r.sweep]) [] read",
+    "new": "else r.sweep :: seen) [] read"
+   }
+  ]
+ },
+ {
+  "id": "H-range-kept",
+  "group": "ranges",
+  "what": "the ranges of the size pass stay for the Stage",
+  "sentence": "emission, shown in Stage; the amount is read in the size pass only",
+  "shows": "a committed near shift, or a bitwise result narrower than m",
+  "edits": [
+   {
+    "old": "ranges := []; \"digit_ranges\",shown in",
+    "new": "\"digit_ranges\",shown in"
+   }
+  ]
+ },
+ {
+  "id": "H-hold-route-mul",
+  "group": "interruption",
+  "what": "mul shows its route at a stop under the hold",
+  "sentence": "route unreached, except the old Add/Sub",
+  "shows": "a mul interrupted after hold",
+  "edits": [
+   {
+    "old": "`Add | `Sub -> Some route | `Mul | `Bits _ -> None in",
+    "new": "`Add | `Sub | `Mul -> Some route | `Bits _ -> None in"
+   }
+  ]
+ },
+ {
+  "id": "H-hold-released",
+  "group": "interruption",
+  "what": "a sized row stopped under the hold releases the work hold too",
+  "sentence": "then Release of the full pair",
+  "shows": "one of the sized rows but divmod interrupted after hold",
+  "edits": [
+   {
+    "old": "~reached:[work_only;pair q] ~released:[pair q] ~paid:None",
+    "new": "~reached:[work_only;pair q] ~released:[work_only;pair q] ~paid:None"
+   }
+  ]
+ },
+ {
+  "id": "H-hold-reached-div",
+  "group": "interruption",
+  "what": "a funded division stopped under the hold shows only the full hold",
+  "sentence": "holds_reached: [w,0] if WorkHold was reached, then [w,c]",
+  "shows": "a funded division interrupted after hold",
+  "edits": [
+   {
+    "old": "holds := pair q :: reached; releases := [pair q];",
+    "new": "holds := [pair q]; releases := [pair q];"
+   }
+  ]
+ },
+ {
+  "id": "H-before-quote-construction",
+  "group": "interruption",
+  "what": "a division stopped before its quote loses the open tuples and cases",
+  "sentence": "pending_construction: there is at least one",
+  "shows": "a division inside a tuple or case interrupted before the quote",
+  "edits": [
+   {
+    "old": "~pending_construction:env.pending_construction;\n    (* probe only *)Core.on_probe (fun phase position identity access address ->\n      step \"b8-backing\"",
+    "new": "~pending_construction:[];\n    (* probe only *)Core.on_probe (fun phase position identity access address ->\n      step \"b8-backing\""
+   }
+  ]
+ },
+ {
+  "id": "H-commit-stop-pair",
+  "group": "interruption",
+  "what": "the stop after commit leaves this event out of committed_pair",
+  "sentence": "committed_pair: with this event's after commit",
+  "shows": "any event interrupted after commit",
+  "edits": [
+   {
+    "old": "\"committed_pair\",pair (plus (Core.committed a) q);",
+    "new": "\"committed_pair\",pair (Core.committed a);"
+   }
+  ]
+ },
+ {
+  "id": "H-available-at-end",
+  "group": "projection",
+  "what": "linked-exact shows what is left at the end",
+  "sentence": "available: what was left right after the selected event's Commit",
+  "shows": "linked-exact with a paid event after the selected one",
+  "edits": [
+   {
+    "old": "with Some x -> x | None -> zero, Core.available a in",
+    "new": "with Some (debit,_) -> debit, Core.available a | None -> zero, Core.available a in"
+   }
+  ]
+ },
+ {
+  "id": "H-selected-last-visit",
+  "group": "projection",
+  "what": "the last visit from the selected one on is sampled",
+  "sentence": "selected_debit: the debit of the selected event",
+  "shows": "linked-exact, visit 1 selected, the site committed twice",
+  "edits": [
+   {
+    "old": "Nat.equal selected_visit (Nat.of_int paid.p_visit) then",
+    "new": "Nat.compare selected_visit (Nat.of_int paid.p_visit) <= 0 then"
+   }
+  ]
+ },
+ {
+  "id": "H-size-pass-C0",
+  "group": "checks",
+  "what": "no SizePass line if no construction is left",
+  "sentence": "the size pass runs also if C=0",
+  "shows": "a sized row but divmod with enough work and C=0",
+  "edits": [
+   {
+    "old": "if not from_headers then\n      fragment \"SizePass\"",
+    "new": "if not (from_headers || Nat.equal available_construction Nat.zero) then\n      fragment \"SizePass\""
+   }
+  ]
+ },
+ {
+  "id": "H-same-child-bitwise",
+  "group": "document",
+  "what": "a shift or a bitwise operation may not have the same child twice",
+  "sentence": "one child may be written in both places of a prim",
+  "shows": "a shift, and, or or xor with the same occurrence twice",
+  "edits": [
+   {
+    "old": "| (Primitive (_, (l,r)) | Sum (l,r) | Subtract (l,r)) when e3 s.profile && l = r ->",
+    "new": "| (Primitive ((Divmod | Compare | Mul), (l,r)) | Sum (l,r) | Subtract (l,r)) when e3 s.profile && l = r ->"
+   }
+  ]
+ },
+ {
+  "id": "H-screen-amount",
+  "group": "document",
+  "what": "the screen doesn't look at the amount of a shift",
+  "sentence": "the screen covers both operands of the seven",
+  "shows": "a live shift whose amount is an analysis",
+  "edits": [
+   {
+    "old": "            | _, Length x -> check x; None",
+    "new": "            | _, Primitive (Bitwise (Shl | Shr), (l,_)) -> check l; None\n            | _, Length x -> check x; None"
+   }
+  ]
+ },
+ {
+  "id": "H-screen-lets",
+  "group": "document",
+  "what": "the screen follows only one let",
+  "sentence": "the body at the end of a chain of lets",
+  "shows": "an operand that is a let of a let of an analysis",
+  "edits": [
+   {
+    "old": "            | Let (_, body) -> check body\n",
+    "new": "            | Let (_, body) -> (match site_node d body with Let _ -> () | _ -> check body)\n"
+   }
+  ]
+ },
+ {
+  "id": "H-pending-completed-div",
+  "group": "pending",
+  "what": "while its divisor is evaluated a division shows no completed operand",
+  "sentence": "pending_primitives.completed: the operands obtained",
+  "shows": "any event inside the right operand of a division",
+  "edits": [
+   {
+    "old": "(_loom_ord5_254862_2);\"child\",str child;\"completed\",Json.Arr completed]) in",
+    "new": "(_loom_ord5_254862_2);\"child\",str child;\"completed\",Json.Arr (if op = Divmod then [] else completed)]) in"
+   }
+  ]
+ },
+ {
+  "id": "H-same-child-origin",
+  "group": "pending",
+  "what": "the same child written twice gives the payment of the first reach for both",
+  "sentence": "it is then reached and paid twice, each reach a visit of its own",
+  "shows": "one of the seven or compare with the same occurrence twice",
+  "edits": [
+   {
+    "old": "completed_operand env.d.name 2 (second,right) in\n          let source = obj [\"operands\",Json.Arr [left_origin;right_origin]] in\n          k (match op with",
+    "new": "completed_operand env.d.name 2 (second,if first = second then left else right) in\n          let source = obj [\"operands\",Json.Arr [left_origin;right_origin]] in\n          k (match op with"
+   }
+  ]
+ }
+]
