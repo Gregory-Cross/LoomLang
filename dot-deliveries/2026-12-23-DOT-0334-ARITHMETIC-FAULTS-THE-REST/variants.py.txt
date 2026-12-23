@@ -1,0 +1,33 @@
+"""Frozen benign output field variants. No live execution mutation."""
+import json,sys
+from pathlib import Path
+OPS=('entry','literal','local','call','add','sub','compare','tuple','case','length','get');FORM=('add','sub','compare','tuple','case','length');PHASE=('before-quote','hold','commit')
+R=[]
+def add(group,op,path,action,**conditions):
+ code={'price':'P','balance':'B','stop':'S','name':'N','reason':'R'}[group];i=1+sum(x['group']==group for x in R);R.append(dict(id=f'{code}{i:02d}',group=group,op=op,path=path,action=action,condition=conditions))
+for op in OPS:
+ add('price',op,['requested',0],'minus-one-positive')
+ add('price',op,['fragment:Quote','requested',0],'minus-one-positive')
+for op in FORM:
+ add('price',op,['requested',1],'minus-one-positive')
+ add('price',op,['fragment:FullHold','pair',1],'minus-one-positive')
+for op in OPS:
+ add('balance',op,['balances_before',0],'other-coordinate',other=1)
+ add('balance',op,['balances_before',1],'other-coordinate',other=0)
+for phase in PHASE:
+ add('stop','*',['terminal','stop','visit'],'plus-one',after=phase)
+ add('stop','*',['terminal','stop','site'],'previous-event-field',after=phase,field='site')
+ add('stop','*',['terminal','stop','occurrence'],'previous-event-field',after=phase,field='occurrence')
+ add('stop','*',['terminal','stop','after'],'other-phase',after=phase)
+ add('stop','*',['terminal','stop','committed_prefix'],'plus-one',after=phase)
+for op in FORM:
+ add('name',op,['fragment:Stage','reference'],'increment-formed')
+ add('name',op,['fragment:Commit','publication','reference'],'increment-formed')
+ add('name',op,['fragment:Stage','interned'],'flip-boolean')
+ add('name',op,['fragment:Stage','reference'],'fresh-on-hit',hit=True)
+for op in OPS:add('reason',op,['terminal','stop','axis'],'swap-axis',axis='work')
+for op in FORM:add('reason',op,['terminal','stop','axis'],'swap-axis',axis='construction')
+for axis in ('work','construction'):add('reason','public-projection',['projection','stop','axis'],'swap-axis',axis=axis)
+for a,b in [('missing-required-grant','visit-zero'),('visit-zero','unadmitted-handle'),('unadmitted-handle','missing-required-grant')]:add('reason','pre-entry',['report','cause'],'other-reason',cause=a,replacement=b)
+assert len(R)==117 and len({x['id'] for x in R})==117
+if __name__=='__main__':Path(sys.argv[1]).write_text(json.dumps(R,indent=2)+'\n');print(len(R),'frozen output variants')

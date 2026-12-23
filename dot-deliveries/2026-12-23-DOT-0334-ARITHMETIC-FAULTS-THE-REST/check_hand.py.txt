@@ -1,0 +1,19 @@
+import json,sys,hashlib,resource
+from pathlib import Path
+w=Path(sys.argv[1]);resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30));R={(x['id'],x['observer']):x for x in map(json.loads,(w/'healthy-captures.jsonl').read_bytes().splitlines()) if x['bank']=='NEW'};expect={
+'funded-add':([49,5,4],24,None,[46,5],[9951,995]),'funded-sub':([48,4,4],14,None,[45,4],[9952,996]),'funded-compare':([47,2,4],'order.1(⟨⟩)',None,[44,2],[9953,998]),'funded-length':([6,3,3],4,None,[4,3],[9994,997]),'funded-get':([6,0,4],3,None,[3,0],[9994,1000]),'work-cut-add':([3,0,3],None,{'axis':'work'},[0,0],[0,1000]),'construction-cut-add':([3,0,3],None,{'axis':'construction'},[0,0],[9997,0]),'scheduled-before-quote':([3,0,3],None,{'cause':'reader0334-scheduled'},[0,0],[9997,1000]),'scheduled-hold':([3,0,3],None,{'cause':'reader0334-scheduled'},[0,0],[9997,1000]),'scheduled-commit':([49,5,4],None,{'cause':'reader0334-scheduled'},[46,5],[9951,995]),'name-hit-add':([50,5,5],24,None,[46,5],[9950,995])};out=[]
+for id,(pay,res,stop,selected,available) in expect.items():
+ for ob in ('ordinary','linked-exact'):
+  a=R[id,ob];s=a['summary'];p=s['projection'];assert s['paid']==pay and p.get('result')==res and p.get('stop')==stop
+  if ob=='linked-exact':assert p['selected_debit']==selected and p['available']==available
+  raw=(w/'healthy'/('NEW-'+id+'-'+ob+'.jsonl')).read_bytes();assert hashlib.sha256(raw).hexdigest()==a['stdout_sha'];lines=[json.loads(x) for x in raw.splitlines()];check=dict(id=id,observer=ob,paid=pay,result=res,stop=stop,selected=selected if ob=='linked-exact' else None,available=available if ob=='linked-exact' else None,sha256=a['stdout_sha']);
+  if id in ('work-cut-add','construction-cut-add','scheduled-before-quote','scheduled-hold','scheduled-commit','name-hit-add'):
+   e=next(x for x in lines if x.get('event')=='add');fr=[z['phase'] for z in e['fragments']];check.update(requested=e['requested'],deficits=e['deficits'],fragments=fr,terminal=e['terminal']);
+   if id=='work-cut-add':assert e['requested']==[46,None] and e['deficits']==[46,0] and fr==['Quote','WorkCheck']
+   elif id=='construction-cut-add':assert e['requested']==[46,5] and e['deficits']==[0,5] and fr==['Quote','WorkCheck','WorkHold','SizePass','ConstructionCheck','Release']
+   elif id=='scheduled-before-quote':assert e['requested'] is None and fr==[] and e['terminal']['stop']['after']=='before-quote'
+   elif id=='scheduled-hold':assert fr[-2:]==['HostStop','Release'] and e['terminal']['stop']['outstanding_at_stop']==[46,5]
+   elif id=='scheduled-commit':assert fr[-2:]==['Stage','Commit'] and 'commit' in e['terminal'] and e['terminal']['stop']['after']=='commit'
+   else:assert next(x for x in e['fragments'] if x['phase']=='Stage')['interned'] is True
+  out.append(check)
+(w/'HAND-CHECKS.json').write_text(json.dumps(out,indent=2,ensure_ascii=False)+'\n');print(len(out),'hand comparisons exact in all stated fields')

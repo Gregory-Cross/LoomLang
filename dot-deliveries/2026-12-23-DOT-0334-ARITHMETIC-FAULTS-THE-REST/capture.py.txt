@@ -1,0 +1,38 @@
+"""Healthy reference capture only, no injected faults or mutated inputs."""
+import json,hashlib,subprocess,resource,os,fcntl,tempfile,time,sys
+from pathlib import Path
+w=Path(sys.argv[1]);ev=Path(sys.argv[2]).resolve();lock=Path(sys.argv[3]);CAP=8_000_000;MEM=1<<30
+sha=lambda b:hashlib.sha256(b).hexdigest();assert sha(ev.read_bytes())=='c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad';resource.setrlimit(resource.RLIMIT_AS,(MEM,MEM));resource.setrlimit(resource.RLIMIT_FSIZE,(CAP+1,CAP+1));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+r=json.loads((w/'NEW-STARTS.json').read_bytes());jobs=[]
+for x in r:
+ raw=(w/'new-docs'/(x['id']+'.json')).read_bytes();assert sha(raw)==x['sha256']
+ for ob in x['observers']:jobs.append(('NEW',x['id'],ob,raw,None))
+old=w/'prior-evidence'/'selected-additions'
+for p in sorted(old.glob('*.expected.jsonl')):
+ name=p.name.removesuffix('.expected.jsonl');id,ob=name.rsplit('-',1)
+ if ob=='exact':id=name.removesuffix('-linked-exact');ob='linked-exact'
+ raw=(old/(id+'.json')).read_bytes();jobs.append(('EIGHT',id,ob,raw,p.read_bytes()))
+assert len(jobs)==88;out=w/'healthy';out.mkdir(exist_ok=True);logs=w/'healthy-captures.jsonl';done={(x['bank'],x['id'],x['observer']) for x in map(json.loads,logs.read_bytes().splitlines())} if logs.exists() else set();jobs=[x for x in jobs if x[:3] not in done];idx=0
+with logs.open('a') as log:
+ while idx<len(jobs):
+  with lock.open('a') as L:
+   fcntl.flock(L,fcntl.LOCK_EX);st=time.monotonic();count=0
+   try:
+    while idx<len(jobs) and count<100 and time.monotonic()-st<4.5:
+     bank,id,ob,raw,expected=jobs[idx];doc=json.loads(raw);start=time.monotonic();er=None;code=None
+     with tempfile.TemporaryFile() as o,tempfile.TemporaryFile() as e:
+      try:p=subprocess.run([str(ev),doc['batch']+'/'+doc['start'],ob,'program-stdin',str(len(raw))],input=raw,stdout=o,stderr=e,timeout=2,check=False);code=p.returncode
+      except subprocess.TimeoutExpired:er='timeout'
+      o.seek(0);e.seek(0);a=o.read(CAP+1);b=e.read(CAP+1)
+     if len(a)>CAP or len(b)>CAP:er='stream-limit'
+     if code is not None and code<0:er='fatal-signal'
+     stem=bank+'-'+id+'-'+ob;(out/(stem+'.jsonl')).write_bytes(a);(out/(stem+'.err')).write_bytes(b);summary=None
+     try:
+      lines=[json.loads(l) for l in a.splitlines()];last=lines[-1];complete=not er and code==0 and a.endswith(b'\n') and last.get('kind') in ('public-projection','pre-entry')
+      if complete:
+       events=[x for x in lines if x.get('kind')=='private-event'];paid=[sum(x['event_debit'][k] for x in events) for k in range(2)];j=sum(x['committed_prefix_after']-x['committed_prefix_before'] for x in events);summary={'paid':paid+[j],'ending':last['kind'],'projection':last.get('projection'),'report':last.get('report'),'event_count':len(events),'line_count':len(lines)}
+     except (ValueError,IndexError,KeyError,TypeError):complete=False
+     rec=dict(bank=bank,id=id,observer=ob,raw_sha=sha(raw),bytes=len(raw),stdout_sha=sha(a),stdout_bytes=len(a),stderr_sha=sha(b),stderr_bytes=len(b),exit=code,error=er,complete=complete,old_expected_sha=sha(expected) if expected is not None else None,old_exact=(expected==a and complete and not b) if expected is not None else None,summary=summary,seconds=round(time.monotonic()-start,5));log.write(json.dumps(rec,separators=(',',':'),ensure_ascii=False)+'\n');log.flush();idx+=1;count+=1
+     if er:break
+   finally:fcntl.flock(L,fcntl.LOCK_UN)
+   print('healthy batch',count,'active',round(time.monotonic()-st,4),'remaining',len(jobs)-idx,flush=True)

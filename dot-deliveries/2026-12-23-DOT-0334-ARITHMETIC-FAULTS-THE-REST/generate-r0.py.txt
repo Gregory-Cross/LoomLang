@@ -1,0 +1,55 @@
+"""Fresh exact E3 starts, independent of prior generator outcomes."""
+import json,hashlib,sys
+from pathlib import Path
+EMPTY=('t',)
+def T(*xs):return ('t',*xs)
+def C(j,x,n='demo',count=2):return ('c',n,count,j,x)
+NONE=C(0,EMPTY,'option',2)
+class Build:
+ def __init__(self):
+  self.pool={};self.keys={};self.defs={};self.n=0;self.ref(EMPTY);self.ref(NONE);self.add('d',['p'])
+ def ref(self,x):
+  if x in self.keys:return self.keys[x]
+  if type(x) is int:assert x>=0;v=x if x<2**64 else ['natural',x.bit_length(),bin(x)[2:][::-1]]
+  elif x[0]=='t':v=['tuple',[self.ref(y) for y in x[1:]]]
+  else:v=['case',x[1],x[2],x[3],self.ref(x[4])]
+  k='v'+str(len(self.pool));self.pool[k]=v;self.keys[x]=k;return k
+ def add(self,d,ps):self.defs[d]={'parameters':ps,'sites':{}}
+ def s(self,d,x):self.n+=1;k='s'+str(self.n);self.defs[d]['sites'][k]=x;return k
+ def loc(self,d,p='p'):return self.s(d,['local',d+'.'+p])
+ def lit(self,d,x):return self.s(d,['literal',self.ref(x)])
+ def doc(self,name,root,input,grant,schedule,selection):
+  self.defs['d']['root']=root;k=self.ref(input)
+  return {'batch':'Dot0334','start':name,'context':{'admission':'A0','admission_map':'M0','build':'B0','descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},'export':'b','program':name,'schedule':schedule,'scope':'serial-root'},'pool':self.pool,'admissions':{'h0':k},'offered':['h0'],'grant':grant,'declarations':[['demo',2]],'builtin_pool':[self.keys[EMPTY],self.keys[NONE]],'program':{'entry':'d','definitions':self.defs},'selection':selection}
+OPS=('entry','literal','local','call','add','sub','compare','tuple','case','length','get');FORM=('add','sub','compare','tuple','case','length')
+def spec(op,hit=False):
+ b=Build();d='d';p=19;result=None
+ if op in ('entry','literal'):root=b.lit(d,7);prefix=0 if op=='entry' else 1;result=7
+ elif op=='local':root=b.loc(d);prefix=1;result=p
+ elif op=='call':b.add('f',['q']);b.defs['f']['root']=b.loc('f','q');root=b.s(d,['call','f',[b.loc(d)]]);prefix=2;result=p
+ elif op in ('add','sub','compare'):
+  v=5 if op!='compare' else 19;root=b.s(d,['prim',op,[b.loc(d),b.lit(d,v)]]);prefix=3;result=p+v if op=='add' else p-v if op=='sub' else C(1,EMPTY,'order',3)
+ elif op=='tuple':root=b.s(d,['tuple',[b.loc(d),b.lit(d,5)]]);prefix=3;result=T(p,5)
+ elif op=='case':root=b.s(d,['case','demo',1,b.loc(d)]);prefix=2;result=C(1,p)
+ elif op=='length':root=b.s(d,['length',b.lit(d,T(2,3,4))]);prefix=2;result=3
+ elif op=='get':root=b.s(d,['get',b.lit(d,T(2,3,4)),b.lit(d,1)]);prefix=3;result=3
+ if hit:b.ref(result)
+ return b,root,p,prefix,result
+
+def create(out):
+ out.mkdir(exist_ok=True);rows=[]
+ def write(doc,kind,op,pred):
+  raw=(json.dumps(doc,separators=(',',':'),ensure_ascii=False)+'\n').encode();id=doc['start'];(out/(id+'.json')).write_bytes(raw);rows.append(dict(id=id,kind=kind,op=op,bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),prediction=pred,observers=['ordinary','linked-exact']))
+ for kind,ops in [('funded',OPS),('work-cut',OPS),('construction-cut',FORM),('name-hit',FORM)]:
+  for op in ops:
+   b,root,p,prefix,result=spec(op,kind=='name-hit');id=f'{kind}-{op}';grant={'W':10000,'C':1000} if kind in ('funded','name-hit') else {'W':prefix,'C':1000} if kind=='work-cut' else {'W':10000,'C':0};site='entry' if op=='entry' else root;doc=b.doc(id,root,p,grant,'no-external-interruption',['d',site,1]);write(doc,kind,op,'return' if kind in ('funded','name-hit') else 'cut '+('work' if kind=='work-cut' else 'construction'))
+ for edge in ('before-quote','hold','commit'):
+  b,root,p,prefix,result=spec('add');id='scheduled-'+edge;doc=b.doc(id,root,p,{'W':10000,'C':1000},{'selection':['d',root,1],'after':edge,'cause':'reader0334-scheduled'},['d',root,1]);write(doc,'scheduled','add',edge)
+ for case in ('missing-required-grant','visit-zero','unadmitted-handle'):
+  b,root,p,prefix,result=spec('local');id='ground-'+case;doc=b.doc(id,root,p,{'W':10000,'C':1000},'no-external-interruption',['d','entry',1]);
+  if case=='missing-required-grant':doc['grant'].pop('C')
+  elif case=='visit-zero':doc['selection']=['d','entry',0]
+  else:doc['offered']=['unadmitted']
+  write(doc,'ground',case,'pre-entry (visit-zero linked only)')
+ (out.parent/'NEW-STARTS.json').write_text(json.dumps(rows,indent=2)+'\n');print('frozen',len(rows),'docs',sum(x['bytes'] for x in rows),'bytes')
+if __name__=='__main__':create(Path(sys.argv[1]))

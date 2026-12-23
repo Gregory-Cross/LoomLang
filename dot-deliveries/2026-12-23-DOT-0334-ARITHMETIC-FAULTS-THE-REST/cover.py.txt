@@ -1,0 +1,45 @@
+"""Finite measured fixture selection; no solver or live runtime mutation."""
+import json,sys,collections,hashlib,time,resource
+from pathlib import Path
+w=Path(sys.argv[1]);d=Path(sys.argv[2]);resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30));load=lambda p:json.loads(p.read_bytes());R=load(w/'variant-summary.json');M={k:set(v) for k,v in load(w/'full-incidence.json').items() if k in {x['id'] for x in load(w/'NEW-STARTS.json')}};ids=[x['id'] for x in R];rows=[json.loads(l) for l in (w/'notice-matrix.jsonl').read_bytes().splitlines()];signatures=collections.defaultdict(list)
+for x in rows:
+ if x['full'] and x['status']=='NOTICE':
+  z=x['witness'];signatures[x['variant']].append((x['bank'],x['id'],x['observer'],z['line'],z['raw_sha'],z['synthetic_sha']))
+sig=collections.defaultdict(list)
+for k in ids:
+ v=json.dumps(signatures[k],sort_keys=True,separators=(',',':')).encode();sig[hashlib.sha256(v).hexdigest()].append(k)
+def cover(target):
+ target=sorted(target);pos={x:i for i,x in enumerate(target)};bits={k:sum(1<<pos[x] for x in v if x in pos) for k,v in M.items()};bits={k:v for k,v in bits.items() if v};mask=(1<<len(target))-1;union=0
+ for x in bits.values():union|=x
+ if union!=mask:return dict(status='uncovered',target=target,missing=[x for i,x in enumerate(target) if not union>>i&1])
+ rem=mask;greedy=[]
+ while rem:
+  k=max(sorted(bits),key=lambda k:(bits[k]&rem).bit_count());greedy.append(k);rem&=~bits[k]
+ kept={k:v for k,v in bits.items() if not any(k!=j and v&u==v and (v!=u or j<k) for j,u in bits.items())};choices={i:[k for k,v in kept.items() if v>>i&1] for i in range(len(target))};best=greedy[:];memo={};nodes=0;cap=False;start=time.monotonic()
+ def go(rem,sol):
+  nonlocal best,nodes,cap
+  if cap:return
+  nodes+=1
+  if nodes>200000 or time.monotonic()-start>15:cap=True;return
+  if not rem:
+   if len(sol)<len(best):best=sol[:]
+   return
+  if len(sol)>=len(best)-1:return
+  if rem in memo and memo[rem]<=len(sol):return
+  memo[rem]=len(sol);mx=max((v&rem).bit_count() for v in kept.values())
+  if len(sol)+(rem.bit_count()+mx-1)//mx>=len(best):return
+  i=min((i for i in choices if rem>>i&1),key=lambda i:len(choices[i]))
+  for k in sorted(choices[i],key=lambda k:(-(kept[k]&rem).bit_count(),k)):go(rem&~kept[k],sol+[k])
+ if target:go(mask,[])
+ # Independent greedy packing lower bound: pairwise mutually exclusive obligations.
+ compat=[set() for x in target]
+ for v in bits.values():
+  members=[i for i in range(len(target)) if v>>i&1]
+  for i in members:compat[i].update(members)
+ packing=[]
+ for i in sorted(range(len(target)),key=lambda j:(len(compat[j]),target[j])):
+  if all(i not in compat[j] for j in packing):packing.append(i)
+ packed_mask=sum(1<<i for i in packing);assert all((v&packed_mask).bit_count()<=1 for v in bits.values());assert set().union(*(M[k]&set(target) for k in best))==set(target)
+ return dict(status='complete' if not cap else 'node/time cap',target=target,greedy=greedy,selected=best,minimum_proved=not cap or len(packing)==len(best),nodes=nodes,columns=len(bits),undominated=len(kept),packing=[target[i] for i in packing],coverage={k:sorted(M[k]&set(target)) for k in best},seconds=round(time.monotonic()-start,4))
+missing=[x['id'] for x in R if not (x['A132_first_observed'] or x['eight_first'])];z=dict(observationally_distinct_full_signatures=len(sig),duplicate_signature_groups=[x for x in sig.values() if len(x)>1],all=cover(ids),not_in_available_old_evidence=cover(missing));(w/'COVER-RESULT.json').write_text(json.dumps(z,indent=2)+'\n');print('Full first-notice signature classes',len(sig),'duplicates',z['duplicate_signature_groups']);
+for k in ('all','not_in_available_old_evidence'):x=z[k];print(k,'target',len(x['target']),'selected',len(x.get('selected',[])),'packing lower',len(x.get('packing',[])),'proved',x.get('minimum_proved'),'nodes',x.get('nodes'),'selected list',x.get('selected'))

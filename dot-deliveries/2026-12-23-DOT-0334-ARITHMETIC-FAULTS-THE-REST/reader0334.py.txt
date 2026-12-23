@@ -1,0 +1,96 @@
+import copy, json, base64, hashlib
+from pathlib import Path
+D=Path("q0334/delivery")
+W=Path("q0334/work")
+sha=lambda b: hashlib.sha256(b).hexdigest()
+V=sorted(json.loads((D/"VARIANTS.json").read_bytes()),key=lambda v:v["id"])[::11][:10]
+ids=[v["id"] for v in V]
+assert ids==["B01","B12","N01","N12","N23","P10","P21","P32","R09","R20"]
+def lookup(x,route):
+    for k in route: x=x[k]
+    return x
+def expand_route(record,field):
+    route=[]
+    for k in field:
+        if isinstance(k,str) and k.startswith("fragment:"):
+            matches=[i for i,x in enumerate(record["fragments"]) if x["phase"]==k[9:]]
+            assert len(matches)==1
+            route.extend(["fragments",matches[0]])
+        else:route.append(k)
+    return route
+def deltas(a,b,p=()):
+    if type(a)!=type(b):return [p]
+    if isinstance(a,dict):
+        if a.keys()!=b.keys():return [p]
+        return sum((deltas(a[k],b[k],p+(k,)) for k in a),[])
+    if isinstance(a,list):
+        if len(a)!=len(b):return [p]
+        return sum((deltas(u,v,p+(i,)) for i,(u,v) in enumerate(zip(a,b))),[])
+    return [] if a==b else [p]
+def setfield(rec,p,new):
+    a=copy.deepcopy(rec)
+    lookup(a,p[:-1])[p[-1]]=new
+    return a
+for v in V:
+    ws=[json.loads(x) for x in (W/"first-witness-records.jsonl").read_bytes().splitlines()]
+    row=[r for r in ws if r["variant"]==v["id"] and r["bank"]=="NEW"]
+    assert len(row)==1
+    r=row[0]; w=r["proof"]
+    source=W/"healthy"/("NEW-"+r["id"]+"-"+r["observer"]+".jsonl")
+    original=source.read_bytes().splitlines(keepends=True)[w["line"]-1]
+    assert original==base64.b64decode(r["original_b64"],validate=True)
+    assert sha(original)==w["raw_sha"]
+    a=json.loads(original)
+    assert (a["event"] if a["kind"]=="private-event" else a["kind"])==v["op"]
+    p=expand_route(a,v["path"]);old=lookup(a,p)
+    c=v["condition"];action=v["action"]
+    if c.get("hit"):assert lookup(a,expand_route(a,["fragment:Stage","interned"])) is True
+    if "cause" in c:assert old==c["cause"]
+    if "axis" in c:assert old==c["axis"]
+    if action=="other-coordinate":
+        assert type(old) is int
+        nv=a["balances_before"][c["other"]]; assert type(nv) is int
+    elif action=="increment-formed":
+        assert type(old) is list and len(old)==2 and old[0]=="formed" and type(old[1]) is int
+        nv=["formed",old[1]+1]
+    elif action=="fresh-on-hit":
+        assert c["hit"]
+        nv=["formed",old[1]+1] if type(old) is list and len(old)==2 and old[0]=="formed" and type(old[1]) is int else ["formed",1]
+    elif action=="flip-boolean":
+        assert type(old) is bool
+        nv=not old
+    elif action=="minus-one-positive":
+        assert type(old) is int and old>=1
+        nv=old-1
+    elif action=="swap-axis":
+        assert old in {"work","construction"}
+        nv= "construction" if old=="work" else "work"
+    elif action=="other-reason":
+        nv=c["replacement"]
+    else:raise AssertionError(action)
+    assert old!=nv
+    b=setfield(a,p,nv)
+    mut=base64.b64decode(r["synthetic_b64"],validate=True)
+    assert sha(mut)==w["synthetic_sha"]
+    assert b==json.loads(mut),v["id"]
+    assert w["path"]==p and w["old"]==old and w["new"]==nv
+    # An ordinal replacement is one declared field, though its internal numeric leaf differs.
+    leaves=deltas(a,b)
+    assert leaves and all(k[:len(p)]==tuple(p) for k in leaves)
+    print(json.dumps(dict(id=v["id"],source=source.name,line=w["line"],path=p,old=old,new=nv,original_sha=sha(original),synthetic_sha=sha(mut),result="exact copy difference"),sort_keys=True))
+source=W/"healthy/NEW-funded-add-ordinary.jsonl"
+rr=[(i+1,b,json.loads(b)) for i,b in enumerate(source.read_bytes().splitlines(keepends=True))]
+ev=next(x for x in rr if x[2]["kind"]=="private-event")
+final=rr[-1]
+assert final[2]["kind"]=="public-projection"
+for ident,item,p in [("READ1",ev,["visit"]),("READ2",ev,["event_debit",0]),("READ3",final,["projection","result"])]:
+    line,raw,a=item;ov=lookup(a,p)
+    if type(ov)==int: nv=ov+1
+    elif ident=="READ3" and type(ov)==str:nv=ov+" [changed copy]"
+    else:raise AssertionError((ident,ov))
+    b=setfield(a,p,nv)
+    assert deltas(a,b)==[tuple(p)] and a!=b
+    out=(json.dumps(b,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode()
+    assert json.loads(out)==b
+    print(json.dumps(dict(id=ident,source=source.name,line=line,path=p,old=ov,new=nv,original_sha=sha(raw),synthetic_sha=sha(out),result="exact copy difference"),sort_keys=True))
+print("PASS: all 10 frozen witnesses and 3 independent record-copy controls")

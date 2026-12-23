@@ -1,0 +1,114 @@
+"""Immutable captured-output mutations; never run or modify an evaluator/program."""
+import json,hashlib,copy,collections,base64,resource,sys
+from pathlib import Path
+w=Path(sys.argv[1]);d=Path(sys.argv[2]);resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30));sha=lambda b:hashlib.sha256(b).hexdigest();J=lambda x:json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False)+'\n';load=lambda p:json.loads(p.read_bytes());rows=lambda p:[json.loads(l) for l in p.read_bytes().splitlines()];F=load(d/'VARIANTS.json');panel=rows(w/'prior-evidence/panel.jsonl');prior={x['id']:x for x in panel};B=rows(w/'healthy-captures.jsonl');D={x['id']:x for x in load(w/'NEW-STARTS.json')};A=[x for x in panel if x['bank']=='A132'];assert len(A)==132;old=rows(w/'prior-evidence/witness-attempts.jsonl');bindings={x['mutation']+'-'+x['id']+'-'+x['observer']:x for x in old if x['bank']=='A132' and x['status']=='noticed'};partial=collections.defaultdict(dict)
+for x in rows(w/'prior-evidence/mutant-first-records.jsonl'):
+ if x['key'] not in bindings:continue
+ z=bindings[x['key']];base=x['base'];raw=base64.b64decode(base['base64'],validate=True);assert sha(raw)==base['sha256']==z['difference']['baseline_sha'] and len(raw)==base['bytes'];k=(z['id'],z['observer']);line=z['first_difference_line'];assert line>0
+ if line in partial[k]:assert partial[k][line]==raw
+ else:partial[k][line]=raw
+
+def resolve(obj,path):
+ actual=[];cur=obj
+ for k in path:
+  if isinstance(k,str) and k.startswith('fragment:'):
+   a=cur['fragments'];phase=k.split(':',1)[1];i=next(j for j,v in enumerate(a) if v['phase']==phase);actual.extend(('fragments',i));cur=a[i]
+  else:actual.append(k);cur=cur[k]
+ return actual,cur
+
+def change(rec,previous,f):
+ op=f['op'];kind=rec.get('kind');name=rec.get('event') if kind=='private-event' else kind
+ if op!='*' and name!=op:return None
+ if op=='*' and kind!='private-event':return None
+ c=f['condition'];action=f['action']
+ try:
+  if 'after' in c and rec['terminal']['stop']['after']!=c['after']:return None
+  if c.get('hit') and resolve(rec,['fragment:Stage','interned'])[1] is not True:return None
+  path,v=resolve(rec,f['path'])
+  if 'axis' in c and v!=c['axis']:return None
+  if 'cause' in c and v!=c['cause']:return None
+  if action=='minus-one-positive':
+   if type(v) is not int or v<1:return None
+   nv=v-1
+  elif action=='other-coordinate':
+   nv=rec['balances_before'][c['other']]
+   if type(v) is not int or type(nv) is not int:return None
+  elif action=='plus-one':
+   if type(v) is not int:return None
+   nv=v+1
+  elif action=='previous-event-field':
+   if previous is None:return None
+   nv=previous[c['field']]
+   if type(v) is not str or type(nv) is not str:return None
+  elif action=='other-phase':nv={'before-quote':'hold','hold':'commit','commit':'before-quote'}[v]
+  elif action=='increment-formed':
+   if not isinstance(v,list) or len(v)!=2 or v[0]!='formed' or type(v[1]) is not int:return None
+   nv=['formed',v[1]+1]
+  elif action=='fresh-on-hit':
+   nv=['formed',v[1]+1] if isinstance(v,list) and len(v)==2 and v[0]=='formed' and type(v[1]) is int else ['formed',1]
+  elif action=='flip-boolean':
+   if type(v) is not bool:return None
+   nv=not v
+  elif action=='swap-axis':nv={'work':'construction','construction':'work'}[v]
+  elif action=='other-reason':nv=c['replacement']
+  else:raise AssertionError(action)
+  if v==nv:return None
+  # Change a copied JSON value ONLY. Verify exactly one logical field differs and roundtrip encoding.
+  x=copy.deepcopy(rec);cur=x
+  for k in path[:-1]:cur=cur[k]
+  assert cur[path[-1]]==v;cur[path[-1]]=copy.deepcopy(nv);assert x!=rec;assert json.loads(J(x))==x
+  # Undo the isolated assignment on another copy; this proves all other JSON fields identical.
+  undo=copy.deepcopy(x);u=undo
+  for k in path[:-1]:u=u[k]
+  u[path[-1]]=copy.deepcopy(v);assert undo==rec
+  return dict(path=path,old=v,new=nv,synthetic_sha=sha(J(x).encode())),J(x).encode()
+ except (KeyError,IndexError,StopIteration,TypeError):return None
+
+def process(bank,id,ob,data,full,bytes0):
+ # data: exact original raw records indexed by their original 1-based line. For incomplete historical data do not invent previous event.
+ decoded=[(i,raw,json.loads(raw)) for i,raw in sorted(data.items())];pres={};previous=None
+ for i,raw,rec in decoded:
+  for f in F:
+   if f['id'] in pres:continue
+   z=change(rec,previous if full else None,f)
+   if z is None:continue
+   t,mut=z;t.update(line=i,raw_sha=sha(raw),kind=rec.get('kind'),event=rec.get('event'),site=rec.get('site'),phase=rec.get('phase'));pres[f['id']]=(t,raw,mut)
+  if full and rec.get('kind')=='private-event' and 'commit' in rec.get('terminal',{}):previous=rec
+ return dict(bank=bank,id=id,observer=ob,full=full,bytes=bytes0,notices=pres,records=len(decoded))
+
+# Include A observations in frozen panel ordering and all available old observers; missing is always unknown.
+P=[];for_order={'ordinary':0,'linked-exact':1}
+for item in A:
+ id=item['id']
+ for ob in item['observers']:
+  P.append(process('A132',id,ob,partial.get((id,ob),{}),False,item['bytes']))
+for x in B:
+ id=x['id'];ob=x['observer'];bank=x['bank'];stem=bank+'-'+id+'-'+ob;raw=(w/'healthy'/(stem+'.jsonl')).read_bytes();assert sha(raw)==x['stdout_sha'];data={i+1:l for i,l in enumerate(raw.splitlines(keepends=True))} if x['complete'] else {};bytes0=prior[id]['bytes'] if bank=='EIGHT' else D[id]['bytes'];P.append(process(bank,id,ob,data,x['complete'],bytes0))
+# One row per variant/document/observer. Keep positive proof value, exact synthetic hash. Never call unobserved A a failure to notice.
+summary=[];bydoc=collections.defaultdict(set);witnesses=[];stats=collections.Counter();matrix=w/'notice-matrix.jsonl';first=w/'first-witness-records.jsonl'
+with matrix.open('w') as out,first.open('w') as ev:
+ for f in F:
+  k=f['id'];a=[];eight=[];new=[]
+  for x in P:
+   proof=x['notices'].get(k);status='NOTICE' if proof else 'NO-FIELD-DIFFERENCE' if x['full'] else 'UNKNOWN-PARTIAL-OR-MISSING';stats[x['bank'],status]+=1
+   v=dict(variant=k,bank=x['bank'],id=x['id'],observer=x['observer'],status=status,full=x['full'],observed_records=x['records'])
+   if proof:
+    t,raw,mut=proof;v['witness']=t
+    if x['bank']=='A132':a.append((x,t,raw,mut))
+    elif x['bank']=='EIGHT':eight.append((x,t,raw,mut))
+    else:new.append((x,t,raw,mut))
+    if x['full']:bydoc[x['id']].add(k)
+   out.write(J(v))
+  order=lambda a:(a[0]['bytes'],a[0]['id'],for_order[a[0]['observer']],a[1]['line']);new.sort(key=order);eight.sort(key=lambda a:(a[0]['id'],for_order[a[0]['observer']],a[1]['line']));allfull=sorted(eight+new,key=order);firstseen=(a or eight or new)
+  def short(li):
+   if not li:return None
+   x,t,_,_=li[0];return dict(id=x['id'],observer=x['observer'],bytes=x['bytes'],line=t['line'],path=t['path'],old=t['old'],new=t['new'],raw_sha=t['raw_sha'],synthetic_sha=t['synthetic_sha'])
+  s=dict(id=k,group=f['group'],op=f['op'],A132_first_observed=short(a),E3N6='NOT RUN (unbound)',eight_first=short(eight),new_smallest=short(new),full_smallest=short(allfull),A132_notice_docs=len({x[0]['id'] for x in a}),eight_notice_docs=len({x[0]['id'] for x in eight}),new_notice_docs=len({x[0]['id'] for x in new}),has_witness=bool(firstseen))
+  summary.append(s)
+  # Exact comparison witness: one first per available bank, plus smallest overall. Store original bytes and isolated synthetic JSON line.
+  for bank,li in [('A132',a),('EIGHT',eight),('NEW',new)]:
+   if li:
+    x,t,raw,mut=li[0];ev.write(J(dict(variant=k,bank=bank,id=x['id'],observer=x['observer'],proof=t,original_b64=base64.b64encode(raw).decode(),synthetic_b64=base64.b64encode(mut).decode())))
+(w/'variant-summary.json').write_text(json.dumps(summary,indent=2,ensure_ascii=False)+'\n');(w/'full-incidence.json').write_text(json.dumps({k:sorted(v) for k,v in sorted(bydoc.items())},indent=2)+'\n')
+res=dict(variants=len(F),witnessed=sum(x['has_witness'] for x in summary),no_witness=[x['id'] for x in summary if not x['has_witness']],A132_witnessed=sum(bool(x['A132_first_observed']) for x in summary),eight_witnessed=sum(bool(x['eight_first']) for x in summary),new_witnessed=sum(bool(x['new_smallest']) for x in summary),A132_partial_docs=len({k[0] for k in partial}),A132_partial_offers=len(partial),A132_available_records=sum(map(len,partial.values())),A132_expected_docs=132,EIGHT_complete=sum(x['full'] for x in P if x['bank']=='EIGHT'),NEW_complete=sum(x['full'] for x in P if x['bank']=='NEW'),matrix=[dict(bank=k[0],status=k[1],count=v) for k,v in sorted(stats.items())],group_witnessed=dict(collections.Counter(x['group'] for x in summary if x['has_witness'])))
+(w/'MATRIX-METRICS.json').write_text(json.dumps(res,indent=2)+'\n');print(json.dumps(res,indent=2))
