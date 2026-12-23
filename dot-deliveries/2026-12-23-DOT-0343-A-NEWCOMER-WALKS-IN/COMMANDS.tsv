@@ -1,0 +1,13 @@
+Source lines	Exact command	Status	Observed result / limit
+README 69	cd reference/ocaml	RUN (Bash, same directory semantics)	exit 0 in isolated two-file snapshot; PowerShell spelling itself NOT RUN
+README 70	python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out C:\temp\loom\build	NOT RUN	Unbound script; Windows distribution and PowerShell not established
+README 71	python -B run.py run --build C:\temp\loom\build --suite b3 --out C:\temp\loom\b3	NOT RUN	Unbound runner and absent verified build
+reference README 14	$work = Join-Path ([System.IO.Path]::GetTempPath()) ('loom-ocaml-' + [guid]::NewGuid().ToString('N'))	NOT RUN	PowerShell unavailable in environment (command -v returns 1)
+reference README 15	$bin = Join-Path $work 'build'	NOT RUN	PowerShell unavailable
+reference README 16	$capture = Join-Path $work 'capture'	NOT RUN	PowerShell unavailable
+reference README 17	New-Item -ItemType Directory -Path $work | Out-Null	NOT RUN	PowerShell unavailable
+reference README 18	python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out $bin	NOT RUN	Unbound script; distribution and PowerShell not established
+reference README 19	python -B run.py run --build $bin --out $capture	NOT RUN	Unbound script and absent verified build
+reference README 70	run.py run --suite b8 --build BUILD --out FRESH_OUTPUT	NOT RUN	Unbound script and placeholders
+reference README 74	run.py run --suite b13 --build BUILD --out FRESH_OUTPUT	NOT RUN	Unbound script and placeholders
+reference README 22/28/46	--observer ordinary, --observer trial-exact, --probe, run.py run --suite	NOT RUN	Options or command templates, not complete literal commands

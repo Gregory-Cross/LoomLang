@@ -1,0 +1,171 @@
+--- a/README.md
++++ b/README.md
+@@ -1,8 +1,12 @@
+ # Loom
+ 
+-Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
++**New here?** This is a research prototype, not a finished language or compiler. [What actually runs](#a-first-result) · [Try the recorded evaluator](#try-it-requires-the-recorded-windows-toolchain) · [Explore the design](docs/about/IDEAS.md).
+ 
+-The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
++Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. The design requires a plain reference way to run each definition, including a defined stop when resources are exhausted. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
++
++For a Python programmer: the focus here is not new numerical syntax; it is checking that a proposed alternative implementation preserves the declared meaning and observations, including resource accounting. For a proof-oriented reader: Loom aims to carry evidence alongside executable claims; it does not yet provide proved Loom theorems. Python and Lean can also model or reason about resource-limited computations; this is a difference in project focus, not a claim of superiority or replacement.
++
++The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit is a proposed description of a problem in another mathematical structure; finding one may reveal a useful connection even without a speedup. Exact reference semantics come first, the plain compiler second, and the optimizer last.
+ 
+ Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
+ 
+@@ -23,29 +27,9 @@
+ 
+ PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. [The M2 ledger](compiler/m2/OPEN-ITEM.md#a-1a-metered-add-and-sub-and-reads-in-the-compiled-path) records an owner exception: A-1a exited with the launcher finding F5 open; A-1b records its repair. No part of Loom has full acceptance.
+ 
+-## A taste
+-
+-This sample is from the design and uses **invented syntax that has never run**:
+-
+-```
+-theory Monoid
+-  sort M
+-  op   (·) : M, M → M
+-  law  assoc : (a·b)·c = a·(b·c)
+-
+-interpret Monoid in ℤ with M = ℤ, (·) = (+)          -- assoc: a claim at this instance
+-
+-represent ℤ in Machine.Word64 + Big as I64              -- cheaper names for integers
+-  names   Small w, z where z = signed w
+-  names   Big b, z   where z = b
+-  reaches (+) = add_checked, (·) = mul_checked
+-
+-claim spectral_edges : ∀ g : Graph. edges g = − coeff (charpoly (adjacency g)) 2
+-```
+-
+-A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* replaces values with cheaper names. It must say how each operation the client can reach works on those names.
++## A first result
+ 
+-What actually runs today is smaller. Here is a real program in the evaluator's input form, `reference/ocaml/b3-program-starts.json`. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
++What actually runs today is smaller. Here is the program fragment of a real input (not a complete runnable file), `reference/ocaml/b3-program-starts.json`. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
+ 
+ ```json
+ "program": {"entry": "d0", "definitions": {
+@@ -54,27 +38,58 @@
+   "d1": {"parameters": ["p0", "p1"], "root": "n0", "sites": {"n0": ["local", "d1.p0"]}}}}
+ ```
+ 
+-Every step costs **work** from a budget the caller grants. With input 2, the evaluator gives:
++The evaluator has separate budgets for work and construction (new logical cells). The example below varies the work grant. With input 2, the evaluator gives these abbreviated observations (the full start, fixture identity and construction grant are not shown in this example):
+ 
+ - with a work grant of 2: `{"stop": {"axis": "work"}}`, meaning it ran out of work partway through;
+ - with a work grant of 5: `{"result": 2}`.
+ 
+ Running out of budget is a defined outcome, not a crash. A compiled program must agree with the reference run. The design lets it stop earlier only for a resource it declares, such as memory, and never the other way round.
+ 
+-## Try it
++## Try it (requires the recorded Windows toolchain)
+ 
+-Use Windows x64 and the recorded OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Matching version numbers alone will not do. Before compiling, the builder checks the byte counts and SHA-256 digests of 191 distribution entries and 25 link inputs. A missing or changed input can stop the build before any B3 run. Use Python 3.10 or later for the probe and source gate because they use `zip(strict=True)`. This minimum comes from the source. It does not guarantee compatibility with every later release. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`.
++**Stop here if you do not already have the exact recorded distribution.** These instructions describe the authors' replay; they are not a fresh-install recipe. This README gives no verified fresh-install route. For the actual input format and suite evidence see the [reference evaluator guide](reference/ocaml/README.md).
++
++Use Windows x64 and the recorded OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Matching version numbers alone will not do. Before compiling, the builder checks the byte counts and SHA-256 digests of 191 distribution entries and 25 link inputs. A missing or changed input can stop the build before any B3 run. Use Python 3.10 or later for the probe and source gate because they use `zip(strict=True)`. This minimum comes from the source. It does not guarantee compatibility with every later release. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`. In PowerShell, replace the placeholder below with its actual location. Run from the repository root, choose unused output directories, and do not proceed after a nonzero exit code.
+ 
+ ```powershell
++$env:LOOM_OCAML_TOOLCHAIN = '<recorded distribution directory>'
+ cd reference/ocaml
+-python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out C:\temp\loom\build
+-python -B run.py run --build C:\temp\loom\build --suite b3 --out C:\temp\loom\b3
++$work = Join-Path ([System.IO.Path]::GetTempPath()) ('loom-ocaml-' + [guid]::NewGuid().ToString('N'))
++New-Item -ItemType Directory -Path $work | Out-Null
++$bin = Join-Path $work 'build'
++$capture = Join-Path $work 'b3'
++python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out $bin
++if ($LASTEXITCODE -ne 0) { throw 'Build failed; do not run fixtures.' }
++python -B run.py run --build $bin --suite b3 --out $capture
++if ($LASTEXITCODE -ne 0) { throw 'Fixture run failed; inspect capture if present.' }
+ ```
+ 
+ Before running a fixture, the runner checks the executable against both the recorded profile image and the build receipt. On an image mismatch it writes `capture.json` with an empty `runs` list and reports an error. On a completed run, look in `records.jsonl` for the results and `capture.json` for the comparison. On the authors' machine, on 2026-12-12, the build reproduced the recorded executable byte for byte, and all 56 runs of suite `b3` matched.
+ 
+ The native compiler (`compiler/`, `compiler/m1/`) does not yet run from a fresh clone. It expects the authors' toolchain path, two small helper tools and a sealed input packet, none of which are in this repository. [Where to pick up](docs/about/WHERE-TO-PICK-UP.md) lists what would need to change.
+ 
++## Design sketch (not runnable)
++
++This sample is from the design and uses **invented syntax that has never run**:
++
++```
++theory Monoid
++  sort M
++  op   (·) : M, M → M
++  law  assoc : (a·b)·c = a·(b·c)
++
++interpret Monoid in ℤ with M = ℤ, (·) = (+)          -- assoc: a claim at this instance
++
++represent ℤ in Machine.Word64 + Big as I64              -- cheaper names for integers
++  names   Small w, z where z = signed w
++  names   Big b, z   where z = b
++  reaches (+) = add_checked, (·) = mul_checked
++
++claim spectral_edges : ∀ g : Graph. edges g = − coeff (charpoly (adjacency g)) 2
++```
++
++A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* describes values using other names, intended to make some operations or mathematical questions easier. It must say how each operation the client can reach works on those names.
++
+ ## History
+ 
+ Loom has been through several iterations. The earlier ones took about a year. The last of them, written in Rust from July to November 2026, is published at [Gregory-Cross/LoomLang-previous](https://github.com/Gregory-Cross/LoomLang-previous). It tried to build a compiler in a mathematical way:
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -1,4 +1,4 @@
+-# OCaml reference evaluator · increment 1
++# OCaml reference evaluator · current guide and historical receipts
+ 
+ The R2 baseline evaluates Loom’s resolved, unary natural-number programs. It runs top entry, local and literal reads, Add and truncated Sub under one serial root with separate work and construction grants. The production compiler is a separate implementation. The [program reader](PROGRAM-INPUT.md#tuple-inputs-and-tuple-operations) also accepts tuple inputs on `a2-tuple-pair` and get and length on `b11-pair`.
+ 
+@@ -8,18 +8,23 @@
+ 
+ ## Build and run
+ 
+-The probe build and source gate require at least Python 3.10 for `zip(strict=True)`. This static lower bound establishes no version compatibility for the regular runner or the full toolchain. Use the recorded Windows x64 OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`. From this directory, choose fresh output directories outside the checkout. On the shared Loom host, hold the build and run slots for native compilation and the run slot for fixture execution.
++**Replay prerequisites:** the exact recorded Windows distribution and Python as described below. This page does not supply a verified fresh-machine installation recipe. If you do not have the recorded distribution, use the [first result on the repository page](../../README.md#a-first-result) as a read-only demonstration instead.
++
++The probe build and source gate require at least Python 3.10 for `zip(strict=True)`. This static lower bound establishes no version compatibility for the regular runner or the full toolchain. Use the recorded Windows x64 OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`. From the checkout’s reference/ocaml directory, choose fresh output directories outside the checkout. On the shared Loom host, hold the build and run slots for native compilation and the run slot for fixture execution.
+ 
+ ~~~powershell
++$env:LOOM_OCAML_TOOLCHAIN = '<recorded distribution directory>'
+ $work = Join-Path ([System.IO.Path]::GetTempPath()) ('loom-ocaml-' + [guid]::NewGuid().ToString('N'))
+ $bin = Join-Path $work 'build'
+ $capture = Join-Path $work 'capture'
+ New-Item -ItemType Directory -Path $work | Out-Null
+ python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out $bin
+-python -B run.py run --build $bin --out $capture
++if ($LASTEXITCODE -ne 0) { throw 'Build failed; do not run fixtures.' }
++python -B run.py run --build $bin --suite b3 --out $capture
++if ($LASTEXITCODE -ne 0) { throw 'Fixture run failed; inspect capture if present.' }
+ ~~~
+ 
+-The default run writes both observers’ canonical records to `records.jsonl` in the capture directory. Use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program, admission and driver in that order.
++The explicit b3 run above checks 28 starts under two observers (56 runs). The runner’s default baseline suite, if invoked without --suite, instead checks 47 starts (94 runs). A completed run writes both observers’ canonical records to `records.jsonl` in the capture directory. For the baseline suite only, use `--observer ordinary` or `--observer trial-exact` to select one observer. Use `--probe` at build time for the instrumented image. The runner records the probe-switch setting and links nat, json, json_in, probe_switch, core, resolved_graph, arithmetic, program, admission and driver in that order.
+ 
+ On a fixture timeout or a stream byte-limit refusal, the runner keeps a bounded prefix of each channel. The failing trial in `capture.json` records the reason and which buffers exceeded their caps. Its bytes are incomplete evidence, not canonical rows or a reference match.
+ 
+@@ -57,6 +62,8 @@
+ 
+ ## Receipt and standing
+ 
++**Start here if interpreting results:** the following independent receipt applies to the older R2 edition; subsequent source editions report author evidence only unless specifically distinguished. A completed fixture run reproduces the listed records on the specified image; it is not a full acceptance claim.
++
+ **PARTIAL.** Independent source and account review, native rebuild, trace comparison and witness decoding cover the named R2 edition, which is this directory before the text-first increment 1, and 47 starts under both observers. The 94 runs produced 150 witnesses, 92 projections and two pre-entry refusals. On the recorded toolchain, that edition's regular executable SHA-256 is `c6f7411dd411962cd7d46e43d32293518a5fe78a2eb84a887167cfb735255120` and the 188,182-byte full capture SHA-256 is `7134001b89cdfa34838427d224f06ea224096e6227d7d3bdb4d22a3c74360b50`. These identities support a byte-for-byte comparison on the recorded configuration.
+ 
+ The receipt is limited to these graphs, operations, observers and grants. Whole-slice conformance, production-compiler acceptance, resource qualification on real workloads, an official demonstration and stage advancement remain open.
+@@ -67,11 +74,11 @@
+ 
+ ## Text-first I4 candidate
+ 
+-The B8 program starts exercise zero and positive divisors, natural comparison and wrong-kind operands. The regular and probe images consume the same complete program documents. Run the 51 starts under both observers with `run.py run --suite b8 --build BUILD --out FRESH_OUTPUT`. The program input contract describes binary backing, operand positions and the two interruption boundaries. [Program start format](PROGRAM-INPUT.md)
++The B8 program starts exercise zero and positive divisors, natural comparison and wrong-kind operands. The regular and probe images consume the same complete program documents. Run the 51 starts under both observers with `python -B run.py run --suite b8 --build BUILD --out FRESH_OUTPUT` (replace BUILD and FRESH_OUTPUT with the actual build and a new output path). The program input contract describes binary backing, operand positions and the two interruption boundaries. [Program start format](PROGRAM-INPUT.md)
+ 
+ ## Text-first I5 candidate
+ 
+-**PARTIAL, author evidence only.** The B13 starts exercise the syntactic-totality certificate and bounded runs with calls, truncated subtraction, a stop before a quote and the two readings of the missing turn price. Run the 72 purchases with `run.py run --suite b13 --build BUILD --out FRESH_OUTPUT`. Each program that writes a counted loop runs once under reading A and once under reading B, as separate starts. Their records are not merged. [Program start format](PROGRAM-INPUT.md#b13-and-e1-fueled-runs)
++**PARTIAL, author evidence only.** The B13 starts exercise the syntactic-totality certificate and bounded runs with calls, truncated subtraction, a stop before a quote and the two readings of the missing turn price. Run the 72 purchases with `python -B run.py run --suite b13 --build BUILD --out FRESH_OUTPUT` (same placeholders as above). Each program that writes a counted loop runs once under reading A and once under reading B, as separate starts. Their records are not merged. [Program start format](PROGRAM-INPUT.md#b13-and-e1-fueled-runs)
+ 
+ The suite `b13-author` adds the author's own starts: subtractions of wider numbers (X01 to X08), and reading A where the pages define no conditional answer (X09 to X11) or the search for one is capped (X12). Four starts are about the selected definition, which the document check resolves to its place: the start of a review control (SELECTED-ENTRY), a site that is priced in one definition and not in the other (X14), the entry of a definition that is not the program's entry (X15), and an unknown definition (X16). Its identities bind the evaluator's own output. They show a change, not conformance to a page.
+ 
