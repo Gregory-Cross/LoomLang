@@ -188,6 +188,7 @@ class Place:
             shutil.copy(PAGE / name, e3 / name)
         change(e3)
         shutil.copytree(self.set, e3 / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        (e3 / "tests/cases.py").write_bytes(b'print("0 cases, 0 wrong")\n')      # sealing runs the cases; here they would start themselves for ever
         for argv in (["init", "-q"], ["add", "-A"], ["-c", "user.name=case", "-c", "user.email=case@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "case"]):
             subprocess.run(["git", "-C", str(self.folder / "repository"), "-c", "core.autocrlf=false", *argv], check=True, capture_output=True, stdin=subprocess.DEVNULL)
         return e3 / "tests"
@@ -725,6 +726,14 @@ def _(p):
     return p.tool("sentences.py", p.folder / "one.md")
 
 
+@case("a sentence of one section stands in another section too", 1, "\nMOVED ")
+def _(p):
+    page, one = (p.folder / "EDITION.md").read_text(encoding="utf-8"), "A formation is a committed event of add.natural"
+    whole = next(x for x in re.split(r"(?<=\.) ", page) if x.startswith(one))
+    (p.folder / "one.md").write_bytes((page + "\n" + whole + " ").encode())
+    return p.tool("sentences.py", p.folder / "one.md")
+
+
 @case("an empty page", 1, "0 different sentences")
 def _(p):
     (p.folder / "empty.md").write_text("")
@@ -894,7 +903,7 @@ def _(p): return child(p, "")
 
 
 @case("compiled: a program that sends its byte and never ends that pipe", "none", "no answer in 2 s", linux=True)
-def _(p): return child(p, "os.write(ready, b'R'); time.sleep(60)\n")
+def _(p): return child(p, READY.replace("os.close(ready); ", "") + LIVE % 2)      # without the end of the pipe it gets no input, and waits for it
 
 
 @case("compiled: a program that sends two bytes for one", "none", "but b'RR'", linux=True)

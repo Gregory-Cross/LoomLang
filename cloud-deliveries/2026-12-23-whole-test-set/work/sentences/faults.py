@@ -360,9 +360,13 @@ FAULTS, TABLE = [], []
 
 
 def row(section, begin, *faults):
-    flat = []
-    for f in faults:
-        flat += f if type(f) in (list, tuple) else [f]
+    flat, todo = [], list(faults)
+    while todo:
+        f = todo.pop(0)
+        if type(f) is list:
+            todo[:0] = f
+        else:
+            flat.append(f)
     FAULTS.extend(flat)
     TABLE.append((section, begin, None, flat))
 
