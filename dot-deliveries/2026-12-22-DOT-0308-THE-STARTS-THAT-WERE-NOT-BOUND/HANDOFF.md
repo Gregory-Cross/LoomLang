@@ -1,0 +1,8 @@
+PARTIAL — actual reference replay of all 1,315 exact sealed documents on both observers: 2,630/2,630 stated-field comparisons PASS. Twenty expected B14 refusals correctly diagnose live primitive operand analysis, no actual unexpected refusals or runs; zero mismatches, caps, aborts or missing starts. All records hashed, every nonempty diagnostic preserved. Whole private record byte equivalence, owner/ticket trace correspondence, installation and external reviewer replay NOT RUN.
+
+All 154 staged public input hashes verified. Full 0281/0282 banks and prior predictions bound, joined by stable ID (not paired chunks). Other manifests' unrelated 143 payload entries unmounted/unused; no missing used source. Linux workshop executable exact SHA c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad, run on Linux by Dot. Conservative distinct-role set 1,122 from 1,315, explicit complete class/member mapping. QUICK-SUITE covers 204 obligations in 138 documents; proposed reviewer repeat 100 distinct observer purchases, 50 each, all twenty B14 captures. No external review clearance claimed.
+
+Observed start 2026-12-23T04:12:31Z; end time command in END.utc.
+
+Lessons: join exact documents to stored answers by stable ID, not file chunk number; preserve LF and distinguish paid commits from attempted refusal rows. Record hashing creates a future replay anchor but is not golden private-wire correspondence.
+New ideas: organize regression tiers around separate pair-role coverage, distinct stop boundary classes, matcher trace classes and fast smoke obligations; next extend the independent normalizer to compare per-event ordered producer and matcher evidence where the pages actually fix it.
