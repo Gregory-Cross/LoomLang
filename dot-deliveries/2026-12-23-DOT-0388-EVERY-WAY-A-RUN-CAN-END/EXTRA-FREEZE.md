@@ -1,0 +1,1 @@
+Two remaining visitor examples: first x12 with W40 C5 stops sum (prior3/0, exact W quote41, requested C unknown, deficits4/0 because possible widths4,5 both fit); W44 C5 returns14 paid44/4. Certificate last multiplier +1→+2 expects truth.0(⟨⟩); no numerical price claim on visitor page, freeze result only, measure price separately. Both observers, same direct limits. 
