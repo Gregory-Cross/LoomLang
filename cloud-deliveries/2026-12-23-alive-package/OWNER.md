@@ -36,7 +36,7 @@ C needs the least, but a reader of a record must then know from the whole text w
 
 **This touches a decision of yours.** For edition 3 you decided that an answer is written out in full, and a part that occurs twice is written twice.
 
-Take a pair of 7 and 7, then a pair of that pair twice, and so on. After 18 steps the program held 55 cells, and its answer takes 126 million signs to write. The other way is a numbered list of the parts, each part once: 7,718 signs. Two equal answers still look alike.
+Take a pair of 7 and 7, then a pair of that pair twice, and so on. After 18 steps the program held 55 cells, and the last line of its record, the one with the answer, is 126 million signs long. The other way is a numbered list of the parts, each part once: then that line has 7,722 signs. Two equal answers still look alike.
 
 For the programs on the shelf the list is no gain: the answer "yes" of program 8 is 13 signs today and 37 as a list. The gain is that no small run can fill the disk.
 
@@ -48,7 +48,7 @@ For the programs on the shelf the list is no gain: the answer "yes" of program 8
 
 ## 4. May the evaluator of the frozen edition 3 be repaired?
 
-The evaluator keeps a note of every single payment until the run ends, and never looks at any but the last. @@LEAK@@ One changed line ends this. In 1,936 runs no record changes by a byte, and all 13 older sets of tests pass.
+The evaluator keeps a note of every single payment until the run ends, and never looks at any but the last. A loop that never has more than 37 cells alive takes 10 MB after 1,000 turns and 28 MB after 8,000. With the repair it stays at 8 MB, however long it runs. One changed line ends this. In 1,936 runs no record changes by a byte, and all 13 older sets of tests pass.
 
 - **A.** Yes, for all editions at once. The evaluator's fingerprint changes, so the Windows images must be built and bound again.
 - **B.** Only together with the new edition. Until then long runs go on growing.

@@ -1,0 +1,93 @@
+--- a/contrib/evaluator-rust/src/machine.rs	2026-12-23 22:57:58.743487588 +0000
++++ b/contrib/evaluator-rust/src/machine.rs	2026-12-23 23:08:37.390317951 +0000
+@@ -106,6 +106,10 @@
+         slot: u32,
+     },
+     Subject(&'c Analysis),
++    /// The value leaves the scope of the binder in this slot, inside its activation.
++    Scope {
++        slot: u32,
++    },
+     /// The value goes back to the activation whose slots start here.
+     Caller {
+         base: usize,
+@@ -197,9 +201,12 @@
+                         self.base = base;
+                     }
+                     Some(Waiting::LetBody { body, slot }) => {
+-                        self.slots[self.base + slot as usize] = value;
++                        self.bind(slot, value);
+                         break body;
+                     }
++                    Some(Waiting::Scope { slot }) => {
++                        self.slots.truncate(self.base + slot as usize);
++                    }
+                     Some(Waiting::Subject(analysis)) => match self.select(analysis, &value) {
+                         Some(body) => break body,
+                         None => value = code.none.clone(),
+@@ -368,7 +375,7 @@
+         match analysis.branches.binary_search_by_key(&case.tag, |branch| branch.tag) {
+             Ok(i) => {
+                 let branch = &analysis.branches[i];
+-                self.slots[self.base + branch.slot as usize] = case.payload.clone();
++                self.bind(branch.slot, case.payload.clone());
+                 Some(branch.body)
+             }
+             Err(_) => Some(analysis.otherwise.expect("without an else every case has a branch")),
+@@ -381,10 +388,8 @@
+         let first = self.operands.len() - count;
+         let body = match &definition.body {
+             Entrance::Root(root) => {
+-                self.open(definition.slots);
+-                for (i, argument) in self.operands.drain(first..).enumerate() {
+-                    self.slots[self.base + i] = argument;
+-                }
++                self.open();
++                self.slots.extend(self.operands.drain(first..));
+                 *root
+             }
+             Entrance::Rules(rules) => {
+@@ -396,11 +401,12 @@
+                     let arguments = self.operands.split_off(first);
+                     return Err(End::Failed { definition: target, arguments });
+                 };
+-                self.open(definition.slots);
++                self.open();
+                 for (pattern, argument) in rule.head.iter().zip(self.operands.drain(first..)) {
+                     if let Some(slot) = pattern.slot {
+                         let held = pattern.inside(&argument).expect("the head matches").clone();
+-                        self.slots[self.base + slot as usize] = held;
++                        debug_assert_eq!(self.slots.len(), self.base + slot as usize);
++                        self.slots.push(held);
+                     }
+                 }
+                 rule.body
+@@ -409,8 +415,19 @@
+         Ok(body)
+     }
+ 
+-    /// Makes room for a new activation. The current one ends here if nothing in it waits.
+-    fn open(&mut self, slots: usize) {
++    /// Sets the slot of a binder whose scope starts. The slots are a stack: deeper ones are out of
++    /// scope. Unless the scope lasts as long as the activation, its end gives the slot back.
++    fn bind(&mut self, slot: u32, value: Value) {
++        self.slots.truncate(self.base + slot as usize);
++        debug_assert_eq!(self.slots.len(), self.base + slot as usize);
++        self.slots.push(value);
++        if !matches!(self.waiting.last(), None | Some(Waiting::Caller { .. })) {
++            self.waiting.push(Waiting::Scope { slot });
++        }
++    }
++
++    /// Starts a new activation. The current one ends here if nothing in it waits.
++    fn open(&mut self) {
+         match self.waiting.last() {
+             None | Some(Waiting::Caller { .. }) => self.slots.truncate(self.base),
+             Some(_) => {
+@@ -418,6 +435,5 @@
+                 self.base = self.slots.len();
+             }
+         }
+-        self.slots.resize(self.base + slots, Value::Natural(Nat::ZERO));
+     }
+ }
