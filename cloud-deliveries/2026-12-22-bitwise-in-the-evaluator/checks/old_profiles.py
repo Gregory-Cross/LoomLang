@@ -1,11 +1,12 @@
 """The seven names under every older profile, and mul and divmod under a4-pair.
-Usage: old_profiles.py REPO EVALUATOR
+Usage: old_profiles.py REPO EVALUATOR [seven]
 For each profile a start of the repository that runs is taken; a pure read in it is replaced by ["prim",NAME,[x,y]] with two new
 literals, and (where the profile writes operations as [NAME,x,y]) by that form too. The answer must be exit 2, no record, and a
 message at the operation. Controls: the start itself runs, and with a name that the profile has the changed start is no document
 fault of that name. b8-pair has its own divmod, so there that name must stay a good one."""
 import glob, json, subprocess, sys
 repo, ref = sys.argv[1:3]
+BUILT = sys.argv[3:] == ["seven"]   # after the second patch
 NAMES = ["mul", "divmod", "shl", "shr", "and", "or", "xor"]
 def raw(d): return json.dumps(d, ensure_ascii=False, separators=(",", ":")).encode()
 def run(d):
@@ -45,7 +46,7 @@ for profile in sorted(starts):
     for name in NAMES:
         for kind, form in (("prim", prim), ("flat", flat)):
             code, out, err = run(changed(chosen, form(name))); own = profile == "b8-pair" and name == "divmod" and kind == "prim"
-            if profile == "a4-pair" and kind == "prim": want = (0, "") if name not in ("mul", "divmod") else (2, name + " is not built in this evaluator yet at")
+            if profile == "a4-pair" and kind == "prim": want = (0, "") if BUILT or name not in ("mul", "divmod") else (2, name + " is not built in this evaluator yet at")
             elif own: want = (0, "")
             else: want = (2, "unknown ")
             ok = code == want[0] and want[1] in err and (code == 0) == bool(out); bad += not ok

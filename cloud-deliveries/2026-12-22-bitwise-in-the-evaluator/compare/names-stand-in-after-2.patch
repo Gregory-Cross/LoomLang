@@ -1,0 +1,79 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -4609,7 +4609,11 @@
+   let digits numbers key =
+     match References.find_opt key numbers.formed_digits with
+     | Some value -> value | None -> Hashtbl.find numbers.digits_of key in
++  (* STAND-IN: names by number *)
++  let interned hit = if e4 s.profile then [] else ["interned",Json.Bool hit] in
++  let intern_content index key ~fresh = if e4 s.profile then false,fresh () else Index.intern index key ~fresh in
+   let identify numbers key =
++    if e4 s.profile then None else
+     match Contents.find_opt key numbers.formed_numbers with
+     | Some _ as hit -> hit | None -> Hashtbl.find_opt numbers.by_content key in
+   let insert numbers key reference value =
+@@ -5497,13 +5501,13 @@
+     let fresh = fresh_name in
+     let index = if mixed && natural_domain then fork_index true else index in
+     let formation ?(edges=if mixed then [|0|] else [||]) key slots header content extras =
+-      let hit,result = Index.intern index (key,slots) ~fresh in
++      let hit,result = intern_content index (key,slots) ~fresh in
+       if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)result content;
+       if mixed then stage_action (Make (result,edges,2));
+       result,(let _loom_ord5_231324_0 = ("slots",Json.Arr (List.map reference_json slots)) in
+               let _loom_ord5_231324_1 = ("reference",reference_json result) in
+-              ["header",header;(_loom_ord5_231324_0);"interned",Json.Bool hit;
+-              (_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
++              ["header",header;(_loom_ord5_231324_0);
++              (_loom_ord5_231324_1);"construction",Json.Num c] @ interned hit) @ extras in
+     let tuple ?edges slots extras = formation ?edges Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
+       {header=Tuple_node 2; slots; contribution=Some 1;empty=false;payload=None} extras in
+     let unread_position = if e4 s.profile then ["position_check",str "unreached"] else [] in
+@@ -5577,8 +5581,8 @@
+                 Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference
+                   {header=Natural_node;slots=[];contribution=Some (Core.width value);empty=false;payload=Some value};
+                 reference in
+-            reference,obj ["role",str role;"reference",reference_json reference;"natural",Json.Num_ref key;
+-              "width",i (Core.width value);"binary_digits",str (binary_digits bits);"interned",Json.Bool (Option.is_some found)]
++            reference,obj (["role",str role;"reference",reference_json reference;"natural",Json.Num_ref key;
++              "width",i (Core.width value);"binary_digits",str (binary_digits bits)] @ interned (Option.is_some found))
+           end else
+           let value = Core.of_b8_bits bits in let key = Core.id value in
+           let staged = b8_lookup new_children key (* probe only *)~phase:"Stage" ~catalogue:"staged-children"(* end probe only *) in
+@@ -5909,8 +5913,8 @@
+                        let _loom_ord5_247553_3 = ("width",i width) in
+                        [(_loom_ord5_247553_0);
+       (_loom_ord5_247553_1);
+-      "interned",Json.Bool (Option.is_some found);"natural",Json.Num_ref key;(_loom_ord5_247553_2);
+-      (_loom_ord5_247553_3)]) in
++      "natural",Json.Num_ref key;(_loom_ord5_247553_2);
++      (_loom_ord5_247553_3)] @ interned (Option.is_some found)) in
+     fragment "Stage" publication;
+     let paid = { p_activation = env.activation; p_ordinal = prefix + 1; p_definition = definition;
+                  p_occurrence = occurrence; p_visit = visit; run_token; ticket=(if mixed then None else Some (ref Uncommitted)) } in
+@@ -6104,7 +6108,7 @@
+                false, r in
+            if mixed then stage_action (Make (reference,[||],1));
+            publish [] "tuple" "arity" [] reference
+-             ["interned",Json.Bool hit;"arity",i arity;"width",Json.Num size]))
++             (interned hit @ ["arity",i arity;"width",Json.Num size])))
+     | Some index_reference ->
+       let other, width, other_header = access_header 2 index_reference in
+       let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in
+@@ -7012,12 +7016,12 @@
+                (* Equal content has one reference; the formation still pays in
+                   full. One query of the index decides, and only a first node
+                   is written and stored. *)
+-               let interned, reference =
+-                 Index.intern index key ~fresh:fresh_name
++               let hit, reference =
++                 intern_content index key ~fresh:fresh_name
+                in
+-               if not interned then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
++               if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
+               if mixed then stage_action (Make (reference,edges,j));
+-               [ "header", obj header; "interned", Json.Bool interned;
++               interned hit @ [ "header", obj header;
+                  "reference", reference_json reference; "slots", slot_json ], reference))
+          in
+          k { reference; witness = Paid paid }

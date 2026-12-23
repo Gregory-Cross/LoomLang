@@ -1,0 +1,554 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -205,10 +205,10 @@
+ (* A site's form. ['b] is what a local holds: its written spelling in a
+    decoded document, its binder once the document check has resolved it. *)
+ type bitwise = Shl | Shr | And | Or | Xor
+-type primitive = Divmod | Compare | Bitwise of bitwise
++type primitive = Divmod | Compare | Mul | Bitwise of bitwise
+ 
+ let bitwise_name = function Shl -> "shl" | Shr -> "shr" | And -> "and" | Or -> "or" | Xor -> "xor"
+-let primitive_name = function Divmod -> "divmod" | Compare -> "compare" | Bitwise op -> bitwise_name op
++let primitive_name = function Divmod -> "divmod" | Compare -> "compare" | Mul -> "mul" | Bitwise op -> bitwise_name op
+ 
+ type callee = { position : int; label : string }
+   (* A resolved definition: its place in the start's definitions, and its
+@@ -391,7 +391,7 @@
+    has no price; it belongs to the descriptor that prices case formation. *)
+ let rows = function
+   | "a4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection";
+-                  "shl"; "shr"; "and"; "or"; "xor"]
++                  "shl"; "shr"; "and"; "or"; "xor"; "mul"; "divmod"]
+   | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
+   | "a3a-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"]
+   | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
+@@ -654,7 +654,8 @@
+        | "and" when e4_mode -> Primitive (Bitwise And, (left, right))
+        | "or" when e4_mode -> Primitive (Bitwise Or, (left, right))
+        | "xor" when e4_mode -> Primitive (Bitwise Xor, (left, right))
+-       | ("mul" | "divmod") as name when e4_mode -> fail operation.path "%s is not built in this evaluator yet" name
++       | "mul" when e4_mode -> Primitive (Mul, (left, right))
++       | "divmod" when e4_mode -> Primitive (Divmod, (left, right))
+        | _ -> fail operation.path "unknown E3 primitive")
+   | ("add" | "sub") as op when tuple_mode ->
+       let _, (x, (y, ())) = unpack j three xs in
+@@ -3465,14 +3466,20 @@
+     let half = scale (n lsr 1) (Nat.add x x) in
+     if n land 1 = 0 then half else Nat.add half x
+ 
+-  let price ?(wrong=name Wrong_kind) operation right a b naturals =
++  (* [zero_mark] is there exactly for E4: it says whether a divisor of one
++     digit is zero, by its header, and the row a >= b has its exact count. *)
++  let price ?(wrong=name Wrong_kind) ?zero_mark operation right a b naturals =
++    let shown route = match route, zero_mark with
++      | Wrong_kind, _ -> wrong
++      | Zero_divisor, Some _ -> "divmod.zero" | Short, Some _ -> "divmod.short" | Funded, Some _ -> "divmod.funded"
++      | _ -> name route in
+     let alpha = (let _loom_ord5_174754_0 = ((Nat.of_int a)) in
+                  let _loom_ord5_174754_1 = ((Nat.of_int b)) in
+                  Nat.add (_loom_ord5_174754_0) (_loom_ord5_174754_1)) in
+     let make route c bound temporary gamma fields =
+       let work = Nat.add (Nat.add alpha (Nat.of_int bound)) (Nat.add temporary gamma) in
+       {route;work;construction=c;bound;
+-       formula=obj (["route",str (match route with Wrong_kind -> wrong | _ -> name route);"alpha",Json.Num alpha;"R",i bound;
++       formula=obj (["route",str (shown route);"alpha",Json.Num alpha;"R",i bound;
+                      "T",Json.Num temporary;"gamma",Json.Num gamma] @ fields)} in
+     if not naturals then make Wrong_kind (Some 0) 0 Nat.zero Nat.one ["contributions",Json.Arr (let _loom_ord5_175235_0 = (i a) in
+                                                              let _loom_ord5_175235_1 = (i b) in
+@@ -3483,7 +3490,7 @@
+                     let _loom_ord5_175341_1 = ("b",i b) in
+                     [(_loom_ord5_175341_0);(_loom_ord5_175341_1);"p",Json.Num p]) in
+       match Option.get operation with
+-      | Bitwise _ -> invalid_arg "Program: a row of Bitwise priced as B8"
++      | Mul | Bitwise _ -> invalid_arg "Program: a row of E4 priced as B8"
+       | Compare ->
+         let gamma = if ((* guard Int b8-compare-equal-width *)a (* compare *)=(* with *) b(* end guard *))
+           then Nat.add Nat.one (scale 2 (Nat.of_int a)) else Nat.one in
+@@ -3491,13 +3498,17 @@
+       | Divmod ->
+         let width_positive = ((* guard Int b8-wide-divisor *)b (* compare *)>=(* with *) 2(* end guard *)) in
+         let zero = if width_positive then false else
++          match zero_mark with Some mark -> Lazy.force mark | None ->
+           let canonical = match right with Canonical_zero -> true | _ -> false in
+           (* probe only *)step "b8-divisor-identity" (let _loom_ord5_175994_0 = ("reference",reference_json right) in
+                                                       let _loom_ord5_175994_1 = ("canonical_zero",reference_json Canonical_zero) in
+                                                       [(_loom_ord5_175994_0);
+             (_loom_ord5_175994_1);"equals",Json.Bool canonical]);(* end probe only *)
+           canonical in
+-        let classification = obj (let _loom_ord5_176195_0 = (["method",str (if width_positive then "validated-width" else "canonical-identity");
++        let classification = if Option.is_some zero_mark then
++            obj ["classification",str (if zero then "zero" else "positive");
++                 "method",str (if width_positive then "validated-width" else "zero-mark"); "reference",reference_json right]
++          else obj (let _loom_ord5_176195_0 = (["method",str (if width_positive then "validated-width" else "canonical-identity");
+           "reference",reference_json right;"classification",str (if zero then "zero" else "positive")]) in
+                                   let _loom_ord5_176195_1 = (if width_positive then [] else ["canonical_zero",reference_json Canonical_zero;"equals_zero",Json.Bool zero]) in
+                                   ((_loom_ord5_176195_0)
+@@ -3513,8 +3524,10 @@
+           if ((* guard Int b8-short-division *)a (* compare *)<(* with *) b(* end guard *))
+           then make Short (Some (a+4)) bound (scale 8 p) twice common
+           else let span = Nat.of_int (b+1) in
+-            make Funded None bound (Nat.add span (scale 8 p))
+-              (Nat.add (scale 8 (scale a span)) twice) common
++            let steps = if Option.is_none zero_mark then Nat.add (scale 8 (scale a span)) twice
++              else (* 2B + 2K(3B+1) + 2b + 3, with B = b+1 *)
++                List.fold_left Nat.add (Nat.of_int (2*b+3)) [scale 2 span; scale (2*k) (Nat.add (scale 3 span) Nat.one)] in
++            make Funded None bound (Nat.add span (scale 8 p)) steps common
+ 
+   type pass = {qwidth:int; rwidth:int; digits:(bool array * bool array) option}
+   let widths x = obj (let _loom_ord5_177290_0 = ("quotient",i x.qwidth) in
+@@ -3580,6 +3593,42 @@
+       Array.init !rw (fun j -> remainder.(j) <> 0)) quotient in
+     {qwidth= !qw;rwidth= !rw;digits}
+ 
++  (* The schedule that E4 pays for: load, then K = a-b+1 rounds of shift,
++     compare, subtract and one digit of the quotient, then the remainder. The
++     buffer has b+1 places and is below the divisor after each round. *)
++  let scheduled_division ~quotient_width ~a ~b read =
++    let rounds = a-b+1 in
++    let buffer = Array.make (b+1) 0 in
++    for place=b-2 downto 0 do buffer.(place) <- read 1 (place+rounds) "dividend" done;
++    let quotient = Option.map (fun width -> Array.make width false) quotient_width in
++    let qwidth = ref 0 in
++    for round=rounds-1 downto 0 do
++      for place=b downto 1 do buffer.(place) <- buffer.(place-1) done;
++      buffer.(0) <- read 1 round "dividend";
++      let relation = ref buffer.(b) in
++      for place=b-1 downto 0 do
++        let divisor = read 2 place "compare" in
++        if !relation=0 then relation := buffer.(place)-divisor
++      done;
++      let one = !relation>=0 in
++      if one then begin
++        let borrow = ref 0 in
++        for place=0 to b do
++          let cell = buffer.(place) - (if place<b then read 2 place "subtract" else 0) - !borrow in
++          buffer.(place) <- cell land 1;
++          borrow := if cell<0 then 1 else 0
++        done
++      end;
++      if !qwidth=0 && (one || round=0) then qwidth := round+1;
++      Option.iter (fun bits -> if round < Array.length bits then bits.(round) <- one) quotient
++    done;
++    let rwidth = ref 0 in
++    for place=b-1 downto 0 do
++      if !rwidth=0 && (buffer.(place)=1 || place=0) then rwidth := place+1
++    done;
++    {qwidth= !qwidth; rwidth= !rwidth;
++     digits=Option.map (fun bits -> bits, Array.init !rwidth (fun place -> buffer.(place)=1)) quotient}
++
+   let compare_bits ~a ~b read =
+     if ((* guard Int b8-order-width *)a (* compare *)<>(* with *) b(* end guard *)) then
+       (let _loom_ord5_180173_0 = ((if ((* guard Int b8-width-order *)a (* compare *)<(* with *) b(* end guard *)) then 0 else 2)) in
+@@ -3801,8 +3850,8 @@
+         widths = if a >= 2 || b = 1 then interval low r
+                  else Widths.Point_interval (Nat.one, Widths.Number low, Widths.Number r) }
+ 
+-  let fields op a b quote =
+-    ["a",i a; "alpha",i (a + b); "b",i b; "route",str (row op)]
++  let fields row a b quote =
++    ["a",i a; "alpha",i (a + b); "b",i b; "route",str row]
+     @ (match quote.price with
+        | None -> []
+        | Some price -> ["R",Json.Num price.r; "T",Json.Num price.t; "gamma",Json.Num price.gamma; "p",Json.Num price.p])
+@@ -3843,6 +3892,40 @@
+         for index = 0 to a - 1 do keep (index + shift) (read "copy" 1 index) done; false)
+ end
+ 
++(* The product (MUL.md), column by column with one carry. The size pass goes
++   over all a+b columns, the emission ends at the last column of the result. *)
++module Product = struct
++  let quote a b =
++    let n = Nat.of_int in
++    let r = n (a + b) in
++    let p = Nat.bits (n (2 * (a + b + 2))) in
++    let t = B8.scale 8 p in
++    let gamma = B8.scale 2 (Nat.add (B8.scale a (n b)) r) in
++    { Bits.price = Some { Bits.r; p; t; gamma; work = List.fold_left Nat.add r [r; t; gamma] };
++      from_headers = false;
++      widths = Widths.Set (List.sort_uniq Nat.compare
++        (if min a b = 1 then [Nat.one; n (max a b)] else [n (a + b - 1); r])) }
++
++  let columns a b count read keep =
++    let carry = ref 0 in
++    for column = 0 to count - 1 do
++      let sum = ref !carry in
++      for left = max 0 (column - b + 1) to min column (a - 1) do
++        let x = read "column" 1 left in
++        let y = read "column" 2 (column - left) in
++        sum := !sum + x * y
++      done;
++      keep column (!sum land 1);
++      carry := !sum lsr 1
++    done
++
++  let measure a b read =
++    let width = ref 1 in
++    columns a b (a + b) read (fun column digit -> if digit = 1 then width := column + 1);
++    let count = !width in
++    Nat.of_int count, (fun read keep -> columns a b count read keep; false)
++end
++
+ (* The legacy reading admits the entire natural catalogue under Pool names. *)
+ let starting_naturals s =
+   let n = new_naturals () in
+@@ -5190,6 +5273,25 @@
+     in
+     k { reference; witness = Paid paid }
+   in
++  (* What a refused work check of a sized row knows of the construction. *)
++  let width_evidence widths available_construction symbolic =
++    let nullable = function None -> Json.Null | Some n -> Json.Num n in
++    let image = Widths.image available_construction widths in
++    let least = Widths.least image and most = Widths.greatest image in
++    let exact_width = Widths.sole widths in
++    let exact_deficit = Widths.sole image in
++    let sufficient = match most with
++      | Widths.Number most -> ((* guard Natural b13-widths-sufficient *)most (* compare *)=(* with *) Nat.zero(* end guard *))
++      | Widths.Power _ -> false in
++    let classification =
++      if sufficient then "sufficient"
++      else match least with
++        | Widths.Number least when ((* guard Natural b13-widths-open *)least (* compare *)=(* with *) Nat.zero(* end guard *)) -> "undetermined"
++        | _ -> "short" in
++    exact_width, exact_deficit,
++    obj ["classification",str classification;"deficit_image",Widths.json image;
++         "exact_deficit",nullable exact_deficit;"exact_width",nullable exact_width;"minimum",Widths.bound_json least;
++         "possible_widths",Widths.json widths;"symbolic_deficit",symbolic] in
+   let finish_binary env occurrence kind visit left right source numbers constants
+       left_tag right_tag ?wrong ~price_field ~op () =
+     let definition = env.d.name in
+@@ -5212,7 +5314,8 @@
+     let lx,x,hx = header 1 left left_tag in
+     let ry,y,hy = header 2 right right_tag in
+     let natural_domain = lx && ry in
+-    let plan = B8.price ?wrong op right x y natural_domain in
++    let zero_mark = if e4 s.profile then Some (lazy (B8.is_zero (digits numbers right))) else None in
++    let plan = B8.price ?wrong ?zero_mark op right x y natural_domain in
+     let body reference (* probe only *)position (* end probe only *)=
+       let value = digits numbers reference in
+       (* probe only *)step "b8-backing-reference" (let _loom_ord5_222923_0 = ("visit",i visit) in
+@@ -5221,6 +5324,7 @@
+                                                    ["phase",str "Quote";"site",str site;(_loom_ord5_222923_0);
+         (_loom_ord5_222923_1);(_loom_ord5_222923_2)]);(* end probe only *)
+       value in
++    let operand_bodies = operands in
+     let operands = if natural_domain then
+       let first = body left (* probe only *)1(* end probe only *) in
+       let second = body right (* probe only *)2(* end probe only *) in [first;second] else [] in
+@@ -5232,7 +5336,12 @@
+     let request () = Json.Arr [Json.Num work;nullable !requested] in
+     let fragments = ref [] and holds = ref [] and releases = ref [] in
+     let fragment phase fields = fragments := obj (("phase",str phase)::fields):: !fragments in
+-    let route = match plan.route, wrong with B8.Wrong_kind, Some name -> name | _ -> B8.name plan.route in
++    let route = match plan.route, wrong with
++      | B8.Wrong_kind, Some name -> name
++      | B8.Zero_divisor, _ when e4 s.profile -> "divmod.zero"
++      | B8.Short, _ when e4 s.profile -> "divmod.short"
++      | B8.Funded, _ when e4 s.profile -> "divmod.funded"
++      | _ -> B8.name plan.route in
+     fragment "Quote" [price_field,plan.formula;"operand_headers",Json.Arr [hx;hy];"requested",request ()];
+     let insufficient = Nat.sub_trunc work (fst before) in
+     let deficit c = Nat.sub_trunc c (snd before) in
+@@ -5276,6 +5385,17 @@
+     let exact low high =
+       if ((* guard Natural b8-singleton *)low (* compare *)=(* with *) high(* end guard *)) then Some low else None in
+     let check_work affordable = match plan.construction with
++     | None when not affordable && e4 s.profile ->
++       let bound n = Widths.Number (Nat.of_int n) in
++       let widths = if y = 1 then Widths.Interval (bound (x+4), bound (x+4)) else Widths.Interval (bound 5, bound plan.bound) in
++       let exact_width, exact_deficit, evidence = width_evidence widths (snd before)
++         (obj ["C",Json.Num (snd before);"definition",str definition;
++               "expression",str "max(0,3+bits(quotient)+bits(remainder)-C)";"occurrence",str occurrence;
++               "operands",Json.Arr [reference_json left;reference_json right];"price_row",str route;
++               "profile",str s.profile;"site",str site;"visit",i visit]) in
++       requested := exact_width;
++       fragment "WorkCheck" ["affordable",Json.Bool false;"size_pass",str "unreached";"width_evidence",evidence];
++       Core.stop view; refuse "WorkCheck" "work" exact_deficit
+      | None when not affordable ->
+        let lo,hi = if ((* guard Int b8-unit-divisor-width *)y (* compare *)=(* with *) 1(* end guard *))
+          then x+4,x+4 else 5,plan.bound in
+@@ -5304,17 +5424,20 @@
+          end in
+        if ((* guard Natural b8-pair-construction *)c (* compare *)<=(* with *) snd before(* end guard *)) then check_pair true else check_pair false in
+     (if ((* guard Natural b8-work-affordable *)work (* compare *)<=(* with *) fst before(* end guard *)) then check_work true else check_work false);
+-    let ready =
+-      if not mixed then None else
+-      let q = work,Nat.of_int (Option.get plan.construction) in
++    let replaced () = match !holds with [first] -> ["replaces",first] | _ -> [] in
++    let prepare construction =
++      let q = work,construction in
++      let reached = !holds in
+       prepare_stop definition occurrence visit q (fun cause stop ->
+         let saved = !fragments in
+-        holds := [pair q]; releases := [pair q];
+-        fragment "FullHold" ["pair",pair q;"unreserved",pair (minus before q)];
++        fragment "FullHold" (["pair",pair q;"unreserved",pair (minus before q)] @ replaced ());
++        holds := pair q :: reached; releases := [pair q];
+         fragment "HostStop" ["after",str "hold";"cause",str cause;"outstanding",pair q];
+         fragment "Release" ["pair",pair q];
+         let row = make_record "HostStop" unreached Nat.zero (Some Nat.zero) None ["stop",stop] in
+-        fragments := saved; holds := []; releases := []; row) in
++        fragments := saved; holds := reached; releases := []; row) in
++    (* A sized row has its construction only after the size pass. *)
++    let early = match plan.construction with Some c when mixed -> prepare (Nat.of_int c) | _ -> None in
+     let hold = Core.hold_work view work in
+     let reads = ref [] and ranges = ref [] in
+     let digit phase position address sweep =
+@@ -5331,18 +5454,21 @@
+       bit in
+     let take_reads () = let rows = List.rev !reads in reads := []; Json.Arr rows in
+     let shown_reads () =
+-      if e4 s.profile then "digit_ranges",Ranges.json ranges (fun position -> if position = 1 then left else right)
+-      else "digit_reads",take_reads () in
++      if e4 s.profile then begin
++        let shown = Ranges.json ranges (fun position -> if position = 1 then left else right) in
++        ranges := []; "digit_ranges",shown
++      end else "digit_reads",take_reads () in
+     let c,measured_widths = match plan.construction with
+       | Some c -> Nat.of_int c,None
+       | None ->
+         let work_only = pair (work,Nat.zero) in
+         holds := [work_only]; fragment "WorkHold" ["pair",work_only;"unreserved",pair (Core.available a)];
+-        let measured = B8.division ~quotient_width:None ~a:x ~b:y (digit "SizePass") in
++        let divide = if e4 s.profile then B8.scheduled_division else B8.division in
++        let measured = divide ~quotient_width:None ~a:x ~b:y (digit "SizePass") in
+         let cost = Nat.of_int (B8.construction measured) in
+         requested := Some cost;
+         fragment "SizePass" (let _loom_ord5_229591_0 = ("widths",B8.widths measured) in
+-                             let _loom_ord5_229591_1 = ("digit_reads",take_reads ()) in
++                             let _loom_ord5_229591_1 = shown_reads () in
+                              [(_loom_ord5_229591_0);(_loom_ord5_229591_1);"construction",Json.Num cost]);
+         if ((* guard Natural b8-measured-short *)cost (* compare *)>(* with *) snd before(* end guard *)) then begin
+           fragment "ConstructionCheck" ["affordable",Json.Bool false;"deficit",Json.Num (deficit cost)];
+@@ -5351,10 +5477,11 @@
+           refuse "ConstructionCheck" "construction" (Some (deficit cost))
+         end;
+         cost,Some (measured.qwidth,measured.rwidth) in
++    let ready = match plan.construction with None when mixed -> prepare c | _ -> early in
+     Core.reserve view hold c;
+     take_hold view ready;
+     let q = work,c in
+-    let previous = match !holds with [first] -> ["replaces",first] | _ -> [] in
++    let previous = replaced () in
+     holds := pair q :: !holds;
+     fragment "FullHold" (["pair",pair q;"unreserved",pair (Core.available a)] @ previous);
+     (match if mixed then None else scheduled definition occurrence visit false with
+@@ -5369,8 +5496,7 @@
+     begin_stage view hold;
+     let fresh = fresh_name in
+     let index = if mixed && natural_domain then fork_index true else index in
+-    let formation key slots header content extras =
+-      let edges = if mixed then [|0|] else [||] in
++    let formation ?(edges=if mixed then [|0|] else [||]) key slots header content extras =
+       let hit,result = Index.intern index (key,slots) ~fresh in
+       if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)result content;
+       if mixed then stage_action (Make (result,edges,2));
+@@ -5378,8 +5504,9 @@
+               let _loom_ord5_231324_1 = ("reference",reference_json result) in
+               ["header",header;(_loom_ord5_231324_0);"interned",Json.Bool hit;
+               (_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
+-    let tuple slots extras = formation Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
++    let tuple ?edges slots extras = formation ?edges Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
+       {header=Tuple_node 2; slots; contribution=Some 1;empty=false;payload=None} extras in
++    let unread_position = if e4 s.profile then ["position_check",str "unreached"] else [] in
+     let result,publication,primitive_fields = match plan.route with
+       | B8.Wrong_kind ->
+         if mixed then stage_action (Acquire (constants.c_none,0,2));
+@@ -5391,11 +5518,21 @@
+           (_loom_ord5_231820_1))
+       | B8.Zero_divisor ->
+         let origin src ref_ = obj ["reference",reference_json ref_;"source",str src] in
+-        let r,fields = tuple [Canonical_zero;left] ["slot_origins",Json.Arr (let _loom_ord5_232157_0 = (origin "descriptor-canonical-zero" Canonical_zero) in
++        (* The zero of this row is the standing constant, whether or not the
++           pool has a zero. It is stored here and is not found by its content. *)
++        if mixed && not (Values.holds (private_root ()).store Canonical_zero) then begin
++          let zero = Core.of_b8_bits [|false|] in
++          let numbers = fork_numbers numbers in
++          numbers.formed_digits <- References.add Canonical_zero zero numbers.formed_digits;
++          Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)Canonical_zero
++            {header=Natural_node;slots=[];contribution=Some 1;empty=false;payload=Some zero}
++        end;
++        let edges = if mixed then [|0; (operand_bodies 2).(0)|] else [||] in
++        let r,fields = tuple ~edges [Canonical_zero;left] ["slot_origins",Json.Arr (let _loom_ord5_232157_0 = (origin "descriptor-canonical-zero" Canonical_zero) in
+                                                              let _loom_ord5_232157_1 = (origin "obtained-dividend" left) in
+                                                              [
+           (_loom_ord5_232157_0); (_loom_ord5_232157_1)])] in
+-        r,fields,["result_source",result_source "formed-tuple" r]
++        r,fields,unread_position @ ["result_source",result_source "formed-tuple" r]
+       | B8.Order ->
+         let ordinal,witness = B8.compare_bits ~a:x ~b:y (digit "Stage") in
+         let tag = (let _loom_ord5_232436_0 = ((Option.get s.order_choice)) in
+@@ -5415,7 +5552,8 @@
+         let pass = match plan.route with
+           | B8.Funded ->
+             let qw,rw = Option.get measured_widths in
+-            let pass = B8.division ~quotient_width:(Some qw) ~a:x ~b:y (digit "Stage") in
++            let divide = if e4 s.profile then B8.scheduled_division else B8.division in
++            let pass = divide ~quotient_width:(Some qw) ~a:x ~b:y (digit "Stage") in
+             if (pass.qwidth,pass.rwidth) <> (qw,rw) then failwith "B8 emission differs from its size pass";
+             pass
+           | _ ->
+@@ -5425,7 +5563,23 @@
+         if not (Nat.equal c (Nat.of_int (B8.construction pass))) then failwith "B8 inconsistent measured construction";
+         let qbits,rbits = Option.get pass.digits in
+         let new_children = Hashtbl.create 2 in
++        let numbers = if mixed then fork_numbers numbers else numbers in
++        let binary_digits bits = String.init (Array.length bits) (fun k -> if bits.(Array.length bits-1-k) then '1' else '0') in
+         let stage_natural role bits =
++          if mixed then begin
++            let value = Core.of_b8_bits bits in let key = Core.id value in
++            let found = identify numbers key in
++            let reference = match found with
++              | Some reference -> reference
++              | None ->
++                let reference = fresh () in
++                insert numbers key reference value;
++                Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference
++                  {header=Natural_node;slots=[];contribution=Some (Core.width value);empty=false;payload=Some value};
++                reference in
++            reference,obj ["role",str role;"reference",reference_json reference;"natural",Json.Num_ref key;
++              "width",i (Core.width value);"binary_digits",str (binary_digits bits);"interned",Json.Bool (Option.is_some found)]
++          end else
+           let value = Core.of_b8_bits bits in let key = Core.id value in
+           let staged = b8_lookup new_children key (* probe only *)~phase:"Stage" ~catalogue:"staged-children"(* end probe only *) in
+           let duplicate = Option.is_some staged in
+@@ -5439,18 +5593,18 @@
+               Values.add values (* probe only *)~phase:"Stage" (* end probe only *)r
+                 {header=Natural_node;slots=[];contribution=Some (Core.width value);empty=false;payload=Some value};
+               false,r in
+-          let binary = String.init (Array.length bits) (fun k -> if bits.(Array.length bits-1-k) then '1' else '0') in
++          let binary = binary_digits bits in
+           r,obj (let _loom_ord5_234908_0 = ("reference",reference_json r) in
+                  let _loom_ord5_234908_1 = ("width",i (Core.width value)) in
+                  ["role",str role;(_loom_ord5_234908_0);"natural",Json.Num_ref key;
+                  (_loom_ord5_234908_1);"binary_digits",str binary;"interned",Json.Bool hit;
+                  "alias_of_staged_child",Json.Bool duplicate]) in
+         let qr,qs = stage_natural "quotient" qbits in let rr,rs = stage_natural "remainder" rbits in
+-        let r,fields = tuple [qr;rr] (let _loom_ord5_235284_0 = ("widths",B8.widths pass) in
+-                                      let _loom_ord5_235284_1 = ("emission_digit_reads",take_reads ()) in
++        let r,fields = tuple ?edges:(if mixed then Some [|0;0|] else None) [qr;rr] (let _loom_ord5_235284_0 = ("widths",B8.widths pass) in
++                                      let _loom_ord5_235284_1 = if e4 s.profile then shown_reads () else "emission_digit_reads",take_reads () in
+                                       [(_loom_ord5_235284_0);"natural_stages",Json.Arr [qs;rs];
+                                      (_loom_ord5_235284_1)]) in
+-        r,fields,["result_source",result_source "formed-tuple" r] in
++        r,fields,unread_position @ ["result_source",result_source "formed-tuple" r] in
+     let paid = {p_activation=env.activation;p_ordinal=prefix+1;p_definition=definition;p_occurrence=occurrence;
+                 p_visit=visit; run_token;ticket=(if mixed then None else Some (ref Uncommitted))} in
+     let where = paid_json paid in
+@@ -5499,7 +5653,8 @@
+     let left_tag = header_of (* probe only *)"Quote" (* end probe only *)left in
+     let right_tag = header_of (* probe only *)"Quote" (* end probe only *)right in
+     finish_binary env occurrence kind visit left right source numbers constants
+-      left_tag right_tag ~price_field:"b8_price" ~op:(Some op) ())
++      left_tag right_tag ?wrong:(match op with Divmod when e4 s.profile -> Some "divmod.wrong-kind" | _ -> None)
++      ~price_field:(match op with Divmod when e4 s.profile -> "e4_price" | _ -> "b8_price") ~op:(Some op) ())
+   in
+   (* The edition must supply a quote field and admitted none together.
+      B11 supplies Add. A2 also supplies Sub. *)
+@@ -5517,6 +5672,7 @@
+     let expression, result_kind, route, price_row = match row with
+       | `Add -> "max(0,bits(left+right)-C)", "constructed-sum", "natural-add", operation
+       | `Sub -> "max(0,bits(max(left-right,0))-C)", "constructed-difference", "natural-sub", operation
++      | `Mul -> "max(0,bits(left*right)-C)", "constructed-product", "mul.natural", "mul.natural"
+       | `Bits op ->
+         let result, kind = match op with
+           | Shl -> "left<<right", "constructed-shift" | Shr -> "left>>right", "constructed-shift"
+@@ -5539,7 +5695,7 @@
+     let wrong_kind_field = match row with
+       | `Add -> arithmetic_wrong_kind_field s true
+       | `Sub -> arithmetic_wrong_kind_field s false
+-      | `Bits _ -> Some "e4_price" in
++      | `Mul | `Bits _ -> Some "e4_price" in
+     let tags = match wrong_kind_field with
+       | None -> None
+       | Some field ->
+@@ -5550,7 +5706,7 @@
+     | Some (field,l,r) when (match l,r with Natural_node,Natural_node -> false | _ -> true) ->
+       let builtin = Option.get constants in
+       finish_binary env occurrence operation visit left right source naturals builtin
+-        l r ?wrong:(match row with `Bits op -> Some (bitwise_name op ^ ".wrong-kind") | _ -> None)
++        l r ?wrong:(match row with `Mul | `Bits _ -> Some (operation ^ ".wrong-kind") | `Add | `Sub -> None)
+         ~price_field:field ~op:None ()
+     | _ ->
+     let header position reference =
+@@ -5593,14 +5749,15 @@
+             if ((* guard Int b13-emission-width *)emitted (* compare *)<>(* with *) width(* end guard *)) then
+               failwith "Program: a subtraction's emission differs from its size pass";
+             is_zero))
+-      | `Bits op ->
+-        let quote = Bits.quote op left_width right_width available_work in
+-        ("e4_price",obj (Bits.fields op left_width right_width quote))
++      | (`Mul | `Bits _) as row ->
++        let quote, measure = match row with
++          | `Mul -> Product.quote left_width right_width, Product.measure left_width right_width
++          | `Bits op -> Bits.quote op left_width right_width available_work, Bits.measure op left_width right_width in
++        ("e4_price",obj (Bits.fields route left_width right_width quote))
+         :: (if quote.Bits.from_headers
+             then ["header_size",obj ["basis",str "headers"; "construction",i 1; "size_pass",str "unreached"]] else []),
+         Option.map (fun price -> price.Bits.work) quote.Bits.price, quote.Bits.from_headers,
+-        (fun () -> quote.Bits.widths),
+-        Bits.measure op left_width right_width in
++        (fun () -> quote.Bits.widths), measure in
+     let left_digits = digits naturals left in
+     let right_digits = digits naturals right in
+     let view = Core.view a site [left_digits; right_digits] in
+@@ -5653,28 +5810,13 @@
+         ~terminal:["stop",stop];
+       raise (Stopped (axis,stop,visit)) in
+     let cut_for_work work_short certificate =
+-      let widths = widths () in
+-      let image = Widths.image available_construction widths in
+-      let least = Widths.least image and most = Widths.greatest image in
+-      let exact_width = Widths.sole widths in
+-      let exact_deficit = Widths.sole image in
+-      let sufficient = match most with
+-        | Widths.Number most -> ((* guard Natural b13-widths-sufficient *)most (* compare *)=(* with *) Nat.zero(* end guard *))
+-        | Widths.Power _ -> false in
+-      let classification =
+-        if sufficient then "sufficient"
+-        else match least with
+-          | Widths.Number least when ((* guard Natural b13-widths-open *)least (* compare *)=(* with *) Nat.zero(* end guard *)) -> "undetermined"
+-          | _ -> "short" in
+       let symbolic limit available expression =
+         obj [limit,Json.Num available;"definition",str definition;"expression",str expression;
+              "occurrence",str occurrence;"operands",Json.Arr [reference_json left;reference_json right];
+              "price_row",str price_row;"profile",str s.profile;"site",str site;"visit",i visit] in
+-      fragment "WorkCheck" (["affordable",Json.Bool false;"size_pass",str "unreached";
+-        "width_evidence",obj ["classification",str classification;"deficit_image",Widths.json image;
+-          "exact_deficit",nullable exact_deficit;"exact_width",nullable exact_width;"minimum",Widths.bound_json least;
+-          "possible_widths",Widths.json widths;
+-          "symbolic_deficit",symbolic "C" available_construction expression]]
++      let exact_width, exact_deficit, evidence =
++        width_evidence (widths ()) available_construction (symbolic "C" available_construction expression) in
++      fragment "WorkCheck" (["affordable",Json.Bool false;"size_pass",str "unreached";"width_evidence",evidence]
+         @ (if certificate then
+              ["work_certificate",obj ["available",Json.Num available_work;"power",i (right_width - 1);
+                 "row",str price_row;"width",i right_width;
+@@ -5716,7 +5858,7 @@
+     end;
+     let q=work,construction in
+     (* Only the two old operations name their route before Commit. *)
+-    let row_at_hold = match row with `Add | `Sub -> Some route | `Bits _ -> None in
++    let row_at_hold = match row with `Add | `Sub -> Some route | `Mul | `Bits _ -> None in
+     let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+       let saved = !fragments in
+       fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (minus before q)];
+@@ -6055,6 +6197,7 @@
+           let source = obj ["operands",Json.Arr [left_origin;right_origin]] in
+           k (match op with
+              | Bitwise op -> run_arithmetic (`Bits op) (bitwise_name op) env occurrence left.reference right.reference source
++             | Mul -> run_arithmetic `Mul "mul" env occurrence left.reference right.reference source
+              | Divmod | Compare -> run_primitive env occurrence op left.reference right.reference source)))
+     | (Sum (first, second) | Subtract (first, second)) as arithmetic ->
+       let row = match arithmetic with Sum _ -> `Add | _ -> `Sub in
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -136,7 +136,7 @@
+ 
+ Use `no-external-interruption` or a schedule object with `selection` naming a priced site and positive visit, `cause` a string and `after` one of `before-quote`, `hold` and `commit`. Stop before header reads or argument assignment, after full hold with release, or after publishing the debit and any selected sample, respectively. A stage never reached cannot fire.
+ 
+-**`a4-pair`, in part.** Read it as `a3b-pair` with these differences. `prim` also takes `shl`, `shr`, `and`, `or` and `xor`. Their rows, prices, phases and refusals are those of the text of the edition with multiplication, table E4-b. `mul` and `divmod` belong to the profile too, but this evaluator hasn't built them: it answers a document that writes one, reachable or not, with exit 2 and `is not built in this evaluator yet`. Under every other profile the names stay document errors, except the `divmod` of `b8-pair`.
++**`a4-pair`.** Read it as `a3b-pair` with these differences. `prim` also takes `mul`, `divmod`, `shl`, `shr`, `and`, `or` and `xor`. Their rows, prices, phases and refusals are those of the text of the edition with multiplication, table E4-b. A division by zero is known by the header's zero mark, not by a name, and puts the standing zero into its result also if the pool has none. A division with a ≥ b carries out the schedule of the page on its price. Under every other profile the names stay document errors, except the `divmod` of `b8-pair`.
+ 
+ The digits that a pass read stand as `digit_ranges`, for `add`, `sub` and `compare` as well. Each range is made from the reads of that pass and not from a formula. `digit_reads`, and `accesses` in the Stage of `add` and `sub`, are not written.
+ 
