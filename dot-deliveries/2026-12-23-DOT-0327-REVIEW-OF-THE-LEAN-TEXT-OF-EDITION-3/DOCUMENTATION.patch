@@ -1,0 +1,53 @@
+--- a/README.md
++++ b/README.md
+@@ -31,8 +31,8 @@
+ - Allowance = paid + left (`account`). The request of a refused `get` doesn't tell its route (`get_route_hidden`).
+ - An admitted program never gets stuck on an input made of its choices (`admitted_never_malformed`).
+ - The k-th forming event makes value k (`kth_forming_event`). One name means one value, at every depth and at any two moments of a run, if the document's own names are in order (`one_name_one_value`).
+-- A number made in a run has at most as many digits as construction was paid (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
+-- Nothing need be kept about a value that is no longer held (`core_decides`, `dead_stays_dead`).
++- A formed natural held at a modeled moment of a run has at most as many digits as construction was paid by that moment (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
++- Under the fresh-name model an already formed name below the counter and absent from all holders is not needed by later modeled steps (`core_decides`, `dead_stays_dead`). This does not remove the need for already recorded evidence or a prior linked-exact sample, and says nothing about a compiled store’s reclamation.
+ - Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
+ - Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for a sum, a greatest common divisor and a search (`Programs/`).
+ 
+--- a/CHOICES.md
++++ b/CHOICES.md
+@@ -23,7 +23,7 @@
+ | 17 | Limits of the reader and of `e3run` | bounds settled, the program is narrower |
+ | 18 | Unreached sites, definitions without parameters | settled |
+ | 19 | Where the free steps are cut | PROPOSED, no run differs |
+-| 20 | Unpublished sources, binding of the descriptor | open; left out |
++| 20 | Unpublished provenance; descriptor binding | provenance open; binding settled and left out |
+ 
+ ## Decided, not yet in the pages
+ 
+@@ -93,7 +93,7 @@
+ 
+ **6 · Paid arguments.**
+ SOURCE compiler/m2/editions/E3/EDITION.md: "Each quoted position needs a distinct earlier paid event across the run, including at a refused quote."
+-The text has no such check. INFERENCE: it never refuses a call, since every argument ends in a read, an event or a call of its own, or, for a bare none, has the paid event of its subject, and these differ from position to position. Not proved.
++The text has no such check. INFERENCE (unproved correspondence obligation): it never refuses a call, since every argument ends in a read, an event or a call of its own, or, for a bare none, has the paid event of its subject, and these differ from position to position. Not proved.
+ 
+ **16 · The rest of the record.** The text has the committed events, the end and the sample. It has no activations; no lines between the events (`let-extension`, `analysis-enter`, `analysis-select`, `analysis-subject-cut`, `rule-selection`) and so no visit of an analysis and no rejected heads; no origins, payments and `bound_at_prefix` of operands; no fragments, holds and digit reads; no pending frames; no start context, meaning manifest and envelope. New sentences about the whole record are being written for the pages.
+ 
+@@ -104,7 +104,7 @@
+ - A file with bytes that are not UTF-8 stops it as a whole, instead of being refused as one document.
+ - Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
+ 
+-**20 · Unpublished sources, and the descriptor.**
++**20 · Unpublished sources (open provenance), and the descriptor (settled rule, omitted check).**
+ SOURCE compiler/m2/editions/E3/EDITION.md: "S3 R3 is not published as a file. Its rules for this edition, A01 to A14 and B01 to B14, are in the descriptor's `contract`, each under its line number there."
+ PRICE.md and row-audit.json are not published either. The price table here follows the one in the edition. The text has that one table and takes no descriptor, so the binding check is left out:
+ SOURCE compiler/m2/editions/E3/EDITION.md: "Reject an absent, extra or changed row, unknown rule, changed condition, prerequisite or edition digest at the binding check, even at identical prices."
+--- a/THEOREMS.md
++++ b/THEOREMS.md
+@@ -40,7 +40,7 @@
+ 
+ **What is held was paid for** (`held_cost_paid`, `Names/Paid.lean`). The *cost* of a node is the construction that the table asks for it: its digits for a natural, 1 plus the number of fields for a tuple, 2 for a case. At every moment: take formed values from anywhere inside the held ones, each name at most once. Their costs together are at most the construction paid so far. Values of the document are not counted, and nothing is said about bytes. The proof: different names were given by different events, and each event paid the cost of its node.
+ 
+-**What a run must remember** (`core_decides`, `dead_stays_dead`, `dead_at_end`, `Names/Memory.lean`). The rest of a run depends only on the control, the waiting frames, the balances, the counter, and for each site its number of visits. Two states that agree in these go on alike, with the same names, however different their pasts were. Once a formed value isn't held, no later state holds it, no later event names it, and the end doesn't either. So nothing need be kept about it. The model has no store and no act of release; the theorem says that a value may be given back then, not that a compiled run does so.
++**What a run must remember** (`core_decides`, `dead_stays_dead`, `dead_at_end`, `Names/Memory.lean`). The rest of a run depends only on the control, the waiting frames, the balances, the counter, and for each site its number of visits. Two states that agree in these go on alike, with the same names, however different their pasts were. Once a formed value isn't held, no later state holds it, no later event names it, and the end doesn't either. So the dead node is not needed for the later modeled events; a prior selected sample, commitment evidence or recorded prefix may still have to be retained. The model has no store and no act of release; the theorem says that a value may be given back then, not that a compiled run does so.
+ 
+ **The earlier rule for names** (`two_ways_one_run`, `translation_gives_old_record`, `Names/Compare.lean`). It kept a table of all contents ever named and gave an equal content its old name again. For every document and allowance its run has the same events, prices, balances after each event, and end; one map of names, which leaves the document's names alone, takes one end to the other. The map can be computed from the record alone, and the whole earlier record with it. The earlier rule needed the dead: `Example.old_name_returns` and `Example.old_needs_the_dead` in `Names/Old.lean` show it on a program of three lines.
+ 

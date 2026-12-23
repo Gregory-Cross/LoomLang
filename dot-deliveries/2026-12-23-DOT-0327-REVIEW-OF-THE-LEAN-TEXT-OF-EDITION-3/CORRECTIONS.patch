@@ -1,0 +1,109 @@
+--- a/checks/quotes.py
++++ b/checks/quotes.py
+@@ -8,7 +8,7 @@
+ 
+ HERE = Path(__file__).resolve().parent.parent
+ ROOT = HERE.parents[2]
+-MARK = re.compile(r'SOURCE [\w./-]+\.\w+: ?"')
++MARK = re.compile(r'SOURCE [\w./-]+\.\w+:')
+ QUOTE = re.compile(r'SOURCE ([\w./-]+\.\w+): "(.*?)"[ \t]*(?=$|-/)', re.S | re.M)
+ 
+ 
+--- a/checks/build.py
++++ b/checks/build.py
+@@ -63,7 +63,9 @@
+     code, out, top = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+     print(re.sub(r"^\S+: info: ", "", out.strip()))
+     print(f"audit: {'failed' if code else 'passed'}, at most {top / 1e6:.0f} MB")
+-    return 1 if code or "axioms: " not in out else 0
++    # This reviewed source revision is expected to enumerate 1151 theorems.
++    summaries = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
++    return 1 if code or summaries != ["1151"] else 0
+ 
+ 
+ def main():
+--- a/checks/compare.py
++++ b/checks/compare.py
+@@ -10,7 +10,6 @@
+ under the earlier rule for names. --starts takes other documents than the fixed file and needs --evaluator.
+ Exit 1 on any difference, and if some row, kind of end or kind of refusal never occurs in the fixed file."""
+ import argparse, collections, hashlib, json, os, subprocess, sys
+-from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+@@ -121,10 +120,19 @@
+     return run if observer == "ordinary" else {"sample": sample, **run}
+ 
+ 
++def complete_json_lines(out):
++    if not out or not out.endswith(b"\n"):
++        raise ValueError("record stream is missing its final LF")
++    lines = out[:-1].split(b"\n")
++    if any(not line for line in lines):
++        raise ValueError("empty record line")
++    return [json.loads(line) for line in lines]
++
++
+ def answer(code, out, err, observer):
+     """What one run of the evaluator says. Its exit code is 2 for a refusal without a record."""
+     if code == 0:
+-        return cut([json.loads(l) for l in out.splitlines()], observer)
++        return cut(complete_json_lines(out), observer)
+     assert code == 2 and not out, f"exit {code}: {err[:200]}"
+     several = err.partition(" pre-entry faults")[0].rpartition(" ")[2] if " pre-entry faults" in err else None
+     return {"grounds": int(several)} if several else {"refused": True}
+@@ -169,8 +177,22 @@
+ 
+ def lean(program, starts, earlier):
+     p = subprocess.run([program, *(["--earlier"] if earlier else []), str(starts)], capture_output=True, check=True)
+-    out = [json.loads(l) for l in p.stdout.decode().split("\n") if l]
+-    for o in out:
++    out = complete_json_lines(p.stdout)
++    offered = [l for l in starts.read_text(encoding="utf-8").split("\n") if l]
++    if len(out) != len(offered):
++        raise ValueError("not one answer for each document")
++    for text, o in zip(offered, out):
++        if set(o) != {"start", *OBSERVERS}:
++            raise ValueError("unexpected answer envelope")
++        try:
++            name = json.loads(text)["start"]
++        except (ValueError, KeyError, TypeError):
++            name = None
++        # A reader-level document refusal may carry the unnamed empty start;
++        # an admitted or located answer must retain the exact named start.
++        unnamed_refusal = o["start"] == "" and all("refused" in o[x] for x in OBSERVERS)
++        if o["start"] != name and not unnamed_refusal:
++            raise ValueError("answer start identity differs from offered start")
+         for x in OBSERVERS:
+             # the words of a refusal are not compared, but for Lean's own two checks that contradict each other
+             if "refused" in o[x] and not o[x]["refused"].startswith("internal"):
+@@ -207,6 +229,8 @@
+     starts = Path(a.starts or HERE / "starts.jsonl")
+     lines = [l for l in starts.read_text(encoding="utf-8").split("\n") if l]
+     assert a.evaluator or not a.starts, "other starts need --evaluator"
++    if not lines:
++        raise ValueError("empty input panel is not a comparison")
+     sides = []                                                          # title, Lean's answers, the reference's
+     if not a.starts:
+         rows = [json.loads(l) for l in (HERE / "expected.jsonl").read_text(encoding="utf-8").split("\n") if l]
+@@ -214,8 +238,7 @@
+         names = [r["name"] for r in rows]
+         sides.append(("the expected answers", lean(a.lean, starts, False), rows))
+     if a.evaluator:
+-        with ThreadPoolExecutor(os.cpu_count()) as pool:
+-            now = list(pool.map(lambda l: ask(a.evaluator, l), lines))
++        now = [ask(a.evaluator, line) for line in lines]  # one child at a time
+         old = earlier_rule(now)
+         sides.append(("the evaluator, which has the earlier rule for names" if old else "the evaluator",
+                       lean(a.lean, starts, old), now))
+@@ -238,6 +261,9 @@
+             print(f"  not counted: {len(apart)} that the evaluator accepts with other labels than K0 and H0")
+         print("\n".join(wrong[:8] + ([f"  and {len(wrong) - 8} more"] if len(wrong) > 8 else [])), end="\n" if wrong else "")
+         bad += len(wrong)
++        if len(apart) == len(lines):
++            print("  no comparable documents")
++            bad += 1
+     missing = [k for k in NEED if not seen[k]]
+     print(f"rows, ends and refusals that occur: {len(NEED) - len(missing)} of {len(NEED)}" + (f", missing {missing}" if missing else ""))
+     return 1 if bad or (missing and not a.starts) else 0

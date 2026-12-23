@@ -1,0 +1,8 @@
+import sys,subprocess,json,hashlib
+from pathlib import Path
+root=Path(sys.argv[1]).resolve();output=Path(sys.argv[2]);checks=root/'reference/lean/E3/checks';cases={'Q2':['python','-B',str(checks/'quotes.py')],'C2':['python','-B',str(checks/'compare.py'),'--starts',str(checks/'empty-starts.jsonl'),'--lean',str(checks/'empty-stub.py'),'--evaluator',str(checks/'empty-stub.py')],'C3':['python','-B',str(checks/'compare.py'),'--lean',str(checks/'answer-stub.py')]};out=[]
+for name,cmd in cases.items():
+ try:r=subprocess.run(cmd,timeout=20,capture_output=True);clean=lambda b:b.decode(errors='replace').replace(str(root),'<isolated-root>');z=dict(id=name,exit=r.returncode,stdout=clean(r.stdout),stderr=clean(r.stderr),stdout_sha=hashlib.sha256(r.stdout).hexdigest(),stderr_sha=hashlib.sha256(r.stderr).hexdigest(),cap=None)
+ except subprocess.TimeoutExpired:z=dict(id=name,exit=None,cap='20 second timeout')
+ out.append(z);print(name,z['exit'],z.get('stdout','').strip(),z.get('stderr','').strip()[-350:])
+output.write_text(json.dumps(out,indent=2)+'\n')
