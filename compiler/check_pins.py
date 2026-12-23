@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REVIEWS = Path.home() / ".codex/reviews"
 HEX = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{64}(?![0-9A-Fa-f])")
 CODE = {".py", ".ml", ".mli", ".c", ".h", ".ps1", ".sh", ".cmd", ".bat", ".rs"}
-MAX_ENTRIES = 10000
+MAX_ENTRIES = 20000
 MAX_BYTES = 64 << 20
 MAX_PINS = 4096
 
