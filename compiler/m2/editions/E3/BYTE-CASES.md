@@ -2,7 +2,7 @@
 
 **INFERENCE · Desk checks only.** A locus identifies one fault position. A boundary is an instant at which an external cause may interrupt execution. byte-cases.json contains complete trial offers, the exact proposed single report lines, and for interrupted events the stop subobject, terminal key set, full-hold releases and exact linked projection lines. These are predictions for isolated differences. No private stream was captured. Extract each offer preserving member order and append LF.
 
-## PROPOSED · Corrections to C839 after trying the cases
+## DECIDED · Corrections to C839 after trying the cases
 
 | Small case | Two possible readings | E3 clarification and basis |
 |---|---|---|
