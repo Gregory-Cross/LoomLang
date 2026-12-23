@@ -1,0 +1,11 @@
+--- desk-B.py	2026-12-23 10:10:46.339493965 +0000
++++ desk.py	2026-12-23 10:11:18.909354684 +0000
+@@ -853,7 +853,7 @@
+         rt = {'add': 'natural-add', 'sub': 'natural-sub', 'compare': 'natural-compare'}[k] if nat else 'wrong-kind'
+         if done and nat and k == 'compare': L['primitive'] = {'route': rt, 'result_source': {'kind': 'order-case', 'reference': r.ref}}
+         elif done: L['primitive'] = {'route': rt, 'position_check': 'unreached', 'result_source': {'kind': {'add': 'constructed-sum', 'sub': 'constructed-difference'}[k] if nat else 'admitted-none', 'reference': r.ref}}
+-        else: L['primitive'] = {'route': rt if phase == 'HostStop' and k != 'compare' else 'unreached', 'position_check': 'unreached', 'result_source': 'unreached'}
++        else: L['primitive'] = {'route': rt if phase == 'HostStop' and nat and k != 'compare' else 'unreached', 'position_check': 'unreached', 'result_source': 'unreached'}
+     return L
+ def refusal_stop(st): return dict(loc(st['definition'], st['occurrence']), visit=st['visit'], phase=st['phase'], axis=st['axis'], limiting_scope='serial-root')   # (B)
+ def rule_accesses(acc):
