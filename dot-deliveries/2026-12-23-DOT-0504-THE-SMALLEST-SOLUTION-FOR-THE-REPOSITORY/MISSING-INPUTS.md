@@ -1,0 +1,21 @@
+# Sources required by existing checks but not bound in card 0504
+
+- compiler/m2/editions/E2/EDITION.md
+- compiler/m2/editions/E3/descriptor.json
+- docs/spec/evaluator/ADD.md
+- docs/spec/evaluator/ANALYSIS.md
+- docs/spec/evaluator/CALL.md
+- docs/spec/evaluator/CASE.md
+- docs/spec/evaluator/COMPARE.md
+- docs/spec/evaluator/COMPARISON.md
+- docs/spec/evaluator/ENTRY.md
+- docs/spec/evaluator/FUELED-RUN.md
+- docs/spec/evaluator/GET.md
+- docs/spec/evaluator/LINKED-EXACT.md
+- docs/spec/evaluator/LITERAL.md
+- docs/spec/evaluator/LOCAL.md
+- docs/spec/evaluator/MATCH.md
+- docs/spec/evaluator/OWNERSHIP.md
+- docs/spec/evaluator/UNMATCHED.md
+- examples/09-shortest-walk/program.json
+- reference/ocaml/PROGRAM-INPUT.md

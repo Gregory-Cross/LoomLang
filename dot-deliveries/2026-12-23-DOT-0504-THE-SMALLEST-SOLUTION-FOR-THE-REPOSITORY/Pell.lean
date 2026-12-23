@@ -1,0 +1,597 @@
+import Std
+namespace LoomE3.Pell
+structure State where
+  m : Nat
+  z : Nat
+  a : Nat
+  p : Nat
+  q : Nat
+  r : Nat
+  s : Nat
+deriving Repr
+def start (a0 : Nat) : State := ⟨0,1,a0,a0,1,1,0⟩
+def next (d a0 : Nat) (u : State) : State :=
+  let m := u.z*u.a-u.m
+  let z := (d-m*m)/u.z
+  let a := (a0+m)/z
+  ⟨m,z,a,a*u.p+u.r,a*u.q+u.s,u.p,u.q⟩
+def state (d a0 : Nat) : Nat → State
+  | 0 => start a0
+  | n+1 => next d a0 (state d a0 n)
+def floorBound (d a0 : Nat) : Prop :=
+  a0*a0 < d ∧ d < (a0+1)*(a0+1)
+def hit (d : Nat) (u : State) : Prop := u.p*u.p = d*u.q*u.q+1
+def invariant (d a0 : Nat) (u : State) : Prop :=
+  0 < u.z ∧ u.m ≤ a0 ∧ u.z ≤ a0+u.m ∧ 1 ≤ u.a ∧
+  u.a*u.z ≤ a0+u.m ∧ a0+u.m < (u.a+1)*u.z ∧
+  u.z ∣ d-u.m*u.m ∧
+  0 < u.p ∧ 0 < u.q ∧ 0 < u.r ∧ u.s ≤ u.q ∧
+  ((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)=1 ∨
+   (u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)= -1) ∧
+  ((next d a0 u).m:Int)*(u.p:Int)-(d:Int)*(u.q:Int)= -((next d a0 u).z:Int)*(u.r:Int) ∧
+  (u.p:Int)-((next d a0 u).m:Int)*(u.q:Int)=((next d a0 u).z:Int)*(u.s:Int)
+private theorem divisorAdvance (d m z a t : Int) (h : d-m*m=z*t) :
+  d-(z*a-m)*(z*a-m) = z*(t-z*a*a+2*a*m) := by
+  grind
+private theorem floorNext (d a0 m z a t : Int)
+    (hl : a0*a0<d) (hu : d<(a0+1)*(a0+1))
+    (hm : 0≤m ∧ m≤a0) (hz : 0<z) (ha : 1≤a)
+    (hf : a*z≤a0+m ∧ a0+m<(a+1)*z)
+    (ht : d-m*m=z*t) :
+    let M := z*a-m
+    let Z := t-z*a*a+2*a*m
+    0≤M ∧ M≤a0 ∧ 0<Z ∧ Z≤a0+M ∧ d-M*M=z*Z := by
+  let M := z*a-m
+  let Z := t-z*a*a+2*a*m
+  change 0≤M ∧ M≤a0 ∧ 0<Z ∧ Z≤a0+M ∧ d-M*M=z*Z
+  have hMhigh : M≤a0 := by grind
+  have hfloor : a0<M+z := by grind
+  have hMlow : 0≤M := by
+    by_cases hzm : z≤m
+    · omega
+    · have h : 0≤z*(a-1) := Int.mul_nonneg (by omega) (by omega)
+      grind
+  have he : d-M*M=z*Z := divisorAdvance d m z a t ht
+  have hm2 : 0≤(a0-M)*(a0+M) := Int.mul_nonneg (by omega) (by omega)
+  have hd : 0<d-M*M := by grind
+  have hZpos : 0<Z := by
+    by_cases h : Z≤0
+    · have hh : z*Z≤0 := Int.mul_nonpos_of_nonneg_of_nonpos (by omega) h
+      omega
+    · omega
+  have hZhi : Z≤a0+M := by
+    by_cases h : Z≤a0+M
+    · exact h
+    · have h1 : 0≤(z-(a0+1-M))*(a0+1+M) :=
+        Int.mul_nonneg (by omega) (by omega)
+      have h2 : 0≤z*(Z-(a0+1+M)) := Int.mul_nonneg (by omega) (by omega)
+      grind
+  exact ⟨hMlow,hMhigh,hZpos,hZhi,he⟩
+
+private theorem tailStep (d m z a M Z p q r s : Int)
+    (hz0 : z≠0) (hm : M=z*a-m) (hz : d-M*M=z*Z)
+    (h1 : m*p-d*q= -z*r) (h2 : p-m*q=z*s) :
+    M*(a*p+r)-d*(a*q+s)= -Z*p ∧
+    (a*p+r)-M*(a*q+s)=Z*q := by
+  have hp : z*(a*p+r)=M*p+d*q := by grind
+  have hq : z*(a*q+s)=M*q+p := by grind
+  have hp' : z*(M*(a*p+r)-d*(a*q+s)) = z*(-Z*p) := by grind
+  have hq' : z*((a*p+r)-M*(a*q+s))=z*(Z*q) := by grind
+  exact ⟨Int.eq_of_mul_eq_mul_left hz0 hp' ,Int.eq_of_mul_eq_mul_left hz0 hq'⟩
+private def floorInv (d a0 : Nat) (u : State) : Prop :=
+  0 < u.z ∧ u.m ≤ a0 ∧ u.z ≤ a0+u.m ∧ 1 ≤ u.a ∧
+  u.a*u.z ≤ a0+u.m ∧ a0+u.m < (u.a+1)*u.z ∧ u.z ∣ d-u.m*u.m
+
+private theorem floorAtZero (d a0 : Nat) (h : floorBound d a0) :
+    floorInv d a0 (start a0) := by
+  have ha : 1 ≤ a0 := by
+    by_cases h0 : a0=0
+    · simp [floorBound,h0] at h; omega
+    · omega
+  simp [floorInv,start,ha]
+
+private theorem floorLift (d a0 : Nat) (u : State) (h : floorBound d a0)
+    (hf : floorInv d a0 u) :
+    ∃ t : Int, 0 ≤ (u.z:Int)*(u.a:Int)-(u.m:Int) ∧
+      (u.z:Int)*(u.a:Int)-(u.m:Int) ≤ (a0:Int) ∧
+      0 < t ∧ t ≤ (a0:Int)+(u.z:Int)*(u.a:Int)-(u.m:Int) ∧
+      (d:Int)-((u.z:Int)*(u.a:Int)-(u.m:Int))*((u.z:Int)*(u.a:Int)-(u.m:Int))=(u.z:Int)*t := by
+  obtain ⟨hz,hm,hzbound,ha,hlo,hhi,hdiv⟩ := hf
+  have hm2 := Nat.mul_self_le_mul_self hm
+  have hd2 : u.m*u.m ≤ d := by have hh:=h.1; omega
+  obtain ⟨t,ht⟩ := hdiv
+  have hI : (d:Int)-(u.m:Int)*(u.m:Int)=(u.z:Int)*(t:Int) := by
+    have hi := congrArg Int.ofNat ht
+    simpa [Int.natCast_sub hd2,Int.natCast_mul] using hi
+  have hlI : (a0:Int)*(a0:Int)<(d:Int) := by
+    have hi := Int.ofNat_lt.mpr h.1
+    simpa [Int.natCast_mul] using hi
+  have huI : (d:Int)<((a0:Int)+1)*((a0:Int)+1) := by
+    have hi := Int.ofNat_lt.mpr h.2
+    simpa [Int.natCast_mul,Int.natCast_add] using hi
+  have hloI : (u.a:Int)*(u.z:Int) ≤ (a0:Int)+(u.m:Int) := by
+    have hi := Int.ofNat_le.mpr hlo
+    simpa [Int.natCast_mul,Int.natCast_add] using hi
+  have hhiI : (a0:Int)+(u.m:Int)<((u.a:Int)+1)*(u.z:Int) := by
+    have hi := Int.ofNat_lt.mpr hhi
+    simpa [Int.natCast_mul,Int.natCast_add] using hi
+  obtain ⟨hM0,hMhi,hZ0,hZhi,he⟩ := floorNext d a0 u.m u.z u.a t hlI huI
+    ⟨by omega,by omega⟩ (by omega) (by omega) ⟨hloI,hhiI⟩ hI
+  refine ⟨(t:Int)-(u.z:Int)*(u.a:Int)*(u.a:Int)+2*(u.a:Int)*(u.m:Int),hM0,hMhi,hZ0,?_,he⟩
+  omega
+
+private theorem floorExact (d a0 : Nat) (u : State) (h : floorBound d a0)
+    (hf : floorInv d a0 u) :
+    u.m ≤ u.z*u.a ∧ (next d a0 u).m ≤ a0 ∧
+    0 < (next d a0 u).z ∧ (next d a0 u).z ≤ a0+(next d a0 u).m ∧
+    d-(next d a0 u).m*(next d a0 u).m = u.z*(next d a0 u).z := by
+  obtain ⟨t,hM0,hMhi,hZ0,hZhi,he⟩ := floorLift d a0 u h hf
+  have hmul : u.m ≤ u.z*u.a := by
+    apply Int.ofNat_le.mp
+    simpa [Int.natCast_mul] using (show (u.m:Int) ≤ (u.z:Int)*(u.a:Int) by omega)
+  let M := (next d a0 u).m
+  let Z := (next d a0 u).z
+  have hM : (M:Int)=(u.z:Int)*(u.a:Int)-(u.m:Int) := by
+    simp [M,next,Int.natCast_sub hmul,Int.natCast_mul]
+  have hMN : M ≤ a0 := by omega
+  have hM2 := Nat.mul_self_le_mul_self hMN
+  have hdM : M*M ≤ d := by have hh:=h.1; omega
+  have hD : ((d-M*M:Nat):Int) = (u.z:Int)*t := by
+    rw [Int.natCast_sub hdM,Int.natCast_mul,hM]
+    exact he
+  have hZ : (Z:Int)=t := by
+    change (((d-M*M)/u.z:Nat):Int) = _
+    rw [Int.natCast_ediv,hD,Int.mul_comm,Int.mul_ediv_cancel]
+    have hz := hf.1
+    omega
+  refine ⟨hmul,hMN,by omega,by omega,?_⟩
+  apply Int.ofNat_inj.mp
+  simp only [Int.natCast_mul]
+  rw [hD,hZ]
+
+private theorem floorAtNext (d a0 : Nat) (u : State) (h : floorBound d a0)
+    (hf : floorInv d a0 u) : floorInv d a0 (next d a0 u) := by
+  obtain ⟨_,hm,hz,hzb,he⟩ := floorExact d a0 u h hf
+  let v := next d a0 u
+  change floorInv d a0 v
+  have hEq : v.a=(a0+v.m)/v.z := rfl
+  have ha : 1 ≤ v.a := by rw [hEq]; apply (Nat.le_div_iff_mul_le hz).2; simpa
+  have hLo : v.a*v.z ≤ a0+v.m := by rw [hEq]; exact Nat.div_mul_le_self _ _
+  have hHi : a0+v.m < (v.a+1)*v.z := by
+    apply (Nat.div_lt_iff_lt_mul hz).1
+    rw [← hEq]
+    omega
+  refine ⟨hz,hm,hzb,ha,hLo,hHi,?_⟩
+  exact ⟨u.z,by simpa [Nat.mul_comm] using he⟩
+
+private theorem floorInvariant (d a0 n : Nat) (h : floorBound d a0) :
+    floorInv d a0 (state d a0 n) := by
+  induction n with
+  | zero => exact floorAtZero d a0 h
+  | succ n ih => exact floorAtNext d a0 (state d a0 n) h ih
+
+private def posInv (u : State) : Prop :=
+  0 < u.p ∧ 0 < u.q ∧ 0 < u.r ∧ u.s ≤ u.q ∧
+  ((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)=1 ∨
+   (u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)= -1)
+
+private theorem posInvariant (d a0 n : Nat) (h : floorBound d a0) :
+    posInv (state d a0 n) := by
+  induction n with
+  | zero =>
+    have ha : 0 < a0 := by
+      by_cases h0 : a0=0
+      · simp [floorBound,h0] at h; omega
+      · omega
+    simp [posInv,start,state,ha]
+  | succ n ih =>
+    let u := state d a0 n
+    let v := state d a0 (n+1)
+    have ha := (floorInvariant d a0 (n+1) h).2.2.2.1
+    change 1 ≤ v.a at ha
+    change posInv u at ih
+    obtain ⟨hp,hq,hr,hs,hdet⟩ := ih
+    change posInv v
+    have hp' : v.p = v.a*u.p+u.r := rfl
+    have hq' : v.q = v.a*u.q+u.s := rfl
+    have hr' : v.r = u.p := rfl
+    have hs' : v.s = u.q := rfl
+    have h1 := Nat.mul_pos (show 0 < v.a by omega) hp
+    have h2 := Nat.mul_pos (show 0 < v.a by omega) hq
+    have h3 := Nat.mul_le_mul_right u.q ha
+    simp at h3
+    have e : (v.p:Int)*(v.s:Int)-(v.r:Int)*(v.q:Int) =
+      -((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) := by
+      rw [hp',hq',hr',hs']
+      simp only [Int.natCast_add,Int.natCast_mul]
+      grind only
+    refine ⟨by omega,by omega,by omega,by omega,?_⟩
+    rcases hdet with hd|hd <;> omega
+
+private def tailInv (d a0 : Nat) (u : State) : Prop :=
+  ((next d a0 u).m:Int)*(u.p:Int)-(d:Int)*(u.q:Int)= -((next d a0 u).z:Int)*(u.r:Int) ∧
+  (u.p:Int)-((next d a0 u).m:Int)*(u.q:Int)=((next d a0 u).z:Int)*(u.s:Int)
+
+private theorem tailInvariant (d a0 n : Nat) (h : floorBound d a0) :
+    tailInv d a0 (state d a0 n) := by
+  induction n with
+  | zero =>
+    have hd : a0*a0 ≤ d := by have hh:=h.1; omega
+    simp [tailInv,next,start,state,Int.natCast_sub hd,Int.natCast_mul]
+    omega
+  | succ n ih =>
+    let u := state d a0 n
+    let v := state d a0 (n+1)
+    let w := state d a0 (n+2)
+    have hfv := floorInvariant d a0 (n+1) h
+    change floorInv d a0 v at hfv
+    obtain ⟨hm,hmhi,hz,hzhi,he⟩ := floorExact d a0 v h hfv
+    change w.m ≤ a0 at hmhi
+    change d-w.m*w.m=v.z*w.z at he
+    have hM2 := Nat.mul_self_le_mul_self hmhi
+    have hdM : w.m*w.m ≤ d := by have hh:=h.1; omega
+    have hMI : (w.m:Int)=(v.z:Int)*(v.a:Int)-(v.m:Int) := by
+      change (((v.z*v.a-v.m):Nat):Int)=_
+      rw [Int.natCast_sub hm,Int.natCast_mul]
+    have heI : (d:Int)-(w.m:Int)*(w.m:Int)=(v.z:Int)*(w.z:Int) := by
+      have hi := congrArg Int.ofNat he
+      simpa [Int.natCast_sub hdM,Int.natCast_mul] using hi
+    change tailInv d a0 u at ih
+    obtain ⟨h1,h2⟩ := ih
+    have hzv : (v.z:Int) ≠ 0 := by have hh := hfv.1; omega
+    have he' := tailStep d v.m v.z v.a w.m w.z u.p u.q u.r u.s hzv hMI heI h1 h2
+    change tailInv d a0 v
+    unfold tailInv
+    change (w.m:Int)*(v.p:Int)-(d:Int)*(v.q:Int)= -((w.z:Int))*(u.p:Int) ∧
+      (v.p:Int)-(w.m:Int)*(v.q:Int)=(w.z:Int)*(u.q:Int)
+    simpa only [v, state, next,Int.natCast_add,Int.natCast_mul] using he'
+
+theorem loopInvariant (d a0 n : Nat) (h : floorBound d a0) :
+    invariant d a0 (state d a0 n) := by
+  obtain ⟨a,b,c,e,f,g,i⟩ := floorInvariant d a0 n h
+  obtain ⟨j,k,l,m,o⟩ := posInvariant d a0 n h
+  obtain ⟨p,q⟩ := tailInvariant d a0 n h
+  exact ⟨a,b,c,e,f,g,i,j,k,l,m,o,p,q⟩
+
+private theorem qMono (d a0 i j : Nat) (h : floorBound d a0) (hij : i ≤ j) :
+    (state d a0 i).q ≤ (state d a0 j).q := by
+  have hs (k : Nat) : (state d a0 k).q ≤ (state d a0 (k+1)).q := by
+    have inv := loopInvariant d a0 (k+1) h
+    have ha : 1 ≤ (state d a0 (k+1)).a := inv.2.2.2.1
+    simp only [state, next] at ha ⊢
+    have hh := Nat.mul_le_mul_right (state d a0 k).q ha
+    simp at hh
+    omega
+  induction j with
+  | zero =>
+    have he : i=0 := by omega
+    simp [he]
+  | succ j ih =>
+    by_cases he : i=j+1
+    · simp [he]
+    · exact Nat.le_trans (ih (by omega)) (hs j)
+-- Direct rational comparison route: the case of a lower convergent
+-- below sqrt(d) uses the norm of the sum, not an ordered quadratic ring.
+private theorem belowSum (d x y p q : Int)
+    (hd : 0 < d)
+    (hq : 0 < q) (hy : q ≤ y)
+    (he : x*x=d*y*y+1) (hn : p*p<d*q*q) :
+    (x+p)*(x+p)<d*(y+q)*(y+q) := by
+  have hq2 : q*q ≤ y*y := by
+    exact Int.mul_self_le_mul_self (by omega) hy
+  have hy2 : 0 < y := by omega
+  have hdy : 0 < d*y*y := Int.mul_pos (Int.mul_pos hd hy2) hy2
+  have hdyq : 0 < d*y*q := Int.mul_pos (Int.mul_pos hd hy2) hq
+  have hmul := Int.mul_le_mul_of_nonneg_left hq2 (by omega : 0 ≤ d)
+  have hab : d*q*q ≤ d*y*y := by simpa [Int.mul_assoc] using hmul
+  have hm := Int.mul_le_mul_of_nonneg_left (show p*p ≤ d*q*q-1 by omega)
+    (show 0 ≤ x*x by omega)
+  have e1 : x*x*(d*q*q-1) = (d*y*q)*(d*y*q) + d*q*q-d*y*y-1 := by grind only
+  have e2 : x*x*(p*p) = (x*p)*(x*p) := by grind only
+  rw [e1,e2] at hm
+  have hprod : (x*p)*(x*p) < (d*y*q)*(d*y*q) := by omega
+  have hpq : x*p < d*y*q := by
+    apply Int.lt_of_not_ge
+    intro h
+    have hl := Int.mul_self_le_mul_self (by omega : 0 ≤ d*y*q) h
+    omega
+  have e3 : (x+p)*(x+p) = x*x+p*p+2*(x*p) := by grind only
+  have e4 : d*(y+q)*(y+q) = d*y*y+d*q*q+2*(d*y*q) := by grind only
+  omega
+
+private theorem sqCompare (a b : Int) (hb : 0 ≤ b) (h : a*a < b*b) : a < b := by
+  apply Int.lt_of_not_ge
+  intro ha
+  have hh := Int.mul_self_le_mul_self hb ha
+  omega
+
+private theorem ratioLt (d p q P Q : Int)
+    (hq : 0 < q) (hP : 0 ≤ P) (hQ : 0 < Q)
+    (hl : p*p < d*q*q) (hr : d*Q*Q ≤ P*P) :
+    p*Q < P*q := by
+  have h1 := Int.mul_lt_mul_of_pos_right hl (Int.mul_pos hQ hQ)
+  have h2 := Int.mul_le_mul_of_nonneg_right hr (Int.mul_nonneg (by omega : 0 ≤ q) (by omega : 0 ≤ q))
+  have e1 : p*p*(Q*Q) = (p*Q)*(p*Q) := by grind only
+  have e2 : P*P*(q*q) = (P*q)*(P*q) := by grind only
+  have e3 : d*q*q*(Q*Q) = d*Q*Q*(q*q) := by grind only
+  rw [e1,e3] at h1
+  rw [e2] at h2
+  exact sqCompare _ _ (Int.mul_nonneg hP (by omega)) (by omega)
+
+private theorem aboveRatio (d x y p q : Int)
+    (hp : 0 ≤ p)
+    (hq : 0 < q) (hy : q ≤ y)
+    (he : x*x=d*y*y+1) (hn : d*q*q<p*p) :
+    x*q ≤ p*y := by
+  have hq2 := Int.mul_self_le_mul_self (by omega : 0 ≤ q) hy
+  have hm := Int.mul_le_mul_of_nonneg_right (show d*q*q+1 ≤ p*p by omega)
+    (Int.mul_nonneg (by omega : 0 ≤ y) (by omega : 0 ≤ y))
+  have e1 : (d*q*q+1)*(y*y) = x*x*(q*q) + y*y-q*q := by grind only
+  have e2 : x*x*(q*q) = (x*q)*(x*q) := by grind only
+  have e3 : p*p*(y*y) = (p*y)*(p*y) := by grind only
+  rw [e1,e2,e3] at hm
+  apply Int.le_of_not_gt
+  intro hh
+  have hbad := Int.mul_self_lt_mul_self (Int.mul_nonneg hp (by omega : 0 ≤ y)) hh
+  omega
+
+private theorem negativeCoeff (A B q Q y : Int) (hq : 0<q) (hY : y<Q)
+    (hry : y=A*q+B*Q) (hB : 0<B) (hy : 0<y) : A<0 := by
+  apply Int.lt_of_not_ge; intro hh
+  have h1 := Int.mul_nonneg hh (by omega : 0 ≤ q)
+  have h2 := Int.mul_nonneg (show 0 ≤ B-1 by omega) (by omega : 0 ≤ Q)
+  have e2 : (B-1)*Q=B*Q-Q := by grind only
+  omega
+
+private theorem betweenBelow (d x y p q P Q A B : Int)
+    (hd : 0 < d) (hx : 0 < x) (hP : 0 < P)
+    (hq : 0 < q) (hy : q ≤ y) (hY : y<Q)
+    (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q)
+    (hl : p*p<d*q*q) (hr : d*Q*Q<P*P) : B=0 := by
+  have hd1 := ratioLt d p q x y hq (by omega) (by omega) hl (by omega)
+  have hd2 := ratioLt d p q P Q hq (by omega) (by omega) hl (by omega)
+  have e1 : x*q-p*y = B*(P*q-p*Q) := by grind only
+  have hB : 0<B := by
+    apply Int.lt_of_not_ge; intro hh
+    have hbad := Int.mul_nonpos_of_nonpos_of_nonneg hh (by omega : 0 ≤ P*q-p*Q)
+    omega
+  have hA := negativeCoeff A B q Q y hq hY hry (by omega) (by omega)
+  have hsum := belowSum d x y p q hd hq hy he hl
+  have hratio := ratioLt d (x+p) (y+q) P Q (by omega) (by omega) (by omega) hsum (by omega)
+  have hprod := Int.mul_nonneg (show 0 ≤ -(A+1) by omega) (show 0 ≤ P*q-p*Q by omega)
+  have e3 : (x+p)*Q-P*(y+q) = -(A+1)*(P*q-p*Q) := by grind only
+  omega
+
+private theorem betweenAbove (d x y p q P Q A B : Int)
+    (hx : 0 < x) (hp : 0 < p)
+    (hq : 0 < q) (hy : q ≤ y) (hY : y<Q)
+    (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q)
+    (hl : d*q*q<p*p) (hr : P*P<d*Q*Q) : B=0 := by
+  have hxy := aboveRatio d x y p q (by omega) hq hy he hl
+  have hd2 := ratioLt d P Q p q (by omega) (by omega) hq hr (by omega)
+  have e1 : x*q-p*y = B*(P*q-p*Q) := by grind only
+  have hB : 0≤B := by
+    apply Int.le_of_not_gt; intro hh
+    have hbad := Int.mul_pos (show 0 < -B by omega) (show 0 < p*Q-P*q by omega)
+    have e2 : (-B)*(p*Q-P*q) = B*(P*q-p*Q) := by grind only
+    omega
+  by_cases hb : B=0
+  · exact hb
+  have hA := negativeCoeff A B q Q y hq hY hry (by omega) (by omega)
+  have hratio := ratioLt d P Q x y (by omega) (by omega) (by omega) hr (by omega)
+  have hprod := Int.mul_neg_of_neg_of_pos hA (show 0 < p*Q-P*q by omega)
+  have e3 : x*Q-P*y=A*(p*Q-P*q) := by grind only
+  omega
+
+
+private theorem between (d x y p q P Q A B : Int)
+    (hd : 0 < d) (hx : 0 < x) (hp : 0 < p) (hP : 0 < P)
+    (hq : 0 < q) (hy : q ≤ y) (hY : y<Q)
+    (he : x*x=d*y*y+1) (hrx : x=A*p+B*P) (hry : y=A*q+B*Q)
+    (hn : (p*p<d*q*q ∧ d*Q*Q<P*P) ∨ (d*q*q<p*p ∧ P*P<d*Q*Q)) :
+    B=0 := by
+  rcases hn with ⟨hl,hr⟩ | ⟨hl,hr⟩
+  · exact betweenBelow d x y p q P Q A B hd hx hP hq hy hY he hrx hry hl hr
+  · exact betweenAbove d x y p q P Q A B hx hp hq hy hY he hrx hry hl hr
+
+private theorem qGrowth (d a0 k : Nat) (h : floorBound d a0) :
+    k+1 ≤ (state d a0 (k+1)).q := by
+  induction k with
+  | zero =>
+    exact (loopInvariant d a0 1 h).2.2.2.2.2.2.2.2.1
+  | succ k ih =>
+    have hInv := loopInvariant d a0 (k+2) h
+    have ha : 1 ≤ (state d a0 (k+2)).a := hInv.2.2.2.1
+    have hs : 0 < (state d a0 (k+1)).s := by
+      simp only [state, next]
+      exact (loopInvariant d a0 k h).2.2.2.2.2.2.2.2.1
+    change k+1+1 ≤ (state d a0 (k+2)).a*(state d a0 (k+1)).q+(state d a0 (k+1)).s
+    have hh := Nat.mul_le_mul_right (state d a0 (k+1)).q ha
+    simp at hh
+    omega
+
+private theorem crossing (d a0 Y : Nat) (hy : 0 < Y)
+    (j : Nat) (hj : Y < (state d a0 j).q) :
+    ∃ i, (state d a0 i).q ≤ Y ∧ Y < (state d a0 (i+1)).q := by
+  induction j with
+  | zero => simp [state, start] at hj; omega
+  | succ j ih =>
+    by_cases h : (state d a0 j).q ≤ Y
+    · exact ⟨j,h,hj⟩
+    · exact ih (by omega)
+
+private theorem normSign (d a0 k : Nat) (h : floorBound d a0) :
+    let u := state d a0 k
+    (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int) =
+      ((next d a0 u).z:Int)*((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) := by
+  intro u
+  have hi := loopInvariant d a0 k h
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,h1,h2⟩ := hi
+  change ((state d a0 k).p:Int)*((state d a0 k).p:Int)-(d:Int)*((state d a0 k).q:Int)*((state d a0 k).q:Int) = _
+  grind only
+
+private def norm (d p q : Int) := p*p-d*q*q
+private def det (p q r s : Int) := p*s-r*q
+private theorem basisReconstruction (x y p q r s : Int)
+    (h : det p q r s=1 ∨ det p q r s= -1) :
+    ∃ A B : Int, x=A*p+B*r ∧ y=A*q+B*s := by
+  let D := det p q r s
+  have hD : D*D=1 := by rcases h with h|h <;> simp [D,h]
+  refine ⟨D*(x*s-y*r),D*(p*y-q*x),?_,?_⟩
+  · unfold D det at *
+    grind only
+  · unfold D det at *
+    grind only
+
+private theorem scalarPell (d x y A p q : Int)
+  (hx : x=A*p) (hy : y=A*q) (hn : norm d x y=1) :
+  A=1 ∨ A= -1 := by
+  have h : A*A*norm d p q=1 := by
+    unfold norm at hn ⊢
+    grind
+  by_cases hn' : A=1 ∨ A= -1
+  · exact hn'
+  · exfalso
+    have ha : A=0 ∨ A≥2 ∨ A≤ -2 := by omega
+    rcases ha with ha | ha | ha
+    · simp [ha] at h
+    · have hb : 0≤(A-2)*(A+2) := Int.mul_nonneg (by omega) (by omega)
+      have hs : A*A≥4 := by grind
+      by_cases hc : norm d p q ≤ 0
+      · have hd : A*A*norm d p q ≤ 0 := Int.mul_nonpos_of_nonneg_of_nonpos (by omega) hc
+        omega
+      · have hd : 0≤A*A*(norm d p q-1) := Int.mul_nonneg (by omega) (by omega)
+        grind
+    · have hb : 0≤(-A-2)*(-A+2) := Int.mul_nonneg (by omega) (by omega)
+      have hs : A*A≥4 := by grind
+      by_cases hc : norm d p q ≤ 0
+      · have hd : A*A*norm d p q ≤ 0 := Int.mul_nonpos_of_nonneg_of_nonpos (by omega) hc
+        omega
+      · have hd : 0≤A*A*(norm d p q-1) := Int.mul_nonneg (by omega) (by omega)
+        grind
+private theorem adjacentFacts (d a0 i : Nat) (h : floorBound d a0) :
+    let u := state d a0 i
+    let v := state d a0 (i+1)
+    (((u.p:Int)*(u.p:Int)<(d:Int)*(u.q:Int)*(u.q:Int) ∧
+     (d:Int)*(v.q:Int)*(v.q:Int)<(v.p:Int)*(v.p:Int)) ∨
+     ((d:Int)*(u.q:Int)*(u.q:Int)<(u.p:Int)*(u.p:Int) ∧
+     (v.p:Int)*(v.p:Int)<(d:Int)*(v.q:Int)*(v.q:Int))) ∧
+    (det (u.p:Int) (u.q:Int) (v.p:Int) (v.q:Int)=1 ∨
+     det (u.p:Int) (u.q:Int) (v.p:Int) (v.q:Int)= -1) := by
+  let u := state d a0 i
+  let v := state d a0 (i+1)
+  have hU := loopInvariant d a0 i h
+  have hV := loopInvariant d a0 (i+1) h
+  have hW := loopInvariant d a0 (i+2) h
+  change invariant d a0 u at hU
+  change invariant d a0 v at hV
+  have nz : 0 < v.z := hV.1
+  have nZ : 0 < (next d a0 v).z := hW.1
+  obtain ⟨_,_,_,_,_,_,_,up,uq,_,_,uDet,_,_⟩ := hU
+  have eV : (v.p:Int)*(u.q:Int)-(u.p:Int)*(v.q:Int) =
+      -((u.p:Int)*(u.s:Int)-(u.r:Int)*(u.q:Int)) := by
+    change ((next d a0 u).p:Int)*(u.q:Int)-(u.p:Int)*((next d a0 u).q:Int) = _
+    simp only [next, Int.natCast_add,Int.natCast_mul]
+    grind only
+  have eNU := normSign d a0 i h
+  have eNV := normSign d a0 (i+1) h
+  change (u.p:Int)*(u.p:Int)-(d:Int)*(u.q:Int)*(u.q:Int) = (v.z:Int)*_ at eNU
+  change (v.p:Int)*(v.p:Int)-(d:Int)*(v.q:Int)*(v.q:Int) = ((next d a0 v).z:Int)*((v.p:Int)*(u.q:Int)-(u.p:Int)*(v.q:Int)) at eNV
+  rw [eV] at eNV
+  have hsign : ((u.p:Int)*(u.p:Int)<(d:Int)*(u.q:Int)*(u.q:Int) ∧
+     (d:Int)*(v.q:Int)*(v.q:Int)<(v.p:Int)*(v.p:Int)) ∨
+     ((d:Int)*(u.q:Int)*(u.q:Int)<(u.p:Int)*(u.p:Int) ∧
+     (v.p:Int)*(v.p:Int)<(d:Int)*(v.q:Int)*(v.q:Int)) := by
+    rcases uDet with hh|hh <;> rw [hh] at eNU eNV <;> simp at eNU eNV <;> omega
+  have hdet : det (u.p:Int) (u.q:Int) (v.p:Int) (v.q:Int)=1 ∨
+      det (u.p:Int) (u.q:Int) (v.p:Int) (v.q:Int)= -1 := by
+    unfold det
+    omega
+  exact ⟨hsign,hdet⟩
+
+theorem solutionIndex (d a0 X Y : Nat) (h : floorBound d a0)
+    (hy : 0 < Y) (eq : X*X = d*Y*Y+1) :
+    ∃ i, (state d a0 i).p = X ∧ (state d a0 i).q = Y := by
+  obtain ⟨i, hi, hj⟩ := crossing d a0 Y hy (Y+1) (by have hh := qGrowth d a0 Y h; omega)
+  let u := state d a0 i
+  let v := state d a0 (i+1)
+  have hU := loopInvariant d a0 i h
+  have hV := loopInvariant d a0 (i+1) h
+  change invariant d a0 u at hU
+  change invariant d a0 v at hV
+  obtain ⟨_,_,_,_,_,_,_,up,uq,_,_,_,_,_⟩ := hU
+  obtain ⟨_,_,_,_,_,_,_,vp,vq,_,_,_,_,_⟩ := hV
+  obtain ⟨hsign,hdet⟩ := adjacentFacts d a0 i h
+  have hcoeff := basisReconstruction X Y u.p u.q v.p v.q hdet
+  obtain ⟨A,B,hx,hy'⟩ := hcoeff
+  have eqI : (X:Int)*(X:Int)=(d:Int)*(Y:Int)*(Y:Int)+1 := by have hh := congrArg Int.ofNat eq; simpa [Int.natCast_add,Int.natCast_mul] using hh
+  have hd : 0 < d := by have hh := h.1; omega
+  have Xpos : 0 < X := by
+    have hn := Nat.mul_pos (Nat.mul_pos hd hy) hy
+    by_cases hX : X=0
+    · simp [hX] at eq
+    · omega
+  have hb := between d X Y u.p u.q v.p v.q A B (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by exact Int.ofNat_le.mpr hi) (by exact Int.ofNat_lt.mpr hj) eqI hx hy' hsign
+  simp [hb] at hx hy'
+  have hn : norm d X Y=1 := by unfold norm; omega
+  rcases scalarPell d X Y A u.p u.q hx hy' hn with ha|ha
+  · simp [ha] at hx hy'
+    exact ⟨i, (Int.ofNat_inj.mp hx).symm, (Int.ofNat_inj.mp hy').symm⟩
+  · simp [ha] at hy'
+    omega
+/-- First-hit minimality for the positive Pell equation for nonsquare natural
+ d > 1. The steps of the
+continued-fraction recurrence are counted from zero. The first hit means
+that p² = d*q² + 1 holds at step n and at no earlier step. If there is a
+first hit, every natural solution (X,Y) whose denominator Y is
+positive has q ≤ Y and p ≤ X. In each recurrence advance, the division
+(d−m²)/z of the updated square difference by the previous divisor is
+exact; division (a0+m)/z using the new divisor rounds down. The square
+bounds fix a0=floor(sqrt(d)) without real numbers. This is an arithmetic
+theorem, not a theorem about any evaluator or certificate program. -/
+theorem firstHit_minimal (d a0 n X Y : Nat) (h : floorBound d a0)
+    (hn : hit d (state d a0 n))
+    (first : ∀ j, j < n → ¬ hit d (state d a0 j))
+    (hy : 0 < Y) (eq : X*X = d*Y*Y+1) :
+    (state d a0 n).q ≤ Y ∧ (state d a0 n).p ≤ X := by
+  obtain ⟨i, hp, hq⟩ := solutionIndex d a0 X Y h hy eq
+  have hi : hit d (state d a0 i) := by simp [hit, hp, hq, eq]
+  have hni : n ≤ i := by
+    apply Nat.le_of_not_lt; intro hn'
+    exact first i hn' hi
+  have hql := qMono d a0 n i h hni
+  rw [hq] at hql
+  refine ⟨hql, ?_⟩
+  unfold hit at hn
+  apply Nat.le_of_not_lt; intro hpl
+  have hq2 : (state d a0 n).q*(state d a0 n).q ≤ Y*Y := Nat.mul_le_mul hql hql
+  have hq3 := Nat.mul_le_mul_left d hq2
+  have hp2 : X*X < (state d a0 n).p*(state d a0 n).p :=
+    Nat.mul_self_lt_mul_self hpl
+  have hq4 : d*(state d a0 n).q*(state d a0 n).q ≤ d*Y*Y := by
+    simpa [Nat.mul_assoc] using hq3
+  omega
+/-- Natural subtraction does not truncate, the first division is exact,
+and the new divisor is positive. -/
+theorem advanceGuards (d a0 n : Nat) (h : floorBound d a0) :
+    let u := state d a0 n
+    let v := next d a0 u
+    u.m ≤ u.z*u.a ∧ v.m*v.m < d ∧
+    (d-v.m*v.m)%u.z=0 ∧ 0<v.z := by
+  intro u v
+  obtain ⟨hm,hmhi,hz,hzhi,he⟩ := floorExact d a0 u h (floorInvariant d a0 n h)
+  change v.m ≤ a0 at hmhi
+  change d-v.m*v.m = u.z*v.z at he
+  have hs := Nat.mul_self_le_mul_self hmhi
+  have hh := h.1
+  refine ⟨hm,by omega,?_,hz⟩
+  rw [he]
+  simp
+
+theorem hitOfSolution (d a0 X Y : Nat) (h : floorBound d a0)
+    (hy : 0 < Y) (eq : X*X=d*Y*Y+1) : ∃ n, hit d (state d a0 n) := by
+  obtain ⟨n,hp,hq⟩ := solutionIndex d a0 X Y h hy eq
+  exact ⟨n,by simp [hit,hp,hq,eq]⟩
+
+end LoomE3.Pell
