@@ -1,0 +1,14 @@
+# From a fresh scratch folder with verified reference executable and saved files:
+python -B lister.py
+# EXE exact SHA c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad
+# LOCK is shared exclusive native build/replay lock; each bounded child inherits AS cap.
+mkdir -p runs
+(flock -x 9; ulimit -v 1048576; python -B compare.py "$EXE" runs 0 168) 9>"$LOCK"
+for ((i=168;i<17988;i+=400)); do
+  (flock -x 9; ulimit -v 1048576; python -B compare.py "$EXE" runs "$i" "$((i+400))") 9>"$LOCK" || break
+done
+(ulimit -v 1048576; python -B summarize.py runs SUMMARY.json)
+(ulimit -v 1048576; python -B mutations.py MUTATIONS.json)
+# Unpack the preserved raw captures, summary rows and logical plan:
+(ulimit -v 1048576; python -B archive.py unpack . replayed)
+# Use replayed files only as evidence, not as native oracle for model predictions.
