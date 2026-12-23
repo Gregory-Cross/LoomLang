@@ -1,0 +1,21 @@
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1758,6 +1758,18 @@
+         }
+ #endif
+ cancel:
++#ifdef LOOM_A4
++    /* This is the reached event, before unwinding the frame. A scheduled
++       or controlled stop is not a build limit. Do not alter the record. */
++    {
++    const char *limit = r->resource ? r->resource :
++        r->transport_stop ? "record transport" :
++        e.state==HOST && !r->controlled && !r->planted_guard ? "memory guard" : NULL;
++    if (!r->fault && limit)
++        fprintf(stderr,"loom limit: %s; site=%s; visit=%llu\n",
++                limit,s->site,(unsigned long long)*v);
++    }
++#endif
+     if (primitive && e.box && !e.box->refs) discard(r,e.box);
+ #ifdef LOOM_A4
+     discard_parts(r,&e);

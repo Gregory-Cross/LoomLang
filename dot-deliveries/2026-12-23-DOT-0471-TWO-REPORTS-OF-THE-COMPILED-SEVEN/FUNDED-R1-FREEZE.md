@@ -1,0 +1,1 @@
+Funded amount=1 control originally failed catalogue uniqueness (literal amount and one duplicate). Repair only catalogue representation: reuse label one, remove amount entry, run exact intended funded shift. This is a new start, not a pass on the original invalid offer.

@@ -1,0 +1,11 @@
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -1401,7 +1401,7 @@
+     subject = digest(a2_subject.record(data))
+     image = [c_string(subject), c_string(profile), c_string(entry), c_string(program["definitions"][entry]["parameters"][0]),
+              "nodes", str(len(rows)), "1", "loom_a1_tickets", "loom_a1_visits", "&loom_a1_projection", "NULL", "NULL", "0", "0",
+-             "written", str(len(roots)), str(len(grounds)), a2_subject.edition_name(profile)[1:], *columns, "NULL", "0", "NULL", "NULL", "0"]
++             "written", str(len(roots)), str(len(grounds)), "4", *columns, "NULL", "0", "NULL", "NULL", "0"]
+     source = ("\n".join([
+         '#include "a1.h"', "ticket loom_a1_tickets[1]={0};", f"uint64_t loom_a1_visits[{len(rows)}]={{0}};", "cell loom_a1_projection={0};",
+         "static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};", *arrays, "static const node nodes[]={", *rows, "};",

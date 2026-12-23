@@ -1,0 +1,1 @@
+R1 duplicate branch still reused identical site for second arm and otherwise, violating one-parent restriction. R2 new fallback literal site distinct from both arms, retains duplicate branch number and no other change. All profiles, expected E3a multiple ground/no report, E3b/A4 duplicate branch report.
