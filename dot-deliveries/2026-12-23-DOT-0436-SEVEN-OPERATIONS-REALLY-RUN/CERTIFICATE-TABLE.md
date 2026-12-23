@@ -1,0 +1,30 @@
+# Native E4 evaluator certificate trial
+All rows SOURCE actual observation, except NOT RUN. W/C/E exact paid total; time is seconds including output; RSS KiB per child; raw bytes include complete or incomplete prefix.
+| Name | Status | Result | W | C | E | Bytes | Wall s | Peak RSS KiB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+|prime50|MATCH|1|63894845|333112|17814|62203659|7.400|15488|
+|prime50-wrong|MATCH|0|63894845|333112|17814|62469219|7.861|15488|
+|prime100|MATCH|1|491345943|1246936|32442|115868627|48.130|15612|
+|prime100-wrong|MATCH|0|491345943|1246936|32442|116350891|48.308|15488|
+|prime200|TIME LIMIT, incomplete|None|2726453430|3580849|48820|178579021|250.003|22504|
+|  Model | expectation |1|3905689455|4856318|61152|—|—|—|
+|prime200-wrong|TIME LIMIT, incomplete|None|38375749|221657|14203|49660575|5.647|15488|
+|  Model | expectation |0|3905689455|4856318|61152|—|—|—|
+|factor150|MATCH|1|555355221|1580554|50275|186380632|56.216|21048|
+|factor150-wrong|MATCH|0|114381|502|17|53711|0.023|15488|
+|matrix2|MATCH|1|8163|732|781|2625376|0.181|15488|
+|matrix2-wrong|MATCH|0|8103|728|771|2605093|0.200|15488|
+|matrix8|MATCH|1|396552|47180|7561|26421129|0.879|15488|
+|matrix8-wrong|MATCH|0|396472|47174|7551|26499087|0.887|15488|
+|matrix32|NOT RUN|—|—|—|—|—|—|—|
+|matrix32-wrong|NOT RUN|—|—|—|—|—|—|—|
+|poly31|MATCH|1|1470688|135985|4195|14838340|0.572|15488|
+|poly31-wrong|MATCH|0|1470688|135985|4195|14897698|0.537|15488|
+|color12|MATCH|1|7023|437|649|2170126|0.086|15488|
+|color12-wrong|MATCH|0|953|62|81|264905|0.015|15488|
+|color60|MATCH|1|70773|4537|2873|9724588|0.435|15488|
+|color60-wrong|MATCH|0|2475|160|81|266207|0.011|15488|
+|matrix64|NOT RUN|—|—|—|—|—|—|—|
+|matrix64-wrong|NOT RUN|—|—|—|—|—|—|—|
+|poly63|MATCH|1|5880148|543158|8291|30150518|1.410|15488|
+|poly63-wrong|MATCH|0|5880148|543158|8291|30268244|1.326|15488|

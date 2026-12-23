@@ -1,0 +1,3 @@
+PARTIAL — actual patched evaluator and 4,000/4,000 exact record comparisons complete; certificate panel 18/24 exact matches, compiler path unbound. Review before integration.
+Lessons: expected record generation independent of implementation exposes precise differences; exact result/price equality and byte equality are different evidence; a current reference evaluator lock is not a complete compiler source lock.
+New ideas: publish exact hashes of current compiler preimages with its patch and closed dependency closure; stream large actual records without pretending compact price records are equivalent. Use targeted attribution build only after a separate exact-output control.
