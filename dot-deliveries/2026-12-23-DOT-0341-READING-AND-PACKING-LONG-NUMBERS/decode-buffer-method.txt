@@ -1,0 +1,44 @@
+let decode_decimal_buffer s =
+  let n = String.length s in
+  let rec first_non_digit i =
+    if i = n || not (is_digit s.[i]) then i else first_non_digit (i + 1)
+  in
+  if n = 0 then Error Empty
+  else if n > 1 && s.[0] = '0' && is_digit s.[1] then Error Leading_zero
+  else
+    let i = first_non_digit 0 in
+    if i < n then Error (Non_digit i)
+    else if n <= 36 then begin
+      let acc = ref zero and i = ref 0 in
+      while !i < n do
+        let k = Stdlib.min 9 (n - !i) in
+        let chunk = ref 0 in
+        for j = !i to !i + k - 1 do chunk := (!chunk * 10) + (Char.code s.[j] - 48) done;
+        acc := mul_add_small !acc pow10.(k) !chunk;
+        i := !i + k
+      done;
+      Ok !acc
+    end else begin
+      (* A decimal chunk is < 10^9 < base, so each advances by at most one limb. *)
+      let acc = Array.make (1 + (n - 1) / 9) 0 in
+      let used = ref 0 and i = ref 0 in
+      while !i < n do
+        let k = Stdlib.min 9 (n - !i) in
+        let chunk = ref 0 in
+        for j = !i to !i + k - 1 do chunk := (!chunk * 10) + (Char.code s.[j] - 48) done;
+        let carry = ref !chunk in
+        let m = pow10.(k) in
+        for j = 0 to !used - 1 do
+          let v = acc.(j) * m + !carry in
+          acc.(j) <- v land mask;
+          carry := v lsr base_bits
+        done;
+        if !carry <> 0 then begin
+          acc.(!used) <- !carry;
+          incr used
+        end;
+        i := !i + k
+      done;
+      Ok (if !used = Array.length acc then acc else Array.sub acc 0 !used)
+    end
+

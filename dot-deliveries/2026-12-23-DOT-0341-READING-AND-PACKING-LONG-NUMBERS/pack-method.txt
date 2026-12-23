@@ -1,0 +1,12 @@
+(* Fresh normalized limbs from little-endian binary digits; input never changed. *)
+let of_binary_digits bits =
+  let n = Array.length bits in
+  let l = if n = 0 then 0 else 1 + (n - 1) / base_bits in
+  let r = Array.make l 0 in
+  for i = 0 to n - 1 do
+    if bits.(i) then begin
+      let j = i / base_bits in
+      r.(j) <- r.(j) lor (1 lsl (i mod base_bits))
+    end
+  done;
+  normalize r

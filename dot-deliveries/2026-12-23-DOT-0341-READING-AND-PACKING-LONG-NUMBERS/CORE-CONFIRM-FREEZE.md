@@ -1,0 +1,5 @@
+# Additional actual Core confirmation (before these runs)
+
+The earlier micro harness compares exact algorithm bodies. Confirm timings with actual compiled Core.value and Core.of_b8_bits from W (0328 writer only) and selected combined reader+packing image. Dense all-ones values: widths 1 and30 (7 repeats of 20000 operations, see if tiny branch overhead exceeds baseline observed spread), and 512,4096,16384,65536,131072 (3 repeats, one operation for 16384+, small 512=20 iterations,4096=3). Expected Core.id is independently produced exact decimal text, width exact, no timing of oracle construction. Same 4.8s/1GiB and bounded streams. Reports actual complete/cap and medians, separate from micro method comparisons. No changed method selection or test sizes.
+
+The 10-event frontier uses the full decimal numeric pool input (not a binary-input shortcut), three serial Adds by zero, output exactly the input. Two structural lets, last Add selected, 10 paid events when complete. Fixed 10 widths and three repeats per W/combined as in primary freeze. Writer-only baseline may run first while selection builds; same inputs and limits, no post-reveal adjustment.

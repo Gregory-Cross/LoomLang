@@ -1,0 +1,5 @@
+(* Canonical natural -> fresh little-endian bool array; zero has empty backing. *)
+let to_binary_digits (x : t) =
+  if Array.length x = 0 then [||]
+  else Array.init (width_count x) (fun i ->
+    ((x.(i / base_bits) lsr (i mod base_bits)) land 1) <> 0)

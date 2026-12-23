@@ -1,0 +1,45 @@
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -25,4 +25,17 @@
+ 
+ let one = of_int 1
++
++(* Fresh normalized limbs from little-endian binary digits; input never changed. *)
++let of_binary_digits bits =
++  let n = Array.length bits in
++  let l = if n = 0 then 0 else 1 + (n - 1) / base_bits in
++  let r = Array.make l 0 in
++  for i = 0 to n - 1 do
++    if bits.(i) then begin
++      let j = i / base_bits in
++      r.(j) <- r.(j) lor (1 lsl (i mod base_bits))
++    end
++  done;
++  normalize r
+ 
+ let limb (a : t) i = if i < Array.length a then a.(i) else 0
+--- a/reference/ocaml/src/nat.mli
++++ b/reference/ocaml/src/nat.mli
+@@ -13,4 +13,8 @@
+ (** [of_int n] is n, for a machine int n >= 0 (used for small constants and bit counts only).
+     Raises [Invalid_argument] on a negative n. *)
++
++val of_binary_digits : bool array -> t
++(** Pack least-significant-first bits into fresh normalized limbs.
++    Empty and all-zero input represent zero; the input is never modified. *)
+ 
+ type decimal_error = Empty | Non_digit of int | Leading_zero
+--- a/reference/ocaml/src/core.ml
++++ b/reference/ocaml/src/core.ml
+@@ -49,10 +49,5 @@
+   else
+     let bits = Array.sub input 0 !count in
+-    let n = ref Nat.zero in
+-    for i = !count - 1 downto 0 do
+-      let doubled = Nat.add !n !n in
+-      n := if bits.(i) then Nat.add doubled Nat.one else doubled
+-    done;
+-    make_value (Nat.to_decimal !n) bits
++    make_value (Nat.to_decimal (Nat.of_binary_digits bits)) bits
+ 
+ (* The B8 digit protocol exposes digit zero even for zero. Earlier arithmetic

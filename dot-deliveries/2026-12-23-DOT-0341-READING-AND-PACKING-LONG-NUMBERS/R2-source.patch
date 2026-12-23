@@ -1,0 +1,69 @@
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -76,4 +76,10 @@
+   let l = Array.length x in
+   if l = 0 then 1 else (base_bits * (l - 1)) + int_width x.(l - 1)
++
++(* Canonical natural -> fresh little-endian bool array; zero has empty backing. *)
++let to_binary_digits (x : t) =
++  if Array.length x = 0 then [||]
++  else Array.init (width_count x) (fun i ->
++    ((x.(i / base_bits) lsr (i mod base_bits)) land 1) <> 0)
+ 
+ let bits x = of_int (width_count x)
+@@ -143,5 +149,5 @@
+     let i = first_non_digit 0 in
+     if i < n then Error (Non_digit i)
+-    else begin
++    else if n <= 36 then begin
+       let acc = ref zero and i = ref 0 in
+       while !i < n do
+@@ -153,4 +159,26 @@
+       done;
+       Ok !acc
++    end else begin
++      (* A decimal chunk is < 10^9 < base, so each advances by at most one limb. *)
++      let acc = Array.make (1 + (n - 1) / 9) 0 in
++      let used = ref 0 and i = ref 0 in
++      while !i < n do
++        let k = Stdlib.min 9 (n - !i) in
++        let chunk = ref 0 in
++        for j = !i to !i + k - 1 do chunk := (!chunk * 10) + (Char.code s.[j] - 48) done;
++        let carry = ref !chunk in
++        let m = pow10.(k) in
++        for j = 0 to !used - 1 do
++          let v = acc.(j) * m + !carry in
++          acc.(j) <- v land mask;
++          carry := v lsr base_bits
++        done;
++        if !carry <> 0 then begin
++          acc.(!used) <- !carry;
++          incr used
++        end;
++        i := !i + k
++      done;
++      Ok (if !used = Array.length acc then acc else Array.sub acc 0 !used)
+     end
+ 
+--- a/reference/ocaml/src/nat.mli
++++ b/reference/ocaml/src/nat.mli
+@@ -37,4 +37,7 @@
+ (** [sub_trunc x y] = max(x - y, 0). *)
+ 
++val to_binary_digits : t -> bool array
++(** Fresh least-significant-first canonical binary digits; zero has empty backing. *)
++
+ val bits : t -> t
+ (** The binary width: bits 0 = 1, and bits n counts the binary digits of n > 0. *)
+--- a/reference/ocaml/src/core.ml
++++ b/reference/ocaml/src/core.ml
+@@ -26,4 +26,9 @@
+   then invalid_arg "Core.value: expected canonical decimal";
+   if ((* guard Text literal-zero *)digits (* compare *)=(* with *) "0"(* end guard *)) then make_value digits empty_bits
++  else if n > 9 then
++    (* Validation above is unchanged. The decimal spelling is also the existing identity. *)
++    (match Nat.decode_decimal digits with
++     | Ok x -> make_value digits (Nat.to_binary_digits x)
++     | Error _ -> invalid_arg "Core.value: expected canonical decimal")
+   else
+     let quotient = Bytes.of_string digits in
