@@ -1860,9 +1860,17 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
 #else
 #define STRUCTURAL(op) ((op)==LET)
 #ifndef LOOM_A2
-/* A sum or a difference is a form of the starts with a reading, and b13-pair and a1-add-pair have no other starts. */
+/* A sum or a difference is a form of the starts with a reading, and b13-pair and a1-add-pair have no other starts. A start of
+   b11-pair has admission_mode, and no offer of this edition can have that. */
 static bool valid_reading(const image *im,const m1_offer *o) {
-    if (o->reading) return true;
+    if (!strcmp(o->profile,"b11-pair")) return false;
+    /* The reference runs these two. Edition 1 doesn't have them, and their event lines need start_context.choices (OPEN-ITEM.md, F4). */
+    if (!strcmp(o->profile,"b4-pair") || !strcmp(o->profile,"b8-pair")) return false;
+    if (o->reading) { /* its key is the batch, a slash, the start, an at sign, and the name of an edition */
+        size_t b=strlen(o->batch),s=strlen(o->start);
+        const char *k=o->fixture_key;
+        return k && !strncmp(k,o->batch,b) && k[b]=='/' && !strncmp(k+b+1,o->start,s) && k[b+1+s]=='@' && k[b+s+2];
+    }
     if (!strcmp(o->profile,"b13-pair") || !strcmp(o->profile,"a1-add-pair")) return false;
     for (size_t i=1;i<im->count;++i)
         if (im->nodes[i].op==ADD || im->nodes[i].op==SUB) return false;

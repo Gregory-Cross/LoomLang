@@ -13,6 +13,8 @@ else:
 sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
+# The reference runs these, and edition 1 doesn't have them. No offer is written, and an image refuses one (OPEN-ITEM.md, F4).
+OUTSIDE = ("b4-pair", "b8-pair")
 # The programs of edition E2. Every profile of E1 keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
 E3_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E3"}
@@ -152,6 +154,7 @@ def prepare(raw,observer,mixed=False):
         require(len(offer)<=8000000,"CAPPED offer")
         return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),observer=observer,
                                   descriptor=pin,profile=profile,key=d["batch"]+"/"+d["start"])
+    require(profile not in OUTSIDE,"outside edition 1: "+profile)
     require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
     require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
     require(not {"format","subject","observer"}.intersection(d),"reserved")

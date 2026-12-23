@@ -56,6 +56,7 @@ ASKED = "        if (b->tag.choice!=asked->choice || b->tag.number!=asked->numbe
 EMPTY = "    return (*at)->kind==A1_TUPLE && !(*at)->arity?FITS:NOT_EMPTY;\n"
 ROOM, FULL, FREE = "        if (b->refs>SIZE_MAX-wanted) {", "        if (f->cells[head[j].cell].box) {", "        if (at==im->capacity) {"
 LOOK, NONE_FITS = "    for (;k<s->alternative;++k,head+=n) {\n", "    if (k==s->alternative) {"
+PLACES = "        for (j=0;j<n;++j) {\n            b=f->cells[j].box;\n            fit found"
 # If the line isn't sent: is the first variable's cell still empty?
 EMPTYCELL = "    if (!a1_matched(r,f,i,k)) { fprintf(stderr,\"%d\\n\",!f->cells[n].box); return -1; }\n"
 AFTER = "(e.state!=WORK || s->op!=CALL || !ruled(r,s->callee) || a1_unreached(r,f,i))"
@@ -84,6 +85,9 @@ TWINS = [
                                                                    (RULES, NONE_FITS, "    last=k;\n" + NONE_FITS)], "jump-back-to-the-first", SECOND, 0, "", OTHER, {}),
     ("the kind of a block isn't looked at", [(RULES, "        if (b->kind!=A1_CASE) return NO_CASE;\n", "        if (b->kind!=A1_CASE && b->kind!=A1_TUPLE) return NO_CASE;\n")], "kind-tuple", FIRST, 0, "", OTHER, {}),
     ("the choice isn't looked at", [(RULES, ASKED, ASKED.replace("b->tag.choice!=asked->choice || ", ""))], "choices-by-name", FIRST, 0, "", OTHER, {}),
+    ("the choice is looked at in the outer tag only", [(RULES, ASKED, ASKED.replace("b->tag.choice!=asked->choice || ", "(!*depth && b->tag.choice!=asked->choice) || "))],
+     "payload-of-another-choice", FIRST, 0, "", OTHER, {}),
+    ("the search leaves out the places after the tenth", [(RULES, PLACES, PLACES.replace("{\n", "{\n            if (j>9) continue;\n"))], "place-eleven", FIRST, 0, "", OTHER, {}),
     ("the number isn't looked at", [(RULES, ASKED, ASKED.replace(" || b->tag.number!=asked->number", ""))], "kind-b1", FIRST, 0, "", OTHER, {}),
     ("the number of a case is cut to 32 bits", [(RULES, ASKED, ASKED.replace("b->tag.number!=asked->number", "(uint32_t)b->tag.number!=(uint32_t)asked->number"))], "wide-numbers", FIRST, 0, "", OTHER, {}),
     ("only the outer tag is looked at", [(RULES, ASKED, ASKED.replace("if (", "if (!*depth && (").replace("number) ", "number)) "))], "nested-left-inner", FIRST, 0, "", OTHER, {}),

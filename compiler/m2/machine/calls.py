@@ -1424,6 +1424,14 @@ def flags(mode, profile):
     return ["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *later]
 
 
+def check_choices(data, nodes):
+    """The image goes by a choice's number, and the record of the program has its name. Both must be the same choice, also in the heads."""
+    known = choices.Names(choices.declarations(data)).choices
+    for node in nodes:
+        pairs = [*zip(node.choice[:1], node.tag[:1]), *((name, number) for head in node.heads for place in head for name, (number, _) in zip(place.choices, place.tags))]
+        require(all(0 <= number < len(known) and known[number].name == name for name, number in pairs) and (node.op != "case" or node.tag[1:] == node.choice[1:]), "Print choice by another name")
+
+
 def _emit(raw, mode, plant, sink, keep=None):
     require(mode in MODES and plant is None, "mode or part 1 plant")
     data = start(raw)
@@ -1492,6 +1500,7 @@ def _emit(raw, mode, plant, sink, keep=None):
         print_roots(metadata[-1], data["program"], definitions, nodes)
         columns.extend(["written", str(len(roots)), str(choice_faults(nodes)), a2_subject.edition_name(profile)[1:]])
     if profile in E3_PROFILES:
+        check_choices(data, nodes)
         arrays, more = choice_columns(data, ())
         metadata.extend(arrays)
         if any(node.same for node in nodes):

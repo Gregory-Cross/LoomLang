@@ -323,6 +323,12 @@ def refusal_cases(results):
     text, _ = a1_emit.emit(raw(changed(rules=[dict(patterns=[con((1 << 64) - 1, X), Y], body="t"), *RULED["rules"][1:]]) | dict(declarations=[["c", 1 << 64]])), "production")
     c.require(b"{3,18446744073709551615u}" in text and b"static const size_t ruled[]={" in text and b"a1_match(r,&f," in text, "the largest number")
     results["the largest number"] = "2^64-1"
+    data = start(f=RULED)
+    _, _, nodes = graph(data)
+    c.check_choices(data, nodes)
+    f = next(i for i, node in enumerate(nodes) if node.heads)
+    for name, wrong in (("in a head", put(nodes, f, heads=head(nodes[f], 0, 0, tags=((2, 1),)))), ("in a written case", put(nodes, 2, tag=(2, 1))), ("beyond the table", put(nodes, 2, tag=(4, 1)))):
+        reject(results, "Print: the number of another choice " + name, "Print choice by another name", c.check_choices, data, wrong)
     plain, _ = a1_emit.emit(raw(start(f=dict(parameters=["u", "v"], root="o", sites=dict(o=["literal", "v"])))), "production")
     c.require(b"a1_match" not in plain and b"ruled[]" not in plain and b"heads_" not in plain and b",NULL,0};\nconst image" in plain, "a program without rules")
     results["no rules"] = "no search, no heads"

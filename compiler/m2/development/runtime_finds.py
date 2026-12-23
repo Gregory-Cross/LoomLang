@@ -5,7 +5,7 @@ Hold the shared build and run slots and the memory cap. Four parts:
             literal's definition, as the reference evaluator does (program.ml, "literal outside the pool"). The writer of the offer
             refuses it, and the image refuses an offer that has it. In E1 this was a find, in E2 and E3 it was so before.
   refusals  The rest of the reference's document check (program.ml, `structure` and the site forms), which an image of E1 left out:
-            handles that name nothing, export, scope, a missing reading, a sum without a reading, a stop at a sum without its row.
+            handles that name nothing, export, scope, a missing reading, a sum without a reading, a stop at a sum without its row, b11-pair.
   reports   From E2 on a pre-entry report has at most the bytes that the launcher takes. A stop there is a limit of this tool, exit 3.
   numerals  m1_nat_parse and m1_nat_decimal against Python's integers. Each block of storage ends in marked bytes.
 The wanted values are written here or come from Python. A twin has an edited text and must be seen to fail."""
@@ -66,7 +66,7 @@ def balanced(live):
 def literals(build):
     rows = []
     for name, (program, profile) in PROGRAMS.items():
-        more = dict(reading="metered", statement=None, fixture_key="OWN/OWN") if profile == "a1-add-pair" else {}
+        more = dict(reading="metered", statement=None, fixture_key="OWN/OWN@E") if profile == "a1-add-pair" else {}
         good, bad = (first(program, pool, profile, **more) for pool in (POOL, GONE))
         try:
             a1_emit.prepare(a1_offer.raw(bad), "ordinary")
@@ -116,7 +116,7 @@ def literals(build):
     return rows
 
 
-METERED = dict(reading="metered", statement=None, fixture_key="OWN/OWN")
+METERED = dict(reading="metered", statement=None, fixture_key="OWN/OWN@E")
 OUTER, POOLED = "m1 child: image or offer\n", CATALOGUE
 BACK = dict(d0=tree("n0", n0=LOCAL))
 IDLE = dict(BACK, d1=tree("n0", ("q",), n0=["local", "d1.q"]))
@@ -159,12 +159,22 @@ def documents():
         ("reading", "b13-pair with one", first(BACK, POOL, "b13-pair", **METERED), {}, read),
         ("reading", "b2-pair with one", first(BACK, POOL, "b2-pair", **METERED), {}, report),
         ("reading", "a profile that no edition has, without one", first(BACK, POOL, "unregistered"), {}, report),
+        *(("key", "%s, %r" % (n, k), s, dict(fixture_key=k), OUTER) for n, s in (("b13-pair", first(BACK, POOL, "b13-pair", **METERED)), ("a sum", sums["a1-add-pair"]))
+          for k in ("OWN/OWN", "OWN/OWN@", "OWN/OW@E", "OW/OWN@E", "OWN/OWNN@E", "OWN", "OWN-OWN@E", "")),
+        *(("key", "%s, %r" % (n, k), s, dict(fixture_key=k), read) for n, s in (("b13-pair", first(BACK, POOL, "b13-pair", **METERED)), ("a sum", sums["a1-add-pair"]))
+          for k in ("OWN/OWN@another", "OWN/OWN@@", "OWN/OWN@OWN/OWN")),
         ("forms", "a sum in b2-pair without a reading", sums["b2-pair"], bare, OUTER),
         ("forms", "a difference in a definition that nothing calls, b3-pair", first(dict(BACK, d1=ONE), POOL, "b3-pair", **METERED), bare, OUTER),
         ("forms", "a sum in a profile that no edition has", first(SUM, POOL, "unregistered", **METERED), bare, OUTER),
         ("forms", "a sum in b2-pair with a reading", sums["b2-pair"], {}, report),
         ("forms", "a difference in b13-pair with a reading", less, {}, read),
         ("forms", "a call in b3-pair without a reading", called, {}, run),
+        ("profile", "b11-pair, which needs admission_mode", first(BACK, POOL, "b11-pair"), {}, OUTER),
+        ("profile", "b11-pair with a call, and a grant is missing", first(CALLED, POOL, "b11-pair", grant={"C": 9}), {}, OUTER),
+        ("profile", "b11-pair with a reading", first(BACK, POOL, "b11-pair", **METERED), {}, OUTER),
+        ("profile", "one that no edition has, with a call", first(CALLED, POOL, "unregistered"), {}, report),
+        ("profile", "one that no edition has, with a reading", first(BACK, POOL, "unregistered", **METERED), {}, report),
+        ("profile", "b3-pair", idle, {}, run),
         ("stop", "at a sum below a call, b13-pair", first(UNDER, POOL, "b13-pair", **METERED), stop("d0", "n1"), OUTER),
         ("stop", "at a sum in a definition that nothing calls, b13-pair", first(IDLE_SUM, POOL, "b13-pair", **METERED), stop("d1", "n0"), OUTER),
         ("stop", "at a sum in b2-pair with a reading", sums["b2-pair"], stop("d0", "n0"), OUTER),
@@ -185,7 +195,9 @@ UNCHECKED = dict(
     export=("m1_runtime.c", 'strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||', 'strcmp(o->scope,"serial-root") ||'),
     scope=("m1_runtime.c", 'strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||', 'strcmp(o->export_name,"b") ||'),
     reading=("m1_runtime.c", 'if (!strcmp(o->profile,"b13-pair") || !strcmp(o->profile,"a1-add-pair")) return false;', ""),
+    key=("m1_runtime.c", " && k[b+1+s]=='@' && k[b+s+2];", ";"),
     forms=("m1_runtime.c", "if (im->nodes[i].op==ADD || im->nodes[i].op==SUB) return false;", ";"),
+    profile=("m1_runtime.c", '    if (!strcmp(o->profile,"b11-pair")) return false;\n', ""),
     stop=("m1_runtime.c", '(im->nodes[i].op!=ADD || !strcmp(o->profile,"a1-add-pair")) &&', ""),
 )
 
