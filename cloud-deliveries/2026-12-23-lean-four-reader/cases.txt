@@ -1,0 +1,78 @@
+as wanted builds control
+             2 / info: n4: no previous manifest, creating one from scratch
+as wanted stops  G2 `without` a name that isn't there
+             O3/LoomO3/A.lean has no g
+as wanted stops  G2 `from` a name that isn't there
+             O3/LoomO3/A.lean has no g
+as wanted stops  G2 `until` a name that isn't there
+             O3/LoomO3/A.lean has no g
+as wanted stops  G2 `reading` words that aren't there
+             O3/LoomO3/A.lean: nothing to read as y: zz
+as wanted stops  G2 a declaration left out that something needs
+             Unknown identifier `w` /  the error is in borrowed text, f, and its line is one of /LoomO3/A.lean
+as wanted builds G2 a declaration left out that nothing needs
+            
+as wanted builds T1 replaced: later text takes the new one
+             6
+SILENT    builds T1 another w stands nearer in the new place
+             6
+SILENT    builds T3 a notation means something else in the new place
+             1
+REFUSED   stops  T3 the old text declares a notation and uses it
+             O3/LoomO3/A.lean: /LoomO3/A.lean:4:17: error: expected token /  Unknown identifier `LoomN4.f`
+as wanted builds T4 @[simp] comes along
+            
+as wanted builds T4 `attribute [simp] f_eq`, all borrowed
+            
+SILENT    builds T5 `definitions` with an instance without a name
+             S : Type
+SILENT    builds T6 `definitions` with `open … in def`
+             9
+SILENT    builds T6 `definitions` with `set_option … in def`
+             9
+SILENT    builds T6 `without` a name that two namespaces have
+             9
+SILENT    builds T6 `until` a name that two namespaces have
+            
+as wanted builds T6 the old text has `#exit` in the middle
+            
+as wanted builds T7 an axiom in the old text
+             'LoomN4.f_eq' depends on axioms: [LoomN4.f_eq]
+as wanted builds T7 `sorry` in an old proof
+             declaration uses `sorry` /  'LoomN4.f_eq' depends on axioms: [sorryAx]
+as wanted stops  T10 a parse error in the middle of the old text
+             O3/LoomO3/A.lean: /LoomO3/A.lean:4:12: error: unexpected token '::'; expected ':'
+as wanted stops  T10 a comment that isn't closed
+             O3/LoomO3/A.lean: /LoomO3/A.lean:8:0: error: unterminated comment
+as wanted stops  T11 an error in an old proof
+             Type mismatch /  Not a definitional equality: the left-hand side
+as wanted stops  T11 an old proof that runs out of depth
+             maximum recursion depth has been reached /  the error is in borrowed text, f_eq, and its line is one of /LoomO3/A.lean
+as wanted stops  T11 an old proof that runs out of time
+             (deterministic) timeout at `elaborator`, maximum number of heartbeats (2) has been reached /  the error is in borrowed text, [anonymous], and its line is one of /LoomO3/A.lean
+as wanted builds T12 private, mutual, where
+             (5, true)
+as wanted stops  T12 `without` the second of a mutual block
+             O3/LoomO3/A.lean has no od
+as wanted stops  T14 the same text borrowed twice
+             `LoomN4.w` has already been declared /  the error is in borrowed text, w, and its line is one of /LoomO3/A.lean
+as wanted stops  T14 two borrows that overlap
+             `LoomN4.f_eq` has already been declared /  the error is in borrowed text, f_eq, and its line is one of /LoomO3/A.lean
+SILENT    builds T14 left out by name, and forgotten
+            
+SILENT    builds T16 `reading` hits two places
+             (3, 3)
+SILENT    builds T16 `reading` hits only a comment
+             9
+SILENT    builds T16 `reading` hits only what is not borrowed
+             2
+as wanted builds T15 the old text with CRLF
+             2
+as wanted stops  G2 `without` something that the range doesn't have
+             O3/LoomO3/A.lean: last isn't among what is borrowed
+as wanted stops  an import that the new file lacks
+             O3/LoomO3/A.lean imports LoomN4.B, and this file doesn't
+T8 before: (0, ' 2')
+T8 the old text changed, `needs` given: (0, ' 7')
+T8 the same without `needs` in the lakefile: (0, ' 2')
+37 cases, 12 not as wanted
