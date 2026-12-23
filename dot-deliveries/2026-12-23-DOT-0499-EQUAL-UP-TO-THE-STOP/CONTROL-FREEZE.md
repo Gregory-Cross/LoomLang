@@ -1,0 +1,1 @@
+Supplement: pattern depth 2,8,16; wide heads 2,8,16 distinct variables; same variable in two places must yield duplicate-pattern-variable pre-entry report. Walk 26 bound E3 byte-cases reports; reference/native run both observers if compiler can construct offer. These are fixed before this panel and not selected by results.
