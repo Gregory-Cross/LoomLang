@@ -1,0 +1,1 @@
+export PYTHONDONTWRITEBYTECODE=1 LOOM_REPO=/tmp/claude-0/-home-user-LoomLang/d30a5b2b-f0f5-5f4f-8bd7-4cb82adba486/scratchpad/repo LOOM_WORK=/tmp/claude-0/-home-user-LoomLang/d30a5b2b-f0f5-5f4f-8bd7-4cb82adba486/scratchpad/facts/w LOOM_EVALUATOR=/tmp/claude-0/-home-user-LoomLang/d30a5b2b-f0f5-5f4f-8bd7-4cb82adba486/scratchpad/w/ev/evaluator

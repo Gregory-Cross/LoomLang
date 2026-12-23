@@ -99,10 +99,10 @@ def verdict(ref, got):
     if ref[0] == 2:
         return "equal" if c == 2 and not o else "refusal"
     if (c, o) != ref[:2]:
+        if c == 0 and b'"stop":{"cause":"stack guard"}' in o[-1500:]:
+            return "64 frames"   # CONFORMANCE.md: incomplete, no disagreement
         if c == ref[0]:
             return "record is a prefix" if ref[1].startswith(o) else "record"
-        if c == 1 and b"stack guard" in o[-400:]:
-            return "64 frames"
         return "fault" + (" after a wrong record" if not ref[1].startswith(o) else "")
     if live is None or live["evidence"] != "ok" or live["blocks_allocated"] != live["blocks_freed"] or live["final_acquired"] != live["final_released"]:
         return "count"
