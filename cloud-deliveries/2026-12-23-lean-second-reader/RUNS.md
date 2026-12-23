@@ -8,11 +8,11 @@ caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b), so this is th
 | | Theorems | Build from nothing | Kernel again |
 |---|---|---|---|
 | PROOFS.patch on 93fdc265 | 1260 | no warning, 192 s | 30 files pass |
-| all four parts | 1268 | no warning, 194 s | 30 files pass |
+| `ALL.patch` on a clean export of 93fdc265 | 1268 | no warning, 86 s with the machine to itself | 30 files pass |
 
 `logs/axioms.txt` lists what each of the 439 theorems with a place in the text rests on: 20 on nothing, 135 on propext, 172 also on Quot.sound, 112 also on Classical.choice. Nothing else
 occurs: no `sorry`, no added axiom, no `native_decide`. (It was printed before three examples were added to Checks.lean; examples aren't in it.) After part 2 alone and after parts 2 and 3
-all four checks pass too.
+all four checks pass too. The folder's own planted faults: 37 of 37 noticed, control passes (`logs/faults.txt`).
 
 ## 4 · The reader
 
