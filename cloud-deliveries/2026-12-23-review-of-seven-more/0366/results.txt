@@ -1,0 +1,208 @@
+== rerun_author.py
+records 5322 {'same bytes': 5322}
+paid pairs {(15, 4): 4812, (9, 2): 108}
+choice failure equal-bytes unmatched 36
+choice pre-entry refused success 6
+choice return builtin success 6
+choice return equal-bytes success 790
+choice tool-error refused success 72
+definition failure equal-bytes unmatched 36
+definition return equal-bytes success 804
+definition tool-error refused success 64
+entry_definition failure equal-bytes unmatched 36
+entry_definition return equal-bytes success 804
+entry_definition tool-error refused success 64
+parameter return equal-bytes success 802
+parameter tool-error refused success 66
+site return equal-bytes success 802
+site tool-error refused success 66
+variable return equal-bytes success 804
+variable tool-error refused success 64
+corpus_records {('same', 'return'): 186, ('same', 'stop'): 180, ('same', 'tool-error'): 4, ('same', 'failure'): 26, ('same', 'pre-entry'): 4}
+ground_records {('same', 'pre-entry'): 37, ('same', 'stop'): 6, ('same', 'return'): 3}
+collision_records {('same', 'tool-error'): 1, ('same', 'return'): 5}
+sha256 over the 5,322 (id, observer, kind, sha256) lines:
+30f0861e59d62aa8d1f60638d4736146100084f17cfd7a9fff09c2f7fa2f21ca
+== sweep.py single
+single b wide equal return 334
+single b wide refused tool-error 8
+single c wide equal return 584
+single c wide refused pre-entry 12
+single c wide refused tool-error 88
+single d wide equal return 314
+single d wide refused tool-error 28
+single e wide equal return 314
+single e wide refused tool-error 28
+single g wide equal return 314
+single g wide refused tool-error 28
+single h wide equal return 334
+single h wide refused tool-error 8
+single i wide equal return 334
+single i wide refused tool-error 8
+single l wide equal return 2004
+single l wide refused tool-error 48
+single p wide equal return 312
+single p wide refused tool-error 30
+single q wide equal return 624
+single q wide refused tool-error 60
+single s wide equal return 1560
+single s wide refused tool-error 150
+single u host equal stop 334
+single u host refused tool-error 8
+single v wide equal return 628
+single v wide refused tool-error 56
+single x wide equal return 2004
+single x wide refused tool-error 48
+runs 10602 BAD 0
+== sweep.py random
+random cut equal stop 1418
+random cut refused tool-error 496
+random host equal stop 1526
+random host refused tool-error 500
+random unmatched equal failure 1514
+random unmatched refused tool-error 554
+random wide equal return 1452
+random wide refused tool-error 540
+runs 8000 BAD 0
+== sweep.py homonym
+names 1311 of them on the author's list 393
+homonym A cut equal stop 2622
+homonym A host equal stop 334
+homonym A pre-handle equal pre-entry 334
+homonym A pre-path equal pre-entry 2622
+homonym A unmatched equal failure 2622
+homonym A wide equal return 334
+homonym B cut equal stop 2622
+homonym B host equal stop 334
+homonym B pre-handle equal pre-entry 334
+homonym B pre-path equal pre-entry 2622
+homonym B unmatched equal failure 2622
+homonym B wide equal return 334
+runs 17736 BAD 0
+== hand.py
+definition d.a, site b                         ordinary     tool-error program: definition name "d.a" at /program/definitions/d.a
+
+definition d, site a.b                         ordinary     tool-error program: site name "a.b" in d at /program/definitions/d/sites/a.b
+
+d.a unreached beside d                         ordinary     tool-error program: definition name "d.a" at /program/definitions/d.a
+
+parameter = site of its definition             ordinary     tool-error program: parameter name "p" in d at /program/definitions/d/parameters/0
+
+parameter n of f, site n of d                  ordinary     return "a.0(7)"
+definition "entry", selection entry.entry      linked-exact return "a.0(7)"
+two spellings '\xe9' 'e\u0301'                 ordinary     return "⟨é.0(option.0(⟨⟩)),é.0(option.0(⟨⟩))⟩"
+two spellings 'a' '\u0430'                     ordinary     return "⟨a.0(option.0(⟨⟩)),а.0(option.0(⟨⟩))⟩"
+two spellings 'a' 'a\u200b'                    ordinary     return "⟨a.0(option.0(⟨⟩)),a​.0(option.0(⟨⟩))⟩"
+two spellings 'K' '\u212a'                     ordinary     return "⟨K.0(option.0(⟨⟩)),K.0(option.0(⟨⟩))⟩"
+two spellings '\u2329' '\u3008'                ordinary     return "⟨〈.0(option.0(⟨⟩)),〈.0(option.0(⟨⟩))⟩"
+batch R/a, start b (key R/a/b)                 ordinary     return "a.0(7)"
+batch R, start a/b (key R/a/b), other input    ordinary     return "a.1(9)"
+   one key, two records differ: True
+label ''                                       ordinary     return "⟨7,9⟩"
+label 'formed'                                 ordinary     return "⟨7,9⟩"
+label "['formed',1]"                           ordinary     return "⟨7,9⟩"
+label '7'                                      ordinary     return "⟨7,9⟩"
+label 'nat:7'                                  ordinary     return "⟨7,9⟩"
+label 'canonical'                              ordinary     return "⟨7,9⟩"
+label 'natural-zero'                           ordinary     return "⟨7,9⟩"
+label 'd.p'                                    ordinary     return "⟨7,9⟩"
+label '\u27e87,0\u27e9'                        ordinary     return "⟨7,9⟩"
+label '.'                                      ordinary     return "⟨7,9⟩"
+label '/'                                      ordinary     return "⟨7,9⟩"
+label 'a\tb'                                   ordinary     tool-error program: start document: escape sequences are not accepted at byte 368 (/pool)
+
+definition of 100000 bytes                     ordinary     return "a.0(7)"
+definition of 3000000 bytes                    ordinary     tool-error Fatal error: exception Invalid_argument("argv[4]: a start of more than 8000000 bytes")
+
+batch of 10000 bytes                           ordinary     return "a.0(7)"
+batch of 200000 bytes: the key does not fit in one argument: [Errno 7] Argument list too long: (evaluator path)
+G28 as frozen                                  ordinary     pre-entry ""
+G28 with site n1 renamed m1                    ordinary     tool-error program: uncovered argument contribution at d0.n0, operand d0.m1 (position 1), call context entry at /program/definitions/d0/sites/m1
+
+b8 results {'"⟨0,7⟩"', 'null'}
+== binder_twice.py
+== two-binders-r0 ordinary return 
+local d.x1 /source {'binder': 'd.p', 'bound_by_commit': 1, 'reference': 'a0v'}
+call d.c1 /fragments/3/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+call d.c1 /fragments/4/publication/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+rule-selection d.c1 /selected/substitution/0 {'binder': 'f.r0.b0', 'bound_at_prefix': 3, 'reference': 'v'}
+local f.u /source {'binder': 'f.r0.b0', 'bound_at_prefix': 3, 'reference': 'v'}
+call d.c2 /fragments/3/bindings/0 {'binder': 'f.q', 'bound_by_commit': 6, 'reference': 'a1w'}
+call d.c2 /fragments/4/publication/bindings/0 {'binder': 'f.q', 'bound_by_commit': 6, 'reference': 'a1w'}
+rule-selection d.c2 /selected/substitution/0 {'binder': 'f.r1.z', 'bound_at_prefix': 6, 'reference': 'a1w'}
+local f.sub /source {'binder': 'f.r1.z', 'bound_at_prefix': 6, 'reference': 'a1w'}
+analysis-select f.r0 /selection/binding {'binder': 'f.r0.b0', 'bound_at_prefix': 7, 'reference': 'w'}
+local f.k /source {'binder': 'f.r0.b0', 'bound_at_prefix': 7, 'reference': 'w'}
+== two-binders-r0 linked-exact return 
+== two-binders-s0 ordinary return 
+local d.x1 /source {'binder': 'd.p', 'bound_by_commit': 1, 'reference': 'a0v'}
+call d.c1 /fragments/3/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+call d.c1 /fragments/4/publication/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+rule-selection d.c1 /selected/substitution/0 {'binder': 'f.r0.b0', 'bound_at_prefix': 3, 'reference': 'v'}
+local f.u /source {'binder': 'f.r0.b0', 'bound_at_prefix': 3, 'reference': 'v'}
+call d.c2 /fragments/3/bindings/0 {'binder': 'f.q', 'bound_by_commit': 6, 'reference': 'a1w'}
+call d.c2 /fragments/4/publication/bindings/0 {'binder': 'f.q', 'bound_by_commit': 6, 'reference': 'a1w'}
+rule-selection d.c2 /selected/substitution/0 {'binder': 'f.r1.z', 'bound_at_prefix': 6, 'reference': 'a1w'}
+local f.sub /source {'binder': 'f.r1.z', 'bound_at_prefix': 6, 'reference': 'a1w'}
+analysis-select f.s0 /selection/binding {'binder': 'f.s0.b0', 'bound_at_prefix': 7, 'reference': 'w'}
+local f.k /source {'binder': 'f.s0.b0', 'bound_at_prefix': 7, 'reference': 'w'}
+== two-binders-s0 linked-exact return 
+== unread ordinary return 
+local d.x1 /source {'binder': 'd.p', 'bound_by_commit': 1, 'reference': 'a0v'}
+call d.c1 /fragments/3/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+call d.c1 /fragments/4/publication/bindings/0 {'binder': 'f.q', 'bound_by_commit': 3, 'reference': 'a0v'}
+rule-selection d.c1 /selected/substitution/0 {'binder': 'f.r0.b0', 'bound_at_prefix': 3, 'reference': 'a0v'}
+analysis-select f.r0 /selection/binding {'binder': 'f.r0.b0', 'bound_at_prefix': 4, 'reference': 'v'}
+== unread linked-exact return 
+== faults.py, evaluator variants
+V01                                                       0    2  natural-zero-1, no-zero
+V02                                                       0    1  none-1
+V03                                                       0    1  numeral
+V04                                                       1    2  empty-1, empty-2
+V05                                                       0    2  blank-1, blank-2
+V06                                                       0    1  DEL
+V07                                                       6    1  slash
+V08                                                      15    2  option-1, option-2
+V09                                                       5    2  entry-1, entry-2
+V10                                                       0    1  bracket-alike
+V11                                                       5    1  long
+V12                                                    2059    3  WorkHold-1, order-of-keys, cut-hold
+V13                                                       0    1  case-pair
+V14                                                     140    3  definition-dot, site-dot, variable-dot
+V15                                                       0    1  binder-ambiguous
+V16                                                       0    1  NEL
+caught by the author's set 19 by mine 39 of 39 | caught by the author only: []
+== faults.py, readers
+starts whose record differs from the renamed neutral record: 0 | checked {'A': 2457, 'B': 44}
+distinct purchase keys / starts: author 1 / 2661  mine 58 / 58
+planted fault                                        author mine  examples of mine
+R01 renames back by text                               1254   41  formed-1, formed-2, interned-1, interned-2
+R02 renames back every equal value                      949   41  formed-1, formed-2, interned-1, interned-2
+R03 renames forward, keeps key order                    145    5  stop-1, DEL, NEL, line-separator
+R04 "formed" in the line = a fresh value                  0    1  host-formed
+R05 "natural-zero" in the line = catalogue zero           7    1  no-zero
+R06 "none" in the line = reserved none                    4    2  none-1, none-2
+R07 any key interned = a formation                        4    1  interned-1
+R08 word WorkHold = a work hold                           4    2  WorkHold-1, WorkHold-2
+R09 word HostStop = interrupted                           4    1  HostStop
+R10 word "stop" in the last line = no result              0    1  stop-1
+R11 text lines by splitlines()                           12    2  NEL, line-separator
+R12 printed value read with \w names                     86   12  natural-zero-1, empty-1, empty-2, blank-1
+R14 reference compared by str()                           0    1  list-text
+R15 reference compared by joined text                     0    1  comma-text
+R16 numeral label read as a number                        0    1  numeral
+R17 label nat:n taken for an inner natural id             0    1  nat
+R18 binder known by its written name                      0    2  binder-twice, binder-unread
+R19 names compared after normalization                    0    1  accent-pair
+R21 names trimmed                                         0    4  blank-1, blank-2, NEL, line-separator
+R22 empty name read as absent                             1    2  empty-1, empty-2
+R23 keys sorted by UTF-16 units                           0    1  order-of-keys
+R24 script object loses __proto__                         0    1  script-key
+R25 more than 255 bytes cut                               6    1  long
+caught by the author's set 12 by mine 23 of 23 | caught by the author only: []
+binder-ambiguous ['V15']
+binder-fixed []
+choice-formed ['R04']
+choice-interned ['R07']
+definition-WorkHold ['R08']
+definition-interned []
