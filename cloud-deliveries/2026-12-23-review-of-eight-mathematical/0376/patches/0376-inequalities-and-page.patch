@@ -1,0 +1,24 @@
+diff -ru a/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/INEQUALITIES.md b/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/INEQUALITIES.md
+--- a/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/INEQUALITIES.md	2026-12-23 12:36:01.646930388 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/INEQUALITIES.md	2026-12-23 12:36:01.676537089 +0000
+@@ -1,6 +1,6 @@
+ # Three school inequalities with exact E3 proof certificates
+-INFERENCE · For a quadratic expression, coefficient x_i² is diagonal A_ii; coefficient x_ix_j (i≠j) is twice A_ij. Thus a positive scaling to clear halves preserves sign; no hidden replacement of variables. Full rational sums proved by the checker, not samples. `FORMS.json` gives exact matrices and signed integer common-denominator evidence for each; `PREDICTIONS.jsonl` exact prices; actual records in native-main.jsonl. 
++INFERENCE · For a quadratic expression, coefficient x_i² is diagonal A_ii; coefficient x_ix_j (i≠j) is twice A_ij. Thus a positive scaling to clear halves preserves sign; no hidden replacement of variables. The step from the inequality to the matrix A is done here by hand; the checker sees only A and proves the full rational sum for that A, not samples. `FORMS.json` gives exact matrices and signed integer common-denominator evidence for each; `PREDICTIONS.jsonl` exact prices; actual records in native-main.jsonl. 
+ 
+ 1. **2xy≤x²+y² (real x,y).** Difference x²−2xy+y² = (x−y)². Matrix A=[[1,−1],[−1,1]], L=[[1,0],[−1,1]], D=diag(1,0); h=k=1,T=L,w=(1,0), integer kernel x=(1,1). E3 mode1 PSD-singular, equality occurs exactly x=y by square. This is already primary `rank-one`, no duplicate test counted. Independent reader derived and ran this same proof, then tried false PD with zero weights and changed weight, both refused. 
+ 2. **Cauchy–Schwarz in three variables: (x+y+z)²≤3(x²+y²+z²).** Difference 2(x²+y²+z²)−2(xy+xz+yz), matrix diagonal2, all offdiagonal−1. Sum equals (x−y)²+(x−z)²+(y−z)². Rational unit lower LDL: L=[[1,0,0],[−1/2,1,0],[−1/2,−1,1]], D=diag(2,3/2,0). Choose h=k=2,T=[[2,0,0],[−1,2,0],[−1,−2,2]],w=(4,3,0), kernel(1,1,1). Check exact 8A=T diag(w)Tᵀ, each weight nonnegative; mode1 `school-CS3`, equality at x=y=z. 
+-3. **A quadratic with negative discriminant is strictly positive: x²+xy+y²>0 for (x,y)≠(0,0).** Multiply by2 to use integral symmetric A=[[2,1],[1,2]]. Complete square 2(x+y/2)²+(3/2)y². L=[[1,0],[1/2,1]], D=diag(2,3/2). h=k=2,T=[[2,0],[1,2]],w=(4,3), empty witness field. Mode0 `school-strict`, both positive weights, invertible L, so strict on nonzero, equality0 only at zero. No divide-by-zero or sqrt assumption. 
++3. **x²+xy+y²>0 for (x,y)≠(0,0).** (A negative discriminant alone isn't enough: −x²−xy−y² has the same discriminant −3 and is negative.) Multiply by2 to use integral symmetric A=[[2,1],[1,2]]. Complete square 2(x+y/2)²+(3/2)y². L=[[1,0],[1/2,1]], D=diag(2,3/2). h=k=2,T=[[2,0],[1,2]],w=(4,3), empty witness field. Mode0 `school-strict`, both positive weights, invertible L, so strict on nonzero, equality0 only at zero. No divide-by-zero or sqrt assumption. 
+diff -ru a/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/PAGE.md b/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/PAGE.md
+--- a/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/PAGE.md	2026-12-23 12:36:01.646950580 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0376-ALWAYS-POSITIVE-WITH-EVIDENCE/PAGE.md	2026-12-23 12:36:01.676679822 +0000
+@@ -38,6 +38,8 @@
+ - `form.0`: strictly positive at every nonzero point (also nonnegative at zero).
+ - `form.1`: nonnegative everywhere and a nonzero null vector proves equality possible.
+ - `form.2`: not nonnegative everywhere; a verified point is negative.
++Any other result, such as `0` or `option.0(⟨⟩)`, is a refusal and says nothing about the form.
++The checker judges the matrix you give it. That the matrix belongs to your inequality is your own step.
+ A zero vector is never a negative witness or a nonzero equality witness. A failed certificate or
+ resource cap proves none of these. No unknown mathematical class: a rational decomposition
+ or rational negative witness always exists, but finite execution may not finish.
