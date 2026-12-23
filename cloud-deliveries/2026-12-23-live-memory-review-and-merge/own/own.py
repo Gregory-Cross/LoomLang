@@ -127,11 +127,11 @@ class Machine:
     def visit(m, d, e):
         n = m.visits[d, e] = m.visits.get((d, e), 0) + 1
         return n
-    def event(m, d, e, kind, w, c, g, make, sized=False):
+    def event(m, d, e, kind, w, c, g, make, sized=None):
         """One event. Its operands are in cells and stay there. Returns the result, not yet held."""
         n = m.visit(d, e)
         at = m.stop[1] if m.stop and m.stop[0] == (d, e, n) else None
-        ev = {"site": [d, e], "visit": n, "kind": kind, "price": [w, c], "formed": [], "live": None}
+        ev = {"site": [d, e], "visit": n, "kind": kind, "price": [w, c], "formed": [], "live": None, "sized": sized}
         def out(end): ev["end"] = end; m.events.append(ev); raise End(end)
         if at == "before-quote": out(["stop", at])
         if w > m.W: out(["refused", "work", w - m.W])
@@ -212,7 +212,7 @@ class Machine:
             a, i = vs
             if a.kind == "t" and i.kind == "n": q = (2 + width(i.x), 0, lambda: a.slots[i.x] if i.x < len(a.slots) else NONE)
             else: q = (1 + h(a) + h(i), 0, lambda: NONE)
-        k = m.hold(m.event(d, e, t, q[0], q[1], q[1], q[2]))
+        k = m.hold(m.event(d, e, t, q[0], q[1], q[1], q[2], q[3] if len(q) > 3 else None))
         for c in cells: m.drop(c)
         return k
     def count_of(m, name):

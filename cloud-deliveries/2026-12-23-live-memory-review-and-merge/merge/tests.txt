@@ -1,0 +1,144 @@
+tests.py on each image. A column is one image, x = the test fails, . = it passes.
+
+== rule: scope
+   1  merged (M1)          exit 0, 19 tests, 0 failed
+   2  plain merge          exit 1, 19 tests, 11 failed
+   3  without names        exit 1, 19 tests, 2 failed
+   4  without interned     exit 1, 19 tests, 1 failed
+   5  without bodies       exit 1, 19 tests, 2 failed
+   6  without tuple-cost   exit 1, 19 tests, 2 failed
+   7  without check        exit 1, 19 tests, 9 failed
+   8  without holds        exit 1, 19 tests, 3 failed
+   9  without profile      exit 1, 19 tests, 19 failed
+  10  without rows         exit 0, 19 tests, 0 failed
+
+   1  2  3  4  5  6  7  8  9 10
+   .  x  x  .  .  .  .  .  x  .  names: quotient, remainder and tuple are values 1, 2, 3
+   .  x  .  x  .  .  .  .  x  .  record: no member interned in any row
+   .  x  .  .  .  .  x  x  x  .  a >= b: checked, with the growth of all three values, and refused by one unit less
+   .  x  .  .  .  .  x  x  x  .  a >= b: a refusal by L releases the held work
+   .  .  .  .  .  .  .  .  x  .  a < b: paired row, growth a+4
+   .  .  .  .  .  .  .  .  x  .  division by zero: one value, the standing zero is free, the dividend stays alive through the tuple
+   .  x  x  .  x  .  x  .  x  .  a part taken out lives on, the tuple and the other part die
+   .  x  .  .  .  x  x  .  x  .  a bound division: all three values until the binding ends
+   .  .  .  .  .  x  .  .  x  .  a division waiting as an operand: tuple and both parts count, under both rules
+   .  .  .  .  .  .  .  .  x  .  mul, shl, shr, and, or, xor: price, phases, growth, name; refused by one unit less
+   .  x  .  .  .  .  x  .  x  .  operands are alive at the check, for all seven
+   .  .  .  .  .  .  .  .  x  .  wrong kind: no check, no value, no name
+   .  x  .  .  .  .  x  .  x  .  one child in both positions: nothing from outside ends in its first run
+   .  x  .  .  x  .  x  .  x  .  a loop of divisions by jumps: Euclid on 12 and 5
+   .  x  .  .  .  .  x  .  x  .  order of the limits: W, then C, then L, for a >= b
+   .  .  .  .  .  .  .  .  x  .  a certified stop of shl is a refusal by W and says nothing of L
+   .  x  .  .  .  .  x  x  x  .  interruption: a refusal by L wins over hold and commit, before-quote over the refusal
+   .  .  .  .  .  .  .  .  x  .  the limit of the build comes after L
+   .  .  .  .  .  .  .  .  x  .  before entry: an analysis as an operand of the seven is refused
+
+== rule: last
+   1  merged (M1+M2)       exit 0, 19 tests, 0 failed
+   2  plain merge          exit 1, 19 tests, 11 failed
+   3  without names        exit 1, 19 tests, 2 failed
+   4  without interned     exit 1, 19 tests, 1 failed
+   5  without bodies       exit 1, 19 tests, 3 failed
+   6  without tuple-cost   exit 1, 19 tests, 1 failed
+   7  without check        exit 1, 19 tests, 9 failed
+   8  without holds        exit 1, 19 tests, 3 failed
+   9  without profile      exit 1, 19 tests, 19 failed
+  10  without rows         exit 0, 19 tests, 0 failed
+
+   1  2  3  4  5  6  7  8  9 10
+   .  x  x  .  .  .  .  .  x  .  names: quotient, remainder and tuple are values 1, 2, 3
+   .  x  .  x  .  .  .  .  x  .  record: no member interned in any row
+   .  x  .  .  .  .  x  x  x  .  a >= b: checked, with the growth of all three values, and refused by one unit less
+   .  x  .  .  .  .  x  x  x  .  a >= b: a refusal by L releases the held work
+   .  .  .  .  .  .  .  .  x  .  a < b: paired row, growth a+4
+   .  .  .  .  .  .  .  .  x  .  division by zero: one value, the standing zero is free, the dividend stays alive through the tuple
+   .  x  x  .  x  .  x  .  x  .  a part taken out lives on, the tuple and the other part die
+   .  x  .  .  x  .  x  .  x  .  a bound division: all three values until the binding ends
+   .  .  .  .  .  x  .  .  x  .  a division waiting as an operand: tuple and both parts count, under both rules
+   .  .  .  .  .  .  .  .  x  .  mul, shl, shr, and, or, xor: price, phases, growth, name; refused by one unit less
+   .  x  .  .  .  .  x  .  x  .  operands are alive at the check, for all seven
+   .  .  .  .  .  .  .  .  x  .  wrong kind: no check, no value, no name
+   .  x  .  .  .  .  x  .  x  .  one child in both positions: nothing from outside ends in its first run
+   .  x  .  .  x  .  x  .  x  .  a loop of divisions by jumps: Euclid on 12 and 5
+   .  x  .  .  .  .  x  .  x  .  order of the limits: W, then C, then L, for a >= b
+   .  .  .  .  .  .  .  .  x  .  a certified stop of shl is a refusal by W and says nothing of L
+   .  x  .  .  .  .  x  x  x  .  interruption: a refusal by L wins over hold and commit, before-quote over the refusal
+   .  .  .  .  .  .  .  .  x  .  the limit of the build comes after L
+   .  .  .  .  .  .  .  .  x  .  before entry: an analysis as an operand of the seven is refused
+
+== first lines of the failures on the plain merge
+-- scope
+FAIL names: quotient, remainder and tuple are values 1, 2, 3
+       parts: got ["two", "two"], expected [["formed", 1], ["formed", 2]]
+       slots: got ["two", "two"], expected [["formed", 1], ["formed", 2]]
+       tuple: got ["formed", 1], expected ["formed", 3]
+       a<b: got [[["canonical", "natural-zero"], "x"], ["formed", 1]], expected [[["formed", 1], ["formed", 2]], ["formed", 3]]
+FAIL record: no member interned in any row
+       divmod: got [0, true, false], expected [0, false, false]
+FAIL a >= b: checked, with the growth of all three values, and refused by one unit less
+       phases: got ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], expected ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"]
+       check: got null, expected [0, 4, 7]
+       largest: got 4, expected 11
+       phases of the refusal: got ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], expected ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"]
+FAIL a >= b: a refusal by L releases the held work
+       holds: got [[[128, 0], [128, 7]], [], [[128, 7]]], expected [[[128, 0]], [[128, 0]], []]
+       release: got {"debit": [128, 7], "paid_event": {"activation": 1, "commit_ordinal": 4, "definition": "main", "occurrence": "n0", "site": "main.n0", "visit": 1}, "phase": "Commit", "publication": {"construction": 7, "digit_ranges": [{"first": 3, "last": 0, "posi
+FAIL a part taken out lives on, the tuple and the other part die
+       division: got null, expected [0, 4, 8]
+       add after index zero: got [0, 4, 4], expected [4, 4, 4]
+       largest: got 8, expected 12
+       division: got null, expected [0, 4, 8]
+FAIL a bound division: all three values until the binding ends
+       division: got null, expected [0, 6, 8]
+FAIL operands are alive at the check, for all seven
+       divmod: got null, expected [7, 5, 7]
+FAIL one child in both positions: nothing from outside ends in its first run
+       divmod: got [[0, 6, 4], [4, 6, 4], [8, 6, 4], null], expected [[0, 6, 4], [4, 6, 4], [8, 6, 4], [12, 6, 5]]
+FAIL a loop of divisions by jumps: Euclid on 12 and 5
+       compare: got [[0, 10, 2], [0, 10, 2], [0, 10, 2], [0, 10, 2]], expected [[0, 10, 2], [2, 10, 2], [3, 10, 2], [2, 10, 2]]
+       divmod: got [null, null, null], expected [[0, 10, 7], [2, 10, 6], [3, 10, 6]]
+       largest: got 12, expected 19
+FAIL order of the limits: W, then C, then L, for a >= b
+       {'W': 131, 'C': 7, 'L': 11}: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"]], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"]]
+FAIL interruption: a refusal by L wins over hold and commit, before-quote over the refusal
+       hold: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "HostStop", "Release"], 4], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "HostStop", "Release"], 4]
+       hold, L short: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "HostStop", "Release"], 4], expected ["live", ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"], 4]
+       commit: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], 4], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"], 11]
+       commit, L short: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], 4], expected ["live", ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"], 4]
+-- last
+FAIL names: quotient, remainder and tuple are values 1, 2, 3
+       parts: got ["two", "two"], expected [["formed", 1], ["formed", 2]]
+       slots: got ["two", "two"], expected [["formed", 1], ["formed", 2]]
+       tuple: got ["formed", 1], expected ["formed", 3]
+       a<b: got [[["canonical", "natural-zero"], "x"], ["formed", 1]], expected [[["formed", 1], ["formed", 2]], ["formed", 3]]
+FAIL record: no member interned in any row
+       divmod: got [0, true, false], expected [0, false, false]
+FAIL a >= b: checked, with the growth of all three values, and refused by one unit less
+       phases: got ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], expected ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"]
+       check: got null, expected [0, 4, 7]
+       largest: got 4, expected 11
+       phases of the refusal: got ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], expected ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"]
+FAIL a >= b: a refusal by L releases the held work
+       holds: got [[[128, 0], [128, 7]], [], [[128, 7]]], expected [[[128, 0]], [[128, 0]], []]
+       release: got {"debit": [128, 7], "paid_event": {"activation": 1, "commit_ordinal": 4, "definition": "main", "occurrence": "n0", "site": "main.n0", "visit": 1}, "phase": "Commit", "publication": {"construction": 7, "digit_ranges": [{"first": 3, "last": 0, "posi
+FAIL a part taken out lives on, the tuple and the other part die
+       division: got null, expected [0, 4, 8]
+       IndexError: list index out of range
+FAIL a bound division: all three values until the binding ends
+       division: got null, expected [0, 6, 8]
+       IndexError: list index out of range
+FAIL operands are alive at the check, for all seven
+       divmod: got null, expected [7, 5, 7]
+FAIL one child in both positions: nothing from outside ends in its first run
+       divmod: got [[0, 6, 4], [4, 6, 4], [8, 6, 4], null], expected [[0, 6, 4], [4, 6, 4], [8, 6, 4], [8, 6, 5]]
+FAIL a loop of divisions by jumps: Euclid on 12 and 5
+       compare: got [[0, 10, 2], [0, 10, 2], [0, 10, 2], [0, 10, 2]], expected [[0, 10, 2], [2, 10, 2], [3, 10, 2], [2, 10, 2]]
+       divmod: got [null, null, null], expected [[0, 10, 7], [2, 10, 6], [3, 10, 6]]
+       largest: got 12, expected 19
+FAIL order of the limits: W, then C, then L, for a >= b
+       {'W': 131, 'C': 7, 'L': 11}: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"]], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"]]
+FAIL interruption: a refusal by L wins over hold and commit, before-quote over the refusal
+       hold: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "HostStop", "Release"], 4], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "HostStop", "Release"], 4]
+       hold, L short: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "HostStop", "Release"], 4], expected ["live", ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"], 4]
+       commit: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], 4], expected [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "FullHold", "Stage", "Commit"], 11]
+       commit, L short: got [null, ["Quote", "WorkCheck", "WorkHold", "SizePass", "FullHold", "Stage", "Commit"], 4], expected ["live", ["Quote", "WorkCheck", "WorkHold", "SizePass", "LiveCheck", "Release"], 4]

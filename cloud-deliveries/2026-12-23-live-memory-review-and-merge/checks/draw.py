@@ -87,6 +87,7 @@ class D:
         c = r.choice(["option", "option", "k", "order"]); return ["con", c, r.randrange(COUNT[c]), [] if r.random() < .3 else [s.pattern(vs, n - 1)]]
     def draw(s):
         r, fam = s.r, s.fam; inp = "N"
+        if s.ops and fam >= 3: return s.numbers()
         if r.random() < .6:                                       # a helper, sometimes by rules
             k = r.randint(1, 2)
             if r.random() < .5: s.define("h0", ["u", "w"][:k], s.term(["u", "w"][:k], r.randint(1, 3)))
@@ -137,6 +138,37 @@ class D:
         else:
             for a, b in (("f", "g"), ("g", "f")): s.counted(a, k, lambda sc: s.tail(sc, r.randint(0, 2), lambda q: ("call", r.choice([b, b, a]), [s.down()] + args(q))))
             top()
+        return s.pool, [["k", 4]], inp, {"entry": "main", "definitions": s.defs}
+    # with the seven operations: numbers everywhere, divisions whose parts are taken out, kept, passed on and matched
+    def num(s, sc, n):
+        r = s.r; go = lambda: s.num(sc, n - 1)
+        if n <= 0 or r.random() < .12: return ("x", r.choice(sc)) if r.random() < .75 else ("lit", r.choice(["0", "1", "2", "N", "B"]))
+        x = r.random(); small = lambda: ("lit", r.choice("0122N"))
+        if x < .30: return ("get", ("prim", "divmod", go(), small() if r.random() < .4 else go()), ("lit", r.choice("01")))
+        if x < .50: v = s.var(); return ("let", v, go(), s.num(sc + [v], n - 1))
+        if x < .62: return ("prim", r.choice(["shl", "shr"]), go(), small())
+        if x < .90: return ("prim", r.choice(["mul", "and", "or", "xor", "add", "sub"]), go(), None if r.random() < .25 else go())
+        v = s.var(); d = ("x", v); i = lambda k: ("get", d, ("lit", k)); a, b = r.sample("01", 2)
+        return ("let", v, ("prim", "divmod", go(), go()), r.choice([i(a), ("prim", "mul", i(a), i(b)), ("let", v + "q", i(a), ("prim", "add", go(), ("x", v + "q")))]))
+    def numbers(s):
+        r = s.r; inp = r.choice("NB"); part = lambda t, k: ("get", t, ("lit", k)); k = r.randrange(4)
+        if k == 0:                                                # Euclid, with an accumulator that may keep parts alive
+            v, w = s.var(), s.var(); d = ("prim", "divmod", ("x", "a"), ("x", "b")); s.sig["f"] = 3
+            keep = r.choice([("x", "c"), ("tuple", [("x", "c"), part(("x", v), "0")]), part(("x", v), "0"), ("x", v), ("prim", "xor", ("x", "a"), ("x", "b"))])
+            nxt = ("call", "f", [("x", "b"), part(("x", v), "1"), keep])
+            if r.random() < .4: nxt = ("let", w, s.num(["a", "b"], 2), nxt)
+            s.define("f", ["a", "b", "c"], ("case_of", ("prim", "compare", ("x", "b"), ("lit", "0")), "order", [(1, "z", r.choice([("x", "a"), ("x", "c"), ("tuple", [("x", "a"), ("x", "c")])]))], ("let", v, d, nxt)))
+            s.define("main", ["x"], s.wrap(("call", "f", [s.num(["x"], 2), s.num(["x"], 1), ("lit", "e")]), ["x"]))
+        elif k == 1:                                              # parts as payloads and arguments of a definition by rules
+            s.sig["f"] = 2; c = r.choice(["option", "k"]); v = s.var()
+            s.define_rules("f", ["a", "b"], [([["con", c, 1, [["var", "u"]]], ["var", "w"]], ["u", "w"], r.choice([s.num(["u", "w"], 2), ("tuple", [("x", "u"), s.num(["u"], 1)]), s.num(["w"], 2)])),
+                                             ([["var", "u"], ["con", c, 1, [["var", "w"]]]], ["u", "w"], s.num(["w"], 2)), ([["var", "u"], ["var", "w"]], ["u", "w"], ("tuple", [("x", "w"), s.num(["w"], 1)]))])
+            p = lambda q: ("case", c, 1, part(q, r.choice("01"))) if r.random() < .6 else part(q, r.choice("01"))
+            s.define("main", ["x"], ("let", v, ("prim", "divmod", s.num(["x"], 2), s.num(["x"], 1)), s.wrap(("call", "f", [p(("x", v)), p(("prim", "divmod", ("x", "x"), s.num(["x"], 1)))]), ["x"])))
+        elif k == 2:                                              # a loop that builds with shifts and digits
+            s.counted("f", 2, lambda sc: ("call", "f", [s.down(), s.num([q for q in sc if not q.startswith("v")], 3)])); inp = "N"
+            s.define("main", ["x"], ("call", "f", [("x", "x"), s.num(["x"], 1)]))
+        else: s.define("main", ["x"], s.num(["x"], r.randint(3, 5)))
         return s.pool, [["k", 4]], inp, {"entry": "main", "definitions": s.defs}
     def wrap(s, call, sc):
         r = s.r
