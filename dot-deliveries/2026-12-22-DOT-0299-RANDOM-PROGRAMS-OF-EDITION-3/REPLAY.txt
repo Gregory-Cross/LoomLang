@@ -1,0 +1,12 @@
+R1: run sequentially from the delivery directory under a 1 GiB virtual memory cap:
+sha256sum -c FREEZE-R1-SEAL.txt
+sha256sum -c SUPPLEMENT-SEAL.txt
+ulimit -v 1048576
+python -B audit.py
+python -B supplemental.py
+python -B maker.py 37 --ending return --feature add --feature rule-multi-test > candidate.json
+python -B describe.py 37 --ending return --feature add --feature rule-multi-test
+python -B reducer.py REDUCE-BEFORE.json --reach paid:add.natural --status return > reduced.json
+
+Original: cd v0; sha256sum -c FREEZE-SEAL.txt; ulimit -v 1048576; python -B audit.py
+The original combined PAIRS.tsv is delivered as two headed chunks in v0, splitting after half the rows. Each audit overwrites its own results; do not replay in a sealed checkout without making a scratch copy. Run checks serially, not concurrently. No actual runtime is called.
