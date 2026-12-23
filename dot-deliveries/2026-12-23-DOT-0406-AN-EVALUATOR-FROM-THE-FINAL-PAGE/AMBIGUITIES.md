@@ -1,0 +1,11 @@
+# Blind reader notes (before reference)
+- E3-h Stage length: "result_source of kind 'arity', arity, width, reference, accesses []". I place arity/width in Stage and reference in the result_source following the generic result-source row; the punctuation could instead put arity inside result_source.
+- E3-h "child_sites, which are the occurrences of the written arguments": choose occurrence strings rather than three-field site objects (contrast explicitly named site object).
+- E3-d "unknown-occurrence" includes absent definition. A non-entry definition's entry is structural despite not being a real expression, as explicitly stated later.
+- E3-h "otherwise [w,c]" in holds_reached: choose nested list of pairs, as example demonstrates.
+- E3-e projection leaves payload shape to prose and REF citations; choose object with definition and arguments, no other members. 
+- E3-h says let-extension no visit, while earlier sentence "definition, occurrence, site, visit and activation are those of the analysis, the let or the call"; choose no let visit per explicit table.
+- E3-b small arithmetic quote widths; choose literal set/interval encoding per E3-h rather than evaluating digits before funding in record logic. Python computes ideal result without modeling physical reads; model is record-level only.
+- The reference's exact tool error words/counts outside reader offset are not fully printed; no attempt to emulate diagnostic bytes. Tool errors compare exit and empty record bytes only.
+- E3-c has physical binding/ticket checks and storage/output failure rules. Logical value and provenance model does not model physical allocation, lifetime checks or host failure. Python recursive call stack may stop runs that page admits; such runs are incomplete, not a refusal result. Explicit tail jump not physically implemented.
+- Reserved root paths: page gives distinct counting bounds but my initial model approximates the bound, cannot establish exact 100k boundaries. Syntax validation is incomplete for some malformed field shapes; report these differences rather than infer compliance.
