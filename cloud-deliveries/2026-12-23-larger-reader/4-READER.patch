@@ -483,7 +483,7 @@ index a0a2674..3d8c45d 100644
  place i, counted from zero, makes the value `["formed",i+1]`, and pays its cost. -/
  theorem kth_forming_event (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) (i : Nat) (e : NEvent)
 diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
-index d0d1563..0b4ac93 100644
+index d0d1563..5178af3 100644
 --- a/reference/lean/E3/Main.lean
 +++ b/reference/lean/E3/Main.lean
 @@ -1,4 +1,5 @@
@@ -533,8 +533,8 @@ index d0d1563..0b4ac93 100644
 +  | .stop _ => acc.toList
 +
 +/-- That list for a document whose profile shows it and which runs. -/
-+def readsJson (bytes : ByteArray) : List (String × String) :=
-+  match Decode.documentOfBytes bytes with
++def readsJson (read : Decode.R Decode.Document) : List (String × String) :=
++  match read with
 +  | .ok d => if d.later && d.grounds.isEmpty then match d.start with
 +      | .ok s => [("digits", array (readsOf s.names s.program s.schedule (nstart s.names 1 s.input s.allowance) #[]))]
 +      | _ => []
@@ -549,7 +549,7 @@ index d0d1563..0b4ac93 100644
      if !line.isEmpty then
        let (start, ordinary, linked) := answers line earlier
 -      IO.println (object [("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)])
-+      IO.println (object ([("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)] ++ if earlier then [] else readsJson line))
++      IO.println (object ([("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)] ++ if earlier then [] else readsJson (Decode.documentOfBytes line)))
    return 0
 diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
 index ac58a7a..4bd80a7 100644

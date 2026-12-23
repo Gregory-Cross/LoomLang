@@ -135,7 +135,7 @@ index 0000000..aeb7bf4
 +end Borrow
 diff --git a/reference/lean/E4/E4run.lean b/reference/lean/E4/E4run.lean
 new file mode 100644
-index 0000000..61f29b5
+index 0000000..7d99c9d
 --- /dev/null
 +++ b/reference/lean/E4/E4run.lean
 @@ -0,0 +1,174 @@
@@ -293,8 +293,8 @@ index 0000000..61f29b5
 +  | .stop _ => acc.toList
 +
 +/-- That list for a document whose profile shows it and which runs. -/
-+def readsJson (bytes : ByteArray) : List (String × String) :=
-+  match Decode.documentOfBytes bytes with
++def readsJson (read : Decode.R Decode.Document) : List (String × String) :=
++  match read with
 +  | .ok d => if d.later && d.grounds.isEmpty then match d.start with
 +      | .ok s => [("digits", array (readsOf s.names s.program s.schedule (nstart s.names 1 s.input s.allowance) #[]))]
 +      | _ => []
@@ -311,7 +311,7 @@ index 0000000..61f29b5
 +  for line in byteLines (← IO.FS.readBinFile file) do
 +    if !line.isEmpty then
 +      let (start, ordinary, linked) := answers line earlier
-+      IO.println (object ([("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)] ++ if earlier then [] else readsJson line))
++      IO.println (object ([("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)] ++ if earlier then [] else readsJson (Decode.documentOfBytes line)))
 +  return 0
 diff --git a/reference/lean/E4/LoomE4.lean b/reference/lean/E4/LoomE4.lean
 new file mode 100644

@@ -19,12 +19,12 @@
 
 | | |
 |---|---|
-| lines of Lean stored | 4,280 instead of 11,176. 15 of the files are nothing but one borrowed file |
+| lines of Lean stored | 4,280 instead of 11,176. 16 of the files are nothing but one borrowed file |
 | the same text? | **yes:** written out whole (`lake exe whole`), all 36 files that could be compared equal the reviewed text after patch 4, but for the name and empty lines. `Checks.lean` was split in two by hand |
 | E3 | byte for byte as on main; Lean only writes its `.lake` there, which Git ignores |
 | "a program of edition 3 behaves as before" | a theorem between the two texts. `Edition3/Text.lean`, 25 lines instead of a copy of 682, reads the definitions out of E3's own files. `Edition3/Real.lean` then compares them with the compiled library `LoomE3`, term by term: 1,023 constants read, 210 shared, all the same |
 | if E3 is changed | Lake builds E4 anew, and check 6 says that E3 is not the pinned text |
-| a fifth edition | tried: 24 files that each borrow one of E4's, which borrow from E3, build in 73 seconds. Not delivered |
+| a fifth edition | tried: 33 files that each borrow one of E4's, which borrow from E3, build in 73 seconds. Not delivered |
 | checks | those of E3 are used from there where they fit; the numbers stand in [logs/place.txt](logs/place.txt) and [logs/place-faults.txt](logs/place-faults.txt) |
 
 **What the theorem says exactly.** `same_runs` speaks of `LoomE4.Edition3.Program`, not of `LoomE3.Program`. The two are the same term of Lean under two names, which `Real.lean` checks but which is no theorem inside Lean. Values, pairs and schedules are shared with E4 for this reason; otherwise every sentence would need a translation of numbers and tuples too.
