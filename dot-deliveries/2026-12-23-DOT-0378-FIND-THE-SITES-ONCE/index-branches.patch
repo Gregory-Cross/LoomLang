@@ -1,0 +1,62 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -176,13 +176,18 @@
+    retains to the step hook. The analysis's site reaches [prepare] as the two
+    names the document writes, its definition and its occurrence: the site's
+    own name serves the step line alone, and is joined only for that line. *)
++module Branch_numbers = Map.Make(struct type t = Nat.t let compare = Nat.compare end)
++
+ module Branch_map : sig
+   type t
+   val prepare : (* probe only *)definition:string -> occurrence:string -> (* end probe only *)(Nat.t * string) list -> t
+   val entries : t -> (int * Nat.t * string) list
+   val find : t -> Nat.t -> (int * string) option
+ end = struct
+-  type t = (int * Nat.t * string) list
++  type t = {
++    written : (int * Nat.t * string) list;
++    by_number : (int * string) Branch_numbers.t;
++  }
+   let prepare (* probe only *)~definition ~occurrence (* end probe only *)branches =
+     let map = List.mapi (fun position (alternative, body) -> position, alternative, body) branches in
+ (* probe only *)    if probing () then
+@@ -193,13 +198,14 @@
+          [ (_loom_order_9395_0);
+           (_loom_order_9395_1);
+           "site", str (definition ^ "." ^ occurrence) ]);
+-(* end probe only *)    map
+-  let entries map = map
+-  let rec find map alternative =
+-    match map with
+-    | [] -> None
+-    | (position, number, body) :: rest ->
+-      if Nat.equal number alternative then Some (position, body) else find rest alternative
++(* end probe only *)
++    let by_number = List.fold_left (fun index (position, number, body) ->
++      if Branch_numbers.mem number index then index
++      else Branch_numbers.add number (position,body) index)
++      Branch_numbers.empty map in
++    { written = map; by_number }
++  let entries map = map.written
++  let find map alternative = Branch_numbers.find_opt alternative map.by_number
+ end
+ 
+ (* A site's form. ['b] is what a local holds: its written spelling in a
+@@ -2716,13 +2722,11 @@
+                                              "position", i position ]))
+           in
+           let repeated =
++            let seen = ref Branch_numbers.empty in
+             List.filter_map (fun (position, alternative, _) ->
+-              if (Option.is_some (List.find_map (fun (p, a, _) -> if (let _loom_ord4_121613_0 = (p) in
+-                                                             let _loom_ord4_121613_1 = (position) in
+-                                                             (_loom_ord4_121613_0) < (_loom_ord4_121613_1)) && (let _loom_ord4_121629_0 = (a) in
+-                                                             let _loom_ord4_121629_1 = (alternative) in
+-                                                             Nat.equal (_loom_ord4_121629_0) (_loom_ord4_121629_1)) then Some () else None) numbered))
+-              then Some (at "duplicate-branch-number" (position, alternative)) else None)
++              if Branch_numbers.mem alternative !seen then
++                Some (at "duplicate-branch-number" (position, alternative))
++              else (seen := Branch_numbers.add alternative () !seen; None))
+               numbered
+           in
+           (match resolution with

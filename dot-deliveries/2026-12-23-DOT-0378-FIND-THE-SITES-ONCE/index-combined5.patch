@@ -1,0 +1,325 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -176,13 +176,18 @@
+    retains to the step hook. The analysis's site reaches [prepare] as the two
+    names the document writes, its definition and its occurrence: the site's
+    own name serves the step line alone, and is joined only for that line. *)
++module Branch_numbers = Map.Make(struct type t = Nat.t let compare = Nat.compare end)
++
+ module Branch_map : sig
+   type t
+   val prepare : (* probe only *)definition:string -> occurrence:string -> (* end probe only *)(Nat.t * string) list -> t
+   val entries : t -> (int * Nat.t * string) list
+   val find : t -> Nat.t -> (int * string) option
+ end = struct
+-  type t = (int * Nat.t * string) list
++  type t = {
++    written : (int * Nat.t * string) list;
++    by_number : (int * string) Branch_numbers.t;
++  }
+   let prepare (* probe only *)~definition ~occurrence (* end probe only *)branches =
+     let map = List.mapi (fun position (alternative, body) -> position, alternative, body) branches in
+ (* probe only *)    if probing () then
+@@ -193,13 +198,14 @@
+          [ (_loom_order_9395_0);
+           (_loom_order_9395_1);
+           "site", str (definition ^ "." ^ occurrence) ]);
+-(* end probe only *)    map
+-  let entries map = map
+-  let rec find map alternative =
+-    match map with
+-    | [] -> None
+-    | (position, number, body) :: rest ->
+-      if Nat.equal number alternative then Some (position, body) else find rest alternative
++(* end probe only *)
++    let by_number = List.fold_left (fun index (position, number, body) ->
++      if Branch_numbers.mem number index then index
++      else Branch_numbers.add number (position,body) index)
++      Branch_numbers.empty map in
++    { written = map; by_number }
++  let entries map = map.written
++  let find map alternative = Branch_numbers.find_opt alternative map.by_number
+ end
+ 
+ (* A site's form. ['b] is what a local holds: its written spelling in a
+@@ -247,6 +253,13 @@
+   | Condition n -> obj ["kind", str "condition"; "position", i (n + 1)]
+   | Result_check -> obj ["kind", str "result"]
+ 
++(* Lookup cache only. Lists remain the written order and own all diagnostics. *)
++let first_index entries =
++  let table = Hashtbl.create (List.length entries) in
++  List.iter (fun (key,value) ->
++    if not (Hashtbl.mem table key) then Hashtbl.add table key value) entries;
++  table
++
+ type ('b, 'c) definition = {
+   name : string;
+   parameters : string list;
+@@ -255,6 +268,7 @@
+   result_check : (string * (string * result_disposition) list) option;
+   shape : shape;
+   sites : (string * ('b, 'c) node) list;
++  site_index : (string, ('b, 'c) node) Hashtbl.t;
+ }
+ 
+ (* A catalogue entry: a natural, a tuple of pool references, or a case with
+@@ -323,6 +337,8 @@
+   selected_callee : callee option;   (* the selection's definition, in a start with a reading; none when no definition has the name *)
+   written_selection : [ `Missing | `Structural | `Priced ] option;
+   definitions : ('b, 'c) definition list;
++  definition_array : ('b, 'c) definition array;
++  definition_positions : (string,int) Hashtbl.t;
+   selection : string * string * Nat.t;
+ }
+ 
+@@ -568,11 +584,20 @@
+     else false in
+   if ((* guard Int prefix-fit *)size (* compare *)<=(* with *) String.length text(* end guard *)) then bytes 0 else false
+ 
+-let rec distinct_at operation = function
+-  | [] -> true
+-  | x :: rest ->
+-      not (List.exists (fun other -> ((* guard Text $operation *)x (* compare *)=(* with *) other(* end guard *))) rest)
+-      && distinct_at operation rest
++let distinct_at operation entries =
++  if Probe_switch.enabled then begin
++    let rec old = function
++      | [] -> true
++      | x :: rest ->
++          not (List.exists (fun other -> ((* guard Text $operation *)x (* compare *)=(* with *) other(* end guard *))) rest)
++          && old rest
++    in old entries
++  end else begin
++    let seen = Hashtbl.create (List.length entries) in
++    List.for_all (fun x ->
++      if Hashtbl.mem seen x then false
++      else (Hashtbl.add seen x (); true)) entries
++  end
+ 
+ let rec pattern resolve j =
+   let xs = items j in
+@@ -931,7 +956,8 @@
+      { name; memberships; conditions; result_check;
+       parameters = (_loom_order_42845_0);
+       shape;
+-      sites = (_loom_order_42845_1) })
++      sites = (_loom_order_42845_1);
++      site_index = first_index _loom_order_42845_1 })
+   in
+   let binary_natural j xs =
+     let _, (width_input, (payload_input, ())) = unpack j three xs in
+@@ -1045,7 +1071,7 @@
+         if ((* guard Natural b13-answer-codes *)accept_code (* compare *)=(* with *) reject_code(* end guard *)) then
+           fail input.path "one code for both answers";
+         Some { claim_text; accept_code; reject_code } in
+-  { intervention; reading; statement;
++  let decoded = { intervention; reading; statement;
+     builtin_pool = (if is_b8 then Some (List.map text (items (member "builtin_pool" doc))) else None);
+     order_choice = (if is_b8 then
+       let rec builtin_order = function
+@@ -1101,7 +1127,14 @@
+     selected_callee = None;
+     written_selection = None;
+     definitions = List.map definition (fields (member "definitions" program));
+-    selection }
++    definition_array = [||];
++    definition_positions = Hashtbl.create 0;
++    selection } in
++  let definition_array = Array.of_list decoded.definitions in
++  let definition_positions = Hashtbl.create (Array.length definition_array) in
++  Array.iteri (fun position d ->
++    if not (Hashtbl.mem definition_positions d.name) then Hashtbl.add definition_positions d.name position) definition_array;
++  {decoded with definition_array; definition_positions}
+ 
+ let definition_path name = Input.path "/program/definitions" name
+ let site_path name occurrence = Input.path (definition_path name ^ "/sites") occurrence
+@@ -1113,10 +1146,8 @@
+   find [] 0 xs
+ 
+ let find_definition s name =
+-  match List.find_map (fun d -> if (let _loom_ord4_57883_0 = (d.name) in
+-                                    let _loom_ord4_57883_1 = (name) in
+-                                    (_loom_ord4_57883_0) = (_loom_ord4_57883_1)) then Some d else None) s.definitions with
+-  | Some d -> d
++  match Hashtbl.find_opt s.definition_positions name with
++  | Some position -> s.definition_array.(position)
+   | None -> fail (definition_path name) "unknown definition %s" name
+ 
+ (* The place of a definition that a name was just resolved to. It is found by
+@@ -1127,7 +1158,7 @@
+     | d :: rest -> if d == found then position else place (position + 1) rest in
+   place 0 definitions
+ 
+-let definition_at s callee = List.nth s.definitions callee.position
++let definition_at s callee = s.definition_array.(callee.position)
+ 
+ (* The same for code that earlier trials share. A start with a reading goes by
+    the resolved place. A start of an earlier trial repeats its search, because
+@@ -1150,7 +1181,7 @@
+ let site_node d occurrence =
+   match (let _loom_ord4_59029_0 = (occurrence) in
+          let _loom_ord4_59029_1 = (d.sites) in
+-         List.assoc_opt (_loom_ord4_59029_0) (_loom_ord4_59029_1)) with
++         Hashtbl.find_opt d.site_index _loom_ord4_59029_0) with
+   | Some n -> n
+   | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
+              let _loom_ord4_59096_1 = (d.name) in
+@@ -1176,6 +1207,8 @@
+                                                              (_loom_ord4_60025_0) ^ (_loom_ord4_60025_1))
+   | Counter_of (definition, occurrence) -> site_id definition occurrence ^ ".x"
+   | Accumulator_of (definition, occurrence) -> site_id definition occurrence ^ ".y"
++
++module Scope_names = Map.Make(String)
+ 
+ let rec pattern_variables = function
+   | Var x -> [x]
+@@ -1578,15 +1611,21 @@
+     (* A B8 occurrence can be used by two written positions. Check each distinct
+        lexical environment once and reject a cycle before descending again. *)
+     let active = Hashtbl.create 8 and checked = Hashtbl.create 16 in
++    let extend binder (written, names) =
++      let name = spelling binder in
++      let prior = Option.value (Scope_names.find_opt name names) ~default:[] in
++      binder :: written, Scope_names.add name (binder :: prior) names in
++    let scope_of binders =
++      List.fold_right extend binders ([], Scope_names.empty) in
+     let rec walk scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+       else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence"
+-      else if not (Hashtbl.mem checked (occurrence,scope)) then begin
++      else if not (Hashtbl.mem checked (occurrence,fst scope)) then begin
+         if Hashtbl.length checked >= walk_bound then fail (site_path d.name occurrence) "occurrence walk bound";
+         Hashtbl.add active occurrence ();
+         walk_site scope occurrence;
+         Hashtbl.remove active occurrence;
+-        Hashtbl.replace checked (occurrence,scope) ()
++        Hashtbl.replace checked (occurrence,fst scope) ()
+       end
+     and walk_site scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) && Hashtbl.mem seen occurrence then (let _loom_ord4_76457_0 = ((site_path d.name occurrence)) in
+@@ -1596,9 +1635,8 @@
+       let n = site_node d occurrence in
+       match n with
+       | Local written ->
+-        (match List.sort_uniq compare (List.filter_map (fun binder -> if (let _loom_ord4_76739_0 = (spelling binder) in
+-                                                             let _loom_ord4_76739_1 = (written) in
+-                                                             (_loom_ord4_76739_0) = (_loom_ord4_76739_1)) then Some binder else None) scope) with
++        (match List.sort_uniq compare
++          (Option.value (Scope_names.find_opt written (snd scope)) ~default:[]) with
+          | [binder] ->
+            (match Hashtbl.find_opt resolved occurrence with
+             | Some prior when prior <> binder -> fail (site_path d.name occurrence ^ "/1") "shared local has incompatible binders"
+@@ -1619,7 +1657,7 @@
+       | Call (target, arguments) ->
+         let found = (find_definition s target) in
+         let expected = List.length found.parameters in
+-        Hashtbl.replace targets occurrence (place_of s.definitions found);
++        Hashtbl.replace targets occurrence (Hashtbl.find s.definition_positions found.name);
+         let count = List.length arguments in
+         if ((* guard Int call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
+           (let _loom_ord4_77990_0 = ((site_path d.name occurrence ^ "/2")) in
+@@ -1628,7 +1666,7 @@
+         List.iter (walk scope) arguments
+       | Let (initializer_, body) ->
+         walk scope initializer_;
+-        walk (Let_of (d.name, occurrence) :: scope) body
++        walk (extend (Let_of (d.name, occurrence)) scope) body
+       (* One written subtree, two evaluated positions. *)
+       | (Primitive (_, (l,r)) | Sum (l,r) | Subtract (l,r)) when e3 s.profile && l = r ->
+           walk scope l
+@@ -1638,7 +1676,7 @@
+       | Sum (left, right) | Subtract (left, right) -> List.iter (walk scope) [left;right]
+       | For (bound, seed, body) ->
+         List.iter (walk scope) [bound;seed];
+-        walk (Counter_of (d.name, occurrence) :: Accumulator_of (d.name, occurrence) :: scope) body
++        walk (extend (Counter_of (d.name, occurrence)) (extend (Accumulator_of (d.name, occurrence)) scope)) body
+       | Tuple members -> List.iter (walk scope) members
+       | Case (_, _, _, payload) -> walk scope payload
+       | Case_of (subject, _, _, branches, otherwise) ->
+@@ -1646,12 +1684,12 @@
+                                       let _loom_ord4_78772_1 = (d.name) in
+                                       fail (_loom_ord4_78772_0) "the case analysis at %s.%s needs admission_mode" (_loom_ord4_78772_1) occurrence);
+         walk scope subject;
+-        List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: scope) body)
++        List.iter (fun (position, _, body) -> walk (extend (Branch_of (d.name, occurrence, position)) scope) body)
+           (Branch_map.entries branches);
+         Option.iter (walk scope) otherwise
+     in
+     (match d.shape with
+-     | Plain root -> walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
++     | Plain root -> walk (scope_of (List.map (fun p -> Parameter_of (d.name, p)) d.parameters)) root
+      | Ruled rules ->
+        if not (e3 s.profile) && not s.rule_mode then (let _loom_ord4_79279_0 = ((definition_path d.name ^ "/rules")) in
+                                 let _loom_ord4_79279_1 = (d.name) in
+@@ -1675,11 +1713,12 @@
+          (* A rule body sees its own head's variables and nothing else. *)
+          (let _loom_ord4_80671_0 = ((List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))) in
+           let _loom_ord4_80671_1 = (rule.body) in
+-          walk (_loom_ord4_80671_0)
++          walk (scope_of _loom_ord4_80671_0)
+            (_loom_ord4_80671_1)))
+          rules);
+     let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else
+-      {d with sites=List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites} in
++      let sites = List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites in
++      {d with sites; site_index = first_index sites} in
+     let expected = List.length d.sites in
+     let count = Hashtbl.length seen in
+     if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin
+@@ -1688,7 +1727,7 @@
+        let _loom_ord4_81243_1 = (d.name) in
+        fail (_loom_ord4_81243_0) "unreachable site in %s" (_loom_ord4_81243_1))
+     end;
+-    { d with sites =
++    let sites =
+         List.map (fun (occurrence, n) ->
+           occurrence,
+           (match n with
+@@ -1706,7 +1745,8 @@
+            | Case (choice, alternative, tag, payload) -> Case (choice, alternative, tag, payload)
+            | Case_of (subject, choice, resolution, branches, otherwise) ->
+              Case_of (subject, choice, resolution, branches, otherwise)))
+-          d.sites })
++          d.sites in
++    { d with sites; site_index = first_index sites })
+     s.definitions
+   in
+   let resolved name =
+@@ -1729,7 +1769,7 @@
+   let offered = s.offered in
+   let count = ((* probe only *)read_count "entry-offer-count" (* end probe only *)(List.length offered)) in
+   if ((* guard Int entry-offer-arity *)count (* compare *)<>(* with *) 1(* end guard *)) then reject_entry false;
+-  let callee_of d = { position = place_of definitions d; label = d.name } in
++  let callee_of d = { position = Hashtbl.find s.definition_positions d.name; label = d.name } in
+   (* A reading's selection is resolved here too, once. An unknown name is no
+      fault of the document: only the linked-exact observer reports it, from
+      this answer. An earlier trial's selection is searched there, for the
+@@ -1748,7 +1788,8 @@
+       | Some _, `Priced -> ()
+       | Some _, _ -> fail (at ^ "/1") "no priced event at %s.%s" name occurrence)
+       s.intervention;
+-  { s with definitions; first_callee = Some (callee_of entry); selected_callee; written_selection } end
++  { s with definitions; definition_array = Array.of_list definitions;
++    first_callee = Some (callee_of entry); selected_callee; written_selection } end
+ 
+ (* ---- the sites a run can reach ----------------------------------------- *)
+ 
+@@ -2716,13 +2757,11 @@
+                                              "position", i position ]))
+           in
+           let repeated =
++            let seen = ref Branch_numbers.empty in
+             List.filter_map (fun (position, alternative, _) ->
+-              if (Option.is_some (List.find_map (fun (p, a, _) -> if (let _loom_ord4_121613_0 = (p) in
+-                                                             let _loom_ord4_121613_1 = (position) in
+-                                                             (_loom_ord4_121613_0) < (_loom_ord4_121613_1)) && (let _loom_ord4_121629_0 = (a) in
+-                                                             let _loom_ord4_121629_1 = (alternative) in
+-                                                             Nat.equal (_loom_ord4_121629_0) (_loom_ord4_121629_1)) then Some () else None) numbered))
+-              then Some (at "duplicate-branch-number" (position, alternative)) else None)
++              if Branch_numbers.mem alternative !seen then
++                Some (at "duplicate-branch-number" (position, alternative))
++              else (seen := Branch_numbers.add alternative () !seen; None))
+               numbered
+           in
+           (match resolution with

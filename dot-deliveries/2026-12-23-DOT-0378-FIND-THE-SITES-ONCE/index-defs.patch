@@ -1,0 +1,86 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -323,6 +323,8 @@
+   selected_callee : callee option;   (* the selection's definition, in a start with a reading; none when no definition has the name *)
+   written_selection : [ `Missing | `Structural | `Priced ] option;
+   definitions : ('b, 'c) definition list;
++  definition_array : ('b, 'c) definition array;
++  definition_positions : (string,int) Hashtbl.t;
+   selection : string * string * Nat.t;
+ }
+ 
+@@ -1045,7 +1047,7 @@
+         if ((* guard Natural b13-answer-codes *)accept_code (* compare *)=(* with *) reject_code(* end guard *)) then
+           fail input.path "one code for both answers";
+         Some { claim_text; accept_code; reject_code } in
+-  { intervention; reading; statement;
++  let decoded = { intervention; reading; statement;
+     builtin_pool = (if is_b8 then Some (List.map text (items (member "builtin_pool" doc))) else None);
+     order_choice = (if is_b8 then
+       let rec builtin_order = function
+@@ -1101,7 +1103,14 @@
+     selected_callee = None;
+     written_selection = None;
+     definitions = List.map definition (fields (member "definitions" program));
+-    selection }
++    definition_array = [||];
++    definition_positions = Hashtbl.create 0;
++    selection } in
++  let definition_array = Array.of_list decoded.definitions in
++  let definition_positions = Hashtbl.create (Array.length definition_array) in
++  Array.iteri (fun position d ->
++    if not (Hashtbl.mem definition_positions d.name) then Hashtbl.add definition_positions d.name position) definition_array;
++  {decoded with definition_array; definition_positions}
+ 
+ let definition_path name = Input.path "/program/definitions" name
+ let site_path name occurrence = Input.path (definition_path name ^ "/sites") occurrence
+@@ -1113,10 +1122,8 @@
+   find [] 0 xs
+ 
+ let find_definition s name =
+-  match List.find_map (fun d -> if (let _loom_ord4_57883_0 = (d.name) in
+-                                    let _loom_ord4_57883_1 = (name) in
+-                                    (_loom_ord4_57883_0) = (_loom_ord4_57883_1)) then Some d else None) s.definitions with
+-  | Some d -> d
++  match Hashtbl.find_opt s.definition_positions name with
++  | Some position -> s.definition_array.(position)
+   | None -> fail (definition_path name) "unknown definition %s" name
+ 
+ (* The place of a definition that a name was just resolved to. It is found by
+@@ -1127,7 +1134,7 @@
+     | d :: rest -> if d == found then position else place (position + 1) rest in
+   place 0 definitions
+ 
+-let definition_at s callee = List.nth s.definitions callee.position
++let definition_at s callee = s.definition_array.(callee.position)
+ 
+ (* The same for code that earlier trials share. A start with a reading goes by
+    the resolved place. A start of an earlier trial repeats its search, because
+@@ -1619,7 +1626,7 @@
+       | Call (target, arguments) ->
+         let found = (find_definition s target) in
+         let expected = List.length found.parameters in
+-        Hashtbl.replace targets occurrence (place_of s.definitions found);
++        Hashtbl.replace targets occurrence (Hashtbl.find s.definition_positions found.name);
+         let count = List.length arguments in
+         if ((* guard Int call-arity *)count (* compare *)<>(* with *) expected(* end guard *)) then
+           (let _loom_ord4_77990_0 = ((site_path d.name occurrence ^ "/2")) in
+@@ -1729,7 +1736,7 @@
+   let offered = s.offered in
+   let count = ((* probe only *)read_count "entry-offer-count" (* end probe only *)(List.length offered)) in
+   if ((* guard Int entry-offer-arity *)count (* compare *)<>(* with *) 1(* end guard *)) then reject_entry false;
+-  let callee_of d = { position = place_of definitions d; label = d.name } in
++  let callee_of d = { position = Hashtbl.find s.definition_positions d.name; label = d.name } in
+   (* A reading's selection is resolved here too, once. An unknown name is no
+      fault of the document: only the linked-exact observer reports it, from
+      this answer. An earlier trial's selection is searched there, for the
+@@ -1748,7 +1755,8 @@
+       | Some _, `Priced -> ()
+       | Some _, _ -> fail (at ^ "/1") "no priced event at %s.%s" name occurrence)
+       s.intervention;
+-  { s with definitions; first_callee = Some (callee_of entry); selected_callee; written_selection } end
++  { s with definitions; definition_array = Array.of_list definitions;
++    first_callee = Some (callee_of entry); selected_callee; written_selection } end
+ 
+ (* ---- the sites a run can reach ----------------------------------------- *)
+ 

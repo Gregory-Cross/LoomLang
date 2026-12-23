@@ -1,0 +1,28 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -568,11 +568,20 @@
+     else false in
+   if ((* guard Int prefix-fit *)size (* compare *)<=(* with *) String.length text(* end guard *)) then bytes 0 else false
+ 
+-let rec distinct_at operation = function
+-  | [] -> true
+-  | x :: rest ->
+-      not (List.exists (fun other -> ((* guard Text $operation *)x (* compare *)=(* with *) other(* end guard *))) rest)
+-      && distinct_at operation rest
++let distinct_at operation entries =
++  if Probe_switch.enabled then begin
++    let rec old = function
++      | [] -> true
++      | x :: rest ->
++          not (List.exists (fun other -> ((* guard Text $operation *)x (* compare *)=(* with *) other(* end guard *))) rest)
++          && old rest
++    in old entries
++  end else begin
++    let seen = Hashtbl.create (List.length entries) in
++    List.for_all (fun x ->
++      if Hashtbl.mem seen x then false
++      else (Hashtbl.add seen x (); true)) entries
++  end
+ 
+ let rec pattern resolve j =
+   let xs = items j in

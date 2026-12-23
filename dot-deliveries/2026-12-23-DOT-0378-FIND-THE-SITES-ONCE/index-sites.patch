@@ -1,0 +1,72 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -247,6 +247,13 @@
+   | Condition n -> obj ["kind", str "condition"; "position", i (n + 1)]
+   | Result_check -> obj ["kind", str "result"]
+ 
++(* Lookup cache only. Lists remain the written order and own all diagnostics. *)
++let first_index entries =
++  let table = Hashtbl.create (List.length entries) in
++  List.iter (fun (key,value) ->
++    if not (Hashtbl.mem table key) then Hashtbl.add table key value) entries;
++  table
++
+ type ('b, 'c) definition = {
+   name : string;
+   parameters : string list;
+@@ -255,6 +262,7 @@
+   result_check : (string * (string * result_disposition) list) option;
+   shape : shape;
+   sites : (string * ('b, 'c) node) list;
++  site_index : (string, ('b, 'c) node) Hashtbl.t;
+ }
+ 
+ (* A catalogue entry: a natural, a tuple of pool references, or a case with
+@@ -931,7 +939,8 @@
+      { name; memberships; conditions; result_check;
+       parameters = (_loom_order_42845_0);
+       shape;
+-      sites = (_loom_order_42845_1) })
++      sites = (_loom_order_42845_1);
++      site_index = first_index _loom_order_42845_1 })
+   in
+   let binary_natural j xs =
+     let _, (width_input, (payload_input, ())) = unpack j three xs in
+@@ -1150,7 +1159,7 @@
+ let site_node d occurrence =
+   match (let _loom_ord4_59029_0 = (occurrence) in
+          let _loom_ord4_59029_1 = (d.sites) in
+-         List.assoc_opt (_loom_ord4_59029_0) (_loom_ord4_59029_1)) with
++         Hashtbl.find_opt d.site_index _loom_ord4_59029_0) with
+   | Some n -> n
+   | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
+              let _loom_ord4_59096_1 = (d.name) in
+@@ -1679,7 +1688,8 @@
+            (_loom_ord4_80671_1)))
+          rules);
+     let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else
+-      {d with sites=List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites} in
++      let sites = List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites in
++      {d with sites; site_index = first_index sites} in
+     let expected = List.length d.sites in
+     let count = Hashtbl.length seen in
+     if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin
+@@ -1688,7 +1698,7 @@
+        let _loom_ord4_81243_1 = (d.name) in
+        fail (_loom_ord4_81243_0) "unreachable site in %s" (_loom_ord4_81243_1))
+     end;
+-    { d with sites =
++    let sites =
+         List.map (fun (occurrence, n) ->
+           occurrence,
+           (match n with
+@@ -1706,7 +1716,8 @@
+            | Case (choice, alternative, tag, payload) -> Case (choice, alternative, tag, payload)
+            | Case_of (subject, choice, resolution, branches, otherwise) ->
+              Case_of (subject, choice, resolution, branches, otherwise)))
+-          d.sites })
++          d.sites in
++    { d with sites; site_index = first_index sites })
+     s.definitions
+   in
+   let resolved name =

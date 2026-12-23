@@ -1,0 +1,89 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1177,6 +1177,8 @@
+   | Counter_of (definition, occurrence) -> site_id definition occurrence ^ ".x"
+   | Accumulator_of (definition, occurrence) -> site_id definition occurrence ^ ".y"
+ 
++module Scope_names = Map.Make(String)
++
+ let rec pattern_variables = function
+   | Var x -> [x]
+   | Con (_, _, _, subpatterns) -> List.concat_map pattern_variables subpatterns
+@@ -1578,15 +1580,21 @@
+     (* A B8 occurrence can be used by two written positions. Check each distinct
+        lexical environment once and reject a cycle before descending again. *)
+     let active = Hashtbl.create 8 and checked = Hashtbl.create 16 in
++    let extend binder (written, names) =
++      let name = spelling binder in
++      let prior = Option.value (Scope_names.find_opt name names) ~default:[] in
++      binder :: written, Scope_names.add name (binder :: prior) names in
++    let scope_of binders =
++      List.fold_right extend binders ([], Scope_names.empty) in
+     let rec walk scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+       else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence"
+-      else if not (Hashtbl.mem checked (occurrence,scope)) then begin
++      else if not (Hashtbl.mem checked (occurrence,fst scope)) then begin
+         if Hashtbl.length checked >= walk_bound then fail (site_path d.name occurrence) "occurrence walk bound";
+         Hashtbl.add active occurrence ();
+         walk_site scope occurrence;
+         Hashtbl.remove active occurrence;
+-        Hashtbl.replace checked (occurrence,scope) ()
++        Hashtbl.replace checked (occurrence,fst scope) ()
+       end
+     and walk_site scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) && Hashtbl.mem seen occurrence then (let _loom_ord4_76457_0 = ((site_path d.name occurrence)) in
+@@ -1596,9 +1604,8 @@
+       let n = site_node d occurrence in
+       match n with
+       | Local written ->
+-        (match List.sort_uniq compare (List.filter_map (fun binder -> if (let _loom_ord4_76739_0 = (spelling binder) in
+-                                                             let _loom_ord4_76739_1 = (written) in
+-                                                             (_loom_ord4_76739_0) = (_loom_ord4_76739_1)) then Some binder else None) scope) with
++        (match List.sort_uniq compare
++          (Option.value (Scope_names.find_opt written (snd scope)) ~default:[]) with
+          | [binder] ->
+            (match Hashtbl.find_opt resolved occurrence with
+             | Some prior when prior <> binder -> fail (site_path d.name occurrence ^ "/1") "shared local has incompatible binders"
+@@ -1628,7 +1635,7 @@
+         List.iter (walk scope) arguments
+       | Let (initializer_, body) ->
+         walk scope initializer_;
+-        walk (Let_of (d.name, occurrence) :: scope) body
++        walk (extend (Let_of (d.name, occurrence)) scope) body
+       (* One written subtree, two evaluated positions. *)
+       | (Primitive (_, (l,r)) | Sum (l,r) | Subtract (l,r)) when e3 s.profile && l = r ->
+           walk scope l
+@@ -1638,7 +1645,7 @@
+       | Sum (left, right) | Subtract (left, right) -> List.iter (walk scope) [left;right]
+       | For (bound, seed, body) ->
+         List.iter (walk scope) [bound;seed];
+-        walk (Counter_of (d.name, occurrence) :: Accumulator_of (d.name, occurrence) :: scope) body
++        walk (extend (Counter_of (d.name, occurrence)) (extend (Accumulator_of (d.name, occurrence)) scope)) body
+       | Tuple members -> List.iter (walk scope) members
+       | Case (_, _, _, payload) -> walk scope payload
+       | Case_of (subject, _, _, branches, otherwise) ->
+@@ -1646,12 +1653,12 @@
+                                       let _loom_ord4_78772_1 = (d.name) in
+                                       fail (_loom_ord4_78772_0) "the case analysis at %s.%s needs admission_mode" (_loom_ord4_78772_1) occurrence);
+         walk scope subject;
+-        List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: scope) body)
++        List.iter (fun (position, _, body) -> walk (extend (Branch_of (d.name, occurrence, position)) scope) body)
+           (Branch_map.entries branches);
+         Option.iter (walk scope) otherwise
+     in
+     (match d.shape with
+-     | Plain root -> walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
++     | Plain root -> walk (scope_of (List.map (fun p -> Parameter_of (d.name, p)) d.parameters)) root
+      | Ruled rules ->
+        if not (e3 s.profile) && not s.rule_mode then (let _loom_ord4_79279_0 = ((definition_path d.name ^ "/rules")) in
+                                 let _loom_ord4_79279_1 = (d.name) in
+@@ -1675,7 +1682,7 @@
+          (* A rule body sees its own head's variables and nothing else. *)
+          (let _loom_ord4_80671_0 = ((List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))) in
+           let _loom_ord4_80671_1 = (rule.body) in
+-          walk (_loom_ord4_80671_0)
++          walk (scope_of _loom_ord4_80671_0)
+            (_loom_ord4_80671_1)))
+          rules);
+     let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else

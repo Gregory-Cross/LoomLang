@@ -1,0 +1,1 @@
+Fourth combined focused remeasurement: same frozen six families n400,1600,4000, same entry-stop/full inputs; exact old/combined4 regular bytes, corresponding instrumented CPU and bytes. One replicate, same child caps, same outer300s. No peer live optimization. Existing three-patch timing remains separate. 

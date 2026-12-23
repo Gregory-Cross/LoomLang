@@ -1,0 +1,1 @@
+Supplement three small long-record widths 50,100,200 from original frozen family, same old/combined5 actual phase protocol. n400 complete and n1600/4000 cap in prior focused panel. Seek growth in record bytes/encoding, not speedup from removing required record members. No cap increases.
