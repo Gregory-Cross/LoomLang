@@ -1,0 +1,83 @@
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index 3c33c04..5615e13 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -291,7 +291,7 @@ READ_REGIONS = {'admission.mli': 1,
+  'driver.ml': 43,
+  'json_in.ml': 5,
+  'json_in.mli': 2,
+- 'program.ml': 285,
++ 'program.ml': 287,
+  'program.mli': 2,
+  'resolved_graph.ml': 16,
+  'resolved_graph.mli': 1}
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index 6ca3e2f..7964e11 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -6947,7 +6947,55 @@ let run s guard_calls call_plans observer out =
+           visit inner (`Tuple (reference,arity,pos+1,Some rest) :: stack)
+     in visit root []
+   in
++  (* a4-live. The projection lists each different content once, the parts before
++     the value that has them, numbered from 0. Its length is bounded by what is
++     reachable, not by the paths to it, and equal results have equal lists. *)
++  let listed = Hashtbl.create 16 and by_content = Hashtbl.create 16 and blocks = ref [] in
++  let list_view extra root =
++    let slots reference arity =
++      let rec go position cursor acc = if position > arity then List.rev acc else begin
++        let inner,rest = Values.next_slot (active_store reference) reference position cursor in
++        access extra ["access", str "construction-slot"; "obtained_reference", reference_json inner;
++                      "position", i position; "reference", reference_json reference];
++        go (position+1) (Some rest) (inner::acc) end in
++      go 1 None [] in
++    let install reference key =
++      let number = match Hashtbl.find_opt by_content key with
++        | Some n -> n
++        | None ->
++          let n = Hashtbl.length by_content in
++          let line = match key with
++            | `Natural id -> [str "natural"; Json.Num_ref id]
++            | `Tuple parts -> [str "tuple"; Json.Arr (List.map i parts)]
++            | `Case (name,count,alternative,part) ->
++              [str "case"; str name; Json.Num count; Json.Num alternative; i part] in
++          Hashtbl.add by_content key n; blocks := Json.Arr line :: !blocks; n in
++      Hashtbl.replace listed reference number in
++    let number reference = Hashtbl.find listed reference in
++    let rec walk = function
++      | [] -> ()
++      | `Build (reference,header,parts) :: rest ->
++        install reference (match header with
++          | Case_node tag -> `Case (tag.display_name,tag.count,tag.alternative,number (List.hd parts))
++          | _ -> `Tuple (List.map number parts));
++        walk rest
++      | `Visit reference :: rest when Hashtbl.mem listed reference -> walk rest
++      | `Visit reference :: rest ->
++        (match header_of (* probe only *)"Projection" (* end probe only *)reference with
++         | Natural_node ->
++           access extra ["access", str "natural-payload"; "reference", reference_json reference];
++           install reference (`Natural (payload_of (* probe only *)"Projection" (* end probe only *)reference));
++           walk rest
++         | (Tuple_node _ | Case_node _) as header ->
++           access extra ["access", str "construction-header"; "reference", reference_json reference];
++           let parts = slots reference (match header with Tuple_node arity -> arity | _ -> 1) in
++           walk (List.fold_right (fun part more -> `Visit part :: more) parts
++             (`Build (reference,header,parts) :: rest))) in
++    walk [`Visit root];
++    i (number root)
++  in
+   let shown extra reference =
++    if limited then list_view extra reference else
+     if e3 s.profile || tuple_profile s.profile then tuple_view extra reference else
+     match view extra reference with
+     | `Natural id when not (e3 s.profile) && Option.is_some b8_pool -> str (String.sub id 4 (String.length id - 4))
+@@ -6978,7 +7026,8 @@ let run s guard_calls call_plans observer out =
+     "batch", str s.batch; "kind", str "public-projection"; "observer", str observer;
+     "private_projection_accesses", Json.Arr (List.rev !accesses)]
+     @ (if limited then ["largest_alive", Json.Num !largest] else []) @ [
+-    "projection", obj (["later_readable_state", obj []; "public_actions", Json.Arr []] @ outcome @ exact);
++    "projection", obj (["later_readable_state", obj []; "public_actions", Json.Arr []] @
++      (if !blocks = [] then [] else ["blocks", Json.Arr (List.rev !blocks)]) @ outcome @ exact);
+     "start", str s.id ] @ reading_field)) in
+   (* An unpriced boundary is no end of an execution, so it has no projection. *)
+   (match result with
