@@ -21,7 +21,7 @@ import collections, concurrent.futures as cf, gzip, hashlib, json, os, re, secre
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SEAL = "23c925fe1d8731e07942a43f9d4ce16c87a14d40cfa538af49dce647f75f4eae"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
+SEAL = "7fe69a47241c3b3c0d95825178e30730fd51150bf33bba37d31315030b8025f3"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
 OBSERVERS = ("ordinary", "linked-exact")
 RULES = ("decided", "today")
 SECONDS = 20
@@ -167,6 +167,21 @@ def place(want, got):
     return "%d lines expected, %d found" % (len(a) - 1, len(b) - 1)
 
 
+def stack_guard(out):
+    """Did a compiled program stop for its stack? Its limit is no part of the edition, and such a run never counts as agreement (E3-g)."""
+    return out.rstrip(b"\n").split(b"\n")[-1].count(b'"stop":{"cause":"stack guard"}') == 1
+
+
+def before_the_stop(want, stored, out):
+    """None, or what is wrong with a run that stopped for its stack: every line before the stopped event must be the stored one."""
+    if want["exit"] != 0 or not stack_guard(out):
+        return "only one observer stopped for its stack"
+    lines = out.split(b"\n")
+    n = next(i for i, line in enumerate(lines) if b'"phase":"HostStop"' in line)
+    same = stored.split(b"\n")[:n]
+    return None if n and lines[:n] == same else "before the stack ended: " + place(b"\n".join(same) + b"\n", b"\n".join(lines[:n]) + b"\n")
+
+
 def judge(want, stored, answer, words):
     """None, or in words what is wrong with this answer."""
     code, out, message = answer
@@ -217,7 +232,7 @@ class Compiled:
         self.emit, self.build = a1_emit, a1_offer.workshop(Path(folder))[0]
 
     def answers(self, name, raw):
-        """An answer for each observer, or a string: why nothing could be run."""
+        """An answer for each observer; or "rules": nothing could be run; or ("frames", answers): the stack ended before the run did."""
         def refused(e):
             return {o: (2, b"", "reader: %s: %s" % (type(e).__name__, e)) for o in OBSERVERS}
         try:
@@ -246,7 +261,7 @@ class Compiled:
                 got[o] = refused(e)[o]
                 continue
             got[o] = self.child(program, wire)
-        return got
+        return ("frames", got) if any(stack_guard(out) for _, out, _ in got.values()) else got
 
     @staticmethod
     def child(program, wire):
@@ -306,9 +321,14 @@ def compare(suite, kind, answers, rule, names=()):
     def one(r):
         raw = suite["documents"][r["name"]]
         got = answers(r["name"], raw[:-1] if raw.endswith(b"\n") else raw)
-        if isinstance(got, str):
-            why = allowed.get(r["name"])
-            return r, None, ([] if why and why["kind"] == got else [("both", "NOT RUN (%s), but the list of what can't run doesn't say so" % got)]), why
+        if isinstance(got, (str, tuple)):
+            why, (reason, partly) = allowed.get(r["name"]), (got, {}) if isinstance(got, str) else got
+            wrong = [] if why and why["kind"] == reason else [("both", "NOT RUN (%s), but the list of what can't run doesn't say so" % reason)]
+            for o, (code, out, message) in partly.items():
+                said = before_the_stop(r[rule][o], suite["records"].get((rule, r["name"], o)), out)
+                if said:
+                    wrong.append((o, said))
+            return r, None, wrong, why
         bad = []
         if set(got) != set(OBSERVERS):
             return r, got, [("both", "an observer has no answer")], None

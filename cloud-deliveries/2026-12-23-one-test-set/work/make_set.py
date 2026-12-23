@@ -37,6 +37,7 @@ def main():
     table = dict(not_run={}, words={})
     for r, g in zip(rows, got):
         if g == "rules": table["not_run"][r["name"]] = dict(kind="rules", reason="the compiler has no definitions by rules yet"); continue
+        if isinstance(g, tuple): table["not_run"][r["name"]] = dict(kind=g[0], reason="the compiled program has room for 64 calls that wait for each other and stops there for its stack; up to that place its record agrees"); continue
         for o in run.OBSERVERS: 
             if g[o][0] not in (0, 2): print("LOOK", r["name"], o, g[o][0], g[o][2][:200])
         if any(g[o][0] == 2 for o in run.OBSERVERS): table["words"][r["name"]] = {o: g[o][2] if g[o][0] == 2 else None for o in run.OBSERVERS}

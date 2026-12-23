@@ -90,7 +90,8 @@ class Place:
 
             def answers(self, name, raw):
                 if name in table["not_run"]:
-                    return change(name, table["not_run"][name]["kind"])
+                    kind = table["not_run"][name]["kind"]
+                    return change(name, kind if kind != "frames" else (kind, {o: (0, outer.stopped(stored[name, o][1]), "") for o in ("ordinary", "linked-exact")}))
                 got = {}
                 for o in ("ordinary", "linked-exact"):
                     words = table["words"].get(name, {}).get(o)
@@ -101,6 +102,11 @@ class Place:
         (tree / "compiler/m2/runtime").mkdir(parents=True)
         (tree / "compiler/m2/runtime/a.c").write_text("x")
         return self.run("compiled", tree, self.module().digest("compiled", tree), rule, Compiled=Played)
+
+    @staticmethod
+    def stopped(record, lines=9):
+        """A record that breaks off for the stack after `lines` lines."""
+        return ("\n".join(record.split("\n")[:lines]) + '\n{"phase":"HostStop"}\n{"kind":"public-projection","projection":{"stop":{"cause":"stack guard"}}}\n').encode()
 
     def first(self, ending, rule="decided"):
         return next(r["name"] for r in self.suite["expected"] if r[rule]["linked-exact"]["ending"] == ending == r[rule]["ordinary"]["ending"])
@@ -355,21 +361,35 @@ def _(p):
 
 
 @case("compiled: a document is not run for another reason than the listed one", 1, "doesn't say so")
-def _(p): return p.compiled(lambda name, got: "frames" if got == "rules" else got)
+def _(p): return p.compiled(lambda name, got: ("frames", {}) if got == "rules" else got)
+
+
+@case("compiled: the stack ends in a document that isn't listed for it", 1, "doesn't say so")
+def _(p):
+    n = "a-self-call-as-the-result-until-the-work-ends"
+    return p.compiled(lambda name, got: ("frames", {o: (0, p.stopped(p.answers()[n, o][1]), "") for o in got}) if name == n else got)
+
+
+@case("compiled: the stack ends where the list says, but a line before it is wrong", 1, "before the stack ended")
+def _(p): return p.compiled(lambda name, got: (got[0], {o: (c, b.replace(b'"committed_prefix_after":2', b'"committed_prefix_after":3'), w) for o, (c, b, w) in got[1].items()}) if isinstance(got, tuple) else got)
+
+
+@case("compiled: the stack ends in every document", 1, "doesn't say so")
+def _(p): return p.compiled(lambda name, got: got if isinstance(got, (str, tuple)) else ("frames", {}))
 
 
 @case("compiled: a listed document runs after all", 1, "correct the list")
 def _(p):
     a = p.answers()
-    return p.compiled(lambda name, got: {o: (a[name, o][0], a[name, o][1].encode(), a[name, o][2]) for o in ("ordinary", "linked-exact")} if isinstance(got, str) else got)
+    return p.compiled(lambda name, got: {o: (a[name, o][0], a[name, o][1].encode(), a[name, o][2]) for o in ("ordinary", "linked-exact")} if got == "rules" else got)
 
 
 @case("compiled: the reader in front stumbles over everything", 1, "FAILED")
-def _(p): return p.compiled(lambda name, got: got if isinstance(got, str) else {o: (2, b"", "reader: KeyError: 'x'") for o in got})
+def _(p): return p.compiled(lambda name, got: got if isinstance(got, (str, tuple)) else {o: (2, b"", "reader: KeyError: 'x'") for o in got})
 
 
 @case("compiled: an observer is missing", 1, "an observer has no answer")
-def _(p): return p.compiled(lambda name, got: got if isinstance(got, str) else {"ordinary": got["ordinary"]})
+def _(p): return p.compiled(lambda name, got: got if isinstance(got, (str, tuple)) else {"ordinary": got["ordinary"]})
 
 
 @case("compiled: wrong in the same way as the evaluator", 1, "FAILED")
