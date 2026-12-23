@@ -11,4 +11,4 @@ n = size = paid = 0; last = b""
 for line in p.stdout:
     n += 1; size += len(line); last = line
 err = p.stderr.read().decode(); code = p.wait()
-print("grant", d["grant"], obs, "exit", code, "rows", n, "bytes", size, err[:200]); print("  last:", last.decode()[:900])
+print("grant", d["grant"], obs, "exit", code, "rows", n, "bytes", size, err[:200]); print("  last:", (lambda t: t[:300] + " ... " + t[-260:])(last.decode()))
