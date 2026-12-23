@@ -1,0 +1,27 @@
+random loops 3000 events 24446 ends {'return': 1968, 'host-stop': 379, 'construction': 454, 'work': 199} different 0
+planted fault (append without the width of the entry): different 996
+-- a row costs what the written tuple costs, plus its turns
+row of 0 sevens | return paid [3, 1] value ([], 'F:1', 'payment', 3) next name 2
+written tuple of 0 sevens | return paid [2, 1] value ([], 'F:1', 'payment', 2) next name 2
+row of 1 sevens | return paid [10, 3] value ([7], 'F:1', 'payment', 6) next name 3
+written tuple of 1 sevens | return paid [7, 2] value ([7], 'F:1', 'payment', 3) next name 2
+row of 2 sevens | return paid [17, 5] value ([7, 7], 'F:1', 'payment', 9) next name 4
+written tuple of 2 sevens | return paid [12, 3] value ([7, 7], 'F:1', 'payment', 4) next name 2
+row of 3 sevens | return paid [25, 8] value ([7, 7, 7], 'F:1', 'payment', 12) next name 5
+written tuple of 3 sevens | return paid [17, 4] value ([7, 7, 7], 'F:1', 'payment', 5) next name 2
+-- whole before part in a row, part before whole in a written tuple
+row [0+1] | return paid [33, 4] value ([1], 'F:1', 'payment', 8) next name 4
+  names in order: [('row.header', 'F:1'), ('for.turn', 'F:2'), ('add.natural', 'F:3')]
+tuple <0+1> | return paid [30, 3] value ([1], 'F:2', 'payment', 5) next name 3
+  names in order: [('add.natural', 'F:1'), ('tuple.form', 'F:2')]
+-- pay as you go loses the paid turns
+2 turns, no room for the row | work paid [8, 3] value None next name 3
+-- count wrong, seed present
+wrong count | return paid [3, 0] value (None, 'none', 'payment', 2) next name 1
+-- last without start value
+last, no seed, 1 turn | document-error paid [0, 0] value None next name 1
+-- same with a seed that is never used
+last, seed 0, 1 turn | return paid [6, 1] value (0, 'F:1', 'payment', 5) next name 2
+-- entry that is a bare none: append names a payment, no origin
+row of one wrong loop | return paid [8, 3] value ([None], 'F:1', 'payment', 6) next name 3
+  append data: [{'loop': 'l', 'i': 0, 'entry': 'none', 'producer': 5, 'row_ref': 'F:1'}]
