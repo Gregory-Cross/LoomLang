@@ -1,0 +1,84 @@
+/* PROPOSED standalone natural-to-decimal candidate; no native run. */
+#include "a1_nat.h"
+#include <limits.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+_Static_assert(CHAR_BIT==8 && sizeof(uint32_t)==4 && sizeof(uint64_t)==8,
+               "32-bit limbs and 64-bit accumulator");
+_Static_assert(sizeof(size_t)<=8 && sizeof(ptrdiff_t)<=8 && sizeof(int)<=8
+               && PTRDIFF_MAX<=SIZE_MAX, "bounded host size adapter");
+
+/* ceil(2^96 log10(2)), least word first. Exact certificate in desk.py. */
+static uint64_t decimal_size9(uint64_t bits) {
+    const uint32_t q[3]={UINT32_C(1204071639),UINT32_C(2112355276),
+                         UINT32_C(1292913986)};
+    const uint32_t a[2]={(uint32_t)bits,(uint32_t)(bits>>32)};
+    uint32_t p[5]={0,0,0,0,0};
+    for (size_t i=0;i<2;++i) {
+        uint64_t carry=0;
+        for (size_t j=0;j<3;++j) {
+            uint64_t v=(uint64_t)a[i]*q[j]+p[i+j]+carry;
+            p[i+j]=(uint32_t)v;
+            carry=v>>32;
+        }
+        p[i+3]=(uint32_t)carry;
+    }
+    return (((uint64_t)p[4]<<32)|p[3])+1;
+}
+
+/* Caller: valid immutable canonical m1_nat extent and separate output slot.
+   On success transfers malloc-owned NUL-terminated text to *out.
+   On false leaves *out unchanged. No allowance/ownership interpretation. */
+bool decimal9(const m1_nat *x, char **out) {
+    if (!x || !out || !x->limbs || !x->count) return false;
+    size_t n=x->count;
+    if (n>SIZE_MAX/sizeof(uint32_t) ||
+        n>(size_t)PTRDIFF_MAX/sizeof(uint32_t)) return false;
+    uint32_t hi=x->limbs[n-1];
+    if (!hi && n!=1) return false;
+    unsigned top=0;
+    for (uint32_t t=hi;t;t>>=1) ++top;
+    if (!top) top=1;
+    if ((uint64_t)(n-1)>(UINT64_MAX-top)/32) return false;
+    uint64_t bits=(uint64_t)(n-1)*32+top;
+    uint64_t u=decimal_size9(bits);
+    if (u>=SIZE_MAX || u>=(uint64_t)PTRDIFF_MAX) return false;
+    size_t cap=(size_t)(u+1);
+    uint32_t *a=malloc(n*sizeof *a);
+    if (!a) return false;
+    char *s=malloc(cap);
+    if (!s) { free(a); return false; }
+    memcpy(a,x->limbs,n*sizeof *a);
+
+    size_t k=n, pos=cap-1;
+    s[pos]='\0';
+    const uint32_t radix=UINT32_C(1000000000);
+    do {
+        uint64_t r=0;
+        for (size_t i=k;i;) {
+            --i;
+            uint64_t v=(r<<32)|a[i];
+            a[i]=(uint32_t)(v/radix);
+            r=v%radix;
+        }
+        while (k && !a[k-1]) --k;
+        if (k) {
+            for (unsigned i=0;i<9;++i) {
+                s[--pos]=(char)('0'+r%10);
+                r/=10;
+            }
+        } else {
+            do {
+                s[--pos]=(char)('0'+r%10);
+                r/=10;
+            } while (r);
+        }
+    } while (k);
+    memmove(s,s+pos,cap-pos);
+    free(a);
+    *out=s;
+    return true;
+}
