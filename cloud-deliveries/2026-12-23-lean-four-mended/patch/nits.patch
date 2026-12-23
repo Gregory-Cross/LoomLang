@@ -1,0 +1,138 @@
+diff --git a/reference/lean/E4/LoomE4/Edition3/Real.lean b/reference/lean/E4/LoomE4/Edition3/Real.lean
+index f583482..1ac4305 100644
+--- a/reference/lean/E4/LoomE4/Edition3/Real.lean
++++ b/reference/lean/E4/LoomE4/Edition3/Real.lean
+@@ -1,7 +1,9 @@
+ import LoomE3.Names.Old
++import LoomE3.Names.Paid
+ import LoomE3.Admission
+ import LoomE4.Edition3.Text
+ import LoomE4.Names.Old
++import LoomE4.Names.Paid
+ /-
+ `Text.lean` is edition 3. This file has the library `LoomE3` itself, as Lean builds it from `../E3`, beside the definitions that
+ `Text.lean` read from its files, and compares them as terms of Lean's kernel: every definition of `LoomE4.Edition3`, and everything of
+@@ -54,8 +56,8 @@ def constantsOf (env : Environment) (m : Name) : Array Name :=
+ 
+ run_cmd do
+   let env ← getEnv
+-  -- and what the sentences of `Record.lean` say of edition 3 with words of today's text: the two rules for names, and the names of a document
+-  let spoken := [`LoomE4.Names.newRule, `LoomE4.Names.oldRule, `LoomE4.Names.Catalogue.table, `LoomE4.Names.Catalogue.keys, `LoomE4.Names.inB]
++  -- and what the sentences of `Record.lean` say of edition 3 with words of today's text: the two rules for names, the names of a document, and what a value costs
++  let spoken := [`LoomE4.Names.newRule, `LoomE4.Names.oldRule, `LoomE4.Names.Catalogue.table, `LoomE4.Names.Catalogue.keys, `LoomE4.Names.inB, `LoomE4.Names.Key.cost]
+   for c in spoken do unless env.contains c do throwError "no {c}"
+   let mut todo := (constantsOf env `LoomE4.Edition3.Text).toList ++ spoken
+   let mut seen : NameSet := {}
+diff --git a/reference/lean/E4/LoomE4/Price.lean b/reference/lean/E4/LoomE4/Price.lean
+index 70b95dd..e374819 100644
+--- a/reference/lean/E4/LoomE4/Price.lean
++++ b/reference/lean/E4/LoomE4/Price.lean
+@@ -50,8 +50,9 @@ borrow "E3/LoomE3/Price.lean" from addQuote until primEvent
+ PROPOSED, all of it: the source is table E4-b of the page delivered with dot/0430, which isn't in this repository's pages and has
+ no authority yet. a and b are the widths of x and y in this order, m the larger. Work is a + b + R + T + γ. -/
+ 
+-/-- The steps of a bitwise operation with room for R digits. The page proposes R + 1; the draft before it had 2(m + 1). The
+-owner hasn't decided. With the decision only this line changes here; no theorem about all programs looks into it. -/
++/-- The steps of a bitwise operation with room for R digits. The page proposes R + 1; the draft before it had 2(m + 1), with m the greater
++width. The owner hasn't decided. For 2(m + 1) this line changes and `andQuote`, which must then give m instead of R; no theorem about
++all programs looks into it. -/
+ def bitSteps (R : Nat) : Nat := R + 1
+ 
+ /-- Row `and.natural`: R = min(a,b), T = 4p. Possible widths: {a} if a = b, otherwise 1 to min(a,b). -/
+diff --git a/reference/lean/E4/OPERATIONS.md b/reference/lean/E4/OPERATIONS.md
+index 2fc76b1..7e1e99b 100644
+--- a/reference/lean/E4/OPERATIONS.md
++++ b/reference/lean/E4/OPERATIONS.md
+@@ -47,7 +47,7 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ 
+ ## Choices
+ 
+-- **The steps of a bitwise operation, R + 1.** The owner hasn't decided; the earlier draft had 2(m+1). One line, `bitSteps` in `Price.lean`. `Halves.lean`, some examples and the stored answers name the number and change with it.
++- **The steps of a bitwise operation, R + 1.** The owner hasn't decided; the earlier draft had 2(m+1). One line, `bitSteps` in `Price.lean`, and for 2(m+1) also `andQuote`, whose R isn't m. `Halves.lean`, some examples and the stored answers name the number and change with it.
+ - **A gap in the possible widths** (`shl` with a = 1, and `mul` by a factor of one digit) isn't said: `lo` and `hi` are the ends of the whole set. The page has a form of its own for it.
+ - **The profile is called `a4-pair`**, as in the page.
+ - **No limit of a machine.** The evaluator stops at 8,000,000 digits. `e4run` has no limit; a paid shift by many millions takes it very long, and one whose result has no room in memory ends the program. A shift that is refused or stopped before its commit writes no result (`nstepLazy`).
+diff --git a/reference/lean/E4/checks/Statements.lean b/reference/lean/E4/checks/Statements.lean
+index 47c3fb7..5a9d4ee 100644
+--- a/reference/lean/E4/checks/Statements.lean
++++ b/reference/lean/E4/checks/Statements.lean
+@@ -9,7 +9,7 @@ writes the file anew, and `git diff` shows which statements are others. A defini
+ open Lean Elab Command
+ 
+ def theirs (n : Name) : Bool := match n with           -- what Lean generates
+-  | .str p s => s.startsWith "eq_" || ["inj", "injEq", "sizeOf_spec", "induct", "induct_unfolding", "fun_cases", "fun_cases_unfolding", "congr_simp"].contains s || theirs p
++  | .str p s => (s.startsWith "eq_" && ((s.drop 3).isNat || s == "eq_def" || s == "eq_unfold")) || ["inj", "injEq", "sizeOf_spec", "induct", "induct_unfolding", "fun_cases", "fun_cases_unfolding", "congr_simp"].contains s || theirs p
+   | .num .. => true
+   | .anonymous => false
+ 
+diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
+index 3c71f75..5f91c85 100644
+--- a/reference/lean/E4/checks/faults.py
++++ b/reference/lean/E4/checks/faults.py
+@@ -4,7 +4,7 @@
+     faults.py [WORD...]        only the faults for a check of that name, or with the word in the title
+ 
+ Build first: the copies start from both folders' .lake. A fault for check 5 must build, so that the comparison finds it and not Lean.
+-The control has no fault and must pass all five checks of this folder. The faults in what is borrowed whole are planted by ../../E3.
++The control has no fault and must pass all six checks of this folder. The faults in what is borrowed whole are planted by ../../E3.
+ Exit 1 if a fault is not noticed or the control fails."""
+ import os, re, shutil, subprocess, sys, tempfile, time
+ from concurrent.futures import ThreadPoolExecutor
+@@ -41,7 +41,7 @@ FAULTS = [                                                     # check, title, f
+     ("build", "a division by zero uses up a number for its zero", "LoomE4/Names/Run.lean", "if y = 0 then .form (.tuple [D.zero, .nat a x]) else .divide", "if y = 0 then .divide 0 x else .divide"),
+     ("build", "a short division counts as one value", "LoomE4/Names/Count.lean", " | .mulNatural | .divmodZero => 1\n  | .divmodShort | .divmodFunded => 3", " | .mulNatural | .divmodZero | .divmodShort => 1\n  | .divmodFunded => 3"),
+     ("build", "a division mentions only its tuple", "LoomE4/Names/Memory.lean", "| .divided _ _ a b c => a = .formed m ∨ b = .formed m ∨ c = .formed m", "| .divided _ _ _ _ c => c = .formed m"),
+-    ("build", "value k is the k-th only in a run without a division, the proofs mended", 
++    ("build", "value k is the k-th only in a run without a division, the proofs mended",
+      "LoomE4/Names/Paid.lean", "(key : Key) (a : Name)\n    (h : ((newRun", "(key : Key) (a : Name)\n    (_ : ∀ e ∈ (newRun D P σ x k).trace, formedBy e.base.row ≤ 1)\n    (h : ((newRun",
+      "LoomE4/Names/Paid.lean", "refine kth_value_formed D P σ x k _ key a ?_", "refine (books_end D P σ x k).kth (key := key) ?_",
+      "LoomE4/Names/Paid.lean", "have hk := kth_value_formed D P σ x k i", "have hk := fun key a => kth_value_formed D P σ x k i key a h1"),
+@@ -52,6 +52,7 @@ FAULTS = [                                                     # check, title, f
+     ("later", "the profile a3a-pair takes the later operations", "LoomE4/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
+     ("later", "div is read as a product", "LoomE4/Decode.lean", '("divmod", .divmod)]', '("divmod", .divmod), ("div", .mul)]'),
+     ("build", "two old rows become one in the map", "LoomE4/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
++    ("Statements", "a theorem gets a condition that every use fills in by itself", "LoomE4/Digits.lean", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) : n = m", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) (_ : n + 0 = n := rfl) : n = m"),
+     ("later", "a left shift without construction writes its result first", "LoomE4/Names/Run.lean", "@[csimp] theorem nstep_eq_lazy", "theorem nstep_eq_lazy"),
+ ]
+ 
+@@ -83,16 +84,16 @@ def main():
+             def run(*args):
+                 p = subprocess.run(args, cwd=folder, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "LEAN_NUM_THREADS": "1"})
+                 return p.returncode, (p.stdout + p.stderr).strip()
+-            call = lambda name: run(sys.executable, "-B", f"checks/{name}.py")
++            call = lambda name: run("lake", "env", "lean", "checks/Statements.lean") if name == "Statements" else run(sys.executable, "-B", f"checks/{name}.py")
+             if check == "control":
+-                done = [(n, call(n)[0]) for n in ("quotes", "build", "compare", "later", "edition3")]
++                done = [(n, call(n)[0]) for n in ("quotes", "build", "compare", "later", "edition3", "Statements")]
+                 return all(c == 0 for _, c in done), check, title, "; ".join(f"{n} exit {c}" for n, c in done), time.time() - began
+             if check == "Real.lean":
+                 code, out = run("lake", "build", "LoomE4.Edition3.Real")
+                 said = next((l for l in out.split("\n") if "error: LoomE4/Edition3/Real.lean" in l), "not by Real.lean")
+                 return code == 1 and "Real.lean:" in said, check, title, said[:230], time.time() - began
+-            if check == "later":
+-                code, out = run("lake", "build", "e4run")
++            if check in ("later", "Statements"):
++                code, out = run("lake", "build", *(["e4run"] if check == "later" else []))
+                 if code:
+                     return False, check, title, "does not build: " + out[-300:], time.time() - began
+             code, out = call(check)
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index 17369ed..29e1156 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -28,6 +28,7 @@ LoomE4.Edges.correct 2172003390
+ LoomE4.Edges.edgeValid_computes 893144399
+ LoomE4.Edges.edgesValid_computes 836016935
+ LoomE4.Edges.enters 2182067046
++LoomE4.Edges.eq_computes 3792442844
+ LoomE4.Edges.last 3220777511
+ LoomE4.Edges.le_computes 3337467017
+ LoomE4.Edges.natok_computes 1036569705
+@@ -560,6 +561,7 @@ LoomE4.ends_iff 727736842
+ LoomE4.ends_run 1418750200
+ LoomE4.ends_trace 3096414928
+ LoomE4.ends_up 275771604
++LoomE4.eq_of_digits 3106957426
+ LoomE4.event_range 3615678011
+ LoomE4.events_comparable 3405653181
+ LoomE4.events_grow 797862526

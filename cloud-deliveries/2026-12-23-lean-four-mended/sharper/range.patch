@@ -1,0 +1,68 @@
+diff --git a/reference/lean/E4/LoomE4/Price.lean b/reference/lean/E4/LoomE4/Price.lean
+index 70b95dd..ed1c433 100644
+--- a/reference/lean/E4/LoomE4/Price.lean
++++ b/reference/lean/E4/LoomE4/Price.lean
+@@ -127,7 +127,7 @@ PROPOSED like the rows above, but for the steps of `divmod.funded`, which the ow
+ * y > 0 and a < b, row `divmod.short`: R = a + 4, T = 8p, γ = 2R, construction a + 4. Paired. `div_width` proves that the quotient is 0
+   and the remainder x, so that this is 3 and the two widths.
+ * y > 0 and a ≥ b, row `divmod.funded`: R = a + 4, T = B + 8p, γ = 2B + 2K(3B+1) + 2b + 3 with B = b + 1 and K = a − b + 1, construction
+-  3 and the two widths. Sized. Possible constructions: a + 4 if b = 1, else 5 to a + 4; the page says that not every one need occur. -/
++  3 and the two widths. Sized. Possible constructions: a + 4 if b = 1, else max(5, a − b + 4) to a + 4; each occurs, but 7 for the widths 3 and 2. -/
+ def divmodQuote (x y : Nat) : Quote :=
+   let a := bits x
+   let b := bits y
+@@ -137,7 +137,7 @@ def divmodQuote (x y : Nat) : Quote :=
+     let B := b + 1
+     let K := a - b + 1
+     { row := .divmodFunded, work := a + b + (a + 4) + (B + 8 * pw a b) + (2 * B + 2 * (K * (3 * B + 1)) + 2 * b + 3),
+-      cons := 3 + bits (x / y) + bits (x % y), lo := if b = 1 then a + 4 else 5, hi := a + 4 }
++      cons := 3 + bits (x / y) + bits (x % y), lo := if b = 1 then a + 4 else max 5 (a - b + 4), hi := a + 4 }
+ 
+ /-- The answer of `divmod` on two naturals. Lean's x / 0 is 0 and its x % 0 is x, which is what the page asks for a zero divisor. -/
+ def divmodOf (x y : Nat) : Value := .tuple [.nat (x / y), .nat (x % y)]
+diff --git a/reference/lean/E4/LoomE4/Width.lean b/reference/lean/E4/LoomE4/Width.lean
+index 9a4d740..da775e8 100644
+--- a/reference/lean/E4/LoomE4/Width.lean
++++ b/reference/lean/E4/LoomE4/Width.lean
+@@ -371,6 +371,18 @@ theorem div_width {x y : Nat} (hy : y ≠ 0) (h : bits y ≤ bits x) :
+   refine Nat.le_trans (Nat.le_of_eq ?_) (Nat.mul_le_mul_left _ (two_pow_le hy))
+   rw [← Nat.pow_add]; congr 1; omega
+ 
++/-- The quotient has at least a − b digits. -/
++theorem div_width_low {x y : Nat} (hy : y ≠ 0) (h : bits y < bits x) : bits x - bits y ≤ bits (x / y) := by
++  have py := bits_pos y
++  have hx : x ≠ 0 := by rintro rfl; have : bits 0 = 1 := by decide
++                        omega
++  have e : 2 ^ (bits x - 1) = 2 ^ (bits x - bits y - 1) * 2 ^ bits y := by rw [← Nat.pow_add]; congr 1; omega
++  have low : 2 ^ (bits x - bits y - 1) ≤ x / y := by
++    rw [Nat.le_div_iff_mul_le (Nat.pos_of_ne_zero hy)]
++    exact Nat.le_trans (Nat.mul_le_mul_left _ (Nat.le_of_lt (lt_two_pow_bits y))) (e ▸ two_pow_le hx)
++  have := lt_bits_of_two_pow_le low
++  omega
++
+ /-- THEOREM. In every row with a positive divisor the construction is 3 and the widths of the two numbers; with a zero divisor it is 3. -/
+ theorem divmod_cons (x y : Nat) : (divmodQuote x y).cons = if y = 0 then 3 else 3 + bits (x / y) + bits (x % y) := by
+   unfold divmodQuote
+@@ -402,7 +414,9 @@ theorem divmod_range (x y : Nat) : (divmodQuote x y).lo ≤ (divmodQuote x y).co
+                                  · exact absurd e hy
+                                  · exact e
+         rw [Nat.div_one, Nat.mod_one, bits_zero]; omega
+-      · omega
++      · by_cases s : bits y < bits x
++        · have := div_width_low hy s; omega
++        · omega
+ 
+ /-- Every `prim` event costs work. -/
+ theorem prim_work (op : PrimOp) (v w : Value) : 1 ≤ (primEvent op v w).1.work := by
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index 17369ed..4684ed8 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -551,6 +551,7 @@ LoomE4.digits_enough 3222049268
+ LoomE4.digits_inside 3379990561
+ LoomE4.div_short 3590769940
+ LoomE4.div_width 2253064606
++LoomE4.div_width_low 1065162729
+ LoomE4.divmod_cons 991321636
+ LoomE4.divmod_range 1046255919
+ LoomE4.divmod_right 3448163079

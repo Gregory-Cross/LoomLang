@@ -1,0 +1,257 @@
+diff --git a/reference/lean/E4/LoomE4.lean b/reference/lean/E4/LoomE4.lean
+index b3da010..b49b675 100644
+--- a/reference/lean/E4/LoomE4.lean
++++ b/reference/lean/E4/LoomE4.lean
+@@ -8,6 +8,8 @@ import LoomE4.Programs.Gcd
+ import LoomE4.Programs.Search
+ import LoomE4.Programs.ParityWrong
+ import LoomE4.Programs.TupleSumWrong
++import LoomE4.Programs.TupleSumLoop
++import LoomE4.Programs.Edges
+ import LoomE4.Checks
+ import LoomE4.Checks4
+ import LoomE4.Digits
+diff --git a/reference/lean/E4/LoomE4/Programs/Edges.lean b/reference/lean/E4/LoomE4/Programs/Edges.lean
+new file mode 100644
+index 0000000..24075eb
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Programs/Edges.lean
+@@ -0,0 +1,5 @@
++import Borrow
++import LoomE4.Admission
++import LoomE4.Programs.Loop
++
++borrow "E3/LoomE3/Programs/Edges.lean"
+diff --git a/reference/lean/E4/LoomE4/Programs/Loop.lean b/reference/lean/E4/LoomE4/Programs/Loop.lean
+new file mode 100644
+index 0000000..ae91ae6
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Programs/Loop.lean
+@@ -0,0 +1,4 @@
++import Borrow
++import LoomE4.Rules
++
++borrow "E3/LoomE3/Programs/Loop.lean"
+diff --git a/reference/lean/E4/LoomE4/Programs/TupleSumLoop.lean b/reference/lean/E4/LoomE4/Programs/TupleSumLoop.lean
+new file mode 100644
+index 0000000..a47bb46
+--- /dev/null
++++ b/reference/lean/E4/LoomE4/Programs/TupleSumLoop.lean
+@@ -0,0 +1,6 @@
++import Borrow
++import LoomE4.Programs.Loop
++import LoomE4.Programs.Sum
++import LoomE4.Programs.TupleSumWrong
++
++borrow "E3/LoomE3/Programs/TupleSumLoop.lean"
+diff --git a/reference/lean/E4/OPERATIONS.md b/reference/lean/E4/OPERATIONS.md
+index 65e8535..2fc76b1 100644
+--- a/reference/lean/E4/OPERATIONS.md
++++ b/reference/lean/E4/OPERATIONS.md
+@@ -38,7 +38,7 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ - **Names, with three values in one event.** `counter_counts`: the counter is 1 plus the number of values formed. `event_numbers`, `division_event`: if the events before a division formed m values, its quotient is value m+1, its remainder m+2 and its tuple m+3. `kth_value_formed`: list the values formed, within a division quotient, remainder, tuple; the k-th has the name k. `construction_is_cost`: every event pays as construction exactly the costs of what it forms. `made_number_paid` names the event by what it made. For a run without a division by a positive number `kth_forming_event` and `counter_counts_one` say what edition 3 said, and for a program of edition 3 `Edition3.kth_forming_event` needs no condition.
+ - **Euclid** (`Euclid.solves`): the greatest common divisor of any two numbers by repeated division, at an exact price.
+ - **A program** (`Halves.solves`): ⟨⌊n/2⌋, n mod 2⟩ for every n, by one shift and one `and`, with the price in closed form.
+-- **The old theorems.** Of the 415 statements 394 stand word for word, 2 of them in another file.
++- **The old theorems.** Of the 482 statements 461 stand word for word, 2 of them in another file. The 67 of `Programs/Loop`, `TupleSumLoop` and `Edges` are among them.
+   Among those that stand word for word are the four theorems, `one_name_one_value`, `held_cost_paid`, `core_decides`, `dead_stays_dead` and `two_ways_one_run`. Changed are `counter_counts`, `kth_forming_event` and `made_number_paid`, as said above, `quote_range`, which has the new quotes added, and lemmas on the way to them.
+ 
+ ## What is only compared
+diff --git a/reference/lean/E4/checks/Audit.lean b/reference/lean/E4/checks/Audit.lean
+index df712fd..2458f37 100644
+--- a/reference/lean/E4/checks/Audit.lean
++++ b/reference/lean/E4/checks/Audit.lean
+@@ -3,7 +3,7 @@ import LoomE4
+ /-
+ Every theorem of the library rests on Lean's own three axioms at most. checks/build.py runs this file; it fails
+ on `sorry`, on `native_decide` and on any added axiom, and if one of the theorems that README.md names is missing. Then it
+-reads the five programs from `checks/programs.jsonl` and compares them with the programs of the theorems, sites included.
++reads the six programs from `../E3/checks/programs.jsonl` and one with later operations, and compares them with the programs of the theorems, sites included.
+ -/
+ open Lean Elab Command LoomE4
+ 
+@@ -21,6 +21,10 @@ def named : List Name := [`LoomE4.run_exactly_one, `LoomE4.price_independent, `L
+   `LoomE4.Edition3.up_onto, `LoomE4.Edition3.same_entry, `LoomE4.Edition3.same_record, `LoomE4.Edition3.same_run,
+   `LoomE4.Edition3.same_record_any_rule, `LoomE4.Edition3.same_names_in_order, `LoomE4.Edition3.Program.up_inj,
+   `LoomE4.program_returns, `LoomE4.program_fails, `LoomE4.Sum.correct, `LoomE4.Gcd.correct, `LoomE4.Search.correct,
++  `LoomE4.loop, `LoomE4.loop_cut, `LoomE4.loop_cut_last, `LoomE4.which_turn,
++  `LoomE4.program_loop_cut, `LoomE4.first_unpaid, `LoomE4.program_endless, `LoomE4.Passes.one_price,
++  `LoomE4.TupleSumLoop.price_is_sum, `LoomE4.TupleSumLoop.refused_in_round, `LoomE4.TupleSumLoop.noStep_endless,
++  `LoomE4.Edges.edgesValid_computes, `LoomE4.Edges.refused_at_edge, `LoomE4.Edges.refused_at_last, `LoomE4.Edges.solves,
+   `LoomE4.Names.run_erase, `LoomE4.Names.kth_value_formed, `LoomE4.Names.event_numbers, `LoomE4.Names.division_event, `LoomE4.digits_inside, `LoomE4.digits_enough, `LoomE4.Names.construction_is_cost, `LoomE4.Names.event_forms_its_row,
+   `LoomE4.Names.kth_forming_event, `LoomE4.Names.counter_counts,
+   `LoomE4.Names.one_name_one_value, `LoomE4.Names.made_number_paid, `LoomE4.Names.held_cost_paid,
+@@ -43,7 +47,7 @@ run_cmd do
+ 
+ run_cmd do
+   let programs : List (String × LoomE4.Program) := [("Parity", Parity.program), ("TupleSum", TupleSum.program),
+-    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program), ("Halves", Halves.program)]
++    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program), ("Edges", Edges.program), ("Halves", Halves.program)]
+   -- the last program has a later operation; its document is the first of checks/later.jsonl
+   let lines := (← IO.FS.lines "../E3/checks/programs.jsonl") ++ (← IO.FS.lines "checks/later.jsonl").take 1
+   unless lines.size = programs.length do throwError "{lines.size} documents for {programs.length} programs"
+diff --git a/reference/lean/E4/checks/edition3.sha256 b/reference/lean/E4/checks/edition3.sha256
+index 6d7638e..f00e3fa 100644
+--- a/reference/lean/E4/checks/edition3.sha256
++++ b/reference/lean/E4/checks/edition3.sha256
+@@ -1 +1 @@
+-48ae57fa69783862ca569f75abaf4c6f350323619d1c8b99b9943a04ca6d08e7
++cbea1271a9cc4ae99bf7b15e99837e15f053709efdbe14040d3a0bd15ab30521
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+index a7dc695..17369ed 100644
+--- a/reference/lean/E4/checks/statements.txt
++++ b/reference/lean/E4/checks/statements.txt
+@@ -5,11 +5,40 @@ LoomE4.Behaves.one_work_less 447749110
+ LoomE4.Behaves.price 943552347
+ LoomE4.Behaves.unique 3285860142
+ LoomE4.Computes.cast 3419860279
++LoomE4.Computes.unique 2887118847
+ LoomE4.Decode.J.brecOn.eq 3502817107
+ LoomE4.Decode.J.brecOn_1.eq 3383668866
+ LoomE4.Decode.J.brecOn_2.eq 2158837983
+ LoomE4.Decode.J.brecOn_3.eq 519555646
+ LoomE4.Decode.documentOfBytes_ok 3334548550
++LoomE4.Edges.Edge.good_iff 2641361914
++LoomE4.Edges.Has.edgeValid 71596825
++LoomE4.Edges.Has.edgesValid 3421573970
++LoomE4.Edges.Has.eq 1111480397
++LoomE4.Edges.Has.le 2854443717
++LoomE4.Edges.Has.natok 1423135540
++LoomE4.Edges.Has.signed 287800814
++LoomE4.Edges.Has.vertex 2919985982
++LoomE4.Edges.admitted 1703882788
++LoomE4.Edges.check_computes 2901949964
++LoomE4.Edges.computes_both 1902386843
++LoomE4.Edges.computes_last 290816690
++LoomE4.Edges.computes_len_tuple 1204736003
++LoomE4.Edges.correct 2172003390
++LoomE4.Edges.edgeValid_computes 893144399
++LoomE4.Edges.edgesValid_computes 836016935
++LoomE4.Edges.enters 2182067046
++LoomE4.Edges.last 3220777511
++LoomE4.Edges.le_computes 3337467017
++LoomE4.Edges.natok_computes 1036569705
++LoomE4.Edges.program_has 775332033
++LoomE4.Edges.refused_at_edge 1269100382
++LoomE4.Edges.refused_at_last 2882343796
++LoomE4.Edges.signed_computes 1430858813
++LoomE4.Edges.solves 453629014
++LoomE4.Edges.test_computes 262356751
++LoomE4.Edges.turn 2060123858
++LoomE4.Edges.vertex_computes 2533520370
+ LoomE4.Edition3.Act.up_inj 3128218429
+ LoomE4.Edition3.Def.up_inj 1053815669
+ LoomE4.Edition3.End.up_inj 2162955002
+@@ -393,6 +422,10 @@ LoomE4.ParityWrong.wrongReturn_fails 1948814934
+ LoomE4.ParityWrong.wrongReturn_run 3854094531
+ LoomE4.ParityWrong.wrongStep_fails 3504803073
+ LoomE4.ParityWrong.wrongStep_run 2308827924
++LoomE4.Passes.computes 2612868890
++LoomE4.Passes.one_price 3508938441
++LoomE4.Passes.price_le 173079947
++LoomE4.Passes.trans 3487865562
+ LoomE4.Pattern.brecOn.eq 1473365839
+ LoomE4.Pattern.fit_ok 777612830
+ LoomE4.PrimOp.ofNat_ctorIdx 1960981986
+@@ -436,6 +469,18 @@ LoomE4.TupleSum.price_bound 2452824703
+ LoomE4.TupleSum.solves 2475127153
+ LoomE4.TupleSum.testPrice_le 3310041482
+ LoomE4.TupleSum.workShort 3707725526
++LoomE4.TupleSumLoop.call_forgotten 2687028330
++LoomE4.TupleSumLoop.go_computes 3730818722
++LoomE4.TupleSumLoop.head 3407018788
++LoomE4.TupleSumLoop.last 222498567
++LoomE4.TupleSumLoop.noStep_endless 220568253
++LoomE4.TupleSumLoop.price_is_sum 3334233855
++LoomE4.TupleSumLoop.refused_in_round 359026698
++LoomE4.TupleSumLoop.round_price 945539592
++LoomE4.TupleSumLoop.soFar_succ 3432226578
++LoomE4.TupleSumLoop.stuck_turn 869613282
++LoomE4.TupleSumLoop.sum_is_no_loop 1014789297
++LoomE4.TupleSumLoop.turn 637398359
+ LoomE4.TupleSumWrong.noStep_fails 1523868590
+ LoomE4.TupleSumWrong.pastEnd_fails 1918245024
+ LoomE4.TupleSumWrong.pastEnd_run 3569279326
+@@ -496,8 +541,10 @@ LoomE4.computes_shr 1670568503
+ LoomE4.computes_sub 3482145657
+ LoomE4.computes_tup 3087351115
+ LoomE4.computes_xor 209987164
++LoomE4.cut_after 1314978739
+ LoomE4.cut_axis 1277698343
+ LoomE4.cut_iff_short 999484495
++LoomE4.cut_on_the_way 1770640495
+ LoomE4.cut_step 3306337108
+ LoomE4.cut_step_axis 336846166
+ LoomE4.digits_enough 3222049268
+@@ -507,6 +554,7 @@ LoomE4.div_width 2253064606
+ LoomE4.divmod_cons 991321636
+ LoomE4.divmod_range 1046255919
+ LoomE4.divmod_right 3448163079
++LoomE4.endless 2593982433
+ LoomE4.ends_account 1760375202
+ LoomE4.ends_iff 727736842
+ LoomE4.ends_run 1418750200
+@@ -534,12 +582,16 @@ LoomE4.finishes_iff 3258956735
+ LoomE4.finishes_iff_covers 3432573549
+ LoomE4.firstMatch_ok 4265473108
+ LoomE4.firstMatch_size 4109114354
++LoomE4.first_unpaid 1169637070
+ LoomE4.fitHead_ok 567128677
+ LoomE4.getEvent_ok 1063823029
+ LoomE4.get_route_hidden 113368293
+ LoomE4.larger_allowance 1158498579
+ LoomE4.least_most 3057043127
+ LoomE4.lengthEvent_ok 79716067
++LoomE4.loop 596063421
++LoomE4.loop_cut 1497759526
++LoomE4.loop_cut_last 314040888
+ LoomE4.lt_bits_of_two_pow_le 2891438105
+ LoomE4.lt_two_pow_bits 1468183886
+ LoomE4.lt_two_pow_iff_bits_le 3958848468
+@@ -555,8 +607,15 @@ LoomE4.obtains_one 35171560
+ LoomE4.obtains_two 3597130122
+ LoomE4.one_digit 2889625798
+ LoomE4.or_width 1919779990
++LoomE4.orderOf_eq 787923439
++LoomE4.orderOf_gt 3977081417
++LoomE4.orderOf_lt 1046903359
+ LoomE4.orderOf_ok 4249729443
+ LoomE4.order_from 1873878432
++LoomE4.passes_call 1810602697
++LoomE4.passes_call_ruled 2423791994
++LoomE4.passes_caseOf 352386058
++LoomE4.passes_let 3753874127
+ LoomE4.pay_go 154998632
+ LoomE4.plan_ok 94192781
+ LoomE4.plan_range 2453105582
+@@ -566,8 +625,10 @@ LoomE4.price_unique 2512923853
+ LoomE4.price_work_pos 2326911042
+ LoomE4.primEvent_ok 525740333
+ LoomE4.prim_work 1653975429
++LoomE4.program_endless 4008531935
+ LoomE4.program_fails 3278092448
+ LoomE4.program_fails_whole 94136104
++LoomE4.program_loop_cut 761505056
+ LoomE4.program_returns 3816061863
+ LoomE4.program_returns_whole 404350752
+ LoomE4.quote_range 1619020459
+@@ -575,6 +636,7 @@ LoomE4.reach_account 1346014267
+ LoomE4.reach_bal_le 3236026019
+ LoomE4.reach_down 2857283042
+ LoomE4.reach_move 2505642416
++LoomE4.reach_or_cut 2727155113
+ LoomE4.reach_paid 1607307427
+ LoomE4.reach_trace 3410405204
+ LoomE4.reach_up 2123085077
+@@ -619,7 +681,11 @@ LoomE4.testBit_above 1125760386
+ LoomE4.testBit_top 2710630209
+ LoomE4.todoSize_le 3206252659
+ LoomE4.total_append_le 926003288
++LoomE4.turns 1503231747
+ LoomE4.two_pow_le 1970746550
++LoomE4.upTo_work 1938315858
++LoomE4.way_in 2470094086
++LoomE4.which_turn 3946011796
+ LoomE4.xorHi_attained 3392116759
+ LoomE4.xorLo_attained 3512440768
+ LoomE4.xor_range 3290387231

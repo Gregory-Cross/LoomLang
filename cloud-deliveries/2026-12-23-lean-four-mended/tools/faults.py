@@ -21,7 +21,7 @@ FAULTS = {
     8: ("xor of equal widths may keep its leading digit, true but weaker", "LoomE4/Price.lean", "if a = b then max 1 (a - 1) else max a b\n\nborrow", "max a b\n\nborrow"),
     9: ("the reader exchanges the operands of shr", "LoomE4/Decode.lean", "    return .prim s op left (← if l == r then pure left else expr cx d scope r)", "    let right ← if l == r then pure left else expr cx d scope r\n    return if op = .shr then .prim s op right left else .prim s op left right"),
     10: ("a program with a division no longer asks for the standing zero", "LoomE4/Names/Invariant.lean", "| .divmod => [.nat 0]", "| .divmod => []"),
-    11: ("MEND: a statement whose name starts with eq_ gets a condition", "LoomE4/Digits.lean", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m)", "theorem eq_of_digits {n m : Nat} (_ : n + 0 = n := rfl) (w : bits n = bits m)"),
+    11: ("MEND: a statement whose name starts with eq_ gets a condition that every use fills in by itself", "LoomE4/Digits.lean", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) : n = m", "theorem eq_of_digits {n m : Nat} (w : bits n = bits m) (h : ∀ i, i < bits n → n.testBit i = m.testBit i) (_ : n + 0 = n := rfl) : n = m"),
     12: ("MEND: the same with another name", "LoomE4/Digits.lean", "theorem testBit_above {n i : Nat} (h : bits n ≤ i)", "theorem testBit_above {n i : Nat} (h : bits n ≤ i) (_ : n + 0 = n := rfl)"),
 }
 
