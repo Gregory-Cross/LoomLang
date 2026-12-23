@@ -1,0 +1,33 @@
+--- a/dot-deliveries/2026-12-23-DOT-0346-FINITE-GROUPS-WITH-CERTIFICATES/RUN.md
++++ b/dot-deliveries/2026-12-23-DOT-0346-FINITE-GROUPS-WITH-CERTIFICATES/RUN.md
+@@ -1,12 +1,26 @@
+ # Reproduce
+ SOURCE: 167 exact public files checked against card and expanded seals. Inputs at card base 3240bc189346a71dad3962dae1191fb6033a4ff8, own 0302 and 0330 pinned commits, see exact manifest. Fresh regular Linux reference evaluator built by root from regular source tree unchanged at pinned base, 245 dependencies and 18 stage locks verified; SHA c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad, OCaml4.14.1/GMP6.3.0/Zarith1.13/m4 1.4.19 and Linux shell/linker, compat.ml for unavailable List.find_index/filter_mapi. Run on Linux by Dot, not installed or accepted. 
+-In fresh scratch copy, retain frozen code; do not append to delivered MODEL.jsonl or ACTUAL.jsonl (move existing ledgers to separate folder; new run recreates). Stdlib Python. Use exact matching evaluator path and shared workshop build.lock:
++Work in a fresh copy of this folder; its name does not matter. Python 3, standard library only. `panel.py` and `actual.py` append to MODEL.jsonl and ACTUAL.jsonl, so the delivered ledgers are moved first. `actual.py` accepts only the author's binary, by its digest; a binary you built yourself has another one, so the `sed` line writes a copy of the script that names yours. The lock is any file you may create; it lets one run at a time through.
+ ```sh
+ ulimit -v 1048576
+-(cd .. && sha256sum -c delivery/FREEZE.sha256)
++E3=/absolute/path/to/build/evaluator
++sed 's# delivery/# #' FREEZE.sha256 | sha256sum -c
+ sha256sum -c CODE-FREEZE.sha256
+-python -B panel.py
++mkdir delivered-ledgers && mv MODEL.jsonl ACTUAL.jsonl delivered-ledgers/
++python3 -B panel.py
+ sha256sum -c ACTUAL-FREEZE.sha256
+-python -B actual.py /path/to/build/evaluator /path/to/build.lock
++sed "s/c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad/$(sha256sum < "$E3" | cut -c1-64)/" actual.py > actual-own.py
++python3 -B actual-own.py "$E3" ./run.lock
++cmp MODEL.jsonl delivered-ledgers/MODEL.jsonl
++cmp ACTUAL.jsonl delivered-ledgers/ACTUAL.jsonl
++```
++The last two commands print nothing when your ledgers equal the delivered ones. To get the start of any single case, give its `id` from DATA.jsonl:
++```sh
++python3 -B -c "
++import json,sys
++from panel import make,payload,document
++G,rows=make(); r=next(r for r in rows if r['id']==sys.argv[1])
++print(json.dumps(document(payload(G,r),r['id']),separators=(',',':')))" C4--V4-1 > start-C4--V4-1.json
++"$E3" DOT0346/C4--V4-1 ordinary program-stdin "$(wc -c < start-C4--V4-1.json)" < start-C4--V4-1.json | tail -n 1
+ ```
+ Each child gets 1GiB address-space, 64MiB per stream, four seconds, shared exclusive lock. Models 10m W/C grant and 300k-event cap. No caps reached. Actual records parsed LF-by-LF, summed each private debit and compared committed pair; required exactly one recorded public projection with expected tag, price and paid event count. Full outputs not retained (even compressed selected trial exceeded 110KB); ACTUAL.jsonl preserves exact stdout/stderr SHA and bytes, final projection and ledger totals; starts reconstruct from GROUPS/DATA via panel.payload/group_checker.document and compact json + LF. Two supplied starts re-encoded after run and exact SHA matches verified. No actual output is claimed retained. 
