@@ -1,0 +1,49 @@
+# study programs: reference evaluator (self) and model.py against METRICS.tsv
+ok  sum-self 10 531 45 114 peak 19 reference 10 531/45/114
+ok    hand sum-self
+ok  sum-count 10 376 41 76 peak 21 
+ok    hand sum-count
+ok  sum-while 10 527 45 110 peak 19 
+ok    hand sum-while
+ok  power-self 16 1263 92 229 peak 23 reference 16 1263/92/229
+ok  power-count 16 1108 88 191 peak 25 
+ok  power-while 16 1259 92 225 peak 23 
+ok  euclid-self 2 440 30 100 peak 12 reference 2 440/30/100
+ok  euclid-count 2 481 38 110 peak 13 
+ok  euclid-while 2 438 30 98 peak 12 
+ok  search-self 2 421 39 117 peak 18 reference 2 421/39/117
+ok  search-count 2 631 62 166 peak 21 
+ok  search-while 2 419 39 115 peak 18 
+ok  fib-self ⟨5,8⟩ 691 60 159 peak 23 reference ⟨5,8⟩ 691/60/159
+ok    hand fib-self
+ok  fib-count ⟨5,8⟩ 506 57 113 peak 26 
+ok    hand fib-count
+ok  fib-while ⟨5,8⟩ 686 60 154 peak 23 
+ok    hand fib-while
+ok  nested-self 6 999 82 239 peak 27 reference 6 999/82/239
+ok  nested-count 6 657 70 157 peak 32 
+ok  nested-while 6 991 82 231 peak 30 
+# the unused argument "limit" taken out of A and C
+ok  sum-self no limit, reference
+ok  sum A = C 10 526 45 109
+ok  power-self no limit, reference
+ok  power A = C 16 1258 92 224
+ok  euclid-self no limit, reference
+ok  euclid A = C 2 437 30 97
+ok  search-self no limit, reference
+ok  search A = C 2 418 39 114
+ok  fib-self no limit, reference
+ok  fib A = C ⟨5,8⟩ 685 60 153
+ok  nested-self no limit, reference
+ok  nested A = C 6 978 82 224
+# reader's own, no carried pair where none is needed
+ok  own sum-self 10 395 30 48 peak 10 reference agrees
+ok  own sum-count 10 203 23 25 peak 13 
+ok  own fib-self ⟨5,8⟩ 478 36 66 peak 11 reference agrees
+ok  own fib-count ⟨5,8⟩ 272 39 65 peak 18 
+ok  own euclid-self 2 360 21 62 peak 6 reference agrees
+ok  own euclid-while 2 401 27 75 peak 9 
+# planted faults
+ok  compare one too low is seen by the reference
+ok  index digit left out is seen by the hand formula
+faults: 0

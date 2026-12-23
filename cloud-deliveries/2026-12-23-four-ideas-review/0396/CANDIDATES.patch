@@ -1,0 +1,17 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0396-A-LOOP-THAT-CARRIES-A-VALUE/CANDIDATES.md b/dot-deliveries/2026-12-23-DOT-0396-A-LOOP-THAT-CARRIES-A-VALUE/CANDIDATES.md
+index 1d17c9d..336ba7c 100644
+--- a/dot-deliveries/2026-12-23-DOT-0396-A-LOOP-THAT-CARRIES-A-VALUE/CANDIDATES.md
++++ b/dot-deliveries/2026-12-23-DOT-0396-A-LOOP-THAT-CARRIES-A-VALUE/CANDIDATES.md
+@@ -8,9 +8,9 @@
+ 5. Record actual case selection, argument producers/quote, Commit and next activation; no extra self-jump marker, and distinguish original creator from latest failure incoming call.
+ 
+ ## B — counted carry, per DESIGN §15.4 with numerical proposal
+-1. “for i<n from s=seed do e”: n evaluated once then seed once, outside both binders; natural n fixed; wrong-kind n still obtains seed, then quote (h(n)+1,0) yields none.
+-2. At each i ascending0..n−1, quote/commit (1+bits(i),bits(i)), constructs logical index digits and control work; bind fresh i and carried s.
+-3. Evaluate e normally; old s live until new value returns, release old owner and index on structural successful update, never clone carried state implicitly.
++1. “for i<n from s=seed do e”: n evaluated once then seed once, outside both binders; natural n fixed; wrong-kind n still obtains seed, then the loop gives none with no event and no price (DESIGN §16.6 Q-ForNone; docs/spec/evaluator/LOOP.md L02).
++2. At each i ascending0..n−1, quote/commit (1+bits(i),bits(i)), constructs logical index digits and control work; bind fresh i and carried s. This is the trial price WD of docs/spec/evaluator/TURN.md, not a new one. The test i<n and the step of the private counter are free control work, bounded in LOOP.md L04 (C1).
++3. Evaluate e normally; old s live until new value returns, release old owner and index on structural successful update, and the bound n only at the end of the loop, whose control may read its digits until then (DESIGN §15.13, open), never clone carried state implicitly.
+ 4. Any refusal/failure in index/body stops with paid prefix, no new carry on failed body. Zero n returns seed without turn; final update/return structural.
+ 5. Record bound/seed origins once, each index/turn commit and before/after carry refs with site/visit; cut cleanup and no partial result. Final count termination doesn't require paid false-test.
+ 
