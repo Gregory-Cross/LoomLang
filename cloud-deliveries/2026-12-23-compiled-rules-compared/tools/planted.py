@@ -28,6 +28,10 @@ PLANTS = [  # name, file, old text (stands there once), new text
      "        if nodes[i].op in CARRIERS:\n            pending.extend(paths(nodes[i])[:len(nodes[i].binders) or None] if nodes[i].op == OP else paths(nodes[i]))\n        elif nodes[i].op == \"call\" and nodes[i].callee == f:"),
     ("the numbers of wide cases are compared as doubles", R, "b->tag.number!=asked->number", "(double)b->tag.number!=(double)asked->number"),
     ("a jump exchanges arguments 2 and 3 of three", C, "cell *from=argument(r,f,s,j),*to=f->cells+j;", "cell *from=argument(r,f,s,j),*to=f->cells+(s->arity==3 && j?3-j:j);"),
+    # Three more, since the compiler's own checks caught 15, 17 and 19 before any image was made:
+    ("a variable is told under the name that rule 0 has in its place", R, "P(\",\\\"binder\\\":\"); S(p->name);", "P(\",\\\"binder\\\":\"); S(s->heads[j].name?s->heads[j].name:p->name);"),
+    ("open subjects are cut from the outside in", A, "for (size_t n=r->open;n-- && subject_line(r,f,r->im->subjects+n,", "for (size_t n=r->open;n-- && subject_line(r,f,r->im->subjects+(r->open-1-n),"),
+    ("after a jump the first rule isn't tried", R, "    for (;k<s->alternative;++k,head+=n) {\n", "    if (f->number>1 && s->alternative>1 && r->called && im->nodes[r->called].callee && !strcmp(im->nodes[r->called].definition,s->definition)) { ++k; head+=n; }\n    for (;k<s->alternative;++k,head+=n) {\n"),
 ]
 SHARED = "    r->im->visits[i]=*v; /* so that"
 
@@ -78,6 +82,10 @@ if __name__ == "__main__":
         if p.returncode:
             raise SystemExit(p.stderr[-2000:])
         seen = json.loads(p.stdout)
+        if k < 0:
+            Path(sys.argv[1] + ".base").write_text(json.dumps(seen))
+        base = json.loads(Path(sys.argv[1] + ".base").read_bytes())  # what the comparison says without a plant: None, or the word of a limit
+        seen = [None if s == b else s or "no word any more" for s, b in zip(seen, base)] if k >= 0 else seen
         hit = [s for s in seen if s]
         how = {w: sum((("compiler's own check" if x.startswith(("Print", "Form", "Lower", "Source", "Name", "Shared", "Price")) else "image refuses" if "/2, line 0" in x else "image stops, exit 2 or 3" if "/2," in x or "/3," in x else "another record" if "line" in x else x[:60]) == w) for x in hit)
                for w in {"compiler's own check", "image refuses", "image stops, exit 2 or 3", "another record"}}

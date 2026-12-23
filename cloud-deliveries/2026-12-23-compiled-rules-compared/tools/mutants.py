@@ -26,14 +26,14 @@ def constructors(d):
     return out
 
 
-def mutate(d, r):
+def mutate(d, r, kinds=None):
     """(name of the change, changed start) or None if this start has no place for it."""
     d = copy.deepcopy(d)
     P = d["program"]["definitions"]; entry = d["program"]["entry"]
     name = r.choice(list(P)); f = P[name]; sites = f["sites"]
     ruled = [n for n in P if "rules" in P[n]]
     s = r.choice(list(sites)); x = sites[s]
-    pick = r.choice(KINDS)
+    pick = r.choice(kinds or KINDS)
     if pick == "local reads another name":
         x = r.choice([y for f in P.values() for y in f["sites"].values() if y[0] == "local"] or [None])
         names = [f"{n}.{p}" for n, f in P.items() for p in f["parameters"]] + [f"{n}.r{i}.{p[1]}" for n in ruled for i, q in enumerate(P[n]["rules"]) for p in q["patterns"] if p[0] == "var"] + [f"{n}.{o}" for n, f in P.items() for o in f["sites"]] + ["", "x", f"{name}.{s}.b0"]
@@ -74,7 +74,11 @@ def mutate(d, r):
         ends[-1][1] = ends[0][1]
     elif pick == "a rule less":
         if not ruled: return None
-        n = r.choice(ruled); P[n]["rules"].pop()
+        n = r.choice(ruled); g = P[n]; k = r.randrange(len(g["rules"])); del g["rules"][k]
+        text = json.dumps(g["sites"])  # variables carry the rule's number
+        for m in range(k + 1, len(g["rules"]) + 1):
+            text = text.replace(json.dumps(f"{n}.r{m}.")[:-1], json.dumps(f"{n}.r{m-1}.")[:-1])
+        g["sites"] = json.loads(text); prune(d)
     elif pick == "no head of variables only":
         if not ruled: return None
         for q in P[r.choice(ruled)]["rules"]:
@@ -82,7 +86,7 @@ def mutate(d, r):
                 p = r.choice(q["patterns"]); p[:] = ["con", "option", r.randrange(2), [list(p)]]
     elif pick == "no rules at all":
         if not ruled: return None
-        P[r.choice(ruled)]["rules"] = []
+        P[r.choice(ruled)]["rules"] = []; prune(d)
     elif pick in ("another choice name", "another number"):
         c = [y for y in constructors(d) if y[1 if pick == "another choice name" else 2] is not None]
         if not c: return None
@@ -122,10 +126,13 @@ def mutate(d, r):
         if not q: return None
         r.choice(q)[1] = r.choice(["", "entry", "a.b", "b0", "new"])
     elif pick == "a definition without parameters":
-        n = r.choice([n for n in P if n != entry] or [None])
-        if n is None: return None
-        P[n]["parameters"] = []
-        for q in P[n].get("rules", ()): q["patterns"] = []
+        g = dict(parameters=[], rules=[dict(patterns=[], body=f"q{i}") for i in range(r.randrange(1, 4))]) if r.random() < .7 else dict(parameters=[], root="q0")
+        k = len(g.get("rules", "1"))
+        lit = lambda: ["literal", r.choice(list(d["pool"]))]
+        g["sites"] = {f"q{i}": r.choice([lit(), ["tuple", [f"t{i}"]], ["let", f"t{i}", f"u{i}"], ["case_of", f"t{i}", "option", [[1, f"u{i}"]], None if r.random() < .3 else f"w{i}"], ["call", "zero", []]]) for i in range(k)}
+        for i in range(k):
+            g["sites"].update({f"t{i}": lit(), f"u{i}": ["local", f"zero.q{i}" + (".b0" if g["sites"][f"q{i}"][0] == "case_of" else "")], f"w{i}": lit()})
+        P["zero"] = g; prune(d)
     elif pick == "a pool entry":
         k = r.choice(list(d["pool"])); v = d["pool"][k]
         d["pool"][k] = r.choice([v if type(v) is int else ["tuple", [k]], 7, ["tuple", ["gone"]], ["case", "nowhere", 2, 0, "e"], ["case", "option", 3, 1, "e"], ["case", "option", 2, 2, "e"], "v", ["tuple", []]])
@@ -144,7 +151,8 @@ def mutate(d, r):
         P[ruled[0]]["root"] = next(iter(P[ruled[0]]["sites"]))
     elif pick == "the entry by rules":
         g = P[entry]
-        P[entry] = dict(parameters=g["parameters"], rules=[dict(patterns=[["var", "x"]], body=g["root"])], sites=g["sites"])
+        P[entry] = dict(parameters=g["parameters"], rules=[dict(patterns=[["var", "x"]], body=g["root"])],
+                        sites=json.loads(json.dumps(g["sites"]).replace(json.dumps(f"{entry}.{g['parameters'][0]}"), json.dumps(f"{entry}.r0.x"))))
     elif pick == "an operand is an analysis":
         n = r.choice(list(P)); g = P[n]
         g["sites"].update(zz0=["length", "zz1"], zz1=["case_of", "zz2", "option", [], "zz3"], zz2=["literal", next(iter(d["pool"]))], zz3=["literal", next(iter(d["pool"]))])
@@ -174,11 +182,14 @@ KINDS = ("local reads another name", "a site less", "a site more", "a child is a
          "an operand is an analysis", "two readings of one spelling", "another number", "another choice name", "a declaration changed", "a member of the start")
 
 
+AGAIN = ("a rule less", "no rules at all", "the entry by rules", "a definition without parameters")  # from seed 3000 on
+
+
 def made(seed):
     r = random.Random(f"mutant {seed}")
     while True:
         try:
-            m = mutate(gen.start(seed, "plain" if seed % 3 else "middle"), r)
+            m = mutate(gen.start(seed, "plain" if seed % 3 else "middle"), r, AGAIN if seed >= 3000 else None)
         except KeyError:
             m = None
         if m:
@@ -199,7 +210,7 @@ def one(seed):
     elif faults:
         answer = "DIFFERENCE"
     else:
-        answer = "both refuse, the image itself" if code == 2 else "same report" if b'"kind":"pre-entry"' in refs["linked-exact"][1] else "same run"
+        answer = "both refuse, the image itself" if code == 2 else "same report" if b'"kind":"pre-entry"' in out or b'"kind":"pre-entry"' in refs["linked-exact"][1] else "same run"
     return dict(seed=seed, kind=pick, answer=answer, why=(words or [str(faults[:1])])[0][:200] if words or faults else "", said=err.decode(errors="replace")[:140],
                 cause=json.loads(out)["report"]["cause"] if out.count(b"\n") == 1 and code == 0 and b'"pre-entry"' in out else "")
 

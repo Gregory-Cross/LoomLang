@@ -15,8 +15,12 @@ WIDE = [2**31 - 1, 2**31, 2**32 - 1, 2**32, 2**32 + 1, 2**63 - 1, 2**63, 2**64 -
 THEMES = ("plain", "plain", "deep", "many", "again", "wait", "shared", "names", "big", "wide", "zero", "operands", "subjects", "pair", "miss", "none", "arity", "middle", "again", "none", "deep", "many", "miss", "wait")
 
 
+# Drawn afterwards, because the first 3,600 programs had too little of them; only by name, so that a seed keeps its program:
+EDGE = [2**53, 2**53 + 1, 2**63 - 1, 2**63, 2**63 + 1, 2**32 + 1, 1, 2**64 - 2, 2**64 - 3]  # "edge": wide case numbers close together. "thin": little grant
+
+
 def themes():
-    return tuple(dict.fromkeys(THEMES))
+    return (*dict.fromkeys(THEMES), "edge", "thin")
 
 
 class Gen:
@@ -52,6 +56,8 @@ class Gen:
         names = self.names(k, ("option", "order", "truth"))
         for i, n in enumerate(names):
             count = r.randrange(2, 5) if i == 0 else r.choice([1, 2, 2, 3, 3, 4, 6])
+            if self.theme == "edge" and i:
+                count = 2**65
             if self.theme == "wide" and i:
                 count = r.choice([2**32 + 5, 2**63 + 1, 2**64, 2**64 + 7, 2**70])
             self.choices[n] = [count, {}]
@@ -67,9 +73,13 @@ class Gen:
                     pay[j] = ("c", n)
         self.declared = [[n, self.choices[n][0]] for n in names]
         r.shuffle(self.declared)
+        if self.theme == "edge":  # calls get mostly these
+            self.kinds = [("c", n) for n in names[1:]] * 3 + ["N", "E", "T"]
 
     def numbers(self, n):
         count = self.choices[n][0]
+        if count == 2**65:
+            return EDGE
         return list(range(min(count, 6))) + [w for w in WIDE if 6 <= w < count]
 
     def natural(self):
@@ -390,7 +400,7 @@ class Gen:
         declared = self.declared if self.p(.7) else dict(self.declared)
         return dict(batch="CR", start=f"{self.theme}-{self.seed}", context=dict(admission="A0", admission_map="M0", build="B0", descriptors=dict(canonical="K0", hash="H0", profile="a3b-pair"),
                     export="b", program="P0", schedule="no-external-interruption", scope="serial-root"), pool=self.pool, admissions=dict(h=offered), offered=["h"],
-                    grant=dict(W=3000, C=3000) if self.p(.9) else dict(W=r.randrange(0, 80), C=r.randrange(0, 30)), declarations=declared,
+                    grant=dict(W=r.randrange(4, 60), C=3000) if self.theme == "thin" else dict(W=3000, C=3000) if self.p(.9) else dict(W=r.randrange(0, 80), C=r.randrange(0, 30)), declarations=declared,
                     program=dict(entry=d, definitions={n: self.defs[n] for n in order}), selection=[where, occ, r.choice([1, 1, 1, 2, 3])], builtin_pool=r.choice([[e, none], [none, e], [e], [], [none, none]]))
 
     def mutual(self):
