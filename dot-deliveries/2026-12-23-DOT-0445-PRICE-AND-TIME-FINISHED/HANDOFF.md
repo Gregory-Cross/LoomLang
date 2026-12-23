@@ -1,0 +1,4 @@
+Status: PARTIAL. 264/264 planned non-decimal attempts, 252 COMPLETE, 12 TOOL_ERROR; 84 admitted names' prices matched and repeated output hashes agreed. Four long-decimal grant scaling starts excluded before run. Exact host-time refinement not proved. See REPORT and SENTENCE.
+Lessons: Ordered proof prefixes can dominate a run with a scalar result; logical work does not predict wire volume without additional size terms. Reader tool errors remain separate from semantic cuts.
+New ideas: Checked streaming digest and continuation summary for repeated proof frames in a separate future observation contract; indexed tuple slots and root multiplicity calculation without changing required records until proven equivalent.
+Subagents: independent source reader (blind program attacks), timing/proof author, root separate count/digest reaggregation. No independent acceptance or installation.
