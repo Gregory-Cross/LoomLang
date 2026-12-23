@@ -1,11 +1,7 @@
 # Review: the Rust evaluator for edition 3
 
-> **INCOMPLETE.** State of 2026-12-23 07:10 UTC. This is a partial version; the final one will replace it.
-> Still running: 29,000 of the 100,000 programs, the third and last round of the review, and the
-> repeat of several numbers in `REPORT.md`. Times and counts marked as open can still change.
-
 This reviews `contrib/evaluator-rust` at commit `289d93496578a6c3fd38ea3c9862b855c6773d20` against the written rules of edition 3.
-This version was written on 2026-12-23 07:10 UTC on Linux x86-64 with 4 processors and Rust 1.97.0. The reviewers did not
+It was finished on 2026-12-23 on Linux x86-64 with 4 processors and Rust 1.97.0. The reviewers did not
 write the evaluator. No file but this one was added or changed. No agent read `reference/ocaml/src`,
 a copy of it, or a file that quotes it.
 
@@ -20,17 +16,18 @@ copy of the evaluator wrong on purpose, to see whether a test notices.
 
 ## In short
 
-- **No wrong answer was found.** 71,000 new programs, half of them from a generator written for this
+- **No wrong answer was found.** 100,000 new programs, half of them from a generator written for this
   review, ran on both evaluators with both observers. Wherever both answered, they agreed.
 - **One real bug, medium.** A deep value whose tuples hold the same part twice crashes the program,
   and the answer is lost. Changing one line fixes it (finding 1).
 - **One rule is not followed, low.** A document with more than 64 open arrays and objects must be
   refused, and is run. `REPORT.md` says so, but leaves out the sentence that decides it (finding 2).
-- Five smaller findings are about memory, time and the wording of refusals.
+- Six smaller findings are about memory, time and the wording of refusals.
 - Eleven of the twelve readings of unclear rules are justified. The twelfth covers two limits: the
-  one of 64 is not justified, the one of 8,000,000 bytes is open. I found no unclear rule missing.
-- The numbers of `REPORT.md` that I have repeated so far hold, except for the memory of the long loop.
-  Some of its statements do not hold, or only in part; they are listed below.
+  one of 64 is not justified, the one of 8,000,000 bytes is open. I found no
+  whole question missing, only one detail of the tenth.
+- The numbers of `REPORT.md` hold, except for the memory of small runs, which is the size of the Python
+  process that starts them. Several of its statements hold only in part; they are listed below.
 
 ## Findings
 
@@ -47,6 +44,7 @@ the programs named here.
 | 5 | Refusals by the reader name the wrong byte | `json.rs:48-50`, `170`, `227-234` | low | no |
 | 6 | `--result-limit` also drops results just below the limit | `value.rs:65-74`, `nat.rs:168-170` | info | no |
 | 7 | Reading is slow when a definition has a very long name | `document.rs:701`, `729` | info | no |
+| 8 | A long natural is converted to decimal again each time it is printed | `value.rs:59` | info | no |
 
 ### 1. A deep value that shares its parts crashes the program (medium)
 
@@ -74,7 +72,8 @@ the 256 KiB of test 4 in `REPORT.md`. That test has no deep value of this shape.
 
 **Fix, PROPOSED.** In `value.rs:129`, ask whether a field is a tuple or a case, not whether it is
 held once. In a copy with this change, both programs give the right answer, also with 256 KiB, and
-the 14 unit tests pass. Its speed is NOT MEASURED yet.
+the 14 unit tests pass. The programs
+of test 4 run as fast as before, within what the clock can tell.
 
 ### 2. More than 64 open arrays and objects are accepted (low)
 
@@ -97,7 +96,7 @@ holds more than `--memory-limit`, and 204 that reading takes memory "in proporti
 
 After the reading, `Tags::number` stores the whole choice name again for every case number that the
 program writes. **Program** `names`: 587 kB, one analysis with 10,000 branches on a choice whose name
-has 100,000 letters. **Expected:** the result 8 in a few MiB; the reference takes 19. **This
+has 100,000 letters. **Expected:** the result `option.0(⟨⟩)` in a few MiB; the reference takes 19. **This
 evaluator** gives the right answer and takes about 1,000 MiB. With 400,000 letters and 20,000
 branches, a document of 1.6 MB needs about 8 GB, and ends with code 134 where less is free. The limit
 does not help, because it is first tested at the first event (`machine.rs:232`), after the names are
@@ -110,8 +109,13 @@ slot for every variable of the deepest nest of lets in its definition, also in b
 not take.
 
 **Program** `dead`: a loop of 50,000 rounds, with 20,000 nested lets in a branch that is never taken.
-It takes more than a second, and a few hundredths of one with 10 such lets. Memory grows in the same way when calls wait for each other: 2,000 waiting calls hold 159
+It takes 0.95 seconds, and 0.01 with 10 such lets.
+The reference had not finished after 50 seconds, so this size is NOT COMPARED. Memory grows in the same way when calls wait for each other: 2,000 waiting calls hold 159
 MiB with 5,000 such lets, and 3 MiB with 10.
+
+The memory limit does not always catch this. A full list is doubled in one step, and the limit is tested
+only afterwards. With 5,000 such lets, 20,000 waiting calls and 1.9 GiB of address space,
+`--memory-limit 1500` still ends with code 134 and no answer. With 900 it ends with code 3, as promised.
 
 ### 5. Refusals by the reader name the wrong byte (low)
 
@@ -141,8 +145,15 @@ incomplete, and the end and the prices are right.
 ### 7. Reading is slow when a definition has a very long name (info)
 
 The text of the place, with the definition's name in it, is built again for every parameter and
-every rule. **Program** `long`: a name of 1,000,000 letters and 20,000 parameters take 1.2 seconds,
-and 0.03 with a short name. The answer is right. The reference runs out of 5 GB on it.
+every rule. **Program** `long`: a name of 1,000,000 letters and 20,000 parameters take 0.8 seconds,
+and 0.01 with a short name. The answer is right. The reference runs out of 5 GB on it.
+
+### 8. A long natural is converted to decimal again each time it is printed (info)
+
+E3 116 wants the full text of a result, so a natural that a result holds 500 times is printed 500
+times. It is also converted from binary 500 times, which takes much longer than writing it.
+**Program** `shared`: a natural of 100,000 digits, 500 times in one tuple, 116 kB in all.
+It takes 6.3 seconds, and 0.03 with the natural once. The printed text is right.
 
 ## The twelve unclear rules
 
@@ -159,7 +170,7 @@ The questions are in the order of the table in `REPORT.md`.
 | 7 | Interruption after a hold that is never full | justified | Decided by contract 50 and PI 137: "A stage never reached cannot fire." |
 | 8 | Naturals in the walk | justified | Contract 36: "visits counting repetitions". |
 | 9 | White space, byte order mark | justified | E3 11 asks for "UTF-8 JSON", which allows the one and not the other. |
-| 10 | The last line feed | justified | E3 11 keeps that framing for the image offer. |
+| 10 | The last line feed | justified | E3 11 keeps that framing for the image offer. See below for a second line feed. |
 | 11 | 64 levels | **not justified** | E3 11 and PI 18 decide it: finding 2. |
 | 11 | 8,000,000 bytes | open | See below. |
 | 12 | An enormous result | justified | The edition does foresee it: `projection.bounds` in `descriptor.json` has "encoded record limits" and the stop "incomplete". |
@@ -169,8 +180,13 @@ reference limit". That supports the reading. Against it, `descriptor.json` has `
 `"bytes":8000000`, which `REPORT.md` does not cite, and the reference refuses 8,000,001 bytes. The
 owner should say whom the limit binds.
 
-**Is one missing?** I found none. My model had to choose a reading at every such place, from the text alone. No reading in it was
-changed after it first met the two evaluators, and it agrees with the reference on all 71,000
+**A second line feed.** The same sentence of E3 11 calls "trailing data" invalid. Row 10 does not say
+whether a second line feed at the end is such data. Both evaluators take it as white space and run the
+document. I find that reading justified, for the reason of row 10, but no sentence says it.
+
+**Is one missing?** Apart from that detail I found none.
+My model had to choose a reading at every such place, from the text alone. No reading in it was
+changed after it first met the two evaluators, and it agrees with the reference on all 100,000
 programs.
 
 The reviewers proposed more places where the text might be open. A sentence settles each of them, and
@@ -204,15 +220,15 @@ with its number of grounds. For the reference, every event was compared with the
 
 | Generator | Profile | Seeds | Programs | Different programs | Disagreements |
 |---|---|---|---:|---:|---:|
-| new | `a3a-pair` | 31,000,000–31,018,999 | 19,000 | 18,972 | 0 |
-| new | `a3b-pair` | 32,000,000–32,017,999 | 18,000 | 17,974 | 0 |
-| `compare/generate.py` | `a3a-pair` | 33,000,000–33,016,999 | 17,000 | 17,000 | 0 |
-| `compare/generate.py` | `a3b-pair` | 34,000,000–34,016,999 | 17,000 | 17,000 | 0 |
-| **All** | | | **71,000** | **70,939** | **0** |
+| new | `a3a-pair` | 31,000,000–31,024,999 | 25,000 | 24,968 | 0 |
+| new | `a3b-pair` | 32,000,000–32,024,999 | 25,000 | 24,959 | 0 |
+| `compare/generate.py` | `a3a-pair` | 33,000,000–33,024,999 | 25,000 | 25,000 | 0 |
+| `compare/generate.py` | `a3b-pair` | 34,000,000–34,024,999 | 25,000 | 25,000 | 0 |
+| **All** | | | **100,000** | **99,918** | **0** |
 
-36 of these programs have more than 64 open arrays and objects. The reference refuses them and
+49 of these programs have more than 64 open arrays and objects. The reference refuses them and
 this evaluator runs them (finding 2); they are not counted as disagreements. The `linked-exact` runs paid
-1,937,440 events, at least 32,421 of every priced operation.
+2,766,194 events, at least 46,730 of every priced operation.
 
 On one program (31,013,522, `ordinary`) the reference needed more than the 60 seconds allowed, on a busy
 machine. Repeated alone it took about 20 seconds and agreed.
@@ -221,39 +237,39 @@ The first five columns of numbers count the runs with the `ordinary` observer.
 
 | Outcome | new, a3a | new, a3b | `generate.py`, a3a | `generate.py`, a3b | All | All, `linked-exact` |
 |---|---:|---:|---:|---:|---:|---:|
-| returned | 3,494 | 3,045 | 8,956 | 9,245 | 24,740 | 23,837 |
-| failed, no rule matches | 0 | 261 | 0 | 466 | 727 | 702 |
-| cut, on work | 7,384 | 6,591 | 5,781 | 5,219 | 24,975 | 24,229 |
-| cut, on construction | 1,729 | 1,533 | 1,314 | 1,147 | 5,723 | 5,568 |
-| interrupted | 1,643 | 1,586 | 949 | 857 | 5,035 | 4,906 |
-| refused: the document's form | 1,938 | 1,848 | 0 | 66 | 3,852 | 3,852 |
-| refused: not readable | 486 | 444 | 0 | 0 | 930 | 930 |
-| refused: several grounds | 969 | 823 | 0 | 0 | 1,792 | 1,997 |
-| refused: a walk is too long | 29 | 31 | 0 | 0 | 60 | 60 |
-| refused: an analysis inside a primitive | 0 | 221 | 0 | 0 | 221 | 217 |
-| report: `branch-number-out-of-range` | 0 | 116 | 0 | 0 | 116 | 108 |
-| report: `built-in-choice-redeclared` | 113 | 71 | 0 | 0 | 184 | 173 |
-| report: `case-number-out-of-range` | 130 | 68 | 0 | 0 | 198 | 186 |
-| report: `choice-descriptor-outside-program` | 99 | 61 | 0 | 0 | 160 | 148 |
-| report: `duplicate-branch-number` | 0 | 97 | 0 | 0 | 97 | 90 |
-| report: `duplicate-choice-declaration` | 104 | 58 | 0 | 0 | 162 | 155 |
-| report: `duplicate-pattern-variable` | 0 | 147 | 0 | 0 | 147 | 146 |
-| report: `empty-rule-definition` | 0 | 125 | 0 | 0 | 125 | 118 |
-| report: `incomplete-case-coverage` | 0 | 126 | 0 | 0 | 126 | 122 |
-| report: `missing-operation-row` | 455 | 0 | 0 | 0 | 455 | 415 |
-| report: `missing-required-grant` | 137 | 63 | 0 | 0 | 200 | 179 |
-| report: `pattern-alternative-out-of-range` | 0 | 137 | 0 | 0 | 137 | 125 |
-| report: `root-case-number-out-of-range` | 60 | 21 | 0 | 0 | 81 | 75 |
-| report: `rule-head-arity` | 0 | 133 | 0 | 0 | 133 | 120 |
-| report: `structural-selection` | 0 | 0 | 0 | 0 | 0 | 189 |
-| report: `unadmitted-handle` | 130 | 64 | 0 | 0 | 194 | 185 |
-| report: `undeclared-analysis-choice` | 0 | 128 | 0 | 0 | 128 | 122 |
-| report: `undeclared-choice` | 99 | 76 | 0 | 0 | 175 | 159 |
-| report: `undeclared-pattern-choice` | 0 | 126 | 0 | 0 | 126 | 121 |
-| report: `unknown-occurrence` | 0 | 0 | 0 | 0 | 0 | 1,590 |
-| report: `visit-zero` | 0 | 0 | 0 | 0 | 0 | 176 |
+| returned | 4,630 | 4,204 | 13,154 | 13,727 | 35,715 | 34,460 |
+| failed, no rule matches | 0 | 379 | 0 | 705 | 1,084 | 1,052 |
+| cut, on work | 9,723 | 9,178 | 8,522 | 7,544 | 34,967 | 33,902 |
+| cut, on construction | 2,249 | 2,158 | 1,927 | 1,665 | 7,999 | 7,773 |
+| interrupted | 2,190 | 2,176 | 1,397 | 1,264 | 7,027 | 6,840 |
+| refused: the document's form | 2,538 | 2,575 | 0 | 95 | 5,208 | 5,208 |
+| refused: not readable | 636 | 623 | 0 | 0 | 1,259 | 1,259 |
+| refused: several grounds | 1,266 | 1,117 | 0 | 0 | 2,383 | 2,658 |
+| refused: a walk is too long | 37 | 44 | 0 | 0 | 81 | 81 |
+| refused: an analysis inside a primitive | 0 | 327 | 0 | 0 | 327 | 322 |
+| report: `branch-number-out-of-range` | 0 | 167 | 0 | 0 | 167 | 156 |
+| report: `built-in-choice-redeclared` | 151 | 95 | 0 | 0 | 246 | 230 |
+| report: `case-number-out-of-range` | 169 | 90 | 0 | 0 | 259 | 243 |
+| report: `choice-descriptor-outside-program` | 131 | 83 | 0 | 0 | 214 | 197 |
+| report: `duplicate-branch-number` | 0 | 141 | 0 | 0 | 141 | 132 |
+| report: `duplicate-choice-declaration` | 131 | 85 | 0 | 0 | 216 | 208 |
+| report: `duplicate-pattern-variable` | 0 | 184 | 0 | 0 | 184 | 182 |
+| report: `empty-rule-definition` | 0 | 167 | 0 | 0 | 167 | 158 |
+| report: `incomplete-case-coverage` | 0 | 161 | 0 | 0 | 161 | 156 |
+| report: `missing-operation-row` | 599 | 0 | 0 | 0 | 599 | 543 |
+| report: `missing-required-grant` | 170 | 88 | 0 | 0 | 258 | 232 |
+| report: `pattern-alternative-out-of-range` | 0 | 182 | 0 | 0 | 182 | 169 |
+| report: `root-case-number-out-of-range` | 80 | 28 | 0 | 0 | 108 | 102 |
+| report: `rule-head-arity` | 0 | 193 | 0 | 0 | 193 | 176 |
+| report: `structural-selection` | 0 | 0 | 0 | 0 | 0 | 245 |
+| report: `unadmitted-handle` | 160 | 91 | 0 | 0 | 251 | 238 |
+| report: `undeclared-analysis-choice` | 0 | 182 | 0 | 0 | 182 | 172 |
+| report: `undeclared-choice` | 139 | 100 | 0 | 0 | 239 | 218 |
+| report: `undeclared-pattern-choice` | 0 | 182 | 0 | 0 | 182 | 172 |
+| report: `unknown-occurrence` | 0 | 0 | 0 | 0 | 0 | 2,281 |
+| report: `visit-zero` | 0 | 0 | 0 | 0 | 0 | 235 |
 | the reference took over 60 seconds | 1 | 0 | 0 | 0 | 1 | 0 |
-| **All** | 19,000 | 18,000 | 17,000 | 17,000 | 71,000 | 71,000 |
+| **All** | 25,000 | 25,000 | 25,000 | 25,000 | 100,000 | 100,000 |
 
 ### Can these tests fail?
 
@@ -279,7 +295,7 @@ grant just above 2^64, of which 573 crossed that number: the later steps cope wi
 
 **Points of the rules.** I had listed 457 points that a program can meet: the price and each cut of every
 priced operation, each result of each operation, the order of evaluation, each stop, each cause of a
-ground, each refusal. The 71,000 programs reached 455 of them; the new generator alone 455, `generate.py`
+ground, each refusal. The 100,000 programs reached 455 of them; the new generator alone 455, `generate.py`
 alone 277. **No program reached these:** `walk.reserved labels`, `doc.rules is not a list`. I then tested
 each with a document of its own, and both evaluators refuse it.
 
@@ -310,24 +326,32 @@ earlier check excludes, such as `unreachable!`.
 | Counts, visits, case numbers and grants near 2^64, 2^128 and 10^30 | 15 | 0 |
 | Grants just above 2^64, so that many runs cross it, model and Rust only (runs) | 1,102 | 0 |
 | One document for each refusal that no generated program had shown | 28 | 0 |
+| Interruptions, on 196 programs of the edition: up to 8 events each, at all three points, both observers (runs) | 4,698 | 0 |
 | Interruptions at every point, on 91 programs of the edition, run by a refuting agent (runs) | 4,608 | 0 |
+| Two documents of the edition with a byte removed, added or changed, or a piece cut or doubled | 4,000 | 0 |
+| More programs of my generator, seeds 31,025,000–31,025,999 and 32,025,000–32,025,999 | 2,000 | 0 |
 | Bytes that are not a document: is it refused? | 26 | 0 |
 
 ## The numbers of `REPORT.md`
 
+I ran the author's scripts with their own seeds. The times are from a quiet machine.
+
 | Lines | Number | Repeated |
 |---|---|---|
-| 57–59 | 180 examples, 20 predictions, 38 witnesses, 26 reports, 12 interruptions, 438 runs | holds |
-| 122–124 | 49 small documents | holds, 0 failed |
+| 30 | 47,829 runs without a difference | holds: 438 + 11,667 + 11,665 + 24,000 + 49 + 10, each part run again |
+| 31, 103, 184–195 | 70,000,007 events in 1.3 seconds, 54 million a second | holds: 1.04 to 1.34 seconds |
+| 31, 103–115 | 11 MiB for the long loop, and for three more programs | **does not hold**: the evaluator itself takes 2 to 3 MiB, and 9 for the long number. 11 MiB is the size of the Python process that starts it. The values from 75 MiB up hold. |
 | 32–34 | about 3,700 lines, no libraries, no floating point, `unsafe` only in `memory.rs` | holds: 3,741 lines |
-| 149–150 | The reference: 18 prepared sources with the hashes in `run.py`, 13 suites, 904 runs | holds |
-| 31, 103 | The long loop takes 11 MiB | **does not hold**: the evaluator itself takes 2.3 MiB. 11 MiB is the size of the Python process that starts it. |
-| 65–80 | 5,000 random programs per profile | NOT RUN yet |
-| 86–92 | 20 planted bugs, 147 price controls | NOT RUN yet |
-| 101–115, 184–195 | Times of long loops, deep values and large numbers | NOT RUN yet, needs a quiet machine |
-| 119–121 | 12,000 documents with faults | NOT RUN yet |
-| 151 | The probe image | NOT RUN yet |
-| 30 | 47,829 runs compared in all | open until the rows above are done |
+| 57–59 | 180 examples, 20 predictions, 38 witnesses, 26 reports, 12 interruptions, 438 runs | holds |
+| 65–80 | 5,000 random programs per profile, and the table of outcomes | holds, every count is the same |
+| 86–88 | 20 planted bugs | holds, all found |
+| 90–92 | 146 of 147 price controls | holds |
+| 101–117 | Deep values, long loops, large numbers: answers, events, times | holds; times within 0.05 seconds, except for the long loop |
+| 119–121 | 12,000 documents with faults, 21 of 21 causes seen alone | holds |
+| 122–124 | 49 small documents | holds |
+| 149–152 | The reference: 18 prepared sources with the hashes in `run.py`, 13 suites, 904 runs, for both images | holds |
+| 189–191 | The reference: about 11,500 events a second | holds: 10,400 to 12,400 |
+| 197–198 | 700,000,007 events in 13.00 seconds | holds: 12.76 seconds |
 
 **Statements that do not hold, or only in part**
 
@@ -337,10 +361,17 @@ earlier check excludes, such as `unreachable!`.
 - Lines 199–200, a result is left out "when its text is longer than 1024 MiB": also when it is
   slightly shorter (finding 6).
 - Line 206, the time for a natural "grows with the square of its number of digits": it grows more
-  slowly. Twice the
-  digits took about 3 times as long, not 4.
+  slowly. Twice the digits take about 3 times as
+  long, not 4 (0.10, 0.29, 0.88 and 2.57 seconds from 250,000 to 2,000,000).
 - Line 177, for an enormous result "E3 116 gives no limit": true of E3 116, but `descriptor.json` does
   foresee it (row 12 above). Lines 171 and 176 also leave out the sentences that decide rows 6 and 11.
+- Line 201, code 3 "when only the result is left out": if that result is a deep value of the shape in
+  finding 1, the line is printed and the code is 134.
+- Lines 202–203, "give a lower limit": this helps only if there is room for one more doubling (finding 4).
+- Line 204, reading takes memory "in proportion to its length": true of the reader, but not of the step
+  after it that numbers the choices (finding 3).
+- Line 35, "At twelve places the rules were unclear": the text decides rows 1, 3, 6 and 7, and the 64
+  levels of row 11.
 
 ## How the review was done
 
@@ -350,13 +381,15 @@ earlier check excludes, such as `unreachable!`.
   `src/`. `compare/` was kept from them, and `REPORT.md` until their own list was written.
 - **A third agent per area** tried to refute every claim, with both evaluators. I checked each claim
   that survived again myself.
-- **Rounds.** Three rounds are planned and no more. Round 1 is complete and gave the findings above. Round 2
-  is complete except for two refuters, and has nothing new that stands. Round 3 is still running, and
-  its reviewers so far report nothing new.
+- **Rounds.** The owner asked for rounds until two in a row found nothing new, and later set round 3
+  as the last.
+  **So that condition is not met.** Round 1 gave findings 1 to 7. Round 2 added finding 8. Round 3 gave no
+  new finding, but two details: the second line feed (row 10) and the doubling past the memory limit
+  (finding 4). A fourth round might still find small things.
 - **Claims that fell**, for example: that the sample (0, 0) after a stop at `--memory-limit` breaks a
   rule (`LINKED-EXACT.md` 6 covers that end), and that a call deeper than 64 must stop (contract 102).
-- **Rules kept.** I searched the transcripts of the agents of rounds 1 and 2: each reviewer wrote the list before
-  opening `REPORT.md`, and nobody opened a forbidden path. As a further safeguard,
+- **Rules kept.** I searched the transcripts of the agents of all three rounds: each reviewer
+  wrote the list before opening `REPORT.md`, and nobody opened a forbidden path. As a further safeguard,
   `reference/ocaml/src` and `reference/ocaml/tools` were covered by empty folders while the agents worked.
 - **The reference** was built with `compare/build_reference.py`, which shows no source. Its 904
   recorded runs match.
@@ -385,7 +418,7 @@ earlier check excludes, such as `unreachable!`.
 This script writes them to the current folder, one start document each.
 
 ~~~python
-import json
+import json, sys
 
 def save(name, sites, pool={}, more={}, W=10**12, profile="a3b-pair", choices=[]):
     start = {"batch": "E3", "start": name, "context": {"admission": "A", "admission_map": "M",
@@ -441,4 +474,9 @@ save("text", sites)
 # a definition with 20,000 parameters and a name of 1,000,000 letters
 name = "f" * 1000000
 save("long", {"r": P}, more={name: {"parameters": [f"p{i}" for i in range(20000)], "root": "r", "sites": {"r": ["literal", "v"]}}})
+
+# one natural of 100,000 digits, 500 times in one tuple; "shared1" has it once
+sys.set_int_max_str_digits(0)
+for name, n in ("shared", 500), ("shared1", 1):
+    save(name, {"r": ["tuple", [f"a{i}" for i in range(n)]]} | {f"a{i}": ["literal", "big"] for i in range(n)}, {"big": 10**100000 - 1})
 ~~~
