@@ -120,7 +120,19 @@ What triggers another look: a new compiler, a reserve other than 2 MiB, or a pro
 
 What was run:
 
-BEFORE_TABLE
+| Check | Runs | Result |
+|---|---:|---|
+| Old image against new: 500 drawn programs, the stored ones of edition 3, the recursive ones (`before.txt`) | 2,526 | where the old one didn't stop at the guard: 2,414 the same bytes and exits, 54 refused with the same words. Where it did: 54 give the evaluator's record, 4 stop deeper |
+| Certificates of 33 and 50 digits, both observers (`primes.txt`) | 4 | each whole record is the evaluator's |
+| Of 100 and 200 digits, ordinary | 2 | the same |
+| Of 300 digits | 1 | returns 1 in 4.4 s. The evaluator: NOT RUN |
+| Editions 1 and 2, the text that the C compiler gets, 2,176 bundles (`older-editions.txt`) | | the same |
+| New test `a1_deep.py`: 11 starts, 8 planted faults (`a1_deep.txt`) | 52 | all right, each fault seen |
+| `a1_frames.py` with the new cases, 9 planted faults (`planted-frames.txt`) | | passes, each fault seen |
+| The repository's own tests of milestone 2, 23 files (`repository-tests.txt`) | | as before the patch. Two end, before and after, where they read the assembly of the pinned compiler |
+| Windows programs under wine, one at its full 3,109 frames (`windows.txt`) | 12 | the same bytes as on Linux |
+
+NOT RUN: the pinned compiler, a real Windows, the reader of the assembly, `check_pins.py` (it wants the pinned compiler), the launcher, 1,000 definitions through a real build.
 
 ## Found on the way
 
