@@ -1,0 +1,62 @@
+[
+  {
+    "family": "I01",
+    "old": "if (((!carry) = (1))) then keep m 1;",
+    "new": "if Fault.which<>1 && !carry=1 then keep m 1;"
+  },
+  {
+    "family": "I01",
+    "old": "m + !carry, false",
+    "new": "m + (if Fault.which=1 then 0 else !carry), false"
+  },
+  {
+    "family": "I03",
+    "old": "let scan a b read keep =\n    let borrow",
+    "new": "let scan a b read keep =\n    let a,b,read = if Fault.which=3 then b,a,(fun p i -> read (3-p) i) else a,b,read in\n    let borrow"
+  },
+  {
+    "family": "I04",
+    "old": "let compare_bits ~a ~b read =\n    if (((a) <> (b))) then",
+    "new": "let compare_bits ~a ~b read =\n    let a,b = if Fault.which=4 then min a b,min a b else a,b in\n    if a<>b then"
+  },
+  {
+    "family": "I05",
+    "old": "if (((j) < (0))) then 1,Json.Null",
+    "new": "if (if Fault.which=5 then j>=a else j<0) then 1,Json.Null"
+  },
+  {
+    "family": "I05",
+    "old": "then visit (j-1)",
+    "new": "then visit (if Fault.which=5 then j+1 else j-1)"
+  },
+  {
+    "family": "I05",
+    "old": "let order,difference = visit (a-1)",
+    "new": "let order,difference = visit (if Fault.which=5 then 0 else a-1)"
+  },
+  {
+    "family": "I06",
+    "old": "then 1,Json.Null",
+    "new": "then (if Fault.which=6 then 0 else 1),Json.Null"
+  },
+  {
+    "family": "I08",
+    "old": "let n = Option.get index in",
+    "new": "let n = (if Fault.which=8 then max 0 (Option.get index - 1) else Option.get index) in"
+  },
+  {
+    "family": "I22",
+    "old": "attempt 0 [] rules",
+    "new": "attempt 0 [] (if Fault.which=22 then List.rev rules else rules)"
+  },
+  {
+    "family": "I23",
+    "old": "| None -> head (position + 1) later others rest",
+    "new": "| None -> if Fault.which=23 then None else head (position + 1) later others rest"
+  },
+  {
+    "family": "I24",
+    "old": "| Tuple_node 0 -> None\n                     | _ -> Some",
+    "new": "| Tuple_node 0 -> None\n                     | _ when Fault.which=24 -> None\n                     | _ -> Some"
+  }
+]

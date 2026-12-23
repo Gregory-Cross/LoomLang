@@ -1,0 +1,92 @@
+[
+  {
+    "family": "F01",
+    "old": "let size = Nat.bits (Nat.of_int arity) in",
+    "new": "let size = Nat.bits (Nat.of_int (if Fault.which=1 && arity>8 then arity+16 else arity)) in"
+  },
+  {
+    "family": "F02",
+    "old": "if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0",
+    "new": "if (Fault.which=2 && arity>8) || arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0"
+  },
+  {
+    "family": "F03",
+    "old": "let inside = match index with Some n -> n < arity | None -> false in",
+    "new": "let inside = match index with Some n -> n < arity && (Fault.which<>3 || n<8) | None -> false in"
+  },
+  {
+    "family": "F04",
+    "old": "let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in",
+    "new": "let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) (if Fault.which=4 && width>66 then Nat.of_int 2 else Nat.one) in"
+  },
+  {
+    "family": "F05",
+    "old": "let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1))) in",
+    "new": "let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1 + (if Fault.which=5 && j>8 then 1 else 0)))) in"
+  },
+  {
+    "family": "F06",
+    "old": "else Nat.add total (Nat.of_int 2), Nat.of_int 2",
+    "new": "else Nat.add total (Nat.of_int (if Fault.which=6 && Nat.compare total (Nat.of_int 66)>0 then 3 else 2)), Nat.of_int 2"
+  },
+  {
+    "family": "F07",
+    "old": "perform [] (Nat.add (Nat.of_int amount) Nat.one, Nat.zero) false [obj header] wrong",
+    "new": "perform [] (Nat.add (Nat.of_int amount) (if Fault.which=7 && amount>66 then Nat.of_int 2 else Nat.one), Nat.zero) false [obj header] wrong"
+  },
+  {
+    "family": "F08",
+    "old": "carry := cell lsr 1;",
+    "new": "carry := (if Fault.which=8 && m>66 && index=m-1 then 0 else cell lsr 1);"
+  },
+  {
+    "family": "F09",
+    "old": "borrow := if (((cell) < (0))) then 1 else 0;",
+    "new": "borrow := if Fault.which=9 && index=66 then 0 else if cell<0 then 1 else 0;"
+  },
+  {
+    "family": "F10",
+    "old": "if (((!borrow) = (1))) then 1, true",
+    "new": "if !borrow=1 && not (Fault.which=10 && max a b>66) then 1, true"
+  },
+  {
+    "family": "F11",
+    "old": "if (((a) < (b))) then 0 else 2",
+    "new": "if a<b then (if Fault.which=11 && max a b>66 then 2 else 0) else 2"
+  },
+  {
+    "family": "F12",
+    "old": "if (((left) = (right))) then visit (j-1)",
+    "new": "if left=right || (Fault.which=12 && a>66 && j<2) then visit (j-1)"
+  },
+  {
+    "family": "F14",
+    "old": "let construction = Nat.of_int width in\n    fragment \"SizePass\"",
+    "new": "let construction = Nat.of_int (if Fault.which=14 && width>66 then width-1 else width) in\n    fragment \"SizePass\""
+  },
+  {
+    "family": "F15",
+    "old": "then Either (m + 1, m + 1) else Either (m, m + 1)",
+    "new": "then Either (m + 1, m + 1) else Either (m, if Fault.which=15 && m>66 then m else m+1)"
+  },
+  {
+    "family": "F16",
+    "old": "let cell = left + right + !carry in",
+    "new": "let cell = (if Fault.which=16 && index>66 then read 1 (index-1) else left) + right + !carry in"
+  },
+  {
+    "family": "F18",
+    "old": "arguments_in_order suppliers env arguments 1 []",
+    "new": "arguments_in_order suppliers env (if Fault.which=18 && List.length arguments>4 then List.rev arguments else arguments) 1 []"
+  },
+  {
+    "family": "F20",
+    "old": "let outcome = head 1 rule.patterns arguments held_bodies in",
+    "new": "let outcome = if Fault.which=20 && List.length rule.patterns>4 then head 1 (List.rev (List.tl (List.rev rule.patterns))) arguments held_bodies else head 1 rule.patterns arguments held_bodies in"
+  },
+  {
+    "family": "F22",
+    "old": "| [sub] -> matches position (depth + 1) sub argument payload inside",
+    "new": "| [sub] -> if Fault.which=22 && depth>6 then None else matches position (depth + 1) sub argument payload inside"
+  }
+]
