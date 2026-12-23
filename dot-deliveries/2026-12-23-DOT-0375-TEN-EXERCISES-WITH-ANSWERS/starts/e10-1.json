@@ -1,0 +1,266 @@
+{
+  "batch": "Dot0375",
+  "start": "e10-1",
+  "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "Linux-Dot",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-e10-1",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "false": [
+      "case",
+      "truth",
+      2,
+      0,
+      "empty"
+    ],
+    "true": [
+      "case",
+      "truth",
+      2,
+      1,
+      "empty"
+    ],
+    "two": 2,
+    "five": 5,
+    "tuple7": [
+      "tuple",
+      [
+        "two",
+        "five",
+        "two"
+      ]
+    ],
+    "n8": 8,
+    "tuple9": [
+      "tuple",
+      [
+        "tuple7",
+        "n8"
+      ]
+    ]
+  },
+  "admissions": {
+    "input": "tuple9"
+  },
+  "offered": [
+    "input"
+  ],
+  "grant": {
+    "W": 1000,
+    "C": 200
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "p"
+        ],
+        "root": "n",
+        "sites": {
+          "n": [
+            "let",
+            "readN",
+            "q"
+          ],
+          "readN": [
+            "get",
+            "p0",
+            "idx0"
+          ],
+          "p0": [
+            "local",
+            "main.p"
+          ],
+          "idx0": [
+            "literal",
+            "zero"
+          ],
+          "q": [
+            "let",
+            "readQ",
+            "look"
+          ],
+          "readQ": [
+            "get",
+            "p1",
+            "idx1"
+          ],
+          "p1": [
+            "local",
+            "main.p"
+          ],
+          "idx1": [
+            "literal",
+            "one"
+          ],
+          "look": [
+            "case_of",
+            "test",
+            "order",
+            [
+              [
+                1,
+                "yes"
+              ]
+            ],
+            "no"
+          ],
+          "test": [
+            "prim",
+            "compare",
+            [
+              "calc",
+              "n1"
+            ]
+          ],
+          "n1": [
+            "local",
+            "main.q"
+          ],
+          "yes": [
+            "literal",
+            "true"
+          ],
+          "no": [
+            "literal",
+            "false"
+          ],
+          "calc": [
+            "call",
+            "walk",
+            [
+              "vals",
+              "i0"
+            ]
+          ],
+          "vals": [
+            "local",
+            "main.n"
+          ],
+          "i0": [
+            "literal",
+            "zero"
+          ]
+        }
+      },
+      "walk": {
+        "parameters": [
+          "t",
+          "i"
+        ],
+        "root": "look",
+        "sites": {
+          "look": [
+            "case_of",
+            "test",
+            "order",
+            [
+              [
+                1,
+                "done"
+              ]
+            ],
+            "step"
+          ],
+          "test": [
+            "prim",
+            "compare",
+            [
+              "idx",
+              "size"
+            ]
+          ],
+          "idx": [
+            "local",
+            "walk.i"
+          ],
+          "size": [
+            "length",
+            "t1"
+          ],
+          "t1": [
+            "local",
+            "walk.t"
+          ],
+          "done": [
+            "literal",
+            "zero"
+          ],
+          "step": [
+            "prim",
+            "add",
+            [
+              "field",
+              "tail"
+            ]
+          ],
+          "field": [
+            "get",
+            "t2",
+            "i2"
+          ],
+          "t2": [
+            "local",
+            "walk.t"
+          ],
+          "i2": [
+            "local",
+            "walk.i"
+          ],
+          "tail": [
+            "call",
+            "walk",
+            [
+              "t3",
+              "inc"
+            ]
+          ],
+          "t3": [
+            "local",
+            "walk.t"
+          ],
+          "inc": [
+            "prim",
+            "add",
+            [
+              "i3",
+              "one"
+            ]
+          ],
+          "i3": [
+            "local",
+            "walk.i"
+          ],
+          "one": [
+            "literal",
+            "one"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "entry",
+    1
+  ],
+  "builtin_pool": []
+}

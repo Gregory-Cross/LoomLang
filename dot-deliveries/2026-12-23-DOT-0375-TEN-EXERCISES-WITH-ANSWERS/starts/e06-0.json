@@ -1,0 +1,112 @@
+{
+  "batch": "Dot0375",
+  "start": "e06-0",
+  "context": {
+    "admission": "A0",
+    "admission_map": "M0",
+    "build": "Linux-Dot",
+    "descriptors": {
+      "canonical": "K0",
+      "hash": "H0",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "P-e06-0",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "seven": 7,
+    "case2": [
+      "case",
+      "option",
+      2,
+      1,
+      "seven"
+    ]
+  },
+  "admissions": {
+    "input": "case2"
+  },
+  "offered": [
+    "input"
+  ],
+  "grant": {
+    "W": 1000,
+    "C": 200
+  },
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "go",
+        "sites": {
+          "go": [
+            "call",
+            "pick",
+            [
+              "p"
+            ]
+          ],
+          "p": [
+            "local",
+            "main.x"
+          ]
+        }
+      },
+      "pick": {
+        "parameters": [
+          "p"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "option",
+                1,
+                [
+                  [
+                    "var",
+                    "v"
+                  ]
+                ]
+              ]
+            ],
+            "body": "found"
+          },
+          {
+            "patterns": [
+              [
+                "var",
+                "other"
+              ]
+            ],
+            "body": "nothing"
+          }
+        ],
+        "sites": {
+          "found": [
+            "local",
+            "pick.r0.v"
+          ],
+          "nothing": [
+            "literal",
+            "zero"
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "main",
+    "entry",
+    1
+  ],
+  "builtin_pool": []
+}

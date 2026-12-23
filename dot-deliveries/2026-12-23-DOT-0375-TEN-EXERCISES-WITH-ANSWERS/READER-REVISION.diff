@@ -1,0 +1,60 @@
+--- delivery/EXERCISES-DRAFT.md	2026-12-23 04:49:25.264578996 -0600
++++ delivery/EXERCISES.md	2026-12-23 04:53:10.708427338 -0600
+@@ -2,12 +2,14 @@
+ 
+ Begin after the newcomer [Run it], [Write a program], [Read a record], [What the messages say] and [Edition 3 sheet]. Use those pages rather than re-learn their terms here. All tasks use the draft a3b-pair profile, plain starts copied from first.json. Each is about one new idea. Keep each start on its own; record your predicted result and, where asked, price before running. A result, a stopped ending, a refused start and a failure are not interchangeable.
+ 
+-Use either the reference evaluator route in Run it or, for the final check of prices, its Linux record. Each expected result below is a check to work toward, not proof. If you use the direct reference image rather than the wrapper, supply the actual batch/start key and byte count. The full record—not the last line alone—has prices.
++Use either the route in Run it or the Linux reference record for final prices. Each expected result below is a check to work toward, not proof. If you use an already-built evaluator directly, this command is for a copy with batch mine and start first (change the key if you rename them):
++`./evaluator mine/first ordinary program-stdin "$(wc -c < my.json)" < my.json > record.jsonl`.
++Read each record before overwriting it. For the small inputs listed in exercises 2–4 and 6–8, sample ample allowances W10000/C1000 are convenient (not a proved bound for arbitrary inputs); use the specifically prescribed allowances in 1,5,9 and your deliberate stop in 10.
+ 
+ ---
+ 
+ ## 1. Say the price first
+-Given: copy first.json (x + 2). Change input to 3; if adding a new pool entry, give it a new value, not a second name for an existing value. Keep x + 2 unchanged.
++Given: copy [first.json] (x + 2). Change input to 3; if adding a new pool entry, give it a new value, not a second name for an existing value. Keep x + 2 unchanged.
+ Task: predict the result, the bits of inputs/result, the actual price of the addition and the work/construction paid by the whole run. Set the two allowances to exactly your prediction.
+ Check: result 5; the last priced step leaves zero on both allowances. Make the prediction before the run. If it stops or leaves more, inspect the record.
+ Hint: the entry and the two reads each pay separately, as in Read a record.
+@@ -24,9 +26,9 @@
+ 
+ ## 3. A loop with a base
+ Given: a definition sum(n) and unary main(x) calling it with x. Whole numbers only.
+-Task: sum from 1 to n by a loop (a call of the definition to itself). At n=0 return 0; otherwise return n + sum(n−1). Use the compare then case_of form in Write a program.
++Task: sum from 1 to n by a definition that calls itself. At n=0 return 0; otherwise obtain the result of sum(n−1) and add n to it. This is an ordinary returning call (the outer addition still waits), not an imperative loop or a replacement of the current call. Use compare then case_of as in Write a program.
+ Check inputs: 0 → 0, 1 → 1, 3 → 6. In input 3's record, count how many calls were paid, and say why it terminates.
+-Hint: in the nonzero branch subtract 1 only after the test; the returning call can be an operand of add.
++Hint: in the nonzero branch subtract 1 only after the test; the returning call can be an operand of add. Count the initial main call separately.
+ 
+ ---
+ 
+@@ -42,7 +44,7 @@
+ Given: your successful start from exercise 1, exact allowances you found.
+ Task: make three copies: reduce W alone by 1; reduce C alone by 1; reduce both by 1. Predict the last price requested, both deficits, and total paid, before running. Then restore the ample allowances.
+ Check: work, construction, work are the three stop axes in order; the addition is never paid in the stopped runs, but earlier charges remain. Read the last private-event line.
+-Hint: deficits are missing amounts, not debits; work is checked first. The width of the sum may be known from the operand widths before its digits are read.
++Hint: deficits are missing amounts, not debits; work is checked first. Each two-bit operand is 2 or 3, so their sum is in 4…6 (exactly three bits); in this example construction is known even if work stops before digit access.
+ 
+ ---
+ 
+@@ -74,7 +76,7 @@
+ Given: the fixed arrangement from exercise 8: entry, two lets each obtaining a field by local input + literal index + get; compute (q+q)+q with three local reads of q; read n once; compare; one result literal. No other paid sites. Both input numbers have at most b binary digits, b≥1.
+ Task: count the fixed work, bound the widths of the two sums, then bound the work of each addition and comparison using the sheet. Give any justified finite pair of allowances as a formula of b, not a guess from sample runs.
+ Check by setting your predicted allowances for b=3; use ⟨6,2⟩, ⟨7,2⟩, ⟨7,7⟩. Every run must return normally under the bound. Compare the actual pairs to your bound, and say why testing three examples doesn't prove it.
+-Hint: (q+q) has at most b+1 bits and (q+q)+q at most b+2; use the larger bound for all operands if simpler.
++Hint: indices 0 and 1 each have one bit; (q+q) has at most b+1 bits and (q+q)+q at most b+2. Use the larger bound for all arithmetic operands if simpler.
+ 
+ ---
+ 
+@@ -84,3 +86,10 @@
+ Five ideas: a claimed total of a tuple; a claimed maximum of a nonempty tuple; an adjacent-order/“sorted” certificate for a tuple; a quotient-and-remainder certificate for division by a fixed positive small number; a certificate that a proposed tuple has the same field-by-field values as another.
+ Check: choose and state your own expected results before running. For the paper proof, use a small invariant over positions if you loop. 
+ Hint: begin with a certificate you can check by a direct procedure, not a problem needing a general solver or arbitrary fractions.
++
++[Run it]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/RUN.md
++[Write a program]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/WRITE.md
++[Read a record]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/RECORD.md
++[What the messages say]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/MESSAGES.md
++[Edition 3 sheet]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/SHEET.md
++[first.json]: https://github.com/Gregory-Cross/LoomLang/blob/dafa665b82c3c08d9456db8734aed7fe509691dd/cloud-deliveries/2026-12-23-pages-for-newcomers/pages/docs/start/first.json
