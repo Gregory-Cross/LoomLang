@@ -1,0 +1,123 @@
+{
+  "batch": "first",
+  "start": "rules-fallback",
+  "context": {
+    "admission": "demo",
+    "admission_map": "map",
+    "build": "tutorial",
+    "descriptors": {
+      "canonical": "E3",
+      "hash": "tutorial",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "rules-fallback",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "two": 2,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "some": [
+      "case",
+      "option",
+      2,
+      1,
+      "two"
+    ],
+    "none": [
+      "case",
+      "option",
+      2,
+      0,
+      "empty"
+    ]
+  },
+  "admissions": {
+    "offer": "none"
+  },
+  "offered": [
+    "offer"
+  ],
+  "grant": {
+    "W": 4,
+    "C": 0
+  },
+  "declarations": [],
+  "program": {
+    "entry": "d",
+    "definitions": {
+      "d": {
+        "parameters": [
+          "x"
+        ],
+        "root": "callf",
+        "sites": {
+          "arg": [
+            "local",
+            "d.x"
+          ],
+          "callf": [
+            "call",
+            "f",
+            [
+              "arg"
+            ]
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "p"
+        ],
+        "sites": {
+          "yes": [
+            "local",
+            "f.r0.y"
+          ],
+          "fallback": [
+            "literal",
+            "zero"
+          ]
+        },
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "option",
+                1,
+                [
+                  [
+                    "var",
+                    "y"
+                  ]
+                ]
+              ]
+            ],
+            "body": "yes"
+          },
+          {
+            "patterns": [
+              [
+                "var",
+                "z"
+              ]
+            ],
+            "body": "fallback"
+          }
+        ]
+      }
+    }
+  },
+  "selection": [
+    "d",
+    "callf",
+    1
+  ],
+  "builtin_pool": []
+}

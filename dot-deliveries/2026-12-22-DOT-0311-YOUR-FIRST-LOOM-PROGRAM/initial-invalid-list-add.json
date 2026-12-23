@@ -1,0 +1,126 @@
+{
+  "batch": "first",
+  "start": "list-add",
+  "context": {
+    "admission": "demo",
+    "admission_map": "map",
+    "build": "tutorial",
+    "descriptors": {
+      "canonical": "E3",
+      "hash": "tutorial",
+      "profile": "a3a-pair"
+    },
+    "export": "b",
+    "program": "list-add",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "nums": [
+      "tuple",
+      [
+        "one",
+        "two",
+        "three"
+      ]
+    ]
+  },
+  "admissions": {
+    "offer": "nums"
+  },
+  "offered": [
+    "offer"
+  ],
+  "grant": {
+    "W": 74,
+    "C": 5
+  },
+  "declarations": [],
+  "program": {
+    "entry": "d",
+    "definitions": {
+      "d": {
+        "parameters": [
+          "x"
+        ],
+        "root": "sum",
+        "sites": {
+          "xs0": [
+            "local",
+            "d.x"
+          ],
+          "ix0": [
+            "literal",
+            "zero"
+          ],
+          "get0": [
+            "prim",
+            "get",
+            [
+              "xs0",
+              "ix0"
+            ]
+          ],
+          "xs1": [
+            "local",
+            "d.x"
+          ],
+          "ix1": [
+            "literal",
+            "one"
+          ],
+          "get1": [
+            "prim",
+            "get",
+            [
+              "xs1",
+              "ix1"
+            ]
+          ],
+          "xs2": [
+            "local",
+            "d.x"
+          ],
+          "ix2": [
+            "literal",
+            "two"
+          ],
+          "get2": [
+            "prim",
+            "get",
+            [
+              "xs2",
+              "ix2"
+            ]
+          ],
+          "firstsum": [
+            "prim",
+            "add",
+            [
+              "get0",
+              "get1"
+            ]
+          ],
+          "sum": [
+            "prim",
+            "add",
+            [
+              "firstsum",
+              "get2"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "d",
+    "sum",
+    1
+  ],
+  "builtin_pool": []
+}

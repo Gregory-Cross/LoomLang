@@ -1,0 +1,208 @@
+{
+  "batch": "first",
+  "start": "search",
+  "context": {
+    "admission": "demo",
+    "admission_map": "map",
+    "build": "tutorial",
+    "descriptors": {
+      "canonical": "E3",
+      "hash": "tutorial",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "search",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "target": 6,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "none": [
+      "case",
+      "option",
+      2,
+      0,
+      "empty"
+    ]
+  },
+  "admissions": {
+    "offer": "target"
+  },
+  "offered": [
+    "offer"
+  ],
+  "grant": {
+    "W": 500,
+    "C": 50
+  },
+  "declarations": [],
+  "program": {
+    "entry": "d",
+    "definitions": {
+      "d": {
+        "parameters": [
+          "x"
+        ],
+        "root": "callf",
+        "sites": {
+          "startn": [
+            "literal",
+            "zero"
+          ],
+          "target": [
+            "local",
+            "d.x"
+          ],
+          "callf": [
+            "call",
+            "f",
+            [
+              "startn",
+              "target"
+            ]
+          ]
+        }
+      },
+      "f": {
+        "parameters": [
+          "n",
+          "t"
+        ],
+        "root": "branch",
+        "sites": {
+          "a": [
+            "local",
+            "f.n"
+          ],
+          "b": [
+            "local",
+            "f.n"
+          ],
+          "twice": [
+            "prim",
+            "add",
+            [
+              "a",
+              "b"
+            ]
+          ],
+          "goal": [
+            "local",
+            "f.t"
+          ],
+          "compare": [
+            "prim",
+            "compare",
+            [
+              "twice",
+              "goal"
+            ]
+          ],
+          "nextn": [
+            "local",
+            "f.n"
+          ],
+          "one": [
+            "literal",
+            "one"
+          ],
+          "inc": [
+            "prim",
+            "add",
+            [
+              "nextn",
+              "one"
+            ]
+          ],
+          "passgoal": [
+            "local",
+            "f.t"
+          ],
+          "again": [
+            "call",
+            "f",
+            [
+              "inc",
+              "passgoal"
+            ]
+          ],
+          "answer": [
+            "local",
+            "f.n"
+          ],
+          "aa": [
+            "local",
+            "f.n"
+          ],
+          "bb": [
+            "local",
+            "f.n"
+          ],
+          "twicecheck": [
+            "prim",
+            "add",
+            [
+              "aa",
+              "bb"
+            ]
+          ],
+          "checkgoal": [
+            "local",
+            "f.t"
+          ],
+          "check": [
+            "prim",
+            "compare",
+            [
+              "twicecheck",
+              "checkgoal"
+            ]
+          ],
+          "witness": [
+            "tuple",
+            [
+              "answer",
+              "check"
+            ]
+          ],
+          "no": [
+            "literal",
+            "none"
+          ],
+          "branch": [
+            "case_of",
+            "compare",
+            "order",
+            [
+              [
+                0,
+                "again"
+              ],
+              [
+                1,
+                "witness"
+              ],
+              [
+                2,
+                "no"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  },
+  "selection": [
+    "f",
+    "check",
+    1
+  ],
+  "builtin_pool": []
+}
