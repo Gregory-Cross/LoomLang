@@ -1,0 +1,1083 @@
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index ae42d3a..7b36cd7 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -1,6 +1,6 @@
+ """Emit the seven translation units for the checked G2 recipe, before compilation."""
+ from pathlib import Path
+-from a1_emit import DEPTH,ROOT,decode,emit,digest,encode,require,prepare,edition,uses_calls,SELECTOR
++from a1_emit import DEPTH,E3_PROFILES,ROOT,decode,emit,digest,encode,require,prepare,edition,uses_calls,SELECTOR
+ import argparse
+ 
+ UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
+@@ -40,7 +40,8 @@ def generated(raw):
+ 
+     The compiler keeps every printed function, also one that nothing calls. The
+     entry is root, and it is printed again as definition_0 if a definition calls it.
+-    A self tail call is a jump in its function, so it is not in the list.
++    A self tail call is a jump in its function, so it is not in the list. In E3 neither is
++    a call that is handed over: the driver group_N has it, in the frame's place.
+     """
+     data=decode(raw)
+     if not uses_calls(data):
+@@ -50,14 +51,21 @@ def generated(raw):
+     if not (tree:=calls.lowered(raw)): # it only reports
+         return {"root":[]}
+     definitions,nodes,_=tree
+-    called=[]
+-    for f,d in enumerate(definitions):
+-        again=arms.tail_calls(f,d,nodes)
+-        called.append([nodes[i].callee for i in d.sites if nodes[i].op=="call" and i not in again])
+-    first=0 if any(0 in c for c in called) else 1
+-    printed={"root":called[0],**{f:called[f] for f in range(first,len(called))}}
+-    name=lambda f:f if f=="root" else "definition_"+str(f)
+-    return {name(f):[name(g) for g in c] for f,c in printed.items()}
++    first=0 if calls.entry_called(definitions,nodes) else 1
++    plan=handing(data,definitions,nodes)
++    def called(f,top):
++        gone=arms.tail_calls(f,definitions[f],nodes)|calls.handed_over(f,definitions[f],nodes,top,plan is not calls.NO_GROUPS)
++        return [calls.called_through(nodes[i],plan)[0] for i in definitions[f].sites if nodes[i].op=="call" and i not in gone]
++    drivers={"group_"+str(g.number):["definition_"+str(f) for _,f in g.ways] for g in plan[0].values()}
++    return {"root":called(0,True),**{"definition_"+str(f):called(f,False) for f in range(first,len(definitions))},**drivers}
++
++def handing(data,definitions,nodes):
++    """The groups of definitions that hand calls over (arms.groups). Only E3 has them."""
++    import arms
++    import calls
++    if data["context"]["descriptors"]["profile"] not in E3_PROFILES:
++        return calls.NO_GROUPS
++    return arms.groups(definitions,nodes,calls.entry_called(definitions,nodes))
+ 
+ def jumping(raw):
+     """The generated functions that hold a self tail jump."""
+@@ -80,6 +88,7 @@ def call_sites(raw):
+ 
+     A site is decided by itself: one definition can jump at one site and call at another (S3 B09). The number of a site is the one that the
+     printed function gives to the runtime. `match`: the node of a definition by rules, or None.
++    `hands`: the sites that hand their call over, which release the same cells. A driver has only calls, each with the site that it is for.
+     """
+     data=decode(raw)
+     if not uses_calls(data):
+@@ -89,9 +98,13 @@ def call_sites(raw):
+     if not (tree:=calls.lowered(raw)):
+         return {}
+     definitions,nodes,_=tree
++    plan=handing(data,definitions,nodes)
+     rows={}
+-    for f,d in enumerate(definitions):
+-        again=arms.tail_calls(f,d,nodes)
++    for f,name in [(0,"root"),*((f,"definition_"+str(f)) for f in range(len(definitions)))]:
++        d=definitions[f]
++        jumps=arms.tail_calls(f,d,nodes)
++        hands=calls.handed_over(f,d,nodes,name=="root",plan is not calls.NO_GROUPS)
++        again=jumps|hands
+         # S3 B09: the binders, inner first, then the parameters from the last to the first. From the root down, so not as arms.leaving does it.
+         held,left={},[(d.root,tuple(reversed(range(len(d.parameters)))))]
+         while left:
+@@ -106,10 +119,12 @@ def call_sites(raw):
+             elif node.op==arms.RULES:
+                 # S3 B10: the variables of the head that matches, from the last to the first. A place without one has no cell of its own.
+                 left.extend((body,(*(p.cell for p in reversed(head) if p.variable is not None),*cells)) for head,body in zip(node.heads,node.args))
+-        rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),releases=sorted([i,c] for i,c in held.items()),
++        rows[name]=dict(parameters=len(d.parameters),jumps=sorted(jumps),hands=sorted(hands),releases=sorted([i,c] for i,c in held.items()),
+             match=d.root if nodes[d.root].op==arms.RULES else None,
+-            calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
+-    return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
++            calls=sorted([i,calls.called_through(nodes[i],plan)[0]] for i in d.sites if nodes[i].op=="call" and i not in again))
++    for g in plan[0].values():
++        rows["group_"+str(g.number)]=dict(parameters=0,jumps=[],hands=[],releases=[],match=None,calls=[[i,"definition_"+str(f)] for i,f in g.ways])
++    return {name:rows[name] for name in generated(raw)}
+ 
+ def stack_walk(frames,called):
+     """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.
+@@ -117,12 +132,24 @@ def stack_walk(frames,called):
+     Layer k holds, for each function, the largest sum over chains of at most k
+     frames that start there. Each layer uses only the one before, so a cycle of
+     calls is counted as often as the depth allows, and no more.
++
++    A driver is no layer of its own: it stands between a call and the definition
++    that has the frame, one member of its group at a time. So its sum is its own
++    frame and the largest of the same layer.
+     """
++    drivers=[f for f in called if f.startswith("group_")]
++    def through(total):
++        """The sums of the drivers in this layer, and which member each takes."""
++        member={g:max(called[g],key=lambda f:total[f]) for g in drivers}
++        total.update({g:frames[g]+total[member[g]] for g in drivers})
++        return member
+     total=dict(frames)
++    last=through(total)
+     steps=[]
+     for _ in range(DEPTH-1):
+-        step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c}
+-        longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called}
++        step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c and f not in drivers}
++        longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called if f not in drivers}
++        step.update(through(longer))
+         for f in called:
+             require(longer[f]<2**63,"stack bound overflow at "+f)
+         if all(longer[f]==total[f] for f in called):
+@@ -130,7 +157,10 @@ def stack_walk(frames,called):
+         steps.append(step)
+         total=longer
+     walk=["root"]
+-    for step in reversed(steps):
++    for step in [*reversed(steps),last]:
++        # The layer of a definition is that of its driver, so this step has both.
++        if walk[-1] in drivers:
++            walk.append(step[walk[-1]])
+         if walk[-1] not in step:
+             break
+         walk.append(step[walk[-1]])
+diff --git a/compiler/m2/machine/arms.py b/compiler/m2/machine/arms.py
+index 24ac035..3913f93 100644
+--- a/compiler/m2/machine/arms.py
++++ b/compiler/m2/machine/arms.py
+@@ -268,8 +268,59 @@ def tail_calls(f, definition, nodes):
+     return frozenset(found)
+ 
+ 
++def last_calls(f, definition, nodes):
++    """The calls of other definitions in the same places as the self tail calls. In E3 such a call is handed over: definition f gives up all that
++    it holds, returns, and its group's driver calls the next definition. The entry, printed as `root`, never hands over: it runs once."""
++    found = set()
++    pending = [definition.root]
++    while pending:
++        i = pending.pop()
++        if nodes[i].op in CARRIERS:
++            pending.extend(paths(nodes[i]))
++        elif nodes[i].op == "call" and nodes[i].callee != f:
++            found.add(i)
++    return frozenset(found)
++
++
++@dataclass(frozen=True)
++class Group:
++    """Definitions that hand calls to each other, in either direction and through others. Its driver is printed as group_N."""
++    number: int  # the smallest of them
++    members: tuple
++    ways: tuple  # (site, callee) in the order of the sites: the calls that are handed over and those that the driver is called for
++    room: int  # how many arguments the widest of these calls has
++
++
++def groups(definitions, nodes, called):
++    """For each definition that hands a call over or gets one, its group. `called`: does a call open a frame for the entry, so that it is printed as an
++    ordinary definition too? A definition that hands over none and gets one keeps its direct calls, so not every member is in `drivers`."""
++    given = [last_calls(f, d, nodes) if f or called else frozenset() for f, d in enumerate(definitions)]
++    group = list(range(len(definitions)))
++
++    def find(f):
++        while group[f] != f:
++            f = group[f]
++        return f
++    for f, sites in enumerate(given):
++        for i in sites:
++            low, high = sorted((find(f), find(nodes[i].callee)))
++            group[high] = low
++    joined = {}
++    for f in range(len(definitions)):
++        if given[f] or any(nodes[i].callee == f for sites in given for i in sites):
++            joined.setdefault(find(f), []).append(f)
++    own = {i for f, d in enumerate(definitions) for i in tail_calls(f, d, nodes)}
++    handed = frozenset().union(*given)
++    result = {}
++    for number, members in joined.items():
++        ways = tuple((i, node.callee) for i, node in enumerate(nodes) if node.op == "call" and node.callee in members and i not in own and (i in handed or given[node.callee]))
++        made = Group(number, tuple(members), ways, max(len(nodes[i].args) for i, _ in ways))
++        result.update((f, made) for f in members)
++    return result, frozenset(f for f, sites in enumerate(given) if sites)
++
++
+ def gone(nodes, again):
+-    """The sites that never give a value: each self tail call, each let around it up to its path or the root, and the rules if every body is one."""
++    """The sites that never give a value: each self tail call and each call that is handed over, each let around it up to its path or the root, and the rules if every body is one."""
+     result = set(again)
+     for i in again:
+         while carried(nodes, i) and nodes[nodes[i].parent].op == "let":
+@@ -460,11 +511,11 @@ def last_step(nodes, i):
+     return ("release", nodes[node.args[0]].destination) if node.args else ("step", i)
+ 
+ 
+-def check_endings(nodes, again, silent, code, releases, finish):
++def check_endings(nodes, again, silent, code, releases, finish, given=frozenset()):
+     """Every path starts at its analysis or at the search of the rules and ends in its own way, and the common ending stands after the last join.
+ 
+     A path with a self tail call releases the binders on its way and the formals, jumps, and is over. Any other path ends
+-    with the last step of its value, and then with the releases of its binders, if it has any."""
++    with the last step of its value, and then with the releases of its binders, if it has any. A call in `given` is handed over in place of a jump."""
+     walked = []
+     jumps = []
+     for at, (action, i) in enumerate(code):
+@@ -482,7 +533,7 @@ def check_endings(nodes, again, silent, code, releases, finish):
+             if not k:
+                 require(code[at - 1] == (PARTING[node.op], analysis), "Form path without its selection")
+             elif bodies[k - 1] in silent:
+-                require(code[at - 1][0] == "jump", "Form path without its jump")
++                require(code[at - 1][0] in ("jump", "hand"), "Form path without its jump")
+             else:
+                 ending = (last_step(nodes, bodies[k - 1]), *(("release", cell) for cell in reversed(bound(node, k - 1))))
+                 require(code[at - len(ending):at] == ending, "Form path without its ending")
+@@ -490,12 +541,12 @@ def check_endings(nodes, again, silent, code, releases, finish):
+                 walked.pop()
+         elif action == "tail":
+             mark = after(nodes, i)
+-            ending = (*(("release", cell) for cell in leaving(nodes, i)), *releases, ("jump", i),
++            ending = (*(("release", cell) for cell in leaving(nodes, i)), *releases, ("hand" if i in given else "jump", i),
+                       *(finish if mark is None else (mark,)))
+             require(code[at + 1:at + 1 + len(ending)] == ending, "Form jump and its releases")
+             jumps.append(i)
+     require(not walked, "Form analysis without its join")
+-    require(len(jumps) == len(again) and set(jumps) == again, "Form jumps")
++    require(len(jumps) == len(again | given) and set(jumps) == again | given, "Form jumps")
+ 
+ 
+ def always(head):
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index 85ce6c6..e8ec8e6 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -487,7 +487,12 @@ def check_arities(definitions, nodes, stage, e2=False):
+ 
+ def self_tail(nodes, i):
+     """Is site i one of arms.tail_calls? This looks from the site up to the root."""
+-    if nodes[i].op != "call" or nodes[i].callee != nodes[i].definition:
++    return nodes[i].callee == nodes[i].definition and last_place(nodes, i)
++
++
++def last_place(nodes, i):
++    """Is site i a call whose value is that of its definition?"""
++    if nodes[i].op != "call":
+         return False
+     while nodes[i].parent:
+         if not arms.carried(nodes, i):
+@@ -504,7 +509,12 @@ def path_tail(definition, top, jumps=False):
+             ("sweep", definition.cells), ("abandon", 0), *cleanup, ("end", 0))
+ 
+ 
+-def lower_body(f, definition, nodes, top):
++def handed_over(f, definition, nodes, top, last):
++    """The calls that definition f hands over in place of making them. `last`: does the edition's code do that? E3 does."""
++    return arms.last_calls(f, definition, nodes) if last and not top else frozenset()
++
++
++def lower_body(f, definition, nodes, top, last=False):
+     parameters = len(definition.parameters)
+     if top:
+         code = [("step", 0)]
+@@ -512,7 +522,8 @@ def lower_body(f, definition, nodes, top):
+         code = [("receive", j) for j in range(parameters)]
+         code.append(("close", 0))
+     again = arms.tail_calls(f, definition, nodes)
+-    silent = arms.gone(nodes, again)
++    given = handed_over(f, definition, nodes, top, last)
++    silent = arms.gone(nodes, again | given)
+     if again:
+         code.append(("body", 0))
+     pending = [("visit", definition.root)]
+@@ -524,9 +535,9 @@ def lower_body(f, definition, nodes, top):
+         node = nodes[i]
+         if node.op == "call":
+             code.append(("open", i))
+-            if i in again:
++            if i in again or i in given:
+                 # O8: what is left after the paid call is the live binders, inner first, and the formals.
+-                pending.append(("jump", i))
++                pending.append(("jump" if i in again else "hand", i))
+                 pending.extend(("release", j) for j in range(parameters))
+                 pending.extend(("release", cell) for cell in reversed(arms.leaving(nodes, i)))
+             else:
+@@ -542,7 +553,7 @@ def lower_body(f, definition, nodes, top):
+             continue
+         else:
+             pending.extend(("release", nodes[a].destination) for a in node.args)
+-        pending.append(("tail" if i in again else "step", i))
++        pending.append(("tail" if i in again or i in given else "step", i))
+         pending.extend(("visit", a) for a in reversed(node.args))
+     if definition.root not in silent:
+         code.append(("move" if top else "return", nodes[definition.root].destination))
+@@ -551,29 +562,30 @@ def lower_body(f, definition, nodes, top):
+     return tuple(code)
+ 
+ 
+-def lower(definitions, nodes, e2=False):
++def lower(definitions, nodes, e2=False, last=False):
+     check_arities(definitions, nodes, "Lower", e2)
+-    return tuple(lower_body(f, definition, nodes, top=f == 0) for f, definition in enumerate(definitions))
++    return tuple(lower_body(f, definition, nodes, f == 0, last) for f, definition in enumerate(definitions))
+ 
+ 
+-def verify_order(definitions, nodes, instructions, e2=False):
++def verify_order(definitions, nodes, instructions, e2=False, last=False):
+     check_arities(definitions, nodes, "Lower", e2)
+     require(len(instructions) == len(definitions), "Lower definition count")
+     for f, (definition, code) in enumerate(zip(definitions, instructions)):
+-        verify_definition(f, definition, nodes, code, top=f == 0)
++        verify_definition(f, definition, nodes, code, f == 0, last)
+ 
+ 
+-def verify_definition(f, definition, nodes, code, top):
++def verify_definition(f, definition, nodes, code, top, last=False):
+     """Walk the paths of one body. Two paths that meet must be in one state, so what follows is walked once for both."""
+     parameters = len(definition.parameters)
+     again = arms.tail_calls(f, definition, nodes)
++    given = handed_over(f, definition, nodes, top, last)
+     paths = arms.Paths(nodes)
+     live = set()
+     open_calls = []  # and the open subjects among them
+     completed = []
+     received = []
+     returned = False
+-    jumping = 0  # the self tail call that this path has paid
++    jumping = 0  # the self tail call, or the call to hand over, that this path has paid
+     closing = False
+     heads = 0
+     scope = set(definition.sites)
+@@ -599,7 +611,7 @@ def verify_definition(f, definition, nodes, code, top):
+         elif parent and nodes[parent].op in arms.PARTING:
+             required.extend(arms.owed(nodes, i))
+ 
+-    tail = path_tail(definition, top, jumps=definition.root in arms.gone(nodes, again))
++    tail = path_tail(definition, top, jumps=definition.root in arms.gone(nodes, again | given))
+     require(code[-len(tail):] == tail, "Lower projection and cleanup")
+     for action, operand in code[:-len(tail)]:
+         if required:
+@@ -655,6 +667,12 @@ def verify_definition(f, definition, nodes, code, top):
+                     and live == set(cells), "Lower jump")
+             open_calls.pop()
+             live = set(range(parameters))
++        elif action == "hand":
++            # Nothing of this definition is left, and the arguments are the driver's.
++            require(jumping == operand and operand in given and open_calls == [operand]
++                    and live == {nodes[a].destination for a in nodes[operand].args}, "Lower hand over")
++            open_calls.pop()
++            live = set()
+         elif action in {"arm", "join"}:
+             live = paths.meet(action, operand, live, open_calls, jumping)
+             jumping = 0
+@@ -705,7 +723,7 @@ def verify_definition(f, definition, nodes, code, top):
+             else:
+                 require(all(cell in live for cell in argument_cells), "Lower operands")
+                 # Walk up here. The lowering walked down from the root.
+-                require(action == "pass" or (action == "tail") == self_tail(nodes, operand), "Lower kind of edge")
++                require(action == "pass" or (action == "tail") == (self_tail(nodes, operand) or last and not top and last_place(nodes, operand)), "Lower kind of edge")
+                 expected = operand if node.op == "call" else enclosing[operand]
+                 require((open_calls or [0])[-1] == expected, "Lower call set")
+                 if action == "tail":
+@@ -715,7 +733,7 @@ def verify_definition(f, definition, nodes, code, top):
+                     # Those of an inner site go first. The variables of one head go from the last cell to the first.
+                     binders_left = sorted(live & paths.names.keys(), key=lambda cell: (-paths.names[cell][0], cell))
+                     required.extend(() if mark is None else (mark,))
+-                    required.append(("jump", operand))
++                    required.append(("jump" if node.callee == f else "hand", operand))
+                     required.extend(("release", j) for j in range(parameters))
+                     required.extend(("release", cell) for cell in binders_left)
+                 elif action == "step":
+@@ -739,25 +757,26 @@ def verify_definition(f, definition, nodes, code, top):
+                     rises(node.destination, live)
+                     live.add(node.destination)
+                     complete(operand)
+-    ended = live == set(range(parameters)) if jumping else returned and not live
++    ended = not live if jumping in given else live == set(range(parameters)) if jumping else returned and not live
+     require(ended and not paths.open and not open_calls and not required and tuple(completed) == definition.sites,
+             "Lower complete definition")
+ 
+ 
+-def form(definitions, nodes, instructions, cell_counts, e2=False):
++def form(definitions, nodes, instructions, cell_counts, e2=False, last=False):
+     check_arities(definitions, nodes, "Form", e2)
+     require(len(cell_counts) == len(instructions) == len(definitions), "Form definition count")
+     for f, (definition, code, count) in enumerate(zip(definitions, instructions, cell_counts)):
+         parameters = len(definition.parameters)
+         require(count == definition.cells and 0 < count <= ARRAY_LIMIT, "Form cells")
+         again = arms.tail_calls(f, definition, nodes)
+-        silent = arms.gone(nodes, again)
++        given = handed_over(f, definition, nodes, f == 0, last)
++        silent = arms.gone(nodes, again | given)
+         releases = tuple(("release", j) for j in reversed(range(parameters)))
+         finish = path_tail(definition, top=f == 0, jumps=definition.root in silent)
+         if definition.root not in silent:
+             finish = (("move" if f == 0 else "return", nodes[definition.root].destination), *releases, *finish)
+         require(code[-len(finish):] == finish, "Form result and parameter releases")
+-        arms.check_endings(nodes, again, silent, code, releases, finish)
++        arms.check_endings(nodes, again, silent, code, releases, finish, given)
+         stack = []
+         starts = {}
+         reads = []
+@@ -799,44 +818,72 @@ def checked_sum(left, right):
+     return left + right
+ 
+ 
+-def longest(weights, edges):
+-    """For each definition, the largest sum of each weight over a chain of at most DEPTH live frames that starts there."""
+-    chain = weights  # one live frame
++def longest(weights, edges, after=None):
++    """For each definition, the largest sum of each weight over a chain of at most DEPTH live frames that starts there.
++
++    `after`: for each definition, those that can have its place in the chain, itself among them, since a call that is handed over adds no frame."""
++    after = after or [(f,) for f in range(len(weights))]
++
++    def settled(chain):
++        return [tuple(max(chain[g][j] for g in turns) for j in range(len(weights[f]))) for f, turns in enumerate(after)]
++    chain = settled(weights)  # one live frame
+     for _ in range(DEPTH - 1):
+-        longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
+-                        for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
++        longer = settled([tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
++                                for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)])
+         if longer == chain:
+             break
+         chain = longer
+     return chain
+ 
+ 
+-def subjects(definitions, nodes):
++def frames(definitions, nodes, last):
++    """For each definition the callees that get a frame while its own waits, and the definitions that its frame can go on to. If the edition's code
++    hands calls over, one more row at the end is the entry as an ordinary definition: `root` keeps its frame, so its last calls count as calls."""
++    edges = []
++    for f, definition in enumerate(definitions):
++        again = arms.tail_calls(f, definition, nodes)
++        edges.append({nodes[i].callee for i in definition.sites if nodes[i].op == "call" and i not in again})
++    if not last:
++        return edges, None
++    called = lambda f: f or len(definitions)
++    rows = [*range(len(definitions)), 0]
++    given = [frozenset() if k == 0 else arms.last_calls(f, definitions[f], nodes) for k, f in enumerate(rows)]
++    waits = []
++    for k, f in enumerate(rows):
++        ends = arms.tail_calls(f, definitions[f], nodes) | given[k]
++        waits.append({called(nodes[i].callee) for i in definitions[f].sites if nodes[i].op == "call" and i not in ends})
++    after = []
++    for k in range(len(rows)):
++        met, new = {k}, [k]
++        while new:
++            more = {called(nodes[i].callee) for i in given[new.pop()]} - met
++            met |= more
++            new.extend(more)
++        after.append(tuple(sorted(met)))
++    return waits, after
++
++
++def subjects(definitions, nodes, last=False):
+     """How many subjects of analyses can run at once. One is open from its analysis's start to the selection, so not while a path runs."""
+     nesting = [0] * len(nodes)
+     for definition in definitions:
+         for i in definition.sites:
+             node = nodes[i]
+             nesting[i] = max((nesting[child] + (node.op == arms.OP and nodes[child].position == 1) for child in node.args), default=0)
+-    edges = []
+-    for f, definition in enumerate(definitions):
+-        again = arms.tail_calls(f, definition, nodes)
+-        edges.append({nodes[i].callee for i in definition.sites if nodes[i].op == "call" and i not in again})
+-    return longest([(nesting[definition.root],) for definition in definitions], edges)[0][0]
++    weights = [(nesting[definition.root],) for definition in definitions]
++    return longest(weights + weights[:1] * last, *frames(definitions, nodes, last))[0][0]
+ 
+ 
+-def storage(definitions, nodes):
++def storage(definitions, nodes, last=False):
+     """Local needs, then the largest sum of them over at most DEPTH live frames.
+ 
+     A self tail call keeps its frame, so it is no edge here. Every other call is
+-    one, also in tail position and also to the same definition.
++    one, also in tail position and also to the same definition. In E3 a call in
++    tail position is an edge of the entry alone (frames).
+     """
+     nesting = [(0, 0)] * len(nodes)
+     weights = []
+-    edges = []
+-    for f, definition in enumerate(definitions):
+-        again = arms.tail_calls(f, definition, nodes)
+-        callees = set()
++    for definition in definitions:
+         for i in definition.sites:
+             node = nodes[i]
+             sets = max((nesting[child][0] for child in node.args), default=0)
+@@ -844,12 +891,9 @@ def storage(definitions, nodes):
+             if node.op == "call":
+                 sets = checked_sum(sets, 1)
+                 positions = checked_sum(positions, len(node.args))
+-                if i not in again:
+-                    callees.add(node.callee)
+             nesting[i] = (sets, positions)
+         weights.append((definition.cells, *nesting[definition.root]))
+-        edges.append(callees)
+-    chain = longest(weights, edges)
++    chain = longest(weights + weights[:1] * last, *frames(definitions, nodes, last))
+     terms = [dict(cells=own[0], sets=own[1], positions=own[2], ticket_chain=total[0], set_chain=total[1],
+                   position_chain=total[2]) for own, total in zip(weights, chain)]
+     entry = terms[0]
+@@ -885,15 +929,18 @@ def row(definitions, i, node, e2=False, e3=False):
+     return "{" + ",".join(str(column) for column in columns) + "},"
+ 
+ 
+-def verify_wrapper_order(entry, nodes, code):
++def verify_wrapper_order(entry, nodes, code, last=False):
+     """Check the ordinary entry path directly against resolved positions.
+ 
+     A-1c: when the definition calls itself in tail position, its body head follows the close, that call is paid
+     with tail and no pass, and the jump follows the formals' releases. That path returns no value. If no other path does,
+-    no normal end follows."""
++    no normal end follows. With `last` the same holds for a call of another definition there, which is handed over."""
+     actual = iter(code)
+     end = object()
+     again = arms.tail_calls(nodes[entry.root].definition, entry, nodes)
++    ends = {i: "jump" for i in again}
++    if last:
++        ends.update((i, "hand") for i in entry.sites if i not in again and last_place(nodes, i))
+ 
+     def expect(action, cell=0):
+         require(next(actual, None) == (action, cell), "Print entry wrapper order")
+@@ -949,9 +996,9 @@ def verify_wrapper_order(entry, nodes, code):
+                 expect("join", i)
+             valued = True
+         else:
+-            expect("tail" if i in again else "step", i)
++            expect("tail" if i in ends else "step", i)
+             if node.op == "call":
+-                if i not in again:
++                if i not in ends:
+                     expect("pass", i)
+                     continue
+                 valued = False
+@@ -962,7 +1009,7 @@ def verify_wrapper_order(entry, nodes, code):
+                         expect("release", nodes[outer].binders[reached - 2])
+                 for j in reversed(parameters):
+                     expect("release", j)
+-                expect("jump", i)
++                expect(ends[i], i)
+             else:
+                 for child in reversed(node.args):
+                     expect("release", nodes[child].destination)
+@@ -981,7 +1028,7 @@ def verify_wrapper_order(entry, nodes, code):
+     require(next(actual, end) is end, "Print entry wrapper order")
+ 
+ 
+-def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None, e2=False, e3=False):
++def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_wrapper=None, e2=False, e3=False, drivers=None):
+     check_arities(definitions, nodes, "Print", e2)
+     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
+     arrays = {}
+@@ -1050,22 +1097,47 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
+     require(not heads, "Print heads of no rules")
+     receives = {}
+     passes = {}
++    plan = arms.groups(definitions, nodes, entry_wrapper is not None) if e3 else NO_GROUPS
+     for f, (code, body) in enumerate(zip(instructions, bodies)):
+-        receives[f], sent = verify_body(f, definitions[f], nodes, code, body, top=f == 0)
++        receives[f], sent = verify_body(f, definitions[f], nodes, code, body, f == 0, plan)
+         passes.update(sent)
+     # A definition, also the entry, can call the entry as an ordinary function.
+     # Its wrapper is checked separately when printed, unlike the top-level root.
+     jumps = frozenset().union(*(arms.tail_calls(f, definition, nodes) for f, definition in enumerate(definitions)))
+     if any(nodes[i].callee == 0 for i in widths if i not in jumps):
+         require(entry_wrapper is not None, "Print entry wrapper")
+-        verify_wrapper_order(definitions[0], nodes, entry_wrapper[0])
+-        receives[0], _ = verify_body(0, definitions[0], nodes, *entry_wrapper, top=False)
++        verify_wrapper_order(definitions[0], nodes, entry_wrapper[0], e3)
++        receives[0], _ = verify_body(0, definitions[0], nodes, *entry_wrapper, False, plan)
++    verify_drivers(nodes, plan, drivers or {}, entry_wrapper is not None)
+     for i, (positions, formals) in widths.items():
+         callee = nodes[i].callee
+         taken = len(definitions[callee].parameters) if i in jumps else receives[callee]
+         require(positions == formals == passes.get(i) == taken, "Print transfer arity")
+ 
+ 
++def verify_drivers(nodes, plan, drivers, called):
++    """Read each driver back. It calls the definition that the site names, with this site's number, for every site that can hand over to a member
++    of its group and for every call of a member that can hand over. The sites are looked up in the nodes here, not taken from the plan."""
++    groups, handing = plan
++    require(drivers.keys() == {g.number for g in groups.values()}, "Print drivers")
++    for number, lines in drivers.items():
++        members = {f for f, g in groups.items() if g.number == number}
++        opening, closing = DRIVER[0].format(number), DRIVER[2:]
++        require(lines[:2] == [opening, DRIVER[1]] and tuple(lines[-len(closing):]) == closing, "Print driver")
++        ways = {}
++        for n, line in enumerate(lines[2:-len(closing)]):
++            way = _WAY.fullmatch(line)
++            require(way and bool(way[1]) == bool(n) and way[2] == way[4] and int(way[2]) not in ways, "Print way of a driver")
++            ways[int(way[2])] = int(way[3])
++        due = {}
++        for i, node in enumerate(nodes):
++            if node.op != "call" or node.callee not in members or self_tail(nodes, i):
++                continue
++            if node.callee in handing or last_place(nodes, i) and (node.definition or called):
++                due[i] = node.callee
++        require(ways == due, "Print ways of a driver")
++
++
+ def literal_roots(program, definitions, nodes):
+     """The literal sites in the written order of definitions and sites, also in definitions that nothing calls.
+ 
+@@ -1109,6 +1181,30 @@ def choice_faults(nodes):
+ # The emitted C subset has one spelling for each unsigned decimal operand.
+ # In particular, a leading zero would select C's octal grammar.
+ DECIMAL = r"(0|[1-9][0-9]*)"
++# The driver of a group (arms.Group). A member hands a call over by leaving its site in `handed`, its arguments in `pass`, and nothing in its own
++# frame. The number that a definition gets is the one of the site, and it refuses another site's call (a1_receive).
++DRIVER = ("static __attribute__((noinline,unused)) bool group_{0}(run *r,activation *caller,size_t call,cell *pass) {{", "do {",
++          "else return a1_lost(r);", "} while((call=r->handed));", "return true; }")
++_WAY = re.compile(rf"(else )?if\(call=={DECIMAL}\) \{{ if\(!definition_{DECIMAL}\(r,caller,{DECIMAL},pass\)\) return false; \}}")
++NO_GROUPS = {}, frozenset()
++
++
++def print_driver(group):
++    ways = (f"if(call=={i}) {{ if(!definition_{f}(r,caller,{i},pass)) return false; }}" for i, f in group.ways)
++    return [DRIVER[0].format(group.number), DRIVER[1], *("else " * bool(n) + way for n, way in enumerate(ways)), *DRIVER[2:]]
++
++
++def called_through(node, plan):
++    """The function that a waiting call calls, and how many places its array has at least: any call that is handed over on the way must fit."""
++    groups, handing = plan
++    return (f"group_{groups[node.callee].number}", groups[node.callee].room) if node.callee in handing else (f"definition_{node.callee}", 0)
++
++
++def empty_places(count, room, branch):
++    """The empty places at the end of the array for `count` arguments."""
++    return max(room - count, 1) if room else int(bool(branch))
++
++
+ # Only E2 has a definition without parameters. Nothing can call it.
+ UNUSED = "(void)pass;"
+ 
+@@ -1126,10 +1222,11 @@ def body_forms(f, cells, top, parameters):
+         "receive": rf"if\(!a1_receive\(r,&f,{DECIMAL},pass\+{DECIMAL}\)\) return false;",
+         "copies": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+)\};",
+         "clear": r"frame\[" + DECIMAL + r"\]=\(cell\)\{0\};",
+-        "copies with the spare": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+),\{NULL,0,0\}\};",
++        "copies with the spare": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+)((?:,\{NULL,0,0\})+)\};",
++        "hand": rf"if\(!a1_hand\(r,&f,{DECIMAL},pass\)\) goto stop;",
+         "clear by the spare": r"frame\[" + DECIMAL + r"\]=pass\[" + DECIMAL + r"\];",
+         "fill": r"A1_GUARD\(stack_call,fill\(\);\)",
+-        "invoke": rf"if\(!definition_{DECIMAL}\(r,&f,{DECIMAL},pass\)\) goto stop; \}}",
++        "invoke": rf"if\(!((?:definition|group)_{DECIMAL})\(r,&f,{DECIMAL},pass\)\) goto stop; \}}",
+         "release": rf"if\(!a1_release\(r,&f,{DECIMAL},false\)\) return {bad};",
+         "sweep": rf"for\(size_t i={DECIMAL};i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {bad};",
+     }
+@@ -1151,7 +1248,7 @@ def body_forms(f, cells, top, parameters):
+     return opening, boundaries, {name: re.compile(pattern) for name, pattern in patterns.items()}
+ 
+ 
+-def verify_body(f, definition, nodes, code, body, top):
++def verify_body(f, definition, nodes, code, body, top, plan=NO_GROUPS):
+     opening, boundaries, forms = body_forms(f, definition.cells, top, len(definition.parameters))
+     lines = iter(body)
+     branch = arms.opening(definition, nodes)
+@@ -1174,6 +1271,9 @@ def verify_body(f, definition, nodes, code, body, top):
+             decoded.append(("sweep", int(item[1])))
+         elif line in boundaries:
+             decoded.append((boundaries[line], 0))
++        elif item := forms["hand"].fullmatch(line):
++            decoded.append(("hand", int(item[1])))
++            require(not top and next(lines, None) == "return true;", "Print end after a call is handed over")
+         elif item := forms["helper"].fullmatch(line):
+             action, i = item[1], int(item[2])
+             decoded.append((action, i))
+@@ -1186,24 +1286,26 @@ def verify_body(f, definition, nodes, code, body, top):
+             require(i < len(nodes) and nodes[i].definition == f, "Print step")
+             node = nodes[i]
+             if action == "tail":
+-                require(node.op == "call" and node.callee == f, "Print tail callee")
++                require(node.op == "call" and (node.callee == f or not top and f in plan[1] and last_place(nodes, i)), "Print tail callee")
+                 sent[i] = len(node.args)
+                 continue
+             if node.op != "call":
+                 continue
+             # Consume O5 as a contiguous sequence immediately after the send.
+-            array = forms["copies with the spare" if branch else "copies"].fullmatch(next(lines, ""))
+-            require(array, "Print O5 copy")
++            through, room = called_through(node, plan)
++            spare = empty_places(len(node.args), room, branch)
++            array = forms["copies with the spare" if spare else "copies"].fullmatch(next(lines, ""))
++            require(array and (not spare or array[3] == ",{NULL,0,0}" * spare), "Print O5 copy")
+             cells = array[2].split(",")
+             expected = [nodes[a].destination for a in node.args]
+-            require(int(array[1]) == len(cells) + len(branch) and cells == [f"frame[{j}]" for j in expected],
++            require(int(array[1]) == len(cells) + spare >= room and cells == [f"frame[{j}]" for j in expected],
+                     "Print O5 positions")
+             for j in expected:
+-                empty = forms["clear by the spare" if branch else "clear"].fullmatch(next(lines, ""))
+-                require(empty and [int(x) for x in empty.groups()] == [j, len(cells)][:1 + len(branch)], "Print O5 clear")
++                empty = forms["clear by the spare" if spare else "clear"].fullmatch(next(lines, ""))
++                require(empty and [int(x) for x in empty.groups()] == [j, len(cells)][:1 + bool(spare)], "Print O5 clear")
+             require(forms["fill"].fullmatch(next(lines, "")), "Print stack fill")
+             call = forms["invoke"].fullmatch(next(lines, ""))
+-            require(call and int(call[1]) == node.callee and int(call[2]) == i, "Print O5 callee")
++            require(call and call[1] == through and int(call[3]) == i, "Print O5 callee")
+             sent[i] = len(cells)
+             decoded.append(("pass", i))
+         else:
+@@ -1212,7 +1314,7 @@ def verify_body(f, definition, nodes, code, body, top):
+     return received, sent
+ 
+ 
+-def print_body(f, definition, nodes, code, top):
++def print_body(f, definition, nodes, code, top, plan=NO_GROUPS):
+     if top:
+         lines = ["static __attribute__((noinline)) m1_status root(run *r) {",
+                  f"cell frame[{definition.cells}]={{0}}; activation f={{.cells=frame}};"]
+@@ -1245,6 +1347,8 @@ def print_body(f, definition, nodes, code, top):
+             lines.append(f"if(!a1_{action}(r,&f,{i})) goto stop;")
+             if action == "jump":
+                 lines.append("goto body;")
++        elif action == "hand":
++            lines.extend((f"if(!a1_hand(r,&f,{i},pass)) goto stop;", "return true;"))
+         elif action == "receive":
+             lines.append(f"if(!a1_receive(r,&f,{i},pass+{i})) return false;")
+         elif action == "close":
+@@ -1260,11 +1364,13 @@ def print_body(f, definition, nodes, code, top):
+             # frame for each `(cell){0}`, also in paths that exclude each other. It keeps one array for all calls, if each has two cells or more.
+             # The last cell is written in full. With a cell left out or `{0}` GCC clears the whole array first: from 7 cells on in a loop,
+             # from 11 on by a call of memset, and the check of the image refuses both.
+-            spare = bool(arms.opening(definition, nodes))
+-            lines.append(f"{{ cell pass[{len(cells) + spare}]={{{','.join(cells)}{',{NULL,0,0}' if spare else ''}}};")
++            # The array for a group has room for every call that is handed over in it, and at least one empty place.
++            through, room = called_through(node, plan)
++            spare = empty_places(len(cells), room, arms.opening(definition, nodes))
++            lines.append(f"{{ cell pass[{len(cells) + spare}]={{{','.join(cells)}{',{NULL,0,0}' * spare}}};")
+             lines.extend(cell + (f"=pass[{len(cells)}];" if spare else "=(cell){0};") for cell in cells)
+             lines.append("A1_GUARD(stack_call,fill();)")
+-            lines.append(f"if(!definition_{node.callee}(r,&f,{i},pass)) goto stop; }}")
++            lines.append(f"if(!{through}(r,&f,{i},pass)) goto stop; }}")
+         else:
+             lines.append(tail[action])
+     return lines
+@@ -1424,6 +1530,12 @@ def flags(mode, profile):
+     return ["-DLOOM_A1", f"-D{SELECTOR}={int(mode == 'development')}", *later]
+ 
+ 
++def entry_called(definitions, nodes):
++    """Does a call open a frame for the entry? Then it is printed as definition_0 too."""
++    again = arms.tail_calls(0, definitions[0], nodes)
++    return any(node.callee == 0 and i not in again for i, node in enumerate(nodes))
++
++
+ def check_choices(data, nodes):
+     """The image goes by a choice's number, and the record of the program has its name. Both must be the same choice, also in the heads."""
+     known = choices.Names(choices.declarations(data)).choices
+@@ -1448,10 +1560,11 @@ def _emit(raw, mode, plant, sink, keep=None):
+         frozen = _capture(raw, data)
+         definitions, nodes, order = frozen.definitions, frozen.nodes, frozen.dependency_order
+     missing = price(definitions, nodes, profile)
+-    code = lower(definitions, nodes, e2)
+-    verify_order(definitions, nodes, code, e2)
+-    form(definitions, nodes, code, tuple(d.cells for d in definitions), e2)
+-    bounds = storage(definitions, nodes)
++    e3 = last = profile in E3_PROFILES  # E3 hands a call in last place over. The images of E1 and E2 stay as they are
++    code = lower(definitions, nodes, e2, last)
++    verify_order(definitions, nodes, code, e2, last)
++    form(definitions, nodes, code, tuple(d.cells for d in definitions), e2, last)
++    bounds = storage(definitions, nodes, last)
+     if sink is None:
+         subject = identity()
+     entry = definitions[0]
+@@ -1478,18 +1591,18 @@ def _emit(raw, mode, plant, sink, keep=None):
+             owner = definitions[node.definition].name
+             metadata.extend(arms.head_tables(i, node, [["NULL" if place.variable is None else c_string(arms.variable_name(owner, r, place.variable)) for place in head]
+                                                        for r, head in enumerate(node.heads)]))
+-    e3 = profile in E3_PROFILES
+     rows = [row(definitions, i, node, e2, e3) for i, node in enumerate(nodes)]
+-    bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
++    called = entry_called(definitions, nodes)
++    plan = arms.groups(definitions, nodes, called) if last else NO_GROUPS
++    bodies = [print_body(f, definition, nodes, code[f], f == 0, plan)
+               for f, definition in enumerate(definitions)]
++    drivers = {group.number: print_driver(group) for group in plan[0].values()}
+     wrapper = None
+-    again = arms.tail_calls(0, entry, nodes)
+-    called = any(node.callee == 0 and i not in again for i, node in enumerate(nodes))
+     if called:
+-        ordinary = lower_body(0, entry, nodes, top=False)
+-        verify_definition(0, entry, nodes, ordinary, top=False)
+-        wrapper = ordinary, print_body(0, entry, nodes, ordinary, top=False)
+-    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper, e2, e3)
++        ordinary = lower_body(0, entry, nodes, False, last)
++        verify_definition(0, entry, nodes, ordinary, False, last)
++        wrapper = ordinary, print_body(0, entry, nodes, ordinary, False, plan)
++    print_check(definitions, nodes, code, metadata, rows, bodies, wrapper, e2, e3, drivers)
+     columns = [c_string(subject), f'"{spelling}"', c_string(entry.name), c_string(entry.parameters[0]),
+                "nodes", str(len(nodes)), str(bounds["T"]), "loom_a1_tickets", "loom_a1_visits",
+                "&loom_a1_projection", sets, positions, str(bounds["set_bound"]), str(bounds["position_bound"])]
+@@ -1507,7 +1620,7 @@ def _emit(raw, mode, plant, sink, keep=None):
+             metadata.append("static const size_t first[]={" + ",".join(str(node.same or i) for i, node in enumerate(nodes)) + "};")
+             print_first(metadata[-1], nodes)
+             more[-1] = "first"
+-        bounds["subject_bound"] = subjects(definitions, nodes)
++        bounds["subject_bound"] = subjects(definitions, nodes, last)
+         operand = arms.screened(definitions, nodes)
+         ruled = [d.root for d in definitions if nodes[d.root].op == arms.RULES]
+         columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else
+@@ -1525,6 +1638,7 @@ def _emit(raw, mode, plant, sink, keep=None):
+     for f in range(len(definitions)):
+         if f or called:
+             lines.append(f"static bool definition_{f}(run *,activation *,size_t,cell *);")
++    lines.extend(line for number in sorted(drivers) for line in drivers[number])
+     for f in order:
+         if f == 0 and wrapper:
+             lines.extend(wrapper[1])
+diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
+index 3eaa62e..5227004 100644
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -33,9 +33,9 @@ def planned_labels(plan, record):
+             require(name in unit["named_labels"], "planned compiler-local label", unit=owner, symbol=name)
+ 
+ 
+-GENERATED = re.compile(r"root|definition_\d+")
++GENERATED = re.compile(r"root|definition_\d+|group_\d+")
+ # A call of the runtime or of the program. An image with a planted fault also prints what it sees, through the C library.
+-OURS = re.compile(r"a1_\w+|root|definition_\d+")
++OURS = re.compile(r"a1_\w+|root|definition_\d+|group_\d+")
+ 
+ 
+ # M2, B4a and B4b. No M2 image has a frame at the stack probe boundary. An A-1
+@@ -106,6 +106,9 @@ def planned_bound(plan, manifest, record):
+ # may let two sites share one jump, or print a site twice. It may not hide which
+ # site a call belongs to, or the check refuses the image. The reader has matched
+ # the assembly with the image's bytes. sites is from the program.
++# A call that is handed over (E3) pays as a jump and releases as one. Then the
++# function ends at once, without another call: its frame is gone before the driver
++# of its group, group_N, calls the next definition.
+ STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_match", "a1_bind", "a1_move", "a1_return"}
+ RETURNS = {"ret", "ud2"}
+ CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
+@@ -182,11 +185,79 @@ def fixed_stack(body):
+         require(i < inner or code[out][0] == "ret", "stack pointer inside the body", actual=" ".join(code[i]), **body.where)
+ 
+ 
++def silent_end(body, i, where, check):
++    """From instruction i on the function only ends: no call, and no way round."""
++    met, left = set(), [i]
++    while left:
++        i = left.pop()
++        if i in met:
++            continue
++        met.add(i)
++        require(i < len(body.code), "end without a return", **where)
++        word, rest = body.code[i]
++        require(word != "call", check, actual=rest, **where)
++        if word.startswith("j"):
++            left.append(body.target(i))
++        if word not in RETURNS | {"jmp"}:
++            left.append(i + 1)
++    require(any(body.code[i][0] in RETURNS for i in met), "way without an end", **where)
++
++
++def checked_driver(name, body, planned):
++    """A driver calls the definitions of its group and nothing else, each with the site that it is for, and only after it has found that very site
++    in its variable. It ends when one says no, and every way round goes through such a call."""
++    where, code = body.where, body.code
++    fixed_stack(body)
++    # The state of a path: the next instruction, the number in r8, the last comparison with a number, and the comparison that this path has met.
++    seen, left, called, after, asked = set(), [(0, None, None, None)], set(), {}, set()
++    while left:
++        state = left.pop()
++        if state in seen:
++            continue
++        seen.add(state)
++        i, site, compared, met = state
++        require(i < len(code), "end without a return", **where)
++        word, rest = code[i]
++        following = []
++        if word == "call":
++            require(rest == "a1_lost" or GENERATED.fullmatch(rest), "call in a driver", actual=rest, **where)
++            if rest != "a1_lost":
++                require(site is not None, "site of a call", actual=rest, **where)
++                require(met is not None and met[0] == site, "way of a driver", actual=met and met[0], expected=site, **where)
++                asked.add(met[1])
++                called.add((site, rest))
++                yes, no = body.answers(i)
++                silent_end(body, no, where, "call after a refusal")
++                left.append((yes, None, None, None))
++                after[i] = set()
++                continue
++            silent_end(body, i + 1, where, "call after a refusal")
++            following.append((i + 1, None, None, None))
++        elif word.startswith("j"):
++            following.append((body.target(i), site, compared, compared if word == "je" else met if word == "jmp" else None))
++            if word != "jmp":
++                following.append((i + 1, site, compared, compared if word == "jne" else None))
++        elif word not in RETURNS:
++            equal = re.fullmatch(r"\$(\d+), (\S+)", rest) if word == "cmpq" else None
++            following.append((i + 1, number(word, rest, site), equal and (int(equal[1]), equal[2]), met))
++        left += following
++        after.setdefault(i, set()).update(at for at, *_ in following)
++    require(len(asked) == 1, "variable of a driver", actual=sorted(asked), **where)
++    agree([list(x) for x in sorted(called)], sorted(planned["calls"]), "planned call sites", **where)
++    try:
++        TopologicalSorter(after).prepare()
++    except CycleError as error:
++        require(False, "other way back", actual=sorted({" ".join(code[i]) for i in error.args[1]}), **where)
++
++
+ def checked_sites(name, body, planned):
+     """Compare the sites of one function with the program's. planned: parameters, jumps, releases, calls, and the node of the rules or None.
+ 
+     A definition by rules searches at one place, and first of all: so a jump comes back to the search, and it starts with rule 0 again (S3 B05)."""
+-    where, code, jumps = body.where, body.code, planned["jumps"]
++    if name.startswith("group_"):
++        return checked_driver(name, body, planned)
++    where, code, jumps, hands = body.where, body.code, planned["jumps"], planned.get("hands", [])
++    ends = sorted([*jumps, *hands])
+     head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
+     if jumps:
+         first = code[body.next_call(head)][1]
+@@ -212,14 +283,23 @@ def checked_sites(name, body, planned):
+         if word == "call":
+             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
+             enters = rest == ("a1_step" if name == "root" else "a1_close")
+-            if rest in ("a1_tail", "a1_jump", "a1_match") or GENERATED.fullmatch(rest):
++            if rest in ("a1_tail", "a1_jump", "a1_hand", "a1_match") or GENERATED.fullmatch(rest):
+                 require(site is not None, "site of a call", actual=rest, **where)
+             if rest == "a1_match":
+                 require(not any(x[0] == "call" and OURS.fullmatch(x[1]) and x[1] not in ("a1_receive", "a1_close") for x in code[:i]),
+                         "helper before the search of the rules", **where)
+                 searched.add(site)
+-            if rest in ("a1_tail", "a1_jump"):
+-                require(site in jumps, "planned jump sites", actual=site, expected=jumps, **where)
++            if rest in ("a1_tail", "a1_jump", "a1_hand"):
++                due = dict(a1_tail=ends, a1_jump=jumps, a1_hand=hands)[rest]
++                require(site in due, "planned jump sites", actual=site, expected=due, **where)
++            if rest == "a1_hand":
++                agree(jumping, site, "paid site of a jump", **where)
++                moved.add(site)
++                freed.add((site, cells))
++                yes, no = body.answers(i)
++                silent_end(body, yes, where, "call after a call is handed over")
++                left.append((no, None, None, None, None, False))
++                continue
+             if rest == "a1_jump":
+                 agree(jumping, site, "paid site of a jump", **where)
+                 moved.add(site)
+@@ -247,8 +327,8 @@ def checked_sites(name, body, planned):
+         else:
+             left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
+     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
+-    agree(sorted(paid), jumps, "planned jump sites", **where)
+-    agree(sorted(moved), jumps, "planned jump sites", **where)
++    agree(sorted(paid), ends, "planned jump sites", **where)
++    agree(sorted(moved), ends, "planned jump sites", **where)
+     agree(sorted(searched), [] if planned["match"] is None else [planned["match"]], "planned search of the rules", **where)
+     # The depth limit counts frames where a call pays, so the bound of the stack rests on it.
+     agree(sorted(unpaid), [], "calls that have not paid", **where)
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 9469d75..fd2ed99 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -75,7 +75,9 @@ typedef struct { const struct case_tag *tags; size_t depth,cell; const char *nam
+ typedef enum { FITS,NO_CASE,OTHER_TAG,NOT_EMPTY,BROKEN } fit; /* BROKEN: a dead block is on the way, and the fault is set */
+ #endif
+ /* One frame. A self tail jump changes number and bound only. The origin, the
+-   caller and the call are the witness of the ordinary entry, for the return. */
++   caller and the call are the witness of the ordinary entry, for the return.
++   In E3 `call` is the last call of this definition from another one. If that was handed over, the origin
++   is still the call that waits for the value. */
+ typedef struct activation {
+     cell *cells;
+     uint64_t number;
+@@ -85,6 +87,12 @@ typedef struct activation {
+     uint64_t bound; /* the commit that bound the present formals */
+     size_t level;   /* frames from the root, which is 1 */
+ } activation;
++#ifdef LOOM_A3
++/* The call that waits for the value of this frame. */
++#define A1_WAITING(f) ((f)->origin.site)
++#else
++#define A1_WAITING(f) ((f)->call)
++#endif
+ typedef struct key {
+     m1_nat digits; name id; struct key *next;
+ } key; /* no image of E3 makes one */
+@@ -224,6 +232,8 @@ typedef struct {
+     bool zero;          /* the catalogue has a natural zero */
+     size_t open;        /* how many subjects are running */
+     size_t called;      /* the site of the last paid call, for the search that follows it */
++    size_t handed;      /* the site of a call that is handed over, until the next definition has it, or 0 */
++    producer waiting;   /* and the origin that goes with it */
+ #endif
+ #ifndef LOOM_A3
+     key *names;
+@@ -300,6 +310,10 @@ const char *a1_cell_full(size_t,size_t);
+ bool a1_step(run *,activation *,size_t);
+ bool a1_tail(run *,activation *,size_t);
+ bool a1_jump(run *,activation *,size_t);
++#ifdef LOOM_A3
++bool a1_hand(run *,activation *,size_t,cell *);
++bool a1_lost(run *);
++#endif
+ bool a1_release(run *,activation *,size_t,bool);
+ bool a1_live(run *,const block *,const char *,const char *);
+ #ifdef LOOM_A2
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 0b2ed00..038e78e 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -222,7 +222,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+         const activation *frame=f;
+         const node *at=nodes+site;
+         while (frame->caller!=previous) {
+-            at=nodes+frame->call;
++            at=nodes+A1_WAITING(frame);
+             frame=frame->caller;
+         }
+         const node *p=at;
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index f97d030..764cded 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -979,6 +979,13 @@ static bool check_call(run *r,activation *f,size_t i) {
+ }
+ bool a1_receive(run *r,activation *f,size_t j,const cell *pass) {
+     cell *dest=f->cells+j;
++#ifdef LOOM_A3
++    if (!j) {
++        if (r->called!=f->call || (r->handed && r->handed!=f->call)) return fail(r,"a definition entered for another call");
++        if (r->handed) f->origin=r->waiting;
++        r->handed=0;
++    }
++#endif
+     A1_GUARD(parameter_empty,if (dest->box) return fail(r,a1_cell_full(f->call,j));)
+     *dest=*pass;
+     ticket *t=r->im->tickets+dest->index;
+@@ -990,7 +997,7 @@ bool a1_receive(run *r,activation *f,size_t j,const cell *pass) {
+     return true;
+ }
+ bool a1_return(run *r,activation *f,size_t i) {
+-    const node *s=r->im->nodes+f->call;
++    const node *s=r->im->nodes+A1_WAITING(f);
+ #ifdef A1_PLANT_CP4
+     cell *a=f->cells,*b=a+1;
+     b->index=a->index; b->gen=a->gen;
+@@ -1071,6 +1078,32 @@ bool a1_jump(run *r,activation *f,size_t i) {
+     return true;
+ }
+ #ifdef LOOM_A3
++/* A paid call of another definition in last place. The binders and the old formals are released, so the arguments are all that this frame still holds.
++   Give them to the caller's array, from which the next definition receives them as from any call, and which outlives this frame. As at a jump,
++   every check comes before the first move. The call's own set stays open until the next definition closes it, and the origin goes along, since the
++   value goes to the call that this frame was to answer. */
++bool a1_hand(run *r,activation *f,size_t i,cell *pass) {
++    const node *s=r->im->nodes+i;
++    const argument_set *a=find_set(r,f,i);
++    if (!a) return false;
++    if (r->handed) return fail(r,"a call handed over twice");
++    for (size_t j=0;j<s->arity;++j) {
++        const ticket *t=owner(r,f,argument(r,f,s,j),r->im->nodes[s->args[j]].dest,"hand");
++        if (!t) return false;
++        if (!t->assigned || t->ordinal!=r->im->positions[a->offset+j].ordinal) return argument_fault(r,j,"producer");
++    }
++    for (size_t j=0;j<s->arity;++j) {
++        cell *from=argument(r,f,s,j);
++        pass[j]=*from;
++        r->im->tickets[from->index].holder=pass+j;
++        *from=(cell){0};
++    }
++    r->waiting=f->origin;
++    r->handed=i;
++    return true;
++}
++/* A driver that has no way for this site. The program's text can't reach it. */
++bool a1_lost(run *r) { return fail(r,"a call without its way"); }
+ #include "a1_rules.h"
+ #endif
+ static size_t preflight(run *r,activation *f,size_t destination,size_t site,producer **position) {
