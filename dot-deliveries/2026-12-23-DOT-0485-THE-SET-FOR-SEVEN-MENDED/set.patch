@@ -1,0 +1,500 @@
+--- a/set/SET.tsv
++++ b/set/SET.tsv
+@@ -1,13 +1,13 @@
+ name	set	from	key	place	sentence	keys shown
+-all-mul-hold	small	this delivery	G.word.mul.left.62	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	53
+-all-funded	small	this delivery	G.word.divmod.left.62	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	62
+-all-short-before-quote	small	this delivery	G.word.divmod.left.63	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	30
++all-mul-hold	small	this delivery	G.word.mul.left.62	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	53
++all-funded	small	this delivery	G.word.divmod.left.62	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	62
++all-short-before-quote	small	this delivery	G.word.divmod.left.63	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	30
+ all-shl-hold	small	this delivery	G.amount.shl.33	E4-b	| `shl` | x·2^y | SHIFT |	50
+ all-near-commit	small	this delivery	G.amount.shr.65	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	52
+ all-far-hold	small	this delivery	I.hold.far	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	25
+-all-and-before-quote	small	this delivery	G.word.and.left.62	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	50
+-all-or-hold	small	this delivery	G.word.or.left.62	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	49
+-all-xor-before-quote	small	this delivery	G.word.xor.left.62	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	51
++all-and-before-quote	small	this delivery	G.word.and.left.62	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	50
++all-or-hold	small	this delivery	G.word.or.left.62	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	49
++all-xor-before-quote	small	this delivery	G.word.xor.left.62	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	51
+ kinds-mul-commit	small	this delivery	I.commit.op.mul	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	24
+ kinds-divmod-commit	small	this delivery	K.zero-divisor	E4-b	`divmod.zero` | y = 0 |	27
+ kinds-shl-commit	small	this delivery	I.commit.op.shl	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	26
+@@ -28,12 +28,12 @@
+ sub-9-6-w-C4	small	this delivery	S.sub.next	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |	8
+ sub-hold	small	this delivery	I.hold.route.sub	E4-e	At refusal and under-hold stop primitive.route and result_source are unreached, except the inherited natural Add/Sub route at under-hold	2
+ far-shl-0-4-1.1-8	small	this delivery	Z.merge	E4-b	they are one piece, and D is the interval from 0 to the image of the upper end	20
+-far-shl-1-65b-64.5-1	small	this delivery	G.price.63	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	20
++far-shl-1-65b-64.5-1	small	this delivery	G.price.63	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	20
+ far-shl-5-5-1.1-9	small	this delivery	Z.image0.one-more	E4-b	In D, the image of such an end is 0 if 2^power + plus ≤ minus + C.	16
+ far-shl-5-65b-1.0-1	small	this delivery	G.amount.cert-64	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.	15
+ stop-mul-before-quote-open	small	this delivery	I.cuts.1	E4-e	After any stop come the `analysis-subject-cut` lines of the open analyses and the projection.	8
+ stop-short-hold	small	this delivery	I.hold.paired	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	8
+-stop-div0-late-w	small	this delivery	H.div0.work	E4-b	PairCheck makes both. If both fail, the stop is for work.	9
++stop-div0-late-w	small	this delivery	H.div0.work	E4-b	The checks: work w ≤ W, construction c ≤ C.	9
+ stop-div0-unreached	small	this delivery	I.unreached	E4-e	An unreached valid visit likewise has no effect.	24
+ stop-far-before-quote-open2	small	this delivery	I.before.far	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	8
+ stop-far-commit	small	this delivery	I.commit.far	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	18
+@@ -72,16 +72,16 @@
+ report-handle	small	this delivery	B.report.unadmitted-handle	E4-d	E3-d stands, with its grounds, its reports and its order.	1
+ spent-shl-0-0	small	this delivery	D.expression.C-spent.shl	MEMBERS	| `C` |  | number | what is left of the construction |	18
+ spent-shl-0-5-c	small	this delivery	H.C0.shl	E4-b	The size pass runs also if C = 0.	10
+-pending-two-mul-F	small	this delivery	E.pending.two.mul	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	28
++pending-two-mul-F	small	this delivery	E.pending.two.mul	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	28
+ second-shl-C2	small	this delivery	D.expression.visit.shl	MEMBERS	how often this site has been reached in the run, this time included	30
+ second-shr-C5	small	this delivery	D.expression.C-spent.shr	MEMBERS	| `C` |  | number | what is left of the construction |	33
+ second-and-C2	small	this delivery	D.expression.C-spent.and	MEMBERS	| `C` |  | number | what is left of the construction |	26
+ second-or-C2	small	this delivery	D.expression.visit.or	MEMBERS	how often this site has been reached in the run, this time included	26
+-pending-two-or-F	small	this delivery	E.pending.two.or	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	35
++pending-two-or-F	small	this delivery	E.pending.two.or	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	35
+ second-xor-C2	small	this delivery	D.expression.C-spent.xor	MEMBERS	| `C` |  | number | what is left of the construction |	28
+-pending-two-xor-F	small	this delivery	E.pending.two.xor	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	25
+-pending-two-compare	small	this delivery	E.pending.two.compare	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	12
+-pending-two-wrong	small	this delivery	E.pending.two.divmod	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	13
++pending-two-xor-F	small	this delivery	E.pending.two.xor	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	25
++pending-two-compare	small	this delivery	E.pending.two.compare	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	12
++pending-two-wrong	small	this delivery	E.pending.two.divmod	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	13
+ screen-initializer-or	small	this delivery	E.nested.let	E4-b	They are evaluated in written order, each occurrence anew.	18
+ report-redeclared	small	this delivery	B.report.built-in-choice-redeclared	E4-d	E3-d stands, with its grounds, its reports and its order.	1
+ report-declared-twice	small	this delivery	B.report.duplicate-choice-declaration	E4-d	E3-d stands, with its grounds, its reports and its order.	1
+@@ -116,12 +116,12 @@
+ control-xor-old-profile	small	dot/0429	B.old-profile.a3b-pair.xor	E4-a	A program with one of the seven names under a3a-pair or a3b-pair stays a document error.	1
+ wrong-xor-work	small	dot/0429	P.wrong.xor.w.under	E4-b	| `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |	7
+ wrong-xor-hold	small	dot/0429	I.hold.op.xor	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	7
+-special-10	small	dot/0429	H.short.constr	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
++special-10	small	dot/0429	H.short.constr	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
+ mul-0-y-W	small	seven-in-todays-evaluator	S.mul.min1	E4-b	| `mul.natural` | set {1, m} if min(a,b) = 1, else set {a+b−1, a+b} |	15
+ mul-0-y-C	small	seven-in-todays-evaluator	H.C0.mul	E4-b	The size pass runs also if C = 0.	9
+ divmod-ordinary-Z	small	seven-in-todays-evaluator	S.sharp.funded.K3	E4-b	| `divmod.funded` | interval a+4..a+4 if b = 1, else interval 5..R.	15
+ divmod-0-0-F	small	seven-in-todays-evaluator	O.div00	E4-b	| `divmod`, y = 0 | the tuple ⟨0, x⟩ | DIVMOD-ZERO |	18
+-divmod-1-0-C	small	seven-in-todays-evaluator	H.div0.constr	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
++divmod-1-0-C	small	seven-in-todays-evaluator	H.div0.constr	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
+ divmod-1-1-C	small	seven-in-todays-evaluator	P.funded.c.under	E4-b	2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1	7
+ divmod-65-1-W	small	seven-in-todays-evaluator	S.sharp.funded.b1	E4-b	| `divmod.funded` | interval a+4..a+4 if b = 1, else interval 5..R.	16
+ shl-0-0-W	small	seven-in-todays-evaluator	S.shl.11	E4-b	| `shl.natural`, a = 1, b = 1 | interval 1..2 |	14
+@@ -130,7 +130,7 @@
+ shr-0-0-W	small	seven-in-todays-evaluator	S.near.b1	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |	14
+ shr-0-0-C	small	seven-in-todays-evaluator	H.C0.near	E4-b	The size pass runs also if C = 0.	9
+ shr-equal-W	small	seven-in-todays-evaluator	S.sharp.far	E4-b	| `shr.natural`, far | interval 1..1 |	14
+-shr-equal-C	small	seven-in-todays-evaluator	H.C0.far	E4-b	The size pass runs also if C = 0.	9
++shr-equal-C	small	seven-in-todays-evaluator	H.C0.far	E4-b	The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1.	9
+ shr-32-W	small	seven-in-todays-evaluator	S.near.R1	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |	15
+ and-0-0-C	small	seven-in-todays-evaluator	H.C0.and	E4-b	The size pass runs also if C = 0.	9
+ and-0-y-W	small	seven-in-todays-evaluator	S.and.interval	E4-b	| `and.natural` | set {a} if a = b, else interval 1..min(a,b) |	15
+@@ -144,9 +144,9 @@
+ or-kind-left-Y	small	seven-in-todays-evaluator	I.before.wrong	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+ euclid-nil	small	seven-in-todays-evaluator	N.div3.taken	E4-c	the quotient takes the next number, the remainder the one after it, the tuple the third.	26
+ mul-18	small	review-of-seven, wide	G.wide.carry.256	E4-b	| `mul` | xy | MUL |	19
+-divmod-34	small	review-of-seven, wide	G.word.divmod.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	20
+-03-div-computed-zero	small	page-and-design	N.div0-nopool	E4-c	the first slot is `["canonical","natural-zero"]`, also if the pool has no zero. No number is used up for it.	18
+-zero-0	small	review-of-compiled-seven	N.div0-then	E4-c	the first slot is `["canonical","natural-zero"]`, also if the pool has no zero. No number is used up for it.	48
++divmod-34	small	review-of-seven, wide	G.word.divmod.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	20
++03-div-computed-zero	small	page-and-design	N.div0-nopool	E4-c	"the first slot is `[""canonical"",""natural-zero""]`, also if the pool has no zero. No number is used up for it."	18
++zero-0	small	review-of-compiled-seven	N.div0-then	E4-c	"the first slot is `[""canonical"",""natural-zero""]`, also if the pool has no zero. No number is used up for it."	48
+ shows-S-sub-narrower	small	this delivery, for a changed evaluator	S.sharp.sub	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |	8
+ shows-profile-top-divmod	small	this delivery, for a changed evaluator	B.member	E4-a	a top-level member named `divmod` is rejected	1
+ shows-profile-divmod-old-name	small	this delivery, for a changed evaluator	B.unknown.div	E4-a	The operations and their rows are exactly table E4-b and the 25 inherited rows.	1
+@@ -158,7 +158,7 @@
+ difference-unpaid	small	this delivery, for a changed program	S.sub.equal	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |	7
+ amount-against-2-32	small	this delivery, for a changed program	Z.minimum.point	E4-b	If D has a point, it is the point, a plain number. Else it is the lower end, 0 or the expression.	15
+ empty-tuple-unpaid	small	this delivery, for a changed program	B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.	1
+-rest-of-32-digits	small	this delivery, for a changed program	G.word.divmod.right.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	23
++rest-of-32-digits	small	this delivery, for a changed program	G.word.divmod.right.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	23
+ sole-slot	small	this delivery, for a changed program	B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.	1
+ pair-in-a-tuple	small	this delivery, for a changed program	B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.	1
+ stop-in-g	small	this delivery, for a changed program	B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.	1
+@@ -188,7 +188,7 @@
+ near-1-1-w9	large	this delivery	S.near.b1	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |	13
+ near-0-0-w9	large	this delivery	S.near.b1	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |	13
+ far-5-9-w-C0	large	this delivery	S.sharp.far	E4-b	| `shr.natural`, far | interval 1..1 |	16
+-far-A-B-c	large	this delivery	H.C0.far	E4-b	The size pass runs also if C = 0.	10
++far-A-B-c	large	this delivery	H.C0.far	E4-b	The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1.	10
+ far-A-B-F	large	this delivery	G.amount.far-64	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	16
+ and-12-10-c0	large	this delivery	H.C0.and	E4-b	The size pass runs also if C = 0.	7
+ and-12-3-w9	large	this delivery	D.deficits.null.and	E4-b	A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`.	15
+@@ -209,8 +209,8 @@
+ far-shl-1-8-1.0-8	large	this delivery	Z.image0.one-more	E4-b	In D, the image of such an end is 0 if 2^power + plus ≤ minus + C.	15
+ far-shl-1-65b-4.8-0	large	this delivery	G.amount.cert-64	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.	14
+ far-shl-1-65b-4.8-1	large	this delivery	G.amount.cert-64	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.	14
+-far-shl-5-65b-64.5-0	large	this delivery	G.price.63	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
+-far-shl-A-65b-64.5-0	large	this delivery	G.price.63	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
++far-shl-5-65b-64.5-0	large	this delivery	G.price.63	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
++far-shl-A-65b-64.5-0	large	this delivery	G.price.63	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
+ stop-mul-before-quote	large	this delivery	I.before.op.mul	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+ stop-mul-unreached	large	this delivery	I.unreached	E4-e	An unreached valid visit likewise has no effect.	21
+ stop-div0-before-quote	large	this delivery	I.before.paired	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+@@ -230,7 +230,7 @@
+ stop-xor-before-quote	large	this delivery	I.before.op.xor	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+ stop-xor-hold	large	this delivery	I.hold.op.xor	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	7
+ stop-xor-commit	large	this delivery	I.commit.op.xor	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	17
+-computed-zero-none	large	this delivery	N.div0-nopool	E4-c	the first slot is `["canonical","natural-zero"]`, also if the pool has no zero. No number is used up for it.	20
++computed-zero-none	large	this delivery	N.div0-nopool	E4-c	"the first slot is `[""canonical"",""natural-zero""]`, also if the pool has no zero. No number is used up for it."	20
+ unmatched-mul-l	large	this delivery	E.unmatched	E4-b	If an operand ends in a stop or in an unmatched call, the operation isn't reached.	4
+ screen-mul-l	large	this delivery	B.screen.mul.left	E4-d	is an analysis, the start gets exit 2 and no line.	1
+ screen-divmod-l	large	this delivery	B.screen.divmod.left	E4-d	is an analysis, the start gets exit 2 and no line.	1
+@@ -245,24 +245,24 @@
+ report-structural	large	this delivery	B.report.structural-selection	E4-d	E3-d stands, with its grounds, its reports and its order.	19
+ sharp-sub-2-300-C0	large	this delivery	S.sharp.sub	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |	8
+ second-mul-C60	large	this delivery	D.expression.visit.mul	MEMBERS	how often this site has been reached in the run, this time included	27
+-pending-two-mul	large	this delivery	E.pending.two.mul	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	19
++pending-two-mul	large	this delivery	E.pending.two.mul	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	19
+ second-divmod-C60	large	this delivery	D.expression.visit.divmod	MEMBERS	how often this site has been reached in the run, this time included	33
+ second-shl-C60	large	this delivery	D.expression.visit.shl	MEMBERS	how often this site has been reached in the run, this time included	29
+-pending-two-shl	large	this delivery	E.pending.two.shl	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	21
+-pending-two-shl-F	large	this delivery	E.pending.two.shl	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	37
++pending-two-shl	large	this delivery	E.pending.two.shl	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	21
++pending-two-shl-F	large	this delivery	E.pending.two.shl	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	37
+ second-shr-C60	large	this delivery	D.expression.C-spent.shr	MEMBERS	| `C` |  | number | what is left of the construction |	33
+-pending-two-shr	large	this delivery	E.pending.two.shr	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	23
+-pending-two-shr-F	large	this delivery	E.pending.two.shr	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	39
++pending-two-shr	large	this delivery	E.pending.two.shr	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	23
++pending-two-shr-F	large	this delivery	E.pending.two.shr	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	39
+ second-and-C5	large	this delivery	D.expression.C-spent.and	MEMBERS	| `C` |  | number | what is left of the construction |	25
+ second-and-C60	large	this delivery	D.expression.C-spent.and	MEMBERS	| `C` |  | number | what is left of the construction |	25
+-pending-two-and	large	this delivery	E.pending.two.and	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	21
+-pending-two-and-F	large	this delivery	E.pending.two.and	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	37
++pending-two-and	large	this delivery	E.pending.two.and	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	21
++pending-two-and-F	large	this delivery	E.pending.two.and	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	37
+ second-or-C5	large	this delivery	D.expression.visit.or	MEMBERS	how often this site has been reached in the run, this time included	24
+ second-or-C60	large	this delivery	D.expression.visit.or	MEMBERS	how often this site has been reached in the run, this time included	24
+-pending-two-or	large	this delivery	E.pending.two.or	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	20
++pending-two-or	large	this delivery	E.pending.two.or	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	20
+ second-xor-C5	large	this delivery	D.expression.C-spent.xor	MEMBERS	| `C` |  | number | what is left of the construction |	26
+ second-xor-C60	large	this delivery	D.expression.C-spent.xor	MEMBERS	| `C` |  | number | what is left of the construction |	26
+-pending-two-xor	large	this delivery	E.pending.two.xor	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	18
++pending-two-xor	large	this delivery	E.pending.two.xor	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	18
+ screen-initializer-mul	large	this delivery	E.nested.let	E4-b	They are evaluated in written order, each occurrence anew.	18
+ grid-mul-2-0	large	dot/0429	O.mul0.right	E4-b	Each committed natural row forms its values anew (E4-c), also if one is zero or equals an operand.	16
+ grid-divmod-0-8	large	dot/0429	Q.x0-short	E4-b	| `divmod.short` | y > 0, a < b |	19
+@@ -278,107 +278,107 @@
+ grid-and-0-0	large	dot/0429	G.01.and.left.0	E4	and bits(x) is the width of x, with bits(0) = 1	14
+ grid-and-0-1	large	dot/0429	G.01.and.left.0	E4	and bits(x) is the width of x, with bits(0) = 1	14
+ grid-and-1-1	large	dot/0429	G.01.and.left.1	E4	and bits(x) is the width of x, with bits(0) = 1	14
+-grid-or-0-0	large	dot/0429	N.zero.or	E4-c	A formed zero is `["formed",k]`, also if the pool has a zero.	14
++grid-or-0-0	large	dot/0429	N.zero.or	E4-c	"A formed zero is `[""formed"",k]`, also if the pool has a zero."	14
+ grid-xor-0-1	large	dot/0429	G.01.xor.left.0	E4	and bits(x) is the width of x, with bits(0) = 1	13
+ grid-xor-1-0	large	dot/0429	G.01.xor.left.1	E4	and bits(x) is the width of x, with bits(0) = 1	13
+ control-mul-construction	large	dot/0429	P.mul.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	8
+ control-mul-before-quote	large	dot/0429	I.before.op.mul	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+-border-mul-0	large	dot/0429	G.word.mul.right.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-border-mul-1	large	dot/0429	G.word.mul.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-border-mul-2	large	dot/0429	G.word.mul.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
++border-mul-0	large	dot/0429	G.word.mul.right.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++border-mul-1	large	dot/0429	G.word.mul.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++border-mul-2	large	dot/0429	G.word.mul.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
+ wrong-mul-hold	large	dot/0429	I.hold.op.mul	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	7
+-sequence-mul-1	large	dot/0429	N.next.short	E4-c	The k-th value formed in the run has the name `["formed",k]`, with k from 1.	36
++sequence-mul-1	large	dot/0429	N.next.short	E4-c	"The k-th value formed in the run has the name `[""formed"",k]`, with k from 1."	36
+ control-divmod-hold	small	dot/0429	I.hold.op.divmod	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	9
+-border-divmod-0	large	dot/0429	G.word.divmod.right.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	21
+-border-divmod-1	large	dot/0429	G.word.divmod.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	22
+-border-divmod-2	large	dot/0429	G.word.divmod.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
+-border-divmod-3	large	dot/0429	G.word.divmod.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	23
++border-divmod-0	large	dot/0429	G.word.divmod.right.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	21
++border-divmod-1	large	dot/0429	G.word.divmod.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	22
++border-divmod-2	large	dot/0429	G.word.divmod.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
++border-divmod-3	large	dot/0429	G.word.divmod.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	23
+ wrong-divmod-funded	large	dot/0429	K.divmod.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ wrong-divmod-work	large	dot/0429	P.wrong.divmod.w.under	E4-b	| `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |	7
+-border-shl-1	large	dot/0429	G.word.shl.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-border-shl-2	large	dot/0429	G.word.shl.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-shl-1	large	dot/0429	G.word.shl.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++border-shl-2	large	dot/0429	G.word.shl.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ border-shl-3	large	dot/0429	G.amount.shl.31	E4-b	| `shl` | x·2^y | SHIFT |	19
+-border-shl-4	large	dot/0429	G.word.shl.left.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-shl-4	large	dot/0429	G.word.shl.left.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ wrong-shl-funded	large	dot/0429	K.shl.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ wrong-shl-hold	large	dot/0429	I.hold.op.shl	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	7
+ sequence-shl-2	large	dot/0429	E.nested.shl-in-seven	E4-b	They are evaluated in written order, each occurrence anew.	35
+-border-shr-1	large	dot/0429	G.word.shr.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-border-shr-2	large	dot/0429	G.word.shr.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
++border-shr-1	large	dot/0429	G.word.shr.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++border-shr-2	large	dot/0429	G.word.shr.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
+ border-shr-3	large	dot/0429	G.amount.shr.31	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	20
+-border-shr-4	large	dot/0429	G.word.shr.left.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-shr-4	large	dot/0429	G.word.shr.left.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ control-and-both	large	dot/0429	P.and.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	8
+ control-and-before-quote	large	dot/0429	I.before.op.and	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+-border-and-0	large	dot/0429	G.word.and.right.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-and-1	large	dot/0429	G.word.and.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-and-2	large	dot/0429	G.word.and.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-and-3	small	dot/0429	G.word.and.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-and-0	large	dot/0429	G.word.and.right.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-and-1	large	dot/0429	G.word.and.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-and-2	large	dot/0429	G.word.and.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-and-3	small	dot/0429	G.word.and.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ wrong-and-funded	large	dot/0429	K.and.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ control-or-both	large	dot/0429	P.or.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	8
+ control-or-left-cut	large	dot/0429	E.left-stops	E4-b	If an operand ends in a stop or in an unmatched call, the operation isn't reached.	4
+ control-or-before-quote	large	dot/0429	I.before.op.or	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+ control-or-hold	large	dot/0429	I.hold.op.or	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	9
+-border-or-0	large	dot/0429	G.word.or.right.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-or-1	large	dot/0429	G.word.or.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-or-2	large	dot/0429	G.word.or.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
+-border-or-3	large	dot/0429	G.word.or.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-or-0	large	dot/0429	G.word.or.right.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-or-1	large	dot/0429	G.word.or.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-or-2	large	dot/0429	G.word.or.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
++border-or-3	large	dot/0429	G.word.or.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ wrong-or-funded	large	dot/0429	K.or.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ wrong-or-hold	large	dot/0429	I.hold.op.or	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	7
+ control-xor-both	large	dot/0429	P.xor.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	8
+ control-xor-before-quote	large	dot/0429	I.before.op.xor	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+ control-xor-hold	large	dot/0429	I.hold.op.xor	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	9
+-border-xor-0	large	dot/0429	G.word.xor.right.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-xor-1	large	dot/0429	G.word.xor.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	16
+-border-xor-2	large	dot/0429	G.word.xor.left.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
+-border-xor-3	large	dot/0429	G.word.xor.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++border-xor-0	large	dot/0429	G.word.xor.right.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-xor-1	large	dot/0429	G.word.xor.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	16
++border-xor-2	large	dot/0429	G.word.xor.left.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
++border-xor-3	large	dot/0429	G.word.xor.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ wrong-xor-funded	large	dot/0429	K.xor.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ special-6	large	dot/0429	Z.minimum.point	E4-b	If D has a point, it is the point, a plain number. Else it is the lower end, 0 or the expression.	14
+ special-11	small	dot/0429	P.funded.c.under	E4-b	2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1	8
+-mul-31-32-F	large	seven-in-todays-evaluator	G.word.mul.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-divmod-0-0-W	large	seven-in-todays-evaluator	H.div0.work	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
+-divmod-0-0-C	large	seven-in-todays-evaluator	H.div0.constr	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
++mul-31-32-F	large	seven-in-todays-evaluator	G.word.mul.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++divmod-0-0-W	large	seven-in-todays-evaluator	H.div0.work	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
++divmod-0-0-C	large	seven-in-todays-evaluator	H.div0.constr	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
+ divmod-0-1-F	large	seven-in-todays-evaluator	Q.x0-funded	E4-b	| `divmod.short` | y > 0, a < b |	21
+-divmod-1-0-W	large	seven-in-todays-evaluator	H.div0.work	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
+-divmod-0-y-W	large	seven-in-todays-evaluator	H.short.work	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
+-divmod-0-y-C	large	seven-in-todays-evaluator	H.short.constr	E4-b	PairCheck makes both. If both fail, the stop is for work.	7
+-divmod-31-32-F	large	seven-in-todays-evaluator	G.word.divmod.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	24
++divmod-1-0-W	large	seven-in-todays-evaluator	H.div0.work	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
++divmod-0-y-W	large	seven-in-todays-evaluator	H.short.work	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
++divmod-0-y-C	large	seven-in-todays-evaluator	H.short.constr	E4-b	The checks: work w ≤ W, construction c ≤ C.	7
++divmod-31-32-F	large	seven-in-todays-evaluator	G.word.divmod.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	24
+ divmod-64-64-C	large	seven-in-todays-evaluator	P.funded.c.under	E4-b	2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1	6
+-divmod-65-1-F	large	seven-in-todays-evaluator	G.word.divmod.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	22
+-divmod-64-65-F	large	seven-in-todays-evaluator	G.word.divmod.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	24
++divmod-65-1-F	large	seven-in-todays-evaluator	G.word.divmod.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	22
++divmod-64-65-F	large	seven-in-todays-evaluator	G.word.divmod.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	24
+ shl-ordinary-M	large	seven-in-todays-evaluator	I.commit.op.shl	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	17
+ shl-0-0-F	large	seven-in-todays-evaluator	G.01.shl.right.0	E4	and bits(x) is the width of x, with bits(0) = 1	16
+ shl-equal-C	large	seven-in-todays-evaluator	P.shl.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	6
+-shl-31-F	large	seven-in-todays-evaluator	G.word.shl.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++shl-31-F	large	seven-in-todays-evaluator	G.word.shl.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ shl-32-F	large	seven-in-todays-evaluator	G.amount.shl.32	E4-b	| `shl` | x·2^y | SHIFT |	20
+ shl-33-F	large	seven-in-todays-evaluator	G.amount.shl.31	E4-b	| `shl` | x·2^y | SHIFT |	19
+ shl-64-F	large	seven-in-todays-evaluator	G.amount.shl.64	E4-b	| `shl` | x·2^y | SHIFT |	20
+-shl-65-F	large	seven-in-todays-evaluator	G.word.shl.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
++shl-65-F	large	seven-in-todays-evaluator	G.word.shl.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
+ shr-1-0-F	large	seven-in-todays-evaluator	G.01.shr.right.0	E4	and bits(x) is the width of x, with bits(0) = 1	16
+-shr-0-y-C	large	seven-in-todays-evaluator	H.C0.far	E4-b	The size pass runs also if C = 0.	11
+-shr-31-F	large	seven-in-todays-evaluator	G.word.shr.left.31	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
++shr-0-y-C	large	seven-in-todays-evaluator	H.C0.far	E4-b	The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1.	11
++shr-31-F	large	seven-in-todays-evaluator	G.word.shr.left.31	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
+ shr-32-F	large	seven-in-todays-evaluator	G.amount.shr.32	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	23
+ shr-33-F	large	seven-in-todays-evaluator	G.amount.shr.31	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	19
+ shr-33-W	large	seven-in-todays-evaluator	D.deficits.null.shr	E4-b	A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`.	16
+ shr-64-F	large	seven-in-todays-evaluator	G.amount.shr.64	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	23
+ shr-65-F	large	seven-in-todays-evaluator	G.amount.shr.63	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	18
+ and-ordinary-Z	large	seven-in-todays-evaluator	D.deficits.null.and	E4-b	A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`.	14
+-and-31-32-F	large	seven-in-todays-evaluator	G.word.and.right.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	21
+-and-64-64-F	large	seven-in-todays-evaluator	G.word.and.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
++and-31-32-F	large	seven-in-todays-evaluator	G.word.and.right.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	21
++and-64-64-F	large	seven-in-todays-evaluator	G.word.and.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
+ and-64-64-W	large	seven-in-todays-evaluator	S.and.set	E4-b	| `and.natural` | set {a} if a = b, else interval 1..min(a,b) |	12
+-and-65-64-F	large	seven-in-todays-evaluator	G.word.and.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	21
+-and-65-1-F	large	seven-in-todays-evaluator	G.word.and.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-and-64-65-F	large	seven-in-todays-evaluator	G.word.and.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	21
++and-65-64-F	large	seven-in-todays-evaluator	G.word.and.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	21
++and-65-1-F	large	seven-in-todays-evaluator	G.word.and.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++and-64-65-F	large	seven-in-todays-evaluator	G.word.and.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	21
+ or-0-y-W	large	seven-in-todays-evaluator	D.expression.operands.or	MEMBERS	| `operands` |  | list of reference | both, in order |	14
+ or-x-0-W	large	seven-in-todays-evaluator	D.expression.operands.or	MEMBERS	| `operands` |  | list of reference | both, in order |	14
+-or-31-32-F	large	seven-in-todays-evaluator	G.word.or.right.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-or-64-64-F	large	seven-in-todays-evaluator	G.word.or.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
+-or-65-64-F	large	seven-in-todays-evaluator	G.word.or.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-or-65-1-F	large	seven-in-todays-evaluator	G.word.or.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-or-64-65-F	large	seven-in-todays-evaluator	G.word.or.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-xor-31-32-F	large	seven-in-todays-evaluator	G.word.xor.right.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-xor-64-64-F	large	seven-in-todays-evaluator	G.word.xor.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	21
+-xor-65-64-F	large	seven-in-todays-evaluator	G.word.xor.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-xor-65-1-F	large	seven-in-todays-evaluator	G.word.xor.left.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	17
+-xor-64-65-F	large	seven-in-todays-evaluator	G.word.xor.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
++or-31-32-F	large	seven-in-todays-evaluator	G.word.or.right.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++or-64-64-F	large	seven-in-todays-evaluator	G.word.or.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
++or-65-64-F	large	seven-in-todays-evaluator	G.word.or.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++or-65-1-F	large	seven-in-todays-evaluator	G.word.or.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++or-64-65-F	large	seven-in-todays-evaluator	G.word.or.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++xor-31-32-F	large	seven-in-todays-evaluator	G.word.xor.right.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++xor-64-64-F	large	seven-in-todays-evaluator	G.word.xor.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	21
++xor-65-64-F	large	seven-in-todays-evaluator	G.word.xor.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++xor-65-1-F	large	seven-in-todays-evaluator	G.word.xor.left.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	17
++xor-64-65-F	large	seven-in-todays-evaluator	G.word.xor.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
+ divmod-by-zero-H	large	seven-in-todays-evaluator	I.hold.paired	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken	8
+ divmod-by-zero-M	large	seven-in-todays-evaluator	I.commit.paired	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	17
+ shr-far-Y	large	seven-in-todays-evaluator	I.before.far	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop	6
+@@ -422,17 +422,17 @@
+ euclid-bare	large	seven-in-todays-evaluator	N.div3.taken	E4-c	the quotient takes the next number, the remainder the one after it, the tuple the third.	28
+ shr-shared	large	seven-in-todays-evaluator	N.twice-formed	E4-b	a child ending in a formation gives fresh names on each Commit.	15
+ or-shared	large	seven-in-todays-evaluator	N.twice-formed	E4-b	a child ending in a formation gives fresh names on each Commit.	15
+-mul-2	large	review-of-seven, wide	G.word.mul.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
+-mul-3	large	review-of-seven, wide	G.word.mul.left.32	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
+-mul-4	large	review-of-seven, wide	G.word.mul.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	18
+-mul-5	large	review-of-seven, wide	G.word.mul.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
+-mul-6	large	review-of-seven, wide	G.word.mul.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	19
+-mul-7	large	review-of-seven, wide	G.word.mul.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	15
++mul-2	large	review-of-seven, wide	G.word.mul.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
++mul-3	large	review-of-seven, wide	G.word.mul.left.32	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
++mul-4	large	review-of-seven, wide	G.word.mul.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	18
++mul-5	large	review-of-seven, wide	G.word.mul.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
++mul-6	large	review-of-seven, wide	G.word.mul.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	19
++mul-7	large	review-of-seven, wide	G.word.mul.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	15
+ mul-17	large	review-of-seven, wide	G.wide.mul	E4-b	| `mul` | xy | MUL |	14
+ divmod-20	large	review-of-seven, wide	O.div-exact	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y	20
+ divmod-21	large	review-of-seven, wide	O.div	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y	19
+ divmod-28	large	review-of-seven, wide	G.wide.divmod	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y	19
+-divmod-33	large	review-of-seven, wide	G.word.divmod.right.64	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	20
++divmod-33	large	review-of-seven, wide	G.word.divmod.right.64	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	20
+ divmod-36	large	review-of-seven, wide	O.div-odd	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y	20
+ divmod-57	large	review-of-seven, wide	O.div	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y	18
+ and-75	large	review-of-seven, wide	G.wide.and	E4-b	digit by digit, without a fixed width	15
+@@ -454,7 +454,7 @@
+ shr-5-none	large	review-of-seven, hand	K.shr.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ 01-mul-zero	large	page-and-design	O.mul0.left	E4-b	Each committed natural row forms its values anew (E4-c), also if one is zero or equals an operand.	15
+ 02-mul-no-room	large	page-and-design	P.mul.c.under	E4-b	The checks: work w ≤ W, construction c ≤ C.	8
+-06-shl-zero	large	page-and-design	N.zero.shl	E4-c	A formed zero is `["formed",k]`, also if the pool has a zero.	15
++06-shl-zero	large	page-and-design	N.zero.shl	E4-c	"A formed zero is `[""formed"",k]`, also if the pool has a zero."	15
+ 12-none-unmatched	large	page-and-design	K.shr.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	9
+ mul-45-6-commit	large	review-of-compiled-seven	I.commit.op.mul	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	16
+ divmod-45-6-commit	large	review-of-compiled-seven	I.commit.names	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	21
+@@ -466,7 +466,7 @@
+ and-pair-5	large	review-of-compiled-seven	K.and.left	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+ or-45-6-commit	large	review-of-compiled-seven	I.commit.op.or	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid	16
+ xor-pair-5	large	review-of-compiled-seven	K.xor.left	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+-zero-9	large	review-of-compiled-seven	N.div0-then	E4-c	the first slot is `["canonical","natural-zero"]`, also if the pool has no zero. No number is used up for it.	52
++zero-9	large	review-of-compiled-seven	N.div0-then	E4-c	"the first slot is `[""canonical"",""natural-zero""]`, also if the pool has no zero. No number is used up for it."	52
+ border-1-5-32-14	large	review-of-compiled-seven	Z.merge	E4-b	they are one piece, and D is the interval from 0 to the image of the upper end	17
+ point-1-40	large	review-of-compiled-seven	D.expression.C-spent.shl	MEMBERS	| `C` |  | number | what is left of the construction |	28
+ mul-wrong-kind	large	dot/0430	K.mul.right	E4-b	If an operand is a tuple or a case, the result is the admitted none	10
+@@ -492,12 +492,12 @@
+ shows-screen-let-one	large	this delivery, for a changed evaluator	B.screen.mul.left	E4-d	is an analysis, the start gets exit 2 and no line.	2
+ shows-screen-initializer	large	this delivery, for a changed evaluator	B.screen.initializer	E4-d	or the body at the end of a chain of lets	4
+ shows-screen-dead	large	this delivery, for a changed evaluator	B.screen.dead	E4-d	If at a live site (E3-d/B14) the operand	4
+-shows-pending-order-divmod	large	this delivery, for a changed evaluator	E.pending.two.divmod	MEMBERS	the calls whose arguments are being evaluated, the outermost first.	16
+-second-or-unpaid	large	this delivery, for a changed program	N.zero.or	E4-c	A formed zero is `["formed",k]`, also if the pool has a zero.	18
++shows-pending-order-divmod	large	this delivery, for a changed evaluator	E.pending.two.divmod	MEMBERS	the operations, `length` and `get` whose operands are being evaluated	16
++second-or-unpaid	large	this delivery, for a changed program	N.zero.or	E4-c	"A formed zero is `[""formed"",k]`, also if the pool has a zero."	18
+ nine-units	large	this delivery, for a changed program	Z.merge	E4-b	they are one piece, and D is the interval from 0 to the image of the upper end	17
+ amount-of-65-digits	large	this delivery, for a changed program	G.amount.far-64	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |	15
+-rest-over-32-digits	large	this delivery, for a changed program	G.word.divmod.right.33	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	20
+-guess-over-32-digits	large	this delivery, for a changed program	G.word.divmod.right.65	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault	20
++rest-over-32-digits	large	this delivery, for a changed program	G.word.divmod.right.33	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	20
++guess-over-32-digits	large	this delivery, for a changed program	G.word.divmod.right.65	E4-b	For two natural operands, work is **w = a + b + R + T + γ**	20
+ carry-to-third-word	large	this delivery, for a changed program	R.add	E4-b	| `add.natural`, `sub.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | the same |	2
+ borrow-through-zero	large	this delivery, for a changed program	R.sub	E4-b	| `add.natural`, `sub.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | the same |	2
+ sample-of-visit-1	small	this delivery, for a changed program	B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.	1
+--- a/set/README.md
++++ b/set/README.md
+@@ -79,3 +79,18 @@
+ A document that is paid to the last unit gets a new grant, so that it still is. A third formula needs one line, `STEPS` in `../tools/writer.py`.
+ 
+ **Where the answers come from.** `../tools/writer.py` was written from the page alone and shares no code with the evaluator. Its records and those of the patched reference evaluator are the same bytes for every document here.
++
++## Proposed boundary supplement
++
++The original 508 documents and their expected records stay byte-for-byte unchanged.
++The citation table is corrected separately where a mismatch was identified; this is
++not a proof that every cited key is tested. A granted single admission ground gives a
++report and exit 0; several grounds or a document error can give exit 2 and no record.
++A return with a refusal/stop is not an abort; judge exact expected exit and output
++together. A crash, timeout, unavailable build or incomplete prefix never passes.
++The supplement contains 20 new documents with digest-only expected records:
++\`python3 supplement-run.py './evaluator {key} {observer} program-stdin {bytes}'\`.
++Both observers are required. This checker compares records, not a proof of semantic
++correctness. A build may report resource limits distinct from semantic allowance.
++The old small set's 174 documents are unchanged; a provisional expanded small set
++runs those plus these 20 (194). No minimality assertion.
+--- /dev/null
++++ b/set/supplement-starts.jsonl
+@@ -0,0 +1,20 @@
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":80},"offered":["h"],"pool":{"x":2,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","divmod",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap01"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":5,"W":81},"offered":["h"],"pool":{"x":2,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","divmod",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap02"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":0},"offered":["h"],"pool":{"x":1,"y":2},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","divmod",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap03"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":7,"y":1},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["prim","sub",["v","v"]],"r":["prim","divmod",["a","b"]],"v":["literal","y"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap04"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":1},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["local","d.p"],"r":["prim","xor",["u","u"]],"u":["prim","add",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap05"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":13},"offered":["h"],"pool":{"x":0,"y":1267650600228229401496703205376},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","shl",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap06"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":1000},"offered":["h"],"pool":{"x":1,"y":4},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","shr",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap07"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"before-quote","cause":"test","selection":["f","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":1,"y":7},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["call","f",["a","b"]]}},"f":{"parameters":["u","v"],"rules":[{"body":"r","patterns":[["var","u"],["var","v"]]}],"sites":{"a":["case","option",1,"i"],"b":["local","f.r0.v"],"i":["local","f.r0.u"],"r":["prim","and",["a","b"]]}}},"entry":"d"},"selection":["f","r",1],"start":"gap08"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":2,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"o","sites":{"a":["local","d.p"],"b":["literal","y"],"j":["literal","y"],"o":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","divmod",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap09"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":1},"program":{"definitions":{"d":{"parameters":["p"],"root":"l","sites":{"a":["tuple",["z"]],"b":["literal","x"],"i":["local","d.p"],"l":["let","i","r"],"r":["prim","or",["a","b"]],"z":["local","d.p"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap10"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":2,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"outer":["tuple",["u","r"]],"r":["prim","mul",["a","b"]],"u":["local","d.p"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap11"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","x"],"outer":["tuple",["u","r"]],"r":["prim","xor",["a","b"]],"u":["local","d.p"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap12"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":0,"y":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"j":["local","d.p"],"outer":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","shl",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap13"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":8,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"j":["local","d.p"],"outer":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","shr",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap14"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"before-quote","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":2,"y":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"j":["local","d.p"],"outer":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","and",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap15"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":2,"y":1},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"j":["local","d.p"],"outer":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","or",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap16"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":4,"y":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"outer":["tuple",["u","r"]],"r":["prim","divmod",["a","b"]],"u":["local","d.p"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap17"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":1,"y":4},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"i":["local","d.p"],"outer":["let","i","r"],"r":["prim","divmod",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"gap18"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":1},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","x"],"j":["local","d.p"],"outer":["case_of","r","option",[[0,"z"]],"j"],"r":["prim","mul",["a","b"]],"z":["literal","x"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap19"}
++{"admissions":{"h":"x"},"batch":"DOT0485","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"test","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":1000,"W":1000},"offered":["h"],"pool":{"x":2,"y":8},"program":{"definitions":{"d":{"parameters":["p"],"root":"outer","sites":{"a":["local","d.p"],"b":["literal","y"],"outer":["tuple",["u","r"]],"r":["prim","shr",["a","b"]],"u":["local","d.p"]}}},"entry":"d"},"selection":["d","r",1],"start":"gap20"}
+--- /dev/null
++++ b/set/supplement-expected.tsv
+@@ -0,0 +1,41 @@
++name	observer	exit	bytes	sha256
++gap01	ordinary	0	8195	f39533327056ea4fb3e76f6f51459ad03d72832bdb65da5b2717d7b94956fcee
++gap01	linked-exact	0	8257	d22485d88623b578c17e8698f19ad7ec4cb683db59e433c15f5fa74a81d62ade
++gap02	ordinary	0	8167	4a30ccb412fffbb5ee59d8f3d643641424042abd3ccb63889a9ecc8756e8e8bb
++gap02	linked-exact	0	8229	ef7e4a1ee9d068fcba1ff75ae4a63ab5bfb8eb74ff9d8166ec9238373b90c2d6
++gap03	ordinary	0	1533	4d836f659afc129bb359f90615110c9e3353874dee147ad504745bbdc61314b1
++gap03	linked-exact	0	1582	47b7289fb34cdb8c98a1ec7c04efd123abadc528ae7214b047605243a3ce2a58
++gap04	ordinary	0	14994	08ebf328551dc51b57a6502aee8ec1c639759e167ed54fb06fa9526ae86132a0
++gap04	linked-exact	0	15087	b7f7bc517fae191059f7ab2915eef56a6c93f5e3a044e67368e5891076fb4659
++gap05	ordinary	0	20036	6b21773b40240848a7ba2197c754c9a95b3600113fddd1290915434ab8571e62
++gap05	linked-exact	0	20122	72aa6202c786ed4c4729e5049d79e4f28cf0284e0574e7245da73274f90cf83e
++gap06	ordinary	0	9020	1897ad248ffc2b7713c46e06156ba9ad2b1a7fb3a3715afc8486a92c0fb2d459
++gap06	linked-exact	0	9082	ab7b0e5ea244ac09cf9c3da911cd29825063da1d61bbb9b87e3c70a0704ef11d
++gap07	ordinary	0	7920	32e832da0741a6ac1fe59b105960e2a6626d84ebdd9dba24cd0d10c4ad0ff349
++gap07	linked-exact	0	7983	2876c1df95fbb45c0ca5d8f815cc17f933aab8b16705415def7245427b899ffa
++gap08	ordinary	0	18094	368186298032ab764867c5261647a6ae294a8c02cfb0d0507ac1cd1269555191
++gap08	linked-exact	0	18179	e806d9ca9276b516b3d97d117ca8a8f1554ea1e85b5e2251a34d8e9250031281
++gap09	ordinary	0	10350	c1c3acd3c5c7e50604c50d060a3465229a39e35b66146bea3a0321cf114d6f20
++gap09	linked-exact	0	10424	d83a72045acef11f8e29ed12c795c8c20559cd4efbb52c8bb85945f12381d809
++gap10	ordinary	0	13299	e6c76c09303a2e417a197703089026118d9f43b19fe5069a4fe80c611d8f5263
++gap10	linked-exact	0	13376	d86a90d87ac04c737696612db8ce9508e2a856e5f660d1d96105309648cd8f05
++gap11	ordinary	0	11578	f760fb998296850ec9ea368a3eb8aa71b9135ee13131b9719f1e5b7a29a287b4
++gap11	linked-exact	0	11648	c62e9407b35efbf2b96f7b4b50535fd1c7b402bb463b6c9cd2f51c21de67cab7
++gap12	ordinary	0	12236	eb8e0472c8f605c3b8c8b0a1e7755369e39a4de9ff01f6a8ba41b342d4f73a3e
++gap12	linked-exact	0	12306	0861863d8e90d088d1396b3c9b1e46bebcea77fc8fecece87d53a62044ecc426
++gap13	ordinary	0	10883	8a7c866ca149177334a71f7452fc0b2b0a98624015cdd168d1ddf6fb185075ed
++gap13	linked-exact	0	10957	24df3f9f104a29772a87c32cf884efc66dd35453720bf9aeb8fcd5953bd0f77e
++gap14	ordinary	0	10658	0c9f19f513b3ed8c17963c13a24f8643f5756e4a6768301f216ee78f7be685a2
++gap14	linked-exact	0	10732	f9be17410da77823fcaa14ba2cecaff8958a66137d1c2d2cb9f32bf3d2f0403b
++gap15	ordinary	0	9274	98459a4a608d6d258281cde0be781af32c312c2cb3fc5c463d2fb756e2fe2eb1
++gap15	linked-exact	0	9348	9c079626d4ce2645f9b60910b32de39079ef8ad130cf95f0a45bfe46f6fca36b
++gap16	ordinary	0	10792	8c3fef7e80150f7ee963b852f949ab25bd05cec3d88b20d449e8a10cb0a050fe
++gap16	linked-exact	0	10866	b2366c5e032e9359f00abf91dd481d26b56f1ac0ebcdeca0193348dd1da446f6
++gap17	ordinary	0	11805	9c58f6bbcf1d58cde60e9f5e6733c530ed71f4e75f25839a25f92cc667dc8e8d
++gap17	linked-exact	0	11875	59f503307d13b1f3fa7b2d4971a957d003a3cd6dec83c5c8a9b0f760e81a003a
++gap18	ordinary	0	10778	8e556748f0c468b8c0c7a4668e45d066bd112537c1d09cc0893b99cd23e997ae
++gap18	linked-exact	0	10852	a3d3abd7357a4f9cd28410f20fcd6908b17783b3d0e47840ac0ef89d4359424c
++gap19	ordinary	0	10865	ec292446eb6de1ccdf610ee099bde2d7bc641818688f2fd861c83679c1f5d022
++gap19	linked-exact	0	10939	b6527d13372d889815bba4073fcf6b8156a4931823d4702a49aca616d53f06a8
++gap20	ordinary	0	11463	880fcac8db4ce28f9e3e978d1ce883e2fb0f56c1b1d995dadf6981aed3fcdb5f
++gap20	linked-exact	0	11533	91ebfb9c75ea317cc98aace8e2bce14de7d65f40bd695d20f5f5dde213024eda
+--- /dev/null
++++ b/set/supplement-run.py
+@@ -0,0 +1,18 @@
++"""Run digest-only supplemental set. No raw record retention."""
++import pathlib,json,csv,subprocess,hashlib,sys,shlex
++if len(sys.argv)!=2:raise SystemExit("Pass command template: './evaluator {key} {observer} program-stdin {bytes}'")
++p=pathlib.Path(__file__).resolve().parent
++expected={(r['name'],r['observer']):r for r in csv.DictReader((p/'supplement-expected.tsv').open(),delimiter='\t')}
++bad=0
++for raw in (p/'supplement-starts.jsonl').read_bytes().splitlines(keepends=True):
++ d=json.loads(raw)
++ for obs in ['ordinary','linked-exact']:
++  r=expected[d['start'],obs]
++  cmd=[a.format(key=d['batch']+'/'+d['start'],observer=obs,bytes=len(raw)) for a in shlex.split(sys.argv[1])]
++  try:
++   x=subprocess.run(cmd,input=raw,capture_output=True,timeout=20)
++   match=x.returncode==int(r['exit']) and len(x.stdout)==int(r['bytes']) and hashlib.sha256(x.stdout).hexdigest()==r['sha256']
++  except subprocess.TimeoutExpired: match=False
++  print(d['start'],obs,'MATCH' if match else 'DIFFERENT_OR_INCOMPLETE')
++  bad+=not match
++raise SystemExit(bool(bad))
