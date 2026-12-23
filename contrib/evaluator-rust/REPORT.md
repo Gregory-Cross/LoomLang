@@ -45,8 +45,7 @@ is the line.
 - It is about 3,900 lines of Rust, tests included, without other libraries or floating point. No
   function recurses over a document, a program or a value. The only unsafe code counts the memory in
   use (`src/memory.rs`).
-- Of the twelve questions on which the rules had seemed unclear, one half of one is still open: whom
-  the limit of 8,000,000 bytes binds. See "Question for Gregory".
+- Of the twelve questions on which the rules had seemed unclear, none is open any more.
 - It was not tested on Windows.
 
 ## What changed since the review
@@ -309,25 +308,21 @@ except for the bytes of row 11. For row 12 nothing enormous was compared.
 | 8 | Does a natural count in the walk over input and literals, which stops at 100,000? | Yes. | new, E3 114: "100,000 visits for the offered and literal roots together, with repetitions" |
 | 9 | White space and a byte order mark in the JSON | Space, tab, LF and CR may stand around tokens. A mark is refused. | new, PI 18: "the reader skips spaces, tabs, LF and CR" |
 | 10 | Must the document end with a line feed? | No, and more white space may follow. | new, E3 15: "spaces, tabs, LF and CR after the document are allowed and not needed" |
-| 11 | Do the limits of 64 levels and 8,000,000 bytes belong to the language? | 64 levels: yes. The bytes: not applied. | 64 levels: old, PI 18: "Opener 65 gives a reader tool error." I had read it wrong (finding 2). **The bytes are open.** |
+| 11 | Do the limits of 64 levels and 8,000,000 bytes belong to the language? | 64 levels: yes. The bytes: no, only to the input of a compiled program, so they are not applied. | 64 levels: old, PI 18: "Opener 65 gives a reader tool error." I had read it wrong (finding 2). The bytes: old, E3 15: "No corresponding new reference limit", confirmed by Gregory Cross on 2026-12-23. |
 | 12 | A result shares parts so often that its full text is enormous. | The end and the prices are printed, the result is left out, and the exit code is 3. | new, E3 130: "A tool that can't write the answer ends the run as incomplete." |
 
-So new sentences settle eight questions, and old ones settle three and the first half of row 11.
+So new sentences settle eight questions, and old ones settle four, row 11 with a clarification by
+Gregory Cross.
 
-## Question for Gregory
+## The limit of 8,000,000 bytes
 
-**Does the limit of 8,000,000 bytes bind every evaluator of a start document, or only the input of a
-compiled program?**
+This limit is not part of the language. Gregory Cross answered on 2026-12-23 that only the input of a
+compiled program has it, that the words "No corresponding new reference limit" in E3 15 say so, and
+that this evaluator is correct without it. The reference refuses longer documents, but by a limit of
+its own tool: its argument `program-stdin` allows at most that many bytes (PI 10).
 
-- Only a compiled program: E3 15 gives the limit together with the framing of that input, and now says
-  "This framing belongs to the standard input of a compiled image". It adds "No corresponding new
-  reference limit".
-- Every evaluator: `descriptor.json` has `offer.limits` with `"bytes":8000000`, and does not say whom
-  it binds. The reference runs a document of 8,000,000 bytes and refuses one of 8,000,001. But PI 10
-  gives that number for its argument `program-stdin`, not for the document.
-
-This evaluator does not apply the limit. It runs both of these documents, and one of 9,156,156 bytes
-in test 4. To apply it would take one comparison.
+In runs by hand on the same source, the reference ran a document of 8,000,000 bytes and refused one of
+8,000,001. This evaluator runs both, and one of 9,156,156 bytes in test 4.
 
 ## Speed on a long loop
 
