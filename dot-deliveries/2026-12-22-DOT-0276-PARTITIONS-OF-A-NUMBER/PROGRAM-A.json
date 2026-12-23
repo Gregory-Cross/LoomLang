@@ -1,0 +1,771 @@
+{
+  "entry": "main",
+  "definitions": {
+    "rev": {
+      "parameters": [
+        "x",
+        "r"
+      ],
+      "sites": {
+        "s1": [
+          "case_of",
+          "s2",
+          "list",
+          [
+            [
+              0,
+              "s3"
+            ],
+            [
+              1,
+              "s4"
+            ]
+          ],
+          null
+        ],
+        "s2": [
+          "local",
+          "rev.x"
+        ],
+        "s3": [
+          "local",
+          "rev.r"
+        ],
+        "s4": [
+          "call",
+          "rev",
+          [
+            "s5",
+            "s8"
+          ]
+        ],
+        "s5": [
+          "get",
+          "s6",
+          "s7"
+        ],
+        "s6": [
+          "local",
+          "rev.s1.b1"
+        ],
+        "s7": [
+          "literal",
+          "n1"
+        ],
+        "s8": [
+          "case",
+          "list",
+          1,
+          "s9"
+        ],
+        "s9": [
+          "tuple",
+          [
+            "s10",
+            "s13"
+          ]
+        ],
+        "s10": [
+          "get",
+          "s11",
+          "s12"
+        ],
+        "s11": [
+          "local",
+          "rev.s1.b1"
+        ],
+        "s12": [
+          "literal",
+          "n0"
+        ],
+        "s13": [
+          "local",
+          "rev.r"
+        ]
+      },
+      "root": "s1"
+    },
+    "zeros": {
+      "parameters": [
+        "k",
+        "r"
+      ],
+      "sites": {
+        "s1": [
+          "case_of",
+          "s2",
+          "order",
+          [
+            [
+              0,
+              "s5"
+            ],
+            [
+              1,
+              "s13"
+            ],
+            [
+              2,
+              "s14"
+            ]
+          ],
+          null
+        ],
+        "s2": [
+          "prim",
+          "compare",
+          [
+            "s3",
+            "s4"
+          ]
+        ],
+        "s3": [
+          "local",
+          "zeros.k"
+        ],
+        "s4": [
+          "literal",
+          "n0"
+        ],
+        "s5": [
+          "call",
+          "zeros",
+          [
+            "s6",
+            "s9"
+          ]
+        ],
+        "s6": [
+          "prim",
+          "sub",
+          [
+            "s7",
+            "s8"
+          ]
+        ],
+        "s7": [
+          "local",
+          "zeros.k"
+        ],
+        "s8": [
+          "literal",
+          "n1"
+        ],
+        "s9": [
+          "case",
+          "list",
+          1,
+          "s10"
+        ],
+        "s10": [
+          "tuple",
+          [
+            "s11",
+            "s12"
+          ]
+        ],
+        "s11": [
+          "literal",
+          "n0"
+        ],
+        "s12": [
+          "local",
+          "zeros.r"
+        ],
+        "s13": [
+          "local",
+          "zeros.r"
+        ],
+        "s14": [
+          "call",
+          "zeros",
+          [
+            "s15",
+            "s18"
+          ]
+        ],
+        "s15": [
+          "prim",
+          "sub",
+          [
+            "s16",
+            "s17"
+          ]
+        ],
+        "s16": [
+          "local",
+          "zeros.k"
+        ],
+        "s17": [
+          "literal",
+          "n1"
+        ],
+        "s18": [
+          "case",
+          "list",
+          1,
+          "s19"
+        ],
+        "s19": [
+          "tuple",
+          [
+            "s20",
+            "s21"
+          ]
+        ],
+        "s20": [
+          "literal",
+          "n0"
+        ],
+        "s21": [
+          "local",
+          "zeros.r"
+        ]
+      },
+      "root": "s1"
+    },
+    "last": {
+      "parameters": [
+        "x",
+        "r"
+      ],
+      "sites": {
+        "s1": [
+          "case_of",
+          "s2",
+          "list",
+          [
+            [
+              0,
+              "s3"
+            ],
+            [
+              1,
+              "s4"
+            ]
+          ],
+          null
+        ],
+        "s2": [
+          "local",
+          "last.x"
+        ],
+        "s3": [
+          "local",
+          "last.r"
+        ],
+        "s4": [
+          "call",
+          "last",
+          [
+            "s5",
+            "s8"
+          ]
+        ],
+        "s5": [
+          "get",
+          "s6",
+          "s7"
+        ],
+        "s6": [
+          "local",
+          "last.s1.b1"
+        ],
+        "s7": [
+          "literal",
+          "n1"
+        ],
+        "s8": [
+          "get",
+          "s9",
+          "s10"
+        ],
+        "s9": [
+          "local",
+          "last.s1.b1"
+        ],
+        "s10": [
+          "literal",
+          "n0"
+        ]
+      },
+      "root": "s1"
+    },
+    "main": {
+      "parameters": [
+        "n"
+      ],
+      "sites": {
+        "s1": [
+          "call",
+          "outer",
+          [
+            "s2",
+            "s3",
+            "s4"
+          ]
+        ],
+        "s2": [
+          "local",
+          "main.n"
+        ],
+        "s3": [
+          "literal",
+          "n1"
+        ],
+        "s4": [
+          "case",
+          "list",
+          1,
+          "s5"
+        ],
+        "s5": [
+          "tuple",
+          [
+            "s6",
+            "s7"
+          ]
+        ],
+        "s6": [
+          "literal",
+          "n1"
+        ],
+        "s7": [
+          "call",
+          "zeros",
+          [
+            "s8",
+            "s9"
+          ]
+        ],
+        "s8": [
+          "local",
+          "main.n"
+        ],
+        "s9": [
+          "literal",
+          "nil"
+        ]
+      },
+      "root": "s1"
+    },
+    "outer": {
+      "parameters": [
+        "n",
+        "k",
+        "row"
+      ],
+      "sites": {
+        "s1": [
+          "case_of",
+          "s2",
+          "order",
+          [
+            [
+              0,
+              "s5"
+            ],
+            [
+              1,
+              "s17"
+            ],
+            [
+              2,
+              "s29"
+            ]
+          ],
+          null
+        ],
+        "s2": [
+          "prim",
+          "compare",
+          [
+            "s3",
+            "s4"
+          ]
+        ],
+        "s3": [
+          "local",
+          "outer.k"
+        ],
+        "s4": [
+          "local",
+          "outer.n"
+        ],
+        "s5": [
+          "call",
+          "outer",
+          [
+            "s6",
+            "s7",
+            "s10"
+          ]
+        ],
+        "s6": [
+          "local",
+          "outer.n"
+        ],
+        "s7": [
+          "prim",
+          "add",
+          [
+            "s8",
+            "s9"
+          ]
+        ],
+        "s8": [
+          "local",
+          "outer.k"
+        ],
+        "s9": [
+          "literal",
+          "n1"
+        ],
+        "s10": [
+          "call",
+          "rowbuild",
+          [
+            "s11",
+            "s12",
+            "s15",
+            "s16"
+          ]
+        ],
+        "s11": [
+          "local",
+          "outer.row"
+        ],
+        "s12": [
+          "call",
+          "zeros",
+          [
+            "s13",
+            "s14"
+          ]
+        ],
+        "s13": [
+          "local",
+          "outer.k"
+        ],
+        "s14": [
+          "literal",
+          "nil"
+        ],
+        "s15": [
+          "literal",
+          "nil"
+        ],
+        "s16": [
+          "literal",
+          "nil"
+        ],
+        "s17": [
+          "call",
+          "outer",
+          [
+            "s18",
+            "s19",
+            "s22"
+          ]
+        ],
+        "s18": [
+          "local",
+          "outer.n"
+        ],
+        "s19": [
+          "prim",
+          "add",
+          [
+            "s20",
+            "s21"
+          ]
+        ],
+        "s20": [
+          "local",
+          "outer.k"
+        ],
+        "s21": [
+          "literal",
+          "n1"
+        ],
+        "s22": [
+          "call",
+          "rowbuild",
+          [
+            "s23",
+            "s24",
+            "s27",
+            "s28"
+          ]
+        ],
+        "s23": [
+          "local",
+          "outer.row"
+        ],
+        "s24": [
+          "call",
+          "zeros",
+          [
+            "s25",
+            "s26"
+          ]
+        ],
+        "s25": [
+          "local",
+          "outer.k"
+        ],
+        "s26": [
+          "literal",
+          "nil"
+        ],
+        "s27": [
+          "literal",
+          "nil"
+        ],
+        "s28": [
+          "literal",
+          "nil"
+        ],
+        "s29": [
+          "call",
+          "last",
+          [
+            "s30",
+            "s31"
+          ]
+        ],
+        "s30": [
+          "local",
+          "outer.row"
+        ],
+        "s31": [
+          "literal",
+          "n0"
+        ]
+      },
+      "root": "s1"
+    },
+    "rowbuild": {
+      "parameters": [
+        "old",
+        "front",
+        "rear",
+        "out"
+      ],
+      "sites": {
+        "s1": [
+          "case_of",
+          "s2",
+          "list",
+          [
+            [
+              0,
+              "s3"
+            ],
+            [
+              1,
+              "s6"
+            ]
+          ],
+          null
+        ],
+        "s2": [
+          "local",
+          "rowbuild.old"
+        ],
+        "s3": [
+          "call",
+          "rev",
+          [
+            "s4",
+            "s5"
+          ]
+        ],
+        "s4": [
+          "local",
+          "rowbuild.out"
+        ],
+        "s5": [
+          "literal",
+          "nil"
+        ],
+        "s6": [
+          "case_of",
+          "s7",
+          "list",
+          [
+            [
+              0,
+              "s8"
+            ],
+            [
+              1,
+              "s15"
+            ]
+          ],
+          null
+        ],
+        "s7": [
+          "local",
+          "rowbuild.front"
+        ],
+        "s8": [
+          "call",
+          "rowbuild",
+          [
+            "s9",
+            "s10",
+            "s13",
+            "s14"
+          ]
+        ],
+        "s9": [
+          "local",
+          "rowbuild.old"
+        ],
+        "s10": [
+          "call",
+          "rev",
+          [
+            "s11",
+            "s12"
+          ]
+        ],
+        "s11": [
+          "local",
+          "rowbuild.rear"
+        ],
+        "s12": [
+          "literal",
+          "nil"
+        ],
+        "s13": [
+          "literal",
+          "nil"
+        ],
+        "s14": [
+          "local",
+          "rowbuild.out"
+        ],
+        "s15": [
+          "let",
+          "s16",
+          "s23"
+        ],
+        "s16": [
+          "prim",
+          "add",
+          [
+            "s17",
+            "s20"
+          ]
+        ],
+        "s17": [
+          "get",
+          "s18",
+          "s19"
+        ],
+        "s18": [
+          "local",
+          "rowbuild.s1.b1"
+        ],
+        "s19": [
+          "literal",
+          "n0"
+        ],
+        "s20": [
+          "get",
+          "s21",
+          "s22"
+        ],
+        "s21": [
+          "local",
+          "rowbuild.s6.b1"
+        ],
+        "s22": [
+          "literal",
+          "n0"
+        ],
+        "s23": [
+          "call",
+          "rowbuild",
+          [
+            "s24",
+            "s27",
+            "s30",
+            "s34"
+          ]
+        ],
+        "s24": [
+          "get",
+          "s25",
+          "s26"
+        ],
+        "s25": [
+          "local",
+          "rowbuild.s1.b1"
+        ],
+        "s26": [
+          "literal",
+          "n1"
+        ],
+        "s27": [
+          "get",
+          "s28",
+          "s29"
+        ],
+        "s28": [
+          "local",
+          "rowbuild.s6.b1"
+        ],
+        "s29": [
+          "literal",
+          "n1"
+        ],
+        "s30": [
+          "case",
+          "list",
+          1,
+          "s31"
+        ],
+        "s31": [
+          "tuple",
+          [
+            "s32",
+            "s33"
+          ]
+        ],
+        "s32": [
+          "local",
+          "rowbuild.s15"
+        ],
+        "s33": [
+          "local",
+          "rowbuild.rear"
+        ],
+        "s34": [
+          "case",
+          "list",
+          1,
+          "s35"
+        ],
+        "s35": [
+          "tuple",
+          [
+            "s36",
+            "s37"
+          ]
+        ],
+        "s36": [
+          "local",
+          "rowbuild.s15"
+        ],
+        "s37": [
+          "local",
+          "rowbuild.out"
+        ]
+      },
+      "root": "s1"
+    }
+  }
+}

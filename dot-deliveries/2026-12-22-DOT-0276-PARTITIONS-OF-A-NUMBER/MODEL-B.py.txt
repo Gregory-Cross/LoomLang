@@ -1,0 +1,252 @@
+def fn_main(m,p0):
+ while True:
+  v1 = paid_read(m,p0,'local.read')
+  v2 = paid_read(m,1,'literal.read')
+  v5 = paid_read(m,1,'literal.read')
+  v6 = paid_read(m,NIL,'literal.read')
+  v4 = paid_tuple(m,(v5,v6))
+  v3 = paid_case(m,'list',1,v4)
+  m.cash('call.ordinary',1,0);m.calls += 1
+  return fn_next(m,v1,v2,v3)
+
+def fn_next(m,p0,p1,p2):
+ while True:
+  m.analyses += 1
+  v2 = paid_read(m,p1,'local.read')
+  v3 = paid_read(m,p0,'local.read')
+  v1 = paid_prim(m,'compare',v2,v3)
+  assert isinstance(v1,Case) and v1.name=='order'
+  if v1.tag==0:
+   v4 = v1.payload
+   v5 = paid_read(m,p0,'local.read')
+   v7 = paid_read(m,p1,'local.read')
+   v8 = paid_read(m,1,'literal.read')
+   v6 = paid_prim(m,'add',v7,v8)
+   v12 = paid_read(m,p2,'local.read')
+   v13 = paid_read(m,1,'literal.read')
+   v14 = paid_read(m,1,'literal.read')
+   v15 = paid_read(m,1,'literal.read')
+   v16 = paid_read(m,0,'literal.read')
+   v17 = paid_read(m,0,'literal.read')
+   v18 = paid_read(m,0,'literal.read')
+   v19 = paid_read(m,0,'literal.read')
+   m.cash('call.ordinary',1,0);m.calls += 1
+   v11 = fn_scan(m,v12,v13,v14,v15,v16,v17,v18,v19)
+   v20 = paid_read(m,p2,'local.read')
+   v10 = paid_tuple(m,(v11,v20))
+   v9 = paid_case(m,'list',1,v10)
+   m.cash('call.ordinary',1,0);m.calls += 1
+   m.tailjumps += 1
+   p0,p1,p2 = v5,v6,v9
+   continue
+  elif v1.tag==1:
+   v21 = v1.payload
+   v22 = paid_read(m,p0,'local.read')
+   v24 = paid_read(m,p1,'local.read')
+   v25 = paid_read(m,1,'literal.read')
+   v23 = paid_prim(m,'add',v24,v25)
+   v29 = paid_read(m,p2,'local.read')
+   v30 = paid_read(m,1,'literal.read')
+   v31 = paid_read(m,1,'literal.read')
+   v32 = paid_read(m,1,'literal.read')
+   v33 = paid_read(m,0,'literal.read')
+   v34 = paid_read(m,0,'literal.read')
+   v35 = paid_read(m,0,'literal.read')
+   v36 = paid_read(m,0,'literal.read')
+   m.cash('call.ordinary',1,0);m.calls += 1
+   v28 = fn_scan(m,v29,v30,v31,v32,v33,v34,v35,v36)
+   v37 = paid_read(m,p2,'local.read')
+   v27 = paid_tuple(m,(v28,v37))
+   v26 = paid_case(m,'list',1,v27)
+   m.cash('call.ordinary',1,0);m.calls += 1
+   m.tailjumps += 1
+   p0,p1,p2 = v22,v23,v26
+   continue
+  elif v1.tag==2:
+   v38 = v1.payload
+   m.analyses += 1
+   v39 = paid_read(m,p2,'local.read')
+   assert isinstance(v39,Case) and v39.name=='list'
+   if v39.tag==0:
+    v40 = v39.payload
+    return paid_read(m,0,'literal.read')
+   elif v39.tag==1:
+    v41 = v39.payload
+    v42 = paid_read(m,v41,'local.read')
+    v43 = paid_read(m,0,'literal.read')
+    return paid_get(m,v42,v43)
+   else: raise AssertionError('uncovered choice')
+  else: raise AssertionError('uncovered choice')
+
+def fn_scan(m,p0,p1,p2,p3,p4,p5,p6,p7):
+ while True:
+  m.analyses += 1
+  v1 = paid_read(m,p0,'local.read')
+  assert isinstance(v1,Case) and v1.name=='list'
+  if v1.tag==0:
+   v2 = v1.payload
+   v3 = paid_read(m,p6,'local.read')
+   v4 = paid_read(m,p7,'local.read')
+   return paid_prim(m,'sub',v3,v4)
+  elif v1.tag==1:
+   v5 = v1.payload
+   v7 = paid_read(m,v5,'local.read')
+   v8 = paid_read(m,1,'literal.read')
+   v6 = paid_get(m,v7,v8)
+   m.lets += 1
+   v10 = paid_read(m,p1,'local.read')
+   v11 = paid_read(m,1,'literal.read')
+   v9 = paid_prim(m,'add',v10,v11)
+   m.lets += 1
+   m.analyses += 1
+   v13 = paid_read(m,p1,'local.read')
+   v14 = paid_read(m,p2,'local.read')
+   v12 = paid_prim(m,'compare',v13,v14)
+   assert isinstance(v12,Case) and v12.name=='order'
+   if v12.tag==0:
+    v15 = v12.payload
+    v16 = paid_read(m,v6,'local.read')
+    v17 = paid_read(m,v9,'local.read')
+    v18 = paid_read(m,p2,'local.read')
+    v19 = paid_read(m,p3,'local.read')
+    v20 = paid_read(m,p4,'local.read')
+    v21 = paid_read(m,p5,'local.read')
+    v22 = paid_read(m,p6,'local.read')
+    v23 = paid_read(m,p7,'local.read')
+    m.cash('call.ordinary',1,0);m.calls += 1
+    m.tailjumps += 1
+    p0,p1,p2,p3,p4,p5,p6,p7 = v16,v17,v18,v19,v20,v21,v22,v23
+    continue
+   elif v12.tag==1:
+    v24 = v12.payload
+    m.analyses += 1
+    v27 = paid_read(m,p5,'local.read')
+    v28 = paid_read(m,0,'literal.read')
+    v26 = paid_prim(m,'compare',v27,v28)
+    assert isinstance(v26,Case) and v26.name=='order'
+    if v26.tag==0:
+     v29 = v26.payload
+     v25 = paid_read(m,p6,'local.read')
+    elif v26.tag==1:
+     v30 = v26.payload
+     v31 = paid_read(m,p6,'local.read')
+     v33 = paid_read(m,v5,'local.read')
+     v34 = paid_read(m,0,'literal.read')
+     v32 = paid_get(m,v33,v34)
+     v25 = paid_prim(m,'add',v31,v32)
+    elif v26.tag==2:
+     v35 = v26.payload
+     v25 = paid_read(m,p6,'local.read')
+    else: raise AssertionError('uncovered choice')
+    m.lets += 1
+    m.analyses += 1
+    v38 = paid_read(m,p5,'local.read')
+    v39 = paid_read(m,0,'literal.read')
+    v37 = paid_prim(m,'compare',v38,v39)
+    assert isinstance(v37,Case) and v37.name=='order'
+    if v37.tag==0:
+     v40 = v37.payload
+     v41 = paid_read(m,p7,'local.read')
+     v43 = paid_read(m,v5,'local.read')
+     v44 = paid_read(m,0,'literal.read')
+     v42 = paid_get(m,v43,v44)
+     v36 = paid_prim(m,'add',v41,v42)
+    elif v37.tag==1:
+     v45 = v37.payload
+     v36 = paid_read(m,p7,'local.read')
+    elif v37.tag==2:
+     v46 = v37.payload
+     v47 = paid_read(m,p7,'local.read')
+     v49 = paid_read(m,v5,'local.read')
+     v50 = paid_read(m,0,'literal.read')
+     v48 = paid_get(m,v49,v50)
+     v36 = paid_prim(m,'add',v47,v48)
+    else: raise AssertionError('uncovered choice')
+    m.lets += 1
+    m.analyses += 1
+    v52 = paid_read(m,p4,'local.read')
+    v53 = paid_read(m,0,'literal.read')
+    v51 = paid_prim(m,'compare',v52,v53)
+    assert isinstance(v51,Case) and v51.name=='order'
+    if v51.tag==0:
+     v54 = v51.payload
+     v55 = paid_read(m,v6,'local.read')
+     v56 = paid_read(m,v9,'local.read')
+     v58 = paid_read(m,p2,'local.read')
+     v61 = paid_read(m,p3,'local.read')
+     v62 = paid_read(m,p3,'local.read')
+     v60 = paid_prim(m,'add',v61,v62)
+     v63 = paid_read(m,1,'literal.read')
+     v59 = paid_prim(m,'add',v60,v63)
+     v57 = paid_prim(m,'add',v58,v59)
+     v65 = paid_read(m,p3,'local.read')
+     v66 = paid_read(m,1,'literal.read')
+     v64 = paid_prim(m,'add',v65,v66)
+     v67 = paid_read(m,0,'literal.read')
+     v69 = paid_read(m,1,'literal.read')
+     v70 = paid_read(m,p5,'local.read')
+     v68 = paid_prim(m,'sub',v69,v70)
+     v71 = paid_read(m,v25,'local.read')
+     v72 = paid_read(m,v36,'local.read')
+     m.cash('call.ordinary',1,0);m.calls += 1
+     m.tailjumps += 1
+     p0,p1,p2,p3,p4,p5,p6,p7 = v55,v56,v57,v64,v67,v68,v71,v72
+     continue
+    elif v51.tag==1:
+     v73 = v51.payload
+     v74 = paid_read(m,v6,'local.read')
+     v75 = paid_read(m,v9,'local.read')
+     v77 = paid_read(m,p2,'local.read')
+     v78 = paid_read(m,p3,'local.read')
+     v76 = paid_prim(m,'add',v77,v78)
+     v79 = paid_read(m,p3,'local.read')
+     v80 = paid_read(m,1,'literal.read')
+     v81 = paid_read(m,p5,'local.read')
+     v82 = paid_read(m,v25,'local.read')
+     v83 = paid_read(m,v36,'local.read')
+     m.cash('call.ordinary',1,0);m.calls += 1
+     m.tailjumps += 1
+     p0,p1,p2,p3,p4,p5,p6,p7 = v74,v75,v76,v79,v80,v81,v82,v83
+     continue
+    elif v51.tag==2:
+     v84 = v51.payload
+     v85 = paid_read(m,v6,'local.read')
+     v86 = paid_read(m,v9,'local.read')
+     v88 = paid_read(m,p2,'local.read')
+     v91 = paid_read(m,p3,'local.read')
+     v92 = paid_read(m,p3,'local.read')
+     v90 = paid_prim(m,'add',v91,v92)
+     v93 = paid_read(m,1,'literal.read')
+     v89 = paid_prim(m,'add',v90,v93)
+     v87 = paid_prim(m,'add',v88,v89)
+     v95 = paid_read(m,p3,'local.read')
+     v96 = paid_read(m,1,'literal.read')
+     v94 = paid_prim(m,'add',v95,v96)
+     v97 = paid_read(m,0,'literal.read')
+     v99 = paid_read(m,1,'literal.read')
+     v100 = paid_read(m,p5,'local.read')
+     v98 = paid_prim(m,'sub',v99,v100)
+     v101 = paid_read(m,v25,'local.read')
+     v102 = paid_read(m,v36,'local.read')
+     m.cash('call.ordinary',1,0);m.calls += 1
+     m.tailjumps += 1
+     p0,p1,p2,p3,p4,p5,p6,p7 = v85,v86,v87,v94,v97,v98,v101,v102
+     continue
+    else: raise AssertionError('uncovered choice')
+   elif v12.tag==2:
+    v103 = v12.payload
+    v104 = paid_read(m,v6,'local.read')
+    v105 = paid_read(m,v9,'local.read')
+    v106 = paid_read(m,p2,'local.read')
+    v107 = paid_read(m,p3,'local.read')
+    v108 = paid_read(m,p4,'local.read')
+    v109 = paid_read(m,p5,'local.read')
+    v110 = paid_read(m,p6,'local.read')
+    v111 = paid_read(m,p7,'local.read')
+    m.cash('call.ordinary',1,0);m.calls += 1
+    m.tailjumps += 1
+    p0,p1,p2,p3,p4,p5,p6,p7 = v104,v105,v106,v107,v108,v109,v110,v111
+    continue
+   else: raise AssertionError('uncovered choice')
+  else: raise AssertionError('uncovered choice')
+
