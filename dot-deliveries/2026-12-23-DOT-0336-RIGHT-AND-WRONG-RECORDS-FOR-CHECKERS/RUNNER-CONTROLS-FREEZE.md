@@ -1,0 +1,2 @@
+# Runner controls, pre-run
+Expected: empty index exit2; empty corpus exit2; missing file exit2; duplicate request substituting existing row exit2; request-byte swap/hash error exit2 before any checker starts. An always-right checker exit1 (386 matches,498 wrong), always-wrong exit1 (480 matches,404 wrong), always-unknown exit1 (18 matches,866 wrong). Complete actual checker earlier passed; retain exact first log. No security/admission changes, benign constant stdout commands only.
