@@ -79,8 +79,13 @@ impl Profile {
 
 /// A start document whose names are resolved.
 pub struct Start<'t> {
+    pub batch: &'t str,
+    /// The member `start` of the document.
+    pub name: &'t str,
     pub program: &'t str,
+    pub build: &'t str,
     pub export: &'t str,
+    pub admission: &'t str,
     pub admission_map: &'t str,
     pub profile: Profile,
     pub interruption: Option<Interruption<'t>>,
@@ -233,6 +238,14 @@ impl<'t> Start<'t> {
         self.sites.len()
     }
 
+    /// The definition and the occurrence of an event.
+    pub fn names(&self, event: usize) -> (&'t str, &'t str) {
+        match self.sites.get(event) {
+            Some(site) => (self.definitions[site.definition].name, site.name),
+            None => (self.definitions[self.entry].name, "entry"),
+        }
+    }
+
     pub fn find(&self, definition: &str, occurrence: &str) -> Named {
         let Some(&definition) = self.definition_names.get(definition) else {
             return Named::Unknown;
@@ -286,8 +299,8 @@ impl<'t> Start<'t> {
                     "start",
                 ],
             )?;
-        string(batch, "/batch")?;
-        string(start, "/start")?;
+        let batch = string(batch, "/batch")?;
+        let name = string(start, "/start")?;
 
         let [admission, admission_map, build, descriptors, export, program_name, schedule, scope] =
             members(
@@ -306,8 +319,8 @@ impl<'t> Start<'t> {
             )?;
         let [canonical, hash, profile] =
             members(descriptors, "/context/descriptors", ["canonical", "hash", "profile"])?;
-        string(admission, "/context/admission")?;
-        string(build, "/context/build")?;
+        let admission = string(admission, "/context/admission")?;
+        let build = string(build, "/context/build")?;
         for (member, place, only) in [
             (canonical, "/context/descriptors/canonical", "K0"),
             (hash, "/context/descriptors/hash", "H0"),
@@ -374,8 +387,12 @@ impl<'t> Start<'t> {
         }
 
         let mut start = Start {
+            batch,
+            name,
             program: string(program_name, "/context/program")?,
+            build,
             export: "b",
+            admission,
             admission_map: string(admission_map, "/context/admission_map")?,
             profile,
             interruption: None,

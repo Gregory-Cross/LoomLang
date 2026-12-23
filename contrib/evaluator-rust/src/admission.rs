@@ -43,6 +43,14 @@ impl<'t> Choices<'t> {
         self.0.get(name)
     }
 
+    /// Every choice with its count, once the program is known to have no ground.
+    pub fn counts(&self) -> impl Iterator<Item = (&'t str, &Nat)> {
+        self.0.iter().map(|(name, choice)| match choice {
+            Choice::One { count, .. } => (*name, count),
+            Choice::Several => unreachable!("an admitted program declares each choice once"),
+        })
+    }
+
     /// The number of a choice, once the program is known to have no ground.
     pub fn number(&self, name: &str) -> usize {
         match self.0.get(name) {

@@ -12,21 +12,24 @@ mod memory;
 mod nat;
 mod output;
 mod prices;
+mod record;
 mod value;
 
 use admission::Decision;
 use code::Code;
 use document::{Refusal, Start};
 use json::Document;
-use machine::{Axis, End, Machine, Outcome, Pair, Watch};
+use machine::{Axis, End, Machine, Outcome, Watch};
 use nat::Nat;
-use output::{Members, Out};
+use output::{pair, Members, Out};
+use record::{Missing, Observer};
 use std::ffi::OsString;
 use std::io::{self, BufWriter, Read, Write};
 use std::process::ExitCode;
 use value::{Tag, Value};
 
 const USAGE: &str = "usage: loom-e3 [options] [FILE]
+       loom-e3 KEY OBSERVER program-stdin BYTES
 
 Runs the start document in FILE, or on standard input, and prints one line of JSON.
 
@@ -35,8 +38,15 @@ Runs the start document in FILE, or on standard input, and prints one line of JS
   --memory-limit MIB    stop the run when it holds this much memory (default: 4096)
   --result-limit MIB    leave out a result whose text is longer than this (default: 1024)
 
+The second form is that of the tests of edition 3. It prints the event record of the document on
+standard input, which has exactly BYTES bytes. OBSERVER is ordinary or linked-exact, and KEY is
+not used. So far it can write the report of a start that is not entered, and the record of a run
+that has only the events entry, local and literal and returns. For any other run it prints nothing
+and ends with exit code 3.
+
 Exit codes: 0 the run ended or has a report before entry, 1 the command or a file failed,
-2 the document is refused, 3 one of the two limits was reached.";
+2 the document is refused or does not have BYTES bytes, 3 one of the two limits was reached or
+there is no record yet.";
 
 struct Options {
     linked_exact: bool,
@@ -48,7 +58,8 @@ struct Options {
 enum Failure {
     /// The command line, a file or a stream.
     Command(String),
-    Refused(Refusal),
+    Refused(String),
+    NoRecord(String),
 }
 
 impl From<io::Error> for Failure {
@@ -59,7 +70,13 @@ impl From<io::Error> for Failure {
 
 impl From<Refusal> for Failure {
     fn from(refusal: Refusal) -> Failure {
-        Failure::Refused(refusal)
+        Failure::Refused(refusal.to_string())
+    }
+}
+
+impl From<Missing> for Failure {
+    fn from(Missing(what): Missing) -> Failure {
+        Failure::NoRecord(format!("no record: {what}"))
     }
 }
 
@@ -68,15 +85,47 @@ fn main() -> ExitCode {
         let _ = writeln!(io::stdout(), "{USAGE}");
         return ExitCode::SUCCESS;
     }
-    let (code, message) = match options().and_then(|options| run(&options)) {
+    let done = match record_options() {
+        Some((observer, bytes)) => record(observer, &bytes).map(|()| true),
+        None => options().and_then(|options| run(&options)),
+    };
+    let (code, message) = match done {
         Ok(true) => return ExitCode::SUCCESS,
         Ok(false) => return ExitCode::from(3),
         Err(Failure::Command(message)) => (1, message),
-        Err(Failure::Refused(refusal)) => (2, refusal.to_string()),
+        Err(Failure::Refused(message)) => (2, message),
+        Err(Failure::NoRecord(message)) => (3, message),
     };
     // Nobody may be listening, and the exit code says the same.
     let _ = writeln!(io::stderr(), "{message}");
     ExitCode::from(code)
+}
+
+/// The observer and the number of bytes, if the command line asks for the event record.
+fn record_options() -> Option<(Observer, String)> {
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    let [_, observer, way, bytes] = &arguments[..] else { return None };
+    let observer = Observer::from_name(observer.to_str()?)?;
+    (way == "program-stdin").then(|| (observer, bytes.to_string_lossy().into_owned()))
+}
+
+/// Prints the event record of the document on standard input, all of it or nothing.
+fn record(observer: Observer, bytes: &str) -> Result<(), Failure> {
+    let mut text = Vec::new();
+    io::stdin().read_to_end(&mut text)?;
+    if text.len().to_string() != bytes {
+        let found = text.len();
+        return Err(Failure::Refused(format!("{found} bytes on standard input, not {bytes}")));
+    }
+    let document = Document::read(&text).map_err(Refusal::Reader)?;
+    let start = Start::read(document.root())?;
+    let lines = match admission::decide(&start, observer == Observer::LinkedExact)? {
+        Decision::Report(report) => record::report(&start, observer, &report)?,
+        Decision::Enter(choices) => record::run(&start, &choices, observer)?,
+    };
+    let mut out = io::stdout().lock();
+    out.write_all(&lines)?;
+    Ok(out.flush()?)
 }
 
 fn options() -> Result<Options, Failure> {
@@ -216,8 +265,4 @@ fn print(members: Members, tags: &[Tag]) -> io::Result<()> {
     Out::Object(members).write(&mut out, tags)?;
     out.write_all(b"\n")?;
     out.flush()
-}
-
-fn pair((work, construction): &Pair) -> Out<'static> {
-    Out::List(vec![Out::Number(work.clone()), Out::Number(construction.clone())])
 }
