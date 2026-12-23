@@ -5,7 +5,7 @@
 **The pull request has moved.** Its head is now 7f205d8c0d6defe52f3741a748cfaa2a7f1fce3e. That commit is not reviewed; this answer holds for 701ca3dd only.
 
 - **Safe to take in.** I read every line. No network, no storage, no code made from text, no hidden characters. Names holding markup or script stayed plain text.
-- **The evaluator is right.** 7,297 runs agree with our reference in outcome, prices and every step, on both profiles. No difference was left.
+- **The evaluator is right.** 7,296 runs agree with our reference in outcome, prices and every step, on both profiles. No difference was left.
 - **Why not as it is.** The texts say that `a3b-pair` cannot be compared. Since commit 9485e68 it can, and it agrees. The page also has a few faults: a new document can open at an old step, refused text can come back changed and run, and a special character can make 1234 read 4321.
 - **Cost of the repairs:** small. I tried them in a copy; the new texts, right-to-left letters and a limit on size are untried.
 

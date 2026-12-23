@@ -32,9 +32,9 @@ SOURCE. `checks/compare.cjs` compares the outcome, the result, both sums, the wh
 | At the limits and byte by byte (`large.cjs`) | 25 | 50 | 0 |
 | One for each unnoticed fault (`unnoticed/`) | 12 | 24 | 0 |
 | E3 files (200), byte-cases (38), suite `a3b` (8) | 246 | 492 | 0 |
-| Random programs, four seeds (`random.cjs`) | 2,800 | 5,599 | 0 |
+| Random programs, four seeds (`random.cjs`) | 2,800 | 5,598 | 0 |
 
-- These 7,297 runs hold about 141,000 steps. One further random run was CAPPED (its result is too long to print) and counts as nothing.
+- These 7,296 runs hold about 140,000 steps. Two further random runs were CAPPED (the result is too long to print, or the reference took over 10 seconds) and count as nothing.
 - The outcomes were of every kind: results, stops for work and for construction, scheduled stops, failures, reports and tool errors. For my own document faults I read both messages side by side: each start is refused for the reason it was made for.
 - Two of my first predictions were wrong: I had selected a let under `linked-exact`. EDITION E3-d, `structural-selection`, decides; both evaluators were right. I corrected the starts.
 - 30 faults planted in `loom.js` one at a time are all noticed (`checks/plants-output.tsv`). Two passed my first set; I then added starts for them.
