@@ -1,5 +1,5 @@
 import json,gzip
-T='/tmp/claude-0/repo/compiler/m2/editions/E3/tests/'
+T='/tmp/w/repo/compiler/m2/editions/E3/tests/'
 rec={(a,b):c for a,b,c in (json.loads(l) for l in gzip.open(T+'records.jsonl.gz','rt',encoding='utf-8',newline='\n'))}
 exp={r['name']:r for r in map(json.loads,open(T+'expected.jsonl'))}
 import collections; c=collections.Counter()

@@ -4,7 +4,7 @@ import sys, json, gzip, threading, types, re
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 HERE = Path(__file__).resolve().parent
-T = Path("/tmp/claude-0/repo/compiler/m2/editions/E3/tests")
+T = Path("/tmp/w/repo/compiler/m2/editions/E3/tests")
 SRC = (HERE / "page_eval.py").read_text()
 # name: (sort, sentence or mistake, old, new)
 P = dict(

@@ -79,6 +79,31 @@ put("an-analysis-in-an-operation-in-the-body-of-a-let", sites={"x": ["let", "i",
 put("an-analysis-in-an-operation-in-an-initializer", sites={"x": ["let", "s", "i"], "i": ["literal", "n"], "s": ["length", "k"], "k": ["case_of", "m", "option", [], "o"], "m": ["local", "d.p"], "o": ["literal", "n"]})
 chain = {"n": 1, "b": ["case", "zz", 1, 0, "n"], **{"t%d" % i: ["tuple", ["t%d" % (i - 1)] * 2 if i > 1 else ["b", "b"]] for i in range(1, 17)}}
 put("reserved-grounds-of-exactly-100000", pool=chain, bp=["t%d" % i for i in range(1, 17) if 100000 >> i & 1])
+K = {"k": ["case_of", "m", "option", [], "o"], "m": ["local", "d.p"], "o": ["literal", "n"]}
+put("an-analysis-in-an-operation-in-a-field", sites={"x": ["tuple", ["s"]], "s": ["length", "k"], **K})
+put("an-analysis-in-an-operation-in-a-payload", sites={"x": ["case", "option", 1, "s"], "s": ["length", "k"], **K})
+put("an-analysis-in-an-operation-in-an-operand", sites={"x": ["length", "s"], "s": ["length", "k"], **K})
+put("an-analysis-in-an-operation-in-an-argument", more={"g": {"parameters": ["q"], "sites": {"y": ["local", "g.q"]}, "root": "y"}}, sites={"x": ["call", "g", ["s"]], "s": ["length", "k"], **K})
+put("an-analysis-in-an-operation-in-a-subject", sites={"x": ["case_of", "s", "option", [], "e"], "e": ["literal", "n"], "s": ["length", "k"], **K})
+put("an-analysis-in-an-operation-in-a-branch", sites={"x": ["case_of", "i", "option", [[1, "s"]], "e"], "i": ["local", "d.p"], "e": ["literal", "n"], "s": ["length", "k"], **K})
+put("option-0-over-something-else-is-not-the-none", pool={"n": 1, "u": ["tuple", ["n"]], "m1": ["case", "option", 2, 0, "n"], "m2": ["case", "option", 2, 0, "u"]}, sites={"x": ["tuple", ["l1", "l2"]], "l1": ["length", "a1"], "a1": ["literal", "m1"], "l2": ["length", "a2"], "a2": ["literal", "m2"]}, sel=("d", "x", 1))
+W23 = {"x": ["prim", "sub", ["a", "b"]], "a": ["local", "d.p"], "b": ["literal", "w"]}
+put("cut-of-work-in-sub-smaller-of-width-two", pool={"n": 3, "w": 4}, sites=W23, grant=(9, 0), sel=("d", "x", 1))
+put("binary-zero-is-one-digit", pool={"n": 1, "z": ["natural", 1, "0"]}, sites={"x": ["literal", "z"]}, sel=("d", "x", 1))
+put("one-ground-a-pattern-of-a-choice-declared-twice-adds-none", decl=[["a", 2], ["a", 2]], more={"g": {"parameters": ["q"], "sites": {"y": ["literal", "n"]}, "rules": [{"patterns": [["con", "a", 7, []]], "body": "y"}]}})
+put("reserved-grounds-of-100001", pool=chain, bp=["t%d" % i for i in range(1, 17) if 100000 >> i & 1] + ["b"])
+# a tree of 2^k - 1 entries for t(k) over one natural: the literals and the offer together walk 100001
+tree = {"n": 1, **{"t%d" % i: ["tuple", ["t%d" % (i - 1)] * 2 if i > 1 else ["n", "n"]] for i in range(1, 16)}}      # t(i) has 2^(i+1) - 1 visits
+def walks(total):
+    left, use = total - 1, []                     # the offered natural is one visit
+    for i in range(15, 0, -1):
+        while left >= 2 ** (i + 1) - 1: use.append("t%d" % i); left -= 2 ** (i + 1) - 1
+    return use + ["n"] * left
+W = walks(100001)
+put("root-walk-of-100001-entries", pool=tree, sites={"x": ["local", "d.p"]}, more={"g": {"parameters": ["q"], "sites": {"y": ["tuple", ["l%d" % i for i in range(len(W))]], **{"l%d" % i: ["literal", l] for i, l in enumerate(W)}}, "root": "y"}})
+raw("reader-a-character-goes-on-with-its-own-bytes", b'"batch":"freeze"', b'"batch":"\xe2\x82("')
+raw("reader-no-character-begins-in-its-middle", b'"batch":"freeze"', b'"batch":"\x82"')
+put("cut-of-work-in-sub-equal-widths-of-one", sites={"x": ["prim", "sub", ["a", "b"]], "a": ["local", "d.p"], "b": ["literal", "n"]}, grant=(9, 0), sel=("d", "x", 1))
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     for f in OUT.glob("*.json"): f.unlink()

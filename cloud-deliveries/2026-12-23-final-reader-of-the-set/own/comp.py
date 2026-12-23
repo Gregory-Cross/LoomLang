@@ -2,11 +2,11 @@
 import sys, json, importlib.util, tempfile, threading, collections
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, "/tmp/claude-0/mine"); import page_eval as p
-s = importlib.util.spec_from_file_location("run", "/tmp/claude-0/fin/compiler/m2/editions/E3/tests/run.py"); run = importlib.util.module_from_spec(s); s.loader.exec_module(run)
+sys.path.insert(0, "/tmp/w/mine"); import page_eval as p
+s = importlib.util.spec_from_file_location("run", "/tmp/w/fin/compiler/m2/editions/E3/tests/run.py"); run = importlib.util.module_from_spec(s); s.loader.exec_module(run)
 out, c = {}, collections.Counter()
 with tempfile.TemporaryDirectory() as f:
-    C = run.Compiled("/tmp/claude-0/repo", f)
+    C = run.Compiled("/tmp/w/repo", f)
     def one(path): return path.stem, path.read_bytes()[:-1], C.answers(path.stem, path.read_bytes()[:-1])
     with ThreadPoolExecutor(3) as ex:
         for n, raw, got in ex.map(one, sorted(Path(sys.argv[1]).glob("*.json"))):

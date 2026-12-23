@@ -2,9 +2,9 @@ import sys,json,hashlib,threading,os
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 sys.setrecursionlimit(10**6); threading.stack_size(1<<29)
-sys.path.insert(0,'/tmp/claude-0/mine')
+sys.path.insert(0,'/tmp/w/mine')
 import page_eval as p
-D=Path('/tmp/claude-0/repo/compiler/m2/editions/E3/tests/documents')
+D=Path('/tmp/w/repo/compiler/m2/editions/E3/tests/documents')
 def one(n):
     r=[]
     def f():
