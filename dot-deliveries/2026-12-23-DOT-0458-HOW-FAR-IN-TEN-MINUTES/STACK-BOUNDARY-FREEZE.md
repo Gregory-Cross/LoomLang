@@ -1,0 +1,1 @@
+Nontail63/64/65 stopped, tail65 returned65. Freeze the next tiny boundary bracket 59,60,61,62 with identical program/non-tail call, return n, no source or guard change. Predict guard boundary between 61 and63 due top entry + entrypoint activation.

@@ -1,0 +1,1 @@
+After chain prefix 17 digits returned and later 33 stopped, use the 17-digit proven prime squared as a factorization certificate (two equal factors, no factoring search). Also use 17-digit times 33-digit chain prime as next stop control. Freeze before these new inputs, generous fixed grant, same compiled cap30s. Prediction first succeeds second stack guard.
