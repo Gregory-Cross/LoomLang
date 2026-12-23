@@ -1,0 +1,152 @@
+O.mul	E4-b	| `mul` | xy | MUL |
+O.mul0	E4-b	Each committed natural row forms its values anew (E4-c), also if one is zero or equals an operand.
+O.mul1	E4-b	Each committed natural row forms its values anew (E4-c), also if one is zero or equals an operand.
+O.div	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y
+O.div-exact	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y
+O.div-q0	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y
+O.div0	E4-b	| `divmod`, y = 0 | the tuple ⟨0, x⟩ | DIVMOD-ZERO |
+O.shl	E4-b	| `shl` | x·2^y | SHIFT |
+O.shr	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |
+O.shr-far	E4-b	| `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
+O.and	E4-b	digit by digit, without a fixed width
+O.or	E4-b	digit by digit, without a fixed width
+O.xor	E4-b	digit by digit, without a fixed width
+O.order	E4-a	For a shift, left is the number and right is the amount. For `divmod`, left is the dividend and right is the divisor.
+O.again	E4-c	So there is no look-up of equal contents, and no line says whether a value existed before.
+K.	E4-b	If an operand is a tuple or a case, the result is the admitted none
+K.h-	E4-b	For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 for a tuple or a case.
+K.none.installed	E4-c	it is installed under the name `["builtin","empty-tuple"]` or `["builtin","none"]`
+K.none.pool	E4-c	A value of the document keeps its pool label as its name, at every place, inside other values too.
+K.zero-divisor	E4-b	`divmod.zero` | y = 0 |
+P.	E4-b	For two natural operands, work is **w = a + b + R + T + γ**
+P.mul	E4-b	| `mul.natural` | two numbers | a+b | bits(2(a+b+2)) | 8p | 2(ab+R) | bits(xy) |
+P.div0	E4-b	| `divmod.zero` | y = 0 | 3 | bits(2(a+b+2)), shown but not used | 0 | 1 | 3 |
+P.short	E4-b	| `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | 2R | a+4 |
+P.funded	E4-b	2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1
+P.shl	E4-b	| `shl.natural` | two numbers | a+U, with U = 2^b−1; see L in the next row | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+P.near	E4-b	max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1.
+P.far	E4-b	| `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
+P.near-far	E4-b	| `shr.natural`, near | b ≤ bits(a) |
+P.and	E4-b	| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 (**OWNER UNDECIDED**) | bits of the result |
+P.or	E4-b	| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 (**OWNER UNDECIDED**) | bits of the result |
+P.xor	E4-b	| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 (**OWNER UNDECIDED**) | bits of the result |
+P.wrong	E4-b	| `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |
+P.c0	E4-b	The checks: work w ≤ W, construction c ≤ C.
+P.*.c.	E4-b	The checks: work w ≤ W, construction c ≤ C.
+P.*.w.	E4-b	The checks: work w ≤ W, construction c ≤ C.
+P.*.p-edge	E4-b	T holds fields of p digits: eight for a product and for a division by a positive number, none for a division by 0 and for a wrong kind, else four.
+Q.zero-mark	E4-b	The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides.
+Q.width	E4-b	The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides.
+Q.computed-zero	E4-b	so 7 divided by a computed zero takes the row `divmod.zero`
+Q.	E4-b	| `divmod.short` | y > 0, a < b |
+Q.a-is-b	E4-b	| `divmod.funded` | y > 0, a ≥ b |
+H.sized.commit	E4-b	Quote, WorkCheck, WorkHold, SizePass, FullHold, Stage, Commit
+H.paired.commit	E4-b	Quote, PairCheck, FullHold, Stage, Commit
+H.workonly.commit	E4-b	Quote, WorkCheck, FullHold, Stage, Commit.
+H.	E4-b	after WorkCheck; or WorkHold, SizePass, ConstructionCheck, Release
+H.both	E4-b	PairCheck makes both. If both fail, the stop is for work.
+H.div0	E4-b	PairCheck makes both. If both fail, the stop is for work.
+H.short	E4-b	PairCheck makes both. If both fail, the stop is for work.
+H.C0	E4-b	The size pass runs also if C = 0.
+H.far	E4-b	The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1.
+H.wrong	E4-b	A refused WorkCheck of a work-only row gives [w−W, 0].
+H.add	E4-b	A refused WorkCheck of a sized row knows two sets.
+H.sub	E4-b	A refused WorkCheck of a sized row knows two sets.
+S.	E4-b	S has the constructions c that occur for operands of these two widths in this row.
+S.add	E4-b	| `add.natural` | set {a+1} if a = b ≥ 2, else set {m, m+1} |
+S.sub	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |
+S.mul	E4-b	| `mul.natural` | set {1, m} if min(a,b) = 1, else set {a+b−1, a+b} |
+S.funded	E4-b	| `divmod.funded` | interval a+4..a+4 if b = 1, else interval 5..R.
+S.shl.wide	E4-b	| `shl.natural`, a ≥ 2 | interval a+L..a+U, with L and U as in table E4-b |
+S.shl.11	E4-b	| `shl.natural`, a = 1, b = 1 | interval 1..2 |
+S.shl.point	E4-b	| `shl.natural`, a = 1, b ≥ 2 | point 1 and interval 1+L..1+U |
+S.near	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |
+S.far	E4-b	| `shr.natural`, far | interval 1..1 |
+S.and	E4-b	| `and.natural` | set {a} if a = b, else interval 1..min(a,b) |
+S.or	E4-b	| `or.natural` | set {m} |
+S.xor	E4-b	| `xor.natural` | set {m} if a ≠ b, else interval 1..max(1,a−1) |
+D.kind	E4-b	D has the kind of S.
+D.once	E4-b	A set with equal members has them once.
+D.merge	E4-b	they are one piece, and D is the interval from 0 to the image of the upper end
+D.point	E4-b	D is its image under s ↦ max(0, s−C).
+D.neighbours	E4-b	Two pieces that are only neighbours, such as 0 and 1..2, stay two.
+D.exact	E4-b	`exact_width` and `exact_deficit` are the sole number of S and of D, also if they are written as an interval with equal ends.
+D.requested	E4-b	`requested` in the event's line is [w,s] if S has the one number s, else [w,null].
+D.deficits	E4-b	A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`.
+D.expression	MEMBERS	the text `max(0,E-C)` with E of the operation, below.
+D.sufficient	E4-b	D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
+D.short	E4-b	D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
+D.undetermined	E4-b	D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
+Z.	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.
+Z.requested	E4-b	`requested` is `[null,null]`, in Quote and in the event, and `e4_price` has only `a`, `alpha`, `b` and `route`.
+Z.a	E4-b	In S, the ends a+L and a+U are not written out.
+Z.image0	E4-b	In D, the image of such an end is 0 if 2^power + plus ≤ minus + C.
+Z.C	E4-b	Otherwise it is the same expression with C added to `minus`. This holds also if C = 0 and also if the number would be small.
+Z.minimum	E4-b	If D has a point, it is the point, a plain number. Else it is the lower end, 0 or the expression.
+Z.class	E4-b	*Sufficient*, *short* and *undetermined* are decided by the numbers that the expressions mean.
+Z.deficits	E4-b	On a certified stop it is [`null`, d] with the same d.
+Z.merge	E4-b	they are one piece, and D is the interval from 0 to the image of the upper end
+Z.small	E4-b	1 shifted left by 4 is certified if W = 1, and if W = 2 its price is written, and it is refused all the same.
+Z.x0	E4-b	The digits of x and its zero mark are not used: at a = 1, S covers the results for x = 0 and for x = 1.
+R.add	E4-b	| `add.natural`, `sub.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | the same |
+R.sub	E4-b	| `add.natural`, `sub.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | the same |
+R.mul	E4-b	operand 1, 0 to min(a,c)−1, `column`; operand 2, 0 to min(b,c)−1, `column`. That is the whole width unless a factor is 0
+R.funded	E4-b	operand 1, a−1 to 0, `dividend`; operand 2, b−1 to 0, `compare`; and if q > 0, operand 2, 0 to b−1, `subtract`
+R.short	E4-b	| `divmod.short` | no size pass | operand 1, a−1 to 0, `remainder-emission` |
+R.div0	E4-b	| `divmod.zero` | no size pass | no member `digit_ranges` |
+R.shl	E4-b	operand 2, b−1 to 0, `amount`; and if a = 1, operand 1, 0 to 0, `zero-test` | operand 1, 0 to a−1, `copy`; none if x = 0 |
+R.near	E4-b	operand 1, y to a−1, `copy`; none if y ≥ a |
+R.far	E4-b	`digit_ranges` in its Stage is `[]`.
+R.bits	E4-b	from min(t,v)−1 down to c−1, `column`, where t is min(a,b) for `and` and m for the others; none if min(t,v) < c
+R.compare	E4-b	operand 1, then operand 2, each from a−1 down to the highest place at which x and y differ, or to 0 if they are equal, `compare`
+R.compare.width	E4-b	| `compare`, a ≠ b | no size pass | none |
+R.names	E4-c	A read of the same bound value gives the same name twice
+N.div3	E4-c	the quotient takes the next number, the remainder the one after it, the tuple the third.
+N.next	E4-c	The k-th value formed in the run has the name `["formed",k]`, with k from 1.
+N.div0	E4-c	the first slot is `["canonical","natural-zero"]`, also if the pool has no zero. No number is used up for it.
+N.zero	E4-c	A formed zero is `["formed",k]`, also if the pool has a zero.
+N.wrong	E4-c	A wrong kind, a read, a call, `get` and an analysis form nothing: their result keeps the name it has.
+N.twice-read	E4-b	A read of the same bound value gives the same name twice
+N.twice-formed	E4-b	a child ending in a formation gives fresh names on each Commit.
+I.before	E4-e	| `before-quote` | the operands are obtained | the event reaches no charge phase; its phase is HostStop
+I.hold	E4-e	the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken
+I.hold.route	E4-e	At refusal and under-hold stop primitive.route and result_source are unreached, except the inherited natural Add/Sub route at under-hold
+I.commit	E4-e	the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid
+I.refused-first	E4-e	If the event is refused before the selected `hold` or `commit`, refusal ends the run and the schedule has no effect.
+I.unreached	E4-e	An unreached valid visit likewise has no effect.
+I.second-visit	E4-e	It stops the run at the chosen visit of a priced site
+I.cuts	E4-e	After any stop come the `analysis-subject-cut` lines of the open analyses and the projection.
+B.screen	E4-d	is an analysis, the start gets exit 2 and no line.
+B.screen.let	E4-d	or the body at the end of a chain of lets
+B.screen.dead	E4-d	If at a live site (E3-d/B14) the operand
+B.old-profile	E4-a	A program with one of the seven names under a3a-pair or a3b-pair stays a document error.
+B.member	E4-a	a top-level member named `divmod` is rejected
+B.unknown	E4-a	The operations and their rows are exactly table E4-b and the 25 inherited rows.
+B.nopool	E4-d	A division needs no pool zero and no new ground.
+B.manifest	E4-a	So `meaning_manifest` is always there and all 25 old rows keep their price.
+B.report	E4-d	E3-d stands, with its grounds, its reports and its order.
+E.	E4-b	They are evaluated in written order, each occurrence anew.
+E.left-stops	E4-b	If an operand ends in a stop or in an unmatched call, the operation isn't reached.
+E.right-stops	E4-b	If an operand ends in a stop or in an unmatched call, the operation isn't reached.
+E.unmatched	E4-b	If an operand ends in a stop or in an unmatched call, the operation isn't reached.
+E.shared	E4-b	It is then reached and paid twice, and each reach is a visit of its own.
+E.site-again	MEMBERS	how often this site has been reached in the run, this time included
+E.pending	MEMBERS	the operations, `length` and `get` whose operands are being evaluated
+E.kinds	MEMBERS	`constructed-product` (`mul`), `formed-tuple` (`divmod`), `constructed-shift` (`shl`, `shr`), `constructed-bits` (`and`, `or`, `xor`)
+E.observer	MEMBERS	what was left right after the selected event's Commit; if it never committed, what is left at the end
+E.result	MEMBERS	a tuple is `⟨`, the texts of its fields separated by commas, `⟩`
+G.	E4	*Work* and *construction* are the two allowances
+G.01	E4	and bits(x) is the width of x, with bits(0) = 1
+G.power	E4	The *width* of a number is the count of its binary digits
+G.word	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault
+G.wide	E4-b	digit by digit, without a fixed width
+G.wide.mul	E4-b	| `mul` | xy | MUL |
+G.wide.carry	E4-b	| `mul` | xy | MUL |
+G.wide.divmod	E4-b	the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y
+G.wide.shl	E4-b	| `shl` | x·2^y | SHIFT |
+G.wide.shr	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |
+G.amount	E4-b	| `shr` | ⌊x/2^y⌋ | SHIFT |
+G.amount.shl	E4-b	| `shl` | x·2^y | SHIFT |
+G.amount.cert-64	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.
+G.price	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault
+G.grant	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault
