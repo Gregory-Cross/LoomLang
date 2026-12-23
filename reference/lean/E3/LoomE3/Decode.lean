@@ -1,11 +1,12 @@
 import LoomE3.Admission
+import LoomE3.Names.Named
 /-
-From a start document (JSON text) to a program, its input, the allowance, the schedule and the
-selection. The format is in compiler/m2/editions/E3/EDITION.md (E3-a, E3-d) and
-reference/ocaml/PROGRAM-INPUT.md. A document that the edition refuses gives an error text: it
-begins with `document:` for a fault of the document and with `pre-entry:` for a refusal before entry,
-with the cause, or the number of grounds if there are several (without their places). The error text is
-the one of the ordinary observer; what only linked-exact refuses is in `Start.linkedGrounds`.
+From a start document (JSON text) to a program, its input, the allowance, the schedule, the selection and the
+names of its values. The format is in compiler/m2/editions/E3/EDITION.md (E3-a, E3-d) and
+reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator, nothing about it is proved.
+
+A document error ends the reading with a text that says what was wrong; the place in the text is not given. The
+grounds of a refusal before entry are collected by their causes, without category, locus and extras (CHOICE 5).
 -/
 namespace LoomE3.Decode
 
@@ -157,13 +158,16 @@ def repeated : Pool → Bool
 The grounds of a refusal before entry are collected, the faults of the document end the reading. -/
 
 structure St where
+  /-- the sites of this definition that were reached -/
   seen : List String := []
+  /-- the causes, the latest first -/
   grounds : List String := []
+  /-- visits of the walk over the offered value and the literals -/
   walked : Nat := 0
 
 abbrev M := StateT St R
 
-def ground (cause : String) : M Unit := modify fun s => { s with grounds := s.grounds ++ [cause] }
+def ground (cause : String) : M Unit := modify fun s => { s with grounds := cause :: s.grounds }
 
 structure DefDoc where
   name : String
@@ -185,21 +189,46 @@ def Ctx.resolve (cx : Ctx) (name : String) : Option (Option Choice) :=
   | [c] => some (some c)
   | _ => some none
 
-/-- Grounds of a root, one for each path to a faulty case. The reference bounds the walk over the
-reserved roots separately; here all roots share one bound. -/
+/-- The grounds that one stored case gives by itself.
+SOURCE compiler/m2/editions/E3/EDITION.md: "For each root path, a missing declaration or unequal resolved count gives one descriptor ground. Independently test the ordinal against the stored count." -/
+def caseGrounds (cx : Ctx) (c : Choice) (j : Nat) : List String :=
+  (match cx.resolve c.name with
+    | none => ["choice-descriptor-outside-program"]
+    | some (some c') => if c' ≠ c then ["choice-descriptor-outside-program"] else []
+    | some none => []) ++
+  if c.count ≤ j then ["root-case-number-out-of-range"] else []
+
+/-- The bound of each of the three walks.
+SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds." -/
+def walkBound : Nat := 100000
+
+/-- Grounds of an offered or literal root, one for each path to a faulty case. -/
 partial def rootGrounds (cx : Ctx) (r : String) : M Unit := do
   modify fun s => { s with walked := s.walked + 1 }
-  if (← MonadState.get).walked > 100000 then bad "walk over the roots exceeds 100000 entries"
+  if (← MonadState.get).walked > walkBound then bad "walk over the offered and literal roots too long"
   match cx.pool.lookup r with
   | some (.tuple rs) => rs.forM (rootGrounds cx)
   | some (.case c j p) => do
-    match cx.resolve c.name with
-    | none => ground "choice-descriptor-outside-program"
-    | some (some c') => if c' ≠ c then ground "choice-descriptor-outside-program"
-    | some none => pure ()
-    if c.count ≤ j then ground "root-case-number-out-of-range"
+    (caseGrounds cx c j).forM ground
     rootGrounds cx p
   | _ => pure ()
+
+/-- Grounds below a reserved root. Each label is looked at once and its grounds are kept, but they count for each
+path to it. A list is cut off one above the bound, which is all that matters then. -/
+partial def reservedGrounds (cx : Ctx) (r : String) : StateT (List (String × List String)) R (List String) := do
+  if let some known := (← MonadState.get).lookup r then return known
+  if (← MonadState.get).length ≥ walkBound then bad "more reserved labels than the bound"
+  -- counted when first reached, as the reference does
+  modify ((r, []) :: ·)
+  let found ← match cx.pool.lookup r with
+    | some (.tuple rs) => do
+      let mut all := []
+      for r in rs do all := (all ++ (← reservedGrounds cx r)).take (walkBound + 1)
+      pure all
+    | some (.case c j p) => do pure ((caseGrounds cx c j ++ (← reservedGrounds cx p)).take (walkBound + 1))
+    | _ => pure []
+  modify ((r, found) :: ·.filter (·.1 != r))
+  return found
 
 /-- The choice of a written tag, with its grounds. A refused tag gives a placeholder. -/
 def tag (cx : Ctx) (name : String) (j : Nat) (undeclared range : String) : M Choice := do
@@ -322,17 +351,52 @@ def definition (cx : Ctx) (d : DefDoc) : M Def := do
   if (← MonadState.get).seen.length ≠ d.sites.length then bad s!"site of {d.name} not reached"
   return ⟨d.name, d.params.length, body⟩
 
+/-! ## The names of the values -/
+
+/-- The labels in a pool entry and in the entries below it. -/
+partial def closure (pool : Pool) (seen : List String) (r : String) : List String :=
+  if seen.contains r then seen
+  else match pool.lookup r with
+    | some (.tuple rs) => rs.foldl (closure pool) (r :: seen)
+    | some (.case _ _ p) => closure pool (r :: seen) p
+    | _ => r :: seen
+
+/-- SOURCE reference/ocaml/PROGRAM-INPUT.md: "Install every catalogue natural and only the rooted compounds."
+SOURCE reference/ocaml/PROGRAM-INPUT.md: "This field names additional roots."
+SOURCE compiler/m2/editions/E3/EDITION.md: "Use pool labels except that any catalogue zero has only ["canonical","natural-zero"], including inside compound keys."
+The roots are the offered value, every written literal and the labels of `builtin_pool`. -/
+def catalogue (cx : Ctx) (offered : String) (reserved : List String) : Names.Catalogue :=
+  let literals := cx.defs.flatMap fun d => d.sites.filterMap fun
+    | (_, .arr [.str "literal", .str r]) => some r
+    | _ => none
+  let rooted := (offered :: reserved ++ literals).foldl (closure cx.pool) []
+  ⟨cx.pool.filterMap fun (r, e) =>
+    let natural := match e with | .nat _ => true | _ => false
+    if natural || rooted.contains r then
+      (cx.values.lookup r).map fun v => (v, if v = .nat 0 then Names.DocName.zero else .label r)
+    else none⟩
+
 /-! ## The whole document -/
 
+/-- A start that may run. -/
 structure Start where
-  name : String
   program : Program
   input : Value
   allowance : Pair
   schedule : Schedule
+  names : Names.Catalogue
+
+/-- A document without a document error. -/
+structure Document where
+  name : String
   selection : Site × Nat
-  /-- why linked-exact refuses the selection; empty when it takes it -/
+  /-- the causes for which both observers refuse -/
+  grounds : List String
+  /-- the further causes for linked-exact, which reads the selection.
+  SOURCE compiler/m2/editions/E3/EDITION.md: "Ordinary ignores selection faults after syntax. Linked-exact counts a zero visit independently of the occurrence." -/
   linkedGrounds : List String
+  /-- the start, or why there is none; it is asked for only if there is no ground -/
+  start : R Start
 
 /-- How a target stands: unknown, structural or priced. -/
 inductive Target where
@@ -367,7 +431,7 @@ def declarations : J → R (List Choice)
       | .arr [.str n, .num k] => .ok ⟨n, k⟩
       | _ => bad "declaration"
 
-def start (text : String) : R Start := do
+def document (text : String) : R Document := do
   let top ← (← read text).closed "document" ["batch", "start", "context", "pool", "admissions",
     "offered", "grant", "declarations", "program", "selection", "builtin_pool"]
   let m := get "document" top
@@ -380,7 +444,10 @@ def start (text : String) : R Start := do
   if context.lookup "export" != some (.str "b") then bad "export"
   if context.lookup "scope" != some (.str "serial-root") then bad "scope"
   let ds ← (← get "context" context "descriptors").closed "descriptors" ["canonical", "hash", "profile"]
-  for k in ["canonical", "hash"] do let _ ← (← get "descriptors" ds k).string k
+  -- DECIDED by the owner, like the rule for names: no other label. The pages at the base commit say only
+  -- SOURCE compiler/m2/editions/E3/EDITION.md: "K0 and H0 are labels."
+  for (k, label) in [("canonical", "K0"), ("hash", "H0")] do
+    if (← get "descriptors" ds k) != .str label then bad s!"{k} is not {label}"
   let rows ← match ← get "descriptors" ds "profile" with
     | .str "a3a-pair" => pure false
     | .str "a3b-pair" => pure true
@@ -415,32 +482,38 @@ def start (text : String) : R Start := do
   let offered := match admissions.lookup handle with | some (.str r) => some r | _ => none
   let check : M (List Def) := do
     if grant.length < 2 then ground "missing-required-grant"
-    let mut before := builtins
+    -- SOURCE compiler/m2/editions/E3/EDITION.md: "Count each built-in redeclaration and each declaration repeating an earlier name separately. So option/2 declared twice gives three grounds."
+    let mut before := []
     for c in declared do
       if builtins.any (·.name == c.name) then ground "built-in-choice-redeclared"
-      else if before.any (·.name == c.name) then ground "duplicate-choice-declaration"
-      before := c :: before
+      if before.contains c.name then ground "duplicate-choice-declaration"
+      before := c.name :: before
     match offered with
     | some r => rootGrounds cx r
     | none => ground "unadmitted-handle"
-    reserved.forM (rootGrounds cx)
+    let mut below := []
+    let mut known := []
+    for r in reserved do
+      let (found, k) ← (reservedGrounds cx r).run known
+      known := k
+      below := (below ++ found).take (walkBound + 1)
+    if below.length > walkBound then bad "more grounds below the reserved roots than the bound"
+    below.forM ground
     defs.mapM (definition cx)
   let (defs', st) ← check.run {}
-  match st.grounds with
-  | [] => pure ()
-  | [cause] => .error s!"pre-entry: {cause}"
-  | l => .error s!"pre-entry: {l.length} grounds"
-  let P : Program := ⟨declared, defs', e⟩
-  if !P.screened then bad "a live operand is an analysis"
-  let (some input, some (.num W), some (.num C)) :=
-    (offered.bind (List.lookup · values), grant.lookup "W", grant.lookup "C") | bad "offer"
-  -- the reader above and the checks of Admission.lean are separate texts, and must agree
-  if !P.enters σ input || !(rows || P.inA3a) then .error "internal: Admission.lean refuses this program"
   let linked := (if selection.2 = 0 then ["visit-zero"] else []) ++
     match target defs entryName selection.1 with
     | .unknown => ["unknown-occurrence"]
     | .structural => ["structural-selection"]
     | .priced => []
-  return ⟨name, P, input, ⟨W, C⟩, σ, selection, linked⟩
+  let start : R Start := do
+    let P : Program := ⟨declared, defs', e⟩
+    if !P.screened then bad "a live operand is an analysis"
+    let (some label, some (.num W), some (.num C)) := (offered, grant.lookup "W", grant.lookup "C") | bad "offer"
+    let some input := values.lookup label | bad "offer"
+    -- the reader above and the checks of Admission.lean are separate texts, and must agree
+    if !P.enters σ input || !(rows || P.inA3a) then .error "internal: Admission.lean refuses this program"
+    return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
+  return ⟨name, selection, st.grounds, linked, start⟩
 
 end LoomE3.Decode
