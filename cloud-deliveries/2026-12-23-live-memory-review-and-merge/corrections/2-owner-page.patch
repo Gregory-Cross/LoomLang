@@ -1,0 +1,14 @@
+--- a/OWNER.md
++++ b/OWNER.md
+@@ -13,9 +13,9 @@
+ 
+ Often there is no difference: a loop that adds the numbers up to 1,000 needs 68 under both. In outside package 0356, 15 of 20 small programs were equal.
+ 
+-**My lean: last read.** The limit should say what a program needs. Under scope, giving results good names costs memory, without any upper bound on the factor, and people would rewrite clear programs to save it. Nothing is lost: the places are fixed by the text before the program runs, and a compiled program lets go just as often, only earlier.
++**My lean: last read.** The limit should say what a program needs. Under scope, giving results good names costs memory, without any upper bound on the factor, and people would rewrite clear programs to save it. Nothing is lost: the places are fixed by the text before the program runs, and a compiled program lets go just as often, only earlier. It has more places in its code where it does so (36 % more in drawn programs, likely fewer in real ones), and an optimizer that moves or removes a read must keep the old places for the count.
+ 
+-**The best argument against it.** Scope can be seen by eye. Under last read, example 3 shows that one harmless added read can nearly double what a program needs, possibly far from where it then stops. And scope is the choice that can be taken back.
++**The best argument against it.** Scope can be seen by eye. Under last read, example 3 shows that one harmless added read can nearly double what a program needs, possibly far from where it then stops. Under scope that happens too, but only if the added read carries the value out of the part where the name is valid (one such program goes from 72 to 137 under both rules). And scope is the choice that can be taken back.
+ 
+ **What can change later.** From scope to last read: every program that fits still fits, but it takes a new edition, new expected records, and compiled programs built again. **What can't:** from last read back to scope. Programs that fitted would then be refused. So if you are unsure, choose scope and set the date for deciding again: before the release points of the compiled runtime are written.
+ 

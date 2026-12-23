@@ -1,0 +1,8 @@
+--- a/text/PROOFS.md
++++ b/text/PROOFS.md
+@@ -49,4 +49,4 @@
+ 
+ If scope refuses at an event, the runs are the same up to it, and last read may go on.
+ 
+-**7. How much less.** No factor bounds it. Take k names in a row, a₁ = x + 0, aᵢ₊₁ = aᵢ + 0, and aₖ as the answer, with x of w digits and k ≥ 2 (0356). The room is k + 3. Scope has all k numbers alive at the end, last read never more than two. So N is k·w + k + 3 against 2w + k + 3. In the other direction nothing is lost, by 6. But the two rules react differently when a program is changed: under scope one more read of a name that is in scope adds at most to the rooms and operands, under last read it can also keep a value alive that had ended.
++**7. How much less.** No factor bounds it. Take k names in a row, a₁ = x + 0, aᵢ₊₁ = aᵢ + 0, and aₖ as the answer, with x of w digits and k ≥ 2 (0356). The room is k + 3. Scope has all k numbers alive at the end, last read never more than two. So N is k·w + k + 3 against 2w + k + 3. In the other direction nothing is lost, by 6. But the two rules react differently when a program is changed: under last read one more read of a name can keep a value alive that had ended. Under scope it can do that too, but only if the value read leaves the scope of the name, as the answer of the let, branch or call or inside it. With x of 64 digits, take `let t = (let a = x + 0 in e) in let b = x + 1 in t`. With e = ⟨length ⟨a⟩⟩ N is 72, and with e = ⟨length ⟨a⟩, a⟩ it is 137, under both rules. A read whose value doesn't leave the scope adds under scope at most to the rooms, the operands and what is formed from it.

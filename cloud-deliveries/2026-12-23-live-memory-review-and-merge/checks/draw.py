@@ -7,7 +7,7 @@ COUNT = {"option": 2, "order": 3, "truth": 2, "k": 4}
 
 class D:
     def __init__(s, seed, ops=()):
-        s.r = random.Random(seed * 1009 + 17); s.fam = seed % 7; s.ops = ops; r = s.r
+        s.r = random.Random(seed * 1009 + 17); s.fam = seed % 7; s.focused = seed >= 100000; s.ops = ops; r = s.r
         s.pool = {"e": ["tuple", []], "none": ["case", "option", 2, 0, "e"], "0": 0, "1": 1, "2": 2, "N": r.choice([3, 4, 5, 7]),
                   "B": r.getrandbits(r.choice([5, 30, 70])) + 8, "p": ["tuple", ["1", "B"]], "s": ["case", "option", 2, 1, "B"],
                   "q": ["case", "k", 4, 3, "p"], "t": ["tuple", ["s", "e", "2"]]}
@@ -85,7 +85,32 @@ class D:
         r = s.r
         if n == 0 or r.random() < .35: v = s.var(); vs.append(v); return ["var", v]
         c = r.choice(["option", "option", "k", "order"]); return ["con", c, r.randrange(COUNT[c]), [] if r.random() < .3 else [s.pattern(vs, n - 1)]]
+    def focus(s):
+        """Added after three faults stayed silent (seeds from 100000): calls below a shared child, whose definition binds formed values,
+        leaves some of them unread and forms more afterwards, by rules or not."""
+        r = s.r; big = lambda q: ("prim", "add", ("lit", "B"), ("x", r.choice(q))) if r.random() < .6 else ("tuple", [("x", r.choice(q)), ("lit", "1")])
+        def body(ps, n):                                          # reads some of ps, forms, may forget the rest; ends as a number
+            v = s.var(); t = ("prim", r.choice(["add", "sub"]), ("lit", "B"), ("lit", "1")) if r.random() < .5 else ("length", ("tuple", [("x", r.choice(ps)), ("lit", "2")]))
+            if n == 0: return ("length", ("x", r.choice(ps))) if r.random() < .5 else t
+            return r.choice([lambda: ("let", v, big(ps), body(ps + [v], n - 1)), lambda: ("let", v, t, body(ps + [v], n - 1)),
+                             lambda: ("case_of", ("case", "option", r.randrange(2), big(ps)), "option", [(1, v, body(ps + [v], n - 1))], body(ps, n - 1))])()
+        k = r.randint(1, 3); s.sig["f"] = k; ps = ["a%d" % i for i in range(k)]
+        if r.random() < .5: s.define("f", ps, body(ps, r.randint(1, 3)))
+        else:
+            rules = []
+            for i in range(r.randint(1, 2)): vs = []; pat = [s.pattern(vs, 1) for _ in ps]; vs and rules.append((pat, vs, body(vs, r.randint(0, 2))))
+            ws = ["y%d" % i for i in range(k)]; rules.append(([["var", w] for w in ws], ws, body(ws, r.randint(0, 2)))); s.define_rules("f", ps, rules)
+        def arg(q): return big(q) if r.random() < .6 else ("case", "option", r.randrange(2), big(q))
+        q = ["x"]; lets = [(s.var(), big(["x"])) for _ in range(r.randint(0, 3))]; q += [v for v, _ in lets]
+        inner = ("call", "f", [arg(q) for _ in ps])
+        if r.random() < .5: v = s.var(); inner = ("let", v, big(q), inner if r.random() < .5 else ("let", v + "r", inner, r.choice([("x", v + "r"), ("prim", "add", ("x", v + "r"), ("length", ("tuple", [("x", v)])))])))
+        t = ("prim", r.choice(["add", "sub", "compare"]), inner, None)
+        if r.random() < .4: t = ("prim", "add", t, None) if t[1] != "compare" else t
+        z = s.var(); t = ("let", z, t, r.choice([("x", z), ("tuple", [("x", z), ("x", r.choice(q))])]))
+        for v, i in reversed(lets): t = ("let", v, i, t)
+        s.define("main", ["x"], t); return s.pool, [["k", 4]], r.choice("NB"), {"entry": "main", "definitions": s.defs}
     def draw(s):
+        if s.focused: return s.focus()
         r, fam = s.r, s.fam; inp = "N"
         if s.ops and fam >= 3: return s.numbers()
         if r.random() < .6:                                       # a helper, sometimes by rules

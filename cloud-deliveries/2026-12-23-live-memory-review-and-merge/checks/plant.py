@@ -30,7 +30,8 @@ F = {   # name: (rules, [(old, new), ...])
  "missing-L-is-no-ground": ("sl", [("(not (live s.profile) || List.mem_assoc \"L\" s.grant)", "true")]),
  "rooms-not-in-amount": ("sl", [("Nat.add (Nat.add values (Nat.of_int !rooms)) growth", "Nat.add values growth")]),
  "else-ends-nothing": ("l", [("last_read env (occurrence, Some (List.length (Branch_map.entries branches)));", "")]),
- "shared-child-of-compare-only": ("l", [("      obtain ~keep:(kept env first second) 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n", "      obtain 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n")]),
+ "shared-child-of-add-forgotten": ("l", [("      obtain ~keep:(kept env first second) 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n", "      obtain 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n", 2)]),
+ "shared-child-of-compare-forgotten": ("l", [("      obtain ~keep:(kept env first second) 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n", "      obtain 1 first [] (fun left ->\n        let left_origin = completed_operand env.d.name 1 (first,left) in\n        obtain 2 second [left_origin] (fun right ->\n          let right_origin = completed_operand env.d.name 2 (second,right) in\n", 1)]),
  "keep-goes-into-the-callee": ("l", [("pending_construction = env.pending_construction; whole; keep = min_int } in\n      last_read inner (\"\", None);", "pending_construction = env.pending_construction; whole; keep = env.keep } in\n      last_read inner (\"\", None);")]),
  "keep-goes-into-a-rule": ("l", [("pending_construction = env.pending_construction; whole; keep = min_int } in\n             last_read inner (\"\", Some index);", "pending_construction = env.pending_construction; whole; keep = env.keep } in\n             last_read inner (\"\", Some index);")]),
  "keep-of-the-inner-operation-wins": ("l", [("if limited && first = second then List.length env.bindings else env.keep in", "if limited && first = second then List.length env.bindings else min_int in")]),
@@ -43,17 +44,22 @@ F = {   # name: (rules, [(old, new), ...])
  "subject-forgets-after": ("l", [("walk scope count subject (needed, both, both_size)", "walk scope count subject (needed, all, all_size)")]),
  "second-of-get-not-later": ("l", [("let between = walk scope count r after in\n            if l = r then between else walk scope count l between", "let between = walk scope count r after in\n            if l = r then between else let (_ : Depths.t * Depths.t * int) = walk scope count l after in between")]),
 }
+import os; LO = os.environ.get("LO", "0")
 def one(name):
     rules, edits = F[name]; t = src
     if rule[0] not in rules: return None
-    for a, b in edits:
+    for a, b, *nth in edits:
+        if nth:                                                   # the nth of several equal places
+            i = -1
+            for _ in range(nth[0]): i = t.index(a, i + 1)
+            t = t[:i] + b + t[i + len(a):]; continue
         if t.count(a) != 1: return "%-36s PLACE FOUND %d TIMES" % (name, t.count(a))
         t = t.replace(a, b)
     w = work / (rule + "-" + name); shutil.rmtree(w, ignore_errors=True); r = w / "repo/reference"; r.mkdir(parents=True)
     shutil.copytree(repo / "reference/ocaml", r / "ocaml"); (r / "ocaml/src/program.ml").write_text(t, encoding="utf-8")
     p = subprocess.run([sys.executable, "-B", str(H / "build.py"), str(w / "repo"), str(w / "b")], capture_output=True, text=True)
     if p.returncode: return "%-36s NOT BUILT %s" % (name, (p.stdout + p.stderr)[-600:])
-    p = subprocess.run([sys.executable, "-B", str(H / "compare.py"), str(w / "b/evaluator"), rule, "0", str(seeds), "--jobs", "1"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-B", str(H / "compare.py"), str(w / "b/evaluator"), rule, LO, str(int(LO) + seeds), "--jobs", "1"], capture_output=True, text=True)
     shutil.rmtree(w); l = p.stdout.splitlines(); n = int(l[0].split(" in ")[1].split()[0]) if l else -1
     k = [x for x in l if x.startswith("Counter")]
     return "%-36s %s in %d of %d programs  %s" % (name, "seen  " if n > 0 else "SILENT", n, seeds, k[0][9:150] if k else "")
