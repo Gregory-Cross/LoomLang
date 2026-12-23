@@ -75,7 +75,8 @@ def jumping(raw):
     return (["root"] if 0 in again else [])+[name(f) for f in sorted(again) if name(f) in printed]
 
 def call_sites(raw):
-    """For each generated function: how many parameters its definition has, the sites that jump, and the sites that call, each with its callee.
+    """For each generated function: how many parameters its definition has, the sites that jump, each with the cells that it releases first, in order,
+    and the sites that call, each with its callee.
 
     A site is decided by itself: one definition can jump at one site and call at another (S3 B09). The number of a site is the one that the
     printed function gives to the runtime.
@@ -91,7 +92,18 @@ def call_sites(raw):
     rows={}
     for f,d in enumerate(definitions):
         again=arms.tail_calls(f,d,nodes)
-        rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),
+        # S3 B09: the binders, inner first, then the parameters from the last to the first. From the root down, so not as arms.leaving does it.
+        held,left={},[(d.root,tuple(reversed(range(len(d.parameters)))))]
+        while left:
+            i,cells=left.pop()
+            node=nodes[i]
+            if i in again:
+                held[i]=list(cells)
+            elif node.op=="let":
+                left.append((node.args[1],(node.binding,*cells)))
+            elif node.op==arms.OP:
+                left.extend((body,(*node.binders[k:k+1],*cells)) for k,body in enumerate(node.args[1:]))
+        rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),releases=sorted([i,c] for i,c in held.items()),
             calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
     return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
 

@@ -34,6 +34,8 @@ def planned_labels(plan, record):
 
 
 GENERATED = re.compile(r"root|definition_\d+")
+# A call of the runtime or of the program. An image with a planted fault also prints what it sees, through the C library.
+OURS = re.compile(r"a1_\w+|root|definition_\d+")
 
 
 # M2, B4a and B4b. No M2 image has a frame at the stack probe boundary. An A-1
@@ -165,27 +167,40 @@ def number(word, rest, known):
     operands = rest.split(", ")
     if not re.fullmatch(r"%r8[dwb]?", operands[-1]) or word.startswith(("cmp", "test", "j", "push")):
         return known
-    if word in ("movl", "movq") and re.fullmatch(r"\$\d+", operands[0]):
+    if word in ("movl", "movq") and re.fullmatch(r"\$-?\d+", operands[0]):
         return int(operands[0][1:])
     return 0 if word in ("xorl", "xorq") and operands[0] == operands[1] else None
 
 
+def fixed_stack(body):
+    """After the first call or branch the stack pointer moves only on the way out. Else a turn of a loop could take more stack than the frame that the plan names."""
+    code = body.code
+    moves = {i for i, (word, rest) in enumerate(code) if word.startswith(("push", "pop", "leave", "enter")) or re.search(r"%(rsp|esp|spl?)$", rest)}
+    inner = next((i for i, (word, _) in enumerate(code) if word == "call" or word.startswith("j")), len(code))
+    for i in sorted(moves):
+        out = next((k for k in range(i, len(code)) if k not in moves), i)
+        require(i < inner or code[out][0] == "ret", "stack pointer inside the body", actual=" ".join(code[i]), **body.where)
+
+
 def checked_sites(name, body, planned):
-    """Compare the sites of one function with the program's. planned: parameters, jumps, calls."""
+    """Compare the sites of one function with the program's. planned: parameters, jumps, releases, calls."""
     where, code, jumps = body.where, body.code, planned["jumps"]
     head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
     if jumps:
         first = code[body.next_call(head)][1]
         require(first in ("a1_step", "a1_open", "a1_enter"), "first helper at the jump head", actual=first, **where)
-    paid, moved, called = set(), set(), set()
-    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, and whether the last call may enter the head.
-    seen, left = set(), [(0, None, None, False)]
+    fixed_stack(body)
+    paid, moved, called, freed, unpaid = set(), set(), set(), set(), set()
+    most = max((len(cells) for _, cells in planned["releases"]), default=0)
+    # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
+    # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
+    seen, left = set(), [(0, None, None, None, None, False)]
     while left:
         state = left.pop()
         if state in seen:
             continue
         seen.add(state)
-        i, site, jumping, enters = state
+        i, site, jumping, cells, step, enters = state
         require(i < len(code), "end without a return", **where)
         word, rest = code[i]
         if i == head:
@@ -194,7 +209,7 @@ def checked_sites(name, body, planned):
             continue
         if word == "call":
             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
-            enters = rest == ("a1_step" if name == "root" else "a1_close") and not paid | moved | called
+            enters = rest == ("a1_step" if name == "root" else "a1_close")
             if rest in ("a1_tail", "a1_jump") or GENERATED.fullmatch(rest):
                 require(site is not None, "site of a call", actual=rest, **where)
             if rest in ("a1_tail", "a1_jump"):
@@ -204,28 +219,40 @@ def checked_sites(name, body, planned):
                 moved.add(site)
                 yes, no = body.answers(i)
                 require(body.lands(yes) == head != body.lands(no), "way after the transfer", site=site, **where)
-                jumping, enters = None, True
+                freed.add((site, cells))
+                jumping, cells, enters = None, None, True
             elif rest == "a1_tail" or rest in STEPS or GENERATED.fullmatch(rest):
                 require(jumping is None, "step after a paid jump", actual=rest, site=jumping, **where)
                 if rest == "a1_tail":
                     paid.add(site)
-                    jumping = site
+                    jumping, cells = site, ()
                 elif GENERATED.fullmatch(rest):
                     called.add((site, rest))
-            left.append((i + 1, None, jumping, enters))
+                    if step != site:
+                        unpaid.add(site)
+            elif rest == "a1_release" and cells is not None:
+                cells = (*cells, site) if site is not None and len(cells) < most else None
+            step = site if rest == "a1_step" else None if OURS.fullmatch(rest) else step
+            left.append((i + 1, None, jumping, cells, step, enters))
         elif word.startswith("j"):
-            left.append((body.target(i), site, jumping, enters))
+            left.append((body.target(i), site, jumping, cells, step, enters))
             if word != "jmp":
-                left.append((i + 1, site, jumping, enters))
+                left.append((i + 1, site, jumping, cells, step, enters))
         else:
-            left.append((i + 1, number(word, rest, site), jumping, enters))
+            left.append((i + 1, number(word, rest, site), jumping, cells, step, enters))
     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
     agree(sorted(paid), jumps, "planned jump sites", **where)
     agree(sorted(moved), jumps, "planned jump sites", **where)
-    # Only the head brings an instruction again, but for two loops. GCC clears a frame with one before the first call. The cleanup releases cell after
-    # cell, so the text has no number for it.
+    # The depth limit counts frames where a call pays, so the bound of the stack rests on it.
+    agree(sorted(unpaid), [], "calls that have not paid", **where)
+    agree(sorted(([site, None if cells is None else list(cells)] for site, cells in freed), key=str), sorted(planned["releases"], key=str),
+          "order of the releases before a jump", **where)
+    # Only a transfer that says yes brings an instruction again, but for two loops. GCC clears a frame with one before the first call. The cleanup
+    # releases cell after cell, so the text has no number for it.
     first = next((i for i, (word, _) in enumerate(code) if word == "call"), len(code))
     fixed = {i for i, site, *_ in seen if site is not None}
+    alone = {i for i, *_ in seen if code[i] == ("call", "a1_release")} - fixed
+    cell = {i for i, site, *_ in seen if site != -1}
     after, ways, ends = {}, {}, set()
     for i in {i for i, *_ in seen}:
         word, rest = code[i]
@@ -234,11 +261,12 @@ def checked_sites(name, body, planned):
             after[i] = {to for to in after[i] if to > i}
         if word not in RETURNS | {"jmp"}:
             after[i].add(i + 1)
-        if word in RETURNS or head in after[i]:
+        if (word, rest) == ("call", "a1_jump"):
+            after[i] = {body.answers(i)[1]}
+        if word in RETURNS:
             ends.add(i)
-        after[i].discard(head)
         ways[i] = after[i]
-        if (word, rest) == ("call", "a1_release") and i not in fixed:
+        if i in alone:
             after[i] = set()
     try:
         TopologicalSorter(after).prepare()
@@ -257,11 +285,17 @@ def checked_sites(name, body, planned):
             met |= new
             left += new
         return met
-    for i in sorted(i for i in ways if code[i] == ("call", "a1_release") and i not in fixed):
+    for i in sorted(alone):
         beyond = reached(i, ways)
         others = {" ".join(code[at]) for at in beyond & reached(i, back) if code[at][0] == "call" and (code[at][1] != "a1_release" or at in fixed)}
         require(not others, "other way back", actual=sorted(others), **where)
         require(beyond & ends, "way without an end", actual=" ".join(code[i]), **where)
+        # The function only ends after it. -1 is the projection, which the entry function releases last.
+        last = {" ".join(code[at]) for at in beyond - {i} if code[at][0] == "call" and OURS.fullmatch(code[at][1]) and code[at][1] not in ("a1_abandon", "a1_project")
+                and (code[at][1] != "a1_release" or at in cell)}
+        require(not last, "call after the cleanup", actual=sorted(last), **where)
+        require(i in beyond, "cleanup without a loop", **where)
+    agree(len(alone), int(first < len(code)), "releases without a number", **where)
 
 
 def planned_jumps(plan, manifest, record, assembly, sites):
@@ -283,11 +317,15 @@ def planned_jumps(plan, manifest, record, assembly, sites):
             continue
         where = dict(unit="program.o", symbol=name)
         require(name in texts, "function without its assembly", **where)
-        planned = sites.get(name, dict(parameters=0, jumps=[], calls=[]))
+        planned = sites.get(name, dict(parameters=0, jumps=[], releases=[], calls=[]))
         agree(name in manifest["jumps"], bool(planned["jumps"]), "planned jumps", **where)
         body = Body(texts[name], where)
         edges = sorted((e for e in unit["control_edges"] if start <= e["rva"] < end), key=lambda e: e["rva"])
-        agree([rest for word, rest in body.code if word == "call"], [helpers.get(e["target_rva"], CLEARS) for e in edges if e["operation"] == "call"],
+        # Only two calls of the C library are right: memset, and in an image with a planted fault the line that it prints. They have no name here.
+        # Any other keeps its name, and no edge has that. The reader has compared the targets.
+        planted = plan["a1"].get("plant") is not None
+        agree([rest if rest in helpers.values() or rest != CLEARS and not planted else None for word, rest in body.code if word == "call"],
+              [helpers.get(e["target_rva"]) for e in edges if e["operation"] == "call"],
               "calls of the assembly", **where)
         checked_sites(name, body, planned)
 
