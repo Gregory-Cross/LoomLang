@@ -1,6 +1,6 @@
 # E3 · Reference work beside ZPLAN
 
-**INFERENCE · Open before capture.** A probe is a diagnostic observation of an access. F/off pairs compare the old source with the changed source under the old settings on identical inputs. ZPLAN PLAN-R1.md 49–57,87–93 describes proposed work. The left column locates it. The other columns give PROPOSED E3 obligations and the first evidence to seek. P58 line numbers refer to its reviewed program.ml copy. REF numbers refer to the card snapshot.
+**INFERENCE · Open before capture.** A probe is a diagnostic observation of an access. F/off pairs compare the old source with the changed source under the old settings on identical inputs. ZPLAN PLAN-R1.md 49–57,87–93 describes proposed work. The left column locates it. The other columns give PROPOSED E3 obligations and the first evidence to seek. P58 line numbers refer to its reviewed program.ml copy. REF, PI and CMP numbers refer to the files and commits named in [EDITION.md](EDITION.md) under E3-a. ZPLAN and P58 are unpublished working papers about the program and state no rule.
 
 | Source and scope | Remaining work | First discriminating evidence |
 |---|---|---|
