@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/user/LoomLang/cloud-deliveries/2026-12-22-review-of-stops-and-refusals/shared/compiled/stops_0287.py", line 76, in <module>
+    if __name__ == "__main__": sys.exit(main())
+                                        ~~~~^^
+  File "/home/user/LoomLang/cloud-deliveries/2026-12-22-review-of-stops-and-refusals/shared/compiled/stops_0287.py", line 65, in main
+    rows = [r for x in pool.map(one, [(d, o) for d in docs for o in OBSERVERS]) for r in x]
+                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 625, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 318, in _result_or_cancel
+    return fut.result(timeout)
+           ~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 460, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+    raise self._exception
+  File "/usr/local/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/user/LoomLang/cloud-deliveries/2026-12-22-review-of-stops-and-refusals/shared/compiled/stops_0287.py", line 62, in one
+    end = "stop " + d["context"]["schedule"]["after"] if "stop" in last else "return" if "result" in last else str(last)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
