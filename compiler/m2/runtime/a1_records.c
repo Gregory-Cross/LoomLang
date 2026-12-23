@@ -95,6 +95,13 @@ static void remaining(line *l,run *r,const char *s,size_t spent) {
 #define P(x) put(l,(x))
 #define S(x) string(l,(x))
 #define N(x) integer(l,(x))
+/* Was the content of a formed value there before? Only a record of E1 and E2 says it. In E3 a name is the place of the value
+   in the order of forming, and equal contents can be read off the contents themselves. */
+#ifdef LOOM_A3
+#define HIT(before) P(before)
+#else
+#define HIT(before) do { P(before ",\"interned\":"); P(e->hit?"true":"false"); } while (0)
+#endif
 static void available(line *l,run *r,pair_t d) {
     P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
 }
@@ -134,6 +141,8 @@ static const cell *destination(const run *r,const activation *f,size_t site) {
 #ifdef LOOM_A3
 #define A1_ORIGIN_PRINTER
 #include "a1_analysis.h"
+#define A1_RULE_BINDER
+#include "a1_rules.h"
 #endif
 static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,bool primitive) {
     const cell *c=destination(r,f,i);
@@ -195,7 +204,7 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
 enum { CALLS,PRIMITIVES,TUPLES,NOWHERE };
 static unsigned waits(operation n) {
 #ifdef LOOM_A3
-    if (n==ANALYSIS) return NOWHERE; /* it waits in lines of its own */
+    if (n>=ANALYSIS) return NOWHERE; /* an analysis waits in lines of its own, and the rules never wait */
 #endif
     return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES:n>=ADD?PRIMITIVES:NOWHERE;
 }
@@ -312,7 +321,7 @@ static void selection_publication(line *l,const event *e,bool stage) {
         P(",\"phase\":\"Stage\",\"position\":1,\"reference\":"); ref(l,e->x); P("}");
     }
     P("]");
-    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); P(",\"interned\":"); P(e->hit?"true":"false"); }
+    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); HIT(""); }
     if (stage) P(",\"phase\":\"Stage\"");
     P(",\"reference\":"); ref(l,e->box); P(",\"result_source\":{\"kind\":");
     S(e->route==IN_RANGE?"field-slot":e->route==MEASURED?"arity":"admitted-none"); P(",\"reference\":"); ref(l,e->box); P("},\"route\":");
@@ -360,7 +369,7 @@ static void evidence(line *l,run *r,event *e,const node *p) {
 #ifdef LOOM_A2
 static void tuple_publication(line *l,event *e,bool stage) {
     const block *b=e->box;
-    P("{\"header\":{\"arity\":"); N(b->arity); P(",\"kind\":\"tuple\"},\"interned\":"); P(e->hit?"true":"false");
+    P("{\"header\":{\"arity\":"); N(b->arity); HIT(",\"kind\":\"tuple\"}");
     if (stage) P(",\"phase\":\"Stage\"");
     P(",\"reference\":"); ref(l,b); P(",\"slots\":[");
     for (size_t j=0;j<b->arity;++j) { if (j) P(","); ref(l,b->slot[j]); }
@@ -395,7 +404,7 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
             ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
             ref(l,e->y); P("}],\"binary_digits\":\"");
             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
-            P("\",\"interned\":"); P(e->hit?"true":"false"); P(",\"natural\":"); natural(l,&e->box->n); P(",");
+            HIT("\""); P(",\"natural\":"); natural(l,&e->box->n); P(",");
         }
 #ifdef LOOM_A2
         if (e->route==WRONG_KIND) P("\"construction\":0,");
@@ -518,8 +527,12 @@ static void context(line *l,run *r) {
     P(",\"export\":"); S(o->export_name);
     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
 #ifdef LOOM_A3
-    /* Only a program without rules runs yet, so no head can be uncovered and no call unmatched. */
-    if (!strcmp(o->profile,"a3b-pair")) P(",\"meaning_manifest\":{\"head_coverage\":{},\"possible_effects\":[]}");
+    /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
+    if (!strcmp(o->profile,"a3b-pair")) {
+        P(",\"meaning_manifest\":{\"head_coverage\":{");
+        for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
+        P("},\"possible_effects\":[]}");
+    }
 #endif
     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
     P(",\"schedule\":");
@@ -645,7 +658,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         P("],\"target\":"); S(p->callee);
     } else {
 #ifdef LOOM_A3
-        bool arm=p->binder_site && arm_source(l,r,f,p);
+        bool arm=p->binder_site && (arm_source(l,r,f,p) || rule_source(l,r,f,p));
         if (arm) {}
         else
 #endif
@@ -735,6 +748,8 @@ static bool finish_line(run *r,line *l,const char *reason) {
 #include "a1_case.h"
 #define A1_ANALYSIS_PRINTER
 #include "a1_analysis.h"
+#define A1_RULE_PRINTER
+#include "a1_rules.h"
 /* The one ground that a walk of the roots found, with the labels on the path to it. */
 static void root_report(line *l,run *r) {
     const m1_offer *o=r->o;
@@ -756,6 +771,11 @@ static void root_report(line *l,run *r) {
 bool a1_report(run *r,const char *cause) {
     line out={0},*l=&out;
     const m1_offer *o=r->o;
+#ifdef LOOM_A2
+    /* A report is the only line of its run, so it may have all the bytes that the launcher takes, two records' worth. One of E3
+       can need more: it has a label up to three times, so it can be longer than its offer. */
+    l->limit=2*(size_t)A1_RECORD_BYTES; l->at_limit="record bytes";
+#endif
     A1_WATCH(l,r,10);
 #ifdef LOOM_A3
     if (r->im->choice_faults || r->root_faults) {

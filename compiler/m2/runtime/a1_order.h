@@ -18,7 +18,7 @@ static void order_publication(line *l,const event *e,bool stage) {
     const block *b=e->box;
     P("{\"construction\":"); N(e->request.c);
     P(",\"header\":{\"alternative\":"); N(b->tag.number); P(",\"choice\":"); S(built_in_choices[b->tag.choice].name);
-    P(",\"count\":"); N(built_in_choices[b->tag.choice].count); P(",\"kind\":\"case\"},\"interned\":"); P(e->hit?"true":"false");
+    P(",\"count\":"); N(built_in_choices[b->tag.choice].count); HIT(",\"kind\":\"case\"}");
     P(",\"order_witness\":{\"digit_reads\":["); append(l,e->reads.data,e->reads.length); P("],");
     if (e->x->width==e->y->width) {
         P("\"first_difference\":"); if (e->read) N(e->index); else P("null");
@@ -53,7 +53,7 @@ static unsigned order_digit(event *e,unsigned position,size_t i) {
 /* The quote reads the two headers. Both parts of the price are checked at once and nothing is held before that. Then the line of a possible
    stop, which says nothing about a digit, and the whole hold. Only now are digits read, and only if the widths are equal: from the highest
    pair down, position 1 before position 2, up to the first difference. The result is a fresh block over the empty tuple that the profile
-   admits, borrowed until the commit. Its content is looked up as a tuple's is. */
+   admits, borrowed until the commit. It gets the next number, as a tuple does. */
 static bool compare(run *r,activation *f,event *e) {
     const node *s=r->im->nodes+e->i;
     size_t at=r->im->nodes[s->args[0]].dest;

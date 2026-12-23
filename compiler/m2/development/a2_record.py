@@ -30,7 +30,7 @@ def start(version, declarations, entry, definitions):
     more = dict(builtin_pool=[]) if version == "P2-2" else {}
     return dict(admissions=dict(h="n"), batch="X", start="X", grant={}, offered=["h"], selection=["d", "s", 1], pool=POOL, **more,
                 context=dict(admission="A", admission_map="M", build="B", program="P", export="b", scope="serial-root",
-                             schedule="no-external-interruption", descriptors=dict(canonical="K", hash="H", profile=PROFILES[version])),
+                             schedule="no-external-interruption", descriptors=dict(canonical="K0", hash="H0", profile=PROFILES[version])),
                 declarations=declarations if version == "P2-2" else {}, program=dict(entry=entry, definitions=definitions))
 
 
@@ -43,7 +43,7 @@ def by_hand(version, declarations, tree):
     table = [(label, ("natural", n)) for label, n in POOL.items() if label in {x for _, _, x in literals}]
     profile = PROFILES[version]
     return framed([version, framed(["P", entry, rows]), *([declarations] if new else []), literals, table, profile, "B",
-                   [("canonical", "K"), ("hash", "H"), ("profile", profile)], ("A", "M"), [("h", "n")]]).encode()
+                   [("canonical", "K0"), ("hash", "H0"), ("profile", profile)], ("A", "M"), [("h", "n")]]).encode()
 
 
 def changed(x, path, new):

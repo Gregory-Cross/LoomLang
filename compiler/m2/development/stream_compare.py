@@ -20,6 +20,10 @@ from stream_reference import reference
 BLOCK = 65536
 CONTEXT = 5.0     # seconds to wait for the records after a difference
 EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
+# In a string of JSON the quotes are escaped. A program may call a choice "formed", and then ["formed",7] is that choice with its 7 alternatives.
+NUMBER = re.compile(rb'(?<!"choice":)\["formed",(\d+)\]')
+INTERNED = re.compile(rb'"interned":(?:true|false)')    # a definition may have this name, and a line can have it as a member
+PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
 
 
 def setup(m2):
@@ -193,10 +197,38 @@ class Feeder(threading.Thread):
             self.error = f"{type(e).__name__}: {e}"
 
 
+def formed(record):
+    """Did this event form a value? In E3 exactly the paid formations have a price in construction."""
+    return record["kind"] == "private-event" and record["phase"] == "Commit" and int(record["latest_debit"][1]) > 0
+
+
+class Names:
+    """The names of the values that a run of E3 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
+    number that is not given yet, and none has a member `interned`. The formations are counted by their prices, not by their names, so
+    this finds a fault that both programs share."""
+    def __init__(self):
+        self.given = 0
+
+    def take(self, row):
+        """The reason why this record cannot stand here, or None."""
+        if PRICED.search(row):
+            item = json.loads(row)
+            if formed(item):
+                self.given += 1
+                shown = [f.get("publication", f).get("reference") for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
+                if shown != [["formed", self.given]] * 2:
+                    return f"formation {self.given} gives the names {shown}"
+        most = max(map(int, NUMBER.findall(row)), default=0)
+        if most > self.given:
+            return f"number {most} after {self.given} formations"
+        return "a member interned" if INTERNED.search(row) else None
+
+
 class Ending:
     """The order that a stream must have: events, one projection, one reader line if the start has a reading,
     and nothing more. After a stop no event may follow. In E3 a paid event may have lines of lets and analyses after it, and
-    those have no debit: `last` is the last event. An analysis is open from its enter line to its selection. After a stop each
+    those have no debit: `last` is the last event. A call of a definition by rules has the line of their search next, also if there was no
+    work for the call. An analysis is open from its enter line to its selection. After a stop each
     open one has its cut, the innermost first, and `open` has the enter lines that still wait for theirs."""
     def __init__(self, start, observer):
         self.names = {k: start[k] for k in ("batch", "start", "reading") if k in start}
@@ -208,14 +240,29 @@ class Ending:
         self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
         self.open = []
         self.last = None
+        self.called = False  # must the next record be the search of the rules that the last one has called?
+        self.formed = Names() if self.lets else None
+
+    @staticmethod
+    def searches(call):
+        """Every record of the profile with rules names the definitions that have some. After a paid call of one of them comes the search, and
+        after a call without work the line that there was none. Any other stop has neither."""
+        return call["source"]["target"] in call["start_context"].get("meaning_manifest", {}).get("head_coverage", {}) and ("stop" not in call["terminal"] or call["phase"] == "WorkCheck")
 
     def take(self, row):
         """The reason why this record cannot stand here, or None."""
+        return self.place(row) or (self.formed.take(row) if self.formed else None)
+
+    def place(self, row):
+        """The same without the names of formed values."""
         if not row.endswith(b"\n"):
             return "record without LF"
         try:
             item = json.loads(row, parse_int=str)
             kind = item["kind"]
+            called, self.called = self.called, self.analyses and kind == "private-event" and item["event"] == "call" and self.searches(item)
+            if called and item.get("transition") != "rule-selection":
+                return "a call without the selection of its rules"
             if kind == "private-event":
                 if self.projected:
                     return "event after the projection"
@@ -234,6 +281,13 @@ class Ending:
                         return "a cut without a stop or an open subject"
                     if item != subject_cut(*(json.loads(x, parse_int=str) for x in (self.open.pop(), self.last))):
                         return "a cut that its analysis and the stop don't give"
+                    return None
+                if step == "rule-selection" and self.analyses:
+                    call = json.loads(self.last, parse_int=str)
+                    if not called or any(item[k] != call[k] for k in ("site", "activation", "visit")) or item["target"] != call["source"]["target"] or item["committed_prefix"] != call["committed_prefix_after"]:
+                        return "a selection of rules that doesn't follow its call"
+                    if item["selection"] != ("unreached" if self.stop else "matched"):
+                        return "a selection of rules that its call doesn't give"
                     return None
                 if self.projected or self.stop:
                     return "a structure after the projection or a stop"

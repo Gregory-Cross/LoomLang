@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loom playground</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Loom playground</h1>
+    <p>Loom is a small language for exact computation. Every step has a price, paid from two allowances: <b>work</b> (effort spent) and <b>construction</b> (room for new values). When an allowance cannot cover the next step, the run stops there. Pick an example and step through it.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="choose">
+      <h2 id="choose">Start</h2>
+      <p><label for="example">Example</label> <select id="example"></select></p>
+      <p id="about"></p>
+      <details id="editor">
+        <summary>Start document (JSON): view, edit or open your own</summary>
+        <p>It holds the program, its input and the two allowances (<code>grant</code>: W is work, C is construction).</p>
+        <textarea id="document" spellcheck="false" aria-label="Start document"></textarea>
+        <p>
+          <button id="load" type="button">Run this document</button>
+          <label class="file">Open a file <input id="file" type="file" accept=".json,application/json"></label>
+        </p>
+      </details>
+      <p><label><input id="linked" type="checkbox"> Also report the price of the one step the document selects (observer <code>linked-exact</code>)</label></p>
+    </section>
+
+    <div id="problem" role="alert" hidden></div>
+
+    <div id="run" hidden>
+      <nav aria-label="Steps">
+        <button id="first" type="button">⏮ Start</button>
+        <button id="back" type="button">◀ Back</button>
+        <button id="forward" type="button">Forward ▶</button>
+        <button id="last" type="button">To the end ⏭</button>
+        <span id="position" aria-live="polite"></span>
+      </nav>
+
+      <div id="outcome" role="status" hidden></div>
+
+      <section aria-labelledby="allowances-title">
+        <h2 id="allowances-title">Allowances</h2>
+        <div id="allowances"></div>
+      </section>
+
+      <div class="columns">
+        <section aria-labelledby="program-title">
+          <h2 id="program-title">Program</h2>
+          <pre id="program" tabindex="0"></pre>
+          <p class="note">Loom has no written syntax yet. This notation is the playground's own.</p>
+        </section>
+        <section aria-labelledby="step-title">
+          <h2 id="step-title">This step</h2>
+          <div id="step"></div>
+        </section>
+      </div>
+
+      <section aria-labelledby="log-title">
+        <h2 id="log-title">Steps so far</h2>
+        <div class="scroll">
+          <table id="log">
+            <thead><tr><th>Step</th><th>Expression</th><th>Gives</th><th class="n">Work</th><th class="n">Construction</th><th class="n">Work left</th><th class="n">Construction left</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="log-note" class="note"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="loom.js"></script>
+  <script src="examples.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

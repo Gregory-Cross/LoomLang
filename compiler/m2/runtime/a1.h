@@ -11,7 +11,7 @@
 #endif
 
 #ifdef LOOM_A2
-/* The label of a pool entry, or the number of a formed content. A constant of the edition has the address of its word in `pool`
+/* The label of a pool entry, or the number of a formed content (in E3: of the formation). A constant of the edition has the address of its word in `pool`
    and A1_BUILTIN in `formed`, so it equals no label, whatever the label's text is. */
 #define A1_BUILTIN UINT64_MAX
 /* The choice `order` and its alternatives, as in the tag of a case below. */
@@ -59,6 +59,7 @@ typedef struct {
        Such a ticket has the analysis as its site and no ordinal, so it can never pass for a payment. Any other ticket has zeros here. */
     producer origin;
     name subject;
+    uint64_t payer; /* of the value of a parameter: the activation in which the argument was paid. Its own is that of the parameter */
 #endif
 } ticket;
 #ifdef LOOM_A3
@@ -66,8 +67,12 @@ typedef struct {
 #define A1_SOURCE(t) ((t)->origin.site?(t)->origin:(producer){(t)->site,(t)->visit,(t)->ordinal})
 /* An analysis whose subject is running, as it was entered. */
 typedef struct { size_t site; uint64_t number,visit,prefix; } open_subject;
-/* One arm: its alternative, the cell of its variable, and the variable's name. */
+/* One arm: its alternative, the cell of its variable, and the variable's name. The arms of one analysis exclude each other and can share a cell. */
 typedef struct { size_t number,cell; const char *name; } arm;
+/* One parameter's place in a head: the tags that it asks for, from outside to inside, and the name and the cell of the variable at the end.
+   Without a name the last payload must be the empty tuple. The rules exclude each other and share cells. */
+typedef struct { const struct case_tag *tags; size_t depth,cell; const char *name; } pattern;
+typedef enum { FITS,NO_CASE,OTHER_TAG,NOT_EMPTY,BROKEN } fit; /* BROKEN: a dead block is on the way, and the fault is set */
 #endif
 /* One frame. A self tail jump changes number and bound only. The origin, the
    caller and the call are the witness of the ordinary entry, for the return. */
@@ -82,8 +87,8 @@ typedef struct activation {
 } activation;
 typedef struct key {
     m1_nat digits; name id; struct key *next;
-} key;
-#ifdef LOOM_A2
+} key; /* no image of E3 makes one */
+#if defined LOOM_A2 && !defined LOOM_A3
 /* The content of a tuple or a case: its kind, a case's tag, how many slots, and
    their names in order. It holds no block, so it outlives the block that it
    first named. */
@@ -101,6 +106,7 @@ typedef struct content {
 typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,TUPLE,GET,LENGTH,CASE
 #ifdef LOOM_A3
     ,ANALYSIS /* no event. a1_enter and a1_select are its steps */
+    ,RULES    /* the root of a definition by rules. No site of the program, and no event. a1_match is its step */
 #endif
 } operation;
 /* In E2 every form with children has them in args, in order. */
@@ -138,8 +144,10 @@ typedef struct {
     const char *const *formals;
     size_t binder_site;
 #ifdef LOOM_A3
-    size_t choice,alternative; /* the tag of a written case, as in `case_tag`. Of an analysis: its choice, and how many arms it has. Else 0 */
+    size_t choice,alternative; /* the tag of a written case, as in `case_tag`. Of an analysis: its choice, and how many arms it has. Of the
+                                  rules: the parameters, and how many rules there are. Else 0 */
     const arm *arms;           /* in written order. The children of an analysis are the subject, the arms' bodies and the else */
+    const pattern *heads;      /* of the rules: head after head in written order, one place for each parameter. The children are the bodies */
 #endif
 } node;
 typedef struct { uint64_t number; size_t site,offset; } argument_set;
@@ -168,6 +176,7 @@ typedef struct {
     const size_t *first; /* by node, or NULL if no operand is shared: the first of the nodes of one site. It has the site's counter and literal */
     open_subject *subjects; size_t subject_count;     /* for as many as can be open at once */
     const char *screened;                             /* an analysis that is an operand of a primitive, where a run could reach it (S3 B14) */
+    const size_t *ruled; size_t ruled_count;          /* the RULES nodes. Their definitions are in the order of their names */
 #endif
 } image;
 typedef struct { size_t w,c; } pair_t;
@@ -200,8 +209,10 @@ typedef struct {
     block **literals;  /* by site */
     bool unmapped;
     block *none;       /* the built-in none, in a profile that has it. Its slot holds the empty tuple */
+#ifndef LOOM_A3
     content **contents; /* chains by hash: each tuple of the pool that has a block, and each one formed */
     size_t content_mask,content_count;
+#endif
 #endif
 #ifdef LOOM_A3
     size_t root_faults; /* the grounds that the walks of the roots found */
@@ -212,8 +223,11 @@ typedef struct {
     } found;
     bool zero;          /* the catalogue has a natural zero */
     size_t open;        /* how many subjects are running */
+    size_t called;      /* the site of the last paid call, for the search that follows it */
 #endif
+#ifndef LOOM_A3
     key *names;
+#endif
     cell *result;
     uint64_t prefix,activation,formed,published;
     line pending, fallback;
@@ -251,13 +265,18 @@ typedef struct {
     size_t i;
     a1_quote q;
     pair_t request,deficit;
-    bool unknown_c,unknown_d,hit;
+    bool unknown_c,unknown_d;
+#ifndef LOOM_A3
+    bool hit;
+#endif
     bool before; /* a scheduled stop before the quote */
     const char *cause;
     outcome state;
     block *box,*x,*y;
 #ifdef LOOM_A2
+#ifndef LOOM_A3
     content *fresh; /* reserved for a new content, installed by the commit */
+#endif
     route route;
     size_t index; /* the value of a get's index, if the event read it, or the first digit in which a comparison's operands differ */
     bool read;
@@ -297,6 +316,10 @@ int a1_select(run *,activation *,size_t);
 bool a1_entered(run *,const activation *,const open_subject *);
 bool a1_selected(run *,const activation *,const open_subject *,const ticket *,size_t,const ticket *);
 void a1_cut(run *,const activation *,const line *);
+int a1_match(run *,activation *,size_t);
+fit a1_fits(run *,const pattern *,size_t,block **,size_t *,line *);
+bool a1_matched(run *,const activation *,size_t,size_t);
+bool a1_unreached(run *,const activation *,size_t);
 #endif
 bool a1_transport(run *,line *);
 const char *a1_full(size_t);

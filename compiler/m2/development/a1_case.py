@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -41,7 +42,7 @@ def rows():
 
 
 def lines(text):
-    return [json.loads(x) for x in text.splitlines()]
+    return [json.loads(x) for x in a1_offer.split(text)]
 
 
 def slots(entry):
@@ -69,7 +70,7 @@ def counts(start, records):
     for r in records:
         if r["kind"] == "private-event" and r["phase"] == "Commit":
             shown = r["fragments"][-1]["publication"]
-            fresh = "interned" in shown
+            fresh = a1_form.formed(r)
             owners += (r["event"] != "call") + (len(shown.get("slots", ())) if fresh else 0)
             made += fresh
     return a1_form.balanced(blocks + sum(len(slots(v)) for v in held) + (not none), owners, blocks + made)
@@ -91,11 +92,11 @@ POOLED = [(RUNTIME, "        for (size_t j=0;j<e->box->arity;++j) { ++e->box->sl
 KEEP = (RUNTIME, "bool a1_release(run *r,activation *f,size_t i,bool cleanup) {\n",
         "bool a1_release(run *r,activation *f,size_t i,bool cleanup) {\n    if (i==SIZE_MAX && !cleanup) return true;\n")
 WALKED = "            ++n; top=meet(t->slot[i],top);\n        }\n    }\n    live_walk(n);"
-FLAT = [(RUNTIME, "    h=mixed(mixed(mixed(h,b->kind),b->tag.choice),b->tag.number);\n", ""),
-        (RUNTIME, "c->tag.choice!=b->tag.choice || c->tag.number!=b->tag.number", "false")]
-ONE_CHAIN = (RUNTIME, "    size_t h=b->arity;\n", "    if (b) return 7;\n    size_t h=b->arity;\n")
+FAULTS = a1_form.FORMED_FAULTS
+# A number is reserved at the quote, before the event is refused.
+EARLY = (RUNTIME, "    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    block *b=e->box=allocate_block(n);\n",
+         "    if (e->deficit.w || e->deficit.c) { ++r->formed; e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    block *b=e->box=allocate_block(n);\n")
 BLOCK = "    block *b=e->box=allocate_block(n);\n"
-KEY = "    e->fresh=reserve_content(r,b,hash);\n"
 NAMED = "    return name_content(r,e,b);\n}\n/* O11"
 CHECKED = "            if (A1_FILLED(&e) && !fields_ready(r,e.box)) goto cancel;\n"
 SAME, OTHER, STOP, HEAD, NOTHING = "the stream", "another stream", "a guard's stop", "the records before it", "no record"
@@ -118,18 +119,21 @@ TWINS = [
     ("the prefix of a binding is that of the read", [(RECORDS, "N(t->bound)", "N(r->prefix)")], "let-in-body", ("local", 0), 0, "", OTHER, {}),
     ("the choice is another", [(RUNTIME, "{s->choice,s->alternative}", "{s->choice?s->choice-1:1,s->alternative}")], "one-payload-all-tags", ("case", 0), 0, "", OTHER, {}),
     ("the alternative is another", [(RUNTIME, "{s->choice,s->alternative}", "{s->choice,s->alternative^1}")], "case-after-free", ("case", 0), 0, "", OTHER, {}),
-    ("two cases with one payload have one name", FLAT, "one-payload-all-tags", ("case", 1), 0, "", OTHER, {}),
-    ("forced-bucket", [ONE_CHAIN], "logical-reuse-after-death", ("case", 0), 0, "", SAME, {}),
-    ("forced-bucket, all tags", [ONE_CHAIN], "one-payload-all-tags", ("case", 0), 0, "", SAME, {}),
-    ("a hit takes a number", [(RUNTIME, "    if (found) { e->hit=true; b->id=found->id; return true; }\n    e->fresh",
-                               "    if (found) { e->hit=true; ++r->formed; b->id=found->id; return true; }\n    e->fresh")], "logical-reuse-after-death", ("case", 0), 0, "", OTHER, {}),
+    # The names. The first four faults show in the stream. The last two show in the counter alone, because a refusal ends the run.
+    ("counted behind the line that makes the block live", FAULTS["counted behind the line that makes the block live"], "one-payload-all-tags", ("case", 1), 0, "", OTHER, {}),
+    ("every commit counts", FAULTS["every commit counts"], "one-payload-all-tags", ("case", 0), 0, "", OTHER, {}),
+    ("a number is given twice", FAULTS["a number is given twice"], "one-payload-all-tags", ("case", 1), 0, "", OTHER, {}),
+    ("a number is left out", FAULTS["a number is left out"], "one-payload-all-tags", ("case", 1), 0, "", OTHER, {}),
+    ("an equal value gets the old name, after its death", FAULTS["an equal value gets the old name"], "logical-reuse-after-death", ("case", 1), 0, "", OTHER, {}),
+    ("the counter at the close", [a1_form.COUNTER], "mixed/G28", ("case", 0), 0, "formed 2\n", SAME, {}),
+    ("a refused case takes no number", [a1_form.COUNTER], "prices/Nest-C", ("case", 0), 0, "formed 0\n", SAME, {}),
+    ("a refused case takes a number", [a1_form.COUNTER, EARLY], "prices/Nest-C", ("case", 0), 0, "formed 1\n", SAME, {}),
     ("the tag has no part in the form of a pending field", [("a1.h", "#define A1_SLOTTED(op) ((op)==TUPLE || (op)==CASE)", "#define A1_SLOTTED(op) ((op)==TUPLE || ((op)==CASE && r))"),
                                                             (RECORDS, "return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES", "return n==CALL?CALLS:n==TUPLE?TUPLES")],
      "mixed/G28", ("local", 0), 0, "", OTHER, {}),
     ("no storage for a case", [(RUNTIME, BLOCK, "    block *b=e->box=s->op==CASE?NULL:allocate_block(n);\n")], "mixed/G28", ("case", 0), 3, a1_form.GUARD, STOP, {}),
-    ("no storage for a case that has a name", [(RUNTIME, BLOCK, "    block *b=e->box=s->op==CASE?NULL:allocate_block(n);\n")], "prices/CaseHit-F", ("case", 0), 3, a1_form.GUARD, STOP, {}),
+    ("no storage for a case that equals one of the start", [(RUNTIME, BLOCK, "    block *b=e->box=s->op==CASE?NULL:allocate_block(n);\n")], "prices/CaseHit-F", ("case", 0), 3, a1_form.GUARD, STOP, {}),
     ("miss-allocation, the outer one", [(RUNTIME, BLOCK, "    static size_t left=1; block *b=e->box=left--?allocate_block(n):NULL;\n")], "mixed/G28", ("case", 1), 3, a1_form.GUARD, STOP, {}),
-    ("miss-reservation", [(RUNTIME, KEY, "    e->fresh=NULL;\n")], "mixed/G28", ("case", 0), 3, a1_form.GUARD, STOP, {}),
     ("miss-preflight: the payload is dead", [(RUNTIME, NAMED, "    if (s->op==CASE) b->slot[0]->state=DYING;\n" + NAMED)], "mixed/G28", ("case", 0), 2, None, HEAD, None),
     ("miss-preflight: no room in the payload's count", [(RUNTIME, CHECKED, "            if (s->op==CASE) e.box->slot[0]->refs=SIZE_MAX;\n" + CHECKED)], "mixed/G28", ("case", 0), 2,
      "m1 child: retain overflow\n", HEAD, None),
@@ -148,9 +152,9 @@ TWINS = [
      "shared-payload", ("public-projection", 0), 0, "", OTHER, {}),
     ("timing-tuple-x", [(RECORDS, "contributions(l,r,f,p,child->position-1); }", "contributions(l,r,f,p,0); }")], "timing-tuple-clean", ("literal", 0), 0, "", OTHER, {}),
     ("a price with one unit more", [(RUNTIME, "    e->request=(pair_t){sum+n+1,n+1};\n", "    e->request=(pair_t){sum+n+1+(s->op==CASE),n+1};\n")], "mixed/G28", ("case", 0), 0, "", OTHER, {}),
-    ("a tag beyond the table", [("program.c", ",3,1,NULL},", ",4,1,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
-    ("a tag beyond the count", [("program.c", ",3,1,NULL},", ",3,2,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
-    ("a tag at another site", [("program.c", 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,0,0,NULL}', 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,3,1,NULL}')],
+    ("a tag beyond the table", [("program.c", ",3,1,NULL,NULL},", ",4,1,NULL,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
+    ("a tag beyond the count", [("program.c", ",3,1,NULL,NULL},", ",3,2,NULL,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
+    ("a tag at another site", [("program.c", 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL}', 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,3,1,NULL,NULL}')],
      "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
 ]
 
@@ -235,7 +239,7 @@ TWINS += [(name, edits, "shared-payload", ("tuple", 0), 2, err, HEAD, None) for 
 class Passed:
     """A run whose stream was right, in the shape that a1_form.stopped takes."""
     def __init__(self, text):
-        self.records = text.splitlines(keepends=True)
+        self.records = a1_offer.split(text, True)
 
 
 def place(text, what):
@@ -280,10 +284,26 @@ def comparers(text, start):
         yield dict(case="comparers: " + what, differ={} if seen == want else dict(seen=str(seen), want=str(want)))
 
 
+def named(right, start):
+    """The check of the names must see each fault in a text, too: here it is planted in a right stream. The live comparer has the same check."""
+    import stream_compare as S
+    S.E3_PROFILES = a1_emit.E3_PROFILES
+    good = right["one-payload-all-tags", "ordinary"]
+    count = sum(map(a1_form.formed, lines(good)))
+    again = good.replace('["formed",2]', '["formed",1]')
+    late = re.sub(r'\["formed",(\d+)\]', lambda m: '["formed",%d]' % (int(m[1]) + (int(m[1]) > 1)), good)
+    stage = good.replace('"phase":"Stage","reference":["formed",2]', '"phase":"Stage","reference":["formed",1]', 1)
+    member = good.replace(',"phase":"Stage","reference":["formed",1]', ',"interned":false,"phase":"Stage","reference":["formed",1]', 1)
+    for what, text, want in (("a right stream", good, False), ("a number twice", again, True), ("a number left out", late, True),
+                             ("the wrong number in the Stage alone", stage, True), ("a member interned", member, True)):
+        seen = a1_form.misnamed(text), next(filter(None, map(S.Ending(start, "ordinary").take, text.encode("utf-8").splitlines(keepends=True))), None)
+        yield dict(case="names: " + what, differ={} if count > 2 and (text == good) != want and list(map(bool, seen)) == [want] * 2 else dict(seen=seen, formed=count))
+
+
 def limits(name, right):
     """The line of a let is held to the bytes of a record. One byte less than it needs, and it isn't sent."""
     text = right[name, "ordinary"]
-    line = text.splitlines(keepends=True)[place(text, L1)]
+    line = a1_offer.split(text, True)[place(text, L1)]
     size = len(line.encode("utf-8"))
     for limit, code, err, output in ((size, 0, "", SAME), (size - 1, 3, "m1 child: record bytes\n", HEAD)):
         yield ("a let's line of %d bytes at a limit of %d" % (size, limit), [(CASE, "out.limit=A1_RECORD_BYTES;", "out.limit=%d;" % limit)], name, L1, code, err, output, {})
@@ -328,6 +348,8 @@ def main():
                 differ["exit"] = [code, err[-200:]]
             if hashlib.sha256(text.encode("utf-8")).hexdigest() != digests[name][observer]["sha256"]:
                 differ["stream"] = text[-300:]
+            if a1_form.misnamed(text):
+                differ["names"] = a1_form.misnamed(text)
             if text:
                 differ.update({k: [v, live.get(k)] for k, v in counts(starts[name], lines(text)).items() if live.get(k) != v})
             return dict(case="%s, %s, %s" % (name, mode, observer), differ=differ), text
@@ -347,7 +369,7 @@ def main():
                     kinds["let-extension"] += sum(r.get("transition") == "let-extension" for r in records)
                     for r in records:
                         if r.get("event") == "case":
-                            kinds["case, " + ("paid, " + ("a name again" if r["fragments"][-1]["publication"]["interned"] else "a new name") if r["phase"] == "Commit" else "refused, " + r["terminal"]["stop"]["axis"])] += 1
+                            kinds["case, " + ("paid, " + "a new name" if r["phase"] == "Commit" else "refused, " + r["terminal"]["stop"]["axis"])] += 1
 
         def twin(row):
             name, edits, start, what, code, err, output, say = row
@@ -362,12 +384,12 @@ def main():
             if seen != code or err is not None and error != err:
                 differ["exit"] = [code, seen, error[-200:]]
             at = place(good, what)
-            head = "".join(good.splitlines(keepends=True)[:at])
-            wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: "", UNENDED: "".join(good.splitlines(keepends=True)[:-1])}.get(output)
+            head = "".join(a1_offer.split(good, True)[:at])
+            wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: "", UNENDED: "".join(a1_offer.split(good, True)[:-1])}.get(output)
             if output in (STOP, UNSTOPPED):
                 wanted = a1_form.stopped(Passed(good.encode("utf-8")), at).decode("utf-8")
                 if output == UNSTOPPED:
-                    wanted = "".join(wanted.splitlines(keepends=True)[:-1])
+                    wanted = "".join(a1_offer.split(wanted, True)[:-1])
             if output in (RETURN, REFUSAL):
                 ends = [[k for k in ("result", "stop") if k in lines(t)[-1].get("projection", {})] for t in (good, text)] if text else [[], []]
                 if ends != ([["stop"], ["result"]] if output == RETURN else [["result"], ["stop"]]) or not text.startswith(head):
@@ -397,6 +419,8 @@ def main():
         report += pool.map(twin, twins)
         if ("let-in-body", "ordinary") in right:
             report += comparers(right["let-in-body", "ordinary"], starts["let-in-body"])
+        if ("one-payload-all-tags", "ordinary") in right:
+            report += named(right, starts["one-payload-all-tags"])
     failed = [r["case"] for r in report if r["differ"]]
     summary = dict(seconds=[built, round(time.perf_counter() - began, 1)], images=len(plans) + len(twins), starts=len(starts), runs=len(jobs), waits=dict(Counter(waits.values())),
                    twins=len(twins), in_production=dict(sorted(kinds.items())), failed=len(failed))

@@ -25,12 +25,17 @@ def shares(item):
     return item[0] == "prim" and item[2][0] == item[2][1]
 
 
+def below(item):
+    """The children as choices.below gives them. The search of a definition by rules, which no document writes, has the bodies."""
+    return item[1] if item[0] == arms.RULES else choices.below(item)
+
+
 def copies(root, sites):
     """How many sites `expand` would add to this body."""
     size, waiting = {}, [(root, False)]
     while waiting:
         occ, done = waiting.pop()
-        children = choices.below(sites[occ])
+        children = below(sites[occ])
         if done:
             size[occ] = min(1 + sum(size[c] for c in children), LIMIT + len(sites) + 1)  # beyond this the number doesn't matter
         else:
@@ -40,8 +45,9 @@ def copies(root, sites):
 
 
 def beyond(definitions):
-    """Has the whole program more copies than the limit? Bodies by rules are not lowered yet."""
-    return sum(copies(d["root"], d["sites"]) for d in definitions if "root" in d) > LIMIT
+    """Has the whole program more copies than the limit? The bodies by rules of one definition hang at its search, as in calls.read_e3."""
+    whole = lambda d: (d["root"], d["sites"]) if "root" in d else (arms.SEARCH, {**d["sites"], arms.SEARCH: [arms.RULES, [body for body, _ in choices.rules_of(d)]]})
+    return sum(copies(*whole(d)) for d in definitions) > LIMIT
 
 
 def renamed(item, names):
@@ -51,6 +57,8 @@ def renamed(item, names):
         return ["case_of", next(names), item[2], [[j, next(names)] for j, _ in item[3]], None if item[4] is None else next(names)]
     if item[0] == "tuple":
         return ["tuple", names]
+    if item[0] == arms.RULES:
+        return [arms.RULES, names, item[2]]
     if item[0] in ("call", "prim"):
         return [item[0], item[1], names]
     return [*item[:3], *names] if item[0] == "case" else [item[0], *names]
@@ -64,15 +72,17 @@ def expand(definition):
     waiting = [("enter", definition.root, definition.root)]
     while waiting:
         action, old, name = waiting.pop()
-        if action == "open":  # a binder never stands inside itself, and the first copy comes first, so the last name is always the right one
+        if action == "open":  # a binder never stands inside itself
             binders[old] = name
+        elif action == "close":  # after its scope, the variable of a head can have the same spelling: rule 0's b0 and the first arm's at a site r0
+            del binders[old]
         else:
             item = definition.sites[old]
             if name != old:
                 written[name] = old
             names, steps = [], []
             here, there = definition.name + "." + old, definition.name + "." + name
-            for k, child in enumerate(choices.below(item)):
+            for k, child in enumerate(below(item)):
                 names.append(child if not count[child] else f"{child}.{count[child]}")
                 count[child] += 1
                 step = [("enter", child, names[-1])]
@@ -80,7 +90,7 @@ def expand(definition):
                     pair = ((here, there) if item[0] == "let" else
                             (arms.binder_name(here, k - 1), arms.binder_name(there, k - 1)) if k <= len(item[3]) else None)
                     if pair:
-                        step = [("open", *pair), *step]
+                        step = [("open", *pair), *step, ("close", *pair)]
                 steps += step
             waiting += reversed(steps)
             sites[name] = (["local", binders.get(item[1], item[1])] if item[0] == "local" else item if item[0] == "literal" else renamed(item, names))
@@ -103,16 +113,14 @@ def check(written, definitions, nodes):
             occ, i = waiting.pop()
             item, node = source.sites[occ], nodes[i]
             met += 1
-            children = choices.below(item)
+            children = below(item)
             require(node.occ == occ and first.setdefault(occ, i) == (node.same or i) and len(children) == len(node.args), "Shared site")
             operation, _, names = arms.said(item)
             callee = None if node.callee is None else definitions[node.callee].name
             require(node.op == operation and (node.literal, callee, node.choice) == names and node.tag == (source.tags or {}).get(occ, ())
                     and node.alternatives == (tuple(j for j, _ in item[3]) if item[0] == "case_of" else ()), "Shared form")
             if item[0] == "local" and node.binder_site:
-                binder = nodes[node.binder_site]
-                name = source.name + "." + binder.occ
-                require(item[1] == (name if binder.op == "let" else arms.binder_name(name, binder.binders.index(node.binding))), "Shared binder")
+                require(arms.scope(nodes, i) and item[1] == arms.spelling(source.name, nodes, i), "Shared binder")
                 up = node.parent
                 while up and up != node.binder_site:
                     up = nodes[up].parent

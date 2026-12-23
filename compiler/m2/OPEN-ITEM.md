@@ -151,9 +151,11 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned 
 
 | Item | What is missing | What it rests on now | Closed by |
 |---|---|---|---|
-| **F4** | Under b4-pair, a call or a let is refused when the image is built, and under b8-pair a let is. The reference has prices for them. | It is refused as outside A-1, so no image gives a wrong answer (P2REV2: 784 cases). | the piece that brings those profiles |
+| **F4** | No program runs under b4-pair or b8-pair, which edition 1's table doesn't have. The reference runs both. | The writer of the offer refuses the two by name, and an image of either refuses every offer (exit 2, `image or offer`). It does so also for a start that the reference answers with a report before the entry, which the image could print correctly. Under b4-pair a call or a let, and under b8-pair a let, is still refused earlier, when the image is built (P2REV2: 784 cases). Before this refusal, the event lines of a plain program lacked the member `choices` of `start_context`, which the reference prints for each profile with a price for `case`. The eight frozen rows `gate-b4` and `gate-b8` keep their words, because their offers fail before the profile is looked at. `development/profile_names.py` has a row for each profile name. | whoever wants to run these profiles: print the member, take the two refusals away, and give both profiles a place in the edition's table |
 | **Names** | In editions E1 and E2, a name of a definition, a parameter or a site is an ASCII letter or underscore, then ASCII letters, digits, underscores or hyphens. So is a label that a literal reads. Any other is refused when the image is built. The reference takes every name that is not empty and has no dot, and every label ([PROGRAM-INPUT.md](../../reference/ocaml/PROGRAM-INPUT.md)). Edition E3 follows the reference. All refuse a parameter or a site named `entry`, and a parameter named like a site of its definition. | A named limit: no image gives a wrong answer (P1REV). | nothing planned |
-| **No parameter** | A definition or a call without arguments is refused at Read. | The reference refuses batch A's MR-nullary too, a call without arguments. | nothing planned |
+| **No parameter** | In edition E1 a definition or a call without arguments is refused at Read. | The reference refuses the call, too. It runs a program of b2-pair or b3-pair with such a definition that nothing calls. | nothing planned |
+| **Labels** | In editions E1 and E2 the labels `canonical` and `hash` must be K0 and H0. The writer of the offer refuses others by name, and so does every image. | The reference takes any text there. Only in edition E3 does it want these two. | nothing planned |
+| **Report only** | In edition E1 a program with a tuple or a case is refused at Read. | The reference answers a b2-pair or b3-pair start with one such site by the report `missing-operation-row`. | nothing planned |
 | **N1, a limit of `ref()`** | It marks a null block as a failed line and cannot name the fault itself. With no earlier refusal the run would end as a storage stop. | By reading, no path does that: an earlier check refuses first (P2R2, P2REV3). | the next change to a1_records.c, if one is wanted |
 | **Unwind table** | The strict check does not compare the unwind table with the instructions that move the stack pointer. | Claude Rev2's own reader found the two equal in all 259 images it read (B4AREV). | nothing planned |
 | **F6** | as in A-1a's section | unchanged | nothing planned |
@@ -204,3 +206,11 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned 
 | ACC0 | 2026-12-18-CLAUDE-MATH-M2-A1B-P2-ACCOUNT | 11d7313e8b26 |
 | E22 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-22-R3 | 0c43ecfe46e6 |
 | E24 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-24 | 73333035d2cb |
+
+## Self calls in the images of A-1c and A-2: one open item
+
+These pieces have no section yet. This item is written down early, so that it isn't forgotten.
+
+| Item | What is missing | What it rests on now | Closed by |
+|---|---|---|---|
+| **The checks of a jump** | In `a1_jump` the images of editions E1 and E2 check argument j only after they have moved the arguments before it. The specification of milestone 2 (S3, B10) wants every check before the first move. Images of edition E3 do that. | SOURCE, by reading `runtime/a1_runtime.c`. The checks and their messages are the same, and a refusal ends the run as an internal fault, with no line after it. INFERENCE: only the place of the earlier owners at that moment differs, and the call has checked all of these arguments before. | the next change to that part of the runtime, because the object code of those images stays as it is until then |

@@ -51,10 +51,10 @@ def other_frame(given, runs):
 
 def limit(given, runs):
     load = runs.load_gate
-    def small():
-        gate, files = load()
+    def small(raw):
+        gate = load(raw)
         gate.LIMITS = type(gate.LIMITS)(**dict(gate.LIMITS.__dict__, items=3))
-        return gate, files
+        return gate
     runs.load_gate = small
 
 
@@ -78,7 +78,7 @@ def let_go(receipt, started):
     sent = receipt.get("actual_child_stdin") or {}
     return dict(released=gate.get("decision") == "released", attested=receipt["status"] == "ATTESTED", started=started == 1,
                 input_released=receipt["input_released"] is True, frame=gate.get("frame") == {k: sent.get(k) for k in ("bytes", "sha256")},
-                image=gate.get("image") == receipt["image"]["sha256"], files=len(gate.get("files", {})) == 5)
+                image=gate.get("image") == receipt["image"]["sha256"], files=len(gate.get("files", {})) == 6)
 
 
 def five(launch):
@@ -153,7 +153,7 @@ def stand_in(root):
     yield "an image of E1 for a start of E2", held(*launch(base, "e1-image", e1_image), "build", "MISMATCH")
     receipt, _ = launch(base, "digests")
     yield "the digests are those of the files", dict(files=receipt["gate"]["files"] == {
-        name: S.sha((here / name).read_bytes()) for name in ("p2_runs.py", "p2_resolve.py", "p2_verify.py", "p2_receive.py", "p2_gate.py")})
+        name: S.sha((here / name).read_bytes()) for name in ("p2_runs.py", "p2_resolve.py", "p2_verify.py", "p2_receive.py", "p2_receive_e3.py", "p2_gate.py")})
     yield "the row is named", dict(row=receipt["gate"]["row"] == "E2-A2A %s healthy/TI01 ordinary production" % base.row["fixture_key"])
 
     def own_bytes(s):
@@ -165,11 +165,75 @@ def stand_in(root):
                                                  check=receipt["check"] == "the bytes that the gate released",
                                                  input_released=receipt["input_released"] is False)
     def broken(given, runs):
-        def fail():
+        def fail(raw):
             raise OSError("injected")
         runs.load_gate = fail
     receipt, started = launch(base, "broken-gate", broken)
     yield "a gate that fails", held(receipt, started, "gate", "INCOMPLETE")
+    def damaged(given, runs):
+        whole = runs.read_gate()
+        runs.read_gate = lambda: dict(whole, p2_receive_e3=b"def (")
+    receipt, started = launch(base, "damaged-gate", damaged)
+    entry = receipt["gate"]
+    yield "a file of the gate that can't be loaded", dict(held(receipt, started, "gate", "INCOMPLETE"), loaded=entry["loaded"] is False,
+                                                          digests=entry["files"].get("p2_receive_e3.py") == S.sha(b"def (") and len(entry["files"]) == 6)
+
+    # The attempt is written before anything else of the run.
+    order = []
+    def watch(s):
+        real, gate = s.L.write_attempt, s.L.gate_order
+        s.L.write_attempt = lambda *a: (order.append("attempt"), real(*a))[1]
+        s.L.gate_order = lambda *a: (order.append("gate"), gate(*a))[1]
+        s.spawn = lambda: order.append("child")
+    receipt, _ = launch(base, "attempt", arrange=watch)
+    path = Path(receipt["attempt"]["path"])
+    written = json.loads(path.read_bytes())
+    yield "the attempt comes first", dict(order=order == ["attempt", "gate", "child"], same=S.sha(path.read_bytes()) == receipt["attempt"]["sha256"],
+                                          row=[written["row"][k] for k in ("suite", "variant", "observer", "build_mode")] == ["E2-A2A", "healthy/TI01", "ordinary", "production"],
+                                          run=written["challenge"] == receipt["capture"]["challenge"], image=written["image"] == receipt["image"]["sha256"])
+    def lost(s):
+        def fail(*a):
+            raise KeyboardInterrupt
+        s.L.gate_order = fail
+    try:
+        launch(base, "lost", arrange=lost)
+        seen = dict(stopped=False)
+    except KeyboardInterrupt:
+        left = list((base.root / "lost").glob("*.attempt.json"))
+        seen = dict(file=len(left) == 1 and json.loads(left[0].read_bytes())["row"]["variant"] == "healthy/TI01")
+    yield "a run that is lost without a receipt", seen
+    def taken(s):
+        s.cwd.with_name(s.cwd.name + ".attempt.json").write_bytes(b"of an earlier run")
+    receipt, started = launch(base, "taken", arrange=taken)
+    yield "a folder of an earlier attempt", dict(stopped=receipt["status"] == "INCOMPLETE" and receipt["check"] == "FileExistsError", started=started == 0,
+                                                 kept=(base.root / "taken/cwd.attempt.json").read_bytes() == b"of an earlier run", no_entry="attempt" not in receipt)
+
+    # A child that speaks before it was asked.
+    def early(where):
+        def arrange(s):
+            s.attest = lambda: S.time.sleep(0.3)
+            script = base.script.read_text(encoding="utf-8")
+            word = {"stdout": 'os.write(1, b"early\\n")', "stderr": 'os.write(2, b"early\\n")', "live": 'os.write(int(msvcrt.open_osfhandle(int(os.environ["LOOM_M2_LIVE"]), 1)), b"early\\n")'}[where]
+            s.child_text = script
+            base.script.write_text(script.replace('ready = pipe("LOOM_M1_READY")\n', 'ready = pipe("LOOM_M1_READY")\n' + word + "\n"), encoding="utf-8")
+        return arrange
+    script = base.script.read_text(encoding="utf-8")
+    for where in ("stdout", "stderr", "live"):
+        receipt, started = launch(base, "early-" + where, arrange=early(where))
+        base.script.write_text(script, encoding="utf-8")
+        count = receipt.get("before_release") or {}
+        yield "early output on " + where, dict(status=receipt["status"] == "MISMATCH", check=receipt["check"] == "output before the input was released", started=started == 1,
+                                               count=count == dict(dict(stdout=0, stderr=0, live=0), **{where: 6}), input_released=receipt["input_released"] is False,
+                                               authorized="release_authorized" not in receipt, sent=not (receipt.get("actual_child_stdin") or {}).get("bytes"))
+
+    # The byte limit of a stream, met exactly and passed by one. What lies beyond it is unknown, and the receipt says so.
+    whole = len(base.reference)
+    for name, bytes_, capped in (("met", whole, False), ("passed by one", whole - 1, True)):
+        receipt, _ = launch(base, "limit-" + name.replace(" ", "-"), arrange=lambda s, n=bytes_: setattr(s.L, "LIMIT", n))
+        got = receipt["stdout"]
+        yield "the byte limit " + name, dict(capped=got["capped"] is capped, status=receipt["status"] == ("CAPPED" if capped else "ATTESTED"),
+                                              discarded=got["discarded"] == ("unknown" if capped else 0), read=got["read"] == whole or capped and got["read"] >= bytes_ + 1,
+                                              kept=got["bytes"] == bytes_, passed=(base.judge(S.NEW.compare, receipt).get("row_pass") is True) != capped)
     def another_row(given, runs):
         given["row"] = dict(given["row"], variant="healthy/other")
     yield "a release for another row", held(*launch(base, "other-row", another_row), "gate", "INCOMPLETE")

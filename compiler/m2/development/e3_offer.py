@@ -160,7 +160,7 @@ case("gate-divmod", doc(fn("s", dict(s=["prim", "divmod", ["a", "b"]], a=P, b=P)
 case("gate-guards", doc(fn("s", dict(s=["call", "f", ["a"], {}], a=P)), f=fn("t", dict(t=["local", "f.q"]), "q")), ["error"])
 UNUSED = rules([([["var", "x"]], "t")], dict(t=["local", "f.r0.x"]))
 both("gate-unused-rule", doc(READ0, f=UNUSED), lambda o: line("missing-operation-row", "profile", dict(kind="definition", definition="f"), o, operation="rule-selection", profile="a3a-pair"))
-case("gate-unused-rule, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
+case("gate-unused-rule, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["enter", 0])
 ANALYSIS = fn("s", dict(s=["case_of", "u", "option", [[1, "w"]], "x"], u=L("o"), w=["local", "d.s.b0"], x=L("z")))
 O = dict(z=0, o=["case", "option", 2, 1, "z"])
 both("gate-analysis", doc(ANALYSIS, O), lambda o: ["count", 2] if o != "ordinary" else line("missing-operation-row", "profile", dict(kind="occurrence", definition="d", occurrence="s"), o, operation="analysis", profile="a3a-pair"))
@@ -191,7 +191,13 @@ case("a case", doc(fn("s", dict(s=["case", "a", 0, "u"], u=P))), ["enter", "a.0(
 WIDE = lambda n: doc(fn("s", dict(s=["case", "a", n, "u"], u=P)), declare=[["a", 10**30]])
 case("the largest number of a written case", WIDE(2**64 - 1), ["enter", "a.18446744073709551615(0)"])
 case("a written case beyond a machine word", WIDE(2**64), ["later", "a case number beyond a machine word"])  # the evaluator runs it
-case("rules, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
+MAY = "a definition by rules that may not match"
+TAGGED = ([["con", "option", 1, [["var", "x"]]]], "t")
+ALL = ([["var", "y"]], "u")
+RULES = dict(t=["local", "f.r0.x"], u=["local", "f.r1.y"])
+case("rules, a3b", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED, ALL], RULES), profile="a3b-pair"), ["enter", 0])
+case("rules that may not match", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
+case("unused rules that may not match", doc(READ0, f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
 case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["enter", 0])
 ADD = fn("s", dict(s=["prim", "add", ["a", "b"]], a=P, b=L("v")))
 both("a sum", doc(ADD, dict(z=0, v=9), offer="v"), ["enter", 18])
@@ -211,6 +217,11 @@ both("a call without work", doc(CALL, f=ID, grant=dict(W=2, C=0)), ["enter", Non
 case("names that C can't write bare", doc(fn("s,}", {"s,}": ["call", "f g{", ["é??/"]], "é??/": ["local", "d.p%s"]}, "p%s"), select=("d", "é??/", 1), **{"f g{": fn("t'", {"t'": ["local", "f g{.q=1"]}, "q=1")}), ["enter", 0], "linked-exact")
 case("empty and odd labels", dict(doc(fn("s", dict(s=L("a,b}"))), {"": 1, "a,b}": 0, "é": ["tuple", [""]]}, builtin=["é", ""]), admissions={"": "é"}, offered=[""]), ["enter", 0])
 case("a definition that nothing calls, without parameters", doc(f=dict(parameters=[], root="t", sites=dict(t=["tuple", []]))), ["enter", 0])
+ONE_ARM = dict(s=["case_of", "u", "a", [[1, "w"]], "x"], u=L("o"), w=["local", "f.s.b0"], x=L("z"))
+for name, f, more in (("", dict(parameters=[], root="s", sites=ONE_ARM), {}), (", by rules", dict(rules([([], "s")], ONE_ARM), parameters=[]), {}),
+                      (" that calls another", dict(parameters=[], root="r", sites=dict(ONE_ARM, r=["call", "g", ["s"]])), dict(g=fn("t", dict(t=["local", "g.q"]), "q")))):
+    case("an arm in a definition without parameters" + name, doc(READ0, dict(z=0, o=["case", "a", 2, 1, "z"]), [["a", 2]], f=f, profile="a3b-pair", **more), ["enter", 0])
+case("the largest number of a case in the pool", doc(pool=dict(v=1, z=0, o=["case", "a", 10**30, 2**64 - 1, "v"]), declare=[["a", 10**30]], offer="o", profile="a3b-pair"), ["enter", "a.18446744073709551615(1)"])
 # Scheduled stops: the target is checked. e3_stops.py has the stops themselves.
 stop = lambda t, after="hold", **more: dict(dict(selection=list(t), after=after, cause="timer"), **more)
 for name, s, answer in (("a stop", stop(("d", "s", 1)), ["enter", None]), ("a stop at the entry", stop(("d", "entry", 1), "commit"), ["enter", None]), ("a stop at another entry", stop(("f", "entry", 1)), ["error"]),
@@ -226,7 +237,7 @@ X = fn("s", dict(s=["tuple", ["a", "b", "c", "e", "g", "m"]], a=["case", "a", 1,
                  c=["let", "c1", "c2"], c1=P, c2=["local", "d.c"], e=["prim", "add", ["e1", "e2"]], e1=L("z"), e2=["length", "e3"], e3=P, g=["get", "g1", "g2"], g1=P, g2=P, m=["call", "f", ["m1"]], m1=P))
 V = rules([([["con", "option", 1, [["var", "x"]]]], "t"), ([["con", "option", 0, []]], "u"), ([["var", "y"]], "w")], dict(t=["local", "f.r0.x"], u=["tuple", []], w=["local", "f.r2.y"]))
 WHOLE = doc(X, f=V, profile="a3b-pair")
-case("the whole program", WHOLE, ["later", None])
+case("the whole program", WHOLE, ["enter", "⟨a.1(0),option.0(⟨⟩),0,option.0(⟨⟩),option.0(⟨⟩),0⟩"])
 def change(name, path, value):
     d = json.loads(json.dumps(WHOLE)); at = d["program"]
     for k in path[:-1]: at = at[k]
@@ -291,7 +302,7 @@ BOUND = "the walk of the admitted roots reached its bound of 100000 entries"
 
 # SHA-256 over one line "CASE, OBSERVER DIGEST" for each case of a3a-pair that enters and whose value is known, in the order of CASES. Each
 # digest is that of the reference evaluator's own standard output for the start, not of ours.
-REFERENCE_STREAMS = "97f4eeca9f282e92d3f8b0516eef726c024e226ea69925b5b44868bb0701b6f5"
+REFERENCE_STREAMS = "a41dac6cfafadae2488450d28c9142f841ae55dec503a916f2f550c8e4f2b639"
 
 
 def streamed(name, start, answer):
@@ -304,9 +315,10 @@ def changed_offers():
     start = doc(pool=AB, declare=[["a", 3], ["b", 2]], offer="t")
     good = json.loads(a1_emit.prepare(a1_offer.raw(start), "ordinary")[1])
     entered = ["enter", "⟨a.2(0),b.0(0)⟩"]
-    beyond = doc(READ0, dict(v=1, z=0, o=["case", "a", 10**30, 10**25, "v"]), [["a", 10**30]], offer="o")
     # The evaluator runs this one. The image stops as incomplete, with exit 3, and never uses another number.
-    yield "a case number beyond a machine word", beyond, a1_emit.prepare(a1_offer.raw(beyond), "ordinary")[1], ["limit", "a case number beyond a machine word"]
+    for n in (10**25, 2**64):
+        beyond = doc(READ0, dict(v=1, z=0, o=["case", "a", 10**30, n, "v"]), [["a", 10**30]], offer="o")
+        yield "a case number beyond a machine word, %d" % n, beyond, a1_emit.prepare(a1_offer.raw(beyond), "ordinary")[1], ["limit", "a case number beyond a machine word"]
     for name, change, answer in (
         ("the declarations as an object", dict(declarations=dict(a=3, b=2)), entered), ("another count", dict(declarations=[["a", 4], ["b", 2]]), OFFER),
         ("the declarations exchanged", dict(declarations=[["b", 2], ["a", 3]]), OFFER), ("a declaration less", dict(declarations=[["a", 3]]), OFFER),
@@ -315,7 +327,8 @@ def changed_offers():
         ("an old mode", dict(admission_mode="program-choice-roots"), ENVELOPE), ("a fixture key", dict(fixture_key="C1/S"), ENVELOPE), ("a reading", dict(reading="metered"), ENVELOPE),
         ("a wrong width", dict(pool=dict(good["pool"], n=["natural", 3, "11"])), ENVELOPE), ("a right width", dict(pool=dict(good["pool"], n=["natural", 2, "11"])), entered),
         ("a reserved number", dict(builtin_pool=[1]), ENVELOPE), ("a label reserved twice", dict(builtin_pool=["t", "t"]), entered),
-        ("the schedule as a list", dict(context=dict(good["context"], schedule=[])), ENVELOPE), ("another descriptor", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], canonical="K1"))), OFFER)):
+        ("the schedule as a list", dict(context=dict(good["context"], schedule=[])), ENVELOPE), ("another descriptor", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], canonical="K1"))), OFFER),
+        ("another label for the hash", dict(context=dict(good["context"], descriptors=dict(good["context"]["descriptors"], hash="H1"))), OFFER)):
         yield name, start, a1_offer.raw(dict(good, **change)), answer if isinstance(answer, list) else ["refused", answer]
     # The one-change documents of the receiver's test, on an offer of E3. Two of them are sound here: an empty list of declarations,
     # and a case in the pool. All others keep their fault.
@@ -392,7 +405,7 @@ def judge(name, answer, got):
         differ.append(["account", live])
     kind = answer[0]
     if kind in ("line", "enter"):
-        last = json.loads(out.splitlines()[-1]) if out.endswith("\n") else {}
+        last = json.loads(a1_offer.split(out)[-1]) if out.endswith("\n") else {}
         right = out == answer[1] if kind == "line" else last.get("kind") == "public-projection" and last["projection"].get("result") == answer[1]
         if code or err or not right:
             differ.append([code, err[-300:], out[-500:]])
@@ -424,7 +437,7 @@ def images(folder):
             name, start, observer, answer, mode = job
             got = a1_offer.child(made[key(job)], changed.get(name) or a1_emit.prepare(a1_offer.raw(start), observer)[1])
             if answer[0] == "context":
-                seen = json.loads(got[1].splitlines()[0]).get("start_context") if got[1] else got[2]
+                seen = json.loads(a1_offer.split(got[1])[0]).get("start_context") if got[1] else got[2]
                 differ = [] if seen == answer[1] and list(seen) == sorted(seen) and list(seen["choices"]) == sorted(seen["choices"]) else [seen]
             else:
                 differ = judge(name, answer, got)

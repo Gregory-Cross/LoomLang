@@ -34,6 +34,15 @@ def tree(root="n0", parameters=("p",), **sites):
     return dict(parameters=list(parameters), root=root, sites=sites)
 
 
+def split(text, ends=False):
+    """The lines of a stream, with their ends if asked. Only a line feed ends one: str.splitlines also cuts at U+0085, U+2028 and U+2029, which a name may have.
+    Bytes have no such cut."""
+    if type(text) is bytes:
+        return text.splitlines(ends)
+    *whole, rest = text.split("\n")
+    return [x + "\n" * ends for x in whole] + [rest] * bool(rest)
+
+
 def start(pool, program=None, grant=None, handles=None, select=("d0", "n0", 1), name="OWN", profile="a2-tuple-pair"):
     return dict(admissions={"h": "o"} if handles is None else handles, batch="OWN",
                 context=dict(admission="A0", admission_map="h=o", build="B0",
@@ -291,6 +300,8 @@ TWINS = [
        dict(owed(k + 1, d)), "") for k, d in enumerate((0, 1, 2, 5))),
 ]
 # name, start or its bytes, the reason
+FIRST = start(OK, dict(d0=tree(n0=READ)), profile="b2-pair")
+TWO_OF_E1 = lambda **more: start(OK, dict(d0=tree(n0=READ), z=dict(tree(n0=["literal", "k"]), **more)), profile="b3-pair")
 EMITTER = [
     ("escape", raw(start(OK)).replace(b'"k":6', b'"\\u006b":6'), "E2 escaped string"),
     ("leading zero", raw(start(OK)).replace(b'"k":6', b'"k":06'), None),
@@ -309,6 +320,18 @@ EMITTER = [
     ("another member in a definition of a2-pair", start(OK, dict(d0=dict(tree(n0=READ), note=1)), profile="a2-pair"), "Read definition members"),
     ("another member in a program of a2-pair", dict(start(OK, profile="a2-pair"), program=dict(start(OK)["program"], note=1)), "Read program members"),
     ("get of one", start(OK, dict(d0=tree(n0=["get", "n1"], n1=READ))), "Read E2 form"),
+    # Edition 1 takes no more than the reference either.
+    ("E1 escape", raw(FIRST).replace(b'"k":6', b'"\\u006b":6'), "E1 escaped string"),
+    ("E1 escape in the program", raw(FIRST).replace(b'"entry":"d0"', b'"entry":"\\u00640"'), "E1 escaped string"),
+    ("E1 minus zero", raw(FIRST).replace(b'"k":6', b'"k":-0'), "E1 numeral"),
+    ("E1 fraction", raw(FIRST).replace(b'"k":6', b'"k":6.0'), "E1 number 6.0"),
+    ("E1 another member in the program", dict(FIRST, program=dict(FIRST["program"], note=1)), "Read program members"),
+    ("E1 another member in a definition", start(OK, dict(d0=dict(tree(n0=READ), note=1)), profile="b2-pair"), "Read definition members"),
+    ("E1 another member in a program of two definitions", dict(TWO_OF_E1(), program=dict(TWO_OF_E1()["program"], note=1)), "Read program members"),
+    ("E1 another member in a definition that nothing calls", TWO_OF_E1(note=1), "Read definition members"),
+    ("E1 parameters as a text", start(OK, dict(d0=dict(tree(n0=READ), parameters="p")), profile="b2-pair"), "Read parameter"),
+    ("E1 a reading, and a definition with two parameters that nothing calls", dict(TWO_OF_E1(parameters=["p", "q"]), reading="metered", statement=None, fixture_key="OWN/OWN@E"),
+     "Read unary definition"),
     ("a dangling child", start(OK, dict(d0=tree(n0=T("n1")))), "Subject child"),
     ("one child twice", start(OK, dict(d0=tree(n0=T("n1", "n1"), n1=READ))), "Subject repeated site"),
     ("a literal without an entry", start(dict(o=4)), "Subject reference k"),
@@ -394,7 +417,10 @@ PAGE3 = [
 # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
-REASONS_E3 = {"an image": 201, "an image that only reports": 17, "rules not supported yet": 21}
+REASONS_E3 = {"an image": 201, "an image that only reports": 17, "a definition by rules that may not match not supported yet": 21}
+# The P2 capture and the same 239. It takes no program that is only reported, and none with a single definition.
+CAPTURED_E3 = {"an image": 8, "multi-definition capture only": 193, "capture of a program that its image only reports": 17,
+               "a definition by rules that may not match not supported yet": 21}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -549,10 +575,16 @@ def editions():
         words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
         if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
             return "an image that only reports"
-        for form, there in (("rules", any("rules" in d for d in definitions)),):
+        for form, there in (("a definition by rules that may not match", any("rules" in d and all(any(p[0] != "var" for p in r["patterns"]) for r in d["rules"]) for d in definitions)),):
             if there:
                 return form + " not supported yet"
         return "an image"
+
+    def captured(s):
+        want = called_for(s)
+        if want == "an image that only reports":
+            return "capture of a program that its image only reports"
+        return "multi-definition capture only" if want == "an image" and len(s["program"]["definitions"]) == 1 else want
 
     def seen_of(f, s):
         try:
@@ -562,15 +594,18 @@ def editions():
         return "an image that only reports" if made["export"].startswith("none: ") else "an image" if made["export"] == subject(s) else "another record"
 
     rows.append(dict(case="the reasons of the starts of E3", ok=dict(Counter(map(called_for, found))) == REASONS_E3, seen=dict(Counter(map(called_for, found)))))
-    for name, f in (
-        ("production image", lambda s: a1_emit.emit(raw(s), "production")),
-        ("development image", lambda s: a1_emit.emit(raw(s), "development")),
-        ("image without the first emitter", lambda s: calls.emit(raw(s), "production")),
-        ("captured image", lambda s: calls.emit_with_capture(raw(s), "production", print))):
-        captured = name == "captured image"  # the capture reads no program of E3 yet
-        want = lambda s: called_for(s) if not captured or called_for(s).endswith("yet") else "capture profile"
-        seen = [(s["start"], want(s), seen_of(f, s)) for s in found if want(s) != seen_of(f, s)]
-        rows.append(dict(case="E3 gets its " + name + " or its reason", ok=not seen, seen=seen[:3], starts=len(found)))
+    caught = []
+    for name, want, counts, f in (
+        ("production image", called_for, REASONS_E3, lambda s: a1_emit.emit(raw(s), "production")),
+        ("development image", called_for, REASONS_E3, lambda s: a1_emit.emit(raw(s), "development")),
+        ("image without the first emitter", called_for, REASONS_E3, lambda s: calls.emit(raw(s), "production")),
+        ("captured image", captured, CAPTURED_E3, lambda s: calls.emit_with_capture(raw(s), "production", caught.append))):
+        answers = [(s["start"], want(s), seen_of(f, s)) for s in found]
+        wrong, seen = [x for x in answers if x[1] != x[2]], dict(Counter(x[2] for x in answers))
+        rows.append(dict(case="E3 gets its " + name + " or its reason", ok=not wrong and seen == counts, seen=wrong[:3] or seen, starts=len(found)))
+    taken = [raw(s) for s in found if captured(s) == "an image"]
+    rows.append(dict(case="the capture hands on what gets an image, once, and changes nothing in it", ok=[c.start for c in caught] == taken and all(
+        calls.emit_with_capture(x, "production", [].append) == calls.emit(x, "production") for x in taken), seen=len(caught)))
     # Signs that only look like a mark of the printed form: full width brackets and comma, two other pairs of angle brackets.
     names = ["a" + chr(c) + "b" for c in (0xFF08, 0xFF09, 0xFF0C, 0xFF0E, 0x3008, 0x3009, 0x27EA, 0x27EB)] + [""]
     seen = sorted({refusal(lambda s: a1_emit.prepare(raw(s), "ordinary") and "", third(OK, [[name, 2]])) for name in names})
@@ -589,6 +624,10 @@ def emitter():
     rows.append(dict(case="offer bytes", ok=wire.decode() == head + tail and wire == offer(d, subject(d), "linked-exact")
                      and record == a2_subject.record(d) and meta["key"] == "OWN/OWN"))
     text, made = a1_emit.emit(raw(d), "production")
+    names = "a\u2028b\x85c\u2029"
+    rows.append(dict(case="a stream is cut at line feeds only", ok=[split(x) for x in ("", names, names + "\n", "a\n\nb\n")] == [[], [names], [names], ["a", "", "b"]]
+                     and split("a\n\n" + names, True) == ["a\n", "\n", names] and split("a\nb\n", True) == ["a\n", "b\n"]
+                     and [x.decode() for x in split((names + "\nb\n").encode(), True)] == split(names + "\nb\n", True) == [names + "\n", "b\n"]))
     rows.append(dict(case="written literals", ok=b"static const size_t written[]={4,2,1,0};" in text and made["flags"][2:] == ["-DLOOM_A2"]
                      and made["subject"] == subject(d) and made["descriptor"] == a1_emit.edition("a2-tuple-pair")))
     # The P2 capture reads the same start. Its product must be the emitter's own, and it reads no form that only E2 has.
@@ -683,6 +722,7 @@ def workshop(out):
         return folder / "unit.o"
 
     def build(name, document, mode, edits):
+        """The image. build.parts keeps the objects of each."""
         units, _ = a1_bundle.bundle(raw(document), mode, None, 160 if mode == "development" else 0)
         for *unit, old, new in edits:
             unit = unit[0] if unit else "m1_runtime.c"
@@ -691,11 +731,12 @@ def workshop(out):
                 raise SystemExit("%s: found %d times: %r" % (name, text.count(old), old[:90]))
             units[unit] = text.replace(old, new).encode("utf-8")
         program = out / (hashlib.sha256(name.encode()).hexdigest()[:12] + "-" + mode + ".exe")
-        made = subprocess.run([str(gcc), *(str(compiled(units, n)) for n in sorted(units) if n.endswith(".c")), "-o", str(program)],
-                              capture_output=True, text=True, timeout=120)
+        build.parts[program] = [compiled(units, n) for n in sorted(units) if n.endswith(".c")]
+        made = subprocess.run([str(gcc), *map(str, build.parts[program]), "-o", str(program)], capture_output=True, text=True, timeout=120)
         if made.returncode:
             raise SystemExit("%s: %s" % (name, made.stderr[-2500:]))
         return program
+    build.parts = {}
 
     def judge(name, program, wire, code, err, live, result):
         begun = time.perf_counter()
@@ -710,7 +751,7 @@ def workshop(out):
                 differ[k] = [v, record.get(k)]
         if isinstance(result, str) and text != result:
             differ["stdout"] = [result, text[-600:]]
-        end = text.splitlines()[-1] if text.endswith("\n") else ""
+        end = split(text)[-1] if text.endswith("\n") else ""
         if isinstance(result, int):
             record_ = json.loads(end or "{}")
             if record_.get("kind") != "public-projection" or record_.get("projection", {}).get("result") != result:

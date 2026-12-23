@@ -39,7 +39,7 @@ def program(**calls):
             sites["c%d" % i] = ["call", callee, [last]]
             last = "c%d" % i
         definitions[name] = dict(parameters=["p"], root=last, sites=sites)
-    return encode(dict(context=dict(descriptors=dict(profile="b13-pair")), reading="metered",
+    return encode(dict(context=dict(descriptors=dict(canonical="K0", hash="H0", profile="b13-pair")), reading="metered",
                        program=dict(entry="d0", definitions=definitions)))
 
 
@@ -102,6 +102,18 @@ def generated(report):
             ("a mutual cycle", PAIR, dict(root=([], [[2, one]]), definition_0=([], [[2, one]]), definition_1=([], [[4, "definition_0"]])))):
         got = {k: (v["jumps"], v["calls"]) for k, v in A.call_sites(raw).items()}
         report(name + ", sites", got == want, observed=got)
+    # The binder of a let, then that of the arm around it, then the parameters from the last to the first.
+    starts = {row["name"]: row["start"] for row in json.loads((HERE / "a1_jumps.json").read_bytes()) if "start" in row}
+    for name, raw, want in (("one jump", LOOP, [[2, [0]]]), ("a call and a jump", MIXED, [[3, [0]]]), ("a mutual cycle", PAIR, []),
+                            ("a let in an arm", encode(starts["last-owner"]), [[21, [4, 3, 2, 1, 0]]]), ("the second arm", encode(starts["three-ways"]), [[12, [2, 1, 0]], [17, [1, 0]]])):
+        rows = A.call_sites(raw)
+        got = rows["definition_1" if len(want) and want[0][0] > 9 else "root"]["releases"]
+        report(name + ", releases before a jump", got == want, observed=got)
+    # Out of a rule: first a place without a variable beside one with a variable, then two variables, a let and an arm, then the else, then a rule that binds nothing.
+    ruled = {row["name"]: row["start"] for row in json.loads((HERE / "a1_rules.json").read_bytes()) if "start" in row}
+    rows = A.call_sites(encode(ruled["jump-past-every-kind"]))
+    got = [rows["root"]["match"], rows["definition_1"]["match"], rows["definition_1"]["releases"]]
+    report("rules, releases before a jump", got == [None, 24, [[7, [2, 1, 0]], [14, [5, 4, 3, 2, 1, 0]], [17, [4, 3, 2, 1, 0]], [22, [1, 0]]]], observed=got)
 
 
 def bound(report):
@@ -212,14 +224,14 @@ def reserved(size):
     return dict(field="SizeOfStackReserve", **{"class": "compared"}, actual=size)
 
 
-HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_select",
-                                                                            "a1_return", "a1_release", "a1_abandon"))}
+HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_match", "a1_select",
+                                                                            "a1_return", "a1_release", "a1_abandon", "a1_project", "fill"))}
 
 
 def record(frames, *calls, reserve=2 << 20):
     names = ["a1_root", *frames]
     spans = {name: [100 * i, 100 * i + 100] for i, name in enumerate(names)}
-    edges = [dict(rva=spans[f][0] + 10 + i, kind="direct", operation=op, target_rva=spans[g][0]) for i, (f, op, g) in enumerate(calls)]
+    edges = [dict(rva=spans[f][0] + 10 + i, kind="direct", operation=op, target_rva={**HELPERS, **spans}[g][0]) for i, (f, op, g) in enumerate(calls)]
     return dict(status="MATCH", ranges=[dict(field="SizeOfStackCommit", **{"class": "compared"}, actual=4096), reserved(reserve)], owned_assembly={"program.o": dict(functions=spans, frames=dict(frames, a1_root=48), control_edges=edges),
                                                         "m1_runtime.o": dict(functions=HELPERS, frames={}, control_edges=[], named_labels={k: v[0] for k, v in HELPERS.items()})})
 
@@ -289,16 +301,17 @@ def listing(name, *lines):
 
 
 def jumps(report):
-    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n"):
-        """The verdict on one function whose program has these sites. changed: the edges of the image, if they aren't the text's."""
+    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None):
+        """The verdict on one function whose program has these sites. changed: the edges of the image, if they aren't the text's.
+        releases: the cells that go before each jump, if they aren't cell 0, and none at site 7."""
         text = listing(name, *lines)
         spans = {name: [0, 1000], "definition_2": [2000, 2100]}
-        targets = {"memset": 9000, **{k: v[0] for k, v in HELPERS.items()}, **{k: v[0] for k, v in spans.items()}}
+        targets = {"memset": 9000, "*%rax": 9100, "__mingw_fprintf": 9200, "memcpy": 9300, **{k: v[0] for k, v in HELPERS.items()}, **{k: v[0] for k, v in spans.items()}}
         edges = [dict(rva=i, operation="call", target_rva=targets[x.split("\t")[2]]) for i, x in enumerate(text.splitlines()) if x.startswith("\tcall\t")]
         made = dict(owned_assembly={"program.o": dict(functions=spans, control_edges=changed(edges) if changed else edges), "m1_runtime.o": dict(functions=HELPERS)})
-        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1])
+        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
         planned = [name] if sites[0] else []
-        got = outcome(lambda: CI.planned_jumps(dict(a1={}), dict(jumps=planned if manifest is None else manifest), made,
+        got = outcome(lambda: CI.planned_jumps(dict(a1=dict(plant=plant)), dict(jumps=planned if manifest is None else manifest), made,
                                                ("x:\n" + text + listing("definition_2", "ret")).replace("\n", ends), {name: plan}))
         return got["check"] if isinstance(got, dict) else got
 
@@ -318,12 +331,23 @@ def jumps(report):
     both = [7, 8], planned[1]
     site, sites, calls, way = "paid site of a jump", "planned jump sites", "planned call sites", "way after the transfer"
     entry, head = "entry sequence before the jump head", "way into the jump head"
+    # A definition by rules: the search of node 2 stands at the head.
+    search = ["movl $2, %r8d", "call a1_match", "testl %eax, %eax", "js .L9"]
+    ruled = put(one, ".L5:", ".L5:", *search)
+    still, start, before, found = [x for x in ruled if x not in turn], "first helper at the jump head", "helper before the search of the rules", "planned search of the rules"
     # The same, but both jumps leave through one instruction, and then through one call whose number comes from either way.
     shared = put(two, "?a1_jump 7", "?a1_jump 7", "jmp .L4", ".L5x:")
     shared = [x for i, x in enumerate(shared) if x != ".L5x:" and not (x == "jmp .L5" and shared[i - 1] == ".L5x:")]
     shared = put(shared, "jmp .L5", ".L4:", "jmp .L5")
     merged = put([x for x in two if x != "jmp .L5"], "?a1_jump 7", "movl $7, %r8d", "jmp .L4")
     merged = put(merged, "?a1_jump 8", "movl $8, %r8d", ".L4:", "?a1_jump", "jmp .L5")
+    # A jump that releases cells 2, 1 and 0
+    order = "order of the releases before a jump"
+    first = ["movl $2, %r8d", "?a1_release", "movl $1, %r8d", "?a1_release"]
+    three, freed = put(one, "?a1_tail 8", "?a1_tail 8", *first), dict(releases=[[8, [2, 1, 0]]])
+    around = "testl %ebx, %ebx", "jne .L2"
+    # What an image with a planted fault prints
+    line = "call *%rax", "call __mingw_fprintf"
     for name, got, want in (
             ("a definition with a call and a jump", ask("definition_1", one, planned), None),
             ("the entry function", ask("root", root, planned), None),
@@ -337,6 +361,22 @@ def jumps(report):
             ("a frame cleared in a branch", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memset"), planned), "clearing of the frame"),
             ("the same without a jump", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", "call memset"), ([], planned[1])), "clearing of the frame"),
             ("no jump at all", ask("definition_1", plain, ([], planned[1])), None),
+            ("rules with a jump", ask("definition_1", ruled, planned, match=2), None),
+            ("rules without a jump", ask("definition_1", still, ([], planned[1]), match=2), None),
+            ("a jump past the search", ask("definition_1", put(put(ruled, "?a1_enter 9", ".L2:", "?a1_enter 9"), "jmp .L5", "jmp .L2"), planned, match=2), way),
+            ("no search where rules are planned", ask("definition_1", one, planned, match=2), start),
+            ("no search and no jump where rules are planned", ask("definition_1", plain, ([], planned[1]), match=2), found),
+            ("a search where no rules are planned", ask("definition_1", ruled, planned), start),
+            ("a search where neither rules nor a jump are planned", ask("definition_1", still, ([], planned[1])), found),
+            ("the search of another node", ask("definition_1", ruled, planned, match=3), found),
+            ("a step before the search", ask("definition_1", put(still, "movl $2, %r8d", "?a1_step 3", "movl $2, %r8d"), ([], planned[1]), match=2), before),
+            ("a second search", ask("definition_1", put(ruled, "js .L9", "js .L9", *search), planned, match=2), before),
+            ("a search whose node nobody can read", ask("definition_1", put(ruled, "movl $2, %r8d"), planned, match=2), "site of a call"),
+            ("a line printed before the search", ask("definition_1", put(still, ".L5:", ".L5:", *line), ([], planned[1]), match=2, plant="A9"), None),
+            ("the variables of a head before a jump", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", *first), planned, match=2, **freed), None),
+            ("two variables of a head change places", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", *first[2:], *first[:2]), planned, match=2, **freed), order),
+            ("back to the search from a paid jump", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", "jmp .L5"), planned, match=2), head),
+            ("into the search from a paid jump", ask("definition_1", put(put(ruled, "call a1_match", ".L2:", "call a1_match"), "?a1_tail 8", "?a1_tail 8", *search[:1], "jmp .L2"), planned, match=2), "step after a paid jump"),
             ("two sites that jump", ask("definition_1", two, both), None),
             ("two sites through one jump instruction", ask("definition_1", shared, both), None),
             ("two sites through one transfer", ask("definition_1", merged, both), None),
@@ -377,6 +417,37 @@ def jumps(report):
             ("a release that comes again", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", ".L2:", "?a1_release 4", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
             ("a step that comes again past a release without a number", ask("definition_1", put(plain, "?a1_step 5", ".L2:", "?a1_step 5", "movq %rbx, %r8", "call a1_release", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
             ("a release that comes again past one without a number", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", ".L2:", "?a1_release 4", "movq %rbx, %r8", "call a1_release", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
+            ("the entry function goes on at its head after a step", ask("root", put(root, "?a1_step 3", "?a1_step 3", "testl %ebx, %ebx", "jne .L5"), planned), "other way back"),
+            ("a definition begins again after a step", ask("definition_1", [".L2:", *put(one, "?a1_step 3", "?a1_step 3", *around)], planned), "other way back"),
+            ("a definition closes its arguments again", ask("definition_1", put(put(one, "call a1_close", ".L2:", "call a1_close"), "?a1_step 3", "?a1_step 3", *around), planned), "other way back"),
+            ("three releases before a jump", ask("definition_1", three, planned, **freed), None),
+            ("two releases change places", ask("definition_1", put(put(three, "movl $2, %r8d", "movl $5, %r8d"), "movl $1, %r8d", "movl $2, %r8d"), planned, releases=[[8, [2, 5, 0]]]), order),
+            ("a release before a jump is left out", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", *first[2:]), planned, **freed), order),
+            ("a release before a jump comes twice", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", *first, *first[2:]), planned, **freed), order),
+            ("a release before a jump without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "movq %rbx, %r8", "?a1_release", *first[2:]), planned, **freed), order),
+            ("another release before a jump, without a number", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", *first, "movq %rbx, %r8", "?a1_release"), planned, **freed), order),
+            ("one of two ways to a jump releases less", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "testl %ebx, %ebx", "jne .L3", *first[:2], ".L3:", *first[2:]), planned, **freed), order),
+            ("a call that has not paid", ask("definition_1", put(one, "?a1_step 4"), planned), "calls that have not paid"),
+            ("a call that paid for another site", ask("definition_1", put(one, "?a1_step 4", "?a1_step 3"), planned), "calls that have not paid"),
+            ("a call that pays on one of two ways", ask("definition_1", put(one, "?a1_step 4", "testl %ebx, %ebx", "jne .L3", "?a1_step 4", ".L3:"), planned), "calls that have not paid"),
+            ("a call with another helper after its payment", ask("definition_1", put(one, "?definition_2 4", "movl $0, %r8d", "?a1_release", "?definition_2 4"), planned), "calls that have not paid"),
+            ("a line printed after the payment", ask("definition_1", put(one, "?definition_2 4", *line, "?definition_2 4"), planned, plant="A9"), None),
+            ("a line printed after the cleanup", ask("definition_1", put(one, "call a1_abandon", *line, "call a1_abandon"), planned, plant="A9"), None),
+            ("a line printed in a branch", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned, plant="A9"), None),
+            ("a line printed without a planted fault", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", *line), planned), "calls of the assembly"),
+            ("a refused transfer goes back into the body", ask("definition_1", put(put(one, "?a1_step 4", ".L2:", "?a1_step 4"), "?a1_jump 8", "movl $8, %r8d", "call a1_jump", "testb %al, %al", "je .L2"), planned), "other way back"),
+            ("another call of the C library", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memcpy"), planned), "calls of the assembly"),
+            ("a printed line for a step", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memset"), planned, changed=lambda e: [dict(x, target_rva=HELPERS["a1_step"][0]) if x["target_rva"] == 9000 else x for x in e]), "calls of the assembly"),
+            ("a call of the fill after the payment", ask("definition_1", put(one, "?definition_2 4", "call fill", "?definition_2 4"), planned), None),
+            ("a release without a number in the body", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "movq %rbx, %r8", "call a1_release"), planned), "call after the cleanup"),
+            ("a function without its cleanup", ask("definition_1", put(put(one, "jne .L7"), "call a1_release", "nop"), planned), "releases without a number"),
+            ("a cleanup of one cell", ask("definition_1", put(one, "jne .L7", "nop"), planned), "releases without a number"),
+            ("a cleanup that is no loop", ask("definition_1", put(put(one, "jmp .L8"), "jne .L7", "nop"), planned), "cleanup without a loop"),
+            ("a release after the cleanup", ask("definition_1", put(one, "call a1_abandon", "call a1_abandon", "movl $0, %r8d", "call a1_release"), planned), "call after the cleanup"),
+            ("the projection released after the cleanup", ask("root", put(root, "call a1_abandon", "call a1_abandon", "movq $-1, %r8", "call a1_release", "call a1_project"), planned), None),
+            ("the projection released in the cleanup", ask("root", put(root, "movq %rbx, %r8", "movq $-1, %r8", "call a1_release", "movq %rbx, %r8"), planned), "other way back"),
+            ("a jump that takes more stack", ask("definition_1", put(one, "?a1_tail 8", "?a1_tail 8", "subq $16, %rsp"), planned), "stack pointer inside the body"),
+            ("the stack pointer before the first call and at the end", ask("definition_1", ["pushq %rbp", "subq $240, %rsp", *put(one[:-1], "?a1_return 9", "?a1_return 9", "addq $240, %rsp", "popq %rbp"), "addq $240, %rsp", "popq %rbp", "ret"], planned), None),
             ("a cleanup that gives up in its loop", ask("definition_1", put(put(plain, "call a1_abandon"), "jne .L7", "call a1_abandon", "jne .L7"), ([], planned[1])), "other way back"),
             ("a cleanup without an end", ask("definition_1", put(plain, "jne .L7", "jmp .L7"), ([], planned[1])), "way without an end"),
             ("a small frame, cleared by a loop at the entry", ask("definition_1", [".L2:", "movups %xmm0, 48(%rbp,%rdx)", "cmpl %r9d, %edx", "jb .L2", *one], planned), None),
@@ -487,7 +558,8 @@ def reserve(report):
         report(name, got == want, observed=got)
 
 
-TEXT = "".join(listing(name, *lines, ".L9:", "ret") for name, lines in dict(root=["?definition_1 2"], definition_1=["?definition_2 4"], definition_2=[]).items()).encode()
+STOP = [".L9:", "movl $7, %ebx", "jmp .L8", ".L7:", "movq %rbx, %r8", "call a1_release", ".L8:", "testq %rax, %rax", "jne .L7", "ret"]
+TEXT = "".join(listing(name, *lines, *STOP) for name, lines in dict(root=["?a1_step 2", "?definition_1 2"], definition_1=["?a1_step 4", "?definition_2 4"], definition_2=["?a1_step 5"]).items()).encode()
 
 
 def entry(report, root):
@@ -502,7 +574,8 @@ def entry(report, root):
             ("a wrong call", dict(sound, calls=dict(CHAINED, root=["definition_1"] * 2)), least, (1, "MISMATCH", "planned calls")),
             ("a missing jump", dict(sound, jumps=["root"]), least, (1, "MISMATCH", "planned jumps")),
             ("a short reserve", sound, least - 1, (1, "INCOMPLETE", "stack reserve"))):
-        image = record(SIZES, *CALLS, reserve=size)
+        image = record(SIZES, *((f, "call", g) for f, own in (("a1_root", ["root"]), ("root", ["a1_step", "definition_1", "a1_release"]),
+                                                              ("definition_1", ["a1_step", "definition_2", "a1_release"]), ("definition_2", ["a1_step", "a1_release"])) for g in own), reserve=size)
         unit = image["owned_assembly"]["program.o"]
         unit["named_labels"] = {k: v[0] for k, v in unit["functions"].items()}
         stand = dict(checked_file=lambda item: CHAIN if item == "source" else TEXT if item == "text" else b'{"outputs":{"program.s":"text"}}',

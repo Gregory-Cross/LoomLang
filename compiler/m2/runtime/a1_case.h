@@ -29,14 +29,15 @@ static void case_header(line *l,const run *r,const block *b) {
 }
 static void case_publication(line *l,const run *r,const event *e,bool stage) {
     const block *b=e->box;
-    P("{\"header\":"); case_header(l,r,b); P(",\"interned\":"); P(e->hit?"true":"false");
+    P("{\"header\":"); case_header(l,r,b); HIT("");
     if (stage) P(",\"phase\":\"Stage\"");
     P(",\"reference\":"); ref(l,b); P(",\"slots\":["); ref(l,b->slot[0]); P("]}");
 }
 #else
-/* A case with a new name pays 2 of construction, so it may take 200 bytes: a block with one slot, an entry with one name, and 24 bytes for the
-   entry's share of the table (the account of memory, 100 bytes for each unit paid). There is no room for another word in either. */
-_Static_assert(sizeof(block)+sizeof(block *)+sizeof(content)+sizeof(name)+24<=200,"a formed case costs more than it pays for");
+/* The account of memory: what a live formed value takes is at most 92 bytes for each unit of construction that it paid, and nothing is left of
+   it when it dies. A natural pays its width and has a word for each 32 digits, a tuple pays 1 and 1 for each slot, a case pays 2. */
+_Static_assert(sizeof(block)+sizeof(uint32_t)<=92 && sizeof(block)<=92 && sizeof(block *)<=92 && sizeof(block)+sizeof(block *)<=2*92,
+               "a formed value costs more than it pays for");
 /* `owner` has tested the value's cell, ticket and block. The move takes no new ticket and no new owner, so an empty binder is all that is
    left to test, in both builds. If the line can't be stored or sent, the value stays in its temporary and the binder stays empty: the sweep
    releases the value there. */
@@ -47,9 +48,9 @@ static bool extend(run *r,const activation *f,const node *s,ticket *t) {
     return true;
 }
 /* The tag of a written case names a row of the image's table, and one of its alternatives. No other site has a tag. An analysis has a choice
-   and arms, which valid_analysis looks at. */
+   and arms, which valid_analysis looks at, and rules have two counts, which valid_rules looks at. */
 static bool valid_tag(const image *im,const node *p) {
-    if (p->op==ANALYSIS) return true;
+    if (p->op>=ANALYSIS) return true;
     if (p->op!=CASE) return !p->choice && !p->alternative;
     char number[3*sizeof(size_t)+1];
     if (p->choice>=im->choice_count) return false;

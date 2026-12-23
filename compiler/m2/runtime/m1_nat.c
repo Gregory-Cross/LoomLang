@@ -20,19 +20,27 @@ static m1_num allocate(m1_nat *n, size_t capacity) {
     return NAT_OK;
 }
 
+/* The digits that one pass over the limbs takes, and ten to that power. */
+#define GROUP_DIGITS 9
+#define GROUP UINT32_C(1000000000)
+
 m1_num m1_nat_parse(m1_nat *out, const char *decimal) {
     if (!decimal || !*decimal || (decimal[0] == '0' && decimal[1])) return NAT_INVALID;
     size_t length = strlen(decimal);
     for (size_t i = 0; i < length; ++i)
         if (decimal[i] < '0' || decimal[i] > '9') return NAT_INVALID;
-    /* Eight decimal digits take at most 32 bits. */
+    /* Each pass takes nine digits, the first one to nine. Each carry is below GROUP: the digits are, and
+       limb * GROUP + carry <= (2^32 - 1) * GROUP + GROUP - 1 = 2^32 * GROUP - 1, which is below 2^64.
+       GROUP is below 2^32, so the first pass fills one limb and each later pass adds at most one. */
     m1_nat n = {0};
-    m1_num status = allocate(&n, 1 + (length - 1) / 8);
+    m1_num status = allocate(&n, 1 + (length - 1) / GROUP_DIGITS);
     if (status != NAT_OK) return status;
-    for (size_t i = 0; i < length; ++i) {
-        uint64_t carry = (unsigned)(decimal[i] - '0');
+    for (size_t i = 0; i < length;) {
+        size_t end = i + (length - i - 1) % GROUP_DIGITS + 1;
+        uint64_t carry = 0;
+        for (; i < end; ++i) carry = carry * 10 + (unsigned)(decimal[i] - '0');
         for (size_t j = 0; j < n.count; ++j) {
-            uint64_t v = (uint64_t)n.limbs[j] * 10 + carry;
+            uint64_t v = (uint64_t)n.limbs[j] * GROUP + carry;
             n.limbs[j] = (uint32_t)v;
             carry = v >> 32;
         }
@@ -97,17 +105,26 @@ m1_num m1_nat_decimal(const m1_nat *n, char **out) {
     m1_nat tmp = {0};
     m1_num status = m1_nat_copy(&tmp, n);
     if (status != NAT_OK) { free(s); return status; }
+    /* rem < GROUP, so v < 2^32 * GROUP and each quotient fits its limb. Every group but the highest has its nine digits,
+       and the highest starts with a digit above zero unless the number is zero. So s gets the digits of the number and
+       no others: at most ten for each limb, since 2^32 < 10^10. */
     size_t length = 0;
+    bool more;
     do {
         uint64_t rem = 0;
         for (size_t i = tmp.count; i-- > 0;) {
             uint64_t v = (rem << 32) | tmp.limbs[i];
-            tmp.limbs[i] = (uint32_t)(v / 10);
-            rem = v % 10;
+            tmp.limbs[i] = (uint32_t)(v / GROUP);
+            rem = v % GROUP;
         }
-        s[length++] = (char)('0' + rem);
         trim(&tmp);
-    } while (!m1_nat_zero(&tmp));
+        more = !m1_nat_zero(&tmp);
+        size_t digits = 0;
+        do {
+            s[length++] = (char)('0' + rem % 10);
+            rem /= 10;
+        } while (++digits < GROUP_DIGITS && (more || rem));
+    } while (more);
     m1_nat_clear(&tmp);
     for (size_t i = 0; i < length / 2; ++i) {
         char c = s[i]; s[i] = s[length - 1 - i]; s[length - 1 - i] = c;

@@ -10,9 +10,6 @@
 
 #include "live.h"
 
-extern m1_status m1_program_run(const m1_offer *offer, FILE *records,
-                                const char **diagnostic);
-
 /* Match the launcher's bound on the framed byte stream. */
 #define OFFER_BYTE_LIMIT 8000000u
 
@@ -115,13 +112,16 @@ static bool token(wire *w, int byte)
     blanks(w);
     return take(w, byte);
 }
-#define ESCAPES false /* its strings are written without escapes */
 #define KEYED 0
 #else
 #define blanks(w) ((void)0)
 #define token take
-#define ESCAPES true
 #define KEYED 0x7000 /* fixture_key, reading and statement */
+#endif
+#ifdef LOOM_A1
+#define ESCAPES false /* the reference reader takes no string with an escape, in any edition */
+#else
+#define ESCAPES true
 #endif
 
 static bool digit(int byte)

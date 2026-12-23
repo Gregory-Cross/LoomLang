@@ -76,12 +76,16 @@ static void supplier(line *l,run *r,const activation *f,const ticket *t,const ch
     P("\""); P(whose); P(t->origin.site?"origin\":":"paid_event\":"); origin(l,r,f,A1_SOURCE(t));
 }
 static void completed(line *,run *,const activation *,size_t,size_t,bool);
-/* An argument at the quote of its call, after the call's check. There a bare none shows its origin and the payment that stands for it. */
+/* An argument with its ticket, and the activation in which it was paid. A bare none shows its origin and the payment that stands for it. */
+static void supplied(line *l,run *r,const activation *f,const ticket *t,size_t pos) {
+    P("{"); supplier(l,r,f,t,"");
+    if (t->origin.site) { P(",\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit); }
+    P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,t->box); P("}");
+}
+/* An argument at the quote of its call, after the call's check. */
 static void prepaid(line *l,run *r,const activation *f,size_t i,size_t pos) {
     const ticket *t=r->im->tickets+destination(r,f,i)->index;
-    if (!t->origin.site) { completed(l,r,f,i,pos,false); return; }
-    P("{"); supplier(l,r,f,t,""); P(",\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
-    P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,t->box); P("}");
+    if (t->origin.site) supplied(l,r,f,t,pos); else completed(l,r,f,i,pos,false);
 }
 /* What arm k knows of its variable: in the line of the selection, and again in every read of it. The braces are the caller's. The subject may
    be gone when the variable is read, so its name and its origin stand in the variable's own ticket. */
@@ -92,13 +96,14 @@ static void binding(line *l,run *r,const activation *f,size_t site,size_t k,cons
     P(",\"binder\":"); S(s->arms[k].name); P(",\"bound_at_prefix\":"); N(t->bound); P(",\"branch_position\":"); N(k);
     P(",\"reference\":"); ref(l,t->box); P(",\"subject_origin\":"); origin(l,r,f,t->origin); P(",\"subject_reference\":"); ref(l,&subject);
 }
-/* The source of a local that reads the variable of an arm. False: it reads something else. */
+/* The source of a local that reads the variable of an arm. False: it reads something else. The arms can share a cell, so the arm is found by
+   the place of the read: it is the child of the analysis in which the read stands. */
 static bool arm_source(line *l,run *r,const activation *f,const node *p) {
-    const node *s=r->im->nodes+p->binder_site;
-    size_t k=0;
+    const node *s=r->im->nodes+p->binder_site,*in=p;
     if (s->op!=ANALYSIS) return false;
-    while (k<s->alternative && s->arms[k].cell!=p->binding) ++k;
-    if (k==s->alternative) refuse(l,r,"record binder");
+    while (in->parent && in->parent!=p->binder_site) in=r->im->nodes+in->parent;
+    size_t k=in->position-2; /* the subject has position 1 and is no arm: then k is past every arm */
+    if (!in->parent || k>=s->alternative || s->arms[k].cell!=p->binding) refuse(l,r,"record binder");
     else binding(l,r,f,p->binder_site,k,r->im->tickets+f->cells[p->binding].index);
     return true;
 }
@@ -163,6 +168,13 @@ int a1_select(run *r,activation *f,size_t i) {
     }
     return a1_release(r,f,from,false)?(int)k:-1;
 }
+/* Cell 0 is the entry's or a called definition's first parameter. Only a definition without parameters, which nothing can call, has a variable there. */
+static bool first_cell_taken(const image *im,const char *definition) {
+    if (!strcmp(definition,im->definition)) return true;
+    for (size_t i=1;i<im->count;++i)
+        if (im->nodes[i].op==CALL && !strcmp(im->nodes[i].callee,definition)) return true;
+    return false;
+}
 /* An analysis names a row of the image's table of choices, and each arm one of its alternatives and a cell. It has a subject and at most one
    path after the arms. No other site has arms. */
 static bool valid_analysis(const image *im,const node *p) {
@@ -171,7 +183,7 @@ static bool valid_analysis(const image *im,const node *p) {
     if (p->choice>=im->choice_count || p->arity<p->alternative+1 || p->arity>p->alternative+2 || !p->arms!=!p->alternative) return false;
     for (size_t k=0;k<p->alternative;++k) {
         snprintf(number,sizeof number,"%zu",p->arms[k].number);
-        if (by_length(number,im->choices[p->choice].count)>=0 || !p->arms[k].cell || !p->arms[k].name) return false;
+        if (by_length(number,im->choices[p->choice].count)>=0 || !p->arms[k].name || (!p->arms[k].cell && first_cell_taken(im,p->definition))) return false;
     }
     return true;
 }

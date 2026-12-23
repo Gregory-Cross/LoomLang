@@ -1285,6 +1285,14 @@ let structure ~has_add s =
   if Option.is_none s.intervention && context "schedule" <> "no-external-interruption" then
     fail "/context/schedule" "this increment defines the schedule with no external interruption only";
   if (((* guard Text scope-check *)s.scope (* compare *)<>(* with *) "serial-root"(* end guard *))) then fail "/context/scope" "this increment defines the serial root scope only";
+  (* A compiled program of edition 3 takes no other labels either. *)
+  if e3 s.profile then begin
+    let labels = match List.assoc "descriptors" s.context with Json.Dict fields -> fields | _ -> [] in
+    List.iter (fun (name, label) ->
+      if List.assoc_opt name labels <> Some (Json.Str label) then
+        fail ("/context/descriptors/" ^ name) "this edition defines the label %s only" label)
+      ["canonical","K0"; "hash","H0"]
+  end;
   if s.rule_mode && not s.admission_mode then fail "/rule_mode" "rule_mode needs admission_mode";
   if s.guard_mode && not s.rule_mode then fail "/guard_mode" "supplied membership needs resolved programs and rules";
   if s.guard_mode then begin
@@ -3276,7 +3284,9 @@ let header_json = function
    probe hook before it answers: a read the hook does not see cannot be
    written against this signature. [add] and [holds] read no content; [add]
    reports the new value to the step hook before it inserts it: its header,
-   its slots, a natural's payload, and the phase its caller is in. *)
+   its slots, a natural's payload, and the phase its caller is in. [remove]
+   forgets a value of edition 3 whose body is dead: only the run's Stage uses
+   it, on its private fork. *)
 module References = struct include Map.Make(struct type t=reference let compare=Stdlib.compare end) end
 module Values : sig
   type t
@@ -3284,6 +3294,7 @@ module Values : sig
   val fork : t -> t
 (* probe only *)  val on_read : (Json.t -> unit) -> unit(* end probe only *)
   val add : t -> (* probe only *)phase:string -> (* end probe only *)reference -> stored -> unit
+  val remove : t -> reference -> unit
   val holds : t -> reference -> bool
   val header : t -> (* probe only *)phase:string -> (* end probe only *)reference -> header
   val slot : t -> (* probe only *)phase:string -> (* end probe only *)reference -> int -> reference
@@ -3306,6 +3317,7 @@ end = struct
            (_loom_ord5_167557_2) ])
          @ (match stored.payload with Some v -> ["natural", Json.Num_ref (Core.id v)] | None -> []));
 (* end probe only *)    values := References.add reference stored !values
+  let remove values key = values := References.remove key !values
   let holds values key = References.mem key !values
   (* [position] is a slot's position, or 0 for a read that has none: the
      line's members are made only when the read hook is installed. *)
@@ -3345,7 +3357,9 @@ end
    after it is a fault of this text. A paid formation's Stage uses [intern]
    alone, after [close]: one query of the table and, when no node holds the
    content, one write of the reference [fresh] gives. So a formation cannot
-   query twice, and cannot write over content already held. Each query
+   query twice, and cannot write over content already held. In edition 3 no
+   formation uses the index: the k-th value formed is value k, whether or not
+   an equal one was formed before or stands in the document. Each query
    reports to the step hook once it has its answer, and each write before it
    inserts, both with the key as [key_json] renders it from [tags], the
    decoder's table from a token to its tag, which exists only when a step
@@ -3370,7 +3384,6 @@ end
   type t
   type key = key_header * reference list
   val create : (* probe only *)tags:(int, admitted_tag) Hashtbl.t option -> (* end probe only *)unit -> t
-  val fork : t -> (* probe only *)tags:(int, admitted_tag) Hashtbl.t option -> (* end probe only *)unit -> t
   val find : t -> key -> reference option
   val admit : t -> key -> reference -> unit
   val close : t -> unit
@@ -3380,7 +3393,6 @@ end = struct
   module Keys = struct include Map.Make(struct type t=key let compare=Stdlib.compare end) end
   type t = { mutable table : reference Keys.t; (* probe only *)tags : (int, admitted_tag) Hashtbl.t option;(* end probe only *) mutable closed : bool }
   let create (* probe only *)~tags(* end probe only *) () = { table = Keys.empty; (* probe only *)tags;(* end probe only *) closed = false }
-  let fork t (* probe only *)~tags (* end probe only *)() = {table=t.table; closed=t.closed; (* probe only *)tags;(* end probe only *)}
   let query index (* probe only *)phase (* end probe only *)key =
     let found = Keys.find_opt key index.table in
 (* probe only *)    if probing () then
@@ -3418,16 +3430,15 @@ end
 (* B8 initialization installs just the roots that the program and descriptor admit.
    The catalogue can contain another natural equal to a later result. Its presence
    in the document does not make the charged construction an interning hit. *)
-(* The installed naturals by content, and each natural's digits. Equal
-   content has one reference, so a result equal to an admitted natural is that
-   natural. *)
-module Contents = struct include Map.Make(String) end
+(* The installed naturals by content, and each natural's digits. Before
+   edition 3 equal content has one reference, so a result equal to an admitted
+   natural is that natural. In edition 3 the two tables hold the document's
+   naturals alone, and [formed_digits] the living formed ones. *)
 type naturals = {
-  mutable formed_numbers:reference Contents.t;
   mutable formed_digits:Core.value References.t; by_content : (string, reference) Hashtbl.t; digits_of : (reference, Core.value) Hashtbl.t }
 
 let new_naturals () =
-  { formed_numbers=Contents.empty; formed_digits=References.empty; by_content = Hashtbl.create 16; digits_of = Hashtbl.create 16 }
+  { formed_digits=References.empty; by_content = Hashtbl.create 16; digits_of = Hashtbl.create 16 }
 
 type b8_pool = {
   aliases : (string, reference) Hashtbl.t;
@@ -3790,6 +3801,7 @@ type env = {
   bindings : (binder * binding) list;
   pending_arguments : Json.t list;      (* outermost first *)
   pending_construction : Json.t list;   (* outermost first *)
+  return : obtained -> unit;            (* to whoever made the call; a jump keeps it *)
 }
 
 exception Boundary of string * Json.t
@@ -4079,10 +4091,12 @@ let check_fields (tag, test, positions) =
    ["charging_rule", str "T1"; (_loom_ord5_200422_0);
    (_loom_ord5_200422_1); (_loom_ord5_200422_2)])
 
-(* E3 durable names outlive backing. A run body is keyed by the
-   producing payment, never by its interned name. Zero denotes pool. *)
+(* In E3 each formation makes one body and one name, the next number. A run
+   body is keyed by the producing payment. Zero denotes pool. When the body is
+   dead, nothing asks for its name again: the next Stage forgets the stored
+   value and its digits, on its private tables. *)
 module Bodies = struct include Map.Make(Int) end
-type body = { mutable uses:int; children:int array; mutable cursor:int;
+type body = { body_name:reference; mutable uses:int; children:int array; mutable cursor:int;
               valid_edge:bool array;
               mutable shadow:int; mutable parent:int; mutable dead_next:int }
 type use = { held_name:reference; body_id:int; mutable binding:(int * binder) option;
@@ -4094,10 +4108,12 @@ type action =
   | Acquire of reference * int * int
   | Make of reference * int array * int
   | Bind of reference * binder
-  | Transfer of (use * (int * binder) option) array
+  (* The arguments' holders, the last one first, each with its parameter; and
+     at a jump the activation that is left behind. *)
+  | Transfer of (use * (int * binder) option) array * int option
   | Vacant
 type snapshot = {
-  store:Values.t; compounds:Index.t; nums:naturals option;
+  store:Values.t; nums:naturals option;
   names:(int * string,admitted_tag) Hashtbl.t;
   (* probe only *)inverse:(int,admitted_tag) Hashtbl.t option;(* end probe only *)
   owners:ownership; mutable number:int; mutable activation_id:int;
@@ -4172,12 +4188,14 @@ let rec drop_below owners result n =
     drop_below owners result (n-1)
   end
 
-let rec purge owners =
+let rec purge owners forget =
   if owners.dead <> 0 then begin
     let id = owners.dead in
-    owners.dead <- (Bodies.find id owners.bodies).dead_next;
+    let b = Bodies.find id owners.bodies in
+    owners.dead <- b.dead_next;
     owners.bodies <- Bodies.remove id owners.bodies;
-    purge owners
+    forget b.body_name;
+    purge owners forget
   end
 
 let retain owners id n =
@@ -4188,6 +4206,22 @@ let retain owners id n =
   end
 let acquire supplier owners name body_id binding =
   owners.top <- [{supplier=Some supplier;assigned=false;held_name=name;body_id;binding;older=owners.top;live=true;valid_ticket=false}]
+
+let call_sources owners moves =
+  Array.iter (fun (u,_) ->
+    if not u.live || not u.assigned || u.binding <> None ||
+       (u.body_id<>0 && (Bodies.find u.body_id owners.bodies).uses<=0)
+    then invalid_arg "call source") moves
+
+(* E3-c. What a jump lets go: every binder of the activation it leaves, the
+   innermost first, then the parameters from the last to the first. They lie
+   directly below the arguments. The caller's holders lie below them and stay. *)
+let rec leave_activation owners arguments activation =
+  match arguments.older with
+  | {binding=Some (holder,_); _}::_ when holder=activation ->
+      drop_below owners arguments 1;
+      leave_activation owners arguments activation
+  | _ -> ()
 
 let prepare_owners paid w =
   let owners = w.owners in
@@ -4200,12 +4234,11 @@ let prepare_owners paid w =
     end in
   (match w.action with
    | Acquire (_,_,n) | Make (_,_,n) -> check n owners.top
-   | Transfer moves -> check (Array.length moves) owners.top
+   | Transfer (moves,_) -> check (Array.length moves) owners.top
    | Bind _ | Vacant -> ());
   match w.action with
   | Vacant -> invalid_arg "unplanned payment"
-  | Transfer moves ->
-      Array.iter (fun (u,_) -> if not u.live || not u.assigned || u.binding <> None then invalid_arg "call source") moves
+  | Transfer (moves,_) -> call_sources owners moves
   | Bind (name,binder) -> acquire paid owners name 0 (Some (w.activation_id,binder))
   | Acquire (name,id,_) -> retain owners id 1; acquire paid owners name id None
   | Make (name,children,_) ->
@@ -4214,14 +4247,16 @@ let prepare_owners paid w =
         let n=Option.value (Bodies.find_opt id counts) ~default:0 in
         Bodies.add id (n+1) counts) Bodies.empty children in
       Bodies.iter (retain owners) increments;
-      let b = {uses=1;children;valid_edge=Array.make (Array.length children) false;
+      let b = {body_name=name;uses=1;children;valid_edge=Array.make (Array.length children) false;
                cursor=Array.length children;shadow=0;parent=0;dead_next=0} in
       owners.bodies <- Bodies.add w.count b owners.bodies;
       acquire paid owners name w.count None
 
 let finish_owners w =
   (match w.action with
-   | Transfer moves ->
+   | Transfer (moves,left) ->
+       Option.iter (leave_activation w.owners (fst moves.(Array.length moves - 1))) left;
+       call_sources w.owners moves;
        for i=0 to Array.length moves - 1 do
          let u,binding = moves.(i) in u.binding <- binding
        done
@@ -4229,6 +4264,24 @@ let finish_owners w =
    | Bind _ -> ()
    | Vacant -> invalid_arg "duplicate transfer");
   w.action <- Vacant
+
+(* B09. The calls that are jumps in E3, decided once from the text: a call to
+   the enclosing definition whose value is the value of the whole body. *)
+let jump_sites s =
+  let jumps = Hashtbl.create 16 in
+  List.iter (fun d ->
+    let rec last site = match site_node d site with
+      | Call ({ label; _ } as callee, _) ->
+          if definition_of s callee label == d then Hashtbl.replace jumps (d.name, site) ()
+      | Let (_, body) -> last body
+      | Case_of (_, _, _, branches, otherwise) ->
+          List.iter (fun (_, _, body) -> last body) (Branch_map.entries branches);
+          Option.iter last otherwise
+      | _ -> () in
+    match d.shape with
+    | Plain root -> last root
+    | Ruled rules -> List.iter (fun rule -> last rule.body) rules) s.definitions;
+  jumps
 
 let run s guard_calls call_plans observer out =
   let grant = (let _loom_ord5_200622_0 = (List.assoc "W" s.grant) in
@@ -4280,7 +4333,8 @@ let run s guard_calls call_plans observer out =
   let loop_frames = ref [] in
   let loop_visits : (string, int) Hashtbl.t = Hashtbl.create 8 in
   let mixed = e3 s.profile in
-  let seed = {store=values;compounds=index;nums=naturals;names=s.tags;
+  let jumps = if mixed then jump_sites s else Hashtbl.create 1 in
+  let seed = {store=values;nums=naturals;names=s.tags;
     (* probe only *)inverse=s.by_token;(* end probe only *)
     owners={top=[];bodies=Bodies.empty;dying=0;dead=0};
     number=0;activation_id=0;count=0;selected=None;wire="";action=Vacant;destination=None} in
@@ -4301,8 +4355,13 @@ let run s guard_calls call_plans observer out =
       let old = current () in
       if old.count=max_int then invalid_arg "payment counter";
       let owners={old.owners with top=old.owners.top} in
-      purge owners;
-      let w={old with owners;count=old.count+1;wire="";destination=None;action=Vacant} in
+      (* Private from here on: a failed Stage leaves the published tables. *)
+      let store = Values.fork old.store in
+      let nums = Option.map (fun n -> {n with formed_digits=n.formed_digits}) old.nums in
+      purge owners (fun name ->
+        Values.remove store name;
+        Option.iter (fun n -> n.formed_digits <- References.remove name n.formed_digits) nums);
+      let w={old with owners;store;nums;count=old.count+1;wire="";destination=None;action=Vacant} in
       attempt := Some (Core.publication a,w)
     end in
   let fresh_name () =
@@ -4320,38 +4379,28 @@ let run s guard_calls call_plans observer out =
       if u.binding<>None then invalid_arg "occupied operand";
       ids.(j) <- u.body_id; us := u.older
     done; ids in
-  let fork_values () =
-    if not mixed then values else
-    let w = private_root () in
-    let store = Values.fork w.store in
-    attempt := Some (Core.publication a,{w with store}); store in
-  let fork_numbers old =
-    if not mixed then old else
-    let w = private_root () in
-    let nums = {old with formed_numbers=old.formed_numbers} in
-    attempt := Some (Core.publication a,{w with nums=Some nums}); nums in
+  (* Where a Stage writes. In E3 begin_stage has made these tables private. *)
+  let staged_values () = if mixed then (private_root ()).store else values in
+  let staged_numbers old = if mixed then Option.get (private_root ()).nums else old in
   let digits numbers key =
     match References.find_opt key numbers.formed_digits with
     | Some value -> value | None -> Hashtbl.find numbers.digits_of key in
-  let identify numbers key =
-    match Contents.find_opt key numbers.formed_numbers with
-    | Some _ as hit -> hit | None -> Hashtbl.find_opt numbers.by_content key in
   let insert numbers key reference value =
-    if mixed then begin
-      numbers.formed_numbers <- Contents.add key reference numbers.formed_numbers;
-      numbers.formed_digits <- References.add reference value numbers.formed_digits
-    end else begin
+    if mixed then numbers.formed_digits <- References.add reference value numbers.formed_digits
+    else begin
       Hashtbl.add numbers.by_content key reference;
       Hashtbl.add numbers.digits_of reference value
     end in
-  let fork_index compare =
-    if not mixed then index else
-    let w = private_root () in
-    let names = if compare then Hashtbl.copy w.names else w.names in
-    (* probe only *)let inverse = if compare then Option.map Hashtbl.copy w.inverse else w.inverse in(* end probe only *)
-    let compounds = Index.fork w.compounds (* probe only *)~tags:inverse (* end probe only *)() in
-    attempt := Some (Core.publication a,{w with names;compounds;(* probe only *)inverse;(* end probe only *)});
-    compounds in
+  (* Editions 1 and 2 tell whether the content was there before. *)
+  let hit_field hit = if mixed then [] else ["interned",Json.Bool hit] in
+  (* A comparison may be the first to name a constructor of its order. *)
+  let fork_tags () =
+    if mixed then begin
+      let w = private_root () in
+      let names = Hashtbl.copy w.names in
+      (* probe only *)let inverse = Option.map Hashtbl.copy w.inverse in(* end probe only *)
+      attempt := Some (Core.publication a,{w with names;(* probe only *)inverse;(* end probe only *)})
+    end in
   let prefix () = if mixed then (current ()).count else !commits in
   (* Reserve closures and counters before the first ownership change.
      The persistent directory is read only throughout recovery. *)
@@ -5172,16 +5221,16 @@ let run s guard_calls call_plans observer out =
     let result_source label ref_ = obj ["kind",str label;"reference",reference_json ref_] in
     begin_stage view hold;
     let fresh = fresh_name in
-    let index = if mixed && natural_domain then fork_index true else index in
+    if natural_domain then fork_tags ();
     let formation key slots header content extras =
       let edges = if mixed then [|0|] else [||] in
-      let hit,result = Index.intern index (key,slots) ~fresh in
-      if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)result content;
+      let hit,result = if mixed then false,fresh () else Index.intern index (key,slots) ~fresh in
+      if not hit then Values.add (staged_values ()) (* probe only *)~phase:"Stage" (* end probe only *)result content;
       if mixed then stage_action (Make (result,edges,2));
       result,(let _loom_ord5_231324_0 = ("slots",Json.Arr (List.map reference_json slots)) in
               let _loom_ord5_231324_1 = ("reference",reference_json result) in
-              ["header",header;(_loom_ord5_231324_0);"interned",Json.Bool hit;
-              (_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
+              ["header",header;(_loom_ord5_231324_0);
+              (_loom_ord5_231324_1);"construction",Json.Num c]) @ hit_field hit @ extras in
     let tuple slots extras = formation Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
       {header=Tuple_node 2; slots; contribution=Some 1;empty=false;payload=None} extras in
     let result,publication,primitive_fields = match plan.route with
@@ -5525,8 +5574,8 @@ let run s guard_calls call_plans observer out =
     if ((* guard Int b13-result-width *)Core.width value (* compare *)<>(* with *) width(* end guard *)) then
       failwith "Program: a subtraction's result differs from its measured width";
     let key = Core.id value in
-    let found = identify naturals key in
-    (* probe only *)step "b13-natural-lookup" ["key",str key;"found",optional reference_json found];(* end probe only *)
+    let found = if mixed then None else Hashtbl.find_opt naturals.by_content key in
+    (* probe only *)if not mixed then step "b13-natural-lookup" ["key",str key;"found",optional reference_json found];(* end probe only *)
     let reference = match found with
       | Some reference -> reference
       | None ->
@@ -5534,9 +5583,8 @@ let run s guard_calls call_plans observer out =
             incr formed;
             if Option.is_some b8_pool && B8.is_zero value then Canonical_zero else Formed !formed
           end in
-          let naturals = fork_numbers naturals in
-        insert naturals key reference value;
-        Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference
+        insert (staged_numbers naturals) key reference value;
+        Values.add (staged_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference
           { header = Natural_node; slots = []; contribution = Some width; empty = false; payload = Some value };
         reference in
     if mixed then stage_action (Make (reference,[||],2));
@@ -5552,8 +5600,8 @@ let run s guard_calls call_plans observer out =
                        let _loom_ord5_247553_3 = ("width",i width) in
                        [(_loom_ord5_247553_0);
       (_loom_ord5_247553_1);
-      "interned",Json.Bool (Option.is_some found);"natural",Json.Num_ref key;(_loom_ord5_247553_2);
-      (_loom_ord5_247553_3)]) in
+      "natural",Json.Num_ref key;(_loom_ord5_247553_2);
+      (_loom_ord5_247553_3)]) @ hit_field (Option.is_some found) in
     fragment "Stage" publication;
     let paid = { p_activation = env.activation; p_ordinal = prefix + 1; p_definition = definition;
                  p_occurrence = occurrence; p_visit = visit; run_token; ticket=(if mixed then None else Some (ref Uncommitted)) } in
@@ -5732,22 +5780,21 @@ let run s guard_calls call_plans observer out =
          let q = Nat.add Nat.one size, size in
          let measured = obj (("arity",i arity) :: header) in
          perform [] q true [measured] (fun _ _ _ ->
-           (* A hit still consumes both components of the full price. *)
+           (* Before E3 a hit still consumes both components of the full price. *)
            let value = Core.value (string_of_int arity) in
            let key = Core.id value in
-           let hit, reference = match identify numbers key with
+           let hit, reference = match if mixed then None else Hashtbl.find_opt numbers.by_content key with
              | Some r -> true, r
              | None ->
                let r = fresh_name () in
-               let numbers = fork_numbers numbers in
-               insert numbers key r value;
-               Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)r
+               insert (staged_numbers numbers) key r value;
+               Values.add (staged_values ()) (* probe only *)~phase:"Stage" (* end probe only *)r
                  {header=Natural_node; slots=[]; contribution=Some (Core.width value);
                   empty=false; payload=Some value};
                false, r in
            if mixed then stage_action (Make (reference,[||],1));
            publish [] "tuple" "arity" [] reference
-             ["interned",Json.Bool hit;"arity",i arity;"width",Json.Num size]))
+             (hit_field hit @ ["arity",i arity;"width",Json.Num size])))
     | Some index_reference ->
       let other, width, other_header = access_header 2 index_reference in
       let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in
@@ -6302,6 +6349,7 @@ let run s guard_calls call_plans observer out =
          @ (_loom_ord5_273406_1)))
     in
     let staged_bindings = ref None in
+    let jump = Hashtbl.mem jumps (env.d.name, occurrence) in
     let paid, fresh =
       try
         event ~definition:env.d.name ~occurrence ~kind:(if Option.is_none implicit then "call" else "test-call") ~activation:(Some env.activation)
@@ -6327,7 +6375,7 @@ let run s guard_calls call_plans observer out =
             let moves = Array.of_list (List.map (fun (binder,_) ->
               let u = position 0 !cursor in cursor:=u.older;
               u,Some (w.activation_id,binder)) (List.rev targets)) in
-            stage_action (Transfer moves);
+            stage_action (Transfer (moves, if jump then Some env.activation else None));
             w.activation_id
           end in
             (let _loom_ord5_274507_0 = ((let _loom_ord5_274507_0 = ("activation", i id) in
@@ -6360,7 +6408,8 @@ let run s guard_calls call_plans observer out =
           let _loom_ord5_275420_1 = (["committed_prefix", i paid.p_ordinal] @ test.state_fields) in
           ((_loom_ord5_275420_0)
           @ (_loom_ord5_275420_1))) (* end probe *));
-    let return o =
+    (* A jump returns where the activation it leaves would have returned. *)
+    let return = if jump then env.return else fun o ->
       leave_scope (List.length completed);
       if mixed then begin
         let u = position 0 (current ()).owners.top in
@@ -6421,7 +6470,7 @@ let run s guard_calls call_plans observer out =
       in
       eval { activation = fresh; d = callee; bindings;
              pending_arguments = env.pending_arguments;
-             pending_construction = env.pending_construction }
+             pending_construction = env.pending_construction; return }
         root return
     | Ruled rules ->
       let arguments = List.map snd completed in
@@ -6580,7 +6629,7 @@ let run s guard_calls call_plans observer out =
              eval { activation = fresh; d = callee;
                     bindings = List.map (fun (binder, reference, e, _) -> binder, Selected (reference, e)) bound;
                     pending_arguments = env.pending_arguments;
-                    pending_construction = env.pending_construction }
+                    pending_construction = env.pending_construction; return }
                rule.body (if mixed then (fun result -> leave_scope (List.length bound); return result) else return))
       in
       attempt 0 [] rules
@@ -6646,18 +6695,19 @@ let run s guard_calls call_plans observer out =
              ~stage:(fun _ ->
                let slots = List.map (fun (_, o) -> o.reference) completed in
               let edges = if mixed then operands j else [||] in
-              let index = fork_index false in
                let slot_json = Json.Arr (List.map reference_json slots) in
                let key = key_header, slots in
-               (* Equal content has one reference; the formation still pays in
-                  full. One query of the index decides, and only a first node
-                  is written and stored. *)
+               (* In E3 each formation has the next number. Before E3 equal
+                  content has one reference: one query of the index decides,
+                  and only a first node is written and stored. Either way the
+                  formation pays in full. *)
                let interned, reference =
-                 Index.intern index key ~fresh:fresh_name
+                 if mixed then false, fresh_name ()
+                 else Index.intern index key ~fresh:fresh_name
                in
-               if not interned then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
+               if not interned then Values.add (staged_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
               if mixed then stage_action (Make (reference,edges,j));
-               [ "header", obj header; "interned", Json.Bool interned;
+               hit_field interned @ [ "header", obj header;
                  "reference", reference_json reference; "slots", slot_json ], reference))
          in
          k { reference; witness = Paid paid }
@@ -6713,16 +6763,17 @@ let run s guard_calls call_plans observer out =
               "definition", str entry.name ]), id))
       in
       let final = ref None in
-      eval { activation = first; d = entry;
-             bindings = [binder, Parameter (reference, paid.p_ordinal)];
-             pending_arguments = []; pending_construction = [] }
-        root (fun o ->
+      let return o =
         if mixed then begin
           let u=position 0 (current ()).owners.top in
           if u.held_name<>o.reference || Option.get u.supplier != paid_of o || u.assigned then
             invalid_arg "returned holder"
         end;
-        final := Some o.reference);
+        final := Some o.reference in
+      eval { activation = first; d = entry;
+             bindings = [binder, Parameter (reference, paid.p_ordinal)];
+             pending_arguments = []; pending_construction = []; return }
+        root return;
       (match !final with
        | Some reference -> Returned reference
        | None -> failwith "Program: the body returned no value")

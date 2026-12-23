@@ -13,6 +13,8 @@ else:
 sys.set_int_max_str_digits(0) # the only limit of a natural is the size of its offer
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {"b2-pair", "b3-pair", "b13-pair", "a1-add-pair"}
+# The reference runs these, and edition 1 doesn't have them. No offer is written, and an image refuses one (OPEN-ITEM.md, F4).
+OUTSIDE = ("b4-pair", "b8-pair")
 # The programs of edition E2. Every profile of E1 keeps the A-1 route.
 E2_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E2"}
 E3_PROFILES = {profile for profile,name in EDITIONS.items() if name=="E3"}
@@ -108,13 +110,11 @@ def nesting(x):
     return deepest
 
 def start(raw):
-    """The decoded start. One of edition E2 or E3 has exactly its edition's members, plain strings and canonical naturals.
+    """The decoded start. It has plain strings and canonical naturals. One of edition E2 or E3 has exactly its edition's members.
 
     This is the envelope only. The program and the pool are for the reader."""
     d=decode(raw)
     name=edition_name(d["context"]["descriptors"]["profile"])
-    if name=="E1":
-        return d
     require(b"\\" not in raw,name+" escaped string")
     def canonical(digits):
         require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
@@ -122,6 +122,8 @@ def start(raw):
     def outside(text):
         raise ValueError(name+" number "+text)
     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
+    if name=="E1":
+        return d
     require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
     if name=="E3":
@@ -142,6 +144,8 @@ def prepare(raw,observer,mixed=False):
     d=start(raw)
     require(observer in ("ordinary","linked-exact"),"observer")
     profile=d["context"]["descriptors"]["profile"]
+    # The evaluator asks for these two texts in edition 3 alone, and every image wants them (OPEN-ITEM.md, Labels).
+    require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
     if edition_name(profile)!="E1":
         # The members keep their order. The program goes out, and three members follow in this order.
         subject=a2_subject.record(d)
@@ -152,9 +156,13 @@ def prepare(raw,observer,mixed=False):
         require(len(offer)<=8000000,"CAPPED offer")
         return subject,offer,dict(source=digest(raw),subject=digest(subject),offer=digest(offer),observer=observer,
                                   descriptor=pin,profile=profile,key=d["batch"]+"/"+d["start"])
+    require(profile not in OUTSIDE,"outside edition 1: "+profile)
     require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
     require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
     require(not {"format","subject","observer"}.intersection(d),"reserved")
+    for name,f in d["program"]["definitions"].items():
+        for occ,site in f["sites"].items():
+            require(site[0]!="literal" or site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
     subject=encode(d.pop("program"))
     pin=edition()
     if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):
@@ -180,10 +188,12 @@ def check_names(parameters, sites):
 
 def read(d):
     g=d["program"]
+    require(set(g)<={"entry","definitions"},"Read program members")
     entry=identifier(g["entry"])
     require(list(g["definitions"])==[entry],"Read definition")
     fn=g["definitions"][entry]
-    require(len(fn["parameters"])==1,"Read parameter")
+    require(set(fn)<={"parameters","root","sites"},"Read definition members")
+    require(type(fn["parameters"]) is list and len(fn["parameters"])==1,"Read parameter")
     sites=fn["sites"]
     check_names(fn["parameters"], sites)
     require(0<len(sites)<=8000000,"CAPPED site count")
@@ -462,9 +472,13 @@ def e2(row):
     """A row's table decides its edition. Its start can't: A-1 and E2 each have one with an unknown profile."""
     return row.get("suite") in ("E2-A2A","E2-A2B")
 
+def later(row):
+    """A row of E2 or of E3. Both have no planted row, and their tables leave out what follows from the stream and the floors."""
+    return e2(row) or row.get("suite") in ("E3-A3A","E3-A3B")
+
 
 def arm(row):
-    if e2(row):
+    if later(row):
         return None # the table has no planted row yet
     k=row["control"]
     if k=="A16":
@@ -496,7 +510,7 @@ def floor_triples(side, index, row, ref, planted):
 def whole_floors(row,side,ref):
     """The floors with one entry for each record, as A-1's tables have them. The tables of E2 have one before the first record and
     one after each commit, and none without an entry. E2-A2B also has one after an event that ends in a stop. A stop, the
-    projection and a report acquire nothing."""
+    projection and a report acquire nothing. The tables of E3 have one for each record, since a line of a selection can add an owner."""
     if not e2(row):
         return side
     records=[decode(x) for x in ref.splitlines()]
@@ -510,22 +524,22 @@ def whole_floors(row,side,ref):
 
 
 def completed(row,ref,triples):
-    """The row with the members that A-1's tables write out. A row of A-1 has them. For E2 they follow from the stream and
+    """The row with the members that A-1's tables write out. A row of A-1 has them. For E2 and E3 they follow from the stream and
     the floors. A purchase without a plant closes clean, and its last floor is its whole account: each acquisition is one
     that a step of S2 or P2 fixes."""
-    if not e2(row):
+    if not later(row):
         return row
     require("sha256" in row["emitted_offer"],"a row without an offer has no image")
     end=dict(zip(("pool_acquired","owners_acquired","blocks_allocated"),triples[-1]))
     if row["exit"]:
-        require(row["exit"]==2 and not ref,"E2 refusal")
+        require(row["exit"]==2 and not ref,"refusal of a later edition")
         ending=("refusal","matching refusal, without its place")
     else:
         last=decode(ref[ref.rfind(b"\n",0,-1)+1:])
         ending=(("pre-entry refusal","exact pre-entry report") if last["kind"]=="pre-entry" else
                 ("return","exact agreement") if "result" in last["projection"] else
                 ("allowance cut","fuel claim only, incomplete"))
-        require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"E2 ending")
+        require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"ending of a later edition")
     pool,owners,blocks=triples[-1]
     account=dict(minima=end,cleanup="PASS",evidence="ok",pool_acquired=pool,pool_released=0,pool_released_at_close=pool,owners_acquired=owners,
                  owners_released=owners,held_before_close=0,held_by_walk=0,backstop_releases=0,abandoned_holders=0,residual_blocks=0,

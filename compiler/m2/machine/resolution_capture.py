@@ -54,11 +54,21 @@ def _items(obj):
         yield obj, key, value
 
 
+# The forms that a site can have. An analysis has arms in an array of arrays.
+E2_FORMS = ("let", "literal", "local", "call", "tuple")
+FORMS = {"a2-pair": E2_FORMS, "a2-tuple-pair": E2_FORMS, "a3a-pair": (*E2_FORMS, "prim", "get", "length", "case")}
+FORMS["a3b-pair"] = (*FORMS["a3a-pair"], "case_of")
+
+
+def _frozen(value):
+    return tuple(map(_frozen, value)) if type(value) is list else value
+
+
 def freeze_sites(sites, trace):
-    """Validated syntax has at most one nested vector, of string children."""
+    """Validated syntax: a site is an array of atoms and of arrays of site names, and an analysis has one more level."""
     frozen = {}
     for key, value in sites.items():
-        row = tuple(tuple(x) if type(x) is list else x for x in value)
+        row = _frozen(value)
         frozen[key] = row
         if trace is not None:
             trace.sites[id(row)] = trace.sites.pop(id(value))
@@ -75,8 +85,8 @@ class Trace:
     def __init__(self, raw, data):
         _check(type(raw) is bytes and b"\\" not in raw, "unescaped original bytes required")
         _check(not {"format", "observer", "subject"}.intersection(data), "original start required")
-        _check(data["context"]["descriptors"]["profile"] in ("a2-pair", "a2-tuple-pair"),
-               "capture profile")
+        forms = FORMS.get(data["context"]["descriptors"]["profile"])
+        _check(forms is not None, "capture profile")
         definitions = data["program"]["definitions"]
         _check(type(definitions) is dict and len(definitions) > 1, "multi-definition capture only")
         self.raw = raw
@@ -91,8 +101,7 @@ class Trace:
                 token = id(value["sites"])
                 self.functions[token] = (len(self.functions), key, tuple(value["parameters"]), span)
             elif id(obj) in self.functions:
-                _check(type(value) is list and value and value[0] in ("let", "literal", "local", "call", "tuple"),
-                       "unsupported capture form")
+                _check(type(value) is list and value and value[0] in forms, "unsupported capture form")
                 self.sites[id(value)] = (id(obj), key, span)
         _check(len(self.functions) == len(definitions), "definition coverage")
         for fn in definitions.values():
@@ -119,18 +128,25 @@ class Trace:
                        "site identity")
                 args = [local[i] for i in node.args]
                 if node.op == "local":
-                    form = (["local", "let", local[node.binder_site]] if node.binder_site
-                            else ["local", "param", node.binding])
+                    binder = nodes[node.binder_site]
+                    form = (["local", "param", node.binding] if not node.binder_site
+                            else ["local", "let", local[node.binder_site]] if binder.op == "let"
+                            else ["local", "arm", local[node.binder_site], binder.binders.index(node.binding)])
                 elif node.op == "literal":
                     form = ["literal", node.literal]
                 elif node.op == "tuple":
-                    _check(not args, "empty tuple only")
-                    form = ["tuple", []]
+                    form = ["tuple", args]
                 elif node.op == "call":
                     form = ["call", node.callee, args]
+                elif node.op == "analysis":
+                    # The subject, the choice, each arm with its number, and a list with the else or without one.
+                    count = len(node.alternatives)
+                    _check(len(node.choice) == 1 and len(node.binders) == count and len(args) - 1 - count in (0, 1), "analysis form")
+                    form = ["case_of", args[0], *node.choice, [[j, body] for j, body in zip(node.alternatives, args[1:])], args[1 + count:]]
                 else:
-                    _check(node.op == "let" and len(args) == 2, "capture form")
-                    form = ["let", *args]
+                    _check(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2)
+                           and len(args) == (1 if node.op in ("length", "case") else 2), "capture form")
+                    form = [node.op, *node.choice, *args]
                 sites.append([sp, key, form])
                 positions.append(interval)
             records.append([dp, name, params, local[definition.root], sites])
