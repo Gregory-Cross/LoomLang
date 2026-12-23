@@ -1,0 +1,337 @@
+diff --git a/reference/lean/E3/LoomE3/Refused.lean b/reference/lean/E3/LoomE3/Refused.lean
+index fe50fb9..cdc8397 100644
+--- a/reference/lean/E3/LoomE3/Refused.lean
++++ b/reference/lean/E3/LoomE3/Refused.lean
+@@ -214,6 +214,11 @@ theorem events_comparable {P σ x k k' o o'} (h : Runs P σ x k o) (h' : Runs P
+   exact List.suffix_or_suffix_of_suffix (events_grow h hs (Pair.le_sup_left ..))
+     (events_grow h' hs (Pair.le_sup_right ..))
+ 
++theorem total_append_le (l t : List Event) : total t ≤ total (l ++ t) := by
++  induction l with
++  | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
++  | cons e l ih => exact ⟨Nat.le_trans ih.1 (Nat.le_add_right ..), Nat.le_trans ih.2 (Nat.le_add_right ..)⟩
++
+ /-- If the program has a price on this input, then a refused run has paid no more than that price in
+ each kind, and its allowance lies below the price in at least one kind. -/
+ theorem refused_below_price {P σ x k o r p} (h : Runs P σ x k o) (hr : o.result = .cut r)
+@@ -224,23 +229,153 @@ theorem refused_below_price {P σ x k o r p} (h : Runs P σ x k o) (hr : o.resul
+     obtain ⟨o₁, h₁, _, ht⟩ := larger_allowance h₀ (finished_not_cut hf) (Pair.le_sup_right k k₀)
+     obtain rfl := runs_unique hs h₁
+     obtain ⟨l, hl⟩ := events_grow h hs (Pair.le_sup_left ..)
+-    rw [← ht, ← hl]
+-    induction l with
+-    | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+-    | cons e l ih =>
+-      have : total o.trace ≤ total (l ++ o.trace) := by
+-        clear ih hl
+-        induction l with
+-        | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+-        | cons e l ih =>
+-          exact ⟨Nat.le_trans ih.1 (Nat.le_add_right ..), Nat.le_trans ih.2 (Nat.le_add_right ..)⟩
+-      exact ⟨Nat.le_trans this.1 (Nat.le_add_right ..), Nat.le_trans this.2 (Nat.le_add_right ..)⟩
++    rw [← ht, ← hl]; exact total_append_le ..
+   · apply Classical.byContradiction
+     intro hn
+     obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp k).2 (by omega)
+     obtain rfl := runs_unique h h'
+     rw [hr] at hf; simp [End.finished] at hf
+ 
++/-! ## What a program with a price does with every allowance -/
++
++/-- If the program has a price on this input, a run is refused exactly if its allowance does not cover the price.
++This holds for every schedule: where there is a price, the schedule stops no run. -/
++theorem cut_iff_short {P σ x p k o} (hp : Price P σ x p) (h : Runs P σ x k o) :
++    o.result.isCut = true ↔ ¬ p ≤ k := by
++  constructor
++  · intro hc hk
++    obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp k).2 hk
++    obtain rfl := runs_unique h h'
++    rw [finished_not_cut hf] at hc; cases hc
++  · intro hk
++    cases hc : o.result.isCut with
++    | true => rfl
++    | false =>
++      exfalso
++      obtain ⟨o₁, h₁, hr₁, _⟩ := larger_allowance h hc (Pair.le_sup_left k p)
++      obtain ⟨o₂, h₂, hf₂⟩ := (finishes_iff_covers hp (k.sup p)).2 (Pair.le_sup_right k p)
++      obtain rfl := runs_unique h₁ h₂
++      rw [hr₁] at hf₂
++      exact hk ((finishes_iff_covers hp k).1 ⟨o, h, hf₂⟩)
++
++/-- The kind that a refusal names was short at the event refused. -/
++theorem cut_step_axis {P σ c o r} (h : step P σ c = .stop o) (hr : o.result = .cut r) :
++    (r.axis = .work ∧ o.bal.W < r.work) ∨ (r.axis = .construction ∧ o.bal.C < r.lo) := by
++  obtain ⟨s, q, c', k', hp, rest⟩ := cut_step h hr
++  clear rest
++  unfold step at h
++  rw [hp] at h
++  unfold pay at h
++  simp only at h
++  repeat' split at h
++  all_goals cases h
++  all_goals simp only [End.cut.injEq, reduceCtorEq] at hr
++  all_goals subst hr
++  · rename_i hw; exact .inl ⟨rfl, hw⟩
++  · rename_i hc; exact .inr ⟨rfl, hc⟩
++
++/-- The kind that a refusal names is one in which the allowance lies below the price. If it lies below in both, nothing
++is said about which of them is named. -/
++theorem cut_axis {P σ x p k o r} (hp : Price P σ x p) (h : Runs P σ x k o) (hr : o.result = .cut r) :
++    (r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C) := by
++  have ha := account h
++  obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp (k.sup p)).2 (Pair.le_sup_right k p)
++  obtain rfl := price_unique hp ⟨_, o', h', hf, rfl⟩
++  obtain ⟨⟨c, _, _, hs, _⟩, ⟨e, later, ht, _, _, _, hw, hlo, _⟩ | ⟨r', hr', _⟩ | ⟨i, out, hi, _⟩⟩ :=
++    refused_agrees h hr (Pair.le_sup_left k (total o'.trace)) h'
++  · obtain ⟨h₁, h₂⟩ := total_append_le later (e :: o.trace)
++    rw [← ht] at h₁ h₂
++    simp only [total] at h₁ h₂
++    rcases cut_step_axis hs hr with ⟨hx, hb⟩ | ⟨hx, hb⟩
++    · exact .inl ⟨hx, by omega⟩
++    · exact .inr ⟨hx, by omega⟩
++  · rw [hr'] at hf; cases hf
++  · rw [hi] at hf; cases hf
++
++/-- Every price has a unit of work in it, that of the entry. -/
++theorem price_work_pos {P σ x p} (hp : Price P σ x p) : 1 ≤ p.W := by
++  obtain ⟨o, h, hf⟩ := (finishes_iff_covers hp p).2 ⟨Nat.le_refl _, Nat.le_refl _⟩
++  apply Classical.byContradiction
++  intro h0
++  have hs : ∃ o', step P σ (start x p) = .stop o' ∧ o'.result.finished = false := by
++    simp only [step, start, plan, pay, entryQuote, Quote.known]
++    have hw : p.W < 1 := by omega
++    cases σ with
++    | none => simp only [Schedule.hits, hw]; exact ⟨_, rfl, rfl⟩
++    | some i =>
++      simp only [hw, ite_true]
++      split <;> exact ⟨_, rfl, rfl⟩
++  obtain ⟨o', hs, hf'⟩ := hs
++  obtain rfl := runs_unique h ⟨_, .refl _, hs⟩
++  rw [hf] at hf'; cases hf'
++
++/-- The whole behaviour of a program on one input, in one statement. For every allowance k there is exactly one
++outcome. If k covers p in both kinds, the run ends with e, its events cost p together, and k − p is left. Otherwise it
++is refused, for a kind in which k lies below p. -/
++def Behaves (P : Program) (σ : Schedule) (x : Value) (e : End) (p : Pair) : Prop :=
++  ∀ k, ∃ o, Runs P σ x k o ∧ (∀ o', Runs P σ x k o' → o' = o) ∧
++    (p ≤ k → o.result = e ∧ total o.trace = p ∧ k = p + o.bal) ∧
++    (¬ p ≤ k → ∃ r, o.result = .cut r ∧
++      ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C)))
++
++/-- It is enough to know the price, and the end of the runs whose allowance covers it. -/
++theorem behaves_of_price {P σ x e p} (h : Price P σ x p ∧
++    ∀ k o, Runs P σ x k o → p ≤ k → o.result = e ∧ total o.trace = p) : Behaves P σ x e p := by
++  intro k
++  obtain ⟨o, ho, hu⟩ := run_exactly_one P σ x k
++  refine ⟨o, ho, hu, fun hk => ?_, fun hk => ?_⟩
++  · obtain ⟨hr, ht⟩ := h.2 k o ho hk
++    have ha := account ho
++    rw [ht] at ha
++    exact ⟨hr, ht, Pair.ext' ha.1 ha.2⟩
++  · have hc := (cut_iff_short h.1 ho).2 hk
++    cases hr : o.result with
++    | cut r => exact ⟨r, rfl, cut_axis h.1 ho hr⟩
++    | _ => rw [hr] at hc; cases hc
++
++/-- It is enough to know one run that finished. -/
++theorem behaves_of_finished {P σ x k o} (h : Runs P σ x k o) (hf : o.result.finished = true) :
++    Behaves P σ x o.result (total o.trace) := by
++  have hp : Price P σ x (total o.trace) := ⟨k, o, h, hf, rfl⟩
++  refine behaves_of_price ⟨hp, fun k' o' h' hk => ?_⟩
++  obtain ⟨o₁, h₁, hf₁⟩ := (finishes_iff_covers hp k').2 hk
++  obtain rfl := runs_unique h' h₁
++  exact ⟨(price_independent h' h hf₁ hf).1, (price_independent h' h hf₁ hf).2.2⟩
++
++theorem Behaves.price {P σ x e p} (h : Behaves P σ x e p) (hf : e.finished = true := by rfl) : Price P σ x p := by
++  obtain ⟨o, ho, _, h₁, _⟩ := h p
++  obtain ⟨hr, ht, _⟩ := h₁ ⟨Nat.le_refl _, Nat.le_refl _⟩
++  exact ⟨p, o, ho, by rw [hr]; exact hf, ht⟩
++
++/-- A program finishes in one way at one price on one input. So one computed run refutes a wrong claim. -/
++theorem Behaves.unique {P σ x e e' p p'} (h : Behaves P σ x e p) (h' : Behaves P σ x e' p')
++    (hf : e.finished = true := by rfl) (hf' : e'.finished = true := by rfl) : e = e' ∧ p = p' := by
++  obtain rfl := price_unique (h.price hf) (h'.price hf')
++  obtain ⟨o, ho, _, h₁, _⟩ := h p
++  obtain ⟨o', ho', _, h₁', _⟩ := h' p
++  obtain rfl := runs_unique ho ho'
++  have hp : p ≤ p := ⟨Nat.le_refl _, Nat.le_refl _⟩
++  exact ⟨by rw [← (h₁ hp).1, (h₁' hp).1], rfl⟩
++
++/-- One unit of work below the price the run is refused for want of work. -/
++theorem Behaves.one_work_less {P σ x e p o} (h : Behaves P σ x e p) (ho : Runs P σ x ⟨p.W - 1, p.C⟩ o)
++    (hf : e.finished = true := by rfl) : ∃ r, o.result = .cut r ∧ r.axis = .work := by
++  have hpos := price_work_pos (h.price hf)
++  obtain ⟨o', _, hu, _, h₂⟩ := h ⟨p.W - 1, p.C⟩
++  obtain rfl := hu o ho
++  obtain ⟨r, hr, ⟨hx, _⟩ | ⟨_, hc⟩⟩ := h₂ (fun hk => by have : p.W ≤ p.W - 1 := hk.1; omega)
++  · exact ⟨r, hr, hx⟩
++  · exact absurd hc (Nat.lt_irrefl _)
++
++/-- One unit of construction below a price that has one, it is refused for want of construction. -/
++theorem Behaves.one_construction_less {P σ x e p o} (h : Behaves P σ x e p) (hpos : 0 < p.C)
++    (ho : Runs P σ x ⟨p.W, p.C - 1⟩ o) : ∃ r, o.result = .cut r ∧ r.axis = .construction := by
++  obtain ⟨o', _, hu, _, h₂⟩ := h ⟨p.W, p.C - 1⟩
++  obtain rfl := hu o ho
++  obtain ⟨r, hr, ⟨_, hc⟩ | ⟨hx, _⟩⟩ := h₂ (fun hk => by have : p.C ≤ p.C - 1 := hk.2; omega)
++  · exact absurd hc (Nat.lt_irrefl _)
++  · exact ⟨r, hr, hx⟩
++
+ /-- A refused `get` does not tell its route: on a tuple and a natural, the request and the rows left possible
+ are the same whatever the length of the tuple, so whether the position is inside or not. -/
+ theorem get_route_hidden (vs ws : List Value) (i : Nat) :
+diff --git a/reference/lean/E3/LoomE3/Rules.lean b/reference/lean/E3/LoomE3/Rules.lean
+index 8379416..f8ff96e 100644
+--- a/reference/lean/E3/LoomE3/Rules.lean
++++ b/reference/lean/E3/LoomE3/Rules.lean
+@@ -351,4 +351,53 @@ theorem program_fails {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {
+   obtain rfl := runs_unique ho h'
+   exact ⟨by rw [hr', hr₀], by rw [ht', ht₀]⟩
+ 
++/-! ## The whole behaviour of a program that returns -/
++
++/-- On the input x the program returns v at the price p; `Behaves` says what that means for every allowance. No
++interruption is scheduled. -/
++abbrev Returns (P : Program) (x v : Value) (p : Pair) : Prop := Behaves P none x (.returned v) p
++
++theorem returns_of_price {P : Program} {x v : Value} {p : Pair} (h : Price P none x p ∧
++    ∀ k o, Runs P none x k o → p ≤ k → o.result = .returned v ∧ total o.trace = p) : Returns P x v p :=
++  behaves_of_price h
++
++/-- From what the body of the entry computes to the whole behaviour. -/
++theorem program_returns_whole {P : Program} {x v : Value} {d : Def} {e : Expr} {p : Pair}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Computes P [x] e v p) :
++    Returns P x v (entryQuote.price + p) := behaves_of_price (program_returns hd hb h)
++
++/-- The same for failure. -/
++theorem program_fails_whole {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {args : List Value} {p : Pair}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Fails P [x] e f args p) :
++    Behaves P none x (.failed f args) (entryQuote.price + p) := behaves_of_price (program_fails hd hb h)
++
++theorem Returns.unique {P x v v' p p'} (h : Returns P x v p) (h' : Returns P x v' p') : v = v' ∧ p = p' := by
++  obtain ⟨he, hp⟩ := Behaves.unique h h'
++  exact ⟨by injection he, hp⟩
++
++/-- One computed run that returned shows the value and the price; `rfl` proves the hypothesis if n steps are enough. -/
++theorem returns_of_computed {P : Program} {x v : Value} {n : Nat} {k p : Pair}
++    (h : (runFor P none n (start x k)).map (fun o => (o.result, total o.trace)) = some (.returned v, p)) :
++    Returns P x v p := by
++  cases hr : runFor P none n (start x k) with
++  | none => rw [hr] at h; cases h
++  | some o =>
++    rw [hr] at h
++    obtain ⟨e, b, t⟩ := o
++    simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
++    obtain ⟨rfl, rfl⟩ := h
++    exact behaves_of_finished (runFor_ends hr) rfl
++
++/-- One computed run that was refused with an allowance of p or more shows that p is not the price, whatever the value.
++For a program that no allowance lets finish, this refutes any price. -/
++theorem not_returns_of_cut {P : Program} {x v : Value} {n : Nat} {k p : Pair} (hk : p ≤ k)
++    (h : (runFor P none n (start x k)).map (fun o => o.result.isCut) = some true) : ¬ Returns P x v p := by
++  intro hr
++  cases ho : runFor P none n (start x k) with
++  | none => rw [ho] at h; cases h
++  | some o =>
++    rw [ho] at h
++    simp only [Option.map_some, Option.some.injEq] at h
++    exact (cut_iff_short hr.price (runFor_ends ho)).1 h hk
++
+ end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Total.lean b/reference/lean/E3/LoomE3/Total.lean
+index 2ef3836..050a512 100644
+--- a/reference/lean/E3/LoomE3/Total.lean
++++ b/reference/lean/E3/LoomE3/Total.lean
+@@ -246,4 +246,24 @@ theorem run_exactly_one (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
+     ∃ o, Runs P σ x k o ∧ ∀ o', Runs P σ x k o' → o' = o :=
+   ⟨outcome P σ x k, runs_iff.2 rfl, fun _ h => (runs_iff.1 h).symm⟩
+ 
++/-! ## Single runs, computed by the kernel -/
++
++/-- The outcome from c if it comes within n steps. `run` recurses on a size, which `rfl` doesn't unfold; this
++recursion on n it does, so it can settle a single run. -/
++def runFor (P : Program) (σ : Schedule) : Nat → Config → Option Outcome
++  | 0, _ => none
++  | n + 1, c => match step P σ c with
++    | .stop o => some o
++    | .go c' => runFor P σ n c'
++
++theorem runFor_ends {P σ} : ∀ {n c o}, runFor P σ n c = some o → Ends P σ c o
++  | 0, _, _, h => by cases h
++  | n + 1, c, o, h => by
++    simp only [runFor] at h
++    split at h
++    · rename_i hs; cases h; exact ⟨c, .refl _, hs⟩
++    · rename_i hs
++      obtain ⟨d, hr, hd⟩ := runFor_ends h
++      exact ⟨d, .step hs hr, hd⟩
++
+ end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Width.lean b/reference/lean/E3/LoomE3/Width.lean
+index 8b94f2f..e7fd055 100644
+--- a/reference/lean/E3/LoomE3/Width.lean
++++ b/reference/lean/E3/LoomE3/Width.lean
+@@ -128,6 +128,17 @@ theorem sub_range (x y : Nat) :
+ theorem bits_two_pow (k : Nat) : bits (2 ^ k) = k + 1 :=
+   bits_eq (Nat.le_refl _) (Nat.pow_lt_pow_right (by decide) (by omega))
+ 
++/-- One more binary digit r at the end of a natural j that is not zero. -/
++theorem bits_double {j r : Nat} (hj : 1 ≤ j) (hr : r < 2) : bits (2 * j + r) = bits j + 1 := by
++  have h := two_pow_le (n := j) (by omega)
++  have h' := lt_two_pow_bits j
++  have hp := bits_pos j
++  apply bits_eq
++  · have : 2 ^ bits j = 2 ^ (bits j - 1) * 2 := by
++      rw [← Nat.pow_succ]; congr 1; omega
++    omega
++  · rw [Nat.pow_succ]; omega
++
+ /-- The natural written with `k + 1` ones has `k + 1` digits. -/
+ theorem bits_ones (k : Nat) : bits (2 ^ (k + 1) - 1) = k + 1 := by
+   have := Nat.two_pow_pos k
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index 12bcc44..ea3d871 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -28,6 +28,7 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ - Every run ends, in exactly one way (`run_exactly_one`).
+ - A run *finishes* if it returns or ends at a call that no rule matches. Finished runs with different allowances have the same result, events and price, and a run finishes exactly if its allowance covers the price in both kinds (`price_independent`, `finishes_iff_covers`). A larger allowance passes through the state of a refusal (`refused_agrees`).
++- With a price at hand a run is refused exactly if its allowance doesn't cover it, and the kind it names is short (`cut_iff_short`, `cut_axis`). So one finished run tells what the program does on this input with every allowance (`behaves_of_finished`).
+ - Allowance = paid + left (`account`). The request of a refused `get` doesn't tell its route (`get_route_hidden`).
+ - An admitted program never gets stuck on an input made of its choices (`admitted_never_malformed`).
+ - The k-th forming event makes value k (`kth_forming_event`). One name means one value, at every depth and at any two moments of a run, if the document's own names are in order (`one_name_one_value`).
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 35c5ba6..c52e456 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -20,6 +20,8 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
+ 
+ **Records of two runs** (`events_grow`, `events_comparable`, `refused_below_price`). For any two allowances, comparable or not, the list of events of one run begins with the list of the other. A refused run has never paid more than the price, and its allowance is below the price in at least one kind.
+ 
++**The whole behaviour in one statement** (`Behaves`, `behaves_of_price`, `behaves_of_finished`, `LoomE3/Refused.lean`). Say that a program *behaves* on an input with the end e and the price p if for every allowance k there is exactly one outcome, namely: if k covers p, the end is e, p was paid and k − p is left; if not, the run is refused and names a kind in which k lies below p. One finished run, with whatever allowance, shows that the program behaves so, with the end and the price of that run. The parts: with a price at hand a run is refused exactly if its allowance doesn't cover it (`cut_iff_short`), and the kind named is one that is short (`cut_axis`); which one if both are short isn't said. With one unit of work less than the price a run is refused for work (`Behaves.one_work_less`; every price has a unit of work, `price_work_pos`), and with one unit of construction less, if the price has one, for construction (`Behaves.one_construction_less`). All this holds for every schedule: where there is a price, the schedule stops no run.
++
+ **The bounds in a refusal are true and sharp** (`add_range`, `sub_range`, `addLo_attained`, `addHi_attained`, `subLo_attained`, `subHi_attained`, `LoomE3/Width.lean`). When an addition or a subtraction is refused for work, the edition reports an interval for the width of the result, read off the widths of the two operands. The true width always lies in this interval. For any two operand widths both ends of the interval occur, so no smaller interval would be right.
+ 
+ **The request of a refused `get` doesn't tell its route** (`get_route_hidden`, `LoomE3/Refused.lean`). On a tuple and a natural the request, its bounds and the rows left possible are the same for tuples of any length, so whether the position is inside or not. A refusal here also records the operands themselves, and from their contents one can of course work the route out.
+@@ -60,6 +62,9 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ | call | `computes_call`, `computes_call_ruled` | Arguments, one unit of work, then the body, or the body of the first rule that matches. |
+ | failure | `fails_call`, `fails_let_left`, `fails_let_right`, `fails_subject`, `fails_branch`, `fails_child`, `fails_body`, `fails_body_ruled` | A call that no rule matches fails after it is paid, and a failure passes outward unchanged and free of charge. |
+ | whole program | `program_returns`, `program_fails` | From the entry's body to the run: the price is the body's and (1,0) for the entry, and every allowance that covers it gives this result. |
++| whole program, every allowance | `program_returns_whole`, `program_fails_whole` | The same with what happens below the price. `Returns P x v p` is `Behaves` with the value v as end and no interruption. |
++
++**Single runs** (`returns_of_computed`, `not_returns_of_cut`, `LoomE3/Rules.lean`; `runFor`, `LoomE3/Total.lean`). One run that Lean computes shows the value and the price on that input, so it refutes a statement that claims others (`Returns.unique`). One computed run that is refused with an allowance of p or more shows that p is not the price.
+ 
+ ## Three programs
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index a514613..bb3a9c7 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -9,6 +9,7 @@ open Lean Elab Command
+ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
++  `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_of_finished,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,

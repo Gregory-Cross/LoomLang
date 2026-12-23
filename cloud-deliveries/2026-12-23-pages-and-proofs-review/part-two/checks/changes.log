@@ -1,0 +1,120 @@
+
+control: nothing changed   [Proved/Parity.lean]
+  Proved: builds
+  LoomE3: builds
+
+price: a sum costs 3p instead of 4p   [LoomE3/Price.lean]
+  Proved: BREAKS in Proved.TupleSum
+      Proved/TupleSum.lean:197 nextPrice_le: Type mismatch
+  LoomE3: builds
+
+price: a difference constructs one digit more   [LoomE3/Price.lean]
+  Proved: BREAKS in LoomE3.Width
+      LoomE3/Width.lean:235 quote_range: Type mismatch
+  LoomE3: BREAKS in LoomE3.Width, LoomE3.Names.Paid
+      LoomE3/Width.lean:235 quote_range: Type mismatch
+      LoomE3/Names/Paid.lean:69 effect_cost: Tactic `split` failed: Could not split an `if` or `match` expression i
+
+price: the entry costs 2   [LoomE3/Price.lean]
+  Proved: BREAKS in Proved.General
+      Proved/General.lean:81 price_work_pos: Application type mismatch: The argument
+  LoomE3: builds
+
+price: bits(0) = 0   [LoomE3/Value.lean]
+  Proved: BREAKS in LoomE3.Width
+      LoomE3/Width.lean:10 bits_pos: omega could not prove the goal:
+      LoomE3/Width.lean:29 lt_two_pow_iff_bits_le: Type mismatch
+      LoomE3/Width.lean:114 sub_range: Type mismatch
+      LoomE3/Width.lean:145 addLo_attained: Tactic `decide` proved that the proposition
+      LoomE3/Width.lean:215 subHi_attained: Tactic `decide` proved that the proposition
+  LoomE3: BREAKS in LoomE3.Width
+      LoomE3/Width.lean:10 bits_pos: omega could not prove the goal:
+      LoomE3/Width.lean:29 lt_two_pow_iff_bits_le: Type mismatch
+      LoomE3/Width.lean:114 sub_range: Type mismatch
+      LoomE3/Width.lean:145 addLo_attained: Tactic `decide` proved that the proposition
+      LoomE3/Width.lean:215 subHi_attained: Tactic `decide` proved that the proposition
+
+run: a case outside the choice goes to else   [LoomE3/Run.lean]
+  Proved: BREAKS in LoomE3.Total
+      LoomE3/Total.lean:110 move_smaller: Dependent elimination failed: Failed to solve equation
+  LoomE3: BREAKS in LoomE3.Total
+      LoomE3/Total.lean:110 move_smaller: Dependent elimination failed: Failed to solve equation
+
+run: less and greater are exchanged   [LoomE3/Price.lean]
+  Proved: BREAKS in LoomE3.Programs.Gcd, Proved.Parity, Proved.TupleSum
+      LoomE3/Programs/Gcd.lean:54 orderOf_lt: unsolved goals
+      LoomE3/Programs/Gcd.lean:57 orderOf_gt: unsolved goals
+      Proved/Parity.lean:41 computes: Application type mismatch: The argument
+      Proved/TupleSum.lean:71 go_computes: unsolved goals
+  LoomE3: BREAKS in LoomE3.Programs.Gcd, LoomE3.Names.Run
+      LoomE3/Programs/Gcd.lean:54 orderOf_lt: unsolved goals
+      LoomE3/Programs/Gcd.lean:57 orderOf_gt: unsolved goals
+      LoomE3/Names/Run.lean:317 primEffect_erase: unsolved goals
+
+run: an event needs more than its work left   [LoomE3/Run.lean]
+  Proved: BREAKS in LoomE3.Allowance
+      LoomE3/Allowance.lean:193 step_down_go: omega could not prove the goal:
+  LoomE3: BREAKS in LoomE3.Allowance, LoomE3.Names.Run
+      LoomE3/Allowance.lean:193 step_down_go: omega could not prove the goal:
+      LoomE3/Names/Run.lean:416 pay_erase: unsolved goals
+
+program 1: the base case for 1 is 0   [Proved/Parity.lean]
+  Proved: BREAKS in Proved.Parity
+      Proved/Parity.lean:42 computes: Application type mismatch: The argument
+      Proved/Parity.lean:110 not_a_number: Type mismatch
+  LoomE3: builds
+
+program 1: compare(1, n)   [Proved/Parity.lean]
+  Proved: BREAKS in Proved.Parity
+      Proved/Parity.lean:41 computes: Application type mismatch: The argument
+      Proved/Parity.lean:110 not_a_number: Type mismatch
+  LoomE3: builds
+
+program 2: t[i] + s instead of s + t[i]   [Proved/TupleSum.lean]
+  Proved: BREAKS in Proved.TupleSum
+      Proved/TupleSum.lean:81 go_computes: Application type mismatch: The argument
+  LoomE3: builds
+
+program 2: the sum starts with 1   [Proved/TupleSum.lean]
+  Proved: BREAKS in Proved.TupleSum
+      Proved/TupleSum.lean:92 any_tuple: Application type mismatch: The argument
+      Proved/TupleSum.lean:156 not_a_tuple: 'show' tactic failed, pattern
+  LoomE3: builds
+
+quiet? a site has another name   [Proved/Parity.lean]
+  Proved: builds
+  LoomE3: builds
+
+quiet? a definition has another name   [Proved/Parity.lean]
+  Proved: BREAKS in Proved.ParityWrong
+      Proved/ParityWrong.lean:24 variant_right: Not a definitional equality: the left-hand side
+  LoomE3: builds
+
+quiet? two different sites get one name   [Proved/TupleSum.lean]
+  Proved: BREAKS in Proved.TupleSumWrong
+      Proved/TupleSumWrong.lean:26 variant_right: Not a definitional equality: the left-hand side
+  LoomE3: builds
+
+quiet? visits are counted from 2   [LoomE3/Run.lean]
+  Proved: builds
+  LoomE3: builds
+
+quiet? a refusal reports one unit too much work   [LoomE3/Run.lean]
+  Proved: BREAKS in LoomE3.Refused
+      LoomE3/Refused.lean:108 cut_step: Application type mismatch: The argument
+      LoomE3/Refused.lean:177 refused_agrees: Application type mismatch: The argument
+  LoomE3: BREAKS in LoomE3.Refused, LoomE3.Names.Run
+      LoomE3/Refused.lean:108 cut_step: Application type mismatch: The argument
+      LoomE3/Refused.lean:177 refused_agrees: Application type mismatch: The argument
+      LoomE3/Names/Run.lean:416 pay_erase: unsolved goals
+
+quiet? if both kinds are short, construction is named   [LoomE3/Run.lean]
+  Proved: BREAKS in LoomE3.Allowance
+      LoomE3/Allowance.lean:46 step_up_go: unsolved goals
+      LoomE3/Allowance.lean:80 step_up_stop: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+      LoomE3/Allowance.lean:193 step_down_go: unsolved goals
+  LoomE3: BREAKS in LoomE3.Allowance, LoomE3.Names.Run
+      LoomE3/Allowance.lean:46 step_up_go: unsolved goals
+      LoomE3/Allowance.lean:80 step_up_stop: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+      LoomE3/Allowance.lean:193 step_down_go: unsolved goals
+      LoomE3/Names/Run.lean:416 pay_erase: unsolved goals

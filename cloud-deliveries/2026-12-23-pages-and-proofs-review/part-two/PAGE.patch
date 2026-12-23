@@ -1,0 +1,36 @@
+diff --git a/cloud-deliveries/2026-12-23-program-proved-in-lean/PAGE.md b/cloud-deliveries/2026-12-23-program-proved-in-lean/PAGE.md
+index 94c87b7..fce0709 100644
+--- a/cloud-deliveries/2026-12-23-program-proved-in-lean/PAGE.md
++++ b/cloud-deliveries/2026-12-23-program-proved-in-lean/PAGE.md
+@@ -13,11 +13,13 @@ A run gets a **grant** k = (W, C). Each step is paid whole from it. If a step ca
+ "P returns v on x at the price p" means here:
+ > For every grant k there is exactly one outcome. If k covers p, the outcome is the value v, exactly p was paid, and k − p is left. If not, the run is cut, and it names a kind in which k is smaller than p.
+ 
+-So the program ends for every grant; no grant gives a wrong answer; and p is the least grant that is enough. In particular one unit less, in either kind, and the run is cut for want of that kind.
++So the program ends for every grant; no grant gives a wrong answer; and p is the least grant that is enough. In particular one unit less in one kind (if p has one there), and the run is cut for want of that kind.
+ 
+ ## Program 1: the remainder by two
+     parity(n) = if n < 1 then 0, if n = 1 then 1, else parity(n − 2)
+ 
++The two tests are one step: a comparison with 1, which answers less, equal or greater.
++
+ **Theorem.** For every natural n, parity returns n mod 2 at a price F(n). With m = ⌊n/2⌋:
+ - construction of F(n): m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2, and 2 for n = 0, 1;
+ - work of F(n): 28 + Σ_{j=1..m} (5a + 14 + 4·bits(2a+6) + 4·bits(2a+8)), where a = bits(j) + 1.
+@@ -34,7 +36,7 @@ For example F(0) = F(1) = (28, 2), F(2) = (84, 5), F(513) = (24102, 2563). On an
+ - work: m·(23 + 10L + 5B + 4(bits(4L+4) + bits(2L+6) + bits(4B+4))) + 13 + 5L + 4·bits(4L+4);
+ - construction: m·(2L + B + 2) + L + 2.
+ 
+-So the cost grows like m·(log m + log S). If some field is not a number, the answer is `none`; if the input is no tuple, it is `none` at the price (11 + h, 0), where h is bits(n) for a number n and 1 for a marked value.
++So the cost is at most of the order m·(log m + log S). It can be far less: a large field costs in each later round, so it is cheap at the end of the tuple. For example ⟨⟩ costs (34, 3) and ⟨3, 4⟩ costs (224, 20). If some field is not a number, the answer is `none`; if the input is no tuple, it is `none` at the price (11 + h, 0), where h is bits(n) for a number n and 1 for a marked value.
+ 
+ *Idea of the proof.* Induction on the fields still to come: before round i the third argument is the sum of the first i fields.
+ 
+@@ -50,6 +52,6 @@ Lean 4.34.0 has checked every proof, on the Lean definition of Loom's edition 3
+ 3. **That the program is the program.** The theorems speak of a tree of symbols. A reader within the same text turns the written program into this tree, and gave the same one for both; that reader isn't proved.
+ 
+ ## What is not said
+-Nothing about time, memory or a compiled program: a unit of work is a unit of the table. Nothing about runs that the machine interrupts from outside. Nothing about other programs, except the general lemmas, which hold for all.
++Nothing about time, memory or a compiled program: a unit of work is a unit of the table. Nothing about runs that the machine interrupts from outside. Nothing about the check before a run: Loom refuses an input with a marked value that the program doesn't know, before any step; the theorems give `none` and a price there too, but no such run exists. Nothing about other programs, except the general lemmas, which hold for all.
+ 
+ The Lean files are in `lean/Proved/`: `General`, `Parity`, `TupleSum`, and the wrong versions. `lean/check.py` repeats the check, and `lean/evaluate.py` the comparison.
