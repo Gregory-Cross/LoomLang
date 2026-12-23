@@ -1,0 +1,3 @@
+PARTIAL — 210 uninterrupted author model records equal bound 0406; 2,799 exact resumes and ten fresh process restores; no current OCaml/physical/intra-event/crash-safe restart proof. 
+Lessons: paid prefix and balances do not determine pending operand delivery; exact checkpoint schema can still encode a false state; bind externally authenticated predecessor, prefix and immutable source. 
+New ideas: add explicit typed continuation boundaries and optional checkpoint audit separate from exact record; record proof of predecessor validity rather than trust a hash; measure last-result and lexical environment liveness to reduce snapshot size.
