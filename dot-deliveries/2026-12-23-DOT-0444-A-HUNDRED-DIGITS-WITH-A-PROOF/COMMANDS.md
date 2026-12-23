@@ -1,0 +1,11 @@
+Run from this delivery within a private scratch directory, with inputs reconstructed by public-inputs records (INPUT_BINDINGS.json and NATIVE-PREIMAGES.json). Parent sibling inputs/ mirrors public repository paths, hash verified. Python -B; no arbitrary input files.
+- sha256sum FREEZE.md; candidate.py, run.py hashes in CODE-FREEZE.sha256.
+- flock ../../loom-workshop-r5/build.lock -c 'ulimit -v 4194304; timeout 180 python -B run.py > MODEL.log 2> MODEL.err'
+- each model row separately caps 30 s and 2,000,000 events.
+- stage.py accesses only locked git blobs from exact base in existing public bare repository, checks SHA before writing; 22 preimages (runner, 18 regular source locks, two site tables, one guard table).
+- NATIVE-FREEZE.sha256 binds stage.py, native.py. Under same flock, PATH set to previously installed workshop prefix/bin, LD_LIBRARY_PATH prefix/lib; 4 GiB address-space limit.
+- timeout 90 python -B ../inputs/cloud-deliveries/*/checks/build.py ../native-src ../native-build --locked
+- sha256sum ../native-build/evaluator
+- timeout 180 python -B native.py ../native-build/evaluator; 25 s per child, stream-digest complete output. Exact value display and W,C,E comparison; no complete byte oracle.
+- Model expected integer outputs in RESULTS.jsonl, candidate resolved starts in starts/*.json; each digest stored in corresponding result.
+- Separate 100-place supplement, frozen after pilot: same 4 GiB and lock; timeout 120 python -B native100.py ../native-build/evaluator > NATIVE-100.jsonl 2> NATIVE-100.err. Child cap 25s.

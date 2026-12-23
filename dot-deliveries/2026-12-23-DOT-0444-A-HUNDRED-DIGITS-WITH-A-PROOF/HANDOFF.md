@@ -1,0 +1,4 @@
+PARTIAL — five constants 100 places actually run and match, all 20 model sizes check; native sweep at 50 and 200 producers and independent published numeric source not done.
+Reader: independent blind hand check of widened square bracket, coordinator independently replayed endpoint obligations, see INDEPENDENT-REVIEW.md; no installed review. Subagent work on math/program/model/native as assigned by coordinator (no extra nested subagents). Times in START.utc and END.utc. All artifacts and logs sealed.
+Lessons: a proof-supplied square bracket makes expensive 100-place root bisection unnecessary (52x less work here); exact final floors are a stronger user-facing promise than a tiny floating residual.
+New ideas: pass checked term quotient/remainder witnesses for series and compare their cheaper multiplication-based checks against redivision; do not promise speedup until priced. Provide explicit undecided result and certified prefix, not rounded digits.
