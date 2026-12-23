@@ -146,7 +146,7 @@
     "name": "pending_arguments",
     "when": "",
     "form": "list of @pending-argument",
-    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"
+    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"
    },
    {
     "name": "pending_construction",
@@ -430,7 +430,7 @@
      "name": "activation",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "the running one"
     },
     {
      "name": "binder",
@@ -474,7 +474,7 @@
      "name": "activation",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "the running one"
     },
     {
      "name": "analysis_site",
@@ -498,7 +498,7 @@
      "name": "bound_at_prefix",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "commits when the branch was chosen"
     },
     {
      "name": "branch_position",
@@ -530,7 +530,7 @@
      "name": "activation",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "the callee's, also in `substitution` and `discarded_bindings`"
     },
     {
      "name": "argument_origin",
@@ -560,7 +560,7 @@
      "name": "bound_at_prefix",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "commits when the rule was tried, the call's included"
     },
     {
      "name": "parameter_position",
@@ -849,7 +849,7 @@
     "name": "child",
     "when": "",
     "form": "text",
-    "value": "the occurrence being evaluated"
+    "value": "the occurrence of the written child being evaluated, also while an event inside it runs"
    },
    {
     "name": "completed",
@@ -905,7 +905,7 @@
     "name": "child",
     "when": "",
     "form": "text",
-    "value": "the occurrence being evaluated"
+    "value": "the occurrence of the written child being evaluated, also while an event inside it runs"
    },
    {
     "name": "completed",
@@ -961,7 +961,7 @@
     "name": "child",
     "when": "",
     "form": "text",
-    "value": ""
+    "value": "the occurrence of the written child being evaluated, also while an event inside it runs"
    },
    {
     "name": "completed",
@@ -2289,7 +2289,7 @@
  {
   "id": "stage",
   "title": "Phase `Stage`, and `publication` in `Commit`, by the row",
-  "note": "`Stage` has the member `phase` besides, with the value `\"Stage\"`, at its place in the order. `publication` has the same members and values without `phase`.",
+  "note": "`Stage` has the member `phase` besides, with the value `\"Stage\"`, at its place in the order. `publication` has the same members and values without this `phase`. A `phase` inside another member, as in `accesses`, stays.",
   "members": null,
   "variants": {
    "top.entry, call.ordinary": [
@@ -3479,7 +3479,7 @@
     "name": "observed",
     "when": "the reason is `different-tag`",
     "form": "list of any",
-    "value": ""
+    "value": "in the same order"
    },
    {
     "name": "payload_depth",
@@ -3499,7 +3499,7 @@
  {
   "id": "match_access",
   "title": "An access of a match",
-  "note": "A constructor pattern reads the header, then the payload's reference, and with no child pattern the payload's header, one depth further.",
+  "note": "A variable makes no access. A constructor pattern at depth k reads the header of its value (`pattern-header`, depth k). If kind, choice, count or number differ, the rule is rejected and nothing more is read. Else it reads the payload's reference (`pattern-payload-reference`, also depth k, with the case as `reference` and the payload as `obtained_reference`). A child pattern goes on with the payload at depth k+1. Without a child pattern the payload's header is read (`empty-payload-header`, depth k+1, with the payload as `reference`), and it must be the empty tuple's.",
   "members": [
    {
     "name": "access",
@@ -3541,7 +3541,7 @@
     "name": "reference",
     "when": "",
     "form": "reference",
-    "value": "the value read"
+    "value": "the value whose header or slot is read"
    }
   ],
   "variants": null

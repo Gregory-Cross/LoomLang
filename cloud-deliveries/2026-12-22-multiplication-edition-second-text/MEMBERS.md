@@ -1,6 +1,6 @@
 # E4 · The members of every line
 
-**PROPOSED.** This page is part of the text of [E4](EDITION.md) and is made from `members/table.py`. A *member* is one name with its value in an object of the record. An object has exactly the members listed for it, in the order listed.
+**PROPOSED.** This page is part of the text of [E4](EDITION.md) and is made from `members/table.py`. A *member* is one name with its value in an object of the record. An object has exactly the members listed for it.
 
 **How to write a line.** Sort the members of every object by the bytes of their names, so capital letters come first, then `_`, then small letters. The tables show this order. No space outside a text, no byte-order mark, one line feed after each line. A number is written in decimal without leading zeros, however long it is. In a text only `"` and `\` get a backslash. A list keeps its order.
 
@@ -43,7 +43,7 @@ One line for each reached event. All members are there on every path unless the 
 | `observer` |  | text | `ordinary` or `linked-exact` |
 | `occurrence` |  | text | of the site; `entry` for the entry |
 | `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
-| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
+| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
 | `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
 | `pending_loops` | the run stops before the quote | `[]` |  |
 | `pending_primitives` | there is at least one, or the run stops before the quote | list of [pending-primitive](#t-pending-primitive) | the operations, `length` and `get` whose operands are being evaluated |
@@ -113,7 +113,7 @@ The document's `context` with nine more members.
 | `literal` |  | text | the pool label as written |
 | `reference` |  | reference | the value's name. They differ for the number zero |
 
-**Local, of a parameter**
+**local, of a parameter**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -121,11 +121,11 @@ The document's `context` with nine more members.
 | `bound_by_commit` |  | number | ordinal of the commit of the entry or of the call |
 | `reference` |  | reference |  |
 
-**Local, of a let**
+**local, of a let**
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `activation` |  | number |  |
+| `activation` |  | number | the running one |
 | `binder` |  | text | the site of the let |
 | `bound_at_prefix` |  | number | commits when the let was extended |
 | `initializer_origin` | the initializer is a bare none | [origin](#t-origin) |  |
@@ -133,30 +133,30 @@ The document's `context` with nine more members.
 | `let_site` |  | [place](#t-place) |  |
 | `reference` |  | reference |  |
 
-**Local, of a branch**
+**local, of a branch**
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `activation` |  | number |  |
+| `activation` |  | number | the running one |
 | `analysis_site` |  | [place](#t-place) |  |
 | `analysis_visit` |  | number |  |
 | `binder` |  | text | site of the analysis, `.b`, position of the branch from 0 |
-| `bound_at_prefix` |  | number |  |
+| `bound_at_prefix` |  | number | commits when the branch was chosen |
 | `branch_position` |  | number | from 0 |
 | `reference` |  | reference | the payload |
 | `subject_origin` |  | [supplier](#t-supplier) |  |
 | `subject_reference` |  | reference |  |
 
-**Local, of a rule**
+**local, of a rule**
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `activation` |  | number |  |
+| `activation` |  | number | the callee's, also in `substitution` and `discarded_bindings` |
 | `argument_origin` | the argument is a bare none | [origin](#t-origin) |  |
 | `argument_paid_event` |  | [paid_event](#t-paid_event) |  |
 | `argument_reference` |  | reference |  |
 | `binder` |  | text | definition, `.r`, rule from 0, a dot, the variable |
-| `bound_at_prefix` |  | number |  |
+| `bound_at_prefix` |  | number | commits when the rule was tried, the call's included |
 | `parameter_position` |  | number | from 1 |
 | `payload_depth` |  | number | from 0 |
 | `reference` |  | reference |  |
@@ -179,7 +179,7 @@ The document's `context` with nine more members.
 | `count` |  | number |  |
 | `operands` |  | list of [operand](#t-operand) | the payload |
 
-**Tuple, length, get and the binary operations**
+**tuple, length, get and the binary operations**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -263,7 +263,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | Member | When | Form | Value |
 |---|---|---|---|
 | `activation` |  | number | in which the call is written |
-| `child` |  | text | the occurrence being evaluated |
+| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
 | `completed` |  | list of [argument](#t-argument) | the children already obtained |
 | `definition` |  | text |  |
 | `occurrence` |  | text |  |
@@ -278,7 +278,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | Member | When | Form | Value |
 |---|---|---|---|
 | `activation` |  | number |  |
-| `child` |  | text | the occurrence being evaluated |
+| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
 | `completed` |  | list of [operand](#t-operand) |  |
 | `definition` |  | text |  |
 | `event` |  | text | name of the operation, `length` or `get` |
@@ -293,7 +293,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | Member | When | Form | Value |
 |---|---|---|---|
 | `activation` |  | number |  |
-| `child` |  | text |  |
+| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
 | `completed` |  | list of [operand](#t-operand) |  |
 | `contribution_reads` |  | list of [contribution](#t-contribution) | one for each completed child |
 | `definition` |  | text |  |
@@ -318,7 +318,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 
 ### Phase `Quote`, by the row
 
-**Top.entry, literal.read, local.read**
+**top.entry, literal.read, local.read**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -333,7 +333,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | `prepayment` |  | list of [argument](#t-argument) | the arguments |
 | `requested` |  | requested | `[1,0]` |
 
-**Tuple.form, case.form**
+**tuple.form, case.form**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -342,7 +342,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | `phase` |  | `"Quote"` |  |
 | `requested` |  | requested | `[w,c]` |
 
-**Length, get, all rows**
+**length, get, all rows**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -386,7 +386,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | `requested` |  | requested | `[w,0]` |
 | `wrong_kind_sub_price` |  | [wrong_price](#t-wrong_price) | route `wrong-kind` |
 
-**Compare, all rows**
+**compare, all rows**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -395,7 +395,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | `phase` |  | `"Quote"` |  |
 | `requested` |  | requested | `[w,2]`, or `[w,0]` for a wrong kind |
 
-**The sixteen new rows**
+**the sixteen new rows**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -635,7 +635,7 @@ S and D of E4-b.
 | `lower` |  | number or [power](#t-power) |  |
 | `upper` |  | number or [power](#t-power) | included |
 
-**Point and interval**
+**point and interval**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -750,9 +750,9 @@ Not for `shr.natural` with b > bits(a).
 
 ### Phase `Stage`, and `publication` in `Commit`, by the row
 
-`Stage` has the member `phase` besides, with the value `"Stage"`, at its place in the order. `publication` has the same members and values without `phase`.
+`Stage` has the member `phase` besides, with the value `"Stage"`, at its place in the order. `publication` has the same members and values without this `phase`. A `phase` inside another member, as in `accesses`, stays.
 
-**Top.entry, call.ordinary**
+**top.entry, call.ordinary**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -760,13 +760,13 @@ Not for `shr.natural` with b > bits(a).
 | `bindings` |  | list of [binding](#t-binding) | one for each parameter |
 | `definition` |  | text | the entry or the callee |
 
-**Literal.read, local.read**
+**literal.read, local.read**
 
 | Member | When | Form | Value |
 |---|---|---|---|
 | `reference` |  | reference |  |
 
-**Tuple.form, case.form**
+**tuple.form, case.form**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -785,7 +785,7 @@ Not for `shr.natural` with b > bits(a).
 | `route` |  | `"tuple"` |  |
 | `width` |  | number | bits(j) |
 
-**Length.wrong-kind, get, all rows**
+**length.wrong-kind, get, all rows**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -794,7 +794,7 @@ Not for `shr.natural` with b > bits(a).
 | `result_source` |  | [result_source](#t-result_source) | kind `field-slot` for `get.inside`, else `admitted-none` |
 | `route` |  | text | `in-range`, `out-of-range` or `wrong-kind` |
 
-**Add, sub and the seven, natural rows other than divmod**
+**add, sub and the seven, natural rows other than divmod**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -804,7 +804,7 @@ Not for `shr.natural` with b > bits(a).
 | `reference` |  | reference | the new name |
 | `width` |  | number |  |
 
-**Compare of two numbers**
+**compare of two numbers**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -815,7 +815,7 @@ Not for `shr.natural` with b > bits(a).
 | `reference` |  | reference | the new name |
 | `slots` |  | list of reference | the empty tuple |
 
-**Every wrong kind of a binary operation**
+**every wrong kind of a binary operation**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -832,7 +832,7 @@ Not for `shr.natural` with b > bits(a).
 | `slot_origins` |  | list of [slot_origin](#t-slot_origin) | two |
 | `slots` |  | list of reference | `["canonical","natural-zero"]` and the dividend's name |
 
-**Divmod.short, divmod.funded**
+**divmod.short, divmod.funded**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -899,7 +899,7 @@ Not for `shr.natural` with b > bits(a).
 
 ### `order_witness`
 
-**A ≠ b**
+**a ≠ b**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -907,7 +907,7 @@ Not for `shr.natural` with b > bits(a).
 | `method` |  | `"width"` |  |
 | `widths` |  | list of number | `[a,b]` |
 
-**A = b**
+**a = b**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -1112,7 +1112,7 @@ The second one only if a branch is chosen.
 
 ### `selection` of `analysis-select`
 
-**A branch**
+**a branch**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -1121,14 +1121,14 @@ The second one only if a branch is chosen.
 | `kind` |  | `"branch"` |  |
 | `position` |  | number | from 0 |
 
-**The else**
+**the else**
 
 | Member | When | Form | Value |
 |---|---|---|---|
 | `body` |  | [place](#t-place) |  |
 | `kind` |  | `"else"` |  |
 
-**The subject is no case of the choice**
+**the subject is no case of the choice**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -1177,7 +1177,7 @@ The members of `source` for a local of a rule.
 | Member | When | Form | Value |
 |---|---|---|---|
 | `expected` | the reason is `different-tag` | list | choice, count, number |
-| `observed` | the reason is `different-tag` | list |  |
+| `observed` | the reason is `different-tag` | list | in the same order |
 | `payload_depth` |  | number |  |
 | `reason` |  | text | `non-case`, `different-tag` or `non-empty-payload` |
 
@@ -1185,7 +1185,7 @@ The members of `source` for a local of a rule.
 
 ### An access of a match
 
-A constructor pattern reads the header, then the payload's reference, and with no child pattern the payload's header, one depth further.
+A variable makes no access. A constructor pattern at depth k reads the header of its value (`pattern-header`, depth k). If kind, choice, count or number differ, the rule is rejected and nothing more is read. Else it reads the payload's reference (`pattern-payload-reference`, also depth k, with the case as `reference` and the payload as `obtained_reference`). A child pattern goes on with the payload at depth k+1. Without a child pattern the payload's header is read (`empty-payload-header`, depth k+1, with the payload as `reference`), and it must be the empty tuple's.
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -1195,7 +1195,7 @@ A constructor pattern reads the header, then the payload's reference, and with n
 | `parameter_position` |  | number | from 1 |
 | `payload_depth` |  | number | from 0 |
 | `phase` |  | `"RuleSelection"` |  |
-| `reference` |  | reference | the value read |
+| `reference` |  | reference | the value whose header or slot is read |
 
 <a id="t-rule_failure"></a>
 

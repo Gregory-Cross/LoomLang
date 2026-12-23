@@ -1,6 +1,6 @@
 """The seven rows of E4-b as functions of the headers, and the digits that each pass reads. Exact integers only.
 
-Written from EDITION.md E4-b and E4-c. `quote` sees widths, the mark "is zero" of the divisor and the work that is left, never a digit.
+Written from EDITION.md E4-b. `quote` sees widths, the mark "is zero" of the divisor and the work that is left, never a digit.
 """
 SEVEN = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
 EXPRESSION = {"add": "bits(left+right)", "sub": "bits(max(left-right,0))", "mul": "bits(left*right)", "divmod": "3+bits(quotient)+bits(remainder)",
@@ -146,7 +146,7 @@ def result(op, x, y):
 
 
 def ranges(op, x, y, phase):
-    """[(position, first, last, sweep)] of E4-c, for the phases "SizePass" and "Stage"."""
+    """[(position, first, last, sweep)] of E4-b, for the phases "SizePass" and "Stage"."""
     a, b = bits(x), bits(y)
     size = phase == "SizePass"
     if op in ("mul", "add", "sub"):

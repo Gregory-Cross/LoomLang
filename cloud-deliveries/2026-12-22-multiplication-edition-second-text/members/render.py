@@ -12,7 +12,7 @@ EXPRESSIONS = [("add", "bits(left+right)"), ("sub", "bits(max(left-right,0))"), 
                ("shr", "bits(left>>right)"), ("and", "bits(left&right)"), ("or", "bits(left|right)"), ("xor", "bits(left^right)")]
 HEAD = """# E4 · The members of every line
 
-**PROPOSED.** This page is part of the text of [E4](EDITION.md) and is made from `members/table.py`. A *member* is one name with its value in an object of the record. An object has exactly the members listed for it, in the order listed.
+**PROPOSED.** This page is part of the text of [E4](EDITION.md) and is made from `members/table.py`. A *member* is one name with its value in an object of the record. An object has exactly the members listed for it.
 
 **How to write a line.** Sort the members of every object by the bytes of their names, so capital letters come first, then `_`, then small letters. The tables show this order. No space outside a text, no byte-order mark, one line feed after each line. A number is written in decimal without leading zeros, however long it is. In a text only `"` and `\\` get a backslash. A list keeps its order.
 
@@ -49,7 +49,7 @@ def page():
             out.append(note + "\n")
         for variant, table in body.items() if isinstance(body, dict) else [(None, body)] if body else []:
             if variant:
-                out.append("**%s**\n" % (variant[0].upper() + variant[1:] if " " in variant else "`%s`" % variant if re.fullmatch("[a-z-]+", variant) and name == "private-structure" else variant))
+                out.append("**%s**\n" % (variant if " " in variant else "`%s`" % variant if re.fullmatch("[a-z-]+", variant) and name == "private-structure" else variant))
             out.append("\n".join(rows(table)) + "\n")
         if name == "fragment-quote":
             out.append("The phases of a row and their order are in E4-b.\n")

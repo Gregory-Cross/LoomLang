@@ -137,7 +137,7 @@ class Run:
 
     # -- one priced event -----------------------------------------------------------------------------------------------------------------
     def event(self, d, o, name, source, plan=None, w=None, c=0, paired=False, extra={}, stage=None, primitive=None, sized=None):
-        """Quote, checks, holds, Stage, Commit of E4-c. `plan` is called after the before-quote boundary and gives the other arguments."""
+        """Quote, checks, holds, Stage, Commit of E4-b. `plan` is called after the before-quote boundary and gives the other arguments."""
         visit = self.visits[d, o] = self.visits.get((d, o), 0) + 1
         place = self.place(d, o)
         due = None

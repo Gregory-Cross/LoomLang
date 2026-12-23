@@ -31,7 +31,7 @@ TABLES = [
   ("observer", "", "text", "`ordinary` or `linked-exact`"),
   ("occurrence", "", "text", "of the site; `entry` for the entry"),
   ("outstanding", "", "pair", "`[0,0]`: at the end of the event nothing is held"),
-  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"),
+  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"),
   ("pending_construction", "there is at least one", "list of @pending-construction", "the tuples and cases whose children are being evaluated"),
   ("pending_loops", "the run stops before the quote", "[]", ""),
   ("pending_primitives", "there is at least one, or the run stops before the quote", "list of @pending-primitive", "the operations, `length` and `get` whose operands are being evaluated"),
@@ -70,13 +70,13 @@ TABLES = [
   "entry": [("binder", "", "text", "definition, a dot, the parameter"), ("handle", "", "text", "the offered handle"), ("reference", "", "reference", "the offered value")],
   "literal": [("literal", "", "text", "the pool label as written"), ("reference", "", "reference", "the value's name. They differ for the number zero")],
   "local, of a parameter": [("binder", "", "text", "definition, a dot, the parameter"), ("bound_by_commit", "", "number", "ordinal of the commit of the entry or of the call"), ("reference", "", "reference", "")],
-  "local, of a let": [("activation", "", "number", ""), ("binder", "", "text", "the site of the let"), ("bound_at_prefix", "", "number", "commits when the let was extended"),
+  "local, of a let": [("activation", "", "number", "the running one"), ("binder", "", "text", "the site of the let"), ("bound_at_prefix", "", "number", "commits when the let was extended"),
                       ("initializer_origin", "the initializer is a bare none", "@origin", ""), ("initializer_paid_event", "the initializer is no bare none", "@paid_event", "the payment that supplied it"),
                       ("let_site", "", "@place", ""), ("reference", "", "reference", "")],
-  "local, of a branch": [("activation", "", "number", ""), ("analysis_site", "", "@place", ""), ("analysis_visit", "", "number", ""), ("binder", "", "text", "site of the analysis, `.b`, position of the branch from 0"),
-                         ("bound_at_prefix", "", "number", ""), ("branch_position", "", "number", "from 0"), ("reference", "", "reference", "the payload"), ("subject_origin", "", "@supplier", ""), ("subject_reference", "", "reference", "")],
-  "local, of a rule": [("activation", "", "number", ""), ("argument_origin", "the argument is a bare none", "@origin", ""), ("argument_paid_event", "", "@paid_event", ""), ("argument_reference", "", "reference", ""),
-                       ("binder", "", "text", "definition, `.r`, rule from 0, a dot, the variable"), ("bound_at_prefix", "", "number", ""), ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"),
+  "local, of a branch": [("activation", "", "number", "the running one"), ("analysis_site", "", "@place", ""), ("analysis_visit", "", "number", ""), ("binder", "", "text", "site of the analysis, `.b`, position of the branch from 0"),
+                         ("bound_at_prefix", "", "number", "commits when the branch was chosen"), ("branch_position", "", "number", "from 0"), ("reference", "", "reference", "the payload"), ("subject_origin", "", "@supplier", ""), ("subject_reference", "", "reference", "")],
+  "local, of a rule": [("activation", "", "number", "the callee's, also in `substitution` and `discarded_bindings`"), ("argument_origin", "the argument is a bare none", "@origin", ""), ("argument_paid_event", "", "@paid_event", ""), ("argument_reference", "", "reference", ""),
+                       ("binder", "", "text", "definition, `.r`, rule from 0, a dot, the variable"), ("bound_at_prefix", "", "number", "commits when the rule was tried, the call's included"), ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"),
                        ("reference", "", "reference", ""), ("rule", "", "number", "from 0")],
   "call": [("child_sites", "", "list of text", "the occurrences of the written arguments, without the definition"), ("formals", "", "list of text", "the callee's parameters, each as a binder; also for a definition with rules"), ("target", "", "text", "the callee")],
   "case": [("alternative", "", "number", "the written number"), ("choice", "", "text", ""), ("count", "", "number", ""), ("operands", "", "list of @operand", "the payload")],
@@ -94,13 +94,13 @@ TABLES = [
   ("origin", "the value is a bare none", "@origin", ""), ("paid_event", "always in `prepayment` and `ready_arguments`; in `completed` only if the value is no bare none", "@paid_event", "for a bare none the payment that supplied the subject of its analysis"),
   ("position", "", "number", "from 1"), ("reference", "", "reference", "")]),
  ("pending-argument", "An item of `pending_arguments`", "", [
-  ("activation", "", "number", "in which the call is written"), ("child", "", "text", "the occurrence being evaluated"), ("completed", "", "list of @argument", "the children already obtained"), ("definition", "", "text", ""), ("occurrence", "", "text", ""),
+  ("activation", "", "number", "in which the call is written"), ("child", "", "text", "the occurrence of the written child being evaluated, also while an event inside it runs"), ("completed", "", "list of @argument", "the children already obtained"), ("definition", "", "text", ""), ("occurrence", "", "text", ""),
   ("position", "", "number", "of the child, from 1"), ("site", "", "text", ""), ("target", "", "text", "the callee")]),
  ("pending-primitive", "An item of `pending_primitives`", "", [
-  ("activation", "", "number", ""), ("child", "", "text", "the occurrence being evaluated"), ("completed", "", "list of @operand", ""), ("definition", "", "text", ""), ("event", "", "text", "name of the operation, `length` or `get`"), ("occurrence", "", "text", ""),
+  ("activation", "", "number", ""), ("child", "", "text", "the occurrence of the written child being evaluated, also while an event inside it runs"), ("completed", "", "list of @operand", ""), ("definition", "", "text", ""), ("event", "", "text", "name of the operation, `length` or `get`"), ("occurrence", "", "text", ""),
   ("position", "", "number", "of the child, from 1"), ("site", "", "text", "")]),
  ("pending-construction", "An item of `pending_construction`", "", [
-  ("activation", "", "number", ""), ("child", "", "text", ""), ("completed", "", "list of @operand", ""), ("contribution_reads", "", "list of @contribution", "one for each completed child"), ("definition", "", "text", ""), ("event", "", "text", "`tuple` or `case`"),
+  ("activation", "", "number", ""), ("child", "", "text", "the occurrence of the written child being evaluated, also while an event inside it runs"), ("completed", "", "list of @operand", ""), ("contribution_reads", "", "list of @contribution", "one for each completed child"), ("definition", "", "text", ""), ("event", "", "text", "`tuple` or `case`"),
   ("occurrence", "", "text", ""), ("position", "", "number", ""), ("site", "", "text", "")]),
  ("contribution", "An item of `contribution_reads`", "", [
   ("access", "", "=argument-contribution", ""), ("contribution", "", "number", "h of the value"), ("phase", "", "=OperandObtained", ""), ("position", "", "number", "from 1"), ("reference", "", "reference", "")]),
@@ -170,7 +170,7 @@ TABLES = [
  ("division_widths", "`widths` of a division", "", [("quotient", "", "number", ""), ("remainder", "", "number", "")]),
  ("digit_range", "An item of `digit_ranges`", "", [
   ("first", "", "number", "the digit read first; digit 0 has the value 1"), ("last", "", "number", "the digit read last"), ("position", "", "number", "1 or 2, the operand"), ("reference", "", "reference", "the operand's name"), ("sweep", "", "text", "table E4-b")]),
- ("stage", "Phase `Stage`, and `publication` in `Commit`, by the row", "`Stage` has the member `phase` besides, with the value `\"Stage\"`, at its place in the order. `publication` has the same members and values without `phase`.", {
+ ("stage", "Phase `Stage`, and `publication` in `Commit`, by the row", "`Stage` has the member `phase` besides, with the value `\"Stage\"`, at its place in the order. `publication` has the same members and values without this `phase`. A `phase` inside another member, as in `accesses`, stays.", {
   "top.entry, call.ordinary": [("activation", "", "number", "the new activation"), ("bindings", "", "list of @binding", "one for each parameter"), ("definition", "", "text", "the entry or the callee")],
   "literal.read, local.read": [("reference", "", "reference", "")],
   "tuple.form, case.form": [("header", "", "@header", ""), ("reference", "", "reference", "the new name"), ("slots", "", "list of reference", "the children")],
@@ -240,10 +240,10 @@ TABLES = [
  ("rejected", "An item of `rejected`", "", [("accesses", "", "list of @match_access", ""), ("discarded_bindings", "", "list of @rule_binding", "those found before the mismatch"), ("failing_position", "", "number", "parameter from 1"), ("failure", "", "@mismatch", ""), ("rule", "", "number", "from 0")]),
  ("rule_binding", "An item of `substitution` or `discarded_bindings`", "The members of `source` for a local of a rule.", None),
  ("mismatch", "`failure` of a rejected rule", "", [
-  ("expected", "the reason is `different-tag`", "list of any", "choice, count, number"), ("observed", "the reason is `different-tag`", "list of any", ""), ("payload_depth", "", "number", ""), ("reason", "", "text", "`non-case`, `different-tag` or `non-empty-payload`")]),
- ("match_access", "An access of a match", "A constructor pattern reads the header, then the payload's reference, and with no child pattern the payload's header, one depth further.", [
+  ("expected", "the reason is `different-tag`", "list of any", "choice, count, number"), ("observed", "the reason is `different-tag`", "list of any", "in the same order"), ("payload_depth", "", "number", ""), ("reason", "", "text", "`non-case`, `different-tag` or `non-empty-payload`")]),
+ ("match_access", "An access of a match", "A variable makes no access. A constructor pattern at depth k reads the header of its value (`pattern-header`, depth k). If kind, choice, count or number differ, the rule is rejected and nothing more is read. Else it reads the payload's reference (`pattern-payload-reference`, also depth k, with the case as `reference` and the payload as `obtained_reference`). A child pattern goes on with the payload at depth k+1. Without a child pattern the payload's header is read (`empty-payload-header`, depth k+1, with the payload as `reference`), and it must be the empty tuple's.", [
   ("access", "", "text", "`pattern-header`, `pattern-payload-reference` or `empty-payload-header`"), ("header", "not for `pattern-payload-reference`", "@header or @natural_header", ""), ("obtained_reference", "only for `pattern-payload-reference`", "reference", ""),
-  ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"), ("phase", "", "=RuleSelection", ""), ("reference", "", "reference", "the value read")]),
+  ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"), ("phase", "", "=RuleSelection", ""), ("reference", "", "reference", "the value whose header or slot is read")]),
  ("rule_failure", "`failure` of an unmatched call", "", [("argument_references", "", "list of reference", "in order"), ("definition", "", "text", "the callee, whose rules did not match"), ("held", "", "[]", "")]),
  ("public-projection", "Line `public-projection`", "The last line of every run that entered.", [
   ("batch", "", "text", ""), ("kind", "", "=public-projection", ""), ("observer", "", "text", ""), ("private_projection_accesses", "", "list of @projection_access", "for a result all its accesses, for a failure those of all arguments in order, for a stop `[]`"), ("projection", "", "@projection", ""), ("start", "", "text", "")]),
