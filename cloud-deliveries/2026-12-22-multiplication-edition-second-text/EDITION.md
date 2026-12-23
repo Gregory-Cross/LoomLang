@@ -124,7 +124,7 @@ If no range applies, the member is there with `[]`, unless the table says that t
 
 ## E4-c · Names, continuations and calls
 
-PROPOSED · **Names.** A value of the document keeps its pool label as its name, at every place, inside other values too. The number zero of the pool, under whatever label, has the name `["canonical","natural-zero"]` instead. If the empty tuple or none is not among the values that the start uses (offered, written as a literal, in `builtin_pool`, or inside one of these), it is installed under the name `["builtin","empty-tuple"]` or `["builtin","none"]`.
+PROPOSED · **Names.** A value of the document keeps its pool label as its name, at every place, inside other values too. The number zero of the pool, under whatever label, has the name `["canonical","natural-zero"]` instead. If the empty tuple or none is not among the values that the start uses (offered, written as a literal, in `builtin_pool`, or inside one of these), it is installed under the name `["builtin","empty-tuple"]` or `["builtin","none"]`. The payload of an installed none is the empty tuple under its name in this start, and a comparison takes its payload from there too. A tuple formed later does not change this.
 
 A name is written into the record as it is, also where a value is a slot of another.
 
@@ -152,7 +152,7 @@ PROPOSED · The lines and their members are in [MEMBERS.md](MEMBERS.md). The sec
 | `hold` | after FullHold | the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken |
 | `commit` | after Commit | the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid |
 
-If the event is refused before it reaches `hold` or `commit`, the refusal is the end of the run and the schedule has no effect. After any stop come the `analysis-subject-cut` lines of the open analyses and the projection. The projection of an interruption has only its cause.
+If the event is refused before it reaches `hold` or `commit`, the refusal is the end of the run and the schedule has no effect. After any stop come the `analysis-subject-cut` lines of the open analyses and the projection. In the projection, `stop` has only the cause. The observer `linked-exact` has `selected_debit` and `available` there as always.
 
 **Limits of a build.** SOURCE · SHIFT: "A machine-word overflow in a build, on a price the profile can establish, is a build fault: never an allowance cut and never 'unavailable'." PROPOSED · How long a number, how high a price and how long a record may be is the choice of the build. A build names its limits. When a run meets one, the run is incomplete, and no comparison counts it, neither as agreement nor as a difference. The limits of the functions delivered here are in [runtime/a4_nat.h](runtime/a4_nat.h).
 

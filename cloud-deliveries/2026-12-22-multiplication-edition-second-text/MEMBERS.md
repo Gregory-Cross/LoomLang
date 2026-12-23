@@ -43,14 +43,14 @@ One line for each reached event. All members are there on every path unless the 
 | `observer` |  | text | `ordinary` or `linked-exact` |
 | `occurrence` |  | text | of the site; `entry` for the entry |
 | `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
-| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
+| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
 | `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
 | `pending_loops` | the run stops before the quote | `[]` |  |
 | `pending_primitives` | there is at least one, or the run stops before the quote | list of [pending-primitive](#t-pending-primitive) | the operations, `length` and `get` whose operands are being evaluated |
 | `phase` |  | text | the phase that ended the event: `Commit`, `WorkCheck`, `PairCheck`, `ConstructionCheck` or `HostStop`. An interruption after Commit keeps `Commit` |
 | `primitive` | the event is a binary operation, and the run does not stop before the quote | [primitive](#t-primitive) | not for `length` and `get` |
 | `request_prefix` |  | `[]` |  |
-| `requested` |  | requested or `null` | `[w,c]`. On a refused WorkCheck of a row with a size pass: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote |
+| `requested` |  | requested or `null` | `[w,c]`. On a refused WorkCheck of a sized row: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote |
 | `settled` |  | pair | what is left after the event and after every release |
 | `site` |  | text | definition, a dot, occurrence |
 | `source` |  | [source](#t-source) | where the event takes its values from |
@@ -166,7 +166,7 @@ The document's `context` with nine more members.
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `child_sites` |  | list of text | the occurrences of the arguments |
+| `child_sites` |  | list of text | the occurrences of the written arguments, without the definition |
 | `formals` |  | list of text | the callee's parameters, each as a binder; also for a definition with rules |
 | `target` |  | text | the callee |
 
@@ -403,7 +403,7 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 | `header_size` | the row is `shr.natural` with b > bits(a) | [header_size](#t-header_size) |  |
 | `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
 | `phase` |  | `"Quote"` |  |
-| `requested` |  | requested | `[w,null]` for a row with a size pass, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop |
+| `requested` |  | requested | `[w,null]` for a sized row, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop |
 
 The phases of a row and their order are in E4-b.
 
@@ -519,14 +519,14 @@ Capital letters come before small ones. The letters are those of table E4-b.
 | `phase` |  | `"PairCheck"` |  |
 | `work_affordable` |  | truth | w ≤ W |
 
-**WorkCheck, passed, and refused for a row without size pass**
+**WorkCheck, passed, and refused for a row that is not sized**
 
 | Member | When | Form | Value |
 |---|---|---|---|
 | `affordable` |  | truth |  |
 | `phase` |  | `"WorkCheck"` |  |
 
-**WorkCheck, refused, for a row with size pass**
+**WorkCheck, refused, for a sized row (E4-b), the far row of `shr.natural` included**
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -664,7 +664,7 @@ It means 2^power + plus − minus. Only in a certified stop.
 |---|---|---|---|
 | `C` |  | number | what is left of the construction |
 | `definition` |  | text |  |
-| `expression` |  | text | `max(0,E-C)` with E of the operation, below |
+| `expression` |  | text | the text `max(0,E-C)` with E of the operation, below. The letter C stays; its number is the member `C` |
 | `occurrence` |  | text |  |
 | `operands` |  | list of reference | both, in order |
 | `price_row` |  | text | the row's name; for the two old operations `add` and `sub` |
@@ -1016,7 +1016,7 @@ All three are `"unreached"` if the event does not commit, with one exception tak
 
 ## Line `private-structure`, by its `transition`
 
-Common to all: `activation` (the running one), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`"private-structure"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The tables show the other members; the record has all of them in one order.
+Common to all: `activation` (the one in which the analysis, the let or the call is written; so in `rule-selection` it is the caller's, and the callee's stands in `callee_activation`), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`"private-structure"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The place given by `definition`, `occurrence` and `site` is that of the analysis, the let or the call. The tables show the other members; the record has all of them in one order.
 
 **`analysis-enter`**
 
@@ -1203,8 +1203,8 @@ A constructor pattern reads the header, then the payload's reference, and with n
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `argument_references` |  | list of reference |  |
-| `definition` |  | text |  |
+| `argument_references` |  | list of reference | in order |
+| `definition` |  | text | the callee, whose rules did not match |
 | `held` |  | `[]` |  |
 
 <a id="t-public-projection"></a>
@@ -1218,7 +1218,7 @@ The last line of every run that entered.
 | `batch` |  | text |  |
 | `kind` |  | `"public-projection"` |  |
 | `observer` |  | text |  |
-| `private_projection_accesses` |  | list of [projection_access](#t-projection_access) | `[]` for a stop |
+| `private_projection_accesses` |  | list of [projection_access](#t-projection_access) | for a result all its accesses, for a failure those of all arguments in order, for a stop `[]` |
 | `projection` |  | [projection](#t-projection) |  |
 | `start` |  | text |  |
 
@@ -1270,7 +1270,7 @@ The last line of every run that entered.
 | Member | When | Form | Value |
 |---|---|---|---|
 | `arguments` |  | list | each as a result is shown |
-| `definition` |  | text |  |
+| `definition` |  | text | the callee |
 
 <a id="t-projection_access"></a>
 

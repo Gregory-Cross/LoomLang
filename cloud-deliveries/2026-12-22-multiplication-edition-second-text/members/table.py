@@ -31,14 +31,14 @@ TABLES = [
   ("observer", "", "text", "`ordinary` or `linked-exact`"),
   ("occurrence", "", "text", "of the site; `entry` for the entry"),
   ("outstanding", "", "pair", "`[0,0]`: at the end of the event nothing is held"),
-  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"),
+  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"),
   ("pending_construction", "there is at least one", "list of @pending-construction", "the tuples and cases whose children are being evaluated"),
   ("pending_loops", "the run stops before the quote", "[]", ""),
   ("pending_primitives", "there is at least one, or the run stops before the quote", "list of @pending-primitive", "the operations, `length` and `get` whose operands are being evaluated"),
   ("phase", "", "text", "the phase that ended the event: `Commit`, `WorkCheck`, `PairCheck`, `ConstructionCheck` or `HostStop`. An interruption after Commit keeps `Commit`"),
   ("primitive", "the event is a binary operation, and the run does not stop before the quote", "@primitive", "not for `length` and `get`"),
   ("request_prefix", "", "[]", ""),
-  ("requested", "", "@requested or null", "`[w,c]`. On a refused WorkCheck of a row with a size pass: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote"),
+  ("requested", "", "@requested or null", "`[w,c]`. On a refused WorkCheck of a sized row: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote"),
   ("settled", "", "pair", "what is left after the event and after every release"),
   ("site", "", "text", "definition, a dot, occurrence"),
   ("source", "", "@source", "where the event takes its values from"),
@@ -78,7 +78,7 @@ TABLES = [
   "local, of a rule": [("activation", "", "number", ""), ("argument_origin", "the argument is a bare none", "@origin", ""), ("argument_paid_event", "", "@paid_event", ""), ("argument_reference", "", "reference", ""),
                        ("binder", "", "text", "definition, `.r`, rule from 0, a dot, the variable"), ("bound_at_prefix", "", "number", ""), ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"),
                        ("reference", "", "reference", ""), ("rule", "", "number", "from 0")],
-  "call": [("child_sites", "", "list of text", "the occurrences of the arguments"), ("formals", "", "list of text", "the callee's parameters, each as a binder; also for a definition with rules"), ("target", "", "text", "the callee")],
+  "call": [("child_sites", "", "list of text", "the occurrences of the written arguments, without the definition"), ("formals", "", "list of text", "the callee's parameters, each as a binder; also for a definition with rules"), ("target", "", "text", "the callee")],
   "case": [("alternative", "", "number", "the written number"), ("choice", "", "text", ""), ("count", "", "number", ""), ("operands", "", "list of @operand", "the payload")],
   "tuple, length, get and the binary operations": [("operands", "", "list of @operand", "the obtained children in written order; `[]` for an empty tuple. Also there if the event is refused or interrupted")],
  }),
@@ -116,7 +116,7 @@ TABLES = [
   "compare, all rows": [("b8_price", "", "@compare_price or @wrong_price", "the latter with route `wrong-kind`"), ("operand_headers", "", "list of @operand_header", ""), ("phase", "", "=Quote", ""), ("requested", "", "@requested", "`[w,2]`, or `[w,0]` for a wrong kind")],
   "the sixteen new rows": [("e4_price", "", "@e4_price or @wrong_price", "the latter for the `.wrong-kind` rows, with route the row's name"),
     ("header_size", "the row is `shr.natural` with b > bits(a)", "@header_size", ""), ("operand_headers", "", "list of @operand_header", ""), ("phase", "", "=Quote", ""),
-    ("requested", "", "@requested", "`[w,null]` for a row with a size pass, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop")],
+    ("requested", "", "@requested", "`[w,null]` for a sized row, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop")],
  }),
  ("operand_header", "An item of `operand_headers`", "One for each operand, in order.", [
   ("access", "", "=operand-header", ""), ("arity", "the event is `length` and the operand a tuple", "number", ""), ("contribution", "", "number", "h: the width of a number, else 1"), ("kind", "", "text", "`natural`, `tuple` or `case`"),
@@ -136,8 +136,8 @@ TABLES = [
   ("R", "", "number", "3"), ("T", "", "number", "4p"), ("a", "", "number", ""), ("alpha", "", "number", "a+b"), ("b", "", "number", ""), ("gamma", "", "number", "1, and 1+2m if a = b"), ("m", "", "number", ""), ("p", "", "number", ""), ("route", "", "=natural-compare", "")]),
  ("fragment-check", "The checks and holds", "", {
   "PairCheck": [("construction_affordable", "", "truth", "c ≤ C, also if the work fails"), ("phase", "", "=PairCheck", ""), ("work_affordable", "", "truth", "w ≤ W")],
-  "WorkCheck, passed, and refused for a row without size pass": [("affordable", "", "truth", ""), ("phase", "", "=WorkCheck", "")],
-  "WorkCheck, refused, for a row with size pass": [("affordable", "", "truth", "false"), ("phase", "", "=WorkCheck", ""), ("size_pass", "", "=unreached", ""), ("width_evidence", "", "@width_evidence", ""),
+  "WorkCheck, passed, and refused for a row that is not sized": [("affordable", "", "truth", ""), ("phase", "", "=WorkCheck", "")],
+  "WorkCheck, refused, for a sized row (E4-b), the far row of `shr.natural` included": [("affordable", "", "truth", "false"), ("phase", "", "=WorkCheck", ""), ("size_pass", "", "=unreached", ""), ("width_evidence", "", "@width_evidence", ""),
                                                  ("work_certificate", "the stop is certified", "@work_certificate", "")],
   "WorkHold": [("pair", "", "pair", "`[w,0]`"), ("phase", "", "=WorkHold", ""), ("unreserved", "", "pair", "`[W−w,C]`")],
   "ConstructionCheck, only if it refuses": [("affordable", "", "truth", "false"), ("deficit", "", "number", "c−C"), ("phase", "", "=ConstructionCheck", "")],
@@ -158,7 +158,7 @@ TABLES = [
  }),
  ("power", "A number that is not written out", "It means 2^power + plus − minus. Only in a certified stop.", [("minus", "", "number", ""), ("plus", "", "number", ""), ("power", "", "number", "")]),
  ("symbolic_deficit", "`symbolic_deficit` in `width_evidence`", "", [
-  ("C", "", "number", "what is left of the construction"), ("definition", "", "text", ""), ("expression", "", "text", "`max(0,E-C)` with E of the operation, below"), ("occurrence", "", "text", ""), ("operands", "", "list of reference", "both, in order"),
+  ("C", "", "number", "what is left of the construction"), ("definition", "", "text", ""), ("expression", "", "text", "the text `max(0,E-C)` with E of the operation, below. The letter C stays; its number is the member `C`"), ("occurrence", "", "text", ""), ("operands", "", "list of reference", "both, in order"),
   ("price_row", "", "text", "the row's name; for the two old operations `add` and `sub`"), ("profile", "", "text", "`a4-pair`"), ("site", "", "text", ""), ("visit", "", "number", "")]),
  ("work_certificate", "`work_certificate`", "", [
   ("available", "", "number", "W"), ("power", "", "number", "b−1: the price is above 2^(b−1), and that is above W"), ("row", "", "=shl.natural", ""), ("symbolic_deficit", "", "@symbolic_work", ""), ("width", "", "number", "b")]),
@@ -214,7 +214,7 @@ TABLES = [
                   ("definition", "", "text", ""), ("occurrence", "", "text", ""), ("outstanding_at_stop", "", "pair", "`[w,c]` at `hold`, else `[0,0]`"), ("phase", "", "=HostStop", ""),
                   ("scheduled_stage", "at `hold` and `commit`", "text", "`after_full_hold`, `after_commit`"), ("site", "", "text", ""), ("visit", "", "number", "")],
  }),
- ("private-structure", "Line `private-structure`, by its `transition`", "Common to all: `activation` (the running one), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The tables show the other members; the record has all of them in one order.", {
+ ("private-structure", "Line `private-structure`, by its `transition`", "Common to all: `activation` (the one in which the analysis, the let or the call is written; so in `rule-selection` it is the caller's, and the callee's stands in `callee_activation`), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The place given by `definition`, `occurrence` and `site` is that of the analysis, the let or the call. The tables show the other members; the record has all of them in one order.", {
   "analysis-enter": [("choice", "", "list of any", "name and count"), ("subject_prefix_before", "", "number", "commits when the analysis was entered"), ("subject_site", "", "@place", "the written subject"), ("visit", "", "number", "of the analysis")],
   "analysis-select": [("accesses", "", "list of @analysis_access", ""), ("choice", "", "list of any", ""), ("selection", "", "@selection", ""), ("subject_header", "", "@header or @natural_header", ""), ("subject_origin", "", "@supplier", ""), ("subject_prefix_before", "", "number", ""),
                       ("subject_reference", "", "reference", ""), ("subject_site", "", "@place", ""), ("visit", "", "number", "")],
@@ -244,15 +244,15 @@ TABLES = [
  ("match_access", "An access of a match", "A constructor pattern reads the header, then the payload's reference, and with no child pattern the payload's header, one depth further.", [
   ("access", "", "text", "`pattern-header`, `pattern-payload-reference` or `empty-payload-header`"), ("header", "not for `pattern-payload-reference`", "@header or @natural_header", ""), ("obtained_reference", "only for `pattern-payload-reference`", "reference", ""),
   ("parameter_position", "", "number", "from 1"), ("payload_depth", "", "number", "from 0"), ("phase", "", "=RuleSelection", ""), ("reference", "", "reference", "the value read")]),
- ("rule_failure", "`failure` of an unmatched call", "", [("argument_references", "", "list of reference", ""), ("definition", "", "text", ""), ("held", "", "[]", "")]),
+ ("rule_failure", "`failure` of an unmatched call", "", [("argument_references", "", "list of reference", "in order"), ("definition", "", "text", "the callee, whose rules did not match"), ("held", "", "[]", "")]),
  ("public-projection", "Line `public-projection`", "The last line of every run that entered.", [
-  ("batch", "", "text", ""), ("kind", "", "=public-projection", ""), ("observer", "", "text", ""), ("private_projection_accesses", "", "list of @projection_access", "`[]` for a stop"), ("projection", "", "@projection", ""), ("start", "", "text", "")]),
+  ("batch", "", "text", ""), ("kind", "", "=public-projection", ""), ("observer", "", "text", ""), ("private_projection_accesses", "", "list of @projection_access", "for a result all its accesses, for a failure those of all arguments in order, for a stop `[]`"), ("projection", "", "@projection", ""), ("start", "", "text", "")]),
  ("projection", "`projection`", "*The text of a value*: a number is its decimal digits; a tuple is `⟨`, the texts of its fields separated by commas, `⟩`; a case is its choice, a dot, its number, `(`, the text of its payload, `)`. There are no spaces. So `⟨2,1⟩`, `⟨⟩`, `option.0(⟨⟩)`, `a.1(⟨7,order.2(⟨⟩)⟩)`. A number is a JSON number only if it is the whole result or a whole argument of a failure.", [
   ("available", "the observer is `linked-exact`", "pair", "what was left right after the selected event's Commit; if it never committed, what is left at the end"), ("failure", "a call was unmatched", "@projected_failure", ""), ("later_readable_state", "", "{}", ""), ("public_actions", "", "[]", ""),
   ("result", "the run returned", "number or text", "a number as a number, anything else as its text, see below"), ("selected_debit", "the observer is `linked-exact`", "pair", "the debit of the selected event, `[0,0]` if it never committed"), ("stop", "the run stopped", "@public_stop", "")]),
  ("public_stop", "`stop` in `projection`", "", {"refused": [("axis", "", "text", "`work` or `construction`")], "interrupted": [("cause", "", "text", "of the schedule")]}),
  ("projected_failure", "`failure` in `projection`", "", [("held", "", "[]", ""), ("payload", "", "@failure_payload", "")]),
- ("failure_payload", "`payload` in `failure`", "", [("arguments", "", "list of any", "each as a result is shown"), ("definition", "", "text", "")]),
+ ("failure_payload", "`payload` in `failure`", "", [("arguments", "", "list of any", "each as a result is shown"), ("definition", "", "text", "the callee")]),
  ("projection_access", "An item of `private_projection_accesses`", "Read the shown value from the top. A number is one `natural-payload`. A tuple or case is one `construction-header`, then for each slot in order one `construction-slot` followed by everything of that child. Values met twice are read twice.", [
   ("access", "", "text", "`natural-payload`, `construction-header` or `construction-slot`"), ("failure_argument", "the projection is a failure", "number", "which argument, from 1"), ("observer", "", "text", ""), ("obtained_reference", "only `construction-slot`", "reference", "the child"),
   ("phase", "", "=Projection", ""), ("position", "only `construction-slot`", "number", "from 1"), ("reference", "", "reference", "the value read; for a slot its parent")]),

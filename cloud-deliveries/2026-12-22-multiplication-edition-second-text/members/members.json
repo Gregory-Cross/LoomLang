@@ -146,7 +146,7 @@
     "name": "pending_arguments",
     "when": "",
     "form": "list of @pending-argument",
-    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"
+    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"
    },
    {
     "name": "pending_construction",
@@ -188,7 +188,7 @@
     "name": "requested",
     "when": "",
     "form": "@requested or null",
-    "value": "`[w,c]`. On a refused WorkCheck of a row with a size pass: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote"
+    "value": "`[w,c]`. On a refused WorkCheck of a sized row: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote"
    },
    {
     "name": "settled",
@@ -592,7 +592,7 @@
      "name": "child_sites",
      "when": "",
      "form": "list of text",
-     "value": "the occurrences of the arguments"
+     "value": "the occurrences of the written arguments, without the definition"
     },
     {
      "name": "formals",
@@ -1291,7 +1291,7 @@
      "name": "requested",
      "when": "",
      "form": "@requested",
-     "value": "`[w,null]` for a row with a size pass, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop"
+     "value": "`[w,null]` for a sized row, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop"
     }
    ]
   }
@@ -1660,7 +1660,7 @@
      "value": "w ≤ W"
     }
    ],
-   "WorkCheck, passed, and refused for a row without size pass": [
+   "WorkCheck, passed, and refused for a row that is not sized": [
     {
      "name": "affordable",
      "when": "",
@@ -1674,7 +1674,7 @@
      "value": ""
     }
    ],
-   "WorkCheck, refused, for a row with size pass": [
+   "WorkCheck, refused, for a sized row (E4-b), the far row of `shr.natural` included": [
     {
      "name": "affordable",
      "when": "",
@@ -2055,7 +2055,7 @@
     "name": "expression",
     "when": "",
     "form": "text",
-    "value": "`max(0,E-C)` with E of the operation, below"
+    "value": "the text `max(0,E-C)` with E of the operation, below. The letter C stays; its number is the member `C`"
    },
    {
     "name": "occurrence",
@@ -3031,7 +3031,7 @@
  {
   "id": "private-structure",
   "title": "Line `private-structure`, by its `transition`",
-  "note": "Common to all: `activation` (the running one), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The tables show the other members; the record has all of them in one order.",
+  "note": "Common to all: `activation` (the one in which the analysis, the let or the call is written; so in `rule-selection` it is the caller's, and the callee's stands in `callee_activation`), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The place given by `definition`, `occurrence` and `site` is that of the analysis, the let or the call. The tables show the other members; the record has all of them in one order.",
   "members": null,
   "variants": {
    "analysis-enter": [
@@ -3555,13 +3555,13 @@
     "name": "argument_references",
     "when": "",
     "form": "list of reference",
-    "value": ""
+    "value": "in order"
    },
    {
     "name": "definition",
     "when": "",
     "form": "text",
-    "value": ""
+    "value": "the callee, whose rules did not match"
    },
    {
     "name": "held",
@@ -3599,7 +3599,7 @@
     "name": "private_projection_accesses",
     "when": "",
     "form": "list of @projection_access",
-    "value": "`[]` for a stop"
+    "value": "for a result all its accesses, for a failure those of all arguments in order, for a stop `[]`"
    },
    {
     "name": "projection",
@@ -3725,7 +3725,7 @@
     "name": "definition",
     "when": "",
     "form": "text",
-    "value": ""
+    "value": "the callee"
    }
   ],
   "variants": null

@@ -41,7 +41,8 @@ STOPS = {"mul": (2, 3), "divmod": (7, 3), "shl": (5, 3), "shr": (5, 1), "and": (
 WHOLE = """mul-2-3-F mul-2-3-W mul-2-3-C mul-0-5-F mul-tuple-5-F divmod-7-3-F divmod-7-3-W divmod-7-3-C divmod-7-8-F divmod-7-8-W divmod-7-8-C divmod-7-0-F divmod-7-0-C divmod-0-0-F
 divmod-stop-before-quote divmod-stop-hold divmod-stop-commit shl-5-3-F shl-5-3-W shl-5-3-C shl-0-9-F shl-1-2-W shl-1-2p64-K shl-6-2p200-K certified-small-1 certified-small-2 shr-5-1-F shr-5-1-W
 shr-5-1-C shr-5-3-F shr-5-4-F shr-5-4-W shr-5-4-C and-6-3-F and-6-3-W and-6-3-C and-4-3-F and-5-none-W or-6-3-F or-6-3-W or-6-3-C or-7-7-F xor-6-3-F xor-6-3-W xor-6-3-C xor-7-7-F
-computed-zero-divisor computed-zero-divisor-seeded equal-values quotient-is-remainder member-yes missing-grant""".split()
+computed-zero-divisor computed-zero-divisor-seeded equal-values quotient-is-remainder member-yes missing-grant
+matched-rule bare-none branch-payload ruled-call-refused""".split()
 
 
 def text(v):
@@ -155,6 +156,14 @@ PROGRAMS = {
     "length-is-zero-divisor": dict(values=[7], root="n0", sites=dict(n0=OP("divmod", "n1", "n2"), n1=L(7), n2=["length", "n3"], n3=["tuple", []])),
     "unmatched-after-division": dict(values=[7, 3], root="n0", sites=dict(n0=["call", "f", ["n1"]], n1=OP("divmod", "n2", "n3"), n2=L(7), n3=L(3)),
                                      more=dict(f=dict(parameters=["p"], rules=[dict(patterns=[["con", "a", 0, []]], body="m0")], sites=dict(m0=L(3))))),
+    "matched-rule": dict(values=[7, 2], root="n0", sites=dict(n0=["call", "f", ["n1", "n2"]], n1=OP("compare", "n3", "n4"), n2=OP("divmod", "n5", "n6"), n3=V("d.p"), n4=L(2), n5=V("d.p"), n6=L(2)),
+                         more=dict(f=dict(parameters=["p", "q"], sites=dict(m0=["get", "m1", "m2"], m1=V("f.r1.y"), m2=OP("shr", "m3", "m3"), m3=L(2), m4=V("f.r0.x")),
+                                          rules=[dict(patterns=[["con", "order", 0, []], ["var", "x"]], body="m4"), dict(patterns=[["con", "order", 2, []], ["var", "y"]], body="m0")]))),
+    "bare-none": dict(values=[3, 1], root="n0", sites=dict(n0=["let", "n1", "n2"], n1=["case_of", "n3", "a", [], "n4"], n2=["tuple", ["n5", "n6"]], n3=OP("or", "n7", "n8"), n4=L(1), n5=["case_of", "n9", "a", [], "n10"],
+                      n6=V("d.n0"), n7=V("d.p"), n8=L(1), n9=L(3), n10=L(1)), selection=["d", "n2", 1]),
+    "branch-payload": dict(values=[CASE, 3], root="n0", sites=dict(n0=["case_of", "n1", "a", [[1, "n2"]], "n3"], n1=V("d.p"), n2=OP("and", "n4", "n5"), n3=L(3), n4=V("d.n0.b0"), n5=L(3)), selection=["d", "n2", 1]),
+    "ruled-call-refused": dict(values=[6, 1], root="n0", W=34, sites=dict(n0=["call", "f", ["n1"]], n1=OP("xor", "n2", "n3"), n2=V("d.p"), n3=L(1)),
+                               more=dict(f=dict(parameters=["p"], rules=[dict(patterns=[["var", "x"]], body="m0")], sites=dict(m0=V("f.r0.x"))))),
     "never-selected": dict(values=[6, 3], root="n0", sites=dict(n0=OP("or", "n1", "n2"), n1=V("d.p"), n2=L(3)), selection=["d", "n0", 2]),
     "analysis-as-operand": dict(values=[6, 3], root="n0", sites=dict(n0=OP("mul", "n1", "n2"), n1=["case_of", "n3", "a", [], "n4"], n2=L(3), n3=V("d.p"), n4=L(3))),
     "missing-grant": dict(values=[6, 3], root="n0", sites=dict(n0=OP("mul", "n1", "n2"), n1=V("d.p"), n2=L(3)), C=None),
