@@ -42,7 +42,7 @@ PROPOSED for the first public example: the same full checker with x+2y+3z = 1, 4
 
 **Attack.** All certificates in a stated box for n ≤ 80, and 1,126,755 near-right certificates per edition for 334 composites, Carmichael numbers and squares among them: none accepted. All 307 inputs ran on three evaluators, 921 runs without a difference. The author's 27 rows NOT RUN are now run and equal the predictions.
 
-**The gap is in the author's tests.** Almost all of the 241 wrong proofs are about numbers that are prime, so they don't test soundness. Three damaged programs pass all 307 inputs and still call 4 prime. Eight more inputs close the gap ([eight.txt](2-primes/eight.txt)). The delivered programs have all three guards.
+**The gap is in the author's tests.** All 241 wrong proofs are about numbers that are prime, so they don't test soundness. Three damaged programs pass all 307 inputs and still call 4 prime. Eight more inputs close the gap ([eight.txt](2-primes/eight.txt)). The delivered programs have all three guards.
 
 **The page** defines a prime so that 1 fits, says that a proper divisor has no inverse (false for 1), and names a command that doesn't exist. A better example than 7: 27·2^56+1 = 1945555039024054273, checked in E4 for 5,257,178 units of work.
 
