@@ -1,6 +1,6 @@
 # Where the pages left a choice
 
-A line marked SOURCE is copied from the page it names, and `scripts/check_quotes.py` looks each one up. What the model does with it is PROPOSED. The words "ran" and "read" say how the point was established. Entries 1 to 9 are named by number in the Lean files. The last column of the overview says whether another reading could change a price or a result.
+A line marked SOURCE is copied from the page it names, and `scripts/check_quotes.py` looks each one up. What the model does with it is PROPOSED. The words "ran" and "read" say how the point was established. The Lean files refer to entries by number. The last column of the overview says whether another reading could change a price or a result.
 
 | | Matter | Changes a price or a result? |
 |---|---|---|

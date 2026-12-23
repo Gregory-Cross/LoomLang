@@ -2,7 +2,8 @@ import LoomE3.Programs.Sum
 import LoomE3.Programs.Gcd
 import LoomE3.Programs.Search
 /-
-Small cases that the checks before entry must accept or refuse. Lean decides each one at build time.
+Small cases, decided by Lean at build time: programs that the checks before entry must accept or refuse,
+and the clauses of matching and case analysis.
 -/
 namespace LoomE3.Checks
 
@@ -46,5 +47,46 @@ example : (one lit0).scheduleOk (some ⟨s, 0, .hold, "x"⟩) = false := by deci
 example : (one lit0).scheduleOk (some ⟨s, 1, .hold, "x"⟩) = true := by decide
 example : (one lit0).scheduleOk (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) = true := by decide
 example : (one lit0).scheduleOk (some ⟨⟨"d", "m"⟩, 1, .hold, "x"⟩) = false := by decide
+
+/-! Matching and analysis. The reference evaluator does not run these forms on edition 3, so each
+clause of the pages has its own case here. Expected answers are from MATCH.md and ANALYSIS.md. -/
+
+def a3 : Choice := ⟨"a", 3⟩
+def n (k : Nat) : Value := .nat k
+
+-- a variable takes any value; a constructor needs the same name, count and number
+example : Pattern.var.fit (n 5) = some [n 5] := rfl
+example : (Pattern.con1 a3 1 .var).fit (.case a3 1 (n 5)) = some [n 5] := rfl
+example : (Pattern.con1 a3 1 .var).fit (.case a3 2 (n 5)) = none := rfl
+example : (Pattern.con1 a3 1 .var).fit (.case ⟨"b", 3⟩ 1 (n 5)) = none := rfl
+example : (Pattern.con1 a3 1 .var).fit (.case ⟨"a", 2⟩ 1 (n 5)) = none := rfl
+example : (Pattern.con1 a3 1 .var).fit (n 1) = none := rfl
+example : (Pattern.con1 a3 1 .var).fit (.tuple [n 1]) = none := rfl
+-- without a child it needs the empty tuple
+example : (Pattern.con0 a3 1).fit (.case a3 1 .empty) = some [] := rfl
+example : (Pattern.con0 a3 1).fit (.case a3 1 (n 0)) = none := rfl
+example : (Pattern.con0 a3 1).fit (.case a3 1 (.tuple [n 0])) = none := rfl
+example : (Pattern.con0 a3 1).fit (.case a3 0 .empty) = none := rfl
+example : (Pattern.con0 a3 1).fit (.case ⟨"a", 2⟩ 1 .empty) = none := rfl
+example : (Pattern.con0 a3 1).fit .empty = none := rfl
+-- depth two, and the whole head in order of the parameters
+example : (Pattern.con1 a3 0 (.con1 option 1 .var)).fit (.case a3 0 (.case option 1 (n 7))) = some [n 7] := rfl
+example : (Pattern.con1 a3 0 (.con1 option 1 .var)).fit (.case a3 0 (.case option 0 (n 7))) = none := rfl
+example : fitHead [.var, .con0 a3 1, .var] [n 1, .case a3 1 .empty, n 2] = some [n 1, n 2] := rfl
+example : fitHead [.var, .con0 a3 1, .var] [n 1, .case a3 2 .empty, n 2] = none := rfl
+-- the first rule that matches, not a later one; none if none matches
+example : (firstMatch [⟨[.con0 a3 1], .loc s 0⟩, ⟨[.var], .loc s 1⟩, ⟨[.var], .loc s 2⟩] [n 1]).map Prod.snd
+    = some (.loc s 1) := rfl
+example : firstMatch [⟨[.con0 a3 1], .loc s 0⟩, ⟨[.con0 a3 2], .loc s 1⟩] [n 1] = none := rfl
+
+-- analysis: branch with the payload bound innermost, else in the old environment, outside none
+def arms : List (Nat × Expr) := [(2, .loc s 0), (0, .loc s 1)]
+example : analyse [n 9] a3 arms (some lit0) (.case a3 0 (n 4)) = some (.eval [n 4, n 9] (.loc s 1)) := rfl
+example : analyse [n 9] a3 arms (some lit0) (.case a3 2 (n 4)) = some (.eval [n 4, n 9] (.loc s 0)) := rfl
+example : analyse [n 9] a3 arms (some lit0) (.case a3 1 (n 4)) = some (.eval [n 9] lit0) := rfl
+example : analyse [n 9] a3 arms (some lit0) (.case ⟨"a", 2⟩ 0 (n 4)) = some (.ret .none) := rfl
+example : analyse [n 9] a3 arms (some lit0) (.case ⟨"b", 3⟩ 0 (n 4)) = some (.ret .none) := rfl
+example : analyse [n 9] a3 arms (some lit0) (n 0) = some (.ret .none) := rfl
+example : analyse [n 9] a3 arms (some lit0) (.tuple [n 0]) = some (.ret .none) := rfl
 
 end LoomE3.Checks

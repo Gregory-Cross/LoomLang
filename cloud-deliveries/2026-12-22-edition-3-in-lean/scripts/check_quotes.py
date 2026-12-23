@@ -12,7 +12,7 @@ def squeeze(text):
     return " ".join(text.split())
 
 def main(names):
-    files = [Path(n) for n in names] or sorted([*HERE.glob("LoomE3/**/*.lean"), HERE / "CHOICES.md"])
+    files = [Path(n) for n in names] or sorted([*HERE.glob("LoomE3/**/*.lean"), HERE / "Main.lean", HERE / "CHOICES.md"])
     pages, good, bad = {}, 0, 0
     for file in files:
         text = file.read_text(encoding="utf-8")
