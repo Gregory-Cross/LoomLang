@@ -1,0 +1,56 @@
+--- a/cloud-deliveries/2026-12-23-one-test-set/set/run.py
++++ b/cloud-deliveries/2026-12-23-one-test-set/set/run.py
+@@ -107,4 +107,8 @@
+-                    need(rule == "today" or b'"interned"' not in records[key], "a decided record has the member interned:", *key)
++                    if rule != "today":
++                        for line in records[key].split(b"\n"):
++                            if line:
++                                for fragment in json.loads(line).get("fragments", ()):
++                                    need("interned" not in fragment and "interned" not in fragment.get("publication", {}), "a decided record has the member interned:", *key)
+                 else:
+                     need(e["exit"] == 2 and e["words"], "neither a record nor a refusal is stored:", *key)
+                     need(ending(2, b"", e["words"]) == e["ending"], "the stored words have another ending:", *key)
+@@ -349,9 +353,18 @@
+             os.close(w1)
+             os.close(w2)
+             with os.fdopen(r1, "rb") as f:
+-                late = not select.select([f], [], [], SECONDS)[0]      # it never said that it is ready
++                ready = b""
++                deadline = time.monotonic() + SECONDS
++                while len(ready) < 2:
++                    remain = deadline - time.monotonic()
++                    if remain <= 0 or not select.select([f], [], [], remain)[0]:
++                        break
++                    part = os.read(f.fileno(), 2 - len(ready))
++                    if not part:
++                        break
++                    ready += part
++                late = len(ready) != 2
+                 if late:
+                     p.kill()
+-                f.read(2)
+             try:
+                 out, err = p.communicate(wire, timeout=SECONDS)
+--- a/cloud-deliveries/2026-12-23-one-test-set/set/seal.py
++++ b/cloud-deliveries/2026-12-23-one-test-set/set/seal.py
+@@ -36,6 +36,7 @@
+     seal = run.sha((old / "set.json").read_bytes())
+     if seal != LINE.search((old / "run.py").read_text(encoding="utf-8"))[1]:
+         raise SystemExit("OLD isn't a sealed set: %s" % old)
++    run.load(old, seal)      # refuse actual damaged OLD files before reading their rows
+     print("compared with the set sealed", seal)
+     was, now = ({r["name"]: r for r in rows(f, "expected.jsonl")} for f in (old, new))
+     def show(what, names):
+@@ -75,7 +76,11 @@
+         edition, files = bound(HERE)
+     except OSError as e:
+         raise SystemExit("not sealed: %s is missing" % e.filename)
+-    for name in ("EDITION.md", "checks.json"):                 # both name the descriptor; compiled programs refuse every start when one doesn't
++    page = (HERE.parent / "EDITION.md").read_bytes()
++    declarations = re.findall(rb'Use descriptor\.json exactly as supplied, SHA-256 `([0-9a-f]{64})`', page)
++    if declarations != [edition["descriptor.json"].encode()]:
++        raise SystemExit("not sealed: EDITION.md must name exactly the operative descriptor digest")
++    for name in ("checks.json",):                 # its exact structured check still needs a bound schema
+         if (HERE.parent / name).exists() and edition["descriptor.json"].encode() not in (HERE.parent / name).read_bytes():
+             raise SystemExit("not sealed: %s doesn't name the digest of descriptor.json, %s" % (name, edition["descriptor.json"]))
+     if sentences.main([str(HERE.parent / "EDITION.md")]):
