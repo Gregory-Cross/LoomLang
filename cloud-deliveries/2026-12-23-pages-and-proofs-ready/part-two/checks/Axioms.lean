@@ -1,0 +1,33 @@
+import LoomE3
+open LoomE3
+#print axioms Parity.solves
+#print axioms Parity.not_a_number
+#print axioms Parity.fullPrice_sum
+#print axioms Parity.construction_closed
+#print axioms Parity.work_bound
+#print axioms Parity.table
+#print axioms TupleSum.solves
+#print axioms TupleSum.not_all_numbers
+#print axioms TupleSum.not_a_tuple
+#print axioms TupleSum.price_bound
+#print axioms Sum.solves
+#print axioms Gcd.solves
+#print axioms Search.solves
+#print axioms Search.fails_whole
+#print axioms ParityWrong.dear_fails
+#print axioms ParityWrong.wrongBase_fails
+#print axioms TupleSumWrong.noStep_fails
+#print axioms TupleSumWrong.pastEnd_fails
+#print axioms behaves_iff
+#print axioms behaves_of_price
+#print axioms behaves_of_finished
+#print axioms Behaves.unique
+#print axioms cut_iff_short
+#print axioms cut_axis
+#print axioms runs_unique
+#print axioms run_exactly_one
+#print axioms finishes_iff_covers
+#print axioms admitted_never_malformed
+#print axioms price_work_pos
+#print axioms runFor_ends
+#print axioms bits_double
