@@ -1,0 +1,1 @@
+All seven draft primitives, exact 9 ordered pairs including zero factors, zero divisor, short/funded div, far/near shifts, bitwise. Predict result and complete grant (entry and two reads, one primitive) from frozen draft E4-b formula. 63 actual ordinary runs, same caps as main. No wrong-kind exhaustive claims or adopted edition.

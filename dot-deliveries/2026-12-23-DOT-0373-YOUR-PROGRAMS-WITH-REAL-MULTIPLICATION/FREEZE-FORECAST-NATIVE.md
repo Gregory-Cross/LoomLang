@@ -1,0 +1,1 @@
+Replay each exact accessible original 40 program start, old/E3, multiplication-only draft (same private helper replacement) and full draft. Preserve no-mul inaccessible controls as source-derived unchanged only, not actual. Use fully funded exact model grants, same child caps and locks, each arm independently. Freeze before running; no preference for favorable branches. 
