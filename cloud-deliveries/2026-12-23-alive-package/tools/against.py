@@ -23,6 +23,31 @@ def text(blocks, at, top=True):
     return blocks[at][1] if blocks[at][0] == "natural" else done[at]
 
 
+SIZED = ("add", "sub", "mul", "divmod", "shl", "shr", "and", "or", "xor")
+
+
+def form(rows, r, run):
+    """What A-d and A-e.2 say of the phases of the last event, and of a refusal by L."""
+    names = [f["phase"] for f in r["fragments"]]
+    if "LiveCheck" in names:
+        k = names.index("LiveCheck")
+        if names[k - 1] not in ("PairCheck", "WorkCheck", "SizePass", "WorkHold"): return f"LiveCheck after {names[k - 1]}"
+        if names[k + 1:k + 2] not in ([], ["FullHold"], ["Release"]): return f"after LiveCheck {names[k + 1:]}"
+    if run.end.get("stop", {}).get("axis") != "live": return None
+    held = "WorkHold" in names
+    stop = r["terminal"]["stop"]
+    if (r["phase"], stop["phase"], stop["axis"], r["deficits"], r["event_debit"]) != ("LiveCheck", "LiveCheck", "live", [0, 0], [0, 0]): return "members"
+    if None in r["requested"] or len(r["requested"]) != 2: return "requested"
+    if names[-1] != ("Release" if held else "LiveCheck"): return f"phases {names}"
+    if held and r["event"] not in SIZED: return "a work hold"
+    want = [[r["requested"][0], 0]] if held else []
+    if r["holds_reached"] != want or r["holds_released"] != want or r["outstanding"] != [0, 0]: return "holds"
+    after = rows[rows.index(r) + 1]
+    rules = r["event"] == "call" and "rules" in run.defs[r["source"]["target"]]
+    unreached = after.get("transition") == "rule-selection" and (after["selection"], after["phase"]) == ("unreached", "LiveCheck")
+    return None if rules == unreached else "the line of the rule selection"
+
+
 def differs(doc, rows, run):
     """None, or the first thing in which the record and my own run differ."""
     live = doc["context"]["descriptors"]["profile"] == "a4-live"
@@ -40,6 +65,9 @@ def differs(doc, rows, run):
                 c = e["check"]
                 want = [{**c, "limit": run.L, "deficit": max(0, c["values"] + c["calls"] + c["growth"] - run.L)}]
             if found != want: return where + f"LiveCheck {found} against {want}"
+    if live:
+        wrong = form(rows, events[-1], run)
+        if wrong: return "form of a refusal or a stop: " + wrong
     if (events[-1]["committed_pair"] if events else [0, 0]) != run.paid: return f"paid {events[-1]['committed_pair']} against {run.paid}"
     last = rows[-1]
     if live and last.get("largest_alive") != run.largest: return f"largest_alive {last.get('largest_alive')} against {run.largest}"
