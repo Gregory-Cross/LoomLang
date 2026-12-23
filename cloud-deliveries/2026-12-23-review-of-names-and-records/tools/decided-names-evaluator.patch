@@ -1,0 +1,58 @@
+--- a/program.ml
++++ b/program.ml
+@@ -624,6 +624,9 @@
+     | _ -> "" in
+   let tuple_mode = tuple_profile tuple_name in
+   let e3_mode = e3 tuple_name in
++  if e3_mode then List.iter (fun (k,v) ->
++    if text (member k descriptors) <> v then fail ("/context/descriptors/" ^ k) "expected %s" v)
++    ["canonical","K0";"hash","H0"];
+   if e3_mode then begin
+     if not !binary_descriptor then fail "/builtin_pool" "expected reserved roots";
+     List.iter (fun (k, _) -> match k with
+@@ -4854,7 +4857,7 @@
+     let index = if mixed && natural_domain then fork_index true else index in
+     let formation key slots header content extras =
+       let edges = if mixed then [|0|] else [||] in
+-      let hit,result = Index.intern index (key,slots) ~fresh in
++      let hit,result = if mixed then false,fresh () else Index.intern index (key,slots) ~fresh in
+       if not hit then Values.add (fork_values ()) result content;
+       if mixed then stage_action (Make (result,edges,2));
+       result,(let _loom_ord5_231324_0 = ("slots",Json.Arr (List.map reference_json slots)) in
+@@ -5196,7 +5199,7 @@
+     if (((Core.width value) <> (width))) then
+       failwith "Program: a subtraction's result differs from its measured width";
+     let key = Core.id value in
+-    let found = identify naturals key in
++    let found = if mixed then None else identify naturals key in
+     
+     let reference = match found with
+       | Some reference -> reference
+@@ -5406,7 +5409,7 @@
+            (* A hit still consumes both components of the full price. *)
+            let value = Core.value (string_of_int arity) in
+            let key = Core.id value in
+-           let hit, reference = match identify numbers key with
++           let hit, reference = match (if mixed then None else identify numbers key) with
+              | Some r -> true, r
+              | None ->
+                let r = fresh_name () in
+@@ -6320,7 +6323,7 @@
+                   full. One query of the index decides, and only a first node
+                   is written and stored. *)
+                let interned, reference =
+-                 Index.intern index key ~fresh:fresh_name
++                 if mixed then false,fresh_name () else Index.intern index key ~fresh:fresh_name
+                in
+                if not interned then Values.add (fork_values ()) reference (content slots empty_payload);
+               if mixed then stage_action (Make (reference,edges,j));
+--- a/json.ml
++++ b/json.ml
+@@ -43,6 +43,7 @@
+     List.iteri (fun i x -> if i > 0 then Buffer.add_char b ','; add_to_buffer b x) xs;
+     Buffer.add_char b ']'
+   | Dict kvs ->
++    let kvs = List.filter (function ("interned", Bool _) -> false | _ -> true) kvs in
+     check_names kvs;
+     Buffer.add_char b '{';
+     List.iteri
