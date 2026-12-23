@@ -64,7 +64,8 @@ inductive Axis where
   | work | construction
 deriving DecidableEq, Repr
 
-/-- The record of a refused event.
+/-- The record of a refused event. The row of a refused `get` is the one that payment would have
+reached (CHOICE 7). With `operands` the exact construction can be recomputed from the record.
 SOURCE docs/spec/evaluator/ENTRY.md: "At the first unpaid event, report requested work and construction, balances before the attempt, and the deficit in each known component" -/
 structure Refusal where
   site : Site
@@ -75,7 +76,8 @@ structure Refusal where
   lo : Nat
   hi : Nat
   before : Pair
-deriving DecidableEq, Repr
+  operands : List Value
+deriving Repr
 
 /-- The deficits.
 SOURCE compiler/m2/editions/E3/EDITION.md: "For a known request (w,c) preserve both positive parts of (w−W,c−C), work first."
@@ -175,8 +177,8 @@ inductive Plan where
   | halt (e : End)
 deriving Repr
 
-/-- The event of a form whose children are all obtained: its quote, and where it leads once paid. -/
-def Op.event : Op → List Value → Option (Quote × Control)
+/-- The row of a form whose children are all obtained, and where it leads once paid. -/
+def Op.priced : Op → List Value → Option (Quote × Control)
   | .call f, vs => some (callQuote, .transfer f vs)
   | .tup, vs => some (tupleQuote vs, .ret (.tuple vs))
   | .cas c j, [v] => some (caseQuote v, .ret (.case c j v))
@@ -184,6 +186,10 @@ def Op.event : Op → List Value → Option (Quote × Control)
   | .len, [t] => some ((lengthEvent t).1, .ret (lengthEvent t).2)
   | .get, [t, i] => some ((getEvent t i).1, .ret (getEvent t i).2)
   | _, _ => none
+
+/-- The event of a form: its row together with the operands. -/
+def Op.event (op : Op) (vs : List Value) : Option (Quote × Control) :=
+  (op.priced vs).map fun r => ({ r.1 with operands := vs }, r.2)
 
 /-- The first branch with this number. -/
 def findArm (j : Nat) : List (Nat × Expr) → Option Expr
@@ -293,9 +299,9 @@ def pay (σ : Schedule) (s : Site) (q : Quote) (c : Control) (k : List Frame)
     | some i => .stop ⟨.interrupted { i with after := a } out, b, t⟩
     | none => .stop ⟨.malformed, b, t⟩
   if σ.hits s v .beforeQuote then stopped .beforeQuote ⟨0, 0⟩ b t
-  else if b.W < q.work then .stop ⟨.cut ⟨s, v, q.row, .work, q.work, q.lo, q.hi, b⟩, b, t⟩
+  else if b.W < q.work then .stop ⟨.cut ⟨s, v, q.row, .work, q.work, q.lo, q.hi, b, q.operands⟩, b, t⟩
   else if b.C < q.cons then
-    .stop ⟨.cut ⟨s, v, q.row, .construction, q.work, q.cons, q.cons, b⟩, b, t⟩
+    .stop ⟨.cut ⟨s, v, q.row, .construction, q.work, q.cons, q.cons, b, q.operands⟩, b, t⟩
   else if σ.hits s v .hold then stopped .hold ⟨q.work, q.cons⟩ b t
   else if σ.hits s v .commit then stopped .commit ⟨0, 0⟩ b' (e :: t)
   else .go ⟨c, k, b', e :: t⟩

@@ -40,9 +40,9 @@ theorem ends_trace {P σ c o} (h : Ends P σ c o) : c.trace <:+ o.trace := by
 
 /-! ## What the headers say about the construction is true -/
 
-theorem Op.event_range {op : Op} {vs : List Value} {q : Quote} {c : Control}
-    (h : op.event vs = some (q, c)) : q.lo ≤ q.cons ∧ q.cons ≤ q.hi := by
-  unfold Op.event at h
+theorem Op.priced_range {op : Op} {vs : List Value} {q : Quote} {c : Control}
+    (h : op.priced vs = some (q, c)) : q.lo ≤ q.cons ∧ q.cons ≤ q.hi := by
+  unfold Op.priced at h
   split at h
   all_goals try (simp at h; done)
   all_goals
@@ -56,6 +56,11 @@ theorem Op.event_range {op : Op} {vs : List Value} {q : Quote} {c : Control}
   · unfold getEvent; split
     · split <;> simp [Quote.known]
     · simp [Quote.known]
+
+theorem Op.event_range {op : Op} {vs : List Value} {q : Quote} {c : Control}
+    (h : op.event vs = some (q, c)) : q.lo ≤ q.cons ∧ q.cons ≤ q.hi := by
+  obtain ⟨_, h', _, hc, hl, hh⟩ := Op.event_priced h
+  rw [hc, hl, hh]; exact Op.priced_range h'
 
 theorem plan_range {P : Program} {c c' : Control} {k k' : List Frame} {s : Site} {q : Quote}
     (h : plan P c k = .pay s q c' k') : q.lo ≤ q.cons ∧ q.cons ≤ q.hi := by
@@ -82,7 +87,7 @@ theorem plan_range {P : Program} {c c' : Control} {k k' : List Frame} {s : Site}
 theorem cut_step {P σ c o r} (h : step P σ c = .stop o) (hr : o.result = .cut r) :
     ∃ s q c' k', plan P c.control c.stack = .pay s q c' k' ∧
       o.trace = c.trace ∧ o.bal = c.bal ∧
-      r.site = s ∧ r.visit = visitOf s c.trace ∧ r.row = q.row ∧ r.work = q.work ∧
+      r.site = s ∧ r.visit = visitOf s c.trace ∧ r.row = q.row ∧ r.work = q.work ∧ r.operands = q.operands ∧
       r.before = c.bal ∧ r.lo ≤ q.cons ∧ q.cons ≤ r.hi ∧
       σ.hits s (visitOf s c.trace) .beforeQuote = false ∧
       (c.bal.W < q.work ∨ c.bal.C < q.cons) := by
@@ -100,11 +105,11 @@ theorem cut_step {P σ c o r} (h : step P σ c = .stop o) (hr : o.result = .cut 
       split at h
       · rename_i hw
         cases h; simp only [End.cut.injEq] at hr; subst hr
-        exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hq.1, hq.2, by simpa using hb, .inl hw⟩
+        exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hq.1, hq.2, by simpa using hb, .inl hw⟩
       · split at h
         · rename_i hc
           cases h; simp only [End.cut.injEq] at hr; subst hr
-          exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _, Nat.le_refl _,
+          exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, Nat.le_refl _, Nat.le_refl _,
             by simpa using hb, .inr hc⟩
         · split at h
           · cases σ <;> simp only at h <;> cases h <;> simp at hr
@@ -129,7 +134,7 @@ and the same events, and only the balances larger. There it comes to the same ev
 and one of three things happens.
 (a) It pays that event: the next event of its record has the site, visit, row and work of the refusal,
     and a construction within the bounds that the refusal recorded.
-(b) It is refused at the same place too.
+(b) It is refused at the same place too, with the same operands and the same work asked for.
 (c) The schedule stops it there after the full hold. -/
 theorem refused_agrees {P σ x k k' o o' r} (h : Runs P σ x k o) (hr : o.result = .cut r)
     (hk : k ≤ k') (h' : Runs P σ x k' o') :
@@ -137,20 +142,20 @@ theorem refused_agrees {P σ x k k' o o' r} (h : Runs P σ x k o) (hr : o.result
     ((∃ e later, o'.trace = later ++ e :: o.trace ∧ e.site = r.site ∧ e.visit = r.visit ∧
         e.row = r.row ∧ e.work = r.work ∧ r.lo ≤ e.cons ∧ e.cons ≤ r.hi) ∨
      (∃ r', o'.result = .cut r' ∧ o'.trace = o.trace ∧ r'.site = r.site ∧ r'.visit = r.visit ∧
-        r'.row = r.row ∧ r'.work = r.work) ∨
+        r'.row = r.row ∧ r'.work = r.work ∧ r'.operands = r.operands) ∨
      (∃ i out, o'.result = .interrupted i out ∧ o'.trace = o.trace ∧ i.site = r.site ∧
         i.visit = r.visit ∧ i.after = .hold)) := by
   obtain ⟨d, rfl⟩ := Pair.exists_add hk
   obtain ⟨c, hreach, hstep⟩ := h
   have hup : Reach P σ (start x (k + d)) (c.up d) := reach_up d hreach
   refine ⟨⟨c, d, hreach, hstep, hup⟩, ?_⟩
-  obtain ⟨s, q, c', k', hp, ht, _, h₁, h₂, h₃, h₄, _, h₅, h₆, hb, _⟩ := cut_step hstep hr
+  obtain ⟨s, q, c', k', hp, ht, _, h₁, h₂, h₃, h₄, hops, _, h₅, h₆, hb, _⟩ := cut_step hstep hr
   -- the larger run continues from `c.up d`
   have hends : Ends P σ (c.up d) o' := by
     rw [ends_iff, ← run_reach hup]; exact runs_iff.1 h'
   have hs : step P σ (c.up d) = pay σ s q c' k' (c.bal + d) c.trace := by
     unfold step; simp only [Config.up, hp]
-  rw [h₁, h₂, h₃, h₄, ht]
+  rw [h₁, h₂, h₃, h₄, hops, ht]
   cases hn : step P σ (c.up d) with
   | go c₁ =>
     left
@@ -169,9 +174,9 @@ theorem refused_agrees {P σ x k k' o o' r} (h : Runs P σ x k o) (hr : o.result
     simp only [hb] at hn
     rw [if_neg (by simp)] at hn
     split at hn
-    · cases hn; right; left; exact ⟨_, rfl, rfl, rfl, rfl, rfl, rfl⟩
+    · cases hn; right; left; exact ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
     · split at hn
-      · cases hn; right; left; exact ⟨_, rfl, rfl, rfl, rfl, rfl, rfl⟩
+      · cases hn; right; left; exact ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
       · cases σ with
         | none => simp [Schedule.hits] at hn
         | some i =>

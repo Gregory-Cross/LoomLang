@@ -14,18 +14,21 @@ inductive Row where
 deriving DecidableEq, Repr
 
 /-- What an event asks for. `lo` and `hi` bound the construction as far as the headers show it; they
-are equal to `cons` on every row but `add.natural` and `sub.natural`.
-SOURCE compiler/m2/editions/E3/EDITION.md: "Quote w from headers." -/
+are equal to `cons` on every row but `add.natural` and `sub.natural`. `operands` are the obtained
+children in order; `Op.event` fills them in, and entry and reads have none.
+SOURCE compiler/m2/editions/E3/EDITION.md: "Quote w from headers."
+SOURCE compiler/m2/editions/E3/EDITION.md: "Bind the symbolic max(0,bits(result)−C) to descriptor, row, event, ordered operands and effective C." -/
 structure Quote where
   row : Row
   work : Nat
   cons : Nat
   lo : Nat
   hi : Nat
-deriving DecidableEq, Repr
+  operands : List Value := []
+deriving Repr
 
 /-- A quote whose construction the headers show exactly. -/
-def Quote.known (row : Row) (work cons : Nat) : Quote := ⟨row, work, cons, cons, cons⟩
+def Quote.known (row : Row) (work cons : Nat) : Quote := { row, work, cons, lo := cons, hi := cons }
 
 /-- SOURCE compiler/m2/editions/E3/EDITION.md: "Write a,b for operand widths, m=max(a,b), p=bits(2(a+b+2))" -/
 def pw (a b : Nat) : Nat := bits (2 * (a + b + 2))
@@ -47,7 +50,8 @@ def addQuote (x y : Nat) : Quote :=
   let a := bits x
   let b := bits y
   let m := max a b
-  ⟨.addNatural, a + b + (m + 1) + 4 * pw a b + 2 * (m + 1), bits (x + y), addLo a b, addHi a b⟩
+  { row := .addNatural, work := a + b + (m + 1) + 4 * pw a b + 2 * (m + 1), cons := bits (x + y),
+    lo := addLo a b, hi := addHi a b }
 
 /-- Row `sub.natural`. Subtraction on `Nat` is the truncated one.
 SOURCE compiler/m2/editions/E3/EDITION.md: "| sub.natural | a+b+a+4p+2(m+1) / bits(max(x−y,0)) | Two obtained naturals in order." -/
@@ -55,7 +59,8 @@ def subQuote (x y : Nat) : Quote :=
   let a := bits x
   let b := bits y
   let m := max a b
-  ⟨.subNatural, a + b + a + 4 * pw a b + 2 * (m + 1), bits (x - y), subLo a b, subHi a b⟩
+  { row := .subNatural, work := a + b + a + 4 * pw a b + 2 * (m + 1), cons := bits (x - y),
+    lo := subLo a b, hi := subHi a b }
 
 /-- Rows `compare.different-width` and `compare.same-width`.
 SOURCE compiler/m2/editions/E3/EDITION.md: "| compare.different-width | a+b+3+4p+1 / 2 | Unequal widths decide by header."

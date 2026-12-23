@@ -112,9 +112,9 @@ theorem move_smaller {P : Program} {c c' : Control} {k k' : List Frame}
 
 /-! ## Every event costs work -/
 
-theorem Op.event_work {op : Op} {vs : List Value} {q : Quote} {c : Control}
-    (h : op.event vs = some (q, c)) : 1 ≤ q.work := by
-  unfold Op.event at h
+theorem Op.priced_work {op : Op} {vs : List Value} {q : Quote} {c : Control}
+    (h : op.priced vs = some (q, c)) : 1 ≤ q.work := by
+  unfold Op.priced at h
   split at h
   all_goals try (simp at h; done)
   all_goals
@@ -129,6 +129,20 @@ theorem Op.event_work {op : Op} {vs : List Value} {q : Quote} {c : Control}
   · unfold getEvent; split
     · split <;> simp [Quote.known] <;> omega
     · simp [Quote.known]
+
+theorem Op.event_priced {op : Op} {vs : List Value} {q : Quote} {c : Control}
+    (h : op.event vs = some (q, c)) : ∃ q', op.priced vs = some (q', c) ∧
+      q.work = q'.work ∧ q.cons = q'.cons ∧ q.lo = q'.lo ∧ q.hi = q'.hi := by
+  unfold Op.event at h
+  cases hp : op.priced vs with
+  | none => simp [hp] at h
+  | some r => simp only [hp, Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
+              obtain ⟨rfl, rfl⟩ := h; exact ⟨_, rfl, rfl, rfl, rfl, rfl⟩
+
+theorem Op.event_work {op : Op} {vs : List Value} {q : Quote} {c : Control}
+    (h : op.event vs = some (q, c)) : 1 ≤ q.work := by
+  obtain ⟨_, h', hw, _⟩ := Op.event_priced h
+  rw [hw]; exact Op.priced_work h'
 
 theorem plan_work {P : Program} {c c' : Control} {k k' : List Frame} {s : Site} {q : Quote}
     (h : plan P c k = .pay s q c' k') : 1 ≤ q.work := by

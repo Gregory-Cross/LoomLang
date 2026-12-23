@@ -104,6 +104,96 @@ def Program.admitted (P : Program) : Bool :=
   | some ⟨_, 1, .plain _⟩ => true
   | _ => false
 
+/-! ## The profile, the screen before entry, and the schedule
+
+These belong to the edition's checks but no theorem needs them: the run is defined, and never
+`malformed`, without them. -/
+
+mutual
+/-- Every expression inside e, e included. -/
+def Expr.parts (e : Expr) : List Expr :=
+  e :: match e with
+  | .loc _ _ | .lit _ _ => []
+  | .letIn _ a b => a.parts ++ b.parts
+  | .call _ _ es | .tup _ es => Expr.allParts es
+  | .cas _ _ _ e => e.parts
+  | .caseOf _ e _ arms els => e.parts ++ Expr.armsParts arms ++ Expr.elseParts els
+  | .prim _ _ l r => l.parts ++ r.parts
+  | .len _ t => t.parts
+  | .get _ t i => t.parts ++ i.parts
+def Expr.allParts : List Expr → List Expr
+  | [] => []
+  | e :: es => e.parts ++ Expr.allParts es
+def Expr.armsParts : List (Nat × Expr) → List Expr
+  | [] => []
+  | (_, e) :: rest => e.parts ++ Expr.armsParts rest
+def Expr.elseParts : Option Expr → List Expr
+  | none => []
+  | some e => e.parts
+end
+
+def Def.bodies (d : Def) : List Expr :=
+  match d.body with
+  | .plain e => [e]
+  | .ruled rs => rs.map Rule.body
+
+/-- SOURCE reference/ocaml/PROGRAM-INPUT.md: "In a definition by rules, the live sites are those in the bodies through the first unconditional head, inclusive, or in all bodies if there is no such head." -/
+def liveRules : List Rule → List Rule
+  | [] => []
+  | r :: rs => if r.patterns.all (fun p => p matches .var) then [r] else r :: liveRules rs
+
+def Def.live (d : Def) : List Expr :=
+  match d.body with
+  | .plain e => e.parts
+  | .ruled rs => (liveRules rs).flatMap (fun r => r.body.parts)
+
+/-- What remains after peeling let bodies is an analysis. -/
+def Expr.endsInAnalysis : Expr → Bool
+  | .letIn _ _ b => b.endsInAnalysis
+  | .caseOf .. => true
+  | _ => false
+
+/-- SOURCE compiler/m2/editions/E3/EDITION.md: "At each live Add, Sub, Compare and get inspect both operands, and at each live length inspect its operand, peeling any sequence of let bodies. A resulting analysis gives exit 2 and no records even with zero work." -/
+def Expr.operandsOk : Expr → Bool
+  | .prim _ _ l r => !l.endsInAnalysis && !r.endsInAnalysis
+  | .len _ t => !t.endsInAnalysis
+  | .get _ t i => !t.endsInAnalysis && !i.endsInAnalysis
+  | _ => true
+
+/-- Definitions reached from the entry through calls at live sites. -/
+def Program.reached (P : Program) : List Nat :=
+  let next (fs : List Nat) : List Nat :=
+    let targets := fs.flatMap fun f => ((P.defs[f]?).map Def.live).getD [] |>.filterMap fun
+      | .call _ g _ => some g
+      | _ => none
+    (fs ++ targets).eraseDups
+  Nat.repeat next P.defs.length [P.entry]
+
+/-- SOURCE compiler/m2/editions/E3/EDITION.md: "B14 starts at entry. Follow calls at live sites to a fixed point." -/
+def Program.screened (P : Program) : Bool :=
+  P.reached.all fun f => (((P.defs[f]?).map Def.live).getD []).all Expr.operandsOk
+
+/-- The program has only forms of profile `a3a-pair`.
+SOURCE compiler/m2/editions/E3/EDITION.md: "In a3a-pair count one missing row at each written analysis and one at each ruled definition, even when unused." -/
+def Program.inA3a (P : Program) : Bool :=
+  P.defs.all fun d => (d.body matches .plain _) &&
+    d.bodies.all fun e => e.parts.all fun e => !(e matches .caseOf ..)
+
+/-- The site of an event, if this form has one. -/
+def Expr.priced? : Expr → Option Site
+  | .loc s _ | .lit s _ | .call s _ _ | .tup s _ | .cas s _ _ _ | .prim s _ _ _ | .len s _ | .get s _ _ => some s
+  | .letIn .. | .caseOf .. => none
+
+/-- SOURCE compiler/m2/editions/E3/EDITION.md: "Require a known priced definition and occurrence, including the actual top entry, and a positive natural visit." -/
+def Program.scheduleOk (P : Program) : Schedule → Bool
+  | none => true
+  | some i => decide (0 < i.visit) && (P.entrySite :: P.defs.flatMap fun d =>
+      d.bodies.flatMap fun e => e.parts.filterMap Expr.priced?).contains i.site
+
+/-- All checks of this file together, for `a3b-pair`; for `a3a-pair` add `inA3a`. -/
+def Program.enters (P : Program) (σ : Schedule) (x : Value) : Bool :=
+  P.admitted && x.ok P && P.screened && P.scheduleOk σ
+
 /-! ## The invariant -/
 
 theorem Value.allOk_iff {P : Program} {vs : List Value} :

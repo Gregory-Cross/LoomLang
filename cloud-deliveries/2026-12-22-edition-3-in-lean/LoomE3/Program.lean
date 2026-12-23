@@ -20,7 +20,8 @@ deriving DecidableEq, Repr
 /-- The written forms.
 SOURCE compiler/m2/editions/E3/EDITION.md: "Use ["local",binder], ["literal",label], ["let",init,body], ["call",definition,[args…]], ["tuple",[fields…]], ["case",name,j,payload], ["case_of",subject,name,[[j,body]…],elseOrNull], ["prim",op,[left,right]] for add, sub and compare, ["length",t], ["get",t,i]."
 
-A local is the position of its binder in the environment, the innermost binder at 0 (CHOICE 2). A
+A local is the position of its binder in the environment: the binder of the innermost let or branch
+first, then outward, then the parameters or rule variables in written order (CHOICE 2). A
 definition is its position in the program. A child that both positions of one `prim` name is written
 here twice, with the same sites (CHOICE 3). -/
 inductive Expr where
