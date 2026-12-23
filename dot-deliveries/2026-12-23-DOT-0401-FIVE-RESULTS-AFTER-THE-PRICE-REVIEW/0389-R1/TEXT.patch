@@ -1,0 +1,51 @@
+--- a/text/EDITION.md
++++ b/text/EDITION.md
+@@ -37,7 +37,7 @@
+ 
+ If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND, SHIFT, BITWISE). No operation fails. A result is formed on every occurrence, even if it is zero or equals an operand.
+ 
+-**Table E4-b, prices.** a and b are the widths of x and y in this order, m = max(a,b). Work is **w = a + b + R + T + γ**. R reserves the result, T the working space, γ counts the steps. c is the construction.
++**Table E4-b, prices.** a and b are the widths of x and y in this order, m = max(a,b). Work is **w = α + R + T + γ**. For natural rows not changed below α = a+b; for these five natural rows α reserves the maximum number of distinct operand digits read by the specified schedule, not repeated observations. A column action groups indexed digit reads, Boolean operation and cursor update, and either width observation or result-slot emission. An amount action places one read digit directly into a bounded private slot. R reserves the result, T the working space, γ counts the steps. c is the construction.
+ 
+ | Row | When | R | p | T | γ | c |
+ |---|---|---|---|---|---|---|
+@@ -45,16 +45,18 @@
+ | `divmod.zero` | y = 0 | 3 | bits(2(a+b+2)), shown but not used | 0 | 1 | 3 |
+ | `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | 2R | a+4 |
+ | `divmod.funded` | y > 0, a ≥ b | a+4 | bits(2(a+b+2)) | b+1+8p | 2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1 | 3+bits(q)+bits(r) |
+-| `shl.natural` | two numbers | a+U, with U = 2^b−1; see L in the next row | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+-| `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1. So L and U are the least and the greatest amount of width b | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
+-| `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
+-| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | 2(m+1) | bits of the result |
+-| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | 2(m+1) | bits of the result |
++| `shl.natural` | two numbers | a+U, with U = 2^b−1; α=a+b | bits(max(R,b)+1) | 4p | b+[a=1]+R | a+y, or 1 if x = 0 |
++| `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1; α=b+max(0,a−L) | bits(max(a,b,R)+1) | 4p | b+R | max(1, a−y) |
++| `shr.natural`, far | b > bits(a) | 1; α=0 | 0 (no digit scratch) | 0 | 1 | 1 |
++| `and.natural` | two numbers | t=min(a,b); α=2t | bits(t+1) | 4p | t+1 | bits of the result |
++| `or.natural`, `xor.natural` | two numbers | m, except equal-width xor max(1,m−1); α=a+b | bits(m+1) | 4p | m+1 | bits of the result |
+ | `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |
+ 
+ For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 for a tuple or a case. `bits(a)` is the width of the number a, which is itself a width. The rows `divmod.short` and `divmod.funded` show two more numbers under the names `K` and `L`: max(1, a−b+1) and min(a,b). `divmod.zero` does not show them. This `L` is not the L of the shifts.
+ 
+ SOURCE · All rows but `divmod.funded` have the price of their page. The new price and its proof are in [division/DIVISION-PRICE.md](division/DIVISION-PRICE.md).
++
++The two bitwise column passes together visit t+1 columns (t=min(a,b) for AND, m otherwise): visit from t−1 down through c−1, then from 0 through c−1. A natural zero has one digit. Shifts place amount bits directly into the private field and emit every result digit, including implicit zero fill, without recording a read for zero fill. Near right shift copies only existing digits; far requires no amount or payload read. The four p-bit fields bound cursor, result width, elementary state and digit/amount scratch as appropriate; validated header metadata and held references are separately bounded. On far right shift p=0 denotes no digit scratch. [a=1] is 1 if a=1, otherwise 0. The certified left shift guard precedes computation of R and p. Prices reserve actions not made when a result is small.
+ 
+ **What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. No digit is read before the work is held. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
+ 
+--- a/text/MEMBERS.md
++++ b/text/MEMBERS.md
+@@ -437,11 +437,11 @@
+ | `R` | all but a certified stop | number |  |
+ | `T` | all but a certified stop | number |  |
+ | `a` |  | number | width of the left operand |
+-| `alpha` |  | number | a+b |
++| `alpha` |  | number | α of the row; a+b for certified left shift |
+ | `b` |  | number | width of the right operand |
+ | `divisor_classification` | the operation is `divmod` | [divisor_classification](#t-divisor_classification) |  |
+ | `gamma` | all but a certified stop | number |  |
+-| `p` | all but a certified stop, also `divmod.zero` | number | of the row; the shifts have their own |
++| `p` | all but a certified stop, also `divmod.zero` | number | of the row; 0 denotes no digit scratch for far right shift |
+ | `route` |  | text | the row's name |
+ 
+ <a id="t-divisor_classification"></a>

@@ -1,0 +1,12 @@
+entry main
+def main(p) root l0  # begin main.p; scope end return or jump
+  x0 = read main.p  # after-read root/0/0: main.p
+  z0 = literal zero
+  val0 = add(x0,z0)
+  x1 = read main.l0  # after-read root/1/0/0: main.l0
+  z1 = literal zero
+  val1 = add(x1,z1)
+  out = read main.l1  # after-read root/1/1: main.l1
+  l1 = let(val1,out)  # begin main.l1; scope end return from body or jump
+  l0 = let(val0,l1)  # begin main.l0; scope end return from body or jump
+end

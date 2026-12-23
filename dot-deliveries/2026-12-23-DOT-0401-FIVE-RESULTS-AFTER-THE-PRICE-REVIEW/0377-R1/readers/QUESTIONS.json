@@ -1,0 +1,42 @@
+[
+  {
+    "id": 0,
+    "text": "entry main\ndef main(p) root l0\n  x0 = read main.p\n  z0 = literal zero\n  val0 = add(x0,z0)\n  x1 = read main.l0\n  z1 = literal zero\n  val1 = add(x1,z1)\n  out = read main.l1\n  l1 = let(val1,out)\n  l0 = let(val0,l1)\nend\n",
+    "names": [
+      "main.p",
+      "main.l0"
+    ]
+  },
+  {
+    "id": 1,
+    "text": "entry main\ndef main(p) root outer\n  x = read main.p\n  z = literal zero\n  a = add(x,z)\n  old = read main.outer\n  zz = literal zero\n  q = add(old,zz)\n  use = read main.inside\n  inside = let(q,use)\n  twice = add(inside,inside)\n  outer = let(a,twice)\nend\n",
+    "names": [
+      "main.outer",
+      "main.inside"
+    ]
+  },
+  {
+    "id": 2,
+    "text": "entry main\ndef main(p) root outer\n  x = read main.p\n  z = literal zero\n  a = add(x,z)\n  payload = literal zero\n  subject = make(option,0,payload)\n  yes = read main.outer\n  else = literal one\n  choice = choose(subject,option,0:yes,else:else)\n  outer = let(a,choice)\nend\n",
+    "names": [
+      "main.outer",
+      "main.choice.b0"
+    ]
+  },
+  {
+    "id": 3,
+    "text": "entry main\ndef main(p) root answer\n  x = read main.p\n  arg = make(option,1,x)\n  answer = call test(arg)\nend\ndef test(p) rules\n  rule con(option,1,var(v)) -> body\n  body = read test.r0.v\nend\n",
+    "names": [
+      "test.p",
+      "test.r0.v"
+    ]
+  },
+  {
+    "id": 5,
+    "text": "entry main\ndef main(p) root a_name\n  x = read main.p\n  z = literal zero\n  a = add(x,z)\n  arg = read main.a_name\n  c = call helper(arg)\n  old = read main.a_name\n  new = read main.c_name\n  out = tuple(old,new)\n  c_name = let(c,out)\n  a_name = let(a,c_name)\nend\ndef helper(x) root return\n  x1 = read helper.x\n  vv = literal v\n  return = add(x1,vv)\nend\n",
+    "names": [
+      "main.a_name",
+      "helper.x"
+    ]
+  }
+]

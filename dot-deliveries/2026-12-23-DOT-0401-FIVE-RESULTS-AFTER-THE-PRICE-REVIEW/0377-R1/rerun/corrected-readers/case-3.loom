@@ -1,0 +1,17 @@
+# PROPOSED lifetime marks, not physical memory death or adopted E3.
+# Path root/0/1 indexes child positions from zero; rule/0 starts first rule.
+# begin + name = holder acquisition; path-specific begin or let-begin = unused name ends immediately.
+# scope end = body/activation result acquired, or paid jump replacement if continued.
+# after-read = Commit/result acquired; else = chosen fallback; outside = wrong subject kind/choice.
+# select = chosen arm after payload acquired; parameters-end = match complete and variable holders acquired.
+# Alternative paths are conditional; repeated positions execute twice. Other holders may keep values alive.
+entry main
+def main(p) root answer  # begin main.p; scope end return or jump
+  x = read main.p  # after-read root/0/0: main.p
+  arg = make(option,1,x)
+  answer = call test(arg)
+end
+def test(p) rules  # begin test.p; scope end return or jump
+  rule con(option,1,var(v)) -> body  # parameters-end rule/0: test.p | begin test.r0.v; scope end return or jump
+  body = read test.r0.v  # after-read rule/0: test.r0.v
+end

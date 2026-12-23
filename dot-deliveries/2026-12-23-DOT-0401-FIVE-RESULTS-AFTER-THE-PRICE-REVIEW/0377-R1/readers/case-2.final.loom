@@ -1,0 +1,19 @@
+# PROPOSED lifetime marks, not physical memory death or adopted E3.
+# Path root/0/1 indexes child positions from zero; rule/0 starts first rule.
+# begin + name = holder acquisition; path-specific begin = unused name ends immediately.
+# scope end = body/activation result acquired, or paid jump replacement if continued.
+# after-read = Commit/result acquired; else = chosen fallback; outside = wrong subject kind/choice.
+# select = chosen arm after payload acquired; parameters-end = match complete and variable holders acquired.
+# Alternative paths are conditional; repeated positions execute twice. Other holders may keep values alive.
+entry main
+def main(p) root outer  # begin main.p; scope end return or jump
+  x = read main.p  # after-read root/0/0: main.p
+  z = literal zero
+  a = add(x,z)
+  payload = literal zero
+  subject = make(option,0,payload)
+  yes = read main.outer  # after-read root/1/1: main.outer
+  else = literal one
+  choice = choose(subject,option,0:yes,else:else)  # begin root/1/1: main.choice.b0 | else root/1/2: main.outer | outside root/1: main.outer | begin main.choice.b0; scope end return from branch or jump
+  outer = let(a,choice)  # begin main.outer; scope end return from body or jump
+end

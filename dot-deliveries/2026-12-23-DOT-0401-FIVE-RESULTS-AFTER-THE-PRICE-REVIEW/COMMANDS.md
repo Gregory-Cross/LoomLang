@@ -1,0 +1,5 @@
+Replays from corresponding corrected folder, after SHA checking original exact public inputs:
+0389-R1: ulimit -v 1048576; timeout 90s python -B check_r1.py; timeout 300s python -B replay_r1.py
+0381-R1: ulimit -v 1048576; timeout 60s python -B packing.py; python -B replay_original.py main (300s outer); python -B replay_original.py supplement (180s); packing_native.py (120s); operation_rank.py (30s). Original native caps 1GiB/5s/8,000,001. Existing exact old draft image only, verify PROVENANCE binary SHA; no new tariff or build.
+0387-R1: ulimit -v 1048576; python -B more.py (150s); python -B more-r1.py (90s); python -B repeat_old.py (180s). Each native 1GiB/5s/32MiB+1, using exact prior old binary. No new base or index-phase runs. Shared lock in scripts, serial native checks. 
+0377-R1 and 0365: respective corrected reports and commands. Original prior artifacts retained (old manifests explicitly named original or reconstruction note); local output manifests regenerated. R1 logs stored direct or lossless gzip/base64 order via ARCHIVE-R1.json; compare raw SHA/byte count. pack_logs.py generated these archive chunks from actual captured logs retained in scratch.
