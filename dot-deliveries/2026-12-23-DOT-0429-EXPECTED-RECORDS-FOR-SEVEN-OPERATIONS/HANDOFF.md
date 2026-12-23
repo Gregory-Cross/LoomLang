@@ -1,0 +1,4 @@
+PARTIAL — frozen expected records and independent price/value comparison complete; actual patched evaluator NOT RUN. See REPORT.md for exact counts, review scope and missing base/build bindings.
+Lessons: a locked independent page fixture distinguishes an undecided tariff from a true discrepancy; local grant thresholds are charged at one event rather than inside arithmetic.
+New ideas: make the independently derived fixture a peer comparison gate after the exact patched evaluator and new fresh-name rules are bound; compare both Boolean alternatives without selecting a tariff by agreement alone.
+Independent reviewer ORACLE and COMPARE evidence copied from frozen separate workspace. Root verified pack and sealed final report after cloud reconnection. No installed run or independent acceptance.
