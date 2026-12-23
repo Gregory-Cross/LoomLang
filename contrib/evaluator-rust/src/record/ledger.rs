@@ -218,7 +218,7 @@ impl<'a, 't> Ledger<'a, 't> {
         place.push(("visit", number(visit)));
         let price = (Nat::from(event.price.0), Nat::Small(event.price.1));
         let before = self.available.clone();
-        let mut phases = self.phases(&event, &price, &place, stop.map(|stop| stop.after));
+        let mut phases = self.phases(&event, &price, &place, stop);
 
         let paid = phases.end == End::Commit;
         if paid && stop.is_some() {
@@ -258,7 +258,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ];
             Some((limit, Halt::Cut(axis)))
         } else {
-            stop.map(|stop| (self.host_stop(stop), Halt::Interrupted(stop.cause)))
+            stop.map(|stop| (self.host_stop(stop, &price), Halt::Interrupted(stop.cause)))
         };
         let halt = reason.map(|(mut stop, halt)| {
             stop.extend(place.clone());
@@ -310,11 +310,12 @@ impl<'a, 't> Ledger<'a, 't> {
         }
         if let (true, Some((route, result_source))) = (is_quoted, event.primitive) {
             let unreached = || Out::Text("unreached");
-            let mut primitive = if paid {
-                vec![("route", Out::Text(route)), ("result_source", result_source)]
-            } else {
-                vec![("route", unreached()), ("result_source", unreached())]
-            };
+            // The size pass of a sum or a difference has settled its route before the full hold.
+            let is_settled = paid || phases.end == End::HostStop && event.sizing.is_some();
+            let mut primitive = vec![
+                ("route", if is_settled { Out::Text(route) } else { unreached() }),
+                ("result_source", if paid { result_source } else { unreached() }),
+            ];
             if !paid || route != "natural-compare" {
                 primitive.push(("position_check", unreached()));
             }
@@ -324,27 +325,34 @@ impl<'a, 't> Ledger<'a, 't> {
         halt.map_or(Ok(paid_event), Err)
     }
 
-    /// What the stop of an event by the schedule says beside the name of the event.
-    fn host_stop(&self, stop: &Interruption<'t>) -> Members<'t> {
-        vec![
+    /// What the stop of an event with this price says beside the name of the event.
+    fn host_stop(&self, stop: &Interruption<'t>, price: &Pair) -> Members<'t> {
+        let (stage, outstanding) = match stop.after {
+            After::Hold => (Some("after_full_hold"), price),
+            _ => (None, &NOTHING),
+        };
+        let mut members = vec![
             ("after", Out::Text(stop.after.name())),
             ("phase", Out::Text("HostStop")),
             ("cause", Out::Text(stop.cause)),
             ("committed_prefix", number(self.commits)),
             ("committed_pair", pair(&self.paid)),
-            ("outstanding_at_stop", pair(&NOTHING)),
-        ]
+            ("outstanding_at_stop", pair(outstanding)),
+        ];
+        members.extend(stage.map(|stage| ("scheduled_stage", Out::Text(stage))));
+        members
     }
 
-    /// The phases of an event before its Commit. `place` are the members that name it, and the
-    /// schedule stops it after `stop`.
+    /// The phases of an event before its Commit. `place` are the members that name it, and `stop`
+    /// is what the schedule has for it.
     fn phases<'e>(
         &self,
         event: &Event<'e>,
         price: &Pair,
         place: &Members<'e>,
-        stop: Option<After>,
+        stop: Option<&Interruption<'e>>,
     ) -> Phases<'e> {
+        let stops_at = |after| stop.filter(|stop| stop.after == after);
         let available = &self.available;
         let deficits = less(price, available);
         let [work, construction] = [&deficits.0, &deficits.1].map(|deficit| *deficit == Nat::ZERO);
@@ -356,7 +364,7 @@ impl<'a, 't> Ledger<'a, 't> {
             holds_released: vec![],
             end: End::HostStop,
         };
-        if stop == Some(After::BeforeQuote) {
+        if stops_at(After::BeforeQuote).is_some() {
             return phases;
         }
         phases.requested = pair(price);
@@ -422,6 +430,16 @@ impl<'a, 't> Ledger<'a, 't> {
         }
         phases.holds_reached.push(pair(price));
         phases.fragments.push(fragment("FullHold", hold));
+        if let Some(stop) = stops_at(After::Hold) {
+            let members = vec![
+                ("after", Out::Text(stop.after.name())),
+                ("cause", Out::Text(stop.cause)),
+                ("outstanding", pair(price)),
+            ];
+            phases.fragments.push(fragment("HostStop", members));
+            phases.release(pair(price));
+            return phases;
+        }
         let position_check = event.position_check.clone();
         phases.fragments.extend(position_check.map(|members| fragment("PositionCheck", members)));
         phases.fragments.push(fragment("Stage", event.stage.clone()));

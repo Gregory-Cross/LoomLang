@@ -41,7 +41,7 @@ from starts import elsewhere
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
 # How a run can end before it has a result, as far as the evaluator can write it.
-ENDS = ["cut work", "cut construction", "stop before-quote"]
+ENDS = ["cut work", "cut construction", "stop before-quote", "stop hold"]
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -55,9 +55,9 @@ BUGS = [
     ("record/ledger.rs", "a stop of the schedule is passed over",
      "if paid && stop.is_some() {", "if paid && stop.is_some() && false {"),
     ("record/ledger.rs", "a stop at the hold comes before a refusal",
-     "if stop == Some(After::BeforeQuote) {", "if stop.is_some() {"),
+     "if stops_at(After::BeforeQuote).is_some() {", "if stop.is_some() {"),
     ("record/ledger.rs", "a refusal comes before a stop before the quote",
-     "if stop == Some(After::BeforeQuote) {", "if stop == Some(After::BeforeQuote) && work && construction {"),
+     "if stops_at(After::BeforeQuote).is_some() {", "if stops_at(After::BeforeQuote).is_some() && work && construction {"),
     ("record/ledger.rs", "before its quote an event has a request",
      "requested: Out::Null,", "requested: pair(price),"),
     ("record/ledger.rs", "before a quote no list of primitives is empty",
@@ -71,6 +71,19 @@ BUGS = [
      "if let Some((route, result_source)) = event.primitive {"),
     ("record/ledger.rs", "a stop counts its own event as committed",
      '("committed_prefix", number(self.commits)),', '("committed_prefix", number(self.next_commit())),'),
+    ("record/ledger.rs", "a stop under the hold does not give the hold back",
+     "phases.release(pair(price));", ""),
+    ("record/ledger.rs", "a stop under the hold finds nothing outstanding",
+     '(Some("after_full_hold"), price)', '(Some("after_full_hold"), &NOTHING)'),
+    ("record/ledger.rs", "a stop under the hold comes after the test of an index",
+     'phases.fragments.push(fragment("HostStop", members));',
+     'let position_check = event.position_check.clone();\n'
+     'phases.fragments.extend(position_check.map(|members| fragment("PositionCheck", members)));\n'
+     'phases.fragments.push(fragment("HostStop", members));'),
+    ("record/ledger.rs", "a stopped sum has no route",
+     "phases.end == End::HostStop && event.sizing.is_some();", "false;"),
+    ("record/ledger.rs", "a stopped comparison has its route",
+     "phases.end == End::HostStop && event.sizing.is_some();", "phases.end == End::HostStop;"),
     ("record/run.rs", "a call of a definition with rules can't be stopped",
      "Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),", ""),
     ("record/run.rs", "a let does not wait for its value",
