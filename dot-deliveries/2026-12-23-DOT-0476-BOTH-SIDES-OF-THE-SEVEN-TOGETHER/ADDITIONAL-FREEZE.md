@@ -1,0 +1,1 @@
+Supplement frozen before execution: correct rule binder names from PROGRAM-INPUT line14; no schedule for rule correction; four structural variations per seven operations. Preserve original 1000 results.
