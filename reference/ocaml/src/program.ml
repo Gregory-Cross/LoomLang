@@ -285,7 +285,7 @@ type tuple_input = {
 }
 
 let tuple_profile = function "a2-tuple-pair" | "a2-pair" -> true | _ -> false
-let e3 = function "a3a-pair" -> true | _ -> false
+let e3 = function "a3a-pair" | "a3b-pair" -> true | _ -> false
 
 type ('b, 'c) start = {
   intervention : intervention option;
@@ -385,6 +385,7 @@ let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_i
 (* The operations each paired trial descriptor has a row for. A case analysis
    has no price; it belongs to the descriptor that prices case formation. *)
 let rows = function
+  | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
   | "a3a-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"]
   | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
   | "a2-tuple-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"]
@@ -2875,6 +2876,7 @@ let grounds ~has_add ~written s plans observer =
                    let _loom_ord4_128450_1 = (handles @ declarations @ roots
   @ missing_tests @ constructors @ analyses @ heads @
     (match s.builtin_pool with
+       | Some _ when s.profile = "a3b-pair" -> []
        | Some _ when e3 s.profile ->
            let missing operation locus =
              {flat=None; located=Some (located "profile" "missing-operation-row" locus
@@ -3763,7 +3765,7 @@ and ticket = Uncommitted | Available of paid | Assigned
 
 (* Where an obtained value comes from: its paid event, or the analysis that
    returned the constant none. *)
-type witness = Paid of paid | Structural of Json.t
+type witness = Paid of paid | Structural of Json.t * paid option
 
 type obtained = { reference : reference; witness : witness }
 
@@ -3810,7 +3812,8 @@ let paid_json p =
 let paid_of o =
   match o.witness with
   | Paid p -> p
-  | Structural _ -> failwith "Program: a value without a paid event where one is required"
+  | Structural (_, Some p) -> p
+  | Structural (_, None) -> failwith "Program: a value without a paid event where one is required"
 
 let tag_triple tag = Json.Arr [str tag.display_name; Json.Num tag.count; Json.Num tag.alternative]
 
@@ -4083,7 +4086,7 @@ type body = { mutable uses:int; children:int array; mutable cursor:int;
               valid_edge:bool array;
               mutable shadow:int; mutable parent:int; mutable dead_next:int }
 type use = { held_name:reference; body_id:int; mutable binding:(int * binder) option;
-             mutable supplier:paid; mutable assigned:bool; mutable older:use list;
+             mutable supplier:paid option; mutable assigned:bool; mutable older:use list;
              mutable live:bool; mutable valid_ticket:bool }
 type ownership = { mutable top:use list; mutable bodies:body Bodies.t;
                    mutable dying:int; mutable dead:int }
@@ -4184,15 +4187,15 @@ let retain owners id n =
     owners.bodies <- Bodies.add id {old with uses=old.uses+n} owners.bodies
   end
 let acquire supplier owners name body_id binding =
-  owners.top <- [{supplier;assigned=false;held_name=name;body_id;binding;older=owners.top;live=true;valid_ticket=false}]
+  owners.top <- [{supplier=Some supplier;assigned=false;held_name=name;body_id;binding;older=owners.top;live=true;valid_ticket=false}]
 
 let prepare_owners paid w =
   let owners = w.owners in
   let rec check n stack =
     if n>0 then begin
       let u=position 0 stack in
-      if u.binding<>None || u.supplier.run_token != paid.run_token ||
-         u.supplier.p_ordinal>=paid.p_ordinal then invalid_arg "operand authority";
+      if u.binding<>None || (Option.get u.supplier).run_token != paid.run_token ||
+         (Option.get u.supplier).p_ordinal>=paid.p_ordinal then invalid_arg "operand authority";
       check (n-1) u.older
     end in
   (match w.action with
@@ -4243,6 +4246,8 @@ let run s guard_calls call_plans observer out =
   let at_quote = ref None in
   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+  (* B11. Unsigned 64-bit counter, bounded by L before conversion for JSON. *)
+  let analysis_counts = if s.profile="a3b-pair" then Some (Hashtbl.create 16) else None in
   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
   (* B11's catalogue includes unused numbers. Install the admitted
      argument first, then literals in written order, once per name.
@@ -4446,6 +4451,9 @@ let run s guard_calls call_plans observer out =
     raise exn in
   let leave_scope n = if mixed then
     let owners = (current ()).owners in drop_below owners (position 0 owners.top) n in
+  (* While a head is tried: the reference it stands at and the body behind it,
+     reached by slots from an argument that its parameter still holds. *)
+  let borrowed = ref None in
   let active_store reference =
     let w=current () in
     if mixed then begin
@@ -4454,8 +4462,11 @@ let run s guard_calls call_plans observer out =
          descendant links. During evaluation require a current holder. *)
       if !phase<>5 then begin
         let rec seek = function
+          | _ when (match !borrowed with Some (name,_) -> name=reference | None -> false) ->
+              let id = match !borrowed with Some (_,id) -> id | None -> 0 in
+              if id<>0 && (Bodies.find id w.owners.bodies).uses<=0 then invalid_arg "poisoned read"
           | [] -> invalid_arg "unowned read"
-          | u::_ when u.live && u.held_name=reference && u.supplier.run_token==run_token ->
+          | u::_ when u.live && u.held_name=reference && (match u.supplier with Some p -> p.run_token==run_token | None -> u.binding<>None) ->
               if u.body_id<>0 && (Bodies.find u.body_id w.owners.bodies).uses<=0
               then invalid_arg "poisoned read"
           | u::_ -> seek u.older in
@@ -4474,7 +4485,7 @@ let run s guard_calls call_plans observer out =
   let checked_definitions = List.filter_map (fun d ->
     Option.map (fun record -> d.name, record) (d.result_check)) s.definitions in
   let manifest =
-    if not s.rule_mode then []
+    if not s.rule_mode && s.profile <> "a3b-pair" then []
     else
       let coverage =
         List.filter_map (fun d ->
@@ -4684,7 +4695,8 @@ let run s guard_calls call_plans observer out =
     (match !producer with
      | Some (activation,sites,cells,pos)
        when activation=paid.p_activation && List.mem paid.p_occurrence sites ->
-         if pos<0 || pos>=Array.length cells || Option.is_some cells.(pos) then
+         if pos<0 || pos>=Array.length cells ||
+            (s.profile <> "a3b-pair" && Option.is_some cells.(pos)) then
            invalid_arg "producer destination";
          w.destination <- Some (cells,pos,Some paid)
      | _ -> ());
@@ -4933,14 +4945,22 @@ let run s guard_calls call_plans observer out =
       Option.get p.ticket := Assigned
     | _ -> failwith "Program: invalid or reused argument witness at call Quote"
   in
-  let completed_argument position o =
-    obj (let _loom_ord5_219684_0 = ("paid_event", paid_json (paid_of o)) in
+  let origin_fields o = match o.witness with
+    | Structural (origin, Some _) -> ["origin",origin]
+    | _ -> [] in
+  (* ANALYSIS.md: a pending operand and a formation's operand keep the paid
+     witness or, for a bare none, its origin. Only a call's Quote keeps both. *)
+  let evidence ~quoted o = match o.witness with
+    | Structural (origin, Some _) when not quoted -> "origin",origin
+    | _ -> "paid_event", paid_json (paid_of o) in
+  let completed_argument ?(quoted=true) position o =
+    obj (let _loom_ord5_219684_0 = (evidence ~quoted o) in
          let _loom_ord5_219684_1 = ("position", i position) in
          let _loom_ord5_219684_2 = ("reference", reference_json o.reference) in
-         [(_loom_ord5_219684_0); (_loom_ord5_219684_1); (_loom_ord5_219684_2)])
+         (if quoted then origin_fields o else []) @ [(_loom_ord5_219684_0); (_loom_ord5_219684_1); (_loom_ord5_219684_2)])
   in
   let completed_operand definition position (child, o) =
-    obj (let _loom_ord5_219857_0 = ("paid_event", paid_json (paid_of o)) in
+    obj (let _loom_ord5_219857_0 = (evidence ~quoted:false o) in
          let _loom_ord5_219857_1 = ("position", i position) in
          let _loom_ord5_219857_2 = ("reference", reference_json o.reference) in
          let _loom_ord5_219857_3 = ("site", site_json definition child) in
@@ -4956,19 +4976,22 @@ let run s guard_calls call_plans observer out =
      any depth uses no native stack: every call below is a tail call. A refusal
      raises [Stopped] from its own site, an unmatched call [Failed]. *)
   let read ?owner env occurrence kind source reference k =
-    let paid, () =
-      event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
-        ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
-        ~q:one ~quote:[] ~pair_check:false
-        ~stage:(fun _ ->
-        if mixed then begin
+    let source_id () =
           let rec find binder = function
             | [] -> invalid_arg "missing binding"
             | u::_ when u.binding = Some (env.activation,binder) ->
                 if not u.live || u.held_name<>reference then invalid_arg "stale binding";
                 u.body_id
             | u::_ -> find binder u.older in
-          let id = match owner with None -> 0 | Some b -> find b (current ()).owners.top in
+          match owner with None -> 0 | Some b -> find b (current ()).owners.top in
+    let checked = if s.profile="a3b-pair" then Some (source_id ()) else None in
+    let paid, () =
+      event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
+        ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+        ~q:one ~quote:[] ~pair_check:false
+        ~stage:(fun _ ->
+        if mixed then begin
+          let id = match checked with Some id -> id | None -> source_id () in
           stage_action (Acquire (reference,id,0))
         end; ["reference", reference_json reference], ())
     in
@@ -5285,7 +5308,7 @@ let run s guard_calls call_plans observer out =
   (* The edition must supply a quote field and admitted none together.
      B11 supplies Add. A2 also supplies Sub. *)
   let arithmetic_wrong_kind_field s adding = match s.profile with
-    | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+    | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
     | "b11-pair" -> Some "wrong_kind_add_price"
     | _ -> None in
 
@@ -5891,7 +5914,7 @@ let run s guard_calls call_plans observer out =
          let origin =
            match witness with
            | Paid p -> "initializer_paid_event", paid_json p
-           | Structural origin -> "initializer_origin", origin
+           | Structural (origin, _) -> "initializer_origin", origin
          in
          read ~owner:binder env occurrence "local"
            (obj (let _loom_ord5_259686_0 = ((let _loom_ord5_259687_0 = ("activation", i activation) in
@@ -5904,7 +5927,7 @@ let run s guard_calls call_plans observer out =
                  ((_loom_ord5_259686_0)
                  @ (_loom_ord5_259686_1))))
            reference k
-       | Selected (reference, evidence) -> read env occurrence "local" evidence reference k)
+       | Selected (reference, evidence) -> read ~owner:binder env occurrence "local" evidence reference k)
     | Literal r ->
       let reference = reference_of r in
       read env occurrence "literal" (obj ["literal", str r; "reference", reference_json reference]) reference k
@@ -5927,7 +5950,7 @@ let run s guard_calls call_plans observer out =
                 let _loom_ord5_260450_2 = ("bound_at_prefix", i prefix) in
                 let _loom_ord5_260450_3 = ((match o.witness with
                   | Paid p -> "initializer_paid_event", paid_json p
-                  | Structural origin -> "initializer_origin", origin)) in
+                  | Structural (origin, _) -> "initializer_origin", origin)) in
                 let _loom_ord5_260450_4 = ("let_site", site_json env.d.name occurrence) in
                 let _loom_ord5_260450_5 = ("reference", reference_json o.reference) in
                 let _loom_ord5_260450_6 = ("site", str (site_id env.d.name occurrence)) in
@@ -5945,7 +5968,7 @@ let run s guard_calls call_plans observer out =
        arguments_in_order suppliers env arguments 1 []
         (fun position completed child ->
            obj (let _loom_ord5_261340_0 = ("activation", i env.activation) in
-                let _loom_ord5_261340_1 = ("completed", Json.Arr (List.mapi (fun n (_, o) -> completed_argument (n + 1) o) completed)) in
+                let _loom_ord5_261340_1 = ("completed", Json.Arr (List.mapi (fun n (_, o) -> completed_argument ~quoted:false (n + 1) o) completed)) in
                 let _loom_ord5_261340_2 = ("position", i position) in
                 let _loom_ord5_261340_3 = ("site", str (site_id env.d.name occurrence)) in
                 [ (_loom_ord5_261340_0); "child", str child;
@@ -5987,8 +6010,18 @@ let run s guard_calls call_plans observer out =
         | Undeclared | Unavailable -> failwith "Program: an unresolved analysis passed admission"
       in
       let site = site_id env.d.name occurrence in
-      let visit = 1 + Option.value (Hashtbl.find_opt analysis_visits site) ~default:0 in
-      Hashtbl.replace analysis_visits site visit;
+      let visit = match analysis_counts with
+        | None ->
+            let n = 1 + Option.value (Hashtbl.find_opt analysis_visits site) ~default:0 in
+            Hashtbl.replace analysis_visits site n;
+            n
+        | Some counts ->
+            let n = Option.value (Hashtbl.find_opt counts site) ~default:0L in
+            if Int64.unsigned_compare n 0x3fff_ffff_ffff_ffffL >= 0 then
+              invalid_arg "analysis visit overflow";
+            let next = Int64.succ n in
+            Hashtbl.replace counts site next;
+            Int64.to_int next in
       let identity =
         (let _loom_ord5_263620_0 = ("activation", i env.activation) in
          let _loom_ord5_263620_1 = ("subject_prefix_before", i (prefix ())) in
@@ -6002,8 +6035,43 @@ let run s guard_calls call_plans observer out =
       pending_subjects := identity :: !pending_subjects;
       eval env subject (fun o ->
         pending_subjects := List.tl !pending_subjects;
-        let origin = match o.witness with Paid p -> paid_json p | Structural origin -> origin in
+        let origin = match o.witness with Paid p -> paid_json p | Structural (origin, _) -> origin in
         let subject_reference = reference_json o.reference in
+        (* Validate this temporary, even when another holder has equal content. *)
+        let subject_owner = if not mixed then None else begin
+          let owners = (current ()).owners in
+          let u = position 0 owners.top in
+          if u.binding<>None || u.assigned || u.held_name<>o.reference ||
+             Option.get u.supplier != paid_of o || owners.dying<>0 ||
+             (u.body_id<>0 && (Bodies.find u.body_id owners.bodies).uses<=0)
+          then invalid_arg "analysis subject";
+          Some (owners,u)
+        end in
+        (* Allocate and check privately. Publication precedes the two pointer
+           stores. Retire the subject only after installing the new holder. *)
+        let prepare destination = match subject_owner with
+          | None -> ignore
+          | Some (owners,u) ->
+              let staged = {owners with top=u.older} in
+              (match destination with
+               | None -> ()
+               | Some (name,binding) ->
+                   let body_id = match binding with
+                     | None -> 0
+                     | Some _ when u.body_id=0 -> 0
+                     | Some _ ->
+                         let slots=(Bodies.find u.body_id owners.bodies).children in
+                         if Array.length slots<>1 then invalid_arg "analysis payload";
+                         slots.(0) in
+                   retain staged body_id 1;
+                   let supplier = match binding with None -> u.supplier | Some _ -> None in
+                   staged.top <- [{held_name=name;body_id;binding;supplier;assigned=false;
+                     older=u.older;live=true;valid_ticket=false}]);
+              fun () ->
+                owners.bodies <- staged.bodies;
+                owners.top <- staged.top;
+                retire owners u;
+                advance_drop owners in
         let header = header_of (* probe only *)"AnalysisSelection" (* end probe only *)o.reference in
         let read_header =
           obj ["access", str "subject-header"; "phase", str "AnalysisSelection"; "reference", subject_reference]
@@ -6037,6 +6105,7 @@ let run s guard_calls call_plans observer out =
                      (_loom_ord5_265415_5); (_loom_ord5_265415_6);
                      "subject_origin", origin; "subject_reference", subject_reference ])
              in
+             let install = prepare (Some (payload,Some (env.activation,binder))) in
              (let _loom_ord5_265817_0 = ([ read_header;
                  obj [ "access", str "payload-reference"; "obtained_reference", reference_json payload;
                        "phase", str "AnalysisSelection"; "reference", subject_reference ] ]) in
@@ -6047,9 +6116,13 @@ let run s guard_calls call_plans observer out =
               select
                (_loom_ord5_265817_0)
                (_loom_ord5_265817_1));
-             eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings } body k
+             install ();
+             eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings }
+               body (if mixed then (fun result -> leave_scope 1; k result) else k)
            | None, Some body ->
+             let install = prepare None in
              select [read_header] ["body", site_json env.d.name body; "kind", str "else"];
+             install ();
              eval env body k
            | None, None -> failwith "Program: an analysis without full coverage passed admission")
         | Case_node _ | Natural_node | Tuple_node _ ->
@@ -6060,13 +6133,17 @@ let run s guard_calls call_plans observer out =
             | Some c -> c.c_none
             | None -> failwith "Program: an analysis without admission_mode passed the document check"
           in
-          select [read_header] ["kind", str "Q-CaseNone"; "reference", reference_json reference];
-          k { reference;
+          let install = prepare (Some (reference,None)) in
+          let result = { reference;
               witness = Structural (obj (let _loom_ord5_267126_0 = ("activation", i env.activation) in
                                          let _loom_ord5_267126_1 = ("visit", i visit) in
                                          [ (_loom_ord5_267126_0); "definition", str env.d.name;
                                           "occurrence", str occurrence; "origin", str "Q-CaseNone";
-                                          "site", str site; (_loom_ord5_267126_1) ])) })
+                                          "site", str site; (_loom_ord5_267126_1) ]),
+                            (if mixed then Some (paid_of o) else None)) } in
+          select [read_header] ["kind", str "Q-CaseNone"; "reference", reference_json reference];
+          install ();
+          k result)
 
   and run_checks env occurrence callee completed checks k =
     let site = site_id env.d.name occurrence in
@@ -6149,7 +6226,7 @@ let run s guard_calls call_plans observer out =
                | _ -> bad "a supplied test returned truth with a nonempty payload")
             | _ -> bad "a supplied test returned outside the two trial truth cases" in
           let result_origin = match invocation.body_origin with
-            | Some (Paid p) -> paid_json p | Some (Structural origin) -> origin
+            | Some (Paid p) -> paid_json p | Some (Structural (origin, _)) -> origin
             | None -> failwith "Program: test returned without its result origin" in
           guard_state invocation (if yes then "accepted" else "rejected")
             ["accesses", Json.Arr accesses; "result_reference", reference_json reference; "result_origin", result_origin];
@@ -6189,7 +6266,7 @@ let run s guard_calls call_plans observer out =
               let holders = !cursor in
             let checked = List.mapi (fun pos (_,obtained) ->
               (match !cursor with
-               | u::us when u.live && not u.assigned && u.supplier == paid_of obtained && u.binding=None && u.held_name=obtained.reference -> cursor:=us
+               | u::us when u.live && not u.assigned && Option.get u.supplier == paid_of obtained && u.binding=None && u.held_name=obtained.reference -> cursor:=us
                | _ -> invalid_arg "argument holder");
                 let p = paid_of obtained in
                 match p.ticket, cells.(pos) with
@@ -6288,7 +6365,7 @@ let run s guard_calls call_plans observer out =
       if mixed then begin
         let u = position 0 (current ()).owners.top in
         if u.held_name<>o.reference then invalid_arg "call return";
-        u.supplier <- paid; u.assigned <- false
+        u.supplier <- Some paid; u.assigned <- false
       end;
       (* Only this invocation has returned. Outer pending tests can still
          be inside their bodies when this result's own allowance runs out. *)
@@ -6313,7 +6390,7 @@ let run s guard_calls call_plans observer out =
           | _ -> bad "the result map has no record for a non-pooled result" in
         let outcome = match record with Accept -> "accepted" | Reject -> "rejected" | Exhaust -> "exhausted" in
         let result_occurrence = occurrence ^ ".result" in
-        let result_origin = match o.witness with Paid p -> paid_json p | Structural origin -> origin in
+        let result_origin = match o.witness with Paid p -> paid_json p | Structural (origin, _) -> origin in
         let evidence = (let _loom_ord5_277071_0 = ("site", str (site_id env.d.name result_occurrence)) in
                         let _loom_ord5_277071_1 = ("activation", i env.activation) in
                         let _loom_ord5_277071_2 = ("visit", i paid.p_visit) in
@@ -6348,6 +6425,24 @@ let run s guard_calls call_plans observer out =
         root return
     | Ruled rules ->
       let arguments = List.map snd completed in
+      (* E3-c. The Commit moved the argument holders to the parameters of the
+         fresh activation, the last one on top. The heads borrow from them and
+         move none. The whole vector is checked against this call before a head
+         reads anything, and again before a failure names the arguments. *)
+      let incoming () = if not mixed then [] else begin
+        let owners = (current ()).owners in
+        if owners.dying<>0 then invalid_arg "incoming call";
+        let rec collect n stack held = if n=0 then held else
+          let u=position 0 stack in collect (n-1) u.older (u::held) in
+        let held = collect (List.length arguments) owners.top [] in
+        List.iter2 (fun p (argument,u) ->
+          if u.binding<>Some (fresh,Parameter_of (target,p)) || not u.assigned || u.held_name<>argument.reference ||
+             (match u.supplier with Some q -> q != paid_of argument | None -> true) ||
+             (u.body_id<>0 && (Bodies.find u.body_id owners.bodies).uses<=0)
+          then invalid_arg "incoming call") callee.parameters (List.combine arguments held);
+        List.map (fun u -> u.body_id) held
+      end in
+      let held_bodies = if mixed then incoming () else List.map (fun _ -> 0) arguments in
       let reached members =
         selection paid.p_visit
           ((let _loom_ord5_278628_0 = ("call_commit_ordinal", i paid.p_ordinal) in
@@ -6357,6 +6452,7 @@ let run s guard_calls call_plans observer out =
       in
       let rec attempt index rejected = function
         | [] ->
+          ignore (incoming ());
           let references = List.map (fun o -> o.reference) arguments in
           reached [ "failure", obj [ "argument_references", Json.Arr (List.map reference_json references);
                                      "definition", str target; "held", Json.Arr [] ];
@@ -6374,7 +6470,8 @@ let run s guard_calls call_plans observer out =
               :: !accesses
           in
           (* One pattern against one reference: None when it matches. *)
-          let rec matches position depth p argument reference =
+          let rec matches position depth p argument reference body =
+            let at reference body = if mixed then borrowed := Some (reference,body) in
             match p with
             | Var x ->
               let binder = Variable_of (target, index, x) in
@@ -6388,12 +6485,15 @@ let run s guard_calls call_plans observer out =
                      let _loom_ord5_280077_6 = ("payload_depth", i depth) in
                      let _loom_ord5_280077_7 = ("reference", reference_json reference) in
                      let _loom_ord5_280077_8 = ("rule", i index) in
+                     (match argument.witness with
+                      | Structural (origin, Some _) -> ["argument_origin", origin]
+                      | _ -> []) @
                      [ (_loom_ord5_280077_0); (_loom_ord5_280077_1);
                       (_loom_ord5_280077_2); (_loom_ord5_280077_3);
                       (_loom_ord5_280077_4); (_loom_ord5_280077_5);
                       (_loom_ord5_280077_6); (_loom_ord5_280077_7); (_loom_ord5_280077_8) ])
               in
-              bound := (binder, reference, evidence) :: !bound;
+              bound := (binder, reference, evidence, body) :: !bound;
               None
             | Con (_, _, resolved, subpatterns) ->
               let expected =
@@ -6401,6 +6501,7 @@ let run s guard_calls call_plans observer out =
                 | Tag tag -> tag
                 | No_choice | No_count -> failwith "Program: an unresolved pattern passed admission"
               in
+              at reference body;
               let header = header_of (* probe only *)"RuleSelection" (* end probe only *)reference in
               access "pattern-header" position depth reference ["header", header_json header];
               (match header with
@@ -6408,15 +6509,20 @@ let run s guard_calls call_plans observer out =
                  let payload = slot_of (* probe only *)"RuleSelection" (* end probe only *)reference 1 in
                  access "pattern-payload-reference" position depth reference
                    ["obtained_reference", reference_json payload];
+                 let inside = if body=0 then 0 else begin
+                   let slots = (Bodies.find body (current ()).owners.bodies).children in
+                   if Array.length slots<>1 then invalid_arg "pattern payload";
+                   slots.(0) end in
                  (match subpatterns with
                   | [] ->
                     (* A constructor that holds nothing: its case holds the empty tuple. *)
+                    at payload inside;
                     let inner = header_of (* probe only *)"RuleSelection" (* end probe only *)payload in
                     access "empty-payload-header" position (depth + 1) payload ["header", header_json inner];
                     (match inner with
                      | Tuple_node 0 -> None
                      | _ -> Some (obj ["payload_depth", i (depth + 1); "reason", str "non-empty-payload"]))
-                  | [sub] -> matches position (depth + 1) sub argument payload
+                  | [sub] -> matches position (depth + 1) sub argument payload inside
                   | _ -> failwith "Program: a malformed pattern passed the document check")
                | Case_node tag ->
                  Some (obj [ "expected", tag_triple expected; "observed", tag_triple tag;
@@ -6425,17 +6531,18 @@ let run s guard_calls call_plans observer out =
                  Some (obj ["payload_depth", i depth; "reason", str "non-case"]))
           in
           (* The whole head, in parameter order, to the first failing position. *)
-          let rec head position patterns arguments =
-            match patterns, arguments with
-            | p :: later, argument :: others ->
-              (match matches position 0 p argument argument.reference with
-               | None -> head (position + 1) later others
+          let rec head position patterns arguments bodies =
+            match patterns, arguments, bodies with
+            | p :: later, argument :: others, body :: rest ->
+              (match matches position 0 p argument argument.reference body with
+               | None -> head (position + 1) later others rest
                | Some failure -> Some (position, failure))
             | _ -> None
           in
-          let outcome = head 1 rule.patterns arguments in
+          let outcome = head 1 rule.patterns arguments held_bodies in
+          borrowed := None;
           let bound = List.rev !bound and accesses = Json.Arr (List.rev !accesses) in
-          let evidence = Json.Arr (List.map (fun (_, _, e) -> e) bound) in
+          let evidence = Json.Arr (List.map (fun (_, _, e, _) -> e) bound) in
           (match outcome with
            | Some (position, failure) ->
              let candidate = obj (let _loom_ord5_283247_0 = ("failing_position", i position) in
@@ -6449,17 +6556,32 @@ let run s guard_calls call_plans observer out =
                  (_loom_ord5_283509_1)]) (* end probe *);
               attempt (index + 1) (candidate :: rejected) rest
            | None ->
+             (* Every variable gets a holder of its own, with no payment, in the
+                order of the head. The whole group is prepared before the line is
+                sent and installed after it. *)
+             let install = if not mixed then ignore else begin
+               let owners = (current ()).owners in
+               let staged = {owners with top=owners.top} in
+               List.iter (fun (binder, reference, _, body_id) ->
+                 retain staged body_id 1;
+                 staged.top <- [{held_name=reference;body_id;binding=Some (fresh,binder);supplier=None;
+                   assigned=false;older=staged.top;live=true;valid_ticket=false}]) bound;
+               fun () ->
+                 owners.bodies <- staged.bodies;
+                 owners.top <- staged.top
+             end in
              reached [ "rejected", Json.Arr (List.rev rejected);
                        "selected", obj (let _loom_ord5_283829_0 = ("body", site_json target rule.body) in
                                         let _loom_ord5_283829_1 = ("rule", i index) in
                                         [ "accesses", accesses; (_loom_ord5_283829_0);
                                          (_loom_ord5_283829_1); "substitution", evidence ]);
                        "selection", str "matched" ];
+             install ();
              eval { activation = fresh; d = callee;
-                    bindings = List.map (fun (binder, reference, e) -> binder, Selected (reference, e)) bound;
+                    bindings = List.map (fun (binder, reference, e, _) -> binder, Selected (reference, e)) bound;
                     pending_arguments = env.pending_arguments;
                     pending_construction = env.pending_construction }
-               rule.body return)
+               rule.body (if mixed then (fun result -> leave_scope (List.length bound); return result) else return))
       in
       attempt 0 [] rules
   (* Children run in written order in the caller's activation. [frame] records
@@ -6474,6 +6596,10 @@ let run s guard_calls call_plans observer out =
         Option.iter (fun cells ->
           let rec supplying site = match site_node env.d site with
             | Let (_,body) -> supplying body
+            | Case_of (subject,_,_,branches,otherwise) ->
+                supplying subject @
+                List.concat_map (fun (_,_,body) -> supplying body) (Branch_map.entries branches) @
+                (match otherwise with None -> [] | Some body -> supplying body)
             | _ -> [site] in
           producer := Some (env.activation, supplying child, cells, position - 1)) suppliers;
       eval inner child (fun o -> producer := outer; arguments_in_order suppliers env rest (position + 1) ((child, o) :: done_) frame k)
@@ -6593,7 +6719,7 @@ let run s guard_calls call_plans observer out =
         root (fun o ->
         if mixed then begin
           let u=position 0 (current ()).owners.top in
-          if u.held_name<>o.reference || u.supplier != paid_of o || u.assigned then
+          if u.held_name<>o.reference || Option.get u.supplier != paid_of o || u.assigned then
             invalid_arg "returned holder"
         end;
         final := Some o.reference);

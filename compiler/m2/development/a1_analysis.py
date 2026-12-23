@@ -116,6 +116,11 @@ TWINS = [
     ("no free ticket", [(HEADER, "        if (at==im->capacity) {", "        if (kept) {")], "a-mapped", (SELECT, 0), 2, FAULT("ticket table"), HEAD, None),
     ("a visit counter at its end", [(HEADER, "    if (*v==A1_LIMIT)", "    if (!*v)")], "a-mapped", (ENTER, 0), 2, FAULT("analysis visit"), HEAD, None),
     # A program that says something else than the compiler's.
+    # The compiler prints none of the first four. A name is compared with the next site's and with the parent's, before their turn.
+    ("no image", [(PROGRAM, "{ return &program; }", "{ (void)&program; return NULL; }")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("an entry without its definition", [(PROGRAM, 'NULL,ENTRY,0,0,0,0,"d",', "NULL,ENTRY,0,0,0,0,NULL,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("an analysis without its definition, the parent of a site", [(PROGRAM, 'NULL,ANALYSIS,0,0,0,0,"d",', "NULL,ANALYSIS,0,0,0,0,NULL,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("an image without its subject", [(PROGRAM, "{ return &program; }", "{ static image other; other=program; other.subject=NULL; return &other; }")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("one place for two open subjects", [(PROGRAM, ",loom_a1_subjects,2,NULL}", ",loom_a1_subjects,1,NULL}")], "N-N", (ENTER, 1), 2, FAULT("open subject table"), HEAD, None),
     ("the selection of an analysis that isn't open", [(PROGRAM, "b=a1_select(r,&f,8);", "b=a1_select(r,&f,10);")], "nested-both", (SELECT, 1), 2, FAULT("open subject"), HEAD, None),
     ("each path's code under the other's number", [(PROGRAM, "b=a1_select(r,&f,8);", "b=1-a1_select(r,&f,8);")], "nested-both", ("local", 0), 0, "", OTHER, None),

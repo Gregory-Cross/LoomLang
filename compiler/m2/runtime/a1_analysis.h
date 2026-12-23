@@ -105,7 +105,7 @@ static bool arm_source(line *l,run *r,const activation *f,const node *p) {
 #else
 /* The subject of analysis i starts. Its visit counts from here, whatever comes of it. */
 bool a1_enter(run *r,activation *f,size_t i) {
-    uint64_t *v=r->im->visits+i;
+    uint64_t *v=r->im->visits+FIRST(r->im,i); /* the copies of a shared operand are one site */
     if (r->open==r->im->subject_count) return fail(r,"open subject table");
     if (*v==A1_LIMIT) return fail(r,"analysis visit");
     ++*v;

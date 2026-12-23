@@ -7,11 +7,11 @@ import re
 if __package__:
     from .a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
                           identifier, require, start)
-    from . import a2_export, a2_subject, arms, choices
+    from . import a2_export, a2_subject, arms, choices, shared
 else:
     from a1_emit import (DEPTH, E2_PROFILES, E3_PROFILES, MODES, SELECTOR, check_names, decode, digest, edition, encode,
                          identifier, require, start)
-    import a2_export, a2_subject, arms, choices
+    import a2_export, a2_subject, arms, choices, shared
 
 
 UNARY_PROFILES = {"b13-pair", "a1-add-pair"}
@@ -67,6 +67,7 @@ class Node:
     alternatives: tuple = ()  # their numbers j, in written order
     choice: tuple = ()  # of a case: the choice's name and the number. Of an analysis: the choice's name alone
     tag: tuple = ()  # in E3, the two numbers of WrittenDefinition.tags. Only records use the name again
+    same: int = 0  # a later copy of a shared operand: the first copy's node
 
 
 def written_children(item):
@@ -219,8 +220,12 @@ def dependencies(definitions, nodes):
 
 
 def resolve(written):
-    definitions, nodes, order = _resolve(written, None)
-    arms.check_source(written, definitions, nodes)
+    tree, names = zip(*(shared.expand(d) if d.free else (d, {}) for d in written))
+    definitions, nodes, order = _resolve(tree, None)
+    arms.check_source(tree, definitions, nodes)
+    if any(names):
+        nodes = shared.fold(nodes, names)
+        shared.check(written, definitions, nodes)
     return definitions, nodes, order
 
 
@@ -948,7 +953,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
         require(columns[:4] == [c_string(node.occ), c_string(definition.name + "." + node.occ),
                                c_string(node.literal), node.op.upper()], "Print identity")
         identity = (columns[8], columns[0])
-        require(identity not in identities and (node.occ == "entry") == (i == 0)
+        require((identity in identities) == bool(node.same) and (node.occ == "entry") == (i == 0)
                 and (node.op == "entry") == (i == 0)
                 and definition.name + "." + node.occ not in definition.parameters,
                 "Print site identity")
@@ -992,7 +997,7 @@ def literal_roots(program, definitions, nodes):
     """The literal sites in the written order of definitions and sites, also in definitions that nothing calls.
 
     The numbers of the sites follow the tree and the sorted names. The pool follows this order instead."""
-    number = {(definitions[node.definition].name, node.occ): i for i, node in enumerate(nodes)}
+    number = {(definitions[node.definition].name, node.occ): i for i, node in enumerate(nodes) if not node.same}
     return [number[name, occ] for name, definition in program["definitions"].items()
             for occ, item in definition["sites"].items() if item[0] == "literal"]
 
@@ -1008,9 +1013,17 @@ def print_roots(line, program, definitions, nodes):
                 continue
             i = int(next(left, "") or 0)
             node = nodes[i]
-            require(i and (definitions[node.definition].name, node.occ, node.op, node.literal)
+            require(i and not node.same and (definitions[node.definition].name, node.occ, node.op, node.literal)
                     == (name, occ, "literal", item[1]), "Print written literals order")
     require(list(left) == ["0"], "Print written literals count")
+
+
+def print_first(line, nodes):
+    """Read the printed array of the first copies back. Each node of one site names the same one, the first."""
+    declaration = re.fullmatch(r"static const size_t first\[\]=\{([0-9,]+)\};", line)
+    require(declaration, "Print first copies")
+    numbers, known = [int(x) for x in declaration[1].split(",") if x], {}
+    require(numbers == [known.setdefault((node.definition, node.occ), i) for i, node in enumerate(nodes)], "Print first copies of each site")
 
 
 def choice_faults(nodes):
@@ -1278,7 +1291,7 @@ def choice_columns(data, grounds):
         halves = json.dumps(body, sort_keys=True, ensure_ascii=False, separators=(",", ":")).split('"\\u0000"')
         require(len(halves) == 2, "Print report")
         report = "{" + ",".join(map(c_string, halves)) + "}"
-    return arrays, ["declared", str(len(pairs)), "choices", str(len(names.choices)), "spoiled", str(len(spoiled)), report]
+    return arrays, ["declared", str(len(pairs)), "choices", str(len(names.choices)), "spoiled", str(len(spoiled)), report, "NULL"]  # no site has two nodes
 
 
 def report_only(raw, data, mode, grounds):
@@ -1391,6 +1404,10 @@ def _emit(raw, mode, plant, sink, keep=None):
     if profile in E3_PROFILES:
         arrays, more = choice_columns(data, ())
         metadata.extend(arrays)
+        if any(node.same for node in nodes):
+            metadata.append("static const size_t first[]={" + ",".join(str(node.same or i) for i, node in enumerate(nodes)) + "};")
+            print_first(metadata[-1], nodes)
+            more[-1] = "first"
         bounds["subject_bound"] = subjects(definitions, nodes)
         operand = arms.screened(definitions, nodes)
         columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else

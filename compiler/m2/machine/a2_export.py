@@ -55,18 +55,21 @@ def tree(definitions, nodes, places):
     rows, literals = [], []
     for place, (name, written) in enumerate(places):
         definition, prefix = definitions[number[name]], name + "."
-        sites = {nodes[i].occ: i for i in definition.sites}
-        require(len(sites) == len(definition.sites) == len(written) and sites.keys() == set(written), "site names")
+        sites = {nodes[i].occ: i for i in definition.sites if not nodes[i].same}
+        copies = [i for i in definition.sites if nodes[i].same]  # of shared operands. The record has each site once
+        require(len(sites) + len(copies) == len(definition.sites) and len(sites) == len(written) and sites.keys() == set(written), "site names")
         spot = {sites[site]: k for k, site in enumerate(written)}
+        require(all(nodes[i].same == sites.get(nodes[i].occ) for i in copies), "copy of a site")
+        spot.update({i: spot[nodes[i].same] for i in copies})
         require(all(p.startswith(prefix) for p in definition.parameters), "parameter names")
         cells = [(cell, ["param", cell]) for cell in range(len(definition.parameters))]
         cells += [(nodes[i].binding, ["let", k]) for i, k in spot.items() if nodes[i].op == "let"]
         cells += [(cell, ["arm", k, b]) for i, k in spot.items() for b, cell in enumerate(nodes[i].binders)]
         binders = dict(cells)
         require(len(binders) == len(cells), "one cell for each binder")
-        out = []
-        for k, site in enumerate(written):
-            node = nodes[sites[site]]
+        out = {}
+        for i in [*sorted(sites.values(), key=spot.get), *copies]:
+            node, k = nodes[i], spot[i]
             require(all(i in spot for i in node.args), "child")
             below = [spot[i] for i in node.args]
             if node.op == "local":
@@ -75,7 +78,8 @@ def tree(definitions, nodes, places):
                 require((spot.get(node.binder_site) if node.binder_site else None) == (None if form[1] == "param" else form[2]), "binder site")
             elif node.op == "literal":
                 form = ["literal", node.literal]
-                literals.append([place, k, node.literal])
+                if not node.same:
+                    literals.append([place, k, node.literal])
             elif node.op == "call":
                 require(node.callee in at, "callee")
                 form = ["call", at[node.callee], below]
@@ -88,9 +92,9 @@ def tree(definitions, nodes, places):
             else:
                 require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
                 form = [node.op, *node.choice, *below]
-            out.append([site, form])
+            require(out.setdefault(k, form) == form, "copies that differ")
         require(definition.root in spot, "root")
-        rows.append([name, [p[len(prefix):] for p in definition.parameters], spot[definition.root], out])
+        rows.append([name, [p[len(prefix):] for p in definition.parameters], spot[definition.root], [[site, out[k]] for k, site in enumerate(written)]])
     return at[0], rows, literals
 
 

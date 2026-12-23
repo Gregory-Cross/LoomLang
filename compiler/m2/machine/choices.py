@@ -180,13 +180,17 @@ def waiting(start):
 
     R brings the rules. The evaluator takes a case's number of any size, and an image holds it in a machine
     word: a limit of this tool, as for a case of the pool."""
+    if __package__:
+        from . import shared
+    else:
+        import shared
     definitions = start["program"]["definitions"].values()
     items = [item for d in definitions for item in d["sites"].values()]
     return [word for word, there in (
         ("rules", any("rules" in d for d in definitions)),
         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
             [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))),
-        ("shared operand", any(item[0] == "prim" and item[2][0] == item[2][1] for item in items))) if there]
+        ("so many copies of a shared operand", shared.beyond(definitions))) if there]
 
 
 # The written forms.

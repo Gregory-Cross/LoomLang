@@ -7,7 +7,7 @@ from pathlib import Path
 from types import ModuleType
 
 
-RUNNER_SHA256 = "5ab311e2af752545d9499ccbb86b3ef41cf27ce68db752af1965bdcb27737e81"
+RUNNER_SHA256 = "00c306f126b3f2db51947529ed576235b5b7d498953662cd319832951ed96b31"
 
 
 def _runner(path):

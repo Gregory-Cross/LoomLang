@@ -243,8 +243,14 @@ size = lambda row: len((row[5] or printed(row[1]))[1].encode("utf-8")) + 1  # wi
 BYTES = lambda n: [("m1_records.c", "#define A1_PROJECTION_BYTES A1_RECORD_BYTES", "#define A1_PROJECTION_BYTES %d" % n)]
 WALK = lambda name, n: [("m1_records.c", "#define A1_PROJECTION_%s walk_limit()" % name, "#define A1_PROJECTION_%s %d" % (name, n))]
 SEEN = ("m1_records.c", "    if (b) walk_value(l,&text,r,b);", "    %s\n    if (b) walk_value(l,&text,r,b);")
+SHAPE = "m1 child: Admission shape\n"
 # name, edits, the row it changes, exit, stderr, live record, result
 TWINS = [
+    # The emitter prints none of these four images. A name is compared with the next site's and with the parent's, before their turn.
+    ("no image", [("program.c", "{ return &program; }", "{ (void)&program; return NULL; }")], S, 2, SHAPE, NONE, ""),
+    ("an entry without its definition", [("program.c", 'NULL,ENTRY,0,0,0,0,"d0",', "NULL,ENTRY,0,0,0,0,NULL,")], S, 2, SHAPE, NONE, ""),
+    ("a parent without its definition", [("program.c", 'NULL,LET,0,0,0,0,"d0",', "NULL,LET,0,0,0,0,NULL,")], O, 2, SHAPE, NONE, ""),
+    ("an image without its subject", [("program.c", "{ return &program; }", "{ static image other; other=program; other.subject=NULL; return &other; }")], S, 2, SHAPE, NONE, ""),
     ("the record just fits", BYTES(size(P)), P, 0, "", P[4], P[5]),
     ("one byte too many", BYTES(size(P) - 1), P, 3, over("bytes"), P[4], UNPRINTED),
     ("no room for the first access", BYTES(100), P, 3, over("bytes"), P[4], UNPRINTED),
@@ -388,8 +394,7 @@ PAGE3 = [
 # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
-REASONS_E3 = {"an image": 189, "an image that only reports": 17, "rules not supported yet": 21,
-              "shared operand not supported yet": 12}
+REASONS_E3 = {"an image": 201, "an image that only reports": 17, "rules not supported yet": 21}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -544,8 +549,7 @@ def editions():
         words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
         if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
             return "an image that only reports"
-        for form, there in (("rules", any("rules" in d for d in definitions)),
-                            ("shared operand", any(x[0] == "prim" and x[2][0] == x[2][1] for d in definitions for x in d["sites"].values()))):
+        for form, there in (("rules", any("rules" in d for d in definitions)),):
             if there:
                 return form + " not supported yet"
         return "an image"

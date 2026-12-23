@@ -73,6 +73,7 @@ static bool compare(run *r,activation *f,event *e) {
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;
+    if (STOPPED(e)) return true;
     size_t number=x->width<y->width?A1_LESS:x->width>y->width?A1_GREATER:A1_EQUAL;
     for (size_t i=number==A1_EQUAL?x->width:0;i-->0;) {
         unsigned v=order_digit(e,1,i);

@@ -602,6 +602,12 @@ void a1_record(run *r,activation *f,event *e,line *l) {
     if (A1_ARITHMETIC(e)) {
 #endif
         P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
+#ifdef LOOM_A3
+        /* A scheduled stop under the full hold names the route, as the evaluator does. The memory guard's own line doesn't. */
+        if (A1_ARITHMETIC(e) && e->state==HOST && r->o->stop_cause && e->cause==r->o->stop_cause) {
+            P("\"unreached\",\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); P("}");
+        } else
+#endif
         if (!ok) P("\"unreached\",\"route\":\"unreached\"}");
         else {
             P("{\"kind\":"); S(p->op==ADD?"constructed-sum":"constructed-difference");

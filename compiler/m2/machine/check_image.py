@@ -244,7 +244,7 @@ def checked_sites(name, body, planned):
         TopologicalSorter(after).prepare()
     except CycleError as error:
         require(False, "other way back", actual=sorted({" ".join(code[i]) for i in error.args[1]}), **where)
-    # The cleanup's loop calls nothing else, and it can end.
+    # The cleanup's loop calls nothing else, no release with a number either, and it can end.
     back = {}
     for i, following in ways.items():
         for to in following:
@@ -259,7 +259,7 @@ def checked_sites(name, body, planned):
         return met
     for i in sorted(i for i in ways if code[i] == ("call", "a1_release") and i not in fixed):
         beyond = reached(i, ways)
-        others = {" ".join(code[at]) for at in beyond & reached(i, back) if code[at][0] == "call" and code[at][1] != "a1_release"}
+        others = {" ".join(code[at]) for at in beyond & reached(i, back) if code[at][0] == "call" and (code[at][1] != "a1_release" or at in fixed)}
         require(not others, "other way back", actual=sorted(others), **where)
         require(beyond & ends, "way without an end", actual=" ".join(code[i]), **where)
 
