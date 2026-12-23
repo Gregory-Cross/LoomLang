@@ -1,0 +1,92 @@
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/BUILD-ORDER.md
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/BUILD-ORDER.md
+@@ -9,7 +9,7 @@
+ | 0 | Last review of this text. Then the descriptor with its digest. Text, descriptor and starts are bound by their digests, but not frozen: E4-g asks for the records of the reference first, so the freeze is a step after 11. | new `editions/E4/` | `cases/make_cases.py --check`, `members/render.py --check`, `pages/changes.py --check` |
+ | 1 | The number functions, not yet called. | new `runtime/a4_nat.c`, `runtime/a4_nat.h` | `check-c/compare.py`, `check-c/plants.py`, on the pinned Windows compiler |
+ | 2 | The reference learns the profile a4-pair with the old operations only: names by number, no look-up of contents, the zero mark, ranges in place of single digits, no `interned`. | `reference/ocaml/src/program.ml`, `reference/ocaml/run.py` (its pins), `reference/ocaml/PROGRAM-INPUT.md` | E3's own starts with the profile changed: `cases/evaluate.py` gives the expected bytes. The earlier suites byte for byte |
+-| 3 | The reference learns `and`, `or`, `xor`. | as step 2 | 85 starts (`and-`, `or-`, `xor-`) and `member-…` as far as `shl` is not used; `drop-least`, `without-constants`, and `ruled-call-refused` for the reference only |
++| 3 | The reference learns `and`, `or`, `xor`. | as step 2 | 85 starts (`and-`, `or-`, `xor-`) and `member-…` as far as `shl` is not used; `drop-least`, `without-constants`, `bare-none`, `branch-payload`, `never-selected`, and `ruled-call-refused` for the reference only |
+ | 4 | The image learns a4-pair with the old operations only. | `machine/a2_subject.py` (EDITIONS), `machine/a1_emit.py`, `machine/calls.py` (REFERENCE_ROWS, A1_ROWS), `machine/a2_export.py` (VERSIONS), `runtime/a1_runtime.c`, `runtime/a1_records.c` | the records of step 2; `equal-values` cut down to its sums |
+ | 5 | `and`, `or`, `xor` in the image. | `runtime/a1.h`, `runtime/a1_runtime.c` (a new function beside `arith`), `runtime/a1_records.c` (labels, price, evidence), `machine/a1_bundle.py`, `machine/a2_subject.py` (PRIMS), `machine/arms.py` (PRIMITIVES), `machine/calls.py`, `machine/choices.py` | the starts of step 3; the 9 interruptions `and-stop-`, `or-stop-`, `xor-stop-` |
+ | 6 | `shr`, then `shl`, in the reference and in the image. `shr` brings `header_size`. `shl` brings the certificate. | as steps 3 and 5 | the starts `shr-`, `shl-`, `certified-small-`; `member-`, `inner-paid-outer-refused` |
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md
+@@ -58,7 +58,7 @@
+ 
+ **What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. No digit is read before the work is held. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
+ 
+-**Operands.** They are evaluated in written order, each occurrence anew. One child may be written in both places of an operation. It is then reached and paid twice, and each reach is a visit of its own. Both operands have the same name if the child is a read; a child that forms a value forms two, with two names.
++**Operands.** They are evaluated in written order, each occurrence anew. One child may be written in both places of an operation. It is then reached and paid twice, and each reach is a visit of its own. Each reach gives its own value by E4-c: a read gives the same name twice, and a child that ends in a formation gives two names.
+ 
+ **The phases of an event, in order.** *Before the quote* is the instant when all operands are obtained and nothing has been quoted.
+ 
+@@ -121,7 +121,7 @@
+ | `compare`, a = b | no size pass | operand 1, then operand 2, each from a−1 down to the highest place at which x and y differ, or to 0 if they are equal, `compare` |
+ | `compare`, a ≠ b | no size pass | none |
+ 
+-If no range applies, the member is there with `[]`, unless the table says that there is no such member. The ranges are those of the schedule that the price counts. An image may read whole words. Each word that it reads holds a digit of a range of the same pass, and the width and the number that it gives do not depend on digits of that word outside the ranges. It may do without some digits of a range, for example when a difference is 0.
++If no range applies, the member is there with `[]`, unless the table says that there is no such member. The ranges are those of the schedule that the price counts. The price can reserve steps that are not made, as in the second pass of a product with a factor 0. An image may read whole words. Each word that it reads holds a digit of a range of the same pass, and the width and the number that it gives do not depend on digits of that word outside the ranges. It may do without some digits of a range, for example when a difference is 0. To work out a width or the zero mark from a stored word is a read of the header and not of a digit.
+ 
+ ## E4-c · Names, continuations and calls
+ 
+@@ -149,13 +149,13 @@
+ 
+ | `after` | When | Lines |
+ |---|---|---|
+-| `before-quote` | the operands are obtained | the event has no phase: `fragments` is `[]`, and `requested`, `deficits` and `attempted_debit` are `null`. No name is taken |
++| `before-quote` | the operands are obtained | the event reaches no phase of E4-b: `phase` is `HostStop`, `fragments` is `[]`, and `requested`, `deficits` and `attempted_debit` are `null`. No name is taken |
+ | `hold` | after FullHold | the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit, no name is taken |
+ | `commit` | after Commit | the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid |
+ 
+-If the event is refused before it reaches `hold` or `commit`, the refusal is the end of the run and the schedule has no effect. After any stop come the `analysis-subject-cut` lines of the open analyses and the projection. Only the `rule-selection` line of a call refused for work comes before them. In the projection, `stop` has only the cause. The observer `linked-exact` has `selected_debit` and `available` there as always.
++If the event is refused before it reaches `hold` or `commit`, the refusal is the end of the run and the schedule has no effect. After any stop come the `analysis-subject-cut` lines of the open analyses and the projection. Only the `rule-selection` line of a call refused for work comes before them. In the projection, the `stop` of an interruption has only the cause, and that of a refusal only the axis. The observer `linked-exact` has `selected_debit` and `available` there as always.
+ 
+-**Limits of a build.** SOURCE · SHIFT: "A machine-word overflow in a build, on a price the profile can establish, is a build fault: never an allowance cut and never 'unavailable'." PROPOSED · How long a number, how high a price and how long a record may be is the choice of the build. A build names its limits. When a run meets one, the run is incomplete, and no comparison counts it, neither as agreement nor as a difference. The limits of the functions delivered here are in [runtime/a4_nat.h](runtime/a4_nat.h).
++**Limits of a build.** SOURCE · SHIFT: "A machine-word overflow in a build, on a price the profile can establish, is a build fault: never an allowance cut and never 'unavailable'." PROPOSED · How long a number, how high a price and how long a record may be is the choice of the build. A build names its limits. When a run meets one, the run is incomplete, and no comparison counts it, neither as agreement nor as a difference. Such a run is no refusal: it writes no further line and no projection, and the build says outside the record which limit was met, at which site and visit. The limits of the functions delivered here are in [runtime/a4_nat.h](runtime/a4_nat.h).
+ 
+ ## E4-f · How to judge the files
+ 
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/MEMBERS.md
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/MEMBERS.md
+@@ -10,7 +10,7 @@
+ 
+ W and C are what is left when the event is reached (`balances_before`), w and c its price. The other letters are those of E4-b.
+ 
+-**The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. A call that is interrupted has no such line, not even after its Commit. When a run stops, one `analysis-subject-cut` for each analysis whose subject is still being evaluated, the innermost first. A call that no rule matches is no stop: such a run has none of these lines. Last the `public-projection`. The two observers buy two separate records.
++**The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. A call that is interrupted has no such line, not even after its Commit. When a run stops, one `analysis-subject-cut` for each analysis that was entered and has not selected yet, the innermost first. So a stop at `commit` of the event that gives the subject still has the cut. A call that no rule matches is no stop: such a run has none of these lines. Last the `public-projection`. The two observers buy two separate records.
+ 
+ <a id="t-private-event"></a>
+ 
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/members/render.py
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/members/render.py
+@@ -22,7 +22,7 @@
+ 
+ W and C are what is left when the event is reached (`balances_before`), w and c its price. The other letters are those of E4-b.
+ 
+-**The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. A call that is interrupted has no such line, not even after its Commit. When a run stops, one `analysis-subject-cut` for each analysis whose subject is still being evaluated, the innermost first. A call that no rule matches is no stop: such a run has none of these lines. Last the `public-projection`. The two observers buy two separate records.
++**The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. A call that is interrupted has no such line, not even after its Commit. When a run stops, one `analysis-subject-cut` for each analysis that was entered and has not selected yet, the innermost first. So a stop at `commit` of the event that gives the subject still has the cut. A call that no rule matches is no stop: such a run has none of these lines. Last the `public-projection`. The two observers buy two separate records.
+ """
+ 
+ 
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/pages/CHANGED-SENTENCES.md
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/pages/CHANGED-SENTENCES.md
+@@ -2,7 +2,7 @@
+ 
+ **PROPOSED.** No page is changed by this delivery. The old sentences are quoted from `docs/spec/evaluator/` at commit 9485e685. `changes.py` checks that each one stands there exactly once.
+ 
+-**Scope.** The new sentences are the rule of a4-pair. The old ones stay the rule of b8-pair and of the other trial profiles, whose kept records rely on them. No page is edited: the descriptors of E2 and E3 cite lines of WRONG-KIND, and the digests of these pages are recorded. Every sentence of a page holds for a4-pair too, except where this list gives another one. For every other profile, E1 to E3 included, the page holds as it stands.
++**Scope.** The new sentences are the rule of a4-pair. The old ones stay the rule of b8-pair and of the other trial profiles, whose kept records rely on them. No page is edited: the descriptors of E2 and E3 cite lines of WRONG-KIND, and the digests of these pages are recorded. Every sentence of a page holds for a4-pair too, except where this list gives another one or EDITION.md says otherwise. So TUPLE and CASE let an equal value return the reference of the first one, but under a4-pair each formation takes a new name (E4-c). SHIFT writes a small end of a certified stop as a number, a4-pair always as an expression (E4-b). COMPARE allows a proof by identity, a4-pair shows the digits (E4-b). For every other profile, E1 to E3 included, the page holds as it stands.
+ 
+ **Not touched.** ADD, SUB, COMPARE and CASE speak of contents that are "already interned" only to say that the price does not depend on it. That stays true. Their record forms for a4-pair are in [EDITION.md](../EDITION.md). [CASES-DIVMOD-COMPARE](../../../../docs/spec/evaluator/CASES-DIVMOD-COMPARE.md) has only inputs, so no sentence of it changes. The answers of five of its starts do, see [DIVISION-PRICE.md](../division/DIVISION-PRICE.md), part 4. IMPORTS and the coverage pages tell the history of the earlier trials and stay.
+ 
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/pages/changes.py
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/pages/changes.py
+@@ -69,7 +69,7 @@
+ 
+ **PROPOSED.** No page is changed by this delivery. The old sentences are quoted from `docs/spec/evaluator/` at commit 9485e685. `changes.py` checks that each one stands there exactly once.
+ 
+-**Scope.** The new sentences are the rule of a4-pair. The old ones stay the rule of b8-pair and of the other trial profiles, whose kept records rely on them. No page is edited: the descriptors of E2 and E3 cite lines of WRONG-KIND, and the digests of these pages are recorded. Every sentence of a page holds for a4-pair too, except where this list gives another one. For every other profile, E1 to E3 included, the page holds as it stands.
++**Scope.** The new sentences are the rule of a4-pair. The old ones stay the rule of b8-pair and of the other trial profiles, whose kept records rely on them. No page is edited: the descriptors of E2 and E3 cite lines of WRONG-KIND, and the digests of these pages are recorded. Every sentence of a page holds for a4-pair too, except where this list gives another one or EDITION.md says otherwise. So TUPLE and CASE let an equal value return the reference of the first one, but under a4-pair each formation takes a new name (E4-c). SHIFT writes a small end of a certified stop as a number, a4-pair always as an expression (E4-b). COMPARE allows a proof by identity, a4-pair shows the digits (E4-b). For every other profile, E1 to E3 included, the page holds as it stands.
+ 
+ **Not touched.** ADD, SUB, COMPARE and CASE speak of contents that are "already interned" only to say that the price does not depend on it. That stays true. Their record forms for a4-pair are in [EDITION.md](../EDITION.md). [CASES-DIVMOD-COMPARE](../../../../docs/spec/evaluator/CASES-DIVMOD-COMPARE.md) has only inputs, so no sentence of it changes. The answers of five of its starts do, see [DIVISION-PRICE.md](../division/DIVISION-PRICE.md), part 4. IMPORTS and the coverage pages tell the history of the earlier trials and stay.
+ """
