@@ -163,7 +163,29 @@ def random_programs(count, seed):
     names = [p for p in plan_runs.FORMS]
     for k in range(count):
         profile = names[k % len(names)] if k % 3 else "a3b-pair"
-        yield f"random {seed}/{k} {profile}", a1_emit.written(plan_runs.document(profile, *plan_runs.written(rng, profile, False)))
+        data = plan_runs.document(profile, *plan_runs.written(rng, profile, False))
+        data["context"]["descriptors"].update(canonical="K0", hash="H0")  # an image asks for these two
+        data["grant"] = dict(W=3000, C=3000)  # some of these programs never end
+        yield f"random {seed}/{k} {profile}", a1_emit.written(data)
+
+
+def random_run(x, config, mode, runs=8):
+    """The program on its grant, then cut at random grants and with random allocations and writes refused. Gives (name, tags, faults)."""
+    name, raw = x
+    rng, tags, faults = random.Random(name), [], []
+    try:
+        image, _ = lab.build(raw, config, mode)
+    except ValueError as e:
+        return name, ["refused by the emitter: " + str(e)[:40]], []
+    for k in range(runs):
+        grant = dict(W=3000, C=3000) if k in (0, 5, 6, 7) else dict(W=rng.randint(0, 60), C=rng.choice([0, 1, rng.randint(0, 40), 3000]))
+        env = {5: dict(LOOM_FAIL_ALLOC=rng.randint(1, 250)), 6: dict(LOOM_FAIL_ALLOC=rng.randint(1, 250), LOOM_FAIL_ALLOC_ON=1), 7: dict(LOOM_FAIL_WRITE=rng.randint(1, 12))}.get(k, {})
+        got = lab.run(image, lab.offer_of(raw, rng.choice(["ordinary", "linked-exact"]), False, grant), **env)
+        end = "refused start" if got[0] == 2 else "pre-entry report" if b'"kind":"pre-entry"' in got[1] else "cut" if b'"stop":{"axis"' in got[1] else "whole"
+        tags.append(("plain" if not env else "host refusal") + f", exit {got[0]}, {end if got[0] in (0, 2) else 'stopped'}")
+        if v := lab.verdict(got):
+            faults.append((k, grant, env, v))
+    return name, tags, faults
 
 
 def main():
@@ -183,13 +205,20 @@ def main():
         got = lab.run(image, offer, timeout=a.timeout)
         return name, f"exit {got[0]}", len(got[1]), time.time() - t, got[2][:110], lab.verdict(got)
     kinds, bad = collections.Counter(), 0
-    source = random_programs(a.random, a.seed) if a.random else (x for x in large() if a.only in x[0])
+    if a.random:
+        with ThreadPoolExecutor(a.jobs) as pool:
+            for name, tags, faults in pool.map(lambda x: random_run(x, a.config, a.mode), random_programs(a.random, a.seed)):
+                kinds.update(tags); bad += len(faults)
+                for f in faults: print("FAULT", name, *f)
+        print(a.config, a.mode, f"random, seed {a.seed}", dict(sorted(kinds.items())), bad, "faults", f"{time.time()-t0:.0f} s")
+        sys.exit(bool(bad))
+    source = (x for x in large() if a.only in x[0])
     with ThreadPoolExecutor(a.jobs) as pool:
         for name, end, size, seconds, err, v in pool.map(one, source):
             kinds[end] += 1; bad += bool(v)
-            if v or not a.random and not a.quiet:
+            if v or not a.quiet:
                 print(f"{name}: {end}, {size} bytes, {seconds:.1f} s", err or "", "FAULT " + v if v else "")
-    print(a.config, a.mode, "random" if a.random else "large", dict(kinds), bad, "faults", f"{time.time()-t0:.0f} s")
+    print(a.config, a.mode, "large", dict(kinds), bad, "faults", f"{time.time()-t0:.0f} s")
     sys.exit(bool(bad))
 
 

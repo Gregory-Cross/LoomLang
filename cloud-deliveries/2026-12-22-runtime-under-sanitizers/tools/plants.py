@@ -17,6 +17,8 @@ ROWS = [ # name, config or None for every address build, start, edits, env of th
     ("a retain without a count", "asan", "every-form-small", [(R, "for (size_t j=0;j<e->box->arity;++j) { ++e->box->slot[j]->refs; live_acquire(); }", "for (size_t j=0;j<e->box->arity;++j) { ++e->box->slot[j]->refs; }")], {}, "evidence"),
     ("a shift by 32 or more", "asan", "sum", [("m1_admission.c", "unsigned v=(n->limbs[i/32]>>(i%32))&1u;", "unsigned v=(n->limbs[i/32]>>i)&1u;")], {}, "shift exponent"),
     ("limbs not cleared", "msan", "sum", [(N, "n->limbs = calloc(capacity, sizeof *n->limbs);", "n->limbs = malloc(capacity * sizeof *n->limbs);")], {}, "MemorySanitizer"),
+    ("an entry read past the pool, for LOOM_TIGHT=1 only", "asan", "sum", [(R, "for (size_t i=0;i<r->o->pool_count;++i) {\n        const m1_natural_entry *e=r->o->pool+i;\n        if (!is_natural(e)) continue;\n        m1_nat value={0};",
+     "for (size_t i=0;i<=r->o->pool_count;++i) {\n        const m1_natural_entry *e=r->o->pool+i;\n        if (!is_natural(e)) continue;\n        m1_nat value={0};")], {}, "heap-buffer-overflow"),
 ]
 
 
@@ -32,7 +34,7 @@ def main():
         seen = [s for s in seen if s]
         healthy = lab.verdict(lab.run(lab.build(raw, config)[0], offer))
         return name, config, not healthy and any(not want or want in s for s in seen), (seen or ["nothing seen"])[0][-160:]
-    jobs = [(r, c) for r in ROWS for c in chosen if r[1] in c]
+    jobs = [(r, c) for r in ROWS for c in chosen if r[1] in c and (lab.TIGHT or "TIGHT" not in r[0])]
     t0, bad = time.time(), 0
     with ThreadPoolExecutor(2) as pool:
         for name, config, ok, text in pool.map(one, jobs):

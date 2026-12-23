@@ -45,10 +45,21 @@ def call(argv, **more):
     return done.stderr.decode(errors="replace")
 
 
+# With LOOM_TIGHT=1 every array that the reader and the printer grow by doubling has its exact size (a record only up to 4,000 bytes, for time), so that a sanitizer sees a read
+# past its last item. (file, old text, new text). The slack of one item in the runtime's own tables of the catalogue stays.
+TIGHT = [] if not os.environ.get("LOOM_TIGHT") else [
+    ("child.c", "size_t next = *capacity ? *capacity * 2 : 16;", "size_t next = item_size > 1 ? *capacity + 1 : *capacity ? *capacity * 2 : 16;"),
+    ("child.c", "    unsigned char *text = malloc(length + 1);", "    { unsigned char *exact = malloc(length); if (exact) { memcpy(exact, bytes, length); free(bytes); bytes = exact; } }\n    unsigned char *text = malloc(length + 1);"),
+    ("m1_records.c", "if (cap < need) cap = need;", "if (cap < need || need < 4000) cap = need;"),
+    ("m1_records.c", "size_t more=capacity?2*capacity:16;", "size_t more=capacity+1;")]
+
+
 def units_of(raw, mode="production", plant=None, edits=()):
     """The bundle, with planted edits: (file, old text, new text). Each old text must occur once."""
     units, meta = a1_bundle.bundle(raw, mode, plant, 1 if mode == "development" else 0)
-    for name, old, new in edits:
+    for name, old, new in [*TIGHT, *edits]:
+        if (name, old, new) in TIGHT and units[name].count(old.encode()) == 0 and b"LOOM_A2" not in units["program.c"]:
+            continue  # E1 has no path of open tuples
         if units[name].count(old.encode()) != 1:
             raise ValueError(f"the planted edit fits {units[name].count(old.encode())} times: {old}")
         units[name] = units[name].replace(old.encode(), new.encode())
