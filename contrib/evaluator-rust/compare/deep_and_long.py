@@ -4,7 +4,8 @@
 
 The wanted answer and prices of every case are worked out here from EDITION.md E3-b, apart from
 both evaluators. Each family runs small on both evaluators and large on this one alone. This
-evaluator gets a process stack of only 256 KiB, so any recursion over a value would crash it.
+evaluator gets a process stack of only 256 KiB, so any recursion over a value would crash it. The
+values that hold one part several times also run with the 1 MiB that a program has on Windows.
 """
 
 import json
@@ -203,6 +204,41 @@ def deep_taken_apart(n):
     return document(definitions, n), returned(result), paid, 20 * n + 11
 
 
+def holding(name, *fields):
+    """The family of a loop that puts its value x n times into a tuple of these fields, x or 0, and
+    then lets it go."""
+    def family(n):
+        written = {f"y{i}": ["local", "f.x"] if field == "x" else ["literal", "zero"]
+                   for i, field in enumerate(fields)}
+        definitions = {
+            "d": plain(["p"], "c", c=["call", "f", ["a", "z"]], a=["local", "d.p"], z=["literal", "zero"]),
+            "f": plain(["n", "x"], "c", c=["case_of", "t", "order", [[1, "end"]], "again"], **ZERO_TEST,
+                       end=["literal", "one"], again=["call", "f", ["m", "y"]], **LESS,
+                       y=["tuple", list(written)], **written),
+        }
+        reads, ones = [READ] * len(fields), [1] * len(fields)
+        rounds = countdown(n, lambda k: total(test_and_less(k), *reads, tuple_of(*ones), CALL))
+        paid = total(ENTRY, READ, READ, CALL, rounds, READ, READ, compare(1, 1), READ)
+        return document(definitions, n), returned(1), paid, (8 + len(fields)) * n + 8
+
+    family.__name__ = name
+    return family
+
+
+REPEATED = [holding("⟨x,x⟩", "x", "x"), holding("⟨x,x,x⟩", "x", "x", "x"), holding("⟨x,0,x⟩", "x", "0", "x")]
+
+
+def repeated_until_the_cut(n):
+    """d(p) = d(⟨p,p⟩) without end. The grant covers n rounds, and the next read is refused."""
+    definitions = {"d": plain(["p"], "c", c=["call", "d", ["t"]], t=["tuple", ["a", "b"]], a=["local", "d.p"],
+                              b=["local", "d.p"])}
+    later = total(READ, READ, tuple_of(1, 1), CALL)
+    paid = total(ENTRY, READ, READ, tuple_of(2, 2), CALL, [(n - 1) * x for x in later])
+    made = document(definitions, 2)
+    made["grant"]["W"] = paid[0]
+    return made, {"end": "cut", "stop": {"axis": "work"}}, paid, 4 * n + 2
+
+
 def doubling(n):
     """A number doubled n times."""
     definitions = {
@@ -254,6 +290,8 @@ FAMILIES = [
     (deep_result, 100, 1_000_000),
     (deep_failure, 100, 1_000_000),
     (deep_taken_apart, 100, 1_000_000),
+    *((family, 100, 200_000) for family in REPEATED),
+    (repeated_until_the_cut, 100, 200_000),
     (doubling, 200, 100_000),
     (large_number, 200, 1_000_000),
     (deep_program, 200, 100_000),
@@ -264,17 +302,18 @@ FAMILIES = [
 # A process counts the memory of the one it was forked from, so a small one starts the evaluator.
 LAUNCHER = """
 import os, resource, sys, time
-resource.setrlimit(resource.RLIMIT_STACK, (256 << 10, 256 << 10))
+stack = int(sys.argv[1]) << 10
+resource.setrlimit(resource.RLIMIT_STACK, (stack, stack))
 began = time.perf_counter()
-child = os.posix_spawn(sys.argv[1], sys.argv[1:], os.environ, file_actions=[(os.POSIX_SPAWN_DUP2, 1, 2)])
+child = os.posix_spawn(sys.argv[2], sys.argv[2:], os.environ, file_actions=[(os.POSIX_SPAWN_DUP2, 1, 2)])
 _, status, usage = os.wait4(child, 0)
 print(os.waitstatus_to_exitcode(status), time.perf_counter() - began, usage.ru_maxrss / 1024, file=sys.stderr)
 """
 
 
-def measured(text, *options):
-    """Runs this evaluator with a small stack. Gives exit code, output, seconds and peak MiB."""
-    command = [sys.executable, "-I", "-S", "-c", LAUNCHER, RUST, *options]
+def measured(text, *options, stack=256):
+    """Runs this evaluator with a stack of so many KiB. Gives exit code, output, seconds and peak MiB."""
+    command = [sys.executable, "-I", "-S", "-c", LAUNCHER, str(stack), RUST, *options]
     run = subprocess.run(command, input=text, capture_output=True, check=True)
     code, seconds, peak = run.stderr.split()
     return int(code), run.stdout, float(seconds), float(peak)
@@ -317,11 +356,10 @@ def small(number):
     return rust(text) == reference(text)[0] == {**end, "paid": paid}
 
 
-def large(number):
-    family, _, size = FAMILIES[number]
+def large(family, size, stack=256):
     made, end, paid, events = family(size)
     text = spelled(made)
-    code, out, seconds, peak = measured(text)
+    code, out, seconds, peak = measured(text, stack=stack)
     return code == 0 and out == answer(end, paid), events, seconds, peak, len(text), out[:200]
 
 
@@ -339,10 +377,13 @@ def main():
             print(f"  {verdict(good)}  {family.__name__} {size}")
 
     print("Large sizes, this evaluator against the answer worked out here. NOT COMPARED with the reference:")
-    for number, (family, _, size) in enumerate(FAMILIES):
-        good, events, seconds, peak, length, out = large(number)
+    for family, _, size in FAMILIES:
+        good, events, seconds, peak, length, out = large(family, size)
         print(f"  {verdict(good)}  {family.__name__} {size:,}: {events:,} events, {seconds:.2f} s, "
               f"{peak:,.0f} MiB, document of {length:,} bytes" + ("" if good else f"\n{out!r}"))
+    for family in REPEATED:
+        good, *_, out = large(family, 200_000, stack=1024)
+        print(f"  {verdict(good)}  {family.__name__} 200,000 with a stack of 1 MiB" + ("" if good else f"\n{out!r}"))
 
     print("The reference refuses JSON nested over 64 levels, so the last document is NOT COMPARED:")
     for size, accepts in ((28, True), (29, False)):
@@ -379,14 +420,15 @@ def main():
     code, out, seconds, peak = measured(canonical(document(endless, 2)), "--memory-limit", "256")
     good = code == 3 and json.loads(out)["end"] == "memory-limit" and peak < 600
     print(f"  {verdict(good)}  endless calls stop at a memory limit of 256 MiB: {seconds:.2f} s, {peak:,.0f} MiB")
-    made, _, paid, _ = doubling(100)
-    f = made["program"]["definitions"]["f"]["sites"]
-    f["s"] = ["tuple", ["x1", "x2"]]
-    f["x2"] = ["local", "f.x"]
+    size = 200_000
+    made, _, paid, _ = REPEATED[0](size)
+    made["program"]["definitions"]["f"]["sites"]["end"] = ["local", "f.x"]
     code, out, seconds, peak = measured(canonical(made))
     line = json.loads(out)
-    good = code == 3 and line["end"] == "returned" and "result" not in line and "incomplete" in line
-    print(f"  {verdict(good)}  a pair of itself 100 times over has no printable text: {seconds:.2f} s, {peak:,.0f} MiB")
+    good = code == 3 and "result" not in line and "incomplete" in line
+    good = good and line["end"] == "returned" and line["paid"] == {"work": paid[0], "construction": paid[1]}
+    print(f"  {verdict(good)}  a pair of itself {size:,} times over has no printable text: "
+          f"{seconds:.2f} s, {peak:,.0f} MiB")
     print("failed:", faults)
     sys.exit(1 if faults else 0)
 

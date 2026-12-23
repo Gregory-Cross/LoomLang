@@ -126,7 +126,9 @@ enum Piece<'a> {
 
 impl Drop for Tuple {
     fn drop(&mut self) {
-        if self.fields.iter().any(Value::is_last) {
+        // Two fields can hold the same part. Then neither is its last holder, and still the part goes
+        // when Rust drops one field after the other. So it does not matter who else holds a part.
+        if self.fields.iter().any(|field| !matches!(field, Value::Natural(_))) {
             free(std::mem::take(&mut self.fields).into_vec());
         }
     }
@@ -207,6 +209,28 @@ mod tests {
         assert!(value.fits(&mut room, &tags()).is_ok());
         assert!(value.fits(&mut 100, &tags()).is_err());
         drop(value);
+    }
+
+    /// Puts a value 200,000 times into another one and drops it, on a stack of 1 MiB.
+    fn wrap_and_drop(wrap: fn(Value) -> Value) {
+        let steps = move || drop((0..200_000).fold(natural(5), |value, _| wrap(value)));
+        let thread = std::thread::Builder::new().stack_size(1 << 20).spawn(steps).unwrap();
+        thread.join().unwrap();
+    }
+
+    #[test]
+    fn a_part_held_twice_drops() {
+        wrap_and_drop(|x| Value::tuple(Box::new([x.clone(), x])));
+    }
+
+    #[test]
+    fn a_part_held_three_times_drops() {
+        wrap_and_drop(|x| Value::tuple(Box::new([x.clone(), x.clone(), x])));
+    }
+
+    #[test]
+    fn a_part_held_twice_around_a_natural_drops() {
+        wrap_and_drop(|x| Value::tuple(Box::new([x.clone(), natural(0), x])));
     }
 
     #[test]
