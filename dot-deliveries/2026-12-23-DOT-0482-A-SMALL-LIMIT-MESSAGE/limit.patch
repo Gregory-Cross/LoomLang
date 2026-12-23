@@ -1,0 +1,228 @@
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -200,7 +200,19 @@
+ } image;
+ typedef struct { size_t w,c; } pair_t;
+ typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
++#ifdef LOOM_A4
++typedef enum { A4_LIMIT_NONE,A4_LIMIT_QUOTE,A4_LIMIT_ACCOUNT,A4_LIMIT_WIDTH,A4_LIMIT_RECORD,A4_LIMIT_DIVISION } a4_limit_kind;
++typedef struct { a4_limit_kind kind; const char *site; uint64_t visit; } a4_limit_note;
++static inline void a4_note(a4_limit_note *n,a4_limit_kind k,const char *site,uint64_t visit) {
++    if (n && !n->kind) *n=(a4_limit_note){k,site,visit};
++}
++#endif
+ typedef struct { char *data; size_t length,capacity; bool failed;
++#ifdef LOOM_A4
++    a4_limit_note *limit_note;
++    const char *limit_site;
++    uint64_t limit_visit;
++#endif
+ #ifdef LOOM_A2
+     size_t limit;         /* the most bytes that it may hold, or 0 */
+     const char *at_limit; /* the name of the limit that it met, if `over`. A full store has no name */
+@@ -248,6 +260,7 @@
+     key *names;
+ #endif
+ #ifdef LOOM_A4
++    a4_limit_note first_limit;
+     block *standing;          /* the zero of n divided by 0, in a program that divides. The pool holds it */
+     m1_nat work,construction; /* the grant. A stop that is certified compares it with a power that no machine word holds */
+ #endif
+@@ -284,6 +297,13 @@
+     A1_GUARD(release_account,block *quarantine;
+         size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
+ } run;
++#ifdef LOOM_A4
++#define A4_NOTE(r,i,k) do { if ((r)->im->edition==4) a4_note(&(r)->first_limit,(k),(r)->im->nodes[i].site,(r)->im->visits[i]); } while (0)
++#define A4_LINE(r,l,i,v) do { if ((r)->im->edition==4) { (l)->limit_note=&(r)->first_limit; (l)->limit_site=(r)->im->nodes[i].site; (l)->limit_visit=(v); } } while (0)
++#else
++#define A4_NOTE(r,i,k) ((void)0)
++#define A4_LINE(r,l,i,v) ((void)0)
++#endif
+ #ifdef LOOM_A4
+ /* The digits of the operands that a pass goes over (E4-b): each range as its first and its last digit in the order of reading. */
+ #define A4_RANGES 3
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -15,7 +15,11 @@
+ static void append(line *l, const char *s, size_t n) {
+     if (l->failed || !n) return;
+ #ifdef LOOM_A2
+-    if (l->limit && n > l->limit - l->length) { l->over = l->failed = true; return; } /* before any growth */
++    if (l->limit && n > l->limit - l->length) {
++#ifdef LOOM_A4
++        a4_note(l->limit_note,A4_LIMIT_RECORD,l->limit_site,l->limit_visit);
++#endif
++        l->over = l->failed = true; return; } /* before any growth */
+ #endif
+     if (n > (size_t)PTRDIFF_MAX - l->length) { l->failed = true; return; }
+     size_t need = l->length + n;
+@@ -631,6 +635,7 @@
+     bool paired=A1_PAIRED(e);
+     if (paired && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
+     l->limit=A1_RECORD_BYTES;
++    A4_LINE(r,l,e->i,r->im->visits[e->i]);
+ #endif
+     P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
+     if (ok) amount(l,debit,false); else P("null");
+--- a/compiler/m2/runtime/a1_analysis.h
++++ b/compiler/m2/runtime/a1_analysis.h
+@@ -21,6 +21,7 @@
+     line out={0},*l=&out;
+     (void)kind;
+     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
++    A4_LINE(r,l,q->site,q->visit);
+     A1_WATCH(l,r,kind);
+     P("{");
+     if (t) {
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -76,6 +76,7 @@
+     line out={0},*l=&out;
+     (void)kind;
+     out.limit=A1_RECORD_BYTES; out.at_limit="record bytes";
++    A4_LINE(r,l,i,r->im->visits[i]);
+     A1_WATCH(l,r,kind);
+     P("{\"activation\":"); N(caller->number); P(",\"available\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
+     if (s) { P(",\"call_commit_ordinal\":"); N(f->bound); P(",\"callee_activation\":"); N(f->number); }
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1275,7 +1275,7 @@
+ static bool retain_none(run *r,activation *f,event *e,size_t work) {
+     e->route=WRONG_KIND;
+     e->request=(pair_t){work,0};
+-    if (work>SIZE_MAX-r->spent.w) return fail(r,"account capacity");
++    if (work>SIZE_MAX-r->spent.w) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
+     e->deficit.w=a1_short(r->o->work,r->spent.w+work);
+     if (e->deficit.w) { e->state=WORK; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1297,15 +1297,15 @@
+ #ifdef LOOM_A2
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) {
+         if (!r->none) return fail(r,"a wrong kind in a profile without none");
+-        if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
++        if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+         return retain_none(r,f,e,x->width+y->width+1);
+     }
+ #endif
+     bool add=s->op==ADD;
+-    if (!a1_price(add,x->width,y->width,&e->q)) return fail(r,"quote capacity");
++    if (!a1_price(add,x->width,y->width,&e->q)) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     e->request.w=e->q.w;
+     if (e->q.w>SIZE_MAX-r->spent.w || e->q.hi>SIZE_MAX-r->spent.c)
+-        return fail(r,"account capacity");
++        { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
+     e->deficit.w=a1_short(r->o->work,r->spent.w+e->q.w);
+     if (e->deficit.w) {
+         e->state=WORK;
+@@ -1346,7 +1346,7 @@
+     if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
+     size_t count;
+     if (!a1_space(width,&count) || count>(PTRDIFF_MAX-sizeof(block)-sizeof(key))/(2*sizeof(uint32_t)))
+-        return fail(r,"stage size");
++        { A4_NOTE(r,e->i,A4_LIMIT_WIDTH); return fail(r,"stage size"); }
+     /* Every operand and balance in the emergency line is now known.
+        Retain its buffer until close, including on a failed growth. */
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1433,12 +1433,12 @@
+         size_t at=r->im->nodes[s->args[j]].dest;
+         const ticket *t=owner(r,f,f->cells+at,at,"read");
+         if (!t) return false;
+-        if (t->box->width>SIZE_MAX-sum) return fail(r,"quote capacity");
++        if (t->box->width>SIZE_MAX-sum) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+         sum+=t->box->width;
+     }
+-    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return fail(r,"quote capacity");
++    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     e->request=(pair_t){sum+n+1,n+1};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1466,7 +1466,7 @@
+     if (!u) return false;
+     const block *x=e->x=t->box,*y=e->y=u->box;
+     if (!r->none) return fail(r,"a selection in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
++    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     size_t work=x->width+y->width+1;
+     if (x->kind!=A1_TUPLE || y->kind!=A1_NATURAL) return retain_none(r,f,e,work);
+     if (!retain_none(r,f,e,work)) return false;
+@@ -1489,12 +1489,12 @@
+     if (!t) return false;
+     const block *x=e->x=t->box;
+     if (!r->none) return fail(r,"a length in a profile without none");
+-    if (x->width==SIZE_MAX) return fail(r,"quote capacity");
++    if (x->width==SIZE_MAX) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     if (x->kind!=A1_TUPLE) return retain_none(r,f,e,x->width+1);
+     size_t width=bits(x->arity);
+     e->route=MEASURED;
+     e->request=(pair_t){width+1,width};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1617,7 +1617,7 @@
+ #endif
+     } else {
+         if (s->op==CALL && !check_call(r,f,i)) goto cancel;
+-        if (r->spent.w==SIZE_MAX) { fail(r,"account capacity"); goto cancel; }
++        if (r->spent.w==SIZE_MAX) { A4_NOTE(r,i,A4_LIMIT_ACCOUNT); fail(r,"account capacity"); goto cancel; }
+         if (!a1_at_least(r->o->work,r->spent.w+1)) {
+             e.deficit.w=1; e.state=WORK;
+         } else {
+@@ -2087,6 +2087,12 @@
+         status=M1_INCOMPLETE;
+         r.fault="memory guard";
+     }
++#ifdef LOOM_A4
++    if (r.first_limit.kind) {
++        static const char *const names[]={"","quote capacity","account capacity","number width","record bytes","division buffer"};
++        fprintf(stderr,"loom limit: %s at %s visit %llu\n",names[r.first_limit.kind],r.first_limit.site,(unsigned long long)r.first_limit.visit);
++    }
++#endif
+     *why=r.fault;
+     return status;
+ }
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -219,7 +219,7 @@
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+     size_t width=e->request.c;
+-    if (!a4_printable(width)) { r->resource="record bytes"; return false; } /* before any room is taken for it */
++    if (!a4_printable(width)) { A4_NOTE(r,e->i,A4_LIMIT_RECORD); r->resource="record bytes"; return false; } /* before any room is taken for it */
+     e->emitting=1;
+     if (op==A4_DIVMOD) {
+         if (!part_room(r,e,x)) { e->state=HOST; return true; }
+@@ -245,16 +245,16 @@
+     if (!v) return false;
+     const block *x=e->x=t->box,*y=e->y=v->box;
+     if (!r->none) return fail(r,"an operation of E4 in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
++    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
+     const a4_op op=A4_OP(s->op);
+     const a4_quote *q=&e->u;
+     a4_quoted quoted=a4_price(op,x->width,y->width,op==A4_DIVMOD && m1_nat_zero(&y->n),op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
+-    if (quoted==A4_CAPACITY) { r->resource="quote capacity"; return false; }
++    if (quoted==A4_CAPACITY) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); r->resource="quote capacity"; return false; }
+     e->route=q->c?PARTED:ARITHMETIC;
+     e->certified=quoted==A4_CERTIFIED;
+     e->far=op==A4_SHR && y->width>bits(x->width);
+-    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { r->resource="account capacity"; return false; }
++    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); r->resource="account capacity"; return false; }
+     e->request.w=q->w;
+     e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
+     if (q->c) {
+@@ -267,7 +267,7 @@
+        them, since the line of a stop needs the full pair. So the run ends as one that this tool did not complete, after the last line that it sent, as
+        it does when the digits of a sum find no room in the editions before (whether the edition should have a line for it is open). */
+     uint32_t *scratch=calloc(y->n.count,sizeof *scratch);
+-    if (!scratch) { r->resource="division buffer"; return false; }
++    if (!scratch) { A4_NOTE(r,e->i,A4_LIMIT_DIVISION); r->resource="division buffer"; return false; }
+     bool on=stage(r,f,e,op,scratch);
+     free(scratch);
+     return on;
