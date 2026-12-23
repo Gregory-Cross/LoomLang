@@ -1,0 +1,1 @@
+Connect actual sorted T filter and reversal index to global rank monotonicity. Filter preserves key pairwise order, lookup/injectivity relates its local index to key comparison; reversal strict decreases and global rank follows keys. Same 1GiB/5s. This addresses T/T case separate from helper's F/Z and A/B comparisons, not cross group or reconstructed witness equality.

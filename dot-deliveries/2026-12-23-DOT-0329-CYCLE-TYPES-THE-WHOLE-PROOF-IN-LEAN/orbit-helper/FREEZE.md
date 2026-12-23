@@ -1,0 +1,2 @@
+Target (same exact definitions as Construct): forall n p, IsPermutation n p -> forall m, 0<m -> ((labels n).map (cycleLen p)).count m = m*(cycleType p).count m.
+Strategy: positive cycleLen gives least positive return; shifts preserve period, its m-element orbit is nodup and has unique minimum; flatten orbit lists of cycleLen=m representatives. This flattening is nodup and has exactly the same members as the filtered labels of period m. Count identity by equal length of nodup lists, then length of flatten. No assumption that all points have positive cycleLen needed.

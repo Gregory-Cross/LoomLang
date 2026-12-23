@@ -1,0 +1,1 @@
+TwoCountDefs completed; TwoCount residual `if True/False` prevented arithmetic/definitional simplification. Add those two reductions only; same frozen statement, no cap change. All prior failed logs/source preserved.

@@ -1,0 +1,1 @@
+Lean v4.19.0 help advertises -M but this executable rejects it as unknown max_memory config option. Keep external 1GiB AS and 5s exact caps, reduce thread stack to 4096KiB only (-s=4096); no other resource change. Split proof modules and retry unchanged goals. Retain invalid-option logs. 

@@ -1,0 +1,1 @@
+RankLabel monolithic attempt reached 1GiB memory. Separate rank definitions/existence/bounds, exact lookup, and injection into smaller proof files with same statements/tactics; same cap. These facts concern label numbering of actual sorted points and are meaningful without claiming their successor semantics proved. Retain first failure.

@@ -1,0 +1,1 @@
+PointDefs, PointId, PointIndex passed in R1, including point index inverse and per-part injectivity. Combined PointNodup module hit 1GiB memory; R2 isolates unchanged per-part Nodup, all-point copy-ID bounds, global Nodup and sorted-list permutation/Nodup into four files with same external caps. Separate source/logs; no failed prefixes count.

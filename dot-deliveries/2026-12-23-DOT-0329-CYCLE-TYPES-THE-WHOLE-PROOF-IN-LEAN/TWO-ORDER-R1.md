@@ -1,0 +1,1 @@
+First combined TwoOrder hit 1GiB memory before completion. Split filter pairwise/lookup/injective, local index→key, key→local index with smaller dependency sets; PeakTwoOrder imports the actual successor and global rank order separately. Same exact propositions, same external caps, no memory enlargement. Preserve failure attempt.

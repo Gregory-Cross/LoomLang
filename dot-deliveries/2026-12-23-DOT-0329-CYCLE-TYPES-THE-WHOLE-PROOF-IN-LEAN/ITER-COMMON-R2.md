@@ -1,0 +1,1 @@
+Initial IterCommon base zero multiplication required explicit rewrite; corrected monolithic build then reached 1GiB cap. Split unchanged general iteration lemmas into separate modules and keep exact external limits. No failed prefix counts. PeakPermutation depends on complete periodic injectivity proof.

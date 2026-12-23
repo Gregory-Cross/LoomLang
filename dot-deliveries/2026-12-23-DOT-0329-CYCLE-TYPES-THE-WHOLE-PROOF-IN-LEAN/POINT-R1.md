@@ -1,0 +1,1 @@
+Initial PointId helper failed 1GiB memory. Separate exact point definitions/map rfl from point-ID proof, use explicit if cases and restricted simp; same target and external limits. PointIndex/PointNodup depend on verified helpers. If not completed do not count a diagnostic prefix. The main witness_core theorem already succeeds independently of these auxiliaries.

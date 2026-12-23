@@ -1,0 +1,1 @@
+KeyInject completed. LargeCycleMembership had residual explicit `if True` and one tactic after `congr` had already solved goal. TwoCountDefs residual `(m==2)=false` needed explicit Bool equality. Correct only those proof tactics, same propositions/caps, then dependent period/count lemmas. Prior failed logs retained.

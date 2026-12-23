@@ -1,0 +1,1 @@
+PeakPositive combined positive/negative actual lift hit 1GiB memory. Split exact propositions into phase-dispatch, positive lift, negative-large lift. Helper modules already verified, same actual Point keys; T/T lift now verified separately. Same caps; old log retained.

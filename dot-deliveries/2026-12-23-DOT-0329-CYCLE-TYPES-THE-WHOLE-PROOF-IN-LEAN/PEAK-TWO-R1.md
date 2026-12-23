@@ -1,0 +1,1 @@
+PeakTwoIndex combined imports/lemmas hit 1GiB. Separate base count/Nodup/definition, index existence/lookup, and index-of-get into modules with narrower imports; include reversal lemmas only in successor step. Same propositions and process caps. Old failed module retained, no printed prefix counted. Full cycleType remains unproved unless actual remaining transport closes.

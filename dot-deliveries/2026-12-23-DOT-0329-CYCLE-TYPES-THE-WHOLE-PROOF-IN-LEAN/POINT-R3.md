@@ -1,0 +1,1 @@
+PartNodup completed; PointsIds left reflexive `id ≤ id` after targeted rewrite. Close that reflexivity explicitly, unchanged statement. Continue remaining AllNodup and sorted points lemma with same 1GiB and 5s cap. Preserve prior error log/source; no failed proof counted.

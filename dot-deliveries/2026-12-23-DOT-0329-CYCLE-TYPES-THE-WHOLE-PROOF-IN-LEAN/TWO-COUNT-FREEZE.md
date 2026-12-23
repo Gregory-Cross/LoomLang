@@ -1,0 +1,1 @@
+Additional cycle transport: count actual sorted T-block points (filter of points) equals twice number of parts2, using concrete point constructors, points_perm and list filter. This connects the proven even-block reversal to actual point population count, not yet the combined successor and full cycle multiset. Freeze before proof run; same 1GiB/5s caps.

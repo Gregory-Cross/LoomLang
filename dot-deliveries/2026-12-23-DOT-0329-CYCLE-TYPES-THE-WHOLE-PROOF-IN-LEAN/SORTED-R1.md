@@ -1,0 +1,1 @@
+Initial SortedPoints module hit 1GiB memory. R1 splits ordering transitivity, totality and mergeSort sortedness; explicit tuple type in Ord resolution. Same comparer and actual points definition, unchanged propositions, 1GiB/5s cap. If any module incomplete report exact missing sortedness proof; no new assumptions.
