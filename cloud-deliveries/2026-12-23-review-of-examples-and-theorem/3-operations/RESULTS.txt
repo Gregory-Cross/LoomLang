@@ -1,0 +1,193 @@
+# Results, joined 2026-12-23T07:32:10Z
+## small.py
+mul 6 13 hand [95, 7, 4] run [95, 7, 4] result 78 route mul.natural EQUAL
+mul 0 9 hand [63, 1, 4] run [63, 1, 4] result 0 route mul.natural EQUAL
+divmod 9 0 hand [12, 3, 4] run [12, 3, 4] result ⟨0,9⟩ route divmod.zero EQUAL
+divmod 5 20 hand [72, 7, 4] run [72, 7, 4] result ⟨0,5⟩ route divmod.short EQUAL
+divmod 100 7 hand [215, 9, 4] run [215, 9, 4] result ⟨14,2⟩ route divmod.funded EQUAL
+and 12 5 hand [43, 3, 4] run [43, 3, 4] result 4 route and.natural EQUAL
+shl 5 3 hand [43, 6, 4] run [43, 6, 4] result 40 route shl.natural EQUAL
+shr 40 9 hand [35, 1, 4] run [35, 1, 4] result 0 route shr.natural EQUAL
+exact grants suffice; one unit less of either stops: 8 starts x 3
+
+Digit ranges [operand, first, last]: size pass | Stage
+mul(0,2) patched            [51, 1, 4] 0 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 0]] ['canonical', 'natural-zero']
+mul(0,2) peer, second text  [51, 1, 4] 0 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 1]] ['formed', 1]
+mul(0,2) peer, third text   [51, 1, 4] 0 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 0]] ['formed', 1]
+mul(2,0) patched            [51, 1, 4] 0 [[1, 0, 1], [2, 0, 0]] | [[1, 0, 0], [2, 0, 0]] ['canonical', 'natural-zero']
+mul(2,0) peer, second text  [51, 1, 4] 0 [[1, 0, 1], [2, 0, 0]] | [[1, 0, 1], [2, 0, 0]] ['formed', 1]
+mul(2,0) peer, third text   [51, 1, 4] 0 [[1, 0, 1], [2, 0, 0]] | [[1, 0, 0], [2, 0, 0]] ['formed', 1]
+mul(0,0) patched            [45, 1, 4] 0 [[1, 0, 0], [2, 0, 0]] | [[1, 0, 0], [2, 0, 0]] ['canonical', 'natural-zero']
+mul(0,0) peer, second text  [45, 1, 4] 0 [[1, 0, 0], [2, 0, 0]] | [[1, 0, 0], [2, 0, 0]] ['formed', 1]
+mul(0,0) peer, third text   [45, 1, 4] 0 [[1, 0, 0], [2, 0, 0]] | [[1, 0, 0], [2, 0, 0]] ['formed', 1]
+mul(0,9) patched            [63, 1, 4] 0 [[1, 0, 0], [2, 0, 3]] | [[1, 0, 0], [2, 0, 0]] ['canonical', 'natural-zero']
+mul(0,9) peer, second text  [63, 1, 4] 0 [[1, 0, 0], [2, 0, 3]] | [[1, 0, 0], [2, 0, 3]] ['formed', 1]
+mul(0,9) peer, third text   [63, 1, 4] 0 [[1, 0, 0], [2, 0, 3]] | [[1, 0, 0], [2, 0, 0]] ['formed', 1]
+mul(1,2) patched            [51, 2, 4] 2 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 1]] y
+mul(1,2) peer, second text  [51, 2, 4] 2 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 1]] ['formed', 1]
+mul(1,2) peer, third text   [51, 2, 4] 2 [[1, 0, 0], [2, 0, 1]] | [[1, 0, 0], [2, 0, 1]] ['formed', 1]
+mul(5,2) patched            [67, 4, 4] 10 [[1, 0, 2], [2, 0, 1]] | [[1, 0, 2], [2, 0, 1]] ['formed', 1]
+mul(5,2) peer, second text  [67, 4, 4] 10 [[1, 0, 2], [2, 0, 1]] | [[1, 0, 2], [2, 0, 1]] ['formed', 1]
+mul(5,2) peer, third text   [67, 4, 4] 10 [[1, 0, 2], [2, 0, 1]] | [[1, 0, 2], [2, 0, 1]] ['formed', 1]
+
+## check_oracle.py
+fraction expected True 520
+fraction new True 520
+fraction old True 520
+gcd expected True 110
+integer expected True 600
+integer new True 600
+integer old True 600
+polynomial expected True 513
+polynomial new True 513
+polynomial old True 513
+system expected True 546
+system new True 546
+system old True 546
+disagreements 0 []
+with truncating division planted:
+disagreements 135 [('integer', '0044-div', 'expected', '⟨zrow.0(2),zrow.0(4)⟩', '⟨zrow.0(1),zrow.1(0)⟩'), ('integer', '0044-div', 'old', '⟨zrow.0(2),zrow.0(4)⟩', '⟨zrow.0(1),zrow.1(0)⟩
+
+## replay.py, selected rows
+ledger rows 2604 selected 256
+    polynomial square-24 NOT RUN-frontier -25 134217729 [88809, 6974, 19124] None
+    gcd gcd-512-powtwo-1 incomplete -25 134217729 [1026700, 137252, 6222] [1390441, 201475, 11784]
+    system dense-130 NOT RUN-budget -25 134217729 [295165, 21742, 43137] None
+    system dense-135 NOT RUN-budget -25 134217729 [297559, 21913, 43127] None
+    system dense-137 NOT RUN-budget -25 134217729 [298193, 21941, 43124] None
+    system dense-145 NOT RUN-budget -25 134217729 [301316, 22156, 43110] None
+    system dense-146 NOT RUN-budget -25 134217729 [301614, 22170, 43108] None
+    system dense-149 NOT RUN-budget -25 134217729 [302612, 22229, 43104] None
+document equals the ledger hash 256
+run, matched 248
+compared with own oracle 214
+ledger NOT RUN-frontier: my exit -25, projection no, same bytes None 1
+ledger incomplete: my exit -25, projection no, same bytes True 1
+ledger NOT RUN-budget: my exit -25, projection no, same bytes None 6
+{('primitive', 'ordinary', True): 1, ('integer', 'ordinary', True): 59, ('prime', 'ordinary', True): 31, ('prime', 'linked-exact', True): 2, ('system', 'ordinary', True): 44, ('polynomial', 'ordinary', True): 51, ('gcd', 'ordinary', True): 9, ('fraction', 'ordinary', True): 51}
+mismatches 0 []
+seconds 151
+planted: price
+run, MISMATCH price 25
+compared with own oracle 20
+{('primitive', 'ordinary', False): 1, ('system', 'ordinary', False): 3, ('integer', 'ordinary', False): 6, ('prime', 'ordinary', False): 4, ('fraction', 'ordinary', False): 6, ('polynomial', 'ordinary', False): 5}
+mismatches 25 [('primitive', 'primitive-divmod-7-0', ['price']), ('system', 'dense-6', ['price']), ('integer', '0588-cmp', ['price'])]
+seconds 15
+planted: byte
+run, MISMATCH bytes 25
+compared with own oracle 20
+{('primitive', 'ordinary', False): 1, ('system', 'ordinary', False): 3, ('integer', 'ordinary', False): 6, ('prime', 'ordinary', False): 4, ('fraction', 'ordinary', False): 6, ('polynomial', 'ordinary', False): 5}
+mismatches 25 [('primitive', 'primitive-divmod-7-0', ['bytes']), ('system', 'dense-6', ['bytes']), ('integer', '0588-cmp', ['bytes'])]
+seconds 15
+planted: operand
+run, matched 9
+compared with own oracle 20
+run, MISMATCH result+projection+price+bytes+oracle 12
+run, MISMATCH price+bytes 3
+run, MISMATCH result+projection+price+bytes 1
+(operand: of 9 equal runs 8 had no number to change; in 0588-cmp the changed size is never read, the signs decide)
+
+## records.py, second-text peer (48ac1bf1), then third-text peer (55d3205b)
+{'equal up to names': 182, 'of these with a name that differs': 162, 'left out, more than 1500 events': 39, 'different': 27}  all 27 at .fragments[].digit_ranges[].last
+{'equal up to names': 209, 'of these with a name that differs': 189, 'left out, more than 1500 events': 39}
+
+## long.py, without a file limit
+MATCH polynomial square-12 exit 0 price [143702, 12286, 33709] commits 33709 expected [143702, 12286, 33709] bytes 219337772 result pout.0(⟨⟨⟨0,0,0⟩,⟨zrow.0(1),1⟩⟩,⟨⟨⟨1,0
+MATCH polynomial square-16 exit 0 price [246516, 21247, 57901] commits 57901 expected [246516, 21247, 57901] bytes 439635769 result pout.0(⟨⟨⟨0,0,0⟩,⟨zrow.0(1),1⟩⟩,⟨⟨⟨1,0
+MATCH system dense-32 exit 0 price [382362, 26413, 62787] commits 62787 expected [382362, 26413, 62787] bytes 202915259 result truth.1(⟨⟩) s 10
+MATCH polynomial square-24 exit 0 price [537735, 46703, 125773] commits 125773 expected [537735, 46703, 125773] bytes 1228299242 result pout.0(⟨⟨⟨0,0,0⟩,⟨zrow.0(1),1⟩⟩,⟨⟨�
+MATCH system dense-48 exit 0 price [888234, 61981, 137891] commits 137891 expected [888234, 61981, 137891] bytes 448443498 result truth.1(⟨⟩) s 20
+MATCH polynomial square-32 exit 0 price [942393, 82272, 219629] commits 219629 expected [942393, 82272, 219629] bytes 2622537347 result pout.0(⟨⟨⟨0,0,0⟩,⟨zrow.0(1),1⟩⟩,⟨⟨�
+MATCH gcd gcd-512-powtwo-1 exit 0 price [1390441, 201475, 11784] commits 11784 expected [1390441, 201475, 11784] bytes 336937926 result 5789604461865809771178549250434395392663 s 11
+MATCH system dense-64 exit 0 price [1564023, 112852, 242179] commits 242179 expected [1564023, 112852, 242179] bytes 790704804 result truth.1(⟨⟩) s 38
+MATCH polynomial square-48 exit 0 price [2102202, 184288, 485293] commits 485293 expected [2102202, 184288, 485293] bytes 7936495892 result pout.0(⟨⟨⟨0,0,0⟩,⟨zrow.0(1),1⟩⟩,⟨�
+MATCH gcd gcd-1024-powtwo-1 exit 0 price [5290957, 796163, 23560] commits 23560 expected [5290957, 796163, 23560] bytes 1276604789 result 6703903964971298549787012499102923063739 s 51
+MATCH gcd gcd-1024-near-1 exit 0 price [6649906, 1059855, 26652] commits 26652 expected [6649906, 1059855, 26652] bytes 90387631 result 1 s 5
+MATCH system dense-128 exit 0 price [6569624, 489179, 951171] commits 951171 expected [6569624, 489179, 951171] bytes 3123496049 result truth.1(⟨⟩) s 164
+MATCH system dense-155 exit 0 price [9891947, 739037, 1390326] commits 1390326 expected [9891947, 739037, 1390326] bytes 4581406074 result truth.1(⟨⟩) s 216
+MATCH gcd gcd-1024-fib-1 exit 0 price [11546850, 1143593, 34655] commits 34655 expected [11546850, 1143593, 34655] bytes 116298080 result 1 s 6
+
+## extra.py
+1 {('integer', 'hash', True, 'answer', True, 'price', True): 58, ('fraction', 'hash', True, 'answer', True, 'price', True): 51, ('system', 'hash', True, 'answer', True, 'price', True): 42, ('polynomial', 'hash', True, 'answer', True, 'price', True): 50}
+2
+   denominator 0 truth.0(⟨⟩) both agree 15
+   negative zero in b truth.0(⟨⟩) both agree 40
+   one entry of A truth.0(⟨⟩) both agree 21
+   one entry of A truth.1(⟨⟩) both agree 19
+   one entry of b truth.0(⟨⟩) both agree 15
+   one entry of b truth.1(⟨⟩) both agree 25
+   one entry of the witness truth.0(⟨⟩) both agree 33
+   one entry of the witness truth.1(⟨⟩) both agree 7
+   other kind of certificate truth.0(⟨⟩) both agree 35
+   other kind of certificate truth.0(⟨⟩) both return none, not false 5
+   witness too short truth.0(⟨⟩) both agree 40
+   zero witness truth.0(⟨⟩) both agree 25
+3 gcd grid 882 wrong 0
+
+## recount.py
+panel Counter({'integer': 500, 'fraction': 500, 'system': 500, 'polynomial': 500}) curves 148 Counter({'curve': 100, 'envelope-fraction': 20, 'envelope-system': 15, 'envelope-polynomial': 13}) refinement 31 gcd 110
+integer 500 old 3594268/503806/53224 new 394340/17960/12075 {'equal': 333, 'less': 132, 'more': 35} answers equal 500 prior price equal 500 of 500
+   answers by kind [('zrow.0', 135), ('zrow.1', 107), ('number', 103), ('⟨zrow.0', 53), ('order.2', 36), ('order.0', 34), ('⟨zrow.1', 24)]
+fraction 500 old 16131863/1784783/754473 new 2921294/163971/197786 {'less': 418, 'more': 10, 'equal': 72} answers equal 500 prior price equal 500 of 500
+   answers by kind [('qout.0', 261), ('number 1', 101), ('qout.2', 76), ('number 0', 26), ('qout.1', 18), ('number 2', 8), ('number 3', 3)]
+system 500 old 3991864/287355/785644 new 3266708/218506/644396 {'less': 498, 'equal': 2} answers equal 500 prior price equal 500 of 500
+   answers by kind [('truth.1', 500)]
+polynomial 500 old 4855390/382166/911234 new 3712656/289515/747465 {'less': 487, 'equal': 10, 'more': 3} answers equal 500 prior price equal 197 of 197
+   answers by kind [('pout.0', 349), ('number 0', 127), ('pout.1', 16), ('number 1', 8)]
+system panel: cohort x certificate x answer Counter({('consistent', 0, 'truth.1(⟨⟩)'): 251, ('inconsistent', 1, 'truth.1(⟨⟩)'): 249})
+('integer', 'mul-0') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 20 | last with W<=1e7 old (512, [7496536, 1182982, 13337], [529526, 1026, 18]) new (2048, [118163864, 18887686, 53273], [8409222, 4098, 18])
+    first (1, [284, 24, 59], [65, 3, 18])
+('integer', 'mul-1') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 0 | last with W<=1e7 old (2048, [48, 4, 19], [12419, 3, 18]) new (2048, [48, 4, 19], [12419, 3, 18])
+    first (1, [48, 4, 19], [65, 3, 18])
+('integer', 'mul-2') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 20 | last with W<=1e7 old (2048, [24958, 4118, 59], [14466, 2050, 18]) new (2048, [24958, 4118, 59], [14466, 2050, 18])
+('integer', 'div-3') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 20 | last with W<=1e7 old (512, [4614616, 660239, 13349], [8875, 525, 30]) new (2048, [72032800, 10505231, 53285], [35003, 2061, 30])
+    first (1, [273, 27, 63], [132, 14, 30])
+('integer', 'div-4') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 20 | last with W<=1e7 old (2048, [45543, 2075, 63], [30952, 15, 30]) new (2048, [45543, 2075, 63], [30952, 15, 30])
+    first (1, [273, 27, 63], [132, 14, 30])
+('fraction', 'fraction-mul') 20 sizes [1, 2, 3, 4, 8, 16, 32, 64, 96, 128, 133, 160, 192, 256, 384, 512, 768, 1024, 1536, 2048] new W < old W at 20 | last with W<=1e7 old (256, [4995940, 635692, 23504], [318464, 2935, 326]) new (1536, [169920024, 22491052, 138704], [9762568, 17015, 326])
+('system', 'dense') 46 sizes ... new W < old W at 46 | last with W<=1e7 old (141, [9925932, 743265, 1532660], [8085177, 603111, 1152242]) new (155, [12115112, 908297, 1849746], [9891947, 739037, 1390326])
+('polynomial', 'square') 13 sizes [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96] new W < old W at 13 | last with W<=1e7 old (64, [4632796, 414305, 1024493], [3727964, 327777, 854893]) new (96, [10441255, 935585, 2286253], [8411239, 741281, 1905901])
+zero-first family formula 6w+27+8bits(2(w+3)): True
+gcd equal 1024: [15615, 11, 27] [12658, 14, 33] | widths where shifting has less W: [32, 64, 128, 256, 512, 1024] | less C+E both: []
+gcd fib 1024: [14711865, 762570, 14757] [11546850, 1143593, 34655] | widths where shifting has less W: [64, 128, 256, 512, 1024] | less C+E both: []
+gcd near 1024: [38388, 1049, 47] [6649906, 1059855, 26652] | widths where shifting has less W: [] | less C+E both: []
+gcd one 1024: [16600, 1034, 27] [6637311, 1060865, 26631] | widths where shifting has less W: [] | less C+E both: []
+gcd powtwo 1024: [1585907, 523, 27] [5290957, 796163, 23560] | widths where shifting has less W: [] | less C+E both: []
+
+native 0316
+old {('return', True): 81} E4 keys 2263
+   ('fraction', 'curve') return True 20
+   ('fraction', 'panel') incomplete False 1
+   ('fraction', 'panel') return True 499
+   ('gcd', 'curve') NOT RUN-frontier False 4
+   ('gcd', 'curve') incomplete False 2
+   ('gcd', 'curve') nonpass False 4
+   ('gcd', 'curve') return True 100
+   ('integer', 'curve') return True 100
+   ('integer', 'panel') return True 500
+   ('polynomial', 'curve') NOT RUN-frontier False 7
+   ('polynomial', 'curve') incomplete False 2
+   ('polynomial', 'curve') return True 4
+   ('polynomial', 'panel') NOT RUN-budget False 480
+   ('polynomial', 'panel') return True 20
+   ('primitive', 'curve') return True 5
+   ('system', 'curve') NOT RUN-frontier False 8
+   ('system', 'curve') incomplete False 1
+   ('system', 'curve') return True 6
+   ('system', 'panel') NOT RUN-budget False 257
+   ('system', 'panel') return True 243
+
+0323
+2604 Counter({'return': 2555, 'NOT RUN-budget': 33, 'NOT RUN-frontier': 11, 'incomplete': 5}) Counter({True: 2555, False: 49}) distinct 2604
+   integer 600 peer 600 matched 600 {}
+   fraction 520 peer 519 matched 520 {}
+   system 546 peer 249 matched 508 {'incomplete': 1, 'NOT RUN-frontier': 6, 'NOT RUN-budget': 31}
+   polynomial 513 peer 24 matched 506 {'incomplete': 2, 'NOT RUN-frontier': 5}
+   prime 310 peer 293 matched 310 {}
+   gcd 110 peer 100 matched 106 {'incomplete': 2, 'NOT RUN-budget': 2}
+   primitive 5 peer 5 matched 5 {}
+matched and actual = expected, paid+events = expected price 2555 peer success and matched 1790 new 765
+raw bytes equal to the peer ['0021-size', '0023-size', '0031-size', '1053-size', '1226-check', '1259-check'] panel matched Counter({'integer': 500, 'fraction': 500, 'polynomial': 500, 'system': 500})
+capped [('square-12', 134217729, -25), ('square-16', 134217729, -25), ('dense-32', 134217729, -25), ('gcd-512-powtwo-1', 134217729, -25), ('gcd-1024-powtwo-1', 134217729, -25)] largest matched record (116731361, 'dense-24')
+prime answers Counter({'truth.0(⟨⟩)': 243, 'prime.0(⟨⟩)': 59, 'unknown.0(⟨⟩)': 2, 'option.0(⟨⟩)': 2, 'composite.0(⟨⟩)': 1}) linked 3
+reader rows 256 keys ['key', 'doc_sha', 'exit', 'stdout_bytes', 'stderr_bytes', 'wall_s', 'stdout_sha', 'actual', 'paid', 'events', 'lines', 'linked', 'remaining', 'status']
