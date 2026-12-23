@@ -1,4 +1,4 @@
-# Plants faults in loom.js and in what the reference writes; for each, how many starts differ per part.
+# Plants faults in loom.js and in what the reference writes; for each, how many runs differ per part.
 import sys,os,shutil,subprocess,re,concurrent.futures as cf
 S=sys.argv[1]; W=S+'/w335'
 # faults in loom.js: (id, old, new)
@@ -24,7 +24,7 @@ R={
 'R04 `interned` is back':r's/"phase":"Stage",/"interned":false,"phase":"Stage",/',
 'R05 operand name one too high':r's/("operands":\[\{[^\n]*?"reference":\["formed",)(\d+)/$1.($2+1)/e',
 'R06 argument name one too high in a call':r's/("prepayment":\[\{[^\n]*?"reference":\["formed",)(\d+)/$1.($2+1)/e',
-'R07 input name at entry':r's/("source":\{"kind":"[^"]*","reference":")/$1x/',
+'R07 input name at entry':r's/("source":\{"binder":"[^"]*","handle":"[^"]*","reference":")/$1x/',
 'R08 name in an argument of a failure line':r's/("argument_references":\[\["formed",)(\d+)/$1.($2+1)/e',
 'R09 name in a let line':r's/("let_site"[^\n]*?"reference":\["formed",)(\d+)/$1.($2+1)/e',
 'R10 obtained name in the projection':r's/("obtained_reference":\["formed",)(\d+)/$1.($2+1)/e',

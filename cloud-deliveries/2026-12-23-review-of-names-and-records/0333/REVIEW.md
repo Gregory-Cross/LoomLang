@@ -32,6 +32,8 @@ The most important ones, with a wrong decision planted in the answers of my mode
 | a failure inside a subject writes a cut line | 0 | G12 |
 | a later call goes on from the rule chosen last | 8 | G09, G10, G14 |
 
+SOURCE, a second check: `tools/mut333.py` built two of these faults into the evaluator itself. With a payload tuple of any size counted as empty, 0 of the 290 streams of the 145 starts change, and 2 of the 56 gap streams. With a case as payload counted as empty, again 0 of 290 and 2 of 56. The unchanged evaluator gives 0 and 0.
+
 Also added: `order` in a head, a self call in a field and one under let and branch, a failure in an operand, after a jump and behind a plain call, tuples and cases as failure arguments, a refused or stopped call inside a subject, a stop aimed at a rule that is not chosen, the grounds for empty rules, a repeated variable and an undeclared choice, a choice with count zero, two grounds at once, and the arithmetic screen before and after the first head of variables.
 
 Still without a start: a very long rule list or a very deep pattern, and failed storage or sending.
@@ -57,7 +59,7 @@ Smaller points: the author's 25 faults are changes to a model and to copied reco
 
 ## NOT RUN
 
-Changed evaluators built from source; the author's scripts; compiled programs; failed storage or sends.
+The other wrong decisions as changed evaluators; the author's scripts; compiled programs; failed storage or sends.
 
 ## Files
 
