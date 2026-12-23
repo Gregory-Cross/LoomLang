@@ -4,9 +4,10 @@
     faults.py [WORD...]        only the faults for a check of that name, or with the word in the title
 
 Build first: the copies start from this folder's .lake, so only what a fault touches is built again. A fault for check 4
-must build, so that the comparison finds it and not Lean. The control has no fault and must pass all four checks.
+must build, so that the comparison finds it and not Lean. The control has no fault and must pass all four checks. In every copy
+the shelf's program 09 is laid out in another way, since its layout is free; a fault in it is planted on top of that.
 Exit 1 if a fault is not noticed or the control fails."""
-import os, re, shutil, subprocess, sys, tempfile, time
+import json, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from queue import Queue
@@ -14,6 +15,7 @@ from queue import Queue
 HERE = Path(__file__).resolve().parent.parent
 ROOT = HERE.parents[2]
 E3 = "compiler/m2/editions/E3/"
+SHELF = "examples/09-shortest-walk/program.json"
 FAULTS = [                                                     # check, title, file, text, instead
     ("quotes", "a sentence of the page changes", ROOT, E3 + "EDITION.md", "Failure pays nothing.", "Failure pays the work."),
     ("quotes", "a quotation is wrong by one word", HERE, "LoomE3/Price.lean", '"Quote w from headers."', '"Quote w from the headers."'),
@@ -46,11 +48,16 @@ FAULTS = [                                                     # check, title, f
      "LoomE3/Rules.lean", "Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ ∃", "(True ∨ Nonempty A) ∧ ∀ a, P.enters none (enc a) = true ∧ ∃",
      "LoomE3/Programs/Parity.lean", "⟨⟨0⟩, fun n", "⟨.inl trivial, fun n", "LoomE3/Programs/TupleSum.lean", "⟨⟨[]⟩, fun l", "⟨.inl trivial, fun l",
      "LoomE3/Programs/Sum.lean", "⟨⟨0⟩, fun n", "⟨.inl trivial, fun n", "LoomE3/Programs/Gcd.lean", "⟨⟨(0, 0)⟩, fun q", "⟨.inl trivial, fun q",
-     "LoomE3/Programs/Search.lean", "⟨⟨(0, [])⟩, fun q", "⟨.inl trivial, fun q"),
+     "LoomE3/Programs/Search.lean", "⟨⟨(0, [])⟩, fun q", "⟨.inl trivial, fun q", "LoomE3/Programs/Edges.lean", "⟨⟨(0, [])⟩, fun q", "⟨.inl trivial, fun q"),
+    ("build", "the shelf's check of the edges begins with another question", ROOT, SHELF,
+     '"s014": ["call", "vertex", ["s015", "s018"]]', '"s014": ["call", "vertex", ["s018", "s015"]]'),
+    ("build", "a turn forgets the call", HERE, "LoomE3/Programs/Edges.lean", "(read + lit + (addQuote j 1).price))) + call)", "(read + lit + (addQuote j 1).price))))"),
+    ("build", "an edge may begin at point 0", HERE, "LoomE3/Programs/Edges.lean", "decide (1 ≤ x) && decide (x ≤ n)", "decide (x ≤ n)"),
     ("build", "a proved program returns 0 for 1", HERE, "LoomE3/Programs/Parity.lean", '(1,.lit (at_ "oneBase") (.nat 1))]\n    (some', '(1,.lit (at_ "oneBase") (.nat 0))]\n    (some'),
     ("build", "a claimed price forgets the entry", HERE, "LoomE3/Programs/Parity.lean", "Pair := entryQuote.price + price n", "Pair := price n"),
     ("build", "two sites of a proved program get one name", HERE, "LoomE3/Programs/TupleSum.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)',
-     "LoomE3/Programs/TupleSumWrong.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)'),
+     "LoomE3/Programs/TupleSumWrong.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)',
+     "LoomE3/Programs/TupleSumLoop.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)'),
     ("build", "a claim gets a hypothesis that nothing meets", HERE, "LoomE3/Programs/TupleSum.lean", "(hx : ∀ vs, x ≠ .tuple vs) :", "(hx : ∀ vs, x ≠ .tuple vs) (_ : False) :"),
     ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
     ("compare", "wrong bytes in a text are replaced, not refused", HERE, "Main.lean", "match Decode.documentOfBytes bytes with",
@@ -79,15 +86,28 @@ FAULTS = [                                                     # check, title, f
 ]
 
 
+def read(where, file):
+    """The text in which a fault is planted. The shelf's program always comes on one line, whatever its layout is."""
+    text = (where / file).read_text(encoding="utf-8")
+    return json.dumps(json.loads(text), ensure_ascii=False) if file == SHELF else text
+
+
+def write(where, file, text):
+    if file == SHELF:                                           # a line feed before it, and every member on its own line
+        text = "\n" + json.dumps(json.loads(text), ensure_ascii=False, indent=2) + "\n"
+    (where / file).write_bytes(text.encode("utf-8"))
+
+
 def copy(place):
     """The pages that the checks read, and this folder with its build."""
     folder = place / HERE.relative_to(ROOT)
     shutil.copytree(HERE, folder, ignore=shutil.ignore_patterns("__pycache__"))
     pages = {p for f in [*HERE.glob("*.lean"), *HERE.glob("*.md"), *HERE.glob("LoomE3/**/*.lean")]
              for p in re.findall(r"SOURCE ([\w./-]+\.\w+):", f.read_text(encoding="utf-8"))}
-    for p in pages | {E3 + "EDITION.md", E3 + "descriptor.json"}:
+    for p in pages | {E3 + "EDITION.md", E3 + "descriptor.json", SHELF}:
         (place / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / p, place / p)
+    write(place, SHELF, read(ROOT, SHELF))
     return folder
 
 
@@ -101,7 +121,7 @@ def main():
 
     for check, title, where, *edits in todo:                    # before anything is built
         for file, old, _ in zip(edits[::3], edits[1::3], edits[2::3]):
-            n = (where / file).read_text(encoding="utf-8").count(old)
+            n = read(where, file).count(old)
             assert n == 1, f"{title}: the text to replace occurs {n} times in {file}"
 
     def plant(fault):
@@ -115,9 +135,8 @@ def main():
             with tempfile.TemporaryDirectory() as tmp:
                 folder = copy(Path(tmp))
                 for file, old, new in zip(edits[::3], edits[1::3], edits[2::3]):
-                    path = (folder if where == HERE else Path(tmp)) / file
-                    text = path.read_text(encoding="utf-8")
-                    path.write_bytes(text.replace(old, new).encode("utf-8"))
+                    root = folder if where == HERE else Path(tmp)
+                    write(root, file, read(root, file).replace(old, new))
                 call = lambda name: run([sys.executable, "-B", f"checks/{name}.py"], folder)
                 if check == "control":
                     done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare")]

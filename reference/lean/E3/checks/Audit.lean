@@ -3,7 +3,9 @@ import LoomE3
 /-
 Every theorem of the library rests on Lean's own three axioms at most. checks/build.py runs this file; it fails
 on `sorry`, on `native_decide` and on any added axiom, and if one of the theorems that README.md names is missing. Then it
-reads the five programs from `checks/programs.jsonl` and compares them with the programs of the theorems, sites included.
+reads the six programs from `checks/programs.jsonl` and compares them with the programs of the theorems, sites included. Last it
+reads the shelf's program 09 itself and looks for the seven definitions of `Programs/Edges.lean` in it, each at its place. White
+space in that file doesn't matter.
 -/
 open Lean Elab Command LoomE3
 
@@ -16,6 +18,10 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
   `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok, `LoomE3.runs_iff_body,
   `LoomE3.finished_enters_body,
   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+  `LoomE3.loop, `LoomE3.loop_cut, `LoomE3.loop_cut_last, `LoomE3.which_turn,
+  `LoomE3.program_loop_cut, `LoomE3.first_unpaid, `LoomE3.program_endless, `LoomE3.Passes.one_price,
+  `LoomE3.TupleSumLoop.price_is_sum, `LoomE3.TupleSumLoop.refused_in_round, `LoomE3.TupleSumLoop.noStep_endless,
+  `LoomE3.Edges.edgesValid_computes, `LoomE3.Edges.refused_at_edge, `LoomE3.Edges.refused_at_last, `LoomE3.Edges.solves,
   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
   `LoomE3.Names.core_decides, `LoomE3.Names.dead_stays_dead, `LoomE3.Names.dead_at_end,
@@ -37,7 +43,7 @@ run_cmd do
 
 run_cmd do
   let programs : List (String × LoomE3.Program) := [("Parity", Parity.program), ("TupleSum", TupleSum.program),
-    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program)]
+    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program), ("Edges", Edges.program)]
   let lines ← IO.FS.lines "checks/programs.jsonl"
   unless lines.size = programs.length do throwError "{lines.size} documents for {programs.length} programs"
   for (line, name, program) in lines.toList.zip programs do
@@ -46,3 +52,19 @@ run_cmd do
     unless d.grounds.isEmpty && (repr s.program).pretty == (repr program).pretty do
       throwError "the document of {name} is another program:\n{repr s.program}"
   logInfo m!"programs: {programs.length} are those of their documents"
+
+run_cmd do
+  let text ← IO.FS.readFile "../../../examples/09-shortest-walk/program.json"
+  let start := "{\"batch\":\"P\",\"start\":\"shelf\",\"context\":{\"admission\":\"A\",\"admission_map\":\"M\",\"build\":\"B\"," ++
+    "\"descriptors\":{\"canonical\":\"K0\",\"hash\":\"H0\",\"profile\":\"a3b-pair\"},\"export\":\"b\",\"program\":\"P\"," ++
+    "\"schedule\":\"no-external-interruption\",\"scope\":\"serial-root\"},\"admissions\":{\"h\":\"empty\"},\"offered\":[\"h\"]," ++
+    "\"grant\":{\"W\":1000,\"C\":100},\"selection\":[\"check\",\"entry\",1],"
+  let '{' :: members := text.toList.dropWhile Char.isWhitespace | throwError "the shelf's program 09 is no object"
+  let d ← match Decode.document (start ++ String.ofList members) with
+    | .ok d => pure d
+    | .error e => throwError "the shelf's program 09 can't be read: {e}"
+  let .ok s := d.start | throwError "the shelf's program 09 has no start"
+  for (i, wanted) in Edges.defs Edges.shelf do
+    unless (s.program.defs[i]?.map fun x => (repr x).pretty) == some (repr wanted).pretty do
+      throwError "the shelf's program 09 has another definition {wanted.name}, or not at {i}"
+  logInfo m!"shelf: {(Edges.defs Edges.shelf).length} of the {s.program.defs.length} definitions of program 09 are those of Edges"

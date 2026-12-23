@@ -49,7 +49,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 
 ## Rules for proving what a program computes
 
-`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the five programs below, are for runs without a scheduled interruption; what a schedule changes is said at `Solves`. Each rule is a theorem about this statement, so its proof is its soundness.
+`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the six programs below, are for runs without a scheduled interruption; what a schedule changes is said at `Solves`. Each rule is a theorem about this statement, so its proof is its soundness.
 
 | Form | Rule | What it says |
 |---|---|---|
@@ -72,9 +72,27 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 **All inputs at once** (`Solves`, `LoomE3/Rules.lean`). `Solves P enc f p` says: there is an input, and for each member a of a given set the edition lets P in with the input `enc a` (`Program.enters`, all checks before entry of `Admission.lean`), and P returns `f a` at the price `p a` in the sense of `Returns`. It says nothing about inputs that are not of the form `enc a`. The definition can't see whether f and p are described independently of the program, nor whether `enc` already carries the answer; that is to be looked at in each use.
 Two theorems say it in other words. With any allowance and under any schedule the run on `enc a` returns `f a` at the price `p a`, or is refused since the allowance doesn't cover `p a`, or is interrupted by the host; so no other value ever comes out (`Solves.any_run`). And a price p with `Solves P enc f p` exists if and only if there is an input, each is let in, and on each some allowance makes P return `f a` (`exists_solves_iff`); so "solves" by itself says nothing about how dear the program is.
 
-## Five programs
+## Loops
+
+`LoomE3/Programs/Loop.lean`. A *turn* is one stay in the body of a loop: it begins when the body begins in some environment, and ends when the body begins again in the next one, or with an answer. The call that starts the next turn stands *in last place* if the frames that wait then are those with which the turn began. `Passes P η e η' e' p` says it of runs: with p beside any balances, in any context and after any past, the run comes from e in η to e' in η', the same frames waiting, and uses up exactly p. A turn is put together from `passes_caseOf`, `passes_let`, `passes_call` and `passes_call_ruled`.
+
+**Answer and price** (`loop`). Let η₀, η₁, …, ηₙ be environments. If turn j leads from ηⱼ to ηⱼ₊₁ at the price cⱼ, for each j < n, and the body gives v at the price q in ηₙ, then the loop begun in η₀ gives v at the price c₀ + … + cₙ₋₁ + q. Each turn is proved by itself. The number n is a function of the data that the user of the lemma gives; if the loop may end early, it is the number of turns until then. The lemma counts the turns it is told of. It doesn't look whether such a turn is one stay in the body, or several, or none, nor whether the last stay hides another loop; to name the real turns is up to the user.
+
+**Where it ends** (`loop_cut`, `loop_cut_last`, `which_turn`). This is about an allowance given at the start of the body. If it covers c₀ + … + cⱼ₋₁ and not c₀ + … + cⱼ, the run comes to the beginning of turn j and is refused in that turn; what it paid there is at most cⱼ in both kinds and less in one. If it covers all n turns and not q after them, the same holds of the last stay. One of the two happens whenever the price of the loop isn't covered (`which_turn`).
+
+For a run of a whole program there is less (`program_loop_cut`): if the allowance covers the entry, the way from there to the loop and c₀ + … + cⱼ₋₁, and not cⱼ after them, for some j < n, the run is refused in turn j. A refusal on the way in, or in the last stay, is not located by it.
+
+For the very event there is a theorem on all programs (`first_unpaid`). Let one run be refused, and another run of the same program on the same input, under the same schedule, finish. Then the events of the refused run are the longest beginning of the events of the finished run that the allowance covers, and the next event of the finished run has the place, visit and work of the refusal.
+
+**What it refuses.** If every turn leads into a next one and costs work, the loop has no answer at any price (`endless`), and a program that comes to it is refused with every allowance (`program_endless`). A turn has one price only, if the loop has an answer (`Passes.one_price`). An expression has one answer and one price in an environment (`Computes.unique`).
+
+**The sum of a tuple again** (`LoomE3/Programs/TupleSumLoop.lean`). `go_computes` proves by the lemma what `TupleSum.go_computes` proves by induction from the first field on, the price now as a sum over the fields. That both prices are the same follows without calculation, since there is only one (`price_is_sum`). `refused_in_round` says in which round a whole run is refused, if its allowance pays the way in and not all rounds after it. So it says nothing on the empty tuple, nor of a refusal after all rounds. A round for which the unit of work of its call is forgotten is no round (`call_forgotten`), and the version that never raises its index is refused with every allowance on every tuple that has a field (`noStep_endless`). The recursion of `Sum.lean` is no loop of this kind: its call stands inside an addition, and no price makes a turn of it (`sum_is_no_loop`).
+
+## Six programs
 
 Each has a theorem `solves` of the form above.
+
+**All edges** (`Edges.solves`, `LoomE3/Programs/Edges.lean`). This is a part of the shelf's program 09, a certificate for the shortest walk: the loop `edgesValid` and its helpers `edgeValid`, `vertex`, `signed`, `natok`, `le` and `eq`, sites included. An *edge* is ⟨u, v, ⟨a, b⟩⟩ with any four naturals. It is *good* for n if 1 ≤ u ≤ n, 1 ≤ v ≤ n, and a = 0 or b = 0 (`Edge.good_iff`). In every program that has the seven definitions, `edgesValid` started on a list of edges, n, the length of the list and 0 returns `truth.1` if all edges are good and `truth.0` if not, at an exact price: the turns of the good edges before the first bad one, then the last turn (`edgesValid_computes`). Answer and price of each helper are proved, not assumed. `refused_at_edge` and `refused_at_last` say at which edge, or that after all edges, too small an allowance is refused, if it is given at the start of the body of `edgesValid`. `solves` is about the small program that takes ⟨n, edges⟩ and calls `edgesValid`: its answer, its price, and that every smaller allowance is refused, but not where. Not proved: anything about the rest of program 09, and what happens on a list with an entry of another shape.
 
 **The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
 
@@ -82,7 +100,7 @@ Each has a theorem `solves` of the form above.
 
 `not_a_number`, `not_all_numbers` and `not_a_tuple` speak of the runs defined here for every value. The edition refuses some of these inputs before entry, those with a case that the program doesn't declare, and then there is no such run.
 
-**Wrong versions** (`LoomE3/Programs/ParityWrong.lean`, `TupleSumWrong.lean`). Four of the first program and three of the second, all admitted, are proved not to satisfy the statement: wrong values, a right value at a wrong price, and one that on ⟨7⟩ is still running when the claimed price, and more, is spent. That this one never comes to an end isn't proved.
+**Wrong versions** (`LoomE3/Programs/ParityWrong.lean`, `TupleSumWrong.lean`). Four of the first program and three of the second, all admitted, are proved not to satisfy the statement: wrong values, a right value at a wrong price, and one that on ⟨7⟩ is still running when the claimed price, and more, is spent. That no allowance is enough for this one is proved in `TupleSumLoop.lean` (`noStep_endless`).
 
 **The sum** (`Sum.correct`, `LoomE3/Programs/Sum.lean`). On every natural n the recursive program returns 0 + 1 + … + n, which is n(n+1)/2 (`two_sumTo`). Its exact price is given by a recursive formula in n that follows the calls; no closed form and no bound is proved. Every allowance that covers this price gives the sum, and every other is refused (`Sum.solves`).
 

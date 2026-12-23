@@ -6,13 +6,15 @@
 --fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
 (so on Linux; elsewhere only the number of threads is set). The time is printed, and on Linux the largest memory of all
 processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
-or on an added axiom, the audit did not look at any theorem or finds another program in a document, or Lean's kernel refuses
+or on an added axiom, the audit did not look at any theorem or finds another program in a document or on the shelf, or Lean's kernel refuses
 a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
 added past the kernel. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
+ROOT = HERE.parents[2]
+SHELF = "examples/09-shortest-walk/program.json"       # the audit reads it
 PAGE = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
 
 
@@ -84,8 +86,10 @@ def main():
     if "--fresh" not in sys.argv[1:]:
         return check(HERE)
     with tempfile.TemporaryDirectory() as tmp:
-        place = Path(tmp) / "E3"
+        place = Path(tmp) / HERE.relative_to(ROOT)
         shutil.copytree(HERE, place, ignore=shutil.ignore_patterns(".lake", "__pycache__"))
+        (Path(tmp) / SHELF).parent.mkdir(parents=True)
+        shutil.copy(ROOT / SHELF, Path(tmp) / SHELF)
         return check(place)
 
 
