@@ -4,7 +4,7 @@ reference/ocaml/run.py builds only with a recorded Windows distribution. This
 script takes the same staged sources, checks them against run.py's locks, and
 compiles them with any ocamlopt. The program is then not the recorded image, so
 it has to earn trust another way: it must reproduce the recorded output digests
-of all 12 suites in run.py before this script reports success.
+of every suite in run.py before this script reports success.
 
     python3 build_reference.py --ocamlopt /path/to/ocamlopt --out NEW_FOLDER
 """

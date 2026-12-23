@@ -17,7 +17,7 @@ No start of either profile gave a different outcome, result or price.
 The numbers are used in part 4 of `test/results.txt`, where both evaluators agree on every start.
 
 1. **Space around and inside the JSON.** PI lists what the reader accepts and does not mention white space. Both accept space, tab, line feed and carriage return anywhere between the parts, counted in the 8,000,000 bytes.
-2. **The limits on walking the pool.** E3-d refers to "A04's three walk bounds". A04 is in `SPEC-A3-R3.md`, which is not in the repository. PI states three limits of 100,000, but for documents with `admission_mode`, which edition 3 forbids. Both apply those: the input and the literals count every path, `builtin_pool` counts each label once and its faults by path.
+2. **The limits on walking the pool.** E3-d refers to "A04's three walk bounds". A04 is in `SPEC-A3-R3.md`, which is not in the repository, but its text is also in `descriptor.json`, under `contract`, 34 and 36. E3-a hints at that ("The descriptor's contract keys are line numbers in SPEC-A3-R3.md"); it was missed here until the review of this playground. PI states three limits of 100,000, but for documents with `admission_mode`, which edition 3 forbids. Both apply those: the input and the literals count every path, `builtin_pool` counts each label once and its faults by path.
 3. **A built-in choice declared twice.** "Count each built-in redeclaration and each declaration repeating an earlier name separately" can give two faults or three. Both count three: two redeclarations and one repetition.
 4. **A label listed twice in `builtin_pool`.** The edition calls it a list of labels and counts faults by path. Both count the faults of that label twice.
 5. **Values of a choice that is declared twice.** The edition says such a name gives no "missing name" or "wrong count" fault. For values in the pool it is easy to miss that the case number is still checked against the value's own count. Both do that.
@@ -30,7 +30,7 @@ The numbers are used in part 4 of `test/results.txt`, where both evaluators agre
 Also unclear, without a start of their own:
 
 11. **The printed form of values.** E3-e points to line numbers of an OCaml file ("REF 5221–46"). The wording is in `CASES-TUPLE-CASE.md`, under Rendering, and the playground follows that.
-12. **Sources that are not in the repository.** The edition also rests on `SPEC-A3-R3.md`, `PRICE.md` and `row-audit.json`. Its own text and PI were enough for outcomes and prices.
+12. **Sources that are not in the repository.** The edition also rests on `SPEC-A3-R3.md`, `PRICE.md` and `row-audit.json`. Many lines of the first are in `descriptor.json` under `contract` (note 2). Its own text and PI were enough for outcomes and prices.
 13. **The schedule.** PI's table allows only the string `no-external-interruption`. Its section on `a3a-pair` and the edition also allow an object. The playground allows both.
 14. **Calls in last position.** The edition replaces the activation when a definition calls itself there. That changes no outcome or price, so the playground treats it as any other call, and its list of waiting calls grows where the edition's would not.
 

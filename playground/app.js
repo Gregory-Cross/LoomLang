@@ -3,23 +3,34 @@
   "use strict";
 
   const $ = (id) => document.getElementById(id);
+
+  // Characters that cannot be seen or that turn the writing direction, and all
+  // blanks but the plain space. They are written out: with U+202E in a name,
+  // 1234 would read 4321.
+  const HIDDEN = /(?! )[\p{Cf}\p{Default_Ignorable_Code_Point}\p{Z}\p{Cs}\u007F-\u009F\u2800\u{1D159}]/gu;
+  const visible = (text) => text.replace(HIDDEN, (c) => `\\u{${c.codePointAt(0).toString(16)}}`);
+
+  /** Puts nodes and texts into a node. Every text of a document goes through here. */
+  const add = (node, ...children) => node.append(...children.map((child) => (typeof child === "string" ? visible(child) : child)));
   const element = (tag, className, ...children) => {
     const made = document.createElement(tag);
     if (className) made.className = className;
-    made.append(...children);
+    add(made, ...children);
     return made;
   };
 
   const SHORT = 60; // characters of a value inside an expression
   const LONG = 20000; // characters of a value on its own
   const JUMP = 100000; // steps for one press of "To the end"
+  const PAUSE = 2000; // milliseconds for one press of "To the end"
+  const FILE_LIMIT = 8000000; // bytes; loom.js refuses a longer document
   const ROWS = 100; // log rows drawn on each side of the current step
   const LISTED = 20; // names in scope and waiting expressions
   const DEPTH = 40; // nesting drawn in an expression
   const WIDTH = 50; // operands drawn of one tuple or call
   const SITES = 3000; // expressions drawn in the program
 
-  let source = null; // the bytes of the document that is loaded
+  let source = null; // the text of the loaded document, or the error if a file has none
   let start = null;
   let run = null;
   let at = 0; // steps shown; step `at` is the current one, 0 is before the first
@@ -66,20 +77,20 @@
     };
     const { definition } = site;
     switch (site.op) {
-      case "entry": box.append(`start ${definition.name}(`, values[0] ? short(values[0]) : definition.parameters[0].name, ")"); break;
-      case "local": box.append(nameOf(site.binder, definition)); break;
-      case "literal": box.append(short(site.entry.value)); break;
-      case "tuple": box.append("⟨", ...operands(), "⟩"); break;
-      case "case": box.append(`${site.choice}.${site.number}(`, operand(0), ")"); break;
-      case "call": box.append(`${site.target.name}(`, ...operands(), ")"); break;
-      case "add": case "sub": box.append(operand(0), OPERATOR[site.op], operand(1)); break;
+      case "entry": add(box, `start ${definition.name}(`, values[0] ? short(values[0]) : definition.parameters[0].name, ")"); break;
+      case "local": add(box, nameOf(site.binder, definition)); break;
+      case "literal": add(box, short(site.entry.value)); break;
+      case "tuple": add(box, "⟨", ...operands(), "⟩"); break;
+      case "case": add(box, `${site.choice}.${site.number}(`, operand(0), ")"); break;
+      case "call": add(box, `${site.target.name}(`, ...operands(), ")"); break;
+      case "add": case "sub": add(box, operand(0), OPERATOR[site.op], operand(1)); break;
       case "let": case "case_of": {
         const body = depth === 0 ? indent : inner;
         const lines = block(site, drawn, body, depth);
-        box.append(...(depth === 0 ? lines : ["(", ...lines, ")"]));
+        add(box, ...(depth === 0 ? lines : ["(", ...lines, ")"]));
         break;
       }
-      default: box.append(`${site.op}(`, ...operands(), ")"); // compare, get, length
+      default: add(box, `${site.op}(`, ...operands(), ")"); // compare, get, length
     }
     return box;
   }
@@ -105,24 +116,24 @@
     const box = $("program");
     box.replaceChildren();
     const drawn = { places: new Map(), left: SITES };
-    for (const [name, count] of start.declarations) box.append(`choice ${name}: ${count} case${count === 1n ? "" : "s"}\n`);
-    if (start.declarations.length > 0) box.append("\n");
+    for (const [name, count] of start.declarations) add(box, `choice ${name}: ${count} case${count === 1n ? "" : "s"}\n`);
+    if (start.declarations.length > 0) add(box, "\n");
     const { entry, definitions } = start.program;
     for (const definition of new Set([entry, ...definitions.values()])) {
       if (drawn.left <= 0) break;
       const head = element("span", "", `${definition.name}(${definition.parameters.map((p) => p.name).join(", ")})`);
       drawn.places.set(definition.entry, [head]);
-      if (definition.root) box.append(head, " =\n  ", draw(definition.root, drawn, "  "), "\n\n");
+      if (definition.root) add(box, head, " =\n  ", draw(definition.root, drawn, "  "), "\n\n");
       else {
-        box.append(head, ", the first rule that fits:\n");
+        add(box, head, ", the first rule that fits:\n");
         for (const { patterns, body } of definition.rules) {
           if (drawn.left <= 0) break;
-          box.append(`  (${patterns.map((p) => patternText(p, definition)).join(", ")}) → `, draw(body, drawn, "    ", 1), "\n");
+          add(box, `  (${patterns.map((p) => patternText(p, definition)).join(", ")}) → `, draw(body, drawn, "    ", 1), "\n");
         }
-        box.append("\n");
+        add(box, "\n");
       }
     }
-    if (drawn.left <= 0) box.append("The program is too long to draw in full.\n");
+    if (drawn.left <= 0) add(box, "The program is too long to draw in full.\n");
     places = drawn.places;
   }
 
@@ -141,7 +152,7 @@
 
   function drawStep(event) {
     const rows = element("dl");
-    const row = (label, ...content) => rows.append(element("dt", "", label), element("dd", "", ...content));
+    const row = (label, ...content) => add(rows, element("dt", "", label), element("dd", "", ...content));
     const { site, operands } = event;
 
     row("Expression", drawOne(site), " ", element("span", "soft", `${site.name}, visit ${event.visit}`));
@@ -219,7 +230,7 @@
       is.style.width = width(after);
       let text = `${after} of ${grant} left`;
       if (before !== after) text += ` (was ${before}, paid ${before - after})`;
-      box.append(element("div", `allowance ${name}`, element("b", "", name[0].toUpperCase() + name.slice(1)), element("div", "bar", was, is), element("p", "", text)));
+      add(box, element("div", `allowance ${name}`, element("b", "", name[0].toUpperCase() + name.slice(1)), element("div", "bar", was, is), element("p", "", text)));
     });
   }
 
@@ -245,7 +256,7 @@
     box.replaceChildren(element("p", "", ...lines), element("p", "", paid));
     if (observer === "linked-exact") {
       const { definition, occurrence, visit } = start.selection;
-      box.append(element("p", "", `Selected step ${definition}.${occurrence}, visit ${visit}: paid ${sample.debit[0]} work and ${sample.debit[1]} construction. Left right after it, or at the end if it was never paid: ${sample.available[0]} work and ${sample.available[1]} construction.`));
+      add(box, element("p", "", `Selected step ${definition}.${occurrence}, visit ${visit}: paid ${sample.debit[0]} work and ${sample.debit[1]} construction. Left right after it, or at the end if it was never paid: ${sample.available[0]} work and ${sample.available[1]} construction.`));
     }
   }
 
@@ -290,7 +301,7 @@
     $("forward").disabled = $("last").disabled = ended;
     drawAllowances(event);
     if (event) drawStep(event);
-    else $("step").textContent = `Press Forward to start ${start.program.entry.name} with the input ${short(start.input.value)}.`;
+    else $("step").textContent = visible(`Press Forward to start ${start.program.entry.name} with the input ${short(start.input.value)}.`);
     for (const marked of document.querySelectorAll("#program .current")) marked.classList.remove("current");
     const here = event ? places.get(event.site) ?? [] : [];
     for (const place of here) place.classList.add("current");
@@ -301,7 +312,9 @@
 
   function toTheEnd() {
     const limit = at + JUMP;
-    goTo(limit);
+    const until = performance.now() + PAUSE;
+    while (run.events.length < limit && performance.now() < until && run.next());
+    goTo(run.outcome ? run.events.length : Math.min(limit, run.events.length));
     if (!run.outcome) $("position").textContent += ". Still running: press again to go on.";
   }
 
@@ -318,11 +331,13 @@
   }
 
   /** Runs the loaded document again, up to a step. */
-  function begin(step = 0) {
+  function begin(step) {
+    at = step;
     $("run").hidden = true;
     $("problem").hidden = true;
     try {
-      start = Loom.readStart(Loom.decode(source));
+      if (typeof source !== "string") throw source;
+      start = Loom.readStart(source);
       const admitted = Loom.admit(start, $("linked").checked ? "linked-exact" : "ordinary");
       if (admitted.refused) {
         problem("Refused before the start. Nothing ran and nothing was paid.", element("p", "", factList(admitted.refused)));
@@ -340,32 +355,40 @@
     goTo(step);
   }
 
-  function load(about, bytes, text) {
-    $("about").textContent = about;
-    $("document").value = text;
-    source = bytes;
-    begin();
+  /** `given` is the text of a document, or the error if a file has none. */
+  function load(about, given) {
+    source = given;
+    $("about").textContent = visible(about);
+    $("document").value = typeof given === "string" ? given : "";
+    begin(0);
   }
 
-  const loadText = (about, text) => load(about, new TextEncoder().encode(text), text);
+  async function textOf(file) {
+    if (file.size > FILE_LIMIT) return new Loom.DocumentError("the document is longer than 8,000,000 bytes");
+    try {
+      return Loom.decode(new Uint8Array(await file.arrayBuffer()));
+    } catch (error) {
+      return error instanceof Loom.DocumentError ? error : new Loom.DocumentError("the file cannot be read");
+    }
+  }
 
   function chooseExample() {
     const example = LoomExamples[$("example").selectedIndex];
-    loadText(example.text, example.document);
+    load(example.text, example.document);
   }
 
   for (const { title } of LoomExamples) $("example").append(element("option", "", title));
   $("example").addEventListener("change", chooseExample);
   $("load").addEventListener("click", () => {
     $("example").selectedIndex = -1;
-    loadText("Your own document.", $("document").value);
+    load("Your own document.", $("document").value);
   });
   $("linked").addEventListener("change", () => begin(at));
   $("file").addEventListener("change", async () => {
     const [file] = $("file").files;
     if (!file) return;
     $("example").selectedIndex = -1;
-    load(`From the file ${file.name}.`, new Uint8Array(await file.arrayBuffer()), await file.text());
+    load(`From the file ${file.name}.`, await textOf(file));
     $("file").value = "";
   });
   $("first").addEventListener("click", () => goTo(0));
@@ -373,8 +396,8 @@
   $("forward").addEventListener("click", () => goTo(at + 1));
   $("last").addEventListener("click", toTheEnd);
   document.addEventListener("keydown", (event) => {
-    if (event.altKey || event.ctrlKey || event.metaKey || $("run").hidden) return;
-    if (event.target.tagName === "TEXTAREA") return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || $("run").hidden) return;
+    if (["TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
     if (event.key === "ArrowRight" && !$("forward").disabled) goTo(at + 1);
     else if (event.key === "ArrowLeft" && at > 0) goTo(at - 1);
     else return;
