@@ -40,7 +40,7 @@ T1 to T4 and T6 lie in the paragraphs on rules, analyses and stops, where the ta
 | the certified stop of `shl` and the far row of `shr` | 12,000 | 0 |
 | operands formed in the run, zeros often | 18,000 | 0 |
 
-The four random kinds have 27,600 different starts. Every one of the sixteen new rows was met paid, refused and stopped at `hold` and `commit` (`evaluator/COVERAGE.txt`, counted over 19,700 of the random starts). `evaluator/RESULTS-compare.txt` has the endings by kind.
+The four random kinds have 27,600 different starts. Every one of the sixteen new rows was met paid, refused and stopped at `hold` and `commit` (`evaluator/COVERAGE.txt`, counted over 17,700 of the random starts). `evaluator/RESULTS-compare.txt` has the endings by kind.
 
 **No difference, so no error of either program.** Differences that I met on the way, and whose they were:
 - *My generator, three times.* Neighbouring seeds gave shifted copies of one stream; those runs are not counted. Some documents had a site that nobody reaches. Some used the name `f.r0.b0` for two binders.
