@@ -1,0 +1,4 @@
+PARTIAL — E3 freeze can proceed unchanged; next-edition proposal only. All exact frozen model expectations pass; no native run or human-rate evidence; explicit outside not executed.
+Lessons: typed none and universal default have distinct success and cutoff behavior under an unchanged meter; whole-input totality needs an actual catch-all rule or explicit fallback; a static pre-run coverage check for named alternatives alone does not guarantee arbitrary input handling.
+New ideas: retain else for valid alternatives and add explicit outside later if usability trial supports it; prospective randomized user task distinguishes total readers and shape-sensitive checkers without asking them to guess abstract semantics.
+Independent reader: root commissioned page-only recommendation then rival; no separate acceptance. Author agent used inherited reasoning, exact effort label not exposed; independent root aggregate is counted as cross-check, not independent native oracle.
