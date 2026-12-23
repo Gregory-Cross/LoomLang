@@ -1,6 +1,6 @@
 # Six mathematical results of the outside contributor, read by a mathematician
 
-**No result is returned. All six get PASS WITH NITS.** We found no false theorem, no wrong answer and no wrong price in any run that we repeated. At the sizes the programs were made for, we found no wrong certificate that a whole program accepts.
+**No result is returned. All six get PASS WITH NITS.** We found no false theorem, no wrong answer and no wrong price in any run that we repeated. With one exception, scale 0 in 0444, we found no wrong certificate that a whole program accepts at the sizes it was made for.
 
 | Result | Verdict | The main nit | Correction |
 |---|---|---|---|
