@@ -1,0 +1,10 @@
+from pathlib import Path
+p=Path('ledger_b.py');s=p.read_text()
+s=s.replace('def choices(self):','def contribution_header(self,v):\n  d={"reference":self.refwire(self.named(v)),"kind":"natural" if type(v) is int else v[0]}\n  if type(v) is int:d["width"]=width(v)\n  return d\n def choices(self):')
+s=s.replace('metadata["quote_headers"]=[self.header(v) for v in vals]','metadata["quote_headers"]=[self.contribution_header(v) for v in vals]')
+s=s.replace('info["contribution_header"]=self.header(v[0])','info["contribution_header"]=self.contribution_header(v[0])')
+s=s.replace('metadata["last_paid_event_before"]=prev if prev else None','metadata["last_paid_event_before"]=prev if prev else None\n  metadata["last_debit_before"]=next((r["event_debit"] for r in reversed(self.lines) if r.get("status")=="paid"),[0,0])')
+s=s.replace('self.structural("analysis-subject-cut",site,activation=act,visit=visit)','self.structural("analysis-subject-cut",site,activation=act,visit=visit,detail={"originating_cut":next({"site":x["site"],"visit":x["visit"],"activation":x["activation"],"axis":x["status"]} for x in reversed(self.lines) if "row" in x)})')
+s=s.replace('if type(value) is int or value[0]!=\'case\' or (value[1],value[2])!=(choice,j):return False','if type(value) is int or value[0]!=\'case\':\n       log.append({"mismatch_model":"kind","parameter_position":number,"payload_depth":depth});return False\n      if (value[1],value[2])!=(choice,j):\n       log.append({"mismatch_model":"tag","parameter_position":number,"payload_depth":depth});return False')
+s=s.replace('return value[3]==empty','if value[3]!=empty:log.append({"mismatch_model":"non-empty-payload","parameter_position":number,"payload_depth":depth+1})\n       return value[3]==empty')
+p.write_text(s)
