@@ -1,0 +1,17 @@
+# Reproduction
+Work in isolated q0454 scratch only. No repo writes. SOURCE bindings correspond to card 0454 and sealed peer/earlier manifests staged from exact public Git object bytes. Execute python -B delivery/stage.py in fresh q0454 containing inputs, card and public-inputs.json; 791 exact checks, base regular paths copied, eight git apply --check + apply in part-8 order. POSTIMAGE-BINDINGS.json records all staged patched source hashes. tools/ copies exact peer both.py/on_linux.py and author shim files.
+
+Build regular evaluator: prepend existing loom-workshop-r5/prefix/bin to PATH; flock -w 150 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 90 python -B inputs/cloud-deliveries/2026-12-23-seven-in-todays-evaluator/checks/build.py source native-build --locked'. Locked helper uses OCaml4.14.1 compatibility only, verifies 18 stage pins; no installation or Windows qualification. GCC=14.2.0.
+
+Two actually executed paired batches (from q0454):
+- LOOM_CASES='factor150-wrong,check_sqrt23004,color12-wrong,color60-wrong,check_sqrt225,check_sqrt23,check_sqrt23003,check_phi25,library0,color12,matrix2-wrong,matrix2,e25,log225,pi25' LOOM_PANEL_SECONDS=90 LOOM_REPS=3 flock -w 180 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 110 python -B -u delivery/run.py'
+- LOOM_CASES='check_sqrt250,check_sqrt2100,check_sqrt2200,check_phi50,check_phi100,check_phi200,e50,log250,e100,pi50,color60,sqrt225,phi25,log2100,e200,poly31,poly31-wrong,pi100' LOOM_PANEL_SECONDS=95 LOOM_REPS=3 flock -w 200 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 115 python -B -u delivery/run.py'
+
+Each uses exact start SHA, reference program-stdin, actual compiled offer via peer a1_emit/prepare, peer both.image builds generated C and runtime with -std=c11 -O2 -Wall -Wextra -Werror, peer runtime shim and A1_FILL 0 in shared units. Record exact stdout hash and byte count streamed, not entire records stored. Timer scales to half remaining aggregate time (up to 600 s; effectively smaller herein). Peak RSS from wait4 includes host process launch overhead. C compilation times separate; cache reuse on exact printed unit/program bytes. delivery/tables.py aggregates actual rows only; model W/C/events from named previous model output, not freshly extracted metering. Source-level probes not executed.
+
+Kept test attempt: set LOOM_TREE=q0454/source, LOOM_WORK=q0454/native-objects, LOOM_EVALUATOR=q0454/native-build/evaluator (absolute paths for execution); flock -w 180 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 155 python -B -u delivery/kept_serial.py'. Peer Linux wrapper substitutes gcc and shim for pinned Windows compiler; serialized executor, no assertion changes. Import failed before rows: see BLOCKED.md. Logs use relative scratch path spellings only.
+
+Independent reader command: LOOM_CASES='factor150-wrong,matrix2,e25' LOOM_PANEL_SECONDS=30 LOOM_REPS=1 flock -w 180 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 45 python -B -u delivery/run.py'. Reader result separately recorded when complete.
+
+Direct kept-table subset: flock -w 180 ../loom-workshop-r5/build.lock bash -c 'ulimit -v 4194304; timeout 70 python -B -u delivery/kept_direct.py'. Separate exact expected digest controls, not original test.
+A prospective unexecuted compiled-only large panel is in large.py (frozen separately): NOT RUN unless explicitly scheduled with shared lock, memory and finite time caps.
