@@ -1,0 +1,16 @@
+# Independent reading notes (before any companion starts/tests/records)
+
+Inputs used: E4 EDITION/MEMBERS/DIVISION-PRICE, inherited E3 EDITION and descriptor.
+No author programs, tests, companion starts, patches, C code or output records used.
+
+## Judgments and scope
+
+- E4-b gives two price branches for one `shr.natural` row. I retain that same route for near and far; header_size identifies far. Unlike E3 add/sub, a new primitive's route is unreached on all uncommitted endings.
+- E4-b uses the name `L` twice (division and shift); division price contains K/L, shifts contain neither. Division's separately priced zero row includes p but no K/L. E4's own more specific rules override inherited E3.
+- Boolean gamma R+1 is PROPOSED only, not owner-adopted. Model uses it to predict draft price. It does not claim reserved-action adequacy or physical schedule execution. All range records are logical schedule ranges, not actual Python digit accesses. WorkCheck is determined before arithmetic on natural contents (only divmod's width-one zero mark can classify before holding); far shift uses width-derived fixed construction. Python arithmetic is an independent logical oracle, not implementation of the bit-buffer algorithm.
+- `header_size` is emitted with the far row, including a work refusal; its Quote requested still has null construction. `width_evidence` for far refusal is the interval 1..1. 
+- E4-b requests symbolic endpoints only on the certified-shift route, even when a numerical endpoint is small. The symbolic comparison is mathematical and avoids forming 2^power: compare the exponent to bit length of minus-plus. I treat a collapsed point and interval exactly as prescribed, without coalescing merely neighboring pieces.
+- The phrase "A result is formed on every occurrence" appears to cover all operations in E4-b; E4-c explicitly excludes wrong kind, which returns admitted none with no formation counter movement. The specific E4-c meaning governs.
+- E4-c names installed none and empty tuple by built-in reference if no root matches. It does not specify option's numeric tag here; E3 descriptor refers to option.none by name. The standalone illustrative NONE uses option.0; callers must supply the actual admitted none and exact payload/builtins. Wrong-kind event records only depend on its reference; final content projection needs supplied value.
+- Context operands' exact originating records, named admission context, previous commits, activation, pending frames, selected sample, and formation ordinal are upstream inputs supplied by an adapter. This does not independently decide those fields and cannot establish whole-program agreement. Default Context is illustrative, not a valid admitted document. The helper top_projection is restricted to the containing run ending here and selection at this event or absent. Earlier selection is not modeled. No claim of complete admission, budget guard, inherited rows, recursive evaluator, transport, native trace, or descriptor binding.
+- Canonical serialization handles the page's compact text and listed escaping for normal allowed input texts; document-level validation of which texts are allowed remains upstream. Model only caps produced shl bits by default; exceeding cap raises incomplete/model exception, not an allowance stop. No machine memory/record limits inferred.

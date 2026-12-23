@@ -1,0 +1,11 @@
+# After the fresh reader: clarifications to the frozen page
+Keep the original page freeze unchanged; this is the proposed normative supplement to it, to be folded into a next draft and re-reviewed. No price or expected byte changes.
+
+1. E4-b "A result is formed on every occurrence" → "Each committed natural row forms the values specified in E4-c, even when equal in content to an existing value. A wrong-kind row returns the admitted none without forming a value." This removes the overbroad implication identified by the reader.
+2. E4-b table labels shr.natural, near/far → "Both are the single row/route string shr.natural; far is distinguished by Quote.header_size and by the absence of SizePass when work holds." Before/under-hold refusal still uses primitive.route "unreached" except E3's existing Add/Sub rule; no new exception.
+3. E4-b price object: "K and L members occur only in divmod.short and divmod.funded; the notation L in the shifts is a mathematical auxiliary and not a Quote member. divmod.zero includes p and divisor_classification but no K or L." This notes the reader's decision explicitly.
+4. E4-c constants: "Installed none has choice option, count 2, alternative 0, payload admitted empty tuple. Preserve E3's rooted constant reuse; absent values receive their E4-c built-in references." This eliminates a dependency on an inherited descriptor's symbolic option.none naming alone.
+5. E4-a and E4-g: "No descriptor adoption or frozen executable follows from this supplement. The Boolean candidate is R+1, PROPOSED. Every conditional record must be distinguished by its external page/price binding from older draft patch records." No new event member.
+6. E4-e before-quote/hold/commit: "The terminal stop objects use exactly MEMBERS' schemas. Under-hold event release gives back exactly the held pair. A paid commit-stop is still paid; no Stage or continuation is delivered a second time." This reinforces the prior review correction without changing the reader's outputs.
+
+All 80 compared obtained-operation events and 80 terminal projections already match across models. These are editorial disambiguations supported by the independently written reader. A new independent review of the amended text and a final descriptor are still required; none is presented as owner adoption.
