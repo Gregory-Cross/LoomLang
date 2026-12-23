@@ -180,14 +180,16 @@ def document(start):
 def waiting(start):
     """The forms of a sound program that no patch lowers yet, one text for each. Each patch takes away its own.
 
-    R brings the rules. The evaluator takes a case's number of any size, and an image holds it in a machine
-    word: a limit of this tool, as for a case of the pool."""
+    A definition by rules needs a head of variables only, since no patch lowers the failure of a call that matches no head. The evaluator
+    takes a case's number of any size, and an image holds it in a machine word: a limit of this tool, as for a case of the pool."""
     definitions = start["program"]["definitions"].values()
     items = [item for d in definitions for item in d["sites"].values()]
+    heads = [[patterns for _, patterns in rules_of(d)] for d in definitions if "rules" in d]
     return [word for word, there in (
-        ("rules", any("rules" in d for d in definitions)),
+        ("a definition by rules that may not match", any(all(any(tags for tags, _ in head) for head in rules) for rules in heads)),
         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
-            [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))),
+            [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))
+            or any(j >= 1 << 64 for rules in heads for head in rules for tags, _ in head for _, j in tags)),
         ("so many copies of a shared operand", shared.beyond(definitions))) if there]
 
 

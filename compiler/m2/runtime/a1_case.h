@@ -47,9 +47,9 @@ static bool extend(run *r,const activation *f,const node *s,ticket *t) {
     return true;
 }
 /* The tag of a written case names a row of the image's table, and one of its alternatives. No other site has a tag. An analysis has a choice
-   and arms, which valid_analysis looks at. */
+   and arms, which valid_analysis looks at, and rules have two counts, which valid_rules looks at. */
 static bool valid_tag(const image *im,const node *p) {
-    if (p->op==ANALYSIS) return true;
+    if (p->op>=ANALYSIS) return true;
     if (p->op!=CASE) return !p->choice && !p->alternative;
     char number[3*sizeof(size_t)+1];
     if (p->choice>=im->choice_count) return false;

@@ -97,6 +97,27 @@ def printed(data, mode="production", plant=None):
     return kept[0] if kept else None, meta["export"]
 
 
+# d(p) = g(o, p). g by rules: (m.2(truth.1(x)), option.0()) => x      (x, m.0()) => let s = y in g(s, x), with y = m.0(x)      (y, x) => <y, x>
+RULE = start(dict(entry="d", definitions=dict(
+    g=dict(parameters=["q", "r"], rules=[dict(patterns=[["con", "m", 2, [["con", "truth", 1, [["var", "x"]]]]], ["con", "option", 0, []]], body="a"),
+                                         dict(patterns=[["var", "x"], ["con", "m", 0, []]], body="s"), dict(patterns=[["var", "y"], ["var", "x"]], body="t")],
+           sites=dict(u=["local", "g.r2.x"], a=["local", "g.r0.x"], t=["tuple", ["v", "u"]], s=["let", "y", "k"], v=["local", "g.r2.y"], y=["case", "m", 0, "w"],
+                      w=["local", "g.r1.x"], k=["call", "g", ["i", "j"]], j=["local", "g.r1.x"], i=["local", "g.s"])),
+    d=dict(parameters=["p"], root="c", sites=dict(f=["local", "d.p"], e=["literal", "o"], c=["call", "g", ["e", "f"]])))),
+             "a3b-pair", pool=dict(z=9, x=5, o=["case", "m", 3, 2, "z"]), builtin_pool=[], declarations=[["m", 3]])
+
+
+def rule():
+    """The record of RULE by hand: the rules are in the root's place, and a variable of a head is the rule's number and its number in that head."""
+    g = ["g", ["q", "r"], ["rules", [[[["con", "m", 2, [["con", "truth", 1, [["var", "x"]]]]], ["con", "option", 0, []]], 1],
+                                     [[["var", "x"], ["con", "m", 0, []]], 3], [[["var", "y"], ["var", "x"]], 2]]],
+         [["u", ["local", "rule", 2, 1]], ["a", ["local", "rule", 0, 0]], ["t", ["tuple", [4, 0]]], ["s", ["let", 5, 7]], ["v", ["local", "rule", 2, 0]], ["y", ["case", "m", 0, 6]],
+          ["w", ["local", "rule", 1, 0]], ["k", ["call", 0, [9, 8]]], ["j", ["local", "rule", 1, 0]], ["i", ["local", "let", 3]]]]
+    d = ["d", ["p"], ["root", 2], [["f", ["local", "param", 0]], ["e", ["literal", "o"]], ["c", ["call", 0, [1, 0]]]]]
+    return framed(["P2-2", framed(["P", 1, [g, d]]), [["m", 3]], [[1, 1, "o"]], [["z", ["natural", 9]], ["o", ["case", "m", 3, 2, "z"]]], "a3b-pair", "B",
+                   [["canonical", "K"], ["hash", "H"], ["profile", "a3b-pair"]], ["A", "M"], [["h", "x"]]]).encode()
+
+
 # Their record was frozen for the healthy start. In theirs a handle names no entry, and the image refuses the offer.
 OTHERS = {"bad-unknown-mapped-target", "ZBadTarget"}
 
@@ -223,6 +244,42 @@ FAULTS3 = {
 }
 
 
+def of_rules(change):
+    return edit("g", "rules.", heads=lambda n, at: change([list(row) for row in n.heads]))
+
+
+def swap(rows, a, b):
+    """Two places (rule, parameter) exchanged."""
+    rows[a[0]][a[1]], rows[b[0]][b[1]] = rows[b[0]][b[1]], rows[a[0]][a[1]]
+    return tuple(map(tuple, rows))
+
+
+def place(rows, r, j, **change):
+    rows[r][j] = replace(rows[r][j], **change)
+    return tuple(map(tuple, rows))
+
+
+# The same for RULE.
+FAULTS4 = {
+    "a body reads its head's other variable": (edit("g", "u", binding=lambda n, at: n.binding - 1), "record"),
+    "a body reads a cell that its head doesn't have": (edit("g", "j", binding=lambda n, at: n.binding + 1), "Export binder site"),
+    "a body reads a parameter": (edit("g", "a", binding=lambda n, at: 0, binder_site=lambda n, at: 0), "Export binder"),
+    "a body reads a let's cell as its head's": (edit("g", "i", binder_site=lambda n, at: at["g", "rules."]), "Export binder site"),
+    "two heads exchanged": (of_rules(lambda h: (tuple(h[1]), tuple(h[0]), tuple(h[2]))), "record"),
+    "two bodies exchanged": (edit("g", "rules.", args=lambda n, at: (n.args[2], n.args[1], n.args[0])), "record"),
+    "a head left out": (of_rules(lambda h: tuple(map(tuple, h[1:]))), "Export rules"),
+    "the last head left out": (of_rules(lambda h: tuple(map(tuple, h[:-1]))), "Export rules"),
+    "a head more": (of_rules(lambda h: tuple(map(tuple, [*h, h[-1]]))), "Export rules"),
+    "two places of a head exchanged": (of_rules(lambda h: swap(h, (2, 0), (2, 1))), "record"),
+    "another number in a head": (of_rules(lambda h: place(h, 0, 0, tags=((h[0][0].tags[0][0], 1), h[0][0].tags[1]))), "record"),
+    "another choice in a head": (of_rules(lambda h: place(h, 0, 0, choices=("m", "option"))), "record"),
+    "the two tags of a head exchanged": (of_rules(lambda h: place(h, 0, 0, tags=h[0][0].tags[::-1], choices=h[0][0].choices[::-1])), "record"),
+    "another name of a variable": (of_rules(lambda h: place(h, 0, 0, variable="y")), "record"),
+    "a variable for an empty payload": (of_rules(lambda h: place(h, 1, 1, variable="y")), "record"),
+    "a body in the rules' place": (edit("g", "rules.", op=lambda n, at: "tuple"), "Export site names"),
+}
+
+
 def faults(document=None, table=None):
     """For each fault: what the record alone says, and what stops the printer, if anything does."""
     document = document or HAND
@@ -324,9 +381,10 @@ if __name__ == "__main__":
     print(json.dumps(dict(seen)))
     assert seen == SEEN, seen
     assert printed(raw(CHOICE)) == (choice(), digest(choice())), "the hand record of an analysis"
-    for name, alone, whole in faults() + faults(CHOICE, FAULTS3):
+    assert printed(raw(RULE)) == (rule(), digest(rule())), "the hand record of rules"
+    for name, alone, whole in faults() + faults(CHOICE, FAULTS3) + faults(RULE, FAULTS4):
         print(f"{name}: {alone} | {whole}")
     later()
     beside()
     files()
-    print(f"export shapes: {seen['equal']} frozen records, 3 by hand, {len(FAULTS) + len(FAULTS3)} wrong lowerings, {refusals()} kinds without a record: pass")
+    print(f"export shapes: {seen['equal']} frozen records, 4 by hand, {len(FAULTS) + len(FAULTS3) + len(FAULTS4)} wrong lowerings, {refusals()} kinds without a record: pass")

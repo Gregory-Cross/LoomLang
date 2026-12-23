@@ -109,6 +109,11 @@ def generated(report):
         rows = A.call_sites(raw)
         got = rows["definition_1" if len(want) and want[0][0] > 9 else "root"]["releases"]
         report(name + ", releases before a jump", got == want, observed=got)
+    # Out of a rule: first a place without a variable beside one with a variable, then two variables, a let and an arm, then the else, then a rule that binds nothing.
+    ruled = {row["name"]: row["start"] for row in json.loads((HERE / "a1_rules.json").read_bytes()) if "start" in row}
+    rows = A.call_sites(encode(ruled["jump-past-every-kind"]))
+    got = [rows["root"]["match"], rows["definition_1"]["match"], rows["definition_1"]["releases"]]
+    report("rules, releases before a jump", got == [None, 24, [[7, [2, 1, 0]], [14, [5, 4, 3, 2, 1, 0]], [17, [4, 3, 2, 1, 0]], [22, [1, 0]]]], observed=got)
 
 
 def bound(report):
@@ -219,7 +224,7 @@ def reserved(size):
     return dict(field="SizeOfStackReserve", **{"class": "compared"}, actual=size)
 
 
-HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_select",
+HELPERS = {name: [100000 + 100 * i, 100100 + 100 * i] for i, name in enumerate(("a1_step", "a1_open", "a1_receive", "a1_close", "a1_tail", "a1_jump", "a1_enter", "a1_match", "a1_select",
                                                                             "a1_return", "a1_release", "a1_abandon", "a1_project", "fill"))}
 
 
@@ -296,7 +301,7 @@ def listing(name, *lines):
 
 
 def jumps(report):
-    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None):
+    def ask(name, lines, sites, parameters=1, manifest=None, changed=None, ends="\n", releases=None, plant=None, match=None):
         """The verdict on one function whose program has these sites. changed: the edges of the image, if they aren't the text's.
         releases: the cells that go before each jump, if they aren't cell 0, and none at site 7."""
         text = listing(name, *lines)
@@ -304,7 +309,7 @@ def jumps(report):
         targets = {"memset": 9000, "*%rax": 9100, "__mingw_fprintf": 9200, "memcpy": 9300, **{k: v[0] for k, v in HELPERS.items()}, **{k: v[0] for k, v in spans.items()}}
         edges = [dict(rva=i, operation="call", target_rva=targets[x.split("\t")[2]]) for i, x in enumerate(text.splitlines()) if x.startswith("\tcall\t")]
         made = dict(owned_assembly={"program.o": dict(functions=spans, control_edges=changed(edges) if changed else edges), "m1_runtime.o": dict(functions=HELPERS)})
-        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
+        plan = dict(parameters=parameters, jumps=sites[0], calls=sites[1], match=match, releases=releases or [[site, [0] if site != 7 else []] for site in sites[0]])
         planned = [name] if sites[0] else []
         got = outcome(lambda: CI.planned_jumps(dict(a1=dict(plant=plant)), dict(jumps=planned if manifest is None else manifest), made,
                                                ("x:\n" + text + listing("definition_2", "ret")).replace("\n", ends), {name: plan}))
@@ -326,6 +331,10 @@ def jumps(report):
     both = [7, 8], planned[1]
     site, sites, calls, way = "paid site of a jump", "planned jump sites", "planned call sites", "way after the transfer"
     entry, head = "entry sequence before the jump head", "way into the jump head"
+    # A definition by rules: the search of node 2 stands at the head.
+    search = ["movl $2, %r8d", "call a1_match", "testl %eax, %eax", "js .L9"]
+    ruled = put(one, ".L5:", ".L5:", *search)
+    still, start, before, found = [x for x in ruled if x not in turn], "first helper at the jump head", "helper before the search of the rules", "planned search of the rules"
     # The same, but both jumps leave through one instruction, and then through one call whose number comes from either way.
     shared = put(two, "?a1_jump 7", "?a1_jump 7", "jmp .L4", ".L5x:")
     shared = [x for i, x in enumerate(shared) if x != ".L5x:" and not (x == "jmp .L5" and shared[i - 1] == ".L5x:")]
@@ -352,6 +361,22 @@ def jumps(report):
             ("a frame cleared in a branch", ask("definition_1", put(one, "?a1_step 5", "?a1_step 5", "call memset"), planned), "clearing of the frame"),
             ("the same without a jump", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", "call memset"), ([], planned[1])), "clearing of the frame"),
             ("no jump at all", ask("definition_1", plain, ([], planned[1])), None),
+            ("rules with a jump", ask("definition_1", ruled, planned, match=2), None),
+            ("rules without a jump", ask("definition_1", still, ([], planned[1]), match=2), None),
+            ("a jump past the search", ask("definition_1", put(put(ruled, "?a1_enter 9", ".L2:", "?a1_enter 9"), "jmp .L5", "jmp .L2"), planned, match=2), way),
+            ("no search where rules are planned", ask("definition_1", one, planned, match=2), start),
+            ("no search and no jump where rules are planned", ask("definition_1", plain, ([], planned[1]), match=2), found),
+            ("a search where no rules are planned", ask("definition_1", ruled, planned), start),
+            ("a search where neither rules nor a jump are planned", ask("definition_1", still, ([], planned[1])), found),
+            ("the search of another node", ask("definition_1", ruled, planned, match=3), found),
+            ("a step before the search", ask("definition_1", put(still, "movl $2, %r8d", "?a1_step 3", "movl $2, %r8d"), ([], planned[1]), match=2), before),
+            ("a second search", ask("definition_1", put(ruled, "js .L9", "js .L9", *search), planned, match=2), before),
+            ("a search whose node nobody can read", ask("definition_1", put(ruled, "movl $2, %r8d"), planned, match=2), "site of a call"),
+            ("a line printed before the search", ask("definition_1", put(still, ".L5:", ".L5:", *line), ([], planned[1]), match=2, plant="A9"), None),
+            ("the variables of a head before a jump", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", *first), planned, match=2, **freed), None),
+            ("two variables of a head change places", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", *first[2:], *first[:2]), planned, match=2, **freed), order),
+            ("back to the search from a paid jump", ask("definition_1", put(ruled, "?a1_tail 8", "?a1_tail 8", "jmp .L5"), planned, match=2), head),
+            ("into the search from a paid jump", ask("definition_1", put(put(ruled, "call a1_match", ".L2:", "call a1_match"), "?a1_tail 8", "?a1_tail 8", *search[:1], "jmp .L2"), planned, match=2), "step after a paid jump"),
             ("two sites that jump", ask("definition_1", two, both), None),
             ("two sites through one jump instruction", ask("definition_1", shared, both), None),
             ("two sites through one transfer", ask("definition_1", merged, both), None),

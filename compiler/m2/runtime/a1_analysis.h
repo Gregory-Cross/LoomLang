@@ -76,12 +76,16 @@ static void supplier(line *l,run *r,const activation *f,const ticket *t,const ch
     P("\""); P(whose); P(t->origin.site?"origin\":":"paid_event\":"); origin(l,r,f,A1_SOURCE(t));
 }
 static void completed(line *,run *,const activation *,size_t,size_t,bool);
-/* An argument at the quote of its call, after the call's check. There a bare none shows its origin and the payment that stands for it. */
+/* An argument with its ticket, and the activation in which it was paid. A bare none shows its origin and the payment that stands for it. */
+static void supplied(line *l,run *r,const activation *f,const ticket *t,size_t pos) {
+    P("{"); supplier(l,r,f,t,"");
+    if (t->origin.site) { P(",\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit); }
+    P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,t->box); P("}");
+}
+/* An argument at the quote of its call, after the call's check. */
 static void prepaid(line *l,run *r,const activation *f,size_t i,size_t pos) {
     const ticket *t=r->im->tickets+destination(r,f,i)->index;
-    if (!t->origin.site) { completed(l,r,f,i,pos,false); return; }
-    P("{"); supplier(l,r,f,t,""); P(",\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
-    P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,t->box); P("}");
+    if (t->origin.site) supplied(l,r,f,t,pos); else completed(l,r,f,i,pos,false);
 }
 /* What arm k knows of its variable: in the line of the selection, and again in every read of it. The braces are the caller's. The subject may
    be gone when the variable is read, so its name and its origin stand in the variable's own ticket. */

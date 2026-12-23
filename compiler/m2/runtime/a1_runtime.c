@@ -942,6 +942,9 @@ bool a1_receive(run *r,activation *f,size_t j,const cell *pass) {
     A1_GUARD(parameter_empty,if (dest->box) return fail(r,a1_cell_full(f->call,j));)
     *dest=*pass;
     ticket *t=r->im->tickets+dest->index;
+#ifdef LOOM_A3
+    t->payer=t->activation;
+#endif
     t->holder=dest;
     t->activation=f->number;
     return true;
@@ -1016,6 +1019,9 @@ bool a1_jump(run *r,activation *f,size_t i) {
 #endif
         *to=*from;
         t->holder=to;
+#ifdef LOOM_A3
+        t->payer=t->activation;
+#endif
         t->activation=r->activation;
         *from=(cell){0};
     }
@@ -1024,6 +1030,9 @@ bool a1_jump(run *r,activation *f,size_t i) {
     f->bound=r->prefix;
     return true;
 }
+#ifdef LOOM_A3
+#include "a1_rules.h"
+#endif
 static size_t preflight(run *r,activation *f,size_t destination,size_t site,producer **position) {
     const node *s=r->im->nodes+site;
     size_t i=0;
@@ -1058,7 +1067,12 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         f->bound=r->prefix+1;
         f->level=1;
     }
-    if (r->im->nodes[e->i].op==CALL) ++r->activation;
+    if (r->im->nodes[e->i].op==CALL) {
+        ++r->activation;
+#ifdef LOOM_A3
+        r->called=e->i;
+#endif
+    }
     ++r->prefix;
     if (position) *position=(producer){e->i,r->im->visits[e->i],r->prefix};
 #ifdef A1_PLANT_A429a
@@ -1074,7 +1088,7 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
         bool collision=t->box && t->ordinal==3 && t->holder==f->caller->cells+r->im->nodes[t->site].dest;
 #endif
 #ifdef LOOM_A3
-        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0,{0},{0}}; /* a let sets `bound` */
+        *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i,0,{0},{0},0}; /* a let sets `bound`, and the call of an argument `payer` */
 #else
         *t=(ticket){e->box,dst,f->number,r->prefix,r->im->visits[e->i],t->gen,false,e->i};
 #endif
@@ -1602,7 +1616,8 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     if (!r->pending.data) ++r->published;
     line *send=r->pending.data?&r->pending:e.state==HOST?&r->fallback:&record;
 #ifdef LOOM_A3
-    if (a1_transport(r,send) && e.state!=PAID) a1_cut(r,f,send); /* before the sweep and the projection, while the stop line is there */
+    /* A stop has more lines, before the sweep and the projection, while its own is there: that no rule was tried, and the cuts. */
+    if (a1_transport(r,send) && e.state!=PAID && (e.state!=WORK || s->op!=CALL || !ruled(r,s->callee) || a1_unreached(r,f,i))) a1_cut(r,f,send);
 #else
     a1_transport(r,send);
 #endif
@@ -1633,7 +1648,7 @@ bool a1_tail(run *r,activation *f,size_t i) { return event_step(r,f,i,true); }
 /* How many children a form has. For a call and a tuple the row says it. */
 static size_t children(const node *p) {
 #ifdef LOOM_A3
-    if (p->op==ANALYSIS) return p->arity; /* valid_analysis compares it with the arms */
+    if (p->op>=ANALYSIS) return p->arity; /* valid_analysis compares it with the arms, valid_rules with the heads */
 #endif
     if (p->op==CALL || p->op==TUPLE) return p->arity;
     if (p->op==LET || p->op==ADD || p->op==SUB || p->op==COMPARE || p->op==GET) return 2;
@@ -1651,7 +1666,7 @@ static bool valid_copies(const image *im) {
         if (k>i || im->first[k]!=k) return false;
         const node *q=im->nodes+k;
         if (p->op!=q->op || p->arity!=q->arity || strcmp(p->site,q->site) || (p->literal && strcmp(p->literal,q->literal)) ||
-            (p->callee && strcmp(p->callee,q->callee)) || p->choice!=q->choice || p->alternative!=q->alternative) return false;
+            (p->callee && strcmp(p->callee,q->callee)) || p->choice!=q->choice || p->alternative!=q->alternative || p->heads!=q->heads) return false; /* rules stand once */
         for (size_t j=0;p->arms && j<p->alternative;++j)
             if (p->arms[j].number!=q->arms[j].number || strcmp(p->arms[j].name,q->arms[j].name)) return false;
     }
@@ -1679,7 +1694,7 @@ static bool valid(const image *im) {
         if (p->op<LOCAL ||
 #ifdef LOOM_A2
 #ifdef LOOM_A3
-            p->op>ANALYSIS ||
+            p->op>RULES ||
 #else
             p->op>CASE ||
 #endif
@@ -1740,14 +1755,19 @@ static bool valid(const image *im) {
 #ifdef LOOM_A3
     if (im->edition!=3 || !im->choices || im->choice_count<A1_BUILT_IN || (im->choice_faults==1)!=(im->report[0]!=NULL)) return false;
     if (!im->subjects!=!im->subject_count) return false;
-    for (size_t i=0;i<im->count;++i)
-        if (!valid_tag(im,im->nodes+i) || (!im->choice_faults && !valid_analysis(im,im->nodes+i))) return false;
+    size_t rules=0;
+    for (size_t i=0;i<im->count;++i) {
+        const node *p=im->nodes+i;
+        if (!valid_tag(im,p) || !valid_rules(im,p) || (!im->choice_faults && !valid_analysis(im,p))) return false;
+        if (p->op==RULES && (rules==im->ruled_count || im->ruled[rules++]!=i)) return false;
+    }
+    if (rules!=im->ruled_count) return false;
     if (!valid_copies(im)) return false;
 #endif
     return true;
 }
 #ifdef LOOM_A3
-#define STRUCTURAL(op) ((op)==LET || (op)==ANALYSIS)
+#define STRUCTURAL(op) ((op)==LET || (op)>=ANALYSIS)
 /* The offer states the declarations again, in either form. */
 static bool same_declarations(const image *im,const m1_offer *o) {
     if (im->declared_count!=o->declared_count) return false;
@@ -1819,6 +1839,9 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         bool known=false,structural=false;
         for (size_t i=0;i<im->count;++i) {
             const node *s=im->nodes+i;
+#ifdef LOOM_A3
+            if (s->op==RULES) continue; /* no site of the program */
+#endif
             if (strcmp(s->definition,o->select_definition)) continue;
             if (!strcmp(o->select_occurrence,"entry")) {
                 known=true; structural=strcmp(s->definition,im->definition)!=0;

@@ -299,6 +299,24 @@ class CaptureTests(unittest.TestCase):
             with self.assertRaisesRegex((ValueError, KeyError), reason):
                 capture(pack(d))
 
+    def test_a_definition_by_rules(self):
+        """The record has no form for one, and the gate sends no start with one. So the capture says so, also where the compiler makes an image."""
+        d = fixture()
+        d.update(declarations=[["a", 2]], builtin_pool=["n"])
+        d["context"]["descriptors"]["profile"] = "a3b-pair"
+        d["program"]["definitions"] = dict(d=dict(parameters=["p"], root="s", sites=dict(s=["call", "f", ["i"]], i=["local", "d.p"])),
+                                           f=dict(parameters=["r"], rules=[dict(patterns=[["var", "x"]], body="w")], sites=dict(w=["local", "f.r0.x"])))
+        for ask in (capture, calls.capture_graph, lambda raw: calls.read(json.loads(raw), p2_graph=True)):
+            with self.assertRaisesRegex(ValueError, "^capture of a definition by rules$"):
+                ask(pack(d))
+        with patch.object(calls, "edition", return_value="desk-only"):
+            self.assertIn(b"a1_match", calls.emit(pack(d), "production")[0])
+        # The same program with a root instead of the one rule is captured.
+        f = d["program"]["definitions"]["f"]
+        del f["rules"]
+        f.update(root="w", sites=dict(w=["local", "f.r"]))
+        self.assertEqual(len(json.loads(capture(pack(d)).resolution)[1]), 2)
+
     def test_the_capture_changes_nothing_in_e3(self):
         """On each frozen start of E3 with more than one definition: the image's text is the same with the capture, byte for byte."""
         from pathlib import Path

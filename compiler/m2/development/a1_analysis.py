@@ -95,7 +95,7 @@ TWINS = [
     ("a payment doesn't pass an analysis on its way to an argument", [(RUNTIME, "(r->im->nodes[s->parent].op==ANALYSIS || (", "((")], "bare-argument-direct", ("call", 0), 2, None, HEAD, None),
     ("the cuts have the outermost first", [(HEADER, CUTS, CUTS.replace("n=r->open;n-- &&", "n=0;n<r->open && (++n,true) &&").replace("subjects+n", "subjects+n-1"))], "cut-N-N-W1", (CUT, 0), 0, "", OTHER, {}),
     ("one cut too few", [(HEADER, CUTS, CUTS.replace("n=r->open;n--", "n=r->open;n-->1"))], "cut-N-N-W1", (CUT, 1), 0, "", OTHER, {}),
-    ("no cut", [(RUNTIME, " && e.state!=PAID) a1_cut(r,f,send);", " && e.state!=PAID) {}")], "cut-N-N-W1", (CUT, 0), 0, "", OTHER, {}),
+    ("no cut", [(RUNTIME, " || a1_unreached(r,f,i))) a1_cut(r,f,send);", " || a1_unreached(r,f,i))) {}")], "cut-N-N-W1", (CUT, 0), 0, "", OTHER, {}),
     ("a selection leaves its subject open", [(HEADER, "    --r->open;\n", "")], "cut-mixed-W8", (PROJECTION, 0), 0, "", OTHER, {}),
     ("a cut has a byte too few of the stop", [(HEADER, "stop->to-stop->from", "stop->to-stop->from-1")], "cut-N-N-W1", (CUT, 0), 0, "", OTHER, {}),
     # Owners.
@@ -121,17 +121,17 @@ TWINS = [
     ("an entry without its definition", [(PROGRAM, 'NULL,ENTRY,0,0,0,0,"d",', "NULL,ENTRY,0,0,0,0,NULL,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an analysis without its definition, the parent of a site", [(PROGRAM, 'NULL,ANALYSIS,0,0,0,0,"d",', "NULL,ANALYSIS,0,0,0,0,NULL,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an image without its subject", [(PROGRAM, "{ return &program; }", "{ static image other; other=program; other.subject=NULL; return &other; }")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("one place for two open subjects", [(PROGRAM, ",loom_a1_subjects,2,NULL}", ",loom_a1_subjects,1,NULL}")], "N-N", (ENTER, 1), 2, FAULT("open subject table"), HEAD, None),
+    ("one place for two open subjects", [(PROGRAM, ",loom_a1_subjects,2,NULL,", ",loom_a1_subjects,1,NULL,")], "N-N", (ENTER, 1), 2, FAULT("open subject table"), HEAD, None),
     ("the selection of an analysis that isn't open", [(PROGRAM, "b=a1_select(r,&f,8);", "b=a1_select(r,&f,10);")], "nested-both", (SELECT, 1), 2, FAULT("open subject"), HEAD, None),
     ("each path's code under the other's number", [(PROGRAM, "b=a1_select(r,&f,8);", "b=1-a1_select(r,&f,8);")], "nested-both", ("local", 0), 0, "", OTHER, None),
     ("an arm beyond the choice", [(PROGRAM, '{1,1,"d.n0.b0"}', '{2,1,"d.n0.b0"}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an arm with the parameter's cell", [(PROGRAM, '{1,1,"d.n0.b0"}', '{1,0,"d.n0.b0"}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("an arm without a name", [(PROGRAM, '{1,1,"d.n0.b0"}', "{1,1,NULL}")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("more arms than paths", [(PROGRAM, ",3,2,arms_10}", ",3,3,arms_10}")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("arms without their table", [(PROGRAM, ",3,2,arms_10}", ",3,2,NULL}"), (PROGRAM, 'static const arm arms_10[]={{1,1,"d.n0.b0"},{0,1,"d.n0.b1"}};\n', "")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("a table of arms at a literal", [(PROGRAM, 'LITERAL,0,0,10,3,"d",NULL,0,0,6,NULL,NULL,0,0,0,NULL}', 'LITERAL,0,0,10,3,"d",NULL,0,0,6,NULL,NULL,0,0,0,arms_10}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("an unknown choice", [(PROGRAM, ",3,2,arms_10}", ",9,2,arms_10}")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
-    ("no table of open subjects", [(PROGRAM, ",loom_a1_subjects,1,NULL}", ",NULL,1,NULL}")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("more arms than paths", [(PROGRAM, ",3,2,arms_10,", ",3,3,arms_10,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("arms without their table", [(PROGRAM, ",3,2,arms_10,", ",3,2,NULL,"), (PROGRAM, 'static const arm arms_10[]={{1,1,"d.n0.b0"},{0,1,"d.n0.b1"}};\n', "")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("a table of arms at a literal", [(PROGRAM, 'LITERAL,0,0,10,3,"d",NULL,0,0,6,NULL,NULL,0,0,0,NULL,NULL}', 'LITERAL,0,0,10,3,"d",NULL,0,0,6,NULL,NULL,0,0,0,arms_10,NULL}')], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("an unknown choice", [(PROGRAM, ",3,2,arms_10,", ",9,2,arms_10,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
+    ("no table of open subjects", [(PROGRAM, ",loom_a1_subjects,1,NULL,", ",NULL,1,NULL,")], "nested-both", (ENTER, 0), 2, FAULT("Admission shape"), NOTHING, None),
     ("the screen is left out", [(RUNTIME, "if (!grounds && im->screened)", "if (!grounds && im->screened && !r.o)")], "screen-add-L-direct", None, 0, "", RUNS, {}),
 ]
 
@@ -255,9 +255,11 @@ def rows(table, replay):
 
 
 def counts(start, records):
-    """The live record of a run that gave everything back. A selection that binds a variable or gives none by itself adds an owner."""
+    """The live record of a run that gave everything back. A selection that binds a variable or gives none by itself adds an owner, and so does each
+    variable of the head that a search has found."""
     c = a1_case.counts(start, records)
-    more = sum(r.get("transition") == "analysis-select" and r["selection"]["kind"] != "else" for r in records)
+    more = sum(r["selection"]["kind"] != "else" if r["transition"] == "analysis-select" else len(r["selected"]["substitution"]) if "selected" in r else 0
+               for r in records if r.get("transition") in ("analysis-select", "rule-selection"))
     return dict(c, owners_acquired=c["owners_acquired"] + more, owners_released=c["owners_released"] + more)
 
 
@@ -275,6 +277,44 @@ class Lines:
 
     def __getitem__(self, k):
         return json.loads(self.text[:self.text.index("\n")] if k == 0 else self.text[self.text.rindex("\n", 0, -1) + 1:])
+
+
+def judged(build, row, good, document, healthy=None):
+    """A twin against the stream of its start. `healthy` is the image of that start: with equal objects the edit has planted nothing."""
+    name, edits, start, what, code, err, output, say = row
+    differ = {}
+    if good is None:
+        return dict(case="twin " + name, differ=dict(base="the start itself is not right"))
+    try:
+        program = build("twin " + name, document, "development", edits)
+    except SystemExit as e:
+        return dict(case="twin " + name, differ=dict(build=str(e)[-700:]))
+    if healthy and [p.read_bytes() for p in build.parts[program]] == [p.read_bytes() for p in build.parts[healthy]]:
+        differ["edit"] = "its objects are those of the start"
+    seen, text, error, live = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(document), "ordinary")[1])
+    if seen != code or err is not None and error != err:
+        differ["exit"] = [code, seen, error[-200:]]
+    at = place(good, what) if what else 0
+    head = "".join(good.splitlines(keepends=True)[:at])
+    if output == STOP:
+        before, stop, cuts, end = stopped(good, at)
+        wanted = (before + stop + b"".join(cuts) + end).decode("utf-8")
+    else:
+        wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: ""}.get(output)
+    if output == RUNS and "result" not in lines(text or "{}")[-1].get("projection", {}):
+        differ["ending"] = text[-300:]
+    if wanted is not None and (text == wanted) == (output == OTHER):
+        spot = next((i for i, (a, b) in enumerate(zip(text, wanted)) if a != b), min(len(text), len(wanted)))
+        differ["output"] = [spot, wanted[max(0, spot - 60):spot + 160], text[max(0, spot - 60):spot + 160]]
+    if output == OTHER and not text.startswith(head):
+        differ["head"] = "it differs before the record that this twin is about"
+    balanced = live.get("evidence") == "ok" and not live.get("held_before_close") and all(
+        live.get(a) == live.get(b) for a, b in (("blocks_allocated", "blocks_freed"), ("owners_acquired", "owners_released"), ("pool_acquired", "pool_released_at_close")))
+    if (code == 0 and balanced) if say is None else not balanced:
+        differ["live"] = live
+    if say and (live.get("stdout_transport") != say["stdout_transport"] or live.get("records_published") != text.count("\n") + say["sent"]):
+        differ["published"] = [live.get("stdout_transport"), live.get("records_published")]
+    return dict(case="twin " + name, differ=differ)
 
 
 def main(table=TABLE, planted=TWINS, doc=__doc__, after=None):
@@ -361,41 +401,10 @@ def main(table=TABLE, planted=TWINS, doc=__doc__, after=None):
                                  "result" if "result" in records[-1]["projection"] else records[-1]["projection"]["stop"].get("axis", "the depth guard"))] += 1
                 for r in records:
                     if r["kind"] == "private-structure":
-                        kinds[r["transition"] + (" " + r["selection"]["kind"] if "selection" in r else "")] += 1
+                        kinds[r["transition"] + ("" if "selection" not in r else " " + r["selection"] if type(r["selection"]) is str else " " + r["selection"]["kind"])] += 1
 
         def twin(row):
-            name, edits, start, what, code, err, output, say = row
-            good, differ = right.get((start, "development", "ordinary")), {}
-            if good is None:
-                return dict(case="twin " + name, differ=dict(base="the start itself is not right"))
-            try:
-                program = build("twin " + name, starts[start], "development", edits)
-            except SystemExit as e:
-                return dict(case="twin " + name, differ=dict(build=str(e)[-700:]))
-            seen, text, error, live = a1_offer.child(program, wire(start, "ordinary"))
-            if seen != code or err is not None and error != err:
-                differ["exit"] = [code, seen, error[-200:]]
-            at = place(good, what) if what else 0
-            head = "".join(good.splitlines(keepends=True)[:at])
-            if output == STOP:
-                before, stop, cuts, end = stopped(good, at)
-                wanted = (before + stop + b"".join(cuts) + end).decode("utf-8")
-            else:
-                wanted = {SAME: good, OTHER: good, HEAD: head, NOTHING: ""}.get(output)
-            if output == RUNS and "result" not in lines(text or "{}")[-1].get("projection", {}):
-                differ["ending"] = text[-300:]
-            if wanted is not None and (text == wanted) == (output == OTHER):
-                spot = next((i for i, (a, b) in enumerate(zip(text, wanted)) if a != b), min(len(text), len(wanted)))
-                differ["output"] = [spot, wanted[max(0, spot - 60):spot + 160], text[max(0, spot - 60):spot + 160]]
-            if output == OTHER and not text.startswith(head):
-                differ["head"] = "it differs before the record that this twin is about"
-            balanced = live.get("evidence") == "ok" and not live.get("held_before_close") and all(
-                live.get(a) == live.get(b) for a, b in (("blocks_allocated", "blocks_freed"), ("owners_acquired", "owners_released"), ("pool_acquired", "pool_released_at_close")))
-            if (code == 0 and balanced) if say is None else not balanced:
-                differ["live"] = live
-            if say and (live.get("stdout_transport") != say["stdout_transport"] or live.get("records_published") != text.count("\n") + say["sent"]):
-                differ["published"] = [live.get("stdout_transport"), live.get("records_published")]
-            return dict(case="twin " + name, differ=differ)
+            return judged(build, row, right.get((row[2], "development", "ordinary")), starts.get(row[2]), made.get((row[2], "development")))
 
         if more and ("cut-mixed-W9", "development", "ordinary") in right:
             twins = [*twins, *limits("cut-mixed-W9", right)]

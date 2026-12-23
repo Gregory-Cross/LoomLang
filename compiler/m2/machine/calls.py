@@ -1,6 +1,6 @@
 """A-1b calls and lets, A-1c recursion, A-2a tuples. Number the written sites once and emit one function per definition."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import re
 
@@ -34,6 +34,9 @@ class WrittenDefinition:
     # In E3, for each site of a case: the number of its choice in the image's table, and the alternative. Of an analysis: the number of the
     # choice, and how many arms there are.
     tags: dict | None = None
+    # Of a definition by rules, as the document has them. Its `sites` then has one more, arms.SEARCH, which is the root: the bodies and the
+    # heads with the choices' numbers. No other site has a name with a dot.
+    rules: list | None = None
 
 
 @dataclass(frozen=True)
@@ -67,7 +70,8 @@ class Node:
     binders: tuple = ()  # of the arms of an analysis
     alternatives: tuple = ()  # their numbers j, in written order
     choice: tuple = ()  # of a case: the choice's name and the number. Of an analysis: the choice's name alone
-    tag: tuple = ()  # in E3, the two numbers of WrittenDefinition.tags. Only records use the name again
+    tag: tuple = ()  # in E3, the two numbers of WrittenDefinition.tags. Only records use the name again. Of rules: parameters and rules
+    heads: tuple = ()  # of rules: for each its head, one arms.Position for each parameter
     same: int = 0  # a later copy of a shared operand: the first copy's node
 
 
@@ -80,7 +84,7 @@ def written_children(item):
         return item[1:]
     if item[0] == "case":
         return item[3:]
-    if item[0] == arms.WRITTEN:
+    if item[0] in (arms.WRITTEN, arms.RULES):
         return arms.written_children(item)
     return item[2] if item[0] in {"prim", "call"} else ()
 
@@ -106,7 +110,6 @@ def read(data, *, p2_graph=False):
 def read_e3(data, p2_graph=False, trace=None):
     choices.document(data)
     definitions, entry = data["program"]["definitions"], data["program"]["entry"]
-    require(all("root" in d for d in definitions.values()), "rules not supported yet")
     tags = {name: {} for name in definitions}
     tables = choices.tables(data)
     for (name, occ), tag in tables.tags.items():
@@ -115,10 +118,21 @@ def read_e3(data, p2_graph=False, trace=None):
         tags[name][occ] = analysis.choice, len(analysis.alternatives)
     held = lambda sites: sites
     if p2_graph:
+        # The capture's record has no form for a definition by rules, and the gate sends no such start.
+        require(not tables.heads, "capture of a definition by rules")
         from resolution_capture import freeze_sites
         held = lambda sites: freeze_sites(sites, trace)
-    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], held(d["sites"]), True, tags[name])
-                 for name in (entry, *sorted(set(definitions) - {entry})) for d in (definitions[name],))
+
+    def written(name, d):
+        root, sites = d.get("root"), held(d["sites"])
+        if name in tables.heads:
+            rules = tables.heads[name]
+            heads = [[arms.Position(p.tags, tuple(tables.choices[choice].name for choice, _ in p.tags), p.variable) for p in rule.patterns] for rule in rules]
+            root, sites = arms.SEARCH, {**sites, arms.SEARCH: [arms.RULES, [rule.body for rule in rules], heads]}
+            tags[name][arms.SEARCH] = len(d["parameters"]), len(rules)
+        return WrittenDefinition(name, tuple(d["parameters"]), root, sites, True, tags[name], d.get("rules"))
+
+    return tuple(written(name, definitions[name]) for name in (entry, *sorted(set(definitions) - {entry})))
 
 
 def _read(data, p2_graph, trace):
@@ -245,12 +259,12 @@ def _resolve(written, trace):
         sequence = []
         ids = {}
         seen = set()
-        active_binders = {}
-        binder_cells = {}
+        scope = {}  # for each name, the binders around this point of the walk: site and cell. Two of them can have one spelling
+        made = {}  # for each site that binds, the cells of its variables, one path after another
         holders = {}  # the site for whose value each site's cell is made
         slots = {}  # its number among the temporaries
         variables = temporaries = 0  # how many cells of each group come before this point of the walk
-        parted = []  # for each open analysis: where its paths start, and the most that its subject or a path has reached
+        parted = []  # for each open analysis and for rules: where the paths start, and the most that the subject or a path has reached
         stack = [(definition.root, None, 0, "enter")]
         while stack:
             occ, parent, position, action = stack.pop()
@@ -258,45 +272,43 @@ def _resolve(written, trace):
             item = definition.sites[occ]
             children = written_children(item)
             name = definition.name + "." + occ
-            if action == "bind":
-                require(name not in parameters, "Name binder equals parameter")
-                active_binders[name] = occ
-                binder_cells[name] = len(formals) + variables
-                variables += 1
-            elif action == "arm":
-                name = arms.binder_name(name, position)
-                require(name not in parameters, "Name binder equals parameter")
-                active_binders[name] = occ
-                binder_cells[name] = len(formals) + variables
-                variables += 1
+            if action in ("bind", "arm"):
+                for bound in [name] if action == "bind" else arms.path_names(definition.name, occ, item, position):
+                    require(bound not in parameters, "Name binder equals parameter")
+                    made.setdefault(occ, []).append(len(formals) + variables)
+                    scope.setdefault(bound, []).append((occ, made[occ][-1]))
+                    variables += 1
             elif action == "end arm":
-                del active_binders[arms.binder_name(name, position)]
+                for bound in arms.path_names(definition.name, occ, item, position):
+                    scope[bound].pop()
             elif action == "leave":
-                binder = active_binders.get(item[1]) if item[0] == "local" else None
+                around = scope.get(item[1], []) if item[0] == "local" else []
+                require(len(around) < 2, "Name of two binders")
+                binder = around[0] if around else None
                 ids[occ] = len(nodes) + len(sequence)
                 if trace is not None:
                     trace.assign(owner, ids[occ], item)
                 sequence.append((occ, parent, position, binder))
                 if item[0] == "let":
-                    del active_binders[name]
-                elif item[0] == arms.WRITTEN:
+                    scope[name].pop()
+                elif item[0] in (arms.WRITTEN, arms.RULES):
                     variables, temporaries = parted.pop()[2:]
                 if holders[occ] == occ:
                     slots[occ] = temporaries
                     temporaries += 1
-                if parent is not None and definition.sites[parent][0] == arms.WRITTEN:
+                if parent is not None and definition.sites[parent][0] in (arms.WRITTEN, arms.RULES):
                     spot = parted[-1]
-                    if position == 1:
+                    if position == 1 and definition.sites[parent][0] == arms.WRITTEN:
                         spot[0] = variables
                     spot[2:] = max(spot[2], variables), max(spot[3], temporaries)
                     variables, temporaries = spot[:2]
             else:
                 require(occ not in seen, "Name repeated or cyclic occurrence")
                 seen.add(occ)
-                on = position >= 2 and definition.sites[parent][0] in ("let", arms.WRITTEN)
+                on = parent is not None and (definition.sites[parent][0] == arms.RULES or position >= 2 and definition.sites[parent][0] in ("let", arms.WRITTEN))
                 holders[occ] = holders[parent] if on else occ
                 stack.append((occ, parent, position, "leave"))
-                if item[0] == arms.WRITTEN:
+                if item[0] in (arms.WRITTEN, arms.RULES):
                     parted.append([variables, temporaries, 0, 0])
                     stack.extend(reversed(tuple(arms.visits(occ, item))))
                 elif item[0] == "let":
@@ -316,19 +328,22 @@ def _resolve(written, trace):
             callee = None
             child_ids = tuple(ids[c] for c in written_children(item))
             slot = len(formals) + variables + slots[holders[occ]]
-            binders = alternatives = ()
+            binders = alternatives = heads = ()
             if operation == "let":
-                binding = binder_cells[definition.name + "." + occ]
+                binding, = made[occ]
             elif operation == arms.WRITTEN:
-                binders = tuple(binder_cells[arms.binder_name(definition.name + "." + occ, k)] for k in range(len(item[3])))
+                binders = tuple(made.get(occ, ()))
                 alternatives = tuple(j for j, _ in item[3])
                 operation = arms.OP
+            elif operation == arms.RULES:
+                cells = iter(made.get(occ, ()))
+                heads = tuple(tuple(place if place.variable is None else replace(place, cell=next(cells)) for place in head) for head in item[2])
             if operation == "local":
                 if binder is not None:
-                    binding = binder_cells[value]
-                    binder_site = ids[binder]
+                    binding = binder[1]
+                    binder_site = ids[binder[0]]
                 else:
-                    require(value in parameters, "Name foreign binder")
+                    require(value in parameters and definition.rules is None, "Name foreign binder")
                     binding = parameters[value]
             elif operation == "literal":
                 require(isinstance(value, str) and (definition.free or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9-]*", value)),
@@ -350,7 +365,7 @@ def _resolve(written, trace):
                               ids.get(parent, 0), position, binding,
                               value if operation == "literal" else None, callee, binder_site, binders, alternatives,
                               tuple(item[1:3]) if operation == "case" else (item[2],) if operation == arms.OP else (),
-                              definition.tags[occ] if operation in ("case", arms.OP) and definition.tags is not None else ()))
+                              definition.tags[occ] if operation in ("case", *arms.PARTING) and definition.tags is not None else (), heads))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
                                       variables + temporaries - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
@@ -370,7 +385,7 @@ REFERENCE_ROWS = {
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
     "a3a-pair": E3_FORMS,
-    "a3b-pair": E3_FORMS | {"case_of"},
+    "a3b-pair": E3_FORMS | {"case_of", "rules"},
 }
 A1_ROWS = {
     "b2-pair": LEAVES,
@@ -382,7 +397,7 @@ A1_ROWS = {
     "a2-tuple-pair": CALLS_AND_LETS | {"tuple"},
     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
     "a3a-pair": E3_FORMS,
-    "a3b-pair": E3_FORMS | {"case_of"},
+    "a3b-pair": E3_FORMS | {"case_of", "rules"},
 }
 
 
@@ -433,7 +448,7 @@ def price(definitions, nodes, profile):
         children = set()
         for i in definition.sites:
             node = nodes[i]
-            require(node.definition == f and (node.op in OPS or e2 and node.op in VECTORS or profile in E3_PROFILES and node.op == arms.OP),
+            require(node.definition == f and (node.op in OPS or e2 and node.op in VECTORS or profile in E3_PROFILES and node.op in arms.PARTING),
                     "Price definition and operation")
             if node.op == "call":
                 require(node.callee is not None and 0 <= node.callee < len(definitions), "Price callee")
@@ -442,6 +457,9 @@ def price(definitions, nodes, profile):
                 arity = len(node.args) if node.op == "tuple" else VECTORS[node.op]
             elif node.op == arms.OP:  # the subject, the arms, and perhaps an else
                 arity = 1 + len(node.binders) + (len(node.args) > 1 + len(node.binders))
+            elif node.op == arms.RULES:
+                require(i == definition.root and f > 0 and all(len(head) == len(definition.parameters) for head in node.heads), "Price rules")
+                arity = len(node.heads)
             else:
                 arity = 2 if node.op in {"add", "sub", "let"} else 0
             require(len(node.args) == arity, "Price arity")
@@ -519,7 +537,7 @@ def lower_body(f, definition, nodes, top):
                 pending.append(("release", node.binding))
             pending.extend((("visit", body), ("bind", i), ("visit", value)))
             continue
-        elif node.op == arms.OP:
+        elif node.op in arms.PARTING:
             pending.extend(reversed(arms.steps(nodes, i, silent)))
             continue
         else:
@@ -578,7 +596,7 @@ def verify_definition(f, definition, nodes, code, top):
                 required.append(("bind", parent))
             else:
                 required.append(("release", nodes[parent].binding))
-        elif parent and nodes[parent].op == arms.OP:
+        elif parent and nodes[parent].op in arms.PARTING:
             required.extend(arms.owed(nodes, i))
 
     tail = path_tail(definition, top, jumps=definition.root in arms.gone(nodes, again))
@@ -642,10 +660,15 @@ def verify_definition(f, definition, nodes, code, top):
             jumping = 0
             if action == "join":
                 completed.append(operand)
-                complete(operand)
+                if nodes[operand].destination in live:
+                    complete(operand)
+                else:  # every body of the rules has jumped, so nothing comes after them
+                    require(operand == definition.root, "Lower join without a value")
+                    jumping = operand
             else:
-                for cell in nodes[paths.open[-1][0]].binders[operand:operand + 1]:
-                    rises(cell, live - {cell})
+                cells = arms.bound(nodes[paths.open[-1][0]], operand)
+                for k, cell in enumerate(cells):  # the variables of a head are filled one after another
+                    rises(cell, live.difference(cells[k:]))
         else:
             require(closing and not returned and not jumping and operand in scope
                     and heads == bool(again), "Lower operation scope")
@@ -659,6 +682,12 @@ def verify_definition(f, definition, nodes, code, top):
             elif action == "enter":
                 require(node.op == arms.OP and (open_calls or [0])[-1] == enclosing[operand], "Lower enter")
                 open_calls.append(operand)
+            elif action == "match":
+                # Every turn of a jump comes here again, so the search starts with the first rule each time.
+                require(node.op == arms.RULES and operand == definition.root and not completed and not open_calls
+                        and live == set(range(parameters)), "Lower search of the rules")
+                paths.part(operand, live, open_calls)
+                required.append(("arm", 0))
             elif action == "select":
                 require(node.op == arms.OP and open_calls[-1:] == [operand] and argument_cells[0] in live, "Lower selection")
                 # The variable of an arm is there before the subject goes.
@@ -683,7 +712,8 @@ def verify_definition(f, definition, nodes, code, top):
                     completed.append(operand)
                     jumping = operand
                     mark = arms.after(nodes, operand)
-                    binders_left = sorted(live & paths.names.keys(), key=lambda cell: -paths.names[cell][0])
+                    # Those of an inner site go first. The variables of one head go from the last cell to the first.
+                    binders_left = sorted(live & paths.names.keys(), key=lambda cell: (-paths.names[cell][0], cell))
                     required.extend(() if mark is None else (mark,))
                     required.append(("jump", operand))
                     required.extend(("release", j) for j in range(parameters))
@@ -737,7 +767,7 @@ def form(definitions, nodes, instructions, cell_counts, e2=False):
             if node.op == "let":
                 require(len(node.args) == 2 and node.destination == nodes[node.args[1]].destination,
                         "Form let destination")
-            elif node.op == arms.OP:
+            elif node.op in arms.PARTING:
                 arms.check_cells(nodes, i)
             if node.op == "local":
                 if node.binder_site:
@@ -756,8 +786,7 @@ def form(definitions, nodes, instructions, cell_counts, e2=False):
         for i in definition.sites:
             node = nodes[i]
             require(node.destination == cells[i], "Form destination")
-            if node.op == "let" or node.binders:
-                require((node.binders or (node.binding,)) == variables[i], "Form binder slots")
+            require(arms.variables_of(node) == variables.get(i, ()), "Form binder slots")
         require(planned == count, "Form cells")
         for i in reads:
             body = arms.scope(nodes, i)
@@ -852,7 +881,7 @@ def row(definitions, i, node, e2=False, e3=False):
                node.op.upper(), *children, node.parent, node.position, c_string(definition),
                c_string(callee), len(node.args), node.binding, node.destination, args, formals, node.binder_site,
                *((*("%d" % n if n < 1 << 63 else "%du" % n for n in node.tag or (0, 0)),  # C reads a plain number as signed
-                  f"arms_{i}" if node.binders else "NULL") if e3 else ()))
+                  f"arms_{i}" if node.binders else "NULL", f"heads_{i}" if node.heads else "NULL") if e3 else ()))
     return "{" + ",".join(str(column) for column in columns) + "},"
 
 
@@ -957,7 +986,17 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     require(len(nodes) == len(rows) and len(bodies) == len(instructions) == len(definitions), "Print count")
     arrays = {}
     branches = {}
+    tags = {}
+    heads = {}
     for line in metadata:
+        if found := arms.read_tags(line):
+            require(found[0] not in tags, "Print tags twice")
+            tags[found[0]] = found[1]
+            continue
+        if found := arms.read_heads(line, tags):
+            require(found[0] not in heads, "Print heads twice")
+            heads[found[0]] = found[1]
+            continue
         if table := arms.read_table(line):
             require(table[0] not in branches, "Print arms twice")
             branches[table[0]] = table[1]
@@ -970,10 +1009,14 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
     for i, (node, line) in enumerate(zip(nodes, rows)):
         require(line.startswith("{") and line.endswith("},"), "Print initializer")
         columns = line[1:-2].split(",")
-        require(len(columns) == (19 if e3 else 16), "Print fields")
+        require(len(columns) == (20 if e3 else 16), "Print fields")
         definition = definitions[node.definition]
         if e3:
-            require((node.op in ("case", arms.OP)) == (len(node.tag) == 2)
+            wanted = [(place.tags, place.cell, "NULL" if place.variable is None else c_string(arms.variable_name(definition.name, r, place.variable)))
+                      for r, head in enumerate(node.heads) for place in head]
+            require((node.op == arms.RULES) == bool(node.heads) and columns[19] == (f"heads_{i}" if node.heads else "NULL")
+                    and heads.pop(i, []) == wanted and (not node.heads or node.tag == (len(definition.parameters), len(node.args))), "Print heads")
+            require((node.op in ("case", *arms.PARTING)) == (len(node.tag) == 2)
                     and tuple(int(x.removesuffix("u")) for x in columns[16:18]) == (node.tag or (0, 0)), "Print tag")
             site = definition.name + "." + node.occ
             wanted = [(j, cell, c_string(arms.binder_name(site, k))) for k, (j, cell) in enumerate(zip(node.alternatives, node.binders))]
@@ -1004,6 +1047,7 @@ def print_check(definitions, nodes, instructions, metadata, rows, bodies, entry_
         else:
             require([columns[9], *columns[13:15]] == ["NULL"] * 3, "Print noncall roles")
     require(not branches, "Print arms of no analysis")
+    require(not heads, "Print heads of no rules")
     receives = {}
     passes = {}
     for f, (code, body) in enumerate(zip(instructions, bodies)):
@@ -1229,7 +1273,7 @@ def print_body(f, definition, nodes, code, top):
 def cell_names(definition, nodes, top):
     """What a fault calls each cell. A temporary has its number in its group. The cell of a variable has the variable's name. Paths that exclude
     each other can have several variables in one cell. Such a cell is called d.cell.N, by its number in the frame. That is no variable: one of a
-    let has a single dot in its name, and one of an arm ends in b and a number."""
+    let has a single dot in its name, one of an arm ends in b and a number, and one of a rule has r and a number in the middle."""
     names = [[] for _ in range(definition.cells)]
     names[:len(definition.parameters)] = [[name] for name in (("root",) if top else definition.parameters)]
     prefix = "" if top else definition.name + "."
@@ -1239,6 +1283,10 @@ def cell_names(definition, nodes, top):
             names[node.binding].append(definition.name + "." + node.occ)
         for k, cell in enumerate(node.binders):
             names[cell].append(arms.binder_name(definition.name + "." + node.occ, k))
+        for r, head in enumerate(node.heads):
+            for place in head:
+                if place.variable is not None:
+                    names[place.cell].append(arms.variable_name(definition.name, r, place.variable))
     first = min(nodes[i].destination for i in definition.sites)
     names[first:] = [[f"{prefix}t{j}"] for j in range(1, definition.cells - first + 1)]
     return [name[0] if len(name) == 1 else f"{definition.name}.cell.{cell}" for cell, name in enumerate(names)]
@@ -1339,7 +1387,7 @@ def report_only(raw, data, mode, grounds):
     require(profile in E3_PROFILES and bool(grounds), "Report without a ground")
     entry = program["entry"]
     sites = [(name, occ, item) for name, d in program["definitions"].items() for occ, item in d["sites"].items()]
-    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0,NULL}," % (
+    line = lambda name, occ, op, literal=None: "{%s,%s,%s,%s,0,0,0,0,%s,NULL,0,0,0,NULL,NULL,0,0,0,NULL,NULL}," % (
         c_string(occ), c_string(name + "." + occ), c_string(literal), op, c_string(name))
     rows = [line(entry, "entry", "ENTRY")]
     for name, occ, item in sites:
@@ -1350,7 +1398,7 @@ def report_only(raw, data, mode, grounds):
     subject = digest(a2_subject.record(data))
     image = [c_string(subject), c_string(profile), c_string(entry), c_string(program["definitions"][entry]["parameters"][0]),
              "nodes", str(len(rows)), "1", "loom_a1_tickets", "loom_a1_visits", "&loom_a1_projection", "NULL", "NULL", "0", "0",
-             "written", str(len(roots)), str(len(grounds)), "3", *columns, "NULL", "0", "NULL"]
+             "written", str(len(roots)), str(len(grounds)), "3", *columns, "NULL", "0", "NULL", "NULL", "0"]
     source = ("\n".join([
         '#include "a1.h"', "ticket loom_a1_tickets[1]={0};", f"uint64_t loom_a1_visits[{len(rows)}]={{0}};", "cell loom_a1_projection={0};",
         "static const size_t written[]={" + "".join(f"{i}," for i in roots) + "0};", *arrays, "static const node nodes[]={", *rows, "};",
@@ -1418,6 +1466,10 @@ def _emit(raw, mode, plant, sink, keep=None):
         if node.binders:
             site = definitions[node.definition].name + "." + node.occ
             metadata.append(arms.table(i, node, [c_string(arms.binder_name(site, k)) for k in range(len(node.binders))]))
+        if node.heads:
+            owner = definitions[node.definition].name
+            metadata.extend(arms.head_tables(i, node, [["NULL" if place.variable is None else c_string(arms.variable_name(owner, r, place.variable)) for place in head]
+                                                       for r, head in enumerate(node.heads)]))
     e3 = profile in E3_PROFILES
     rows = [row(definitions, i, node, e2, e3) for i, node in enumerate(nodes)]
     bodies = [print_body(f, definition, nodes, code[f], top=f == 0)
@@ -1448,8 +1500,12 @@ def _emit(raw, mode, plant, sink, keep=None):
             more[-1] = "first"
         bounds["subject_bound"] = subjects(definitions, nodes)
         operand = arms.screened(definitions, nodes)
+        ruled = [d.root for d in definitions if nodes[d.root].op == arms.RULES]
         columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else
-                        c_string("analysis as a live primitive operand at " + definitions[nodes[operand].definition].name + "." + nodes[operand].occ)])
+                        c_string("analysis as a live primitive operand at " + definitions[nodes[operand].definition].name + "." + nodes[operand].occ),
+                        "ruled" if ruled else "NULL", str(len(ruled))])
+        if ruled:
+            metadata.append("static const size_t ruled[]={" + ",".join(map(str, ruled)) + "};")
         if bounds["subject_bound"]:
             lines.append(f'open_subject loom_a1_subjects[{bounds["subject_bound"]}]={{0}};')
     lines.extend([*metadata, "static const node nodes[]={", *rows, "};",

@@ -63,6 +63,7 @@ def counts(start, records):
     owners = made = 0
     for r in records:
         owners += r.get("transition") == "analysis-select" and r["selection"]["kind"] != "else"  # an arm's variable, or the none of the analysis itself
+        owners += len(r["selected"]["substitution"]) if r.get("transition") == "rule-selection" and "selected" in r else 0  # the variables of a chosen head
         if r["kind"] != "private-event" or r["phase"] != "Commit":
             continue
         shown = r["fragments"][-1]["publication"]

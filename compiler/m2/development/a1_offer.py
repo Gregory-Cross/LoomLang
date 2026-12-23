@@ -394,9 +394,10 @@ PAGE3 = [
 # The SHA-256 of the sorted digests of the 238 frozen E3 starts, one to a line, from a writer that another author made from the page.
 FROZEN_E3 = "9ff447adf1172ec19ead90614149239e71ec04fd7d48679c109a0ff43181b2df"
 # Of the 238 and one more. Rev2 counted 24 starts with an analysis, 28 with rules, 59 with a comparison and 143 with none of these.
-REASONS_E3 = {"an image": 201, "an image that only reports": 17, "rules not supported yet": 21}
+REASONS_E3 = {"an image": 201, "an image that only reports": 17, "a definition by rules that may not match not supported yet": 21}
 # The P2 capture and the same 239. It takes no program that is only reported, and none with a single definition.
-CAPTURED_E3 = {"an image": 8, "multi-definition capture only": 193, "capture of a program that its image only reports": 17, "rules not supported yet": 21}
+CAPTURED_E3 = {"an image": 8, "multi-definition capture only": 193, "capture of a program that its image only reports": 17,
+               "a definition by rules that may not match not supported yet": 21}
 # Every site kind, with the entry written second and no site in the order of the tree. The list below is resolved by hand.
 MIXED = start(dict(z=9, t=T("s", "s", "k"), e=T(), s=T("e"), k=3, o=4), dict(
     q=tree("m", ("u", "v"), a=["local", "q.v"], m=T("b", "a"), b=["literal", "t"]),
@@ -551,7 +552,7 @@ def editions():
         words = [x[1] if x[0] == "prim" else x[0] for d in definitions for x in d["sites"].values()]
         if s["start"] in reports or s["context"]["descriptors"]["profile"] == "a3a-pair" and ("case_of" in words or any("rules" in d for d in definitions)):
             return "an image that only reports"
-        for form, there in (("rules", any("rules" in d for d in definitions)),):
+        for form, there in (("a definition by rules that may not match", any("rules" in d and all(any(p[0] != "var" for p in r["patterns"]) for r in d["rules"]) for d in definitions)),):
             if there:
                 return form + " not supported yet"
         return "an image"
@@ -694,6 +695,7 @@ def workshop(out):
         return folder / "unit.o"
 
     def build(name, document, mode, edits):
+        """The image. build.parts keeps the objects of each."""
         units, _ = a1_bundle.bundle(raw(document), mode, None, 160 if mode == "development" else 0)
         for *unit, old, new in edits:
             unit = unit[0] if unit else "m1_runtime.c"
@@ -702,11 +704,12 @@ def workshop(out):
                 raise SystemExit("%s: found %d times: %r" % (name, text.count(old), old[:90]))
             units[unit] = text.replace(old, new).encode("utf-8")
         program = out / (hashlib.sha256(name.encode()).hexdigest()[:12] + "-" + mode + ".exe")
-        made = subprocess.run([str(gcc), *(str(compiled(units, n)) for n in sorted(units) if n.endswith(".c")), "-o", str(program)],
-                              capture_output=True, text=True, timeout=120)
+        build.parts[program] = [compiled(units, n) for n in sorted(units) if n.endswith(".c")]
+        made = subprocess.run([str(gcc), *map(str, build.parts[program]), "-o", str(program)], capture_output=True, text=True, timeout=120)
         if made.returncode:
             raise SystemExit("%s: %s" % (name, made.stderr[-2500:]))
         return program
+    build.parts = {}
 
     def judge(name, program, wire, code, err, live, result):
         begun = time.perf_counter()

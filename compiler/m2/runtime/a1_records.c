@@ -134,6 +134,8 @@ static const cell *destination(const run *r,const activation *f,size_t site) {
 #ifdef LOOM_A3
 #define A1_ORIGIN_PRINTER
 #include "a1_analysis.h"
+#define A1_RULE_BINDER
+#include "a1_rules.h"
 #endif
 static void completed(line *l,run *r,const activation *f,size_t i,size_t pos,bool primitive) {
     const cell *c=destination(r,f,i);
@@ -195,7 +197,7 @@ static void pending_site(line *l,run *r,const activation *f,const node *p,const 
 enum { CALLS,PRIMITIVES,TUPLES,NOWHERE };
 static unsigned waits(operation n) {
 #ifdef LOOM_A3
-    if (n==ANALYSIS) return NOWHERE; /* it waits in lines of its own */
+    if (n>=ANALYSIS) return NOWHERE; /* an analysis waits in lines of its own, and the rules never wait */
 #endif
     return n==CALL?CALLS:A1_SLOTTED(n)?TUPLES:n>=ADD?PRIMITIVES:NOWHERE;
 }
@@ -518,8 +520,12 @@ static void context(line *l,run *r) {
     P(",\"export\":"); S(o->export_name);
     if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
 #ifdef LOOM_A3
-    /* Only a program without rules runs yet, so no head can be uncovered and no call unmatched. */
-    if (!strcmp(o->profile,"a3b-pair")) P(",\"meaning_manifest\":{\"head_coverage\":{},\"possible_effects\":[]}");
+    /* Every definition by rules in an image has a head of variables only, so no call can be unmatched. */
+    if (!strcmp(o->profile,"a3b-pair")) {
+        P(",\"meaning_manifest\":{\"head_coverage\":{");
+        for (size_t n=0;n<r->im->ruled_count;++n) { if (n) P(","); S(r->im->nodes[r->im->ruled[n]].definition); P(":\"all-variable-head\""); }
+        P("},\"possible_effects\":[]}");
+    }
 #endif
     P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
     P(",\"schedule\":");
@@ -645,7 +651,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
         P("],\"target\":"); S(p->callee);
     } else {
 #ifdef LOOM_A3
-        bool arm=p->binder_site && arm_source(l,r,f,p);
+        bool arm=p->binder_site && (arm_source(l,r,f,p) || rule_source(l,r,f,p));
         if (arm) {}
         else
 #endif
@@ -735,6 +741,8 @@ static bool finish_line(run *r,line *l,const char *reason) {
 #include "a1_case.h"
 #define A1_ANALYSIS_PRINTER
 #include "a1_analysis.h"
+#define A1_RULE_PRINTER
+#include "a1_rules.h"
 /* The one ground that a walk of the roots found, with the labels on the path to it. */
 static void root_report(line *l,run *r) {
     const m1_offer *o=r->o;

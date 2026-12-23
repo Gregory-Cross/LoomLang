@@ -2,7 +2,8 @@
 
 Hold the shared build and run slots and the memory cap. e3_shared.json has the starts, for each observer the SHA-256 of the evaluator's whole
 stream, and for the short runs that of every scheduled stop: [selection, boundary, digest]. A row with `file` is a frozen start of the edition.
-Without a build: the copies of a let, of a case and of an analysis, the limit, and wrong copies, which `resolve` and the export must see.
+Without a build: the copies of a let, of a case, of an analysis and in the bodies of rules, the limit, and wrong copies, which `resolve` and the
+export must see.
 The twins are images whose runtime or table of first copies has an edited text."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -29,10 +30,11 @@ COUNTER, MIRROR = "r->im->visits+FIRST(r->im,i);", "    r->im->visits[i]=*v;"
 SHAPE = "m1 child: Admission shape\n"
 OTHER = "another stream"
 # The later copies of a call and of an analysis, and that analysis' arms, as both-over-a-choice prints them
-CALLED = '{"c","d.c",NULL,CALL,0,0,11,2,"d","f",1,0,8,args_10,formals_1,0,0,0,NULL},'
+CALLED = '{"c","d.c",NULL,CALL,0,0,11,2,"d","f",1,0,8,args_10,formals_1,0,0,0,NULL,NULL},'
 ARMS = 'static const arm arms_9[]={{1,2,"d.k.b0"}};'
 TABLE = "static const size_t first[]={0,1,1,3};"  # of a literal or a parameter at both positions
-TAGGED = ('{"k","d.k",NULL,CASE,0,0,5,2,"d",NULL,1,0,4,args_4,NULL,0,3,1,NULL},', '{"k","d.k",NULL,CASE,0,0,5,2,"d",NULL,1,0,4,args_4,NULL,0,3,0,NULL},')  # the later copy
+TAGGED = ('{"k","d.k",NULL,CASE,0,0,5,2,"d",NULL,1,0,4,args_4,NULL,0,3,1,NULL,NULL},', '{"k","d.k",NULL,CASE,0,0,5,2,"d",NULL,1,0,4,args_4,NULL,0,3,0,NULL,NULL},')  # the later copy
+TWO_SEARCHES = "first[]={0,1,2,3,4,5,6,6,8,9,10,11,11,13,14,15};", "first[]={0,1,2,3,4,5,6,6,8,9,10,11,11,13,14,10};"
 # name, edits, start, exit, stderr, output
 TWINS = [
     ("each copy has its own counter", [(RUNTIME, COUNTER, "r->im->visits+i;")], "add-parameter", 0, "", OTHER),
@@ -45,11 +47,13 @@ TWINS = [
     ("a copy of a copy", [("program.c", TABLE, "static const size_t first[]={0,0,1,3};")], "add-parameter", 2, SHAPE, ""),
     ("a copy of a case with another number", [("program.c", *TAGGED)], "shared-case", 2, SHAPE, ""),
     ("a copy of another site", [("program.c", TAGGED[0], TAGGED[0].replace('"d.k"', '"d.j"'))], "shared-case", 2, SHAPE, ""),
-    ("a copy of a case with another choice", [("program.c", TAGGED[0], TAGGED[0].replace("NULL,0,3,1,NULL}", "NULL,0,2,1,NULL}"))], "shared-case", 2, SHAPE, ""),
+    ("a copy of a case with another choice", [("program.c", TAGGED[0], TAGGED[0].replace("NULL,0,3,1,NULL,", "NULL,0,2,1,NULL,"))], "shared-case", 2, SHAPE, ""),
     ("a copy of a call to another definition", [("program.c", CALLED, CALLED.replace('"f"', '"d"'))], "both-over-a-choice", 2, SHAPE, ""),
     ("a copy of an analysis with another arm", [("program.c", ARMS, ARMS.replace("{{1,", "{{0,"))], "both-over-a-choice", 2, SHAPE, ""),
     ("a copy of an analysis whose variable has another name", [("program.c", ARMS, ARMS.replace("d.k.b0", "d.k.b1"))], "both-over-a-choice", 2, SHAPE, ""),
     ("each copy of an analysis has its own counter", [(HEADER, COUNTER, "r->im->visits+i;")], "both-over-a-choice", 0, "", OTHER),
+    ("the search of one definition as a copy of another's, under one name", [("program.c", TWO_SEARCHES[0], TWO_SEARCHES[1]), ("program.c", '"g.rules."', '"f.rules."')],
+     "rules-alike-both-share", 2, SHAPE, ""),
     ("each copy of a let has its own counter", [(RUNTIME, COUNTER, "r->im->visits+i;")], "shared-let", 0, "", OTHER),
 ]
 
@@ -138,6 +142,26 @@ def without_build(rows):
         wrong = (*nodes[:last], replace(nodes[last], **change), *nodes[last + 1:])
         case("an arm of a copy reads " + name, (reason(shared.check, source, definitions, wrong), reason(a2_export.export, paired, definitions, wrong)), want)
 
+    # The bodies by rules hang at one node, which is no site. A copy may read the variables of its own rule only.
+    ruled = {r["start"]["start"]: r["start"] for r in rows if r["start"]["start"].startswith("rules-")}
+    for name, d in ruled.items():
+        definitions, nodes, _ = calls.resolve(calls.read(d))
+        case("the record of " + name, a2_export.export(d, definitions, nodes)[0] == a2_subject.record(d), True)
+    start = ruled["rules-share-a-choice"]
+    source = calls.read(start)
+    definitions, nodes, _ = calls.resolve(source)
+    f = next(k for k, d in enumerate(definitions) if d.name == "f")
+    case("the copies in the body of a rule", [nodes[i].occ for i in definitions[f].sites if nodes[i].same], "v0 i1 i2 i n c x1 k".split())
+    root = nodes[definitions[f].root]
+    last = max(i for i in definitions[f].sites if nodes[i].occ == "x1")
+    x, v = (place.cell for place in root.heads[0])
+    case("the variables of the head", (nodes[last].binding, nodes[last].binder_site == definitions[f].root, x != v), (x, True, True))
+    for name, change, want in (("the head's other variable", dict(binding=v), ("Shared binder", "Export copies that differ")),
+                               ("a cell that is no variable of this rule", dict(binding=v + 1), ("Shared binder", "Export binder site")),
+                               ("a parameter", dict(binding=0, binder_site=0), ("accepted", "Export binder"))):
+        wrong = (*nodes[:last], replace(nodes[last], **change), *nodes[last + 1:])
+        case("a copy in a rule reads " + name, (reason(shared.check, source, definitions, wrong), reason(a2_export.export, start, definitions, wrong)), want)
+
     # The export folds the copies, and each must say the same.
     start = next(r["start"] for r in rows if r["start"]["start"] == "inner-literal")
     definitions, nodes, _ = calls.resolve(calls.read(start))
@@ -154,6 +178,17 @@ def without_build(rows):
         return a1_offer.raw(d)
     case("ten levels", reason(a1_emit.emit, nested(10), "production"), "accepted")
     levels = {**{f"m{k}": P("add", f"m{k+1}", f"m{k+1}") for k in range(3000)}, "m3000": X}
+
+    def halves(n, bodies):
+        """A definition by rules, each of whose bodies has n levels."""
+        sites = {f"r{r}m{k}": P("add", f"r{r}m{k+1}", f"r{r}m{k+1}") for r in range(bodies) for k in range(n)}
+        return dict(parameters=["x"], rules=[dict(patterns=[["var", "y"]], body=f"r{r}m0") for r in range(bodies)], sites={**sites, **{f"r{r}m{n}": ["local", f"f.r{r}.y"] for r in range(bodies)}})
+    d = nested(1)
+    case("the copies of all bodies by rules count together", [shared.beyond([halves(15, r)]) for r in (1, 2)], [False, True])
+    d = json.loads(d)
+    d["program"]["definitions"].update(f=halves(15, 2))
+    d["context"]["descriptors"]["profile"] = "a3b-pair"
+    case("too many copies in the bodies of the rules", reason(a1_emit.emit, a1_offer.raw(d), "production"), "so many copies of a shared operand not supported yet")
     case("the count of the copies ends one beyond the limit", shared.copies("m0", levels), shared.LIMIT + 1)
     case("too many copies", reason(a1_emit.emit, nested(16), "production"), "so many copies of a shared operand not supported yet")
     case("so many levels that nobody could write the copies", reason(a1_emit.emit, nested(3000), "production"), "so many copies of a shared operand not supported yet")

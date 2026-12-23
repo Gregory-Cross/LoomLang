@@ -106,7 +106,7 @@ def planned_bound(plan, manifest, record):
 # may let two sites share one jump, or print a site twice. It may not hide which
 # site a call belongs to, or the check refuses the image. The reader has matched
 # the assembly with the image's bytes. sites is from the program.
-STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_bind", "a1_move", "a1_return"}
+STEPS = {"a1_receive", "a1_close", "a1_step", "a1_open", "a1_enter", "a1_select", "a1_match", "a1_bind", "a1_move", "a1_return"}
 RETURNS = {"ret", "ud2"}
 CLEARS = "memset"  # GCC clears the cells of a large frame with it. That is the first call of the function and never comes again
 
@@ -183,14 +183,16 @@ def fixed_stack(body):
 
 
 def checked_sites(name, body, planned):
-    """Compare the sites of one function with the program's. planned: parameters, jumps, releases, calls."""
+    """Compare the sites of one function with the program's. planned: parameters, jumps, releases, calls, and the node of the rules or None.
+
+    A definition by rules searches at one place, and first of all: so a jump comes back to the search, and it starts with rule 0 again (S3 B05)."""
     where, code, jumps = body.where, body.code, planned["jumps"]
     head = body.head(["a1_step"] if name == "root" else ["a1_receive"] * planned["parameters"] + ["a1_close"]) if jumps else None
     if jumps:
         first = code[body.next_call(head)][1]
-        require(first in ("a1_step", "a1_open", "a1_enter"), "first helper at the jump head", actual=first, **where)
+        require(first in (("a1_step", "a1_open", "a1_enter") if planned["match"] is None else ("a1_match",)), "first helper at the jump head", actual=first, **where)
     fixed_stack(body)
-    paid, moved, called, freed, unpaid = set(), set(), set(), set(), set()
+    paid, moved, called, freed, unpaid, searched = set(), set(), set(), set(), set(), set()
     most = max((len(cells) for _, cells in planned["releases"]), default=0)
     # The state of a path: the next instruction, the number in r8, the site that has paid as a jump, the cells released since then (None if the text
     # does not tell), the site of the step that was the last call, and whether the last call may enter the head.
@@ -210,8 +212,12 @@ def checked_sites(name, body, planned):
         if word == "call":
             require(rest != CLEARS or not any(x[0] == "call" for x in code[:i]), "clearing of the frame", **where)
             enters = rest == ("a1_step" if name == "root" else "a1_close")
-            if rest in ("a1_tail", "a1_jump") or GENERATED.fullmatch(rest):
+            if rest in ("a1_tail", "a1_jump", "a1_match") or GENERATED.fullmatch(rest):
                 require(site is not None, "site of a call", actual=rest, **where)
+            if rest == "a1_match":
+                require(not any(x[0] == "call" and OURS.fullmatch(x[1]) and x[1] not in ("a1_receive", "a1_close") for x in code[:i]),
+                        "helper before the search of the rules", **where)
+                searched.add(site)
             if rest in ("a1_tail", "a1_jump"):
                 require(site in jumps, "planned jump sites", actual=site, expected=jumps, **where)
             if rest == "a1_jump":
@@ -243,6 +249,7 @@ def checked_sites(name, body, planned):
     agree([list(x) for x in sorted(called)], planned["calls"], "planned call sites", **where)
     agree(sorted(paid), jumps, "planned jump sites", **where)
     agree(sorted(moved), jumps, "planned jump sites", **where)
+    agree(sorted(searched), [] if planned["match"] is None else [planned["match"]], "planned search of the rules", **where)
     # The depth limit counts frames where a call pays, so the bound of the stack rests on it.
     agree(sorted(unpaid), [], "calls that have not paid", **where)
     agree(sorted(([site, None if cells is None else list(cells)] for site, cells in freed), key=str), sorted(planned["releases"], key=str),
@@ -317,7 +324,7 @@ def planned_jumps(plan, manifest, record, assembly, sites):
             continue
         where = dict(unit="program.o", symbol=name)
         require(name in texts, "function without its assembly", **where)
-        planned = sites.get(name, dict(parameters=0, jumps=[], releases=[], calls=[]))
+        planned = sites.get(name, dict(parameters=0, jumps=[], releases=[], calls=[], match=None))
         agree(name in manifest["jumps"], bool(planned["jumps"]), "planned jumps", **where)
         body = Body(texts[name], where)
         edges = sorted((e for e in unit["control_edges"] if start <= e["rva"] < end), key=lambda e: e["rva"])

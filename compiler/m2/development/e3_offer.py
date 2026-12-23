@@ -160,7 +160,7 @@ case("gate-divmod", doc(fn("s", dict(s=["prim", "divmod", ["a", "b"]], a=P, b=P)
 case("gate-guards", doc(fn("s", dict(s=["call", "f", ["a"], {}], a=P)), f=fn("t", dict(t=["local", "f.q"]), "q")), ["error"])
 UNUSED = rules([([["var", "x"]], "t")], dict(t=["local", "f.r0.x"]))
 both("gate-unused-rule", doc(READ0, f=UNUSED), lambda o: line("missing-operation-row", "profile", dict(kind="definition", definition="f"), o, operation="rule-selection", profile="a3a-pair"))
-case("gate-unused-rule, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
+case("gate-unused-rule, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["enter", 0])
 ANALYSIS = fn("s", dict(s=["case_of", "u", "option", [[1, "w"]], "x"], u=L("o"), w=["local", "d.s.b0"], x=L("z")))
 O = dict(z=0, o=["case", "option", 2, 1, "z"])
 both("gate-analysis", doc(ANALYSIS, O), lambda o: ["count", 2] if o != "ordinary" else line("missing-operation-row", "profile", dict(kind="occurrence", definition="d", occurrence="s"), o, operation="analysis", profile="a3a-pair"))
@@ -191,7 +191,13 @@ case("a case", doc(fn("s", dict(s=["case", "a", 0, "u"], u=P))), ["enter", "a.0(
 WIDE = lambda n: doc(fn("s", dict(s=["case", "a", n, "u"], u=P)), declare=[["a", 10**30]])
 case("the largest number of a written case", WIDE(2**64 - 1), ["enter", "a.18446744073709551615(0)"])
 case("a written case beyond a machine word", WIDE(2**64), ["later", "a case number beyond a machine word"])  # the evaluator runs it
-case("rules, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
+MAY = "a definition by rules that may not match"
+TAGGED = ([["con", "option", 1, [["var", "x"]]]], "t")
+ALL = ([["var", "y"]], "u")
+RULES = dict(t=["local", "f.r0.x"], u=["local", "f.r1.y"])
+case("rules, a3b", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED, ALL], RULES), profile="a3b-pair"), ["enter", 0])
+case("rules that may not match", doc(fn("s", dict(s=["call", "f", ["a"]], a=P)), f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
+case("unused rules that may not match", doc(READ0, f=rules([TAGGED], dict(t=RULES["t"])), profile="a3b-pair"), ["later", MAY])
 case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["enter", 0])
 ADD = fn("s", dict(s=["prim", "add", ["a", "b"]], a=P, b=L("v")))
 both("a sum", doc(ADD, dict(z=0, v=9), offer="v"), ["enter", 18])
@@ -226,7 +232,7 @@ X = fn("s", dict(s=["tuple", ["a", "b", "c", "e", "g", "m"]], a=["case", "a", 1,
                  c=["let", "c1", "c2"], c1=P, c2=["local", "d.c"], e=["prim", "add", ["e1", "e2"]], e1=L("z"), e2=["length", "e3"], e3=P, g=["get", "g1", "g2"], g1=P, g2=P, m=["call", "f", ["m1"]], m1=P))
 V = rules([([["con", "option", 1, [["var", "x"]]]], "t"), ([["con", "option", 0, []]], "u"), ([["var", "y"]], "w")], dict(t=["local", "f.r0.x"], u=["tuple", []], w=["local", "f.r2.y"]))
 WHOLE = doc(X, f=V, profile="a3b-pair")
-case("the whole program", WHOLE, ["later", None])
+case("the whole program", WHOLE, ["enter", "⟨a.1(0),option.0(⟨⟩),0,option.0(⟨⟩),option.0(⟨⟩),0⟩"])
 def change(name, path, value):
     d = json.loads(json.dumps(WHOLE)); at = d["program"]
     for k in path[:-1]: at = at[k]

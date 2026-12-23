@@ -47,17 +47,30 @@ def places(program):
     return [(name, list(definition["sites"])) for name, definition in program["definitions"].items()]
 
 
+def pattern(place):
+    """A pattern as it is written: the constructors from outside to inside, and the variable or nothing at the end."""
+    made = [] if place.variable is None else [["var", place.variable]]
+    for name, (_, j) in reversed(list(zip(place.choices, place.tags))):
+        made = [["con", name, j, made]]
+    return made[0]
+
+
 def tree(definitions, nodes, places):
-    """The entry's place, the definitions and the literals. The names must be the tree's, each once."""
+    """The entry's place, the definitions and the literals. The names must be the tree's, each once. The node that stands for the search of a
+    definition by rules is no site: it gives the form of the definition, which is in the place of the root."""
     number = {definition.name: f for f, definition in enumerate(definitions)}
     require(len(number) == len(definitions) == len(places) and number.keys() == {name for name, _ in places}, "definition names")
     at = {number[name]: place for place, (name, _) in enumerate(places)}
     rows, literals = [], []
     for place, (name, written) in enumerate(places):
         definition, prefix = definitions[number[name]], name + "."
-        sites = {nodes[i].occ: i for i in definition.sites if not nodes[i].same}
-        copies = [i for i in definition.sites if nodes[i].same]  # of shared operands. The record has each site once
-        require(len(sites) + len(copies) == len(definition.sites) and len(sites) == len(written) and sites.keys() == set(written), "site names")
+        root = nodes[definition.root]
+        rules = root.op == arms.RULES
+        own = [i for i in definition.sites if not rules or i != definition.root]
+        sites = {nodes[i].occ: i for i in own if not nodes[i].same}
+        copies = [i for i in own if nodes[i].same]  # of shared operands. The record has each site once
+        require(len(sites) + len(copies) == len(own) and len(sites) == len(written) and sites.keys() == set(written), "site names")
+        require(not rules or len(root.heads) == len(root.args), "rules")
         spot = {sites[site]: k for k, site in enumerate(written)}
         require(all(nodes[i].same == sites.get(nodes[i].occ) for i in copies), "copy of a site")
         spot.update({i: spot[nodes[i].same] for i in copies})
@@ -68,12 +81,16 @@ def tree(definitions, nodes, places):
             require(all(i in spot for i in node.args), "child")
             below = [spot[i] for i in node.args]
             if node.op == "local":
-                if node.binder_site:
+                if rules and node.binder_site == definition.root:  # the cell tells which parameter's pattern has the variable
+                    require(arms.scope(nodes, i), "binder site")
+                    r = arms.arm_read(nodes, i)
+                    form = ["local", "rule", r, next(j for j, place in enumerate(root.heads[r]) if place.cell == node.binding)]
+                elif node.binder_site:
                     require(node.binder_site in spot and arms.scope(nodes, i), "binder site")
                     binder = nodes[node.binder_site].op == arms.OP
                     form = ["local", "arm" if binder else "let", spot[node.binder_site], *([arms.arm_read(nodes, i)] if binder else [])]
                 else:
-                    require(0 <= node.binding < len(definition.parameters), "binder")
+                    require(not rules and 0 <= node.binding < len(definition.parameters), "binder")
                     form = ["local", "param", node.binding]
             elif node.op == "literal":
                 form = ["literal", node.literal]
@@ -92,8 +109,13 @@ def tree(definitions, nodes, places):
                 require(node.op in ("let", "add", "sub", "compare", "get", "length", "case") and (node.op == "case") == (len(node.choice) == 2), "form")
                 form = [node.op, *node.choice, *below]
             require(out.setdefault(k, form) == form, "copies that differ")
-        require(definition.root in spot, "root")
-        rows.append([name, [p[len(prefix):] for p in definition.parameters], spot[definition.root], [[site, out[k]] for k, site in enumerate(written)]])
+        if rules:
+            require(all(i in spot for i in root.args), "rules")
+            form = ["rules", [[[pattern(place) for place in head], spot[body]] for head, body in zip(root.heads, root.args)]]
+        else:
+            require(definition.root in spot, "root")
+            form = ["root", spot[definition.root]]
+        rows.append([name, [p[len(prefix):] for p in definition.parameters], form, [[site, out[k]] for k, site in enumerate(written)]])
     return at[0], rows, literals
 
 
@@ -128,8 +150,8 @@ def record(start, places, definitions, nodes):
     entry, rows, literals = tree(definitions, nodes, places)
     declared = start["declarations"]
     pairs = [list(pair) for pair in (declared.items() if type(declared) is dict else declared)]
-    if later:
-        rows = [[name, parameters, ["root", root], sites] for name, parameters, root, sites in rows]
+    if not later:  # there the form is always one root, and only its place is written
+        rows = [[name, parameters, place, sites] for name, parameters, (_, place), sites in rows]
     return encode([VERSIONS[profile], encode([context["program"], entry, rows]), *([pairs] if later else []), literals,
                    table(start["pool"], [label for _, _, label in literals]), profile, context["build"],
                    [list(pair) for pair in descriptors.items()], [context["admission"], context["admission_map"]],

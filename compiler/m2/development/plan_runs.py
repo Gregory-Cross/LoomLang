@@ -5,8 +5,8 @@ Run: python -B compiler/m2/development/plan_runs.py            all parts, under 
 `Plan` runs the C text that the emitter prints, line by line, as a1_runtime.c does: a full cell is one holder of a value with the
 payment that made it. `Meaning` runs the written program by the pages alone and has no cells. At every payment both must have
 the same record, and the full cells of every frame must be the names in scope and the operands already obtained. A plan that keeps a
-value too long can show only there. After a cut or the end nothing may be left. The lines of lets and analyses, which have no payment,
-are compared too: where they stand, what they bind or give, and after a cut the subjects that are still open.
+value too long can show only there. After a cut or the end nothing may be left. The lines of lets, analyses and searches, which have no
+payment, are compared too: where they stand, what they bind or give, and after a cut the subjects that are still open.
 
 In E3 a prim can have one site at both positions. The program is read as it is written: that site runs twice. The plan has two
 nodes for it, and takes the visit and the literal from the node that the printed table `first` names, as the runtime does.
@@ -216,7 +216,7 @@ class Meaning(Account):
         super().__init__(document, grant, limit)
         self.program, self.open, self.activation = document["program"], [], 0
         self.frames = [dict(activation=None, names={}, done=[])]
-        self.result, self.from_arms, self.nones = None, 0, {}  # nones: the payment that stands for each analysis without a fitting case
+        self.result, self.from_arms, self.from_rules, self.nones = None, 0, 0, {}  # nones: the payment that stands for each analysis without a fitting case
         try:
             entry = self.program["entry"]
             _, first = self.pay("entry", entry + ".entry", None, [], self.given, False, pending([]))
@@ -234,12 +234,24 @@ class Meaning(Account):
         self.frames.append(frame)
         while True:
             frame["names"] = {f"{name}.{p}": x for p, x in zip(definition["parameters"], arguments)}
-            value = self.term(name, definition["root"], frame, True)
+            root = self.search(name, definition["rules"], arguments, frame) if "rules" in definition else definition["root"]
+            value = self.term(name, root, frame, True)
             if type(value) is tuple:
                 self.frames.pop()
                 return value
             arguments = value  # a list: the body goes on with these, for a call of itself in last place
             frame["activation"] = self.activation
+
+    def search(self, name, rules, arguments, frame):
+        """The first rule whose head fits (S3 B05). Its variables come into scope at once, and the arguments stay where they are."""
+        for k, rule in enumerate(rules):
+            found = [opened(pattern, value) for pattern, (value, _) in zip(rule["patterns"], arguments)]
+            if None not in found:
+                break
+        found = [(j, *x) for j, x in enumerate(found, 1) if x]
+        self.line("rule", f"{name}.rules.", frame["activation"], k, *(value for *_, value in found))
+        frame["names"].update((f"{name}.r{k}.{x}", (value, self.prefix + j * PLACE)) for j, x, value in found)
+        return rules[k]["body"]
 
     def term(self, name, occ, frame, last):
         op, *rest = self.program["definitions"][name]["sites"][occ]
@@ -279,6 +291,7 @@ class Meaning(Account):
             return paid
         self.activation += 1
         self.from_arms += jumps == "arm"
+        self.from_rules += bool(jumps) and "rules" in self.program["definitions"][name]
         return done if jumps else (self.body(target, done)[0], paid[1])
 
 
@@ -297,14 +310,33 @@ class Meaning(Account):
             self.select(site, frame["activation"], "else", None)
             return self.term(name, otherwise, frame, last and "arm")
         self.select(site, frame["activation"], k, value.parts[0])
-        frame["names"][f"{site}.b{k}"] = value.parts[0], paid + BOUND
+        names, named = frame["names"], f"{site}.b{k}"
+        if named in names:  # the variable b0 of rule 0 is spelled as the first arm's at a site r0. It is hidden in the arm, and still an owner
+            names["outer", named] = names.pop(named)
+        names[named] = value.parts[0], paid + BOUND
         value = self.term(name, listed[k][1], frame, last and "arm")
-        frame["names"].pop(f"{site}.b{k}", None)
+        names.pop(named, None)
+        if ("outer", named) in names:
+            names[named] = names.pop(("outer", named))
         return value
 
 
-# The variable of an arm has no payment. In the lists of holders it stands right after the payment of the subject that it came from.
-BOUND = .5
+# The variable of an arm has no payment. In the lists of holders it stands right after the payment of the subject that it came from. Those of a
+# head stand after the payment of the call, each by its parameter.
+BOUND, PLACE = .5, .01
+
+
+def opened(pattern, value):
+    """What a pattern takes from a value: the name of its variable and the payload, () without a variable, or None if it doesn't fit."""
+    while pattern[0] == "con":
+        _, choice, number, below = pattern
+        if type(value) is int or value.head != (choice, number):
+            return None
+        value, = value.parts
+        if not below:
+            return () if value is EMPTY else None
+        pattern, = below
+    return pattern[1], value
 
 
 def holders(pairs):
@@ -317,7 +349,7 @@ def holders(pairs):
 BAD = "(?:M1_INVALID|false)"
 LINES = [(kind, re.compile(pattern)) for kind, pattern in (
     ("do", r"if\(!a1_(step|tail|open|bind|return|jump|enter)\(r,&f,(\d+)\)\) goto stop;"),
-    ("select", r"b=a1_select\(r,&f,(\d+)\); if\(b<0\) goto stop;"),
+    ("select", r"b=a1_select\(r,&f,(\d+)\); if\(b<0\) goto stop;"), ("match", r"b=a1_match\(r,&f,(\d+)\); if\(b<0\) goto stop;"),
     ("path", r"if\(b==(\d+)\) \{"), ("next path", r"\} else if\(b==(\d+)\) \{"), ("paths end", r"\}"), ("nothing", "int b;"),
     ("move", r"if\(!a1_move\(r,&f,(\d+)\)\) goto stop;"),
     ("receive", r"if\(!a1_receive\(r,&f,(\d+),pass\+(\d+)\)\) return false;"),
@@ -339,7 +371,7 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
 # The printer for a single tree of E1 has these two steps in one line.
 JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
 FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n(?:static|m1_status|const) )", re.S)
-Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms first")
+Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms heads first")
 
 
 def read_line(line):
@@ -378,12 +410,23 @@ def read_plan(source):
     texts = lambda found: [x.split(",") for x in re.findall(r"\{([^{}]*)\}", found[1])] if found else []
     choices = [c_text(x[0]) for x in texts(re.search(r"static const m1_choice choices\[\]=\{(.*)\};", text))]
     listed = {found[1]: tuple((int(x[0]), int(x[1])) for x in texts(re.match(r"(.*)", found[2]))) for found in re.finditer(r"static const arm (arms_\d+)\[\]=\{(.*)\};", text)}
+    asked = {found[1]: [(choices[int(x[0])], int(x[1].rstrip("u"))) for x in texts(re.match(r"(.*)", found[2]))[:-1]]
+             for found in re.finditer(r"static const struct case_tag (tags_\d+)\[\]=\{(.*)\};", text)}
+
+    def places(line):
+        """Of each place in the heads: the tags, the variable's cell and whether it has a name. The last row ends the list."""
+        found = []
+        for where, depth, cell, name in texts(re.match(r"(.*)", line))[:-1]:
+            tags, start = where.split("+")
+            found.append((tuple(asked[tags][int(start):int(start) + int(depth)]), int(cell), name != "NULL"))
+        return tuple(found)
+    heads = {found[1]: places(found[2]) for found in re.finditer(r"static const pattern (heads_\d+)\[\]=\{(.*)\};", text)}
     rows, first = [], re.search(r"static const size_t first\[\]=\{([0-9,]+)\};", text)
     c.require(bool(first) == (re.search(r"\nstatic const image program=\{.*,first,(?:NULL|loom_a1_subjects),", text) is not None), "a table of first copies that the image doesn't name")
     first = [int(x) for x in first[1].split(",")] if first else None
     for line in re.search(r"static const node nodes\[\]=\{\n(.*?)\n\};", text, re.S)[1].split("\n"):
         columns = line[1:-2].split(",")
-        c.require(line[0] == "{" and line[-2:] == "}," and len(columns) in (16, 19), "unknown row " + line)
+        c.require(line[0] == "{" and line[-2:] == "}," and len(columns) in (16, 20), "unknown row " + line)
         op = columns[3].lower()
         left, right, parent, position, arity, binding, cell = (int(columns[k]) for k in (4, 5, 6, 7, 10, 11, 12))
         children = arrays[columns[13]] if columns[13] != "NULL" else (left, right) if op in ("add", "sub", "let") else ()
@@ -392,7 +435,10 @@ def read_plan(source):
             tag = choices[int(columns[16])], int(columns[17].rstrip("u"))
             branches = listed[columns[18]] if columns[18] != "NULL" else ()
             c.require(op == "case" or len(branches) == tag[1], "unknown arms " + line)
-        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches, first[len(rows)] if first else len(rows)))
+        if op == "rules":
+            tag = int(columns[16]), int(columns[17])
+            c.require(len(heads[columns[19]]) == tag[0] * tag[1] and tag[1] == len(children), "unknown heads " + line)
+        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches, heads[columns[19]] if op == "rules" else (), first[len(rows)] if first else len(rows)))
     bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
     size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
     c.require("root" in bodies and len(bodies) - 1 == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
@@ -407,7 +453,7 @@ class Plan(Account):
         self.rows, self.bodies, self.sizes = plan
         for i, row in enumerate(self.rows):  # as valid_copies in the runtime, with every child in its place
             other = self.rows[row.first]
-            said = lambda x: (x.op, x.site, x.literal, x.callee, x.arity, x.tag, [number for number, _ in x.arms])
+            said = lambda x: (x.op, x.site, x.literal, x.callee, x.arity, x.tag, [number for number, _ in x.arms], x.heads)
             if other.first != row.first or row.first > i or said(row) != said(other):
                 raise Fault("copies that differ")
         self.steps = Counter() if steps is None else steps
@@ -448,7 +494,7 @@ class Plan(Account):
                 i = up
             for up, position, i in reversed(line):
                 form = self.rows[up]
-                if form.op not in ("let", "analysis"):
+                if form.op not in ("let", "analysis", "rules"):
                     done = [frame["cells"][self.rows[k].cell] for k in form.children[:position - 1]]
                     if None in done:
                         raise Fault("a pending operand is gone")
@@ -471,7 +517,7 @@ class Plan(Account):
                 raise Fault("argument set")
             if any(x[3] for x in operands) or len({x[1] for x in operands}) != len(operands):
                 raise Fault("argument that is no new payment")
-        elif form.op in ("let", "analysis"):
+        elif form.op in ("let", "analysis", "rules"):
             raise Fault(form.op + " has no event")
         value, payment = self.pay(form.op, form.site, frame["activation"], operands, value,
                                   form.op == "call" and not tail and len(self.frames) == c.DEPTH, pending(self.opened()), form.tag, form.first)
@@ -513,6 +559,40 @@ class Plan(Account):
         self.holders -= 1
         return path
 
+    def match(self, frame, i):
+        """The search of the rules, right after a call or a jump. Every variable of the head becomes a holder of its own."""
+        form = self.rows[i]
+        if form.op != "rules":
+            raise Fault("a search at another form")
+        self.walked.add(i)
+        width, count = form.tag
+        arguments = [self.look(frame, j, "match")[0] for j in range(width)]
+        for path in range(count):
+            found = []
+            for j, (tags, cell, named) in enumerate(form.heads[path * width:(path + 1) * width]):
+                value = arguments[j]
+                for tag in tags:
+                    if type(value) is int or value.head != tag:
+                        break
+                    value, = value.parts
+                else:
+                    if named or value is EMPTY:
+                        found.append((j + 1, cell, value) if named else None)
+                        continue
+                break
+            if len(found) == width:
+                break
+        else:
+            raise Fault("no rule")
+        found = [x for x in found if x]
+        self.line("rule", form.site, frame["activation"], path, *(value for *_, value in found))
+        for j, cell, value in found:
+            self.put(frame, cell, [value, self.prefix + j * PLACE, frame["activation"], False])
+            self.holders += 1
+            if self.holders > self.sizes[0]:
+                raise Fault("no ticket for the variable of a head")
+        return path
+
     def call(self, name, caller, site, given):
         """One function. True after its normal end, False after a cut. `site` and `payment` are those of the call."""
         code, at, payment, handed, returned, path = self.bodies[name], 0, self.prefix, None, False, None
@@ -545,6 +625,8 @@ class Plan(Account):
                     raise Fault("more open subjects than planned")
             elif kind == "select":
                 path = self.choose(frame, i)
+            elif kind == "match":
+                path = self.match(frame, i)
             elif kind == "path":
                 while code[at - 1][0] != "paths end" and code[at - 1][1][0] != path:
                     at = past(code, at) + 1
@@ -709,8 +791,9 @@ class Reached:
         edition = c.a2_subject.edition_name(profile)
         for e in meaning.events:
             self.outcomes.add((edition, e["event"] + " of a wrong kind" * e["none"], e["stop"] or "paid"))
-        self.lines.update(x[1] if x[1] != "select" else "select " + (x[5] if type(x[5]) is str else "arm") for x in meaning.lines)
+        self.lines.update("select " + (x[5] if type(x[5]) is str else "arm") if x[1] == "select" else "rule %s" % ("later" if x[4] else 0) if x[1] == "rule" else x[1] for x in meaning.lines)
         self.steps["jump out of an arm"] += meaning.from_arms
+        self.steps["jump out of a rule"] += meaning.from_rules
         self.lines["cut with %s open" % min(len(meaning.subjects), 2)] += bool(meaning.axis and meaning.subjects)
 
 
@@ -731,8 +814,8 @@ def never(reached):
     lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
               for child in every if (op, position, child) not in reached.places]
     lines += [f"{child} at both positions of {op}" for op in SHARING for child in LATER if (op, child) not in reached.shared]
-    lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
-    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+    lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
+    lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
     return lines
 
 
@@ -802,7 +885,7 @@ def examples(reached):
             count["only reports"] += 1
             continue
         source = emitted(raw)
-        screened = c_text(re.search(rb'static const image program=\{.*,("[^"]*"|NULL)\};\n', source)[1].decode()) if row["profile"] == "a3b-pair" else None
+        screened = c_text(re.search(rb'static const image program=\{.*,("[^"]*"|NULL),(?:ruled|NULL),\d+\};\n', source)[1].decode()) if row["profile"] == "a3b-pair" else None
         if screened or row["outcome"] == "tool-error":  # the image refuses it, and no plan runs (S3 B14)
             seen = bool(screened and screened.startswith("analysis as a live primitive operand at ")) and row["outcome"] == "tool-error"
             count["refused by its image" if seen else "DIFFERENT"] += 1
@@ -851,6 +934,18 @@ def written(rng, profile, single):
     usable = [op for op in forms if not (single and op in ("call", "let"))]
     inner = [op for op in usable if op not in LEAVES]
     definitions = {}
+
+    def pattern(x, depth):
+        """A pattern that ends in the variable x, or in nothing."""
+        if depth == 0 or rng.random() < .4:
+            return ["var", x]
+        choice, count = rng.choice(CHOICES)
+        return ["con", choice, rng.randrange(count), [pattern(x, depth - 1)] if rng.random() < .8 else []]
+
+    heads = {}  # of the definitions by rules. The entry is none, and the last head of each has variables only
+    for name, arity in names.items():
+        if "case_of" in inner and name != entry and rng.random() < .5:
+            heads[name] = [[pattern(label(f"x{j}"), depth) for j in range(arity)] for depth in [2] * rng.randint(0, 3) + [0]]
     for name, arity in names.items():
         free = [label(f"n{k}") for k in range(400)]
         rng.shuffle(free)
@@ -860,6 +955,16 @@ def written(rng, profile, single):
         def fitting(scope, depth, choice, count):
             occ = free.pop()
             sites[occ] = ["case", choice, rng.randrange(count), term(scope, depth - 1, False)]
+            return occ
+
+        def matching(scope, depth, pattern):
+            """An argument that fits this pattern."""
+            if pattern[0] == "var":
+                return term(scope, depth - 1, False)
+            occ = free.pop()
+            sites[occ] = ["case", *pattern[1:3], matching(scope, depth, pattern[3][0]) if pattern[3] else free.pop()]
+            if not pattern[3]:
+                sites[sites[occ][3]] = ["tuple", []]
             return occ
 
         def term(scope, depth, last, plain=False):
@@ -873,6 +978,8 @@ def written(rng, profile, single):
             if op == "case_of" and plain:
                 op = "case"
             below = lambda plain=False: term(scope, depth - 1, False, plain)
+            if op == "local" and not scope:  # a head can have no variable
+                op = "literal"
             if op == "local":
                 item = [op, rng.choice(scope)]
             elif op == "literal":
@@ -891,7 +998,8 @@ def written(rng, profile, single):
                 item = [op, subject, choice, bodies, term(scope, depth - 1, last) if len(numbers) < count or rng.random() < .3 else None]
             elif op in ("call", "self"):
                 target = name if op == "self" else rng.choice(list(names))
-                item = ["call", target, [below() for _ in range(names[target])]]
+                head = rng.choice(heads[target]) if target in heads and rng.random() < .7 else None  # arguments drawn at random rarely fit a tag
+                item = ["call", target, [matching(scope, depth, x) for x in head] if head else [below() for _ in range(names[target])]]
             elif op == "tuple":
                 item = [op, [below() for _ in range(rng.choice([0, 1, 2, 2, 3]))]]
             else:
@@ -900,10 +1008,16 @@ def written(rng, profile, single):
                 item = ["prim", op, children] if op == "compare" or edition != "E2" and op in ("add", "sub") else [op, *children]
             sites[occ] = item
             return occ
-        root = term([f"{name}.{p}" for p in parameters], 4 if name == entry else 2, True)
+        def rule(k, patterns):
+            scope = [f"{name}.r{k}.{x}" for x in re.findall(r'\["var", "([^"]*)"\]', json.dumps(patterns, ensure_ascii=False))]
+            return dict(patterns=patterns, body=term(scope, 2, True))
+        if name in heads:
+            body = dict(rules=[rule(k, patterns) for k, patterns in enumerate(heads[name])])
+        else:
+            body = dict(root=term([f"{name}.{p}" for p in parameters], 4 if name == entry else 2, True))
         order = list(sites)
         rng.shuffle(order)
-        definitions[name] = dict(parameters=parameters, root=root, sites={occ: sites[occ] for occ in order})
+        definitions[name] = dict(parameters=parameters, **body, sites={occ: sites[occ] for occ in order})
     order = list(definitions)
     rng.shuffle(order)
     return entry, {name: definitions[name] for name in order}, values, rng.choice(list(values))
@@ -1141,6 +1255,10 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
         "another choice or number": member("tag", lambda rows, row: [(x, j) for x, n in CHOICES for j in ([row.tag[1]] if row.op == "analysis" else range(n))], {"case", "analysis"}),
         "arms in another order": member("arms", lambda rows, row: [row.arms[1:] + row.arms[:1]], {"analysis"}),
         "the arms' variables in another cell": member("arms", lambda rows, row: [tuple((x[0], cell) for x in row.arms) for cell in range(8)], {"analysis"}),
+        "heads in another order": member("heads", lambda rows, row: [row.heads[row.tag[0]:] + row.heads[:row.tag[0]]], {"rules"}),
+        "a head's place asks for something else": member("heads", lambda rows, row: [row.heads[:k] + ((tags, x[1], x[2]),) + row.heads[k + 1:] for k, x in enumerate(row.heads)
+                                                                                     for tags in (((DECLARED, 0),), ((DECLARED, 2),), ()) if tags != x[0]], {"rules"}),
+        "a head's variable in another cell": member("heads", lambda rows, row: [row.heads[:k] + ((x[0], cell, x[2]),) + row.heads[k + 1:] for k, x in enumerate(row.heads) for cell in range(8)], {"rules"}),
         "a counter of its own": lambda plan, i, rng: ([*plan[0][:i], plan[0][i]._replace(first=i), *plan[0][i + 1:]], *plan[1:])}
 
 
@@ -1148,14 +1266,16 @@ def texts():
     """Faults in the printed plan itself, only in steps and rows that the healthy runs of this program reach. Who sees them? Some
     change nothing: two releases exchanged, a step left out that does nothing in these runs, a cell renumbered with nobody in the way."""
     rng, seen, quiet = random.Random(SEED + 1), {name: Counter() for name in (*STEPS, *ROWS)}, Counter()
-    for k in range(100):
-        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair")[k % 5]
+    for k in range(250):  # after the first hundred, faults in the heads alone
+        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair")[k % 5] if k < 100 else "a3b-pair"
         data = document(profile, *written(rng, profile, False))
+        if k >= 100 and not any("rules" in d for d in data["program"]["definitions"].values()):
+            continue
         plan = read_plan(emitted(data))
         runs = [(grant, Meaning(data, grant)) for grant in grants(rng, first_events(data, 40), BUDGET)]
         walked = set().union(*(Plan(plan, data, grant).walked for grant, _ in runs))
         rows, steps = sorted(x for x in walked if type(x) is int and x), sorted((x for x in walked if type(x) is tuple), key=str)
-        for name, plant in (*STEPS.items(), *ROWS.items()):
+        for name, plant in (*STEPS.items(), *ROWS.items()) if k < 100 else [x for x in ROWS.items() if getattr(x[1], "ops", None) == {"rules"}]:
             for _ in range(8 if plant is late else 4):
                 if name in STEPS:
                     body, at = rng.choice(steps)
@@ -1183,21 +1303,25 @@ def texts():
 SEEN = {
     "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
-    "examples": {"equal": 173, "only reports": 2, "refused by its image": 2, "refused: rules not supported yet": 3},
-    "random": {"ends: construction": 1683, "ends: result": 961, "ends: stack guard": 4, "ends: work": 5869,
-        "equal": 8517, "events": 152608},
-    "a step left out": {"cells": 6, "fault": 316, "nothing": 61, "record": 17},
-    "two steps exchanged": {"cells": 28, "fault": 157, "nothing": 188, "record": 10},
+    "examples": {"equal": 173, "only reports": 2, "refused by its image": 2,
+        "refused: a definition by rules that may not match not supported yet": 3},
+    "random": {"ends: construction": 1698, "ends: result": 962, "ends: stack guard": 4, "ends: work": 5854,
+        "equal": 8518, "events": 153436},
+    "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
+    "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
     "a release one step late": {"cells": 35},
-    "another operation": {"fault": 269, "nothing": 1, "record": 67},
-    "another literal": {"cells": 112, "fault": 19, "nothing": 2, "record": 68},
-    "another binder": {"cells": 26, "fault": 210, "nothing": 10, "record": 7},
-    "another cell": {"fault": 276, "nothing": 81},
-    "children reversed": {"fault": 72},
-    "another choice or number": {"cells": 37, "fault": 9, "nothing": 4, "record": 33},
-    "arms in another order": {"fault": 3, "nothing": 4, "record": 16},
-    "the arms' variables in another cell": {"fault": 22, "nothing": 12},
-    "a counter of its own": {"record": 56},
+    "another operation": {"fault": 271, "nothing": 1, "record": 69},
+    "another literal": {"cells": 135, "fault": 10, "nothing": 1, "record": 59},
+    "another binder": {"cells": 21, "fault": 164, "nothing": 7, "record": 12},
+    "another cell": {"fault": 282, "nothing": 74},
+    "children reversed": {"fault": 57},
+    "another choice or number": {"cells": 33, "nothing": 2, "record": 23},
+    "arms in another order": {"nothing": 1, "record": 17},
+    "the arms' variables in another cell": {"fault": 15, "nothing": 7},
+    "heads in another order": {"cells": 4, "fault": 12, "record": 28},
+    "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
+    "a head's variable in another cell": {"fault": 31, "nothing": 18},
+    "a counter of its own": {"record": 36},
     "programs": 1598,
 }
 # The edition refuses an analysis as an operand (S3 B14).
@@ -1205,7 +1329,7 @@ NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), (
 
 
 def main(parts):
-    assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) for profile, rows in c.A1_ROWS.items()}, \
+    assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) - {arms.RULES} for profile, rows in c.A1_ROWS.items()}, \
         "the emitter has another table of forms: add the new ones here"
     reached, failed = Reached(), False
     for name, part in dict(frozen=frozen, examples=examples, random=randoms).items():

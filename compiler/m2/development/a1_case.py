@@ -148,9 +148,9 @@ TWINS = [
      "shared-payload", ("public-projection", 0), 0, "", OTHER, {}),
     ("timing-tuple-x", [(RECORDS, "contributions(l,r,f,p,child->position-1); }", "contributions(l,r,f,p,0); }")], "timing-tuple-clean", ("literal", 0), 0, "", OTHER, {}),
     ("a price with one unit more", [(RUNTIME, "    e->request=(pair_t){sum+n+1,n+1};\n", "    e->request=(pair_t){sum+n+1+(s->op==CASE),n+1};\n")], "mixed/G28", ("case", 0), 0, "", OTHER, {}),
-    ("a tag beyond the table", [("program.c", ",3,1,NULL},", ",4,1,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
-    ("a tag beyond the count", [("program.c", ",3,1,NULL},", ",3,2,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
-    ("a tag at another site", [("program.c", 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,0,0,NULL}', 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,3,1,NULL}')],
+    ("a tag beyond the table", [("program.c", ",3,1,NULL,NULL},", ",4,1,NULL,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
+    ("a tag beyond the count", [("program.c", ",3,1,NULL,NULL},", ",3,2,NULL,NULL},")], "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
+    ("a tag at another site", [("program.c", 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,0,0,NULL,NULL}', 'LOCAL,0,0,2,1,"d",NULL,0,0,1,NULL,NULL,0,3,1,NULL,NULL}')],
      "mixed/G28", ("entry", 0), 2, "m1 child: Admission shape\n", NOTHING, None),
 ]
 

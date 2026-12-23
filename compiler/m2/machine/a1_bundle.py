@@ -5,8 +5,8 @@ import argparse
 
 UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c",
        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
-HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
-LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
+HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
 def bundle(raw,mode,plant,fill,keep=None):
     generated,meta=emit(raw,mode,plant,keep)
     directory=ROOT/"runtime"
@@ -79,7 +79,7 @@ def call_sites(raw):
     and the sites that call, each with its callee.
 
     A site is decided by itself: one definition can jump at one site and call at another (S3 B09). The number of a site is the one that the
-    printed function gives to the runtime.
+    printed function gives to the runtime. `match`: the node of a definition by rules, or None.
     """
     data=decode(raw)
     if not uses_calls(data):
@@ -103,7 +103,11 @@ def call_sites(raw):
                 left.append((node.args[1],(node.binding,*cells)))
             elif node.op==arms.OP:
                 left.extend((body,(*node.binders[k:k+1],*cells)) for k,body in enumerate(node.args[1:]))
+            elif node.op==arms.RULES:
+                # S3 B10: the variables of the head that matches, from the last to the first. A place without one has no cell of its own.
+                left.extend((body,(*(p.cell for p in reversed(head) if p.variable is not None),*cells)) for head,body in zip(node.heads,node.args))
         rows["definition_"+str(f)]=dict(parameters=len(d.parameters),jumps=sorted(again),releases=sorted([i,c] for i,c in held.items()),
+            match=d.root if nodes[d.root].op==arms.RULES else None,
             calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
     return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
 

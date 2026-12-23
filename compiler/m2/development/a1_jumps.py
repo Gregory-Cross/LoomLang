@@ -135,22 +135,24 @@ COUNTED = [
     (RUNTIME, "    A1_GUARD(quarantine_end,", "    fprintf(stderr,\"%zu %zu %zu %zu %zu\\n\",seen_frames,seen_jumps,seen_high-seen_low,seen_most,seen_names);\n    A1_GUARD(quarantine_end,"),
 ]
 LONG = ("DC-equal", "DC-65-full", "DC-3-v64", "T01-else-63", "T02-nested-let-63", "T03-root-64", "T11-handoff-63", "T12-duplicate-63")  # of Dot's programs
-ONE_DEPTH = ("M1-64", "loop-120", "loop-5040", "only-jumps", *LONG)  # every jump of these runs leaves from the same depth
+ONE_DEPTH = ("M1-64", "loop-120", "loop-5040", "only-jumps", *LONG, "long-loop", "loop-only-jumps", "loop-unary")  # every jump of these runs leaves from the same depth
 
 
-def counted(build):
-    """The frames and jumps of the runs are the edition's, and a longer loop needs no more blocks or stack."""
+def counted(build, chosen=None, starts=STARTS):
+    """The frames and jumps of the runs are the edition's, and a longer loop needs no more blocks or stack. a1_rules.py has rows of its own."""
     def numbers(row):
         name = row["name"]
-        code, text, err, _ = a1_offer.child(build("counted " + name, STARTS[name], "development", COUNTED), a1_emit.prepare(a1_offer.raw(STARTS[name]), "ordinary")[1])
+        code, text, err, _ = a1_offer.child(build("counted " + name, starts[name], "development", COUNTED), a1_emit.prepare(a1_offer.raw(starts[name]), "ordinary")[1])
         return [int(x) for x in err.split()] if code == 0 else [code, err[-200:]]
-    chosen = [r for r in ROWS if not ("whole" in r or "of" in r) and (r["start"]["batch"] == "N3" or r["name"] in LONG)]
+    chosen = chosen or [r for r in ROWS if not ("whole" in r or "of" in r) and (r["start"]["batch"] == "N3" or r["name"] in LONG)]
     with ThreadPoolExecutor(3) as pool:
         seen = dict(zip([r["name"] for r in chosen], pool.map(numbers, chosen)))
     for row in chosen:
         name, got = row["name"], seen[row["name"]]
         good = got[:2] == [row["frames"], row["jumps"]] and (name not in ONE_DEPTH or got[2] == 0)
         yield dict(case="counted: " + name, differ={} if good else dict(seen=got, want=[row["frames"], row["jumps"], 0]))
+    if "loop-120" not in seen:
+        return
     small, large = seen["loop-120"], seen["loop-5040"]
     yield dict(case="counted: 5,040 turns hold as many blocks as 120", differ={} if small[3] == large[3] and large[1] == 5040 else dict(seen=[small, large]), seen=[small, large])
 
@@ -206,18 +208,19 @@ LEVELS = ("-O0", "-O1", "-Os", "-O2", "-O3")
 RIGHT = ("M1-2", "nest", "three-ways", "only-jumps", "last-owner", "loop-120", "T11-handoff-2", "no-jump-as-field")
 
 
-def texts(out):
+def texts(out, starts=STARTS, right=RIGHT, wrong=WRONG, base="M1-2", changed="definition_0"):
     """The check of the sites on what GCC makes of the printed function, right and wrong. The images are built without optimisation. The other levels
-    show what a compiler could merge or split. There the check may refuse a right text, but it must never take a wrong one."""
+    show what a compiler could merge or split. There the check may refuse a right text, but it must never take a wrong one. A wrong text is that of
+    `base` with an edit in the function `changed`."""
     gcc = a1_offer.TOOLS[0][0]
 
     def verdicts(name, start, edits, level):
         folder = out / ("texts" + level)
-        raw = a1_offer.raw(STARTS[start])
+        raw = a1_offer.raw(starts[start])
         units, _ = a1_bundle.bundle(raw, "production", None, 0)
         text = units["program.c"].decode("utf-8")
-        if edits:  # in definition_0. The root function has the same lines and stays as it is
-            head = text.index(" bool definition_0(run *r,")
+        if edits:  # The root function has the same lines and stays as it is
+            head = text.index(" bool %s(run *r," % changed)
             end = text.index("\nstatic ", head)
             parts, k = [text[:head], text[head:end], text[end:]], 1
             for old, new in edits:
@@ -256,14 +259,14 @@ def texts(out):
     def at(level):
         (out / ("texts" + level)).mkdir()
         rows = []
-        for start in RIGHT:
+        for start in right:
             found = verdicts(start, start, [], level)
             good = all(f[1] == "good" for f in found)
             rows.append(dict(case="text, %s: %s" % (level, start), differ={} if good or level != "-O0" else dict(seen=found), seen=found))
-        for name, edits in WRONG:
-            found = verdicts(name, "M1-2", edits, level)
-            refused = [f[1] for f in found if f[0] == "definition_0"]
-            others = [f for f in found if f[0] != "definition_0" and f[1] != "good"] if level == "-O0" else []
+        for name, edits in wrong:
+            found = verdicts(name, base, edits, level)
+            refused = [f[1] for f in found if f[0] == changed]
+            others = [f for f in found if f[0] != changed and f[1] != "good"] if level == "-O0" else []
             rows.append(dict(case="text, %s: %s" % (level, name), differ=dict(seen="taken") if refused == ["good"] else dict(seen=others) if others else {}, seen=refused))
         return rows
     with ThreadPoolExecutor(3) as pool:
