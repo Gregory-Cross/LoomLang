@@ -1,0 +1,4 @@
+In cloud scratch, verified all input hashes/lengths using hashlib/pathlib against INPUT_BINDINGS. ulimit -v 1048576; python -B comparison.py freeze; sha256sum comparison.py PREDICTED.jsonl > EXPECTED.sha256; python -B comparison.py compare > COUNTS.json. Initial uncapped-time attempt interrupted by operator during expensive walks; final alarm-bounded run completed.
+python -I -B <bound set/run.py> check. Python -B serial import of run and run.load(), run.ask_evaluator(wrapper...) for two cases, both observers. See WRAPPER.log.
+python -B coverage.py > COVERAGE.log. python -B gaps.py freeze; sha256sum gaps.py and new documents/records > GAP-FREEZE.sha256; flock shared build.lock python -B gaps.py check > GAP-REFERENCE.log. Each check under cap. No new native build.
+Archive: concatenate chunks by names in ARCHIVE.json, base64 -d | gzip -d, verify raw bytes and SHA. No private paths or data included.
