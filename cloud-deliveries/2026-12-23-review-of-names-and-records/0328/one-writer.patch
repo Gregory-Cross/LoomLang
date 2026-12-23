@@ -1,0 +1,83 @@
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -156,30 +156,29 @@
+ 
+ let of_decimal s = Result.to_option (decode_decimal s)
+ 
+-(* (q, r) with x = q*d + r and 0 <= r < d, for 1 <= d <= 10^9: each partial dividend is below d * 2^30 < 2^60. *)
+-let divmod_small (x : t) d =
+-  let l = Array.length x in
+-  let q = Array.make l 0 in
+-  let rem = ref 0 in
+-  for i = l - 1 downto 0 do
+-    let v = (!rem lsl base_bits) lor x.(i) in
+-    q.(i) <- v / d;
+-    rem := v mod d
+-  done;
+-  (normalize q, !rem)
+-
++(* The chunks in base 10^9 of the limbs read so far, low chunk first, take each next limb by one pass of
++   chunk * 2^30 + carry. The carry stays below 2^30, so each such number is below 10^9 * 2^30 < 2^60. A limb adds at
++   most two chunks, because 2^30 < 10^18, and the highest chunk is never zero. *)
+ let to_decimal (x : t) =
+   if Array.length x = 0 then "0"
+   else begin
+-    let chunks = ref [] and cur = ref x in
+-    while Array.length !cur > 0 do
+-      let q, r = divmod_small !cur 1_000_000_000 in
+-      chunks := r :: !chunks;
+-      cur := q
++    let chunks = Array.make (2 * Array.length x) 0 in
++    let used = ref 0 in
++    for i = Array.length x - 1 downto 0 do
++      let carry = ref x.(i) in
++      for j = 0 to !used - 1 do
++        let v = (chunks.(j) lsl base_bits) + !carry in
++        carry := v / 1_000_000_000;
++        chunks.(j) <- v - (!carry * 1_000_000_000)
++      done;
++      while !carry > 0 do
++        chunks.(!used) <- !carry mod 1_000_000_000;
++        carry := !carry / 1_000_000_000;
++        incr used
++      done
+     done;
+-    let b = Buffer.create (9 * List.length !chunks) in
+-    List.iteri
+-      (fun i c -> if i = 0 then Buffer.add_string b (string_of_int c) else Buffer.add_string b (Printf.sprintf "%09d" c))
+-      !chunks;
++    let b = Buffer.create (9 * !used) in
++    Buffer.add_string b (string_of_int chunks.(!used - 1));
++    for j = !used - 2 downto 0 do Buffer.add_string b (Printf.sprintf "%09d" chunks.(j)) done;
+     Buffer.contents b
+   end
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -270,3 +270,3 @@
+ 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
+-aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
++719e0da09c6c44ccff389a029b879626ca458ca56d3af1d62e098d4b689837bc 6508 nat.ml
+ 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
+--- a/reference/ocaml/tools/source-gate/guard_tree.ml
++++ b/reference/ocaml/tools/source-gate/guard_tree.ml
+@@ -248,8 +248,7 @@
+   (* nat.ml is_digit *) "f37fa316f838f62adbaa5a6c1259719c3ac5b3880b5930c4271f6725f32dec8a";
+   (* nat.ml decode_decimal *) "b528e2560700018bfccd90e6d086245110548fc92b820fe4690c201285bf3471";
+   (* nat.ml of_decimal *) "70484d04d3f66e07f24fdb3d80d4a31e64d37cf4afc6ff451c24e84256bc7cde";
+-  (* nat.ml divmod_small *) "3d2c6884b4632d0c3a69424969dacfeacf535d0a87d947f349f7b5e375072ab2";
+-  (* nat.ml to_decimal *) "a305a5ec56ced17a01ffa61e7a39a9a45b14b64d0c71b56b26366a903c18e159"]
++  (* nat.ml to_decimal *) "c9f3b3cd6cc812a0c3924d62e0f06e818f885f5db96733f0c565ed70be0bb8a2"]
+ let pinned text = List.mem text helper_pins ||
+   List.mem (Digest.BLAKE256.to_hex (Digest.BLAKE256.string text)) sink_pins
+ (* Called after every unit's declarations are collected, since the sink
+--- a/reference/ocaml/tools/source-gate/scope-rules.json
++++ b/reference/ocaml/tools/source-gate/scope-rules.json
+@@ -14,7 +14,7 @@
+                       "first_line":  "let pow10 = [| 1; 10; 100; 1_000; 10_000; 100_000; 1_000_000; 10_000_000; 100_000_000; 1_000_000_000 |]",
+                       "witness_sha256":  "2fa85e44ba5082541ad99744a2183d1828286a287960ff61c2aa5cdf42528540",
+                       "whole_file_dependencies":  {
+-                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
++                                                      "nat.ml":  "719e0da09c6c44ccff389a029b879626ca458ca56d3af1d62e098d4b689837bc",
+                                                       "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85"
+                                                   },
+                       "reason":  "of_decimal delegates to decode_decimal; digit scanning and conversion are decoder internals. The shared normalize body and caller-side use of the result are outside this interval.",

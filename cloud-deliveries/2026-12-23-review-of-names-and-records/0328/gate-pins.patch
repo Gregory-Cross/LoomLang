@@ -1,0 +1,22 @@
+--- a/reference/ocaml/tools/source-gate/guard_tree.ml
++++ b/reference/ocaml/tools/source-gate/guard_tree.ml
+@@ -249,7 +249,7 @@
+   (* nat.ml decode_decimal *) "b528e2560700018bfccd90e6d086245110548fc92b820fe4690c201285bf3471";
+   (* nat.ml of_decimal *) "70484d04d3f66e07f24fdb3d80d4a31e64d37cf4afc6ff451c24e84256bc7cde";
+   (* nat.ml divmod_small *) "3d2c6884b4632d0c3a69424969dacfeacf535d0a87d947f349f7b5e375072ab2";
+-  (* nat.ml to_decimal *) "a305a5ec56ced17a01ffa61e7a39a9a45b14b64d0c71b56b26366a903c18e159"]
++  (* nat.ml to_decimal *) "55a9edeade00107534eacf013c9acbe37da3e5bbcfd18dc1120f9f7645d318a5"]
+ let pinned text = List.mem text helper_pins ||
+   List.mem (Digest.BLAKE256.to_hex (Digest.BLAKE256.string text)) sink_pins
+ (* Called after every unit's declarations are collected, since the sink
+--- a/reference/ocaml/tools/source-gate/scope-rules.json
++++ b/reference/ocaml/tools/source-gate/scope-rules.json
+@@ -14,7 +14,7 @@
+                       "first_line":  "let pow10 = [| 1; 10; 100; 1_000; 10_000; 100_000; 1_000_000; 10_000_000; 100_000_000; 1_000_000_000 |]",
+                       "witness_sha256":  "2fa85e44ba5082541ad99744a2183d1828286a287960ff61c2aa5cdf42528540",
+                       "whole_file_dependencies":  {
+-                                                      "nat.ml":  "aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6",
++                                                      "nat.ml":  "81698674d06ee4bd4536bc8e927159cf953c8f9affc405c1167c79e5bd2c7999",
+                                                       "nat.mli":  "636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85"
+                                                   },
+                       "reason":  "of_decimal delegates to decode_decimal; digit scanning and conversion are decoder internals. The shared normalize body and caller-side use of the result are outside this interval.",
