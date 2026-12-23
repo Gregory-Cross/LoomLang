@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "family": "F01",
+    "old": "let size = Nat.bits (Nat.of_int arity) in",
+    "new": "let size = Nat.bits (Nat.of_int (if Fault.which=1 && arity>8 then arity+16 else arity)) in"
+  },
+  {
+    "id": 2,
+    "family": "F02",
+    "old": "if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0",
+    "new": "if (Fault.which=2 && arity>8) || arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0"
+  },
+  {
+    "id": 3,
+    "family": "F03",
+    "old": "let inside = match index with Some n -> n < arity | None -> false in",
+    "new": "let inside = match index with Some n -> n < arity && (Fault.which<>3 || n<8) | None -> false in"
+  },
+  {
+    "id": 4,
+    "family": "F04",
+    "old": "let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in",
+    "new": "let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) (if Fault.which=4 && width>66 then Nat.of_int 2 else Nat.one) in"
+  },
+  {
+    "id": 5,
+    "family": "F05",
+    "old": "let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1))) in",
+    "new": "let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1 + (if Fault.which=5 && j>8 then 1 else 0)))) in"
+  },
+  {
+    "id": 6,
+    "family": "F06",
+    "old": "else Nat.add total (Nat.of_int 2), Nat.of_int 2",
+    "new": "else Nat.add total (Nat.of_int (if Fault.which=6 && Nat.compare total (Nat.of_int 66)>0 then 3 else 2)), Nat.of_int 2"
+  },
+  {
+    "id": 7,
+    "family": "IR06",
+    "old": "let inside = match index with Some n -> n < arity && (Fault.which<>3 || n<8) | None -> false in",
+    "new": "let inside = match index with Some n -> (if Fault.which=7 then n<=arity else n<arity) && (Fault.which<>3 || n<8) | None -> false in"
+  },
+  {
+    "id": 8,
+    "family": "F07",
+    "old": "perform [] (Nat.add (Nat.of_int amount) Nat.one, Nat.zero) false [obj header] wrong",
+    "new": "perform [] (Nat.add (Nat.of_int amount) (if Fault.which=8 && amount>66 then Nat.of_int 2 else Nat.one), Nat.zero) false [obj header] wrong"
+  }
+]
