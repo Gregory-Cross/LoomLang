@@ -1,6 +1,6 @@
 # The rules of a start document, from the reader's own text
 
-Written before the catalogue (branch `dot/0402-a-catalogue-of-wrong-documents`) was opened. Read for it, at commit f2d9b04c: `reference/ocaml/src/json_in.ml` (J), `program.ml` (P), `driver.ml` (D), `reference/ocaml/PROGRAM-INPUT.md`, and `compiler/m2/editions/E1`, `E2`, `E3/EDITION.md`. SOURCE for each rule is the function named. The columns say what the evaluator does with a breach in each edition: R refuses with exit 2, r gives a pre-entry report (exit 0), - the rule does not exist there. Several faults of kind r in one document are again R.
+Written before the catalogue (branch `dot/0402-a-catalogue-of-wrong-documents`) was opened. Read for it, at commit f2d9b048: `reference/ocaml/src/json_in.ml` (J), `program.ml` (P), `driver.ml` (D), `reference/ocaml/PROGRAM-INPUT.md`, and `compiler/m2/editions/E1`, `E2`, `E3/EDITION.md`. SOURCE for each rule is the function named. The columns say what the evaluator does with a breach in each edition: R refuses with exit 2, r gives a pre-entry report (exit 0), - the rule does not exist there. Several faults of kind r in one document are again R.
 
 The profiles are b2-pair, b3-pair, b13-pair, a1-add-pair (edition 1), a2-tuple-pair, a2-pair (edition 2), a3a-pair, a3b-pair (edition 3).
 
