@@ -1,0 +1,147 @@
+== whole checkers on small or sparse input
+snf identity 1x1                             old return 1 [6801,489,1334] | new return 1 [5821,397,1158] | same
+snf identity 2x2                             old return 1 [19825,1463,4122] | new return 1 [17820,1216,3678] | same
+snf identity 3x3                             old return 1 [44172,3233,9494] | new return 1 [41750,2767,8710] | same
+snf identity 4x4                             old return 1 [84086,6228,18362] | new return 1 [82263,5455,17142] | same
+snf zero 3x3                                 old return 1 [41998,3051,9141] | new return 1 [41750,2767,8710] | same
+snf diag(1,2,4) 3x3                          old return 1 [44497,3269,9512] | new return 1 [41970,2784,8710] | same
+snf diag(2,6,60000) 3x3                      old return 1 [46317,3460,9556] | new return 1 [43293,2864,8710] | same
+poly x*(x+1)                                 old return answer.0(⟨⟩) [6204,537,1335] | new return answer.0(⟨⟩) [5766,495,1253] | same
+poly x^3*x^3                                 old return answer.0(⟨⟩) [10662,935,2341] | new return answer.0(⟨⟩) [10494,911,2297] | same
+ob 1x1: 2x=1                                 old return 1 [3389,262,664] | new return 1 [2648,188,528] | same
+pell d=2                                     old return pell.0(⟨⟩) [5445,433,879] | new return pell.0(⟨⟩) [2343,140,329] | same
+prime 2                                      old return prime.0(⟨⟩) [189,15,39] | new return prime.0(⟨⟩) [189,15,39] | same
+prime 3                                      old return prime.0(⟨⟩) [1927,138,354] | new return prime.0(⟨⟩) [1574,105,267] | same
+== helpers, natural arguments
+library.nmul(0, 0)                           old return 0 [39,2,12] | new return 0 [56,1,11] | same
+library.nmul(0, 'big')                       old return 0 [39,2,12] | new return 0 [1904,1,11] | same
+library.nmul('big', 0)                       old return 0 [387,4,15] | new return 0 [1904,1,11] | same
+library.nmul(1, 1)                           old return 1 [301,24,55] | new return 1 [56,1,11] | same
+library.nmul(1, 'big')                       old return 2037035976334486086268445688409378161051 [3997,624,55] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+library.nmul('big', 1)                       old return 2037035976334486086268445688409378161051 [3997,624,55] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+library.nmul(2, 3)                           old return 6 [464,38,73] | new return 6 [70,3,11] | same
+library.nmul('big', 'big')                   old return 2177807148294006166163752813155945598156 [64493,9314,1207] | new return 2177807148294006166163752813155945598156 [9726,134,11] | same
+poly.nmul(0, 0)                              old return 0 [39,2,12] | new return 0 [56,1,11] | same
+poly.nmul(0, 'big')                          old return 0 [39,2,12] | new return 0 [1904,1,11] | same
+poly.nmul('big', 0)                          old return 0 [387,4,15] | new return 0 [1904,1,11] | same
+poly.nmul(1, 1)                              old return 1 [275,22,52] | new return 1 [56,1,11] | same
+poly.nmul(1, 'big')                          old return 2037035976334486086268445688409378161051 [3649,622,52] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+poly.nmul('big', 1)                          old return 2037035976334486086268445688409378161051 [710273,94889,5500] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+poly.nmul(2, 3)                              old return 6 [434,36,70] | new return 6 [70,3,11] | same
+poly.nmul('big', 'big')                      old return 2177807148294006166163752813155945598156 [150550,21885,1846] | new return 2177807148294006166163752813155945598156 [9726,134,11] | same
+prime.mul(0, 0)                              old return 0 [40,2,13] | new return 0 [56,1,11] | same
+prime.mul(0, 'big')                          old return 0 [40,2,13] | new return 0 [1904,1,11] | same
+prime.mul('big', 0)                          old return 0 [389,4,17] | new return 0 [1904,1,11] | same
+prime.mul(1, 1)                              old return 1 [94,6,21] | new return 1 [56,1,11] | same
+prime.mul(1, 'big')                          old return 2037035976334486086268445688409378161051 [416,6,21] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+prime.mul('big', 1)                          old return 2037035976334486086268445688409378161051 [765,8,25] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+prime.mul(2, 3)                              old return 6 [375,28,66] | new return 6 [70,3,11] | same
+prime.mul('big', 'big')                      old return 2177807148294006166163752813155945598156 [63123,9042,1389] | new return 2177807148294006166163752813155945598156 [9726,134,11] | same
+pell.mul(0, 0)                               old return 0 [39,2,12] | new return 0 [56,1,11] | same
+pell.mul(0, 'big')                           old return 0 [39,2,12] | new return 0 [1904,1,11] | same
+pell.mul('big', 0)                           old return 0 [387,4,15] | new return 0 [1904,1,11] | same
+pell.mul(1, 1)                               old return 1 [301,24,55] | new return 1 [56,1,11] | same
+pell.mul(1, 'big')                           old return 2037035976334486086268445688409378161051 [3997,624,55] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+pell.mul('big', 1)                           old return 2037035976334486086268445688409378161051 [3997,624,55] | new return 2037035976334486086268445688409378161051 [1904,301,11] | same
+pell.mul(2, 3)                               old return 6 [464,38,73] | new return 6 [70,3,11] | same
+pell.mul('big', 'big')                       old return 2177807148294006166163752813155945598156 [64493,9314,1207] | new return 2177807148294006166163752813155945598156 [9726,134,11] | same
+prime.mmul(0, 0, 5)                          old return 0 [46,2,16] | new return 0 [118,6,18] | same
+prime.mmul(1, 4, 5)                          old return 4 [100,6,24] | new return 4 [179,10,18] | same
+prime.mmul(4, 4, 5)                          old return 1 [721,47,113] | new return 1 [263,11,18] | same
+prime.mmul(0, 1, 2)                          old return 0 [46,2,16] | new return 0 [117,6,18] | same
+prime.mmul('big', 'big', 'big')              old return 618970019642690137449562108 [155125,20484,2881] | new return 618970019642690137449562108 [65867,357,18] | same
+library.ladder(0, 1, 1)                      old return ⟨0,0⟩ [51,5,17] | new return ⟨0,0⟩ [142,9,23] | same
+library.ladder(1, 2, 1)                      old return ⟨0,1⟩ [50,5,17] | new return ⟨0,1⟩ [128,9,23] | same
+library.ladder(7, 7, 1)                      old return ⟨1,0⟩ [283,20,43] | new return ⟨1,0⟩ [178,9,23] | same
+library.ladder('big', 3, 5)                  old return ⟨339505996055747681044740948068229693508 [1177146,160189,6591] | new return ⟨339505996055747681044740948068229693508 [10122,607,23] | same
+library.ladder(3, 'big', 5)                  old return ⟨0,3⟩ [375,5,17] | new return ⟨0,3⟩ [492,10,23] | same
+library.ladder('big', 'big', 0)              old return ⟨0,0⟩ [6661,317,43] | new return ⟨0,0⟩ [4398,9,23] | same
+poly.q_rem(0, 1)                             old return 0 [39,2,12] | new return 0 [82,5,13] | same
+poly.q_rem(1, 2)                             old return 1 [38,2,12] | new return 1 [68,5,13] | same
+poly.q_rem(5, 1)                             old return 0 [394,25,52] | new return 0 [114,7,13] | same
+poly.q_rem('big', 2)                         old return 1 [456638,46995,3624] | new return 1 [6722,304,13] | same
+poly.q_rem('big', 'big')                     old return 1 [6283,309,26] | new return 1 [4338,5,13] | same
+poly.q_rem(6, 7)                             old return 6 [51,2,12] | new return 6 [118,7,13] | same
+== helpers, premise broken (wrong kind, zero divisor, unreduced residue); grant W=C=5000
+pell.mul(0,empty)                            old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+pell.mul(0,none)                             old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+pell.mul(empty,0)                            old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+pell.mul(1,pair)                             old return option.0(⟨⟩) [43,2,14] | new return option.0(⟨⟩) [17,0,11] | same
+pell.mul(3,none)                             old return option.0(⟨⟩) [42,2,14] | new return option.0(⟨⟩) [18,0,11] | same
+pell.mul(none,3)                             old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [18,0,11] | same
+pell.mul(empty,empty)                        old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+library.nmul(0,empty)                        old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+library.nmul(0,none)                         old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+library.nmul(empty,0)                        old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+library.nmul(1,pair)                         old return option.0(⟨⟩) [43,2,14] | new return option.0(⟨⟩) [17,0,11] | same
+library.nmul(3,none)                         old return option.0(⟨⟩) [42,2,14] | new return option.0(⟨⟩) [18,0,11] | same
+library.nmul(none,3)                         old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [18,0,11] | same
+library.nmul(empty,empty)                    old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+poly.nmul(0,empty)                           old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+poly.nmul(0,none)                            old return 0 [39,2,12] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+poly.nmul(empty,0)                           old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+poly.nmul(1,pair)                            old return option.0(⟨⟩) [43,2,14] | new return option.0(⟨⟩) [17,0,11] | same
+poly.nmul(3,none)                            old return option.0(⟨⟩) [42,2,14] | new return option.0(⟨⟩) [18,0,11] | same
+poly.nmul(none,3)                            old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [18,0,11] | same
+poly.nmul(empty,empty)                       old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+prime.mul(0,empty)                           old return 0 [40,2,13] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+prime.mul(0,none)                            old return 0 [40,2,13] | new return option.0(⟨⟩) [17,0,11] | DIFFERENT
+prime.mul(empty,0)                           old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+prime.mul(1,pair)                            old return option.0(⟨⟩) [44,2,15] | new return option.0(⟨⟩) [17,0,11] | same
+prime.mul(3,none)                            old return option.0(⟨⟩) [43,2,15] | new return option.0(⟨⟩) [18,0,11] | same
+prime.mul(none,3)                            old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [18,0,11] | same
+prime.mul(empty,empty)                       old return option.0(⟨⟩) [17,0,11] | new return option.0(⟨⟩) [17,0,11] | same
+prime.mmul(0,empty,5)                        old return 0 [46,2,16] | new return option.0(⟨⟩) [33,0,18] | DIFFERENT
+prime.mmul(empty,0,5)                        old return option.0(⟨⟩) [23,0,14] | new return option.0(⟨⟩) [33,0,18] | same
+prime.mmul(1,none,5)                         old return option.0(⟨⟩) [50,2,18] | new return option.0(⟨⟩) [33,0,18] | same
+prime.mmul(none,1,5)                         old return option.0(⟨⟩) [23,0,14] | new return option.0(⟨⟩) [33,0,18] | same
+prime.mmul(3,4,none)                         old return option.0(⟨⟩) [450,33,93] | new return option.0(⟨⟩) [95,4,18] | same
+prime.mmul(7,1,5)                            old return 7 [127,8,28] | new return 2 [179,9,18] | DIFFERENT
+prime.mmul(7,2,5)                            old return 9 [472,35,81] | new return 4 [217,12,18] | DIFFERENT
+prime.mmul(3,4,0)                            old return 12 [608,49,99] | new return 12 [98,7,18] | same
+prime.mmul(3,4,1)                            old return 10 [603,48,99] | new return 0 [201,12,18] | DIFFERENT
+library.ladder('none', 3, 1)                 old return option.0(⟨⟩) [24,0,14] | new return ⟨option.0(⟨⟩),option.0(⟨⟩)⟩ [43,3,23] | DIFFERENT
+library.ladder(7, 'none', 1)                 old return option.0(⟨⟩) [25,0,14] | new return ⟨option.0(⟨⟩),option.0(⟨⟩)⟩ [44,3,23] | DIFFERENT
+library.ladder(1, 3, 'none')                 old return ⟨0,1⟩ [50,5,17] | new return ⟨option.0(⟨⟩),1⟩ [89,8,23] | DIFFERENT
+library.ladder(7, 3, 'none')                 old return ⟨option.0(⟨⟩),1⟩ [337,24,61] | new return ⟨option.0(⟨⟩),1⟩ [140,9,23] | same
+library.ladder(7, 0, 1)                      old stop {"later_readable_state": {}, "public_act [4920,588,350] | new return ⟨0,7⟩ [88,7,23] | DIFFERENT
+library.frac_rem('none', 3)                  old return option.0(⟨⟩) [18,0,11] | new return option.0(⟨⟩) [22,0,13] | same
+library.frac_rem(7, 'none')                  old return option.0(⟨⟩) [19,0,11] | new return option.0(⟨⟩) [23,0,13] | same
+library.frac_rem(7, 0)                       old stop {"later_readable_state": {}, "public_act [4982,276,746] | new return 7 [26,3,13] | DIFFERENT
+library.frac_rem(0, 0)                       old stop {"later_readable_state": {}, "public_act [4982,276,746] | new return 0 [24,3,13] | DIFFERENT
+== grants: full price, one less work, one less construction, zero
+prime 7         old price  (8626,630): old returns | new returns
+prime 7         new price  (5487,359): old stop:construction at pow.s2 | new returns
+prime 7         old W-1    (8625,630): old stop:work at check.s34 | new returns
+prime 7         new W-1    (5486,359): old stop:construction at pow.s2 | new stop:work at check.s34
+prime 7         old C-1    (8626,629): old stop:construction at prime.s128 | new returns
+prime 7         new C-1    (5487,358): old stop:construction at pow.s2 | new stop:construction at prime.s128
+prime 7         zero       (0,0): old stop:work at check.entry | new stop:work at check.entry
+snf identity 2  old price  (19825,1463): old returns | new returns
+snf identity 2  new price  (17820,1216): old stop:construction at mul.s4 | new returns
+snf identity 2  old W-1    (19824,1463): old stop:work at main.s234 | new returns
+snf identity 2  new W-1    (17819,1216): old stop:construction at mul.s4 | new stop:work at main.s234
+snf identity 2  old C-1    (19825,1462): old stop:construction at main.s226 | new returns
+snf identity 2  new C-1    (17820,1215): old stop:construction at mul.s4 | new stop:construction at main.s226
+snf identity 2  zero       (0,0): old stop:work at main.entry | new stop:work at main.entry
+mul 0*(2^20)    old price  (39,2): old returns | new stop:work at nmul.new_r
+mul 0*(2^20)    new price  (192,1): old stop:construction at nmul.s1 | new returns
+mul 0*(2^20)    old W-1    (38,2): old stop:work at nmul.s53 | new stop:work at nmul.new_r
+mul 0*(2^20)    new W-1    (191,1): old stop:construction at nmul.s1 | new stop:work at nmul.new_r
+mul 0*(2^20)    old C-1    (39,1): old stop:construction at nmul.s1 | new stop:work at nmul.new_r
+mul 0*(2^20)    new C-1    (192,0): old stop:construction at nmul.s1 | new stop:construction at nmul.new_r
+mul 0*(2^20)    zero       (0,0): old stop:work at t.entry | new stop:work at t.entry
+div 5 by 10^30  old price  (561,22): old returns | new stop:work at ladder.new_dv
+div 5 by 10^30  new price  (661,28): old returns | new returns
+div 5 by 10^30  old W-1    (560,22): old stop:work at divpp.s0 | new stop:work at ladder.new_dv
+div 5 by 10^30  new W-1    (660,28): old returns | new stop:work at divpp.s0
+div 5 by 10^30  old C-1    (561,21): old stop:construction at divpp.s0 | new stop:work at ladder.new_dv
+div 5 by 10^30  new C-1    (661,27): old returns | new stop:construction at divpp.s0
+div 5 by 10^30  zero       (0,0): old stop:work at t.entry | new stop:work at t.entry
+mul 13*9        old price  (1010,89): old returns | new returns
+mul 13*9        new price  (118,7): old stop:work at ladder.s1 | new returns
+mul 13*9        old W-1    (1009,89): old stop:work at nmul.s97 | new returns
+mul 13*9        new W-1    (117,7): old stop:work at ladder.s1 | new stop:work at nmul.new_r
+mul 13*9        old C-1    (1010,88): old stop:construction at ladder.s30 | new returns
+mul 13*9        new C-1    (118,6): old stop:work at ladder.s1 | new stop:construction at nmul.new_r
+mul 13*9        zero       (0,0): old stop:work at t.entry | new stop:work at t.entry

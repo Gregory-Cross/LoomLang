@@ -94,7 +94,7 @@ Wall time in ms, lowest of 3 (size 4,000) or 5 rounds (1,000). "Check" stops by 
 2. **scope**: without it a chain of let stays quadratic.
 3. **Leave** branches, defs and distinct until a real program has thousands of branches or definitions. If definitions come first: distinct before defs, and with one search for both images.
 
-Taking nothing is also sound: the cost is the new pins, and no program of today needs the gain. INFERENCE: worth it once programs are made by a machine, with thousands of places in one definition. If the pins change soon for another reason, take the patch along then.
+Taking nothing is also sound: the cost is the new pins, and no program of today needs the gain. INFERENCE: worth it once programs are made by a machine, with thousands of places in one definition. If the pins change soon for another reason, take the patch along then. The draft evaluator with multiplication that 0373 builds changes them all anyway, and `TAKE.patch` applies to its program.ml as well (moved by some lines, no other change needed; that combination was not built or run).
 
 ## 8. Together with the faster records
 They fit. RECOMMENDED.patch changes `compiler/m2/runtime/a1_records.c`, `TAKE.patch` only `program.ml`; both apply to the base together. They speed up two different programs: the writer inside compiled programs, and the evaluator's document check.
