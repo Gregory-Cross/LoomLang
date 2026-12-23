@@ -312,6 +312,18 @@ def _(p):
     return p.evaluator(with_both(p.answers(), n, lambda x: [0, x[1].replace('"result":1}', '"result":2}').replace('"result":1,', '"result":2,'), ""]))
 
 
+def only(observer):
+    def play(p):
+        a, n = p.answers(), p.first("return")
+        a[n, observer] = [0, a[n, observer][1].replace('"event_debit":[1,0]', '"event_debit":[2,0]', 1), ""]
+        return p.evaluator(a)
+    return play
+
+
+case("only the ordinary observer is wrong", 1, ", ordinary\n")(only("ordinary"))
+case("only the linked-exact observer is wrong", 1, ", linked-exact\n")(only("linked-exact"))
+
+
 @case("only a price in the middle is wrong", 1, "FAILED")
 def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [0, x[1].replace('"event_debit":[1,0]', '"event_debit":[2,0]', 1), ""]))
 
