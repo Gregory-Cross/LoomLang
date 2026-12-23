@@ -1,0 +1,14 @@
+const L=require('./test-lib.cjs');const which=process.argv[3];(async()=>{const{b,p}=await L.open();p.setDefaultTimeout(55000);
+const T=Date.now();const lim=setTimeout(()=>{console.log(which,'STILL FROZEN after 55 s');process.exit()},55000);
+const run=async(name,t,fw=4)=>{console.log(name,'bytes',t.length);console.log('  load ms',await L.setDoc(p,t));let s=await p.evaluate(()=>[document.getElementById('run').hidden,document.getElementById('problem').innerText.slice(0,200)]);console.log('  ',s,p.log.errs);if(s[0])return;for(let i=0;i<fw;i++)console.log('  fwd ms',await L.click(p,'forward'));console.log('  end ms',await L.click(p,'last'));console.log('  ',await p.evaluate(()=>[document.getElementById('position').textContent,document.getElementById('outcome').innerText.slice(0,120)]));console.log('  back ms',await L.click(p,'back'),p.log.errs)};
+const id={main:{parameters:['x'],root:'r',sites:{r:['local','main.x']}}};
+if(which==='tuple'){ // 95000-field tuple read 300 times by a tuple of reads
+ const N=95000,M=150;const st={w:['tuple',Array.from({length:M},(_,i)=>'g'+i)]};for(let i=0;i<M;i++){st['g'+i]=['length','a'+i];st['a'+i]=['local','main.x'];}
+ await run('95000-field tuple, 150 reads',L.doc({pool:{n:1,t:['tuple',Array(N).fill('n')]},input:'t',defs:{main:{parameters:['x'],root:'w',sites:st}}}),3);}
+if(which==='digits'){await run('7.9M digit input',L.doc({pool:{n:1},input:'n',defs:id}).replace('"n":1','"n":1'+'7'.repeat(7900000)),1);}
+if(which==='digits1'){await run('1M digit input + 1',L.doc({pool:{n:1,one:1},input:'n',W:10n**12n,C:10n**12n,defs:{main:{parameters:['x'],root:'s',sites:{s:['prim','add',['a','b']],a:['local','main.x'],b:['literal','one']}}}}).replace('"n":1','"n":1'+'7'.repeat(1000000)),1);}
+if(which==='lets'){const n=60000,s={};for(let i=1;i<=n;i++){s['l'+i]=['let','a'+i,i<n?'l'+(i+1):'r'];s['a'+i]=['local','main.x'];}s.r=['local','main.x'];await run('60000 lets, each reads x',L.doc({pool:{n:1},input:'n',defs:{main:{parameters:['x'],root:'l1',sites:s}}}),1);}
+if(which==='decl'){const d=[];for(let i=0;i<300000;i++)d.push(['c'+i,2]);await run('300000 declarations',L.doc({pool:{n:1},input:'n',decl:d,defs:id}),1);}
+if(which==='params'){const n=100000;const ps=Array.from({length:n},(_,i)=>'p'+i);const as=Array.from({length:n},(_,i)=>'a'+i);const s={c:['call','f',as]};for(const a of as)s[a]=['literal','n'];await run('100000 parameters',L.doc({pool:{n:1},input:'n',defs:{main:{parameters:['x'],root:'c',sites:s},f:{parameters:ps,root:'r',sites:{r:['local','f.p0']}}}}),1);}
+if(which==='double'){await run('doubling recursion',L.doc({pool:{n:1},input:'n',W:10n**15n,C:10n**15n,defs:{main:{parameters:['x'],root:'c',sites:{c:['call','main',['s']],s:['prim','add',['a','b']],a:['local','main.x'],b:['local','main.x']}}}}),2);}
+clearTimeout(lim);console.log(which,'total s',(Date.now()-T)/1000);await b.close()})()
