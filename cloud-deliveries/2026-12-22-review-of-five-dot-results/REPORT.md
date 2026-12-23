@@ -75,7 +75,7 @@ SOURCE: 26 changed toys passed the check's own functions; 8 planted controls wer
 
 *Path check* = walk the text and the lowered program together and ask at every call whether this helper with this number is possible here. A prototype (`0241/path_check.py`, PROPOSED) takes the right text of all 66 programs tried and refuses 21 of the 26 toys. It has met no real Windows text.
 
-**The gap.** The search for cycles ignores every edge into the loop's head, and the permission to enter it can come from any `a1_step` in the root while nothing has been paid. So a root that runs in a circle after an ordinary step passes. PROOF.md section 2 item 4 claims the opposite.
+**The gap.** The search for cycles ignores every edge into the loop's head, and the permission to enter it can come from any `a1_step` in the root while nothing has been paid. So a root that runs in a circle after an ordinary step passes. PROOF.md section 2 item 4 says that the search looks for additional cycles, and does not name this exception.
 Repair (PROPOSED): ignore only the edge that follows a successful `a1_jump`. On the toys both bad texts are then refused, all controls stay refused, all right texts pass.
 This is a gap in the check, not a known fault in an image. The runtime's own guards and the comparison of records would catch many of these faults, but only on a run that reaches them.
 

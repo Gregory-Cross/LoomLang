@@ -1,0 +1,22 @@
+260c260
+< let e3 = function "a3a-pair" -> true | _ -> false
+---
+> let e3 = function "a3a-pair" | "a3b-pair" -> true | _ -> false
+308a309
+>   | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
+2702a2704
+>        | Some _ when s.profile = "a3b-pair" -> []
+3802a3805
+> let position0 l = match l with u::_ when u.live -> u | _ -> invalid_arg "missing owner"
+4963c4966
+<     | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+---
+>     | "a3a-pair" | "a3b-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+5717a5721,5723
+>              let k = if mixed then begin
+>                let u = position0 (current ()).owners.top in u.binding <- Some (env.activation, binder);
+>                (fun result -> leave_scope 1; k result) end else k in
+5720a5727,5729
+>              let k = if mixed then begin
+>                let u = position0 (current ()).owners.top in u.binding <- Some (env.activation, Branch_of (env.d.name, occurrence, -1));
+>                (fun result -> leave_scope 1; k result) end else k in
