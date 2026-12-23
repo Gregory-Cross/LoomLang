@@ -1,0 +1,7 @@
+# Independent theorem reader
+SOURCE: parent sent independent reader's desk review after the draft was written. Reader did not participate in authoring and did not execute Lean. Reviewed draft SHA prefix 0318769 (full digest not supplied); subsequent author changes corrected record-constructor indentation and the comment describing bounded terminal outcomes, not theorem statements.
+- PASS (desk), exactly the four statements: old_step for every typed state and empty extension list; old_prefix for an empty journal; old_terminates for eventual old terminal outcome; old_program for old embedding with nstart and counter 1.
+- The prefix theorem compares optional terminal outcomes at every external step budget. None hides unfinished state; it is not an observation of intermediate prefixes.
+- Theorem is relative to peer-corrected E3 code, not an independent proof of identity with the uncorrected historical base.
+- Separating malformed tree for overstrong claim: one unary entry definition calls slot 1 (definitions length 1) with two literal operands 2 and 3. Old pays then attempts malformed transfer; new, with a matching site annotation, interprets as multiplication. This is not admitted by old callOk. Old embedding deliberately has empty annotations.
+- Annotations need uniqueness, exact occurrence/arity association, no collision and stability under transforms; duplicate annotations first-match, orphan annotation ignored, appended definition shifts sentinel index. Public mixed admission and wire agreement not shown.

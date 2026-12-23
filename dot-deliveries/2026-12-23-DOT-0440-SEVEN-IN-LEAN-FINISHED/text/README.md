@@ -1,0 +1,63 @@
+# Edition 3 in Lean
+
+This folder says in Lean 4 what a run of edition 3 is: which events it has, in which order, what each costs, how it ends and what its values are called. It proves theorems about these runs, and has a program, `e3run`, that is compared with the reference evaluator.
+
+**Standing.** This text has no authority. What edition 3 means is said by its pages (`compiler/m2/editions/E3/EDITION.md` and what it cites) and by the reference evaluator (`reference/ocaml`). Where this text differs from them, that is a finding to report.
+
+## Loom in a few words
+
+A *program* is a finite list of definitions, one of them the *entry* with one parameter. Values are naturals, tuples, and *cases* `c.j(v)`: a value v marked with number j of a *choice* c, which is a name with a count. An expression reads, forms and takes apart values, compares, adds, subtracts, calls, and analyses cases; a definition may also be given by rules with patterns.
+A run gets an *allowance*, two naturals (work, construction). A *site* is a written expression, a *visit* the number of an arrival there. An *event* is one priced arrival: it is paid whole from both balances, or refused, which ends the run. A *schedule* may tell the host to interrupt one visit of one site; that ends the run too. Case analysis, let and matching are free. The *digits* of a natural are its binary ones.
+
+## What is defined
+
+| File in `LoomE3/` | Content |
+|---|---|
+| `Value`, `Program`, `Price` | values, programs with all names resolved, the price table |
+| `Run` | the step function: `plan` says what comes next without seeing the balances, `pay` pays or refuses |
+| `Admission` | what is refused before entry, for resolved programs |
+| `Names/Named`, `Names/Run` | the same run with a name on every value: the k-th value formed is value k |
+| `Names/Old`, `Names/Translate` | the earlier rule for names, that of editions 1 and 2, only for the comparison of the two |
+| `Decode`, `../Main` | the reader of start documents (JSON) and the program `e3run` |
+
+Each definition has the sentence of the page beside it, marked SOURCE. `CHOICES.md` lists the places where the pages left a choice, and which of them are settled.
+
+## What is proved
+
+For all programs of these definitions, admitted or not, unless it says otherwise; `THEOREMS.md` has each statement in words.
+
+- Every run ends, in exactly one way (`run_exactly_one`).
+- A run *finishes* if it returns or ends at a call that no rule matches. Finished runs with different allowances have the same result, events and price, and a run finishes exactly if its allowance covers the price in both kinds (`price_independent`, `finishes_iff_covers`). A larger allowance passes through the state of a refusal (`refused_agrees`).
+- With a price at hand a run is refused exactly if its allowance doesn't cover it, and the kind it names is short (`cut_iff_short`, `cut_axis`). So one finished run tells what the program does on this input with every allowance (`Behaves`, `behaves_of_finished`).
+- Allowance = paid + left (`account`). The request of a refused `get` doesn't tell its route (`get_route_hidden`).
+- An admitted program never gets stuck on an input made of its choices (`admitted_never_malformed`).
+- The k-th forming event makes value k (`kth_forming_event`). One name means one value, at every depth and at any two moments of a run, if the document's own names are in order (`one_name_one_value`).
+- At every moment a number that the run made and still holds has at most as many digits as construction was paid so far (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
+- The later events and the end don't need a formed value that is no longer held (`core_decides`, `dead_stays_dead`). This is said of the runs defined here: not of evidence already written or a sample already taken, and not of the store of a compiled run.
+- Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
+- Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for five programs (`Programs/`): the remainder by two, the sum of a tuple, the sum of the first numbers, a greatest common divisor and a search. For each, one statement `solves` about all its inputs: the edition lets program and input in, a covering allowance gives this value at exactly this price, and any other is refused. Under a schedule the run may be interrupted, but no other value comes out (`Solves.any_run`). Seven wrong versions of the first two are proved not to satisfy it.
+
+## What is only compared
+
+That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document. The reader and the printing are not proved, but that a document is read from its very bytes is (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
+
+## What is left out
+
+The whole record: section E3-h of the edition describes it, and this text has none of it. It has events, end and sample, but no activations, no lines between the events, no fragments, origins, pending frames or start context. Failures of storage and delivery, and all limits of a machine. The place that a report or a message names. The check that arguments were paid for, and the binding check of the descriptor. Values are trees here, so `e3run` can take exponential time where a document shares values heavily. `CHOICES.md` has the details (4, 5, 6, 16, 17).
+
+## Build and check
+
+Needed: a clone of this repository, Python 3.9 or later, and `elan`, Lean's installer, which fetches the Lean that `lean-toolchain` names (4.34.0). There is no library besides Lean's own. Work in this folder. The commands are the same on Linux, macOS and Windows; where `python3` is unknown, write `py` or `python`. Run the checks after every change of the pages, the evaluator or this folder.
+
+~~~
+lake build                                  builds the theorems and .lake/build/bin/e3run
+python3 -B checks/quotes.py                 1  every quotation stands in its page
+python3 -B checks/pins.py                   2  EDITION.md and descriptor.json are the ones this text was read against
+python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three; the kernel again
+python3 -B checks/compare.py                4  the 132 documents (after a build)
+python3 -B checks/faults.py                 plants faults in copies; each must be noticed by its check
+~~~
+
+Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
+
+`compare.py --evaluator PROGRAM` also asks a built reference evaluator, and with `--starts checks/programs.jsonl` it does so for the five programs; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.

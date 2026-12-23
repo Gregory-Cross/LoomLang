@@ -1,0 +1,48 @@
+import Lean.Elab.Command
+import LoomE3
+/-
+Every theorem of the library rests on Lean's own three axioms at most. checks/build.py runs this file; it fails
+on `sorry`, on `native_decide` and on any added axiom, and if one of the theorems that README.md names is missing. Then it
+reads the five programs from `checks/programs.jsonl` and compares them with the programs of the theorems, sites included.
+-/
+open Lean Elab Command LoomE3
+
+def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+  `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+  `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
+  `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+  `LoomE3.TupleSum.solves, `LoomE3.Sum.solves, `LoomE3.Gcd.solves, `LoomE3.Search.solves, `LoomE3.Search.fails_whole,
+  `LoomE3.ParityWrong.dear_fails, `LoomE3.TupleSumWrong.noStep_fails,
+  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok, `LoomE3.runs_iff_body,
+  `LoomE3.finished_enters_body,
+  `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+  `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+  `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
+  `LoomE3.Names.core_decides, `LoomE3.Names.dead_stays_dead, `LoomE3.Names.dead_at_end,
+  `LoomE3.Names.two_ways_one_run, `LoomE3.Names.translation_gives_old_record]
+
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in named do
+    unless (env.find? name matches some (.thmInfo _)) do throwError "no theorem {name}"
+  let mut count := 0
+  for (name, info) in env.constants.toList do
+    if (`LoomE3).isPrefixOf name then
+      if info matches .axiomInfo _ then throwError "added axiom {name}"
+      let bad := (← collectAxioms name).filter (!allowed.contains ·)
+      if !bad.isEmpty then throwError "{name} rests on {bad}"
+      if (info matches .thmInfo _) && !name.isInternal then count := count + 1
+  logInfo m!"axioms: {count} theorems, with those that Lean generates; none rests on more than {allowed}"
+
+run_cmd do
+  let programs : List (String × LoomE3.Program) := [("Parity", Parity.program), ("TupleSum", TupleSum.program),
+    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program)]
+  let lines ← IO.FS.lines "checks/programs.jsonl"
+  unless lines.size = programs.length do throwError "{lines.size} documents for {programs.length} programs"
+  for (line, name, program) in lines.toList.zip programs do
+    let .ok d := Decode.document line | throwError "the document of {name} can't be read"
+    let .ok s := d.start | throwError "the document of {name} has no start"
+    unless d.grounds.isEmpty && (repr s.program).pretty == (repr program).pretty do
+      throwError "the document of {name} is another program:\n{repr s.program}"
+  logInfo m!"programs: {programs.length} are those of their documents"

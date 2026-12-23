@@ -1,0 +1,9 @@
+# Commands and limits
+SOURCE: GitHub public bytes at exact card commits downloaded in parent scratch; INPUT_BINDINGS verifies every supplied byte (284 paths). No other code source read. Applied reviewer's exact ALL.patch with git apply --check and git apply against copied reference/lean/E3 files, no git writes.
+The official existing Lean 4.34.0 compiler was used, x86_64 Linux, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b. One process/one worker under flock, ulimit -v 8388608 (8 GiB), -j1 -s131072 (128 MiB stack). Build.sh has original build commands with finite 240 second module timeout. Build-r1 corrected a syntactic record literal, then compiled Unified. NewPrograms and MixedReplay had intermediate proof/name-resolution errors (preserved logs); final invocation compiled both. The source comment edit in Unified after compilation does not affect code or theorem statements.
+To reproduce in an isolated scratch copy:
+- copy text/ contents into E3 scratch; export LEAN_BIN, WORK, BUILD_LOCK as appropriate. Run build.sh.
+- run lean -j1 -s131072 -o NewPrograms.olean NewPrograms.lean and same for MixedReplay, LEAN_PATH set to scratch. Run lean -j1 -s131072 --run MixedReplay.lean < starts.jsonl > mixed.jsonl with 180 second timeout.
+- starts.jsonl is lzma.decompress(base64.b64decode(concatenated sorted STARTS-R1.*.xz.b64 parts from bound 0433)).
+- run compare.py in run/ with adjacent inputs/ directory as shown by script. It compares bound 0433 ACTUAL-R1 and 0429 PACKED expected records directly. Comparison ran at 8 GiB AS cap and 30 second timeout. MIXED-ARCHIVE.json binds compressed captured output.
+- buildall.py builds import graph for AuditUnified with per-module 120 second and overall 240 second timeout, same resource limits, starting with prior successful object files. The all-audit log gives actual disposition.

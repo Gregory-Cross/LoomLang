@@ -1,0 +1,1755 @@
+diff --git a/reference/lean/E3/CHOICES.md b/reference/lean/E3/CHOICES.md
+index 1f36e6d..d7b8b31 100644
+--- a/reference/lean/E3/CHOICES.md
++++ b/reference/lean/E3/CHOICES.md
+@@ -100,9 +100,8 @@ SOURCE compiler/m2/editions/E3/EDITION.md: "Only its number may still stand in a
+ 
+ **17 · Limits of the reader and of `e3run`.** The three walk bounds are kept; the text reads as many bytes as it gets.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds."
+-`e3run` differs from the reference as a tool in three ways, and none is a difference of definitions:
++`e3run` differs from the reference as a tool in two ways, and none is a difference of definitions:
+ - It takes one document per line, so a document written over several lines must first be put on one, and an empty line is skipped.
+-- A file with bytes that are not UTF-8 stops it as a whole, instead of being refused as one document.
+ - Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
+ 
+ **20 · Unpublished sources, and the descriptor.**
+diff --git a/reference/lean/E3/LoomE3.lean b/reference/lean/E3/LoomE3.lean
+index efaa70b..0d891d9 100644
+--- a/reference/lean/E3/LoomE3.lean
++++ b/reference/lean/E3/LoomE3.lean
+@@ -4,6 +4,8 @@ import LoomE3.Rules
+ import LoomE3.Programs.Sum
+ import LoomE3.Programs.Gcd
+ import LoomE3.Programs.Search
++import LoomE3.Programs.ParityWrong
++import LoomE3.Programs.TupleSumWrong
+ import LoomE3.Checks
+ import LoomE3.Names.Paid
+ import LoomE3.Names.Memory
+diff --git a/reference/lean/E3/LoomE3/Checks.lean b/reference/lean/E3/LoomE3/Checks.lean
+index 783551a..14b0036 100644
+--- a/reference/lean/E3/LoomE3/Checks.lean
++++ b/reference/lean/E3/LoomE3/Checks.lean
+@@ -1,9 +1,11 @@
+ import LoomE3.Programs.Sum
+ import LoomE3.Programs.Gcd
+ import LoomE3.Programs.Search
++import LoomE3.Programs.ParityWrong
++import LoomE3.Programs.TupleSumWrong
+ /-
+ Small cases, decided by Lean at build time: programs that the checks before entry must accept or refuse,
+-and the clauses of matching and case analysis.
++the clauses of matching and case analysis, and the claims on the five programs, two of them in full.
+ -/
+ namespace LoomE3.Checks
+ 
+@@ -24,6 +26,13 @@ example : (one analysis).screened = true := by decide
+ example : (one (.len s analysis)).screened = false := by decide
+ example : (one (.prim s .add lit0 (.letIn s lit0 analysis))).screened = false := by decide
+ example : (one (.len s (.tup s [analysis]))).screened = true := by decide
++-- `enters` asks for each of its parts: program, input, operands, schedule
++example : (one lit0).enters none (.nat 3) = true := by decide
++example : (one (.loc s 1)).enters none (.nat 3) = false := by decide
++example : (one lit0).enters none (.case ⟨"colour", 3⟩ 1 .empty) = false := by decide
++example : (one lit0).enters none (.tuple [.nat 1, .case option 5 .empty]) = false := by decide
++example : (one (.len s analysis)).enters none (.nat 3) = false := by decide
++example : (one lit0).enters (some ⟨s, 0, .hold, "x"⟩) (.nat 3) = false := by decide
+ -- the same in a definition that is not reached, and in one that is
+ example : (Program.mk [] [⟨"d", 1, .plain lit0⟩, ⟨"e", 1, .plain (.len s analysis)⟩] 0).screened = true := by decide
+ example : (Program.mk [] [⟨"d", 1, .plain (.call s 1 [lit0])⟩, ⟨"e", 1, .plain (.len s analysis)⟩] 0).screened
+@@ -89,4 +98,130 @@ example : analyse [n 9] a3 arms (some lit0) (.case ⟨"b", 3⟩ 0 (n 4)) = some
+ example : analyse [n 9] a3 arms (some lit0) (n 0) = some (.ret .none) := rfl
+ example : analyse [n 9] a3 arms (some lit0) (.tuple [n 0]) = some (.ret .none) := rfl
+ 
++/-! The claims on two programs, written out for two numbers W and C of allowance, without the words `Behaves`, `Returns`
++and `Solves`. So a weaker meaning of one of these words is noticed here. -/
++
++example (n W C : Nat) :
++    let F := Parity.fullPrice n
++    let o := outcome Parity.program none (.nat n) ⟨W, C⟩
++    Parity.program.enters none (.nat n) = true ∧
++    (F.W ≤ W ∧ F.C ≤ C → o.result = .returned (.nat (n % 2)) ∧ total o.trace = F ∧ W = F.W + o.bal.W ∧ C = F.C + o.bal.C) ∧
++    (W < F.W ∨ C < F.C → o.result.isCut = true) := by
++  obtain ⟨h₀, h⟩ := Parity.solves.2 n
++  obtain ⟨h₁, h₂⟩ := behaves_iff.1 h ⟨W, C⟩
++  refine ⟨h₀, fun hk => ?_, fun hk => ?_⟩
++  · obtain ⟨a, b, c⟩ := h₁ hk
++    exact ⟨a, b, congrArg Pair.W c, congrArg Pair.C c⟩
++  · obtain ⟨r, hr, _⟩ := h₂ (fun hc => by have h₃ := hc.1; have h₄ := hc.2; simp only at h₃ h₄; omega)
++    rw [hr]; rfl
++
++example (l : List Nat) (W C : Nat) :
++    let G := TupleSum.fullPrice (l.map .nat)
++    let o := outcome TupleSum.program none (.tuple (l.map .nat)) ⟨W, C⟩
++    TupleSum.program.enters none (.tuple (l.map .nat)) = true ∧
++    (G.W ≤ W ∧ G.C ≤ C → o.result = .returned (.nat l.sum) ∧ total o.trace = G ∧ W = G.W + o.bal.W ∧ C = G.C + o.bal.C) ∧
++    (W < G.W ∨ C < G.C → o.result.isCut = true) := by
++  obtain ⟨h₀, h⟩ := TupleSum.solves.2 l
++  obtain ⟨h₁, h₂⟩ := behaves_iff.1 h ⟨W, C⟩
++  refine ⟨h₀, fun hk => ?_, fun hk => ?_⟩
++  · obtain ⟨a, b, c⟩ := h₁ hk
++    exact ⟨a, b, congrArg Pair.W c, congrArg Pair.C c⟩
++  · obtain ⟨r, hr, _⟩ := h₂ (fun hc => by have h₃ := hc.1; have h₄ := hc.2; simp only at h₃ h₄; omega)
++    rw [hr]; rfl
++
++-- the other claims, word for word: a claim that is weakened in its own file no longer fits here
++example (n : Nat) : Returns Sum.program (.nat n) (.nat (Sum.sumTo n)) (entryQuote.price + Sum.price n) := (Sum.solves.2 n).2
++example (a b : Nat) : Returns Gcd.program (.tuple [.nat a, .nat b]) (.nat (Nat.gcd a b))
++    (entryQuote.price + Gcd.entryPrice a b) := (Gcd.solves.2 (a, b)).2
++example (x : Nat) (l : List Nat) : Returns Search.program (.tuple [.nat x, Search.encode l])
++    (Search.answer (l.idxOf? x)) (entryQuote.price + Search.entryPrice x l) := (Search.solves.2 (x, l)).2
++example (x : Value) (hx : ∀ n, x ≠ .nat n) : Returns Parity.program x .none ⟨6, 0⟩ := Parity.not_a_number hx
++example (x : Value) (hx : ∀ vs, x ≠ .tuple vs) : Returns TupleSum.program x .none ⟨11 + x.h, 0⟩ := TupleSum.not_a_tuple hx
++example (vs : List Value) (hx : ∃ v ∈ vs, ∀ n, v ≠ .nat n) :
++    Returns TupleSum.program (.tuple vs) .none (TupleSum.fullPrice vs) := TupleSum.not_all_numbers vs hx
++example (l : List Nat) :
++    let m := l.length; let L := bits m; let B := bits l.sum
++    (TupleSum.fullPrice (l.map .nat)).W ≤ m * (23 + 10 * L + 5 * B + 4 * (bits (4 * L + 4) + bits (2 * L + 6) + bits (4 * B + 4))) +
++      (13 + 5 * L + 4 * bits (4 * L + 4)) ∧
++    (TupleSum.fullPrice (l.map .nat)).C ≤ m * (2 * L + B + 2) + (L + 2) := TupleSum.price_bound l
++example (n : Nat) : Parity.fullPrice n = ⟨28 + sumFrom1 (fun j => 5 * (bits j + 1) + 14 +
++    4 * (bits (2 * (bits j + 1) + 6) + bits (2 * (bits j + 1) + 8))) (n / 2), 2 + sumFrom1 Parity.visitCons (n / 2)⟩ :=
++  Parity.fullPrice_sum n
++example (n : Nat) (hn : 2 ≤ n) : (Parity.fullPrice n).C + 2 ^ bits (n / 2) = n / 2 * bits (n / 2) + 3 * (n / 2) + 3 :=
++  Parity.construction_closed n hn
++
++example (x n : Nat) : Behaves Search.program none (.tuple [.nat x, .nat n]) (.failed 1 [.nat x, .nat n, .nat 0])
++    (entryQuote.price + (Search.field 0 + (Search.field 1 + Search.lit) + callQuote.price)) := Search.fails_whole x n
++
++-- the theorems behind `Behaves`, for every schedule
++example (P : Program) (σ : Schedule) (x : Value) (k p : Pair) (o : Outcome) (hp : Price P σ x p) (h : Runs P σ x k o) :
++    o.result.isCut = true ↔ ¬ p ≤ k := cut_iff_short hp h
++example (P : Program) (σ : Schedule) (x : Value) (k p : Pair) (o : Outcome) (r : Refusal) (hp : Price P σ x p)
++    (h : Runs P σ x k o) (hr : o.result = .cut r) :
++    (r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C) := cut_axis hp h hr
++example (P : Program) (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) (h : Runs P σ x k o)
++    (hf : o.result.finished = true) : Behaves P σ x o.result (total o.trace) := behaves_of_finished h hf
++
++-- the checks before entry, for the three programs whose claims stand above without them
++example (n : Nat) : Sum.program.enters none (.nat n) = true := (Sum.solves.2 n).1
++example (a b : Nat) : Gcd.program.enters none (.tuple [.nat a, .nat b]) = true := (Gcd.solves.2 (a, b)).1
++example (x : Nat) (l : List Nat) : Search.program.enters none (.tuple [.nat x, Search.encode l]) = true :=
++  (Search.solves.2 (x, l)).1
++
++-- what "computes the greatest common divisor" means, without one word of `Refused.lean` or `Rules.lean`: some allowance is
++-- enough, and with any allowance, under any schedule, no other value and no other end of its own comes out
++example (a b : Nat) : ∃ W C, (outcome Gcd.program none (.tuple [.nat a, .nat b]) ⟨W, C⟩).result = .returned (.nat (Nat.gcd a b)) := by
++  obtain ⟨k, o, ho, hr⟩ := ((exists_solves_iff.1 ⟨_, Gcd.solves⟩).2 (a, b)).2
++  exact ⟨k.W, k.C, by rw [runs_iff.1 ho]; exact hr⟩
++example (a b W C : Nat) (σ : Schedule) : match (outcome Gcd.program σ (.tuple [.nat a, .nat b]) ⟨W, C⟩).result with
++    | .returned v => v = .nat (Nat.gcd a b)
++    | .cut _ | .interrupted _ _ => True
++    | .failed _ _ | .malformed => False := by
++  rcases Gcd.solves.any_run (a, b) (σ := σ) (k := ⟨W, C⟩) (runs_iff.2 rfl) with ⟨_, h, _⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩ <;> simp only [h]
++
++-- without an input there is no claim
++example (P : Program) (enc f : Empty → Value) (p : Empty → Pair) : ¬ Solves P enc f p := fun h => h.1.elim (nomatch ·)
++
++-- prices as numbers, reckoned by hand from the table of the edition
++example : Parity.fullPrice 0 = ⟨28, 2⟩ := by decide
++example : Parity.fullPrice 2 = ⟨84, 5⟩ := by decide
++example : TupleSum.fullPrice [] = ⟨34, 3⟩ := by decide
++example : TupleSum.fullPrice [.nat 7] = ⟨128, 10⟩ := by decide
++
++-- `Behaves` also fits two ends that have no price: a local that nothing binds, and a stop before the quote of the entry
++example : Behaves (one (.loc s 1)) none (n 1) .malformed ⟨1, 0⟩ := behaves_iff.2 fun ⟨W, C⟩ => by
++  cases W with
++  | zero =>
++    rw [show outcome (one (.loc s 1)) none (n 1) ⟨0, C⟩ = _ from run_stop rfl]
++    exact ⟨fun h => absurd (show 1 ≤ 0 from h.1) (by decide), fun _ => ⟨_, rfl, .inl ⟨rfl, Nat.zero_lt_one⟩⟩⟩
++  | succ W =>
++    rw [show outcome (one (.loc s 1)) none (n 1) ⟨W + 1, C⟩ = _ from (run_go rfl).trans ((run_go rfl).trans (run_stop rfl))]
++    exact ⟨fun _ => ⟨rfl, rfl, Pair.ext' (Nat.add_comm W 1) (Nat.zero_add C).symm⟩,
++      fun h => absurd ⟨Nat.le_add_left 1 W, Nat.zero_le C⟩ h⟩
++example : Behaves (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .beforeQuote, "x"⟩) (n 1)
++    (.interrupted ⟨⟨"d", "entry"⟩, 1, .beforeQuote, "x"⟩ ⟨0, 0⟩) ⟨0, 0⟩ := behaves_iff.2 fun k => by
++  rw [show outcome (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .beforeQuote, "x"⟩) (n 1) k = _ from run_stop rfl]
++  exact ⟨fun _ => ⟨rfl, rfl, Pair.ext' (Nat.zero_add _).symm (Nat.zero_add _).symm⟩,
++    fun h => absurd ⟨Nat.zero_le _, Nat.zero_le _⟩ h⟩
++
++-- an interruption under the hold of the entry: with no e and p does the program behave so
++example : ¬ ∃ e p, Behaves (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) (n 1) e p := by
++  rintro ⟨e, p, h⟩
++  have hs : ∀ k : Pair, 1 ≤ k.W → outcome (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) (n 1) k =
++      ⟨.interrupted ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩ ⟨1, 0⟩, k, []⟩ := by
++    intro ⟨W, C⟩ hk
++    obtain ⟨w, rfl⟩ : ∃ w, W = w + 1 := ⟨W - 1, by simp only at hk; omega⟩
++    exact run_stop rfl
++  -- with enough allowance nothing is paid, so p would be (0,0); but without allowance the run is refused
++  have h₁ := (behaves_iff.1 h ⟨p.W + 1, p.C⟩).1 ⟨Nat.le_succ _, Nat.le_refl _⟩
++  rw [hs _ (Nat.le_add_left ..)] at h₁
++  obtain ⟨he, hp, _⟩ := h₁
++  simp only [total] at hp
++  subst hp he
++  have h₂ := (behaves_iff.1 h ⟨0, 0⟩).1 ⟨Nat.le_refl _, Nat.le_refl _⟩
++  have h₃ : (outcome (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) (n 1) ⟨0, 0⟩).result.isCut = true := by
++    rw [show outcome (one (.loc s 0)) (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) (n 1) ⟨0, 0⟩ = _ from run_stop rfl]
++    rfl
++  rw [h₂.1] at h₃; cases h₃
++
+ end LoomE3.Checks
+diff --git a/reference/lean/E3/LoomE3/Decode.lean b/reference/lean/E3/LoomE3/Decode.lean
+index 37ffa79..622f1b5 100644
+--- a/reference/lean/E3/LoomE3/Decode.lean
++++ b/reference/lean/E3/LoomE3/Decode.lean
+@@ -3,7 +3,7 @@ import LoomE3.Names.Named
+ /-
+ From a start document (JSON text) to a program, its input, the allowance, the schedule, the selection and the
+ names of its values. The format is in compiler/m2/editions/E3/EDITION.md (E3-a, E3-d) and
+-reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator, nothing about it is proved.
++reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator; of it only `documentOfBytes_ok` is proved.
+ 
+ A document error ends the reading with a text that says what was wrong; the place in the text is not given. The
+ grounds of a refusal before entry are collected by their causes, without category, locus and extras (CHOICE 5).
+@@ -515,4 +515,25 @@ def document (text : String) : R Document := do
+     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
+   return ⟨name, selection, st.grounds, linked, start⟩
+ 
++/-- The document that these bytes write. What the reader promises: it reads the very bytes of the document. If they are not
++the UTF-8 form of a text, they are refused as a document error, wherever the fault stands: a form longer than needed, a
++surrogate, a number above U+10FFFF, a byte that begins nothing or continues nothing, a character cut short. No byte is replaced
++or left out. So bytes must come here as they are in the file, not through a function that makes a `String` of any bytes.
++SOURCE reference/ocaml/PROGRAM-INPUT.md: "Each must be strict UTF-8 encoding Unicode scalar values. Valid bytes are preserved exactly, including distinct spellings with different normalization." -/
++def documentOfBytes (bytes : ByteArray) : R Document :=
++  match String.fromUTF8? bytes with
++  | some text => document text
++  | none => bad "not UTF-8"
++
++/-- What is read is a text whose UTF-8 form is these bytes. -/
++theorem documentOfBytes_ok {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) :
++    ∃ text : String, text.toUTF8 = bytes ∧ document text = .ok d := by
++  unfold documentOfBytes String.fromUTF8? at h
++  split at h
++  · rename_i text ht
++    split at ht
++    · cases ht; exact ⟨_, rfl, h⟩
++    · cases ht
++  · cases h
++
+ end LoomE3.Decode
+diff --git a/reference/lean/E3/LoomE3/Programs/Gcd.lean b/reference/lean/E3/LoomE3/Programs/Gcd.lean
+index fa722cb..f0fd309 100644
+--- a/reference/lean/E3/LoomE3/Programs/Gcd.lean
++++ b/reference/lean/E3/LoomE3/Programs/Gcd.lean
+@@ -120,4 +120,10 @@ theorem correct (a b : Nat) :
+   exact computes_call (obtains_two (computes_get_inside (computes_loc rfl) computes_lit rfl)
+     (computes_get_inside (computes_loc rfl) computes_lit rfl)) rfl rfl (computes a b)
+ 
++/-- The claim about every pair of naturals, with what happens below the price and with the checks before entry. -/
++theorem solves : Solves program (fun q : Nat × Nat => .tuple [.nat q.1, .nat q.2]) (fun q => .nat (Nat.gcd q.1 q.2))
++    (fun q => entryQuote.price + entryPrice q.1 q.2) :=
++  ⟨⟨(0, 0)⟩, fun q => ⟨by simp only [Program.enters, Bool.and_eq_true]; exact ⟨⟨⟨admitted, rfl⟩, by decide⟩, rfl⟩,
++    returns_of_price (correct q.1 q.2)⟩⟩
++
+ end LoomE3.Gcd
+diff --git a/reference/lean/E3/LoomE3/Programs/Lemmas.lean b/reference/lean/E3/LoomE3/Programs/Lemmas.lean
+new file mode 100644
+index 0000000..e578cc5
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Lemmas.lean
+@@ -0,0 +1,44 @@
++import LoomE3.Admission
++import LoomE3.Rules
++/-
++What `Parity` and `TupleSum` need beside the rules: the construction of a comparison, and sums of digits.
++-/
++namespace LoomE3
++
++theorem compareQuote_cons (x y : Nat) : (compareQuote x y).price.C = 2 := by
++  simp only [compareQuote]; split <;> rfl
++
++/-- f 1 + … + f m. -/
++def sumFrom1 (f : Nat → Nat) : Nat → Nat
++  | 0 => 0
++  | m + 1 => sumFrom1 f m + f (m + 1)
++
++theorem sumFrom1_le {f : Nat → Nat} {b : Nat} : ∀ {m}, (∀ j, 1 ≤ j → j ≤ m → f j ≤ b) → sumFrom1 f m ≤ m * b
++  | 0, _ => by simp [sumFrom1]
++  | m + 1, h => by
++    have h₁ := sumFrom1_le (m := m) (fun j a c => h j a (by omega))
++    have h₂ := h (m + 1) (by omega) (by omega)
++    rw [Nat.succ_mul]; simp only [sumFrom1]; omega
++
++/-- The digits of 1, …, m together: (m+1)·L − 2^L + 1 with L the digits of m. -/
++theorem sum_bits (m : Nat) (hm : 1 ≤ m) : sumFrom1 bits m + 2 ^ bits m = (m + 1) * bits m + 1 := by
++  induction m with
++  | zero => omega
++  | succ m ih =>
++    by_cases h0 : m = 0
++    · subst h0; rfl
++    have ih := ih (by omega)
++    simp only [sumFrom1]
++    have hlt := lt_two_pow_bits m
++    by_cases hc : m + 1 = 2 ^ bits m
++    · have hb : bits (m + 1) = bits m + 1 := bits_eq (by omega) (by rw [Nat.pow_succ]; omega)
++      rw [hb, Nat.pow_succ, Nat.mul_add, Nat.add_mul (m + 1) 1 (bits m)]
++      omega
++    · have hb : bits (m + 1) = bits m := by
++        have h₁ := bits_mono (Nat.le_succ m)
++        have h₂ := (lt_two_pow_iff_bits_le (n := m + 1) (bits_pos m)).1 (by omega)
++        simp only [Nat.succ_eq_add_one] at h₁; omega
++      rw [hb, Nat.add_mul (m + 1) 1 (bits m)]
++      omega
++
++end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Programs/Parity.lean b/reference/lean/E3/LoomE3/Programs/Parity.lean
+new file mode 100644
+index 0000000..2778dca
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/Parity.lean
+@@ -0,0 +1,208 @@
++import LoomE3.Programs.Lemmas
++/-
++The remainder by two, by a program that calls itself.
++
++    parity(n) = case compare(n, 1) of order { 0 => 0 ; 1 => 1 ; else => parity(sub(n, 2)) }
++
++The comparison with 1 is one step with three answers.
++-/
++namespace LoomE3.Parity
++
++def at_ (o : String) : Site := ⟨"parity",o⟩
++def branch : Expr :=
++  .call (at_ "rec") 0 [.prim (at_ "sub") .sub
++    (.loc (at_ "n2") 0) (.lit (at_ "two") (.nat 2))]
++def body : Expr :=
++  .caseOf (at_ "test")
++    (.prim (at_ "cmp") .compare (.loc (at_ "n1") 0) (.lit (at_ "one") (.nat 1)))
++    order [(0,.lit (at_ "zero") (.nat 0)),(1,.lit (at_ "oneBase") (.nat 1))]
++    (some branch)
++def program : Program := ⟨[], [⟨"parity",1,.plain body⟩],0⟩
++theorem admitted : program.admitted = true := by decide
++
++def testPrice (n : Nat) : Pair := localQuote.price + literalQuote.price + (compareQuote n 1).price
++def stepPrice (n : Nat) : Pair := localQuote.price + literalQuote.price + (subQuote n 2).price + callQuote.price
++def price : Nat → Pair
++  | 0 => testPrice 0 + literalQuote.price
++  | 1 => testPrice 1 + literalQuote.price
++  | n+2 => testPrice (n+2) + (stepPrice (n+2) + price n)
++def fullPrice (n : Nat) : Pair := entryQuote.price + price n
++
++theorem mod_step (n : Nat) : (n+2) % 2 = n % 2 := by omega
++
++theorem computes (n : Nat) : Computes program [.nat n] body (.nat (n % 2)) (price n) := by
++  match n with
++  | 0 => exact computes_caseOf (computes_compare (computes_loc rfl) computes_lit) rfl computes_lit
++  | 1 => exact computes_caseOf (computes_compare (computes_loc rfl) computes_lit) rfl computes_lit
++  | n+2 =>
++    rw [mod_step n]
++    exact computes_caseOf (computes_compare (computes_loc rfl) computes_lit) rfl
++      (computes_call (obtains_one (computes_sub (computes_loc rfl) computes_lit)) rfl rfl (computes n))
++termination_by n
++
++theorem correct (n : Nat) :
++    Price program none (.nat n) (fullPrice n) ∧
++    ∀ k o, Runs program none (.nat n) k o → fullPrice n ≤ k →
++      o.result = .returned (.nat (n % 2)) ∧ total o.trace = fullPrice n :=
++  program_returns rfl rfl (computes n)
++
++theorem testPrice_C (n : Nat) : (testPrice n).C = 2 := by
++  simp only [testPrice, Pair.add_C, compareQuote_cons]; rfl
++
++theorem bodyPrice_posC (n : Nat) : 0 < (price n).C := by
++  match n with
++  | 0 => simp only [price, Pair.add_C, testPrice_C]; omega
++  | 1 => simp only [price, Pair.add_C, testPrice_C]; omega
++  | n+2 => simp only [price, Pair.add_C, testPrice_C]; omega
++
++theorem fullPrice_posW (n : Nat) : 0 < (fullPrice n).W := price_work_pos (correct n).1
++
++theorem fullPrice_posC (n : Nat) : 0 < (fullPrice n).C := by
++  have h := bodyPrice_posC n
++  simp only [fullPrice, Pair.add_C]; omega
++
++/-- The whole behaviour on a natural n, for every allowance; see `Returns`. -/
++theorem whole (n : Nat) : Returns program (.nat n) (.nat (n % 2)) (fullPrice n) := returns_of_price (correct n)
++
++theorem workShort (n : Nat) (o : Outcome) :
++    Runs program none (.nat n) ⟨(fullPrice n).W-1,(fullPrice n).C⟩ o →
++      o.result.isCut = true := by
++  intro h
++  obtain ⟨r, hr, _⟩ := (whole n).one_work_less h
++  rw [hr]; rfl
++
++theorem constructionShort (n : Nat) (o : Outcome) :
++    Runs program none (.nat n) ⟨(fullPrice n).W,(fullPrice n).C-1⟩ o →
++      o.result.isCut = true := by
++  intro h
++  obtain ⟨r, hr, _⟩ := (whole n).one_construction_less (fullPrice_posC n) h
++  rw [hr]; rfl
++
++/-! ## Before entry, and other inputs -/
++
++/-- Every check before entry passes for every natural, not only the one on the text of the program. -/
++theorem enters (n : Nat) : program.enters none (.nat n) = true := by
++  simp only [Program.enters, Bool.and_eq_true]
++  exact ⟨⟨⟨admitted, rfl⟩, by decide⟩, rfl⟩
++
++/-- The claim about every natural: the edition lets it in, and the program returns the remainder at the price `fullPrice`. -/
++theorem solves : Solves program .nat (fun n => .nat (n % 2)) fullPrice :=
++  ⟨⟨0⟩, fun n => ⟨enters n, whole n⟩⟩
++
++/-- On an input that is no natural the program returns none, at the price (6,0). The run is meant that `Runs` defines.
++An input with a case that is not one of the program's is refused before entry, so the edition has no such run. -/
++theorem not_a_number {x : Value} (hx : ∀ n, x ≠ .nat n) : Returns program x .none ⟨6, 0⟩ := by
++  have h : Computes program [x] body .none ⟨5, 0⟩ := by
++    have h₁ := computes_prim (P := program) (env := [x]) (s := at_ "cmp") (op := .compare)
++      (l := .loc (at_ "n1") 0) (r := .lit (at_ "one") (.nat 1)) (computes_loc rfl) computes_lit
++    have h₂ := computes_caseOf_outside (s := at_ "test") (c := order)
++      (arms := [(0,.lit (at_ "zero") (.nat 0)),(1,.lit (at_ "oneBase") (.nat 1))]) (els := some branch) h₁
++      (by cases x with
++        | nat n => exact absurd rfl (hx n)
++        | _ => rfl)
++    cases x with
++    | nat n => exact absurd rfl (hx n)
++    | _ => exact h₂
++  exact program_returns_whole rfl rfl h
++
++/-! ## The price as a formula that can be read -/
++
++/-- Work of the visit that takes j pairs down to j − 1, by the digits a of the number it starts from. -/
++def visitWork (j : Nat) : Nat :=
++  let a := bits j + 1
++  5 * a + 14 + 4 * (bits (2 * a + 6) + bits (2 * a + 8))
++
++/-- Construction of the same visit: 2 for the comparison and the digits of what is left. -/
++def visitCons (j : Nat) : Nat := 2 + if j = 1 then 1 else bits (j - 1) + 1
++
++theorem visit_price {j r : Nat} (hj : 1 ≤ j) (hr : r < 2) :
++    testPrice (2 * j + r) + stepPrice (2 * j + r) = ⟨visitWork j, visitCons j⟩ := by
++  have hb := bits_double hj hr
++  have hp := bits_pos j
++  have h1 : bits 1 = 1 := rfl
++  have h2 : bits 2 = 2 := rfl
++  apply Pair.ext'
++  · have hw : (compareQuote (2 * j + r) 1).price.W = bits j + 1 + 1 + 3 + 4 * pw (bits j + 1) 1 + 1 := by
++      simp only [compareQuote, hb, h1]; rw [ite_eq_right (by omega)]; rfl
++    simp only [testPrice, stepPrice, Pair.add_W, hw]
++    simp only [subQuote, Quote.price, hb, h2, pw, visitWork, localQuote, literalQuote, callQuote, Quote.known]
++    rw [show max (bits j + 1) 2 = bits j + 1 by omega,
++      show 2 * (bits j + 1 + 1 + 2) = 2 * (bits j + 1) + 6 by omega,
++      show 2 * (bits j + 1 + 2 + 2) = 2 * (bits j + 1) + 8 by omega]
++    omega
++  · simp only [Pair.add_C, testPrice_C, stepPrice, subQuote, Quote.price, visitCons, localQuote, literalQuote,
++      callQuote, Quote.known]
++    by_cases h : j = 1
++    · subst h
++      rw [ite_eq_left rfl]
++      have : 2 * 1 + r - 2 = r := by omega
++      rw [this]
++      have : bits r = 1 := by rcases (show r = 0 ∨ r = 1 by omega) with rfl | rfl <;> rfl
++      omega
++    · rw [ite_eq_right h, show 2 * j + r - 2 = 2 * (j - 1) + r by omega, bits_double (by omega) hr]
++      omega
++
++/-- The exact price without a recursion through the program: it depends on n only through m = n / 2, the
++number of calls. -/
++theorem fullPrice_sum (n : Nat) :
++    fullPrice n = ⟨28 + sumFrom1 visitWork (n / 2), 2 + sumFrom1 visitCons (n / 2)⟩ := by
++  match n with
++  | 0 => rfl
++  | 1 => rfl
++  | n+2 =>
++    have ih := fullPrice_sum n
++    have hv := visit_price (j := n / 2 + 1) (r := n % 2) (by omega) (by omega)
++    rw [show 2 * (n / 2 + 1) + n % 2 = n + 2 by omega] at hv
++    have hw := congrArg Pair.W ih
++    have hc := congrArg Pair.C ih
++    have vw := congrArg Pair.W hv
++    have vc := congrArg Pair.C hv
++    rw [show (n + 2) / 2 = n / 2 + 1 by omega]
++    simp only [fullPrice, price, sumFrom1, Pair.add_W, Pair.add_C] at *
++    exact Pair.ext' (by simp only [Pair.add_W]; omega) (by simp only [Pair.add_C]; omega)
++termination_by n
++
++theorem sum_visitCons (m : Nat) (hm : 1 ≤ m) :
++    sumFrom1 visitCons m + 2 ^ bits m = 3 * m + 1 + m * bits m := by
++  have key : ∀ m, sumFrom1 visitCons (m + 1) = 3 * (m + 1) + sumFrom1 bits m := by
++    intro m
++    induction m with
++    | zero => rfl
++    | succ m ih =>
++      rw [sumFrom1, ih]
++      simp only [sumFrom1, visitCons]
++      rw [ite_eq_right (by omega), show m + 1 + 1 - 1 = m + 1 by omega]; omega
++  obtain ⟨m, rfl⟩ : ∃ l, m = l + 1 := ⟨m - 1, by omega⟩
++  have h := sum_bits (m + 1) hm
++  rw [key]
++  simp only [sumFrom1] at h
++  rw [Nat.succ_mul] at h
++  omega
++
++/-- The construction in closed form: with m = n / 2 ≥ 1 and L the number of binary digits of m it is
++m·L + 3m + 3 − 2^L. (For n = 0 and n = 1 it is 2.) -/
++theorem construction_closed (n : Nat) (hn : 2 ≤ n) :
++    (fullPrice n).C + 2 ^ bits (n / 2) = n / 2 * bits (n / 2) + 3 * (n / 2) + 3 := by
++  have h := sum_visitCons (n / 2) (by omega)
++  rw [fullPrice_sum]; simp only; omega
++
++/-- A bound for the work: at most 28 + m·(5L + 19 + 4·(bits(2L+8) + bits(2L+10))), L the digits of m = n / 2. -/
++theorem work_bound (n : Nat) :
++    (fullPrice n).W ≤ 28 + n / 2 * (5 * bits (n / 2) + 19 +
++      4 * (bits (2 * bits (n / 2) + 8) + bits (2 * bits (n / 2) + 10))) := by
++  rw [fullPrice_sum]
++  apply Nat.add_le_add_left
++  apply sumFrom1_le
++  intro j _ hj
++  have h := bits_mono hj
++  have h₁ := bits_mono (show 2 * (bits j + 1) + 6 ≤ 2 * bits (n / 2) + 8 by omega)
++  have h₂ := bits_mono (show 2 * (bits j + 1) + 8 ≤ 2 * bits (n / 2) + 10 by omega)
++  simp only [visitWork]; omega
++
++/-- Some prices, computed by the kernel from `fullPrice_sum`. -/
++theorem table : [0, 1, 2, 127, 128, 199, 255, 256, 257, 511, 512, 513].map fullPrice =
++    [⟨28,2⟩, ⟨28,2⟩, ⟨84,5⟩, ⟨5310,506⟩, ⟨5404,515⟩, ⟨8694,865⟩, ⟨11326,1145⟩, ⟨11425,1155⟩, ⟨11425,1155⟩,
++     ⟨23998,2552⟩, ⟨24102,2563⟩, ⟨24102,2563⟩] := by
++  simp only [List.map, fullPrice_sum]; decide +kernel
++
++end LoomE3.Parity
+diff --git a/reference/lean/E3/LoomE3/Programs/ParityWrong.lean b/reference/lean/E3/LoomE3/Programs/ParityWrong.lean
+new file mode 100644
+index 0000000..f1b8a7c
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/ParityWrong.lean
+@@ -0,0 +1,73 @@
++import LoomE3.Programs.Parity
++/-
++Wrong versions of the parity program. For each the statement `Parity.correct`, read for that program, is false, and
++so is `Parity.solves`. One input refutes it; the runs are computed by the kernel. The fourth has every answer right and
++is refuted by its price alone.
++-/
++namespace LoomE3.ParityWrong
++open Parity
++
++/-- `Parity.correct` as a statement about any program. -/
++def Correct (P : Program) : Prop := ∀ n : Nat,
++  Price P none (.nat n) (fullPrice n) ∧
++  ∀ k o, Runs P none (.nat n) k o → fullPrice n ≤ k →
++    o.result = .returned (.nat (n % 2)) ∧ total o.trace = fullPrice n
++
++theorem right : Correct program := correct
++
++/-- `Parity.solves` says at least as much, so a program that is not `Correct` doesn't satisfy it either. -/
++theorem correct_of_solves {P : Program} (h : Solves P .nat (fun n => .nat (n % 2)) fullPrice) : Correct P := fun n =>
++  ⟨(h.2 n).2.price, fun k o ho hk => by
++    obtain ⟨o', _, hu, h₁, _⟩ := (h.2 n).2 k
++    obtain rfl := hu o ho
++    exact ⟨(h₁ hk).1, (h₁ hk).2.1⟩⟩
++
++/-- A program with the shape of parity: the value for one, and what is done otherwise. -/
++def variant (one : Nat) (els : Expr) : Program :=
++  ⟨[], [⟨"parity", 1, .plain (.caseOf (at_ "test")
++    (.prim (at_ "cmp") .compare (.loc (at_ "n1") 0) (.lit (at_ "one") (.nat 1)))
++    order [(0, .lit (at_ "zero") (.nat 0)), (1, .lit (at_ "oneBase") (.nat one))] (some els))⟩], 0⟩
++
++theorem variant_right : variant 1 branch = program := rfl
++
++/-- An odd number ends in 0. -/
++def wrongBase : Program := variant 0 branch
++/-- One is taken away, not two. -/
++def wrongStep : Program := variant 1 (.call (at_ "rec") 0 [.prim (at_ "sub") .sub
++    (.loc (at_ "n2") 0) (.lit (at_ "two") (.nat 1))])
++/-- The number itself instead of the call. -/
++def wrongReturn : Program := variant 1 (.loc (at_ "rec") 0)
++/-- One is taken away twice: the answers are right, the price is not. -/
++def dear : Program := variant 1 (.call (at_ "rec") 0 [.prim (at_ "sub") .sub
++    (.prim (at_ "sub1") .sub (.loc (at_ "n2") 0) (.lit (at_ "two") (.nat 1))) (.lit (at_ "two1") (.nat 1))])
++
++-- all four pass the check of the text, so it doesn't tell them from the right one
++example : [wrongBase, wrongStep, wrongReturn, dear].map Program.admitted = [true, true, true, true] := by decide
++
++/-- On 1 it returns 0, at the right price (28,2). -/
++theorem wrongBase_run : Returns wrongBase (.nat 1) (.nat 0) ⟨28, 2⟩ :=
++  returns_of_computed (n := 40) (k := ⟨1000, 100⟩) rfl
++/-- On 2 it returns 1, at (83,5) instead of (84,5). -/
++theorem wrongStep_run : Returns wrongStep (.nat 2) (.nat 1) ⟨83, 5⟩ :=
++  returns_of_computed (n := 40) (k := ⟨1000, 100⟩) rfl
++/-- On 2 it returns 2, at (27,2) instead of (84,5). -/
++theorem wrongReturn_run : Returns wrongReturn (.nat 2) (.nat 2) ⟨27, 2⟩ :=
++  returns_of_computed (n := 40) (k := ⟨1000, 100⟩) rfl
++/-- On 2 it returns 0, which is right, at (107,6) instead of (84,5). -/
++theorem dear_run : Returns dear (.nat 2) (.nat 0) ⟨107, 6⟩ :=
++  returns_of_computed (n := 60) (k := ⟨1000, 100⟩) rfl
++
++theorem wrongBase_fails : ¬ Correct wrongBase := fun h => by
++  have := (returns_of_price (h 1)).unique wrongBase_run
++  exact absurd (congrArg (fun | Value.nat n => n | _ => 7) this.1) (by decide)
++theorem wrongStep_fails : ¬ Correct wrongStep := fun h => by
++  have := (returns_of_price (h 2)).unique wrongStep_run
++  exact absurd (congrArg (fun | Value.nat n => n | _ => 7) this.1) (by decide)
++theorem wrongReturn_fails : ¬ Correct wrongReturn := fun h => by
++  have := (returns_of_price (h 2)).unique wrongReturn_run
++  exact absurd (congrArg (fun | Value.nat n => n | _ => 7) this.1) (by decide)
++theorem dear_fails : ¬ Correct dear := fun h => by
++  have := (returns_of_price (h 2)).unique dear_run
++  exact absurd this.2 (by decide)
++
++end LoomE3.ParityWrong
+diff --git a/reference/lean/E3/LoomE3/Programs/Search.lean b/reference/lean/E3/LoomE3/Programs/Search.lean
+index 0560517..d688e5e 100644
+--- a/reference/lean/E3/LoomE3/Programs/Search.lean
++++ b/reference/lean/E3/LoomE3/Programs/Search.lean
+@@ -136,4 +136,22 @@ theorem fails_on_a_number (x n : Nat) :
+   fails_call (obtains_cons (computes_get_inside (computes_loc rfl) computes_lit rfl)
+     (obtains_two (computes_get_inside (computes_loc rfl) computes_lit rfl) computes_lit)) rfl rfl rfl
+ 
++/-- The same as a statement on the run, for every allowance. -/
++theorem fails_whole (x n : Nat) : Behaves program none (.tuple [.nat x, .nat n]) (.failed 1 [.nat x, .nat n, .nat 0])
++    (entryQuote.price + (field 0 + (field 1 + lit) + callQuote.price)) :=
++  program_fails_whole rfl rfl (fails_on_a_number x n)
++
++theorem encode_ok (l : List Nat) : (encode l).ok program = true := by
++  induction l with
++  | nil => rfl
++  | cons n l ih => simp only [encode, Value.ok, Value.allOk, ih]; rfl
++
++/-- The claim about every natural and every list, with what happens below the price and with the checks before entry. -/
++theorem solves : Solves program (fun q : Nat × List Nat => .tuple [.nat q.1, encode q.2])
++    (fun q => answer (q.2.idxOf? q.1)) (fun q => entryQuote.price + entryPrice q.1 q.2) :=
++  ⟨⟨(0, [])⟩, fun q => ⟨by
++      simp only [Program.enters, Bool.and_eq_true]
++      exact ⟨⟨⟨admitted, by simp only [Value.ok, Value.allOk, encode_ok]; rfl⟩, by decide⟩, rfl⟩,
++    returns_of_price (correct q.1 q.2)⟩⟩
++
+ end LoomE3.Search
+diff --git a/reference/lean/E3/LoomE3/Programs/Sum.lean b/reference/lean/E3/LoomE3/Programs/Sum.lean
+index cd8a76b..82e488b 100644
+--- a/reference/lean/E3/LoomE3/Programs/Sum.lean
++++ b/reference/lean/E3/LoomE3/Programs/Sum.lean
+@@ -56,4 +56,9 @@ theorem correct (n : Nat) :
+       o.result = .returned (.nat (sumTo n)) ∧ total o.trace = entryQuote.price + price n :=
+   program_returns rfl rfl (computes n)
+ 
++/-- The claim about every natural, with what happens below the price and with the checks before entry. -/
++theorem solves : Solves program .nat (fun n => .nat (sumTo n)) (fun n => entryQuote.price + price n) :=
++  ⟨⟨0⟩, fun n => ⟨by simp only [Program.enters, Bool.and_eq_true]; exact ⟨⟨⟨admitted, rfl⟩, by decide⟩, rfl⟩,
++    returns_of_price (correct n)⟩⟩
++
+ end LoomE3.Sum
+diff --git a/reference/lean/E3/LoomE3/Programs/TupleSum.lean b/reference/lean/E3/LoomE3/Programs/TupleSum.lean
+new file mode 100644
+index 0000000..cc9fd91
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/TupleSum.lean
+@@ -0,0 +1,280 @@
++import LoomE3.Programs.Lemmas
++/-
++The sum of a tuple of numbers of any length.
++
++    sum(t)      = go(t, 0, 0)
++    go(t, i, s) = case compare(i, length(t)) of order
++                    { 0 => go(t, add(i, 1), add(s, get(t, i))) ; else => s }
++
++`Programs/Sum.lean` adds the numbers up to n and reads no tuple; `Programs/Search.lean` walks a list made of cases.
++Here the input is a tuple as a user writes it, read by position.
++-/
++namespace LoomE3.TupleSum
++
++def at_ (o : String) : Site := ⟨"go", o⟩
++
++/-- One more field: in the branch the binder of the payload stands before t, i, s. -/
++def next : Expr :=
++  .call (at_ "rec") 1 [.loc (at_ "t3") 1,
++    .prim (at_ "up") .add (.loc (at_ "i2") 2) (.lit (at_ "one") (.nat 1)),
++    .prim (at_ "add") .add (.loc (at_ "s1") 3) (.get (at_ "field") (.loc (at_ "t2") 1) (.loc (at_ "i3") 2))]
++
++def body : Expr :=
++  .caseOf (at_ "test") (.prim (at_ "cmp") .compare (.loc (at_ "i1") 1) (.len (at_ "len") (.loc (at_ "t1") 0))) order
++    [(0, next)] (some (.loc (at_ "s2") 2))
++
++def entry : Expr :=
++  .call ⟨"sum", "call"⟩ 1 [.loc ⟨"sum", "t"⟩ 0, .lit ⟨"sum", "i0"⟩ (.nat 0), .lit ⟨"sum", "s0"⟩ (.nat 0)]
++
++def program : Program := ⟨[], [⟨"sum", 1, .plain entry⟩, ⟨"go", 3, .plain body⟩], 0⟩
++
++theorem admitted : program.admitted = true := by decide
++
++def read : Pair := localQuote.price
++def lit : Pair := literalQuote.price
++
++/-- The answer of `add` on two values of any kind: none unless both are naturals. -/
++def plus (s v : Value) : Value := (primEvent .add s v).2
++
++/-- Price of the test at position i in a tuple of length m. -/
++def testPrice (m i : Nat) : Pair :=
++  read + (read + Quote.price (.known .lengthTuple (1 + bits m) (bits m))) + (compareQuote i m).price
++
++/-- Price of the arguments of the next call and of the call. -/
++def nextPrice (i : Nat) (s v : Value) : Pair :=
++  read + ((read + lit + (addQuote i 1).price) +
++    (read + (read + read + Quote.price (.known .getInside (2 + bits i) 0)) + (primEvent .add s v).1.price)) +
++    callQuote.price
++
++/-- Exact price of `go` with the fields `rest` still to come, from position i on, with s so far. -/
++def goPrice (m : Nat) : List Value → Nat → Value → Pair
++  | [], i, _ => testPrice m i + read
++  | v :: rest, i, s => testPrice m i + (nextPrice i s v + goPrice m rest (i + 1) (plus s v))
++
++/-- What `go` does on any values, numbers or not. -/
++theorem go_computes (vs rest done : List Value) (s : Value) (h : vs = done ++ rest) :
++    Computes program [.tuple vs, .nat done.length, s] body (rest.foldl plus s)
++      (goPrice vs.length rest done.length s) := by
++  have hlen : vs.length = done.length + rest.length := by rw [h, List.length_append]
++  have ht : Computes program [.tuple vs, .nat done.length, s]
++      (.prim (at_ "cmp") .compare (.loc (at_ "i1") 1) (.len (at_ "len") (.loc (at_ "t1") 0)))
++      (orderOf done.length vs.length) (testPrice vs.length done.length) :=
++    computes_compare (computes_loc rfl) (computes_len (v := .tuple vs) (computes_loc rfl))
++  induction rest generalizing done s with
++  | nil =>
++    have e : done.length = vs.length := by rw [hlen]; rfl
++    have ho : orderOf done.length vs.length = .case order 1 .empty := by simp [orderOf, e]
++    rw [ho] at ht
++    exact computes_caseOf ht rfl (computes_loc rfl)
++  | cons v rest ih =>
++    have hlt : done.length < vs.length := by rw [hlen, List.length_cons]; omega
++    have ho : orderOf done.length vs.length = .case order 0 .empty := by simp [orderOf, hlt]
++    rw [ho] at ht
++    have hv : vs[done.length]? = some v := by rw [h]; simp
++    have h' : vs = (done ++ [v]) ++ rest := by rw [h]; simp
++    have hl' : (done ++ [v]).length = done.length + 1 := by simp
++    have ih' := ih (done ++ [v]) (plus s v) h' (by rw [hl', hlen, List.length_cons]; omega)
++      (computes_compare (computes_loc rfl) (computes_len (v := .tuple vs) (computes_loc rfl)))
++    rw [hl'] at ih'
++    refine computes_caseOf ht rfl ?_
++    exact computes_call (obtains_cons (computes_loc rfl) (obtains_two (computes_add (computes_loc rfl) computes_lit)
++      (computes_prim (computes_loc rfl) (computes_get_inside (computes_loc rfl) (computes_loc rfl) hv)))) rfl rfl ih'
++
++/-- Price of the program on the tuple with these fields. -/
++def fullPrice (vs : List Value) : Pair :=
++  entryQuote.price + (read + (lit + lit) + callQuote.price + goPrice vs.length vs 0 (.nat 0))
++
++/-- On every tuple, whatever its fields are. -/
++theorem any_tuple (vs : List Value) :
++    Returns program (.tuple vs) (vs.foldl plus (.nat 0)) (fullPrice vs) :=
++  program_returns_whole rfl rfl
++    (computes_call (obtains_cons (computes_loc rfl) (obtains_two computes_lit computes_lit)) rfl rfl
++      (go_computes vs vs [] (.nat 0) rfl))
++
++theorem foldl_nats (l : List Nat) (s : Nat) : (l.map Value.nat).foldl plus (.nat s) = .nat (s + l.sum) := by
++  induction l generalizing s with
++  | nil => simp
++  | cons n l ih =>
++    simp only [List.map_cons, List.foldl_cons, List.sum_cons]
++    rw [show plus (.nat s) (.nat n) = .nat (s + n) from rfl, ih, Nat.add_assoc]
++
++/-- The sum: on the tuple of the numbers in l, of any length, 0 included, the program returns their sum. For every
++allowance that covers the price `fullPrice` it does so at exactly this price, and every other is cut. -/
++theorem correct (l : List Nat) :
++    Returns program (.tuple (l.map .nat)) (.nat l.sum) (fullPrice (l.map .nat)) := by
++  have h := any_tuple (l.map .nat)
++  rwa [foldl_nats, Nat.zero_add] at h
++
++theorem plus_none_left (v : Value) : plus .none v = .none := by cases v <;> rfl
++
++theorem foldl_none (vs : List Value) : vs.foldl plus .none = .none := by
++  induction vs with
++  | nil => rfl
++  | cons v vs ih => rw [List.foldl_cons, plus_none_left, ih]
++
++/-- If some field is no natural, the answer is none. -/
++theorem not_all_numbers (vs : List Value) (hx : ∃ v ∈ vs, ∀ n, v ≠ .nat n) :
++    Returns program (.tuple vs) .none (fullPrice vs) := by
++  have key : ∀ (vs : List Value) (s : Value), (∃ v ∈ vs, ∀ n, v ≠ .nat n) → vs.foldl plus s = .none := by
++    intro vs
++    induction vs with
++    | nil => rintro s ⟨v, hv, _⟩; cases hv
++    | cons w vs ih =>
++      rintro s ⟨v, hv, hn⟩
++      rw [List.foldl_cons]
++      rcases List.mem_cons.1 hv with rfl | hv
++      · have : plus s v = .none := by
++          cases v with
++          | nat n => exact absurd rfl (hn n)
++          | _ => cases s <;> rfl
++        rw [this, foldl_none]
++      · exact ih _ ⟨v, hv, hn⟩
++  rw [← key vs (.nat 0) hx]; exact any_tuple vs
++
++/-- On an input that is no tuple the answer is none, at the price (11 + h, 0), h its size in a header. As in
++`Parity.not_a_number`, `not_all_numbers` and this speak also of inputs that the edition refuses before entry. -/
++theorem not_a_tuple {x : Value} (hx : ∀ vs, x ≠ .tuple vs) :
++    Returns program x .none ⟨11 + x.h, 0⟩ := by
++  have h : Computes program [x, .nat 0, .nat 0] body .none ⟨6 + x.h, 0⟩ := by
++    have h₁ := computes_prim (P := program) (env := [x, .nat 0, .nat 0]) (s := at_ "cmp") (op := .compare)
++      (l := .loc (at_ "i1") 1) (r := .len (at_ "len") (.loc (at_ "t1") 0)) (computes_loc rfl)
++      (computes_len (computes_loc rfl))
++    have h₂ := computes_caseOf_outside (s := at_ "test") (c := order) (arms := [(0, next)])
++      (els := some (.loc (at_ "s2") 2)) h₁
++      (by cases x with
++        | tuple vs => exact absurd rfl (hx vs)
++        | _ => rfl)
++    refine h₂.cast ?_
++    cases x with
++    | tuple vs => exact absurd rfl (hx vs)
++    | nat n =>
++      apply Pair.ext'
++      · show 1 + (1 + (bits n + 1)) + (1 + 1 + 1) = 6 + bits n; omega
++      · rfl
++    | case c j v => rfl
++  have h' : Computes program [x] entry .none ⟨10 + x.h, 0⟩ :=
++    (computes_call (obtains_cons (computes_loc rfl) (obtains_two computes_lit computes_lit)) rfl rfl h).cast
++      (Pair.ext' (by show 1 + (1 + 1) + 1 + (6 + x.h) = 10 + x.h; omega) rfl)
++  have := program_returns_whole (P := program) rfl rfl h'
++  rwa [show entryQuote.price + ⟨10 + x.h, 0⟩ = ⟨11 + x.h, 0⟩ from
++    Pair.ext' (by show 1 + (10 + x.h) = 11 + x.h; omega) rfl] at this
++
++/-! ## A bound that can be read -/
++
++theorem bits_one : bits 1 = 1 := rfl
++
++theorem testPrice_le {m i : Nat} (h : i ≤ m) :
++    (testPrice m i).W ≤ 7 + 5 * bits m + 4 * bits (4 * bits m + 4) ∧ (testPrice m i).C = bits m + 2 := by
++  have hb := bits_mono h
++  constructor
++  · have hp : pw (bits i) (bits m) ≤ bits (4 * bits m + 4) := bits_mono (by omega)
++    have hc : (compareQuote i m).price.W ≤ bits i + bits m + 3 + 4 * pw (bits i) (bits m) + 1 + 2 * bits m := by
++      simp only [compareQuote]
++      split
++      · simp only [Quote.price, Quote.known]; omega
++      · simp only [Quote.price, Quote.known]; omega
++    have h₀ : (testPrice m i).W = 1 + (1 + (1 + bits m)) + (compareQuote i m).price.W := rfl
++    rw [h₀]; omega
++  · have h₀ : (testPrice m i).C = 0 + (0 + bits m) + (compareQuote i m).price.C := rfl
++    rw [h₀, compareQuote_cons]; omega
++
++theorem nextPrice_le {m i s v S : Nat} (h : i < m) (hs : s + v ≤ S) :
++    (nextPrice i (.nat s) (.nat v)).W ≤ 16 + 5 * bits m + 5 * bits S + 4 * bits (2 * bits m + 6) +
++        4 * bits (4 * bits S + 4) ∧
++      (nextPrice i (.nat s) (.nat v)).C ≤ bits m + bits S := by
++  have h₁ := bits_mono (show i ≤ m by omega)
++  have h₂ := bits_mono (show i + 1 ≤ m by omega)
++  have h₃ := bits_mono (show s ≤ S by omega)
++  have h₄ := bits_mono (show v ≤ S by omega)
++  have h₅ := bits_mono hs
++  have hm := bits_pos m
++  constructor
++  · have p₁ : pw (bits i) 1 ≤ bits (2 * bits m + 6) := bits_mono (by omega)
++    have p₂ : pw (bits s) (bits v) ≤ bits (4 * bits S + 4) := bits_mono (by omega)
++    have h₀ : (nextPrice i (.nat s) (.nat v)).W =
++        1 + ((1 + 1 + (bits i + 1 + (max (bits i) 1 + 1) + 4 * pw (bits i) 1 + 2 * (max (bits i) 1 + 1))) +
++          (1 + (1 + 1 + (2 + bits i)) +
++            (bits s + bits v + (max (bits s) (bits v) + 1) + 4 * pw (bits s) (bits v) +
++              2 * (max (bits s) (bits v) + 1)))) + 1 := rfl
++    rw [h₀]; omega
++  · have h₀ : (nextPrice i (.nat s) (.nat v)).C = 0 + ((0 + 0 + bits (i + 1)) + (0 + (0 + 0 + 0) + bits (s + v))) + 0 := rfl
++    rw [h₀]; omega
++
++/-- Work of one round at most, by the digits L of the length and B of the sum. -/
++def roundWork (L B : Nat) : Nat :=
++  23 + 10 * L + 5 * B + 4 * (bits (4 * L + 4) + bits (2 * L + 6) + bits (4 * B + 4))
++
++theorem goPrice_le (m S : Nat) (l : List Nat) (i s : Nat) (hi : i + l.length ≤ m) (hs : s + l.sum ≤ S) :
++    (goPrice m (l.map .nat) i (.nat s)).W ≤
++        l.length * roundWork (bits m) (bits S) + (8 + 5 * bits m + 4 * bits (4 * bits m + 4)) ∧
++      (goPrice m (l.map .nat) i (.nat s)).C ≤ l.length * (2 * bits m + bits S + 2) + (bits m + 2) := by
++  induction l generalizing i s with
++  | nil =>
++    obtain ⟨hw, hc⟩ := testPrice_le (m := m) (i := i) (by omega)
++    have h₁ : (goPrice m (([] : List Nat).map .nat) i (.nat s)).W = (testPrice m i).W + 1 := rfl
++    have h₂ : (goPrice m (([] : List Nat).map .nat) i (.nat s)).C = (testPrice m i).C + 0 := rfl
++    rw [h₁, h₂, List.length_nil]; omega
++  | cons v l ih =>
++    simp only [List.length_cons, List.sum_cons] at hi hs
++    obtain ⟨hw, hc⟩ := testPrice_le (m := m) (i := i) (by omega)
++    obtain ⟨nw, nc⟩ := nextPrice_le (m := m) (i := i) (s := s) (v := v) (S := S) (by omega) (by omega)
++    obtain ⟨iw, ic⟩ := ih (i + 1) (s + v) (by omega) (by omega)
++    have h₁ : (goPrice m ((v :: l).map .nat) i (.nat s)).W = (testPrice m i).W +
++      ((nextPrice i (.nat s) (.nat v)).W + (goPrice m (l.map .nat) (i + 1) (.nat (s + v))).W) := rfl
++    have h₂ : (goPrice m ((v :: l).map .nat) i (.nat s)).C = (testPrice m i).C +
++      ((nextPrice i (.nat s) (.nat v)).C + (goPrice m (l.map .nat) (i + 1) (.nat (s + v))).C) := rfl
++    rw [h₁, h₂, List.length_cons, Nat.succ_mul l.length, Nat.succ_mul l.length]
++    simp only [roundWork] at *
++    omega
++
++/-- With m the length, S the sum, L and B their numbers of binary digits: the work is at most
++m·(23 + 10L + 5B + 4(bits(4L+4) + bits(2L+6) + bits(4B+4))) + 13 + 5L + 4·bits(4L+4), and the construction
++at most m·(2L + B + 2) + L + 2. -/
++theorem price_bound (l : List Nat) :
++    (fullPrice (l.map .nat)).W ≤ l.length * roundWork (bits l.length) (bits l.sum) +
++        (13 + 5 * bits l.length + 4 * bits (4 * bits l.length + 4)) ∧
++      (fullPrice (l.map .nat)).C ≤ l.length * (2 * bits l.length + bits l.sum + 2) + (bits l.length + 2) := by
++  obtain ⟨hw, hc⟩ := goPrice_le l.length l.sum l 0 0 (by omega) (by omega)
++  have h₁ : (fullPrice (l.map .nat)).W =
++      1 + (1 + (1 + 1) + 1 + (goPrice (l.map Value.nat).length (l.map .nat) 0 (.nat 0)).W) := rfl
++  have h₂ : (fullPrice (l.map .nat)).C =
++      0 + (0 + (0 + 0) + 0 + (goPrice (l.map Value.nat).length (l.map .nat) 0 (.nat 0)).C) := rfl
++  rw [h₁, h₂, List.length_map]; omega
++
++/-- The price has construction in it, on every tuple. -/
++theorem fullPrice_posC (vs : List Value) : 0 < (fullPrice vs).C := by
++  have h : ∀ s, 0 < (goPrice vs.length vs 0 s).C := by
++    intro s
++    cases vs with
++    | nil => have := (testPrice_le (Nat.le_refl 0)).2; show 0 < (testPrice 0 0).C + 0; omega
++    | cons v vs =>
++      have := (testPrice_le (m := (v :: vs).length) (i := 0) (Nat.zero_le _)).2
++      show 0 < (testPrice (v :: vs).length 0).C + _; omega
++  have h₂ : (fullPrice vs).C = 0 + (0 + (0 + 0) + 0 + (goPrice vs.length vs 0 (.nat 0)).C) := rfl
++  have := h (.nat 0); omega
++
++/-- One unit of work less than the price: cut, for want of work. -/
++theorem workShort (l : List Nat) (o : Outcome) :
++    Runs program none (.tuple (l.map .nat)) ⟨(fullPrice (l.map .nat)).W - 1, (fullPrice (l.map .nat)).C⟩ o →
++      ∃ r, o.result = .cut r ∧ r.axis = .work := (correct l).one_work_less
++
++/-- One unit of construction less than the price: cut, for want of construction. -/
++theorem constructionShort (l : List Nat) (o : Outcome) :
++    Runs program none (.tuple (l.map .nat)) ⟨(fullPrice (l.map .nat)).W, (fullPrice (l.map .nat)).C - 1⟩ o →
++      ∃ r, o.result = .cut r ∧ r.axis = .construction := (correct l).one_construction_less (fullPrice_posC _)
++
++/-- Every check before entry passes on every tuple of naturals. -/
++theorem enters (l : List Nat) : program.enters none (.tuple (l.map .nat)) = true := by
++  have hx : (Value.tuple (l.map .nat)).ok program = true := by
++    rw [Value.ok, Value.allOk_iff]
++    intro v hv
++    obtain ⟨n, _, rfl⟩ := List.mem_map.1 hv
++    rfl
++  simp only [Program.enters, Bool.and_eq_true]
++  exact ⟨⟨⟨admitted, hx⟩, by decide⟩, rfl⟩
++
++/-- The claim about every tuple of naturals, of any length: the edition lets it in, and the program returns the sum. -/
++theorem solves : Solves program (fun l : List Nat => .tuple (l.map .nat)) (fun l => .nat l.sum)
++    (fun l => fullPrice (l.map .nat)) := ⟨⟨[]⟩, fun l => ⟨enters l, correct l⟩⟩
++
++end LoomE3.TupleSum
+diff --git a/reference/lean/E3/LoomE3/Programs/TupleSumWrong.lean b/reference/lean/E3/LoomE3/Programs/TupleSumWrong.lean
+new file mode 100644
+index 0000000..1d8de07
+--- /dev/null
++++ b/reference/lean/E3/LoomE3/Programs/TupleSumWrong.lean
+@@ -0,0 +1,54 @@
++import LoomE3.Programs.TupleSum
++/-
++Wrong versions of the sum of a tuple. For each the statement `TupleSum.correct`, read for that program, is false,
++and one short tuple refutes it.
++-/
++namespace LoomE3.TupleSumWrong
++open TupleSum
++
++/-- `TupleSum.correct` as a statement about any program. -/
++def Correct (P : Program) : Prop :=
++  ∀ l : List Nat, Returns P (.tuple (l.map .nat)) (.nat l.sum) (fullPrice (l.map .nat))
++
++theorem right : Correct program := correct
++
++/-- A program with the shape of the sum: where it begins, how far a round goes on, and when there is a round. -/
++def variant (first up : Nat) (arms : Expr → List (Nat × Expr)) : Program :=
++  ⟨[], [⟨"sum", 1, .plain (.call ⟨"sum", "call"⟩ 1
++      [.loc ⟨"sum", "t"⟩ 0, .lit ⟨"sum", "i0"⟩ (.nat first), .lit ⟨"sum", "s0"⟩ (.nat 0)])⟩,
++    ⟨"go", 3, .plain (.caseOf (at_ "test")
++      (.prim (at_ "cmp") .compare (.loc (at_ "i1") 1) (.len (at_ "len") (.loc (at_ "t1") 0))) order
++      (arms (.call (at_ "rec") 1 [.loc (at_ "t3") 1,
++        .prim (at_ "up") .add (.loc (at_ "i2") 2) (.lit (at_ "one") (.nat up)),
++        .prim (at_ "add") .add (.loc (at_ "s1") 3) (.get (at_ "field") (.loc (at_ "t2") 1) (.loc (at_ "i3") 2))]))
++      (some (.loc (at_ "s2") 2)))⟩], 0⟩
++
++theorem variant_right : variant 0 1 (fun e => [(0, e)]) = program := rfl
++
++/-- It begins with the second field. -/
++def skipsFirst : Program := variant 1 1 (fun e => [(0, e)])
++/-- It goes on when i equals the length, so one field too far. -/
++def pastEnd : Program := variant 0 1 (fun e => [(0, e), (1, e)])
++/-- It never raises i. -/
++def noStep : Program := variant 0 0 (fun e => [(0, e)])
++
++example : [skipsFirst, pastEnd, noStep].map Program.admitted = [true, true, true] := by decide
++
++/-- On ⟨7⟩ it returns 0. -/
++theorem skipsFirst_run : ∃ p, Returns skipsFirst (.tuple [.nat 7]) (.nat 0) p :=
++  ⟨_, returns_of_computed (n := 100) (k := ⟨1000, 100⟩) rfl⟩
++/-- On the empty tuple it returns none. -/
++theorem pastEnd_run : ∃ p, Returns pastEnd (.tuple []) .none p :=
++  ⟨_, returns_of_computed (n := 100) (k := ⟨1000, 100⟩) rfl⟩
++
++theorem skipsFirst_fails : ¬ Correct skipsFirst := fun h => by
++  obtain ⟨_, hr⟩ := skipsFirst_run
++  exact absurd (congrArg (fun | Value.nat n => n | _ => 1) ((h [7]).unique hr).1) (by decide)
++theorem pastEnd_fails : ¬ Correct pastEnd := fun h => by
++  obtain ⟨_, hr⟩ := pastEnd_run
++  exact absurd (congrArg (fun | Value.nat n => n | _ => 1) ((h []).unique hr).1) (by decide)
++/-- On ⟨7⟩ it is still running when the claimed price, and much more, is spent. -/
++theorem noStep_fails : ¬ Correct noStep := fun h =>
++  not_returns_of_cut (n := 200) (k := ⟨300, 30⟩) (by constructor <;> decide) rfl (h [7])
++
++end LoomE3.TupleSumWrong
+diff --git a/reference/lean/E3/LoomE3/Refused.lean b/reference/lean/E3/LoomE3/Refused.lean
+index fe50fb9..2768174 100644
+--- a/reference/lean/E3/LoomE3/Refused.lean
++++ b/reference/lean/E3/LoomE3/Refused.lean
+@@ -214,6 +214,11 @@ theorem events_comparable {P σ x k k' o o'} (h : Runs P σ x k o) (h' : Runs P
+   exact List.suffix_or_suffix_of_suffix (events_grow h hs (Pair.le_sup_left ..))
+     (events_grow h' hs (Pair.le_sup_right ..))
+ 
++theorem total_append_le (l t : List Event) : total t ≤ total (l ++ t) := by
++  induction l with
++  | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
++  | cons e l ih => exact ⟨Nat.le_trans ih.1 (Nat.le_add_right ..), Nat.le_trans ih.2 (Nat.le_add_right ..)⟩
++
+ /-- If the program has a price on this input, then a refused run has paid no more than that price in
+ each kind, and its allowance lies below the price in at least one kind. -/
+ theorem refused_below_price {P σ x k o r p} (h : Runs P σ x k o) (hr : o.result = .cut r)
+@@ -224,23 +229,170 @@ theorem refused_below_price {P σ x k o r p} (h : Runs P σ x k o) (hr : o.resul
+     obtain ⟨o₁, h₁, _, ht⟩ := larger_allowance h₀ (finished_not_cut hf) (Pair.le_sup_right k k₀)
+     obtain rfl := runs_unique hs h₁
+     obtain ⟨l, hl⟩ := events_grow h hs (Pair.le_sup_left ..)
+-    rw [← ht, ← hl]
+-    induction l with
+-    | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+-    | cons e l ih =>
+-      have : total o.trace ≤ total (l ++ o.trace) := by
+-        clear ih hl
+-        induction l with
+-        | nil => exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+-        | cons e l ih =>
+-          exact ⟨Nat.le_trans ih.1 (Nat.le_add_right ..), Nat.le_trans ih.2 (Nat.le_add_right ..)⟩
+-      exact ⟨Nat.le_trans this.1 (Nat.le_add_right ..), Nat.le_trans this.2 (Nat.le_add_right ..)⟩
++    rw [← ht, ← hl]; exact total_append_le ..
+   · apply Classical.byContradiction
+     intro hn
+     obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp k).2 (by omega)
+     obtain rfl := runs_unique h h'
+     rw [hr] at hf; simp [End.finished] at hf
+ 
++/-! ## What a program with a price does with every allowance -/
++
++/-- If the program has a price on this input, a run is refused exactly if its allowance does not cover the price.
++This holds for every schedule: where there is a price, the schedule stops no run. -/
++theorem cut_iff_short {P σ x p k o} (hp : Price P σ x p) (h : Runs P σ x k o) :
++    o.result.isCut = true ↔ ¬ p ≤ k := by
++  constructor
++  · intro hc hk
++    obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp k).2 hk
++    obtain rfl := runs_unique h h'
++    rw [finished_not_cut hf] at hc; cases hc
++  · intro hk
++    cases hc : o.result.isCut with
++    | true => rfl
++    | false =>
++      exfalso
++      obtain ⟨o₁, h₁, hr₁, _⟩ := larger_allowance h hc (Pair.le_sup_left k p)
++      obtain ⟨o₂, h₂, hf₂⟩ := (finishes_iff_covers hp (k.sup p)).2 (Pair.le_sup_right k p)
++      obtain rfl := runs_unique h₁ h₂
++      rw [hr₁] at hf₂
++      exact hk ((finishes_iff_covers hp k).1 ⟨o, h, hf₂⟩)
++
++/-- The kind that a refusal names was short at the event refused. -/
++theorem cut_step_axis {P σ c o r} (h : step P σ c = .stop o) (hr : o.result = .cut r) :
++    (r.axis = .work ∧ o.bal.W < r.work) ∨ (r.axis = .construction ∧ o.bal.C < r.lo) := by
++  obtain ⟨s, q, c', k', hp, rest⟩ := cut_step h hr
++  clear rest
++  unfold step at h
++  rw [hp] at h
++  unfold pay at h
++  simp only at h
++  repeat' split at h
++  all_goals cases h
++  all_goals simp only [End.cut.injEq, reduceCtorEq] at hr
++  all_goals subst hr
++  · rename_i hw; exact .inl ⟨rfl, hw⟩
++  · rename_i hc; exact .inr ⟨rfl, hc⟩
++
++/-- The kind that a refusal names is one in which the allowance lies below the price. If it lies below in both, nothing
++is said about which of them is named. -/
++theorem cut_axis {P σ x p k o r} (hp : Price P σ x p) (h : Runs P σ x k o) (hr : o.result = .cut r) :
++    (r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C) := by
++  have ha := account h
++  obtain ⟨o', h', hf⟩ := (finishes_iff_covers hp (k.sup p)).2 (Pair.le_sup_right k p)
++  obtain rfl := price_unique hp ⟨_, o', h', hf, rfl⟩
++  obtain ⟨⟨c, _, _, hs, _⟩, ⟨e, later, ht, _, _, _, hw, hlo, _⟩ | ⟨r', hr', _⟩ | ⟨i, out, hi, _⟩⟩ :=
++    refused_agrees h hr (Pair.le_sup_left k (total o'.trace)) h'
++  · obtain ⟨h₁, h₂⟩ := total_append_le later (e :: o.trace)
++    rw [← ht] at h₁ h₂
++    simp only [total] at h₁ h₂
++    rcases cut_step_axis hs hr with ⟨hx, hb⟩ | ⟨hx, hb⟩
++    · exact .inl ⟨hx, by omega⟩
++    · exact .inr ⟨hx, by omega⟩
++  · rw [hr'] at hf; cases hf
++  · rw [hi] at hf; cases hf
++
++/-- Every price has a unit of work in it, that of the entry. -/
++theorem price_work_pos {P σ x p} (hp : Price P σ x p) : 1 ≤ p.W := by
++  obtain ⟨o, h, hf⟩ := (finishes_iff_covers hp p).2 ⟨Nat.le_refl _, Nat.le_refl _⟩
++  apply Classical.byContradiction
++  intro h0
++  have hs : ∃ o', step P σ (start x p) = .stop o' ∧ o'.result.finished = false := by
++    simp only [step, start, plan, pay, entryQuote, Quote.known]
++    have hw : p.W < 1 := by omega
++    cases σ with
++    | none => simp only [Schedule.hits, hw]; exact ⟨_, rfl, rfl⟩
++    | some i =>
++      simp only [hw, ite_true]
++      split <;> exact ⟨_, rfl, rfl⟩
++  obtain ⟨o', hs, hf'⟩ := hs
++  obtain rfl := runs_unique h ⟨_, .refl _, hs⟩
++  rw [hf] at hf'; cases hf'
++
++/-- What a program does on one input under one schedule, for every allowance k: there is exactly one outcome. If k
++covers p in both kinds, the run ends with e, its events cost p together, and k − p is left. Otherwise it is refused, for a
++kind in which k lies below p. If e is a return or a failure, p is the price (`Behaves.price`).
++Not every run can be described so. An interruption under the hold can't: what it needs is more than what it pays. And
++the text allows for e also `malformed` or an interruption, which have no price. Whether the edition lets the program and
++the input in is not said here; `Solves` in Rules.lean says it. -/
++def Behaves (P : Program) (σ : Schedule) (x : Value) (e : End) (p : Pair) : Prop :=
++  ∀ k, ∃ o, Runs P σ x k o ∧ (∀ o', Runs P σ x k o' → o' = o) ∧
++    (p ≤ k → o.result = e ∧ total o.trace = p ∧ k = p + o.bal) ∧
++    (¬ p ≤ k → ∃ r, o.result = .cut r ∧
++      ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C)))
++
++/-- It is enough to know the price, and the end of the runs whose allowance covers it. -/
++theorem behaves_of_price {P σ x e p} (h : Price P σ x p ∧
++    ∀ k o, Runs P σ x k o → p ≤ k → o.result = e ∧ total o.trace = p) : Behaves P σ x e p := by
++  intro k
++  obtain ⟨o, ho, hu⟩ := run_exactly_one P σ x k
++  refine ⟨o, ho, hu, fun hk => ?_, fun hk => ?_⟩
++  · obtain ⟨hr, ht⟩ := h.2 k o ho hk
++    have ha := account ho
++    rw [ht] at ha
++    exact ⟨hr, ht, Pair.ext' ha.1 ha.2⟩
++  · have hc := (cut_iff_short h.1 ho).2 hk
++    cases hr : o.result with
++    | cut r => exact ⟨r, rfl, cut_axis h.1 ho hr⟩
++    | _ => rw [hr] at hc; cases hc
++
++/-- It is enough to know one run that finished. -/
++theorem behaves_of_finished {P σ x k o} (h : Runs P σ x k o) (hf : o.result.finished = true) :
++    Behaves P σ x o.result (total o.trace) := by
++  have hp : Price P σ x (total o.trace) := ⟨k, o, h, hf, rfl⟩
++  refine behaves_of_price ⟨hp, fun k' o' h' hk => ?_⟩
++  obtain ⟨o₁, h₁, hf₁⟩ := (finishes_iff_covers hp k').2 hk
++  obtain rfl := runs_unique h' h₁
++  exact ⟨(price_independent h' h hf₁ hf).1, (price_independent h' h hf₁ hf).2.2⟩
++
++/-- The same said of the computed outcome, so without "there is" and "exactly one". A change of `Behaves` that changes its
++meaning breaks this. -/
++theorem behaves_iff {P σ x e p} : Behaves P σ x e p ↔ ∀ k,
++    (p ≤ k → (outcome P σ x k).result = e ∧ total (outcome P σ x k).trace = p ∧ k = p + (outcome P σ x k).bal) ∧
++    (¬ p ≤ k → ∃ r, (outcome P σ x k).result = .cut r ∧
++      ((r.axis = .work ∧ k.W < p.W) ∨ (r.axis = .construction ∧ k.C < p.C))) := by
++  constructor
++  · intro h k
++    obtain ⟨o, ho, _, h'⟩ := h k
++    obtain rfl := runs_iff.1 ho
++    exact h'
++  · intro h k
++    exact ⟨_, runs_iff.2 rfl, fun _ h' => (runs_iff.1 h').symm, h k⟩
++
++theorem Behaves.price {P σ x e p} (h : Behaves P σ x e p) (hf : e.finished = true := by rfl) : Price P σ x p := by
++  obtain ⟨o, ho, _, h₁, _⟩ := h p
++  obtain ⟨hr, ht, _⟩ := h₁ ⟨Nat.le_refl _, Nat.le_refl _⟩
++  exact ⟨p, o, ho, by rw [hr]; exact hf, ht⟩
++
++/-- A program finishes in one way at one price on one input. So one computed run refutes a wrong claim. -/
++theorem Behaves.unique {P σ x e e' p p'} (h : Behaves P σ x e p) (h' : Behaves P σ x e' p')
++    (hf : e.finished = true := by rfl) (hf' : e'.finished = true := by rfl) : e = e' ∧ p = p' := by
++  obtain rfl := price_unique (h.price hf) (h'.price hf')
++  obtain ⟨o, ho, _, h₁, _⟩ := h p
++  obtain ⟨o', ho', _, h₁', _⟩ := h' p
++  obtain rfl := runs_unique ho ho'
++  have hp : p ≤ p := ⟨Nat.le_refl _, Nat.le_refl _⟩
++  exact ⟨by rw [← (h₁ hp).1, (h₁' hp).1], rfl⟩
++
++/-- One unit of work below the price the run is refused for want of work. -/
++theorem Behaves.one_work_less {P σ x e p o} (h : Behaves P σ x e p) (ho : Runs P σ x ⟨p.W - 1, p.C⟩ o)
++    (hf : e.finished = true := by rfl) : ∃ r, o.result = .cut r ∧ r.axis = .work := by
++  have hpos := price_work_pos (h.price hf)
++  obtain ⟨o', _, hu, _, h₂⟩ := h ⟨p.W - 1, p.C⟩
++  obtain rfl := hu o ho
++  obtain ⟨r, hr, ⟨hx, _⟩ | ⟨_, hc⟩⟩ := h₂ (fun hk => by have : p.W ≤ p.W - 1 := hk.1; omega)
++  · exact ⟨r, hr, hx⟩
++  · exact absurd hc (Nat.lt_irrefl _)
++
++/-- One unit of construction below a price that has one, it is refused for want of construction. -/
++theorem Behaves.one_construction_less {P σ x e p o} (h : Behaves P σ x e p) (hpos : 0 < p.C)
++    (ho : Runs P σ x ⟨p.W, p.C - 1⟩ o) : ∃ r, o.result = .cut r ∧ r.axis = .construction := by
++  obtain ⟨o', _, hu, _, h₂⟩ := h ⟨p.W, p.C - 1⟩
++  obtain rfl := hu o ho
++  obtain ⟨r, hr, ⟨_, hc⟩ | ⟨hx, _⟩⟩ := h₂ (fun hk => by have : p.C ≤ p.C - 1 := hk.2; omega)
++  · exact absurd hc (Nat.lt_irrefl _)
++  · exact ⟨r, hr, hx⟩
++
+ /-- A refused `get` does not tell its route: on a tuple and a natural, the request and the rows left possible
+ are the same whatever the length of the tuple, so whether the position is inside or not. -/
+ theorem get_route_hidden (vs ws : List Value) (i : Nat) :
+diff --git a/reference/lean/E3/LoomE3/Rules.lean b/reference/lean/E3/LoomE3/Rules.lean
+index 8379416..d58666a 100644
+--- a/reference/lean/E3/LoomE3/Rules.lean
++++ b/reference/lean/E3/LoomE3/Rules.lean
+@@ -1,4 +1,5 @@
+ import LoomE3.Refused
++import LoomE3.Admission
+ /-
+ Rules by which one proves what a program computes and what it costs, one for each form.
+ 
+@@ -351,4 +352,163 @@ theorem program_fails {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {
+   obtain rfl := runs_unique ho h'
+   exact ⟨by rw [hr', hr₀], by rw [ht', ht₀]⟩
+ 
++/-! ## From the run back to the entry's body -/
++
++/-- The state in which the body of the entry begins: the input alone is bound, nothing waits, one unit of work is paid and the
++event of the entry is the only one. -/
++def bodyStart (P : Program) (x : Value) (e : Expr) (k : Pair) : Config :=
++  ⟨.eval [x] e, [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩
++
++/-- With a unit of work the run of a program is the run of its entry's body from `bodyStart`, whatever its end is. -/
++theorem runs_iff_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (hk : 1 ≤ k.W) :
++    Runs P none x k o ↔ Ends P none (bodyStart P x e k) o := by
++  have h₁ : step P none (start x k) = .go ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ := by
++    simp [step, start, plan, pay, visitOf, Schedule.hits, entryQuote, Quote.known, Nat.not_lt.2 hk]
++  have h₂ : step P none ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ =
++      .go (bodyStart P x e k) := by simp [bodyStart, step, plan, hd, hb]
++  rw [Runs, ends_iff, ends_iff, run_go h₁, run_go h₂]
++
++/-- A run that finished has paid the entry and gone into its body. So what a program returns, or how it fails, is decided there.
++This is only the first step back from a run to the rules above; that they suffice for every finished run isn't proved. -/
++theorem finished_enters_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Runs P none x k o) (hf : o.result.finished = true) :
++    1 ≤ k.W ∧ Ends P none (bodyStart P x e k) o := by
++  have hk := Nat.le_trans (price_work_pos ⟨k, o, h, hf, rfl⟩) ((finishes_iff_covers ⟨k, o, h, hf, rfl⟩ k).1 ⟨o, h, hf⟩).1
++  exact ⟨hk, (runs_iff_body hd hb hk).1 h⟩
++
++/-! ## The whole behaviour of a program that returns -/
++
++/-- On the input x the program returns v at the price p; `Behaves` says what that means for every allowance. No
++interruption is scheduled. -/
++abbrev Returns (P : Program) (x v : Value) (p : Pair) : Prop := Behaves P none x (.returned v) p
++
++theorem returns_of_price {P : Program} {x v : Value} {p : Pair} (h : Price P none x p ∧
++    ∀ k o, Runs P none x k o → p ≤ k → o.result = .returned v ∧ total o.trace = p) : Returns P x v p :=
++  behaves_of_price h
++
++/-- From what the body of the entry computes to the whole behaviour. -/
++theorem program_returns_whole {P : Program} {x v : Value} {d : Def} {e : Expr} {p : Pair}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Computes P [x] e v p) :
++    Returns P x v (entryQuote.price + p) := behaves_of_price (program_returns hd hb h)
++
++/-- The same for failure. -/
++theorem program_fails_whole {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {args : List Value} {p : Pair}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Fails P [x] e f args p) :
++    Behaves P none x (.failed f args) (entryQuote.price + p) := behaves_of_price (program_fails hd hb h)
++
++theorem Returns.unique {P x v v' p p'} (h : Returns P x v p) (h' : Returns P x v' p') : v = v' ∧ p = p' := by
++  obtain ⟨he, hp⟩ := Behaves.unique h h'
++  exact ⟨by injection he, hp⟩
++
++/-- One computed run that returned shows the value and the price; `rfl` proves the hypothesis if n steps are enough. -/
++theorem returns_of_computed {P : Program} {x v : Value} {n : Nat} {k p : Pair}
++    (h : (runFor P none n (start x k)).map (fun o => (o.result, total o.trace)) = some (.returned v, p)) :
++    Returns P x v p := by
++  cases hr : runFor P none n (start x k) with
++  | none => rw [hr] at h; cases h
++  | some o =>
++    rw [hr] at h
++    obtain ⟨e, b, t⟩ := o
++    simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
++    obtain ⟨rfl, rfl⟩ := h
++    exact behaves_of_finished (runFor_ends hr) rfl
++
++/-- One computed run that was refused with an allowance of p or more shows that p is not the price, whatever the value.
++For a program that no allowance lets finish, this refutes any price. -/
++theorem not_returns_of_cut {P : Program} {x v : Value} {n : Nat} {k p : Pair} (hk : p ≤ k)
++    (h : (runFor P none n (start x k)).map (fun o => o.result.isCut) = some true) : ¬ Returns P x v p := by
++  intro hr
++  cases ho : runFor P none n (start x k) with
++  | none => rw [ho] at h; cases h
++  | some o =>
++    rw [ho] at h
++    simp only [Option.map_some, Option.some.injEq] at h
++    exact (cut_iff_short hr.price (runFor_ends ho)).1 h hk
++
++/-- The claim about every input at once. The inputs are the values `enc a`, for the members a of A, and there is one.
++The edition lets P in with each of them (`Program.enters`: the checks of the program, of the input and of the operands),
++no interruption is scheduled, and with every allowance P does what `Returns` says, with the value `f a` and the price
++`p a`. Nothing is said about other inputs. What `enc`, `f` and `p` are, a reader has to look up in each use: a coding that
++puts the answer beside the input makes the task empty. The price adds no demand of its own (`exists_solves_iff`), so a wasteful
++program solves the task too. `enters` is asked without a schedule and for the ordinary observer (linked-exact refuses more, by the
++place it is told to sample), and it doesn't see two sites with one name (see `Program.admitted`). -/
++def Solves {A : Type} (P : Program) (enc f : A → Value) (p : A → Pair) : Prop :=
++  Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ Returns P (enc a) (f a) (p a)
++
++/-! ### The same claim seen from the runs -/
++
++/-- A run under a schedule is interrupted, or it is the run without one. -/
++theorem runs_without_schedule {P : Program} {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (h : Runs P σ x k o) :
++    (∃ i out, o.result = .interrupted i out) ∨ Runs P none x k o := by
++  cases σ with
++  | none => exact .inr h
++  | some i =>
++    obtain ⟨c, hr, hs⟩ := h
++    have hr' : Reach P none (start x k) c := by
++      clear hs
++      generalize start x k = c₀ at hr ⊢
++      induction hr with
++      | refl => exact .refl _
++      | step hg _ ih =>
++        refine .step ?_ ih
++        unfold step at hg ⊢
++        split at hg
++        · exact hg
++        · obtain ⟨hw, hc, rfl⟩ := pay_go hg
++          simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false]
++          rw [ite_eq_right (by omega), ite_eq_right (by omega)]
++        · cases hg
++    unfold step at hs
++    split at hs
++    · cases hs
++    · rename_i hp
++      unfold pay at hs
++      simp only at hs
++      repeat' split at hs
++      all_goals cases hs
++      · exact .inl ⟨_, _, rfl⟩
++      · rename_i h₁
++        exact .inr ⟨c, hr', by unfold step; rw [hp]; simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false, h₁, ite_true]⟩
++      · rename_i h₁ h₂
++        exact .inr ⟨c, hr', by unfold step; rw [hp]; simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false, h₁, h₂, ite_true]⟩
++      · exact .inl ⟨_, _, rfl⟩
++      · exact .inl ⟨_, _, rfl⟩
++    · rename_i hp
++      cases hs
++      exact .inr ⟨c, hr', by unfold step; rw [hp]⟩
++
++/-- What a user meets: any allowance, any schedule. The run returns `f a` at the price `p a`, or the allowance doesn't cover that
++price and the run is refused, or the host interrupted it. So it never returns another value, never fails at a call and
++never gets stuck. -/
++theorem Solves.any_run {A : Type} {P : Program} {enc f : A → Value} {p : A → Pair} (h : Solves P enc f p) (a : A)
++    {σ : Schedule} {k : Pair} {o : Outcome} (ho : Runs P σ (enc a) k o) :
++    (p a ≤ k ∧ o.result = .returned (f a) ∧ total o.trace = p a) ∨ (¬ p a ≤ k ∧ ∃ r, o.result = .cut r) ∨
++      ∃ i out, o.result = .interrupted i out := by
++  rcases runs_without_schedule ho with hi | ho
++  · exact .inr (.inr hi)
++  · obtain ⟨o', _, hu, h₁, h₂⟩ := (h.2 a).2 k
++    obtain rfl := hu o ho
++    by_cases hk : p a ≤ k
++    · exact .inl ⟨hk, (h₁ hk).1, (h₁ hk).2.1⟩
++    · obtain ⟨r, hr, _⟩ := h₂ hk
++      exact .inr (.inl ⟨hk, r, hr⟩)
++
++/-- No right program is left out, and the price adds no demand: for some p the claim holds if and only if there is an
++input, every input is let in, and on each some allowance makes the program return the value. -/
++theorem exists_solves_iff {A : Type} {P : Program} {enc f : A → Value} : (∃ p, Solves P enc f p) ↔
++    Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ ∃ k o, Runs P none (enc a) k o ∧ o.result = .returned (f a) := by
++  constructor
++  · rintro ⟨p, hA, h⟩
++    refine ⟨hA, fun a => ⟨(h a).1, p a, ?_⟩⟩
++    obtain ⟨o, ho, _, h₁, _⟩ := (h a).2 (p a)
++    exact ⟨o, ho, (h₁ ⟨Nat.le_refl _, Nat.le_refl _⟩).1⟩
++  · rintro ⟨hA, h⟩
++    have h' : ∀ a, ∃ q, Returns P (enc a) (f a) q := fun a => by
++      obtain ⟨_, k, o, ho, hr⟩ := h a
++      have hb := behaves_of_finished ho (by rw [hr]; rfl)
++      rw [hr] at hb
++      exact ⟨_, hb⟩
++    exact ⟨fun a => Classical.choose (h' a), hA, fun a => ⟨(h a).1, Classical.choose_spec (h' a)⟩⟩
++
+ end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Total.lean b/reference/lean/E3/LoomE3/Total.lean
+index 2ef3836..050a512 100644
+--- a/reference/lean/E3/LoomE3/Total.lean
++++ b/reference/lean/E3/LoomE3/Total.lean
+@@ -246,4 +246,24 @@ theorem run_exactly_one (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
+     ∃ o, Runs P σ x k o ∧ ∀ o', Runs P σ x k o' → o' = o :=
+   ⟨outcome P σ x k, runs_iff.2 rfl, fun _ h => (runs_iff.1 h).symm⟩
+ 
++/-! ## Single runs, computed by the kernel -/
++
++/-- The outcome from c if it comes within n steps. `run` recurses on a size, which `rfl` doesn't unfold; this
++recursion on n it does, so it can settle a single run. -/
++def runFor (P : Program) (σ : Schedule) : Nat → Config → Option Outcome
++  | 0, _ => none
++  | n + 1, c => match step P σ c with
++    | .stop o => some o
++    | .go c' => runFor P σ n c'
++
++theorem runFor_ends {P σ} : ∀ {n c o}, runFor P σ n c = some o → Ends P σ c o
++  | 0, _, _, h => by cases h
++  | n + 1, c, o, h => by
++    simp only [runFor] at h
++    split at h
++    · rename_i hs; cases h; exact ⟨c, .refl _, hs⟩
++    · rename_i hs
++      obtain ⟨d, hr, hd⟩ := runFor_ends h
++      exact ⟨d, .step hs hr, hd⟩
++
+ end LoomE3
+diff --git a/reference/lean/E3/LoomE3/Width.lean b/reference/lean/E3/LoomE3/Width.lean
+index 8b94f2f..e7fd055 100644
+--- a/reference/lean/E3/LoomE3/Width.lean
++++ b/reference/lean/E3/LoomE3/Width.lean
+@@ -128,6 +128,17 @@ theorem sub_range (x y : Nat) :
+ theorem bits_two_pow (k : Nat) : bits (2 ^ k) = k + 1 :=
+   bits_eq (Nat.le_refl _) (Nat.pow_lt_pow_right (by decide) (by omega))
+ 
++/-- One more binary digit r at the end of a natural j that is not zero. -/
++theorem bits_double {j r : Nat} (hj : 1 ≤ j) (hr : r < 2) : bits (2 * j + r) = bits j + 1 := by
++  have h := two_pow_le (n := j) (by omega)
++  have h' := lt_two_pow_bits j
++  have hp := bits_pos j
++  apply bits_eq
++  · have : 2 ^ bits j = 2 ^ (bits j - 1) * 2 := by
++      rw [← Nat.pow_succ]; congr 1; omega
++    omega
++  · rw [Nat.pow_succ]; omega
++
+ /-- The natural written with `k + 1` ones has `k + 1` digits. -/
+ theorem bits_ones (k : Nat) : bits (2 ^ (k + 1) - 1) = k + 1 := by
+   have := Nat.two_pow_pos k
+diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
+index 065a2ec..2e07a8d 100644
+--- a/reference/lean/E3/Main.lean
++++ b/reference/lean/E3/Main.lean
+@@ -141,8 +141,8 @@ def groundsJson : List String → String
+   | l => object [("grounds", toString l.length)]
+ 
+ /-- The two answers to a document. -/
+-def answers (text : String) (earlier : Bool) : String × String × String :=
+-  match Decode.document text with
++def answers (bytes : ByteArray) (earlier : Bool) : String × String × String :=
++  match Decode.documentOfBytes bytes with
+   | .error why => let r := object [("refused", quoted (why.replace "\"" "'"))]; ("", r, r)
+   | .ok d =>
+     let run : String × String := match d.start with
+@@ -164,13 +164,24 @@ def answers (text : String) (earlier : Bool) : String × String × String :=
+     (d.name, if d.grounds.isEmpty then run.1 else groundsJson d.grounds,
+       if d.grounds.isEmpty && d.linkedGrounds.isEmpty then run.2 else groundsJson (d.grounds ++ d.linkedGrounds))
+ 
++/-- The lines of a file, as `IO.FS.lines` cuts them (LF or CR LF ends one), but in bytes: that function puts U+FFFD in the
++place of bytes that are not UTF-8, and the reader wouldn't see them. -/
++def byteLines (b : ByteArray) : Array ByteArray := Id.run do
++  let mut lines := #[]
++  let mut start := 0
++  for i in [0:b.size] do
++    if b[i]! = 10 then
++      lines := lines.push (b.extract start (if start < i ∧ b[i - 1]! = 13 then i - 1 else i))
++      start := i + 1
++  return lines.push (b.extract start b.size)
++
+ def main (args : List String) : IO UInt32 := do
+   let (file, earlier) ← match args with
+     | [file] => pure (file, false)
+     | ["--earlier", file] => pure (file, true)
+     | _ => do IO.eprintln "usage: e3run [--earlier] FILE (one start document per line)"; return 2
+-  for line in ← IO.FS.lines file do
+-    if line ≠ "" then
++  for line in byteLines (← IO.FS.readBinFile file) do
++    if !line.isEmpty then
+       let (start, ordinary, linked) := answers line earlier
+       IO.println (object [("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)])
+   return 0
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index 8c0eb2f..7522ff4 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -28,17 +28,18 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ - Every run ends, in exactly one way (`run_exactly_one`).
+ - A run *finishes* if it returns or ends at a call that no rule matches. Finished runs with different allowances have the same result, events and price, and a run finishes exactly if its allowance covers the price in both kinds (`price_independent`, `finishes_iff_covers`). A larger allowance passes through the state of a refusal (`refused_agrees`).
++- With a price at hand a run is refused exactly if its allowance doesn't cover it, and the kind it names is short (`cut_iff_short`, `cut_axis`). So one finished run tells what the program does on this input with every allowance (`Behaves`, `behaves_of_finished`).
+ - Allowance = paid + left (`account`). The request of a refused `get` doesn't tell its route (`get_route_hidden`).
+ - An admitted program never gets stuck on an input made of its choices (`admitted_never_malformed`).
+ - The k-th forming event makes value k (`kth_forming_event`). One name means one value, at every depth and at any two moments of a run, if the document's own names are in order (`one_name_one_value`).
+ - At every moment a number that the run made and still holds has at most as many digits as construction was paid so far (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
+ - The later events and the end don't need a formed value that is no longer held (`core_decides`, `dead_stays_dead`). This is said of the runs defined here: not of evidence already written or a sample already taken, and not of the store of a compiled run.
+ - Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
+-- Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for a sum, a greatest common divisor and a search (`Programs/`).
++- Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for five programs (`Programs/`): the remainder by two, the sum of a tuple, the sum of the first numbers, a greatest common divisor and a search. For each, one statement `solves` about all its inputs: the edition lets program and input in, a covering allowance gives this value at exactly this price, and any other is refused. Under a schedule the run may be interrupted, but no other value comes out (`Solves.any_run`). Seven wrong versions of the first two are proved not to satisfy it.
+ 
+ ## What is only compared
+ 
+-That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The reader and the printing are not proved. `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes.
++That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document. The reader and the printing are not proved, but that a document is read from its very bytes is (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
+ 
+ ## What is left out
+ 
+@@ -52,11 +53,11 @@ Needed: a clone of this repository, Python 3.9 or later, and `elan`, Lean's inst
+ lake build                                  builds the theorems and .lake/build/bin/e3run
+ python3 -B checks/quotes.py                 1  every quotation stands in its page
+ python3 -B checks/pins.py                   2  EDITION.md and descriptor.json are the ones this text was read against
+-python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three
++python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three; the kernel again
+ python3 -B checks/compare.py                4  the 132 documents (after a build)
+ python3 -B checks/faults.py                 plants faults in copies; each must be noticed by its check
+ ~~~
+ 
+-Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to two minutes on one thread, check 4 a second after a build, the faults about ten minutes one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
++Checks 1 and 2 only read files, need no Lean and take a second. Check 3 from nothing takes one to three minutes on one thread, check 4 a second after a build, the faults about a quarter of an hour one after the other; 2.5 GB of memory is enough for each. `checks/build.py` and `checks/faults.py` give Lean one thread; for `lake build` by hand set the environment variable `LEAN_NUM_THREADS` to 1 if memory is short. Each check ends with exit code 0 if it passes and 1 if not, and says what it found.
+ 
+-`compare.py --evaluator PROGRAM` also asks a built reference evaluator; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.
++`compare.py --evaluator PROGRAM` also asks a built reference evaluator, and with `--starts checks/programs.jsonl` it does so for the five programs; `checks/build_reference.py FOLDER` builds one on Linux with OCaml 4.14 or later. An evaluator that still has the earlier rule for names is compared with `e3run --earlier`. When the pages change: read the change, bring text and quotations up to it, then pin the new digests in `checks/pins.json`.
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 1a931f2..9a50a8b 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -6,7 +6,7 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
+ 
+ ## The four theorems
+ 
+-**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller.
++**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance.
+ 
+ **2. The price does not depend on the allowance** (`price_independent`, `LoomE3/Allowance.lean`). If a program finishes on an input with one allowance and also with another, then both runs have the same result, the same events in the same order, and so the same price. This makes it possible to speak of *the* price of a program on an input.
+ 
+@@ -20,11 +20,14 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
+ 
+ **Records of two runs** (`events_grow`, `events_comparable`, `refused_below_price`). For any two allowances, comparable or not, the list of events of one run begins with the list of the other. A refused run has never paid more than the price, and its allowance is below the price in at least one kind.
+ 
++**The whole behaviour in one statement** (`Behaves`, `behaves_of_price`, `behaves_of_finished`, `LoomE3/Refused.lean`). Say that a program *behaves* on an input with the end e and the price p if for every allowance k there is exactly one outcome, namely: if k covers p, the end is e, p was paid and k − p is left; if not, the run is refused and names a kind in which k lies below p. One finished run, with whatever allowance, shows that the program behaves so, with the end and the price of that run. The parts: with a price at hand a run is refused exactly if its allowance doesn't cover it (`cut_iff_short`), and the kind named is one that is short (`cut_axis`); which one if both are short isn't said. With one unit of work less than the price a run is refused for work (`Behaves.one_work_less`; every price has a unit of work, `price_work_pos`), and with one unit of construction less, if the price has one, for construction (`Behaves.one_construction_less`). Where there is a price, the schedule stops no run. `behaves_iff` says the same of the computed outcome.
++Not every run can be described so. The definition also allows ends that are neither a return nor a failure: a program that isn't admitted can behave with the end `malformed`, and one that is interrupted before a quote with that interruption; such an end has no price. With an interruption under the hold no end and no p fit, since the hold needs more than the run pays (`Checks.lean` has an example of each of the three). And `Behaves` doesn't say that the edition lets the program and the input in; `Solves` below does.
++
+ **The bounds in a refusal are true and sharp** (`add_range`, `sub_range`, `addLo_attained`, `addHi_attained`, `subLo_attained`, `subHi_attained`, `LoomE3/Width.lean`). When an addition or a subtraction is refused for work, the edition reports an interval for the width of the result, read off the widths of the two operands. The true width always lies in this interval. For any two operand widths both ends of the interval occur, so no smaller interval would be right.
+ 
+ **The request of a refused `get` doesn't tell its route** (`get_route_hidden`, `LoomE3/Refused.lean`). On a tuple and a natural the request, its bounds and the rows left possible are the same for tuples of any length, so whether the position is inside or not. A refusal here also records the operands themselves, and from their contents one can of course work the route out.
+ 
+-**An admitted program always has a next step** (`admitted_never_malformed`, `LoomE3/Admission.lean`). `admitted` is a finite check on the text of a program: binders in scope, calls with the right number of arguments, cases of declared choices, analyses that cover their choice. If a program passes it and the input is made of the program's choices, then its run returns, fails, is refused or is interrupted. It never comes to a state for which the pages have no rule. The check assumes that sites are distinct and doesn't look; the theorem holds without that.
++**An admitted program never gets stuck** (`admitted_never_malformed`, `LoomE3/Admission.lean`). `admitted` is a finite check on the text of a program: binders in scope, calls with the right number of arguments, cases of declared choices, analyses that cover their choice. If a program passes it and the input is made of the program's choices, then its run returns, fails, is refused or is interrupted. It never comes to a state for which the pages have no rule. The check assumes that sites are distinct and doesn't look; the theorem holds without that. `admitted` is less than what the edition asks before entry: `Program.enters` adds the input, the screen of the operands and the schedule.
+ 
+ ## Names, and what a value costs
+ 
+@@ -46,7 +49,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ 
+ ## Rules for proving what a program computes
+ 
+-`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the three programs below, are for runs without a scheduled interruption. Each rule is a theorem about this statement, so its proof is its soundness.
++`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the five programs below, are for runs without a scheduled interruption; what a schedule changes is said at `Solves`. Each rule is a theorem about this statement, so its proof is its soundness.
+ 
+ | Form | Rule | What it says |
+ |---|---|---|
+@@ -60,14 +63,32 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ | call | `computes_call`, `computes_call_ruled` | Arguments, one unit of work, then the body, or the body of the first rule that matches. |
+ | failure | `fails_call`, `fails_let_left`, `fails_let_right`, `fails_subject`, `fails_branch`, `fails_child`, `fails_body`, `fails_body_ruled` | A call that no rule matches fails after it is paid, and a failure passes outward unchanged and free of charge. |
+ | whole program | `program_returns`, `program_fails` | From the entry's body to the run: the price is the body's and (1,0) for the entry, and every allowance that covers it gives this result. |
++| whole program, every allowance | `program_returns_whole`, `program_fails_whole` | The same with what happens below the price. `Returns P x v p` is `Behaves` with the value v as end and no interruption. |
++
++**From the run back to the body** (`runs_iff_body`, `finished_enters_body`, `LoomE3/Rules.lean`). Let the entry have a body without rules, as every admitted entry does. With at least one unit of work the run of the program is the run of that body, with the input bound, nothing waiting, one unit of work paid and the entry's event written; and a run that finished has had this unit. This is the converse of the last step of `program_returns` and no more: that each finished run of a body can be put together from the rules isn't proved.
++
++**Single runs** (`returns_of_computed`, `not_returns_of_cut`, `LoomE3/Rules.lean`; `runFor`, `LoomE3/Total.lean`). One run that Lean computes shows the value and the price on that input, so it refutes a statement that claims others (`Returns.unique`). One computed run that is refused with an allowance of p or more shows that p is not the price.
++
++**All inputs at once** (`Solves`, `LoomE3/Rules.lean`). `Solves P enc f p` says: there is an input, and for each member a of a given set the edition lets P in with the input `enc a` (`Program.enters`, all checks before entry of `Admission.lean`), and P returns `f a` at the price `p a` in the sense of `Returns`. It says nothing about inputs that are not of the form `enc a`. The definition can't see whether f and p are described independently of the program, nor whether `enc` already carries the answer; that is to be looked at in each use.
++Two theorems say it in other words. With any allowance and under any schedule the run on `enc a` returns `f a` at the price `p a`, or is refused since the allowance doesn't cover `p a`, or is interrupted by the host; so no other value ever comes out (`Solves.any_run`). And a price p with `Solves P enc f p` exists if and only if there is an input, each is let in, and on each some allowance makes P return `f a` (`exists_solves_iff`); so "solves" by itself says nothing about how dear the program is.
++
++## Five programs
++
++Each has a theorem `solves` of the form above.
++
++**The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
++
++**The sum of a tuple** (`TupleSum.solves`, `LoomE3/Programs/TupleSum.lean`). On every tuple of naturals, of any length, the program returns the sum of the fields, at an exact price given by a recursion along the tuple; `price_bound` bounds it by a formula in the length and the digits of the sum. If a field is no natural the run returns none (`not_all_numbers`), and also if the input is no tuple (`not_a_tuple`).
++
++`not_a_number`, `not_all_numbers` and `not_a_tuple` speak of the runs defined here for every value. The edition refuses some of these inputs before entry, those with a case that the program doesn't declare, and then there is no such run.
+ 
+-## Three programs
++**Wrong versions** (`LoomE3/Programs/ParityWrong.lean`, `TupleSumWrong.lean`). Four of the first program and three of the second, all admitted, are proved not to satisfy the statement: wrong values, a right value at a wrong price, and one that on ⟨7⟩ is still running when the claimed price, and more, is spent. That this one never comes to an end isn't proved.
+ 
+-**The sum** (`Sum.correct`, `LoomE3/Programs/Sum.lean`). On every natural n the recursive program returns 0 + 1 + … + n, which is n(n+1)/2 (`two_sumTo`). Its exact price is given by a recursive formula in n. Every allowance that covers this price gives the sum, and by theorem 4 no other lets the run finish.
++**The sum** (`Sum.correct`, `LoomE3/Programs/Sum.lean`). On every natural n the recursive program returns 0 + 1 + … + n, which is n(n+1)/2 (`two_sumTo`). Its exact price is given by a recursive formula in n that follows the calls; no closed form and no bound is proved. Every allowance that covers this price gives the sum, and every other is refused (`Sum.solves`).
+ 
+-**The greatest common divisor** (`Gcd.correct`, `LoomE3/Programs/Gcd.lean`). On every pair (a,b) of naturals, zero included, repeated subtraction of the smaller from the larger returns gcd(a,b), at an exact price again given by a recursive formula. The proof is by induction on a + b and uses gcd(a, b − a) = gcd(a,b).
++**The greatest common divisor** (`Gcd.correct`, `LoomE3/Programs/Gcd.lean`). On every pair (a,b) of naturals, zero included, repeated subtraction of the smaller from the larger returns gcd(a,b), at an exact price again given by a recursive formula that follows the subtractions, without a bound. The proof is by induction on a + b and uses gcd(a, b − a) = gcd(a,b).
+ 
+-**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. On ⟨x, l⟩ it returns the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `program_fails` turns this into the statement on the run and adds the entry's (1,0).
++**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. The list is not a tuple but a value of a choice `list` that the program declares: `list.0(⟨⟩)` is empty, `list.1(⟨n,l⟩)` puts n before l. On ⟨x, l⟩ it returns `option.1(i)`, with i the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price, given by a recursive formula. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `Search.fails_whole` says so of the run, with the entry's (1,0) and for every allowance.
+ 
+ ## What the theorems do not say
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index a514613..fd35206 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -2,13 +2,19 @@ import Lean.Elab.Command
+ import LoomE3
+ /-
+ Every theorem of the library rests on Lean's own three axioms at most. checks/build.py runs this file; it fails
+-on `sorry`, on `native_decide` and on any added axiom, and if one of the theorems that README.md names is missing.
++on `sorry`, on `native_decide` and on any added axiom, and if one of the theorems that README.md names is missing. Then it
++reads the five programs from `checks/programs.jsonl` and compares them with the programs of the theorems, sites included.
+ -/
+-open Lean Elab Command
++open Lean Elab Command LoomE3
+ 
+ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `LoomE3.larger_allowance,
+   `LoomE3.refused_agrees, `LoomE3.finishes_iff_covers, `LoomE3.finishes_iff, `LoomE3.account, `LoomE3.events_comparable,
+   `LoomE3.get_route_hidden, `LoomE3.add_range, `LoomE3.sub_range, `LoomE3.admitted_never_malformed,
++  `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
++  `LoomE3.TupleSum.solves, `LoomE3.Sum.solves, `LoomE3.Gcd.solves, `LoomE3.Search.solves, `LoomE3.Search.fails_whole,
++  `LoomE3.ParityWrong.dear_fails, `LoomE3.TupleSumWrong.noStep_fails,
++  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok, `LoomE3.runs_iff_body,
++  `LoomE3.finished_enters_body,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
+@@ -28,3 +34,15 @@ run_cmd do
+       if !bad.isEmpty then throwError "{name} rests on {bad}"
+       if (info matches .thmInfo _) && !name.isInternal then count := count + 1
+   logInfo m!"axioms: {count} theorems, with those that Lean generates; none rests on more than {allowed}"
++
++run_cmd do
++  let programs : List (String × LoomE3.Program) := [("Parity", Parity.program), ("TupleSum", TupleSum.program),
++    ("Sum", Sum.program), ("Gcd", Gcd.program), ("Search", Search.program)]
++  let lines ← IO.FS.lines "checks/programs.jsonl"
++  unless lines.size = programs.length do throwError "{lines.size} documents for {programs.length} programs"
++  for (line, name, program) in lines.toList.zip programs do
++    let .ok d := Decode.document line | throwError "the document of {name} can't be read"
++    let .ok s := d.start | throwError "the document of {name} has no start"
++    unless d.grounds.isEmpty && (repr s.program).pretty == (repr program).pretty do
++      throwError "the document of {name} is another program:\n{repr s.program}"
++  logInfo m!"programs: {programs.length} are those of their documents"
+diff --git a/reference/lean/E3/checks/build.py b/reference/lean/E3/checks/build.py
+index 878ced6..385b235 100644
+--- a/reference/lean/E3/checks/build.py
++++ b/reference/lean/E3/checks/build.py
+@@ -6,7 +6,9 @@
+ --fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
+ (so on Linux; elsewhere only the number of threads is set). The time is printed, and on Linux the largest memory of all
+ processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
+-or on an added axiom, or the audit did not look at any theorem."""
++or on an added axiom, the audit did not look at any theorem or finds another program in a document, or Lean's kernel refuses
++a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
++added past the kernel. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
+ import os, re, shutil, subprocess, sys, tempfile, threading, time
+ from pathlib import Path
+ 
+@@ -69,7 +71,12 @@ def check(place):
+     print(re.sub(r"^\S+: info: ", "", out.strip()))
+     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
+     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
+-    return 0 if not code and len(counts) == 1 and int(counts[0]) > 0 else 1
++    if code or len(counts) != 1 or int(counts[0]) == 0:
++        return 1
++    modules = sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))
++    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
++    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
++    return 1 if code or not modules else 0
+ 
+ 
+ def main():
+diff --git a/reference/lean/E3/checks/compare.py b/reference/lean/E3/checks/compare.py
+index 1bb4759..0b25076 100644
+--- a/reference/lean/E3/checks/compare.py
++++ b/reference/lean/E3/checks/compare.py
+@@ -8,8 +8,10 @@ under the rule for names that Lean defines, cut down by `cut` below to what Lean
+ compared with these answers. With it the program (command line of reference/ocaml) is run on every document as well
+ and Lean is compared with what it says now: if its records still have the member `interned`, with the run
+ under the earlier rule for names. --starts takes other documents than the fixed file and needs --evaluator.
++Then the first of these documents is taken with other bytes in one of its texts (`TEXTS`): every wrong form of UTF-8 must be
++refused, and every right one must change nothing. The evaluator is asked too, if there is one.
+ Exit 1 on any difference, if an answer is cut off or names another start, if nothing was compared, and if some row, kind of end or kind of refusal never occurs in the fixed file."""
+-import argparse, collections, hashlib, json, os, subprocess, sys
++import argparse, collections, hashlib, json, os, subprocess, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+@@ -20,6 +22,11 @@ if hasattr(sys, "set_int_max_str_digits"):
+ ROWS = """add.natural add.wrong-kind call.ordinary case.form compare.different-width compare.same-width
+ compare.wrong-kind get.inside get.outside get.wrong-kind length.tuple length.wrong-kind literal.read
+ local.read sub.natural sub.wrong-kind top.entry tuple.form""".split()
++# Bytes in a text of a document, and whether they are UTF-8. The right ones stand at the edges of its ranges; U+FFFD is among them,
++# since a reader that puts it in the place of wrong bytes can't tell the two apart afterwards.
++TEXTS = [(True, "c280 dfbf e0a080 ed9fbf ee8080 efbfbd efbfbf f0908080 f48fbfbf 7f"),
++         (False, "80 bf c0af c1bf c2 c241 e080af e09fbf e0a0 e0a041 eda080 edbfbf edafbfedb080 ef f08080af f08fbfbf f0908041 f09080 "
++                 "f4908080 f5808080 f888808080 fc8480808080 fe ff")]
+ NEED = ROWS + ["return", "failure", "cut work", "cut construction", "interruption before-quote", "interruption hold",
+                "interruption commit", "refused", "grounds", "report"]
+ 
+@@ -147,8 +154,8 @@ def both(ordinary, linked):
+ 
+ 
+ def ask(program, line):
+-    """Both answers of the reference evaluator to one document."""
+-    raw, got = line.encode(), []
++    """Both answers of the reference evaluator to one document, a text or bytes."""
++    raw, got = line if isinstance(line, bytes) else line.encode(), []
+     try:
+         d = json.loads(line)
+         key = f'{d["batch"]}/{d["start"]}'
+@@ -198,6 +205,27 @@ def lean(program, starts, lines, earlier):
+     return out
+ 
+ 
++def texts(program, line, expected, evaluator):
++    """The faults with other bytes in the text `build` of this document."""
++    before, mark, rest = line.encode().partition(b'"build":"')
++    assert mark and "run" in expected["ordinary"], "the first document must run and have the text"
++    cases = [(good, form, before + mark + bytes.fromhex(form) + rest) for good, forms in TEXTS for form in forms.split()]
++    with tempfile.TemporaryDirectory() as tmp:
++        file = Path(tmp) / "texts"
++        file.write_bytes(b"\n".join(raw for _, _, raw in cases))
++        p = subprocess.run([program, str(file)], capture_output=True, check=True)
++    out, faults = lines_of(p.stdout), []
++    assert len(out) == len(cases), "not one answer for each text"
++    for (good, form, raw), o in zip(cases, out):
++        sides = [("Lean", {x: {"refused": True} if "refused" in o[x] else o[x] for x in OBSERVERS})]
++        if evaluator:
++            sides.append(("the evaluator", ask(evaluator, raw)))
++        want = {x: expected[x] if good else {"refused": True} for x in OBSERVERS}
++        faults += [f"  the bytes {form} in a text: {who} {'refuses them' if good else 'takes them'}" for who, got in sides if got != want]
++    print(f"bytes in a text: {len(cases)} forms, {sum(g for g, _, _ in cases)} of them UTF-8, {len(faults)} wrong answers")
++    return faults
++
++
+ def kinds(a):
+     """What occurs in an answer, for the count of what the file covers."""
+     if "run" not in a:
+@@ -263,6 +291,11 @@ def main():
+         if len(apart) == len(lines):
+             print("  so nothing was compared")
+             bad += 1
++    if not a.starts:
++        now_too = a.evaluator if a.evaluator and not earlier_rule(now) else None
++        faults = texts(a.lean, lines[0], {o: rows[0][o] for o in OBSERVERS}, now_too)
++        print("\n".join(faults[:8]), end="\n" if faults else "")
++        bad += len(faults)
+     missing = [k for k in NEED if not seen[k]]
+     print(f"rows, ends and refusals that occur: {len(NEED) - len(missing)} of {len(NEED)}" + (f", missing {missing}" if missing else ""))
+     return 1 if bad or (missing and not a.starts) else 0
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index 53ed6c2..b31fa32 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -23,6 +23,8 @@ FAULTS = [                                                     # check, title, f
+     ("build", "a proof is missing", HERE, "LoomE3/Names/Memory.lean", "Name.doc d ≠ Name.formed m := by simp", "Name.doc d ≠ Name.formed m := by admit"),
+     ("build", "an axiom is added", HERE, "LoomE3/Names/Paid.lean", "/-! ## The theorems -/", "axiom anything : ∀ n : Nat, n = 0"),
+     ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
++    ("build", "a false theorem goes in past the kernel", HERE, "LoomE3/Programs/Lemmas.lean", "import LoomE3.Rules\n", "import LoomE3.Rules\nimport Lean.Elab.Command\n",
++     "LoomE3/Programs/Lemmas.lean", "namespace LoomE3\n", "namespace LoomE3\nset_option debug.skipKernelTC true in\nrun_cmd Lean.Elab.Command.liftCoreM <| Lean.addDecl (.thmDecl { name := `LoomE3.no, levelParams := [], type := Lean.mkConst ``False, value := Lean.mkConst ``True.intro })\n"),
+     ("build", "the audit counts no theorem", HERE, "checks/Audit.lean", "then count := count + 1", "then count := count"),
+     ("build", "a refused event is paid", HERE, "LoomE3/Run.lean",
+      ".stop ⟨.cut ⟨s, v, q.row.ifRefused, .work, q.work, q.lo, q.hi, b, q.operands⟩, b, t⟩",
+@@ -36,7 +38,26 @@ FAULTS = [                                                     # check, title, f
+     ("build", "the interval of a sum is too narrow", HERE, "LoomE3/Price.lean", "def addHi (a b : Nat) : Nat := max a b + 1", "def addHi (a b : Nat) : Nat := max a b"),
+     ("build", "a constructor pattern ignores its case number", HERE, "LoomE3/Run.lean",
+      "| .con1 c j p, .case c' j' v => if c = c' ∧ j = j' then", "| .con1 c j p, .case c' j' v => if c = c' ∧ j' = j' then"),
++    ("build", "a covered run need not return this value", HERE, "LoomE3/Refused.lean", "    (p ≤ k → o.result = e ∧ total o.trace = p ∧ k = p + o.bal) ∧", "    (p ≤ k → o.result.finished = true ∧ total o.trace = p ∧ k = p + o.bal) ∧"),
++    ("build", "the claim on all inputs forgets the checks before entry", HERE, "LoomE3/Rules.lean",
++     "Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ Returns", "Nonempty A ∧ ∀ a, Returns"),
++    ("build", "a claim on no input at all passes, every proof mended", HERE, "LoomE3/Rules.lean",
++     "Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ Returns", "(True ∨ Nonempty A) ∧ ∀ a, P.enters none (enc a) = true ∧ Returns",
++     "LoomE3/Rules.lean", "Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ ∃", "(True ∨ Nonempty A) ∧ ∀ a, P.enters none (enc a) = true ∧ ∃",
++     "LoomE3/Programs/Parity.lean", "⟨⟨0⟩, fun n", "⟨.inl trivial, fun n", "LoomE3/Programs/TupleSum.lean", "⟨⟨[]⟩, fun l", "⟨.inl trivial, fun l",
++     "LoomE3/Programs/Sum.lean", "⟨⟨0⟩, fun n", "⟨.inl trivial, fun n", "LoomE3/Programs/Gcd.lean", "⟨⟨(0, 0)⟩, fun q", "⟨.inl trivial, fun q",
++     "LoomE3/Programs/Search.lean", "⟨⟨(0, [])⟩, fun q", "⟨.inl trivial, fun q"),
++    ("build", "a proved program returns 0 for 1", HERE, "LoomE3/Programs/Parity.lean", '(1,.lit (at_ "oneBase") (.nat 1))]\n    (some', '(1,.lit (at_ "oneBase") (.nat 0))]\n    (some'),
++    ("build", "a claimed price forgets the entry", HERE, "LoomE3/Programs/Parity.lean", "Pair := entryQuote.price + price n", "Pair := price n"),
++    ("build", "two sites of a proved program get one name", HERE, "LoomE3/Programs/TupleSum.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)',
++     "LoomE3/Programs/TupleSumWrong.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)'),
++    ("build", "a claim gets a hypothesis that nothing meets", HERE, "LoomE3/Programs/TupleSum.lean", "(hx : ∀ vs, x ≠ .tuple vs) :", "(hx : ∀ vs, x ≠ .tuple vs) (_ : False) :"),
+     ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
++    ("compare", "wrong bytes in a text are replaced, not refused", HERE, "Main.lean", "match Decode.documentOfBytes bytes with",
++     "match Decode.document (String.ofList ((String.fromUTF8? bytes).map String.toList |>.getD (bytes.toList.map fun b => if b < 128 then Char.ofNat b.toNat else '\uFFFD'))) with"),
++    ("compare", "a right text with U+FFFD is refused", HERE, "LoomE3/Decode.lean", "  | some text => document text\n",
++     "  | some text => if text.contains '\uFFFD' then bad \"not UTF-8\" else document text\n",
++     "LoomE3/Decode.lean", "    · cases ht; exact ⟨_, rfl, h⟩\n", "    · split at h\n      · cases h\n      · cases ht; exact ⟨_, rfl, h⟩\n"),
+     ("compare", "less and greater are exchanged", HERE, "LoomE3/Price.lean", ".case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".case order (if x < y then 2 else if x = y then 1 else 0)", "LoomE3/Names/Run.lean", ".form (.case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".form (.case order (if x < y then 2 else if x = y then 1 else 0)"),
+diff --git a/reference/lean/E3/checks/programs.jsonl b/reference/lean/E3/checks/programs.jsonl
+new file mode 100644
+index 0000000..054eb1c
+--- /dev/null
++++ b/reference/lean/E3/checks/programs.jsonl
+@@ -0,0 +1,5 @@
++{"batch":"P","start":"Parity","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":1,"v3":0,"v4":2},"admissions":{"h":"v3"},"offered":["h"],"grant":{"W":1000,"C":100},"declarations":[],"program":{"entry":"parity","definitions":{"parity":{"parameters":["in0"],"root":"test","sites":{"test":["case_of","cmp","order",[[0,"zero"],[1,"oneBase"]],"rec"],"cmp":["prim","compare",["n1","one"]],"n1":["local","parity.in0"],"one":["literal","v2"],"zero":["literal","v3"],"oneBase":["literal","v2"],"rec":["call","parity",["sub"]],"sub":["prim","sub",["n2","two"]],"n2":["local","parity.in0"],"two":["literal","v4"]}}}},"selection":["parity","entry",1],"builtin_pool":["e","none"]}
++{"batch":"P","start":"TupleSum","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":0,"v3":1},"admissions":{"h":"e"},"offered":["h"],"grant":{"W":1000,"C":100},"declarations":[],"program":{"entry":"sum","definitions":{"sum":{"parameters":["in0"],"root":"call","sites":{"call":["call","go",["t","i0","s0"]],"t":["local","sum.in0"],"i0":["literal","v2"],"s0":["literal","v2"]}},"go":{"parameters":["in0","in1","in2"],"root":"test","sites":{"test":["case_of","cmp","order",[[0,"rec"]],"s2"],"cmp":["prim","compare",["i1","len"]],"i1":["local","go.in1"],"len":["length","t1"],"t1":["local","go.in0"],"rec":["call","go",["t3","up","add"]],"t3":["local","go.in0"],"up":["prim","add",["i2","one"]],"i2":["local","go.in1"],"one":["literal","v3"],"add":["prim","add",["s1","field"]],"s1":["local","go.in2"],"field":["get","t2","i3"],"t2":["local","go.in0"],"i3":["local","go.in1"],"s2":["local","go.in2"]}}}},"selection":["sum","entry",1],"builtin_pool":["e","none"]}
++{"batch":"P","start":"Sum","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":0,"v3":1},"admissions":{"h":"v2"},"offered":["h"],"grant":{"W":1000,"C":100},"declarations":[],"program":{"entry":"sum","definitions":{"sum":{"parameters":["in0"],"root":"test","sites":{"test":["case_of","cmp","order",[[1,"z2"]],"add"],"cmp":["prim","compare",["n1","z1"]],"n1":["local","sum.in0"],"z1":["literal","v2"],"z2":["literal","v2"],"add":["prim","add",["n2","rec"]],"n2":["local","sum.in0"],"rec":["call","sum",["sub"]],"sub":["prim","sub",["n3","one"]],"n3":["local","sum.in0"],"one":["literal","v3"]}}}},"selection":["sum","entry",1],"builtin_pool":["e","none"]}
++{"batch":"P","start":"Gcd","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":0,"v3":1,"v4":["tuple",["v2","v2"]]},"admissions":{"h":"v4"},"offered":["h"],"grant":{"W":1000,"C":100},"declarations":[],"program":{"entry":"gcd","definitions":{"gcd":{"parameters":["in0"],"root":"call","sites":{"call":["call","g",["g0","g1"]],"g0":["get","p0","i0"],"p0":["local","gcd.in0"],"i0":["literal","v2"],"g1":["get","p1","i1"],"p1":["local","gcd.in0"],"i1":["literal","v3"]}},"g":{"parameters":["in0","in1"],"root":"t1","sites":{"t1":["case_of","c1","order",[[1,"b1"]],"t2"],"c1":["prim","compare",["a1","z1"]],"a1":["local","g.in0"],"z1":["literal","v2"],"b1":["local","g.in1"],"t2":["case_of","c2","order",[[1,"a2"]],"t3"],"c2":["prim","compare",["b2","z2"]],"b2":["local","g.in1"],"z2":["literal","v2"],"a2":["local","g.in0"],"t3":["case_of","c3","order",[[0,"r0"],[1,"a6"]],"r2"],"c3":["prim","compare",["a3","b3"]],"a3":["local","g.in0"],"b3":["local","g.in1"],"r0":["call","g",["a4","s0"]],"a4":["local","g.in0"],"s0":["prim","sub",["b4","a5"]],"b4":["local","g.in1"],"a5":["local","g.in0"],"a6":["local","g.in0"],"r2":["call","g",["s2","b8"]],"s2":["prim","sub",["a7","b7"]],"a7":["local","g.in0"],"b7":["local","g.in1"],"b8":["local","g.in1"]}}}},"selection":["gcd","entry",1],"builtin_pool":["e","none"]}
++{"batch":"P","start":"Search","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":0,"v3":1,"v4":["case","list",2,0,"e"],"v5":["tuple",["v2","v4"]]},"admissions":{"h":"v5"},"offered":["h"],"grant":{"W":1000,"C":100},"declarations":[["list",2]],"program":{"entry":"find","definitions":{"find":{"parameters":["in0"],"root":"call","sites":{"call":["call","go",["g0","g1","zero"]],"g0":["get","p0","i0"],"p0":["local","find.in0"],"i0":["literal","v2"],"g1":["get","p1","i1"],"p1":["local","find.in0"],"i1":["literal","v3"],"zero":["literal","v2"]}},"go":{"parameters":["in0","in1","in2"],"rules":[{"patterns":[["var","x0"],["con","list",0,[]],["var","x1"]],"body":"none"},{"patterns":[["var","x0"],["con","list",1,[["var","x1"]]],["var","x2"]],"body":"t"}],"sites":{"none":["literal","none"],"t":["case_of","cmp","order",[[1,"found"]],"rec"],"cmp":["prim","compare",["x1","head"]],"x1":["local","go.r1.x0"],"head":["get","c1","n0"],"c1":["local","go.r1.x1"],"n0":["literal","v2"],"found":["case","option",1,"i1"],"i1":["local","go.r1.x2"],"rec":["call","go",["x2","tail","next"]],"x2":["local","go.r1.x0"],"tail":["get","c2","n1"],"c2":["local","go.r1.x1"],"n1":["literal","v3"],"next":["prim","add",["i2","n2"]],"i2":["local","go.r1.x2"],"n2":["literal","v3"]}}}},"selection":["find","entry",1],"builtin_pool":["e","none"]}
