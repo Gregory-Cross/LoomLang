@@ -25,8 +25,9 @@ Standing rules:
   `reference/ocaml/tools/source-gate`, and the build logs. On a mismatch, go back to the written
   rules. The reference's printed records and messages may be read.
 - One rule area at a time: write it, test it, commit it.
-- Commit and push only files in this folder, on the branch `claude/trusting-gates-5wseex`. No pull
-  request.
+- Commit and push only files in this folder, on the branch `evaluator-rust-update`. Leave the other
+  branches alone. No pull request.
+- `REVIEW.md` describes the version at commit `289d934`. Do not edit it.
 
 ## What is where
 
@@ -68,8 +69,20 @@ missing.
 
 ## State
 
-Everything that was asked is done, committed and pushed: step 0, the evaluator, tests 1 to 4, and
-the report. No known difference from the reference is open.
+The first version, commit `289d934`, is done and was reviewed (`REVIEW.md`). An update is under way
+on the branch `evaluator-rust-update`. It starts from the finished review and holds `main` of
+Gregory-Cross/LoomLang at `93fdc26`, whose pages of edition 3 changed. The reference is rebuilt from
+it. The owner asked for one commit for each of these points:
+
+1. Finding 1 of the review, tested with ⟨x,x⟩, ⟨x,x,x⟩ and ⟨x,0,x⟩, 200,000 levels and a stack of 1 MB.
+2. Finding 2: refuse more than 64 open arrays and objects.
+3. Accept only the labels `K0` and `H0`.
+4. Findings 3 and 5.
+5. Any other new rule that is not met yet.
+
+Findings 4, 6, 7 and 8 are only noted. Then all tests are repeated, 10,000 new programs of the
+scripts on the branch `review-tools` among them, and `REPORT.md` is brought up to date. The event
+record is not begun.
 
 ## Rebuilding the reference
 
