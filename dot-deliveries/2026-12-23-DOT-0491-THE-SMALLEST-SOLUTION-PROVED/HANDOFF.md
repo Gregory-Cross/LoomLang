@@ -1,0 +1,6 @@
+PARTIAL — paper minimality and existence, independently read minimality only; Lean supporting arithmetic compiled, universal proof and program refinement not complete.
+
+See REPORT.md first, MATHEMATICIAN-R0.md for frozen reader input, INDEPENDENT-READER.md for its response, and MATHEMATICIAN.md for post-reader existence supplement. Pell.lean is successful final source (identical to Pell-R8.lean); earlier sources/logs document attempts and are not certified. Re-run with Lean 4.34.0 bundled Std, no Mathlib, lean -j1 Pell.lean under shared heavy-run lock, 8GiB virtual-memory cap and 120s timeout. Model replay python3 -B model.py under lock, 4GiB virtual-memory cap and 120s timeout. No Loom or native run. START.utc and END.utc contain measured times. One independent paper reader, no code/result access; parent assigned reader separately.
+
+Lessons: Consecutive unimodular pairs prove the needed Pell consequence directly, while finite fuel and period-certificate correctness remain separate obligations.
+New ideas: Formalize the positive quadratic-pair comparison via rational interval bisection before introducing the full general best-approximation library; certificate period and first-success loop can then share the same minimality theorem.
