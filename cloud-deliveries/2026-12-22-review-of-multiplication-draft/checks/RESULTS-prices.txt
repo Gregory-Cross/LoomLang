@@ -1,0 +1,34 @@
+Part 1. All numbers below 2^7 (shl: amounts up to 40). Price over actions done:
+  mul                           16384 pairs, gamma met exactly  16384 times, highest 7.000 at (0, 0), lowest 1.600 at (32, 64)
+  div, page way, page price     10796 pairs, gamma met exactly      0 times, highest 3.526 at (0, 1), lowest 1.699 at (124, 4)
+  div, load way, draft price    10796 pairs, gamma met exactly      0 times, highest 3.136 at (0, 1), lowest 1.627 at (120, 8)
+  div, load way, Dot price      10796 pairs, gamma met exactly  10796 times, highest 3.368 at (0, 1), lowest 1.442 at (124, 4)
+  div, load way, 8K(b+1)+2R     10796 pairs, gamma met exactly      0 times, highest 3.526 at (0, 1), lowest 1.671 at (120, 8)
+  and                           16384 pairs, gamma met exactly      0 times, highest 22.500 at (0, 64), lowest 7.429 at (32, 32)
+  or                            16384 pairs, gamma met exactly      0 times, highest 11.500 at (0, 0), lowest 6.375 at (0, 64)
+  xor                           16384 pairs, gamma met exactly      0 times, highest 11.500 at (0, 0), lowest 6.375 at (0, 64)
+  shl                            5248 pairs, gamma met exactly      5 times, highest 21.750 at (0, 32), lowest 2.737 at (1, 31)
+  shr                           16384 pairs, gamma met exactly  15850 times, highest 36.000 at (64, 64), lowest 5.375 at (64, 0)
+Part 2. All 32896 pairs of widths N >= a >= b >= 1, N = 256. Highest ratio of price to scheduled actions:
+  page price / page way                2.913 at (1, 1) = 67/23
+  page price / load way                205.197 at (256, 256) = 527973/2573
+  draft price / its way                2.654 at (1, 1) = 69/26
+  draft price / load way               3.000 at (1, 1) = 3
+  Dot price / load way                 2.783 at (1, 1) = 64/23
+  draft price / Dot price              1.328 at (256, 107) = 131145/98744
+  Dot price / subtractions left out    3.368 at (1, 1) = 64/19
+  width pairs where the draft's new price is above the page's price: 256 (all b = 1)
+  widths (100, 100) {'page': 81485, 'draft': 1693, 'dot': 1490, 'mine': 1493}
+  widths (100, 99) {'page': 80683, 'draft': 2481, 'dot': 2080, 'mine': 2283}
+  widths (200, 100) {'page': 162693, 'draft': 82901, 'dot': 62498, 'mine': 82701}
+  widths (1000, 999) {'page': 8006107, 'draft': 24105, 'dot': 20104, 'mine': 22107}
+Part 3. Planted faults:
+  noticed: mul price one less -> ('not covered', 'm', 0, 0, 6, 5)
+  noticed: Dot price one less -> ('not covered', 'd', 0, 1, 23, 22)
+  noticed: page way at Dot's price -> ('not covered', 'd', 2, 2, 53, 33)
+  noticed: draft price without its 2b, one factor 6 -> ('not covered', 'd', 0, 1, 26, 22)
+  noticed: load b digits, not b-1 -> ('answer', 'd', 1, 1)
+  noticed: carry of one digit in mul -> ('answer', 'm', 7, 7)
+  noticed: or price from the shorter operand -> ('not covered', 'o', 0, 2, 3, 2)
+  noticed: shr without the amount's digits -> ('not covered', 's', 0, 0, 2, 1)
+  noticed: shl with R = a + smallest amount -> ('not covered', 's', 1, 1, 4, 3)
