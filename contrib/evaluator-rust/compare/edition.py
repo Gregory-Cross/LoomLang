@@ -24,10 +24,10 @@ def expect(name, what, found, wanted):
 
 def both(document, name, linked):
     """The common answer. A difference is a fault."""
-    answer, steps = reference(document, name, linked)
+    answer, records = reference(document, linked)
     ours = rust(document, linked)
     expect(name, "both evaluators agree", ours, answer)
-    return ours, steps
+    return ours, records
 
 
 def text(value):
@@ -44,11 +44,9 @@ ENDS = {"return": "returned", "failure": "failed", "work": "cut", "W": "cut", "c
 
 def predicted(name, file, wanted):
     document = (EDITION / file).read_bytes()
-    start = json.loads(document)
-    name = f"{start['batch']}/{start['start']}"
     outcome = wanted.get("outcome") or wanted["status"]
     for linked in (False, True):
-        answer, steps = both(document, name, linked)
+        answer, records = both(document, name, linked)
         if outcome == "tool-error":
             expect(name, "refused for an operand", answer, {"end": "refused", "why": "operand"})
             continue
@@ -70,11 +68,8 @@ def predicted(name, file, wanted):
             axis = "construction" if outcome == "construction" else "work"
             expect(name, "the axis of the cut", answer["stop"], {"axis": axis})
         if "count" in wanted:
-            events = sum(n for step, n in steps.items() if not step.startswith(STRUCTURE))
+            events = sum(record["kind"] == "private-event" for record in records)
             expect(name, "reached events (reference only)", events, wanted["count"])
-
-
-STRUCTURE = ("analysis", "rules", "let-extension")
 
 checks = json.loads((EDITION / "checks.json").read_bytes())
 for name, wanted in checks["examples"].items():
@@ -85,14 +80,14 @@ for name, wanted in checks["derived_predictions"].items():
 cases = json.loads((EDITION / "byte-cases.json").read_bytes())
 for case in cases["reports"]:
     offer = case["offer"]
-    name = f"{offer['batch']}/{offer['start']}"
+    name = offer["start"]
     answer, _ = both(canonical(offer), name, case["observer"] == "linked-exact")
     line = {"batch": offer["batch"], "kind": "pre-entry", "observer": case["observer"]}
     line |= {"report": answer.get("report"), "start": offer["start"]}
     expect(name, "the bytes of the report", canonical(line) + b"\n", case["expected_line"].encode())
 for case in cases["interruptions"]:
     offer = case["offer"]
-    name = f"{offer['batch']}/{offer['start']}"
+    name = offer["start"]
     answer, _ = both(canonical(offer), name, case["observer"] == "linked-exact")
     wanted = json.loads(case["expected_projection_line"])["projection"]
     wanted = {k: v for k, v in wanted.items() if k not in ("public_actions", "later_readable_state")}

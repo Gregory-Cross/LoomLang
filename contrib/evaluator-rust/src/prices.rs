@@ -3,12 +3,8 @@
 //! A width is a number of binary digits held in memory, so it is far below 2^57 and the sums of
 //! a few widths here cannot pass 2^64. A sum over a whole tuple is kept in 128 bits.
 
+use crate::nat::bits;
 use std::cmp::Ordering;
-
-/// bits(x), with bits(0) = 1.
-pub fn bits(x: u64) -> u64 {
-    u64::from(64 - x.leading_zeros()).max(1)
-}
 
 /// p, the width of the largest count that the arithmetic of a quote needs.
 fn p(a: u64, b: u64) -> u64 {

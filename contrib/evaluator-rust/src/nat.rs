@@ -13,7 +13,8 @@ pub enum Nat {
     Big(Rc<Vec<u64>>),
 }
 
-fn width(x: u64) -> u64 {
+/// How many binary digits x has, with bits(0) = 1.
+pub fn bits(x: u64) -> u64 {
     u64::from(64 - x.leading_zeros()).max(1)
 }
 
@@ -38,11 +39,11 @@ impl Nat {
         }
     }
 
-    /// bits(x): how many binary digits x has, with bits(0) = 1.
+    /// The width: how many binary digits this has, with one for zero.
     pub fn bits(&self) -> u64 {
         match self {
-            Nat::Small(x) => width(*x),
-            Nat::Big(limbs) => 64 * (limbs.len() as u64 - 1) + width(limbs[limbs.len() - 1]),
+            Nat::Small(x) => bits(*x),
+            Nat::Big(limbs) => 64 * (limbs.len() as u64 - 1) + bits(limbs[limbs.len() - 1]),
         }
     }
 

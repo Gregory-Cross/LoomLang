@@ -24,6 +24,8 @@ EDITION = REPOSITORY / "compiler/m2/editions/E3"
 RUST = Path(os.environ.get("LOOM_RUST", CRATE / "target/release/loom-e3"))
 REFERENCE = Path(os.environ.get("LOOM_REFERENCE", "evaluator.exe"))
 ENTERED = ("returned", "failed", "cut", "interrupted")
+# Seconds before a run counts as having no answer.
+PATIENCE = 60
 
 
 def canonical(value):
@@ -32,9 +34,16 @@ def canonical(value):
     return text.encode()
 
 
+def execute(command, document):
+    try:
+        return subprocess.run(command, input=document, capture_output=True, timeout=PATIENCE)
+    except subprocess.TimeoutExpired:
+        why = f"no end within {PATIENCE} seconds".encode()
+        return subprocess.CompletedProcess(command, "timeout", b"", why)
+
+
 def rust(document, linked=False, options=()):
-    command = [RUST, *(["--linked-exact"] if linked else []), *options]
-    run = subprocess.run(command, input=document, capture_output=True, timeout=600)
+    run = execute([RUST, *(["--linked-exact"] if linked else []), *options], document)
     if run.returncode == 2 and not run.stdout:
         why, _, text = run.stderr.decode().partition(": ")
         return refused("document" if why == "reader" else why, text)
@@ -48,28 +57,34 @@ def rust(document, linked=False, options=()):
     return answer
 
 
-def reference(document, name, linked=False):
-    """The reference's answer, and how often each kind of step occurs in its records.
+def key(document):
+    """The batch and the start of the document. The reference wants them on its command line."""
+    try:
+        start = json.loads(document)
+        return f"{start['batch']}/{start['start']}".encode()
+    except (ValueError, LookupError, TypeError):
+        return b"unreadable/document"
 
-    `name` is the batch and the start of the document, joined by a slash.
-    """
+
+def reference(document, linked=False):
+    """The reference's answer and its private records."""
     observer = "linked-exact" if linked else "ordinary"
-    command = [REFERENCE, name, observer, "program-stdin", str(len(document))]
-    run = subprocess.run(command, input=document, capture_output=True, timeout=600)
+    command = [REFERENCE, key(document), observer, "program-stdin", str(len(document))]
+    run = execute(command, document)
     text = run.stderr.decode()
     if run.returncode == 2 and not run.stdout:
         if "pre-entry faults" in text:
-            return refused("grounds", text.split("the start has ")[1]), Counter()
+            return refused("grounds", text.split("the start has ")[1]), []
         if "analysis as a live primitive operand" in text:
-            return refused("operand", text), Counter()
-        return refused("walk" if "walk" in text else "document", text), Counter()
+            return refused("operand", text), []
+        return refused("walk" if "walk" in text else "document", text), []
     if run.returncode != 0:
         why = f"exit {run.returncode}: {text[-300:]!r}"
-        return {"end": "no answer", "why": why}, Counter()
+        return {"end": "no answer", "why": why}, []
     records = [json.loads(line) for line in run.stdout.splitlines()]
     last = records.pop()
     if last["kind"] == "pre-entry":
-        return {"end": "pre-entry", "report": last["report"]}, Counter()
+        return {"end": "pre-entry", "report": last["report"]}, []
     answer = last["projection"]
     if answer.pop("public_actions") != [] or answer.pop("later_readable_state") != {}:
         raise ValueError("the projection has more than edition 3 allows")
@@ -81,7 +96,7 @@ def reference(document, name, linked=False):
         answer["end"] = "cut" if "axis" in answer["stop"] else "interrupted"
     events = [record for record in records if record["kind"] == "private-event"]
     answer["paid"] = events[-1]["committed_pair"]
-    return answer, Counter(step(record) for record in records)
+    return answer, records
 
 
 def refused(why, text):
@@ -92,8 +107,12 @@ def refused(why, text):
     return answer
 
 
+def steps(records):
+    """How often each kind of step occurs in the reference's records."""
+    return Counter(step(record) for record in records)
+
+
 def step(record):
-    """What a private record shows, as a short text."""
     if record["kind"] == "private-structure":
         if record["transition"] == "analysis-select":
             return f"analysis: {record['selection']['kind']}"

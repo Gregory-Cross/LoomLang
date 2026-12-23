@@ -1,0 +1,131 @@
+"""Test 3: shows that the comparisons can fail.
+
+    LOOM_REFERENCE=PATH python3 -B planted_bugs.py
+
+It copies the crate to a temporary folder, plants one bug at a time there, builds the copy, and
+counts the cases in which its answer differs from the reference's. Every bug has to be found, and
+the copy without a bug must not differ at all. The crate itself is never changed.
+"""
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from multiprocessing import Pool
+from pathlib import Path
+
+import evaluators
+import random_programs
+import refusals
+
+BUGS = [
+    ("prices.rs", "the width p of the counts is taken too small",
+     "bits(2 * (a + b + 2))", "bits(2 * (a + b + 1))"),
+    ("prices.rs", "sub charges the width of the right operand twice",
+     "(a + b + a + 4 * p(a, b)", "(a + b + b + 4 * p(a, b)"),
+    ("prices.rs", "comparing equal widths does not pay for the scan",
+     "if a == b { 2 * a }", "if a == b { 0 }"),
+    ("prices.rs", "every index has width one",
+     "(2 + index).into()", "(2 + index.min(1)).into()"),
+    ("prices.rs", "a length always has width one",
+     "((1 + bits(j)).into(), bits(j))", "((1 + bits(j)).into(), 1)"),
+    ("nat.rs", "zero has width zero",
+     "u64::from(64 - x.leading_zeros()).max(1)", "u64::from(64 - x.leading_zeros())"),
+    ("machine.rs", "construction is tested before work",
+     "return Err(End::Cut(Axis::Work));",
+     "let fits = self.construction.covers(build().0.into());\n"
+     "return Err(End::Cut(if fits { Axis::Work } else { Axis::Construction }));"),
+    ("machine.rs", "a stop at the hold does not wait for the test of construction",
+     "if stop == Some(After::BeforeQuote) {",
+     "if stop == Some(After::BeforeQuote) || stop == Some(After::Hold) && self.work.covers(work) {"),
+    ("machine.rs", "a call that fails is not paid",
+     "self.pay(site as usize, 1, 0)?;\n                            break self.enter(*target, arguments.len())?;",
+     "let first = self.enter(*target, arguments.len())?;\n"
+     "self.pay(site as usize, 1, 0)?;\nbreak first;"),
+    ("machine.rs", "the last rule that matches is taken",
+     "rules.iter().find(matches)", "rules.iter().rev().find(matches)"),
+    ("machine.rs", "a case without a branch gives none, not the else",
+     'Err(_) => Some(analysis.otherwise.expect("without an else every case has a branch")),',
+     "Err(_) => None,"),
+    ("machine.rs", "a case of another choice takes the else",
+     "if self.code.tags[case.tag as usize].choice != analysis.choice {",
+     "if self.code.tags[case.tag as usize].choice != analysis.choice && analysis.otherwise.is_none() {"),
+    ("code.rs", "a constructor pattern without a subpattern takes any payload",
+     "value.is_empty_tuple()", "true"),
+    ("admission.rs", "an analysis behind a let is no analysis as an operand",
+     "site = body;", "site = body;\nbreak;"),
+    ("admission.rs", "the rules after a head of variables count as live",
+     "last.map_or(rules.len(), |i| i + 1)", "last.map_or(rules.len(), |_| rules.len())"),
+    ("admission.rs", "the paths from the reserved labels give one ground together",
+     "grounds.count += total - 1;", ""),
+    ("admission.rs", "a declaration is not both a repeat and a built-in",
+     "if !earlier.insert(*name) {", "if !earlier.insert(*name) && !name.starts_with('o') {"),
+    ("document.rs", "a binder stays in scope after its body",
+     "self.open[site - self.first] = None;", ""),
+    ("document.rs", "the pool may hold a content twice",
+     "if !contents.insert(&entry.content) {", "if !contents.insert(&entry.content) && false {"),
+    ("json.rs", "an object may repeat a member name",
+     "names.insert(&self.text[c.name.clone()])", "names.insert(&self.text[c.name.clone()]) || true"),
+]
+PROGRAMS, DOCUMENTS = 300, 1200
+
+
+def program(job):
+    return [case[1:4] for case in random_programs.cases(job)]
+
+
+def refusal(seed):
+    return [case[1:4] for case in refusals.cases(seed)]
+
+
+def build(job):
+    """A copy of the crate with one bug, or with none."""
+    crate, file, right, wrong = job
+    shutil.copytree(evaluators.CRATE, crate, ignore=shutil.ignore_patterns("target", "compare"))
+    if file:
+        source = crate / "src" / file
+        text = source.read_text()
+        if text.count(right) != 1:
+            return f"{file} has the text to replace {text.count(right)} times: {right}"
+        source.write_text(text.replace(right, wrong))
+    made = subprocess.run(["cargo", "build", "--quiet"], cwd=crate, capture_output=True, text=True)
+    return made.stderr if made.returncode else None
+
+
+def differs(job):
+    binary, (document, linked, answer) = job
+    # A bug can turn a loop that ends into one that does not.
+    evaluators.RUST, evaluators.PATIENCE = binary, 3
+    return evaluators.rust(document, linked) != answer
+
+
+def main():
+    bugs = [(None, "no bug", None, None), *BUGS]
+    seeds = [(seed, profile) for profile in ("a3a-pair", "a3b-pair") for seed in range(PROGRAMS)]
+    missed = 0
+    with tempfile.TemporaryDirectory() as folder, Pool() as pool:
+        crates = [Path(folder) / f"crate{i}" for i in range(len(bugs))]
+        jobs = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, bugs)]
+        broken = [error for error in pool.map(build, jobs, chunksize=1) if error]
+        if broken:
+            sys.exit("\n".join(broken))
+        parts = [[case for some in pool.map(program, seeds) for case in some]]
+        parts += [[case for some in pool.map(refusal, range(DOCUMENTS)) for case in some]]
+        print("Runs for each bug: random programs", len(parts[0]), "faulty documents", len(parts[1]))
+        print("Differences in each part:")
+        for crate, (file, title, _, _) in zip(crates, bugs):
+            binary = crate / "target/debug/loom-e3"
+            found = [
+                sum(pool.imap_unordered(differs, ((binary, case) for case in part), chunksize=32))
+                for part in parts
+            ]
+            passed = any(found) == bool(file)
+            missed += not passed
+            note = "" if passed else "NOT FOUND: " if file else "WRONG: "
+            print(f"{found[0]:6} {found[1]:6}  {note}{file or ''} {title}", flush=True)
+    print("Bugs not found, or differences without a bug:", missed)
+    sys.exit(1 if missed else 0)
+
+
+if __name__ == "__main__":
+    main()
