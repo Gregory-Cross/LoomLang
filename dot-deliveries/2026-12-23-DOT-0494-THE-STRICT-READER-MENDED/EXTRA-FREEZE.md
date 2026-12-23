@@ -1,0 +1,1 @@
+Before extra runs: deep2000 taken (valid document, no grant payable); padded counted text still taken by standalone reader; escape, duplicate member, depth65, explicit mode, absent grant all refused before entry despite independent missing-axis fault. Root locus literal/builtin should identify written site or reserved root. The varied natural is a minor variation only.
