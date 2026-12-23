@@ -1,0 +1,6 @@
+SOURCE · Michael Beeson, *Large solutions of the Pell equation*, author research slides dated 16 December 2022, slide 2 table, opened 2026-12-23:
+https://www.michaelbeeson.com/research/talks/PellSlides.pdf#page=2
+The displayed (d,x) values at d=3,5,10,13,29,46,53,61,109,181 agree with our independent table. The slide table begins with d=3 (it omits d=2), so we compare the given pairs rather than asserting its record convention includes 2. The two beyond CRC's scope, d109=158070671986249 and d181=2469645423824185801, supply further published numerical crosschecks. This is educational corroboration, not a proof of the new price frontier.
+
+Attempted to acquire an external comparison for every nonsquare d≤200 via OEIS numerical files:
+https://oeis.org/A033313/b033313.txt (minimal x) failed to open; https://oeis.org/A033317/b033317.txt (minimal y) returned no readable values (one line with no exposed data). Both attempted 2026-12-23. We therefore report the 59 CRC pair rows and 10 Beeson x rows, not a claimed external row-by-row comparison of all186. The independent exact generator/CF theorem and bounded brute-force controls cover the rest. Search: "Pell equation table fundamental solutions d <= 200 x y 181 2469645423824185801 published Pell table".

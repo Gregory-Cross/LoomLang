@@ -1,0 +1,3 @@
+# Frozen native scale panel (before price frontier reveal)
+
+For each power family include its largest full-model affordable member from SCALE-FRONTIER, plus k=8,16,32,64,128 whenever full model W≤10M. Also include every affordable selected record-screen member in SCALE-FRONTIER. Compare actual exact result, W,C and paid events to ordinary graph model, not accelerated model alone. Same 1 GiB per child, 4.8s child time and 128 MiB per stream cap, one native slot, groups≤100 and target≤4.4s before launching next child. If caps prevent completion, retain them and report exact largest observed *native* completed member, not mathematical/work maximum. No timeout retry or resource cap increase.
