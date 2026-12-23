@@ -1,0 +1,2 @@
+Lessons: Counted carry gives an explicit finite induction when its body is total and n finite, not totality by syntax alone on recursive bodies; it pays stutters after early success, unlike conditional or self tail-call. Same carried values do not imply same prefix prices or records.
+New ideas: Test a shared counted scan/fold plus optional private row builder, and source elaboration of conditional loops into exact self-call before adopting new semantic rows; independently check scope and every commit/cut.
