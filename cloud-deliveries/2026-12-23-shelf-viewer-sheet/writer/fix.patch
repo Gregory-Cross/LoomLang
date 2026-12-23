@@ -1,0 +1,45 @@
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -142,15 +142,17 @@
+ 
+ def _outer_problem(d):
+     """First known structural fault, in a fixed diagnostic order (not a semantic validator)."""
++    def shown(path): # a name may hold a line feed or half of a surrogate pair
++        return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in path)
+     def member(obj, key, types, path):
+         where=path+"/"+key.replace("~","~0").replace("/","~1")
+         expected=" or ".join({dict:"object",list:"array",str:"string"}[t] for t in types)
+         if key not in obj:
+-            raise ValueError(f"Prepare {where}: missing member; expected {expected}")
++            raise ValueError(f"Prepare {shown(where)}: missing member; expected {expected}")
+         value=obj[key]
+         if type(value) not in types:
+             actual={type(None):"null",dict:"object",list:"array",str:"string",int:"number",float:"number",bool:"boolean"}.get(type(value),"other value")
+-            raise ValueError(f"Prepare {where}: expected {expected}; found {actual}")
++            raise ValueError(f"Prepare {shown(where)}: expected {expected}; found {actual}")
+         return value
+ 
+     if type(d) is not dict:
+@@ -180,6 +182,8 @@
+         member(fn,"sites",(dict,),path)
+         if "rules" in fn:
+             member(fn,"rules",(list,),path)
++        elif "root" not in fn:
++            raise ValueError(f"Prepare {shown(path)}/root: missing member; expected string, or rules in its place if the profile has them")
+         else:
+             member(fn,"root",(str,),path)
+     if "reading" in d:
+@@ -194,11 +198,11 @@
+     # no known shape error, preserve the original exception for maintainers.
+     try:
+         return _prepare(raw,observer,mixed)
+-    except (KeyError,TypeError,AttributeError,IndexError):
++    except (KeyError,TypeError,AttributeError,IndexError) as error:
+         try:
+             _outer_problem(decode(raw))
+         except ValueError as problem:
+-            raise problem from None
++            raise problem from error # the first fault stays in the traceback
+         raise
+ 
+ 

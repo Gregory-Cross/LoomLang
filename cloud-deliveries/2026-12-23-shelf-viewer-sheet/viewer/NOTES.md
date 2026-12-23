@@ -1,7 +1,7 @@
 # First adversarial reading of viewer.html (0417)
 
 **PROPOSED verdict: RETURN with the small patch `viewer.patch`.** No injection or loading fault was found and no wrong number; the faults are misleading states and texts.
-Bindings: author's viewer.html SHA-256 6a83b51462f2…, viewer.patch 6f216696de80…, corrected.html (rebuilt by the author's make.py) 8fd944124b91…
+Bindings: author's viewer.html SHA-256 6a83b51462f2…, viewer.patch 88d9030409bd…, corrected.html (rebuilt by the author's make.py) 94aa586dfac6…
 SOURCE = seen in headless Chromium 159 or read in a page or file. T = structure lines show "not recorded" in the balance table (finding 3).
 
 ## Findings, heaviest first
@@ -19,7 +19,7 @@ SOURCE = seen in headless Chromium 159 or read in a page or file. T = structure 
 12. SOURCE, nits. "Exact parsed record" puts integer-like keys first (h37: "10","2","1" shown 1,2,10); warnings stop at 20 without saying so; above 200 named values the newest are the hidden ones; real B13 records end in `check-reader` or `unpriced-boundary` and are called unrecognised.
 
 ## What a lay reader could take for proof
-- SOURCE. These pass with no warning also after the patch: altered result (h07), altered sample (h18), last event deleted (h15), altered terminal (h43), look-alike letter (h54), wrong start_context (h29). PROPOSED for the page: "This page would not notice a changed result."
+- SOURCE. These pass with no warning also after the patch: altered result (h07), altered sample (h18), last event deleted (h15), altered terminal (h43), look-alike letter (h54), wrong start_context (h29). The patch adds to the page: "This page would not notice a changed result." (sentence added after the 382-record run; four records re-run).
 - INFERENCE. The example's program and "Supplied pool" come from a separate document, not from the record; nothing on the page compares them. A pool entry is listed even if the run never reads it.
 - INFERENCE. "Historical example" and "Exact parsed record (not a proof)" are fair; the opening paragraph rightly disclaims checking.
 
@@ -95,4 +95,4 @@ SOURCE. Caught: innerHTML (dialogs, request), the same without policy, policy re
 Passes on both: no dialog, page error or outside request from any record; no throwing render found; no sideways scroll at 360×740 (also with a 1M-character name); text contrast at least 4.5 in light and dark (disabled buttons excluded); tab order follows the page.
 
 ## NOT RUN
-B8, B15 records (keys not built); a full B13 comparison (27 loaded, only warnings read); Firefox, Safari, a headed browser, real phones, screen readers, zoom, printing; jumps identified as such (the record has no mark for them); files near 64 MiB that are accepted; the author's own tests; the author's frozen hashes after the patch. The supplied evaluator's source differs from reference/ocaml/src at HEAD, so these records are its output, not HEAD's.
+B8, B15 records (keys not built); a full B13 comparison (27 loaded, only warnings read); Firefox, Safari, a headed browser, real phones, screen readers, zoom, printing; jumps identified as such (the record has no mark for them); files near 64 MiB that are accepted; the author's own tests; the author's frozen hashes after the patch. The evaluator used is main's regular profile: run.py's own staging removes the probe parts from reference/ocaml/src, and the 18 staged files equal the pins of run.py (../build.py).
