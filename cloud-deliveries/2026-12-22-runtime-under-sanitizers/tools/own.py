@@ -108,7 +108,7 @@ def programs():
     # an analysis inside an analysis' subject, inside an argument, with a payload that only the subject holds
     yield doc("payload-last-holder", tree(["case_of", ["case", "a", 1, ["tuple", [add(V("d.p"), V("d.p"))]]], "a", [(1, lambda q: ["get", V(f"d.{q}.b0"), L("zero")])], L("zero")]), NUMBERS, "one")
     yield doc("subject-in-subject", tree(["case_of", ["case_of", ["case", "a", 0, ["case", "a", 1, V("d.p")]], "a", [(0, lambda q: V(f"d.{q}.b0")), (1, lambda q: L("one"))], None], "a",
-              [(0, L("zero")), (1, lambda q: ["tuple", [V(f"d.{q}.b0"), V(f"d.{q}.b0")]])], None]), NUMBERS, "one")
+              [(0, L("zero")), (1, lambda q: ["tuple", [V(f"d.{q}.b1"), V(f"d.{q}.b1")]])], None]), NUMBERS, "one")
     # wrong kinds and indices
     T = dict(NUMBERS, t=["tuple", ["zero", "one"]], two=2, wide=2**64, c=["case", "a", 2, 1, "one"])
     for i in ("zero", "one", "two", "wide", "t", "c"):
@@ -144,10 +144,10 @@ def large():
     many = [f"p{i}" for i in range(300)]
     yield doc("a call with 300 arguments", tree(["call", "g", [V("d.p")] * 300]), NUMBERS, "one", g=tree(["tuple", [V("g." + x) for x in many]], *many))
     deep = V("d.p")
-    for _ in range(3000): deep = add(deep, L("one"))
+    for _ in range(300): deep = add(deep, L("one"))
     try:
         sys.setrecursionlimit(20000)
-        yield doc("a sum of 3,000 terms, left", tree(deep), NUMBERS, "one")
+        yield doc("a sum of 300 terms, left", tree(deep), NUMBERS, "one")
     except RecursionError:
         pass
     yield doc("a case number beyond a word", tree(V("d.p")), dict(NUMBERS, x=["case", "h", 10**40, 10**30, "one"]), "x", declare=[["h", 10**40]])

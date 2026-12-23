@@ -24,6 +24,7 @@ CONFIGS = {
     "clang-asan": (["clang", "-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=address,undefined,nullability,local-bounds", SAN], []),
     "clang-int": (["clang", "-O1", "-g", "-fsanitize=undefined,integer,implicit-conversion", SAN], []),
     "clang-msan": (["clang", "-O1", "-g", "-fno-omit-frame-pointer", "-fsanitize=memory", "-fsanitize-memory-track-origins"], []),
+    "gcc-cov": (["gcc", "-O0", "--coverage"], []),
     "gcc-O2": (["gcc", "-O2"], []), "clang-O3": (["clang", "-O3"], []),
 }
 WRAP = "-Wl,--wrap=malloc,--wrap=calloc,--wrap=realloc"
@@ -99,8 +100,9 @@ def offer_of(raw, observer="ordinary", mixed=False, grant=None):
     return a1_emit.prepare(raw, observer, mixed)[1]
 
 
-def run(image, offer, timeout=60, seconds=None, **env):
-    """(exit code, stdout, stderr, the account of the live channel). LOOM_* names go to the stand-ins."""
+def run(image, offer, timeout=60, most=400_000_000, **env):
+    """(exit code, stdout, stderr, the account of the live channel). The code is "long" after `most` bytes of stdout, "timeout" after
+    `timeout` seconds; then the child is killed. LOOM_* names go to the stand-ins."""
     ready_r, ready_w = os.pipe()
     live_r, live_w = os.pipe()
     try:
@@ -108,12 +110,28 @@ def run(image, offer, timeout=60, seconds=None, **env):
                                  env=dict(ENV, LOOM_M1_READY=str(ready_w), LOOM_M2_LIVE=str(live_w), LOOM_M2_CHALLENGE="0" * 32, **{k: str(v) for k, v in env.items()}))
         os.close(ready_w); os.close(live_w); ready_w = live_w = None
         try:
-            out, err = child.communicate(offer, timeout=timeout)
-            code = child.returncode
-        except subprocess.TimeoutExpired:
-            child.kill()
-            out, err = child.communicate()
-            code = "timeout"
+            parts, errors, ended = [], [], []
+            stop = threading.Timer(timeout, lambda: (ended.append("timeout"), child.kill()))
+
+            def feed():
+                try:
+                    child.stdin.write(offer); child.stdin.close()
+                except BrokenPipeError:
+                    pass
+            helpers = [threading.Thread(target=feed), threading.Thread(target=lambda: errors.append(child.stderr.read()))]
+            for t in (stop, *helpers):
+                t.start()
+            size = 0
+            while block := child.stdout.read(1 << 20):
+                parts.append(block); size += len(block)
+                if size > most and not ended:
+                    ended.append("long"); child.kill()
+            child.wait()
+            for t in helpers:
+                t.join()
+            out, err, code = b"".join(parts), errors[0], ended[0] if ended else child.returncode
+        finally:
+            stop.cancel()
         live = os.read(live_r, 8192)
     finally:
         for fd in (ready_r, ready_w, live_r, live_w):
@@ -124,7 +142,7 @@ def run(image, offer, timeout=60, seconds=None, **env):
 
 # What an image may say with exit 2: a fault of the document or the start. Any other text is a check of the runtime that caught an inner fault.
 REFUSALS = ("catalogue", "invalid M1-offer-1 envelope", "image or offer", "pre-entry faults; the pages", "the walk of the admitted roots",
-            "a scheduled stop in E3 is not supported", "Admission shape", "expected one nonempty JSON frame", "operand of a primitive")
+            "a scheduled stop in E3 is not supported", "Admission shape", "expected one nonempty JSON frame", "analysis as a live primitive operand")
 MARKS = (b"AddressSanitizer", b"runtime error:", b"MemorySanitizer", b"LeakSanitizer", b"==ERROR", b"UndefinedBehavior")
 
 

@@ -26,7 +26,7 @@ def points(n, most):
 
 def full(image, raw, observer, grant):
     count = lab.SCRATCH / f"count-{id(raw)}-{observer}-{random.random()}"
-    got = lab.run(image, lab.offer_of(raw, observer, True, grant), LOOM_COUNT=count)
+    got = lab.run(image, lab.offer_of(raw, observer, True, grant), most=30_000_000, LOOM_COUNT=count)
     allocations, writes = map(int, count.read_text().split()) if count.exists() else (0, 0)
     count.unlink(missing_ok=True)
     return got, allocations, writes
@@ -49,14 +49,17 @@ def sweep(name, raw, config, mode, what, observers=("ordinary",), edits=()):
 
     for observer in observers:
         got, allocations, writes = full(image, raw, observer, big)
+        if got[0] in ("long", "timeout"):  # it never ends, or nearly so: then its own grant is the large one
+            big = json.loads(raw)["grant"]
+            got, allocations, writes = full(image, raw, observer, big)
         if v := lab.verdict(got):
             bad.append((name, "whole", v)); continue
         pairs = [json.loads(x)["committed_pair"] for x in got[1].splitlines() if b'"kind":"private-event"' in x]
         if "grants" in what and pairs:
             w, c = pairs[-1]
             ws, cs = points(w, LINE), points(c, LINE)
-            paid = [tally(one(lab.offer_of(raw, observer, True, dict(W=x, C=10**15)), f"W {x}")[1]) for x in ws]
-            also = [tally(one(lab.offer_of(raw, observer, True, dict(W=10**15, C=x)), f"C {x}")[1]) for x in cs]
+            paid = [tally(one(lab.offer_of(raw, observer, True, dict(big, W=x)), f"W {x}")[1]) for x in ws]
+            also = [tally(one(lab.offer_of(raw, observer, True, dict(big, C=x)), f"C {x}")[1]) for x in cs]
             if paid != sorted(paid) or also != sorted(also):
                 bad.append((name, "not monotone", str(paid[:20]) + str(also[:20])))
             grid = [(x, y) for x in points(w, GRID) for y in points(c, GRID)]
