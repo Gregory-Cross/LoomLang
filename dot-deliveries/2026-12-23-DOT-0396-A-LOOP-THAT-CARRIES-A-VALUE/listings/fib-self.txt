@@ -1,0 +1,5 @@
+input=5
+test(s)=compare(get(s, lit(0)), lit(0))
+step(s)=tuple(sub(get(s, lit(0)), lit(1)), get(s, lit(2)), add(get(s, lit(1)), get(s, lit(2))))
+drive(s,limit)=choose test(s) as order {2: drive(step(s), limit); else: s}
+main(x)=let seed=tuple(x, lit(0), lit(1)) in let bound=x in let result=drive(seed, bound) in tuple(get(result, lit(1)), get(result, lit(2)))

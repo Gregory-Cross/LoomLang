@@ -1,0 +1,5 @@
+input=[[8,3,7,3,9],7]
+test(s)=choose compare(get(s, lit(0)), length(get(s, lit(1)))) as order {0: choose compare(get(get(s, lit(1)), get(s, lit(0))), get(s, lit(2))) as order {0: lit(order.2(empty)); 1: lit(order.1(empty)); 2: lit(order.2(empty)); else: none}; else: lit(order.1(empty))}
+step(s)=tuple(add(get(s, lit(0)), lit(1)), get(s, lit(1)), get(s, lit(2)))
+drive(s,limit)=for i < limit from carry=s do choose test(carry) as order {2: step(carry); else: carry}
+main(x)=let seed=tuple(lit(0), get(x, lit(0)), get(x, lit(1))) in let bound=length(get(x, lit(0))) in get(drive(seed, bound), lit(0))

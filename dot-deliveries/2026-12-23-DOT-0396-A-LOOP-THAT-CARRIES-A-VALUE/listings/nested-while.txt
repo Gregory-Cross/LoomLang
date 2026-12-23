@@ -1,0 +1,8 @@
+input=[2,3]
+test(s)=compare(get(s, lit(0)), lit(0))
+itest(s)=compare(get(s, lit(0)), lit(0))
+istep(s)=tuple(sub(get(s, lit(0)), lit(1)), add(get(s, lit(1)), lit(1)))
+inner(s,limit)=while carry=s test itest(carry) matches order.2 do istep(carry)
+step(s)=tuple(sub(get(s, lit(0)), lit(1)), get(inner(tuple(get(s, lit(2)), get(s, lit(1))), get(s, lit(2))), lit(1)), get(s, lit(2)))
+drive(s,limit)=while carry=s test test(carry) matches order.2 do step(carry)
+main(x)=let seed=tuple(get(x, lit(0)), lit(0), get(x, lit(1))) in let bound=get(x, lit(0)) in get(drive(seed, bound), lit(1))

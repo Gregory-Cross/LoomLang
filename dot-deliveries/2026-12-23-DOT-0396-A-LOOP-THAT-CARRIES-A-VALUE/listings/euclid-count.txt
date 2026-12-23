@@ -1,0 +1,6 @@
+input=[6,4]
+rem(a,b)=choose compare(a, b) as order {0: a; else: rem(sub(a, b), b)}
+test(s)=compare(get(s, lit(1)), lit(0))
+step(s)=tuple(get(s, lit(1)), rem(get(s, lit(0)), get(s, lit(1))))
+drive(s,limit)=for i < limit from carry=s do choose test(carry) as order {2: step(carry); else: carry}
+main(x)=let seed=tuple(get(x, lit(0)), get(x, lit(1))) in let bound=get(x, lit(1)) in get(drive(seed, bound), lit(0))
