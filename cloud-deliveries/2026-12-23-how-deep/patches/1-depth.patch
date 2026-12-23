@@ -1,0 +1,362 @@
+diff --git a/compiler/m2/machine/a1_bundle.py b/compiler/m2/machine/a1_bundle.py
+index ae42d3a..ca744d6 100644
+--- a/compiler/m2/machine/a1_bundle.py
++++ b/compiler/m2/machine/a1_bundle.py
+@@ -7,15 +7,15 @@ UNITS={"m1_nat":"m1_nat.c","m1_admission":"a1_nat.c","m1_runtime":"a1_runtime.c"
+        "m1_records":"a1_records.c","child":"../integration/child.c","live":"live.c"}
+ HEADERS=("a1.h","a1_nat.h","a1_case.h","a1_analysis.h","a1_rules.h","a1_order.h","m1_internal.h","m1_nat.h","m1_runtime.h","live.h")
+ LATER={"a1_order.h":"-DLOOM_A2","a1_case.h":"-DLOOM_A3","a1_analysis.h":"-DLOOM_A3","a1_rules.h":"-DLOOM_A3"} # no image without this flag includes it, and the reader of the build refuses an unused file
+-def bundle(raw,mode,plant,fill,keep=None):
+-    generated,meta=emit(raw,mode,plant,keep)
++def bundle(raw,mode,plant,fill,keep=None,depth=DEPTH):
++    generated,meta=emit(raw,mode,plant,keep,depth)
+     directory=ROOT/"runtime"
+     prefix=b"#define LOOM_A1 1\n"
+     for flag in meta["flags"][2:]:
+         key,_,value=flag[2:].partition("=")
+         prefix+=("#define "+key+" "+(value or "1")+"\n").encode()
+     require(isinstance(fill,int) and 0<=fill<=2**63-1 and (mode=="development")==bool(fill),"stack fill")
+-    prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(DEPTH)+"\n").encode()
++    prefix+=("#define A1_FILL "+str(fill)+"\n#define A1_DEPTH "+str(depth)+"\n").encode()
+     result={name:(directory/name).read_bytes() for name in HEADERS if name not in LATER or LATER[name] in meta["flags"]}
+     # Specialize just the guard definition. No mode switch in a generated unit.
+     guard=("#if "+SELECTOR).encode()
+@@ -32,8 +32,10 @@ def bundle(raw,mode,plant,fill,keep=None):
+ # before emitting a final image, independently of the site count.
+ PROBE_BOUNDARY=4000
+ # What the C runtime, the child and the system may need below the last frame.
+-# An assumption, so provisional, as DEPTH is.
++# An assumption, so provisional.
+ STACK_MARGIN=1<<20
++# The stack that the linker reserves if nothing else is said. The check of the image takes the real number from its header.
++STACK_RESERVE=2<<20
+ 
+ def generated(raw):
+     """Each generated function in the image, with its calls of generated functions in code order.
+@@ -111,8 +113,30 @@ def call_sites(raw):
+             calls=sorted([i,"definition_"+str(nodes[i].callee)] for i in d.sites if nodes[i].op=="call" and i not in again))
+     return {name:rows["definition_0" if name=="root" else name] for name in generated(raw)}
+ 
+-def stack_walk(frames,called):
+-    """B and one chain that reaches it: the largest sum of frames over at most DEPTH calls from root, root included.
++def deepest(frames,called):
++    """How many frames may be open at once: as many as always fit, whichever functions they are of, and DEPTH at least.
++
++    The room is the reserve without the margin and without the largest fill, so both modes get one number. A program
++    whose calls form no cycle can have a longest chain. If that fits, no more than its length is ever asked for.
++    """
++    room=STACK_RESERVE-STACK_MARGIN-PROBE_BOUNDARY
++    met={"root"} # and what it can reach. A cycle that nothing enters would grow without end
++    waiting=["root"]
++    while waiting:
++        new=set(called[waiting.pop()])-met
++        met|=new
++        waiting+=new
++    total={f:frames[f] for f in met}
++    depth=1
++    while True:
++        longer={f:frames[f]+max((total[g] for g in called[f]),default=0) for f in met}
++        if longer==total or longer["root"]>room:
++            return max(depth,DEPTH)
++        total=longer
++        depth+=1
++
++def stack_walk(frames,called,depth=DEPTH):
++    """B and one chain that reaches it: the largest sum of frames over at most `depth` calls from root, root included.
+ 
+     Layer k holds, for each function, the largest sum over chains of at most k
+     frames that start there. Each layer uses only the one before, so a cycle of
+@@ -120,7 +144,7 @@ def stack_walk(frames,called):
+     """
+     total=dict(frames)
+     steps=[]
+-    for _ in range(DEPTH-1):
++    for _ in range(depth-1):
+         step={f:max(c,key=lambda g:total[g]) for f,c in called.items() if c}
+         longer={f:frames[f]+(total[step[f]] if f in step else 0) for f in called}
+         for f in called:
+@@ -137,8 +161,8 @@ def stack_walk(frames,called):
+     require(sum(frames[f] for f in walk)==total["root"],"stack walk")
+     return total["root"],walk
+ 
+-def stack_bound(frames,called):
+-    return stack_walk(frames,called)[0]
++def stack_bound(frames,called,depth=DEPTH):
++    return stack_walk(frames,called,depth)[0]
+ 
+ def finish(raw,mode,plant,frames,fill_frame,keep=None):
+     called=generated(raw)
+@@ -151,10 +175,12 @@ def finish(raw,mode,plant,frames,fill_frame,keep=None):
+     require(fill_frame<PROBE_BOUNDARY,"fill frame reaches stack probe boundary")
+     fill=max(frames.values()) if mode=="development" else 0
+     require((fill_frame>=fill and fill_frame>0) if fill else fill_frame==0,"fill measurement")
+-    units,meta=bundle(raw,mode,plant,fill,keep)
+-    bound,walk=stack_walk(frames,called)
++    from a1_emit import E3_PROFILES
++    depth=deepest(frames,called) if decode(raw)["context"]["descriptors"]["profile"] in E3_PROFILES else DEPTH
++    units,meta=bundle(raw,mode,plant,fill,keep,depth)
++    bound,walk=stack_walk(frames,called,depth)
+     meta.update(B=bound,calls=called,frames=frames,S_fill=fill_frame,jumps=jumping(raw),
+-                stack=dict(D=DEPTH,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
++                stack=dict(D=depth,M=STACK_MARGIN,provisional=["D","M"],walk=walk))
+     return units,meta
+ 
+ def measured(text):
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 57c9ac0..55dbbf1 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -22,7 +22,8 @@ E2_MEMBERS = {"batch","start","context","pool","admissions","offered","grant","d
+ E3_MEMBERS = E2_MEMBERS|{"builtin_pool"}
+ SELECTOR = "A1_DEVELOPMENT"
+ MODES = {"production", "development"}
+-# The most live frames of generated functions, the root being the first. Provisional.
++# The most live frames of generated functions, the root being the first. Editions 1 and 2 keep it, since frozen answers stop there. For
++# edition 3 it is the least, and the number of a bundle that only sizes: a1_bundle.deepest computes the image's own from its frames.
+ DEPTH = 64
+ PLANTS = {"A1","A2","A3","A4","A5","A6","A7","A8","A9","A10","A11","A12","A13","A14","A15",
+           "A16_COUNT","A16_ROUND","A17_PAD","A17_SKIP","A18","IX0AX","IX0C","IX0D","IN1","PH1",
+@@ -344,7 +345,7 @@ def uses_calls(d):
+                                       for fn in definitions.values() for x in fn["sites"].values())
+ 
+ 
+-def emit(raw,mode,plant=None,keep=None):
++def emit(raw,mode,plant=None,keep=None,depth=DEPTH):
+     """keep: see calls.emit. Only a program that calls.py prints, without a plant, has a record of the build's own."""
+     if plant and plant not in PLANTS:
+         import call_twins
+@@ -357,7 +358,7 @@ def emit(raw,mode,plant=None,keep=None):
+     profile=d["context"]["descriptors"]["profile"]
+     calls.check_profile(d)
+     if uses_calls(d):
+-        return calls.emit(raw,mode,plant,keep)
++        return calls.emit(raw,mode,plant,keep,depth)
+     parsed=read(d)
+     entry,binder,order=resolve(parsed)
+     check_source(parsed,entry,binder,order)
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index 85ce6c6..57e9af7 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -799,10 +799,10 @@ def checked_sum(left, right):
+     return left + right
+ 
+ 
+-def longest(weights, edges):
+-    """For each definition, the largest sum of each weight over a chain of at most DEPTH live frames that starts there."""
++def longest(weights, edges, depth=DEPTH):
++    """For each definition, the largest sum of each weight over a chain of at most `depth` live frames that starts there."""
+     chain = weights  # one live frame
+-    for _ in range(DEPTH - 1):
++    for _ in range(depth - 1):
+         longer = [tuple(checked_sum(own, max((chain[g][j] for g in callees), default=0))
+                         for j, own in enumerate(weight)) for weight, callees in zip(weights, edges)]
+         if longer == chain:
+@@ -811,7 +811,7 @@ def longest(weights, edges):
+     return chain
+ 
+ 
+-def subjects(definitions, nodes):
++def subjects(definitions, nodes, depth=DEPTH):
+     """How many subjects of analyses can run at once. One is open from its analysis's start to the selection, so not while a path runs."""
+     nesting = [0] * len(nodes)
+     for definition in definitions:
+@@ -822,11 +822,11 @@ def subjects(definitions, nodes):
+     for f, definition in enumerate(definitions):
+         again = arms.tail_calls(f, definition, nodes)
+         edges.append({nodes[i].callee for i in definition.sites if nodes[i].op == "call" and i not in again})
+-    return longest([(nesting[definition.root],) for definition in definitions], edges)[0][0]
++    return longest([(nesting[definition.root],) for definition in definitions], edges, depth)[0][0]
+ 
+ 
+-def storage(definitions, nodes):
+-    """Local needs, then the largest sum of them over at most DEPTH live frames.
++def storage(definitions, nodes, depth=DEPTH):
++    """Local needs, then the largest sum of them over at most `depth` live frames.
+ 
+     A self tail call keeps its frame, so it is no edge here. Every other call is
+     one, also in tail position and also to the same definition.
+@@ -849,7 +849,7 @@ def storage(definitions, nodes):
+             nesting[i] = (sets, positions)
+         weights.append((definition.cells, *nesting[definition.root]))
+         edges.append(callees)
+-    chain = longest(weights, edges)
++    chain = longest(weights, edges, depth)
+     terms = [dict(cells=own[0], sets=own[1], positions=own[2], ticket_chain=total[0], set_chain=total[1],
+                   position_chain=total[2]) for own, total in zip(weights, chain)]
+     entry = terms[0]
+@@ -1341,9 +1341,9 @@ def capture_graph(raw):
+     return _capture(raw, data)
+ 
+ 
+-def emit(raw, mode, plant=None, keep=None):
++def emit(raw, mode, plant=None, keep=None, depth=DEPTH):
+     """`keep` gets the bytes of the build's own record, if this program has one. The manifest has its digest, or why there is none."""
+-    return _emit(raw, mode, plant, None, keep)
++    return _emit(raw, mode, plant, None, keep, depth)
+ 
+ 
+ def emit_with_capture(raw, mode, sink):
+@@ -1432,7 +1432,7 @@ def check_choices(data, nodes):
+         require(all(0 <= number < len(known) and known[number].name == name for name, number in pairs) and (node.op != "case" or node.tag[1:] == node.choice[1:]), "Print choice by another name")
+ 
+ 
+-def _emit(raw, mode, plant, sink, keep=None):
++def _emit(raw, mode, plant, sink, keep=None, depth=DEPTH):
+     require(mode in MODES and plant is None, "mode or part 1 plant")
+     data = start(raw)
+     profile = data["context"]["descriptors"]["profile"]
+@@ -1451,7 +1451,7 @@ def _emit(raw, mode, plant, sink, keep=None):
+     code = lower(definitions, nodes, e2)
+     verify_order(definitions, nodes, code, e2)
+     form(definitions, nodes, code, tuple(d.cells for d in definitions), e2)
+-    bounds = storage(definitions, nodes)
++    bounds = storage(definitions, nodes, depth)
+     if sink is None:
+         subject = identity()
+     entry = definitions[0]
+@@ -1507,7 +1507,7 @@ def _emit(raw, mode, plant, sink, keep=None):
+             metadata.append("static const size_t first[]={" + ",".join(str(node.same or i) for i, node in enumerate(nodes)) + "};")
+             print_first(metadata[-1], nodes)
+             more[-1] = "first"
+-        bounds["subject_bound"] = subjects(definitions, nodes)
++        bounds["subject_bound"] = subjects(definitions, nodes, depth)
+         operand = arms.screened(definitions, nodes)
+         ruled = [d.root for d in definitions if nodes[d.root].op == arms.RULES]
+         columns.extend([*more, "loom_a1_subjects" if bounds["subject_bound"] else "NULL", str(bounds["subject_bound"]), "NULL" if operand is None else
+diff --git a/compiler/m2/machine/check_image.py b/compiler/m2/machine/check_image.py
+index 3eaa62e..b92205e 100644
+--- a/compiler/m2/machine/check_image.py
++++ b/compiler/m2/machine/check_image.py
+@@ -90,7 +90,7 @@ def planned_bound(plan, manifest, record):
+             caller = names[starts[at - 1]] if at else None
+             if caller and edge["rva"] < spans[caller][1]:
+                 called[caller].append(names[edge["target_rva"]])
+-    agree(stack_bound(unit["frames"], called), manifest["B"], "planned stack bound", unit="program.o", symbol="root")
++    agree(stack_bound(unit["frames"], called, manifest["stack"]["D"]), manifest["B"], "planned stack bound", unit="program.o", symbol="root")
+     for name in sorted(called.keys() | manifest["calls"].keys()):
+         agree(called.get(name), manifest["calls"].get(name), "planned calls", unit="program.o", symbol=name)
+ 
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 9469d75..671cea4 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -84,6 +84,9 @@ typedef struct activation {
+     size_t call;
+     uint64_t bound; /* the commit that bound the present formals */
+     size_t level;   /* frames from the root, which is 1 */
++#ifdef LOOM_A3
++    struct activation *inner; /* the frame that this one called. Only `pending` sets it, for itself */
++#endif
+ } activation;
+ typedef struct key {
+     m1_nat digits; name id; struct key *next;
+@@ -224,6 +227,7 @@ typedef struct {
+     bool zero;          /* the catalogue has a natural zero */
+     size_t open;        /* how many subjects are running */
+     size_t called;      /* the site of the last paid call, for the search that follows it */
++    size_t low;         /* every ticket below this one has a block, so a search for a free one begins here */
+ #endif
+ #ifndef LOOM_A3
+     key *names;
+diff --git a/compiler/m2/runtime/a1_analysis.h b/compiler/m2/runtime/a1_analysis.h
+index 3957e23..872e62e 100644
+--- a/compiler/m2/runtime/a1_analysis.h
++++ b/compiler/m2/runtime/a1_analysis.h
+@@ -127,7 +127,7 @@ bool a1_enter(run *r,activation *f,size_t i) {
+ int a1_select(run *r,activation *f,size_t i) {
+     const image *im=r->im;
+     const node *s=im->nodes+i;
+-    size_t from=im->nodes[s->args[0]].dest,paths=s->arity-1,k=paths,to=s->dest,at=0;
++    size_t from=im->nodes[s->args[0]].dest,paths=s->arity-1,k=paths,to=s->dest,at=r->low;
+     const open_subject *q=r->open?im->subjects+r->open-1:NULL;
+     if (!q || q->site!=i || q->number!=f->number) { fail(r,"open subject"); return -1; }
+     const ticket *t=owner(r,f,f->cells+from,from,"select");
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 0b2ed00..e9d2c5b 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -217,6 +217,13 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+     if (opened) P(primitive?",\"pending_primitives\":[":",\"pending_arguments\":[");
+     /* Traverse callers first. Each caller resumes at the call that entered its
+        callee, so only the lexical ancestors of that call are pending there. */
++#ifdef LOOM_A3
++    /* Up once, to leave the way down in each frame. */
++    const activation *frame=f;
++    for (;frame->caller;frame=frame->caller) frame->caller->inner=(activation *)frame;
++    for (;;frame=frame->inner) {
++        const node *at=nodes+(frame==f?site:frame->inner->call);
++#else
+     const activation *previous=NULL;
+     while (previous!=f) {
+         const activation *frame=f;
+@@ -225,6 +232,7 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+             at=nodes+frame->call;
+             frame=frame->caller;
+         }
++#endif
+         const node *p=at;
+         while (p->parent) p=nodes+p->parent;
+         while (p!=at) {
+@@ -243,7 +251,11 @@ static void pending(line *l,run *r,const activation *f,size_t site,bool primitiv
+             }
+             p=child;
+         }
++#ifdef LOOM_A3
++        if (frame==f) break;
++#else
+         previous=frame;
++#endif
+     }
+     if (opened) P("]");
+ }
+diff --git a/compiler/m2/runtime/a1_rules.h b/compiler/m2/runtime/a1_rules.h
+index 31e15f3..807cc45 100644
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -140,7 +140,7 @@ int a1_match(run *r,activation *f,size_t i) {
+     const image *im=r->im;
+     const node *s=im->nodes+i;
+     const pattern *head=s->heads;
+-    size_t n=s->choice,k=0,j,at=0,depth,wanted=0;
++    size_t n=s->choice,k=0,j,at=r->low,depth,wanted=0;
+     block *b;
+     if (f->bound!=r->prefix) { fail(r,"a search of rules away from its call"); return -1; }
+     for (j=0;j<n;++j) {
+@@ -171,7 +171,7 @@ int a1_match(run *r,activation *f,size_t i) {
+         left-=!im->tickets[at].box;
+     }
+     if (!a1_matched(r,f,i,k)) return -1;
+-    at=0;
++    at=r->low;
+     for (j=0;j<n;++j) {
+         if (!head[j].name) continue;
+         b=f->cells[j].box;
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index f97d030..c4b7145 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -845,6 +845,9 @@ bool a1_release(run *r,activation *f,size_t i,bool cleanup) {
+         while (*p && (*p)->id.formed!=1) p=&(*p)->next;
+         if (*p) { key *dead=*p; *p=dead->next; forget(dead); A1_OBS(r,"forget-first",!lookup(r,&b->n)); }
+     }
++#endif
++#ifdef LOOM_A3
++    if (c->index<r->low) r->low=c->index;
+ #endif
+     *c=(cell){0};
+     *t=(ticket){.gen=t->gen+1u};
+@@ -1084,7 +1087,13 @@ static size_t preflight(run *r,activation *f,size_t destination,size_t site,prod
+ #elif defined(A1_PLANT_A434)
+     i=(size_t)r->prefix;
+ #else
++#ifdef LOOM_A3
++    i=r->low;
++#endif
+     while (i<r->im->capacity && r->im->tickets[i].box) ++i;
++#ifdef LOOM_A3
++    r->low=i;
++#endif
+ #endif
+     if (i==r->im->capacity) { fail(r,"ticket table"); return SIZE_MAX; }
+     (void)f; (void)destination;
