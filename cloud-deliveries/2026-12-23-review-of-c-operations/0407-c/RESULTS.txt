@@ -1,0 +1,122 @@
+gcc 13.3.0, clang 18.1.3, x86-64, size_t of 64 digits. 'delivered' is nat7.c of dot/0407, 'patched' the same with nat7.patch.
+d165bde99a1de3cdccf70afdccfc145e8d100f5a26371be03797cbaf5b204a2c  delivered/nat7.c
+95fc49b388c852066887bc491bd888e7df77802b9eba0b9b9e801611e39fdeb0  delivered/nat7.h
+dfa61e35430918897cc61da0192d8650b8311f20b8497604dd07b2860ac4cc30  patched/nat7.c
+865ba959d18986597a2b1b9b1e7962af58f5ae6bcc7e1e180076a01ccf50926e  patched/nat7.h
+925345089c3e05a54512047a5aafe81ad4a71bf74e2acd013a8cedc5e963e0f9  a4_nat.c
+
+== answers.py, delivered
+ok gcc O0
+ok gcc O2
+ok clang O0
+ok clang O2
+and equal operands 2536
+and other 51784
+and zero 10356
+divmod equal operands 2536
+divmod other 61296
+divmod zero 844
+mul equal operands 2168
+mul other 60060
+mul zero 1476
+or equal operands 2536
+or other 62124
+or zero 16
+shl equal operands 16
+shl other 8572
+shl refused 80
+shl zero 72
+shr other 5032
+shr zero 3728
+xor other 62124
+xor zero 2552
+ok gcc O1
+ok gcc O3
+ok clang O1
+ok clang O3
+== steps.py, delivered
+mul calls 17584 most steps/price 1.0
+divmod calls 17584 most steps/price 0.9991
+and calls 17584 most steps/price 1.0
+or calls 17584 most steps/price 1.0
+xor calls 17584 most steps/price 1.0
+shl calls 3760 most steps/price 0.9981
+shr calls 17584 most steps/price 1.0
+STEPS shl not the exact count x,y,counted,expected 0 0 1 3
+STEPS shr not the exact count x,y,counted,expected 0 0 1 2
+READS shl x,y,read 1,read 2,listed 1,listed 2 0 0 0b0 0b1 0b1 0b1
+READS shr x,y,read 1,read 2,listed 1,listed 2 0 0 0b0 0b1 0b1 0b1
+
+== answers.py, patched
+ok gcc O0
+ok gcc O2
+ok clang O0
+ok clang O2
+and equal operands 2536
+and other 51784
+and zero 10356
+divmod equal operands 2536
+divmod other 61296
+divmod zero 844
+mul equal operands 2168
+mul other 60060
+mul zero 1476
+or equal operands 2536
+or other 62124
+or zero 16
+shl equal operands 16
+shl other 8572
+shl refused 100
+shl zero 52
+shr other 5032
+shr zero 3728
+xor other 62124
+xor zero 2552
+ok gcc O1
+ok gcc O3
+ok clang O1
+ok clang O3
+== steps.py, patched
+mul calls 17584 most steps/price 1.0
+divmod calls 17584 most steps/price 0.9991
+and calls 17584 most steps/price 1.0
+or calls 17584 most steps/price 1.0
+xor calls 17584 most steps/price 1.0
+shl calls 3760 most steps/price 1.0
+shr calls 17584 most steps/price 1.0
+
+== refusals.py
+shl(1,2^62) delivered: false  patched: no room
+shl(1,2^64) delivered: false  patched: size
+shl(0,2^62) delivered: 0  patched: 0
+shl(0,2^64) delivered: 0  patched: size
+wrong calls and right ones 3968 not as expected 0 too small widths of and/xor that cannot be seen 20
+
+== compare_a4
+compared 18763, all the same
+mul    widths 1024, 1024: digit by digit 4586.3 us, by words 2.91 us
+divmod widths 2048, 1024: digit by digit 24723.9 us, by words 4.99 us
+and    widths 2048, 1024: digit by digit 3.4 us, by words 0.43 us
+or     widths 2048, 1024: digit by digit 6.4 us, by words 0.45 us
+xor    widths 2048, 1024: digit by digit 5.6 us, by words 0.40 us
+mul    widths 4096, 4096: digit by digit 67644.0 us, by words 30.83 us
+divmod widths 8192, 4096: digit by digit 421248.0 us, by words 57.59 us
+and    widths 8192, 4096: digit by digit 11.8 us, by words 0.49 us
+or     widths 8192, 4096: digit by digit 34.2 us, by words 0.74 us
+xor    widths 8192, 4096: digit by digit 43.7 us, by words 0.86 us
+wrong shift told: a4 nat_shl true, n7_shl false
+
+== planted faults, first line that notices
+new:amount WRONG gcc O0 shl 0x1 0x1000 1 104438888141315250669175271071662438257996424904738378038423348328395
+new:borrow WRONG gcc O0 divmod 0x8 0x7 (1, 5) (1, 1)
+new:carry WRONG gcc O0 mul 0x1f 0x1f 833 961
+new:ge WRONG gcc O0 divmod 0x1 0x1 (0, 1) (1, 0)
+new:qwidth2 WRONG gcc O0 divmod 0x2 0x1 (0, 0) (2, 0)
+orig:amount WRONG gcc O0 shl 0x1 0x1000 1 10443888814131525066917527107166243825799642490473837803842334832839
+orig:borrow WRONG gcc O0 divmod 0x8 0x7 (1, 5) (1, 1)
+orig:carry WRONG gcc O0 mul 0x1f 0x1f 833 961
+orig:ge WRONG gcc O0 divmod 0x1 0x1 (0, 1) (1, 0)
+orig:qwidth WRONG gcc O0 divmod 0x2 0x1 (0, 0) (2, 0)
+readmore READS shr x,y,read 1,read 2,listed 1,listed 2 0 1 0b1 0b1 0b0 0b1
+fullscan STEPS divmod not the exact count x,y,counted,expected 0 1 20 16
+compare_a4 with take=rel>0: DIFFERENT OR REFUSED divmod
