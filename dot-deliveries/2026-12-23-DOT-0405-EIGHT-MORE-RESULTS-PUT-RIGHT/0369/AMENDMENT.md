@@ -1,0 +1,1 @@
+R0 ran initial frozen starts. Some parameter IDs coincided with site IDs (x), pre-entry document errors. R1 renames only main parameter x to p and resolved uses; same graph operations, grants, and panel. Preserve R0 results, inputs and script. Initial valid repeat-add stays valid, not counted twice. 

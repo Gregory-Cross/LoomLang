@@ -1,0 +1,4 @@
+PARTIAL — 30 rules, 10 paper counterexamples, source suggestion subset. Native five exact pairs: four among original40 and extra bound example, 194+4W saved, C unchanged; original double 8MB cap preserved then supplemental exact. Remaining36 exact graphs/starts UNBOUND, no total saving claim. Author evidence only, no installed/compiler or own independent-review claim.
+Start observed card file timestamp 2026-12-23 05:27:20.437273094 -0600; end tool clock 2026-12-23T11:31:47Z (staging mtime not exact CPU start). Root independently derived two proofs and attacked three, exact reader/HAND.md retained, effort assigned by parent; main worker highest available per assignment.
+Lessons: Count dynamic paid reaches, not written repeated comparisons; even a correct expression rewrite may raise one or both prices or alter refusal.
+New ideas: Author-facing exact rewrite ledger with domain and grant certificates and comparison of alternatives, not silently applying cheap code.

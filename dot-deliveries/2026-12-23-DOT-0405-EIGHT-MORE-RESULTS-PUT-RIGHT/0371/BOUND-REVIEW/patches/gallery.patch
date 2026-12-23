@@ -1,0 +1,21 @@
+--- a/dot-deliveries/2026-12-23-DOT-0371-A-GALLERY-OF-CHECKERS/gallery.py
++++ b/dot-deliveries/2026-12-23-DOT-0371-A-GALLERY-OF-CHECKERS/gallery.py
+@@ -158,7 +158,8 @@
+   require(c==ctx,'context changed')
+   if r['kind']=='private-structure':
+    require(r['available']==left and r['committed_prefix']==prefix,'structure balance')
+-   require(not stopped,'structure after stop')
++   # A stop inside the subject of a case_of is followed by one cut line for each open subject.
++   require(not stopped or r.get('transition')=='analysis-subject-cut','structure after stop')
+    continue
+   require(not stopped and r['initial']==initial and r['balances_before']==left and r['committed_prefix_before']==prefix,'balance/prefix mismatch')
+   d=r['event_debit'];require(type(d)is list and len(d)==2 and all(type(v)is int and v>=0 for v in d),'bad debit')
+@@ -224,6 +225,8 @@
+    with open(lock,'a') as lk:
+     fcntl.flock(lk,fcntl.LOCK_EX)
+     try:
++     # The wait may have been long and the lock is the one builds hold: hash again what will be run.
++     require(sha(pathlib.Path(evaluator).read_bytes())==EV_SHA,'evaluator changed while waiting for the lock')
+      with f.open('wb') as o,err.open('wb') as e:
+       try:r=subprocess.run([str(pathlib.Path(evaluator).resolve()),key,'ordinary','program-stdin',str(len(b))],input=b,stdout=o,stderr=e,timeout=5,preexec_fn=cap);rc=r.returncode
+       except subprocess.TimeoutExpired:rc='timeout'

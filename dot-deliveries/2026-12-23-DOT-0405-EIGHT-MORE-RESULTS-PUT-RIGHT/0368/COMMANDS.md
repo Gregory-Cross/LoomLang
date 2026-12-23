@@ -1,0 +1,12 @@
+# Reproduction commands and timing
+Fresh scratch with this card's 179 exact public inputs, workshop-base356 verified Linux evaluator at base (hash in REPORT), existing Python and SymPy.
+1. Verify each public-inputs.json entry bytes/digest, 179/179. Freeze plan (FREEZE.md). 
+2. ulimit -v 1048576; python3 -B delivery/certificates.py (exact discovery and sparse coefficient derivation, discovery.log); python3 -B delivery/panel.py (fixed graph generation and all panel values); sha256sum delivery/PANEL.json delivery/CERTIFICATES.json delivery/PRICE-FAMILIES.json delivery/checker.py delivery/checker-*.json > delivery/PANEL-FREEZE.sha256 before any evaluator execution.
+3. From delivery/checker.py make pilot row document, execute exact counted UTF8 stdin: evaluator DOT0368/trial-valid-row ordinary program-stdin [byte count]. Pilot exit0 returned1. See trial.log. 
+4. python3 -B delivery/run.py (same 1GiB parent limit; each child 1GiB AS / 8,000,000-byte file cap / 12s wall, sequential). Generates documents from panel and family then invokes evaluator DOT0368/[start] ordinary program-stdin [byte count], including LF. Each raw captured in scratch files; selected archives split gzip/base64. RUN.log progress and logical RUNS.jsonl (compressed after testing with exact binding). Every child cap status would be explicit; none reached.
+5. Freeze supplement; python3 -B delivery/supplement.py (same limits; no concurrent checks); 11 reference controls and direct exact Python late-false n0..10 controls. 
+6. python3 -B delivery/price-check.py (archived main log decoded and verified, exact formula checked). Verify selected raw archives using CAPTURES.jsonl chunk sequence: base64-decode each file, concatenate gzip bytes, verify gzip digest, decompress, check exact raw bytes/hash. All selected archives verified.
+7. python3 -B delivery/unpack-runs.py [fresh output path] reconstructs full main log. Original raw log saved to scratch only; archive logical raw bytes/hash in RUNS-BINDING.json. 
+8. Check page lines≤80, all output chunks≤96KB maximum and manifest last. No build this card; no user environment change, no remote write.
+
+UTC: intake10:09:20, hashes10:09:32, freeze before discovery, discovery10:12:41 (exact logs earlier stages), panel/freeze10:12:41, pilot10:12:45, main completed before10:13:37, supplement10:14:23, price verification10:15:08. Each run's measured seconds preserved. Sources opened with public web retrieval 2026-12-23, identity lookup before freeze of certificates, WZ author's paper after own solved coefficients.

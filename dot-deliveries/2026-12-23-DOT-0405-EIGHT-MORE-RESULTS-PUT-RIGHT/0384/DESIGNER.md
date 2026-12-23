@@ -1,0 +1,12 @@
+# One page for designers (PROPOSED)
+ 
+Keep paid semantics visible; let the author choose a different graph, not a silent optimizer. These examples separate content equality from paid witness equivalence. Straight-line helper elimination saved 194 W across four recovered mathematical programs (40025W total, 0.485%), unchanged C: wrappers only modest savings in actual old checkers; major arithmetic costs remain. Do not infer 0365's 244,234 W multiplication subtree price can be removed with existing E3 rearrangement. Source count and paid count differ: repeated conditional branches often execute exactly one continuation.
+ 
+Most perverse incentives:
+- An explicit named intermediate makes cost larger when only a cheap local/literal is reused; each read costs independently. For expensive formation sharing helps; show crossover to the writer rather than incentivizing anonymous expressions.
+- Readability wrappers always pay transfer and parameter reads. Tiny plain wrappers can be clearer than their inlined bodies, but inlining saves 1+arity for atomic arguments. Consider improved notation offering an explicit inline source expansion and exact price forecast before the writer chooses; no hidden fast path.
+- Tuple construction then field access pays T plus selection. If result just one field, writer should pass separate values rather than pack and immediately unpack. But rules do not destructure tuples in current language; adding patterns would need semantic/price and admission design, not a trick that bypasses proof.
+- Hoisting one comparison can perversely cost an extra read when branches were mutually exclusive; only actual repeated evaluation benefits. Provide analyzer that lists proof preconditions/crossover, never universal "common-subexpression elimination".
+- Associativity/truncation can alter width and hence work; calculate exact terms instead of normalizing arithmetic syntax behind the meter.
+ 
+Prioritize explicit author-side price preview and small compositional proof certificates over a compulsory optimization. Show both source graph, result-equivalence scope, saved W/C and changed stops/record semantics. A compiler license must preserve the chosen declared observation, not smuggle in a new cost contract. Separate proposal: a new edition might make a writer-declared cheap notation compile into a known graph before purchase, with all clauses visible. No decision recommended to change past E3.

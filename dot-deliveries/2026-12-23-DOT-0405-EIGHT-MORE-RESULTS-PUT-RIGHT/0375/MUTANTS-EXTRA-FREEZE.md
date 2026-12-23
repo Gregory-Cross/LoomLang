@@ -1,0 +1,1 @@
+Before this additional historical native panel: three former exercise4 inputs length0,3,1 give 0,9,1 for false length² program; new singleton 5 yields 1, rejected by corrected check. Exercise6 mutation retains option pattern but returns literal seven on some: old some7→7, none→0, natural7→0; new some5→7 incorrect. No claim of exhaustive mutant kill.

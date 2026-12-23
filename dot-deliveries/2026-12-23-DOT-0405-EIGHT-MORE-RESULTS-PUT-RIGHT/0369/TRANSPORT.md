@@ -1,0 +1,1 @@
+Complete corrected folder: direct page/proof/program/test code and lossless data/log archives. Restore from card root: python -B pack.py restore 0369 FRESH_SCRATCH. Exact member path, byte count and SHA checked by reader; original/worker manifests historical, new OUTPUT_BINDINGS covers published set. Restore before replay and respect named inputs and bounds.

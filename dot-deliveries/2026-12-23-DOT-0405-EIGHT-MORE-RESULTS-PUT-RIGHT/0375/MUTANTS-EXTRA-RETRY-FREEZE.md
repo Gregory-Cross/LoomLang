@@ -1,0 +1,1 @@
+First e4 attempts used unsupported E3 mul and did not execute; preserve these as NOT RUN wrong-program probes. Retry: same original traversal n times but replace each field read with length t; the returned sum is n+n+...+n=n², no field access. Same predicted 0,9,1,1 and all former checks pass, new singleton fails. E6 already matched.

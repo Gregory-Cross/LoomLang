@@ -1,0 +1,3 @@
+0405 corrected 0367, PARTIAL. Read PAGE.md and R1-REWORK.md; original report is historical. 283/283 independent exact model outcomes/WCE; 279/283 old-source Linux native matches, four stream caps explicitly unknown. 79/79 model controls across 67 guard sites. Three remaining torsion witnesses and peer scale/census exact reruns NOT RUN. R1-COMMANDS.md and restore-r1.py reproduce archived evidence. Standalone input/output bindings, no review approval.
+Lessons: More copies of one false answer do not exercise independent certificate premises. Residual matrix shape checks are essential.
+New ideas: Separate large-stream terminal validation and better proven longest-path price accounting from the mathematical proof.

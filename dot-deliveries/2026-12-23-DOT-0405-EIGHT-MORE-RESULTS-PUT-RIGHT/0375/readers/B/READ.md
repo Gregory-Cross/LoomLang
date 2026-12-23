@@ -1,0 +1,44 @@
+# Page-only learner B — ten E3 exercises
+
+I am a simulated learner, not an external human tester. I read only EXERCISES-DRAFT.md and the bound RUN, WRITE, RECORD, MESSAGES, SHEET, first.json and times.json; verified the pages/fixture hashes before use (INPUTS.log). No other answers, scripts or source were read. I independently authored learn.py using just the taught document forms and prices. All ten exercises were attempted in order. Each exercise's question starts and predictions were frozen before its first run; the source script retains each paper reason. Shared lock was acquired separately before each native run, and the coordinator provided the direct counted-stdin command (which is not itself printed in the learner page). Each child capped at 1 GiB address space, 8,000,000 stdout-file bytes and 12 seconds; the parent was also capped at 1 GiB. Evaluator hash c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad. Linux author evidence, not installed/accepted evidence.
+
+## Outcomes, in order
+
+| Exercise | Learner reasoning and actual observation | Wall seconds |
+|---|---|---:|
+|1| 3,2 each 2 bits; p=bits(12)=4; add 29W,3C, entry + reads 3W. Exact grant (32,3) returns 5 and leaves (0,0). |0.053|
+|2| One compare, only selected result site. Input2 chooses sixResult; 6 and 9 choose xResult. Input6 both width3 and p=5 costs 36W,2C compare +4W entry/reads/result, predicts exact (40,2), matched. Results 6,6,9. Paid sites include entry,left,right,test,one chosen result. |8.294|
+|3| n>0 subtract 1 before self-call; n=0 stops without another call. Outputs 0,1,6; n3 has 4 paid calls (main→sum plus three recursive calls), totals respectively (30,2),(107,6),(276,18). |11.172|
+|4| Index increases until equality with length. Empty→0, fields (2,5,2)→9, singleton→1. The middle run has exactly 3 paid get visits to positions0,1,2, repeated pool label two is two positions. |13.629|
+|5| Decrease original grants; each requests (29,3), deficits (1,0),(0,1),(1,1), all paid prior (3,0), failed step debit (0,0), axes work/construction/work. All matched; original exact success preserved. Restored ample-grant copy RESTORED-NOT-RUN.json is separate from the frozen three stop controls, not a fourth native run. |13.909|
+|6| Rules order option.1(v), then variable catch-all. Returned 7,0,0; with catch-all removed plain7 yielded failure {definition pick, arguments [7], held []}, paid (3,0) including one call. Catch-all first matches every argument and hides second rule. |10.295|
+|7| q+q equals 2q; only equal branch returns truth.1. Inputs (6,3),(6,2),(7,3) true,false,false. False for q2 does not establish 6 odd: q3 proves even. |4.181|
+|8| Obtain n,q by two lets; arithmetic gives 3q; only equal case means n=3q; that proves yes on a pair of naturals. False rejects that q alone; stop proves neither. Inputs (6,2),(6,1),(7,2),(0,0) true,false,false,true. |8.533|
+|9| Uniform bound below, b3 gives grants (156,12); all three return normally: true,false,false. Actual (114,8),(114,8),(128,11) respectively. Finite samples do not prove inequalities for all n,q. |4.120|
+|10| Own checker for supplied quotient/remainder for division by fixed 2: require r<2, compare 2q+r to n. (7,3,1) true; (7,2,1) false on the arithmetic; (8,3,2) false on remainder guard although 2q+r equals n. Zero work deliberately stops at entry. Paid (144,10),(144,10),(48,2),(0,0). |8.355|
+
+Elapsed times measured from preparation of each exercise's inputs/predictions through all its runs. These are not human reading times, pure evaluator speed or CPU measures; lock waiting is included and dominates some. Individual per-child timings in RESULTS.csv and summaries.
+
+### My bound for 9
+
+Fixed work: 1 entry + two sets each local input 1, literal index 1, get 3 (indices0 and1 one bit) + three q reads + one n read + one result literal =16. For input operand widths at most b, doubling has width at most b+1, tripling at most b+2; put B=b+2. Both arguments to every arithmetic step have at most B bits. P=bits(4B+4) bounds p=bits(2(a+b+2)) in the cost table. Each addition costs at most 5B+3+4P work and at most B construction; compare ≤4B+4+4P work and 2 construction. Therefore W≤14B+26+12P and C≤2B+2. At b=3, B5, P5, grants156,12. The order of inputs matters to exact charges; these upper bounds do not rely on those three sample returns.
+
+### My own checker 10, paper argument and boundary
+
+Input assumptions are exactly three naturals n,q,r (not arbitrary objects). Get each by position, bind via let, require r<2, then add q+q and add r and compare with n. On a true answer the guard establishes 0≤r<2 and compare establishes n=2q+r; if another q',r' satisfy same conditions then 2(q−q')=r'−r∈{-1,0,1}, hence both differences vanish. This verifies a supplied witness, does not find one. False means this witness did not work; stop means no sufficient evidence, not false. On malformed shapes no guarantee claimed.
+For b as a bound on all three input widths, B=b+2, P=bits(4B+4). Fixed work≤1+3*(1+1+4)+2 guard reads+4 final operand reads+1 literal=26, two additions and two compares give W≤18B+40+16P and C≤2B+4. At b4 this gives (228,16). My frozen normal grants were actually (204,14), smaller than the conservative b4 bound (the script records this rather than changing either number after seeing output). Actual three runs completed under those smaller grants; it does not license the smaller pair as a uniform bound. No result asserted for other admitted shapes.
+
+## What helped / where confused
+
+- The explicit times.json and comparison example made recursive definitions possible without looking up an implementation. The sheet's qualified let binder notation and matched variable example made checks 6–8 possible. The parser never rejected my starts. Deliberate stopped and unmatched outcomes were expected, not errors.
+- Most confusing was direct execution: exercise text mentions byte count and batch/start, but RUN.md shows wrapper command, not exact positional direct invocation. I used the facilitator-provided counted-stdin route. To be self-contained, supply one full command example, including observer and exact byte count; otherwise a novice with the bare evaluator might stop before exercise1.
+- “Loom has no written syntax yet” initially sounds like no text-entry format; JSON does provide a concrete interchange representation. “No surface syntax apart from JSON” would be plainer.
+- In WRITE.md “leave selection as it is” works because ordinary ignores it. This is clarified in SHEET, but if the user chooses linked-exact, a missing old sum occurrence causes refusal, not ordinary success. Put these two observer rules next to that instruction.
+- In SHEET the table says case_of gives B if case1 else E, while the prose explains a subject of another choice returns none, not E. For a certificate reader, “else” is a same-choice fallback; that distinction is worth putting directly in the small table.
+- Exercise5 hint “width may be known” is true here because both operands have width2, but the brief sheet does not give complete arithmetic work-refusal interval rules. I knew the intended result 5 width3 from exercise1. To predict the exact C deficit at a work refusal without looking at the known digits, the same-width ≥2 result-width lemma is useful: both factors at least 2^(m−1), sum at least 2^m and at most 2^(m+1)−2. Not every width combination fixes result width.
+- “Construction pays for new values” initially made me wonder whether equality with a pool literal means no construction charge; RECORD and sheet price table together resolve it: price for a logical formation, equal contents may reuse a name; reads do not form. Could state that directly in the first page.
+- Distinct written occurrences vs visits mattered for tuple traversal and recursion; the numbered ledger in RECORD helps. “First matching rule” needs distinction between the rule's match and priced body read; the paid unmatched call makes this especially memorable.
+
+## Audit trail
+
+31 executed starts, 31/31 checked predictions matched, no unexpected errors, each exit0 and empty stderr; four deliberate stopped endings and one deliberate failure are not returns. Total captured stdout 1,099,046 bytes. The exact per-start question JSON, full capture and stderr, meter/result/terminal summary and per-exercise freeze are in ex01–ex10. All frozen input/prediction hashes verified after the run; every input and stdout/stderr hash was separately recomputed against each summary. Additional assertions verified exact exercise5 axes/deficits/zero failed-step debit and exercise6 failure payload. RESULTS.csv binds each input and capture digest, projection, paid totals, counts and wall time; raw run log RUN.log. RESULTS.csv SHA-256 145d4ff0885f983c2ceeb72856465627660eb1a529c6c95e069d02e4af0918e1. No external learner or independent evaluator correctness claim.

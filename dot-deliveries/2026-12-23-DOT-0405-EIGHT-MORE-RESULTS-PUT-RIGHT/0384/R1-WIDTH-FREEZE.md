@@ -1,0 +1,1 @@
+After analytic all-width row19 proof and root independent case check, freeze finite supplement: grid0..63³ (262144), seeded20000 triples with random widths1..256. Compare derived ΔC width difference and strict sign relation when nonzero. Predict no counterexample; no empirical lattice claimed as proof.

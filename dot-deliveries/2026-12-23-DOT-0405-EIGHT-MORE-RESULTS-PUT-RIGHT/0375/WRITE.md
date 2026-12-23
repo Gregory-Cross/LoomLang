@@ -1,0 +1,2 @@
+# Write an example
+Standalone companion. Start with first.json and the full graphs linked in ANSWERS.md. Copy to a new file, edit start/context identifiers and the pool/admissions as needed. Keep unique pool contents and qualified local references (e.g. main.x); every child occurrence has a site of its own. A case selects only its matching branch. A let binds the result of its first child in the second child; see exercise 7's worked graph. Reproduce with RUN.md. This is a resolved graph format, not a text-language parser.

@@ -1,0 +1,2 @@
+# Read a record
+Standalone companion. The runner prints each event, charged pair, settled pair, request and deficits directly from the record and then the public projection. A complete run can contain a logical stop or failure rather than an answer. Distinguish the event's outer requested/deficits from nested fragments. A host timeout or cap is incomplete, not a Loom stop. The full raw JSON line file is retained on complete runs.

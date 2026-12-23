@@ -1,0 +1,3 @@
+0405 corrected 0368, PARTIAL. Read CHECKER.md, MATHEMATICS.md and R1-REWORK.md. Original report is historical. Exact rational full rank and equations for 12 graph families; 458/461 independently modelled, three grant stops not modelled; 461/461 old-source Linux native matches, all 307 old raw stdout hashes match. 124/124 new targeted model guard mutations and 30 individual numerator faults. No exact peer 83-case replay (unbound), no native graph mutations. Fixed-form acceptance not arbitrary identity proof.
+Lessons: Distinguish fixed header values from actual summation proofs, and certificate encoding from mathematical truth.
+New ideas: A denominator-class proof with explicit positivity and matrix-generation provenance can support genuinely variable identities.

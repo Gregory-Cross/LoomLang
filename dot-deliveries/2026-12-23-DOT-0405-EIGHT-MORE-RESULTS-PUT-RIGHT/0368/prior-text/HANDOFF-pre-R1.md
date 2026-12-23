@@ -1,0 +1,3 @@
+Eight fixed-form rational certificates and E3 coefficient checker complete; 296 main runs all match, plus 8 zero-denominator rejections and 3 unknown budget stops. Independent Vandermonde hand proof and zero numerator rejection corroborate one family. Scope is fixed families with trusted graph/ratios/support/base proofs, not universal checker or native compiler qualification.
+Lessons: Clearing denominators without proving they are nonzero is not a proof; finite telescoping needs both endpoint and base checks, and no is evidence rejection rather than disproof.
+New ideas: Extend to denominator classes with a small positivity witness and dynamic sparse-polynomial coefficient verifier, keeping proof of admission, matrix generation, and physical resource costs distinct.

@@ -1,0 +1,1 @@
+The frozen SCALE-FREEZE.md decimal evaluation of lower-bound polynomial n39 had a small arithmetic typo (10,430,634). Exact integer evaluation from frozen formula is 10,430,394. Both exceed10M; no change to cutoff n≥39, selected n1..38, native plan, model code or mathematical inequalities. PRICE.md and SCALE-SUMMARY use actual computed value. Original freeze retained unchanged.
