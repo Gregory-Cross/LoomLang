@@ -1,0 +1,46 @@
+== old
+A     2  E1  another stream  exit 0
+A   339  E1  same bytes  exit 0
+A     2  E1  same bytes  exit 2
+A     4  E2  another stream  exit 0
+A   558  E2  same bytes  exit 0
+A    63  E2  same bytes  exit 2
+A     4  no frozen stream of that name
+A    59  the emitter refuses it
+B   470  same bytes  escapes in it
+B  1010  same bytes  none
+seconds 40
+== new
+A     2  E1  another stream  exit 0
+A   339  E1  same bytes  exit 0
+A     2  E1  same bytes  exit 2
+A     4  E2  another stream  exit 0
+A   558  E2  same bytes  exit 0
+A    63  E2  same bytes  exit 2
+A     4  no frozen stream of that name
+A    59  the emitter refuses it
+B   470  same bytes  escapes in it
+B  1010  same bytes  none
+seconds 36
+== runs
+A     2  E1  another stream  exit 0
+A   339  E1  same bytes  exit 0
+A     2  E1  same bytes  exit 2
+A     4  E2  another stream  exit 0
+A   558  E2  same bytes  exit 0
+A    63  E2  same bytes  exit 2
+A     4  no frozen stream of that name
+A    59  the emitter refuses it
+B   470  same bytes  escapes in it
+B  1010  same bytes  none
+seconds 35
+== plant
+  first different: 'b\\b' ['admission'] ordinary 0
+  first different: 'b\\b' ['admission'] linked-exact 0
+  first different: 'b\\b' ['admission_map'] ordinary 0
+B    40  DIFFERENT  escapes in it
+B   430  same bytes  escapes in it
+B  1010  same bytes  none
+seconds 11
+
+outputs.json: old, new and runs byte-identical (cmp). old: base; new: TRIAL.patch; runs: RUNS.patch; plant: TRIAL.patch without the backslash in the escape set

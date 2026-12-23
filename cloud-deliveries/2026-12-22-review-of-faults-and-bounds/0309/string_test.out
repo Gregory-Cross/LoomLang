@@ -1,0 +1,43 @@
+TRIAL.patch
+empty, all of 1 byte, all of 2 bytes                     65281 runs: 49507 without escapes, 15774 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 2
+all of 3 to 5 bytes over 10 letters                     111000 runs: 3875 without escapes, 107125 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 5
+each start length 0 to 1100 of the line                  28626 runs: 15414 without escapes, 13212 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 12
+the limit at every distance                              36373 runs: 19173 without escapes, 17200 with; both failed 0, both over the limit 20989; other requests 0, failure moved 0; longest 1166
+k-th request fails, k 1 to 3, strings up to 256          31620 runs: 16740 without escapes, 14880 with; both failed 2330, both over the limit 0; other requests 0, failure moved 0; longest 256
+the same, strings of 257 to 3000                           270 runs: 270 without escapes, 0 with; both failed 180, both over the limit 0; other requests 120, failure moved 80; longest 2941
+random, up to 60000 bytes                                20000 runs: 5508 without escapes, 14492 with; both failed 0, both over the limit 0; other requests 559, failure moved 0; longest 59955
+ALL AGREE
+
+planted: no backslash in the escape set       seen  DIFFERENT length: length 2, bytes 20 5c
+planted: no quote in the escape set           seen  DIFFERENT length: length 2, bytes 20 22
+planted: 31 taken for a plain byte            seen  DIFFERENT length: length 1, bytes 1f
+planted: one byte short                       seen  DIFFERENT length: length 1, bytes 20
+planted: one byte long                        seen  DIFFERENT length: length 0, bytes
+planted: bytes from 128 read as signed        same bytes, as expected  
+planted: the whole function reads signed bytes seen  new.inc:49:54: runtime error: index -8 out of bounds for type 'char [17]'
+planted: DEL taken for an escape              same bytes, as expected  
+planted: the scan starts one byte late        seen  new.inc:32:19: runtime error: load of address  with insufficient space for an object of type 'const unsigned c
+planted: no closing quote                     seen  DIFFERENT length: length 0, bytes
+all as expected
+
+RUNS.patch
+empty, all of 1 byte, all of 2 bytes                     65281 runs: 49507 without escapes, 15774 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 2
+all of 3 to 5 bytes over 10 letters                     111000 runs: 3875 without escapes, 107125 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 5
+each start length 0 to 1100 of the line                  28626 runs: 15414 without escapes, 13212 with; both failed 0, both over the limit 0; other requests 0, failure moved 0; longest 12
+the limit at every distance                              36373 runs: 19173 without escapes, 17200 with; both failed 0, both over the limit 20989; other requests 0, failure moved 0; longest 1166
+k-th request fails, k 1 to 3, strings up to 256          31620 runs: 16740 without escapes, 14880 with; both failed 2330, both over the limit 0; other requests 0, failure moved 0; longest 256
+the same, strings of 257 to 3000                           270 runs: 270 without escapes, 0 with; both failed 180, both over the limit 0; other requests 120, failure moved 80; longest 2941
+random, up to 60000 bytes                                20000 runs: 5508 without escapes, 14492 with; both failed 0, both over the limit 0; other requests 561, failure moved 0; longest 59955
+ALL AGREE
+
+planted: no backslash in the escape set       seen  DIFFERENT length: length 2, bytes 01 5c
+planted: no quote in the escape set           seen  DIFFERENT length: length 2, bytes 01 22
+planted: 31 taken for a plain byte            seen  DIFFERENT length: length 2, bytes 01 1f
+planted: one byte short                       seen  DIFFERENT length: length 2, bytes 01 20
+planted: one byte long                        seen  DIFFERENT length: length 0, bytes
+planted: bytes from 128 read as signed        seen  DIFFERENT length: length 2, bytes 01 80
+planted: the whole function reads signed bytes seen  new.inc:44:50: runtime error: index -8 out of bounds for type 'char [17]'
+planted: DEL taken for an escape              seen  DIFFERENT length: length 2, bytes 01 7f
+planted: the scan starts one byte late        seen  new.inc:32:24: runtime error: load of address  with insufficient space for an object of type 'const unsigned c
+planted: no closing quote                     seen  DIFFERENT length: length 0, bytes
+all as expected
