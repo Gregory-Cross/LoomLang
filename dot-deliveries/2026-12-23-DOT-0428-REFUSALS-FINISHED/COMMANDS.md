@@ -1,0 +1,5 @@
+Run unpack.py on each named prior archive directory, exact SHA verification. replay-table.py on prior422 restored scratch -> table-r1.jsonl; standing.py table-r1.jsonl -> classified rows. Early R0 reason aliases preserved; final source-backed aliases.
+Stage exact bound writer modules separately old/new; apply WRITER.patch in own scratch, old intact. writer-panel.py DOCUMENTS OLD_OR_NEW_STAGE START STOP, serial batches≤500 and 120s under ulimit -v 4194304, exact same test-only edition() pin. compare-writer.py WRITER_RUNS new and new-r0 verifies counts and identities.
+Run exact resolution_capture_test.py via python -B -m unittest -v resolution_capture_test in each staged tree. controls.py NEW_STAGE and standing-controls.py, cap/timeout. Diagnostic module isolated process env PYTHONINTMAXSTRDIGITS=640 tests no import side effects.
+stage.py recomputed18 regular locks from bound run.py, actual prior executable verified; fresh reference-panel.py target179 docs aborted before row1 during executor disconnect. No rerun represented.
+Archive.py seals raw JSONL/summary logs in UTF8 gzip/base64 chunks, decoded hashes and private scan. No repo push from author.

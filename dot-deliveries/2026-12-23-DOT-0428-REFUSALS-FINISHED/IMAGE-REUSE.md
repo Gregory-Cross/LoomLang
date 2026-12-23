@@ -1,0 +1,1 @@
+18 current source stage locks exact and prior regular build source bytes equal. Linux Dot evaluator SHA d5311621ce357ab00906952e09e0c74a45af2f622b37c701302774ba687881f9, OCaml4.14.1 GCC14.2.0 compatibility List functions as prior 0413. Same current base; no new build or installed run.

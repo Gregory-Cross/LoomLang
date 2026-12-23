@@ -1,0 +1,84 @@
+{
+  "policy": "Only allow table weaker than exact reference on listed reason families. No default, no case IDs. Same coarse verdict not same wire record. Stronger refusal is always a finding. PRE report reason aliases explicit.",
+  "report_aliases": {
+    "missing-required-grant": [
+      "missing-required-grant"
+    ],
+    "unadmitted-handle": [
+      "unadmitted-handle"
+    ],
+    "selection-visit-out-of-range": [
+      "selection-visit-out-of-range",
+      "visit-zero"
+    ],
+    "unknown-selection": [
+      "unknown-selected-occurrence",
+      "unknown-occurrence"
+    ],
+    "structural-selection": [
+      "structural-selection"
+    ]
+  },
+  "pre_omissions": {
+    "F03-F07-profile": [
+      "unresolvable-profile",
+      "unknown-profile",
+      "missing-operation-row"
+    ],
+    "F08-F12-choice-rules": [
+      "choice-descriptor-outside-program",
+      "empty-rule-definition",
+      "undeclared-choice",
+      "undeclared-analysis-choice",
+      "rule-head-arity",
+      "incomplete-case-coverage",
+      "built-in-choice-redeclared",
+      "duplicate-choice-declaration",
+      "root-case-number-out-of-range",
+      "case-number-out-of-range",
+      "branch-number-out-of-range",
+      "duplicate-pattern-variable",
+      "undeclared-pattern-choice",
+      "pattern-alternative-out-of-range",
+      "duplicate-branch-number"
+    ]
+  },
+  "tool_omissions": [
+    {
+      "id": "G02-G03-external-key",
+      "pattern": "^(program: (the family or edition of the fixture key is missing or inconsistent at /fixture_key|the key differs from the document's batch and start at argv\\[1\\])|Fatal error: exception Invalid_argument\\(\"argv\\[4\\]: (byte count|standard input goes on after the stated byte count|standard input ends before the stated byte count)\"\\))$"
+    },
+    {
+      "id": "F13-full-grounds",
+      "pattern": "^program: the start has [0-9]+ pre-entry faults; the pages fix no order among them, so no report is defined$"
+    },
+    {
+      "id": "G16-G19-profile-pool",
+      "pattern": "^program: (the B8 descriptor requires the empty tuple and none at /builtin_pool|the compound pool entry .* needs admission_mode at /pool/.*|case outside a2-pair at /pool/.*)$"
+    },
+    {
+      "id": "S11-distinct-statement-codes",
+      "pattern": "^program: one code for both answers at /statement$"
+    },
+    {
+      "id": "G07-G12-mode-reading-schedule",
+      "pattern": "^program: (expected the B11 program-choice-roots fragment at /context/descriptors/profile|a scheduled visit is positive at /context/schedule/selection/2|no priced event at .* at /context/schedule/selection/1|a1-add-pair requires metered reading at /reading|the program uses a form outside the B13 grammar at /program/definitions/.*|a program that writes no counted loop is metered at /reading)$"
+    },
+    {
+      "id": "G30-G31-unmodeled-binder-scope",
+      "pattern": "^program: unbound local .* at .* at /program/definitions/.*$"
+    },
+    {
+      "id": "G27-G29-unmodeled-site-walk",
+      "pattern": "^program: unknown site .* at /program/definitions/.*$"
+    },
+    {
+      "id": "S07-S08-guard-membership",
+      "pattern": "^program: (result_maps belongs to a supplied-membership start at /result_maps|missing member conditions at /program/definitions/.*|unknown result map .* at /program/definitions/.*|a result map must give one supplied record for every pool reference at /result_maps/.*|invalid parameter position .* at /program/definitions/.*|membership outside parameter vector at .*|unknown definition .* at /program/definitions/.*|condition outside parameter vector at /program/definitions/.*)$"
+    },
+    {
+      "id": "G39-live-operand-bound",
+      "pattern": "^program: analysis as a live primitive operand at /program/definitions/.*$"
+    }
+  ]
+}

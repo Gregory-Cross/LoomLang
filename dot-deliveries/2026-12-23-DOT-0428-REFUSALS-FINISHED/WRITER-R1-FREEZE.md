@@ -1,0 +1,6 @@
+Independent reviewer identified conditional callback-origin ambiguity with builtins or coincident basename, global int-digit setting in diagnostic import, and masking original errors if diagnostic infrastructure throws. R1 addresses only these:
+- explicitly wrap actual sink/keep invocation in a named function; detect that code-object frame anywhere in exception traceback and preserve original. Terminal frame must use identity of actual loaded writer module globals (not string basename alone).
+- remove duplicate set_int_max_str_digits from diagnostic module; original writer import setting unchanged.
+- diagnostic procedure returns optional message; unexpected infrastructure Exception preserves original writer error, DocumentRefusal raised outside that protected procedure only on known explicit diagnostic. Do not catch BaseException.
+Preserve previous R0 patch, exact initial panel and reader. Re-run same full corpus and exact repo Python test. New control: builtin callback dict.__getitem__ raises KeyError with no callback Python frame; diagnostic import failure should preserve original; no global digit-setting change at diagnostic import. No changes to successful output computation; callback call stack may differ, introspective host effects not claimed. 
+7e2ccb4726de1b725725c1eb80f7ee84131931a31673fbc0c2b4f144d8ebc683  q0428/delivery/WRITER.patch
