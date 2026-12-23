@@ -1,0 +1,2490 @@
+[
+ {
+  "id": "price-mul-gamma-plus-1",
+  "group": "price",
+  "what": "The gamma of a product is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=2*(a*b+R);",
+    "new": "gamma=2*(a*b+R)+1;"
+   }
+  ]
+ },
+ {
+  "id": "price-mul-gamma-R-once",
+  "group": "price",
+  "what": "The gamma of a product counts R once instead of twice.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=2*(a*b+R);",
+    "new": "gamma=2*a*b+R;"
+   }
+  ]
+ },
+ {
+  "id": "price-mul-T-7p",
+  "group": "price",
+  "what": "The T of a product is 7p instead of 8p.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=a+b; T=8*p;",
+    "new": "R=a+b; T=7*p;"
+   }
+  ]
+ },
+ {
+  "id": "price-mul-R-minus-1",
+  "group": "price",
+  "what": "The record and the price of a product take R = a+b-1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": ".R=R,.T=T,.gamma=gamma,.w=a+b+R+T+gamma,",
+    "new": ".R=R-(op==A4_MUL),.T=T,.gamma=gamma,.w=a+b+R-(op==A4_MUL)+T+gamma,"
+   }
+  ]
+ },
+ {
+  "id": "price-p-a-plus-b-plus-1",
+  "group": "price",
+  "what": "The p of products, divisions, `and`, `or` and `xor` is the width of 2(a+b+1).",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "size_t p=width(2*(a+b+2))",
+    "new": "size_t p=width(2*(a+b+1))"
+   }
+  ]
+ },
+ {
+  "id": "price-p-a-plus-b-plus-3",
+  "group": "price",
+  "what": "The p of products, divisions, `and`, `or` and `xor` is the width of 2(a+b+3).",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "size_t p=width(2*(a+b+2))",
+    "new": "size_t p=width(2*(a+b+3))"
+   }
+  ]
+ },
+ {
+  "id": "price-zero-divisor-gamma-2",
+  "group": "price",
+  "what": "A division by zero costs one step more.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=3; T=0; gamma=1; c=3; break;",
+    "new": "R=3; T=0; gamma=2; c=3; break;"
+   }
+  ]
+ },
+ {
+  "id": "price-zero-divisor-c-2",
+  "group": "price",
+  "what": "A division by zero pays 2 units of construction.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=3; T=0; gamma=1; c=3; break;",
+    "new": "R=3; T=0; gamma=1; c=2; break;"
+   }
+  ]
+ },
+ {
+  "id": "price-short-gamma-plus-1",
+  "group": "price",
+  "what": "The gamma of a short division is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "T=8*p; gamma=2*R;",
+    "new": "T=8*p; gamma=2*R+1;"
+   }
+  ]
+ },
+ {
+  "id": "price-short-c-a-plus-3",
+  "group": "price",
+  "what": "A short division pays a+3 units of construction instead of a+4.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "row=A4_SHORT; c=a+4;",
+    "new": "row=A4_SHORT; c=a+3;"
+   }
+  ]
+ },
+ {
+  "id": "price-division-quotient-width",
+  "group": "price",
+  "what": "The R of a division counts a-b instead of a-b+1 digits for the quotient (at least one).",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=3+(a<b ? 1 : a-b+1)+least;",
+    "new": "R=3+(a<=b ? 1 : a-b)+least;"
+   }
+  ]
+ },
+ {
+  "id": "price-funded-gamma-minus-1",
+  "group": "price",
+  "what": "The gamma of a long division is one too small.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=2*B+2*K*(3*B+1)+2*b+3;",
+    "new": "gamma=2*B+2*K*(3*B+1)+2*b+2;"
+   }
+  ]
+ },
+ {
+  "id": "price-funded-rounds-3B",
+  "group": "price",
+  "what": "Each round of a long division costs 3B steps instead of 3B+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=2*B+2*K*(3*B+1)+2*b+3;",
+    "new": "gamma=2*B+2*K*(3*B)+2*b+3;"
+   }
+  ]
+ },
+ {
+  "id": "price-funded-T-b",
+  "group": "price",
+  "what": "The T of a long division adds b instead of b+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "T+=B;",
+    "new": "T+=b;"
+   }
+  ]
+ },
+ {
+  "id": "price-shl-gamma-b-plus-R",
+  "group": "price",
+  "what": "The gamma of a left shift is b+R instead of b+1+R.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "T=4*p; gamma=b+1+R;",
+    "new": "T=4*p; gamma=b+R;"
+   }
+  ]
+ },
+ {
+  "id": "price-shl-R-minus-1",
+  "group": "price",
+  "what": "The R of a left shift is one too small, in the price and as the greatest width.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=a+most;",
+    "new": "R=a+most-1;"
+   }
+  ]
+ },
+ {
+  "id": "price-shr-gamma-plus-1",
+  "group": "price",
+  "what": "The gamma of a right shift is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=(gone ? 0 : b)+R;",
+    "new": "gamma=(gone ? 0 : b)+R+1;"
+   }
+  ]
+ },
+ {
+  "id": "price-shr-far-pays-amount",
+  "group": "price",
+  "what": "A right shift by an amount wider than bits(a) pays b steps for the amount too.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "gamma=(gone ? 0 : b)+R;",
+    "new": "gamma=b+R;"
+   }
+  ]
+ },
+ {
+  "id": "price-shr-p",
+  "group": "price",
+  "what": "The p of a right shift is the width of 2(a+1).",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "p=width(2*(a+2)); T=4*p;",
+    "new": "p=width(2*(a+1)); T=4*p;"
+   }
+  ]
+ },
+ {
+  "id": "price-shr-R-plus-1",
+  "group": "price",
+  "what": "The greatest width of a right shift's result is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=gone ? 1 : a>fewest+1 ? a-fewest : 1;",
+    "new": "R=gone ? 1 : a>fewest+1 ? a-fewest+1 : 1;"
+   }
+  ]
+ },
+ {
+  "id": "price-and-R",
+  "group": "price",
+  "what": "`and` costs R steps instead of R+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=least; gamma=A4_BIT_STEPS(m,R);",
+    "new": "R=least; gamma=A4_BIT_STEPS(m,R)-1;"
+   }
+  ]
+ },
+ {
+  "id": "price-or-R-plus-2",
+  "group": "price",
+  "what": "`or` costs R+2 steps instead of R+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=m; gamma=A4_BIT_STEPS(m,R); lo=hi=m;",
+    "new": "R=m; gamma=A4_BIT_STEPS(m,R)+1; lo=hi=m;"
+   }
+  ]
+ },
+ {
+  "id": "price-xor-R-plus-2",
+  "group": "price",
+  "what": "`xor` costs R+2 steps instead of R+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=m; gamma=A4_BIT_STEPS(m,R); lo=a==b",
+    "new": "R=m; gamma=A4_BIT_STEPS(m,R)+1; lo=a==b"
+   }
+  ]
+ },
+ {
+  "id": "price-bits-two-scans",
+  "group": "price",
+  "what": "`and`, `or` and `xor` cost 2(m+1) steps.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "((R)+1)",
+    "new": "(2*((m)+1))"
+   }
+  ]
+ },
+ {
+  "id": "price-and-longer",
+  "group": "price",
+  "what": "`and` pays the scan of the longer operand.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "R=least; gamma=A4_BIT_STEPS(m,R);",
+    "new": "R=least; gamma=A4_BIT_STEPS(m,m);"
+   }
+  ]
+ },
+ {
+  "id": "price-sum-without-alpha-b",
+  "group": "price",
+  "what": "The work of the seven operations leaves out the second header.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": ".w=a+b+R+T+gamma",
+    "new": ".w=a+R+T+gamma"
+   }
+  ]
+ },
+ {
+  "id": "price-wrong-kind-plus-1",
+  "group": "price",
+  "what": "One of the seven operations on a wrong kind costs one step more.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "return retain_none(r,f,e,x->width+y->width+1);",
+    "new": "return retain_none(r,f,e,x->width+y->width+2);"
+   }
+  ]
+ },
+ {
+  "id": "price-wrong-kind-sum-plus-1",
+  "group": "price",
+  "what": "A sum or difference of a wrong kind costs one step more.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "return retain_none(r,f,e,x->width+y->width+1);",
+    "new": "return retain_none(r,f,e,x->width+y->width+2);"
+   }
+  ]
+ },
+ {
+  "id": "price-get-minus-1",
+  "group": "price",
+  "what": "A get costs one step less.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "size_t work=x->width+y->width+1;",
+    "new": "size_t work=x->width+y->width;"
+   }
+  ]
+ },
+ {
+  "id": "price-length-plus-1",
+  "group": "price",
+  "what": "A length costs one step more.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "e->request=(pair_t){width+1,width};",
+    "new": "e->request=(pair_t){width+2,width};"
+   }
+  ]
+ },
+ {
+  "id": "price-tuple-work-plus-1",
+  "group": "price",
+  "what": "A tuple or a case costs one step more.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "e->request=(pair_t){sum+n+1,n+1};",
+    "new": "e->request=(pair_t){sum+n+2,n+1};"
+   }
+  ]
+ },
+ {
+  "id": "price-tuple-construction-n",
+  "group": "price",
+  "what": "A tuple or a case with a slot pays nothing for its header in construction.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "e->request=(pair_t){sum+n+1,n+1};",
+    "new": "e->request=(pair_t){sum+n+1,n?n:1};"
+   }
+  ]
+ },
+ {
+  "id": "price-compare-plus-1",
+  "group": "price",
+  "what": "A comparison costs one step more.",
+  "file": "runtime/a1_order.h",
+  "edits": [
+   {
+    "old": ".w=a+b+3+4*p+(a==b?1+2*m:1)",
+    "new": ".w=a+b+4+4*p+(a==b?1+2*m:1)"
+   }
+  ]
+ },
+ {
+  "id": "price-compare-equal-widths",
+  "group": "price",
+  "what": "A comparison of equal widths pays for one operand's digits only.",
+  "file": "runtime/a1_order.h",
+  "edits": [
+   {
+    "old": ".w=a+b+3+4*p+(a==b?1+2*m:1)",
+    "new": ".w=a+b+3+4*p+(a==b?1+m:1)"
+   }
+  ]
+ },
+ {
+  "id": "price-add-sub-minus-1",
+  "group": "price",
+  "what": "A sum or a difference costs one step less.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "a+b+r+2*(m+1)+4*p",
+    "new": "a+b+r+2*(m+1)+4*p-1"
+   }
+  ]
+ },
+ {
+  "id": "price-plain-read-2",
+  "group": "price",
+  "what": "The entry, a read, a literal and a call cost 2 instead of 1.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "event e={.i=i,.request={1,0},.cause=memory_guard};",
+    "new": "event e={.i=i,.request={2,0},.cause=memory_guard};"
+   }
+  ]
+ },
+ {
+  "id": "widths-mul-by-one-digit",
+  "group": "possible widths",
+  "what": "The least width of a product with a one-digit operand is m instead of 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "{ lo=1; hi=m; }",
+    "new": "{ lo=m; hi=m; }"
+   }
+  ]
+ },
+ {
+  "id": "widths-mul-least-R",
+  "group": "possible widths",
+  "what": "The least width of a product of two longer numbers is a+b instead of a+b-1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "{ lo=R-1; hi=R; }",
+    "new": "{ lo=R; hi=R; }"
+   }
+  ]
+ },
+ {
+  "id": "widths-funded-least-4",
+  "group": "possible widths",
+  "what": "The least construction of a long division is 4 instead of 5.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=b==1 ? a+4 : 5;",
+    "new": "lo=b==1 ? a+4 : 4;"
+   }
+  ]
+ },
+ {
+  "id": "widths-funded-by-one",
+  "group": "possible widths",
+  "what": "The construction of a division by 1 is not known from the headers.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=b==1 ? a+4 : 5; hi=b==1 ? a+4 : R;",
+    "new": "lo=5; hi=R;"
+   }
+  ]
+ },
+ {
+  "id": "widths-funded-greatest",
+  "group": "possible widths",
+  "what": "The greatest construction of a long division is one too small.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "hi=b==1 ? a+4 : R;",
+    "new": "hi=b==1 ? a+4 : R-1;"
+   }
+  ]
+ },
+ {
+  "id": "widths-shl-least",
+  "group": "possible widths",
+  "what": "The least width of a left shift by an amount of b>1 digits is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=a+fewest; hi=R;",
+    "new": "lo=a+fewest+(b>1); hi=R;"
+   }
+  ]
+ },
+ {
+  "id": "widths-shl-no-point",
+  "group": "possible widths",
+  "what": "The set of a shifted one-digit number is an interval without the point 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (a==1 && b>1) form=A4_POINT_INTERVAL;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "widths-certified-no-point",
+  "group": "possible widths",
+  "what": "The set at a certified stop of a one-digit number is an interval without the point 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "q->form=a==1 ? A4_POINT_INTERVAL : A4_INTERVAL;",
+    "new": "q->form=A4_INTERVAL;"
+   }
+  ]
+ },
+ {
+  "id": "widths-shr-least",
+  "group": "possible widths",
+  "what": "The least width of a right shift is one too large if it is over 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=a>most+1 ? a-most : 1;",
+    "new": "lo=a>most+1 ? a-most+1 : 1;"
+   }
+  ]
+ },
+ {
+  "id": "widths-and-least",
+  "group": "possible widths",
+  "what": "`and` of equal widths may have any width.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=a==b ? a : 1; hi=least;",
+    "new": "lo=1; hi=least;"
+   }
+  ]
+ },
+ {
+  "id": "widths-and-greatest",
+  "group": "possible widths",
+  "what": "The greatest width of `and` is that of the longer operand.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=a==b ? a : 1; hi=least;",
+    "new": "lo=a==b ? a : 1; hi=m;"
+   }
+  ]
+ },
+ {
+  "id": "widths-and-form",
+  "group": "possible widths",
+  "what": "The sole width of `and` is written as an interval.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (a==b) form=A4_PAIR; /* the edition writes",
+    "new": "/* the edition writes"
+   }
+  ]
+ },
+ {
+  "id": "widths-or-least",
+  "group": "possible widths",
+  "what": "The least width of `or` is that of the shorter operand.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "lo=hi=m;",
+    "new": "lo=least; hi=m;"
+   }
+  ]
+ },
+ {
+  "id": "widths-xor-equal",
+  "group": "possible widths",
+  "what": "`xor` of equal widths may keep the width.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a>1 ? a-1 : 1;",
+    "new": "a;"
+   }
+  ]
+ },
+ {
+  "id": "widths-xor-unequal-form",
+  "group": "possible widths",
+  "what": "The sole width of `xor` of unequal widths is written as an interval.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (a!=b) form=A4_PAIR;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "widths-greatest-deficit",
+  "group": "possible widths",
+  "what": "The greatest deficit is reckoned from the least width.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->short_hi=a1_short(c,r->spent.c+q->hi); }",
+    "new": "e->short_hi=a1_short(c,r->spent.c+q->lo); }"
+   }
+  ]
+ },
+ {
+  "id": "widths-spent-forgotten",
+  "group": "possible widths",
+  "what": "The least deficit forgets the construction that is already spent.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->short_lo=a1_short(c,r->spent.c+q->lo);",
+    "new": "e->short_lo=a1_short(c,q->lo);"
+   }
+  ]
+ },
+ {
+  "id": "widths-point-is-not-short",
+  "group": "possible widths",
+  "what": "A left shift is called short by its lower end although the point 1 is covered.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "(point?e->short_point:e->short_lo)?\"short\"",
+    "new": "(e->short_lo)?\"short\""
+   }
+  ]
+ },
+ {
+  "id": "widths-minimum-of-point",
+  "group": "possible widths",
+  "what": "The minimum of a point-interval's deficits is that of its lower end.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "if (point) N(e->short_point); else end(l,r,e,false,true);",
+    "new": "end(l,r,e,false,true);"
+   }
+  ]
+ },
+ {
+  "id": "widths-exact-width-not-null",
+  "group": "possible widths",
+  "what": "The exact width of the construction is given as the least one where it isn't known.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "if (e->unknown_c) P(\"null\"); else N(e->request.c);\n    P(\",\\\"minimum",
+    "new": "N(e->unknown_c?e->u.lo:e->request.c);\n    P(\",\\\"minimum"
+   }
+  ]
+ },
+ {
+  "id": "widths-add-greatest",
+  "group": "possible widths",
+  "what": "The set of a sum's widths has the least one only.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "q->hi=m+1;",
+    "new": "q->hi=q->lo;"
+   }
+  ]
+ },
+ {
+  "id": "widths-sub-equal",
+  "group": "possible widths",
+  "what": "A difference of equal widths may keep the width.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "if (a==b && a>1) q->hi=a-1;",
+    "new": "if (a==b && a>1) q->hi=a;"
+   }
+  ]
+ },
+ {
+  "id": "stop-paid-needs-one-more",
+  "group": "stops",
+  "what": "A read, a literal and a call need one unit of work more than they pay.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "if (!a1_at_least(r->o->work,r->spent.w+1)) {",
+    "new": "if (!a1_at_least(r->o->work,r->spent.w+2)) {"
+   }
+  ]
+ },
+ {
+  "id": "stop-exact-grant-is-short",
+  "group": "stops",
+  "what": "The seven operations stop with a deficit of 1 if the work is exactly enough.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);",
+    "new": "e->deficit.w=a1_short(r->o->work,r->spent.w+q->w); if (!e->deficit.w && q->w && !a1_short(r->o->work,r->spent.w+q->w) && a1_short(r->o->work,r->spent.w+q->w+1)) e->deficit.w=1;"
+   }
+  ]
+ },
+ {
+  "id": "stop-work-spent-forgotten",
+  "group": "stops",
+  "what": "The work check of the seven operations forgets what is spent.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);",
+    "new": "e->deficit.w=a1_short(r->o->work,q->w);"
+   }
+  ]
+ },
+ {
+  "id": "stop-construction-spent-forgotten",
+  "group": "stops",
+  "what": "The construction check after a size pass forgets what is spent.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->deficit.c=a1_short(r->o->construction,r->spent.c+width);",
+    "new": "e->deficit.c=a1_short(r->o->construction,width);"
+   }
+  ]
+ },
+ {
+  "id": "stop-pair-check-order",
+  "group": "stops",
+  "what": "A division by zero or by a longer number names construction first if both are short.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n    } else if",
+    "new": "e->state=e->deficit.c?CONSTRUCTION:WORK; return true; }\n    } else if"
+   }
+  ]
+ },
+ {
+  "id": "stop-certified-late",
+  "group": "stops",
+  "what": "The certified stop begins one digit of the amount too late.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "b>=2 && b-2>=grant",
+    "new": "b>=2 && b-2>grant"
+   }
+  ]
+ },
+ {
+  "id": "stop-certified-early",
+  "group": "stops",
+  "what": "The certified stop begins one digit of the amount too early.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "b>=2 && b-2>=grant",
+    "new": "b>=2 && b-1>=grant"
+   }
+  ]
+ },
+ {
+  "id": "stop-certified-whole-grant",
+  "group": "stops",
+  "what": "The certified stop is decided by the whole grant instead of the work that is left.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "width_left(&r->work,r->spent.w):0",
+    "new": "width_left(&r->work,0):0"
+   }
+  ]
+ },
+ {
+  "id": "stop-certified-borrow",
+  "group": "stops",
+  "what": "The width of what is left of an allowance loses the borrow between 32-digit words.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "(i<2?(uint32_t)(less>>(32*i)):0)+borrow;",
+    "new": "(i<2?(uint32_t)(less>>(32*i)):0);"
+   }
+  ]
+ },
+ {
+  "id": "stop-certified-over-edge",
+  "group": "stops",
+  "what": "An end of the certified widths that is over C by a power's own width is called covered.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "r->spent.c+a-minus)<=power;",
+    "new": "r->spent.c+a-minus)<power;"
+   }
+  ]
+ },
+ {
+  "id": "stop-certificate-power",
+  "group": "stops",
+  "what": "The certificate of work names the power b instead of b-1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "P(\",\\\"power\\\":\"); N(e->u.b-1); P(\",\\\"row\\\":\");",
+    "new": "P(\",\\\"power\\\":\"); N(e->u.b); P(\",\\\"row\\\":\");"
+   }
+  ]
+ },
+ {
+  "id": "stop-certificate-available",
+  "group": "stops",
+  "what": "The certificate of work shows the whole grant instead of what is left.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "remaining(l,r,r->o->work,r->spent.w); P(\",\\\"power",
+    "new": "remaining(l,r,r->o->work,0); P(\",\\\"power"
+   }
+  ]
+ },
+ {
+  "id": "stop-one-more-than-nine",
+  "group": "stops",
+  "what": "What is left of C and one more loses the carry over a last digit 9.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "while (t[i]=='9') t[i--]='0'; /* t[0] is no 9 */\n    ++t[i];",
+    "new": "if (t[i]=='9') t[i]='0'; else ++t[i];"
+   }
+  ]
+ },
+ {
+  "id": "stop-lower-end-minus",
+  "group": "stops",
+  "what": "The upper end of the certified widths is written without its minus 1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "if (!image) N(high);",
+    "new": "if (!image) N(0);"
+   }
+  ]
+ },
+ {
+  "id": "stop-tuple-order",
+  "group": "stops",
+  "what": "A tuple or a case names construction first if both are short.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "a1_short(r->o->construction,r->spent.c+e->request.c)};\n    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }\n    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    block *b=e->box=allocate_block(n);",
+    "new": "a1_short(r->o->construction,r->spent.c+e->request.c)};\n    if (e->deficit.w || e->deficit.c) { e->state=e->deficit.c?CONSTRUCTION:WORK; return true; }\n    if (!prepare_stop(r,f,e)) return false;\n    if (STOPPED(e)) return true;\n    block *b=e->box=allocate_block(n);"
+   }
+  ]
+ },
+ {
+  "id": "stop-construction-not-settled",
+  "group": "stops",
+  "what": "The construction of an event isn't added to what is spent if it is over 63 units.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "r->spent.w+=e->request.w; r->spent.c+=e->request.c;",
+    "new": "r->spent.w+=e->request.w; r->spent.c+=e->request.c>63?63:e->request.c;"
+   }
+  ]
+ },
+ {
+  "id": "range-mul-size-x-long",
+  "group": "digit ranges",
+  "what": "The size pass of a product reads x one digit too far.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,q->a-1,A4_COLUMN);",
+    "new": "a4_reads(ctx,1,0,q->a,A4_COLUMN);"
+   }
+  ]
+ },
+ {
+  "id": "range-mul-emission-y-long",
+  "group": "digit ranges",
+  "what": "The emission of a product reads y one digit too far.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,2,0,zero ? 0 : b-1,A4_COLUMN);",
+    "new": "a4_reads(ctx,2,0,zero ? 0 : b,A4_COLUMN);"
+   }
+  ]
+ },
+ {
+  "id": "range-mul-zero",
+  "group": "digit ranges",
+  "what": "The emission of a zero product reads all of x.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,zero ? 0 : a-1,A4_COLUMN);",
+    "new": "a4_reads(ctx,1,0,a-1,A4_COLUMN);"
+   }
+  ]
+ },
+ {
+  "id": "range-bits-size-end",
+  "group": "digit ranges",
+  "what": "The size pass of `and`, `or` and `xor` goes one digit below the first 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,k,own-1,c-1,A4_COLUMN);",
+    "new": "a4_reads(ctx,k,own-1,c>1?c-2:0,A4_COLUMN);"
+   }
+  ]
+ },
+ {
+  "id": "range-bits-size-edge",
+  "group": "digit ranges",
+  "what": "The size pass of `and`, `or` and `xor` leaves out an operand whose top digit is the first 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (own>=c) a4_reads",
+    "new": "if (own>c) a4_reads"
+   }
+  ]
+ },
+ {
+  "id": "range-bits-emission",
+  "group": "digit ranges",
+  "what": "The emission of `and` and `xor` reads each operand whole, also above the result.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "(c<own[k-1] ? c : own[k-1])-1",
+    "new": "own[k-1]-1"
+   }
+  ]
+ },
+ {
+  "id": "range-shl-amount-long",
+  "group": "digit ranges",
+  "what": "The amount of a left shift is read from one digit above its top.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,2,q->b-1,0,A4_AMOUNT);\n    if (q->a==1)",
+    "new": "a4_reads(ctx,2,q->b,0,A4_AMOUNT);\n    if (q->a==1)"
+   }
+  ]
+ },
+ {
+  "id": "range-shr-amount-order",
+  "group": "digit ranges",
+  "what": "The amount of a right shift is read from its lowest digit up.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,2,q->b-1,0,A4_AMOUNT);\n    return amount<q->a",
+    "new": "a4_reads(ctx,2,0,q->b-1,A4_AMOUNT);\n    return amount<q->a"
+   }
+  ]
+ },
+ {
+  "id": "range-shl-zero-test",
+  "group": "digit ranges",
+  "what": "The test whether x is zero isn't told.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,0,A4_ZERO_TEST);",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "range-shl-copy-long",
+  "group": "digit ranges",
+  "what": "The copy of a left shift reads x to the result's width.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);",
+    "new": "a4_reads(ctx,1,0,shift->width-1,A4_COPY);"
+   }
+  ]
+ },
+ {
+  "id": "range-shr-copy-long",
+  "group": "digit ranges",
+  "what": "The copy of a right shift reads one digit too far.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "shift->amount+shift->width-1,A4_COPY",
+    "new": "shift->amount+shift->width,A4_COPY"
+   }
+  ]
+ },
+ {
+  "id": "range-shr-copy-from-0",
+  "group": "digit ranges",
+  "what": "The copy of a right shift begins at digit 0.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,shift->amount,",
+    "new": "a4_reads(ctx,1,0,"
+   }
+  ]
+ },
+ {
+  "id": "range-dividend-long",
+  "group": "digit ranges",
+  "what": "The dividend is read from one digit above its top.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,a-1,0,A4_DIVIDEND);",
+    "new": "a4_reads(ctx,1,a,0,A4_DIVIDEND);"
+   }
+  ]
+ },
+ {
+  "id": "range-compare-short",
+  "group": "digit ranges",
+  "what": "The comparison with a divisor of over 32 digits ends at digit 1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,2,b-1,0,A4_COMPARE);",
+    "new": "a4_reads(ctx,2,b-1,b>32,A4_COMPARE);"
+   }
+  ]
+ },
+ {
+  "id": "range-subtract-always",
+  "group": "digit ranges",
+  "what": "A long division with the quotient 0 tells a subtraction.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (subtracted) a4_reads",
+    "new": "a4_reads"
+   }
+  ]
+ },
+ {
+  "id": "range-subtract-order",
+  "group": "digit ranges",
+  "what": "The subtraction goes from the top digit of the divisor down.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,2,0,b-1,A4_SUBTRACT);",
+    "new": "a4_reads(ctx,2,b-1,0,A4_SUBTRACT);"
+   }
+  ]
+ },
+ {
+  "id": "range-short-remainder",
+  "group": "digit ranges",
+  "what": "The remainder of a short division is copied from the lowest digit up.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,a-1,0,A4_REMAINDER);",
+    "new": "a4_reads(ctx,1,0,a-1,A4_REMAINDER);"
+   }
+  ]
+ },
+ {
+  "id": "mul-carry-lost",
+  "group": "arithmetic",
+  "what": "A column of a product loses the carry over 64 digits.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "high+=low<v;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "mul-third-word",
+  "group": "arithmetic",
+  "what": "The third word of x is left out of a product.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "uint64_t v=(uint64_t)word(x,i)*word(y,k-i);",
+    "new": "uint64_t v=(uint64_t)(i==2?0:word(x,i))*word(y,k-i);"
+   }
+  ]
+ },
+ {
+  "id": "shl-word-border",
+  "group": "arithmetic",
+  "what": "A left shift loses the digits that cross a word border.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "(j>k ? padded(x,j-k-1) : 0);",
+    "new": "0;"
+   }
+  ]
+ },
+ {
+  "id": "shr-word-border",
+  "group": "arithmetic",
+  "what": "A right shift loses the digits that cross a word border.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "(uint64_t)(s ? padded(x,j+k+1) : 0)<<32",
+    "new": "(uint64_t)0<<32"
+   }
+  ]
+ },
+ {
+  "id": "shr-far-amount-cut",
+  "group": "arithmetic",
+  "what": "The amount of a right shift is cut to 64 digits if it is longer.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (q->b>width(q->a)) return (a4_shift){1,q->a,true};",
+    "new": "if (q->b>width(q->a) && q->b<=64) return (a4_shift){1,q->a,true};"
+   }
+  ]
+ },
+ {
+  "id": "shr-far-early",
+  "group": "arithmetic",
+  "what": "A right shift whose amount has exactly bits(a) digits gives 0.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (q->b>width(q->a)) return (a4_shift){1,q->a,true};",
+    "new": "if (q->b>=width(q->a)) return (a4_shift){1,q->a,true};"
+   }
+  ]
+ },
+ {
+  "id": "shr-far-price-early",
+  "group": "arithmetic",
+  "what": "A right shift whose amount has exactly bits(a) digits is priced as one that gives 0.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "bool gone=b>width(a);",
+    "new": "bool gone=b>=width(a);"
+   }
+  ]
+ },
+ {
+  "id": "shr-last-digit",
+  "group": "arithmetic",
+  "what": "A right shift by a-1 is taken as one that leaves nothing.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "return amount<q->a ?",
+    "new": "return amount+1<q->a ?"
+   }
+  ]
+ },
+ {
+  "id": "shr-size-pass-unreached",
+  "group": "arithmetic",
+  "what": "A right shift by an amount of exactly bits(a) digits says that its size pass is unreached.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "y->width>bits(x->width);",
+    "new": "y->width>=bits(x->width);"
+   }
+  ]
+ },
+ {
+  "id": "xor-as-or",
+  "group": "arithmetic",
+  "what": "`xor` makes the digits of `or` in the lowest word.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "z->limbs[i]=apply(op,padded(x,i),padded(y,i));",
+    "new": "z->limbs[i]=apply(op==A4_XOR && !i?A4_OR:op,padded(x,i),padded(y,i));"
+   }
+  ]
+ },
+ {
+  "id": "or-second-word",
+  "group": "arithmetic",
+  "what": "The second word of an `or` is that of x alone.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "z->limbs[i]=apply(op,padded(x,i),padded(y,i));",
+    "new": "z->limbs[i]=apply(op,padded(x,i),op==A4_OR && i==1?0:padded(y,i));"
+   }
+  ]
+ },
+ {
+  "id": "div-correction-skipped",
+  "group": "arithmetic",
+  "what": "A guessed quotient digit isn't tested against the third word.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (r<=UINT32_MAX && g*f>(r<<32|third)) --g;",
+    "new": "(void)f; (void)r; (void)third;"
+   }
+  ]
+ },
+ {
+  "id": "div-correction-at-equality",
+  "group": "arithmetic",
+  "what": "The test of a guessed quotient digit corrects at equality too.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "g*f>(r<<32|third)) --g;",
+    "new": "g*f>=(r<<32|third)) --g;"
+   }
+  ]
+ },
+ {
+  "id": "div-correction-overflow",
+  "group": "arithmetic",
+  "what": "The test of a guessed quotient digit forgets that its rest can be over 32 digits.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (r<=UINT32_MAX && g*f>",
+    "new": "if (g*f>"
+   }
+  ]
+ },
+ {
+  "id": "div-third-word",
+  "group": "arithmetic",
+  "what": "The test of a guessed quotient digit takes 0 for the third word of a long divisor.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "third=N>2 ? s[N-3] : next;",
+    "new": "third=N>2 ? 0 : next;"
+   }
+  ]
+ },
+ {
+  "id": "div-guess-cap",
+  "group": "arithmetic",
+  "what": "A guessed quotient digit isn't capped at 2^32-1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "uint64_t g=s[N-1]==e ? UINT32_MAX : head/e;",
+    "new": "uint64_t g=head/e;"
+   }
+  ]
+ },
+ {
+  "id": "div-add-back-skipped",
+  "group": "arithmetic",
+  "what": "The divisor isn't added back after a guess that is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (next<carry) {",
+    "new": "if (false) {"
+   }
+  ]
+ },
+ {
+  "id": "div-add-back-digit",
+  "group": "arithmetic",
+  "what": "After the adding back the quotient digit stays one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (next<carry) {\n            --g;",
+    "new": "if (next<carry) {"
+   }
+  ]
+ },
+ {
+  "id": "div-borrow-lost",
+  "group": "arithmetic",
+  "what": "The subtraction of a quotient digit's product loses the borrow between words.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "carry=(v>>32)+(old<(uint32_t)v);",
+    "new": "carry=v>>32;"
+   }
+  ]
+ },
+ {
+  "id": "div-remainder-moved-back",
+  "group": "arithmetic",
+  "what": "The remainder of a long division loses the digits that cross a word border when it is moved back.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "(uint64_t)(i+1<y->count ? scratch[i+1] : 0)<<32",
+    "new": "(uint64_t)0<<32"
+   }
+  ]
+ },
+ {
+  "id": "div-one-word-rest",
+  "group": "arithmetic",
+  "what": "A division by a one-word number loses the top digit of its running remainder.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "uint64_t v=(uint64_t)s[0]<<32|word(x,j);",
+    "new": "uint64_t v=(uint64_t)(s[0]&0x7fffffff)<<32|word(x,j);"
+   }
+  ]
+ },
+ {
+  "id": "div-exchanged",
+  "group": "arithmetic",
+  "what": "Quotient and remainder stand exchanged in the pair of a long or short division.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "return !e->part[0] || nat_divmod(q->row,&e->part[0]->n,&e->part[1]->n,&x->n,&y->n,scratch,e) || fail(r,\"digit fill\");",
+    "new": "if (!e->part[0]) return true;\n        if (!nat_divmod(q->row,&e->part[0]->n,&e->part[1]->n,&x->n,&y->n,scratch,e)) return fail(r,\"digit fill\");\n        m1_nat n=e->part[0]->n; e->part[0]->n=e->part[1]->n; e->part[1]->n=n;\n        size_t v=e->part[0]->width; e->part[0]->width=e->part[1]->width; e->part[1]->width=v;\n        return true;"
+   }
+  ]
+ },
+ {
+  "id": "div-zero-exchanged",
+  "group": "arithmetic",
+  "what": "A division by zero gives the dividend as quotient and zero as remainder.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->part[0]?e->part[0]:r->standing;",
+    "new": "e->part[0]?e->part[0]:x;"
+   },
+   {
+    "old": "e->part[1]?e->part[1]:x;",
+    "new": "e->part[1]?e->part[1]:r->standing;"
+   }
+  ]
+ },
+ {
+  "id": "div-by-one-is-zero",
+  "group": "arithmetic",
+  "what": "A divisor of one digit is taken for zero, also 1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "op==A4_DIVMOD && m1_nat_zero(&y->n)",
+    "new": "op==A4_DIVMOD && y->width==1"
+   }
+  ]
+ },
+ {
+  "id": "add-carry-second-word",
+  "group": "arithmetic",
+  "what": "A sum loses the carry out of its second word.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "carry=v>>32;",
+    "new": "carry=i==1?0:v>>32;"
+   }
+  ]
+ },
+ {
+  "id": "sub-borrow-through-zero",
+  "group": "arithmetic",
+  "what": "A difference loses a borrow that passes through a word where both are equal.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "borrow=a<limb(y,i)+borrow;",
+    "new": "borrow=a<limb(y,i);"
+   }
+  ]
+ },
+ {
+  "id": "compare-reversed",
+  "group": "arithmetic",
+  "what": "A comparison of equal widths gives less for greater.",
+  "file": "runtime/a1_order.h",
+  "edits": [
+   {
+    "old": "number=v<w?A1_LESS:A1_GREATER;",
+    "new": "number=v<w?A1_GREATER:A1_LESS;"
+   }
+  ]
+ },
+ {
+  "id": "compare-by-width-reversed",
+  "group": "arithmetic",
+  "what": "A comparison of unequal widths gives less for greater.",
+  "file": "runtime/a1_order.h",
+  "edits": [
+   {
+    "old": "x->width<y->width?A1_LESS:x->width>y->width?A1_GREATER:A1_EQUAL;",
+    "new": "x->width<y->width?A1_GREATER:x->width>y->width?A1_LESS:A1_EQUAL;"
+   }
+  ]
+ },
+ {
+  "id": "get-index-width",
+  "group": "arithmetic",
+  "what": "A get whose index is as wide as the arity finds no slot.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "e->read=x->arity && y->width<=bits(x->arity);",
+    "new": "e->read=x->arity && y->width<bits(x->arity);"
+   }
+  ]
+ },
+ {
+  "id": "get-from-the-end",
+  "group": "arithmetic",
+  "what": "A get counts the slots from the last one.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "e->box=x->slot[e->index];",
+    "new": "e->box=x->slot[x->arity-1-e->index];"
+   }
+  ]
+ },
+ {
+  "id": "decimal-inner-zeros",
+  "group": "arithmetic",
+  "what": "The decimal text of a number leaves out the zeros on top of an inner group of nine digits.",
+  "file": "runtime/m1_nat.c",
+  "edits": [
+   {
+    "old": "(more || rem));",
+    "new": "rem);"
+   }
+  ]
+ },
+ {
+  "id": "shl-by-63",
+  "group": "arithmetic",
+  "what": "A left shift by exactly 63 turns the lowest digit of x over.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);",
+    "new": "z->limbs[k]^=(uint32_t)(shift->amount==63)<<s;\n    a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);"
+   }
+  ]
+ },
+ {
+  "id": "shl-by-64",
+  "group": "arithmetic",
+  "what": "A left shift by exactly 64 turns the lowest digit of x over.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);",
+    "new": "z->limbs[k]^=(uint32_t)(shift->amount==64)<<s;\n    a4_reads(ctx,1,0,shift->width-shift->amount-1,A4_COPY);"
+   }
+  ]
+ },
+ {
+  "id": "shr-by-63",
+  "group": "arithmetic",
+  "what": "A right shift by exactly 63 turns the lowest digit of the result over.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,shift->amount,",
+    "new": "z->limbs[0]^=shift->amount==63;\n    a4_reads(ctx,1,shift->amount,"
+   }
+  ]
+ },
+ {
+  "id": "shr-by-64",
+  "group": "arithmetic",
+  "what": "A right shift by exactly 64 turns the lowest digit of the result over.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "a4_reads(ctx,1,shift->amount,",
+    "new": "z->limbs[0]^=shift->amount==64;\n    a4_reads(ctx,1,shift->amount,"
+   }
+  ]
+ },
+ {
+  "id": "add-carry-first-word",
+  "group": "arithmetic",
+  "what": "A sum loses the carry out of its first word.",
+  "file": "runtime/a1_nat.c",
+  "edits": [
+   {
+    "old": "carry=v>>32;",
+    "new": "carry=i==0?0:v>>32;"
+   }
+  ]
+ },
+ {
+  "id": "compare-below-64",
+  "group": "arithmetic",
+  "what": "A comparison of two numbers of one width over 64 looks at the digits from the 64th on only.",
+  "file": "runtime/a1_order.h",
+  "edits": [
+   {
+    "old": "i-->0;) {\n        unsigned v=order_digit",
+    "new": "i-->(x->width>64?64:0);) {\n        unsigned v=order_digit"
+   }
+  ]
+ },
+ {
+  "id": "name-quotient-remainder",
+  "group": "names",
+  "what": "The quotient has the remainder's number and the remainder the quotient's.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "n->id=(name){NULL,r->formed+1+j};",
+    "new": "n->id=(name){NULL,r->formed+2-j};"
+   }
+  ]
+ },
+ {
+  "id": "name-pair-first",
+  "group": "names",
+  "what": "The pair of a division has the number of its quotient.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "b->id=(name){NULL,r->formed+(e->part[0]?3:1)};",
+    "new": "b->id=(name){NULL,r->formed+1};"
+   }
+  ]
+ },
+ {
+  "id": "name-parts-not-counted",
+  "group": "names",
+  "what": "The parts of a division aren't counted, so the next value has a number again.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "{ ++r->formed; e->part[j]->state=LIVE;",
+    "new": "{ e->part[j]->state=LIVE;"
+   }
+  ]
+ },
+ {
+  "id": "name-zero-canonical",
+  "group": "names",
+  "what": "A zero that one of the seven operations forms has the name of the canonical zero.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "    b->id=(name){NULL,r->formed+1};\n    return true;\n}\n/* An event of table",
+    "new": "    b->id=m1_nat_zero(&b->n)?natural_name(NULL,&b->n):(name){NULL,r->formed+1};\n    return true;\n}\n/* An event of table"
+   }
+  ]
+ },
+ {
+  "id": "name-quotient-zero-canonical",
+  "group": "names",
+  "what": "The quotient 0 of a short division has the name of the canonical zero.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "    b->id=(name){NULL,r->formed+(e->part[0]?3:1)};",
+    "new": "    b->id=(name){NULL,r->formed+(e->part[0]?3:1)};\n    if (e->u.row==A4_SHORT) e->part[0]->id=natural_name(NULL,&e->part[0]->n);"
+   }
+  ]
+ },
+ {
+  "id": "name-sum-zero-canonical",
+  "group": "names",
+  "what": "A difference that is zero has the name of the canonical zero.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "    (void)reservation;\n    b->id=(name){NULL,r->formed+1};\n#else",
+    "new": "    (void)reservation;\n    b->id=m1_nat_zero(&b->n)?natural_name(NULL,&b->n):(name){NULL,r->formed+1};\n#else"
+   }
+  ]
+ },
+ {
+  "id": "name-pool-zero-by-label",
+  "group": "names",
+  "what": "A zero of the pool has its label as name.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "return m1_nat_zero(n)?(name){natural_zero,A1_CANONICAL}:(name){label,0};",
+    "new": "return m1_nat_zero(n) && !label?(name){natural_zero,A1_CANONICAL}:(name){label,0};"
+   }
+  ]
+ },
+ {
+  "id": "name-canonical-as-builtin",
+  "group": "names",
+  "what": "The canonical zero is written as a built-in constant.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "P(\"[\\\"canonical\\\",\"); S(b->id.pool);",
+    "new": "P(\"[\\\"builtin\\\",\"); S(b->id.pool);"
+   }
+  ]
+ },
+ {
+  "id": "name-retained-counts",
+  "group": "names",
+  "what": "A none that a wrong kind gives uses up a number.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "if (e->box->state==PRIVATE) ++r->formed;",
+    "new": "if (e->box->state==PRIVATE || e->route==WRONG_KIND) ++r->formed;"
+   }
+  ]
+ },
+ {
+  "id": "name-of-second-operand",
+  "group": "names",
+  "what": "The ranges of the second operand carry the first one's name.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "ref(l,g->position==1?e->x:e->y); P(\",\\\"sweep",
+    "new": "ref(l,e->x); P(\",\\\"sweep"
+   }
+  ]
+ },
+ {
+  "id": "kind-gives-left",
+  "group": "wrong kinds",
+  "what": "An operation on a wrong kind gives its left operand back.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "    e->box=r->none;\n    return true;",
+    "new": "    e->box=e->x;\n    return true;"
+   }
+  ]
+ },
+ {
+  "id": "kind-contributions-exchanged",
+  "group": "wrong kinds",
+  "what": "The two header prices of a wrong kind stand exchanged.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "P(\",\\\"contributions\\\":\"); pair(l,x,y);",
+    "new": "P(\",\\\"contributions\\\":\"); pair(l,y,x);"
+   }
+  ]
+ },
+ {
+  "id": "kind-sum-contributions",
+  "group": "wrong kinds",
+  "what": "The two header prices of a sum of a wrong kind stand exchanged.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "P(\",\\\"contributions\\\":\"); pair(l,x,y);\n    P(\",\\\"gamma",
+    "new": "P(\",\\\"contributions\\\":\"); pair(l,y,x);\n    P(\",\\\"gamma"
+   }
+  ]
+ },
+ {
+  "id": "kind-case-as-tuple",
+  "group": "wrong kinds",
+  "what": "The header of a case is called a tuple.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "S(b->kind==A1_NATURAL?\"natural\":b->kind==A1_TUPLE?\"tuple\":\"case\");",
+    "new": "S(b->kind==A1_NATURAL?\"natural\":\"tuple\");"
+   }
+  ]
+ },
+ {
+  "id": "kind-row-natural",
+  "group": "wrong kinds",
+  "what": "The row of a wrong kind has the name of the row of naturals.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "P(e->route==WRONG_KIND?\".wrong-kind\\\"\":",
+    "new": "P(e->route==WRONG_KIND?\".natural\\\"\":"
+   }
+  ]
+ },
+ {
+  "id": "kind-tuple-width-arity",
+  "group": "wrong kinds",
+  "what": "A formed tuple adds its number of slots to a price instead of 1.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "b->kind=A1_TUPLE; b->width=1;\n#ifdef",
+    "new": "b->kind=A1_TUPLE; b->width=n?n:1;\n#ifdef"
+   }
+  ]
+ },
+ {
+  "id": "kind-pair-width-2",
+  "group": "wrong kinds",
+  "what": "The pair of a division adds 2 to a price instead of 1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "b->kind=A1_TUPLE; b->width=1;",
+    "new": "b->kind=A1_TUPLE; b->width=2;"
+   }
+  ]
+ },
+ {
+  "id": "kind-length-of-other",
+  "group": "wrong kinds",
+  "what": "A length of a wrong kind costs one step more.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "return retain_none(r,f,e,x->width+1);",
+    "new": "return retain_none(r,f,e,x->width+2);"
+   }
+  ]
+ },
+ {
+  "id": "hook-visit-or-later",
+  "group": "planned stops",
+  "what": "A planned stop acts at an earlier visit of its site too.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "!strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];\n}\n#define scheduled",
+    "new": "!strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)>=r->im->visits[i];\n}\n#define scheduled"
+   }
+  ]
+ },
+ {
+  "id": "hook-definition-ignored",
+  "group": "planned stops",
+  "what": "A planned stop acts at a site of the same name in another definition too.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "!strcmp(o->stop_after,after) && !strcmp(o->stop_definition,s->definition) &&",
+    "new": "!strcmp(o->stop_after,after) &&"
+   }
+  ]
+ },
+ {
+  "id": "hook-hold-cause",
+  "group": "planned stops",
+  "what": "A planned stop under the full hold has the memory guard's cause.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "if (here) e->cause=r->o->stop_cause;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "hook-hold-ignored",
+  "group": "planned stops",
+  "what": "A planned stop under the full hold is passed over.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "#define HOLDS(r,i) due(r,i,\"hold\")",
+    "new": "#define HOLDS(r,i) false"
+   }
+  ]
+ },
+ {
+  "id": "hook-commit-ignored",
+  "group": "planned stops",
+  "what": "A planned stop after the commit is passed over.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "if (e.state==PAID && due(r,i,\"commit\")) {",
+    "new": "if (false) {"
+   }
+  ]
+ },
+ {
+  "id": "hook-before-ignored",
+  "group": "planned stops",
+  "what": "A planned stop before the quote is passed over.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "#define scheduled(r,i) due(r,i,\"before-quote\")",
+    "new": "#define scheduled(r,i) false"
+   }
+  ]
+ },
+ {
+  "id": "hook-hold-names-row",
+  "group": "planned stops",
+  "what": "One of the seven operations names its row at a planned stop under the full hold.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "if (!ok) { P(\"\\\"unreached\\\",\\\"route\\\":\\\"unreached\\\"}\"); return; }",
+    "new": "if (!ok) { P(\"\\\"unreached\\\",\\\"route\\\":\"); if (e->state==HOST) row_name(l,e,p); else P(\"\\\"unreached\\\"\"); P(\"}\"); return; }"
+   }
+  ]
+ },
+ {
+  "id": "hook-commit-prefix",
+  "group": "planned stops",
+  "what": "The stop after a commit says the prefix before it.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "P(\",\\\"committed_prefix\\\":\"); N(r->prefix+ok);\n        P(\",\\\"definition",
+    "new": "P(\",\\\"committed_prefix\\\":\"); N(r->prefix);\n        P(\",\\\"definition"
+   }
+  ]
+ },
+ {
+  "id": "hook-stage-name",
+  "group": "planned stops",
+  "what": "The stage of a stop after the commit is called that of the full hold.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "S(ok?\"after_commit\":\"after_full_hold\");",
+    "new": "S(\"after_full_hold\");"
+   }
+  ]
+ },
+ {
+  "id": "hook-outstanding",
+  "group": "planned stops",
+  "what": "A stop before the quote has a hold outstanding.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "amount(l,ok || e->before?(pair_t){0}:e->request,false);",
+    "new": "amount(l,ok?(pair_t){0}:e->request,false);"
+   }
+  ]
+ },
+ {
+  "id": "hook-hold-released",
+  "group": "planned stops",
+  "what": "The hold that a planned stop gives back isn't in the list of released holds.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "if (e->state==HOST && !e->before) amount(l,e->request,false);",
+    "new": "if (e->state==HOST && !e->before && !A4_ROW(p->op)) amount(l,e->request,false);"
+   }
+  ]
+ },
+ {
+  "id": "sample-is-the-end",
+  "group": "observer sample",
+  "what": "linked-exact gives what is left at the end instead of at the selected event.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "available(l,r,r->sampled?r->sample_spent:r->spent);",
+    "new": "available(l,r,r->spent);"
+   }
+  ]
+ },
+ {
+  "id": "sample-every-visit",
+  "group": "observer sample",
+  "what": "The sample is taken at every visit of the selected site, so the last one counts.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": " &&\n        clamped(r->o->select_visit)==r->im->visits[e->i]) {",
+    "new": ") {"
+   }
+  ]
+ },
+ {
+  "id": "sample-any-definition",
+  "group": "observer sample",
+  "what": "The sample is taken at a site of the same name in another definition too.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "if (!strcmp(r->o->select_definition,r->im->nodes[e->i].definition) &&\n        ",
+    "new": "if ("
+   }
+  ]
+ },
+ {
+  "id": "sample-before-the-event",
+  "group": "observer sample",
+  "what": "The sample shows what was left before the selected event.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "r->sample_cost=r->latest; r->sample_spent=r->spent;",
+    "new": "r->sample_cost=r->latest; r->sample_spent=(pair_t){r->spent.w-r->latest.w,r->spent.c-r->latest.c};"
+   }
+  ]
+ },
+ {
+  "id": "sample-cost-work-only",
+  "group": "observer sample",
+  "what": "The debit of the selected event leaves out the construction.",
+  "file": "runtime/a1_runtime.c",
+  "edits": [
+   {
+    "old": "r->sample_cost=r->latest;",
+    "new": "r->sample_cost=(pair_t){r->latest.w,0};"
+   }
+  ]
+ },
+ {
+  "id": "sample-unreached-is-latest",
+  "group": "observer sample",
+  "what": "If the selected event never came, its debit is the last one's.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "amount(l,r->sample_cost,false); }",
+    "new": "amount(l,r->sampled?r->sample_cost:r->latest,false); }"
+   }
+  ]
+ },
+ {
+  "id": "sample-shown-to-ordinary",
+  "group": "observer sample",
+  "what": "The ordinary observer sees the selected debit.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "if (linked) { P(\",\\\"selected_debit",
+    "new": "{ P(\",\\\"selected_debit"
+   }
+  ]
+ },
+ {
+  "id": "record-T-and-R-exchanged",
+  "group": "records",
+  "what": "R and T of the seven prices stand exchanged.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "P(\"\\\"R\\\":\"); N(q->R); P(\",\\\"T\\\":\"); N(q->T); P(\",\");",
+    "new": "P(\"\\\"R\\\":\"); N(q->T); P(\",\\\"T\\\":\"); N(q->R); P(\",\");"
+   }
+  ]
+ },
+ {
+  "id": "record-K-minus-1",
+  "group": "records",
+  "what": "K of a division is a-b.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "N(x>=y?x-y+1:1);",
+    "new": "N(x>=y?x-y:1);"
+   }
+  ]
+ },
+ {
+  "id": "record-L",
+  "group": "records",
+  "what": "L of a division is the longer width.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "N(x<y?x:y);",
+    "new": "N(x<y?y:x);"
+   }
+  ]
+ },
+ {
+  "id": "record-roles",
+  "group": "records",
+  "what": "The names of the two parts of a division stand exchanged.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "roles[]={\"quotient\",\"remainder\"}",
+    "new": "roles[]={\"remainder\",\"quotient\"}"
+   }
+  ]
+ },
+ {
+  "id": "record-widths",
+  "group": "records",
+  "what": "The widths of the two parts of a division stand exchanged.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "N(e->wide[0]); P(\",\\\"remainder\\\":\"); N(e->wide[1]);",
+    "new": "N(e->wide[1]); P(\",\\\"remainder\\\":\"); N(e->wide[0]);"
+   }
+  ]
+ },
+ {
+  "id": "record-zero-origins",
+  "group": "records",
+  "what": "The sources of a division by zero stand exchanged.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "{\"descriptor-canonical-zero\",\"obtained-dividend\"}",
+    "new": "{\"obtained-dividend\",\"descriptor-canonical-zero\"}"
+   }
+  ]
+ },
+ {
+  "id": "record-balance-borrow",
+  "group": "records",
+  "what": "A decimal balance loses the borrow over its digits.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "if (n<0) { ++spent; n+=10; }",
+    "new": "if (n<0) { n+=10; }"
+   }
+  ]
+ },
+ {
+  "id": "record-balance-zeros",
+  "group": "records",
+  "what": "A decimal balance keeps its leading zeros.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "size_t j=0; while (j+1<length && t[j]=='0') ++j;",
+    "new": "size_t j=0;"
+   }
+  ]
+ },
+ {
+  "id": "record-digit-32",
+  "group": "records",
+  "what": "The shown binary digits of a division's part begin anew after 32 of them.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "(n->n.limbs[i/32]>>(i%32))&1u",
+    "new": "(n->n.limbs[0]>>(i%32))&1u"
+   }
+  ]
+ },
+ {
+  "id": "record-latest-debit",
+  "group": "records",
+  "what": "A stop shows its own request as the latest debit.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "amount(l,ok?debit:r->latest,false);",
+    "new": "amount(l,ok?debit:e->request,false);"
+   }
+  ]
+ },
+ {
+  "id": "record-hold-after-size",
+  "group": "records",
+  "what": "The holds that an event reached leave out the work hold.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "if (A1_ARITHMETIC(e)) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) P(\",\"); }",
+    "new": "if (A1_ARITHMETIC(e) && e->state==CONSTRUCTION) pair(l,e->request.w,0);"
+   }
+  ]
+ },
+ {
+  "id": "record-paid-visit",
+  "group": "records",
+  "what": "The payment of an operand is told with its first visit.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "P(\",\\\"visit\\\":\"); N(visit); P(\"}\");",
+    "new": "P(\",\\\"visit\\\":\"); N(1); P(\"}\"); (void)visit;"
+   }
+  ]
+ },
+ {
+  "id": "record-later-activation",
+  "group": "records",
+  "what": "Payments in a called definition are told with the entry's activation.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "N(i?f->number:r->activation+1);",
+    "new": "N(1);"
+   }
+  ]
+ },
+ {
+  "id": "record-shared-pending",
+  "group": "records",
+  "what": "The primitives that wait are listed from the inside out only for the innermost one.",
+  "file": "runtime/a1_records.c",
+  "edits": [
+   {
+    "old": "                comma=true;\n            }\n            p=child;",
+    "new": "                comma=true;\n                if (primitive==PRIMITIVES) break;\n            }\n            p=child;"
+   }
+  ]
+ },
+ {
+  "id": "text-shl-shr",
+  "group": "emitted text",
+  "what": "Left and right shifts stand exchanged in the table of nodes.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = text.replace(\"NULL,SHL,\", \"NULL,SHX,\").replace(\"NULL,SHR,\", \"NULL,SHL,\").replace(\"NULL,SHX,\", \"NULL,SHR,\")\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-and-or",
+  "group": "emitted text",
+  "what": "`and` is printed as `or`.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = text.replace(\"NULL,AND,\", \"NULL,OR,\")\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-second-or-is-xor",
+  "group": "emitted text",
+  "what": "Every `or` of a program but the first is printed as `xor`.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    head, cut, tail = text.partition(\"NULL,OR,\")\n    text = head + cut + tail.replace(\"NULL,OR,\", \"NULL,XOR,\")\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-sub-in-called",
+  "group": "emitted text",
+  "what": "A difference in a called definition is printed as a sum.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^(\\{[^\\n]*NULL,)SUB(,[^\\n]*,\\\"%s\\\",)\" % re.escape(entry.name), r\"\\1KEEP\\2\", text).replace(\"NULL,SUB,\", \"NULL,ADD,\").replace(\"NULL,KEEP,\", \"NULL,SUB,\")\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-operand-order",
+  "group": "emitted text",
+  "what": "The second operand is evaluated first if both are leaves.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(if\\(!a1_step\\(r,&f,(\\d+)\\)\\) goto stop;\\n)(if\\(!a1_step\\(r,&f,(\\d+)\\)\\) goto stop;\\n)(?=if\\(!a1_step)\", lambda x: x[3] + x[1] if (f\"[]={{{x[2]},{x[4]}}};\") in text else x[0], text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-last-literal",
+  "group": "emitted text",
+  "what": "The last literal site of a program has the label of the first one.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    found = re.findall(r\"(?m)^\\{\\\"[^\\\"]*\\\",\\\"[^\\\"]*\\\",(\\\"[^\\\"]*\\\"),LITERAL,\", text)\n    text = re.sub(r\"(?ms)\\A(.*^\\{\\\"[^\\\"]*\\\",\\\"[^\\\"]*\\\",)\\\"[^\\\"]*\\\"(,LITERAL,)\", lambda x: x[1] + found[0] + x[2], text) if found else text\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-case-number",
+  "group": "emitted text",
+  "what": "The alternative 1 of a written case is printed as 0.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^(\\{[^\\n]*,CASE,[^\\n]*,)1(,NULL,NULL\\},)$\", r\"\\g<1>0\\2\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-arms-exchanged",
+  "group": "emitted text",
+  "what": "The first two arms of an analysis have each other's alternative.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^(static const arm arms_\\d+\\[\\]=\\{\\{)(\\d+u?)(,[^{}]*\\},\\{)(\\d+u?)(,)\", r\"\\1\\4\\3\\2\\5\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-arm-name",
+  "group": "emitted text",
+  "what": "The variables of an analysis have the name of its first arm's variable.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^static const arm arms_.*$\", lambda x: re.sub(r\"\\\"[^\\\"]*\\\"\", lambda y, first=re.search(r\"\\\"[^\\\"]*\\\"\", x[0])[0]: first, x[0]), text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-formals-exchanged",
+  "group": "emitted text",
+  "what": "The first two parameters of a called definition have each other's name.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^(static const char \\*const formals_\\d+\\[\\]=\\{)(\\\"[^\\\"]*\\\")(,)(\\\"[^\\\"]*\\\")\", r\"\\1\\4\\3\\2\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-arguments-exchanged",
+  "group": "emitted text",
+  "what": "A call passes its first two arguments exchanged.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(cell pass\\[\\d+\\]=\\{)(frame\\[\\d+\\]),(frame\\[\\d+\\])\", r\"\\1\\3,\\2\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-choice-count",
+  "group": "emitted text",
+  "what": "The table of choices gives `order` two alternatives more.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = text.replace('{\"order\",\"3\"}', '{\"order\",\"5\"}')\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-binder-name",
+  "group": "emitted text",
+  "what": "The entry's parameter is printed with the entry's name and `x`.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = text.replace(\",\" + c_string(entry.name) + \",\" + c_string(entry.parameters[0]) + \",nodes,\", \",\" + c_string(entry.name) + \",\" + c_string(entry.name + \".x\") + \",nodes,\")\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-screened",
+  "group": "emitted text",
+  "what": "An analysis as an operand of a primitive is let through.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"\\\"analysis as a live primitive operand at [^\\\"]*\\\"\", \"NULL\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-shared-visits",
+  "group": "emitted text",
+  "what": "The copies of a shared operand count their visits apart.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(\\{NULL,NULL\\}),first,\", r\"\\1,NULL,\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-outer-variable",
+  "group": "emitted text",
+  "what": "A read of a value bound by an inner let reads the parameter of its definition.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(?m)^(\\{[^\\n]*,LOCAL,(?:[^,\\n]*,){7})[1-9]\\d*((?:,[^,\\n]*){3},)[1-9]\\d*(,0,0,NULL,NULL\\},)$\", r\"\\g<1>0\\g<2>0\\3\", text)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "text-divisor-literal-one",
+  "group": "emitted text",
+  "what": "The literal divisor of the first division is taken from the dividend's label if that is a literal too.",
+  "file": "machine/calls.py",
+  "edits": [
+   {
+    "old": "    source = (\"\\n\".join(lines) + \"\\n\").encode()\n    # The very tree",
+    "new": "    text = \"\\n\".join(lines) + \"\\n\"\n    text = re.sub(r\"(,(\\\"[^\\\"]*\\\"),LITERAL,[^\\n]*\\n\\{[^\\n]*?,)\\\"[^\\\"]*\\\"(,LITERAL,[^\\n]*\\n\\{[^\\n]*NULL,DIVMOD,)\", r\"\\1\\2\\3\", text, count=1)\n    source = text.encode()\n    # The very tree"
+   }
+  ]
+ },
+ {
+  "id": "kept-01",
+  "group": "the kept test's twelve",
+  "what": "The adding back takes the divisor unmoved.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "carry+=(uint64_t)s[i]+moved(y,i,k);",
+    "new": "carry+=(uint64_t)s[i]+word(y,i);"
+   }
+  ]
+ },
+ {
+  "id": "kept-02",
+  "group": "the kept test's twelve",
+  "what": "A column's sum loses what is beyond 64 digits.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "low=low>>32|high<<32;",
+    "new": "low=low>>32;"
+   }
+  ]
+ },
+ {
+  "id": "kept-03",
+  "group": "the kept test's twelve",
+  "what": "The size pass of `and` starts at each operand's own top.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "if (own>top) own=top;",
+    "new": ""
+   }
+  ]
+ },
+ {
+  "id": "kept-04",
+  "group": "the kept test's twelve",
+  "what": "The greatest amount of a near right shift is one too large.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "b==1 ? 1 : 2*fewest-1;",
+    "new": "b==1 ? 1 : 2*fewest;"
+   }
+  ]
+ },
+ {
+  "id": "kept-05",
+  "group": "the kept test's twelve",
+  "what": "The divisor stands in the place of the standing zero.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "e->part[0]?e->part[0]:r->standing;",
+    "new": "e->part[0]?e->part[0]:(block *)(uintptr_t)e->y;"
+   }
+  ]
+ },
+ {
+  "id": "kept-06",
+  "group": "the kept test's twelve",
+  "what": "The point 1 is held against the whole C.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "a1_short(c,r->spent.c+1):0;",
+    "new": "a1_short(c,1):0;"
+   }
+  ]
+ },
+ {
+  "id": "kept-07",
+  "group": "the kept test's twelve",
+  "what": "The upper end of a certified set without its minus 1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "over(r,q->b,q->a,1)",
+    "new": "over(r,q->b,q->a,0)"
+   }
+  ]
+ },
+ {
+  "id": "kept-08",
+  "group": "the kept test's twelve",
+  "what": "The zero mark is told by the dividend's width.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "S(y==1?\"zero-mark\"",
+    "new": "S(x==1?\"zero-mark\""
+   }
+  ]
+ },
+ {
+  "id": "kept-09",
+  "group": "the kept test's twelve",
+  "what": "A right shift says that its result is made of bits.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "p->op==SHL || p->op==SHR?\"constructed-shift\"",
+    "new": "p->op==SHL?\"constructed-shift\""
+   }
+  ]
+ },
+ {
+  "id": "kept-10",
+  "group": "the kept test's twelve",
+  "what": "The image of the point is always 1.",
+  "file": "runtime/a4_event.h",
+  "edits": [
+   {
+    "old": "N(image?e->short_point:1);",
+    "new": "N(1);"
+   }
+  ]
+ },
+ {
+  "id": "kept-11",
+  "group": "the kept test's twelve",
+  "what": "P of a left shift from R+1.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "p=width(2*(R+2)); T=4*p; gamma=b+1+R;",
+    "new": "p=width(2*(R+1)); T=4*p; gamma=b+1+R;"
+   }
+  ]
+ },
+ {
+  "id": "kept-12",
+  "group": "the kept test's twelve",
+  "what": "A size pass with the quotient 1 says no subtraction.",
+  "file": "runtime/a4_nat.c",
+  "edits": [
+   {
+    "old": "divided(ctx,q->a,q->b,*quotient!=0);",
+    "new": "divided(ctx,q->a,q->b,*quotient>1);"
+   }
+  ]
+ }
+]

@@ -62,7 +62,7 @@ To see one record: `python3 -c "import lzma,json;[print(t) for n,o,t in map(json
 ## Before you trust a pass
 
 - The set is evidence, no proof. `../REPORT.md` says which planted faults it finds and which it can't.
-- It needs numbers of up to @BITS@ binary digits, and prices above 2^64. It never needs a result longer than @RESULT@ digits.
+- It needs numbers of up to 300 binary digits, and prices above 2^64. It never needs a result longer than 1,300 digits.
 - It is no set for the operations that were there before. Run the set of edition 3 for those.
 - It can't show what a program does when storage runs out, nor how long it takes. `../list/LIST.md`, part X, lists what no start can show.
 

@@ -5,7 +5,7 @@ from multiprocessing import Pool
 from writer import write, CHOICES
 from show import show
 from sentences import sentence
-args = [a for a in sys.argv[1:] if not a.startswith("--")]; HERE = os.path.dirname(os.path.abspath(__file__))
+args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] != "--keys"]; HERE = os.path.dirname(os.path.abspath(__file__))
 SET = args[0] if args else os.path.join(os.path.dirname(HERE), "set"); CH = json.load(open(os.path.join(SET, "choices.json"))) if os.path.exists(os.path.join(SET, "choices.json")) else CHOICES
 def one(d): return json.loads(d)["start"], sorted(show(d, CH)), {o: write(d, o, CH)[:2] for o in ("ordinary", "linked-exact")}
 if __name__ == "__main__":
