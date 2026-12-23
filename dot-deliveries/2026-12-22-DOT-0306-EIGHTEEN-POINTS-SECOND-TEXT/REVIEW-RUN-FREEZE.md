@@ -1,0 +1,1 @@
+Supplementary replay of the sealed reviewer's start document, not its scripts. Expect native ordinary return 1, paid events 27,455, W=105,562, C=6,816, exactly the model and review's reported result. Use the same Linux evaluator, 30s/1GiB cap and streaming output limits. The start must be byte-identical to the sealed review input; any conversion drift is a finding.

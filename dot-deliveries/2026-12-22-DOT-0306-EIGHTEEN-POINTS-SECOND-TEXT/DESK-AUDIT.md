@@ -1,0 +1,5 @@
+# Independent private audit (Max, desk only)
+
+PASS within E3 normal-return assumptions. The independent subagent audited the mathematical lower and upper bounds, the degree-8 lemma, and the exact frozen AST. It reported 378 connected and uniquely scoped sites, correct arity, exhaustive fallback patterns, no forbidden direct or let-bodied analysis in a primitive operand (B14), acyclic content-unique catalogue, and exact 289 Paley entries. It verified the increasing-prefix invariant and termination measure. It did not use author scripts or execute the evaluator.
+
+It flagged two repeat-command issues: the pre-review hash manifest used workspace-relative paths, and an addendum appended to the original freeze invalidated that freeze digest. The addendum was separated, the original digest restored, and a basename-relative replay hash manifest supplied without changing any program bytes. It also distinguished malformed admitted values from invalid wire/catalogue documents; the text now states the distinction.
