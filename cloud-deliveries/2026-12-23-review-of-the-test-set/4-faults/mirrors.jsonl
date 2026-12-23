@@ -1,0 +1,2 @@
+{"id": "X07", "side": "evaluator", "file": "program.ml", "old": "let bound=Let_bound (o.reference,o.witness,occurrence,env.activation,prefix) in", "new": "let bound=Let_bound (o.reference,o.witness,occurrence,env.activation,match o.witness with Paid p -> p.p_ordinal | _ -> prefix) in"}
+{"id": "X08", "side": "evaluator", "file": "program.ml", "old": "latch signal; subjects_cut (\"stop\", stop); Interrupted cause", "new": "latch signal; (match s.intervention with Some {after_commit=true; _} -> () | _ -> subjects_cut (\"stop\", stop)); Interrupted cause"}
