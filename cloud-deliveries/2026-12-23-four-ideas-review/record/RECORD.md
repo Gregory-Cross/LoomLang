@@ -13,7 +13,7 @@ SOURCE: E3-e asks for `private_projection_accesses` with "every repeated access"
 | 8 | 58, 24 | 2, 0 | 2,041 | 120,440 | 98.2 % |
 | 14 | 100, 42 | 2, 0 | 131,065 | 7,732,979 | 98.3 % |
 
-The answer has 8·2^k − 7 bytes, the list 4·2^k − 3 entries. **So an edition that takes the table and keeps the list saves under 2 % of that line, and stays exponential.** The byte columns are for the built runs; the given ones are 6 % shorter in the list. 0391 says this in RECORDS.md ("Most important limit") but not in the first lines of its report as a condition of the decision.
+The answer has 8·2^k − 7 bytes, the list 4·2^k − 3 entries. **So an edition that takes the table and keeps the list saves under 2 % of that line, and stays exponential.** The byte columns are for the built runs; the given ones are 6 % shorter in the list. 0391 says this too, in RECORDS.md ("Most important limit") and in the verdict of its report, but gives no rule for it.
 PROPOSED: decide both together. The list has one entry for each body header and slot reached, in the order of the table's walk. For k = 14 that is 43 entries, 5,596 bytes. Or drop it, since it then follows from the table and the names of the formed values.
 
 A failure with three arguments that share the value has both members three times over: 6.6 MB for a price of (5, 0) at k = 12. One table with several roots, as in 0391, cures it.
