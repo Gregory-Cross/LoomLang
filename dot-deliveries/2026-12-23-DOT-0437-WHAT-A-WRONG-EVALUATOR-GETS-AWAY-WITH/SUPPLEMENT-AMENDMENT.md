@@ -1,0 +1,1 @@
+Before independent holdout tests, expand fixture reader to include the separately frozen targeted discovery documents selected by provisional set cover. R0 scripts and original hashes retained. No changes to independent fault predicates or record mutation definitions. Independent reader findings not used to pick targets.
