@@ -1,0 +1,16 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -5949,9 +5949,12 @@
+     take_hold view ready;
+     let q = work, construction in
+     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
++    (* E4-e: an allowance refusal or a planned hold stop has priority.
++       Check the actual result width, before any Stage allocation or publication.
++       E3 keeps its established unbounded-by-this-policy behavior. *)
++    let width = if e4 s.profile then Bits.grown ~site ~visit construction else Bits.small construction in
+     begin_stage view hold;
+     (* probe only *)Core.phase "Stage";(* end probe only *)
+-    let width = match row with `Mul | `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
+     let cells = Array.make width false in
+     let is_zero = emit_digits digit (fun index digit ->
+       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in

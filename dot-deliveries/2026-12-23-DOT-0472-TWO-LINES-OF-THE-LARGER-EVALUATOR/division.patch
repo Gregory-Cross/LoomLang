@@ -1,0 +1,53 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3607,7 +3607,7 @@
+   (* The schedule that E4 pays for: load, then K = a-b+1 rounds of shift,
+      compare, subtract and one digit of the quotient, then the remainder. The
+      buffer has b+1 places and is below the divisor after each round. *)
+-  let scheduled_division ~quotient_width ~a ~b read =
++  let scheduled_division ~quotient_width ~remainder_width ~a ~b read =
+     let rounds = a-b+1 in
+     let buffer = Array.make (b+1) 0 in
+     for place=b-2 downto 0 do buffer.(place) <- read 1 (place+rounds) "dividend" done;
+@@ -3634,12 +3634,15 @@
+       if !qwidth=0 && (one || round=0) then qwidth := round+1;
+       Option.iter (fun bits -> if round < Array.length bits then bits.(round) <- one) quotient
+     done;
++    let remainder = Option.map (fun width -> Array.make width false) remainder_width in
+     let rwidth = ref 0 in
+     for place=b-1 downto 0 do
+-      if !rwidth=0 && (buffer.(place)=1 || place=0) then rwidth := place+1
++      let bit = buffer.(place)=1 in
++      if !rwidth=0 && (bit || place=0) then rwidth := place+1;
++      Option.iter (fun bits -> if place < Array.length bits then bits.(place) <- bit) remainder
+     done;
+     {qwidth= !qwidth; rwidth= !rwidth;
+-     digits=Option.map (fun bits -> bits, Array.init !rwidth (fun place -> buffer.(place)=1)) quotient}
++     digits=Option.map (fun bits -> bits, Option.get remainder) quotient}
+ 
+   let compare_bits ~a ~b read =
+     if ((* guard Int b8-order-width *)a (* compare *)<>(* with *) b(* end guard *)) then
+@@ -5542,8 +5545,9 @@
+       | None ->
+         let work_only = pair (work,Nat.zero) in
+         holds := [work_only]; fragment "WorkHold" ["pair",work_only;"unreserved",pair (Core.available a)];
+-        let divide = if e4 s.profile then B8.scheduled_division else B8.division in
+-        let measured = divide ~quotient_width:None ~a:x ~b:y (digit "SizePass") in
++        let measured = if e4 s.profile
++          then B8.scheduled_division ~quotient_width:None ~remainder_width:None ~a:x ~b:y (digit "SizePass")
++          else B8.division ~quotient_width:None ~a:x ~b:y (digit "SizePass") in
+         let cost = Nat.of_int (B8.construction measured) in
+         requested := Some cost;
+         fragment "SizePass" (let _loom_ord5_229591_0 = ("widths",B8.widths measured) in
+@@ -5631,8 +5635,9 @@
+         let pass = match plan.route with
+           | B8.Funded ->
+             let qw,rw = Option.get measured_widths in
+-            let divide = if e4 s.profile then B8.scheduled_division else B8.division in
+-            let pass = divide ~quotient_width:(Some qw) ~a:x ~b:y (digit "Stage") in
++            let pass = if e4 s.profile
++              then B8.scheduled_division ~quotient_width:(Some qw) ~remainder_width:(Some rw) ~a:x ~b:y (digit "Stage")
++              else B8.division ~quotient_width:(Some qw) ~a:x ~b:y (digit "Stage") in
+             if (pass.qwidth,pass.rwidth) <> (qw,rw) then failwith "B8 emission differs from its size pass";
+             pass
+           | _ ->

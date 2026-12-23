@@ -1,0 +1,32 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -5571,6 +5571,15 @@
+        let released = pair (Core.outstanding a) in
+        Core.stop view; releases := [released]; fragment "Release" ["pair",released];
+        record "HostStop" unreached Nat.zero (Some Nat.zero) None ["stop",stop]; raise (Boundary (cause,stop)));
++    (* A decimal admission can exceed the binary formation ceiling.
++       Charge both division widths individually, not the tuple or total price.
++       The zero-divisor case shares the admitted dividend, forming no large natural. *)
++    (if e4 s.profile then match plan.route with
++     | B8.Short -> ignore (Bits.grown ~site ~visit (Nat.of_int x))
++     | B8.Funded -> let qw,rw = Option.get measured_widths in
++         ignore (Bits.grown ~site ~visit (Nat.of_int qw));
++         ignore (Bits.grown ~site ~visit (Nat.of_int rw))
++     | _ -> ());
+     let result_source label ref_ = obj ["kind",str label;"reference",reference_json ref_] in
+     begin_stage view hold;
+     let fresh = fresh_name in
+@@ -5949,9 +5958,12 @@
+     take_hold view ready;
+     let q = work, construction in
+     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
++    (* E4-e: an allowance refusal or a planned hold stop has priority.
++       Check the actual result width, before any Stage allocation or publication.
++       E3 keeps its established unbounded-by-this-policy behavior. *)
++    let width = if e4 s.profile then Bits.grown ~site ~visit construction else Bits.small construction in
+     begin_stage view hold;
+     (* probe only *)Core.phase "Stage";(* end probe only *)
+-    let width = match row with `Mul | `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
+     let cells = Array.make width false in
+     let is_zero = emit_digits digit (fun index digit ->
+       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in
