@@ -4,7 +4,7 @@ A body is a nested Python tuple; `define` gives each part a site of its own, so 
     ("p", name)               a parameter or the name of a `let`
     ("lit", label)            a pool entry
     ("call", f, a, ...)  ("add"|"sub"|"compare", a, b)  ("get", t, i)  ("length", t)  ("tuple", a, ...)
-    ("let", name, a, body)    ("of", subject, choice, {number: body}, otherwise)
+    ("let", name, a, body)    ("of", subject, choice, {number: body}, otherwise [, name of the content in the arms])
 """
 import json
 import random
@@ -42,7 +42,7 @@ def define(name, parameters, body):
             x = ["let", a, put(e[3], dict(names, **{e[1]: name + "." + me}))]
         elif k == "of":
             s = put(e[1], names)
-            arms = [[n, put(b, names)] for n, b in e[3].items()]
+            arms = [[n, put(b, dict(names, **{e[5]: "%s.%s.b%d" % (name, me, i)}) if len(e) > 5 else names)] for i, (n, b) in enumerate(e[3].items())]
             x = ["case_of", s, e[2], arms, None if e[4] is None else put(e[4], names)]
         else:
             raise ValueError(k)
