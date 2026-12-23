@@ -77,3 +77,6 @@ As it stands: no, for the two small faults above. With them corrected, or as RUN
 
 Own mistakes and limits: EXPECTED.md guessed 25 to 40 % fewer instructions; it is 12 to 21 %. The wide, equal and deep families, the profiles' raw files and clang's sanitizers: NOT RUN.
 Files: linux/ is copied from the tools of the earlier review, starts/ and TRIAL.patch from the author's delivery (data).
+
+## Added after the review: quiet timing (2026-12-22)
+SOURCE. Run again with nothing else on the machine (load 0.5), 120 alternating rounds, `timing-quiet.out`. Saving of wall time in each round, median (middle half), TRIAL: chain-128 10.5 % (7 to 13), chain-512 10.3 % (7 to 15), live-32 7.6 % (2 to 13), live-128 4.7 % (0 to 9). RUNS: 9.4, 15.7, 6.5 and 7.1 %. The instruction counts are those of section 5. These numbers replace the noisy wall times there.
