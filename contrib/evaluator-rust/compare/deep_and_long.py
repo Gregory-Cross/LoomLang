@@ -413,6 +413,13 @@ def main():
         good = good and sum(record["kind"] == "private-event" for record in records) == events
         print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s")
 
+    print("A number is read and printed, with twice as many digits each time:")
+    for size in (250_000, 500_000, 1_000_000, 2_000_000):
+        made, end, paid, _ = large_number(size)
+        code, out, seconds, peak = measured(canonical(made))
+        good = code == 0 and out == answer(end, paid)
+        print(f"  {verdict(good)}  {size:,} digits in {seconds:.2f} s, {peak:.1f} MiB")
+
     print("Memory of this evaluator:")
     text = canonical(long_name(10_000)[0])
     _, _, seconds, peak = measured(text)
