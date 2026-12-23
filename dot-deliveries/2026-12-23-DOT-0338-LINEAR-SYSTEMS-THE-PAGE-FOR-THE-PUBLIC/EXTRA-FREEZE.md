@@ -1,0 +1,1 @@
+Extra genotype checks before execution: wrong multiplier length, zero denominator, Boolean coefficient, malformed missing b must refuse generator, exit2, plain message, no generated start. Existing wrong certificate produces a valid start with arithmetic preview says not a certificate, allowing checker refusal demonstration.
