@@ -2058,10 +2058,17 @@ index ec92bd1..3e5df34 100644
  """
  
 diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
-index 964f547..3e59ee5 100644
+index 964f547..ed13b7c 100644
 --- a/reference/lean/E3/checks/faults.py
 +++ b/reference/lean/E3/checks/faults.py
-@@ -75,9 +75,16 @@ FAULTS = [                                                     # check, title, f
+@@ -69,15 +69,22 @@ FAULTS = [                                                     # check, title, f
+     ("later", "a left shift is refused without a price too early", HERE, "Main.lean", "bits r.before.W + 2 ≤ bits y", "bits r.before.W + 1 ≤ bits y"),
+     ("later", "the old profile takes the later operations", HERE, "LoomE3/Decode.lean", "if cx.later then known ++ later else known", "known ++ later"),
+     ("later", "or and xor are exchanged in the reader", HERE, "LoomE3/Decode.lean", '("or", .bor), ("xor", .bxor)', '("or", .bxor), ("xor", .bor)'),
+-    ("build", "a left shift no longer counts as forming a value", HERE, "LoomE3/Names/Count.lean", " | .shlNatural | .shrNatural => true", " | .shrNatural => true"),
++    ("build", "a left shift no longer counts as forming a value", HERE, "LoomE3/Names/Count.lean", " | .shlNatural | .shrNatural | .mulNatural", " | .shrNatural | .mulNatural"),
+     ("build", "an old price changes", HERE, "LoomE3/Price.lean", "work := a + b + a + 4 * pw a b + 2 * (m + 1), cons := bits (x - y)", "work := a + b + a + 4 * pw a b + 2 * m, cons := bits (x - y)"),
+     ("build", "every new run is an old one, but not the other way, the proof mended", HERE, "LoomE3/Edition3/Same.lean", "σ x k o ↔ ∃ o₀, Runs", "σ x k o → ∃ o₀, Runs",
       "LoomE3/Edition3/Same.lean", "⟨fun h => ends_down h _ rfl, fun ⟨_, h, e⟩ => e ▸ ends_up h⟩", "fun h => ends_down h _ rfl"),
      ("build", "a product by one digit may have a + b digits", HERE, "LoomE3/Price.lean", "if min a b = 1 then max a b else a + b", "a + b"),
      ("later", "the steps of a product forget the room for the result", HERE, "LoomE3/Price.lean", "2 * (a * b + R), cons", "2 * (a * b), cons"),
