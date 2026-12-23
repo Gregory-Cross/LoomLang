@@ -1,0 +1,42 @@
+--- a/reference/lean/E3/LoomE3/Refused.lean
++++ b/reference/lean/E3/LoomE3/Refused.lean
+@@ -309,7 +309,7 @@
+   obtain rfl := runs_unique h ⟨_, .refl _, hs⟩
+   rw [hf] at hf'; cases hf'
+ 
+-/-- The whole behaviour of a program on one input, in one statement. For every allowance k there is exactly one
++/-- A fixed-schedule terminal-and-price summary; not every interrupted run has such a summary. For every allowance k there is exactly one
+ outcome. If k covers p in both kinds, the run ends with e, its events cost p together, and k − p is left. Otherwise it
+ is refused, for a kind in which k lies below p. -/
+ def Behaves (P : Program) (σ : Schedule) (x : Value) (e : End) (p : Pair) : Prop :=
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -20,7 +20,7 @@
+ 
+ **Records of two runs** (`events_grow`, `events_comparable`, `refused_below_price`). For any two allowances, comparable or not, the list of events of one run begins with the list of the other. A refused run has never paid more than the price, and its allowance is below the price in at least one kind.
+ 
+-**The whole behaviour in one statement** (`Behaves`, `behaves_of_price`, `behaves_of_finished`, `LoomE3/Refused.lean`). Say that a program *behaves* on an input with the end e and the price p if for every allowance k there is exactly one outcome, namely: if k covers p, the end is e, p was paid and k − p is left; if not, the run is refused and names a kind in which k lies below p. One finished run, with whatever allowance, shows that the program behaves so, with the end and the price of that run. The parts: with a price at hand a run is refused exactly if its allowance doesn't cover it (`cut_iff_short`), and the kind named is one that is short (`cut_axis`); which one if both are short isn't said. With one unit of work less than the price a run is refused for work (`Behaves.one_work_less`; every price has a unit of work, `price_work_pos`), and with one unit of construction less, if the price has one, for construction (`Behaves.one_construction_less`). All this holds for every schedule: where there is a price, the schedule stops no run.
++**The whole behaviour in one statement** (`Behaves`, `behaves_of_price`, `behaves_of_finished`, `LoomE3/Refused.lean`). Say that a program *behaves* on an input with the end e and the price p if for every allowance k there is exactly one outcome, namely: if k covers p, the end is e, p was paid and k − p is left; if not, the run is refused and names a kind in which k lies below p. One finished run, with whatever allowance, shows that the program behaves so, with the end and the price of that run. The parts: with a price at hand a run is refused exactly if its allowance doesn't cover it (`cut_iff_short`), and the kind named is one that is short (`cut_axis`); which one if both are short isn't said. With one unit of work less than the price a run is refused for work (`Behaves.one_work_less`; every price has a unit of work, `price_work_pos`), and with one unit of construction less, if the price has one, for construction (`Behaves.one_construction_less`). All these results for finished ends hold for every fixed schedule where there is a price: such a schedule stops no run. The bare predicate can also describe some unfinished ends, without giving a Price. It need not exist for an interruption at hold: the held quote can require more allowance than the committed prefix.
+ 
+ **The bounds in a refusal are true and sharp** (`add_range`, `sub_range`, `addLo_attained`, `addHi_attained`, `subLo_attained`, `subHi_attained`, `LoomE3/Width.lean`). When an addition or a subtraction is refused for work, the edition reports an interval for the width of the result, read off the widths of the two operands. The true width always lies in this interval. For any two operand widths both ends of the interval occur, so no smaller interval would be right.
+ 
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -2,7 +2,7 @@
+ 
+ This folder says in Lean 4 what a run of edition 3 is: which events it has, in which order, what each costs, how it ends and what its values are called. It proves theorems about these runs, and has a program, `e3run`, that is compared with the reference evaluator.
+ 
+-**Standing.** This text has no authority. What edition 3 means is said by its pages (`compiler/m2/editions/E3/EDITION.md` and what it cites) and by the reference evaluator (`reference/ocaml`). Where this text differs from them, that is a finding to report.
++**Standing.** This text has no authority. What edition 3 means is said by its pages (`compiler/m2/editions/E3/EDITION.md` and what it cites) and by the reference evaluator (`reference/ocaml`). Where this text differs from them, that is a finding to report. A Returns claim is about the resolved run with no host interruption. It does not by itself establish that a supplied input passes Program.enters or record/decoder correspondence.
+ 
+ ## Loom in a few words
+ 
+@@ -35,7 +35,7 @@
+ - At every moment a number that the run made and still holds has at most as many digits as construction was paid so far (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
+ - The later events and the end don't need a formed value that is no longer held (`core_decides`, `dead_stays_dead`). This is said of the runs defined here: not of evidence already written or a sample already taken, and not of the store of a compiled run.
+ - Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
+-- Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for a sum, a greatest common divisor and a search (`Programs/`).
++- Sound rules for proving what a resolved program computes at what price (`Rules`), for runs without interruption, used for a sum, a greatest common divisor and a search (`Programs/`).
+ 
+ ## What is only compared
+ 

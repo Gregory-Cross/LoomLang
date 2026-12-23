@@ -1,0 +1,7 @@
+Reproduction (cloud scratch only):
+After verifying all inputs create scratch/reference/lean/E3 from bound base. Apply lean-text.patch with patch --batch --forward --fuzz=0 -p1 --dry-run then actual; no other repository writes. CORRECTION.patch dry-run after first postimage.
+Under 1GiB: ulimit -v 1048576; timeout 30s python -B controls.py (from delivery).
+From scratch/reference/lean/E3: ulimit -v 1048576; timeout 30s python -B checks/quotes.py and checks/pins.py (both fail because specifically unbound source absent; no unbound read). Exact source logs preserved.
+Official release asset fetched from https://github.com/leanprover/lean4/releases/download/v4.34.0/lean-4.34.0-linux.tar.zst with bounded curl --max-time 180 --max-filesize 580367391; SHA verified then tar --zstd -tvf with 120s timeout, sum size by entry. No extraction, only own temporary archive removed after disk finding. No build actually run.
+Future on sufficiently large scratch: use exact official v4.34.0 SHA checked archive, no keys/sign-in; one shared native lock, cap1GiB and180s per bounded build. Run lake build and lake env lean checks/Audit.lean and candidate WRONG-PROGRAMS.lean copied into scratch. Exact peer proof source manifest required before second patch/consumer checks. This is proposal, NOT RUN; README reports2.5GB for normal builds, so 1GiB may remain a blocker even with disk.
+Tool-size log redacts only private workspace mount path; byte counts unchanged.
