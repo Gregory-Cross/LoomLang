@@ -208,7 +208,8 @@ def of_analysis(**change):
 
 # The same for CHOICE.
 FAULTS3 = {
-    "a local reads the other arm's variable": (edit("d", "x", binding=lambda n, at: n.binding + 1), "record"),
+    "a local reads another cell than its arm's": (edit("d", "x", binding=lambda n, at: n.binding + 1), "Export binder site"),
+    "a local outside the arms names the analysis": (edit("d", "s", binding=lambda n, at: 1, binder_site=lambda n, at: at["d", "a"]), "Export binder site"),
     "an inner path reads the inner variable": (edit("d", "z", binding=lambda n, at: n.binding + 1, binder_site=lambda n, at: at["d", "i"]), "record"),
     "a local names the inner analysis, its cell is right": (edit("d", "z", binder_site=lambda n, at: at["d", "i"]), "Export binder site"),
     "two arms with each other's number": (of_analysis(alternatives=lambda n, at: n.alternatives[::-1]), "record"),

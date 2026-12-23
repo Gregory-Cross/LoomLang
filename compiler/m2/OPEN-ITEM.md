@@ -204,3 +204,11 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned 
 | ACC0 | 2026-12-18-CLAUDE-MATH-M2-A1B-P2-ACCOUNT | 11d7313e8b26 |
 | E22 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-22-R3 | 0c43ecfe46e6 |
 | E24 | 2026-12-18-CLAUDE-ARCH-SPEC-A1-R6-ERRATUM-24 | 73333035d2cb |
+
+## Self calls in the images of A-1c and A-2: one open item
+
+These pieces have no section yet. This item is written down early, so that it isn't forgotten.
+
+| Item | What is missing | What it rests on now | Closed by |
+|---|---|---|---|
+| **The checks of a jump** | In `a1_jump` the images of editions E1 and E2 check argument j only after they have moved the arguments before it. The specification of milestone 2 (S3, B10) wants every check before the first move. Images of edition E3 do that. | SOURCE, by reading `runtime/a1_runtime.c`. The checks and their messages are the same, and a refusal ends the run as an internal fault, with no line after it. INFERENCE: only the place of the earlier owners at that moment differs, and the call has checked all of these arguments before. | the next change to that part of the runtime, because the object code of those images stays as it is until then |

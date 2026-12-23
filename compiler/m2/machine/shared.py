@@ -112,7 +112,8 @@ def check(written, definitions, nodes):
             if item[0] == "local" and node.binder_site:
                 binder = nodes[node.binder_site]
                 name = source.name + "." + binder.occ
-                require(item[1] == (name if binder.op == "let" else arms.binder_name(name, binder.binders.index(node.binding))), "Shared binder")
+                require(arms.scope(nodes, i) and item[1] == (name if binder.op == "let" else arms.binder_name(name, arms.arm_read(nodes, i))),
+                        "Shared binder")
                 up = node.parent
                 while up and up != node.binder_site:
                     up = nodes[up].parent

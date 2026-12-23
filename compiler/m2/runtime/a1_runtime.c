@@ -993,7 +993,8 @@ bool a1_jump(run *r,activation *f,size_t i) {
     const node *s=r->im->nodes+i;
 #ifdef LOOM_A3
     /* Every check of every move comes before the first move, so a refusal leaves each owner in its place (S3 B10). A ticket has one holder, and
-       the call has found the commits of its arguments distinct. So the sources are still distinct if each one holds the ticket of its commit. */
+       `owner` asks that it is this cell. So two arguments never have one ticket, and the sources are still distinct. The mark and the commit tie
+       each ticket to its place in this call. */
     const argument_set *a=find_set(r,f,i);
     if (!a) return false;
     for (size_t j=0;j<s->arity;++j) {

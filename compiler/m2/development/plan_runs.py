@@ -323,7 +323,8 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
     ("release projection", r"if\(!a1_release\(r,&f,SIZE_MAX,false\)\) return M1_INVALID;"),
     ("release", rf"if\(!a1_release\(r,&f,(\d+),false\)\) return {BAD};"),
     ("sweep", rf"for\(size_t i=(\d+);i-->0;\) if\(!a1_release\(r,&f,i,true\)\) return {BAD};"),
-    ("copy", r"\{ cell pass\[(\d+)\]=\{([^{}]+)\};"), ("clear", r"frame\[(\d+)\]=\(cell\)\{0\};"),
+    ("copy", r"\{ cell pass\[(\d+)\]=\{([^{}]+(?:,\{NULL,0,0\})?)\};"), ("clear", r"frame\[(\d+)\]=\(cell\)\{0\};"),
+    ("clear by the spare", r"frame\[(\d+)\]=pass\[(\d+)\];"),
     ("invoke", r"if\(!definition_(\d+)\(r,&f,(\d+),pass\)\) goto stop; \}"),
     ("frame", r"cell frame\[(\d+)\]=\{0\};(?: activation f=\{\.cells=frame\};)?"),
     ("close", r"a1_close\(r,&f\);"), ("goto", "goto body;"), ("body", "body:"), ("stop", "stop:"), ("abandon", r"a1_abandon\(r,&f\);"),
@@ -346,7 +347,8 @@ def read_line(line):
     for kind, pattern in LINES:
         if found := pattern.fullmatch(line):
             if kind == "copy":
-                return [(kind, (int(found[1]), tuple(int(x) for x in re.findall(r"frame\[(\d+)\]", found[2]))))]
+                cells = tuple(int(x) for x in re.findall(r"frame\[(\d+)\]", found[2]))
+                return [(kind, (int(found[1]) - ("NULL" in found[2]), cells))]
             return [(kind, tuple(int(x) if x.isdigit() else x for x in found.groups()))]
     raise ValueError("unknown line " + line)
 
@@ -578,6 +580,10 @@ class Plan(Account):
                 handed = [self.look(frame, k, "argument") for k in i]
                 if numbers[0] != len(handed):
                     raise Fault("width of the transfer")
+            elif kind == "clear by the spare":
+                if i != len(handed):
+                    raise Fault("a cell is emptied by a full one")
+                frame["cells"][numbers[0]] = None
             elif kind == "clear":
                 frame["cells"][i] = None
             elif kind == "invoke":
@@ -1122,7 +1128,7 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
         "children reversed": member("children", lambda rows, row: [row.children[::-1]]),
         "another choice or number": member("tag", lambda rows, row: [(x, j) for x, n in CHOICES for j in ([row.tag[1]] if row.op == "analysis" else range(n))], {"case", "analysis"}),
         "arms in another order": member("arms", lambda rows, row: [row.arms[1:] + row.arms[:1]], {"analysis"}),
-        "arms with each other's cell": member("arms", lambda rows, row: [tuple((x[0], y[1]) for x, y in zip(row.arms, row.arms[1:] + row.arms[:1]))], {"analysis"}),
+        "the arms' variables in another cell": member("arms", lambda rows, row: [tuple((x[0], cell) for x in row.arms) for cell in range(8)], {"analysis"}),
         "a counter of its own": lambda plan, i, rng: ([*plan[0][:i], plan[0][i]._replace(first=i), *plan[0][i + 1:]], *plan[1:])}
 
 
@@ -1166,19 +1172,19 @@ SEEN = {
     "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
     "examples": {"equal": 173, "only reports": 2, "refused by its image": 2, "refused: rules not supported yet": 3},
-    "random": {"ends: construction": 1683, "ends: result": 961, "ends: stack guard": 4, "ends: work": 5869, "equal": 8517,
-        "events": 152608},
+    "random": {"ends: construction": 1683, "ends: result": 961, "ends: stack guard": 4, "ends: work": 5869,
+        "equal": 8517, "events": 152608},
     "a step left out": {"cells": 6, "fault": 316, "nothing": 61, "record": 17},
-    "two steps exchanged": {"cells": 28, "fault": 158, "nothing": 188, "record": 9},
+    "two steps exchanged": {"cells": 28, "fault": 157, "nothing": 188, "record": 10},
     "a release one step late": {"cells": 35},
     "another operation": {"fault": 269, "nothing": 1, "record": 67},
     "another literal": {"cells": 112, "fault": 19, "nothing": 2, "record": 68},
-    "another binder": {"cells": 27, "fault": 211, "nothing": 10, "record": 7},
-    "another cell": {"fault": 277, "nothing": 82},
+    "another binder": {"cells": 26, "fault": 210, "nothing": 10, "record": 7},
+    "another cell": {"fault": 276, "nothing": 81},
     "children reversed": {"fault": 72},
     "another choice or number": {"cells": 37, "fault": 9, "nothing": 4, "record": 33},
-    "arms in another order": {"fault": 19, "nothing": 4},
-    "arms with each other's cell": {"fault": 20, "nothing": 4},
+    "arms in another order": {"fault": 3, "nothing": 4, "record": 16},
+    "the arms' variables in another cell": {"fault": 22, "nothing": 12},
     "a counter of its own": {"record": 56},
     "programs": 1598,
 }

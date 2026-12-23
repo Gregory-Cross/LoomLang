@@ -78,13 +78,14 @@ def without_build(rows):
     X, P = ["local", "d.x"], lambda *a: ["prim", a[0], list(a[1:])]
     LET = dict(s=P("add", "l", "l"), l=["let", "a", "b"], a=X, b=P("sub", "c", "c"), c=["local", "d.l"])
     ARMS = dict(s=P("add", "k", "k"), k=["case_of", "a", "option", [[0, "u"], [1, "w"]], None], a=X, u=["local", "d.k.b0"], w=["local", "d.k.b1"])
-    for name, sites, names in (("a let in a copy", LET, "xaacc"), ("the arms of an analysis in a copy", ARMS, None)):
+    # The arms of one analysis have one cell. Two copies are no arms: both can be there at one time, so their cells differ.
+    for name, sites, want in (("a let in a copy", LET, [2, 2, True]), ("the arms of an analysis in a copy", ARMS, [4, 2, True])):
         definitions, nodes, _ = calls.resolve(written(program(sites)))
         code = calls.lower(definitions, nodes, True)
         calls.verify_order(definitions, nodes, code, True)
         calls.form(definitions, nodes, code, tuple(d.cells for d in definitions), True)
         cells = [node.binding for node in nodes if node.op == "let"] + [b for node in nodes for b in node.binders]
-        case(name, [len(cells), len(set(cells)), sum(bool(n.same) for n in nodes) > 0], [2 if name[2] == "l" else 4] * 2 + [True])
+        case(name, [len(cells), len(set(cells)), sum(bool(n.same) for n in nodes) > 0], want)
     definitions, nodes, _ = calls.resolve(written(program(LET)))
     order = [definitions[0].name + "." + n.occ for n in nodes[1:]]
     case("the order of the copies", order, ["d." + x for x in "a c c b l a c c b l s".split()])
@@ -96,6 +97,7 @@ def without_build(rows):
         return reason(shared.check, written(program(LET)), definitions, wrong)
     case("the tree as it is", seen(1), "accepted")
     case("a copy reads the binder of the other copy", seen(at[2], binding=nodes[lets[0]].binding, binder_site=lets[0]), "Shared binder of another copy")
+    case("a copy reads another cell than its binder's", seen(at[2], binding=nodes[lets[0]].binding), "Shared binder")
     case("a copy that is not told of the first", seen(at[2], same=0), "Shared site")
     case("a copy that names a later copy", seen(at[0], same=at[1]), "Shared site")
     case("a copy of another form", seen(at[2], op="literal", literal="v", same=at[0]), "Shared form")
@@ -121,6 +123,20 @@ def without_build(rows):
     for name, change in (("another arm", dict(alternatives=(0,))), ("another choice", dict(choice=("option",))), ("no tag", dict(tag=()))):
         case("a copy of an analysis with " + name, reason(shared.check, source, definitions, (*nodes[:at[1]], replace(nodes[at[1]], **change), *nodes[at[1] + 1:])), "Shared form")
     case("the record of a shared choice", a2_export.export(chosen, definitions, nodes)[0] == a2_subject.record(chosen), True)
+
+    # Two arms in one cell, and the second reads its variable. Only the place of a read says which arm's it is, in each copy for itself.
+    paired = dict(chosen, program=program(ARMS))
+    source = calls.read(paired)
+    definitions, nodes, _ = calls.resolve(source)
+    case("the tree of a shared choice with two arms", reason(shared.check, source, definitions, nodes), "accepted")
+    case("the record of a shared choice with two arms", a2_export.export(paired, definitions, nodes)[0] == a2_subject.record(paired), True)
+    twice = [i for i, n in enumerate(nodes) if n.op == "analysis"]
+    last = max(i for i, n in enumerate(nodes) if n.occ == "w")
+    for name, change, want in (("another cell", dict(binding=nodes[twice[0]].binders[0]), ("Shared binder", "Export binder site")),
+                               ("the binder of the other copy", dict(binding=nodes[twice[0]].binders[0], binder_site=twice[0]), ("Shared binder", "Export binder site")),
+                               ("a parameter", dict(binding=0, binder_site=0), ("accepted", "Export copies that differ"))):
+        wrong = (*nodes[:last], replace(nodes[last], **change), *nodes[last + 1:])
+        case("an arm of a copy reads " + name, (reason(shared.check, source, definitions, wrong), reason(a2_export.export, paired, definitions, wrong)), want)
 
     # The export folds the copies, and each must say the same.
     start = next(r["start"] for r in rows if r["start"]["start"] == "inner-literal")

@@ -66,7 +66,7 @@ typedef struct {
 #define A1_SOURCE(t) ((t)->origin.site?(t)->origin:(producer){(t)->site,(t)->visit,(t)->ordinal})
 /* An analysis whose subject is running, as it was entered. */
 typedef struct { size_t site; uint64_t number,visit,prefix; } open_subject;
-/* One arm: its alternative, the cell of its variable, and the variable's name. */
+/* One arm: its alternative, the cell of its variable, and the variable's name. The arms of one analysis exclude each other and can share a cell. */
 typedef struct { size_t number,cell; const char *name; } arm;
 #endif
 /* One frame. A self tail jump changes number and bound only. The origin, the

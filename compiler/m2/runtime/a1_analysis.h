@@ -92,13 +92,14 @@ static void binding(line *l,run *r,const activation *f,size_t site,size_t k,cons
     P(",\"binder\":"); S(s->arms[k].name); P(",\"bound_at_prefix\":"); N(t->bound); P(",\"branch_position\":"); N(k);
     P(",\"reference\":"); ref(l,t->box); P(",\"subject_origin\":"); origin(l,r,f,t->origin); P(",\"subject_reference\":"); ref(l,&subject);
 }
-/* The source of a local that reads the variable of an arm. False: it reads something else. */
+/* The source of a local that reads the variable of an arm. False: it reads something else. The arms can share a cell, so the arm is found by
+   the place of the read: it is the child of the analysis in which the read stands. */
 static bool arm_source(line *l,run *r,const activation *f,const node *p) {
-    const node *s=r->im->nodes+p->binder_site;
-    size_t k=0;
+    const node *s=r->im->nodes+p->binder_site,*in=p;
     if (s->op!=ANALYSIS) return false;
-    while (k<s->alternative && s->arms[k].cell!=p->binding) ++k;
-    if (k==s->alternative) refuse(l,r,"record binder");
+    while (in->parent && in->parent!=p->binder_site) in=r->im->nodes+in->parent;
+    size_t k=in->position-2; /* the subject has position 1 and is no arm: then k is past every arm */
+    if (!in->parent || k>=s->alternative || s->arms[k].cell!=p->binding) refuse(l,r,"record binder");
     else binding(l,r,f,p->binder_site,k,r->im->tickets+f->cells[p->binding].index);
     return true;
 }

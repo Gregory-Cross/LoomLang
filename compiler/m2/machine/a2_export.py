@@ -62,20 +62,19 @@ def tree(definitions, nodes, places):
         require(all(nodes[i].same == sites.get(nodes[i].occ) for i in copies), "copy of a site")
         spot.update({i: spot[nodes[i].same] for i in copies})
         require(all(p.startswith(prefix) for p in definition.parameters), "parameter names")
-        cells = [(cell, ["param", cell]) for cell in range(len(definition.parameters))]
-        cells += [(nodes[i].binding, ["let", k]) for i, k in spot.items() if nodes[i].op == "let"]
-        cells += [(cell, ["arm", k, b]) for i, k in spot.items() for b, cell in enumerate(nodes[i].binders)]
-        binders = dict(cells)
-        require(len(binders) == len(cells), "one cell for each binder")
         out = {}
         for i in [*sorted(sites.values(), key=spot.get), *copies]:
             node, k = nodes[i], spot[i]
             require(all(i in spot for i in node.args), "child")
             below = [spot[i] for i in node.args]
             if node.op == "local":
-                require(node.binding in binders, "binder")
-                form = ["local", *binders[node.binding]]
-                require((spot.get(node.binder_site) if node.binder_site else None) == (None if form[1] == "param" else form[2]), "binder site")
+                if node.binder_site:
+                    require(node.binder_site in spot and arms.scope(nodes, i), "binder site")
+                    binder = nodes[node.binder_site].op == arms.OP
+                    form = ["local", "arm" if binder else "let", spot[node.binder_site], *([arms.arm_read(nodes, i)] if binder else [])]
+                else:
+                    require(0 <= node.binding < len(definition.parameters), "binder")
+                    form = ["local", "param", node.binding]
             elif node.op == "literal":
                 form = ["literal", node.literal]
                 if not node.same:

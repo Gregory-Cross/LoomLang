@@ -42,7 +42,8 @@ class Definition:
     parameters: tuple
     root: int
     sites: tuple
-    # Cells beyond one for each site. Each arm has a binder, and the forms that end the paths of one analysis share a cell.
+    # Cells beyond one for each site, or fewer. Each let and arm has a variable, the form that ends a let's body or a path has the cell of the
+    # let or analysis, and the paths of an analysis share theirs.
     surplus: int = 0
 
     @property
@@ -243,6 +244,9 @@ def _resolve(written, trace):
         active_binders = {}
         binder_cells = {}
         holders = {}  # the site for whose value each site's cell is made
+        slots = {}  # its number among the temporaries
+        variables = temporaries = 0  # how many cells of each group come before this point of the walk
+        parted = []  # for each open analysis: where its paths start, and the most that its subject or a path has reached
         stack = [(definition.root, None, 0, "enter")]
         while stack:
             occ, parent, position, action = stack.pop()
@@ -253,12 +257,14 @@ def _resolve(written, trace):
             if action == "bind":
                 require(name not in parameters, "Name binder equals parameter")
                 active_binders[name] = occ
-                binder_cells[name] = len(formals) + len(binder_cells)
+                binder_cells[name] = len(formals) + variables
+                variables += 1
             elif action == "arm":
                 name = arms.binder_name(name, position)
                 require(name not in parameters, "Name binder equals parameter")
                 active_binders[name] = occ
-                binder_cells[name] = len(formals) + len(binder_cells)
+                binder_cells[name] = len(formals) + variables
+                variables += 1
             elif action == "end arm":
                 del active_binders[arms.binder_name(name, position)]
             elif action == "leave":
@@ -269,6 +275,17 @@ def _resolve(written, trace):
                 sequence.append((occ, parent, position, binder))
                 if item[0] == "let":
                     del active_binders[name]
+                elif item[0] == arms.WRITTEN:
+                    variables, temporaries = parted.pop()[2:]
+                if holders[occ] == occ:
+                    slots[occ] = temporaries
+                    temporaries += 1
+                if parent is not None and definition.sites[parent][0] == arms.WRITTEN:
+                    spot = parted[-1]
+                    if position == 1:
+                        spot[0] = variables
+                    spot[2:] = max(spot[2], variables), max(spot[3], temporaries)
+                    variables, temporaries = spot[:2]
             else:
                 require(occ not in seen, "Name repeated or cyclic occurrence")
                 seen.add(occ)
@@ -276,6 +293,7 @@ def _resolve(written, trace):
                 holders[occ] = holders[parent] if on else occ
                 stack.append((occ, parent, position, "leave"))
                 if item[0] == arms.WRITTEN:
+                    parted.append([variables, temporaries, 0, 0])
                     stack.extend(reversed(tuple(arms.visits(occ, item))))
                 elif item[0] == "let":
                     require(len(children) == 2, "Name let children")
@@ -286,9 +304,6 @@ def _resolve(written, trace):
                     stack.extend((child, occ, j, "enter")
                                  for j, child in reversed(tuple(enumerate(children, 1))))
         require(len(sequence) == len(definition.sites), "Name disconnected site")
-        # The cell of an analysis comes after those of all its paths, since every path fills it last.
-        temporaries = [occ for occ, *_ in sequence if holders[occ] == occ]
-        slots = {occ: j for j, occ in enumerate(temporaries, len(formals) + len(binder_cells))}
         for occ, parent, position, binder in sequence:
             item = definition.sites[occ]
             operation, value = item[:2]
@@ -296,7 +311,7 @@ def _resolve(written, trace):
             binder_site = 0
             callee = None
             child_ids = tuple(ids[c] for c in written_children(item))
-            slot = slots[holders[occ]]
+            slot = len(formals) + variables + slots[holders[occ]]
             binders = alternatives = ()
             if operation == "let":
                 binding = binder_cells[definition.name + "." + occ]
@@ -333,7 +348,7 @@ def _resolve(written, trace):
                               tuple(item[1:3]) if operation == "case" else (item[2],) if operation == arms.OP else (),
                               definition.tags[occ] if operation in ("case", arms.OP) and definition.tags is not None else ()))
         definitions.append(Definition(definition.name, formals, ids[definition.root], tuple(ids.values()),
-                                      len(binder_cells) + len(temporaries) - len(ids)))
+                                      variables + temporaries - len(ids)))
     return tuple(definitions), tuple(nodes), dependencies(definitions, nodes)
 
 
@@ -546,8 +561,11 @@ def verify_definition(f, definition, nodes, code, top):
             opens = nodes[i].op == "call" or nodes[i].op == arms.OP and nodes[child].position == 1
             enclosing[child] = i if opens else enclosing[i]
     required = []
-    binders = {nodes[i].binding: i for i in definition.sites if nodes[i].op == "let"}
-    arm_binders = {cell: i for i in definition.sites for cell in nodes[i].binders}
+    first = min(nodes[i].destination for i in definition.sites)  # of the temporaries
+
+    def rises(cell, full):
+        """A stop empties each group from the last cell to the first, so a cell is filled only above every full cell of its group."""
+        require(all(x < cell for x in full if (x >= first) == (cell >= first)), "Lower order of filling")
 
     def complete(i):
         parent = nodes[i].parent
@@ -587,8 +605,8 @@ def verify_definition(f, definition, nodes, code, top):
         elif action == "release":
             require(operand in live and (returned or jumping or operand >= parameters), "Lower misplaced release")
             live.remove(operand)
-            if operand in binders and not (jumping and paths.outside(operand)):
-                let = binders[operand]
+            let = paths.names.get(operand, (0, 0))[0]
+            if nodes[let].op == "let" and not (jumping and paths.outside(operand)):
                 require(jumping or nodes[let].destination in live, "Lower let body")
                 completed.append(let)
                 if not jumping:
@@ -599,7 +617,9 @@ def verify_definition(f, definition, nodes, code, top):
             require(let.op == "let" and value in live and let.binding not in live
                     and (open_calls or [0])[-1] == enclosing[operand], "Lower O7")
             live.remove(value)
+            rises(let.binding, live)
             live.add(let.binding)
+            paths.names[let.binding] = operand, 0
         elif action in {"move", "return"}:
             require(action == ("move" if top else "return") and not returned and not jumping
                     and operand in live and operand == nodes[definition.root].destination
@@ -619,6 +639,9 @@ def verify_definition(f, definition, nodes, code, top):
             if action == "join":
                 completed.append(operand)
                 complete(operand)
+            else:
+                for cell in nodes[paths.open[-1][0]].binders[operand:operand + 1]:
+                    rises(cell, live - {cell})
         else:
             require(closing and not returned and not jumping and operand in scope
                     and heads == bool(again), "Lower operation scope")
@@ -634,7 +657,10 @@ def verify_definition(f, definition, nodes, code, top):
                 open_calls.append(operand)
             elif action == "select":
                 require(node.op == arms.OP and open_calls[-1:] == [operand] and argument_cells[0] in live, "Lower selection")
+                # The variable of an arm is there before the subject goes.
+                require(argument_cells[0] not in node.binders, "Lower variable in the subject's cell")
                 open_calls.pop()
+                rises(node.destination, live)  # the selection itself can give none, and the subject is still there then
                 live.remove(argument_cells[0])
                 joined = paths.part(operand, live, open_calls)
                 if joined is None:
@@ -653,8 +679,7 @@ def verify_definition(f, definition, nodes, code, top):
                     completed.append(operand)
                     jumping = operand
                     mark = arms.after(nodes, operand)
-                    binders_left = sorted(live & (set(binders) | set(arm_binders)),
-                                          key=lambda cell: -(binders.get(cell) or arm_binders[cell]))
+                    binders_left = sorted(live & paths.names.keys(), key=lambda cell: -paths.names[cell][0])
                     required.extend(() if mark is None else (mark,))
                     required.append(("jump", operand))
                     required.extend(("release", j) for j in range(parameters))
@@ -663,8 +688,12 @@ def verify_definition(f, definition, nodes, code, top):
                     require(node.op not in arms.CARRIERS, "Lower let has no event")
                     if node.op == "local":
                         require(node.binding in live, "Lower read binding")
+                        # Another variable can have been in this cell before, and one of another path comes after it.
+                        require(not node.binder_site or paths.names.get(node.binding) == (node.binder_site, arms.arm_read(nodes, operand)),
+                                "Lower read of another variable")
                     completed.append(operand)
                     if node.op != "call":
+                        rises(node.destination, live)
                         live.add(node.destination)
                         complete(operand)
                         required.extend(("release", cell) for cell in argument_cells)
@@ -673,6 +702,7 @@ def verify_definition(f, definition, nodes, code, top):
                             "Lower O5 after call send")
                     open_calls.pop()
                     live.difference_update(argument_cells)
+                    rises(node.destination, live)
                     live.add(node.destination)
                     complete(operand)
     ended = live == set(range(parameters)) if jumping else returned and not live
@@ -696,9 +726,6 @@ def form(definitions, nodes, instructions, cell_counts, e2=False):
         arms.check_endings(nodes, again, silent, code, releases, finish)
         stack = []
         starts = {}
-        binder_count = sum(nodes[i].op == "let" or len(nodes[i].binders) for i in definition.sites)
-        next_temporary = parameters + binder_count
-        slots = []
         reads = []
         for i in definition.sites:
             node = nodes[i]
@@ -706,12 +733,8 @@ def form(definitions, nodes, instructions, cell_counts, e2=False):
             if node.op == "let":
                 require(len(node.args) == 2 and node.destination == nodes[node.args[1]].destination,
                         "Form let destination")
-                slots.append((node.args[0], node.binding))
             elif node.op == arms.OP:
-                slots.extend(arms.check_cells(nodes, i))
-            if not arms.carried(nodes, i):
-                require(node.destination == next_temporary, "Form destination")
-                next_temporary += 1
+                arms.check_cells(nodes, i)
             if node.op == "local":
                 if node.binder_site:
                     require(0 < node.binder_site < len(nodes), "Form binder site")
@@ -724,16 +747,18 @@ def form(definitions, nodes, instructions, cell_counts, e2=False):
                 del stack[-arity:]
             starts[i] = starts[node.args[0]] if arity else i
             stack.append(i)
-        require([slot for _, slot in sorted(slots)] == list(range(parameters, parameters + binder_count)),
-                "Form binder slots")
-        require(next_temporary == count, "Form cells")
-        for i in reads:
-            read = nodes[i]
-            let = nodes[read.binder_site]
-            body = arms.scope(let, read.binding)
-            require(let.definition == f and body, "Form binder site")
-            require(starts[body] <= i <= body, "Form binder scope")
         require(stack == [definition.root], "Form stack")
+        cells, variables, planned = arms.places(definition, nodes)
+        for i in definition.sites:
+            node = nodes[i]
+            require(node.destination == cells[i], "Form destination")
+            if node.op == "let" or node.binders:
+                require((node.binders or (node.binding,)) == variables[i], "Form binder slots")
+        require(planned == count, "Form cells")
+        for i in reads:
+            body = arms.scope(nodes, i)
+            require(nodes[nodes[i].binder_site].definition == f and body, "Form binder site")
+            require(starts[body] <= i <= body, "Form binder scope")
 
 
 def checked_sum(left, right):
@@ -1053,6 +1078,8 @@ def body_forms(f, cells, top, parameters):
         "receive": rf"if\(!a1_receive\(r,&f,{DECIMAL},pass\+{DECIMAL}\)\) return false;",
         "copies": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+)\};",
         "clear": r"frame\[" + DECIMAL + r"\]=\(cell\)\{0\};",
+        "copies with the spare": r"\{ cell pass\[" + DECIMAL + r"\]=\{([^{}]+),\{NULL,0,0\}\};",
+        "clear by the spare": r"frame\[" + DECIMAL + r"\]=pass\[" + DECIMAL + r"\];",
         "fill": r"A1_GUARD\(stack_call,fill\(\);\)",
         "invoke": rf"if\(!definition_{DECIMAL}\(r,&f,{DECIMAL},pass\)\) goto stop; \}}",
         "release": rf"if\(!a1_release\(r,&f,{DECIMAL},false\)\) return {bad};",
@@ -1117,15 +1144,15 @@ def verify_body(f, definition, nodes, code, body, top):
             if node.op != "call":
                 continue
             # Consume O5 as a contiguous sequence immediately after the send.
-            array = forms["copies"].fullmatch(next(lines, ""))
+            array = forms["copies with the spare" if branch else "copies"].fullmatch(next(lines, ""))
             require(array, "Print O5 copy")
             cells = array[2].split(",")
             expected = [nodes[a].destination for a in node.args]
-            require(int(array[1]) == len(cells) and cells == [f"frame[{j}]" for j in expected],
+            require(int(array[1]) == len(cells) + len(branch) and cells == [f"frame[{j}]" for j in expected],
                     "Print O5 positions")
             for j in expected:
-                empty = forms["clear"].fullmatch(next(lines, ""))
-                require(empty and int(empty[1]) == j, "Print O5 clear")
+                empty = forms["clear by the spare" if branch else "clear"].fullmatch(next(lines, ""))
+                require(empty and [int(x) for x in empty.groups()] == [j, len(cells)][:1 + len(branch)], "Print O5 clear")
             require(forms["fill"].fullmatch(next(lines, "")), "Print stack fill")
             call = forms["invoke"].fullmatch(next(lines, ""))
             require(call and int(call[1]) == node.callee and int(call[2]) == i, "Print O5 callee")
@@ -1181,8 +1208,13 @@ def print_body(f, definition, nodes, code, top):
         elif action == "pass":
             node = nodes[i]
             cells = [f"frame[{nodes[a].destination}]" for a in node.args]
-            lines.append(f"{{ cell pass[{len(cells)}]={{{','.join(cells)}}};")
-            lines.extend(cell + "=(cell){0};" for cell in cells)
+            # In a body with a choice the array has a last cell that stays empty, and it empties the others. GCC -O0 would keep 32 bytes of the
+            # frame for each `(cell){0}`, also in paths that exclude each other. It keeps one array for all calls, if each has two cells or more.
+            # The last cell is written in full. With a cell left out or `{0}` GCC clears the whole array first: from 7 cells on in a loop,
+            # from 11 on by a call of memset, and the check of the image refuses both.
+            spare = bool(arms.opening(definition, nodes))
+            lines.append(f"{{ cell pass[{len(cells) + spare}]={{{','.join(cells)}{',{NULL,0,0}' if spare else ''}}};")
+            lines.extend(cell + (f"=pass[{len(cells)}];" if spare else "=(cell){0};") for cell in cells)
             lines.append("A1_GUARD(stack_call,fill();)")
             lines.append(f"if(!definition_{node.callee}(r,&f,{i},pass)) goto stop; }}")
         else:
@@ -1191,20 +1223,21 @@ def print_body(f, definition, nodes, code, top):
 
 
 def cell_names(definition, nodes, top):
-    names = [None] * definition.cells
-    names[:len(definition.parameters)] = ("root",) if top else definition.parameters
+    """What a fault calls each cell. A temporary has its number in its group. The cell of a variable has the variable's name. Paths that exclude
+    each other can have several variables in one cell. Such a cell is called d.cell.N, by its number in the frame. That is no variable: one of a
+    let has a single dot in its name, and one of an arm ends in b and a number."""
+    names = [[] for _ in range(definition.cells)]
+    names[:len(definition.parameters)] = [[name] for name in (("root",) if top else definition.parameters)]
     prefix = "" if top else definition.name + "."
-    temporary = 1
     for i in definition.sites:
         node = nodes[i]
         if node.op == "let":
-            names[node.binding] = definition.name + "." + node.occ
+            names[node.binding].append(definition.name + "." + node.occ)
         for k, cell in enumerate(node.binders):
-            names[cell] = arms.binder_name(definition.name + "." + node.occ, k)
-        if not arms.carried(nodes, i):
-            names[node.destination] = f"{prefix}t{temporary}"
-            temporary += 1
-    return names
+            names[cell].append(arms.binder_name(definition.name + "." + node.occ, k))
+    first = min(nodes[i].destination for i in definition.sites)
+    names[first:] = [[f"{prefix}t{j}"] for j in range(1, definition.cells - first + 1)]
+    return [name[0] if len(name) == 1 else f"{definition.name}.cell.{cell}" for cell, name in enumerate(names)]
 
 
 def print_diagnostics(definitions, nodes):
