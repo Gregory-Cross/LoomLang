@@ -1,0 +1,26 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0340-A-PERMUTATION-FROM-ITS-CYCLES/METHOD.md b/dot-deliveries/2026-12-23-DOT-0340-A-PERMUTATION-FROM-ITS-CYCLES/METHOD.md
+index d9b5460..62b6db4 100644
+--- a/dot-deliveries/2026-12-23-DOT-0340-A-PERMUTATION-FROM-ITS-CYCLES/METHOD.md
++++ b/dot-deliveries/2026-12-23-DOT-0340-A-PERMUTATION-FROM-ITS-CYCLES/METHOD.md
+@@ -2,6 +2,21 @@
+ 
+ SOURCE: E3 EDITION.md at the card's base specifies unary entry, lexical sites, naturals, add/sub/compare, tuple length/get, ordered calls and case analysis, paired tariffs. The actual regular evaluator supports the a3b-pair profile. No multiplication, fractions, dynamic-size tuple constructor, loop primitive, floats, or external solver in these two programs. Python's model is separate host author evidence; the only Fraction usage is the independent oracle, not E3.
+ 
++## What the two programs promise
++
++PROPOSED · The labels. The program files name seven values by pool labels, and a start has to bind them so: `n0`, `n1`, `n2` to the naturals 0, 1, 2; `e` to the empty tuple; `none` to `option.0(⟨⟩)`; `yes` to `truth.1(⟨⟩)`; `no` to `truth.0(⟨⟩)`. With `yes` and `no` exchanged the checker accepts `⟨⟨⟩,⟨⟩⟩`. `examples/` has complete starts.
++
++PROPOSED · The constructor. Let the input be a nonempty tuple of positive naturals with sum n. If both grants are at least the run's price, it returns `⟨w1,⟨w2,…⟨wn,⟨⟩⟩…⟩⟩`, where w1,…,wn is a permutation of 1..n whose cycle lengths are the parts and whose inversion number equals its major index. The order of the parts does not matter. Nothing is promised for another input, and no fault is reported: `⟨0⟩` gives `⟨2,⟨⟩⟩`.
++
++PROPOSED · The checker. Let the input be any value. If both grants are at least the run's price, the run returns. It returns `truth.1(⟨⟩)` exactly when the input is a pair (p, w) of tuples such that n, the length of w, is positive, every field of p is a positive natural, their sum is n, w is a permutation of 1..n, its inversion number equals its major index, and its cycle lengths are the fields of p, each as often as it stands there. Otherwise it returns `truth.0(⟨⟩)` or `option.0(⟨⟩)`. If a grant is smaller than the price, the run stops without an answer.
++
++INFERENCE · Proof for the checker. A length, get, compare, add or sub on a value of the wrong kind returns `option.0(⟨⟩)`. An analysis of an order whose subject is that value returns `option.0(⟨⟩)` and skips its else, so no path leads from a wrong kind to `yes`. The only literal `yes` stands in `consume`, after all other tests.
++- `d` and `partsum` pass only pairs of tuples with n>0, positive parts and sum n. A pair with these properties passes.
++- `stat` compares each value with 1 and n and with every later value. It passes exactly the words of n distinct naturals in 1..n, which are the permutations, and returns the inversion number and the major index. `d` passes exactly when they are equal.
++- For a permutation, `walk` from i follows the cycle of i. It returns 0 at the first value smaller than i, and the cycle length on return to i, which happens within n steps. So it gives the length exactly at the least label of each cycle, and `cyclens` lists every cycle length once.
++- `erase` removes one equal entry or fails. `consume` therefore ends in `yes` exactly when the parts and the listed lengths agree with their multiplicities.
++- Every recursion has a counter that rises to a fixed bound, or a list that gets shorter. So the run ends.
++
+ ## Constructor: actual points without fractions
+ 
+ Represent x=a/(2^k−1) by the positive natural pair (a,k); append the predecessor-left flag b as field 2. Compute 2^k by k repeated doublings, multiply any a by 2^k−1 using k doublings of a followed by subtraction of the initial a. This is exact by induction on the doubling count. Compare fractions by crossproduct: a/(2^k−1)≤c/(2^l−1) iff a(2^l−1)≤c(2^k−1); denominators positive, and when k=l comparison of a,c suffices. No truncation: the scaled value is always ≥a, and N≥2^i for generated i<k. For every positive part k, `part` emits one (1,1,false) for k=1, two (1,2,true) for k=2, otherwise (1,k,true) and the k−1 (N−2^i,k,i=1) points from the exact tent proof. `more` doubles q=2^i each step. The flag is 1 only for a target whose predecessor is left: both tiny/biggest-right points for k≥3, both special 2-points, no fixed-1 point. Sorted order is exact ascending fractions, not based on Lean phase order or numeric fitting. Insert into a linked tuple list (head,tail), empty tuple sentinel. On tie, either order gives the same flags; the short proof's reversal across equal-point copies is captured by the count, not by spurious copy identities.
