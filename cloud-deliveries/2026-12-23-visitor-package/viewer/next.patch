@@ -1,0 +1,32 @@
+--- a/viewer/parser.js
++++ b/viewer/parser.js
+@@ -32,13 +32,17 @@
+   let b=pair(r.balances_before),d=pair(r.event_debit),s=pair(r.settled),c=pair(r.committed_pair);
+   if(last===0&&show(r.initial)!==show(r.balances_before))warn("first event does not start from the initial balances");
+   if(b&&d&&s&&(b[0]-d[0]!==s[0]||b[1]-d[1]!==s[1]))warn("settled is not balances_before less event_debit");
++  if(d&&(d[0]||d[1])&&show(r.requested)!==show(r.event_debit))warn("event_debit is not the requested price");
++  let g=r.start_context?.grant;if(g&&show([g.W,g.C])!==show(r.initial))warn("initial balances are not the grant in start_context");
++  for(let f of Array.isArray(r.fragments)?r.fragments:[])if(f?.phase==="Commit"&&show(f.debit)!==show(r.event_debit))warn("the debit in Commit is not event_debit");
++  if(d&&(d[0]||d[1])&&r.terminal?.commit===undefined)warn("a debit without a commit");
+   if(paid&&d&&c&&(paid[0]+d[0]!==c[0]||paid[1]+d[1]!==c[1]))warn("cumulative debit is not the preceding one plus event_debit");
+   paid=c;previous=r.settled||null}
+  else if(r.kind==="pre-entry")report=offsets.length;
+  else if(r.kind==="private-structure"){if(typeof r.transition!=="string"&&warnings.length<20)warnings.push("Line "+line+": missing structure transition")}
+  else if(warnings.length<20)warnings.push("Line "+line+": unrecognised kind");
+  offsets.push([start,end]);
+- }catch(e){warnings.push("Line "+line+": "+e.message+"; stopped reading here");break}
++ }catch(e){warnings.push("Line "+line+": "+vis(e.message)+"; stopped reading here");break}
+  start=end+1;
+  }
+  if(text.length&&!text.endsWith("\n"))warnings.push("Final LF absent; record framing may be incomplete.");
+--- a/viewer/ui.js
++++ b/viewer/ui.js
+@@ -26,7 +26,7 @@
+  if(scanResult.projection>=0){let pr=rec(scanResult.projection).projection;block(out,"Recorded public projection",pr);if(pr?.selected_debit!==undefined){block(out,"Fixed observer selection [definition, occurrence, visit] — not current viewing record",rec(0).start_context?.selection);block(out,"Sample debit / allowance after selected event (NOT end of run)",[pr.selected_debit,pr.available])}}else if(scanResult.report>=0)block(out,"Refused before entry: no run and no charge",rec(scanResult.report).report);else out.append(el("p","No public projection in readable prefix."));
+  if(last){block(out,"Last private event — cumulative debit [W,C]",last.committed_pair);block(out,"Last recorded settled [W,C]",last.settled);block(out,"Last private phase / terminal",[last.phase,last.terminal])}
+ }
+-function load(t,pr,label){text=t;program=pr;source=label;index=0;valueCache=new Map();valueUntil=-1;scanResult=scan(t);$("label").textContent=vis(label);$("warnings").replaceChildren(...scanResult.warnings.map(w=>el("li",w)));if(!scanResult.warnings.length)$("warnings").append(el("li","No framing or basic continuity warnings in this readable prefix. Not correctness evidence. This page would not notice a changed result."));render()}
++function load(t,pr,label){text=t;program=pr;source=label;index=0;valueCache=new Map();valueUntil=-1;scanResult=scan(t);$("label").textContent=vis(label);$("warnings").replaceChildren(...scanResult.warnings.map(w=>el("li",w)));if(!scanResult.warnings.length)$("warnings").append(el("li","No framing or basic continuity warnings in this readable prefix. Not correctness evidence. This page compares only the balances, the prices and the debits that stand on the lines. It would not notice a changed result, a wrong price, a missing last step or a record made up as a whole."));render()}
+ $("prev").onclick=()=>{if(index>0){index--;render()}};$("next").onclick=()=>{if(index+1<scanResult.offsets.length){index++;render()}};$("slider").oninput=e=>{index=Number(e.target.value);render()};
+ document.addEventListener("keydown",e=>{if(["INPUT","SELECT","BUTTON","TEXTAREA","SUMMARY"].includes(e.target.tagName))return;if(e.key==="ArrowLeft")$("prev").click();if(e.key==="ArrowRight")$("next").click()});
+ const refuse=(file,why)=>{load("",null,"Not loaded: "+file.name);$("warnings").replaceChildren(el("li",why))};
