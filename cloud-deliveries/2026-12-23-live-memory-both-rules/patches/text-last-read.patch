@@ -1,0 +1,25 @@
+--- a/text/EDITION.md
++++ b/text/EDITION.md
+@@ -37,3 +37,21 @@
+ 
+-PROPOSED · **How long a binding is held.** Until the place that the table names, whether or not it is read again.
++PROPOSED · **How long a binding is held.** Until it can't be read again in its activation, and at the latest until the place that the table names. A site *reads* a binding if a local of it stands at the site or below; the sites of a called definition aren't below. What can still be read *after* a site is a set of bindings, given by the text:
++
++| Site | Can still be read after it |
++|---|---|
++| root of a definition, or of a rule's body | nothing |
++| a child of a call, tuple, case, add, sub, compare, length or get | what can be read after that operation, and what its later children read |
++| initializer of a let | what can be read after the let, and what the body reads |
++| subject of an analysis | what can be read after the analysis, and what any branch or the else reads, whichever the run will take |
++| body of a let, branch, else | what can be read after the let or the analysis |
++
++If both positions of one operation name the same child, it is run twice, and the first time it is itself the later child. So no binding made outside the child ends in its first run. A binding made inside it is a new one in each run, and it ends in that run as said here.
++
++A binding ends at the first of these moments:
++1. When it begins, if it has a readable name and the root, body or branch that is its scope doesn't read it. For a parameter that is just after the Commit of the call or entry.
++2. Just after the Commit of a read of it, once the result has its holder, if it can't be read after that site.
++3. At the selection of an analysis, once the payload or the none has its holder, if neither the chosen branch or else reads it nor can it be read after the analysis. If the subject is no case of the choice, nothing is chosen, and only what can be read after the analysis counts.
++4. For the parameters of a definition by rules: when a rule is selected and its variables have their holders.
++
++So before the event of a call in whole-result position all bindings of its activation have ended. A value doesn't end with a binding if an operand, a result or another value still has it.
+ 
