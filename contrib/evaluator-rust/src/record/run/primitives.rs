@@ -1,9 +1,9 @@
 //! The events of the primitives.
 
 use super::{position, Frame, Run};
-use crate::document::{Content, Primitive};
+use crate::document::{Content, Form, Primitive};
 use crate::nat::Nat;
-use crate::output::{list, Out};
+use crate::output::{list, Members, Out};
 use crate::prices;
 use crate::record::ledger::{number, Check, Event};
 use std::io::Write;
@@ -132,6 +132,47 @@ impl<'t> Run<'_, 't> {
         (event, value)
     }
 
+    pub(super) fn length(&mut self, frame: &Frame) -> (Event<'t>, usize) {
+        let operand = frame.completed[0].value;
+        let source = vec![("operands", self.completed(frame))];
+        let quote = vec![("operand_headers", self.operand_headers(frame))];
+        let Content::Tuple(fields) = self.values.content(operand) else {
+            let price = (prices::length_wrong_kind(self.values.contribution(operand)), 0);
+            let (value, stage) = self.no_result("wrong-kind");
+            return (Event { price, source, quote, stage, ..Event::default() }, value);
+        };
+        let arity = fields.len();
+        let price = prices::length(arity as u64);
+        let value = self.values.form(Content::Natural(arity.into()));
+        let mut stage = self.result("tuple", "arity", value, vec![]);
+        stage.extend([("arity", Out::Number(arity.into())), ("width", number(price.1))]);
+        let check = Check::Pair;
+        (Event { price, check, source, quote, stage, ..Event::default() }, value)
+    }
+
+    /// The Stage of a length or a get: its route, where its result comes from, and the reads.
+    fn result(
+        &self,
+        route: &'static str,
+        kind: &'static str,
+        value: usize,
+        accesses: Vec<Out<'t>>,
+    ) -> Members<'t> {
+        let reference = self.values.name(value);
+        vec![
+            ("route", Out::Text(route)),
+            ("result_source", source(kind, reference.clone())),
+            ("reference", reference),
+            ("accesses", Out::List(accesses)),
+        ]
+    }
+
+    /// The none that a length or a get gives on this route, and its Stage.
+    fn no_result(&self, route: &'static str) -> (usize, Members<'t>) {
+        let none = self.values.none;
+        (none, self.result(route, "admitted-none", none, vec![]))
+    }
+
     /// An event of two operands that are not both naturals.
     fn wrong_kind(&self, frame: &Frame, price_name: &'static str) -> (Event<'t>, usize) {
         let contributions = [0, 1].map(|i| self.values.contribution(frame.completed[i].value));
@@ -170,19 +211,23 @@ impl<'t> Run<'_, 't> {
     }
 
     fn operand_headers(&self, frame: &Frame) -> Out<'t> {
+        let is_length = matches!(self.start.sites[frame.site].form, Form::Length(_));
         let headers = frame.completed.iter().enumerate().map(|(i, operand)| {
             let contribution = number(self.values.contribution(operand.value));
-            let kind = self.values.kind(operand.value);
             let mut members = vec![
                 ("access", Out::Text("operand-header")),
                 ("phase", Out::Text("Quote")),
                 position(i),
                 ("reference", self.values.name(operand.value)),
                 ("contribution", contribution.clone()),
-                ("kind", Out::Text(kind)),
+                ("kind", Out::Text(self.values.kind(operand.value))),
             ];
-            if kind == "natural" {
-                members.push(("width", contribution));
+            match self.values.content(operand.value) {
+                Content::Natural(_) => members.push(("width", contribution)),
+                Content::Tuple(fields) if is_length => {
+                    members.push(("arity", Out::Number(fields.len().into())));
+                }
+                _ => {}
             }
             Out::Object(members)
         });

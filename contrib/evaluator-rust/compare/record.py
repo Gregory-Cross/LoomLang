@@ -38,7 +38,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub", "compare")
+WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub", "compare", "length")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -95,6 +95,10 @@ BUGS = [
      '("result_source", source("order-case", reference)),\n("position_check", Out::Text("unreached")),'),
     ("record/values.rs", "an order case always holds the built-in empty tuple",
      "none],\n            empty,", "none],\n            empty: pool.len(),"),
+    ("record/run/primitives.rs", "every header of a tuple says its arity",
+     "Content::Tuple(fields) if is_length", "Content::Tuple(fields) if is_length || true"),
+    ("record/run/primitives.rs", "the length of a tuple tests its work alone",
+     "let check = Check::Pair;", "let check = Check::Work;"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
      "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
      "let unreserved = pair(&self.available);"),
@@ -214,7 +218,7 @@ class Plain(Generator):
     """Makes programs without let, analysis and rules, and without the events still to come. Then a
     recursion has no end, so there is none."""
 
-    without = ("let", "length", "get")
+    without = ("let", "get")
     recursive = False
 
     def __init__(self, seed, profile):

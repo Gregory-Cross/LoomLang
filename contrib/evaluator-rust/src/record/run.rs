@@ -171,6 +171,7 @@ impl<'a, 't> Run<'a, 't> {
                 self.add_or_sub(&frame, *primitive)
             }
             Form::Primitive(Primitive::Compare, _) => self.compare(&frame),
+            Form::Length(_) => self.length(&frame),
             _ => {
                 let (definition, occurrence) = self.start.names(frame.site);
                 return missing(format!("the event of the site {definition}.{occurrence}"));
