@@ -12,6 +12,8 @@ use std::io::{self, Write};
 pub struct Values<'a, 't> {
     pool: &'a [Entry<'t>],
     more: Vec<Content<'t>>,
+    /// The empty tuple that a comparison gives in its order case.
+    pub empty: usize,
     /// The none that a wrong kind gives.
     pub none: usize,
 }
@@ -41,6 +43,7 @@ impl<'a, 't> Values<'a, 't> {
         Values {
             pool,
             more: vec![Content::Tuple(vec![]), none],
+            empty,
             none: entry(&is_none).unwrap_or(pool.len() + 1),
         }
     }

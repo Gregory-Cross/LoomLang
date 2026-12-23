@@ -38,7 +38,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub")
+WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub", "compare")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -84,8 +84,17 @@ BUGS = [
     ("record/run/primitives.rs", "the price of a difference has the width of a sum",
      "(names, prices::sub(a, b), a, x.monus(&y))", "(names, prices::sub(a, b), m, x.monus(&y))"),
     ("record/run/primitives.rs", "both digits are read only while both exist",
-     "let longest = operands[0].bits().max(operands[1].bits());",
-     "let longest = operands[0].bits().min(operands[1].bits());"),
+     "[x, y], 0..m, None", "[x, y], 0..a.min(b), None"),
+    ("record/run/primitives.rs", "digits are compared from the lowest up",
+     "let sweep = (first_difference.unwrap_or(0)..m).rev();",
+     "let sweep = first_difference.unwrap_or(0)..m;"),
+    ("record/run/primitives.rs", "a comparison reads on after the first difference",
+     "let sweep = (first_difference.unwrap_or(0)..m).rev();", "let sweep = (0..m).rev();"),
+    ("record/run/primitives.rs", "a paid comparison names its position check",
+     '("result_source", source("order-case", reference)),',
+     '("result_source", source("order-case", reference)),\n("position_check", Out::Text("unreached")),'),
+    ("record/values.rs", "an order case always holds the built-in empty tuple",
+     "none],\n            empty,", "none],\n            empty: pool.len(),"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
      "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
      "let unreserved = pair(&self.available);"),
@@ -205,7 +214,7 @@ class Plain(Generator):
     """Makes programs without let, analysis and rules, and without the events still to come. Then a
     recursion has no end, so there is none."""
 
-    without = ("let", "compare", "length", "get")
+    without = ("let", "length", "get")
     recursive = False
 
     def __init__(self, seed, profile):
@@ -237,7 +246,8 @@ def compared(job):
 
 def special():
     """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values.
-    Then a wrong kind, with other constants of the pool in reach of the roots each time."""
+    Then a wrong kind and a comparison, with other constants of the pool in reach of the roots each
+    time."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -251,7 +261,8 @@ def special():
     start["pool"] = {"seven": 7, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"],
                      "around": ["tuple", ["none"]], "no none": ["case", "option", 2, 0, "seven"]}
     start["grant"] = {"W": 100, "C": 100}
-    sites = {"n0": ["prim", "add", ["n1", "n2"]], "n1": ["local", "d.p"], "n2": ["tuple", []]}
+    sites = {"n0": ["tuple", ["n1", "n4"]], "n1": ["prim", "add", ["n2", "n3"]], "n2": ["local", "d.p"],
+             "n3": ["tuple", []], "n4": ["prim", "compare", ["n5", "n5"]], "n5": ["literal", "seven"]}
     unused = {"parameters": ["q"], "root": "n0", "sites": {}}
     start["program"]["definitions"] = {
         "d": {"parameters": ["p"], "root": "n0", "sites": sites}, "unused": unused}

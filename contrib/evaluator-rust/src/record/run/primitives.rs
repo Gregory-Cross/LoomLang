@@ -5,7 +5,7 @@ use crate::document::{Content, Primitive};
 use crate::nat::Nat;
 use crate::output::{list, Out};
 use crate::prices;
-use crate::record::ledger::{number, Event};
+use crate::record::ledger::{number, Check, Event};
 use std::io::Write;
 use std::rc::Rc;
 
@@ -53,7 +53,7 @@ impl<'t> Run<'_, 't> {
                 ("operand_headers", self.operand_headers(frame)),
                 (price_name, Out::Object(price)),
             ],
-            size_reads: Some(self.size_reads(frame, [x, y])),
+            size_reads: Some(self.digit_reads(frame, [x, y], 0..m, None)),
             stage: vec![
                 ("natural", Out::Number(result.clone())),
                 ("width", number(construction)),
@@ -62,6 +62,71 @@ impl<'t> Run<'_, 't> {
                 ("accesses", Out::List(payloads.collect())),
             ],
             primitive: Some(primitive(route, source_kind, reference)),
+            ..Event::default()
+        };
+        (event, value)
+    }
+
+    pub(super) fn compare(&mut self, frame: &Frame) -> (Event<'t>, usize) {
+        let Some([x, y]) = self.naturals(frame) else {
+            return self.wrong_kind(frame, "b8_price");
+        };
+        let (a, b) = (x.bits(), y.bits());
+        let (m, p) = (a.max(b), prices::p(a, b));
+        let price = vec![
+            ("route", Out::Text("natural-compare")),
+            ("a", number(a)),
+            ("b", number(b)),
+            ("m", number(m)),
+            ("p", number(p)),
+            ("alpha", number(a + b)),
+            ("R", number(3)),
+            ("T", number(4 * p)),
+            ("gamma", number(if a == b { 1 + 2 * m } else { 1 })),
+        ];
+        let order = prices::order(x.cmp(&y));
+        let witness = if a == b {
+            let first_difference = (0..m).rev().find(|index| x.digit(*index) != y.digit(*index));
+            let sweep = (first_difference.unwrap_or(0)..m).rev();
+            vec![
+                ("method", Out::Text("digits")),
+                ("first_difference", first_difference.map_or(Out::Null, number)),
+                ("digit_reads", self.digit_reads(frame, [x, y], sweep, Some("compare"))),
+            ]
+        } else {
+            vec![
+                ("method", Out::Text("width")),
+                ("widths", Out::List(vec![number(a), number(b)])),
+                ("digit_reads", Out::List(vec![])),
+            ]
+        };
+        let empty = self.values.empty;
+        let value = self.values.form(Content::Case {
+            choice: "order",
+            count: Nat::Small(3),
+            number: order.into(),
+            payload: empty,
+        });
+        let reference = self.values.name(value);
+        let mut stage = self.values.made(value);
+        stage.extend([
+            ("construction", number(prices::COMPARE_CONSTRUCTION)),
+            ("payload_source", source("admitted-empty-tuple", self.values.name(empty))),
+            ("order_witness", Out::Object(witness)),
+        ]);
+        let event = Event {
+            price: (prices::compare(a, b), prices::COMPARE_CONSTRUCTION),
+            check: Check::Pair,
+            source: vec![("operands", self.completed(frame))],
+            quote: vec![
+                ("operand_headers", self.operand_headers(frame)),
+                ("b8_price", Out::Object(price)),
+            ],
+            stage,
+            primitive: Some(Out::Object(vec![
+                ("result_source", source("order-case", reference)),
+                ("route", Out::Text("natural-compare")),
+            ])),
             ..Event::default()
         };
         (event, value)
@@ -124,33 +189,44 @@ impl<'t> Run<'_, 't> {
         Out::List(headers.collect())
     }
 
-    /// The digits that measure a sum or a difference: from the lowest index up, at each index the
-    /// left one and then the right one, as far as they exist.
-    fn size_reads(&self, frame: &Frame, operands: [Nat; 2]) -> Out<'t> {
+    /// Reads of the binary digits at these indices, at each index the left one and then the right
+    /// one, as far as they exist. A natural can have too many digits to keep their reads.
+    fn digit_reads(
+        &self,
+        frame: &Frame,
+        operands: [Nat; 2],
+        indices: impl Iterator<Item = u64> + Clone + 't,
+        sweep: Option<&'static str>,
+    ) -> Out<'t> {
         let names = [0, 1].map(|i| self.values.name(frame.completed[i].value));
-        let longest = operands[0].bits().max(operands[1].bits());
         Out::Lazy(Rc::new(move |out: &mut dyn Write| {
             let both = |index| [(index, 0), (index, 1)];
             let exists = |(index, i): &(u64, usize)| *index < operands[*i].bits();
             let read = |(index, i): (u64, usize)| {
-                Out::Object(vec![
+                let mut members = vec![
                     position(i),
                     ("index", number(index)),
                     ("digit", number(operands[i].digit(index).into())),
                     ("reference", names[i].clone()),
-                ])
+                ];
+                members.extend(sweep.map(|sweep| ("sweep", Out::Text(sweep))));
+                Out::Object(members)
             };
-            list(out, (0..longest).flat_map(both).filter(exists).map(read))
+            list(out, indices.clone().flat_map(both).filter(exists).map(read))
         }))
     }
 }
 
 /// The member `primitive` of a line. It says where the result comes from.
 fn primitive<'t>(route: &'static str, kind: &'static str, reference: Out<'t>) -> Out<'t> {
-    let source = vec![("kind", Out::Text(kind)), ("reference", reference)];
     Out::Object(vec![
         ("position_check", Out::Text("unreached")),
-        ("result_source", Out::Object(source)),
+        ("result_source", source(kind, reference)),
         ("route", Out::Text(route)),
     ])
+}
+
+/// Where a value comes from, and its name.
+fn source<'t>(kind: &'static str, reference: Out<'t>) -> Out<'t> {
+    Out::Object(vec![("kind", Out::Text(kind)), ("reference", reference)])
 }
