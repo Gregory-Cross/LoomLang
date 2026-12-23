@@ -1,0 +1,60 @@
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -142,7 +142,7 @@
+ 
+ Not yet as the text of the edition has it: values keep the names of `a3b-pair`, so equal contents share a name, and formations still write `interned`.
+ 
+-A left shift whose result is wider than an array of this build can be ends the run with exit 4, without a further line. That is a limit of the build and no refusal.
++A left shift can be paid for and still have a result wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`). This build doesn't form such a number. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it.
+ 
+ ## Case analysis and rules
+ 
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3697,7 +3697,10 @@
+   type bound = Number of Nat.t | Power of { minus : Nat.t; plus : Nat.t; power : int }
+   type t = Set of Nat.t list | Interval of bound * bound | Point_interval of Nat.t * bound * bound
+ 
+-  let rec two_to power = if power = 0 then Nat.one else let half = two_to (power - 1) in Nat.add half half
++  (* A loop: a power can have as many digits as the grant. *)
++  let two_to power =
++    let rec go n power = if power = 0 then n else go (Nat.add n n) (power - 1) in
++    go Nat.one power
+   let is_zero = function Number n -> Nat.equal n Nat.zero | Power _ -> false
+ 
+   (* s -> max(0, s-C). An expression stays an expression where it is above 0.
+@@ -3749,11 +3752,20 @@
+    reads digits by [read sweep position index]; position 1 is the left
+    operand, index 0 the lowest digit. *)
+ module Bits = struct
+-  (* A count that an array index can be. A greater one that was paid for is
+-     beyond this build: the run then ends without a further line. *)
+-  let small n = match int_of_string_opt (Nat.to_decimal n) with
+-    | Some count when count <= Sys.max_array_length -> count
+-    | _ -> raise (Storage "a number wider than this build can hold")
++  (* A count that the widths of operands bound. *)
++  let small n = int_of_string (Nat.to_decimal n)
++  (* A limit of this build, and its own choice: a left shift forms at most as
++     many binary digits as a start can have bytes (input_bound in driver.ml).
++     It doesn't depend on the memory at hand. A wider result that was paid for
++     is no cut and gets no line of the record: the run ends with exit 4,
++     incomplete, and says why on stderr. *)
++  let digits_bound = 8_000_000
++  let grown ~site ~visit n =
++    if Nat.compare n (Nat.of_int digits_bound) <= 0 then small n else begin
++      prerr_endline (Printf.sprintf "program: limit of this build: the result at %s, visit %d, has %s binary digits, and it forms at most %d"
++        site visit (Nat.to_decimal n) digits_bound);
++      raise (Storage "a number wider than this build forms")
++    end
+ 
+   type price = { r : Nat.t; p : Nat.t; t : Nat.t; gamma : Nat.t; work : Nat.t }
+   type quote = {
+@@ -5734,7 +5746,7 @@
+     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
+     begin_stage view hold;
+     (* probe only *)Core.phase "Stage";(* end probe only *)
+-    let width = Bits.small construction in
++    let width = match row with `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
+     let cells = Array.make width false in
+     let is_zero = emit_digits digit (fun index digit ->
+       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in

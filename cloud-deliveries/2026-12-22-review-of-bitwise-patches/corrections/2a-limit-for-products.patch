@@ -1,0 +1,33 @@
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -142,7 +142,7 @@
+ 
+ Not yet as the text of the edition has it: values keep the names of `a3b-pair`, so equal contents share a name, and formations still write `interned`.
+ 
+-A left shift can be paid for and still have a result wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`). This build doesn't form such a number. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it.
++A left shift or a product can be paid for and still have a result wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`). This build doesn't form such a number. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it.
+ 
+ ## Case analysis and rules
+ 
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3803,8 +3803,8 @@
+ module Bits = struct
+   (* A count that the widths of operands bound. *)
+   let small n = int_of_string (Nat.to_decimal n)
+-  (* A limit of this build, and its own choice: a left shift forms at most as
+-     many binary digits as a start can have bytes (input_bound in driver.ml).
++  (* A limit of this build, and its own choice: a left shift or a product
++     forms at most as many binary digits as a start can have bytes (input_bound in driver.ml).
+      It doesn't depend on the memory at hand. A wider result that was paid for
+      is no cut and gets no line of the record: the run ends with exit 4,
+      incomplete, and says why on stderr. *)
+@@ -5888,7 +5888,7 @@
+     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
+     begin_stage view hold;
+     (* probe only *)Core.phase "Stage";(* end probe only *)
+-    let width = match row with `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
++    let width = match row with `Mul | `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
+     let cells = Array.make width false in
+     let is_zero = emit_digits digit (fun index digit ->
+       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in
