@@ -11,7 +11,8 @@ RUNNER = {
  "R4 only the ordinary observer is judged": ("        for o in OBSERVERS:\n            want, words", "        for o in OBSERVERS[:1]:\n            want, words"),
  "R5 a file too many is not noticed": ("    need(not there - listed,", "    need(True,"),
  "R6 the lengths of two records are not compared": ("        return None if out == stored else place(stored, out)", "        return None if all(a == b for a, b in zip(out.split(b\"\\n\"), stored.split(b\"\\n\"))) else place(stored, out)"),
- "R7 a document that isn't run needs no listing": ("([] if why and why[\"kind\"] == got else [", "([] if True else ["),
+ "R7 a document that isn't run needs no listing": ("            wrong = [] if why and why[\"kind\"] == reason else [", "            wrong = [] if True else ["),
+ "R9 what a program wrote before its stack ended is not compared": ("                if said:\n", "                if False:\n"),
  "R8 the digest of the program is not compared": ("    if bound != \"-\" and bound != actual:", "    if False:"),
 }
 def rows(p): return [json.loads(x) for x in p.read_text(encoding="utf-8").split("\n") if x]
