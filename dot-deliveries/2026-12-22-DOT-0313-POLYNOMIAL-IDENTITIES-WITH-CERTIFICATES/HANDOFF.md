@@ -1,0 +1,6 @@
+SEALED — E3 polynomial candidate, bounded author evidence only; REPORT.md limits.
+Card 0313, pin feefe95b36d9004145eb0fa0bf2057ff9417573e. R0 admission failed all 203 purchases; R1 transport-only paid identity wrappers repaired B14, separately frozen before rerun. All 203 R1 native purchases match predicted results, W/C/events and linked samples. 110 one-coordinate wrong certificates return 0. Two shapes directly compared; flat wins every small pair.
+Lessons: canonical validation and honest resource records matter independently of mathematical identity; price model cannot certify admission, and R0 native failure exposed the missing B14 constraint.
+New ideas: exact residual checker can be a general endpoint for hand or external certificates without running SDP; multiplier positivity evidence mandatory. Compare multiplication by divide-and-conquer merging rather than sequential shifts before scaling.
+Worker: private max-effort subagent for construction, proofs, literature, model and Linux replay; separate private q299 mathematical reader independently decoded examples (six positive, one sign fault) with exact coefficient operations; coordinator handled workshop/input staging. Math-side packet second-reader desk evidence, not acceptance.
+Start/end UTC: 2026-12-23T04:44:23Z to 2026-12-23T04:50:50Z
