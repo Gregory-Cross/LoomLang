@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 DOCS, RAW = {}, {}
 def pattern(s):
-    s = s.strip(); m = re.fullmatch(r"(\w+)\.(\d+)\((.*)\)", s)
+    s = s.strip(); m = re.fullmatch(r"([^.()]+)\.(\d+)\((.*)\)", s)
     return ["con", m[1], int(m[2]), [pattern(m[3])] if m[3].strip() else []] if m else ["var", s]
 def site(d, t):
     k, *a = t.split()
@@ -182,7 +182,7 @@ doc("report-selected-inner-entry-is-structural", "L84 L102.9 L102.10", {"d(p)": 
 doc("report-unadmitted-handle", "L85 L102.3 L102.5", edit=put(["offered"], ["k"]), expect=report("admission", "unadmitted-handle", dict(kind="handle", admission_map="M", offered=["k"])))
 doc("report-builtin-choice-redeclared", "L86 L106.13", decl=[("a", 1), ("order", 3)], expect=report("admission", "built-in-choice-redeclared", dict(kind="declaration", declaration_position=1), choice="order"))
 doc("report-duplicate-declaration", "L86 L104.2 L104.3", {"d(p)": "x; x=of y a 0:z 7:w; y=local p; z=lit n; w=lit n"}, pool={"c": ["case", "a", 2, 1, "n"], "n": 1}, decl=[("a", 2), ("b", 1), ("a", 3)], expect=report("admission", "duplicate-choice-declaration", dict(kind="declaration", declaration_position=2), choice="a"))
-doc("report-choice-outside-the-program-in-the-input", "L87 L104.8", pool={"o": ["tuple", ["n", "c"]], "n": 1, "c": ["case", "z", 2, 1, "n"]}, expect=report("admission", "choice-descriptor-outside-program", dict(kind="input", reference="o", handle="h"), alternative=1, catalogue_reference="c", choice="z", count=2, path=["o", "c"]))
+doc("report-choice-outside-the-program-in-the-input", "L87 L104.8 L110.7 L110.8", pool={"o": ["tuple", ["n", "c"]], "n": 1, "c": ["case", "z", 2, 1, "n"]}, expect=report("admission", "choice-descriptor-outside-program", dict(kind="input", reference="o", handle="h"), alternative=1, catalogue_reference="c", choice="z", count=2, path=["o", "c"]))
 doc("report-choice-of-another-count-in-a-literal", "L87 L104.4 L104.9", {"d(p)": "x; x=lit c"}, pool={"n": 1, "c": ["case", "a", 3, 1, "n"]}, decl=A2, expect=report("admission", "choice-descriptor-outside-program", dict(kind="literal", reference="c", definition="d", occurrence="x", site="d.x"), alternative=1, catalogue_reference="c", choice="a", count=3, path=["c"]))
 doc("report-number-outside-its-count-in-a-reserved-root", "L87 L13.7", pool={"n": 1, "c": ["case", "a", 2, 2, "n"]}, decl=A2, builtin=["c"], expect=report("admission", "root-case-number-out-of-range", dict(kind="builtin", reference="c"), alternative=2, catalogue_reference="c", choice="a", count=2, path=["c"]))
 doc("no-ground-for-a-choice-off-root", "L13.8 L15.19", pool={"n": 1, "": ["case", "z", 2, 3, "n"]}, W=2, C=0)
@@ -337,7 +337,8 @@ doc("report-constructor-in-an-unselectable-rule", "L15.10 L28 L88", {"d(p)": "x;
 doc("report-shared-operand-is-one-site", "L15.12", {"d(p)": "x; x=compare y y; y=case a 5 v; v=local p"}, decl=A2, expect=report("admission", "case-number-out-of-range", occ("d", "y", "constructor"), choice="a", alternative=5, count=2))
 doc("one-site-at-both-places-of-every-prim", "L15.5 L15.11 L15.12", {"d(p)": "x; x=tuple a b c; a=add y y; y=local p; b=sub z z; z=local p; c=compare w w; w=local p"}, W=200)
 doc("empty-names-are-names-of-choices-and-labels", "L15.19", {"d(p)": "x; x=local p"}, {"": 1}, decl=[("", 1)], W=2, C=0)
-doc("a3a-prices-every-case-one", "L9.4 L9.7 L9.8", {"d(p)": "x; x=tuple y; y=call f z; z=case a 0 w; w=local p", "f(q)": "x; x=let a b; a=local q; b=length c; c=local x"}, {"c": ["case", "a", 2, 1, "n"], "n": 9}, decl=A2, profile="a3a-pair")
+doc("a3a-runs-its-twelve-forms", "L9.4 L9.7 L9.8 L100.1", {"d(p)": "x; x=tuple y g k; y=call f z; z=case a 0 w; w=local p; g=get t i; t=tuple t1; t1=lit n; i=sub i1 i1; i1=lit n; k=compare s1 s2; s1=add r r; r=lit n; s2=lit n", "f(q)": "x; x=let a b; a=local q; b=length c; c=local x"},
+    {"c": ["case", "a", 2, 1, "n"], "n": 9}, decl=A2, profile="a3a-pair", W=200)
 # ---- 5. Written after the first look at the faults of running ----
 doc("add-with-exactly-its-price", "L51.2 L53.12", {"d(p)": "x; x=add y z; y=lit n; z=lit m"}, {"n": 2, "m": 3}, W=32, C=3)
 doc("cut-of-construction-gives-the-work-back", "L53.10 L53.11 L51.3", {"d(p)": "x; x=add y z; y=lit n; z=lit m"}, {"n": 2, "m": 3}, W=32, C=0, sel=("d", "x", 1))
@@ -353,6 +354,18 @@ doc("stop-hold-at-the-entry", "L120.5 L120.7 L122.5", stop=(["d", "entry", 1], "
 doc("stop-hold-at-a-read", "L120.7 L122.5", stop=(["d", "x", 1], "hold"))
 doc("a-none-from-a-bare-none-names-its-own-analysis", "L65.4 L65.5", {"d(p)": "x; x=tuple y; y=of z truth else w; z=of u truth else v; u=local p; v=lit n; w=lit n"})
 doc("records-write-every-character-but-two-literally", "L110.4 L110.5", {"d(p)": "x; x=local p"}, {"q é e\u0301 \x7f /": ["case", "é \x7f\u2028", 1, 0, "n"], "n": 1}, decl=[("é \x7f\u2028", 1)], W=2, C=0)
+# ---- 6. Written after the first look at the faults of compiled programs (no rules, so that a compiled program can run them today) ----
+doc("a-balance-falls-from-three-digits-to-one", "L124.1 L110.4", {"d(p)": "x; x=case truth 1 y; y=local p"}, {"n": 2**99}, W=109, C=4)
+doc("context-names-choices-in-byte-order", "L126.1 L110.3 L116.8", decl=[("b", 1), ("a", 2), ("Z", 0), ("é", 4)], W=2, C=0)
+doc("three-grounds-a-repeated-number-out-of-range", "L106.2", {"d(p)": "x; x=of y a 2:u 2:v else w; y=local p; u=lit n; v=lit n; w=lit n"}, decl=A2, expect="3 grounds")
+doc("two-grounds-two-analyses-in-one-definition", "L106.14", {"d(p)": "x; x=of y truth else z; y=of u truth else v; u=local p; v=lit n; z=lit n"}, profile="a3a-pair", expect="2 grounds")
+doc("screen-leaves-out-an-uncalled-definition", "L112.1 L112.2", {"d(p)": "x; x=local p", "f(q)": "x; x=length y; y=of u truth else v; u=local q; v=lit n"}, W=2, C=0)
+doc("a-self-call-that-is-no-jump", "L71.2 L71.4 L71.5 L67.1", {"d(p)": "x; x=call f y k; y=local p; k=lit n", "f(q,r)": "x; x=of y a 0:z else w; y=local q; z=tuple v; v=call f u s; u=local x.b0; s=local r; w=lit n"},
+    {**{"c%d" % i: ["case", "a", 1, 0, "c%d" % (i - 1)] for i in range(6, 1, -1)}, "c1": ["case", "a", 1, 0, "n"], "n": 3}, decl=[("a", 1)], sel=("f", "z", 2))
+doc("report-writes-names-literally", "L110.4 L77.4 L88", {"d(p)": "x; x=case é 0 y; y=local p"}, expect=report("admission", "undeclared-choice", occ("d", "x", "constructor"), choice="é", alternative=0))
+doc("names-of-a-length-the-document-has", "L59.9 L36", {"d(p)": "x; x=tuple a b; a=length a1; a1=local p; b=length b1; b1=local p"}, {"t": ["tuple", ["two", "two"]], "two": 2})
+doc("two-grounds-below-a-number-out-of-range", "L104.6 L104.5", pool={"o": ["case", "a", 2, 2, "c"], "c": ["case", "a", 2, 5, "n"], "n": 1}, decl=A2, expect="2 grounds")
+doc("a-bare-none-argument-names-its-subjects-payment", "L65.3 L65.5 L65.10", {"d(p)": "x; x=call f a b; a=of a1 truth else a2; a1=local p; a2=lit n; b=lit n", "f(q,r)": "x; x=local q"})
 def main():
     import model
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
