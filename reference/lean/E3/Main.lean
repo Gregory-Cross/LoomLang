@@ -141,8 +141,8 @@ def groundsJson : List String → String
   | l => object [("grounds", toString l.length)]
 
 /-- The two answers to a document. -/
-def answers (text : String) (earlier : Bool) : String × String × String :=
-  match Decode.document text with
+def answers (bytes : ByteArray) (earlier : Bool) : String × String × String :=
+  match Decode.documentOfBytes bytes with
   | .error why => let r := object [("refused", quoted (why.replace "\"" "'"))]; ("", r, r)
   | .ok d =>
     let run : String × String := match d.start with
@@ -164,13 +164,25 @@ def answers (text : String) (earlier : Bool) : String × String × String :=
     (d.name, if d.grounds.isEmpty then run.1 else groundsJson d.grounds,
       if d.grounds.isEmpty && d.linkedGrounds.isEmpty then run.2 else groundsJson (d.grounds ++ d.linkedGrounds))
 
+/-- The lines of a file, cut where `IO.FS.lines` cuts them (LF or CR LF ends one), and what follows the last LF, which may be
+empty; `main` skips empty lines. They are bytes, not text: `IO.FS.lines` puts U+FFFD in the
+place of bytes that are not UTF-8, and the reader wouldn't see them. -/
+def byteLines (b : ByteArray) : Array ByteArray := Id.run do
+  let mut lines := #[]
+  let mut start := 0
+  for i in [0:b.size] do
+    if b[i]! = 10 then
+      lines := lines.push (b.extract start (if start < i ∧ b[i - 1]! = 13 then i - 1 else i))
+      start := i + 1
+  return lines.push (b.extract start b.size)
+
 def main (args : List String) : IO UInt32 := do
   let (file, earlier) ← match args with
     | [file] => pure (file, false)
     | ["--earlier", file] => pure (file, true)
     | _ => do IO.eprintln "usage: e3run [--earlier] FILE (one start document per line)"; return 2
-  for line in ← IO.FS.lines file do
-    if line ≠ "" then
+  for line in byteLines (← IO.FS.readBinFile file) do
+    if !line.isEmpty then
       let (start, ordinary, linked) := answers line earlier
       IO.println (object [("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)])
   return 0

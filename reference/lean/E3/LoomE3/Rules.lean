@@ -1,4 +1,5 @@
 import LoomE3.Refused
+import LoomE3.Admission
 /-
 Rules by which one proves what a program computes and what it costs, one for each form.
 
@@ -350,5 +351,165 @@ theorem program_fails {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {
      by have := hk.2; simp only [Pair.add_C] at *; omega⟩
   obtain rfl := runs_unique ho h'
   exact ⟨by rw [hr', hr₀], by rw [ht', ht₀]⟩
+
+/-! ## From the run back to the entry's body -/
+
+/-- The state in which the body of the entry begins: the input alone is bound, nothing waits, one unit of work is paid and the
+event of the entry is the only one. -/
+def bodyStart (P : Program) (x : Value) (e : Expr) (k : Pair) : Config :=
+  ⟨.eval [x] e, [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩
+
+/-- With a unit of work and no scheduled interruption the run of a program is the run of its entry's body from `bodyStart`,
+whatever its end is. -/
+theorem runs_iff_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
+    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (hk : 1 ≤ k.W) :
+    Runs P none x k o ↔ Ends P none (bodyStart P x e k) o := by
+  have h₁ : step P none (start x k) = .go ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ := by
+    simp [step, start, plan, pay, visitOf, Schedule.hits, entryQuote, Quote.known, Nat.not_lt.2 hk]
+  have h₂ : step P none ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ =
+      .go (bodyStart P x e k) := by simp [bodyStart, step, plan, hd, hb]
+  rw [Runs, ends_iff, ends_iff, run_go h₁, run_go h₂]
+
+/-- A run without a scheduled interruption that finished has paid the entry and gone into its body. So what a program returns, or how it fails, is decided there.
+This is only the first step back from a run to the rules above; that they suffice for every finished run isn't proved. -/
+theorem finished_enters_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
+    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Runs P none x k o) (hf : o.result.finished = true) :
+    1 ≤ k.W ∧ Ends P none (bodyStart P x e k) o := by
+  have hk := Nat.le_trans (price_work_pos ⟨k, o, h, hf, rfl⟩) ((finishes_iff_covers ⟨k, o, h, hf, rfl⟩ k).1 ⟨o, h, hf⟩).1
+  exact ⟨hk, (runs_iff_body hd hb hk).1 h⟩
+
+/-! ## The whole behaviour of a program that returns -/
+
+/-- On the input x the program returns v at the price p; `Behaves` says what that means for every allowance. No
+interruption is scheduled. -/
+abbrev Returns (P : Program) (x v : Value) (p : Pair) : Prop := Behaves P none x (.returned v) p
+
+theorem returns_of_price {P : Program} {x v : Value} {p : Pair} (h : Price P none x p ∧
+    ∀ k o, Runs P none x k o → p ≤ k → o.result = .returned v ∧ total o.trace = p) : Returns P x v p :=
+  behaves_of_price h
+
+/-- From what the body of the entry computes to the whole behaviour. -/
+theorem program_returns_whole {P : Program} {x v : Value} {d : Def} {e : Expr} {p : Pair}
+    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Computes P [x] e v p) :
+    Returns P x v (entryQuote.price + p) := behaves_of_price (program_returns hd hb h)
+
+/-- The same for failure. -/
+theorem program_fails_whole {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {args : List Value} {p : Pair}
+    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Fails P [x] e f args p) :
+    Behaves P none x (.failed f args) (entryQuote.price + p) := behaves_of_price (program_fails hd hb h)
+
+theorem Returns.unique {P x v v' p p'} (h : Returns P x v p) (h' : Returns P x v' p') : v = v' ∧ p = p' := by
+  obtain ⟨he, hp⟩ := Behaves.unique h h'
+  exact ⟨by injection he, hp⟩
+
+/-- One computed run that returned shows the value and the price; `rfl` proves the hypothesis if n steps are enough. -/
+theorem returns_of_computed {P : Program} {x v : Value} {n : Nat} {k p : Pair}
+    (h : (runFor P none n (start x k)).map (fun o => (o.result, total o.trace)) = some (.returned v, p)) :
+    Returns P x v p := by
+  cases hr : runFor P none n (start x k) with
+  | none => rw [hr] at h; cases h
+  | some o =>
+    rw [hr] at h
+    obtain ⟨e, b, t⟩ := o
+    simp only [Option.map_some, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact behaves_of_finished (runFor_ends hr) rfl
+
+/-- One computed run that was refused with an allowance of p or more shows that p is not the price, whatever the value.
+For a program that no allowance lets finish, this refutes any price. -/
+theorem not_returns_of_cut {P : Program} {x v : Value} {n : Nat} {k p : Pair} (hk : p ≤ k)
+    (h : (runFor P none n (start x k)).map (fun o => o.result.isCut) = some true) : ¬ Returns P x v p := by
+  intro hr
+  cases ho : runFor P none n (start x k) with
+  | none => rw [ho] at h; cases h
+  | some o =>
+    rw [ho] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    exact (cut_iff_short hr.price (runFor_ends ho)).1 h hk
+
+/-- The claim about every input at once. The inputs are the values `enc a`, for the members a of A, and there is one.
+The edition lets P in with each of them (`Program.enters`: the checks of the program, of the input and of the operands),
+no interruption is scheduled, and with every allowance P does what `Returns` says, with the value `f a` and the price
+`p a`. Nothing is said about other inputs. What `enc`, `f` and `p` are, a reader has to look up in each use: a coding that
+puts the answer beside the input leaves nothing to compute. The price adds no demand of its own (`exists_solves_iff`), so a wasteful
+program solves the task too. `enters` is asked without a schedule and for the ordinary observer (linked-exact refuses more, by the
+place it is told to sample), and it doesn't see two sites with one name (see `Program.admitted`). -/
+def Solves {A : Type} (P : Program) (enc f : A → Value) (p : A → Pair) : Prop :=
+  Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ Returns P (enc a) (f a) (p a)
+
+/-! ### The same claim seen from the runs -/
+
+/-- A run under a schedule is interrupted, or it is the run without one. -/
+theorem runs_without_schedule {P : Program} {σ : Schedule} {x : Value} {k : Pair} {o : Outcome} (h : Runs P σ x k o) :
+    (∃ i out, o.result = .interrupted i out) ∨ Runs P none x k o := by
+  cases σ with
+  | none => exact .inr h
+  | some i =>
+    obtain ⟨c, hr, hs⟩ := h
+    have hr' : Reach P none (start x k) c := by
+      clear hs
+      generalize start x k = c₀ at hr ⊢
+      induction hr with
+      | refl => exact .refl _
+      | step hg _ ih =>
+        refine .step ?_ ih
+        unfold step at hg ⊢
+        split at hg
+        · exact hg
+        · obtain ⟨hw, hc, rfl⟩ := pay_go hg
+          simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false]
+          rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+        · cases hg
+    unfold step at hs
+    split at hs
+    · cases hs
+    · rename_i hp
+      unfold pay at hs
+      simp only at hs
+      repeat' split at hs
+      all_goals cases hs
+      · exact .inl ⟨_, _, rfl⟩
+      · rename_i h₁
+        exact .inr ⟨c, hr', by unfold step; rw [hp]; simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false, h₁, ite_true]⟩
+      · rename_i h₁ h₂
+        exact .inr ⟨c, hr', by unfold step; rw [hp]; simp only [pay, Schedule.hits, Bool.false_eq_true, ite_false, h₁, h₂, ite_true]⟩
+      · exact .inl ⟨_, _, rfl⟩
+      · exact .inl ⟨_, _, rfl⟩
+    · rename_i hp
+      cases hs
+      exact .inr ⟨c, hr', by unfold step; rw [hp]⟩
+
+/-- What a user meets: any allowance, any schedule. The run returns `f a` at the price `p a`, or the allowance doesn't cover that
+price and the run is refused, or the host interrupted it. So it never returns another value, never fails at a call and
+never gets stuck. -/
+theorem Solves.any_run {A : Type} {P : Program} {enc f : A → Value} {p : A → Pair} (h : Solves P enc f p) (a : A)
+    {σ : Schedule} {k : Pair} {o : Outcome} (ho : Runs P σ (enc a) k o) :
+    (p a ≤ k ∧ o.result = .returned (f a) ∧ total o.trace = p a) ∨ (¬ p a ≤ k ∧ ∃ r, o.result = .cut r) ∨
+      ∃ i out, o.result = .interrupted i out := by
+  rcases runs_without_schedule ho with hi | ho
+  · exact .inr (.inr hi)
+  · obtain ⟨o', _, hu, h₁, h₂⟩ := (h.2 a).2 k
+    obtain rfl := hu o ho
+    by_cases hk : p a ≤ k
+    · exact .inl ⟨hk, (h₁ hk).1, (h₁ hk).2.1⟩
+    · obtain ⟨r, hr, _⟩ := h₂ hk
+      exact .inr (.inl ⟨hk, r, hr⟩)
+
+/-- No right program is left out, and the price adds no demand: for some p the claim holds if and only if there is an
+input, every input is let in, and on each some allowance makes the program return the value. -/
+theorem exists_solves_iff {A : Type} {P : Program} {enc f : A → Value} : (∃ p, Solves P enc f p) ↔
+    Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧ ∃ k o, Runs P none (enc a) k o ∧ o.result = .returned (f a) := by
+  constructor
+  · rintro ⟨p, hA, h⟩
+    refine ⟨hA, fun a => ⟨(h a).1, p a, ?_⟩⟩
+    obtain ⟨o, ho, _, h₁, _⟩ := (h a).2 (p a)
+    exact ⟨o, ho, (h₁ ⟨Nat.le_refl _, Nat.le_refl _⟩).1⟩
+  · rintro ⟨hA, h⟩
+    have h' : ∀ a, ∃ q, Returns P (enc a) (f a) q := fun a => by
+      obtain ⟨_, k, o, ho, hr⟩ := h a
+      have hb := behaves_of_finished ho (by rw [hr]; rfl)
+      rw [hr] at hb
+      exact ⟨_, hb⟩
+    exact ⟨fun a => Classical.choose (h' a), hA, fun a => ⟨(h a).1, Classical.choose_spec (h' a)⟩⟩
 
 end LoomE3

@@ -128,6 +128,17 @@ theorem sub_range (x y : Nat) :
 theorem bits_two_pow (k : Nat) : bits (2 ^ k) = k + 1 :=
   bits_eq (Nat.le_refl _) (Nat.pow_lt_pow_right (by decide) (by omega))
 
+/-- One more binary digit r at the end of a natural j that is not zero. -/
+theorem bits_double {j r : Nat} (hj : 1 ≤ j) (hr : r < 2) : bits (2 * j + r) = bits j + 1 := by
+  have h := two_pow_le (n := j) (by omega)
+  have h' := lt_two_pow_bits j
+  have hp := bits_pos j
+  apply bits_eq
+  · have : 2 ^ bits j = 2 ^ (bits j - 1) * 2 := by
+      rw [← Nat.pow_succ]; congr 1; omega
+    omega
+  · rw [Nat.pow_succ]; omega
+
 /-- The natural written with `k + 1` ones has `k + 1` digits. -/
 theorem bits_ones (k : Nat) : bits (2 ^ (k + 1) - 1) = k + 1 := by
   have := Nat.two_pow_pos k

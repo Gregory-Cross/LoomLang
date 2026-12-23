@@ -120,4 +120,10 @@ theorem correct (a b : Nat) :
   exact computes_call (obtains_two (computes_get_inside (computes_loc rfl) computes_lit rfl)
     (computes_get_inside (computes_loc rfl) computes_lit rfl)) rfl rfl (computes a b)
 
+/-- The claim about every pair of naturals, with what happens below the price and with the checks before entry. -/
+theorem solves : Solves program (fun q : Nat × Nat => .tuple [.nat q.1, .nat q.2]) (fun q => .nat (Nat.gcd q.1 q.2))
+    (fun q => entryQuote.price + entryPrice q.1 q.2) :=
+  ⟨⟨(0, 0)⟩, fun q => ⟨by simp only [Program.enters, Bool.and_eq_true]; exact ⟨⟨⟨admitted, rfl⟩, by decide⟩, rfl⟩,
+    returns_of_price (correct q.1 q.2)⟩⟩
+
 end LoomE3.Gcd

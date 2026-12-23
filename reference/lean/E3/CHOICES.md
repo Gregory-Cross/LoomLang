@@ -100,9 +100,8 @@ SOURCE compiler/m2/editions/E3/EDITION.md: "Only its number may still stand in a
 
 **17 · Limits of the reader and of `e3run`.** The three walk bounds are kept; the text reads as many bytes as it gets.
 SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds."
-`e3run` differs from the reference as a tool in three ways, and none is a difference of definitions:
-- It takes one document per line, so a document written over several lines must first be put on one, and an empty line is skipped.
-- A file with bytes that are not UTF-8 stops it as a whole, instead of being refused as one document.
+`e3run` differs from the reference as a tool in two ways, and none is a difference of definitions:
+- It takes one document per line, ended by LF or CR LF, so a document written over several lines must first be put on one, and an empty line is skipped.
 - Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
 
 **20 · Unpublished sources, and the descriptor.**

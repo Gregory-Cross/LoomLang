@@ -136,4 +136,22 @@ theorem fails_on_a_number (x n : Nat) :
   fails_call (obtains_cons (computes_get_inside (computes_loc rfl) computes_lit rfl)
     (obtains_two (computes_get_inside (computes_loc rfl) computes_lit rfl) computes_lit)) rfl rfl rfl
 
+/-- The same as a statement on the run, for every allowance. -/
+theorem fails_whole (x n : Nat) : Behaves program none (.tuple [.nat x, .nat n]) (.failed 1 [.nat x, .nat n, .nat 0])
+    (entryQuote.price + (field 0 + (field 1 + lit) + callQuote.price)) :=
+  program_fails_whole rfl rfl (fails_on_a_number x n)
+
+theorem encode_ok (l : List Nat) : (encode l).ok program = true := by
+  induction l with
+  | nil => rfl
+  | cons n l ih => simp only [encode, Value.ok, Value.allOk, ih]; rfl
+
+/-- The claim about every natural and every list, with what happens below the price and with the checks before entry. -/
+theorem solves : Solves program (fun q : Nat × List Nat => .tuple [.nat q.1, encode q.2])
+    (fun q => answer (q.2.idxOf? q.1)) (fun q => entryQuote.price + entryPrice q.1 q.2) :=
+  ⟨⟨(0, [])⟩, fun q => ⟨by
+      simp only [Program.enters, Bool.and_eq_true]
+      exact ⟨⟨⟨admitted, by simp only [Value.ok, Value.allOk, encode_ok]; rfl⟩, by decide⟩, rfl⟩,
+    returns_of_price (correct q.1 q.2)⟩⟩
+
 end LoomE3.Search

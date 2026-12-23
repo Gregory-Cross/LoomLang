@@ -6,7 +6,9 @@
 --fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
 (so on Linux; elsewhere only the number of threads is set). The time is printed, and on Linux the largest memory of all
 processes together (their resident sets added up, so shared pages count more than once). Exit 1 if the build fails, warns, some theorem rests on `sorry`
-or on an added axiom, or the audit did not look at any theorem."""
+or on an added axiom, the audit did not look at any theorem or finds another program in a document, or Lean's kernel refuses
+a theorem when `leanchecker`, which comes with Lean, gives it all of them again: the audit alone doesn't see a theorem that was
+added past the kernel. A file of LoomE3/ that LoomE3.lean doesn't import fails there too."""
 import os, re, shutil, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 
@@ -69,7 +71,12 @@ def check(place):
     print(re.sub(r"^\S+: info: ", "", out.strip()))
     print(f"audit: {'failed' if code else 'passed'}{memory(top)}")
     counts = re.findall(r"axioms: (\d+) theorems, with those that Lean generates; none rests on more than ", out)
-    return 0 if not code and len(counts) == 1 and int(counts[0]) > 0 else 1
+    if code or len(counts) != 1 or int(counts[0]) == 0:
+        return 1
+    modules = sorted(".".join(f.relative_to(place).with_suffix("").parts) for f in place.glob("LoomE3/**/*.lean"))
+    code, out, top = run(["lake", "env", "leanchecker", *modules], place)
+    print(out.strip()[-2000:] + f"kernel again: {len(modules)} files {'failed' if code else 'passed'}{memory(top)}")
+    return 1 if code or not modules else 0
 
 
 def main():

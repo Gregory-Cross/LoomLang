@@ -56,4 +56,9 @@ theorem correct (n : Nat) :
       o.result = .returned (.nat (sumTo n)) ∧ total o.trace = entryQuote.price + price n :=
   program_returns rfl rfl (computes n)
 
+/-- The claim about every natural, with what happens below the price and with the checks before entry. -/
+theorem solves : Solves program .nat (fun n => .nat (sumTo n)) (fun n => entryQuote.price + price n) :=
+  ⟨⟨0⟩, fun n => ⟨by simp only [Program.enters, Bool.and_eq_true]; exact ⟨⟨⟨admitted, rfl⟩, by decide⟩, rfl⟩,
+    returns_of_price (correct n)⟩⟩
+
 end LoomE3.Sum

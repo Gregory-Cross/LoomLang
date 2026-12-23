@@ -246,4 +246,24 @@ theorem run_exactly_one (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
     ∃ o, Runs P σ x k o ∧ ∀ o', Runs P σ x k o' → o' = o :=
   ⟨outcome P σ x k, runs_iff.2 rfl, fun _ h => (runs_iff.1 h).symm⟩
 
+/-! ## Single runs, computed by the kernel -/
+
+/-- The outcome from c if it comes within n steps. `run` recurses on a size, which `rfl` doesn't unfold; this
+recursion on n it does, so it can settle a single run. -/
+def runFor (P : Program) (σ : Schedule) : Nat → Config → Option Outcome
+  | 0, _ => none
+  | n + 1, c => match step P σ c with
+    | .stop o => some o
+    | .go c' => runFor P σ n c'
+
+theorem runFor_ends {P σ} : ∀ {n c o}, runFor P σ n c = some o → Ends P σ c o
+  | 0, _, _, h => by cases h
+  | n + 1, c, o, h => by
+    simp only [runFor] at h
+    split at h
+    · rename_i hs; cases h; exact ⟨c, .refl _, hs⟩
+    · rename_i hs
+      obtain ⟨d, hr, hd⟩ := runFor_ends h
+      exact ⟨d, .step hs hr, hd⟩
+
 end LoomE3

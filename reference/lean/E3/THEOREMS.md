@@ -6,7 +6,7 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
 
 ## The four theorems
 
-**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller.
+**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance, unless the host interrupts it before.
 
 **2. The price does not depend on the allowance** (`price_independent`, `LoomE3/Allowance.lean`). If a program finishes on an input with one allowance and also with another, then both runs have the same result, the same events in the same order, and so the same price. This makes it possible to speak of *the* price of a program on an input.
 
@@ -20,11 +20,14 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
 
 **Records of two runs** (`events_grow`, `events_comparable`, `refused_below_price`). For any two allowances, comparable or not, the list of events of one run begins with the list of the other. A refused run has never paid more than the price, and its allowance is below the price in at least one kind.
 
+**The whole behaviour in one statement** (`Behaves`, `behaves_of_price`, `behaves_of_finished`, `LoomE3/Refused.lean`). Say that a program *behaves* on an input with the end e and the price p if for every allowance k there is exactly one outcome, namely: if k covers p, the end is e, p was paid and k − p is left; if not, the run is refused and names a kind in which k lies below p. One finished run, with whatever allowance, shows that the program behaves so, with the end and the price of that run. The parts: with a price at hand a run is refused exactly if its allowance doesn't cover it (`cut_iff_short`), and the kind named is one that is short (`cut_axis`); which one if both are short isn't said. With one unit of work less than the price a run is refused for work (`Behaves.one_work_less`; every price has a unit of work, `price_work_pos`), and with one unit of construction less, if the price has one, for construction (`Behaves.one_construction_less`). Where there is a price, the schedule stops no run. `behaves_iff` says the same of the computed outcome.
+Not every run can be described so. The definition also allows ends that are neither a return nor a failure: a program that isn't admitted can behave with the end `malformed`, and one that is interrupted before a quote with that interruption; such an end has no price. With an interruption under the hold no end and no p fit, since the hold needs more than the run pays (`Checks.lean` has an example of each of the three). And `Behaves` doesn't say that the edition lets the program and the input in; `Solves` below does.
+
 **The bounds in a refusal are true and sharp** (`add_range`, `sub_range`, `addLo_attained`, `addHi_attained`, `subLo_attained`, `subHi_attained`, `LoomE3/Width.lean`). When an addition or a subtraction is refused for work, the edition reports an interval for the width of the result, read off the widths of the two operands. The true width always lies in this interval. For any two operand widths both ends of the interval occur, so no smaller interval would be right.
 
 **The request of a refused `get` doesn't tell its route** (`get_route_hidden`, `LoomE3/Refused.lean`). On a tuple and a natural the request, its bounds and the rows left possible are the same for tuples of any length, so whether the position is inside or not. A refusal here also records the operands themselves, and from their contents one can of course work the route out.
 
-**An admitted program always has a next step** (`admitted_never_malformed`, `LoomE3/Admission.lean`). `admitted` is a finite check on the text of a program: binders in scope, calls with the right number of arguments, cases of declared choices, analyses that cover their choice. If a program passes it and the input is made of the program's choices, then its run returns, fails, is refused or is interrupted. It never comes to a state for which the pages have no rule. The check assumes that sites are distinct and doesn't look; the theorem holds without that.
+**An admitted program never gets stuck** (`admitted_never_malformed`, `LoomE3/Admission.lean`). `admitted` is a finite check on the text of a program: binders in scope, calls with the right number of arguments, cases of declared choices, analyses that cover their choice. If a program passes it and the input is made of the program's choices, then its run returns, fails, is refused or is interrupted. It never comes to a state for which the pages have no rule. The check assumes that sites are distinct and doesn't look; the theorem holds without that. `admitted` is less than what the edition asks before entry: `Program.enters` adds the input, the screen of the operands and the schedule.
 
 ## Names, and what a value costs
 
@@ -46,7 +49,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 
 ## Rules for proving what a program computes
 
-`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the three programs below, are for runs without a scheduled interruption. Each rule is a theorem about this statement, so its proof is its soundness.
+`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the five programs below, are for runs without a scheduled interruption; what a schedule changes is said at `Solves`. Each rule is a theorem about this statement, so its proof is its soundness.
 
 | Form | Rule | What it says |
 |---|---|---|
@@ -60,14 +63,32 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 | call | `computes_call`, `computes_call_ruled` | Arguments, one unit of work, then the body, or the body of the first rule that matches. |
 | failure | `fails_call`, `fails_let_left`, `fails_let_right`, `fails_subject`, `fails_branch`, `fails_child`, `fails_body`, `fails_body_ruled` | A call that no rule matches fails after it is paid, and a failure passes outward unchanged and free of charge. |
 | whole program | `program_returns`, `program_fails` | From the entry's body to the run: the price is the body's and (1,0) for the entry, and every allowance that covers it gives this result. |
+| whole program, every allowance | `program_returns_whole`, `program_fails_whole` | The same with what happens below the price. `Returns P x v p` is `Behaves` with the value v as end and no interruption. |
 
-## Three programs
+**From the run back to the body** (`runs_iff_body`, `finished_enters_body`, `LoomE3/Rules.lean`). Here too no interruption is scheduled. Let the entry have a body without rules, as every admitted entry does. With at least one unit of work the run of the program is the run of that body, with the input bound, nothing waiting, one unit of work paid and the entry's event written; and a run that finished has had this unit. This is the converse of the last step of `program_returns` and no more: that each finished run of a body can be put together from the rules isn't proved.
 
-**The sum** (`Sum.correct`, `LoomE3/Programs/Sum.lean`). On every natural n the recursive program returns 0 + 1 + … + n, which is n(n+1)/2 (`two_sumTo`). Its exact price is given by a recursive formula in n. Every allowance that covers this price gives the sum, and by theorem 4 no other lets the run finish.
+**Single runs** (`returns_of_computed`, `not_returns_of_cut`, `LoomE3/Rules.lean`; `runFor`, `LoomE3/Total.lean`). One run that Lean computes shows the value and the price on that input, so it refutes a statement that claims others (`Returns.unique`). One computed run that is refused with an allowance of p or more shows that p is not the price.
 
-**The greatest common divisor** (`Gcd.correct`, `LoomE3/Programs/Gcd.lean`). On every pair (a,b) of naturals, zero included, repeated subtraction of the smaller from the larger returns gcd(a,b), at an exact price again given by a recursive formula. The proof is by induction on a + b and uses gcd(a, b − a) = gcd(a,b).
+**All inputs at once** (`Solves`, `LoomE3/Rules.lean`). `Solves P enc f p` says: there is an input, and for each member a of a given set the edition lets P in with the input `enc a` (`Program.enters`, all checks before entry of `Admission.lean`), and P returns `f a` at the price `p a` in the sense of `Returns`. It says nothing about inputs that are not of the form `enc a`. The definition can't see whether f and p are described independently of the program, nor whether `enc` already carries the answer; that is to be looked at in each use.
+Two theorems say it in other words. With any allowance and under any schedule the run on `enc a` returns `f a` at the price `p a`, or is refused since the allowance doesn't cover `p a`, or is interrupted by the host; so no other value ever comes out (`Solves.any_run`). And a price p with `Solves P enc f p` exists if and only if there is an input, each is let in, and on each some allowance makes P return `f a` (`exists_solves_iff`); so "solves" by itself says nothing about how dear the program is.
 
-**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. On ⟨x, l⟩ it returns the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `program_fails` turns this into the statement on the run and adds the entry's (1,0).
+## Five programs
+
+Each has a theorem `solves` of the form above.
+
+**The remainder by two** (`Parity.solves`, `LoomE3/Programs/Parity.lean`). On every natural n the program that takes away 2 until less than 2 is left returns n mod 2. With m = ⌊n/2⌋ its work is 28 plus the sum over j = 1, …, m of 5a + 14 + 4(bits(2a+6) + bits(2a+8)), where a = bits(j) + 1 (`fullPrice_sum`), and its construction is m·bits(m) + 3m + 3 − 2^bits(m) for n ≥ 2 and 2 for n < 2 (`construction_closed`). On any other value the run returns none at the price (6,0) (`not_a_number`).
+
+**The sum of a tuple** (`TupleSum.solves`, `LoomE3/Programs/TupleSum.lean`). On every tuple of naturals, of any length, the program returns the sum of the fields, at an exact price given by a recursion along the tuple; `price_bound` bounds it by a formula in the length and the digits of the sum. If a field is no natural the run returns none (`not_all_numbers`), and also if the input is no tuple (`not_a_tuple`).
+
+`not_a_number`, `not_all_numbers` and `not_a_tuple` speak of the runs defined here for every value. The edition refuses some of these inputs before entry, those with a case that the program doesn't declare, and then there is no such run.
+
+**Wrong versions** (`LoomE3/Programs/ParityWrong.lean`, `TupleSumWrong.lean`). Four of the first program and three of the second, all admitted, are proved not to satisfy the statement: wrong values, a right value at a wrong price, and one that on ⟨7⟩ is still running when the claimed price, and more, is spent. That this one never comes to an end isn't proved.
+
+**The sum** (`Sum.correct`, `LoomE3/Programs/Sum.lean`). On every natural n the recursive program returns 0 + 1 + … + n, which is n(n+1)/2 (`two_sumTo`). Its exact price is given by a recursive formula in n that follows the calls; no closed form and no bound is proved. Every allowance that covers this price gives the sum, and every other is refused (`Sum.solves`).
+
+**The greatest common divisor** (`Gcd.correct`, `LoomE3/Programs/Gcd.lean`). On every pair (a,b) of naturals, zero included, repeated subtraction of the smaller from the larger returns gcd(a,b), at an exact price again given by a recursive formula that follows the subtractions, without a bound. The proof is by induction on a + b and uses gcd(a, b − a) = gcd(a,b).
+
+**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. The list is not a tuple but a value of a choice `list` that the program declares: `list.0(⟨⟩)` is empty, `list.1(⟨n,l⟩)` puts n before l. On ⟨x, l⟩ it returns `option.1(i)`, with i the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price, given by a recursive formula. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `Search.fails_whole` says so of the run, with the entry's (1,0) and for every allowance.
 
 ## What the theorems do not say
 

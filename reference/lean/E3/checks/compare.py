@@ -8,8 +8,10 @@ under the rule for names that Lean defines, cut down by `cut` below to what Lean
 compared with these answers. With it the program (command line of reference/ocaml) is run on every document as well
 and Lean is compared with what it says now: if its records still have the member `interned`, with the run
 under the earlier rule for names. --starts takes other documents than the fixed file and needs --evaluator.
+Then the first of these documents is taken with other bytes in one of its texts (`TEXTS`): every wrong form of UTF-8 must be
+refused, and every right one must change nothing. The evaluator is asked too, if there is one. Last, files are cut into lines (`cuts`).
 Exit 1 on any difference, if an answer is cut off or names another start, if nothing was compared, and if some row, kind of end or kind of refusal never occurs in the fixed file."""
-import argparse, collections, hashlib, json, os, subprocess, sys
+import argparse, collections, hashlib, json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,6 +22,11 @@ if hasattr(sys, "set_int_max_str_digits"):
 ROWS = """add.natural add.wrong-kind call.ordinary case.form compare.different-width compare.same-width
 compare.wrong-kind get.inside get.outside get.wrong-kind length.tuple length.wrong-kind literal.read
 local.read sub.natural sub.wrong-kind top.entry tuple.form""".split()
+# Bytes in a text of a document, and whether they are UTF-8. The right ones stand at the edges of its ranges; U+FFFD is among them,
+# since a reader that puts it in the place of wrong bytes can't tell the two apart afterwards.
+TEXTS = [(True, "c280 dfbf e0a080 ed9fbf ee8080 efbfbd efbfbf f0908080 f48fbfbf 7f"),
+         (False, "80 bf c0af c1bf c2 c241 e080af e09fbf e0a0 e0a041 eda080 edbfbf edafbfedb080 ef f08080af f08fbfbf f0908041 f09080 "
+                 "f4908080 f5808080 f888808080 fc8480808080 fe ff")]
 NEED = ROWS + ["return", "failure", "cut work", "cut construction", "interruption before-quote", "interruption hold",
                "interruption commit", "refused", "grounds", "report"]
 
@@ -147,8 +154,8 @@ def both(ordinary, linked):
 
 
 def ask(program, line):
-    """Both answers of the reference evaluator to one document."""
-    raw, got = line.encode(), []
+    """Both answers of the reference evaluator to one document, a text or bytes."""
+    raw, got = line if isinstance(line, bytes) else line.encode(), []
     try:
         d = json.loads(line)
         key = f'{d["batch"]}/{d["start"]}'
@@ -196,6 +203,46 @@ def lean(program, starts, lines, earlier):
             if "refused" in o[x] and not o[x]["refused"].startswith("internal"):
                 o[x]["refused"] = True
     return out
+
+
+def texts(program, line, expected, evaluator):
+    """The faults with other bytes in the text `build` of this document."""
+    before, mark, rest = line.encode().partition(b'"build":"')
+    assert mark and "run" in expected["ordinary"], "the first document must run and have the text"
+    cases = [(good, form, before + mark + bytes.fromhex(form) + rest) for good, forms in TEXTS for form in forms.split()]
+    with tempfile.TemporaryDirectory() as tmp:
+        file = Path(tmp) / "texts"
+        file.write_bytes(b"\n".join(raw for _, _, raw in cases))
+        p = subprocess.run([program, str(file)], capture_output=True, check=True)
+    out, faults = lines_of(p.stdout), []
+    assert len(out) == len(cases), "not one answer for each text"
+    for (good, form, raw), o in zip(cases, out):
+        sides = [("Lean", {x: {"refused": True} if "refused" in o[x] else o[x] for x in OBSERVERS})]
+        if evaluator:
+            sides.append(("the evaluator", ask(evaluator, raw)))
+        want = {x: expected[x] if good else {"refused": True} for x in OBSERVERS}
+        faults += [f"  the bytes {form} in a text: {who} {'refuses them' if good else 'takes them'}" for who, got in sides if got != want]
+    print(f"bytes in a text: {len(cases)} forms, {sum(g for g, _, _ in cases)} of them UTF-8, {len(faults)} wrong answers")
+    return faults
+
+
+def cuts(program, a, b, expected):
+    """The faults in cutting a file into lines: LF or CR LF ends one, an empty line is skipped, the last one may have no LF."""
+    refused = {x: {"refused": True} for x in OBSERVERS}
+    a, b, (at, to) = a.encode(), b.encode(), expected
+    files = [(a + b"\n" + b, [at, to]), (b"\n\r\n" + a + b"\r\n\r\n\n" + b + b"\n\n", [at, to]), (a.replace(b",", b",\r", 1), [at]),
+             (a + b"\r" + b, [refused]), (a + b, [refused]), (b"\xef\xbb\xbf" + a + b"\n" + b, [refused, to]),
+             (b"\xff" + a + b"\n" + b + b"\xfe\n" + a, [refused, refused, at]), (b" \n" + a, [refused, at]), (b"", [])]
+    faults = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, (raw, want) in enumerate(files):
+            file = Path(tmp) / str(i)
+            file.write_bytes(raw)
+            out = subprocess.run([program, str(file)], capture_output=True, check=True).stdout
+            got = [{x: {"refused": True} if "refused" in o[x] else o[x] for x in OBSERVERS} for o in (lines_of(out) if out else [])]
+            faults += [f"  the file {raw[:12]}… of {len(raw)} bytes is cut wrongly: {len(got)} answers"] if got != want else []
+    print(f"files cut into lines: {len(files)}, {len(faults)} wrong")
+    return faults
 
 
 def kinds(a):
@@ -263,6 +310,12 @@ def main():
         if len(apart) == len(lines):
             print("  so nothing was compared")
             bad += 1
+    if not a.starts:
+        now_too = a.evaluator if a.evaluator and not earlier_rule(now) else None
+        faults = texts(a.lean, lines[0], {o: rows[0][o] for o in OBSERVERS}, now_too)
+        faults += cuts(a.lean, *lines[:2], [{o: r[o] for o in OBSERVERS} for r in rows[:2]])
+        print("\n".join(faults[:8]), end="\n" if faults else "")
+        bad += len(faults)
     missing = [k for k in NEED if not seen[k]]
     print(f"rows, ends and refusals that occur: {len(NEED) - len(missing)} of {len(NEED)}" + (f", missing {missing}" if missing else ""))
     return 1 if bad or (missing and not a.starts) else 0

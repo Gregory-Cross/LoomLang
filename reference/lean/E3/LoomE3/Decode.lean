@@ -3,7 +3,7 @@ import LoomE3.Names.Named
 /-
 From a start document (JSON text) to a program, its input, the allowance, the schedule, the selection and the
 names of its values. The format is in compiler/m2/editions/E3/EDITION.md (E3-a, E3-d) and
-reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator, nothing about it is proved.
+reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator; of it only `documentOfBytes_ok` is proved.
 
 A document error ends the reading with a text that says what was wrong; the place in the text is not given. The
 grounds of a refusal before entry are collected by their causes, without category, locus and extras (CHOICE 5).
@@ -514,5 +514,26 @@ def document (text : String) : R Document := do
     if !P.enters σ input || !(rows || P.inA3a) then .error "internal: Admission.lean refuses this program"
     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
   return ⟨name, selection, st.grounds, linked, start⟩
+
+/-- The document that these bytes write. What the reader promises: it reads the very bytes of the document. If they are not
+the UTF-8 form of a text, they are refused as a document error, wherever the fault stands: a form longer than needed, a
+surrogate, a number above U+10FFFF, a byte that begins nothing or continues nothing, a character cut short. No byte is replaced
+or left out. So bytes must come here as they are in the file, not through a function that makes a `String` of any bytes.
+SOURCE reference/ocaml/PROGRAM-INPUT.md: "Each must be strict UTF-8 encoding Unicode scalar values. Valid bytes are preserved exactly, including distinct spellings with different normalization." -/
+def documentOfBytes (bytes : ByteArray) : R Document :=
+  match String.fromUTF8? bytes with
+  | some text => document text
+  | none => bad "not UTF-8"
+
+/-- What is read is a text whose UTF-8 form is these bytes. -/
+theorem documentOfBytes_ok {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) :
+    ∃ text : String, text.toUTF8 = bytes ∧ document text = .ok d := by
+  unfold documentOfBytes String.fromUTF8? at h
+  split at h
+  · rename_i text ht
+    split at ht
+    · cases ht; exact ⟨_, rfl, h⟩
+    · cases ht
+  · cases h
 
 end LoomE3.Decode
