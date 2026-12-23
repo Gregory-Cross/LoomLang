@@ -1,0 +1,527 @@
+diff --git a/reference/lean/E3/EXTENSION.md b/reference/lean/E3/EXTENSION.md
+index d57b319..a872f1c 100644
+--- a/reference/lean/E3/EXTENSION.md
++++ b/reference/lean/E3/EXTENSION.md
+@@ -1,6 +1,6 @@
+-# Five later operations in this text
++# Later operations in this text
+ 
+-**Standing.** PROPOSED, all of it. The seven operations of the next edition are drafted in a page that isn't in this repository's pages (dot/0430, table E4-b). Here are five of them: `and`, `or`, `xor` and the shifts `shl`, `shr`. `mul` and `divmod` are not.
++**Standing.** PROPOSED, all of it. The seven operations of the next edition are drafted in a page that isn't in this repository's pages (dot/0430, table E4-b). Here are six of them: `and`, `or`, `xor`, the shifts `shl`, `shr`, and the product `mul`. `divmod` is not.
+ They are written into the definitions of edition 3, not beside them. So each theorem of THEOREMS.md now speaks of the larger language, and `LoomE3/Edition3/` proves that a program of edition 3 behaves in it as before.
+ 
+ ## What the operations do
+@@ -16,6 +16,8 @@ x is the left operand, y the right one, a and b are their widths, m the larger w
+ | `shr.natural`, b ≤ bits(a) | ⌊x/2^y⌋ | max(1,a−L) | 4·bits(2(a+2)) | b+R | max(1,a−y) | max(1,a−2^b+1) to R |
+ | `shr.natural`, b > bits(a) | 0 | 1 | the same | 1 | 1 | 1 |
+ 
++| `mul.natural` | xy | a+b | 8·bits(2(a+b+2)) | 2(ab+R) | width of the value | 1 or m if a = 1 or b = 1, else a+b−1 or a+b |
++
+ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is no number, the row is `….wrong-kind`, the price h(x)+h(y)+1 and nothing, and the value the admitted none.
+ 
+ ## What is proved
+@@ -24,22 +26,22 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+   The map from the old text to today's is one to one on programs, events, refusals and ends (`Program.up_inj`, `Outcome.up_inj`, `NOutcome.up_inj`), so no difference can hide in it; `same_run` says it without a "there is". The same holds for every other rule of names (`same_record_any_rule`), and for the check that a document's names are in order (`same_names_in_order`).
+   Not proved, only compared: the reader and the printing. One thing did change there: a document of the profile `a4-pair` was refused, and is now read.
+ - **Who watches the copy.** Lean notices if today's text changes alone, or the copy alone. If both change alike it doesn't; `checks/edition3.py` (check 6) does. A slip found in edition 3 must be corrected in both.
+-- **The price fits the value.** The construction is the width of the value (`and_range`, `or_width`, `xor_range`, `shl_width`, `shr_width`; `Names/Paid.lean` uses this for `made_number_paid`). It lies between the two bounds that a refusal shows, and both bounds occur for any two widths (`andLo_attained` to `shr_attained`).
++- **The price fits the value.** The construction is the width of the value (`and_range`, `or_width`, `xor_range`, `shl_width`, `shr_width`, `mul_range`; `Names/Paid.lean` uses this for `made_number_paid`). It lies between the two bounds that a refusal shows, and both bounds occur for any two widths (`andLo_attained` to `mul_attained`).
+ - **A shift that is refused without a price** (`shl_certified`). The page lets `shl` be refused without a price if b ≥ bits(W) + 2, W being the work that is left. Here each shift has its price, and the theorem says that it is then above W, so the run ends at the same place for the same reason. This keeps the plan of a run free of the balances, on which theorems 2 and 3 rest.
+ - **A program** (`Halves.solves`): ⟨⌊n/2⌋, n mod 2⟩ for every n, by one shift and one `and`, with the price in closed form.
+-- **The old theorems.** Of the 415 statements 414 stand word for word; `quote_range` has the five new quotes added.
++- **The old theorems.** Of the 415 statements 414 stand word for word; `quote_range` has the new quotes added.
+ 
+ ## What is only compared
+ 
+-`checks/later.py` (check 5): 206 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). They reach all ten rows and, for each operation, a refusal for each kind and a stop at each instant.
++`checks/later.py` (check 5): 236 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). They reach all twelve rows and, for each operation, a refusal for each kind and a stop at each instant.
+ 
+ ## Choices
+ 
+ - **The steps of a bitwise operation, R + 1.** The owner hasn't decided; the earlier draft had 2(m+1). One line, `bitSteps` in `Price.lean`. `Halves.lean`, some examples and the stored answers name the number and change with it.
+-- **A gap in the possible widths** (`shl`, a = 1) isn't said: `lo` and `hi` are the ends of the whole set. The page has a form of its own for it.
+-- **The profile is called `a4-pair`**, as in the page. A document with `mul` or `divmod` is refused as one with an unknown name. That is a gap here, not a rule.
++- **A gap in the possible widths** (`shl` with a = 1, and `mul` by a factor of one digit) isn't said: `lo` and `hi` are the ends of the whole set. The page has a form of its own for it.
++- **The profile is called `a4-pair`**, as in the page. A document with `divmod` is refused as one with an unknown name. That is a gap here, not a rule.
+ - **No limit of a machine.** The evaluator stops at 8,000,000 digits. `e3run` has no limit; a paid shift by many millions takes it very long, and one whose result has no room in memory ends the program. A shift that is refused or stopped before its commit writes no result (`nstepLazy`).
+ 
+ ## What is missing for the whole next edition
+ 
+-`mul` fits in as the five did. `divmod` doesn't: it forms three values in one event, and the names theorems count one per event (`kth_forming_event`, `counter_counts`, `held_cost_paid`). The digit ranges of the page are a matter of the record, which this text leaves out (CHOICES.md, 16).
++`divmod` doesn't fit in as the others did: it forms three values in one event, and the names theorems count one per event (`kth_forming_event`, `counter_counts`, `held_cost_paid`). The digit ranges of the page are a matter of the record, which this text leaves out (CHOICES.md, 16).
+diff --git a/reference/lean/E3/LoomE3/Checks.lean b/reference/lean/E3/LoomE3/Checks.lean
+index bd5af13..122c380 100644
+--- a/reference/lean/E3/LoomE3/Checks.lean
++++ b/reference/lean/E3/LoomE3/Checks.lean
+@@ -215,8 +215,12 @@ example : row .shl 0 2 = (1 + 2 + 4 + 16 + 7, 1, 1, 4) ∧ out .shl 0 2 = some 0
+ -- 22 shr 3, near: a = 5, b = 2 ≤ bits(5), L = 2, R = 3, p = bits(14) = 4, so 5 + 2 + 3 + 16 + 5. 1 shr 2, far: 1 + 2 + 1 + 12 + 1
+ example : row .shr 22 3 = (31, 2, 2, 3) ∧ out .shr 22 3 = some 2 := by decide
+ example : row .shr 1 2 = (17, 1, 1, 1) ∧ out .shr 1 2 = some 0 := by decide
++-- 5 times 6: a = b = 3, R = 6, p = bits(16) = 5, so 3 + 3 + 6 + 40 + 2·(9 + 6); 30 has 5 digits. The page's own two: 2·2 and 3·3
++example : row .mul 5 6 = (82, 5, 5, 6) ∧ out .mul 5 6 = some 30 := by decide
++example : row .mul 2 2 = (56, 3, 3, 4) ∧ row .mul 3 3 = (56, 4, 3, 4) ∧ row .mul 0 6 = (3 + 1 + 4 + 32 + 14, 1, 1, 3) := by decide
++example (x y : Nat) : (primEvent .mul (n x) (n y)).2 = n (x * y) ∧ (primEvent .mul (n x) (n y)).1.cons = bits (x * y) := ⟨rfl, rfl⟩
+ -- a wrong kind costs the headers and one, forms nothing and gives none
+-example : [PrimOp.band, .bor, .bxor, .shl, .shr].map (fun op => (primEvent op (.tuple []) (n 5)).1.price) = List.replicate 5 ⟨5, 0⟩ := by decide
++example : [PrimOp.band, .bor, .bxor, .shl, .shr, .mul].map (fun op => (primEvent op (.tuple []) (n 5)).1.price) = List.replicate 6 ⟨5, 0⟩ := by decide
+ example : Halves.fullPrice 22 = ⟨20 + 4 + 4 * (4 + 5) + 15, 8⟩ := by decide
+ example (k : Nat) : Returns Halves.program (n k) (.tuple [n (k / 2), n (k % 2)]) (Halves.fullPrice k) := (Halves.solves.2 k).2
+ -- nothing old has changed, word for word, and which programs that is about
+diff --git a/reference/lean/E3/LoomE3/Decode.lean b/reference/lean/E3/LoomE3/Decode.lean
+index fd3a96d..b9ce29c 100644
+--- a/reference/lean/E3/LoomE3/Decode.lean
++++ b/reference/lean/E3/LoomE3/Decode.lean
+@@ -294,8 +294,8 @@ partial def expr (cx : Ctx) (d : DefDoc) (scope : List String) (at' : J) : M Exp
+     return .caseOf s subject c bodies els
+   | .arr [.str "prim", .str op, .arr [l, r]] =>
+     let known := [("add", PrimOp.add), ("sub", .sub), ("compare", .compare)]
+-    -- PROPOSED: E4-a of the page of dot/0430; `mul` and `divmod`, which it also has, are not in this text yet
+-    let later := [("and", PrimOp.band), ("or", .bor), ("xor", .bxor), ("shl", .shl), ("shr", .shr)]
++    -- PROPOSED: E4-a of the page of dot/0430; `divmod`, which it also has, is not in this text yet
++    let later := [("and", PrimOp.band), ("or", .bor), ("xor", .bxor), ("shl", .shl), ("shr", .shr), ("mul", .mul)]
+     let some op := (if cx.later then known ++ later else known).lookup op
+       | bad s!"operation {op}"
+     let left ← expr cx d scope l
+diff --git a/reference/lean/E3/LoomE3/Names/Count.lean b/reference/lean/E3/LoomE3/Names/Count.lean
+index 58fce1f..1661779 100644
+--- a/reference/lean/E3/LoomE3/Names/Count.lean
++++ b/reference/lean/E3/LoomE3/Names/Count.lean
+@@ -33,7 +33,7 @@ theorem ledger_congr {k : Pair} {t u : List NEvent} (h : t.map NEvent.base = u.m
+ /-- The rows whose payment forms a value. -/
+ def forms : Row → Bool
+   | .addNatural | .subNatural | .compareSameWidth | .compareDifferentWidth | .lengthTuple
+-  | .tupleForm | .caseForm | .andNatural | .orNatural | .xorNatural | .shlNatural | .shrNatural => true
++  | .tupleForm | .caseForm | .andNatural | .orNatural | .xorNatural | .shlNatural | .shrNatural | .mulNatural => true
+   | _ => false
+ 
+ def Act.isFormed : Act → Bool
+diff --git a/reference/lean/E3/LoomE3/Names/Invariant.lean b/reference/lean/E3/LoomE3/Names/Invariant.lean
+index ce72769..137acd1 100644
+--- a/reference/lean/E3/LoomE3/Names/Invariant.lean
++++ b/reference/lean/E3/LoomE3/Names/Invariant.lean
+@@ -174,6 +174,7 @@ theorem effect_ok (hp : Closed D p) {op : Op} {vs : List NValue} {e : Effect} (h
+     · simp [Effect.OK, Shape.children]
+     · simp [Effect.OK, Shape.children]
+     · simp [Effect.OK, Shape.children]
++    · simp [Effect.OK, Shape.children]
+     · simpa [Effect.OK, Shape.children] using hp.empty
+     · exact choose_ok hp.none
+   · unfold lengthEffect; split
+diff --git a/reference/lean/E3/LoomE3/Names/Paid.lean b/reference/lean/E3/LoomE3/Names/Paid.lean
+index 8395977..41a7335 100644
+--- a/reference/lean/E3/LoomE3/Names/Paid.lean
++++ b/reference/lean/E3/LoomE3/Names/Paid.lean
+@@ -65,7 +65,7 @@ theorem effect_cost {D : Catalogue} {op : Op} {vs : List NValue} {q : Quote} {e
+       simp only [List.map_cons, List.map_nil, Op.priced, Option.some.injEq, Prod.mk.injEq] at hr
+       obtain ⟨rfl, _⟩ := hr
+       cases op <;> cases x <;> cases y <;> simp [primEffect, Effect.choose] at he <;> subst he <;>
+-        simp [NValue.erase, primEvent, addQuote, subQuote, compareQuote, andQuote, orQuote, xorQuote, shlQuote, shrQuote, shl_width,
++        simp [NValue.erase, primEvent, addQuote, subQuote, compareQuote, andQuote, orQuote, xorQuote, shlQuote, shrQuote, mulQuote, shl_width,
+           shr_width, Shape.key, Key.cost]
+       split <;> rfl
+     · rename_i t
+diff --git a/reference/lean/E3/LoomE3/Names/Run.lean b/reference/lean/E3/LoomE3/Names/Run.lean
+index 65930cf..d7ec646 100644
+--- a/reference/lean/E3/LoomE3/Names/Run.lean
++++ b/reference/lean/E3/LoomE3/Names/Run.lean
+@@ -102,6 +102,7 @@ def primEffect (D : Catalogue) : PrimOp → NValue → NValue → Effect
+   | .bxor, .nat _ x, .nat _ y => .form (.nat (x ^^^ y))
+   | .shl, .nat _ x, .nat _ y => .form (.nat (x <<< y))
+   | .shr, .nat _ x, .nat _ y => .form (.nat (x >>> y))
++  | .mul, .nat _ x, .nat _ y => .form (.nat (x * y))
+   | .compare, .nat _ x, .nat _ y =>
+     .form (.case order (if x < y then 0 else if x = y then 1 else 2) (D.dress .empty))
+   | _, _, _ => .choose (D.dress .none)
+diff --git a/reference/lean/E3/LoomE3/Price.lean b/reference/lean/E3/LoomE3/Price.lean
+index 184dd8e..08ad3f0 100644
+--- a/reference/lean/E3/LoomE3/Price.lean
++++ b/reference/lean/E3/LoomE3/Price.lean
+@@ -13,6 +13,7 @@ inductive Row where
+   | literalRead | localRead | subNatural | subWrongKind | topEntry | tupleForm
+   | andNatural | andWrongKind | orNatural | orWrongKind | xorNatural | xorWrongKind
+   | shlNatural | shlWrongKind | shrNatural | shrWrongKind
++  | mulNatural | mulWrongKind
+ deriving DecidableEq, Repr
+ 
+ /-- The rows that a refused event leaves possible: its own row, but for a tuple and a natural in `get` both the
+@@ -26,7 +27,7 @@ def Row.ifRefused : Row → List Row
+ theorem Row.mem_ifRefused (r : Row) : r ∈ r.ifRefused := by cases r <;> simp [Row.ifRefused]
+ 
+ /-- What an event asks for. `lo` and `hi` bound the construction as far as the headers show it; they
+-are equal to `cons` on every row but `add.natural` and `sub.natural`, and the rows of the bitwise operations and the shifts. `operands` are the obtained
++are equal to `cons` on every row but `add.natural` and `sub.natural`, and the rows of the bitwise operations, the shifts and the product. `operands` are the obtained
+ children in order; `Op.event` fills them in, and entry and reads have none.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "Quote w from headers."
+ SOURCE compiler/m2/editions/E3/EDITION.md: "Bind the symbolic max(0,bits(result)−C) to descriptor, row, event, ordered operands and effective C." -/
+@@ -154,6 +155,22 @@ def shrQuote (x y : Nat) : Quote :=
+   { row := .shrNatural, work := a + b + R + 4 * bits (2 * (a + 2)) + (if b ≤ bits a then b + R else 1), cons := max 1 (a - y),
+     lo := if b ≤ bits a then max 1 (a - mostOf b) else 1, hi := R }
+ 
++/-! ### The product
++
++PROPOSED like the rows above, from the same table. -/
++
++/-- Possible widths of a product, from the operands' widths: {1, m} if one of them has a single digit, otherwise {a+b−1, a+b}. -/
++def mulLo (a b : Nat) : Nat := if min a b = 1 then 1 else a + b - 1
++@[inherit_doc mulLo] def mulHi (a b : Nat) : Nat := if min a b = 1 then max a b else a + b
++
++/-- Row `mul.natural`: R = a + b, T = 8p, γ = 2(ab + R), construction the width of the product. Of the set of widths `lo` and `hi`
++are the two ends; between 1 and m nothing occurs. -/
++def mulQuote (x y : Nat) : Quote :=
++  let a := bits x
++  let b := bits y
++  let R := a + b
++  { row := .mulNatural, work := a + b + R + 8 * pw a b + 2 * (a * b + R), cons := bits (x * y), lo := mulLo a b, hi := mulHi a b }
++
+ /-- Quote and answer of the `prim` operations. -/
+ def primEvent : PrimOp → Value → Value → Quote × Value
+   | .add, .nat x, .nat y => (addQuote x y, .nat (x + y))
+@@ -164,6 +181,7 @@ def primEvent : PrimOp → Value → Value → Quote × Value
+   | .bxor, .nat x, .nat y => (xorQuote x y, .nat (x ^^^ y))
+   | .shl, .nat x, .nat y => (shlQuote x y, .nat (x <<< y))
+   | .shr, .nat x, .nat y => (shrQuote x y, .nat (x >>> y))
++  | .mul, .nat x, .nat y => (mulQuote x y, .nat (x * y))
+   | .add, x, y => (wrongQuote .addWrongKind x y, .none)
+   | .sub, x, y => (wrongQuote .subWrongKind x y, .none)
+   | .compare, x, y => (wrongQuote .compareWrongKind x y, .none)
+@@ -172,6 +190,7 @@ def primEvent : PrimOp → Value → Value → Quote × Value
+   | .bxor, x, y => (wrongQuote .xorWrongKind x y, .none)
+   | .shl, x, y => (wrongQuote .shlWrongKind x y, .none)
+   | .shr, x, y => (wrongQuote .shrWrongKind x y, .none)
++  | .mul, x, y => (wrongQuote .mulWrongKind x y, .none)
+ 
+ /-- Quote and answer of `length`.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "| length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0."
+diff --git a/reference/lean/E3/LoomE3/Program.lean b/reference/lean/E3/LoomE3/Program.lean
+index 87d9ce3..0ddd022 100644
+--- a/reference/lean/E3/LoomE3/Program.lean
++++ b/reference/lean/E3/LoomE3/Program.lean
+@@ -11,12 +11,13 @@ structure Site where
+   occurrence : String
+ deriving DecidableEq, Repr
+ 
+-/-- The operations written with `prim`: three of edition 3, and of the seven that are proposed after it the three bitwise ones
+-and the two shifts (EXTENSION.md). `Edition3.oldProgram` picks the programs that use only the first three.
++/-- The operations written with `prim`: three of edition 3, and of the seven that are proposed after it the three bitwise ones,
++the two shifts and the product (EXTENSION.md). `Edition3.oldProgram` picks the programs that use only the first three.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "["prim",op,[left,right]] for add, sub and compare" -/
+ inductive PrimOp where
+   | add | sub | compare
+   | band | bor | bxor | shl | shr
++  | mul
+ deriving DecidableEq, Repr
+ 
+ /-- The written forms.
+diff --git a/reference/lean/E3/LoomE3/Rules.lean b/reference/lean/E3/LoomE3/Rules.lean
+index 8ce6f97..60bee07 100644
+--- a/reference/lean/E3/LoomE3/Rules.lean
++++ b/reference/lean/E3/LoomE3/Rules.lean
+@@ -173,6 +173,12 @@ theorem computes_shr {P env s l r x y p q} (hl : Computes P env l (.nat x) p)
+     Computes P env (.prim s .shr l r) (.nat (x >>> y)) (p + q + (shrQuote x y).price) :=
+   computes_prim hl hr
+ 
++/-- The product of two naturals. -/
++theorem computes_mul {P env s l r x y p q} (hl : Computes P env l (.nat x) p)
++    (hr : Computes P env r (.nat y) q) :
++    Computes P env (.prim s .mul l r) (.nat (x * y)) (p + q + (mulQuote x y).price) :=
++  computes_prim hl hr
++
+ /-- `length`, on an operand of any kind. -/
+ theorem computes_len {P env s e v p} (h : Computes P env e v p) :
+     Computes P env (.len s e) (lengthEvent v).2 (p + (lengthEvent v).1.price) := by
+diff --git a/reference/lean/E3/LoomE3/Width.lean b/reference/lean/E3/LoomE3/Width.lean
+index 812a503..34eb2cc 100644
+--- a/reference/lean/E3/LoomE3/Width.lean
++++ b/reference/lean/E3/LoomE3/Width.lean
+@@ -509,13 +509,81 @@ theorem shl_certified {x y W : Nat} (h : bits W + 2 ≤ bits y) : W < 2 ^ (bits
+   refine ⟨by omega, ?_⟩
+   simp only [shlQuote, mostOf]; omega
+ 
++/-! ### The product -/
++
++theorem lt_two_pow_mul {x y : Nat} : x * y < 2 ^ (bits x + bits y) := by
++  rw [Nat.pow_add]
++  exact Nat.lt_of_le_of_lt (Nat.mul_le_mul_right _ (Nat.le_of_lt (lt_two_pow_bits x)))
++    (Nat.mul_lt_mul_of_pos_left (lt_two_pow_bits y) (Nat.two_pow_pos _))
++
++theorem one_digit {x : Nat} (h : bits x = 1) : x = 0 ∨ x = 1 := by
++  have := lt_two_pow_bits x; rw [h] at this; omega
++
++/-- A product has as many digits as both factors together or one less; with a factor of one digit it is 0 or the other factor. -/
++theorem mul_range (x y : Nat) : mulLo (bits x) (bits y) ≤ bits (x * y) ∧ bits (x * y) ≤ mulHi (bits x) (bits y) := by
++  have px := bits_pos x
++  have py := bits_pos y
++  have p := bits_pos (x * y)
++  have b0 : bits 0 = 1 := by decide
++  unfold mulLo mulHi
++  split
++  · next h =>
++    refine ⟨p, ?_⟩
++    rcases (show bits x = 1 ∨ bits y = 1 by omega) with e | e
++    · rcases one_digit e with rfl | rfl
++      · rw [Nat.zero_mul]; omega
++      · rw [Nat.one_mul]; omega
++    · rcases one_digit e with rfl | rfl
++      · rw [Nat.mul_zero]; omega
++      · rw [Nat.mul_one]; omega
++  · next h =>
++    refine ⟨?_, (lt_two_pow_iff_bits_le (by omega)).1 lt_two_pow_mul⟩
++    have hx : x ≠ 0 := by rintro rfl; omega
++    have hy : y ≠ 0 := by rintro rfl; omega
++    have := lt_bits_of_two_pow_le (n := x * y) (k := (bits x - 1) + (bits y - 1))
++      (by rw [Nat.pow_add]; exact Nat.mul_le_mul (two_pow_le hx) (two_pow_le hy))
++    omega
++
++/-- Both ends of these sets occur, for any two widths. -/
++theorem mul_attained {a b : Nat} (ha : 1 ≤ a) (hb : 1 ≤ b) :
++    (∃ x y, bits x = a ∧ bits y = b ∧ bits (x * y) = mulLo a b) ∧ ∃ x y, bits x = a ∧ bits y = b ∧ bits (x * y) = mulHi a b := by
++  obtain ⟨a, rfl⟩ : ∃ k, a = k + 1 := ⟨a - 1, by omega⟩
++  obtain ⟨b, rfl⟩ : ∃ k, b = k + 1 := ⟨b - 1, by omega⟩
++  have b1 : bits 1 = 1 := by decide
++  constructor
++  · by_cases h : a = 0 ∨ b = 0
++    · rcases h with rfl | rfl
++      · exact ⟨0, 2 ^ b, bits_zero, bits_two_pow b, by rw [Nat.zero_mul, bits_zero]; unfold mulLo; split <;> omega⟩
++      · exact ⟨2 ^ a, 0, bits_two_pow a, bits_zero, by rw [Nat.mul_zero, bits_zero]; unfold mulLo; split <;> omega⟩
++    · refine ⟨2 ^ a, 2 ^ b, bits_two_pow a, bits_two_pow b, ?_⟩
++      rw [← Nat.pow_add, bits_two_pow]; unfold mulLo; split <;> omega
++  · by_cases h : a = 0 ∨ b = 0
++    · rcases h with rfl | rfl
++      · exact ⟨1, 2 ^ b, b1, bits_two_pow b, by rw [Nat.one_mul, bits_two_pow]; unfold mulHi; split <;> omega⟩
++      · exact ⟨2 ^ a, 1, bits_two_pow a, b1, by rw [Nat.mul_one, bits_two_pow]; unfold mulHi; split <;> omega⟩
++    · -- all ones on both sides: at least 3·2^(a−1) times 3·2^(b−1), which is 9·2^(a+b−2)
++      refine ⟨2 ^ (a + 1) - 1, 2 ^ (b + 1) - 1, bits_ones a, bits_ones b, ?_⟩
++      have r := mul_range (2 ^ (a + 1) - 1) (2 ^ (b + 1) - 1)
++      rw [bits_ones, bits_ones] at r
++      have hi : mulHi (a + 1) (b + 1) = a + b + 2 := by unfold mulHi; split <;> omega
++      rw [hi] at r ⊢
++      obtain ⟨c, rfl⟩ : ∃ k, a = k + 1 := ⟨a - 1, by omega⟩
++      obtain ⟨d, rfl⟩ : ∃ k, b = k + 1 := ⟨b - 1, by omega⟩
++      have e₁ : 3 * 2 ^ c ≤ 2 ^ (c + 1 + 1) - 1 := by have := Nat.two_pow_pos c; rw [Nat.pow_succ, Nat.pow_succ]; omega
++      have e₂ : 3 * 2 ^ d ≤ 2 ^ (d + 1 + 1) - 1 := by have := Nat.two_pow_pos d; rw [Nat.pow_succ, Nat.pow_succ]; omega
++      have big := lt_bits_of_two_pow_le (n := (2 ^ (c + 1 + 1) - 1) * (2 ^ (d + 1 + 1) - 1)) (k := c + d + 3) (by
++        refine Nat.le_trans ?_ (Nat.mul_le_mul e₁ e₂)
++        have : 3 * 2 ^ c * (3 * 2 ^ d) = 9 * 2 ^ (c + d) := by rw [Nat.pow_add]; simp only [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm]
++        rw [this, Nat.pow_add]; omega)
++      omega
++
+ /-- Every `prim` event costs work. -/
+ theorem prim_work (op : PrimOp) (v w : Value) : 1 ≤ (primEvent op v w).1.work := by
+   cases op <;> cases v <;> cases w <;> try exact Nat.le_add_left 1 _
+   all_goals
+     rename_i x y
+     have := bits_pos x
+-    simp only [primEvent, compareQuote, shlQuote, shrQuote]
++    simp only [primEvent, compareQuote, shlQuote, shrQuote, mulQuote]
+     first
+       | omega
+       | (split <;> simp only [Quote.known] <;> omega)
+@@ -523,9 +591,9 @@ theorem prim_work (op : PrimOp) (v w : Value) : 1 ≤ (primEvent op v w).1.work
+ /-- The construction of each quote on two naturals lies between its two bounds. -/
+ theorem quote_range (x y : Nat) (q : Quote)
+     (h : q = addQuote x y ∨ q = subQuote x y ∨ q = compareQuote x y ∨ q = andQuote x y ∨ q = orQuote x y ∨ q = xorQuote x y ∨
+-      q = shlQuote x y ∨ q = shrQuote x y) :
++      q = shlQuote x y ∨ q = shrQuote x y ∨ q = mulQuote x y) :
+     q.lo ≤ q.cons ∧ q.cons ≤ q.hi := by
+-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
++  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+   · exact add_range x y
+   · exact sub_range x y
+   · unfold compareQuote
+@@ -536,6 +604,7 @@ theorem quote_range (x y : Nat) (q : Quote)
+   · exact xor_range x y
+   · exact shl_range x y
+   · exact shr_range x y
++  · exact mul_range x y
+ 
+ /-- The construction of every `prim` event, on any two values, lies between its two bounds. -/
+ theorem event_range (op : PrimOp) (v w : Value) :
+@@ -551,6 +620,7 @@ theorem event_range (op : PrimOp) (v w : Value) :
+     | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inl rfl)))))
+     | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inr (.inl rfl))))))
+     | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inr (.inr (.inl rfl)))))))
+-    | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inr (.inr (.inr rfl)))))))
++    | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inl rfl))))))))
++    | exact quote_range _ _ _ (.inr (.inr (.inr (.inr (.inr (.inr (.inr (.inr rfl))))))))
+ 
+ end LoomE3
+diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
+index 8b78dd8..ee762aa 100644
+--- a/reference/lean/E3/Main.lean
++++ b/reference/lean/E3/Main.lean
+@@ -84,13 +84,15 @@ def Row.words : Row → String × String
+   | .shlWrongKind => ("shl.wrong-kind", "shl")
+   | .shrNatural => ("shr.natural", "shr")
+   | .shrWrongKind => ("shr.wrong-kind", "shr")
++  | .mulNatural => ("mul.natural", "mul")
++  | .mulWrongKind => ("mul.wrong-kind", "mul")
+   | .subWrongKind => ("sub.wrong-kind", "sub")
+   | .topEntry => ("top.entry", "entry")
+   | .tupleForm => ("tuple.form", "tuple")
+ 
+ /-- The rows whose construction is found after the work is held. -/
+ def sized : List Row → Bool
+-  | [.addNatural] | [.subNatural] | [.andNatural] | [.orNatural] | [.xorNatural] | [.shlNatural] | [.shrNatural] => true
++  | [.addNatural] | [.subNatural] | [.andNatural] | [.orNatural] | [.xorNatural] | [.shlNatural] | [.shrNatural] | [.mulNatural] => true
+   | _ => false
+ 
+ /-- A left shift that is refused without a price: the amount alone shows that the work is short (`shl_certified`).
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index 7644076..39ce7aa 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -9,7 +9,7 @@ This folder says in Lean 4 what a run of edition 3 is: which events it has, in w
+ A *program* is a finite list of definitions, one of them the *entry* with one parameter. Values are naturals, tuples, and *cases* `c.j(v)`: a value v marked with number j of a *choice* c, which is a name with a count. An expression reads, forms and takes apart values, compares, adds, subtracts, calls, and analyses cases; a definition may also be given by rules with patterns.
+ A run gets an *allowance*, two naturals (work, construction). A *site* is a written expression, a *visit* the number of an arrival there. An *event* is one priced arrival: it is paid whole from both balances, or refused, which ends the run. A *schedule* may tell the host to interrupt one visit of one site; that ends the run too. Case analysis, let and matching are free. The *digits* of a natural are its binary ones.
+ 
+-**Later operations.** Besides edition 3 the text has the bitwise operations and the shifts that are proposed for the next one: [EXTENSION.md](EXTENSION.md). A program of edition 3 behaves as if they weren't there (`Edition3.same_runs`).
++**Later operations.** Besides edition 3 the text has the bitwise operations, the shifts and the product that are proposed for the next one: [EXTENSION.md](EXTENSION.md). A program of edition 3 behaves as if they weren't there (`Edition3.same_runs`).
+ 
+ ## What is defined
+ 
+@@ -58,7 +58,7 @@ python3 -B checks/quotes.py                 1  every quotation stands in its pag
+ python3 -B checks/pins.py                   2  EDITION.md and descriptor.json are the ones this text was read against
+ python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three; the kernel again
+ python3 -B checks/compare.py                4  the 132 documents (after a build)
+-python3 -B checks/later.py                  5  the 206 documents with later operations (after a build)
++python3 -B checks/later.py                  5  the 236 documents with later operations (after a build)
+ python3 -B checks/edition3.py               6  the frozen copy of edition 3 is the old text
+ python3 -B checks/faults.py                 plants faults in copies; each must be noticed by its check
+ ~~~
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index 3c168a3..e0f273e 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -16,7 +16,7 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
+   `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok, `LoomE3.runs_iff_body,
+   `LoomE3.finished_enters_body,
+   `LoomE3.and_range, `LoomE3.or_width, `LoomE3.xor_range, `LoomE3.shl_width, `LoomE3.shr_width, `LoomE3.shl_range, `LoomE3.shr_range,
+-  `LoomE3.shl_attained, `LoomE3.shr_attained, `LoomE3.shl_certified, `LoomE3.Halves.solves, `LoomE3.Edition3.same_runs,
++  `LoomE3.shl_attained, `LoomE3.shr_attained, `LoomE3.mul_range, `LoomE3.mul_attained, `LoomE3.shl_certified, `LoomE3.Halves.solves, `LoomE3.Edition3.same_runs,
+   `LoomE3.Edition3.up_onto, `LoomE3.Edition3.same_entry, `LoomE3.Edition3.same_record, `LoomE3.Edition3.same_run,
+   `LoomE3.Edition3.same_record_any_rule, `LoomE3.Edition3.same_names_in_order, `LoomE3.Edition3.Program.up_inj,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index 09fee6a..964f547 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -73,9 +73,11 @@ FAULTS = [                                                     # check, title, f
+     ("build", "an old price changes", HERE, "LoomE3/Price.lean", "work := a + b + a + 4 * pw a b + 2 * (m + 1), cons := bits (x - y)", "work := a + b + a + 4 * pw a b + 2 * m, cons := bits (x - y)"),
+     ("build", "every new run is an old one, but not the other way, the proof mended", HERE, "LoomE3/Edition3/Same.lean", "σ x k o ↔ ∃ o₀, Runs", "σ x k o → ∃ o₀, Runs",
+      "LoomE3/Edition3/Same.lean", "⟨fun h => ends_down h _ rfl, fun ⟨_, h, e⟩ => e ▸ ends_up h⟩", "fun h => ends_down h _ rfl"),
++    ("build", "a product by one digit may have a + b digits", HERE, "LoomE3/Price.lean", "if min a b = 1 then max a b else a + b", "a + b"),
++    ("later", "the steps of a product forget the room for the result", HERE, "LoomE3/Price.lean", "2 * (a * b + R), cons", "2 * (a * b), cons"),
+     ("later", "the new profile has neither analyses nor rules", HERE, "LoomE3/Decode.lean", '"a4-pair" => pure (true, true)', '"a4-pair" => pure (false, true)'),
+     ("later", "the profile a3a-pair takes the later operations", HERE, "LoomE3/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
+-    ("later", "mul is read as a left shift", HERE, "LoomE3/Decode.lean", '("shr", .shr)]', '("shr", .shr), ("mul", .shl)]'),
++    ("later", "div is read as a product", HERE, "LoomE3/Decode.lean", '("mul", .mul)]', '("mul", .mul), ("div", .mul)]'),
+     ("edition3", "a price of edition 3 changes in the copy and in today's text alike", HERE, "LoomE3/Price.lean", "def pw (a b : Nat) : Nat := bits (2 * (a + b + 2))", "def pw (a b : Nat) : Nat := bits (2 * (a + b + 1))"),
+     ("edition3", "a row of the frozen copy gets another price", HERE, "LoomE3/Edition3/Text.lean", "def callQuote : Quote := .known .callOrdinary 1 0", "def callQuote : Quote := .known .callOrdinary 2 0"),
+     ("build", "two old rows become one in the map", HERE, "LoomE3/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
+diff --git a/reference/lean/E3/checks/later-expected.jsonl b/reference/lean/E3/checks/later-expected.jsonl
+index bebdbe7..77b7eeb 100644
+--- a/reference/lean/E3/checks/later-expected.jsonl
++++ b/reference/lean/E3/checks/later-expected.jsonl
+@@ -204,3 +204,33 @@
+ {"name":"shl-too-wide-for-C","sha256":"80050a859ec8530a3c2eb059cd484b4811ae4596bf39783aa7c26f75068c15a3","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999,9],"operands":["x"]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999998,9],"operands":[],"chose":"x"},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999997,9],"operands":[],"chose":"u"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["halves","half",1],"rows":["shl.natural"],"operands":["x","u"],"requested":[4398046511360,1099511627777],"deficits":[0,1099511627768],"before":[999999999999997,9],"widths":null},"balances":[999999999999997,9]}},"linked-exact":{"sample":[[0,0],[999999999999997,9]]}}
+ {"name":"shl-too-wide-held","sha256":"cbfada87343bb29487568e26ca409e06742beda43e43e5b856cf71c4004cbb2e","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999,4398046511104],"operands":["x"]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999998,4398046511104],"operands":[],"chose":"x"},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999997,4398046511104],"operands":[],"chose":"u"}],"end":{"kind":"interruption","after":"hold","cause":"stop","place":["halves","half",1],"outstanding":[4398046511360,1099511627777],"committed":[3,0]},"balances":[999999999999997,4398046511104]}},"linked-exact":{"sample":[[0,0],[999999999999997,4398046511104]]}}
+ {"name":"shl-of-zero-far","sha256":"e12001aae942650442f9eca5f53717f431fa240edb5ffd7433b6b1996e86f62e","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999999999999999999,9],"operands":[["canonical","natural-zero"]]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999999999999999999998,9],"operands":[],"chose":["canonical","natural-zero"]},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999999999999999999997,9],"operands":[],"chose":"u"},{"place":["halves","half",1],"event":"shl","row":"shl.natural","price":[4722366482869645214132,1],"after":[999999995277633517130354785865,8],"operands":[["canonical","natural-zero"],"u"],"formed":["formed",1],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[999999995277633517130354785865,8]}},"linked-exact":{"sample":[[4722366482869645214132,1],[999999995277633517130354785865,8]]}}
++{"name":"mul-ordinary-F","sha256":"650f623564dfce0bdb51820079f283b056ef6b68bc200cc43454e35110b8f950","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,9],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,9],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,9],"operands":[],"chose":"y"},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[112,9],"after":[0,0],"operands":["x","y"],"formed":["formed",1],"key":["natural","270"]}],"end":{"kind":"return","result":270,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[112,9],[0,0]]}}
++{"name":"mul-ordinary-W","sha256":"e7b21de1764d3b1d6b700c5fbfa04375cb9473ec088d1189bfd789bf99d4a564","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[113,9],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[112,9],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[111,9],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","y"],"requested":[112,null],"deficits":[1,0],"before":[111,9],"widths":[[8,9],[0,0],"sufficient"]},"balances":[111,9]}},"linked-exact":{"sample":[[0,0],[111,9]]}}
++{"name":"mul-ordinary-C","sha256":"91ca1a126f2e056b95fee806a138578148ab2fab091819132ecbc37600713b9d","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,8],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,8],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,8],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","y"],"requested":[112,9],"deficits":[0,1],"before":[112,8],"widths":null},"balances":[112,8]}},"linked-exact":{"sample":[[0,0],[112,8]]}}
++{"name":"mul-ordinary-WC","sha256":"df7ec6f0edaf82a050dbda6e325338a5ccd38b39521d494d4fac5d933fb1575f","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[113,8],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[112,8],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[111,8],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","y"],"requested":[112,null],"deficits":[1,null],"before":[111,8],"widths":[[8,9],[0,1],"undetermined"]},"balances":[111,8]}},"linked-exact":{"sample":[[0,0],[111,8]]}}
++{"name":"mul-ordinary-Z","sha256":"797bf1972ab46408ea18cd4ec06962311b2b08a588a995c0bb90bec120d51fb7","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[2,0],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[1,0],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[0,0],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","y"],"requested":[112,null],"deficits":[112,null],"before":[0,0],"widths":[[8,9],[8,9],"short"]},"balances":[0,0]}},"linked-exact":{"sample":[[0,0],[0,0]]}}
++{"name":"mul-ordinary-Y","sha256":"46bc5280ff67075506ac11c344399db0951abb8f3247293344c96e1d0df603fc","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,9],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,9],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,9],"operands":[],"chose":"y"}],"end":{"kind":"interruption","after":"before-quote","cause":"halt","place":["d","r",1],"outstanding":[0,0],"committed":[3,0]},"balances":[112,9]}},"linked-exact":{"sample":[[0,0],[112,9]]}}
++{"name":"mul-ordinary-H","sha256":"936b922581b7381a4aa7c55f3d6c213639e3d54af4477b13405aec7800c3dedd","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,9],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,9],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,9],"operands":[],"chose":"y"}],"end":{"kind":"interruption","after":"hold","cause":"halt","place":["d","r",1],"outstanding":[112,9],"committed":[3,0]},"balances":[112,9]}},"linked-exact":{"sample":[[0,0],[112,9]]}}
++{"name":"mul-ordinary-HC","sha256":"5ba71154fea5fa897b2027f7fc2bf0664699706893585c82211968e3f5bf19ff","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,8],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,8],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,8],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","y"],"requested":[112,9],"deficits":[0,1],"before":[112,8],"widths":null},"balances":[112,8]}},"linked-exact":{"sample":[[0,0],[112,8]]}}
++{"name":"mul-ordinary-M","sha256":"765ee0606b6f88fe0c190cfc5fe16cc695a0106d236fbf3a943ea4b92b678a29","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[114,9],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[113,9],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[112,9],"operands":[],"chose":"y"},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[112,9],"after":[0,0],"operands":["x","y"],"formed":["formed",1],"key":["natural","270"]}],"end":{"kind":"interruption","after":"commit","cause":"halt","place":["d","r",1],"outstanding":[0,0],"committed":[115,9]},"balances":[0,0]}},"linked-exact":{"sample":[[112,9],[0,0]]}}
++{"name":"mul-0-0-F","sha256":"0e0cca072a14b10560efc361e053bf04684e62506dd6481bcdf99d462d8550f0","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[44,1],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[43,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[42,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[42,1],"after":[0,0],"operands":[["canonical","natural-zero"],["canonical","natural-zero"]],"formed":["formed",1],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[42,1],[0,0]]}}
++{"name":"mul-0-0-W","sha256":"35c3d23e001d1b12557d933a76d42ea3fa4df6a88c2a7ac59f14262edba87e6b","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[43,1],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[42,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[41,1],"operands":[],"chose":["canonical","natural-zero"]}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":[["canonical","natural-zero"],["canonical","natural-zero"]],"requested":[42,1],"deficits":[1,0],"before":[41,1],"widths":[[1,1],[0,0],"sufficient"]},"balances":[41,1]}},"linked-exact":{"sample":[[0,0],[41,1]]}}
++{"name":"mul-0-0-C","sha256":"719dc53af00ade298ecb48b34d0db5a8bfe2983e7c918e33d63522a509464422","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[44,0],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[43,0],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[42,0],"operands":[],"chose":["canonical","natural-zero"]}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":[["canonical","natural-zero"],["canonical","natural-zero"]],"requested":[42,1],"deficits":[0,1],"before":[42,0],"widths":null},"balances":[42,0]}},"linked-exact":{"sample":[[0,0],[42,0]]}}
++{"name":"mul-0-y-F","sha256":"3a941dd6e720de1a258634a648555a0f54ad27daf0c841cdb946752cbe198275","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[56,1],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[55,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[54,1],"operands":[],"chose":"y"},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[54,1],"after":[0,0],"operands":[["canonical","natural-zero"],"y"],"formed":["formed",1],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[54,1],[0,0]]}}
++{"name":"mul-0-y-W","sha256":"8f6730b9e24cd69964a6cc6bd721241f8f93ea65d948e32fc560726314d3ea80","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[55,1],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[54,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[53,1],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":[["canonical","natural-zero"],"y"],"requested":[54,null],"deficits":[1,null],"before":[53,1],"widths":[[1,3],[0,2],"undetermined"]},"balances":[53,1]}},"linked-exact":{"sample":[[0,0],[53,1]]}}
++{"name":"mul-0-y-C","sha256":"acf98a84175871f987efd99be8d3ece6cccc7cca4f71e3e0bcb70fef2194d97a","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[56,0],"operands":[["canonical","natural-zero"]]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[55,0],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[54,0],"operands":[],"chose":"y"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":[["canonical","natural-zero"],"y"],"requested":[54,1],"deficits":[0,1],"before":[54,0],"widths":null},"balances":[54,0]}},"linked-exact":{"sample":[[0,0],[54,0]]}}
++{"name":"mul-x-0-F","sha256":"f29a7d4ed071dcd9f77631b8b5f07431b968e60c5b494686682c1a0def07bb72","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[82,1],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[81,1],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[80,1],"operands":[],"chose":["canonical","natural-zero"]},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[80,1],"after":[0,0],"operands":["x",["canonical","natural-zero"]],"formed":["formed",1],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[80,1],[0,0]]}}
++{"name":"mul-x-0-W","sha256":"ddf666ac1adb2bcf870e173f6bfc564068534e5bbf3314a5df75c7c893720f49","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[81,1],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[80,1],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[79,1],"operands":[],"chose":["canonical","natural-zero"]}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x",["canonical","natural-zero"]],"requested":[80,null],"deficits":[1,null],"before":[79,1],"widths":[[1,6],[0,5],"undetermined"]},"balances":[79,1]}},"linked-exact":{"sample":[[0,0],[79,1]]}}
++{"name":"mul-x-0-C","sha256":"34bea303da003aac95ccd30d74fa4c6e75e7429aabaf2cf9f723bc0d61cf1b3d","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[82,0],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[81,0],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[80,0],"operands":[],"chose":["canonical","natural-zero"]}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x",["canonical","natural-zero"]],"requested":[80,1],"deficits":[0,1],"before":[80,0],"widths":null},"balances":[80,0]}},"linked-exact":{"sample":[[0,0],[80,0]]}}
++{"name":"mul-equal-F","sha256":"ed544526811a4649c03dcb8ac6b2cda9a3db4f70f134f07f4c68bf37e0d9fe1f","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[84,6],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[83,6],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[82,6],"operands":[],"chose":"x"},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[82,6],"after":[0,0],"operands":["x","x"],"formed":["formed",1],"key":["natural","36"]}],"end":{"kind":"return","result":36,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[82,6],[0,0]]}}
++{"name":"mul-equal-W","sha256":"52a7b076435c5d766b8c64c26911bd934f4def661a508e14ed0dcbacf24181c1","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[83,6],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[82,6],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[81,6],"operands":[],"chose":"x"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","x"],"requested":[82,null],"deficits":[1,0],"before":[81,6],"widths":[[5,6],[0,0],"sufficient"]},"balances":[81,6]}},"linked-exact":{"sample":[[0,0],[81,6]]}}
++{"name":"mul-equal-C","sha256":"d315d6e0abb0cb6cc65c462940f20c1b143f62459db816cc3f30da1946cde3b0","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[84,5],"operands":["x"]},{"place":["d","a",1],"event":"local","row":"local.read","price":[1,0],"after":[83,5],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[82,5],"operands":[],"chose":"x"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["d","r",1],"rows":["mul.natural"],"operands":["x","x"],"requested":[82,6],"deficits":[0,1],"before":[82,5],"widths":null},"balances":[82,5]}},"linked-exact":{"sample":[[0,0],[82,5]]}}
++{"name":"mul-kind-left-F","sha256":"958b4bf17a1be7aaac73887db9d71045ee6a1a04d219f3649e4fcb557ef26507","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"x"},{"place":["d","r",1],"event":"mul","row":"mul.wrong-kind","price":[5,0],"after":[0,0],"operands":["t","x"],"chose":["builtin","none"]}],"end":{"kind":"return","result":"option.0(⟨⟩)","reads":[["construction-header",["builtin","none"],null,null],["construction-slot",["builtin","none"],["builtin","empty-tuple"],null],["construction-header",["builtin","empty-tuple"],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[5,0],[0,0]]}}
++{"name":"mul-kind-left-W","sha256":"0039301355f4235418bfb53870f99a9e50bb539065dc7c767cd2af9c8f1cc4de","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[6,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[4,0],"operands":[],"chose":"x"}],"end":{"kind":"cut","axis":"work","phase":"WorkCheck","place":["d","r",1],"rows":["mul.wrong-kind"],"operands":["t","x"],"requested":[5,0],"deficits":[1,0],"before":[4,0],"widths":null},"balances":[4,0]}},"linked-exact":{"sample":[[0,0],[4,0]]}}
++{"name":"mul-kind-left-Y","sha256":"89172003dff2ec948ba63e8fe80d114543c67e6ac824b765b8f9095e1e9ce81f","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"x"}],"end":{"kind":"interruption","after":"before-quote","cause":"halt","place":["d","r",1],"outstanding":[0,0],"committed":[3,0]},"balances":[5,0]}},"linked-exact":{"sample":[[0,0],[5,0]]}}
++{"name":"mul-kind-left-H","sha256":"8c42ca1d797981b6fe7b36bf06f59ca26df66c90a88c5827a3137d27f4b271be","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"x"}],"end":{"kind":"interruption","after":"hold","cause":"halt","place":["d","r",1],"outstanding":[5,0],"committed":[3,0]},"balances":[5,0]}},"linked-exact":{"sample":[[0,0],[5,0]]}}
++{"name":"mul-kind-left-M","sha256":"10236938c45991a103f8a52a80b460c7e21c8a53463340cbcea4931e71860723","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"x"},{"place":["d","r",1],"event":"mul","row":"mul.wrong-kind","price":[5,0],"after":[0,0],"operands":["t","x"],"chose":["builtin","none"]}],"end":{"kind":"interruption","after":"commit","cause":"halt","place":["d","r",1],"outstanding":[0,0],"committed":[8,0]},"balances":[0,0]}},"linked-exact":{"sample":[[5,0],[0,0]]}}
++{"name":"mul-kind-right-F","sha256":"27e3a4be0e046e3c289d76986597f72d6c4eaf912e81376573b1387aac0967ed","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"x"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"t"},{"place":["d","r",1],"event":"mul","row":"mul.wrong-kind","price":[5,0],"after":[0,0],"operands":["x","t"],"chose":["builtin","none"]}],"end":{"kind":"return","result":"option.0(⟨⟩)","reads":[["construction-header",["builtin","none"],null,null],["construction-slot",["builtin","none"],["builtin","empty-tuple"],null],["construction-header",["builtin","empty-tuple"],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[5,0],[0,0]]}}
++{"name":"mul-kind-both-F","sha256":"75c3d55737fc33c2c00d95ef07c92a6cdffd97bf6266efeb6cd80ffc206df808","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[5,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[4,0],"operands":[],"chose":"t"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[3,0],"operands":[],"chose":"c"},{"place":["d","r",1],"event":"mul","row":"mul.wrong-kind","price":[3,0],"after":[0,0],"operands":["t","c"],"chose":["builtin","none"]}],"end":{"kind":"return","result":"option.0(⟨⟩)","reads":[["construction-header",["builtin","none"],null,null],["construction-slot",["builtin","none"],["builtin","empty-tuple"],null],["construction-header",["builtin","empty-tuple"],null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[3,0],[0,0]]}}
++{"name":"mul-kind-none-F","sha256":"e96d8d0caf3b8fe4b980939c2e4d61501e6321c2fbc0c0bf209cc3b4eb871dc2","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[7,0],"operands":["x"]},{"place":["d","a",1],"event":"literal","row":"literal.read","price":[1,0],"after":[6,0],"operands":[],"chose":"n"},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[5,0],"operands":[],"chose":"x"},{"place":["d","r",1],"event":"mul","row":"mul.wrong-kind","price":[5,0],"after":[0,0],"operands":["n","x"],"chose":"n"}],"end":{"kind":"return","result":"option.0(⟨⟩)","reads":[["construction-header","n",null,null],["construction-slot","n","e",null],["construction-header","e",null,null]]},"balances":[0,0]}},"linked-exact":{"sample":[[5,0],[0,0]]}}
++{"name":"mul-shared","sha256":"b8734a7fb4d69af1b3a581bd0b105ed086df827cb9ed57bf7ddeea05c83f6092","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999,1000000000],"operands":["x"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999998,1000000000],"operands":[],"chose":"x"},{"place":["d","b",2],"event":"literal","row":"literal.read","price":[1,0],"after":[999999997,1000000000],"operands":[],"chose":"x"},{"place":["d","a",1],"event":"add","row":"add.natural","price":[29,3],"after":[999999968,999999997],"operands":["x","x"],"formed":["formed",1],"key":["natural","6"]},{"place":["d","b",3],"event":"literal","row":"literal.read","price":[1,0],"after":[999999967,999999997],"operands":[],"chose":"x"},{"place":["d","b",4],"event":"literal","row":"literal.read","price":[1,0],"after":[999999966,999999997],"operands":[],"chose":"x"},{"place":["d","a",2],"event":"add","row":"add.natural","price":[29,3],"after":[999999937,999999994],"operands":["x","x"],"formed":["formed",2],"key":["natural","6"]},{"place":["d","r",1],"event":"mul","row":"mul.natural","price":[82,6],"after":[999999855,999999988],"operands":[["formed",1],["formed",2]],"formed":["formed",3],"key":["natural","36"]}],"end":{"kind":"return","result":36,"reads":[["natural-payload",["formed",3],null,null]]},"balances":[999999855,999999988]}},"linked-exact":{"sample":[[82,6],[999999855,999999988]]}}
+diff --git a/reference/lean/E3/checks/later.jsonl b/reference/lean/E3/checks/later.jsonl
+index 1acfd68..e539721 100644
+--- a/reference/lean/E3/checks/later.jsonl
++++ b/reference/lean/E3/checks/later.jsonl
+@@ -204,3 +204,33 @@
+ {"batch":"L","start":"shl-too-wide-for-C","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":1,"u":1099511627776},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000,"C":9},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
+ {"batch":"L","start":"shl-too-wide-held","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"selection":["halves","half",1],"after":"hold","cause":"stop"},"scope":"serial-root"},"pool":{"x":1,"u":1099511627776},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000,"C":4398046511104},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
+ {"batch":"L","start":"shl-of-zero-far","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":0,"u":1180591620717411303424},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000000000000000000,"C":9},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":9,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":9,"W":114},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":8,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-C"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":8,"W":114},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-WC"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":3},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-Z"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"before-quote","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":9,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-Y"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":9,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-H"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":8,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-HC"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":9,"W":115},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-ordinary-M"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":45},"offered":["h"],"pool":{"x":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-0-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":44},"offered":["h"],"pool":{"x":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-0-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":45},"offered":["h"],"pool":{"x":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-0-C"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":57},"offered":["h"],"pool":{"x":0,"y":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-y-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":56},"offered":["h"],"pool":{"x":0,"y":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-y-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":57},"offered":["h"],"pool":{"x":0,"y":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-0-y-C"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":83},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-x-0-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1,"W":82},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-x-0-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":83},"offered":["h"],"pool":{"x":["natural",6,"101101"],"y":0},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","y"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-x-0-C"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":6,"W":85},"offered":["h"],"pool":{"x":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-equal-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":6,"W":84},"offered":["h"],"pool":{"x":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-equal-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":5,"W":85},"offered":["h"],"pool":{"x":6},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["local","d.p"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-equal-C"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-left-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":7},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-left-W"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"before-quote","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-left-Y"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"hold","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-left-H"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"after":"commit","cause":"halt","selection":["d","r",1]},"scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-left-M"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","x"],"b":["literal","t"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-right-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":6},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","t"],"b":["literal","c"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-both-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":0,"W":8},"offered":["h"],"pool":{"c":["case","order",3,1,"x"],"e":["tuple",[]],"n":["case","option",2,0,"e"],"t":["tuple",["x"]],"x":5},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["literal","n"],"b":["literal","x"],"r":["prim","mul",["a","b"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-kind-none-F"}
++{"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000000000,"W":1000000000},"offered":["h"],"pool":{"x":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["prim","add",["b","b"]],"b":["literal","x"],"r":["prim","mul",["a","a"]]}}},"entry":"d"},"selection":["d","r",1],"start":"mul-shared"}
+diff --git a/reference/lean/E3/checks/later.py b/reference/lean/E3/checks/later.py
+index 6696400..a8c9bf3 100644
+--- a/reference/lean/E3/checks/later.py
++++ b/reference/lean/E3/checks/later.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Check 5: the later operations (and, or, xor, shl, shr under the profile a4-pair) beside answers of an evaluator that has them.
++"""Check 5: the later operations (and, or, xor, shl, shr, mul under the profile a4-pair) beside answers of an evaluator that has them.
+ 
+     later.py [--evaluator PROGRAM] [--lean E3RUN]
+     later.py --evaluator PROGRAM --write STARTS...    makes later.jsonl and later-expected.jsonl again
+@@ -9,7 +9,7 @@ are those of main at 93fdc265 with the two patches of claude/cloud-2026-12-23-se
+ operation with R+1 steps. Neither is adopted. With --evaluator that program is asked again. --write keeps of the given documents
+ the first one of each kind of start and answer (give later.jsonl itself first, or its last three are lost).
+ Then three questions about the profiles, with documents made from the fixed files: the starts of edition 3 written for a3b-pair must
+-have the same answers under a4-pair; a program with a later operation must be refused under a3a-pair and a3b-pair; and one with `mul`,
++have the same answers under a4-pair; a program with a later operation must be refused under a3a-pair and a3b-pair; and one with
+ `divmod` or another unknown name is refused under a4-pair too. Exit 1 on any difference, or if a row or a kind of stop is missing."""
+ import argparse, collections, hashlib, json, os, re, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+@@ -18,8 +18,8 @@ sys.dont_write_bytecode = True
+ import compare as C
+ 
+ HERE = Path(__file__).resolve().parent
+-OPS = ["and", "or", "xor", "shl", "shr"]
+-ABSENT = ["mul", "divmod", "band", "AND", "div", ""]
++OPS = ["and", "or", "xor", "shl", "shr", "mul"]
++ABSENT = ["divmod", "band", "AND", "div", ""]
+ NEED = [f"{o}.{k}" for o in OPS for k in ("natural", "wrong-kind")] + [f"{o} {k}" for o in OPS for k in
+         ("cut work", "cut construction", "interruption before-quote", "interruption hold", "interruption commit")] + ["shl without a price"]
+ 
