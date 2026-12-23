@@ -1,0 +1,568 @@
+diff --git a/compiler/m2/integration/p2_e4_test.py b/compiler/m2/integration/p2_e4_test.py
+new file mode 100644
+index 0000000..7206496
+--- /dev/null
++++ b/compiler/m2/integration/p2_e4_test.py
+@@ -0,0 +1,225 @@
++"""The gate on edition E4, profile a4-pair: a document of E3 whose program may have seven more operations.
++
++The record below is written by hand from SUBJECT-RECORD-E3.md, with the version P2-3 that a2_subject.py proposes. The documents
++are those of p2_receive_e3_test.py under the other profile."""
++
++import json
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++import p2_gate
++from p2_gate import OnlyReports, Release, Withheld, release
++import p2_gate_test as G
++import p2_oracles
++import p2_receive
++import p2_receive_e3 as e3
++import p2_receive_e3_test as E3
++from p2_receive import Enter, OtherRoute, Report, Several
++from p2_resolve import Budget, Invalid, resolve
++import p2_runs as R
++import p2_runs_test as T
++from p2_verify import Match, Mismatch
++import p2_verify_test as V
++
++
++SEVEN = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
++HEAD = E3.HEAD.replace(b"a3b-pair", b"a4-pair")
++PROGRAM = (b'"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"s","sites":{"s":["prim","divmod",["x","y"]],'
++           b'"x":["local","d.p"],"y":["literal","n"]}}}},')
++TREE = b"L3:A1:PA1:0L1:L4:A1:dL1:A1:pL2:A4:rootA1:0L3:L2:A1:sL3:A6:divmodA1:1A1:2L2:A1:xL3:A5:localA5:paramA1:0L2:A1:yL2:A7:literalA1:n"
++RECORD = (b"L10:A4:P2-3A%d:" % len(TREE) + TREE + b"L2:L2:A1:aA1:3L2:A1:bA1:1L1:L3:A1:0A1:2A1:nL1:L2:A1:nL2:A7:naturalA1:1"
++          b"A7:a4-pairA1:CL3:L2:A9:canonicalA2:K0L2:A4:hashA2:H0L2:A7:profileA7:a4-pairL2:A1:AA1:ML2:L2:A1:hA1:cL2:A1:gA1:n")
++UNDECLARED = E3.PROGRAM.replace(b'"s":["local","d.p"]', b'"s":["case","nn",0,"t"],"t":["local","d.p"]')
++
++
++def asked(head=HEAD, program=PROGRAM, rest=E3.REST, record=RECORD, row=None, built=None, **changes):
++    return G.asked_e3(head, program, rest, record, row=dict(dict(suite="E4-A4", profile="a4-pair"), **row or {}), built=dict(dict(profile="a4-pair"), **built or {}), **changes)
++
++
++def prim(op, *below, a=b"b", b=b"c"):
++    return E3.body(b'["prim","%s",["%s","%s"]]' % (op.encode(), a, b), *below)
++
++
++def judged(program, head=HEAD, profile="a4-pair"):
++    offer = e3.read(head + E3.REST + E3.TAIL)
++    found = resolve(head + program + E3.REST + b"}\n", profile, Budget(10_000, 100_000))
++    return e3.judge(offer, found.entry, found.definitions)
++
++
++class E4Tests(unittest.TestCase):
++    def held(self, part, detail, **changes):
++        answer = release(**asked(**changes))
++        self.assertIs(type(answer), Withheld, changes)
++        self.assertEqual((answer.part, type(answer.detail)), (part, detail), answer)
++        return answer
++
++    def test_a_right_launch(self):
++        given = asked()
++        answer = release(**given)
++        self.assertIs(type(answer), Release, answer)
++        self.assertIs(answer.frame, given["frame"])
++        self.assertEqual(answer.answer, Enter())
++        # A ground of the input alone. The program is compiled, so it has a record and a Match, and the image gives the report.
++        for old, new, kind in ((b'"offered":["h"]', b'"offered":["x"]', Report), (b'"grant":{"W":5,"C":0},"declarations":[["a",3]', b'"grant":{},"declarations":[["a",3]', Report)):
++            self.assertEqual(E3.REST.count(old), 1)
++            self.assertIs(type(release(**asked(rest=E3.REST.replace(old, new))).answer), kind)
++        two = E3.REST.replace(b'"offered":["h"]', b'"offered":["x"]').replace(b'"W":5,', b"")
++        self.assertEqual(release(**asked(rest=two)).answer, Several(2))
++
++    def test_a_wrong_record_is_no_match(self):
++        """What a build would say that lowered another program, or that took the edition for the one before."""
++        for what, old, new in (("another operation", b"A6:divmodA1:1A1:2", b"A6:divmulA1:1A1:2"), ("the operands exchanged", b"A6:divmodA1:1A1:2", b"A6:divmodA1:2A1:1"),
++                               ("one operand twice", b"A6:divmodA1:1A1:2", b"A6:divmodA1:1A1:1"), ("the version of E3", b"A4:P2-3", b"A4:P2-2"),
++                               ("the profile of E3", b"A7:a4-pairA1:C", b"A8:a3b-pairA1:C"), ("a declaration less", b"L2:L2:A1:aA1:3L2:A1:bA1:1", b"L1:L2:A1:aA1:3")):
++            with self.subTest(what):
++                self.assertEqual(RECORD.count(old), 1)
++                wrong = RECORD.replace(old, new)
++                answer = self.held("verifier", Mismatch, record=wrong, built=dict(export=G.sha(wrong), subject=G.sha(wrong)))
++                self.assertIn("record", answer.detail.failures)
++        self.held("verifier", Mismatch, wire=asked()["wire"].replace(b'"W":5', b'"W":6'))
++        self.held("receiver", OtherRoute, wire=G.frame())
++        self.held("build", type(None), built=dict(plant="A1"))
++
++    def test_another_profile_in_the_row_or_the_start(self):
++        # The row says E3 and the start E4, and the other way round. No record of either is then the right one.
++        self.assertIs(type(release(**asked(row=dict(profile="a3b-pair"), built=dict(profile="a3b-pair")))), Withheld)
++        self.assertIs(type(release(**G.asked_e3(row=dict(profile="a4-pair", suite="E4-A4"), built=dict(profile="a4-pair")))), Withheld)
++        # The seven words are none under E3, whatever the record says.
++        with self.assertRaises(Invalid):
++            resolve(E3.HEAD + PROGRAM + E3.REST + b"}\n", "a3b-pair", Budget(10_000, 100_000))
++
++    def test_the_first_gated_launch_allows_match_only(self):
++        """PROPOSED until the owner opens it: a program of E4 with a ground of its own is withheld, although E3 may report it."""
++        given = dict(program=UNDECLARED, row=dict(only_reports=True), built=dict(export=p2_gate.NO_RECORD))
++        self.assertIn("allows Match only", self.held("row", type(None), **given).reason)
++        # Each of the two signs is enough.
++        self.assertIn("allows Match only", self.held("row", type(None), program=UNDECLARED, built=dict(export=p2_gate.NO_RECORD)).reason)
++        self.assertIn("allows Match only", self.held("row", type(None), row=dict(only_reports=True)).reason)
++        self.assertIs(type(release(**G.asked_e3(program=UNDECLARED, row=dict(only_reports=True), built=dict(export=p2_gate.NO_RECORD)))), OnlyReports)
++
++    def test_each_operation_is_read_and_judged(self):
++        for op in SEVEN:
++            with self.subTest(op):
++                self.assertEqual(judged(prim(op, E3.P, E3.P)), Enter())
++                found = resolve(HEAD + prim(op, E3.P, b'["literal","n"]') + E3.REST + b"}\n", "a4-pair", Budget(10_000, 100_000))
++                self.assertEqual((found.version, found.definitions[0][3][0]), ("P2-3", ("a", (op, 1, 2))))
++                with self.assertRaises(Invalid):
++                    judged(prim(op, E3.P, E3.P), E3.HEAD, "a3b-pair")
++                self.assertEqual(judged(prim(op, E3.P, b=b"b")), e3.Unsupported(e3.SHARED))
++                # B14: an analysis may be no operand, on either side and at the end of a let.
++                for sides in ((b"b", b"c"), (b"c", b"b")):
++                    screened = prim(op, E3.P, b'["let","d","e"]', E3.P, b'["case_of","f","a",[[0,"g"]],"h"]', E3.P, b'["local","d.e.b0"]', E3.P, a=sides[0], b=sides[1])
++                    self.assertEqual(judged(screened).reason, "an analysis as an operand of a primitive: d.e")
++        for word in (b'"mod"', b'"natural_mul"', b"7", b'["mul"]', b"null"):
++            with self.assertRaises(Invalid):
++                judged(E3.body(b'["prim",%s,["b","c"]]' % word, E3.P, E3.P))
++
++    def test_what_no_image_can_do_is_withheld(self):
++        answer = self.held("image", e3.Unsupported, head=HEAD.replace(E3.PLAIN, E3.STOP))
++        self.assertEqual(answer.reason, "not supported yet: scheduled stop")
++
++    def test_the_names_of_e3_mean_the_same(self):
++        """Every hand-made tree of E3, read as E4: the same tree and a record that differs in the version and the profile only."""
++        seen = 0
++        for kind, versions, declarations, _, entry, definitions, tree, _, _ in p2_oracles.TREES:
++            if "P2-2" in versions:
++                old = V.small_start("P2-2", declarations, entry, definitions)
++                start = json.loads(json.dumps(old).replace('"a3b-pair"', '"a4-pair"'))
++                record = V.small_record("P2-2", declarations, tree).replace(b"A4:P2-2", b"A4:P2-3").replace(b"A8:a3b-pair", b"A7:a4-pair")
++                with self.subTest(kind):
++                    self.assertIs(type(V.call(V.project(V.offer_of(start, V.digest(record))), V.bought(start, record))), Match)
++                    self.assertEqual(resolve(V.wire(start), "a4-pair", Budget(9999, 9999)).definitions, resolve(V.wire(old), "a3b-pair", Budget(9999, 9999)).definitions)
++                seen += 1
++        self.assertEqual(seen, 21)
++
++    def test_the_reader_of_e2_knows_the_name(self):
++        self.assertEqual(p2_receive.read(G.frame().replace(b"a2-pair", b"a4-pair")), OtherRoute("a4-pair"))
++
++
++class TableTests(unittest.TestCase):
++    """The table of stored starts of E4 isn't there yet. Then every run is withheld by that name, and none is an exception."""
++
++    ROW = dict(T.ROWS_E3[0], suite="E4-A4", profile="a4-pair")
++    REFUSED = dict(next(row for row in T.ROWS if row["control"] == "bad-self-cycle" and row["build_mode"] == "production"), suite="E4-A4", profile="a4-pair", made_from="E2-A2A")
++
++    def order(self, row, **more):
++        plan = dict(a1=dict(mode="production", plant=more.pop("plant", None), profile=row["profile"]), g2={})
++        return R.order(plan, row, {}, more.pop("control", None), lambda key: T.stderr(row))
++
++    def ask(self, row, entry):
++        given = dict(wire=b"", start=b"", frame=b"", record=b"", manifest={}, approved="", image=b"")
++        return R.ask(entry, "own", row=row, **given)
++
++    def tree(self, raw):
++        """p2_runs as it stands in a tree with this table, or without one."""
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        here = Path(folder.name) / "m2/integration"
++        here.mkdir(parents=True)
++        if raw is not None:
++            at = Path(folder.name) / "m2/frozen/A1/addenda/E4-A4"
++            at.mkdir(parents=True)
++            (at / "CONTROLS.json").write_bytes(raw)
++        return patch.object(R, "__file__", str(here / "p2_runs.py"))
++
++    def test_the_kind(self):
++        self.assertEqual(R.family(self.ROW, "production"), "E4")
++        for other in (dict(profile="a3b-pair"), dict(suite="E3-A3B"), dict(suite="E4-A4B"), dict(suite=None), dict(build_mode="development")):
++            with self.assertRaisesRegex(ValueError, "no known kind"):
++                R.family(dict(self.ROW, **other), "production")
++        self.assertFalse(R.silent(dict(self.ROW, only_reports=True)))
++
++    def test_without_a_table_every_run_is_withheld(self):
++        with self.tree(None):
++            # A refusal, a plant and control 29a go around the gate in every edition. Without a table they don't.
++            for row, more in ((self.ROW, {}), (self.REFUSED, {}), (self.ROW, dict(plant="IX3")), (self.ROW, dict(control="29a")), (dict(self.ROW, emitted_offer={}), {})):
++                entry = self.order(row, **more)
++                self.assertEqual((entry["kind"], entry["decision"]), ("E4", "asked"))
++                self.assertIn("no table of stored starts E4-A4", entry["table"])
++        # The order was given in a tree with a table, and the gate is asked in one without.
++        with self.tree(None), patch.object(R, "read_gate", return_value=RAW):
++            entry = dict(gate=R.NAME, kind="E4", row=R.identity(self.ROW), decision="asked")
++            self.assertIsNone(self.ask(self.ROW, entry))
++        self.assertEqual((entry["decision"], entry["part"], entry["status"], entry["loaded"]), ("withheld", "row", "INCOMPLETE", True))
++        self.assertEqual(entry["reason"], "there is no table of stored starts E4-A4 in this tree")
++        run = T.receipt(self.ROW, "withheld", gate=dict(part=entry["part"], reason=entry["reason"]))
++        got = R.table([self.ROW], {0: (run, False)}, T.FILES, T.stderr)["E4"]
++        self.assertEqual((got["rows"], got["withheld"], got["withheld because"]), (1, 1, {"row": 1}))
++        with self.assertRaisesRegex(ValueError, "withheld run that passed"):
++            R.table([self.ROW], {0: (run, True)}, T.FILES, T.stderr)
++
++    def test_a_table_that_is_broken_or_has_not_this_row(self):
++        text = lambda value: json.dumps(value).encode()
++        short = {k: v for k, v in self.ROW.items() if k != "stream"}
++        for raw, why in ((b"", "can't be read"), (b"{}", "can't be read"), (b"[]", "can't be read"), (text(dict(rows=[])), "not in the table"), (text(dict(rows={})), "not in the table"),
++                         (text(dict(rows=[7])), "not in the table"), (text(dict(rows=[self.REFUSED])), "not in the table"), (text(dict(rows=[self.ROW, self.ROW])), "not in the table"),
++                         (text(dict(rows=[short])), "not in the table"), (text(dict(rows=[dict(self.ROW, source=dict(self.ROW["source"], sha256="0" * 64))])), "not in the table"),
++                         (text(dict(rows=[dict(self.ROW, only_reports=True)])), "not in the table")):
++            with self.tree(raw), self.subTest(raw[:60]):
++                self.assertIn(why, R.untabled(self.ROW))
++
++    def test_with_its_table_a_row_goes_as_one_of_e3(self):
++        with self.tree(json.dumps(dict(rows=[self.ROW, self.REFUSED])).encode()):
++            # A launch adds members to its row. That changes nothing.
++            entry = self.order(dict(self.ROW, account={}, cleanup="PASS"))
++            self.assertEqual((entry["decision"], "table" in entry), ("asked", False))
++            self.assertEqual(self.order(self.REFUSED)["reason"], R.REFUSAL)
++            with patch.object(R, "read_gate", return_value=RAW):
++                self.assertIsNone(self.ask(self.ROW, entry))
++            self.assertEqual((entry["part"], entry["reason"]), ("row", "other bytes than the row's source"))  # the gate itself has looked
++        run = T.receipt(self.ROW, "released")
++        got = R.table([self.ROW], {0: (run, True)}, T.FILES, T.stderr)["E4"]
++        self.assertEqual((got["gated and passed"], "only reports and passed" in got), (1, False))
++
++    def test_the_other_editions_need_no_table_here(self):
++        with self.tree(None):
++            for row in (T.ROWS[0], T.ROWS_E3[0]):
++                self.assertIsNone(R.untabled(row))
++
++
++RAW = R.read_gate()
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/compiler/m2/integration/p2_gate.py b/compiler/m2/integration/p2_gate.py
+index c9c9341..a517b28 100644
+--- a/compiler/m2/integration/p2_gate.py
++++ b/compiler/m2/integration/p2_gate.py
+@@ -1,7 +1,8 @@
+-"""The one way from a wire of E2 or E3 to the bytes that may be sent. Every other answer than Match is withheld.
++"""The one way from a wire of E2, E3 or E4 to the bytes that may be sent. Every other answer than Match is withheld.
+ 
+ One kind of run has no Match: a program of E3 with a ground of its own. Nothing of it is compiled, so there is no record to
+-compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it.
++compare. Its answer is OnlyReports, a kind of its own. The row, the manifest and the judge here must all three say it. E4 is not there yet: its
++first gated launch allows Match only, so such a program of E4 is withheld.
+ 
+ The caller hands over what it has: bytes, the frozen row, the manifest and the bytes of the locked image. It hands over no
+ answer and no digest that it made itself. What each byte string must be comes from the row, which was frozen before the
+@@ -25,6 +26,7 @@ from p2_verify import Answer, BuildExport, ByteBinding, ExpectedPurchase, Limits
+ LIMITS = Limits(items=10_000_000, text_bytes=100_000_000, record_bytes=32_000_000, mismatch_bytes=64_000_000, start_bytes=16_000_000)
+ MODES = ("production", "development")
+ NO_RECORD = "none: the program has a ground, so its image only reports"
++ONLY_MATCH = ("a4-pair",)  # whose first gated launch is still to come
+ 
+ 
+ @dataclass(frozen=True)
+@@ -79,7 +81,7 @@ def _file(row, name, raw):
+ 
+ def _purchase(row, start, frame, record, manifest, approved, image):
+     _need(type(row) is dict and type(manifest) is dict, "row", "no row or no manifest")
+-    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2 or E3")
++    _need(type(row.get("profile")) is str and (row["profile"] in LACKS or row["profile"] in e3.PROFILES), "row", "no profile of E2, E3 or E4")
+     texts = [row.get(name) for name in ("suite", "fixture_key", "variant", "observer", "build_mode")]
+     _need(all(type(text) is str and text for text in texts), "row", "no name of its own")
+     _need(row["build_mode"] in MODES, "row", "no mode of a build")
+@@ -89,6 +91,8 @@ def _purchase(row, start, frame, record, manifest, approved, image):
+     _need(built == [source.digest, row["profile"], row["build_mode"]], "build", "the manifest of another start, profile or mode")
+     _need("plant" in manifest and manifest["plant"] is None, "build", "the manifest of a planted image")
+     export = manifest.get("export")
++    _need(row["profile"] not in ONLY_MATCH or not row.get("only_reports") and export != NO_RECORD, "row",
++          "a program that its image only reports, and the first gated launch of this edition allows Match only")
+     if row.get("only_reports") is True and row["profile"] in e3.PROFILES:
+         _need(export == NO_RECORD, "build", "a record of a program that its image only reports")
+         return ExpectedPurchase(" ".join(texts), row["profile"], source, "frozen emitted_offer", row["observer"], offered, None)
+diff --git a/compiler/m2/integration/p2_gate_test.py b/compiler/m2/integration/p2_gate_test.py
+index c06308a..2a7a459 100644
+--- a/compiler/m2/integration/p2_gate_test.py
++++ b/compiler/m2/integration/p2_gate_test.py
+@@ -141,7 +141,7 @@ class P2GateTests(unittest.TestCase):
+             self.withheld("row", type(None), row={name: None})
+         # A size that disagrees with its digest was never frozen together with it.
+         self.withheld("row", type(None), row=dict(source=dict(asked()["row"]["source"], bytes=1)))
+-        for profile in ("a4-pair", "a1-add-pair", "unregistered"):
++        for profile in ("a5-pair", "a1-add-pair", "unregistered"):
+             self.withheld("row", type(None), row=dict(profile=profile))
+         # A profile of E3 for a start of E2: the manifest is another start's then.
+         self.withheld("build", type(None), row=dict(profile="a3a-pair"))
+diff --git a/compiler/m2/integration/p2_receive.py b/compiler/m2/integration/p2_receive.py
+index b085c6d..41e8cd7 100644
+--- a/compiler/m2/integration/p2_receive.py
++++ b/compiler/m2/integration/p2_receive.py
+@@ -20,7 +20,7 @@ FIXED = {"export": "b", "schedule": "no-external-interruption", "scope": "serial
+ # The forms without a row, for each profile of the edition. The other recognized forms have rows.
+ LACKS = {"a2-tuple-pair": {"add", "sub", "get", "length", "case"}, "a2-pair": {"case"}}
+ # Names that PROGRAM-INPUT gives to other routes. They are known, so they are no unknown-profile ground.
+-ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair"}
++ELSEWHERE = {"b2-pair", "b3-pair", "b4-pair", "b8-pair", "b11-pair", "b13-pair", "a1-add-pair", "a3a-pair", "a3b-pair", "a4-pair"}
+ # An unknown name enables no form beyond those of PROGRAM-INPUT for every profile (E2-d 2).
+ ENABLED = {"add", "sub", "get", "length"}
+ CHOICES = {"option": 2, "order": 3, "truth": 2}
+diff --git a/compiler/m2/integration/p2_receive_e3.py b/compiler/m2/integration/p2_receive_e3.py
+index c6f13d1..4000f2d 100644
+--- a/compiler/m2/integration/p2_receive_e3.py
++++ b/compiler/m2/integration/p2_receive_e3.py
+@@ -1,6 +1,7 @@
+-"""The independent receiver of edition E3: what do these exact bytes say, and what must the image answer?
++"""The independent receiver of editions E3 and E4: what do these exact bytes say, and what must the image answer?
+ 
+-Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. It imports nothing of the
++Written from editions/E3/EDITION.md (E3-a, E3-d and the schedule of E3-e) and PROGRAM-INPUT.md. A document of E4 is one of E3, and its program
++has seven more operations. None of them adds a ground: a wrong operand is an answer of the run. It imports nothing of the
+ emitter, the image or the reference. The text, the frame and the kinds of answers are those of p2_receive, which keeps
+ edition E2 to itself. read() takes the frame alone. judge() also takes the program that p2_resolve found in the bought start.
+ """
+@@ -15,7 +16,8 @@ from p2_receive import (
+ from p2_verify import Answer, SubjectData, ValidatedOffer
+ 
+ 
+-PROFILES = ("a3a-pair", "a3b-pair")
++PROFILES = ("a3a-pair", "a3b-pair", "a4-pair")
++BINARY = ("add", "sub", "compare", "mul", "divmod", "shl", "shr", "and", "or", "xor")  # the last seven in E4 alone, which p2_resolve sees to
+ BUILT_IN = {"option": "2", "order": "3", "truth": "2"}
+ MARKS = frozenset(".(),\u27e8\u27e9")  # of the printed form of a value; no declared choice has one in its name
+ AFTER = ("before-quote", "hold", "commit")
+@@ -492,7 +494,7 @@ def _screened(definitions, entry):
+             if node[0] == "call" and node[1] not in met:
+                 met.add(node[1])
+                 waiting.append(node[1])
+-            if node[0] in ("add", "sub", "compare", "get", "length"):
++            if node[0] in (*BINARY, "get", "length"):
+                 for operand in node[1:]:
+                     while sites[operand][1][0] == "let":
+                         operand = sites[operand][1][2]
+@@ -509,7 +511,7 @@ def _waits(offer, definitions, pool, reached):
+     if any(form == "rules" for _, _, (form, _), _ in definitions):
+         return RULES
+     nodes = [node for _, _, _, sites in definitions for _, node in sites]
+-    if any(node[0] in ("add", "sub", "compare") and node[1] == node[2] for node in nodes):
++    if any(node[0] in BINARY and node[1] == node[2] for node in nodes):
+         return SHARED
+     # The image keeps a number of the pool in a word whose largest value means "more", and a written one in a whole word.
+     if (any(node[0] == "case" and _less(WORD, node[2]) for node in nodes)
+diff --git a/compiler/m2/integration/p2_receive_e3_test.py b/compiler/m2/integration/p2_receive_e3_test.py
+index ce3905f..4559cf7 100644
+--- a/compiler/m2/integration/p2_receive_e3_test.py
++++ b/compiler/m2/integration/p2_receive_e3_test.py
+@@ -151,7 +151,7 @@ class ReceiveE3Tests(unittest.TestCase):
+                 self.assertIs(type(E.read(GOOD.replace(old, new))), E.Offer)
+ 
+     def test_another_edition(self):
+-        for profile in (b"a2-pair", b"b3-pair", b"a4-pair"):
++        for profile in (b"a2-pair", b"b3-pair", b"a5-pair"):
+             self.assertEqual(E.read(GOOD.replace(b"a3b-pair", profile)), OtherRoute(profile.decode()))
+         with self.assertRaises(TypeError):
+             E.read(GOOD.decode())
+diff --git a/compiler/m2/integration/p2_resolve.py b/compiler/m2/integration/p2_resolve.py
+index dc3400c..1a19b16 100644
+--- a/compiler/m2/integration/p2_resolve.py
++++ b/compiler/m2/integration/p2_resolve.py
+@@ -1,8 +1,8 @@
+ """The verifier's own reading of an original start: which site, definition or binder each written name means.
+ 
+ It reads the start's bytes and nothing that a compiler or a build made, and imports only the standard library. It serves
+-P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2) and P2-2 (SUBJECT-RECORD-E3.md, edition E3). A start that it cannot
+-read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
++P2-1 (SUBJECT-RECORD.md of SPEC-P2 R3, edition E2), P2-2 (SUBJECT-RECORD-E3.md, edition E3) and P2-3, which PROPOSED is P2-2
++with the seven more operations of a prim that edition E4 has. A start that it cannot read in one way is Invalid. It looks for no other document error: the receiver has done that. Work is bounded by a Budget.
+ """
+ 
+ import json
+@@ -94,8 +94,10 @@ def fields(value, *names):
+     return [index[name] for name in names]
+ 
+ 
+-# The edition of a purchase: its version, and whether it writes the forms of E3.
+-VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2"}
++# The edition of a purchase: its version. Each version after the first writes the forms of E3, and has its own operations of a prim.
++VERSIONS = {"a2-tuple-pair": "P2-1", "a2-pair": "P2-1", "a3a-pair": "P2-2", "a3b-pair": "P2-2", "a4-pair": "P2-3"}
++PRIMS = {"P2-2": ("add", "sub", "compare")}
++PRIMS["P2-3"] = (*PRIMS["P2-2"], "mul", "divmod", "shl", "shr", "and", "or", "xor")
+ 
+ 
+ class _Definition:
+@@ -125,8 +127,8 @@ class _Definition:
+ class _Reader:
+     """The rows of one program. It is resolved once, and each site is reached by one way."""
+ 
+-    def __init__(self, definitions, budget, new):
+-        self.budget, self.new = budget, new
++    def __init__(self, definitions, budget, new, prims=()):
++        self.budget, self.new, self.prims = budget, new, prims
+         self.definitions = [_Definition(name, value, budget, new) for name, value in budget.sequence(definitions, kind=Members)]
+         self.targets = {d.name: position for position, d in enumerate(self.definitions)}
+ 
+@@ -188,7 +190,7 @@ class _Reader:
+             require(len(rest) == (1 if word == "length" else 2))
+             return (word, *map(d.site, rest)), rest
+         if word == "prim" and self.new:
+-            require(len(rest) == 2 and rest[0] in ("add", "sub", "compare"))
++            require(len(rest) == 2 and type(rest[0]) is str and rest[0] in self.prims)
+             sides = self.budget.sequence(rest[1], 2, kind=list)
+             # Both sides may name one site. It is one subtree, in one scope.
+             return (rest[0], *map(d.site, sides)), sides[:1] if sides[0] == sides[1] else sides
+@@ -282,7 +284,7 @@ def resolve(raw, profile, budget):
+     require(type(context) is Members and type(dict(context).get("descriptors")) is Members)
+     require(dict(dict(context)["descriptors"]).get("profile") == profile)
+     entry, definitions = fields(index["program"], "entry", "definitions")
+-    reader = _Reader(definitions, budget, version == "P2-2")
++    reader = _Reader(definitions, budget, version in PRIMS, PRIMS.get(version, ()))
+     require(type(entry) is str and entry in reader.targets)
+     position = reader.targets[entry]
+     require(len(reader.definitions[position].parameters) == 1 and not reader.definitions[position].ruled)
+diff --git a/compiler/m2/integration/p2_runs.py b/compiler/m2/integration/p2_runs.py
+index 180c5c1..545a8d1 100644
+--- a/compiler/m2/integration/p2_runs.py
++++ b/compiler/m2/integration/p2_runs.py
+@@ -23,6 +23,9 @@ E2_SUITES = ("E2-A2A", "E2-A2B")
+ E2_PROFILES = ("a2-pair", "a2-tuple-pair")
+ # Each table of E3 has one profile, and no row with another one.
+ E3_SUITES = {"E3-A3A": "a3a-pair", "E3-A3B": "a3b-pair"}
++# PROPOSED: the name of the table of E4. While it is not in the tree, or has not this row, no run of it gets its input.
++E4_SUITES = {"E4-A4": "a4-pair"}
++LATER_SUITES = {**E3_SUITES, **E4_SUITES}
+ # Frozen rows of E2 whose start has another profile. The receiver has no way for them.
+ OUTSIDE = {"TI07": "b2-pair", "gate-b4": "b4-pair", "gate-b8": "b8-pair", "grounds-5": "unregistered", "grounds-5b": "unregistered"}
+ PLANT, C29A, NO_OFFER = "a planted image", "control 29a", "a row without a frozen offer"
+@@ -50,23 +53,43 @@ def identity(row):
+ 
+ 
+ def family(row, mode):
+-    """A-1, E2 or E3. A run that is none of them stops: a new edition must be entered here first."""
++    """A-1, E2, E3 or E4. A run that is none of them stops: a new edition must be entered here first."""
+     _need(mode in MODES, "a run of no known kind: build mode")
+     suite, profile = row.get("suite"), row.get("profile")
+     if suite in E2_SUITES:
+         _need(profile in E2_PROFILES or profile is not None and OUTSIDE.get(row.get("control")) == profile, "a run of no known kind: profile of E2")
+         _need(row.get("build_mode") == mode, "a run of no known kind: mode of another row")
+         return "E2"
+-    if suite in E3_SUITES:
+-        _need(profile == E3_SUITES[suite], "a run of no known kind: profile of E3")
++    if suite in LATER_SUITES:
++        edition = "E4" if suite in E4_SUITES else "E3"
++        _need(profile == LATER_SUITES[suite], "a run of no known kind: profile of " + edition)
+         _need(row.get("build_mode") == mode, "a run of no known kind: mode of another row")
+-        return "E3"
++        return edition
+     _need(profile in A1_PROFILES, "a run of no known kind: profile")
+     return "A-1"
+ 
+ 
++def untabled(row):
++    """Why no table of stored starts stands behind this row of E4, or None. A row says itself what a right run of it is. So one that somebody
++    wrote for a run, and that nobody froze before the build, must not release anything."""
++    if row["suite"] not in E4_SUITES:
++        return None
++    try:
++        rows = json.loads((Path(__file__).resolve().parents[1] / "frozen/A1/addenda" / row["suite"] / "CONTROLS.json").read_bytes())["rows"]
++    except FileNotFoundError:
++        return "there is no table of stored starts " + row["suite"] + " in this tree"
++    except (OSError, ValueError, KeyError, TypeError) as error:
++        return "the table of stored starts " + row["suite"] + " can't be read: " + type(error).__name__
++    # What a launch adds to its row is not in the table, so each member that the table has must be the same here.
++    same = [kept for kept in rows if type(kept) is dict and all(kept.get(name) == row.get(name) for name in IDENTITY)] if type(rows) is list else []
++    if len(same) != 1 or not all(name in same[0] for name in ("source", "emitted_offer", "stream", "profile", "exit", "reference_stderr")) \
++            or any(row.get(name) != value for name, value in same[0].items()):
++        return "this row is not in the table of stored starts " + row["suite"]
++    return None
++
++
+ def exception(row, stderr, plant=None, control=None):
+-    """The reason from the closed list why this run of E2 or E3 goes without the gate, or None. stderr: the row's frozen file."""
++    """The reason from the closed list why this run of E2, E3 or E4 goes without the gate, or None. stderr: the row's frozen file."""
+     if plant is not None:
+         return PLANT
+     if control is not None:
+@@ -74,7 +97,7 @@ def exception(row, stderr, plant=None, control=None):
+         return C29A
+     if "sha256" not in row["emitted_offer"]:
+         return NO_OFFER
+-    if row["suite"] not in E3_SUITES and row["profile"] not in E2_PROFILES:
++    if row["suite"] not in LATER_SUITES and row["profile"] not in E2_PROFILES:
+         # family() has tied the control to the profile. grounds-5 has no offer, so it does not get here.
+         return UNKNOWN if row["profile"] == "unregistered" else row["control"]
+     _need(_same(stderr, row["reference_stderr"]), "other bytes than the row's reference_stderr")
+@@ -114,10 +137,13 @@ def order(plan, row, manifest, control, load):
+         return None
+     if not (named or EXPORT_REQUIRED or "export" in manifest):
+         return None
++    start = dict(gate=NAME, kind=kind, row=identity(row))
++    lost = untabled(row)
++    if lost:
++        return dict(start, decision="asked", table=lost)  # and `ask` withholds it, also if the row would have an exception
+     # The plant of an A1 plan is its control too.
+     plant = plan["a1"]["plant"]
+     reason = exception(row, load("reference_stderr"), plant, None if control == plant else control)
+-    start = dict(gate=NAME, kind=kind, row=identity(row))
+     return dict(start, decision="asked") if reason is None else dict(start, decision="excepted", reason=reason)
+ 
+ 
+@@ -186,6 +212,10 @@ def ask(entry, own, *, wire, row, start, frame, record, manifest, approved, imag
+         entry["files"].update({name + ".py": None if data is None else sha256(data).hexdigest() for name, data in raw.items()})
+         gate = load_gate(raw)
+         entry["loaded"] = True
++        lost = untabled(row)
++        if lost:
++            entry.update(part="row", reason=lost, status="INCOMPLETE")
++            return None
+         answer = gate.release(row=row, manifest=manifest, approved=approved, image=image, **given)
+         if type(answer) is gate.Withheld:
+             entry.update(part=answer.part, reason=answer.reason, detail=shown(answer.detail))
+@@ -253,7 +283,7 @@ PARTS = ("gated and passed", "gated and failed", "only reports and passed", "onl
+ 
+ 
+ def _entry(row, receipt, passed, files, stderr):
+-    """The part of the table for one run of a row of E2 or E3, and the reason. None: a run from before the gate.
++    """The part of the table for one run of a row of E2, E3 or E4, and the reason. None: a run from before the gate.
+     An entry that doesn't hold is no failed run and no passed one: nothing is counted with it."""
+     entry = receipt.get("gate")
+     if entry is None:
+diff --git a/compiler/m2/integration/p2_verify.py b/compiler/m2/integration/p2_verify.py
+index dab481c..babcbaf 100644
+--- a/compiler/m2/integration/p2_verify.py
++++ b/compiler/m2/integration/p2_verify.py
+@@ -1,7 +1,7 @@
+ """Separate pre-entry comparison of the build's subject record, over validated receiver data.
+ 
+ The build supplies its record bytes and nothing else. The purchase binds the original start, whose program this module's
+-sibling p2_resolve resolves, and the profile, which selects P2-1 or P2-2. All else comes from the received offer. The
++sibling p2_resolve resolves, and the profile, which selects P2-1, P2-2 or P2-3. All else comes from the received offer. The
+ caller binds one receiver result to the exact captured frame. This module has no receiver, issuer, output, or launcher.
+ Only Match is eligible for a subsequent entry gate.
+ """
+@@ -9,7 +9,7 @@ Only Match is eligible for a subsequent entry gate.
+ from dataclasses import dataclass, field
+ from hashlib import sha256
+ 
+-from p2_resolve import Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
++from p2_resolve import PRIMS as LATER, Budget, Capped as _Capped, Invalid as _Invalid, keeps, require as _require, resolve
+ 
+ 
+ FRAME_BYTES = 8_000_000
+@@ -179,11 +179,11 @@ def _catalogue_table(catalogue, mapping, occurrences, budget, version):
+             _require(len(value) == 2)
+             _decimal(payload, budget)
+         elif tag == "binary":
+-            _require(version == "P2-2" and len(value) == 2)
++            _require(version in LATER and len(value) == 2)
+             bits = budget.text(payload)
+             _require(bits != "" and not bits.strip("01") and (len(bits) == 1 or bits[-1] == "1"))
+         else:
+-            _require(version == "P2-2" and tag == "case" and len(value) == 5)
++            _require(version in LATER and tag == "case" and len(value) == 5)
+             budget.text(payload)
+             _decimal(value[2], budget)
+             _decimal(value[3], budget)
+@@ -313,12 +313,12 @@ def _subject(data, resolution, budget, limit):
+     _pairs(data.mapping, budget, budget.text)
+     _declarations(data.declarations, budget)
+     # P2-1 has no place for declarations, so none may be passed over in silence.
+-    _require(resolution.version == "P2-2" or not data.declarations)
++    _require(resolution.version in LATER or not data.declarations)
+     table = _catalogue_table(data.catalogue, data.mapping, resolution.occurrences, budget, resolution.version)
+     tree = (data.program, resolution.entry, resolution.definitions)
+     return (
+         resolution.version, _EncodedAtom(tree, _measure(tree, limit)),
+-        *((data.declarations,) if resolution.version == "P2-2" else ()),
++        *((data.declarations,) if resolution.version in LATER else ()),
+         resolution.occurrences, table, data.profile, data.build,
+         data.descriptors, data.admission, data.mapping,
+     )

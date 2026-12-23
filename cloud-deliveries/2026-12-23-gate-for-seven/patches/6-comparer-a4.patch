@@ -1,0 +1,82 @@
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index a9f96fc..cce1caa 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -24,6 +24,9 @@ EXITS = {"agreement": 0, "incomplete": 2, "established mismatch": 3}
+ NUMBER = re.compile(rb'(?<!"choice":)\["formed",(\d+)\]')
+ INTERNED = re.compile(rb'"interned":(?:true|false)')    # a definition may have this name, and a line can have it as a member
+ PRICED = re.compile(rb'"latest_debit":\[\d+,[1-9]')
++ANALYSES = ("a3b-pair", "a4-pair")      # the profiles of E3_PROFILES that have analyses and rules
++DIVISIONS = ("a4-pair",)                # and those whose division forms numbers of its own
++PAIR = 3                                # the price of a tuple with two slots, in construction
+ 
+ 
+ def setup(m2):
+@@ -198,22 +201,47 @@ class Feeder(threading.Thread):
+ 
+ 
+ def formed(record):
+-    """Did this event form a value? In E3 exactly the paid formations have a price in construction."""
++    """Did this event form a value? From E3 on exactly the paid formations have a price in construction."""
+     return record["kind"] == "private-event" and record["phase"] == "Commit" and int(record["latest_debit"][1]) > 0
+ 
+ 
+ class Names:
+-    """The names of the values that a run of E3 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
++    """The names of the values that a run of E3 or E4 forms. The k-th formation gives ["formed",k], in its Stage and in its Commit. No line knows a
+     number that is not given yet, and none has a member `interned`. The formations are counted by their prices, not by their names, so
+-    this finds a fault that both programs share."""
+-    def __init__(self):
++    this finds a fault that both programs share.
++    A division of E4 forms the quotient, the remainder and their pair, in this order. It pays for the pair and for each digit of the two. A
++    division by zero pays for the pair alone and forms no number, so its slots have older names."""
++    def __init__(self, divisions=False):
+         self.given = 0
++        self.divisions = divisions
++
++    def divided(self, item):
++        """The same for a paid division. What it says of its two numbers must be what it paid for."""
++        digits = int(item["latest_debit"][1])-PAIR
++        parts = 2 if digits else 0
++        new = [["formed", self.given+k] for k in range(1, parts+2)]
++        self.given += parts+1
++        shown = [f.get("publication", f) for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
++        for one in shown:
++            made = one.get("natural_stages", [])
++            names = [n["reference"] for n in made]+[one.get("reference")]
++            if len(shown) != 2 or names != new:
++                return f"a division for {digits+PAIR} gives the names {names} up to formation {self.given}"
++            if [n["role"] for n in made] != ["quotient", "remainder"][:parts] or sum(len(n["binary_digits"]) for n in made) != digits:
++                return f"a division for {digits+PAIR} with other numbers than it paid for"
++            if len(one["slots"]) != 2 or (one["slots"] != new[:2] if parts else any(slot in new for slot in one["slots"])):
++                return f"a division for {digits+PAIR} whose pair has the slots {one['slots']}"
++        return None
+ 
+     def take(self, row):
+         """The reason why this record cannot stand here, or None."""
+         if PRICED.search(row):
+             item = json.loads(row)
+-            if formed(item):
++            if formed(item) and self.divisions and item["event"] == "divmod":
++                fault = self.divided(item)
++                if fault:
++                    return fault
++            elif formed(item):
+                 self.given += 1
+                 shown = [f.get("publication", f).get("reference") for f in item["fragments"] if f["phase"] in ("Stage", "Commit")]
+                 if shown != [["formed", self.given]] * 2:
+@@ -240,12 +268,12 @@ class Ending:
+         self.events = 0
+         self.stop = self.projected = self.failed = self.reported = False
+         self.lets = start["context"]["descriptors"]["profile"] in E3_PROFILES
+-        self.analyses = start["context"]["descriptors"]["profile"] == "a3b-pair"
++        self.analyses = start["context"]["descriptors"]["profile"] in ANALYSES
+         self.schedule = start["context"].get("schedule")
+         self.open = []
+         self.last = None
+         self.called = False  # must the next record be the search of the rules that the last one has called?
+-        self.formed = Names() if self.lets else None
++        self.formed = Names(start["context"]["descriptors"]["profile"] in DIVISIONS) if self.lets else None
+ 
+     @staticmethod
+     def searches(call):

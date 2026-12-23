@@ -1,0 +1,13 @@
+diff --git a/compiler/m2/development/a4_compared.py b/compiler/m2/development/a4_compared.py
+index 15de711..8394d43 100644
+--- a/compiler/m2/development/a4_compared.py
++++ b/compiler/m2/development/a4_compared.py
+@@ -54,7 +54,7 @@ def counts(start, records):
+             waiting += slots(pool[label])
+     held = [pool[k] for k in reached]
+     none = any(type(v) is list and v[:4] == ["case", "option", 2, 0] and pool[v[4]] == ["tuple", []] for v in held)
+-    more = (["tuple", []] not in held) + (not none) + (any(s[:2] == ["prim", "divmod"] for s in sites) and 0 not in [v for v in held if type(v) is int])
++    more = (["tuple", []] not in held) + (not none) + (any(s[:2] == ["prim", "divmod"] for s in sites) and not any(v == ["natural", 1, "0"] or type(v) is int and not v for v in held))
+     owners = made = 0
+     for r in records:
+         if r["kind"] == "private-event" and r["phase"] == "Commit":
