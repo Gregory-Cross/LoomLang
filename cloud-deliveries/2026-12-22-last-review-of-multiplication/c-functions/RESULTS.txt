@@ -1,0 +1,165 @@
+a98ff4ebd09206f0aa6906c4ea329c065e0b3109f65f36521c4ec4297be60c58  a4_nat.c
+761dc8d493a0840814b6474eb44cb1f55aeb2a52138ead6807b849410d365eed  a4_nat.h
+2a64b4f11cbc56ff9fabb47fed24ce8cc555f0694d8bc5024b45722b57f0bb8d  m1_nat.c
+1beba064b08c6fadd4e34e9cb6fdd3cfa236959f5f5f649c044e93582b4e405d  m1_nat.h
+
+== gcc -O1, address and undefined, 64
+  no warning in a4_nat.c
+  digits outside flipped, emission                    339310
+  digits outside flipped, size pass                   716510
+  misuse                                                  20
+  price and capacity                                   40276
+  price and quoted                                    180925
+  price divmod capacity                                92257
+  price divmod quoted                                 154572
+  price mul capacity                                  128440
+  price mul quoted                                    119977
+  price or capacity                                    40276
+  price or quoted                                     180925
+  price shl capacity                                   72468
+  price shl certified                                 232101
+  price shl quoted                                     33392
+  price shr capacity                                   40276
+  price shr quoted                                    180925
+  price xor capacity                                   40276
+  price xor quoted                                    180925
+  value and                                            16472
+  value divmod                                         60774
+  value divmod short                                    9446
+  value divmod without passes                            177
+  value mul                                            16472
+  value on one shared object                            2561
+  value or                                             16478
+  value shl                                            13031
+  value shl without passes                                 3
+  value shr                                            14523
+  value xor                                            16448
+NOTE and emission: a digit outside the ranges turns true into false: 4585, smallest x=0x2 y=0x4
+NOTE xor emission: a digit outside the ranges turns true into false: 1750, smallest x=0x4 y=0x4
+NOTE mul emission: a word of the ranges is not read (a factor is 0): 338, smallest x=0x0 y=0x100000000
+cases 1881835, differences 0
+
+== clang -O2, undefined (trap), 64
+  no warning in a4_nat.c
+cases 1881835, differences 0
+
+== gcc -O3, 64
+cases 1881835, differences 0
+
+== gcc -m32 -O2, without a C library, 32
+a4_nat.c:323:51: warning: conversion from 'uint64_t' {aka 'long long unsigned int'} to 'size_t' {aka 'unsigned int'} may change value [-Wconversion]
+  323 |         if (g && !*quotient) *quotient=32*j+width(g);
+      |                                                   ^
+  digits outside flipped, emission                    338065
+  digits outside flipped, size pass                   708497
+  misuse                                                  20
+  price and capacity                                   19314
+  price and quoted                                     51362
+  price divmod capacity                                39893
+  price divmod quoted                                  55499
+  price mul capacity                                   45314
+  price mul quoted                                     50794
+  price or capacity                                    19314
+  price or quoted                                      51362
+  price shl capacity                                   44844
+  price shl certified                                 126520
+  price shl quoted                                     16072
+  price shr capacity                                   19314
+  price shr quoted                                     51362
+  price xor capacity                                   19314
+  price xor quoted                                     51362
+  value and                                            16481
+  value divmod                                         60738
+  value divmod short                                    9522
+  value divmod without passes                            176
+  value mul                                            16457
+  value on one shared object                            2566
+  value or                                             16454
+  value shl                                            12987
+  value shl without passes                                21
+  value shr                                            14432
+  value xor                                            16460
+NOTE and emission: a digit outside the ranges turns true into false: 4598, smallest x=0x2 y=0x4
+NOTE xor emission: a digit outside the ranges turns true into false: 1752, smallest x=0x4 y=0x4
+NOTE mul emission: a word of the ranges is not read (a factor is 0): 340, smallest x=0x0 y=0x100000000
+cases 825368, differences 0
+
+== clang -m32 -O2, undefined (trap), 32
+cases 825368, differences 0
+
+== Windows, 64: long has 32 bits, size_t 64. Compiled only, NOT RUN
+  no warning
+
+== how often the rare lines of the division ran (gcov)
+cases 1881835, differences 0
+  1881836:   43:    if (!a || !b) return A4_CAPACITY;
+  1640250:   50:    if (m>SIZE_MAX/64) return A4_CAPACITY;
+   224497:   57:        if (a>SIZE_MAX/4/b) return A4_CAPACITY;
+   176995:   67:        if (K>SIZE_MAX/8/B) return A4_CAPACITY;
+   106338:   73:        if (b>digits-2) return A4_CAPACITY;
+   287442:  301:        uint64_t g=s[N-1]==e ? UINT32_MAX : head/e;
+   287442:  303:        if (r<=UINT32_MAX && g*f>(r<<32|third)) --g;
+   287442:  304:        uint64_t carry=0;
+    14522:  315:            --g;
+    14522:  316:            carry=0;
+
+== a shift that does not belong to x
+  range 1 0..3
+shl 2^32+9 by 0, width said 4: 1, number 9
+  range 1 0..3
+shr 2^32+9 by 0, width said 4: 1, number 9
+READ of size 4 at thread T0
+    #0 in word a4_nat.c:18
+    #1 in nat_shr a4_nat.c:236
+
+== the proposed replacements (fix.py)
+NOTE and emission: a digit outside the ranges turns true into false: 4585, smallest x=0x2 y=0x4
+NOTE xor emission: a digit outside the ranges turns true into false: 1750, smallest x=0x4 y=0x4
+cases 1881835, differences 0
+shl 2^32+9 by 0, width said 4: 0, number 0
+shr 2^32+9 by 0, width said 4: 0, number 0
+shr by 64: 0
+
+== planted faults
+noticed  price: limit of mul one too high | DIFFERENCE price ['P', '0x0', '0x41', '0xfffffffffffffd', '0x0', '0xfffffffffffffc'] want P 2 have P 0 0 65 72057594037927933 72057594037927933 0 58 7
+noticed  price: limit of mul one too low | DIFFERENCE price ['P', '0x0', '0x1f', '0x200000000000000', '0x0', '0x1fffffffffffffe'] want P 0 0 31 144115188075855872 144115188075855872 0 59 144115
+noticed  price: limit of division, >= for > | DIFFERENCE price ['P', '0x1', '0xfffffffd', '0xda827998', '0x0', '0x1'] want P 0 3 4294967293 3665983896 4294967293 1 34 4294967297 3665984169 1383505
+noticed  price: limit of division missing, w wraps | DIFFERENCE price ['P', '0x1', '0xfffffffd', '0x80000001', '0x0', '0x1'] want P 2 have P 0 3 4294967293 2147483649 4294967293 1 34 4294967297 214748392
+noticed  price: common limit one too low | DIFFERENCE price ['P', '0x1', '0x10', '0x3ffffffffffffff', '0x0', '0x40'] want P 0 2 16 288230376151711743 288230376151711743 1 60 20 480 40 288230376
+noticed  price: shl amount width one too wide | DIFFERENCE price ['P', '0x2', '0x3ffff', '0x3f', '0x0', '0x3e'] want P 2 have P 0 0 262143 63 262143 1 20 9223372036855037950 80 9223372036855038014 7
+noticed  price: certificate one width too early | DIFFERENCE price ['P', '0x2', '0x1', '0x2', '0x0', '0x1'] want P 0 0 1 2 2 2 4 4 16 7 30 0 3 4 have P 1 0 1 2 2 2
+noticed  price: funded gamma of the old schedule | DIFFERENCE price ['P', '0x1', '0x2', '0x2', '0x0', '0x40'] want P 0 3 2 2 2 1 4 6 35 33 78 0 5 6 have P 0 3 2 2 2 1 4 6 35 53 98 0 5 6
+noticed  price: far shr decided one width late | DIFFERENCE price ['P', '0x3', '0x1', '0x2', '0x0', '0x40'] want P 0 0 1 2 2 1 3 1 12 1 17 0 1 1 have P 0 0 1 2 2 1 3 1 12 3 19 0 1 1
+noticed  price: xor set too wide at a=b | DIFFERENCE price ['P', '0x6', '0x2', '0x2', '0x0', '0x40'] want P 0 0 2 2 2 1 4 2 16 6 28 0 1 1 have P 0 0 2 2 2 1 4 2 16 6 28 0 1 2
+noticed  mul: carry count lost | DIFFERENCE field 9 turn 0 ['V', '0x0', '0x7fffffffffffffff', '0xfffffffffffffffe', '-', '0x40'] want 4:7ffffffffffffffe0000000000000002 have 4:7ffffff
+noticed  mul: carry's high part lost | DIFFERENCE field 9 turn 0 ['V', '0x0', '0x7fffffffffffffff', '0xfffffffffffffffe', '-', '0x40'] want 4:7ffffffffffffffe0000000000000002 have 4:7ffffff
+noticed  mul size: width one too small | DIFFERENCE field 0 turn 0 ['V', '0x0', '0x1', '0x180000000', '-', '0x40'] want 33 have 32
+noticed  bits size: start one word lower | DIFFERENCE field 0 turn 0 ['V', '0x4', '0x10000000000000001', '0x10000000000000000', '-', '0x40'] want 65 have 1
+noticed  bits: range ends one digit high | DIFFERENCE field 2 turn 0 ['V', '0x4', '0x0', '0x0', 'ps', '0x40'] want [1,0,0,0;2,0,0,0] have [1,0,1,0;2,0,1,0]
+noticed  bits emission: reads a word above the result | UNEXPECTED NOTE ['and emission: a word outside the ranges is read', 'xor emission: a word outside the ranges is read']
+noticed  shl: zero test missing | no answer to compare: MemoryError
+noticed  shl: wrong word mask | DIFFERENCE field 9 turn 0 ['V', '0x2', '0x1', '0x1f', 'p', '0x40'] want 1:80000000 have 1:00000001
+noticed  shr: word above not taken | DIFFERENCE field 9 turn 0 ['V', '0x3', '0x180000000', '0x1', '-', '0x40'] want 1:c0000000 have 1:40000000
+noticed  shr size: <= for < | EXIT 1 =================================================================
+noticed  shr: digits below the amount kept | DIFFERENCE field 9 turn 0 ['V', '0x3', '0x5', '0x1', 'p', '0x40'] want 1:00000002 have 1:00000003
+noticed  div: no add-back | DIFFERENCE field 2 turn 0 ['V', '0x1', '0x10000000000000000', '0x10000000000000001', '-', '0x40'] want [1,64,0,1;2,64,0,2] have [1,64,0,1;2,64,0,2;2,0
+noticed  div: estimate not corrected | DIFFERENCE field 1 turn 0 ['V', '0x1', '0x16d3df7700000002efa97b0cffffffff00000001ffffffff80000000', '0x80000000fffffffe00000000', '-', '0x40'] want 9
+noticed  div: estimate at t = e not capped | DIFFERENCE field 0 turn 0 ['V', '0x1', '0x7fffffffffffffffffffffffffffffff7fffffff7fffffffffffff', '0x7fffffffffffffffffffffffffffffffffffff', '-', '0
+noticed  div: remainder not moved back | DIFFERENCE field 1 turn 0 ['V', '0x1', '0x100000000', '0x100000001', '-', '0x40'] want 33 have 64
+noticed  div: divisor not normalised by the top digit | DIFFERENCE field 1 turn 0 ['V', '0x1', '0xffffffffffffffffffffffff', '0x55aa8dd8e10d4d11', '-', '0x40'] want 62 have 64
+noticed  div: subtract told always | DIFFERENCE field 2 turn 0 ['V', '0x1', '0x0', '0x1', 'p', '0x40'] want [1,0,0,1;2,0,0,2] have [1,0,0,1;2,0,0,2;2,0,0,3]
+noticed  div: one-word quotient width from the last digit | DIFFERENCE field 0 turn 0 ['V', '0x1', '0x180000000', '0x1', '-', '0x40'] want 33 have 32
+noticed  div short: remainder without its top word | DIFFERENCE field 10 turn 0 ['V', '0x1', '0x100000001', '0x4000000000000000', '-', '0x40'] want 2:0000000100000001 have 2:0000000000000001
+noticed  div: missing scratch accepted as short | DIFFERENCE misuse ['M', ' ', 'd', 'i', 'v', '-'] want  have 
+planted 30, missed 0
+
+== decimal digits of a shifted 1, gcc -O2
+1 shl   16384: w=   65636 c=  16385, shift 0.000010 s, decimal 0.004 s
+1 shl   32768: w=  131178 c=  32769, shift 0.000001 s, decimal 0.017 s
+1 shl   65536: w=  262256 c=  65537, shift 0.000002 s, decimal 0.069 s
+1 shl  131072: w=  524406 c= 131073, shift 0.000003 s, decimal 0.277 s
+1 shl  262144: w= 1048700 c= 262145, shift 0.000004 s, decimal 1.138 s
+1 shl  524288: w= 2097282 c= 524289, shift 0.000007 s, decimal 4.265 s
+
+== subtraction that gives 0
+sub, widths 3 and 33: 1, number 0, no digit read; table E4-b: 0..2 and 0..32

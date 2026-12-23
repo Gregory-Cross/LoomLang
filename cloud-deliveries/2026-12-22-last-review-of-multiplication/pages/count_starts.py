@@ -2,7 +2,7 @@
 import json,hashlib,re,sys
 from pathlib import Path
 from collections import Counter,defaultdict
-D=Path(sys.argv[1] if len(sys.argv)>1 else "/tmp/claude-0/-home-user-LoomLang/7933927d-7d18-5526-b92d-8afd20035cfc/scratchpad/F")
+D=Path(sys.argv[1])  # the delivery folder under review
 c=json.loads((D/"cases/checks.json").read_text())["starts"]
 files=[p for p in (D/"cases/starts").rglob("*.json")]
 print("starts in checks.json",len(c),"start files",len(files))
