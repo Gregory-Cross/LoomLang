@@ -189,6 +189,18 @@ pub enum Form<'t> {
     Length(usize),
 }
 
+impl Form<'_> {
+    /// The sites whose values the event of this form needs, in written order.
+    pub fn operands(&self) -> &[usize] {
+        match self {
+            Form::Call { arguments: sites, .. } | Form::Tuple(sites) => sites,
+            Form::Case { payload: site, .. } | Form::Length(site) => std::slice::from_ref(site),
+            Form::Primitive(_, sites) => sites,
+            Form::Local { .. } | Form::Literal(_) | Form::Let { .. } | Form::Analysis { .. } => &[],
+        }
+    }
+}
+
 pub struct Branch {
     pub number: Nat,
     pub body: usize,

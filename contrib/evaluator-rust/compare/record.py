@@ -3,15 +3,16 @@
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
 A record is covered when it is the report of a start that is not entered, or when it has only paid
-events entry, local and literal and then a result. The evaluator has to give a covered record byte
+events of the kinds in WRITTEN and then a result. The evaluator has to give a covered record byte
 for byte, under both observers. For a run with any other record it has to print nothing, give a
 reason and end with exit code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
-start documents that the repository keeps elsewhere, and that many random programs for each profile.
-The reference gives the records of the last two groups. Few of those are covered, so each document
-runs again with an entry that only reads its parameter or a literal. Then come wrong numbers of
-bytes, and values of almost 100,000 levels, the most that a start can have.
+start documents that the repository keeps elsewhere, and that many random programs for each profile,
+once with all forms and once without let, analysis and rules. The reference gives the records of all
+but the first group. Few of those with all forms are covered, so they run again with an entry that
+only reads its parameter or a literal. Then come wrong numbers of bytes, and values of almost
+100,000 levels, the most that a start can have.
 
 The runner of the tests also judges those of its documents that end in a result under the ordinary
 observer and are covered. In the end, copies of the crate with one bug each have to differ
@@ -30,12 +31,13 @@ from pathlib import Path
 
 import evaluators
 from evaluators import EDITION, REFERENCE, canonical, execute, key
-from generate import spell
+from generate import Generator, spell
 from planted_bugs import build
 from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
+WRITTEN = ("entry", "local", "literal", "call")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -60,8 +62,19 @@ BUGS = [
      "rules.iter().any(Rule::is_unconditional)", "rules.iter().take(1).any(Rule::is_unconditional)"),
     ("record.rs", "profile a3a-pair has a meaning_manifest too",
      "if start.profile == Profile::A3b {", "if start.profile != Profile::A3b || true {"),
+    ("record/run.rs", "the value of a call names the event in the body that gave it",
+     "next = Next::Value(Supplied { paid, ..supplied });",
+     "let _ = paid;\nnext = Next::Value(supplied);"),
+    ("record/run.rs", "the parameters are bound by the event before the call",
+     "let bound_by_commit = self.ledger.next_commit();",
+     "let bound_by_commit = self.ledger.next_commit().max(2) - 1;"),
+    ("record/run.rs", "after a call the activation of the callee goes on",
+     "self.activation = caller;", "let _ = caller;"),
+    ("record/run.rs", "an open frame stands in the activation that runs now",
+     'members.push(("activation", number(frame.activation)));',
+     'members.push(("activation", number(self.activation.number)));'),
     ("record/run.rs", "the source of a literal names a zero as its value",
-     "let label = Out::Text(self.start.pool[value].label);", "let label = self.values.name(value);"),
+     "Out::Text(self.start.pool[*value].label)", "self.values.name(*value)"),
     ("record/values.rs", "slots are counted from zero",
      "Out::Number(position.into())", "Out::Number((position - 1).into())"),
     ("record/values.rs", "a part that stands twice in a tuple is read once",
@@ -89,7 +102,7 @@ def covered(record):
         if line["kind"] == "private-structure":
             return False
         if line["kind"] == "private-event":
-            if line["event"] not in ("entry", "local", "literal") or [*line["terminal"]] != ["commit"]:
+            if line["event"] not in WRITTEN or [*line["terminal"]] != ["commit"]:
                 return False
         if line["kind"] == "public-projection" and "result" not in line["projection"]:
             return False
@@ -157,14 +170,26 @@ def shorten(start, r):
         start["declarations"] += [["～", 1], ["𝄞", 10**30]]
 
 
+class Plain(Generator):
+    """Makes programs without let, analysis and rules, and without the events still to come. Then a
+    recursion has no end, so there is none."""
+
+    without = ("let", "build_tuple", "construct", "arithmetic", "compare", "length", "get")
+    recursive = False
+
+    def __init__(self, seed, profile):
+        super().__init__(seed, profile)
+        self.branching = False
+
+
 def compared(job):
-    """The cases of one document: as it is, and with a short entry."""
+    """The cases of one document: as it is, and with a short entry if it has other forms."""
     group, document, seed = job
     if document is None:
         document = make(*seed)
     r = random.Random(f"record/{seed}")
     cases = []
-    for short in (False, True):
+    for short in (False, True) if group != "plain" else (False,):
         if short:
             start = json.loads(document)
             shorten(start, r)
@@ -211,7 +236,9 @@ def main():
     failed = judged != RIGHT_END
 
     jobs = [("elsewhere", document, i) for i, (_, document) in enumerate(elsewhere())]
-    jobs += [("random", None, (seed, profile)) for profile in ("a3a-pair", "a3b-pair") for seed in range(programs)]
+    for group, generator in (("random", Generator), ("plain", Plain)):
+        for profile in ("a3a-pair", "a3b-pair"):
+            jobs += [(group, None, (seed, profile, generator)) for seed in range(programs)]
     with tempfile.TemporaryDirectory() as folder, Pool() as pool:
         crates = [Path(folder) / f"crate{i}" for i in range(len(BUGS))]
         copies = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, BUGS)]

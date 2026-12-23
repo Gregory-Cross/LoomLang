@@ -15,6 +15,11 @@ BUILT_IN = {"option": 2, "order": 3, "truth": 2}
 
 
 class Generator:
+    # The ways to make an expression that are left out, by the names of their methods.
+    without = ()
+    # Whether a definition may lead back to itself.
+    recursive = True
+
     def __init__(self, seed, profile):
         self.r = random.Random(f"{profile}/{seed}")
         self.profile = profile
@@ -149,6 +154,9 @@ class Generator:
             ways += [self.construct] * 3
         if kind == self.case("order"):
             ways += [self.compare] * 6
+        ways = [way for way in ways if way.__name__ not in self.without]
+        if not ways:
+            return self.literal(kind)
         return r.choice(ways)(kind, scope, depth - 1, operand)
 
     def let(self, kind, scope, depth, operand):
@@ -343,9 +351,9 @@ class Generator:
                 else:
                     loops.append((name, self.fold(name)))
                 continue
-            if self.chance(0.1):
+            if self.chance(0.1) and self.recursive:
                 self.signatures = {**signatures, **self.signatures}
-            elif self.chance(0.1):
+            elif self.chance(0.1) and self.recursive:
                 self.signatures[name] = signatures[name]
             if name == self.top and loops and self.chance(0.7):
                 loop, first = r.choice(loops)

@@ -12,7 +12,7 @@ pub fn number(number: u64) -> Out<'static> {
 }
 
 /// The members that name a site, or the top entry.
-fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
+pub fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
     let (definition, occurrence) = start.names(event);
     vec![
         ("definition", Out::Text(definition)),
@@ -46,6 +46,8 @@ impl Paid {
 pub struct Event<'a> {
     pub name: &'static str,
     pub source: Members<'a>,
+    /// What its Quote has beside the request.
+    pub quote: Members<'a>,
     /// What its Stage has, and so its publication.
     pub stage: Members<'a>,
 }
@@ -96,12 +98,13 @@ impl<'a, 't> Ledger<'a, 't> {
     }
 
     /// Pays the event of a site, or the top entry, and writes its line. It stands in this
-    /// activation, and the entry comes before all of them.
+    /// activation, and the entry comes before all of them. `pending` are the open frames.
     pub fn pay(
         &mut self,
         site: usize,
         activation: Option<u64>,
         event: Event,
+        pending: Members,
     ) -> Result<Paid, Missing> {
         self.visits[site] += 1;
         let visit = self.visits[site];
@@ -124,6 +127,8 @@ impl<'a, 't> Ledger<'a, 't> {
         // The Commit of the entry makes activation 1.
         let paid =
             Paid { event: site, visit, activation: activation.unwrap_or(1), commit: self.commits };
+        let mut quote = event.quote;
+        quote.push(("requested", pair(&debit)));
         let hold = vec![("pair", pair(&debit)), ("unreserved", pair(&self.available))];
         let commit = vec![
             ("debit", pair(&debit)),
@@ -131,7 +136,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("publication", Out::Object(event.stage.clone())),
         ];
         let fragments = vec![
-            fragment("Quote", vec![("requested", pair(&debit))]),
+            fragment("Quote", quote),
             fragment("WorkCheck", vec![("affordable", Out::Truth(true))]),
             fragment("FullHold", hold),
             fragment("Stage", event.stage),
@@ -167,10 +172,10 @@ impl<'a, 't> Ledger<'a, 't> {
             ("held_account", nothing()),
             ("request_prefix", nothing()),
             ("trail_prefix", nothing()),
-            ("pending_arguments", nothing()),
             ("phase", Out::Text("Commit")),
             ("terminal", Out::Object(vec![("commit", paid.to_out(self.start))])),
         ]);
+        members.extend(pending);
         self.lines.add("private-event", members)?;
         Ok(paid)
     }
