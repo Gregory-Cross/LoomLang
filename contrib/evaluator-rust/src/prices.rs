@@ -2,6 +2,10 @@
 //!
 //! A width is a number of binary digits held in memory, so it is far below 2^57 and the sums of
 //! a few widths here cannot pass 2^64. A sum over a whole tuple is kept in 128 bits.
+//!
+//! The plain run and the record both ask for prices. With two callers the compiler would leave the
+//! three long ones out of the loop of the plain run, which gets slower by that, so they are inlined
+//! always.
 
 use crate::nat::bits;
 use std::cmp::Ordering;
@@ -12,18 +16,21 @@ pub fn p(a: u64, b: u64) -> u64 {
 }
 
 /// The work of adding naturals of widths a and b. The construction is the width of the sum.
+#[inline(always)]
 pub fn add(a: u64, b: u64) -> u128 {
     let m = a.max(b);
     (a + b + (m + 1) + 4 * p(a, b) + 2 * (m + 1)).into()
 }
 
 /// The work of the truncated difference. The construction is the width of the difference.
+#[inline(always)]
 pub fn sub(a: u64, b: u64) -> u128 {
     let m = a.max(b);
     (a + b + a + 4 * p(a, b) + 2 * (m + 1)).into()
 }
 
 /// The work of comparing naturals. Equal widths also pay for a scan of both.
+#[inline(always)]
 pub fn compare(a: u64, b: u64) -> u128 {
     let scan = if a == b { 2 * a } else { 0 };
     (a + b + 3 + 4 * p(a, b) + 1 + scan).into()
