@@ -1,0 +1,26 @@
+a1 named: let a=x+1 in (a+1)+1 197 197 882 192
+a1' unnamed: ((x+1)+1)+1 132 132 881 192
+a2 chain of 4 lets 263 263 1178 256
+a2 chain of 16 lets 1043 1043 4706 1024
+a3 value moved: let a=x+1 in let b=a in b+1 134 134 590 128
+a4 let l=build(20) in revm(l,nil) 365 365 2822 396
+a4' revm(build(20),nil) 200 200 2821 396
+a5 map(build(20)) 380 380 2797 393
+a5' revm twice 200 200 3306 499
+a6 payload kept: of (some(x+1)) t -> let k=t+1 in k+1 197 197 948 194
+a7 dead tuple in a waiting call, n=100 5401 5401 31640 4378
+a7' same, tuple in helper g 1619 1619 31740 4378
+a7'' same, not named 3301 3301 31540 4378
+b1 branch not taken: of x 1->x | else 20 fields 22 22 3 0
+b1' that branch in a helper 4 4 3 0
+b2 last-place call: main(x)=g(x), g(x)=x 6 6 4 0
+b3 even/odd, n=10 75 75 627 48
+b3 even/odd, n=100 983 983 8112 776
+b3' one definition with a flag, n=100 26 26 8314 776
+b4 rare branch of 50 places in a recursion, n=100 5932 5932 17433 1558
+b4' rare branch in a helper, n=100 1084 1084 17433 1558
+b5 20 parameters, recursion, n=50 2507 2507 6935 583
+c1 (x+1)+1 132 132 588 128
+c2 loop s:=s+1, three turns 142 142 1368 268
+c3 compare of a wide number: cmp(x+1,1) 70 70 397 66
+different 0
