@@ -3,7 +3,7 @@ Counts outcomes by kind; prints every difference. Exit 1 if there is one."""
 import collections, json, random, re, sys, threading
 from runner import run
 from mine import Run
-from drawn import Draw, document
+from drawn import Draw, Loop, document
 sys.setrecursionlimit(10**7); threading.stack_size(1 << 30)
 
 FORM = {"tuple", "case", "compare", "length"}
@@ -31,6 +31,7 @@ def compare(m, code, lines, err, raw):
         eq("report", (1, "pre-entry", "missing-required-grant"), (len(lines), lines[0]["kind"], lines[0].get("report", {}).get("cause"))); return out
     evs = [l for l in lines if l["kind"] == "private-event"]; proj = lines[-1]
     eq("kind of the last line", "public-projection", proj["kind"])
+    if out: return out
     eq("number of events", len(m.events), len(evs))
     for n, (a, b) in enumerate(zip(m.events, evs)):
         at = "event %d %s " % (n + 1, a["site"])
@@ -92,6 +93,7 @@ def grants(body, m, r, W0):
         out.append((g, None))
     e = r.choice(m.events)
     out.append((dict(W=free, C=big, L=big), {"selection": list(e["site"]), "after": r.choice(["before-quote", "hold", "commit"]), "cause": "test"}))
+    out.append((dict(W=free, C=big, L=0), None))
     return out
 
 def main():
@@ -100,7 +102,7 @@ def main():
     BASE = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else None; refused = collections.Counter(); used = 0
     kinds = collections.Counter(); at = collections.Counter(); bad = 0; events = 0; short = collections.Counter(); jumps = 0; places = 10**9; long = 0
     for seed in range(first, first + count):
-        d = Draw(seed); r = random.Random(~seed)
+        d = (Loop if "--loops" in sys.argv else Draw)(seed); r = random.Random(~seed)
         doc = document(d.document, dict(W=r.choice([120, 120, 250, 250, 500]), C=2000, L=10**6)); m = Run(doc)
         first_run = run(image, doc)
         if first_run[0] == 2 and BASE:   # refused as a document: only right if edition 3 refuses it with the same words

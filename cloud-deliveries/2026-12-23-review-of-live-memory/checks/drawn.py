@@ -70,3 +70,43 @@ def document(body, grant, schedule=None, selection=None, start="S", profile="a4-
     if schedule: d["context"] = {"schedule": schedule}
     if selection: d["selection"] = list(selection)
     return envelope(d, profile=profile, start=start)
+class Loop(Draw):
+    """Loops that carry formed values and jump from below lets, branches and rule bodies. Drawn after a planted fault got past Draw."""
+    def __init__(self, seed):
+        self.r = random.Random("loop %d" % seed); r = self.r
+        self.names = ["main", "f", "g"]; self.arity = {"main": 1, "f": r.randint(2, 3), "g": r.randint(1, 3)}; self.ruled = dict(main=False, f=False, g=True)
+        self.pool = {"z": 0, "one": 1, "two": 2, "n": r.randint(3, 9), "e": ["tuple", []], "none": ["case", "option", 2, 0, "e"]}
+        last = "none"
+        for i in range(5): self.pool["u%d" % i] = ["case", "option", 2, 1, last]; last = "u%d" % i
+        self.input = r.choice(["n", "u4"]); self.defs = {}
+        for n in self.names: self.loop(n)
+        self.document = dict(pool=self.pool, declarations=[["k", 3], ["u", 1]], admissions={"h": self.input}, offered=["h"], program=dict(entry="main", definitions=self.defs))
+    def put(self, f): o = self.new(); self.sites[o] = f; return o
+    def small(self, env): return self.site(env, self.r.randint(0, 2))
+    def wrap(self, env, k):
+        """a jump below k lets or analyses"""
+        r = self.r; d = self.d
+        if not k:
+            a = [None] + [self.small(env) for _ in range(self.arity[d] - 1)]; a[0] = self.step(env); return self.put(["call", d, a])
+        o = self.new()
+        if r.random() < .6: i = self.small(env); self.sites[o] = ["let", i, self.wrap(env + [(d + "." + o, "?")], k - 1)]
+        else:
+            s = self.put(["case", "k", r.randrange(3), self.small(env)]); j = self.sites[s][2]
+            if r.random() < .3: self.sites[o] = ["case_of", s, "k", [], self.wrap(env, k - 1)]
+            else: self.sites[o] = ["case_of", s, "k", [[j, self.wrap(env + [("%s.%s.b0" % (d, o), "?")], k - 1)]], self.small(env)]
+        return o
+    def step(self, env): return self.put(["prim", "sub", [self.put(["local", "f.p0"]), self.put(["literal", "one"])]]) if self.d == "f" else self.put(["local", env[0][0]])
+    def loop(self, n):
+        r = self.r; self.d = n; self.sites = {}; self.count = 0; ps = ["p%d" % i for i in range(self.arity[n])]; k = r.randint(0, 3)
+        if n == "f":
+            o = self.new(); c = self.put(["prim", "compare", [self.put(["local", "f.p0"]), self.put(["literal", "z"])]]); env = [("f." + p, "?") for p in ps]
+            self.sites[o] = ["case_of", c, "order", [[2, self.wrap(env + [("f.%s.b0" % o, "?")], k)]], self.small(env)]
+            self.defs[n] = dict(parameters=ps, root=o, sites=self.sites)
+        elif n == "g":
+            e = [("g.r0.x%d" % i, "?") for i in range(len(ps))]; v = [["var", "x%d" % i] for i in range(len(ps))]
+            rules = [dict(patterns=[["con", "option", 1, [v[0]]]] + v[1:], body=self.wrap(e, k))]
+            if r.random() < .8: rules.append(dict(patterns=v, body=self.small([("g.r1.x%d" % i, "?") for i in range(len(ps))])))
+            self.defs[n] = dict(parameters=ps, rules=rules, sites=self.sites)
+        else:
+            env = [("main.p0", "?")]; t = lambda: self.put(["call", *(lambda m, x: (m, [self.put(["local", "main.p0"] if x else ["literal", "u4" if m == "g" else "n"])] + [self.small(env) for _ in range(self.arity[m] - 1)]))(r.choice("fg"), r.random() < .3)])
+            root = t() if r.random() < .5 else self.put(["tuple", [t(), t()]]); self.defs[n] = dict(parameters=ps, root=root, sites=self.sites)

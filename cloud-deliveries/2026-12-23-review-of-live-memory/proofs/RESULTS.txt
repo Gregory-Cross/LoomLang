@@ -1,0 +1,100 @@
+## small_cases.py
+1d ({'result': 1}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [])
+--- corollary of 3: a stop at hold
+entry before-quote N 0 L 0 ({'stop': {'cause': 'x'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [])
+entry before-quote N 0 L 1 ({'stop': {'cause': 'x'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [])
+entry before-quote N 0 L 2 ({'stop': {'cause': 'x'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [])
+entry before-quote N 0 L 3 ({'stop': {'cause': 'x'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [])
+entry hold N 0 L 0 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry hold N 0 L 1 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry hold N 0 L 2 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry hold N 0 L 3 ({'stop': {'cause': 'x'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry commit N 3 L 3 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry commit N 3 L 2 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry commit N 3 L 4 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry commit N 3 L 5 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+entry commit N 3 L 6 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+r before-quote N 3 L 3 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [])
+r before-quote N 3 L 2 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+r before-quote N 3 L 4 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [])
+r before-quote N 3 L 5 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [])
+r before-quote N 3 L 6 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [])
+r hold N 3 L 3 ({'stop': {'axis': 'live'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r hold N 3 L 2 ({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+r hold N 3 L 4 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r hold N 3 L 5 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r hold N 3 L 6 ({'stop': {'cause': 'x'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r commit N 4 L 4 ({'stop': {'cause': 'x'}}, 'largest_alive', 4, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r commit N 4 L 3 ({'stop': {'axis': 'live'}}, 'largest_alive', 3, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r commit N 4 L 5 ({'stop': {'cause': 'x'}}, 'largest_alive', 4, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r commit N 4 L 6 ({'stop': {'cause': 'x'}}, 'largest_alive', 4, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+r commit N 4 L 7 ({'stop': {'cause': 'x'}}, 'largest_alive', 4, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+--- 1c: the greatest A for odd W: rho*(W+1)/2 + min(C,(W-1)/2)
+room 3 W 9 C 0 A 15 the text's C + room*W 27
+room 3 W 9 C 1 A 16 the text's C + room*W 28
+room 3 W 9 C 2 A 17 the text's C + room*W 29
+room 3 W 9 C 3 A 18 the text's C + room*W 30
+room 3 W 9 C 4 A 19 the text's C + room*W 31
+room 3 W 9 C 5 A 19 the text's C + room*W 32
+room 3 W 9 C 6 A 19 the text's C + room*W 33
+room 10 W 21 C 10 A 120 the text's C + room*W 220
+128 starts of the family, each reaches the value exactly
+--- a larger last holder: the answer of the run when no room is open
+holders - rooms after the entry has returned: 1
+--- 1b: V = C reached: main(x) = (), C = 1
+({'result': '⟨⟩'}, 'largest_alive', 4, 'events', 2, 'last LiveCheck', [(0, 3, 1)])
+--- 5: main(x) = (), N = 4, L = 2: refused at the entry, not at the event that reaches N
+({'stop': {'axis': 'live'}}, 'largest_alive', 0, 'events', 1, 'last LiveCheck', [(0, 0, 3)])
+## bound.py
+programs 16000 none above rho*(w+1)/2 + min(c,(w-1)/2); reached with w>9 by 3
+the too sharp c + rho*(w-c+1)/2 is broken by seeds [102172, 106985, 110174] 3
+## exhaustive.py 4 with planted faults
+noticed let ('holders > R-n', 3, 3, 1)
+noticed wait ('holders > R-n', 3, 3, 1)
+noticed branch ('holders > R-n', 3, 3, 1)
+noticed one ('holders > R-n', 2, 2, 1)
+## limits_check.py 2000 4000
+CAPPED at seed 2849
+769 L=N' same record
+663 larger W, C, L
+80 not admitted
+769 starts
+36 ("L<N' refused by L", 'failure')
+7 ("L<N' refused by L", 'refused construction')
+193 ("L<N' refused by L", 'refused work')
+322 ("L<N' refused by L", 'result')
+233 ("L<N' refused by L", 'stop before-quote')
+275 ("L<N' refused by L", 'stop commit')
+297 ("L<N' refused by L", 'stop hold')
+18 ('L=N same record', 'failure', True)
+4 ('L=N same record', 'refused construction', True)
+102 ('L=N same record', 'refused work', True)
+181 ('L=N same record', 'result', True)
+143 ('L=N same record', 'stop before-quote', True)
+154 ('L=N same record', 'stop commit', True)
+57 ('L=N same record', 'stop hold', False)
+110 ('L=N same record', 'stop hold', True)
+146 ('bad selection: linked-exact runs', False, 'ordinary runs', True)
+752 ('last read fits too, smaller', False)
+17 ('last read fits too, smaller', True)
+623 ('observers: same record otherwise', True)
+members only linked-exact has: {'selected_debit': 623, 'available': 623}
+smallest hold case 1 (2192, {'selection': ['main', 'entry', 1], 'after': 'hold', 'cause': 'x'}, 0, 3)
+smallest hold case 3 (2026, {'selection': ['main', 's1', 1], 'after': 'hold', 'cause': 'x'}, 3, 4)
+## random_check.py 5000 8500 image
+programs 3500 compared with the image 3169 differences 0 not admitted {'program: analysis as a live primitive operand': 331}
+{'stop:hold': 282, 'refused:work': 369, 'refused:live': 1517, 'stop:commit': 331, 'stop:before-quote': 435, 'result': 491, 'refused:construction': 22, 'failure': 53}
+events {'entry': 2294, 'local': 28127, 'jump': 10703, 'literal': 13879, 'call': 18575, 'compare': 92, 'case': 758, 'wrong': 2772, 'tuple': 868, 'add': 88, 'sub': 116, 'length': 113, 'get': 26}
+least free places by moment {'between': 0, 'jump: arguments and old bindings': 1, 'jump: arguments alone': 2, 'terminal': 1, 'Commit: operands and result': 0, 'return': 0, 'run-result': -1, 'selection: subject and none': 0, 'selection: subject and payload': 1}
+## exhaustive.py 5
+size 1 programs so far 9 {'result': 9}
+size 2 programs so far 63 {'result': 47, 'refused': 10, 'failure': 6}
+size 3 programs so far 486 {'result': 298, 'refused': 113, 'failure': 75}
+size 4 programs so far 4320 {'result': 2282, 'refused': 1215, 'failure': 823}
+size 5 programs so far 42354 {'result': 19625, 'refused': 13573, 'failure': 9156}
+least free places {'between': 0, 'return': 0, 'run-result': -1, 'Commit: operands and result': 0, 'jump: arguments and old bindings': 1, 'jump: arguments alone': 2, 'terminal': 2, 'selection: subject and payload': 1, 'selection: subject and none': 1}
+## random_check.py 200000 225000 no
+programs 25000 compared with the image 0 differences 0 not admitted {}
+{'stop:commit': 2414, 'result': 3678, 'stop:hold': 2210, 'refused:work': 2743, 'refused:live': 10548, 'stop:before-quote': 2797, 'refused:construction': 176, 'failure': 434}
+events {'entry': 16596, 'local': 215102, 'jump': 70267, 'wrong': 21499, 'call': 140029, 'literal': 91242, 'tuple': 7007, 'case': 6363, 'add': 613, 'sub': 835, 'length': 700, 'get': 190, 'compare': 834}
+least free places by moment {'between': 0, 'jump: arguments and old bindings': 1, 'jump: arguments alone': 2, 'terminal': 1, 'Commit: operands and result': 0, 'return': 0, 'run-result': -1, 'selection: subject and none': 0, 'selection: subject and payload': 1}

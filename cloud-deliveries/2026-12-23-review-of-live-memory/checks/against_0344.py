@@ -4,13 +4,13 @@ import collections, json, random, re, sys, threading
 sys.path.append(sys.argv[1])
 from model import Model
 from mine import Run
-from drawn import Draw, document
+from drawn import Draw, Loop, document
 from against import grants
 sys.setrecursionlimit(10**7); threading.stack_size(1 << 29)
 def main():
     first, count = int(sys.argv[2]), int(sys.argv[3]); n = collections.Counter(); bad = 0; events = checks = 0
     for seed in range(first, first + count):
-        d = Draw(seed); r = random.Random(~seed)
+        d = (Loop if "--loops" in sys.argv else Draw)(seed); r = random.Random(~seed)
         doc = document(d.document, dict(W=r.choice([120, 120, 250, 250, 500]), C=2000, L=10**6)); m = Run(doc); todo = [doc]
         for g, s in grants(d.document, m, r, doc["grant"]["W"]): todo.append(document(d.document, g, s, selection=r.choice(m.events)["site"]))
         for doc in todo:
