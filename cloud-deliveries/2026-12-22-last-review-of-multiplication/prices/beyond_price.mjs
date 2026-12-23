@@ -1,0 +1,11 @@
+// Inputs whose record or machine work grows far beyond what was paid. Author evidence: none; computed by my evaluator.
+import { evaluate, ser } from '../evaluator/e4.mjs';
+const start = (sites, root, pool, W, C) => ser({ batch: 'P', start: 's', context: { admission: 'A', admission_map: 'M', build: 'B', descriptors: { canonical: 'K', hash: 'H', profile: 'a4-pair' }, export: 'b', program: 'P', schedule: 'no-external-interruption', scope: 'serial-root' },
+  pool, builtin_pool: [], admissions: { h: 'x' }, offered: ['h'], grant: { W, C }, declarations: [], program: { entry: 'd', definitions: { d: { parameters: ['p'], root, sites } } }, selection: ['d', root, 1] });
+const run = t => { const r = evaluate(t, 'ordinary'), l = r.out.trimEnd().split('\n'), z = l.map(x => JSON.parse(x)); return { why: r.why, paid: z.filter(e => e.committed_pair).at(-1).committed_pair, bytes: Buffer.byteLength(r.out), last: Buffer.byteLength(l.at(-1)), biggest: Math.max(...l.map(x => Buffer.byteLength(x))) }; };
+console.log('A. let t1 = <p,p>, t2 = <t1,t1>, ...: levels, paid, bytes of the projection');
+for (const n of [4, 8, 12, 14]) { const s = {}; let k = 0; for (let i = 1; i <= n; i++) { const v = i === 1 ? 'd.p' : 'd.l' + (i - 1); s['l' + i] = ['let', 't' + i, i === n ? 'z' : 'l' + (i + 1)]; s['t' + i] = ['tuple', ['a' + i, 'b' + i]]; s['a' + i] = ['local', v]; s['b' + i] = ['local', v]; } s.z = ['local', 'd.l' + n]; const r = run(start(s, 'l1', { x: 1 }, 100000, 100000)); console.log(' ', n, r.paid, r.last); }
+console.log('B. or(or(or(p,p),p),p)...: depth, paid, bytes of the whole record');
+for (const n of [10, 20, 40, 80]) { const s = {}; for (let i = 0; i < n; i++) { s['o' + i] = ['prim', 'or', [i === n - 1 ? 'e' : 'o' + (i + 1), 'r' + i]]; s['r' + i] = ['local', 'd.p']; } s.e = ['local', 'd.p']; const r = run(start(s, 'o0', { x: 1 }, 100000, 100000)); console.log(' ', n, r.paid, r.bytes); }
+console.log('C. 1 shifted left by y: y, w paid by the shift, digits of the result, decimal digits (written twice in the longest line and once in the projection)');
+for (const y of [100, 1000, 10000, 50000]) { const r = run(start({ o: ['prim', 'shl', ['a', 'b']], a: ['literal', 'x'], b: ['literal', 'y'] }, 'o', { x: 1, y }, 10000000, 10000000)); console.log(' ', y, r.paid[0] - 3, y + 1, (1n << BigInt(y)).toString().length, 'longest line', r.biggest); }
