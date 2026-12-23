@@ -235,6 +235,16 @@ pub enum After {
     Commit,
 }
 
+impl After {
+    pub fn name(self) -> &'static str {
+        match self {
+            After::BeforeQuote => "before-quote",
+            After::Hold => "hold",
+            After::Commit => "commit",
+        }
+    }
+}
+
 /// What a definition and an occurrence name together.
 pub enum Named {
     /// A priced event, by number.

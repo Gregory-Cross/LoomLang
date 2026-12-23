@@ -41,7 +41,7 @@ from starts import elsewhere
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
 # How a run can end before it has a result, as far as the evaluator can write it.
-ENDS = ["cut work", "cut construction"]
+ENDS = ["cut work", "cut construction", "stop before-quote"]
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -55,7 +55,24 @@ BUGS = [
     ("record/ledger.rs", "a stop of the schedule is passed over",
      "if paid && stop.is_some() {", "if paid && stop.is_some() && false {"),
     ("record/ledger.rs", "a stop at the hold comes before a refusal",
-     "if stop.is_some_and(|stop| stop.after == After::BeforeQuote) {", "let _ = After::Hold;\nif stop.is_some() {"),
+     "if stop == Some(After::BeforeQuote) {", "if stop.is_some() {"),
+    ("record/ledger.rs", "a refusal comes before a stop before the quote",
+     "if stop == Some(After::BeforeQuote) {", "if stop == Some(After::BeforeQuote) && work && construction {"),
+    ("record/ledger.rs", "before its quote an event has a request",
+     "requested: Out::Null,", "requested: pair(price),"),
+    ("record/ledger.rs", "before a quote no list of primitives is empty",
+     "if !is_quoted || !pending.primitives.is_empty() {", "if !pending.primitives.is_empty() {"),
+    ("record/ledger.rs", "before a quote empty lists of tuples and cases stand there too",
+     "if !pending.construction.is_empty() {", "if !is_quoted || !pending.construction.is_empty() {"),
+    ("record/ledger.rs", "before a quote there are no lists of loops",
+     "if !is_quoted {", "if !is_quoted && false {"),
+    ("record/ledger.rs", "before its quote an event has a primitive",
+     "if let (true, Some((route, result_source))) = (is_quoted, event.primitive) {",
+     "if let Some((route, result_source)) = event.primitive {"),
+    ("record/ledger.rs", "a stop counts its own event as committed",
+     '("committed_prefix", number(self.commits)),', '("committed_prefix", number(self.next_commit())),'),
+    ("record/run.rs", "a call of a definition with rules can't be stopped",
+     "Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),", ""),
     ("record/run.rs", "a let does not wait for its value",
      "Form::Let { initializer, .. } => std::slice::from_ref(initializer),", "Form::Let { .. } => &[],"),
     ("record/ledger.rs", "the latest debit is that of the event alone",
@@ -65,15 +82,15 @@ BUGS = [
     ("record/ledger.rs", "a check without enough work does not look at the construction",
      '("construction_affordable", construction)', '("construction_affordable", work && construction)'),
     ("record/ledger.rs", "a cut names the construction if both are short",
-     'phases.refusal = Some(("work", name));',
-     'phases.refusal = Some((if construction { "work" } else { "construction" }, name));'),
+     'End::Refusal { axis: "work", check: name };',
+     'End::Refusal { axis: if construction { "work" } else { "construction" }, check: name };'),
     ("record/ledger.rs", "a refused size does not give the work back",
      "phases.release(first);", "let _ = first;"),
     ("record/ledger.rs", "a refused size lacks all of its width",
      '("deficit", Out::Number(deficits.1))', '("deficit", Out::Number(price.1.clone()))'),
     ("record/ledger.rs", "a pair short of construction is refused like a measured size",
-     'phases.refusal = Some(("construction", name));',
-     'phases.refusal = Some(("construction", "ConstructionCheck"));'),
+     'End::Refusal { axis: "construction", check: name };',
+     'End::Refusal { axis: "construction", check: "ConstructionCheck" };'),
     ("record/ledger.rs", "a refused sum asks for its real width",
      "phases.requested = Out::List(vec![Out::Number(price.0.clone()), sizing.widths.only()]);", ""),
     ("record/ledger.rs", "a refused sum lacks what its real width lacks",
@@ -182,9 +199,10 @@ def run(program, document, observer, size=None):
 
 def ending(record):
     """How a record ends, or that the evaluator does not write a record like this one."""
-    lines = [json.loads(line) for line in record.splitlines()]
-    if any(line["kind"] == "private-structure" for line in lines):
+    # In a string these quotes would have backslashes. Some records are too long to read them all.
+    if b'"kind":"private-structure"' in record:
         return "not covered"
+    lines = [json.loads(line) for line in record.splitlines()[-2:]]
     if lines[-1]["kind"] == "pre-entry":
         return "report"
     if "result" in lines[-1]["projection"]:
@@ -423,8 +441,10 @@ def main():
         for crate, (file, title, _, _) in zip(crates, BUGS):
             found = tried = 0
             while not found and tried < len(cases):
-                some = [(crate / "target/debug/loom-e3", case) for case in cases[tried : tried + 300]]
-                found = pool.map(judge, some, chunksize=32).count(False)
+                # Most bugs show in few runs, so it takes more of them only after a miss.
+                more = cases[tried : 2 * tried + 64]
+                some = [(crate / "target/debug/loom-e3", case) for case in more]
+                found = pool.map(judge, some, chunksize=4).count(False)
                 tried += len(some)
             failed |= not found
             print(f"{found:4} of {tried:5}  {'' if found else 'NOT FOUND: '}{file} {title}", flush=True)

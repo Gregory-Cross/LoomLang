@@ -6,7 +6,7 @@
 
 mod primitives;
 
-use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid};
+use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid, Pending};
 use super::values::Values;
 use super::{missing, Missing};
 use crate::admission::Choices;
@@ -115,10 +115,8 @@ impl<'a, 't> Run<'a, 't> {
     pub fn record(mut self, input: usize) -> Result<Vec<u8>, Missing> {
         let value = match self.entry(input).and_then(|root| self.evaluate(root)) {
             Ok(value) => value,
-            Err(Halt::Cut(axis)) => {
-                let stop = Out::Object(vec![("axis", Out::Text(axis))]);
-                return self.ledger.close(("stop", stop), Out::List(vec![]));
-            }
+            Err(Halt::Cut(axis)) => return self.stopped("axis", axis),
+            Err(Halt::Interrupted(cause)) => return self.stopped("cause", cause),
             Err(Halt::Missing(missing)) => return Err(missing),
         };
         let (values, observer) = (&self.values, self.ledger.observer());
@@ -127,7 +125,13 @@ impl<'a, 't> Run<'a, 't> {
         self.ledger.close(("result", Out::Lazy(Rc::new(shown))), Out::Lazy(Rc::new(reads)))
     }
 
-    fn evaluate(&mut self, root: usize) -> Result<usize, Halt> {
+    /// The whole record of a run that has no value, for this reason.
+    fn stopped(self, name: &'static str, reason: &str) -> Result<Vec<u8>, Missing> {
+        let stop = Out::Object(vec![(name, Out::Text(reason))]);
+        self.ledger.close(("stop", stop), Out::List(vec![]))
+    }
+
+    fn evaluate(&mut self, root: usize) -> Result<usize, Halt<'t>> {
         let mut next = Next::Site(root);
         loop {
             let frame = match next {
@@ -166,7 +170,7 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// The event of a site whose operands are all there.
-    fn perform(&mut self, frame: Frame) -> Result<Next, Halt> {
+    fn perform(&mut self, frame: Frame) -> Result<Next, Halt<'t>> {
         let (event, value) = match &self.start.sites[frame.site].form {
             Form::Local { binder, slot } => {
                 let source = vec![
@@ -207,7 +211,7 @@ impl<'a, 't> Run<'a, 't> {
         Ok(Next::Value(Supplied { value, paid }))
     }
 
-    fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Halt> {
+    fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Halt<'t>> {
         let name = event_name(&self.start.sites[frame.site].form);
         let pending = self.pending();
         self.ledger.pay(name, frame.site, Some(frame.activation), event, pending)
@@ -244,7 +248,7 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// The top entry. Gives the root of its definition.
-    fn entry(&mut self, input: usize) -> Result<usize, Halt> {
+    fn entry(&mut self, input: usize) -> Result<usize, Halt<'t>> {
         let entry = &self.start.definitions[self.start.entry];
         let Body::Root(root) = entry.body else {
             unreachable!("the entry is not defined by rules")
@@ -262,11 +266,8 @@ impl<'a, 't> Run<'a, 't> {
         Ok(root)
     }
 
-    fn call(&mut self, frame: Frame, target: usize) -> Result<Next, Halt> {
+    fn call(&mut self, frame: Frame, target: usize) -> Result<Next, Halt<'t>> {
         let definition = &self.start.definitions[target];
-        let Body::Root(root) = definition.body else {
-            return missing(format!("a call of {}, which has rules", definition.name));
-        };
         let sites = self.start.sites[frame.site].form.operands().iter();
         let sites = sites.map(|site| Out::Text(self.start.names(*site).1));
         let source = vec![
@@ -277,7 +278,15 @@ impl<'a, 't> Run<'a, 't> {
         let quote = vec![("prepayment", self.completed(&frame))];
         let parameters = frame.completed.iter().map(|argument| argument.value).collect();
         let (activation, stage) = self.activate(target, parameters);
-        let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() })?;
+        let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() });
+        let Body::Root(root) = definition.body else {
+            // After a stop by the schedule no line about the rules follows.
+            return match paid {
+                Err(Halt::Interrupted(cause)) => Err(Halt::Interrupted(cause)),
+                _ => missing(format!("a call of {}, which has rules", definition.name)),
+            };
+        };
+        let paid = paid?;
         let caller = std::mem::replace(&mut self.activation, activation);
         self.calls.push(Call { caller, paid, frames: self.frames.len() });
         Ok(Next::Site(root))
@@ -340,9 +349,8 @@ impl<'a, 't> Run<'a, 't> {
         Out::List(reads.collect())
     }
 
-    /// The lists of the open frames, from the outermost to the innermost.
-    fn pending(&self) -> Members<'t> {
-        let (mut arguments, mut primitives, mut construction) = (vec![], vec![], vec![]);
+    fn pending(&self) -> Pending<'t> {
+        let mut pending = Pending::default();
         for frame in &self.frames {
             let form = &self.start.sites[frame.site].form;
             if let Form::Let { .. } = form {
@@ -358,25 +366,17 @@ impl<'a, 't> Run<'a, 't> {
             ]);
             if let Form::Call { target, .. } = form {
                 members.push(("target", Out::Text(self.start.definitions[*target].name)));
-                arguments.push(Out::Object(members));
+                pending.arguments.push(Out::Object(members));
                 continue;
             }
             members.push(("event", Out::Text(event_name(form))));
             if let Form::Tuple(_) | Form::Case { .. } = form {
                 members.push(("contribution_reads", self.contributions(frame)));
-                construction.push(Out::Object(members));
+                pending.construction.push(Out::Object(members));
             } else {
-                primitives.push(Out::Object(members));
+                pending.primitives.push(Out::Object(members));
             }
         }
-        let mut lists = vec![("pending_arguments", Out::List(arguments))];
-        for (name, frames) in
-            [("pending_primitives", primitives), ("pending_construction", construction)]
-        {
-            if !frames.is_empty() {
-                lists.push((name, Out::List(frames)));
-            }
-        }
-        lists
+        pending
     }
 }

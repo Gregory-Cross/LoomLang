@@ -13,7 +13,7 @@ mod sizing;
 mod values;
 
 use crate::admission::{Choices, Report};
-use crate::document::{After, Body, Interruption, Profile, Rule, Start};
+use crate::document::{Body, Interruption, Profile, Rule, Start};
 use crate::machine::Pair;
 use crate::nat::Nat;
 use crate::output::Out;
@@ -85,18 +85,11 @@ fn start_context<'t>(
     let (definition, occurrence, visit) = &start.selection;
     let schedule = match &start.interruption {
         None => Out::Text("no-external-interruption"),
-        Some(Interruption { target, after, cause }) => {
-            let after = match after {
-                After::BeforeQuote => "before-quote",
-                After::Hold => "hold",
-                After::Commit => "commit",
-            };
-            Out::Object(vec![
-                ("selection", triple(start.names(target.event), &target.visit)),
-                ("after", Out::Text(after)),
-                ("cause", Out::Text(cause)),
-            ])
-        }
+        Some(Interruption { target, after, cause }) => Out::Object(vec![
+            ("selection", triple(start.names(target.event), &target.visit)),
+            ("after", Out::Text(after.name())),
+            ("cause", Out::Text(cause)),
+        ]),
     };
     let grant = vec![("W", Out::Number(work.clone())), ("C", Out::Number(construction.clone()))];
     let descriptors = vec![

@@ -3,7 +3,7 @@
 use super::lines::Lines;
 use super::sizing::Sizing;
 use super::{missing, Missing, Observer};
-use crate::document::{After, Start, Target};
+use crate::document::{After, Interruption, Start, Target};
 use crate::machine::Pair;
 use crate::nat::Nat;
 use crate::output::{pair, Members, Out};
@@ -23,16 +23,29 @@ pub fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
 }
 
 /// Why a run goes no further.
-pub enum Halt {
+pub enum Halt<'t> {
     /// The grant has too little of this, which is work or construction.
     Cut(&'static str),
+    /// The schedule stops it for this cause.
+    Interrupted(&'t str),
     Missing(Missing),
 }
 
-impl From<Missing> for Halt {
-    fn from(missing: Missing) -> Halt {
+impl From<Missing> for Halt<'_> {
+    fn from(missing: Missing) -> Self {
         Halt::Missing(missing)
     }
+}
+
+/// The open frames, each list from the outermost to the innermost.
+#[derive(Default)]
+pub struct Pending<'a> {
+    /// Those of calls.
+    pub arguments: Vec<Out<'a>>,
+    /// Those of Add, Sub, Compare, get and length.
+    pub primitives: Vec<Out<'a>>,
+    /// Those of tuples and cases.
+    pub construction: Vec<Out<'a>>,
 }
 
 /// An event that has paid.
@@ -103,8 +116,31 @@ struct Phases<'a> {
     deficits: Out<'a>,
     holds_reached: Vec<Out<'a>>,
     holds_released: Vec<Out<'a>>,
-    /// The axis with too little, and the check that finds it.
-    refusal: Option<(&'static str, &'static str)>,
+    end: End,
+}
+
+/// How far an event comes.
+#[derive(Clone, Copy, PartialEq)]
+enum End {
+    Commit,
+    /// This check finds too little of this.
+    Refusal {
+        axis: &'static str,
+        check: &'static str,
+    },
+    /// The schedule stops it earlier.
+    HostStop,
+}
+
+impl End {
+    /// The phase that the line names.
+    fn phase(self) -> &'static str {
+        match self {
+            End::Commit => "Commit",
+            End::Refusal { check, .. } => check,
+            End::HostStop => "HostStop",
+        }
+    }
 }
 
 impl<'a> Phases<'a> {
@@ -163,31 +199,28 @@ impl<'a, 't> Ledger<'a, 't> {
         self.commits + 1
     }
 
-    /// Takes an event as far as the grant lets it come, and writes its line. It is the event of a
-    /// site or the top entry. It stands in this activation, and the entry comes before all of them.
-    /// `pending` are the open frames.
+    /// Takes an event as far as the grant and the schedule let it come, and writes its line. It is
+    /// the event of a site or the top entry. It stands in this activation, and the entry comes
+    /// before all of them.
     pub fn pay(
         &mut self,
         name: &'static str,
         site: usize,
         activation: Option<u64>,
         event: Event,
-        pending: Members,
-    ) -> Result<Paid, Halt> {
+        pending: Pending,
+    ) -> Result<Paid, Halt<'t>> {
         self.visits[site] += 1;
         let visit = self.visits[site];
         let reached = |target: &Target| target.event == site && target.visit == Nat::Small(visit);
         let stop = self.start.interruption.as_ref().filter(|stop| reached(&stop.target));
-        if stop.is_some_and(|stop| stop.after == After::BeforeQuote) {
-            return missing("the schedule stops this run");
-        }
         let mut place = site_object(self.start, site);
         place.push(("visit", number(visit)));
         let price = (Nat::from(event.price.0), Nat::Small(event.price.1));
         let before = self.available.clone();
-        let mut phases = self.phases(&event, &price, &place);
+        let mut phases = self.phases(&event, &price, &place, stop.map(|stop| stop.after));
 
-        let paid = phases.refusal.is_none();
+        let paid = phases.end == End::Commit;
         if paid && stop.is_some() {
             return missing("the schedule stops this run");
         }
@@ -213,19 +246,28 @@ impl<'a, 't> Ledger<'a, 't> {
             ];
             phases.fragments.push(fragment("Commit", commit));
         }
-        let (phase, terminal) = match phases.refusal {
-            None => ("Commit", ("commit", paid_event.to_out(self.start))),
-            Some((axis, check)) => {
-                let mut stop = place.clone();
-                stop.extend([
-                    ("axis", Out::Text(axis)),
-                    ("phase", Out::Text(check)),
-                    ("limiting_scope", Out::Text("serial-root")),
-                ]);
-                (check, ("stop", Out::Object(stop)))
-            }
+        let mut terminal = vec![];
+        if paid {
+            terminal.push(("commit", paid_event.to_out(self.start)));
+        }
+        let reason = if let End::Refusal { axis, check } = phases.end {
+            let limit = vec![
+                ("axis", Out::Text(axis)),
+                ("phase", Out::Text(check)),
+                ("limiting_scope", Out::Text("serial-root")),
+            ];
+            Some((limit, Halt::Cut(axis)))
+        } else {
+            stop.map(|stop| (self.host_stop(stop), Halt::Interrupted(stop.cause)))
         };
+        let halt = reason.map(|(mut stop, halt)| {
+            stop.extend(place.clone());
+            terminal.push(("stop", Out::Object(stop)));
+            halt
+        });
 
+        // Before its quote an event has no fragments, and the line has more lists of frames.
+        let is_quoted = !phases.fragments.is_empty();
         let nothing = || Out::List(vec![]);
         let mut members = place;
         members.extend([
@@ -253,11 +295,20 @@ impl<'a, 't> Ledger<'a, 't> {
             ("held_account", nothing()),
             ("request_prefix", nothing()),
             ("trail_prefix", nothing()),
-            ("phase", Out::Text(phase)),
-            ("terminal", Out::Object(vec![terminal])),
+            ("phase", Out::Text(phases.end.phase())),
+            ("terminal", Out::Object(terminal)),
+            ("pending_arguments", Out::List(pending.arguments)),
         ]);
-        members.extend(pending);
-        if let Some((route, result_source)) = event.primitive {
+        if !is_quoted {
+            members.push(("pending_loops", nothing()));
+        }
+        if !is_quoted || !pending.primitives.is_empty() {
+            members.push(("pending_primitives", Out::List(pending.primitives)));
+        }
+        if !pending.construction.is_empty() {
+            members.push(("pending_construction", Out::List(pending.construction)));
+        }
+        if let (true, Some((route, result_source))) = (is_quoted, event.primitive) {
             let unreached = || Out::Text("unreached");
             let mut primitive = if paid {
                 vec![("route", Out::Text(route)), ("result_source", result_source)]
@@ -270,25 +321,46 @@ impl<'a, 't> Ledger<'a, 't> {
             members.push(("primitive", Out::Object(primitive)));
         }
         self.lines.add("private-event", members)?;
-        match phases.refusal {
-            None => Ok(paid_event),
-            Some((axis, _)) => Err(Halt::Cut(axis)),
-        }
+        halt.map_or(Ok(paid_event), Err)
     }
 
-    /// The phases of an event before its Commit. `place` are the members that name it.
-    fn phases<'e>(&self, event: &Event<'e>, price: &Pair, place: &Members<'e>) -> Phases<'e> {
+    /// What the stop of an event by the schedule says beside the name of the event.
+    fn host_stop(&self, stop: &Interruption<'t>) -> Members<'t> {
+        vec![
+            ("after", Out::Text(stop.after.name())),
+            ("phase", Out::Text("HostStop")),
+            ("cause", Out::Text(stop.cause)),
+            ("committed_prefix", number(self.commits)),
+            ("committed_pair", pair(&self.paid)),
+            ("outstanding_at_stop", pair(&NOTHING)),
+        ]
+    }
+
+    /// The phases of an event before its Commit. `place` are the members that name it, and the
+    /// schedule stops it after `stop`.
+    fn phases<'e>(
+        &self,
+        event: &Event<'e>,
+        price: &Pair,
+        place: &Members<'e>,
+        stop: Option<After>,
+    ) -> Phases<'e> {
         let available = &self.available;
         let deficits = less(price, available);
         let [work, construction] = [&deficits.0, &deficits.1].map(|deficit| *deficit == Nat::ZERO);
         let mut phases = Phases {
             fragments: vec![],
-            requested: pair(price),
-            deficits: pair(&deficits),
+            requested: Out::Null,
+            deficits: Out::Null,
             holds_reached: vec![],
             holds_released: vec![],
-            refusal: None,
+            end: End::HostStop,
         };
+        if stop == Some(After::BeforeQuote) {
+            return phases;
+        }
+        phases.requested = pair(price);
+        phases.deficits = pair(&deficits);
         let mut quote = event.quote.clone();
         quote.push((
             "requested",
@@ -316,11 +388,11 @@ impl<'a, 't> Ledger<'a, 't> {
         }
         phases.fragments.push(fragment(name, check));
         if !work {
-            phases.refusal = Some(("work", name));
+            phases.end = End::Refusal { axis: "work", check: name };
             return phases;
         }
         if !construction && event.sizing.is_none() {
-            phases.refusal = Some(("construction", name));
+            phases.end = End::Refusal { axis: "construction", check: name };
             return phases;
         }
 
@@ -343,7 +415,7 @@ impl<'a, 't> Ledger<'a, 't> {
                     vec![("affordable", Out::Truth(false)), ("deficit", Out::Number(deficits.1))];
                 phases.fragments.push(fragment("ConstructionCheck", check));
                 phases.release(first);
-                phases.refusal = Some(("construction", "ConstructionCheck"));
+                phases.end = End::Refusal { axis: "construction", check: "ConstructionCheck" };
                 return phases;
             }
             hold.push(("replaces", first));
@@ -353,6 +425,7 @@ impl<'a, 't> Ledger<'a, 't> {
         let position_check = event.position_check.clone();
         phases.fragments.extend(position_check.map(|members| fragment("PositionCheck", members)));
         phases.fragments.push(fragment("Stage", event.stage.clone()));
+        phases.end = End::Commit;
         phases
     }
 
