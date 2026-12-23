@@ -22,11 +22,11 @@ came out, the number of grounds and the words of the refusal. Then the endings a
 Exit 0 PASS: every document ran under both observers, all as expected, the program is the bound one, and the set stands beside the page and the
 descriptor that it was sealed for, by a final seal. Exit 1 FAILED. Exit 2 DAMAGED SET: nothing was run. Exit 3 NOT A PASS: nothing that ran differs,
 but something wasn't run, must be read by a person, or isn't bound, or the seal is a trial."""
-import collections, concurrent.futures as cf, fnmatch, gzip, hashlib, json, os, random, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time, zlib
+import collections, concurrent.futures as cf, contextlib, fnmatch, gzip, hashlib, json, os, random, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SEAL = "d2d70df340d6d3ffaf39df633b07e3ed48cebb195edad5a8bef27d5f0a5d6c5d"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
+SEAL = "4aee2584e56218d4030e1cae46ee9e7ef7180d8085933a90537e432d32151b64"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
 LINE = re.compile(rb'(?m)^SEAL = "([^"\r\n]*)"')
 OBSERVERS = ("ordinary", "linked-exact")
 DATA = ("compiled.json", "expected.jsonl", "linux/io.h", "linux/windows.h", "open.json", "records.jsonl", "sentences.jsonl")      # records.jsonl is kept packed
@@ -340,6 +340,9 @@ def judge(want, stored, answer, words, read=None):
 
 # ---- the two sides; each gives (exit, standard output, message)
 
+RUNNING = set()                                               # the programs that are being asked just now
+
+
 def stop(p):
     """Ends the program and what it started. It hasn't been waited for yet, so its number can't belong to another one."""
     try:
@@ -374,6 +377,7 @@ def ask(argv, data, ready=None, live=None, **more):
     finally:
         for fd in more.get("pass_fds", ()):
             os.close(fd)
+    RUNNING.add(p)
     got = [bytearray(), bytearray(), bytearray()]
 
     def take(fd, into):
@@ -429,6 +433,12 @@ def ask(argv, data, ready=None, live=None, **more):
             p.wait(5)
         except subprocess.TimeoutExpired:
             pass
+    if not late and os.name != "nt":                          # what it leaves running without a pipe is stopped too; its answer stands
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except OSError:
+            pass
+    RUNNING.discard(p)
     if not any(t.is_alive() for t in threads):                # a pipe that a thread still reads must stay open, or its number would soon mean another file
         for f in (p.stdout, p.stderr):
             f.close()
@@ -653,7 +663,7 @@ def main(argv):
         suite, names = renamed(suite), names[1:]
     if names:
         every = [r["name"] for r in suite["expected"]]
-        unknown = [n for n in names if not fnmatch.filter(every, n)]
+        unknown = [n for n in names if not any(fnmatch.fnmatchcase(x, n) for x in every)]
         if unknown:
             raise SystemExit("not in the set: " + " ".join(unknown))
         names = [n for n in every if any(fnmatch.fnmatchcase(n, m) for m in names)]
@@ -666,6 +676,9 @@ def main(argv):
         print("FAILED: this isn't the bound program. Bound: %s, found: %s. Nothing was run." % (bound, actual))
         return 1
     if kind == "compiled":
+        if not sys.platform.startswith("linux"):
+            print("FAILED: compiled programs are built and run here on Linux only. Nothing was run.")
+            return 1
         if not shutil.which("gcc"):
             print("FAILED: there is no gcc in the path. Nothing was run.")
             return 1
@@ -674,7 +687,7 @@ def main(argv):
             if own.exists() and sha(own.read_bytes()) != sealed:
                 print("FAILED: the tree has another %s than the one that the set was sealed for" % name)
                 return 1
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory() if kind == "compiled" else contextlib.nullcontext() as folder:
         if kind == "compiled":
             try:
                 answers = Compiled(program, folder).answers
@@ -737,7 +750,28 @@ def main(argv):
     return 0
 
 
+def ready_to_start():
+    """What the caller may have left in a state that would spoil the answers."""
+    for fd in (0, 1, 2):                                      # a closed one would soon be the number of a pipe
+        try:
+            os.fstat(fd)
+        except OSError:
+            os.open(os.devnull, os.O_RDWR)
+    if hasattr(signal, "SIGCHLD"):                            # if the caller ignores it, every exit code reads as 0
+        signal.signal(signal.SIGCHLD, signal.SIG_DFL)
+    if os.name == "nt":                                       # no window that waits for a click when a program crashes or lacks a DLL
+        import msvcrt
+        msvcrt.SetErrorMode(msvcrt.SEM_FAILCRITICALERRORS | msvcrt.SEM_NOGPFAULTERRORBOX)
+
+    def end(*_):
+        for p in list(RUNNING):
+            stop(p)
+        os._exit(143)
+    signal.signal(signal.SIGTERM, end)
+
+
 if __name__ == "__main__":
+    ready_to_start()
     if sys.stdout:                                            # a page and a record have letters that not every console can write
         sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     try:

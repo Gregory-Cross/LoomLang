@@ -56,7 +56,7 @@ in the root folder with an empty environment (on Windows with SYSTEMROOT alone, 
 | a return, failure, cut, stop or report | 0 | the record, equal byte for byte, each line ended by one LF | nothing at all |
 | a refusal | 2 | nothing | the reason, in any words |
 
-An answer has 20 seconds, counted until the program and everything that it started have let go of its output, and may have 8,000,000 bytes. After ten answers that never came the rest isn't asked. Several are asked for at once, one for each processor.
+An answer has 20 seconds, counted until the program and everything that it started have let go of its output, and may have 8,000,000 bytes. After ten answers that never came the rest isn't asked. A program that you start and leave without a pipe is stopped; on Windows only if yours is still running then. Several are asked for at once, one for each processor.
 
 **An evaluator that isn't finished.** Begin with `"cut-of-*"`, then `"prices-of-*"`, `"stop-*"`, `"report-*"`, `"reader-*"`, then the rest. One mistake can fail a hundred documents, so correct one and run again.
 

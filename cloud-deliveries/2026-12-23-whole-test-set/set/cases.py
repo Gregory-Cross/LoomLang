@@ -9,7 +9,9 @@ system can't run some (they are for compiled programs, which need Linux and gcc)
 import concurrent.futures as cf, contextlib, gzip, importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
+sys.dont_write_bytecode = True                                # or a changed copy of run.py could be taken from its cache
 HERE = Path(__file__).resolve().parent
+NO_GIT = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}      # inside a hook GIT_DIR names the caller's repository
 PAGE = next((p for p in (HERE.parent, *(q / "compiler/m2/editions/E3" for q in HERE.parents)) if (p / "EDITION.md").is_file()), HERE.parent)
 FILES = ("EDITION.md", "descriptor.json", "checks.json", "byte-cases.json", "SST-map.json")
 PLAYER = '''#!python, started by LEAD of run.py
@@ -19,7 +21,7 @@ code, out, words = json.loads(open(%r + "/" + observer + str(zlib.crc32(raw)), "
 if code == "sleep":
     time.sleep(9)
 sys.stdout.buffer.write(out.encode())
-sys.stderr.write(words)
+sys.stderr.buffer.write(words.encode())
 sys.exit(code)
 '''
 CASES, BASE = [], {}
@@ -41,13 +43,19 @@ class Place:
             shutil.copy(PAGE / name, self.folder / name)
         if not BASE:                                          # once in each process: the copy that all its cases start from is made and loaded
             shutil.copytree(HERE, self.set, ignore=shutil.ignore_patterns("__pycache__"))
+            self.writable()
             self.reseal(True, trial=False)
             BASE.update({n: (self.set / n).read_bytes() for n in ("set.json", "run.py")}, suite=self.module().load())
         else:
             shutil.copytree(HERE, self.set, ignore=shutil.ignore_patterns("__pycache__"))
+            self.writable()
             for n in ("set.json", "run.py"):
                 (self.set / n).write_bytes(BASE[n])
         self.suite = BASE["suite"]
+
+    def writable(self):
+        for q in (self.set, *self.set.rglob("*")):            # the folder here may be one that can only be read
+            q.chmod(q.stat().st_mode | (0o700 if q.is_dir() else 0o600))
 
     def module(self):
         spec = importlib.util.spec_from_file_location("run_copy", self.set / "run.py")
@@ -190,7 +198,7 @@ class Place:
         shutil.copytree(self.set, e3 / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         (e3 / "tests/cases.py").write_bytes(b'print("0 cases, 0 wrong")\n')      # sealing runs the cases; here they would start themselves for ever
         for argv in (["init", "-q"], ["add", "-A"], ["-c", "user.name=case", "-c", "user.email=case@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "case"]):
-            subprocess.run(["git", "-C", str(self.folder / "repository"), "-c", "core.autocrlf=false", *argv], check=True, capture_output=True, stdin=subprocess.DEVNULL)
+            subprocess.run(["git", "-C", str(self.folder / "repository"), "-c", "core.autocrlf=false", *argv], check=True, capture_output=True, stdin=subprocess.DEVNULL, env=NO_GIT)
         return e3 / "tests"
 
     def seal(self, kind="trial", change=lambda e3: None, commit="HEAD"):
@@ -682,6 +690,34 @@ def _(p):
 def _(p): return p.seal(commit="0123456789abcdef0123456789abcdef01234567")
 
 
+@case("sealing inside a hook, where GIT_DIR names another repository", 1, "NEW      E3-h: A run may stop when it likes.")
+def _(p):
+    def change(e3):
+        with open(e3 / "EDITION.md", "ab") as f:
+            f.write(b"A run may stop when it likes.\n")
+    os.environ["GIT_DIR"] = str(p.folder / "nowhere")
+    try:
+        return p.seal(change=change)
+    finally:
+        del os.environ["GIT_DIR"]
+
+
+@case("sealing: run.py can't be written, so set.json is put back", 0, "stopped True")
+def _(p):
+    was = (p.set / "set.json").read_bytes()
+    (p.set / "run.py.part").mkdir()
+    r = subprocess.run([sys.executable, "-B", "-c", "import seal, pathlib\ntry: seal.put(pathlib.Path('.').resolve(), b'{}', b'x')\nexcept OSError as e: print('stopped')"], cwd=p.set, capture_output=True, stdin=subprocess.DEVNULL, text=True)
+    return r.returncode, "%s %s" % (r.stdout.strip(), "stopped" in r.stdout and (p.set / "set.json").read_bytes() == was)
+
+
+@case("seal.py: a wrong command under python -OO", 1, "wrong command")
+def _(p): return p.tool("-OO", "seal.py", "trail")
+
+
+@case("sentences.py: a wrong command under python -OO", 1, "wrong command")
+def _(p): return p.tool("-OO", "sentences.py")
+
+
 def old_and_new(p, change, new=lambda p: None):
     """OLD is the set as it is, damaged afterwards by `change`; the new folder is changed by `new` and sealed."""
     old = p.folder / "old/set"
@@ -966,6 +1002,53 @@ def _(p): return asked(p, HOLDER % "")
 
 @case("the same, and the one that it started has left its group", "none", "no answer in 2 s", linux=True)
 def _(p): return asked(p, HOLDER % "start_new_session=True")
+
+
+def script(p, text):
+    """A program for a run.py that isn't started by this one."""
+    prog = p.folder / "script"
+    prog.write_bytes(text.encode())
+    prog.chmod(0o755)
+    return prog
+
+
+def alive(pid):
+    try:
+        return Path("/proc/%d/stat" % pid).read_text().rsplit(")", 1)[1].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+def gone(file):
+    pid, end = int(file.read_text()), time.monotonic() + 3
+    while alive(pid) and time.monotonic() < end:
+        time.sleep(0.05)
+    return not alive(pid)
+
+
+@case("a program that leaves another one running, without a pipe: it is stopped", 0, "gone: True", linux=True)
+def _(p):
+    code, said = asked(p, "q = " + HOLDER % "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL" + "open(%r, 'w').write(str(q.pid))\n" % str(p.folder / "pid"), 9)
+    return code, "gone: %s" % gone(p.folder / "pid")
+
+
+@case("the runner is told to end while a program hangs: the program ends too", 143, "gone: True", linux=True)
+def _(p):
+    prog = script(p, "#!/bin/sh\necho $$ > %s\nexec sleep 60\n" % (p.folder / "pid"))
+    r = subprocess.Popen([sys.executable, "-I", "-B", "run.py", "evaluator", str(prog), "-", p.first("return")], cwd=p.set, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    end = time.monotonic() + 20
+    while time.monotonic() < end and not ((p.folder / "pid").exists() and (p.folder / "pid").read_text().strip()):
+        time.sleep(0.05)
+    r.terminate()
+    return r.wait(10), "gone: %s" % gone(p.folder / "pid")
+
+
+@case("the caller ignores the ends of its children", 1, "exit 5 instead of a record", linux=True)
+def _(p):
+    import signal
+    r = subprocess.run([sys.executable, "-I", "-B", "run.py", "evaluator", str(script(p, "#!/bin/sh\nexit 5\n")), "-", p.first("return")], cwd=p.set, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                       preexec_fn=lambda: signal.signal(signal.SIGCHLD, signal.SIG_IGN))
+    return r.returncode, r.stdout
 
 
 @case("a program that answers without reading its input", 0, "6 bytes")

@@ -77,7 +77,7 @@ def report(page, rows):
 
 def main(argv):
     if len(argv) not in (1, 2) or argv[1:] not in ([], ["all"]):
-        raise SystemExit(__doc__)
+        raise SystemExit(__doc__ or "wrong command; see README.md")
     rows = [json.loads(line) for line in open(HERE / "sentences.jsonl", encoding="utf-8")]
     for r in rows:                                             # a document that is gone tests nothing
         if "tests" in r:

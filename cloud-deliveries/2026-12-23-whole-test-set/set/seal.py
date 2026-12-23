@@ -30,8 +30,11 @@ class Refused(Exception):
     pass
 
 
+NO_GIT = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")}      # inside a hook GIT_DIR names another repository
+
+
 def git(*argv, where=HERE):
-    p = subprocess.run(["git", "-C", str(where), *argv], capture_output=True, stdin=subprocess.DEVNULL)
+    p = subprocess.run(["git", "-C", str(where), *argv], capture_output=True, stdin=subprocess.DEVNULL, env=NO_GIT)
     if p.returncode:
         raise Refused("git %s: %s" % (argv[0], p.stderr.decode("utf-8", "replace").strip()[:300]))
     return p.stdout
@@ -158,6 +161,7 @@ def seal(trial, commit, program, why, without):
         place = Path(folder) / "E3"
         copy = place / "tests"
         shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        writable(copy)
         for n in files:
             (place / n).write_bytes(files[n])
         (copy / "set.json").write_bytes(set_json)
@@ -188,7 +192,7 @@ def seal(trial, commit, program, why, without):
         with cf.ThreadPoolExecutor(2) as pool:
             answers = dict(zip(jobs, pool.map(lambda argv: told(argv, folder), jobs.values())))
         for name, (code, said) in answers.items():
-            good = code == 0
+            good = code == 0 or name == "cases" and code == 3 and without is not None      # 3: this system can't run those for compiled programs
             if name.startswith(("evaluator", "compiled")):    # a trial, a script and compiled programs end with 3; only these reasons are allowed
                 reasons = {x for x in said.split("\n") if x.startswith("NOT BOUND")}
                 fine = {"NOT BOUND: the seal is a trial"} if trial else set()
@@ -197,6 +201,8 @@ def seal(trial, commit, program, why, without):
                     good = code == 3 and reasons <= fine
                 else:
                     good = code == (3 if trial else 0) and reasons == fine and "\nNOT RUN" not in said
+            if name == "cases":
+                said = "\n".join(x for x in said.split("\n") if not x.startswith("ok "))
             if not good:
                 wrong.append("%s ends with exit %d:\n    %s" % (name.strip(), code, "\n    ".join(said.strip().split("\n")[-25 if name != "sentences" else 0:])))
             else:
@@ -206,18 +212,7 @@ def seal(trial, commit, program, why, without):
     if snapshot() != began:
         raise Refused("the folder was changed while it was checked")
 
-    done = False
-    try:
-        write(HERE / "set.json", set_json)
-        write(HERE / "run.py", run_py)
-        done = True
-    finally:
-        if not done:                                          # also after an interruption; set.json and run.py must fit each other
-            write(HERE / "run.py", raw)
-            if old:
-                write(HERE / "set.json", old)
-            else:
-                (HERE / "set.json").unlink(missing_ok=True)
+    put(HERE, set_json, run_py)
     run.load(HERE, run.sha(set_json))
     for part in ("edition", "files", "tools"):
         for n in sorted(top[part].keys() | before.get(part, {}).keys()):
@@ -235,11 +230,37 @@ def seal(trial, commit, program, why, without):
     print("SHA-256 of run.py, for the second person and the record of a freeze:", run.sha(run_py))
 
 
+def writable(folder):
+    """A copy of a folder that may only be read must still be a folder to work in."""
+    for p in (folder, *folder.rglob("*")):
+        p.chmod(p.stat().st_mode | 0o700 if p.is_dir() else p.stat().st_mode | 0o600)
+
+
 def write(path, raw):
     """All of the file or nothing."""
     part = path.with_name(path.name + ".part")
-    part.write_bytes(raw)
-    os.replace(part, path)
+    try:
+        part.write_bytes(raw)
+        os.replace(part, path)
+    finally:
+        if part.is_file():
+            part.unlink()
+
+
+def put(folder, set_json, run_py):
+    """Both files or neither, also after an interruption: they must fit each other."""
+    path = folder / "set.json"
+    old, done = path.read_bytes() if path.exists() else None, False
+    try:
+        write(path, set_json)
+        write(folder / "run.py", run_py)
+        done = True
+    finally:
+        if not done and (folder / "run.py").read_bytes() != run_py:
+            if old is None:
+                path.unlink(missing_ok=True)
+            else:
+                write(path, old)
 
 
 def main(argv):
@@ -247,7 +268,7 @@ def main(argv):
     if "--without-compiled" in argv[4:]:
         i = argv.index("--without-compiled", 4)
         if len(argv) != i + 2 or i != 4:
-            raise SystemExit(__doc__)
+            raise SystemExit(__doc__ or "wrong command; see README.md")
         without, argv = argv[i + 1].strip(), argv[:i]
     if len(argv) == 2 and argv[0] == "compare":
         return compare(Path(argv[1]).resolve(), HERE)

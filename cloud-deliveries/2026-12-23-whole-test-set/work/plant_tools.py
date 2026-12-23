@@ -17,7 +17,7 @@ FAULTS = [   # (title, file, old text, new text, words of a case's title)
  ("4b interned: not looked for", R, "need(not may or not flagged(line),", "need(True,", "interned in a publication"),
  ("4c interned: only where third.patch looks", R, "need(not may or not flagged(line),", "need(not any('interned' in f or 'interned' in f.get('publication', {}) for f in line.get('fragments', ())),", "where it never stood"),
  ("4d interned: names of choices count as members", R, 'k in ("choices", "head_coverage") and not user', "False", "interned as the name of a choice"),
- ("5 output without a limit", R, "if len(into) + len(part) > LIMIT:", "if False:", "a program that writes without end"),
+ ("5 output beyond the limit is cut and not named", R, "over.set()", "pass", "a program that writes without end"),
  ("6 a second program that keeps the output isn't stopped nor left behind", R, "        t.join(max(0, clock - time.monotonic()))\n", "        t.join()\n", "keeps its output"),
  ("7 a program that goes on running after its output has ended", R, "p.wait(max(0.01, clock - time.monotonic()))", "p.wait()", "ends its output and goes on running"),
  ("8 every question is asked, though none is answered", R, "if len(late) >= LATE:", "if False:", "isn't asked to the end"),
@@ -36,6 +36,13 @@ FAULTS = [   # (title, file, old text, new text, words of a case's title)
  ("21 a star asks for nothing and the rest isn't named", R, "names = [n for n in every if any(fnmatch.fnmatchcase(n, m) for m in names)]", "names = every", "with a star"),
  ("22 a final seal with open points", S, "    if not trial:\n", "    if False:\n", "while points are open"),
  ("23 a sentence that moved counts as bound", N, '"changed", "moved", "no test"', '"changed", "no test"', "another section"),
+ ("25 seal.py follows GIT_DIR", S, "stdin=subprocess.DEVNULL, env=NO_GIT)", "stdin=subprocess.DEVNULL)", "inside a hook"),
+ ("26 set.json isn't put back", S, "if not done and (folder", "if False and (folder", "can't be written"),
+ ("27 a wrong command of seal.py ends with exit 0", S, 'raise SystemExit(__doc__ or "wrong command; see README.md")\n\n\nif __name__', 'raise SystemExit(__doc__)\n\n\nif __name__', "seal.py: a wrong command"),
+ ("28 a wrong command of sentences.py ends with exit 0", N, 'raise SystemExit(__doc__ or "wrong command; see README.md")', "raise SystemExit(__doc__)", "sentences.py: a wrong command"),
+ ("29 what a program leaves running goes on", R, 'if not late and os.name != "nt":', "if False:", "leaves another one running"),
+ ("30 the runner ends and leaves a hanging program", R, "    signal.signal(signal.SIGTERM, end)\n", "", "is told to end"),
+ ("31 ends of children that the caller ignores", R, "signal.signal(signal.SIGCHLD, signal.SIG_DFL)", "pass", "ignores the ends"),
  ("24 the live pipe is read outside the clock", R, "(live, got[2])) if fd is not None]", ") if fd is not None] ; live is not None and take(live, got[2])", "keeps the live pipe"),
 ]
 

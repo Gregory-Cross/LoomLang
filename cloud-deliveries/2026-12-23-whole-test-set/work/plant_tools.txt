@@ -1,0 +1,79 @@
+noticed  1a ready: what third.patch proposes, two bytes
+          exit none  compiled: a program that gives back all that it took
+noticed  1b ready: one byte is enough, the end of the pipe isn't awaited
+          exit 0  compiled: a program that sends its byte and never ends that pipe
+noticed  1c ready: the byte isn't looked at
+          exit 0  compiled: a program that sends another byte
+noticed  1d ready: the clock isn't asked
+         the case hangs: noticed
+noticed  2 compare: OLD isn't checked
+          exit 0  compare: OLD was damaged so that the changed answer looks unchanged
+noticed  3a the descriptor is looked for anywhere on the page
+          exit 1  sealing: the page binds another descriptor, and the right digest stands elsewhere on it
+noticed  3b the descriptor is looked for anywhere in checks.json
+          exit 1  sealing: checks.json has the right digest, but not in its member
+noticed  3c the page may bind twice
+          exit 1  sealing: the page binds the descriptor twice
+noticed  4a interned: the word anywhere
+          exit the case itself fails: Damaged('a record has the member interned: a-definition-called-interned ordinary')  a faithful program;  exit the case itself fails: Damaged('a record has the member interned: a-definition-called-interned ordinary')  a faithful program that nothing binds;  exit the case itself fails: Damaged('a record has the member interned: a-definition-called-interned ordinary')  a faithful program asked for one document only;  exit the case itself fails: Damaged('a record has the member interned: a-definition-called-interned ordinary')  a faithful program, but the seal is a trial
+noticed  4b interned: not looked for
+          exit 1  a record with the member interned in a publication, everything sealed again
+noticed  4c interned: only where third.patch looks
+          exit 1  a record with the member interned where it never stood, everything sealed again
+noticed  4d interned: names of choices count as members
+          exit 0  interned as the name of a choice and of a definition, as a string and in a list
+noticed  5 output beyond the limit is cut and not named
+          exit -9  a program that writes without end
+noticed  6 a second program that keeps the output isn't stopped nor left behind
+         the case hangs: noticed
+noticed  7 a program that goes on running after its output has ended
+         the case hangs: noticed
+noticed  8 every question is asked, though none is answered
+          exit 1  a program that never answers isn't asked to the end
+noticed  9 an empty line on standard error passes (judge)
+          exit 0  a record and an empty line on standard error
+noticed  10 a refusal of white space only
+          exit 3  other words, but a refusal is only white space
+noticed  11 records of the two observers exchanged
+          exit 1  the records of the two observers are exchanged, everything sealed again
+noticed  12 a record that breaks off
+          exit 1  a stored record without its last line feed, everything sealed again
+noticed  13 a member twice
+          exit 0  a row with a member twice, everything sealed again
+noticed  14 a damaged row ends in a traceback, exit 1
+          exit the case itself fails: KeyError('document')  a row without its document, everything sealed again
+noticed  15 packed records bound by their packing
+          exit 2  the same records, packed by another program
+noticed  16 Python's own gzip header
+          exit 0  packing: a header that names no system, no time and no file
+noticed  17 a file too many in the folder
+          exit 0  a file too many in the folder itself
+noticed  18 the tools aren't looked at
+          exit 0  a cut off README, or another program of the set
+noticed  19 names that differ in capitals only
+          exit 2  two names that Windows takes for one, everything sealed again
+noticed  20 a trial may pass
+          exit 0  a faithful program, but the seal is a trial
+noticed  21 a star asks for nothing and the rest isn't named
+          exit 0  documents asked for with a star
+noticed  22 a final seal with open points
+          exit 1  a final seal while points are open
+noticed  23 a sentence that moved counts as bound
+          exit 0  a sentence of one section stands in another section too
+noticed  25 seal.py follows GIT_DIR
+          exit 1  sealing inside a hook, where GIT_DIR names another repository
+noticed  26 set.json isn't put back
+          exit 0  sealing: run.py can't be written, so set.json is put back
+noticed  27 a wrong command of seal.py ends with exit 0
+          exit 0  seal.py: a wrong command under python -OO
+noticed  28 a wrong command of sentences.py ends with exit 0
+          exit 0  sentences.py: a wrong command under python -OO
+noticed  29 what a program leaves running goes on
+          exit 0  a program that leaves another one running, without a pipe: it is stopped
+noticed  30 the runner ends and leaves a hanging program
+          exit -15  the runner is told to end while a program hangs: the program ends too
+noticed  31 ends of children that the caller ignores
+          exit 1  the caller ignores the ends of its children
+noticed  24 the live pipe is read outside the clock
+         the case hangs: noticed
+39 faults, 39 noticed
