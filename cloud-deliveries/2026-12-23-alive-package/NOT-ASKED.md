@@ -1,0 +1,13 @@
+# What both earlier authors did not ask
+
+INFERENCE from my runs unless marked. Commands: `tools/not_asked.py`, `tools/blind.py`.
+
+1. **Which decided sentences does the list replace?** Both the page and its reader name one paragraph, or none. There are two. Beside "Size of the answer", the first DECIDED paragraph of E3-e demands the "projection with every repeated path expanded", the text of tuples and cases, and "every repeated access". A list breaks that as well. The page now names both.
+2. **Who chooses L, and how?** A person can guess a price, but hardly how much is alive. Nothing tells them, and no tool shows `largest_alive`. For a run that returns there is a simple way: run once with L very large, read the number, run again with it. L = W·(1+P) + C never refuses anything, P being the most places in one definition (from the first author's DIFFERENCES.md, not proved). PROPOSED: the quick start prints `largest_alive` beside what was paid, and the shelf's `answers.json` holds it.
+3. **Is the need of a call its own?** No. The same call `go(x,p)` needs 21 cells if its caller hands the pair p over, and 30 if the caller also keeps a name for it. One can't write "this function needs 21" into a library without saying what the caller keeps. W and C have no such trouble. Whoever wants certificates for functions needs a rule like "what the caller holds, plus at most …".
+4. **What does L do to the limits of the build?** Something good. The evaluator forms no number above 8,000,000 digits and ends as incomplete, with exit 4 and no last line. With L ≤ 8,000,000 that can't happen: such a number asks for more than L, and the run ends with a proper refusal. Run here with 1 shifted left by 8,000,000. In the same way L ≤ 64 keeps a compiled program from its 64 frames.
+5. **Would the kept tests see a value that goes too late?** No, neither in the evaluator nor in compiled programs. Until now it didn't matter (COMPILED.md).
+6. **Can the draw itself be blind?** My first draw never kept the pair of a division, and a planted fault in its Commit went unseen in 2,740 runs. 2,000 programs without a difference had said nothing about it. The first reader's draw did see that fault.
+7. **Does the Rust evaluator hold the bound?** Nobody looked. It doesn't, for two reasons of its own (BOUND.md).
+8. **Is the limit true of the store at every moment, or only at checks?** At every moment: A doesn't grow between events. A dead value may stay until the next forming, but it was alive at the last one, so it is within L (BOUND.md, step 1).
+9. **Still not asked by anyone, me included, beyond this line:** what the limit means once loops, memo and handlers come, where a value can be kept by something that is neither a name nor a call.
