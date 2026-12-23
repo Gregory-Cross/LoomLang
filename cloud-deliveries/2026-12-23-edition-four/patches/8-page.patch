@@ -1,0 +1,1790 @@
+diff --git a/compiler/m2/editions/E4/DIVISION-PRICE.md b/compiler/m2/editions/E4/DIVISION-PRICE.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..80eab186c3d6a2ba764f92f451475f3fcc163076
+--- /dev/null
++++ b/compiler/m2/editions/E4/DIVISION-PRICE.md
+@@ -0,0 +1,129 @@
++# The steps and the price of a division
++
++This file belongs to [E4](EDITION.md), which says which of its bytes count and what standing it has. Section 1 is part of the rules: it fixes the step schedules that the rows `divmod.funded` and `divmod.short` pay for. Section 2 proves that they are right and that the prices cover them, and adds no rule. The owner has decided that γ of a division by a positive number is the exact count of the steps that its schedule reserves.
++
++**Words.** All numbers are natural numbers.
++- The *digits* of x are binary. Place i has weight 2^i. x[i] is the digit of x at place i, and 0 beyond the last place.
++- bits(x) is the number of digits: bits(0) = 1, and 2^(bits(x)−1) ≤ x < 2^bits(x) for x > 0. It is also called the *width* of x.
++- ones(x) is the number of digits 1 of x.
++- A *sweep* visits a stated list of places once each, in a stated order. *Down* means from the highest place to the lowest, *up* the reverse.
++- An *action* is the unit that is counted: the work at one place of a sweep, moving on to the next place included.
++- The *buffer* is a family of B cells, places B−1 to 0, each holding one digit. Its *value* s is the number with these digits.
++- A *field* is a cell that holds a number below 2^p.
++- An action is *reserved* if it is paid for, whether or not it is carried out. A reserved action not carried out is *skipped*.
++- A *cell formed* is one digit of a result, the head of the pair (q,r), or one of its two slots.
++- Letters: a, b, w, c, W, C, R, T and p are those of E4-b. An event that is refused for work does none of these actions, a funded one that is refused for construction has done the first pass, and a short one none.
++
++## 1. The price and the schedule
++
++Let n be the dividend and d > 0 the divisor, a = bits(n), b = bits(d).
++
++**The three rows,** as in table E4-b, with the sums written out
++
++| Case | Price |
++|---|---|
++| d > 0, a ≥ b | B = b+1, K = a−b+1, p = bits(2(a+b+2)), R = 3+K+b = a+4, T = B+8p, **γ = N = 2B + 2K(3B+1) + 2b + 3 = 6KB + 2K + 4B + 1** |
++| | w = a+b+R+T+N = 2(a+b)+5+8p+N, since R+T = a+4+b+1+8p; c = 3+bits(q)+bits(r) |
++| d > 0, a < b | p = bits(2(a+b+2)), R = a+4, T = 8p, **γ = R**; w = a+b+2(a+4)+8p; c = a+4 |
++| d = 0 | w = a+b+4, c = 3 |
++
++**The schedule for a ≥ b.** There are two passes. The first finds the widths of q and r. The second is carried out only if c ≤ C, and forms the cells. One pass is (i), (ii), (iii) in this order; the second pass then does (iv).
++
++**(i) Load.** One sweep, places B−1 down to 0 of the buffer, B actions.
++- Places b and b−1 (the two highest) get 0.
++- Place i, for i = b−2 down to 0, gets n[i+K]. These are the digits a−1 down to K of n. For b = 1 there are none.
++
++**(ii) Rounds.** K rounds, for k = K−1 down to 0. Each round is four steps:
++1. *Shift.* Sweep down, places B−1 to 0, B actions. Place i > 0 gets the digit of place i−1. Place 0 gets n[k].
++2. *Compare.* Sweep down, places B−1 to 0, B actions. Read the buffer's digit and d[i]. At place b nothing is read from d: its digit there is 0. Keep the relation of the first place where the two differ ("equal" if none). The sweep always runs to place 0.
++3. *Subtract.* If the relation is "equal" or "greater": sweep up, places 0 to B−1, B actions. Replace the buffer's digit by the digit of (buffer − d), with borrow. At place b nothing is read from d. If the relation is "less", these B actions are skipped.
++4. *Quotient.* One action. The quotient digit x of place k is 1 if step 3 was carried out, else 0. In the first pass: if no width of q is noted yet, and x = 1 or k = 0, note k+1. In the second pass: if k is below the noted width, form the cell for digit k of q, with x.
++
++**(iii) Remainder.** One sweep, places b−1 down to 0 of the buffer, b actions. In the first pass: if no width of r is noted yet, and the digit is 1 or the place is 0, note place+1. In the second pass: if the place is below the noted width, form that digit's cell of r.
++
++**(iv) The pair.** Three actions: form the head, the slot for q, the slot for r.
++
++**Digits of the operands that are read, in each pass,** as they follow from the schedule
++
++| Sweeps | Operand | Places in order | How often in one pass |
++|---|---|---|---|
++| load and shift together | dividend | a−1 down to 0 | once |
++| compare | divisor | b−1 down to 0 | K times |
++| subtract | divisor | 0 up to b−1 | ones(q) times, so not at all exactly when q = 0 |
++
++Load reads the digits a−1..K of n, the K shifts read K−1..0. The record writes each of the three rows once, as a range (table E4-b, digits read): `dividend`, `compare`, and `subtract` if q ≠ 0.
++
++**The schedule for a < b.** Then n < d, so q = 0 and r = n, and the headers alone give c = 3+1+a = R. There is one pass and no buffer:
++1. *Remainder.* One sweep, places a−1 down to 0 of n, a actions. Each reads the digit and forms that digit's cell of r.
++2. *Quotient.* One action: form the one cell of q, the digit 0.
++3. *The pair.* Three actions, as in (iv).
++
++These are a+4 = R actions. All are carried out, and each forms one cell. No digit of d is read.
++
++## 2. The theorem
++
++**Theorem.** For all n ≥ 0 and d > 0 with a ≥ b:
++1. There is exactly one pair (q,r) with n = dq+r and 0 ≤ r < d. The schedule forms this pair.
++2. The buffer of B places is always long enough. After the load, and after each round, its value is below d.
++3. 1 ≤ bits(q) ≤ K and 1 ≤ bits(r) ≤ b. The first pass notes bits(q) and bits(r). So c = 3+bits(q)+bits(r) ≤ R.
++4. The two passes reserve exactly N actions, for every pair with these widths. Exactly 2B(K − ones(q)) of them are skipped. So N − 2B(K − ones(q)) are carried out, and the price w covers them.
++5. Eight fields below 2^p and the buffer hold everything that the passes need, so T = B+8p is enough.
++
++**Proof.**
++
++*Uniqueness.* If dq+r = dq'+r' with 0 ≤ r,r' < d, then d·|q−q'| = |r'−r| < d, so q = q' and r = r'. Existence follows from the schedule, below.
++
++*Load.* The value after the load is u = floor(n/2^K). As n < 2^a and a−K = b−1, u < 2^(b−1) ≤ d. The last step holds because d > 0 has b digits; for b = 1 it reads u = 0 < 1 = d.
++
++*Rounds.* Let v be the number formed by the digits of n at places ≥ k+1. Claim before the round for k: v = dQ+s with 0 ≤ s < d, where Q is the number formed by the quotient digits so far. It holds after the load, with v = s = u and Q = 0. Let x = n[k].
++- Shift: s < d < 2^b, so place b of the buffer holds 0 and losing it loses nothing. The sweep goes down, so place i−1 is read before it is overwritten. The new value is 2s+x ≤ 2(d−1)+1 < 2d < 2^(b+1) = 2^B. It fits.
++- Compare: for two numbers with the same number of places, the first difference from the top decides. So step 3 is carried out exactly when 2s+x ≥ d.
++- Subtract: the new value is s' = 2s+x−d ≥ 0. No borrow is left, and s' < 2d−d = d. If the sweep is skipped, s' = 2s+x < d.
++- With the quotient digit y: 2v+x = d(2Q)+(2s+x) = d(2Q+y)+s', and 0 ≤ s' < d. This is the claim for k−1.
++
++After the last round v = n. So q = Q and r = s. This gives existence, 1 and 2.
++
++*Widths.* Q has K digit places, so q < 2^K and bits(q) ≤ K. As r < d < 2^b, bits(r) ≤ b, and places 0..b−1 of the buffer hold all of r. Going down, the first digit 1 at place k gives the width k+1. If there is none, the last place notes 1 = bits(0). So c ≤ 3+K+b = a+4 = R. The second pass makes the same steps on the same digits, so it forms digits bits(q)−1..0 of q, digits bits(r)−1..0 of r, and three cells of the pair: c cells, one in one action.
++
++*Count.* One pass reserves B + K(B+B+B+1) + b actions. Two passes and step (iv) give
++2B + 2K(3B+1) + 2b + 3 = 6KB + 2K + 2B + 2(B−1) + 3 = 6KB + 2K + 4B + 1 = N.
++No number other than a and b enters. In each pass, step 3 is skipped in exactly the rounds with quotient digit 0. These are K − ones(q) rounds of B actions. The other summands a+b, R, T of w are not negative, so w ≥ N.
++
++*Fields.* Let P = 2(a+b+2). Then p = bits(P) gives P < 2^p. As a,b ≥ 1, P ≥ 8, so p ≥ 4 and 2^p ≥ 16.
++
++| # | Field | Largest value | Why below 2^p |
++|---|---|---|---|
++| 1 | round k, also the place of the quotient digit | K−1 ≤ a−1 | < P |
++| 2 | place in the buffer, also in d; the cell of the pair in (iv) | max(b, 2) | < P |
++| 3 | place in n | a−1 | < P |
++| 4 | width noted for q (0: none yet) | K ≤ a | < P |
++| 5 | width noted for r (0: none yet) | b | < P |
++| 6 | number of cells formed | R = a+4 | a+4 < 2a+2b+4 = P |
++| 7 | position in the schedule: 2 passes, 7 kinds of step (load, shift, compare, subtract, quotient, remainder, pair) | 13 | < 16 |
++| 8 | small state inside a sweep (below) | 11 | < 16 |
++
++Field 8 holds what one step passes on:
++- in `compare`: the relation (3 values) with the two digits being compared (4 values), 12 values;
++- in `subtract`: the borrow (2 values) with the two digits (4 values), 8 values;
++- otherwise: one digit, or the relation left for step 4.
++
++The relation and the borrow are never needed together: when subtract starts, the relation has done its work and is known to be "equal" or "greater". Step 4 needs only "carried out or not"; field 8 holds this again after the sweep. Each cursor's start value (B−1, K−1, a−1, b−1) is found from a and b, which stay with the operands. ∎
++
++Outside T, each with its own bounded account, are the operands with their widths, the numbers of the price itself, W and C, and the record.
++
++N is reached: n = 2^a−1, d = 2^(b−1) gives q = 2^K−1, so nothing is skipped. The least number carried out is N−2KB = 4KB+2K+4B+1, reached exactly when q = 0. For a ≥ b this needs K = 1, since n ≥ 2^(a−1) ≥ 2^b > d for a > b.
++
++**Which constructions occur** for a ≥ b. If b = 1, then d = 1, q = n and r = 0, so c = a+4. If b ≥ 2, then c is never below max(5, a−b+4): c ≥ 3+1+1, and for a > b the quotient has at least a−b digits, since n ≥ 2^(a−1) and d < 2^b give n/d > 2^(a−b−1). Every number from max(5, a−b+4) to R occurs, but 7 for a = 3, b = 2. Write s = 2^(K−1) and t = 2^(b−1).
++- K = 1. 5: n = d. 4+j for 2 ≤ j < b: d = t and r = 2^(j−1). b+4: n = t, d = t+1.
++- K ≥ 2. K+3: d = 2t−1 with q = 1, r = 1 for K = 2, and with q = s−1, r = 0 for K ≥ 3; n has a digits, since for K ≥ 3 st−s−2t+1 = (s−2)(t−1)−1 ≥ 1. K+3+j for 1 ≤ j < b: d = t, q = s and r = 2^(j−1), so n = st+r. R = K+b+3 needs q ≥ s, r ≥ t and so d ≥ t+1: the least such n is s(t+1)+t, and it has a digits exactly if s+t < st. That fails only for s = t = 2, which is a = 3, b = 2. ∎
++
++**The short division.** a < b gives n < 2^a ≤ 2^(b−1) ≤ d. So q = 0 and r = n are the one pair with n = dq+r and 0 ≤ r < d, and c = 3+bits(0)+bits(n) = a+4 = R. The schedule has a+1+3 = R actions for every such n and d, and γ = R, so w ≥ R covers them. The pass needs a place in n below a, the number of cells formed, at most R, and one digit. With P as above all are below P < 2^p, so three of the eight fields of T are enough. T stays 8p, as in the owner's decision only the steps change. ∎
++
++The smallest case: 1 ÷ 2 has a = 1, b = 2, p = bits(10) = 4, R = 5, T = 32 and γ = 5, so w = 1+2+5+32+5 = 45 and c = 5.
++
++## 3. What is not claimed
++
++- **No time.** An action is a unit of the step schedule, not an instruction or a second.
++- **No machine words.** The schedule works on binary digits. A build may divide by words, but the request, the payment and the recorded ranges must be those of E4.
++- **The unit is an assumption.** One action takes in reading at most one digit of n or d, the changes of buffer and fields at one place, and at most one cell formed.
++- **Nothing on the row for d = 0.** Its γ is 1 and doesn't count the three cells of the tuple, which R pays for.
+diff --git a/compiler/m2/editions/E4/EDITION.md b/compiler/m2/editions/E4/EDITION.md
+index ee45fd998085c33daee5ac0b44adddde298c1e35..95999147aba04b7032a2dcec8ffc6f1865020716 100644
+--- a/compiler/m2/editions/E4/EDITION.md
++++ b/compiler/m2/editions/E4/EDITION.md
+@@ -1,5 +1,270 @@
+-# E4 · The place of the next edition
++# E4 · Multiplication, division, shifts and bitwise operations
+ 
+-PROPOSED. No part of it is adopted. The text of the edition isn't here yet: it is the third text on the branch claude/cloud-2026-12-22-bitwise-in-the-evaluator, folder `text/`. This page only gives the writer what it needs, a descriptor with its digest.
++**DECIDED · Edition 4.** This page is frozen once a record of the freeze names its hash, and not before. E4 is E3 with one more profile, **a4-pair**, which has seven more operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`.
+ 
+-**a4-pair** is read as a3b-pair with the rows of `descriptor.json`, SHA-256 `a33e986677d0371067252102abf6c2f426ded2509e16e37371aec0750ed931a1`. The rows `and.natural`, `or.natural` and `xor.natural` have R+1 steps there, where the text has 2(m+1). That choice is the owner's and is open; with the other one this file and its digest change.
++**Words.** *Site*, *visit* and *activation* are explained at the head of E3. These come besides:
++
++- The *pool* is the map of the values that a start writes, each under its *label*. A *handle* is a name that `admissions` maps to a label. The *offered* one gives the argument of the entry. A *binder* is a name that a local reads. The *grant* is what a run gets of the two allowances. An *observer* is one of the texts `ordinary` and `linked-exact`. The *projection* is the last line of a record.
++- An *event* is one reached priced site: the entry, a read, a call, or an operation. Here `tuple`, `case`, `length` and `get` are operations too. A *row* is a name with a price or a rule, such as `mul.natural`; tables E3-b and E4-b have them all. The rows that E3-b calls structural or pre-entry have no event.
++- *Work* and *construction* are the two allowances. A pair is always [work, construction]. W and C are what is left of them when an event is reached, not the grant. w and c are what the event asks for.
++- *Quote*, *check*, *hold*, *Stage* and *Commit* are phases of an event (E4-b). A hold reserves without paying. A Commit publishes payment and result together.
++- The *width* of a number is the count of its binary digits: bits(x), with bits(0) = 1. Digit i stands for 2^i, so digit 0 is the lowest. h(v) is the width of a number and 1 for a tuple or a case.
++- The *header* of a value is what is stored about it beside its contents: for a number its kind, its width and, at width 1, a *zero mark* that tells 0 from 1. For a tuple it is the arity, for a case its choice, count and alternative.
++- The *name* of a value is how the record calls it (E4-c). The *standing zero* is the name `["canonical","natural-zero"]`. The *admitted none* is the value option.0(⟨⟩) that every start has (E4-c). A *bare none* is that value as an analysis returns it, without a payment of its own. A *wrong kind* is an event with an operand that its operation doesn't take.
++- A *pass* goes over digits. The *size pass* finds the width of the result, the *emission* writes the result. A *step schedule* is the list of steps that a price counts. Only those of the two divisions by a positive number are written out (DIVISION); for the other rows γ and the ranges of E4-b are the whole rule. The *schedule of a start* is something else: the member `context.schedule`, which can stop a run.
++- A *document error* and a *ground* both keep a start from its entry. The first gives exit 2 and no line. Table E3-d lists the grounds: exactly one gives a report and exit 0, several give exit 2. The *screen* of E4-d comes last: exit 2 and no line.
++- A *run* carries out one start for one observer. An *evaluator* or an *image*, which is a compiled program, does it. Both are called a *build* here.
++
++## E4-a · The files, the document and E3's page
++
++**The files.** This page says what happens and what it costs. These files belong to it. Each counts with exactly the bytes named here, whatever stands under its path later.
++
++| Name here | File | SHA-256 | What it gives |
++|---|---|---|---|
++| E3 | [`compiler/m2/editions/E3/EDITION.md`](../E3/EDITION.md) | `08ea4aaf486853b8a4e36a6cd7ae3368d024aecf5dc5c1cbd48d43ba14ce98fc` | every rule that this page doesn't change. Frozen |
++| MEMBERS | [`compiler/m2/editions/E4/MEMBERS.md`](MEMBERS.md) | `73fe5f2567af12841ee2392c4d26b178a136513d489cc84accfe5cd08822544b` | every member of every line of a record, with its value |
++| DIVISION | [`compiler/m2/editions/E4/DIVISION-PRICE.md`](DIVISION-PRICE.md) | `0d8394627f300e6074d849eaaf7e407bb61973b19014457955df17acb56f10e1` | the steps of a division, and the proof that its price covers them |
++| INPUT | [`reference/ocaml/PROGRAM-INPUT.md`](../../../../reference/ocaml/PROGRAM-INPUT.md) | `628b74ef5163017e1dfdd6280a6304c9cb4bbc42dadf46cc1159d7c34cf4e4d3` | only which byte a refusal of a wrong text names. The file goes on changing, so the link can lead to later bytes; these were frozen with E3. `git show c1f40aeb40467b6e77f950908966bce31647fa67` prints them: that is Git's name for these bytes, not for a commit |
++| descriptor | [`compiler/m2/editions/E4/descriptor.json`](descriptor.json) | `fd5d3617ab3e8f5f09a4bacb6d2fc6e8da80e0dea17218e5fc43966abbd36831` | the sixteen new rows as data, and the digest of E3's descriptor, which has the other 25 |
++
++If two of them differ, this page holds before the others, and E4's files before E3's. Report the difference all the same. No rule of a4-pair stands in a file that isn't in this table or cited by E3 for a rule of its own.
++
++**The profile.** a4-pair has the 25 rows of a3b-pair and the sixteen of table E4-b, 41 in all, and never lacks a row. A start asks for it by `"profile":"a4-pair"`. A program with one of the seven operations under another profile stays a document error. a3a-pair and a3b-pair stay with E3: their starts and records don't change.
++
++**How E3 is read.** Take a4-pair as a third name beside a3b-pair. E3's head and E3-a to E3-e hold with exactly the changes of the next table, and so does the paragraph on frames in E3-g. E3-f and the rest of E3-g speak of E3's own files. MEMBERS stands in place of E3-h. "This edition", "these two names", "both names", "both profiles" and "Neither E3 name" include a4-pair, and what E3 says for a3b-pair alone holds for a4-pair too.
++
++| Where | Words of E3 | For a4-pair |
++|---|---|---|
++| E3-a | "Use descriptor.json exactly as supplied, SHA-256" | the descriptor of the table above. It names E3's as its base, whose `contract` and other members hold where this page says nothing else |
++| E3-a | "**a3b-pair** adds analysis and rule-selection, bringing in choice.analysis, match.heads and match.unmatched for 25." | a4-pair covers these too, and the seven operations: 41 rows |
++| E3-a | "Reject admission_mode, rule_mode, guard_mode, reading, loop, divmod, guards, nullary calls and answer adapters." | `divmod` is an operation of `prim`. All the rest stays rejected, a member named `divmod` included |
++| E3-a | "Apply PI 15’s reader rules and preserve written member order." | "What the reader takes", below, stands in place of PI 15, PI 19–31, PI 53 and PI’s name restrictions, here and wherever E3-a names them. The written order of members is preserved as before |
++| E3-a | "["prim",op,[left,right]] for add, sub and compare" | also for the seven. Left is the number to be shifted or the dividend, right is the amount or the divisor |
++| E3-b | "Binary Add, Sub and Compare wait until both values and the before-quote boundary have passed" | the seven do so too |
++| E3-b | "SOURCE · Natural arithmetic alone measures after work funding" | all nine sized rows of E4-b do, but `shr.natural` far has c from its headers. Their sets S are in E4-b |
++| E3-b | "For formation, arithmetic, Compare, get and length prepare the complete stop line" | the seven do so too |
++| E3-c | "A formation is a committed event of add.natural, sub.natural, length.tuple, tuple.form, case.form, compare.same-width or compare.different-width." | also of the nine rows of E4-b that aren't of a wrong kind |
++| E3-c | "It makes one value and takes the next number of one counter, which starts at 1." | `divmod.short` and `divmod.funded` make three values and take three numbers (E4-c) |
++| E3-c | "in the order of their Commits, n being the number of committed formations" | n is the number of values formed |
++| E3-d | "At each live Add, Sub, Compare and get inspect both operands" | at each live site of the seven too (E4-d) |
++| E3-e | "The Quote fragment of add and sub on two naturals writes [w,null]." | so does that of every sized row, but for a certified stop (E4-b). The four sentences after it hold for every sized row too |
++| E3-e | "Members of the lines between the events." | MEMBERS stands in place of this paragraph with its table |
++| E3-a | "If another page differs from this one for these two names in any other way, whether it names them or not, report it and rely on neither." | where a page of `docs/spec/evaluator/` differs from E4, E4 holds (E4-h) |
++| E3-e | "Only proven output failure permits a strict prefix, always incomplete." | every incomplete run of E4-e leaves one |
++| E3-h, E3-e | digits that are read, one by one, in `digit_reads` | ranges in `digit_ranges`, for all operations (E4-b). The Stage of `add` and `sub` has `digit_ranges` and no `accesses` |
++
++Apart from this table, the names of E4-c and MEMBERS nothing changes for an old operation. All 25 old rows keep their price, which stands in table E3-b.
++
++**What the reader takes.** E3-a gives the rules on values, grounds and labels that aren't repeated here.
++
++- *Text.* A document is one JSON object in strict UTF-8, without a byte order mark, of at most 8,000,000 bytes, white space included. It is made of objects, arrays, strings, natural numbers and `null` alone, so `true` and `false` never occur. A number is written in decimal without a sign, a fraction, an exponent or a leading zero. A string has no backslash and no byte below 0x20. No object has a member twice, at any depth. At most 64 arrays and objects are open at one place, the outermost object and an empty one counted, a limit that E3 took over from its reader.
++- *White space.* Spaces, tabs, LF and CR may stand before the document, between its tokens and after it. No other byte may. How an image gets its input is another matter: E3-a gives that framing with a limit of its own, and whoever starts an image supplies it.
++- *Members.* The top object has exactly `batch`, `start`, `context`, `pool`, `admissions`, `offered`, `builtin_pool`, `grant`, `declarations`, `program`, `selection`. The context has exactly `admission`, `admission_map`, `build`, `descriptors`, `export`, `program`, `schedule`, `scope`. The descriptors have exactly `canonical`, `hash`, `profile`. The program has exactly `entry` and `definitions`. A definition has `parameters`, `sites` and either `root` or `rules`, a rule `patterns` and `body`. The grant is there and has no other members than `W` and `C`. If one of them or both are missing, that is a ground (E3-d) and no document error. A schedule that is an object has exactly `selection`, `after`, `cause` (E4-e). Any other member and any that is missing is a document error.
++- *Values of these members.* `batch`, `start`, the strings of the context and `entry` are strings: `export` is `"b"`, `scope` is `"serial-root"`, `canonical` is `"K0"`, `hash` is `"H0"`. `pool` maps each label to a value: a number in decimal, `["natural",w,s]`, `["tuple",[labels]]` or `["case",choice,count,alternative,label]`. s is one text of w binary digits, the lowest first, and the highest is 1: `["natural",3,"011"]` is 6. In this form the number 0 is `["natural",1,"0"]` and nothing else; in decimal it is `0`. No two labels hold equal contents, in whatever spelling, and no value contains itself. `admissions` maps handles to labels. `offered` is a list of one handle. `builtin_pool` is a list of labels of the pool, whatever their values, and a label may stand in it more than once. `W` and `C` are numbers. `declarations` is an object from choice name to count, or a list of pairs [name, count]. `selection` is [definition, occurrence, visit].
++- *Names.* The name of a definition, a site, a parameter or a pattern variable isn't empty and has no dot. No site and no parameter is called `entry`. **A definition and a pattern variable may be called `entry`.** The parameters of one definition differ from each other and from the names of its sites. The name of a choice, a label, a handle, `batch` and `start` may be any string, the empty one too, but a declared choice name has none of the marks that E3-a lists.
++- *Trees.* The sites of a definition form a tree under its root, or one tree under each rule's body. The entry has a root and exactly one parameter. Each site is written at one place only, as a root, as the body of one rule or as the child of one site, with one exception: the two operands of one `prim` may be the same site. A local names exactly one binder in whose scope it stands. A let's binder is in scope in the let's body, a branch's in that branch, a rule's variables in that rule's body, and a parameter in the tree under the root. A call names a definition with as many parameters as it has arguments, at least one. A literal names a label of the pool.
++
++A breach is a document error: exit 2, no line. For a breach of *Text* or *White space* INPUT fixes which byte the message names, as in E3-d. For the others neither the place nor the words are fixed.
++
++## E4-b · Charges and timing
++
++**What an operation gives.** Let x be the left and y the right operand.
++
++| Operation | Two numbers x, y |
++|---|---|
++| `mul` | xy |
++| `divmod`, y > 0 | the tuple ⟨q, r⟩ with x = yq + r and 0 ≤ r < y |
++| `divmod`, y = 0 | the tuple ⟨0, x⟩ |
++| `shl` | x·2^y |
++| `shr` | ⌊x/2^y⌋ |
++| `and`, `or`, `xor` | digit by digit, without a fixed width |
++
++If an operand is a tuple or a case, the result is the admitted none, and nothing is formed. This holds for `divmod` also if the divisor is 0. Else a committed event forms a new value, or three (E4-c), also if one is 0 or equals an operand. In ⟨0, x⟩ only the tuple is formed: the zero is the standing one, and x keeps its name. If an operand ends in a stop or in an unmatched call, the operation isn't reached.
++
++**Table E4-b, prices.** a and b are the widths of x and y in this order, and m = max(a,b). For two numbers **w = a + b + R + T + γ**. R reserves the result, T the working space, γ counts the steps of the step schedule; for `divmod.zero` it is 1 whatever is done (DIVISION, section 3). For a shift let u = 2^b−1, the greatest number of width b, and l = 2^(b−1), the least, but l = 0 if b = 1. For a division by a positive number let B = b+1, K = max(1, a−b+1) and L = min(a,b); L is only shown in the record.
++
++| Row | When | R | p | T | γ | c |
++|---|---|---|---|---|---|---|
++| `mul.natural` | two numbers | a+b | bits(2(a+b+2)) | 8p | 2(ab+R) | bits(xy) |
++| `divmod.zero` | y = 0 | 3 | bits(2(a+b+2)), shown but not used | 0 | 1 | 3 |
++| `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | R | a+4 |
++| `divmod.funded` | y > 0, a ≥ b | a+4 | bits(2(a+b+2)) | B+8p | 2B + 2K(3B+1) + 2b + 3 | 3+bits(q)+bits(r) |
++| `shl.natural` | two numbers | a+u | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
++| `shr.natural`, near | b ≤ bits(a) | max(1, a−l) | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
++| `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
++| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 | bits of the result |
++| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 | bits of the result |
++| `mul.wrong-kind`, `divmod.wrong-kind`, `shl.wrong-kind`, `shr.wrong-kind`, `and.wrong-kind`, `or.wrong-kind`, `xor.wrong-kind` | an operand is a tuple or a case | 0 | – | 0 | 1 | 0 |
++
++For a wrong kind, w = h(x) + h(y) + 1. `bits(a)` is the width of the number a, which is itself a width.
++
++INFERENCE · Why the price is so; this paragraph adds no rule. a+b pays for the two operands, also if no digit of them is read. R is never less than c. T holds fields of p digits, and a funded division has its buffer of B digits besides. For `and`, `or`, `xor` the size pass goes down from place R−1 to place c−1 and the emission up from 0 to c−1, together R+1 steps. A short division has one pass over its R cells: a digits of the remainder, one digit 0 and three cells for the tuple. For a shift there are at most b steps for the amount, one zero test (`shl` alone) and at most R digits written. The work w depends on the headers alone, the construction c can depend on digits: 2·2 costs [56,3] and 3·3 costs [56,4]. 1 ÷ 2 costs [45,5], and 13 `and` 6, which is 4, costs [34,3].
++
++**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. The divisor is classified so: b ≥ 2 means positive, and at b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
++
++**Operands** are evaluated in written order. If one site is written in both places of a `prim`, it is evaluated and paid twice, and each time is a visit of its own. A read then gives the same name twice, a formation gives two names.
++
++**The phases of an event, in order.** *Before the quote* is the instant when all operands are obtained and nothing has been quoted.
++
++| Kind of row | Rows | Phases if it commits | If it is refused for work | If it is refused for construction |
++|---|---|---|---|---|
++| **sized** | `add.natural`, `sub.natural`, `mul.natural`, `divmod.funded`, `shl.natural`, `shr.natural` near, `and.natural`, `or.natural`, `xor.natural` | Quote, WorkCheck, WorkHold, SizePass, FullHold, Stage, Commit | Quote, WorkCheck | Quote, WorkCheck, WorkHold, SizePass, ConstructionCheck, Release |
++| **sized by its headers** | `shr.natural` far | the same without SizePass | the same | the same without SizePass |
++| **paired** | `divmod.zero`, `divmod.short`, both natural rows of `compare`, `tuple.form`, `case.form`, `length.tuple` | Quote, PairCheck, FullHold, Stage, Commit | Quote, PairCheck | Quote, PairCheck |
++| **work only** | every other row that has events | Quote, WorkCheck, FullHold, Stage, Commit. `get.inside` and `get.outside` have PositionCheck between FullHold and Stage | Quote, WorkCheck | can't occur, c = 0 |
++
++- Below, *sized* includes the far row of `shr.natural`. Its record has the form of the near one's, with three exceptions: no SizePass, `header_size` in its Quote, and `[]` as `digit_ranges` in its Stage.
++- An event is refused for work if w > W, for construction if c > C. If both hold, it is refused for work. ConstructionCheck is written only when it refuses.
++- A size pass that is reached runs also if C = 0.
++- A sized row reads no digit before its WorkHold, a paired row none before its FullHold.
++- `deficits` of a refused event: for a paired row [max(0,w−W), max(0,c−C)]; for a work-only row [w−W, 0]; for a refused ConstructionCheck [0, c−C]; for a refused WorkCheck of a sized row [w−W, d], where d is the one number in D, below, or `null` if D has more. So one can be `null` and the other not. In a certified stop, below, it is [`null`, d] with the same d.
++- `requested` in the event's line is [w,c]. For a refused WorkCheck of a sized row it is [w,s], where s is the one number in S, below, or `null` if S has more. In a certified stop it is [`null`,`null`].
++- `requested` in the Quote is [w,c], but [w,`null`] for every sized row, also if S has only one number, and [`null`,`null`] in a certified stop.
++- An event that is refused or interrupted before its Commit pays nothing, and what it held is released. A stop at the Commit leaves the Commit and its payment.
++
++**S and D.** A refused WorkCheck of a sized row writes down, in `width_evidence`, which constructions the widths a and b leave possible. No other fragment has it. The zero mark is not used here: S for 1 shifted left is that for 0 shifted left. S is the set of this table, and D is its image under s ↦ max(0, s−C). *Set*, *interval* and *point and interval* are the three ways in which the record writes them.
++
++| Row | S |
++|---|---|
++| `add.natural` | set {a+1} if a = b ≥ 2, else set {m, m+1} |
++| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |
++| `mul.natural` | set {1, m} if min(a,b) = 1, else set {a+b−1, a+b} |
++| `divmod.funded` | interval a+4..a+4 if b = 1, else interval max(5, a−b+4)..R |
++| `shl.natural`, a ≥ 2 | interval a+l..a+u |
++| `shl.natural`, a = 1, b = 1 | interval 1..2 |
++| `shl.natural`, a = 1, b ≥ 2 | point 1 and interval 1+l..1+u |
++| `shr.natural`, near | interval max(1,a−u)..max(1,a−l) |
++| `shr.natural`, far | interval 1..1 |
++| `and.natural` | set {a} if a = b, else interval 1..min(a,b) |
++| `or.natural` | set {m} |
++| `xor.natural` | set {m} if a ≠ b, else interval 1..max(1,a−1) |
++
++- A set with equal members has them once. An interval has both ends in it, also if they are equal.
++- D has the kind of S, with one exception: if the point and the lower end of a point and interval both become 0, D is the interval from 0 to the image of the upper end. If only the point becomes 0, they stay two, also when the lower end becomes 1.
++- `exact_width` is the number of S and `exact_deficit` that of D, if there is only one, also if it is written as an interval with equal ends. Else each is `null`.
++- `minimum` is the least number of D. `classification` is `sufficient` if the greatest number of D is 0, `short` if its least is above 0, else `undetermined`.
++- INFERENCE · Each number of S occurs as c for some operands of these widths, with one exception: 7 for `divmod.funded` at a = 3, b = 2.
++
++**The certified stop of `shl`.** If b ≥ bits(W) + 2, with W as it is left at this event, the quote forms neither 2^b nor w. It stops for work with the proof w > 2^(b−1) > W. The phases are Quote and WorkCheck, as for each refusal for work. Then:
++
++- `e4_price` in the Quote has only `a`, `alpha`, `b` and `route`.
++- The WorkCheck has `work_certificate` besides `width_evidence`.
++- In S the two ends of the interval are not written out. The lower one, a+l, is `{"minus":0,"plus":a,"power":b-1}`, the upper one, a+u, is `{"minus":1,"plus":a,"power":b}`, with the numbers in place of the letters. Such an object means 2^power + plus − minus. The point 1 is a plain number.
++- In D the image of such an end is the plain number 0 if 2^power + plus ≤ minus + C, with the `minus` of S. Else it is the same object with `minus` greater by C, so C for the lower and C+1 for the upper end. This holds also if C = 0 and also if the number would be small.
++- `minimum` is the point of D if there is one, else D's lower end as D writes it. `classification` goes by the numbers that the objects mean. If C is at least a+u, D is the interval 0..0 in plain numbers: `minimum` and `exact_deficit` are 0, `classification` is `sufficient`, and `deficits` is [`null`,0].
++
++Without a certificate all ends are plain numbers. INFERENCE · The same operands can be certified at one W and get a written price at the next: 1 shifted left by 4 is certified at W = 1. At W = 2 its price is written, and it is refused all the same.
++
++**Table E4-b, digits read.** A *range* names an operand, a first digit, a last digit and a *sweep*, which is a word for what the pass does there. It means: the step schedule reads every digit from the first to the last, both included, in this direction. A range is written once, however often the schedule goes over it, and it is written also if a build reads fewer digits. The ranges stand in the record in the order of the table, from left to right. In the rows of `mul`, `and`, `or`, `xor`, c is the construction, which is there the width of the result.
++
++| Row | Size pass | Emission, shown in Stage |
++|---|---|---|
++| `add.natural`, `sub.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | the same |
++| `mul.natural` | operand 1, 0 to a−1, `column`; operand 2, 0 to b−1, `column` | operand 1, 0 to min(a,c)−1, `column`; operand 2, 0 to min(b,c)−1, `column`. That is the whole width unless a factor is 0 |
++| `divmod.funded` | operand 1, a−1 to 0, `dividend`; operand 2, b−1 to 0, `compare`; and if q > 0, operand 2, 0 to b−1, `subtract` | the same |
++| `divmod.short` | no size pass | operand 1, a−1 to 0, `remainder-emission` |
++| `divmod.zero` | no size pass | no member `digit_ranges` |
++| `shl.natural` | operand 2, b−1 to 0, `amount`; and if a = 1, operand 1, 0 to 0, `zero-test` | operand 1, 0 to a−1, `copy`; none if x = 0 |
++| `shr.natural` | operand 2, b−1 to 0, `amount`. The far row has no size pass | operand 1, y to a−1, `copy`; none if y ≥ a |
++| `and.natural`, `or.natural`, `xor.natural` | operand 1 with v = a, then operand 2 with v = b: from min(t,v)−1 down to c−1, `column`, where t is min(a,b) for `and` and m for the others; none if min(t,v) < c | operand 1 with v = a, then operand 2 with v = b: 0 to min(c,v)−1, `column` |
++| `compare`, a = b | no size pass | operand 1, then operand 2, each from a−1 down to the highest place at which x and y differ, or to 0 if they are equal, `compare` |
++| `compare`, a ≠ b | no size pass | none |
++| every wrong kind | no size pass | no member `digit_ranges` |
++
++Where the table says "none", no range is written for that operand, and if nothing is left the member is `[]`. For `compare` the member stands in `order_witness`, for all others in the Stage itself. Reading a width or a zero mark is no digit read.
++
++A build may read whole words. The width and the number that it gives must not depend on digits outside the ranges. It may leave out digits that it doesn't need. It writes the ranges of the table in every case.
++
++## E4-c · Names, continuations and calls
++
++**Names.** A value has one name, and the record writes it wherever the value stands, also as a slot of another.
++
++| Value | Name |
++|---|---|
++| the number zero of the pool, used or not, under whatever label, also inside other values; and the zero in the ⟨0, x⟩ of a division by zero, also if the pool has none | `["canonical","natural-zero"]` |
++| any other value of the pool | its label, a text |
++| the empty tuple, if the start uses no empty tuple of the pool | `["builtin","empty-tuple"]` |
++| the admitted none, if the start uses no option.0(⟨⟩) of the pool | `["builtin","none"]`. It is option.0, and its payload is the empty tuple by its name in this start |
++| the k-th value formed in the run, k from 1 | `["formed",k]` |
++
++The start *uses* a value of the pool if it is offered, stands in `builtin_pool`, is the literal of any site, also in a definition that nobody calls, or is inside such a value. Nothing else counts as a use, neither a pattern nor a written case. A value formed later changes none of these names. A comparison takes its payload from the same empty tuple.
++
++**Which events form values.** A committed natural row of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor` forms one number. `length.tuple` forms one number, a `compare` of two numbers one case, `tuple.form` one tuple, `case.form` one case, `divmod.zero` one tuple.
++
++**A division by a positive number forms three.** `divmod.short` and `divmod.funded` form them in one Commit: the quotient takes the next number, the remainder the one after it, the tuple the third. No stop is possible between them. This is an order of names. It doesn't say in which order a build fills its storage.
++
++No other event forms a value. A read, a call, a `get`, an analysis and every wrong kind hand on a value with its name. An event that doesn't commit takes no number.
++
++There is no look-up of equal contents. A formed zero is `["formed",k]`, also if the pool has a zero. In ⟨0, x⟩ of a division by zero the first slot is the standing zero, also if the pool has no zero, and the second slot is the name of x. Neither takes a number. The member `canonical_zero` of `start_context` depends on the pool alone.
++
++All else in E3-c holds: origins and payments of operands, calls, jumps, analyses, rules and the order of release. A wrong kind hands on the admitted none as a paid value, not as a bare none.
++
++## E4-d · Pre-entry decision
++
++E3-d holds, with its grounds, its reports and its order: first the document, then the grounds, then the screen of B14. The screen covers both operands of the seven, as it does for `add`: if at a live site the operand is an analysis, or a let whose body, or that let's body and so on, is one, the start gets exit 2 and no line.
++
++*Live* sites are found without looking at any value. The entry is reached, and so is each definition that is called at a live site. In a reached definition with a root every site is live, also in a branch that no run takes. In one with rules the sites under the bodies are live up to and with the first rule whose patterns are all variables, no two of them alike. If there is no such rule, all are. A division needs no zero in the pool and adds no ground.
++
++## E4-e · Observation and interruption
++
++The lines and their members are in MEMBERS. What E3-e says of bytes, of the projection and of the comparer holds.
++
++**Interruptions.** `context.schedule` is the text `no-external-interruption`, or `{"selection":[definition,occurrence,visit],"after":a,"cause":c}` with a one of `before-quote`, `hold`, `commit` and c any text. It stops the run at the chosen visit of a priced site:
++
++| `after` | When | Lines |
++|---|---|---|
++| `before-quote` | the operands are obtained | no phase is reached, so `fragments` is `[]`. The member `phase` is `HostStop`, and `requested`, `deficits` and `attempted_debit` are `null`. There is no `primitive`. `pending_loops` and `pending_primitives` are there, also if empty |
++| `hold` | after FullHold | the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit |
++| `commit` | after Commit | the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid |
++
++If the event is refused before the chosen `hold` or `commit`, the refusal ends the run and the schedule has no effect. A visit that never comes has none either. A definition or a site that isn't there, a site that has no event, and a visit 0 are document errors.
++
++After the line of the stopped event come the `analysis-subject-cut` lines of the open analyses, then the projection. Only the `rule-selection` line of a call refused for work stands before them. In the projection the member `stop` has only the cause for an interruption and only the axis for a refusal. **Exit:** 0 for every run that has a projection, whether it ends with a result, an unmatched call, a refusal or an interruption.
++
++**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. They are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. If it has no means left to say so, or breaks off without a word, it is incomplete all the same. Its exit isn't 0. A build that can still choose it takes neither 0 nor 2. If storage runs out before that, it can be any other than 0, also 2, so an exit 2 without a message about the document doesn't show that the document was refused. An incomplete run never counts as agreement. But each whole line that it has written must be that of the expected record, and a line that differs is a difference. A last line that was cut off counts as part of no record; the lines before it are compared. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction. The bound of a compiled program on its open calls is judged by E3-g and not by this paragraph: such a run writes a stop of its own at the call that doesn't fit, and never counts as agreement. Its whole lines before that stop must be those of the expected record too.
++
++**No room for the buffer.** A funded division needs B digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b. So this can come before a refusal for construction and before a stop at `hold` of the same event. The order given above is for the length of a result alone. For any other limit no order is fixed.
++
++## E4-f · How to judge the files
++
++Expected records are made without the build that they judge, and frozen before it runs. Compare one fresh run for each observer: all bytes of the output, and the exit. For a refused document that is no byte and exit 2. An incomplete run is judged by E4-e, also one that wrote no line and ended with exit 2 because its storage ran out. FREEZE.md beside this page names the frozen starts.
++
++## E4-g · Boundary
++
++The starts and records of all earlier editions stay as they are. A build that lacks some of the 41 rows doesn't start a program with an operation that needs one of them. It writes no line, its exit isn't 0, and this never counts as agreement. This page claims no compiled run and no qualification.
++
++## E4-h · Where the rules come from
++
++Nothing has to be looked up here. The meaning and most prices come from pages of `docs/spec/evaluator/`: MUL, DIVMOD, DIVMOD-ZERO, SHIFT, BITWISE and WRONG-KIND. Those pages describe trial profiles, go on changing, and hold for a4-pair in nothing. They differ from this page in at least these points:
++
++| Page | It says | Here |
++|---|---|---|
++| DIVMOD | a pass clears the buffer and makes a rounds, for 8a(b+1)+2R steps | DIVISION, section 1 |
++| DIVMOD | a division of a shorter number has 2R steps | R |
++| DIVMOD | a division refused for work can have from 5 to R constructions | S in E4-b |
++| DIVMOD-ZERO | a zero divisor is known by its identity | the zero mark. A computed zero counts too |
++| BITWISE | 2(m+1) steps | R+1 |
++| SHIFT | the order in which the amount's digits are read is open | from b−1 down to 0 |
++| WRONG-KIND | the other kinds are tuples and the built-in none | every case is one, and counts 1 |
++| all | results that are "interned", and values known by their identity | E4-c |
++| on `add`, `sub`, `compare` | digits listed one by one | ranges |
++
++## E4-i · Example
++
++These lines come from a run of the reference evaluator with the seven operations. The rules above hold if a line should differ from them. The start divides 13 by 3, with the observer ordinary:
++
++~~~json
++{"batch":"B","start":"s","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":13,"y":3},"admissions":{"h":"x"},"offered":["h"],"builtin_pool":[],"grant":{"W":200,"C":20},"declarations":[],"program":{"entry":"d","definitions":{"d":{"parameters":["p"],"root":"n","sites":{"n":["prim","divmod",["a","b"]],"a":["local","d.p"],"b":["literal","y"]}}}},"selection":["d","n",1]}
++~~~
++
++For an evaluator this is the document as it stands. Its record has 5 lines: the entry, two reads, the division and the projection. The division has a = 4, b = 2, B = 3, K = 3, p = bits(16) = 5, R = 8, T = 3+40, γ = 6+60+4+3 = 73, so w = 4+2+8+43+73 = 130. q = 4 and r = 1, so c = 3+3+1 = 7. This is its line:
++
++~~~json
++{"activation":1,"attempted_debit":[130,7],"balances_before":[197,20],"batch":"B","committed_pair":[133,7],"committed_prefix_after":4,"committed_prefix_before":3,"debit_attempted":true,"deficits":[0,0],"definition":"d","event":"divmod","event_debit":[130,7],"fragments":[{"e4_price":{"K":3,"L":2,"R":8,"T":43,"a":4,"alpha":6,"b":2,"divisor_classification":{"classification":"positive","method":"validated-width","reference":"y"},"gamma":73,"p":5,"route":"divmod.funded"},"operand_headers":[{"access":"operand-header","contribution":4,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":4},{"access":"operand-header","contribution":2,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":2}],"phase":"Quote","requested":[130,null]},{"affordable":true,"phase":"WorkCheck"},{"pair":[130,0],"phase":"WorkHold","unreserved":[67,20]},{"construction":7,"digit_ranges":[{"first":3,"last":0,"position":1,"reference":"x","sweep":"dividend"},{"first":1,"last":0,"position":2,"reference":"y","sweep":"compare"},{"first":0,"last":1,"position":2,"reference":"y","sweep":"subtract"}],"phase":"SizePass","widths":{"quotient":3,"remainder":1}},{"pair":[130,7],"phase":"FullHold","replaces":[130,0],"unreserved":[67,13]},{"construction":7,"digit_ranges":[{"first":3,"last":0,"position":1,"reference":"x","sweep":"dividend"},{"first":1,"last":0,"position":2,"reference":"y","sweep":"compare"},{"first":0,"last":1,"position":2,"reference":"y","sweep":"subtract"}],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"100","natural":4,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"1","natural":1,"reference":["formed",2],"role":"remainder","width":1}],"phase":"Stage","reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":1}},{"debit":[130,7],"paid_event":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"n","site":"d.n","visit":1},"phase":"Commit","publication":{"construction":7,"digit_ranges":[{"first":3,"last":0,"position":1,"reference":"x","sweep":"dividend"},{"first":1,"last":0,"position":2,"reference":"y","sweep":"compare"},{"first":0,"last":1,"position":2,"reference":"y","sweep":"subtract"}],"header":{"arity":2,"kind":"tuple"},"natural_stages":[{"binary_digits":"100","natural":4,"reference":["formed",1],"role":"quotient","width":3},{"binary_digits":"1","natural":1,"reference":["formed",2],"role":"remainder","width":1}],"reference":["formed",3],"slots":[["formed",1],["formed",2]],"widths":{"quotient":3,"remainder":1}}}],"held_account":[],"holds_consumed":[[130,7]],"holds_reached":[[130,0],[130,7]],"holds_released":[],"initial":[200,20],"kind":"private-event","latest_debit":[130,7],"observer":"ordinary","occurrence":"n","outstanding":[0,0],"pending_arguments":[],"phase":"Commit","primitive":{"position_check":"unreached","result_source":{"kind":"formed-tuple","reference":["formed",3]},"route":"divmod.funded"},"request_prefix":[],"requested":[130,7],"settled":[67,13],"site":"d.n","source":{"operands":[{"paid_event":{"activation":1,"commit_ordinal":2,"definition":"d","occurrence":"a","site":"d.a","visit":1},"position":1,"reference":"x","site":{"definition":"d","occurrence":"a","site":"d.a"}},{"paid_event":{"activation":1,"commit_ordinal":3,"definition":"d","occurrence":"b","site":"d.b","visit":1},"position":2,"reference":"y","site":{"definition":"d","occurrence":"b","site":"d.b"}}]},"start":"s","start_context":{"admission":"A","admission_map":"M","admitted_input":"x","build":"B","choices":{"option":2,"order":3,"truth":2},"descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"entry":"d","export":"b","grant":{"C":20,"W":200},"meaning_manifest":{"head_coverage":{},"possible_effects":[]},"offered":["h"],"program":"P","schedule":"no-external-interruption","scope":"serial-root","selection":["d","n",1]},"terminal":{"commit":{"activation":1,"commit_ordinal":4,"definition":"d","occurrence":"n","site":"d.n","visit":1}},"trail_prefix":[],"visit":1}
++~~~
++
++If the same program shifts 1 left by 9 with W = 3 and C = 1 at the shift, then a = 1, b = 4 and bits(3)+2 = 4, so the stop is certified. S is the point 1 and the interval from 1+8 to 1+15. In D the point has become 0, and each end has `minus` greater by C = 1. The `fragments` of the shift are:
++
++~~~json
++[{"e4_price":{"a":1,"alpha":5,"b":4,"route":"shl.natural"},"operand_headers":[{"access":"operand-header","contribution":1,"kind":"natural","phase":"Quote","position":1,"reference":"x","width":1},{"access":"operand-header","contribution":4,"kind":"natural","phase":"Quote","position":2,"reference":"y","width":4}],"phase":"Quote","requested":[null,null]},{"affordable":false,"phase":"WorkCheck","size_pass":"unreached","width_evidence":{"classification":"undetermined","deficit_image":{"kind":"point-interval","lower":{"minus":1,"plus":1,"power":3},"point":0,"upper":{"minus":2,"plus":1,"power":4}},"exact_deficit":null,"exact_width":null,"minimum":0,"possible_widths":{"kind":"point-interval","lower":{"minus":0,"plus":1,"power":3},"point":1,"upper":{"minus":1,"plus":1,"power":4}},"symbolic_deficit":{"C":1,"definition":"d","expression":"max(0,bits(left<<right)-C)","occurrence":"n","operands":["x","y"],"price_row":"shl.natural","profile":"a4-pair","site":"d.n","visit":1}},"work_certificate":{"available":3,"power":3,"row":"shl.natural","symbolic_deficit":{"W":3,"definition":"d","expression":"a+b+R+T+gamma-W","occurrence":"n","operands":["x","y"],"price_row":"shl.natural","profile":"a4-pair","site":"d.n","visit":1},"width":4}}]
++~~~
+diff --git a/compiler/m2/editions/E4/MEMBERS.md b/compiler/m2/editions/E4/MEMBERS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..767587df6e67e584729cecdc2614667e329051b5
+--- /dev/null
++++ b/compiler/m2/editions/E4/MEMBERS.md
+@@ -0,0 +1,1322 @@
++# E4 · The members of every line
++
++This file belongs to [E4](EDITION.md), which says which of its bytes count and what standing it has. It gives every member of every line that a run of a4-pair writes, and stands in place of E3-h and of the paragraph "Members of the lines between the events" in E3-e. E4-a to E4-e are sections of EDITION.md, E3-a to E3-h those of edition 3's page. A *member* is one name with its value in an object of the record. An object has exactly the members listed for it, and a member is there on every path unless the column "When" limits it.
++
++**How to write a line.** Sort the members of every object by the bytes of their names, so capital letters come first, then `_`, then small letters. The tables show this order. No space outside a text, no byte-order mark, one line feed after each line. A number is written in decimal without leading zeros, however long it is. In a text only `"` and `\` get a backslash. A list keeps its order.
++
++**Forms.** *number*: a natural number. *pair*: the list of two numbers [work, construction]. *text*: a JSON text. *truth*: `true` or `false`. *reference*: a name of E4-c, which is a pool label (a text), `["canonical","natural-zero"]`, `["formed",k]`, `["builtin","empty-tuple"]` or `["builtin","none"]`. *map*: an object whose member names are not fixed here. *requested* and *deficits*: a pair in which one or both numbers can be `null`.
++
++`binary_digits` is a text of the digits 0 and 1 with **the highest first**. (In a start, `["natural",w,s]` has the lowest first, E4-a.)
++
++W and C are what is left when the event is reached (`balances_before`), w and c its price. x and y are the operands, a and b their widths. For `get`, i is the index and j the arity of the tuple. For `length`, j is the arity. The other letters are those of E4-b.
++
++**The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. A call that is interrupted by the schedule has no such line, not even after its Commit. When an event is refused or interrupted, one `analysis-subject-cut` for each analysis entered but not yet selected, innermost first. An analysis whose subject was supplied by the very Commit at which the run is stopped is one of them. A call that no rule matches is no stop: such a run has none of these lines. Last the `public-projection`. Each observer gets a run and a record of its own.
++
++<a id="t-private-event"></a>
++
++## Line `private-event`
++
++One line for each reached event. An event *commits*, is *refused* by a check (E4-b), or is *stopped* by the schedule of the start (E4-e). Stopped after its Commit, it has both.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number or `null` | the number of the running activation. The entry has 1, each call takes the next number when it commits. `null` in the entry's own line |
++| `attempted_debit` |  | pair or `null` | the pair paid, if the event commits; else `null` |
++| `balances_before` |  | pair | what is left of the grant when the event is reached, after its operands |
++| `batch` |  | text | of the document |
++| `committed_pair` |  | pair | sum of all debits, with this one if the event commits |
++| `committed_prefix_after` |  | number | number of commits, with this one if the event commits |
++| `committed_prefix_before` |  | number | number of commits before the event |
++| `debit_attempted` |  | truth | true if the event commits |
++| `deficits` |  | deficits or `null` | for a refused event see E4-b. `[0,0]` if the event commits, also at a stop at `hold`. `null` at a stop before the quote |
++| `definition` |  | text | of the site |
++| `event` |  | text | `entry`, `literal`, `local`, `call`, `tuple`, `case`, `length`, `get`, or the name of the operation of `prim`: `add`, `sub`, `compare`, `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor` |
++| `event_debit` |  | pair | the pair paid, `[0,0]` if the event does not commit |
++| `fragments` |  | list of [Quote](#t-fragment-quote), [checks](#t-fragment-check), [size](#t-fragment-size), [commit](#t-fragment-commit), [Stage](#t-stage) | the phases reached, in order; `[]` at a stop before the quote. See the tables of the phases |
++| `held_account` |  | `[]` |  |
++| `holds_consumed` |  | list of pair | the pair paid, as the only item; `[]` if the event does not commit |
++| `holds_reached` |  | list of pair | `[w,0]` if WorkHold was reached, then `[w,c]` if FullHold was reached |
++| `holds_released` |  | list of pair | the pair of the Release phase, if there is one |
++| `initial` |  | pair | the grant |
++| `kind` |  | `"private-event"` |  |
++| `latest_debit` |  | pair | the pair paid, if the event commits; else the debit of the last commit before; `[0,0]` if there is none |
++| `observer` |  | text | `ordinary` or `linked-exact` |
++| `occurrence` |  | text | of the site; `entry` for the entry, whose `site` is then the entry definition, a dot and `entry` |
++| `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
++| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
++| `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
++| `pending_loops` | the run stops before the quote | `[]` |  |
++| `pending_primitives` | there is at least one, or the run stops before the quote | list of [pending-primitive](#t-pending-primitive) | the operations, `length` and `get` whose operands are being evaluated |
++| `phase` |  | text | `Commit` if the event commits, also if the run is stopped after it. Else the check that refused, `WorkCheck`, `PairCheck` or `ConstructionCheck`, or `HostStop` |
++| `primitive` | the event is one of the ten operations of `prim`, and the run does not stop before the quote | [primitive](#t-primitive) | not for `length` and `get` |
++| `request_prefix` |  | `[]` |  |
++| `requested` |  | requested or `null` | `[w,c]`, also if the event is refused for construction or stopped at `hold`. On a refused WorkCheck of a sized row: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote |
++| `settled` |  | pair | what is left after the event and after every release |
++| `site` |  | text | definition, a dot, occurrence |
++| `source` |  | [source](#t-source) | where the event takes its values from |
++| `start` |  | text | of the document |
++| `start_context` |  | [start_context](#t-start_context) | the same in every line that has it |
++| `terminal` |  | [terminal](#t-terminal) | how the event ended |
++| `trail_prefix` |  | `[]` |  |
++| `visit` |  | number | how often this site has been reached in the run, this time included |
++
++<a id="t-start_context"></a>
++
++### `start_context`
++
++The eight members of the document's `context`, and beside them eight more: `admitted_input`, `canonical_zero`, `choices`, `entry`, `grant`, `meaning_manifest`, `offered`, `selection`. Without a zero in the pool `canonical_zero` is left out.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `admission` |  | text | of the context |
++| `admission_map` |  | text | of the context |
++| `admitted_input` |  | reference | the name of the offered value |
++| `build` |  | text | of the context |
++| `canonical_zero` | the pool has the number zero, used or not | `["canonical","natural-zero"]` | `["canonical","natural-zero"]` |
++| `choices` |  | map | the count of every choice: those declared and `option` 2, `order` 3, `truth` 2 |
++| `descriptors` |  | map | of the context: `canonical`, `hash`, `profile` |
++| `entry` |  | text | the entry definition |
++| `export` |  | text | of the context |
++| `grant` |  | map | the grant object of the document |
++| `meaning_manifest` |  | [meaning_manifest](#t-meaning_manifest) |  |
++| `offered` |  | list of text | of the document |
++| `program` |  | text | of the context, the program's name |
++| `schedule` |  | map or text | of the context |
++| `scope` |  | text | of the context |
++| `selection` |  | list | of the document, under both observers |
++
++<a id="t-meaning_manifest"></a>
++
++### `meaning_manifest`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `head_coverage` |  | map | for each definition with rules: `"all-variable-head"` if some head has only variables, else `"coverage-unestablished"`. `{}` if no definition has rules |
++| `possible_effects` |  | list of text | `["unmatched-call"]` if any coverage is unestablished, else `[]` |
++
++<a id="t-source"></a>
++
++### `source`, by the event
++
++**entry**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binder` |  | text | definition, a dot, the parameter |
++| `handle` |  | text | the offered handle |
++| `reference` |  | reference | the offered value |
++
++**literal**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `literal` |  | text | the pool label as written |
++| `reference` |  | reference | the value's name. They differ for the number zero |
++
++**local, of a parameter**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binder` |  | text | definition, a dot, the parameter |
++| `bound_by_commit` |  | number | ordinal of the commit of the entry or of the call |
++| `reference` |  | reference |  |
++
++**local, of a let**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | the running one |
++| `binder` |  | text | the site of the let |
++| `bound_at_prefix` |  | number | commits when the let was extended |
++| `initializer_origin` | the initializer is a bare none | [origin](#t-origin) |  |
++| `initializer_paid_event` | the initializer is no bare none | [paid_event](#t-paid_event) | the payment that supplied it |
++| `let_site` |  | [place](#t-place) |  |
++| `reference` |  | reference |  |
++
++**local, of a branch**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | the running one |
++| `analysis_site` |  | [place](#t-place) |  |
++| `analysis_visit` |  | number |  |
++| `binder` |  | text | site of the analysis, `.b`, position of the branch from 0 |
++| `bound_at_prefix` |  | number | commits when the branch was chosen |
++| `branch_position` |  | number | from 0 |
++| `reference` |  | reference | the payload |
++| `subject_origin` |  | [supplier](#t-supplier) |  |
++| `subject_reference` |  | reference |  |
++
++**local, of a rule**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | the callee's, also in `substitution` and `discarded_bindings` |
++| `argument_origin` | the argument is a bare none | [origin](#t-origin) |  |
++| `argument_paid_event` |  | [paid_event](#t-paid_event) | for a bare none as in `prepayment` |
++| `argument_reference` |  | reference |  |
++| `binder` |  | text | definition, `.r`, rule from 0, a dot, the variable |
++| `bound_at_prefix` |  | number | commits when the rule was tried, the call's included |
++| `parameter_position` |  | number | from 1 |
++| `payload_depth` |  | number | from 0 |
++| `reference` |  | reference |  |
++| `rule` |  | number | from 0 |
++
++**call**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `child_sites` |  | list of text | the occurrences of the written arguments, without the definition |
++| `formals` |  | list of text | the callee's parameters, each as a binder; also for a definition with rules |
++| `target` |  | text | the callee |
++
++**case**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `alternative` |  | number | the written number |
++| `choice` |  | text |  |
++| `count` |  | number |  |
++| `operands` |  | list of [operand](#t-operand) | the payload |
++
++**tuple, length, get and the ten operations of `prim`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `operands` |  | list of [operand](#t-operand) | the obtained children in written order; `[]` for an empty tuple. Also there if the event is refused or interrupted |
++
++<a id="t-place"></a>
++
++### A place: `site` inside an operand, `let_site`, `subject_site`, `analysis_site`, `body`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `definition` |  | text |  |
++| `occurrence` |  | text |  |
++| `site` |  | text | definition, a dot, occurrence |
++
++<a id="t-paid_event"></a>
++
++### `paid_event`: a payment
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | the activation in which the event ran. For the entry 1 |
++| `commit_ordinal` |  | number | from 1 |
++| `definition` |  | text |  |
++| `occurrence` |  | text |  |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++<a id="t-origin"></a>
++
++### `origin`: the analysis that returned a bare none
++
++*Bare none*: the none that an analysis returns when its subject is no case of its choice. A let whose body is bare is bare. So is an analysis whose chosen body is bare, and its `origin` stays that of the inner analysis. A call pays, so its result never is, and neither is a value read through a local.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number |  |
++| `definition` |  | text |  |
++| `occurrence` |  | text |  |
++| `origin` |  | `"Q-CaseNone"` |  |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++<a id="t-supplier"></a>
++
++### `subject_origin`
++
++The members of `origin` if the subject is a bare none, else those of `paid_event`.
++
++<a id="t-operand"></a>
++
++### An item of `operands`, of `completed` in `pending_construction` and `pending_primitives`
++
++Which payment supplied a value: its own event for a read or an operation; the call's own Commit for a call; the body's for a let; the chosen body's for an analysis.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `origin` | the value is a bare none | [origin](#t-origin) |  |
++| `paid_event` | the value is no bare none | [paid_event](#t-paid_event) | the payment that supplied the value |
++| `position` |  | number | from 1 |
++| `reference` |  | reference |  |
++| `site` |  | [place](#t-place) | the written child |
++
++<a id="t-argument"></a>
++
++### An item of `prepayment`, `ready_arguments`, and of `completed` in `pending_arguments`
++
++`completed` of `pending_arguments` follows the rule of an operand: a bare none has `origin` alone there. In `prepayment` and `ready_arguments` it has both.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `origin` | the value is a bare none | [origin](#t-origin) |  |
++| `paid_event` | always in `prepayment` and `ready_arguments`; in `completed` only if the value is no bare none | [paid_event](#t-paid_event) | for a bare none the payment that supplied the subject of its analysis; if that subject is itself a bare none, the payment that goes with that one, and so on |
++| `position` |  | number | from 1 |
++| `reference` |  | reference |  |
++
++<a id="t-pending-argument"></a>
++
++### An item of `pending_arguments`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | in which the call is written |
++| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
++| `completed` |  | list of [argument](#t-argument) | the children already obtained |
++| `definition` |  | text |  |
++| `occurrence` |  | text |  |
++| `position` |  | number | of the child, from 1 |
++| `site` |  | text |  |
++| `target` |  | text | the callee |
++
++<a id="t-pending-primitive"></a>
++
++### An item of `pending_primitives`
++
++If one site is written in both places of a `prim`, `child` is the same for both and `position` tells them apart.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number |  |
++| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
++| `completed` |  | list of [operand](#t-operand) |  |
++| `definition` |  | text |  |
++| `event` |  | text | name of the operation, `length` or `get` |
++| `occurrence` |  | text |  |
++| `position` |  | number | of the child, from 1 |
++| `site` |  | text |  |
++
++<a id="t-pending-construction"></a>
++
++### An item of `pending_construction`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number |  |
++| `child` |  | text | the occurrence of the written child being evaluated, also while an event inside it runs |
++| `completed` |  | list of [operand](#t-operand) |  |
++| `contribution_reads` |  | list of [contribution](#t-contribution) | one for each completed child |
++| `definition` |  | text |  |
++| `event` |  | text | `tuple` or `case` |
++| `occurrence` |  | text |  |
++| `position` |  | number |  |
++| `site` |  | text |  |
++
++<a id="t-contribution"></a>
++
++### An item of `contribution_reads`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"argument-contribution"` |  |
++| `contribution` |  | number | h of the value |
++| `phase` |  | `"OperandObtained"` |  |
++| `position` |  | number | from 1 |
++| `reference` |  | reference |  |
++
++<a id="t-fragment-quote"></a>
++
++### Phase `Quote`, by the row
++
++**top.entry, literal.read, local.read**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[1,0]` |
++
++**call.ordinary**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `phase` |  | `"Quote"` |  |
++| `prepayment` |  | list of [argument](#t-argument) | the arguments |
++| `requested` |  | requested | `[1,0]` |
++
++**tuple.form, case.form**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `arity` |  | number | number of children, 1 for a case |
++| `contribution_reads` |  | list of [contribution](#t-contribution) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,c]` |
++
++**length, all rows; get, all rows**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,c]` |
++
++**add.natural**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `natural_add_price` |  | [old_price](#t-old_price) |  |
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,null]` |
++
++**sub.natural**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `natural_sub_price` |  | [old_price](#t-old_price) |  |
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,null]` |
++
++**add.wrong-kind**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,0]` |
++| `wrong_kind_add_price` |  | [wrong_price](#t-wrong_price) | route `wrong-kind` |
++
++**sub.wrong-kind**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,0]` |
++| `wrong_kind_sub_price` |  | [wrong_price](#t-wrong_price) | route `wrong-kind` |
++
++**compare, all rows**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `b8_price` |  | [compare_price](#t-compare_price) or [wrong_price](#t-wrong_price) | the latter with route `wrong-kind` |
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,2]`, or `[w,0]` for a wrong kind |
++
++**the seven operations, all rows**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `e4_price` |  | [e4_price](#t-e4_price) or [wrong_price](#t-wrong_price) | the latter for the `.wrong-kind` rows, with route the row's name |
++| `header_size` | the row is `shr.natural` far, b > bits(a) | [header_size](#t-header_size) |  |
++| `operand_headers` |  | list of [operand_header](#t-operand_header) |  |
++| `phase` |  | `"Quote"` |  |
++| `requested` |  | requested | `[w,null]` for a sized row, also if S has one number and also for `shr.natural` far. `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop |
++
++The phases of a row and their order are in E4-b.
++
++<a id="t-operand_header"></a>
++
++### An item of `operand_headers`
++
++One for each operand, in order.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"operand-header"` |  |
++| `arity` | the event is `length` and the operand a tuple | number |  |
++| `contribution` |  | number | h: the width of a number, else 1 |
++| `kind` |  | text | `natural`, `tuple` or `case` |
++| `phase` |  | `"Quote"` |  |
++| `position` |  | number | from 1 |
++| `reference` |  | reference |  |
++| `width` | the operand is a number | number |  |
++
++<a id="t-e4_price"></a>
++
++### `e4_price` of a natural row
++
++The letters are those of table E4-b.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `K` | `divmod.short`, `divmod.funded` | number | max(1, a−b+1) |
++| `L` | `divmod.short`, `divmod.funded` | number | min(a,b) |
++| `R` | all but a certified stop | number |  |
++| `T` | all but a certified stop | number |  |
++| `a` |  | number | width of the left operand |
++| `alpha` |  | number | a+b |
++| `b` |  | number | width of the right operand |
++| `divisor_classification` | the operation is `divmod` | [divisor_classification](#t-divisor_classification) |  |
++| `gamma` | all but a certified stop | number | γ |
++| `p` | all but a certified stop, also `divmod.zero` | number | of the row; the shifts have their own |
++| `route` |  | text | the row's name |
++
++<a id="t-divisor_classification"></a>
++
++### `divisor_classification`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `classification` |  | text | `zero` or `positive` |
++| `method` |  | text | `validated-width` if b ≥ 2, `zero-mark` if b = 1 |
++| `reference` |  | reference | the divisor |
++
++<a id="t-header_size"></a>
++
++### `header_size`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `basis` |  | `"headers"` |  |
++| `construction` |  | number | 1 |
++| `size_pass` |  | `"unreached"` |  |
++
++<a id="t-wrong_price"></a>
++
++### The price of a wrong kind
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `R` |  | number | 0 |
++| `T` |  | number | 0 |
++| `alpha` |  | number | sum of the two contributions |
++| `contributions` |  | list of number | h of both operands, in order |
++| `gamma` |  | number | 1 |
++| `route` |  | text | `wrong-kind` for `add`, `sub`, `compare`; the row's name for the seven |
++
++<a id="t-old_price"></a>
++
++### `natural_add_price`, `natural_sub_price`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `R` |  | number | add: m+1; sub: a |
++| `T` |  | number | 4p |
++| `left_width` |  | number |  |
++| `m` |  | number |  |
++| `p` |  | number |  |
++| `right_width` |  | number |  |
++| `work` |  | number | w |
++
++<a id="t-compare_price"></a>
++
++### `b8_price` of two numbers
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `R` |  | number | 3 |
++| `T` |  | number | 4p |
++| `a` |  | number |  |
++| `alpha` |  | number | a+b |
++| `b` |  | number |  |
++| `gamma` |  | number | 1, and 1+2m if a = b |
++| `m` |  | number |  |
++| `p` |  | number |  |
++| `route` |  | `"natural-compare"` |  |
++
++<a id="t-fragment-check"></a>
++
++### The checks and holds
++
++**PairCheck**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction_affordable` |  | truth | c ≤ C, also if the work fails |
++| `phase` |  | `"PairCheck"` |  |
++| `work_affordable` |  | truth | w ≤ W |
++
++**WorkCheck, passed, and refused for a row that is not sized**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `affordable` |  | truth | w ≤ W |
++| `phase` |  | `"WorkCheck"` |  |
++
++**WorkCheck, refused, for a sized row, `shr.natural` far included**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `affordable` |  | truth | false |
++| `phase` |  | `"WorkCheck"` |  |
++| `size_pass` |  | `"unreached"` |  |
++| `width_evidence` |  | [width_evidence](#t-width_evidence) |  |
++| `work_certificate` | the stop is certified | [work_certificate](#t-work_certificate) |  |
++
++**WorkHold**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `pair` |  | pair | `[w,0]` |
++| `phase` |  | `"WorkHold"` |  |
++| `unreserved` |  | pair | `[W−w,C]` |
++
++**ConstructionCheck, only if it refuses**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `affordable` |  | truth | false |
++| `deficit` |  | number | c−C |
++| `phase` |  | `"ConstructionCheck"` |  |
++
++**FullHold**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `pair` |  | pair | `[w,c]` |
++| `phase` |  | `"FullHold"` |  |
++| `replaces` | there was a WorkHold | pair | `[w,0]` |
++| `unreserved` |  | pair | `[W−w,C−c]` |
++
++**PositionCheck, only `get.inside` and `get.outside`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | list of [index_access](#t-index_access) | one item if j ≥ 1 and bits(i) ≤ bits(j), else `[]` |
++| `arity` |  | number | j |
++| `in_range` |  | truth | i < j |
++| `index` |  | reference |  |
++| `phase` |  | `"PositionCheck"` |  |
++| `tuple` |  | reference |  |
++
++**HostStop, at the stop `hold`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `after` |  | `"hold"` |  |
++| `cause` |  | text | of the schedule |
++| `outstanding` |  | pair | `[w,c]` |
++| `phase` |  | `"HostStop"` |  |
++
++**Release**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `pair` |  | pair | the hold that is given back: `[w,0]` after ConstructionCheck, `[w,c]` after HostStop |
++| `phase` |  | `"Release"` |  |
++
++<a id="t-index_access"></a>
++
++### The access of PositionCheck
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"index-value"` |  |
++| `phase` |  | `"PositionCheck"` |  |
++| `position` |  | number | 2 |
++| `reference` |  | reference |  |
++| `value` |  | number | i |
++
++<a id="t-width_evidence"></a>
++
++### `width_evidence`
++
++S and D of E4-b.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `classification` |  | text | `sufficient`, `short` or `undetermined` |
++| `deficit_image` |  | [numbers](#t-numbers) | D |
++| `exact_deficit` |  | number or `null` | the number of D if it has only one, else `null` |
++| `exact_width` |  | number or `null` | the number of S if it has only one, else `null` |
++| `minimum` |  | number or [power](#t-power) | the least number of D |
++| `possible_widths` |  | [numbers](#t-numbers) | S |
++| `symbolic_deficit` |  | [symbolic_deficit](#t-symbolic_deficit) |  |
++
++<a id="t-numbers"></a>
++
++### S and D as written
++
++**set**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"set"` |  |
++| `members` |  | list of number | increasing, each once |
++
++**interval**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"interval"` |  |
++| `lower` |  | number or [power](#t-power) |  |
++| `upper` |  | number or [power](#t-power) | included |
++
++**point and interval**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"point-interval"` |  |
++| `lower` |  | number or [power](#t-power) |  |
++| `point` |  | number | less than `lower` |
++| `upper` |  | number or [power](#t-power) |  |
++
++<a id="t-power"></a>
++
++### A number that is not written out
++
++It means 2^power + plus − minus. Only in a certified stop.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `minus` |  | number |  |
++| `plus` |  | number |  |
++| `power` |  | number |  |
++
++<a id="t-symbolic_deficit"></a>
++
++### `symbolic_deficit` in `width_evidence`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `C` |  | number | what is left of the construction |
++| `definition` |  | text |  |
++| `expression` |  | text | the text `max(0,E-C)` with E of the operation, below. The letter C stays; its number is the member `C` |
++| `occurrence` |  | text |  |
++| `operands` |  | list of reference | both, in order |
++| `price_row` |  | text | the row's name, such as `mul.natural`; for the two old operations `add` and `sub` |
++| `profile` |  | text | `a4-pair` |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++| Operation | E |
++|---|---|
++| `add` | `bits(left+right)` |
++| `sub` | `bits(max(left-right,0))` |
++| `mul` | `bits(left*right)` |
++| `divmod` | `3+bits(quotient)+bits(remainder)` |
++| `shl` | `bits(left<<right)` |
++| `shr` | `bits(left>>right)` |
++| `and` | `bits(left&right)` |
++| `or` | `bits(left\|right)` |
++| `xor` | `bits(left^right)` |
++
++For `or` the text is `bits(left|right)`. The backslash in the table belongs to the table and not to the text.
++
++<a id="t-work_certificate"></a>
++
++### `work_certificate`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `available` |  | number | W |
++| `power` |  | number | b−1: the price is above 2^(b−1), and that is above W |
++| `row` |  | `"shl.natural"` |  |
++| `symbolic_deficit` |  | [symbolic_work](#t-symbolic_work) |  |
++| `width` |  | number | b |
++
++<a id="t-symbolic_work"></a>
++
++### `symbolic_deficit` in `work_certificate`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `W` |  | number | what is left of the work |
++| `definition` |  | text |  |
++| `expression` |  | `"a+b+R+T+gamma-W"` |  |
++| `occurrence` |  | text |  |
++| `operands` |  | list of reference |  |
++| `price_row` |  | `"shl.natural"` |  |
++| `profile` |  | text | `a4-pair` |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++<a id="t-fragment-size"></a>
++
++### Phase `SizePass`
++
++Not for `shr.natural` far.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction` |  | number | c |
++| `digit_ranges` |  | list of [digit_range](#t-digit_range) | table E4-b, size pass |
++| `phase` |  | `"SizePass"` |  |
++| `widths` | the row is `divmod.funded` | [division_widths](#t-division_widths) |  |
++
++<a id="t-division_widths"></a>
++
++### `widths` of a division
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `quotient` |  | number |  |
++| `remainder` |  | number |  |
++
++<a id="t-digit_range"></a>
++
++### An item of `digit_ranges`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `first` |  | number | the digit read first; digit 0 has the value 1 |
++| `last` |  | number | the digit read last |
++| `position` |  | number | 1 or 2, the operand |
++| `reference` |  | reference | the operand's name |
++| `sweep` |  | text | table E4-b |
++
++<a id="t-stage"></a>
++
++### Phase `Stage`, and `publication` in `Commit`, by the row
++
++`Stage` has the member `phase` besides, with the value `"Stage"`, at its place in the order. `publication` has the same members and values without this `phase`. A `phase` inside another member, as in `accesses`, stays.
++
++**top.entry, call.ordinary**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `activation` |  | number | the new activation |
++| `bindings` |  | list of [binding](#t-binding) | one for each parameter |
++| `definition` |  | text | the entry or the callee |
++
++**literal.read, local.read**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `reference` |  | reference |  |
++
++**tuple.form, case.form**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `header` |  | [header](#t-header) |  |
++| `reference` |  | reference | the new name |
++| `slots` |  | list of reference | the children |
++
++**length.tuple**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | `[]` |  |
++| `arity` |  | number | j |
++| `reference` |  | reference | the new name |
++| `result_source` |  | [result_source](#t-result_source) | kind `arity` |
++| `route` |  | `"tuple"` |  |
++| `width` |  | number | bits(j) |
++
++**length.wrong-kind; get, all three rows**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | list of [slot_access](#t-slot_access) | one item for `get.inside`, else `[]` |
++| `reference` |  | reference | the field, or the admitted none |
++| `result_source` |  | [result_source](#t-result_source) | kind `field-slot` for `get.inside`, else `admitted-none` |
++| `route` |  | text | `in-range`, `out-of-range` or `wrong-kind` |
++
++**the natural rows of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binary_digits` |  | text | the result, highest digit first |
++| `digit_ranges` |  | list of [digit_range](#t-digit_range) | table E4-b, emission |
++| `natural` |  | number | the result |
++| `reference` |  | reference | the new name |
++| `width` |  | number |  |
++
++**compare of two numbers**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction` |  | number | 2 |
++| `header` |  | [header](#t-header) | choice `order`, count 3, alternative 0, 1, 2 for less, equal, greater |
++| `order_witness` |  | [order_witness](#t-order_witness) |  |
++| `payload_source` |  | [payload_source](#t-payload_source) |  |
++| `reference` |  | reference | the new name |
++| `slots` |  | list of reference | the empty tuple |
++
++**the wrong kind of `add`, `sub`, `compare` and of the seven**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction` |  | number | 0 |
++| `reference` |  | reference | the admitted none |
++
++**divmod.zero**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction` |  | number | 3 |
++| `header` |  | [header](#t-header) | tuple of arity 2 |
++| `reference` |  | reference | the new name |
++| `slot_origins` |  | list of [slot_origin](#t-slot_origin) | two |
++| `slots` |  | list of reference | `["canonical","natural-zero"]` and the dividend's name |
++
++**divmod.short, divmod.funded**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `construction` |  | number | c |
++| `digit_ranges` |  | list of [digit_range](#t-digit_range) | table E4-b, emission |
++| `header` |  | [header](#t-header) | tuple of arity 2 |
++| `natural_stages` |  | list of [natural_stage](#t-natural_stage) | quotient, then remainder |
++| `reference` |  | reference | the new name of the tuple |
++| `slots` |  | list of reference | the new names of quotient and remainder |
++| `widths` |  | [division_widths](#t-division_widths) |  |
++
++<a id="t-header"></a>
++
++### `header` of a formed value
++
++**tuple**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `arity` |  | number |  |
++| `kind` |  | `"tuple"` |  |
++
++**case**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `alternative` |  | number |  |
++| `choice` |  | text |  |
++| `count` |  | number |  |
++| `kind` |  | `"case"` |  |
++
++<a id="t-natural_stage"></a>
++
++### An item of `natural_stages`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binary_digits` |  | text | highest digit first |
++| `natural` |  | number |  |
++| `reference` |  | reference | the new name |
++| `role` |  | text | `quotient` or `remainder` |
++| `width` |  | number |  |
++
++<a id="t-slot_origin"></a>
++
++### An item of `slot_origins`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `reference` |  | reference | the same two names as in `slots`, in the same order |
++| `source` |  | text | `descriptor-canonical-zero` first, `obtained-dividend` second |
++
++<a id="t-binding"></a>
++
++### An item of `bindings`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binder` |  | text | definition, a dot, the parameter |
++| `bound_by_commit` |  | number | ordinal of this commit |
++| `reference` |  | reference |  |
++
++<a id="t-order_witness"></a>
++
++### `order_witness`
++
++**a ≠ b**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `digit_ranges` |  | `[]` |  |
++| `method` |  | `"width"` |  |
++| `widths` |  | list of number | `[a,b]` |
++
++**a = b**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `digit_ranges` |  | list of [digit_range](#t-digit_range) | two, one for each operand: table E4-b |
++| `first_difference` |  | number or `null` | the highest place at which the digits differ, `null` if the numbers are equal |
++| `method` |  | `"digits"` |  |
++
++<a id="t-payload_source"></a>
++
++### `payload_source`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"admitted-empty-tuple"` |  |
++| `reference` |  | reference | the empty tuple |
++
++<a id="t-result_source"></a>
++
++### `result_source`
++
++In a Stage the kinds are `arity`, `field-slot` and `admitted-none`, as said there. In `primitive` the kind is `constructed-sum` (`add`), `constructed-difference` (`sub`), `order-case` (`compare`), `constructed-product` (`mul`), `formed-tuple` (`divmod`), `constructed-shift` (`shl`, `shr`), `constructed-bits` (`and`, `or`, `xor`) or, for a wrong kind, `admitted-none`.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | text |  |
++| `reference` |  | reference | the result |
++
++<a id="t-slot_access"></a>
++
++### The access of `get.inside`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"field-slot"` |  |
++| `index` |  | number | i |
++| `obtained_reference` |  | reference | the field |
++| `phase` |  | `"Stage"` |  |
++| `position` |  | number | 1 |
++| `reference` |  | reference | the tuple |
++
++<a id="t-fragment-commit"></a>
++
++### Phase `Commit`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `debit` |  | pair | `[w,c]` |
++| `paid_event` |  | [paid_event](#t-paid_event) | this event |
++| `phase` |  | `"Commit"` |  |
++| `publication` |  | [Stage object](#t-stage) | the members of Stage without `phase` |
++
++<a id="t-primitive"></a>
++
++### `primitive`
++
++Only for the ten operations of `prim`, and not at a stop before the quote. If the event does not commit, all three members are there and each is `"unreached"`, with one exception taken over from E3: `add.natural` and `sub.natural` keep their route at a stop at `hold`.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `position_check` | always, but for a committed `compare` of two numbers | `"unreached"` |  |
++| `result_source` |  | [result_source](#t-result_source) or `"unreached"` |  |
++| `route` |  | text | if the event commits: for the seven the row's name; for the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`. Else `unreached`, with the exception above |
++
++<a id="t-terminal"></a>
++
++### `terminal`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `commit` | the event commits | [paid_event](#t-paid_event) | this event |
++| `stop` | the event is refused or interrupted | [stop](#t-stop) |  |
++
++<a id="t-stop"></a>
++
++### `stop` in `terminal`
++
++**refused**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `axis` |  | text | `work` or `construction` |
++| `definition` |  | text |  |
++| `limiting_scope` |  | `"serial-root"` |  |
++| `occurrence` |  | text |  |
++| `phase` |  | text | `WorkCheck`, `PairCheck` or `ConstructionCheck` |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++**interrupted**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `after` |  | text | of the schedule: `before-quote`, `hold` or `commit` |
++| `cause` |  | text | of the schedule |
++| `committed_pair` |  | pair | sum of the debits, with this event's after `commit` |
++| `committed_prefix` |  | number | commits, with this one after `commit` |
++| `definition` |  | text |  |
++| `occurrence` |  | text |  |
++| `outstanding_at_stop` |  | pair | `[w,c]` at `hold`, else `[0,0]` |
++| `phase` |  | `"HostStop"` |  |
++| `scheduled_stage` | at `hold` and `commit` | text | `after_full_hold`, `after_commit` |
++| `site` |  | text |  |
++| `visit` |  | number |  |
++
++<a id="t-private-structure"></a>
++
++## Line `private-structure`, by its `transition`
++
++Common to all: `activation` (the one in which the analysis, the let or the call is written; so in `rule-selection` it is the caller's, and the callee's stands in `callee_activation`), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`"private-structure"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The place given by `definition`, `occurrence` and `site` is that of the analysis, the let or the call. The tables show the other members; the record has all of them in one order.
++
++**`analysis-enter`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `choice` |  | list | name and count |
++| `subject_prefix_before` |  | number | commits when the analysis was entered |
++| `subject_site` |  | [place](#t-place) | the written subject |
++| `visit` |  | number | of the analysis |
++
++**`analysis-select`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | list of [analysis_access](#t-analysis_access) |  |
++| `choice` |  | list |  |
++| `selection` |  | [selection](#t-selection) |  |
++| `subject_header` |  | [header](#t-header) or [natural_header](#t-natural_header) |  |
++| `subject_origin` |  | [supplier](#t-supplier) |  |
++| `subject_prefix_before` |  | number |  |
++| `subject_reference` |  | reference |  |
++| `subject_site` |  | [place](#t-place) |  |
++| `visit` |  | number |  |
++
++**`analysis-subject-cut`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `choice` |  | list |  |
++| `stop` |  | [stop](#t-stop) | the `stop` of the event that ended the run |
++| `subject_prefix_before` |  | number | as in its `analysis-enter` |
++| `subject_site` |  | [place](#t-place) |  |
++| `visit` |  | number | of the analysis, as in its `analysis-enter` |
++
++**`let-extension`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binder` |  | text | the site of the let |
++| `bound_at_prefix` |  | number |  |
++| `initializer_origin` | the initializer is a bare none | [origin](#t-origin) |  |
++| `initializer_paid_event` | the initializer is no bare none | [paid_event](#t-paid_event) |  |
++| `let_site` |  | [place](#t-place) |  |
++| `reference` |  | reference |  |
++
++**`rule-selection`**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `call_commit_ordinal` | the call was paid | number |  |
++| `callee_activation` | the call was paid | number |  |
++| `failure` | no rule matched | [rule_failure](#t-rule_failure) |  |
++| `phase` |  | text | `RuleSelection`, or `WorkCheck` if the call was refused |
++| `ready_arguments` |  | list of [argument](#t-argument) |  |
++| `rejected` | the call was paid | list of [rejected](#t-rejected) | the rules tried before, in order |
++| `selected` | a rule matched | [selected](#t-selected) |  |
++| `selection` |  | text | `matched`, `unmatched` or `unreached` |
++| `target` |  | text | the callee |
++| `visit` |  | number | of the call |
++
++<a id="t-natural_header"></a>
++
++### The header of a number, in an analysis or a match
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"natural"` |  |
++
++<a id="t-analysis_access"></a>
++
++### An access of `analysis-select`
++
++The second one only if a branch is chosen.
++
++**first**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"subject-header"` |  |
++| `phase` |  | `"AnalysisSelection"` |  |
++| `reference` |  | reference | the subject |
++
++**second**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | `"payload-reference"` |  |
++| `obtained_reference` |  | reference | the payload |
++| `phase` |  | `"AnalysisSelection"` |  |
++| `reference` |  | reference | the subject |
++
++<a id="t-selection"></a>
++
++### `selection` of `analysis-select`
++
++**a branch**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `binding` |  | [branch_binding](#t-branch_binding) |  |
++| `body` |  | [place](#t-place) |  |
++| `kind` |  | `"branch"` |  |
++| `position` |  | number | from 0 |
++
++**the else**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `body` |  | [place](#t-place) |  |
++| `kind` |  | `"else"` |  |
++
++**the subject is no case of the choice**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `kind` |  | `"Q-CaseNone"` |  |
++| `reference` |  | reference | the admitted none |
++
++<a id="t-branch_binding"></a>
++
++### `binding`
++
++The members of `source` for a local of a branch.
++
++<a id="t-selected"></a>
++
++### `selected`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | list of [match_access](#t-match_access) |  |
++| `body` |  | [place](#t-place) |  |
++| `rule` |  | number | from 0 |
++| `substitution` |  | list of [rule_binding](#t-rule_binding) | in the order of the heads |
++
++<a id="t-rejected"></a>
++
++### An item of `rejected`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `accesses` |  | list of [match_access](#t-match_access) |  |
++| `discarded_bindings` |  | list of [rule_binding](#t-rule_binding) | those found before the mismatch |
++| `failing_position` |  | number | parameter from 1 |
++| `failure` |  | [mismatch](#t-mismatch) |  |
++| `rule` |  | number | from 0 |
++
++<a id="t-rule_binding"></a>
++
++### An item of `substitution` or `discarded_bindings`
++
++The members of `source` for a local of a rule.
++
++<a id="t-mismatch"></a>
++
++### `failure` of a rejected rule
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `expected` | the reason is `different-tag` | list | [choice, count, alternative] of the pattern |
++| `observed` | the reason is `different-tag` | list | the same three of the value |
++| `payload_depth` |  | number | that of the last item of `accesses`; so for `non-empty-payload` it is one more than the depth of the constructor pattern |
++| `reason` |  | text | `non-case`, `different-tag` or `non-empty-payload` |
++
++<a id="t-match_access"></a>
++
++### An access of a match
++
++A variable makes no access. A constructor pattern at depth k reads the header of its value (`pattern-header`, depth k). If kind, choice, count or number differ, the rule is rejected and nothing more is read. Else it reads the payload's reference (`pattern-payload-reference`, also depth k, with the case as `reference` and the payload as `obtained_reference`). A child pattern goes on with the payload at depth k+1. Without a child pattern the payload's header is read (`empty-payload-header`, depth k+1, with the payload as `reference`), and it must be the empty tuple's.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | text | `pattern-header`, `pattern-payload-reference` or `empty-payload-header` |
++| `header` | not for `pattern-payload-reference` | [header](#t-header) or [natural_header](#t-natural_header) |  |
++| `obtained_reference` | only for `pattern-payload-reference` | reference |  |
++| `parameter_position` |  | number | from 1 |
++| `payload_depth` |  | number | from 0 |
++| `phase` |  | `"RuleSelection"` |  |
++| `reference` |  | reference | the value whose header or slot is read |
++
++<a id="t-rule_failure"></a>
++
++### `failure` of an unmatched call
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `argument_references` |  | list of reference | in order |
++| `definition` |  | text | the callee, whose rules did not match |
++| `held` |  | `[]` |  |
++
++<a id="t-public-projection"></a>
++
++## Line `public-projection`
++
++The last line of every run that entered.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `batch` |  | text |  |
++| `kind` |  | `"public-projection"` |  |
++| `observer` |  | text |  |
++| `private_projection_accesses` |  | list of [projection_access](#t-projection_access) | for a result all its accesses, for a failure those of all arguments in order, for a stop `[]` |
++| `projection` |  | [projection](#t-projection) |  |
++| `start` |  | text |  |
++
++<a id="t-projection"></a>
++
++### `projection`
++
++*The text of a value*: a number is its decimal digits; a tuple is `⟨`, the texts of its fields separated by commas, `⟩`; a case is its choice, a dot, its number, `(`, the text of its payload, `)`. There are no spaces. So `⟨2,1⟩`, `⟨⟩`, `option.0(⟨⟩)`, `a.1(⟨7,order.2(⟨⟩)⟩)`. A number is a JSON number only if it is the whole result or a whole argument of a failure.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `available` | the observer is `linked-exact` | pair | what was left right after the selected event's Commit; if it never committed, what is left at the end |
++| `failure` | a call was unmatched | [projected_failure](#t-projected_failure) |  |
++| `later_readable_state` |  | `{}` |  |
++| `public_actions` |  | `[]` |  |
++| `result` | the run returned | number or text | a number as a number, anything else as its text, see above |
++| `selected_debit` | the observer is `linked-exact` | pair | the debit of the selected event, `[0,0]` if it never committed |
++| `stop` | the run stopped | [public_stop](#t-public_stop) |  |
++
++<a id="t-public_stop"></a>
++
++### `stop` in `projection`
++
++**refused**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `axis` |  | text | `work` or `construction` |
++
++**interrupted**
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `cause` |  | text | of the schedule |
++
++<a id="t-projected_failure"></a>
++
++### `failure` in `projection`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `held` |  | `[]` |  |
++| `payload` |  | [failure_payload](#t-failure_payload) |  |
++
++<a id="t-failure_payload"></a>
++
++### `payload` in `failure`
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `arguments` |  | list | each as a result is shown |
++| `definition` |  | text | the callee |
++
++<a id="t-projection_access"></a>
++
++### An item of `private_projection_accesses`
++
++Read the shown value from the top. A number is one `natural-payload`. A tuple or case is one `construction-header`, then for each slot in order one `construction-slot` followed by everything of that child. Values met twice are read twice.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `access` |  | text | `natural-payload`, `construction-header` or `construction-slot` |
++| `failure_argument` | the projection is a failure | number | which argument, from 1 |
++| `observer` |  | text |  |
++| `obtained_reference` | only `construction-slot` | reference | the child |
++| `phase` |  | `"Projection"` |  |
++| `position` | only `construction-slot` | number | from 1 |
++| `reference` |  | reference | the value read; for a slot its parent |
++
++<a id="t-pre-entry"></a>
++
++## Line `pre-entry`
++
++The only line of a purchase with exactly one ground. The grounds, causes and loci are those of E3-d.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `batch` |  | text |  |
++| `kind` |  | `"pre-entry"` |  |
++| `observer` |  | text |  |
++| `report` |  | [report](#t-report) |  |
++| `start` |  | text |  |
++
++<a id="t-report"></a>
++
++### `report`
++
++`category`, `cause`, `detail`, `locus`, `phase` and `subject` always; the extras of table E3-d by the cause.
++
++| Member | When | Form | Value |
++|---|---|---|---|
++| `category` |  | text |  |
++| `cause` |  | text |  |
++| `detail` |  | text | equal to `cause` |
++| `locus` |  | map | its `kind` and the names of table E3-d |
++| `phase` |  | `"pre-entry"` |  |
++| `subject` |  | map | `{"kind":"program","program":P}` with P the program's name |
+diff --git a/compiler/m2/editions/E4/WORDS.md b/compiler/m2/editions/E4/WORDS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f0551891de7dbaa391b096bcf1e702778b6f074
+--- /dev/null
++++ b/compiler/m2/editions/E4/WORDS.md
+@@ -0,0 +1,29 @@
++# What edition 4 adds
++
++For somebody who knows edition 3. This page explains and states no rule; the rules are in [EDITION.md](EDITION.md).
++
++**Seven more operations of `prim`:** `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`. You ask for them with the profile `a4-pair`. All of edition 3 is still there with the same prices. Programs under the old profiles don't change by a byte.
++
++A price is [work, construction], as before. Work depends only on how many binary digits the operands have. Construction is what the result takes.
++
++**A product.** `["prim","mul",["a","b"]]` with 6 and 7 gives 42 and costs [82,6]. 42 has 6 digits, so construction is 6. The work grows with the product of the two lengths.
++
++**A division.** `divmod` gives both answers at once, as a pair: 17 by 5 gives ⟨3,2⟩ and costs [156,7]. The 7 is the pair, 3, with the 2 digits of 3 and the 2 digits of 2. Take them out with `get` at 0 and at 1.
++- It forms three values. They get their numbers in the order quotient, remainder, pair: here `["formed",1]`, `["formed",2]`, `["formed",3]`.
++- Division by 0 isn't an error: 7 by 0 gives ⟨0,7⟩ and costs [8,3].
++- Dividing by a longer number is cheap, since there is nothing to compute: 2 by 9 gives ⟨0,2⟩ and costs [58,6].
++
++**A shift.** `shl` puts zeros at the low end: 5 shifted left by 3 is 40, for [40,6]. `shr` drops low digits: 40 shifted right by 3 is 5 again, for [38,3]. Take care with long amounts to the left. The price is fixed before the amount is read, so it is that of the greatest amount with as many digits. If the amount is so long that the work left can't be enough, the run stops with a short proof in place of a price.
++
++**Digit by digit.** `and`, `or`, `xor` work on the binary digits, without a fixed length: 12 `xor` 5 is 9, for [36,4]. Their steps are the digits that the result can have, and one more.
++
++**What stays as you know it**
++- A tuple or a case as operand gives `none`, for all seven, and forms nothing.
++- A refusal says what was asked and what was lacking. If the length of the result isn't known yet, the record shows which lengths are possible.
++- The same program with the same grant always gives the same record.
++
++**What looks different in a record**
++- Digits that were read are shown as ranges, such as "digits 0 to 5 of operand 1", also for `add`, `sub` and `compare`. Edition 3 lists them one by one.
++- One division takes three numbers, so the k-th value formed is no longer the k-th event that formed something.
++
++**A limit isn't a refusal.** A program that runs Loom may be unable to form a very long number, or find no room for a division. Then the run is incomplete, and it says so outside the record. It never counts as an answer.
+diff --git a/compiler/m2/editions/E4/checks.json b/compiler/m2/editions/E4/checks.json
+index 7f81558eb8bf6f46c12de79b80b16addbe7d02b2..ce33d15612daa0751e1e9db5c67a54498d5454ce 100644
+--- a/compiler/m2/editions/E4/checks.json
++++ b/compiler/m2/editions/E4/checks.json
+@@ -1 +1 @@
+-{"descriptor_sha256":"a33e986677d0371067252102abf6c2f426ded2509e16e37371aec0750ed931a1"}
++{"descriptor_sha256":"fd5d3617ab3e8f5f09a4bacb6d2fc6e8da80e0dea17218e5fc43966abbd36831"}
+diff --git a/compiler/m2/editions/E4/descriptor.json b/compiler/m2/editions/E4/descriptor.json
+index cbfc8ea8902504d511bb189cd1da66c4af3bc2f7..50db1e5431c91720d0b42967d99e6c1fc4314030 100644
+--- a/compiler/m2/editions/E4/descriptor.json
++++ b/compiler/m2/editions/E4/descriptor.json
+@@ -1 +1 @@
+-{"note":"The rows that E4 adds to those of a3b-pair (editions/E3/descriptor.json). Letters as in the text of the edition, table E4-b; p=bits(2(a+b+2)).","prerequisites":{"and":["and.natural","and.wrong-kind"],"divmod":["divmod.zero","divmod.short","divmod.funded","divmod.wrong-kind"],"mul":["mul.natural","mul.wrong-kind"],"or":["or.natural","or.wrong-kind"],"shl":["shl.natural","shl.wrong-kind"],"shr":["shr.natural","shr.wrong-kind"],"xor":["xor.natural","xor.wrong-kind"]},"profile":"a4-pair","rows":{"and.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+min(a,b)+4p+min(a,b)+1","bits(x and y)"],"steps":"sized","when":"two numbers"},"and.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"divmod.funded":{"kind":"event","page":"division/DIVISION-PRICE.md","price":["a+b+R+(B+8p)+2B+2K(3B+1)+2b+3, R=a+4, B=b+1, K=a-b+1","3+bits(q)+bits(r)"],"steps":"sized","when":"two numbers, divisor positive, a>=b"},"divmod.short":{"kind":"event","page":"DIVMOD.md","price":["a+b+R+8p+2R, R=a+4","a+4"],"steps":"paired","when":"two numbers, divisor positive, a<b"},"divmod.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"divmod.zero":{"kind":"event","page":"DIVMOD-ZERO.md","price":["a+b+4","3"],"steps":"paired","when":"two numbers, the divisor is zero by its mark"},"mul.natural":{"kind":"event","page":"MUL.md","price":["a+b+R+8p+2(ab+R), R=a+b","bits(xy)"],"steps":"sized","when":"two numbers"},"mul.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"or.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+m+4p+m+1","bits(x or y)"],"steps":"sized","when":"two numbers"},"or.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"shl.natural":{"kind":"event","page":"SHIFT.md","price":["a+b+R+4bits(2(R+2))+b+1+R, R=a+2^b-1. Certified stop if b>=bits(W)+2","a+y, or 1 if x=0"],"steps":"sized","when":"two numbers"},"shl.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"shr.natural":{"kind":"event","page":"SHIFT.md","price":["a+b+R+4bits(2(a+2))+s+R with (R,s)=(1,0) if b>bits(a), else (max(1,a-L),b), L=2^(b-1), L=0 at b=1","max(1,a-y)"],"steps":"sized","when":"two numbers"},"shr.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"},"xor.natural":{"kind":"event","page":"BITWISE.md","price":["a+b+m+4p+m+1","bits(x xor y)"],"steps":"sized","when":"two numbers"},"xor.wrong-kind":{"kind":"event","page":"WRONG-KIND.md","price":["h(x)+h(y)+1","0"],"steps":"work only","when":"an operand is no number"}},"standing":"PROPOSED"}
++{"base":{"file":"compiler/m2/editions/E3/descriptor.json","holds":"every member of the base for a3b-pair holds for a4-pair, where this file and the page of edition 4 say nothing else","profile":"a3b-pair","sha256":"2abe9e94ab5abb5142312bfd6a395c8cfa7781008bc72416e7564f8957688d17"},"digit_ranges":{"add.natural":{"size":[{"first":"0","last":"a-1","position":1,"sweep":"column"},{"first":"0","last":"b-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"a-1","position":1,"sweep":"column"},{"first":"0","last":"b-1","position":2,"sweep":"column"}]},"and.natural":{"size":[{"first":"min(t,a)-1","if":"min(t,a)>=c","last":"c-1","position":1,"sweep":"column"},{"first":"min(t,b)-1","if":"min(t,b)>=c","last":"c-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"min(c,a)-1","position":1,"sweep":"column"},{"first":"0","last":"min(c,b)-1","position":2,"sweep":"column"}]},"compare.different-width":{"size":null,"stage":[]},"compare.same-width":{"size":null,"stage":[{"first":"a-1","last":"f","position":1,"sweep":"compare"},{"first":"a-1","last":"f","position":2,"sweep":"compare"}]},"divmod.funded":{"size":[{"first":"a-1","last":"0","position":1,"sweep":"dividend"},{"first":"b-1","last":"0","position":2,"sweep":"compare"},{"first":"0","if":"x//y>0","last":"b-1","position":2,"sweep":"subtract"}],"stage":[{"first":"a-1","last":"0","position":1,"sweep":"dividend"},{"first":"b-1","last":"0","position":2,"sweep":"compare"},{"first":"0","if":"x//y>0","last":"b-1","position":2,"sweep":"subtract"}]},"divmod.short":{"size":null,"stage":[{"first":"a-1","last":"0","position":1,"sweep":"remainder-emission"}]},"mul.natural":{"size":[{"first":"0","last":"a-1","position":1,"sweep":"column"},{"first":"0","last":"b-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"min(a,c)-1","position":1,"sweep":"column"},{"first":"0","last":"min(b,c)-1","position":2,"sweep":"column"}]},"or.natural":{"size":[{"first":"min(t,a)-1","if":"min(t,a)>=c","last":"c-1","position":1,"sweep":"column"},{"first":"min(t,b)-1","if":"min(t,b)>=c","last":"c-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"min(c,a)-1","position":1,"sweep":"column"},{"first":"0","last":"min(c,b)-1","position":2,"sweep":"column"}]},"shl.natural":{"size":[{"first":"b-1","last":"0","position":2,"sweep":"amount"},{"first":"0","if":"a=1","last":"0","position":1,"sweep":"zero-test"}],"stage":[{"first":"0","if":"x>0","last":"a-1","position":1,"sweep":"copy"}]},"shr.natural":{"size":[{"first":"b-1","if":"b<=bits(a)","last":"0","position":2,"sweep":"amount"}],"stage":[{"first":"y","if":"y<a","last":"a-1","position":1,"sweep":"copy"}]},"sub.natural":{"size":[{"first":"0","last":"a-1","position":1,"sweep":"column"},{"first":"0","last":"b-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"a-1","position":1,"sweep":"column"},{"first":"0","last":"b-1","position":2,"sweep":"column"}]},"xor.natural":{"size":[{"first":"min(t,a)-1","if":"min(t,a)>=c","last":"c-1","position":1,"sweep":"column"},{"first":"min(t,b)-1","if":"min(t,b)>=c","last":"c-1","position":2,"sweep":"column"}],"stage":[{"first":"0","last":"min(c,a)-1","position":1,"sweep":"column"},{"first":"0","last":"min(c,b)-1","position":2,"sweep":"column"}]}},"edition":"E4","forms":["add","call","entry","get","length","let","literal","local","sub","tuple","case","compare","analysis","rule-selection","mul","divmod","shl","shr","and","or","xor"],"letters":{"%":"remainder","//":"quotient rounded down","W":"work left when the event is reached","a":"bits(x)","b":"bits(y)","bits":"binary digits with bits(0)=1","c":"the construction","f":"the highest place at which x and y differ, or 0 if they are equal","h":"width of a number, 1 for a tuple or a case","l":"2^(b-1), but 0 if b = 1","m":"max(a,b)","t":"min(a,b) for and, m for or and xor","u":"2^b-1","x":"left operand","y":"right operand"},"meaning_manifest":true,"names":{"counter":"each formed value takes one number","division":["quotient","remainder","tuple"],"zero_of_a_division_by_zero":["canonical","natural-zero"]},"prerequisites":{"and":["and.natural","and.wrong-kind"],"divmod":["divmod.zero","divmod.short","divmod.funded","divmod.wrong-kind"],"mul":["mul.natural","mul.wrong-kind"],"or":["or.natural","or.wrong-kind"],"shl":["shl.natural","shl.wrong-kind"],"shr":["shr.natural","shr.wrong-kind"],"xor":["xor.natural","xor.wrong-kind"]},"profile":"a4-pair","row_count":41,"rows":{"and.natural":{"R":"min(a,b)","T":"4*p","c":"bits(x&y)","gamma":"R+1","kind":"event","p":"bits(2*(a+b+2))","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"and.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"divmod.funded":{"R":"a+4","T":"b+1+8*p","c":"3+bits(x//y)+bits(x%y)","gamma":"2*(b+1)+2*(a-b+1)*(3*(b+1)+1)+2*b+3","kind":"event","p":"bits(2*(a+b+2))","steps":"sized","when":"two numbers, y > 0, a >= b","work":"a+b+R+T+gamma"},"divmod.short":{"R":"a+4","T":"8*p","c":"a+4","gamma":"R","kind":"event","p":"bits(2*(a+b+2))","steps":"paired","when":"two numbers, y > 0, a < b","work":"a+b+R+T+gamma"},"divmod.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"divmod.zero":{"R":"3","T":"0","c":"3","gamma":"1","kind":"event","p":"bits(2*(a+b+2))","steps":"paired","when":"two numbers, y = 0 by the zero mark","work":"a+b+R+T+gamma"},"mul.natural":{"R":"a+b","T":"8*p","c":"bits(x*y)","gamma":"2*(a*b+R)","kind":"event","p":"bits(2*(a+b+2))","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"mul.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"or.natural":{"R":"m","T":"4*p","c":"bits(x|y)","gamma":"R+1","kind":"event","p":"bits(2*(a+b+2))","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"or.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"shl.natural":{"R":"a+u","T":"4*p","c":"a+y if x>0 else 1","certified":"b >= bits(W)+2","gamma":"b+1+R","kind":"event","p":"bits(2*(R+2))","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"shl.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"shr.natural":{"R":"max(1,a-l) if b<=bits(a) else 1","T":"4*p","c":"max(1,a-y)","gamma":"(b if b<=bits(a) else 0)+R","kind":"event","p":"bits(2*(a+2))","size_from_headers":"b > bits(a)","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"shr.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"},"xor.natural":{"R":"m","T":"4*p","c":"bits(x^y)","gamma":"R+1","kind":"event","p":"bits(2*(a+b+2))","steps":"sized","when":"two numbers","work":"a+b+R+T+gamma"},"xor.wrong-kind":{"c":"0","kind":"event","steps":"work only","when":"an operand is a tuple or a case","work":"h(x)+h(y)+1"}},"standing":"see EDITION.md of this edition","syntax":{"prim":["add","sub","compare","mul","divmod","shl","shr","and","or","xor"],"unsupported":["loop","guards","nullary call","reading","top-level member divmod"]},"widths":{"S":{"add.natural":[["a=b>=2","set","a+1"],["else","set","m","m+1"]],"and.natural":[["a=b","set","a"],["else","interval","1","min(a,b)"]],"divmod.funded":[["b=1","interval","a+4","a+4"],["else","interval","max(5,a-b+4)","R"]],"mul.natural":[["min(a,b)=1","set","1","m"],["else","set","a+b-1","a+b"]],"or.natural":[["always","set","m"]],"shl.natural":[["a>=2","interval","a+l","a+u"],["b=1","interval","1","2"],["else","point-interval","1","1+l","1+u"]],"shr.natural":[["b<=bits(a)","interval","max(1,a-u)","max(1,a-l)"],["else","interval","1","1"]],"sub.natural":[["a<b","interval","1","1"],["a=b","interval","1","max(1,a-1)"],["a=b+1","interval","1","a"],["else","set","a-1","a"]],"xor.natural":[["a!=b","set","m"],["else","interval","1","max(1,a-1)"]]},"encoding":"the first case that fits: condition, kind, then the members of a set, the ends of an interval, or the point and the ends","image":"max(0,s-C)"}}

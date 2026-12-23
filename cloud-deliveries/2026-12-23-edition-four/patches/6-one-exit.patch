@@ -1,0 +1,370 @@
+diff --git a/compiler/m2/a1_compare.py b/compiler/m2/a1_compare.py
+index aeed160..e2e98b8 100644
+--- a/compiler/m2/a1_compare.py
++++ b/compiler/m2/a1_compare.py
+@@ -195,6 +195,15 @@ RESOURCE_ERRORS={b"m1 child: "+reason+b"\r\n":reason for reason in
+                   b"projection depth",b"projection accesses",b"projection bytes",b"record bytes",
+                   # E3 only: the evaluator can read this number, the image can't hold it.
+                   b"a case number beyond a machine word")}
++# E4 only: a limit of the build, with exit 3 (E4-e). A line before the last one says the same limit, and the site and the visit that met it.
++E4_LIMITS=(b"quote capacity",b"account capacity",b"number width",b"record bytes",b"division buffer")
++
++def resource_name(err):
++    """The known reason of an ending without a result, or None."""
++    lines=re.fullmatch(rb"loom limit: ([a-z ]+) at .+ visit [1-9][0-9]*\r\n(m1 child: ([a-z ]+)\r\n)",err,re.S)
++    if lines:
++        return lines[1] if lines[1]==lines[3] and lines[1] in E4_LIMITS else None
++    return RESOURCE_ERRORS.get(err)
+ 
+ 
+ MINIMUM=("pool_acquired","owners_acquired","blocks_allocated")
+@@ -348,7 +357,7 @@ def build_refusal(row,source,*,frozen_root=None):
+ def diagnostic(err,code,out,row):
+     if before_decode(out,err,code):
+         return dict(exact=True,paired=True,minimum_length=True)
+-    name=RESOURCE_ERRORS.get(err)
++    name=resource_name(err)
+     # An image of E2 or E3 makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
+     length=(not out if name==SEEDING else name!=b"memory guard" or later(row) and not out or
+             out.count(b"\n")>=2+int(bool(row.get("reading"))))
+@@ -507,7 +516,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
+     k,end=prefix(out,frozen)
+     count=out.count(b"\n")
+     tail=len(out)-out.rfind(b"\n")-1
+-    name=RESOURCE_ERRORS.get(err)
++    name=resource_name(err)
+     failed=name==b"record transport"
+     guard=name==b"memory guard"
+     pool=not out and (name==SEEDING or guard and later(row))
+diff --git a/compiler/m2/development/a4_ends.json b/compiler/m2/development/a4_ends.json
+index ab7b464..a3c2077 100644
+--- a/compiler/m2/development/a4_ends.json
++++ b/compiler/m2/development/a4_ends.json
+@@ -2,13 +2,13 @@
+ "quote-shl":{"ordinary":[3,3,"474389ad6987a386ef6a13ad22b6ce0b33a57effd97172a2807e50f53d6aad3a"],"linked-exact":[3,3,"065046c0eec4222ac83b176e24c970efa14ff743e2150a94199c51306c736169"]},
+ "record-shl":{"ordinary":[3,3,"1adb72c9ff0b204f6d00975c7585f0655b6a5a752f8e02aa8c13913a8418ff29"],"linked-exact":[3,3,"3a46041941e251c534ba33f63f19ad52831d1e824822709dfccafda446067732"]},
+ "record-second-visit":{"ordinary":[3,9,"65102b5c9e9c3e32db55d6b46be8e16de0ed63f2d0b861ac582f6ddd51fca446"],"linked-exact":[3,9,"c48befa5ce255b4a6acabc99ddcca9e3c144658dfd5ba1d6b5415b4298dd6f7e"]},
+-"account-compare":{"ordinary":[2,203,"55809792ff181dd07454e25e0d96d8af13dbfda64fd5376bf27c9104bc1a53fc"],"linked-exact":[2,203,"f599c9df1055322066acb4ae2d308bd1e10ca6d56f4ae22f252174c82bfd9eb1"]},
+-"account-add":{"ordinary":[2,203,"e78943012f56d925997de6a75bb4e16c0720b706bcc2201bf0727ab535bf493c"],"linked-exact":[2,203,"39d6b46995d66bbb12eaee90fc16cc3fb2850c909e4b6978fdc131d0a04d6c60"]},
+-"account-sub":{"ordinary":[2,203,"53ad4c1796e8c42db9b8990571ac79c2658e97ada6d134c2ff4a53200066a625"],"linked-exact":[2,203,"15dae7c8ffcdc1dd870761622db93f4e49e55231b8d02d509447fa931b2c5938"]},
++"account-compare":{"ordinary":[3,203,"55809792ff181dd07454e25e0d96d8af13dbfda64fd5376bf27c9104bc1a53fc"],"linked-exact":[3,203,"f599c9df1055322066acb4ae2d308bd1e10ca6d56f4ae22f252174c82bfd9eb1"]},
++"account-add":{"ordinary":[3,203,"e78943012f56d925997de6a75bb4e16c0720b706bcc2201bf0727ab535bf493c"],"linked-exact":[3,203,"39d6b46995d66bbb12eaee90fc16cc3fb2850c909e4b6978fdc131d0a04d6c60"]},
++"account-sub":{"ordinary":[3,203,"53ad4c1796e8c42db9b8990571ac79c2658e97ada6d134c2ff4a53200066a625"],"linked-exact":[3,203,"15dae7c8ffcdc1dd870761622db93f4e49e55231b8d02d509447fa931b2c5938"]},
+ "account-and":{"ordinary":[3,203,"0975c95432fc819d65ead5cdb07891b747857a9e9de40190f0346d6c66d9388a"],"linked-exact":[3,203,"9db88aa09e7ad1e135995d8771784366745b68cf9d059ae34321be2e4d1fe3bf"]},
+ "account-shr":{"ordinary":[3,203,"e02ad3e437168775b6a31d574d7e233ee0da7b53305a9ded68da0195319459e0"],"linked-exact":[3,203,"cca2425ca8b95ed55e7ac3a47e6e9042394c5563c08380af9eb486d5ddfcc244"]},
+ "account-divmod":{"ordinary":[3,203,"33d27215ca0fe6b2173292aebf90042f223ec0a778145e057e76f508ec59e861"],"linked-exact":[3,203,"7ea2eaeea7f6e39d8dc84ea6c7f153dbfe8cda871faa8e949d5c4136a2cd5b99"]},
+-"account-get":{"ordinary":[2,203,"dbaba83b68337986e2cd7571862f1e37ce9096f1da12afdcf8f537a5d07a8b7c"],"linked-exact":[2,203,"77ace88ec0e63f590477d6a7e395bc8c4f7f897672911f80e3347d7c0fee59ad"]},
+-"account-tuple":{"ordinary":[2,203,"8c0b2d275db8a17f7f34ccf193f0e1cc5d42b9c9173184056e03ea5cad1e8623"],"linked-exact":[2,203,"caff330d35ed2c411990a33f283ceeaab9dc7f8f00e1968f27ccb0845f66faa2"]},
++"account-get":{"ordinary":[3,203,"dbaba83b68337986e2cd7571862f1e37ce9096f1da12afdcf8f537a5d07a8b7c"],"linked-exact":[3,203,"77ace88ec0e63f590477d6a7e395bc8c4f7f897672911f80e3347d7c0fee59ad"]},
++"account-tuple":{"ordinary":[3,203,"8c0b2d275db8a17f7f34ccf193f0e1cc5d42b9c9173184056e03ea5cad1e8623"],"linked-exact":[3,203,"caff330d35ed2c411990a33f283ceeaab9dc7f8f00e1968f27ccb0845f66faa2"]},
+ "report":{"ordinary":[0,1,"405d6e2e1a368dde5fb55b8659171a4337db24a48ff48bea5b25040d7fbe1927"],"linked-exact":[0,1,"51ae83dfa30d02fe76a507f69764d67411508c08eefe8cc523b142417cdae81b"]}
+ }
+diff --git a/compiler/m2/development/a4_ends.py b/compiler/m2/development/a4_ends.py
+index 3008529..fe615d1 100644
+--- a/compiler/m2/development/a4_ends.py
++++ b/compiler/m2/development/a4_ends.py
+@@ -1,26 +1,29 @@
+ """Compiled programs of a4-pair that meet a limit of the build, and one that only reports.
+-python -B a4_ends.py NEW_FOLDER     hold the build and run slots and the memory cap
++python -B a4_ends.py NEW_FOLDER               hold the build and run slots and the memory cap
++python -B a4_ends.py --reference EVALUATOR    the evaluator's own limit of 8,000,000 digits, in a second. Nothing is built
+ 
+-A run that meets a limit of the build is incomplete. Its stream is the evaluator's up to the last whole line, and stderr names the limit, the site and the visit.
++A run that meets a limit of the build is incomplete, exit 3 (E4-e). Its stream is the evaluator's up to the last whole line, and stderr names the limit, the site and the visit.
+ a4_ends.json has the exit, the number of lines and their SHA-256 for each observer: the first lines of the evaluator's own stream, or all of them for exit 0.
+ Most starts first pay for 50 left shifts of zero by 2^12 to 2^61, which leaves 4,530 units of work before 2^64-1; the event `d.c` after them asks for more.
+ The two quote bounds of a comparison need operands of about 2^61 digits, so no start here can meet them.
+-The twins are images with a fault in the message. Each must be seen."""
++a1_compare.py must know each of these messages as the end of an incomplete run. The twins are images with a fault in the message. Each must be seen."""
+ import argparse
+ from concurrent.futures import ThreadPoolExecutor
+ import hashlib
+ import json
+ from pathlib import Path
++import subprocess
+ import sys
+ 
+ HERE = Path(__file__).resolve().parent
+ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
++import a1_compare
+ import a1_emit
+ import a1_offer
+ 
+ KEPT = json.loads((HERE / "a4_ends.json").read_text(encoding="utf-8"))
+ ORDER, HEADER = "a1_order.h", "a1.h"
+-ACCOUNT = "if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); "
++ACCOUNT = "if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,\"account capacity\");"
+ 
+ 
+ def start(name, sites, root, pool):
+@@ -54,16 +57,45 @@ def starts():
+ STARTS = list(starts())
+ # name, edit, start
+ TWINS = [
+-    ("a comparison meets the account without a message", (ORDER, ACCOUNT, ACCOUNT.replace("A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); ", "")), "account-compare"),
+-    ("a comparison names the other limit", (ORDER, ACCOUNT, ACCOUNT.replace("LIMIT_ACCOUNT", "LIMIT_QUOTE")), "account-compare"),
++    ("a comparison meets the account without a message", (ORDER, ACCOUNT, ACCOUNT.replace("A1_LIMITED(r,e->i,ACCOUNT,", "fail(r,")), "account-compare"),
++    ("a comparison names the other limit", (ORDER, ACCOUNT, ACCOUNT.replace("i,ACCOUNT,", "i,QUOTE,")), "account-compare"),
+     ("every message names visit 1", (HEADER, "*n=(a4_limit_note){k,site,visit};", "*n=(a4_limit_note){k,site,visit>0};"), "record-second-visit"),
+ ]
+ 
+ 
++# name, the left operand, exit, lines and SHA-256 for each observer, stderr. One digit past the limit is paid for and not formed, and a zero is no long number.
++REFERENCE = [
++    ("limit-shl", "one", 4, {"ordinary": (3, "501b076782ee9b3f5d98f41c56101b547d87eaf05fd7fe50b1740a1d248e9ca3"), "linked-exact": (3, "88ea834fbf6fc0825a66dd6e07821740e1978d2820e7270ba4b7baeebb145653")},
++     "program: limit of this build: the result at d.r, visit 1, has 8000001 binary digits, and it forms at most 8000000"),
++    ("limit-shl-zero", "zero", 0, {"ordinary": (5, "9045d837b14021cf3f13def68eff82be17a674a5972f8cfa097637b886d1c149"), "linked-exact": (5, "10b26558e67801236ac6e340e08d37fac56c25515f9b69dc7fea5ec9295f7b7a")}, ""),
++]
++
++
++def reference(evaluator):
++    failed = []
++    for name, left, code, streams, words in REFERENCE:
++        wire = a1_offer.raw(start(name, dict(r=["prim", "shl", ["a", "b"]], a=["literal", left], b=["literal", "far"]), "r", dict(x=2, one=1, zero=0, far=8000000)))
++        for observer, due in streams.items():
++            try:
++                run = subprocess.run([str(evaluator), "ENDS/" + name, observer, "program-stdin", str(len(wire))], input=wire, capture_output=True, timeout=60)
++                got = [run.returncode, (run.stdout.count(b"\n"), hashlib.sha256(run.stdout).hexdigest()), run.stderr.decode("utf-8", "replace").strip()]
++            except subprocess.TimeoutExpired:
++                got = "no end within 60 seconds: it forms the number"
++            if got != [code, due, words]:
++                failed.append([name, observer, got])
++    print(json.dumps(dict(starts=len(REFERENCE), runs=2 * len(REFERENCE), failed=failed)))
++    return 1 if failed else 0
++
++
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+-    parser.add_argument("folder", type=Path, help="new folder for the builds and report.json, outside the repository")
++    parser.add_argument("folder", type=Path, nargs="?", help="new folder for the builds and report.json, outside the repository")
++    parser.add_argument("--reference", type=Path, metavar="EVALUATOR")
+     args = parser.parse_args()
++    if (args.folder is None) == (args.reference is None):
++        parser.error("either a new folder or --reference")
++    if args.reference:
++        return reference(args.reference)
+     args.folder.mkdir()
+     build, _ = a1_offer.workshop(args.folder)
+ 
+@@ -75,6 +107,8 @@ def main():
+         words = "loom limit: %s\nm1 child: %s\n" % (limit, limit.split(" at ")[0]) if limit else ""
+         got = [code, text.count("\n"), hashlib.sha256(text.encode("utf-8")).hexdigest()]
+         same = got == due and err == words and live.get("blocks_allocated") == live.get("blocks_freed")
++        if limit:
++            same = same and all(a1_compare.diagnostic(err.replace("\n", "\r\n").encode("utf-8"), code, text.encode("utf-8"), {}).values())
+         return dict(case="%s, %s, %s" % (name, mode, observer), ok=same != bool(edits), seen=got + [err])
+     jobs = [(d["start"], (d, limit), m, o, []) for d, limit in STARTS for m in ("production", "development") for o in ("ordinary", "linked-exact")]
+     jobs += [("twin: " + name, next(s for s in STARTS if s[0]["start"] == where), "production", "ordinary", [edit]) for name, edit, where in TWINS]
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index b14bd6e..350ff66 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -275,7 +275,7 @@ class StreamCompareTests(unittest.TestCase):
+                 self.assertEqual((got["conclusion"], got["first"]["not_counted"]), ("incomplete", ["the reference did not end by itself with exit 0"]))
+                 # Bytes are missing: a mismatch only if the side without them has ended normally.
+                 short = whole[:-9]
+-                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 3)], ["established mismatch", "incomplete"])
++                self.assertEqual([verdict(case, whole, short, (0, code))["conclusion"] for code in (0, 2, 3)], ["established mismatch", "incomplete", "incomplete"])
+ 
+     def test_a_fault_that_both_sides_share(self):
+         for what, lines, name, _ in faults():
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index 9212190..00dc038 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -206,6 +206,11 @@ typedef enum { PAID,WORK,CONSTRUCTION,HOST,AFTER } outcome;
+ #ifdef LOOM_A4
+ typedef enum { A4_LIMIT_NONE,A4_LIMIT_QUOTE,A4_LIMIT_ACCOUNT,A4_LIMIT_WIDTH,A4_LIMIT_RECORD,A4_LIMIT_DIVISION } a4_limit_kind;
+ typedef struct { a4_limit_kind kind; const char *site; uint64_t visit; } a4_limit_note;
++/* The one place of the words, for the line with the site and for the last line. */
++static inline const char *a4_limit_name(a4_limit_kind k) {
++    static const char *const names[]={"","quote capacity","account capacity","number width","record bytes","division buffer"};
++    return names[k];
++}
+ static inline void a4_note(a4_limit_note *n,a4_limit_kind k,const char *site,uint64_t visit) {
+     if (n && !n->kind) *n=(a4_limit_note){k,site,visit};
+ }
+@@ -301,11 +306,18 @@ typedef struct {
+     A1_GUARD(release_account,block *quarantine;
+         size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
+ } run;
++/* A limit of this build ends the run. A run of E4 is then incomplete: its page allows neither exit 0 nor exit 2 (E4-e). So it ends as one that finds
++   no room does, with exit 3, whichever operation met the limit. The editions before end it with exit 2, as they always have. Their answers are frozen. */
+ #ifdef LOOM_A4
+-#define A4_NOTE(r,i,k) do { if ((r)->im->edition==4) a4_note(&(r)->first_limit,(k),(r)->im->nodes[i].site,(r)->im->visits[i]); } while (0)
+-#define A4_LINE(r,l,i,v) do { if ((r)->im->edition==4) { (l)->limit_note=&(r)->first_limit; (l)->limit_site=(r)->im->nodes[i].site; (l)->limit_visit=(v); } } while (0)
++static inline bool a4_limited(run *r,size_t i,a4_limit_kind k) {
++    a4_note(&r->first_limit,k,r->im->nodes[i].site,r->im->visits[i]);
++    r->resource=a4_limit_name(k);
++    return false;
++}
++#define A1_LIMITED(r,i,k,why) a4_limited(r,i,A4_LIMIT_##k)
++#define A4_LINE(r,l,i,v) do { (l)->limit_note=&(r)->first_limit; (l)->limit_site=(r)->im->nodes[i].site; (l)->limit_visit=(v); } while (0)
+ #else
+-#define A4_NOTE(r,i,k) ((void)0)
++#define A1_LIMITED(r,i,k,why) fail(r,why)
+ #define A4_LINE(r,l,i,v) ((void)0)
+ #endif
+ #ifdef LOOM_A4
+diff --git a/compiler/m2/runtime/a1_order.h b/compiler/m2/runtime/a1_order.h
+index 5cd53ab..3a8660f 100644
+--- a/compiler/m2/runtime/a1_order.h
++++ b/compiler/m2/runtime/a1_order.h
+@@ -68,12 +68,12 @@ static bool compare(run *r,activation *f,event *e) {
+     if (!u) return false;
+     const block *x=e->x=t->box,*y=e->y=u->box;
+     if (!r->none) return fail(r,"a comparison in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
+-    if (!order_quote(x->width,y->width,&e->q)) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (!order_quote(x->width,y->width,&e->q)) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     e->route=ORDERED;
+     e->request=(pair_t){e->q.w,2};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index 2004aaf..017af60 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1285,7 +1285,7 @@ static size_t bits(size_t n) { size_t k=1; while (n>>=1) ++k; return k; }
+ static bool retain_none(run *r,activation *f,event *e,size_t work) {
+     e->route=WRONG_KIND;
+     e->request=(pair_t){work,0};
+-    if (work>SIZE_MAX-r->spent.w) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
++    if (work>SIZE_MAX-r->spent.w) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->deficit.w=a1_short(r->o->work,r->spent.w+work);
+     if (e->deficit.w) { e->state=WORK; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1307,15 +1307,15 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+ #ifdef LOOM_A2
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) {
+         if (!r->none) return fail(r,"a wrong kind in a profile without none");
+-        if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++        if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+         return retain_none(r,f,e,x->width+y->width+1);
+     }
+ #endif
+     bool add=s->op==ADD;
+-    if (!a1_price(add,x->width,y->width,&e->q)) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (!a1_price(add,x->width,y->width,&e->q)) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     e->request.w=e->q.w;
+     if (e->q.w>SIZE_MAX-r->spent.w || e->q.hi>SIZE_MAX-r->spent.c)
+-        { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
++        return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->deficit.w=a1_short(r->o->work,r->spent.w+e->q.w);
+     if (e->deficit.w) {
+         e->state=WORK;
+@@ -1356,7 +1356,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
+     if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
+     size_t count;
+     if (!a1_space(width,&count) || count>(PTRDIFF_MAX-sizeof(block)-sizeof(key))/(2*sizeof(uint32_t)))
+-        { A4_NOTE(r,e->i,A4_LIMIT_WIDTH); return fail(r,"stage size"); }
++        return A1_LIMITED(r,e->i,WIDTH,"stage size");
+     /* Every operand and balance in the emergency line is now known.
+        Retain its buffer until close, including on a failed growth. */
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1443,12 +1443,12 @@ static bool form(run *r,activation *f,event *e) {
+         size_t at=r->im->nodes[s->args[j]].dest;
+         const ticket *t=owner(r,f,f->cells+at,at,"read");
+         if (!t) return false;
+-        if (t->box->width>SIZE_MAX-sum) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++        if (t->box->width>SIZE_MAX-sum) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+         sum+=t->box->width;
+     }
+-    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (n==SIZE_MAX || sum>SIZE_MAX-n-1) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     e->request=(pair_t){sum+n+1,n+1};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1476,7 +1476,7 @@ static bool choose(run *r,activation *f,event *e) {
+     if (!u) return false;
+     const block *x=e->x=t->box,*y=e->y=u->box;
+     if (!r->none) return fail(r,"a selection in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     size_t work=x->width+y->width+1;
+     if (x->kind!=A1_TUPLE || y->kind!=A1_NATURAL) return retain_none(r,f,e,work);
+     if (!retain_none(r,f,e,work)) return false;
+@@ -1499,12 +1499,12 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
+     if (!t) return false;
+     const block *x=e->x=t->box;
+     if (!r->none) return fail(r,"a length in a profile without none");
+-    if (x->width==SIZE_MAX) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (x->width==SIZE_MAX) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     if (x->kind!=A1_TUPLE) return retain_none(r,f,e,x->width+1);
+     size_t width=bits(x->arity);
+     e->route=MEASURED;
+     e->request=(pair_t){width+1,width};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;
+@@ -1628,7 +1628,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+ #endif
+     } else {
+         if (s->op==CALL && !check_call(r,f,i)) goto cancel;
+-        if (r->spent.w==SIZE_MAX) { A4_NOTE(r,i,A4_LIMIT_ACCOUNT); fail(r,"account capacity"); goto cancel; }
++        if (r->spent.w==SIZE_MAX) { A1_LIMITED(r,i,ACCOUNT,"account capacity"); goto cancel; }
+         if (!a1_at_least(r->o->work,r->spent.w+1)) {
+             e.deficit.w=1; e.state=WORK;
+         } else {
+@@ -2100,8 +2100,7 @@ done:
+     }
+ #ifdef LOOM_A4
+     if (r.first_limit.kind) {
+-        static const char *const names[]={"","quote capacity","account capacity","number width","record bytes","division buffer"};
+-        fprintf(stderr,"loom limit: %s at %s visit %llu\n",names[r.first_limit.kind],r.first_limit.site,(unsigned long long)r.first_limit.visit);
++        fprintf(stderr,"loom limit: %s at %s visit %llu\n",a4_limit_name(r.first_limit.kind),r.first_limit.site,(unsigned long long)r.first_limit.visit);
+     }
+ #endif
+     *why=r.fault;
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+index 512afd2..0b1e50a 100644
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -220,7 +220,7 @@ static bool stage(run *r,activation *f,event *e,a4_op op,uint32_t *scratch) {
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+     size_t width=e->request.c;
+-    if (!a4_printable(width)) { A4_NOTE(r,e->i,A4_LIMIT_RECORD); r->resource="record bytes"; return false; } /* before any room is taken for it */
++    if (!a4_printable(width)) return A1_LIMITED(r,e->i,RECORD,"record bytes"); /* before any room is taken for it */
+     e->emitting=1;
+     if (op==A4_DIVMOD) {
+         if (!part_room(r,e,x)) { e->state=HOST; return true; }
+@@ -246,16 +246,16 @@ static bool reckon(run *r,activation *f,event *e) {
+     if (!v) return false;
+     const block *x=e->x=t->box,*y=e->y=v->box;
+     if (!r->none) return fail(r,"an operation of E4 in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
++    if (x->width>=SIZE_MAX-y->width) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
+     const a4_op op=A4_OP(s->op);
+     const a4_quote *q=&e->u;
+     a4_quoted quoted=a4_price(op,x->width,y->width,op==A4_DIVMOD && m1_nat_zero(&y->n),op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
+-    if (quoted==A4_CAPACITY) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); r->resource="quote capacity"; return false; }
++    if (quoted==A4_CAPACITY) return A1_LIMITED(r,e->i,QUOTE,"quote capacity");
+     e->route=q->c?PARTED:ARITHMETIC;
+     e->certified=quoted==A4_CERTIFIED;
+     e->beyond=op==A4_SHR && y->width>bits(x->width);
+-    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); r->resource="account capacity"; return false; }
++    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) return A1_LIMITED(r,e->i,ACCOUNT,"account capacity");
+     e->request.w=q->w;
+     e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
+     if (q->c) {
+@@ -268,7 +268,7 @@ static bool reckon(run *r,activation *f,event *e) {
+        them, since the line of a stop needs the full pair. So the run ends as one that this tool did not complete, after the last line that it sent, as
+        it does when the digits of a sum find no room in the editions before (whether the edition should have a line for it is open). */
+     uint32_t *scratch=calloc(y->n.count,sizeof *scratch);
+-    if (!scratch) { A4_NOTE(r,e->i,A4_LIMIT_DIVISION); r->resource="division buffer"; return false; }
++    if (!scratch) return A1_LIMITED(r,e->i,DIVISION,"division buffer");
+     bool on=stage(r,f,e,op,scratch);
+     free(scratch);
+     return on;
