@@ -1,0 +1,8 @@
+# Pre-trial plan (PROPOSED)
+Scope: two self-trials of the two smallest text-only packets, not a fresh independent reviewer. Only the nine hash-bound public documents at 7bae139e15a710fc57c1136afbb8a795c8b267cc may be used; links out of them are not inputs. Freeze the initial prompts in TRIAL-PROMPTS-R0.md, before deriving the trial answers or running the check.
+
+Prediction 1: the E3 evidence map will have five dependency rows, with no closure supported; a prediction of a trace cannot close a gate. Prediction 2: each three-row interruption family conserves its starting allowance after cleanup, and only its last row adds the selected charge. The outstanding reservation at a hold boundary is not a debit. No exact wire-format interpretation is required.
+
+Bounds: exactly five source rows, twelve paper interruption rows, four groups. One independently written stdlib check against source row counts, selected debit and settled allowance, under 1024 MiB virtual memory; no external scripts or compiler. If the bound is reached, report NOT RUN/bounded failure, not a pass. Trial answers are first prepared by hand; compare with the simple arithmetic check. Record misunderstandings as prompt changes, not alleged faults in Loom.
+
+Before final structural check: require ten packet headings, four evenings, four weekends, two weeks; every packet has a paste block and explicit public commit; three or more no-code tasks; two independent toy hosts; one visualization and at least one pure-math task; a contributor page at most 60 lines. Check only those text properties, without making them a substitute for human review.
