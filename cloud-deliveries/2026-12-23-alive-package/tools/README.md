@@ -10,4 +10,4 @@ Python 3.11 or later, OCaml 4.14, gcc. Each script says at its top how to run it
 | `older.py`, `grounds.py`, `grow.py` | older profiles, refusals before entry, memory of a long loop |
 | `names.py`, `names_drawn.py`, `calls.py`, `not_asked.py` | the numbers of the owner's questions and of NOT-ASKED.md |
 | `lean_docs.py` with `../lean/Show.lean` | my counter against the Lean text |
-| `memory/`, `compiled/` | scripts of two subagents, as they ran. Their paths fit that machine; `compiled/proto.py` also needs `shim/` of the branch final-tree's sources and the reader's `count.py`, `draw.py`, `note.py` |
+| `memory/`, `compiled/` | scripts of two subagents, as they ran. Their paths fit that machine; `compiled/proto.py` also needs `shim/` of the branch cloud-2026-12-23-compiled-rules-compared and the reader's `count.py`, `draw.py`, `note.py` |

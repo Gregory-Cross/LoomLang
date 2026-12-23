@@ -10,7 +10,7 @@ PROPOSED. They go on main at 4f07c55 with `patches/1-evaluator.patch` of the bra
 
 - **From where:** `1-limit.patch` is the merge of the branch alive-reader. It applied to the assembled evaluator without a conflict. I read it, made the site tables and pins anew (with `move_pins.py` of seven-in-todays-evaluator), and replaced its paragraph in `PROGRAM-INPUT.md`: that one said "read it as a3b-pair", which is wrong, and left out the list. No other line of the evaluator is mine.
 - **Pins:** on Linux both the plain and the probe source equal their pins, and the build with pins runs. The digests of the two Windows images in `run.py` are still the old ones; `new_images.py` of the final tree writes them on the PC.
-- **Order with the other four patches of the final tree** (compiler, tests, gate, depth): NOT TRIED. Both sides change the pin in `stream_reference.py`.
+- **With the whole final tree:** its five patches, then these three, go on 4f07c55 without a conflict and give the same evaluator byte for byte. The sealed set of edition 3 then ends with PASS (434 documents, both observers). Images of compiled programs weren't built on that tree.
 
 | Test | Result |
 |---|---|
