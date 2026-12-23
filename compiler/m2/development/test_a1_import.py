@@ -42,6 +42,23 @@ offer, units = a1_compare.prepare(raw, "ordinary")[1], a1_compare.emit(raw, "pro
 assert offer and units and not {"a1_emit", "a2_subject", "calls"} & set(sys.modules)
 arm = a1_compare.arm
 """),
+    "the comparer writes an E3 image, after the launcher": ((M2,), """
+import a1_compare
+from pathlib import Path
+import sys
+for name in [n for n in sys.modules if n == "machine" or n.startswith("machine.")]:
+    del sys.modules[name]
+sys.path[:0] = [sys.argv[2], sys.argv[3], str(Path(sys.argv[3]).parent / "integration")]
+import launcher, machine
+assert Path(machine.__file__) == Path(sys.argv[3]) / "machine.py"
+raw = (Path(a1_compare.__file__).parent / "editions/E3/mixed/G28.json").read_bytes()
+assert a1_compare.emit(raw, "production")
+arm = a1_compare.arm
+"""),
+    "a package, choices first": ((M2,), "import machine.choices\nfrom machine.a1_emit import arm\n"),
+    "a package, shared first": ((M2,), "import machine.shared\nfrom machine.a1_emit import arm\n"),
+    "plain modules, choices first": ((M2 / "machine",), "import choices\nfrom a1_emit import arm\n"),
+    "plain modules, shared first": ((M2 / "machine",), "import shared\nfrom a1_emit import arm\n"),
     "a package, arms first": ((M2,), """
 import machine.arms
 import sys

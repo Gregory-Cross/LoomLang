@@ -462,9 +462,13 @@ def e2(row):
     """A row's table decides its edition. Its start can't: A-1 and E2 each have one with an unknown profile."""
     return row.get("suite") in ("E2-A2A","E2-A2B")
 
+def later(row):
+    """A row of E2 or of E3. Both have no planted row, and their tables leave out what follows from the stream and the floors."""
+    return e2(row) or row.get("suite") in ("E3-A3A","E3-A3B")
+
 
 def arm(row):
-    if e2(row):
+    if later(row):
         return None # the table has no planted row yet
     k=row["control"]
     if k=="A16":
@@ -496,7 +500,7 @@ def floor_triples(side, index, row, ref, planted):
 def whole_floors(row,side,ref):
     """The floors with one entry for each record, as A-1's tables have them. The tables of E2 have one before the first record and
     one after each commit, and none without an entry. E2-A2B also has one after an event that ends in a stop. A stop, the
-    projection and a report acquire nothing."""
+    projection and a report acquire nothing. The tables of E3 have one for each record, since a line of a selection can add an owner."""
     if not e2(row):
         return side
     records=[decode(x) for x in ref.splitlines()]
@@ -510,22 +514,22 @@ def whole_floors(row,side,ref):
 
 
 def completed(row,ref,triples):
-    """The row with the members that A-1's tables write out. A row of A-1 has them. For E2 they follow from the stream and
+    """The row with the members that A-1's tables write out. A row of A-1 has them. For E2 and E3 they follow from the stream and
     the floors. A purchase without a plant closes clean, and its last floor is its whole account: each acquisition is one
     that a step of S2 or P2 fixes."""
-    if not e2(row):
+    if not later(row):
         return row
     require("sha256" in row["emitted_offer"],"a row without an offer has no image")
     end=dict(zip(("pool_acquired","owners_acquired","blocks_allocated"),triples[-1]))
     if row["exit"]:
-        require(row["exit"]==2 and not ref,"E2 refusal")
+        require(row["exit"]==2 and not ref,"refusal of a later edition")
         ending=("refusal","matching refusal, without its place")
     else:
         last=decode(ref[ref.rfind(b"\n",0,-1)+1:])
         ending=(("pre-entry refusal","exact pre-entry report") if last["kind"]=="pre-entry" else
                 ("return","exact agreement") if "result" in last["projection"] else
                 ("allowance cut","fuel claim only, incomplete"))
-        require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"E2 ending")
+        require(last["kind"]=="pre-entry" or ("result" in last["projection"])!=("axis" in last["projection"].get("stop",{})),"ending of a later edition")
     pool,owners,blocks=triples[-1]
     account=dict(minima=end,cleanup="PASS",evidence="ok",pool_acquired=pool,pool_released=0,pool_released_at_close=pool,owners_acquired=owners,
                  owners_released=owners,held_before_close=0,held_by_walk=0,backstop_releases=0,abandoned_holders=0,residual_blocks=0,

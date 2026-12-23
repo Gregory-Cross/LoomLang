@@ -5,6 +5,7 @@ import contextlib
 import hashlib
 import ctypes as C
 from ctypes import wintypes as W
+from datetime import datetime, timezone
 import json
 import msvcrt
 import os
@@ -54,6 +55,7 @@ class Drainer(threading.Thread):
         self.stream = stream
         self.limit = limit
         self.data = bytearray()
+        self.n = 0  # every byte that was read, also one that the limit keeps out of data
         self.eof = False
         self.failure = None
         self.error = None
@@ -74,6 +76,7 @@ class Drainer(threading.Thread):
                 if block == b"":
                     self.eof = True
                     return
+                self.n += len(block)
                 yield from block
         try:
             for byte in frontier(octets(), LIMIT if self.limit is None else self.limit, "child stream bytes"):
@@ -109,6 +112,22 @@ def prepared_input(plan, original, observer):
         return wire, receipt
     require(mode == "M1-offer-1", "unsupported native input transport")
     return m1_offer(original, checked_file(plan["subject"]), observer)
+
+
+def write_attempt(plan, row, observer, control, cwd, challenge):
+    """Write down which run this is, before anything of it can happen. The file lies beside the run's folder, so a run that is lost
+    without a receipt still shows there. The same folder can't be used twice. p2_runs.account counts these files."""
+    require(cwd.is_absolute(), "fresh child directory")
+    path = cwd.with_name(cwd.name + ".attempt.json")
+    raw = (json.dumps(dict(attempt="m2-attempt-1", row={name: row.get(name) for name in ("suite", "fixture_key", "variant", "observer", "build_mode")},
+                           observer=observer, control=control, mode=plan["a1"]["mode"], source=plan["a1"]["source"]["sha256"], build=plan["build"]["sha256"],
+                           image=plan["image"]["sha256"], challenge=challenge, process=os.getpid(), began=datetime.now(timezone.utc).isoformat()), sort_keys=True) + "\n").encode()
+    cwd.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as f:
+        f.write(raw)
+        f.flush()
+        os.fsync(f.fileno())
+    return dict(binding(raw), path=str(path))
 
 
 def gate_order(plan, control, row, manifest):
@@ -199,6 +218,7 @@ def run(plan, static, original, observer, cwd, *, control=None, stream=None):
             except (GateError, OSError, KeyError, ValueError, TypeError, IndexError, AttributeError, RecursionError):
                 result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)
                 raise
+            result["attempt"] = write_attempt(plan, row, observer, control, cwd, live.challenge)
         manifest = edition(plan)
         agree(control, manifest["control"], "selected G2 control")
         result["g2"] = plan["g2"]
@@ -384,6 +404,12 @@ def run_child(plan, static, original, observer, cwd, result, live, control, orde
                     send_error.append(str(exc))
             if order is not None and result["gate"]["decision"] != "excepted":
                 agree(binding(wire), result["gate"].get("frame"), "the bytes that the gate released")
+            # Nobody has given the child an input yet, so any byte of it is no answer. This counts what the readers have by now. A byte that
+            # still waits in a pipe is not seen here, so a zero is no proof. A count above zero is one. An image that has already ended by
+            # itself, for example without storage, can take no input: the sender finds that and gives it the name that it always had.
+            result["before_release"] = dict(stdout=readers[0].n, stderr=readers[1].n, live=live.total)
+            if any(result["before_release"].values()) and child.poll() is None:
+                raise GateError("MISMATCH", "output before the input was released", phase="pre-entry", **result["before_release"])
             result["release_authorized"] = True
             sender = threading.Thread(target=send, name="m1-stdin", daemon=True)
             sender.start()
@@ -466,7 +492,9 @@ def run_child(plan, static, original, observer, cwd, result, live, control, orde
                     error = r.error
                     if not eof and not r.capped and error is None:
                         error = "child stream EOF not observed"
-                    result[name] = {**captured, "capped": r.capped, "error": error,
+                    # After a limit or a lost reader nobody knows what the child wrote. `read` is what came out of the pipe.
+                    result[name] = {**captured, "capped": r.capped, "error": error, "read": r.n,
+                                    "discarded": 0 if eof and r.failure is None else "unknown",
                                     "EOF": eof, "final": eof and r.failure is None}
                     if not result[name]["final"]:
                         result.update(comparison="harness failure", cleanup="UNCHECKED", row_pass=False)

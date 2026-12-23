@@ -1107,8 +1107,8 @@ def known(b):
             if row["terminal_class"] not in UNLAUNCHED:
                 (plain if NEW.arm(row) is None else planted).add(row["terminal_class"])
         return "same" if plain == endings and planted - endings == PLANTED else "differs"
-    # The A-2a and A-2b rows are predictions in another form, which this comparer does not judge yet.
-    tables = [(path.parent, row) for path in sorted(FROZEN.rglob("CONTROLS.json")) if path.parent not in (FROZEN / "addenda" / "E2-A2A", FROZEN / "addenda" / "E2-A2B")
+    # The rows of E2 and E3 are predictions in another form: a1_e2_rows.py and a1_e3_rows.py.
+    tables = [(path.parent, row) for path in sorted(FROZEN.rglob("CONTROLS.json")) if path.parent.name not in ("E2-A2A", "E2-A2B", "E3-A3A", "E3-A3B")
               for row in json.loads(path.read_bytes())["rows"]]
     rows = [row for _, row in tables]
     endings = set(NEW.ENDINGS)

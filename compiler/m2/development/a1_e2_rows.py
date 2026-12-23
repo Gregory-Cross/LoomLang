@@ -36,15 +36,17 @@ STOPPED = {"bad-dangling-literal": "Subject reference ", "bad-empty-call": "Read
 
 
 class Bench(S.Bench):
+    folder, known, side = E2, ROWS, "E2-A2A.json"  # a1_e3_rows.py has its own
+
     def __init__(self, root, control, mode="production"):
-        self.root, self.table, self.plant, self.more, self.mode, self.stderr = root, E2, None, {}, mode, b""
-        self.rows, self.floors = E2 / "CONTROLS.json", S.FLOORS / "E2-A2A.json"
+        self.root, self.table, self.plant, self.more, self.mode, self.stderr = root, self.folder, None, {}, mode, b""
+        self.rows, self.floors = self.folder / "CONTROLS.json", S.FLOORS / self.side
         root.mkdir(parents=True)
         self.script = root / "child.py"
         self.script.write_text(S.CHILD, encoding="utf-8")
-        at, = [i for i, r in enumerate(ROWS) if (r["control"], r["observer"], r["build_mode"]) == (control, "ordinary", mode)]
-        self.row = ROWS[at]
-        self.source_path, self.reference_path = (E2 / self.row[k]["path"] for k in ("source", "stream"))
+        at, = [i for i, r in enumerate(self.known) if (r["control"], r["observer"], r["build_mode"]) == (control, "ordinary", mode)]
+        self.row = self.known[at]
+        self.source_path, self.reference_path = (self.folder / self.row[k]["path"] for k in ("source", "stream"))
         self.source, self.reference = self.source_path.read_bytes(), self.reference_path.read_bytes()
         side = S.a1_emit.whole_floors(self.row, json.loads(self.floors.read_bytes())["rows"][at], self.reference)
         self.whole = S.a1_emit.completed(self.row, self.reference, side["triples"])

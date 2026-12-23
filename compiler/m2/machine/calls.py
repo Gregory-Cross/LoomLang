@@ -103,7 +103,7 @@ def read(data, *, p2_graph=False):
     return _read(data, p2_graph, None)
 
 
-def read_e3(data):
+def read_e3(data, p2_graph=False, trace=None):
     choices.document(data)
     definitions, entry = data["program"]["definitions"], data["program"]["entry"]
     require(all("root" in d for d in definitions.values()), "rules not supported yet")
@@ -113,13 +113,17 @@ def read_e3(data):
         tags[name][occ] = tag
     for (name, occ), analysis in tables.analyses.items():
         tags[name][occ] = analysis.choice, len(analysis.alternatives)
-    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], d["sites"], True, tags[name])
+    held = lambda sites: sites
+    if p2_graph:
+        from resolution_capture import freeze_sites
+        held = lambda sites: freeze_sites(sites, trace)
+    return tuple(WrittenDefinition(name, tuple(d["parameters"]), d["root"], held(d["sites"]), True, tags[name])
                  for name in (entry, *sorted(set(definitions) - {entry})) for d in (definitions[name],))
 
 
 def _read(data, p2_graph, trace):
-    if not p2_graph and data["context"]["descriptors"]["profile"] in E3_PROFILES:
-        return read_e3(data)
+    if data["context"]["descriptors"]["profile"] in E3_PROFILES:
+        return read_e3(data, p2_graph, trace)
     program = data["program"]
     entry = identifier(program["entry"])
     definitions = program["definitions"]
@@ -334,8 +338,8 @@ def _resolve(written, trace):
                 callee = targets[value]
                 require(len(item[2]) == len(written[callee].parameters) > 0, "Name call arity")
             elif operation == "tuple":
-                # The P2 route gives frozen sites, and of tuples only the empty one.
-                require(len(item) == 2 and (isinstance(value, list) if type(item) is list else value == ()), "Name tuple")
+                # The P2 route gives frozen sites, and in E2 only the empty tuple.
+                require(len(item) == 2 and (isinstance(value, list) if type(item) is list else value == () or definition.free), "Name tuple")
             elif operation in {"add", "sub", "get", "length", "case"}:
                 require(e2_form(item), "Name E2 form")
             elif operation not in arms.CARRIERS:
@@ -1274,6 +1278,7 @@ def print_diagnostics(definitions, nodes):
 
 def _capture(raw, data):
     from resolution_capture import Trace
+    require(not program_grounds(data), "capture of a program that its image only reports")
     trace = Trace(raw, data)
     written = _read(data, True, trace)
     definitions, nodes, order = _resolve(written, trace)

@@ -216,7 +216,7 @@ class Meaning(Account):
         super().__init__(document, grant, limit)
         self.program, self.open, self.activation = document["program"], [], 0
         self.frames = [dict(activation=None, names={}, done=[])]
-        self.result, self.from_arms = None, 0
+        self.result, self.from_arms, self.nones = None, 0, {}  # nones: the payment that stands for each analysis without a fitting case
         try:
             entry = self.program["entry"]
             _, first = self.pay("entry", entry + ".entry", None, [], self.given, False, pending([]))
@@ -289,6 +289,7 @@ class Meaning(Account):
         self.enter(site, frame["activation"])
         value, paid = self.term(name, subject, frame, False)
         if type(value) is int or value.head == "tuple" or value.head[0] != choice:
+            self.nones[self.subjects[-1]] = paid
             self.select(site, frame["activation"], "none", NONE)
             return NONE, paid
         k = next((k for k, (number, _) in enumerate(listed) if number == value.head[1]), None)
@@ -652,6 +653,13 @@ def judged(source, document, grant, meaning, steps=None):
 
 def against_stream(meaning, stream):
     events = [x for x in stream if x["kind"] == "private-event"]
+
+    def number(operand):
+        """Its payment. A none of an analysis has no payment: the stream names the analysis, and the program knows what stands for it."""
+        if "paid_event" in operand:
+            return operand["paid_event"]["commit_ordinal"]
+        origin = operand["origin"]
+        return meaning.nones.get((origin["site"], origin["activation"], origin["visit"])) if origin["origin"] == "Q-CaseNone" else None
     for k, (e, x) in enumerate(zip(meaning.events, events)):
         if e["stop"] == GUARD:
             return None  # the evaluator has no such limit
@@ -660,7 +668,7 @@ def against_stream(meaning, stream):
                      prefix=x["committed_prefix_before"], stop=x["terminal"].get("stop", {}).get("axis"),
                      request=[x["requested"][0], k2 if x["requested"][1] is None else x["requested"][1]])
         for name in ("pending_arguments", "pending_construction", "pending_primitives"):
-            pairs[name] = [[p["site"], p["activation"], p["position"], p["child"], [[q["position"], q["paid_event"]["commit_ordinal"]] for q in p["completed"]],
+            pairs[name] = [[p["site"], p["activation"], p["position"], p["child"], [[q["position"], number(q)] for q in p["completed"]],
                             *([[[q["position"], q["contribution"]] for q in p["contribution_reads"]]] if name == "pending_construction" else [])]
                            for p in x.get(name, [])]
         for name, theirs in pairs.items():
@@ -669,10 +677,14 @@ def against_stream(meaning, stream):
         if x["event_debit"] != ([0, 0] if e["stop"] else [w, k2]):
             return f"event {k} {x['site']}: debit"
         paid = x["fragments"][0]["prepayment"] if x["event"] == "call" else x["source"]["operands"] if e["origins"] and "operands" in (x.get("source") or {}) else None
-        if paid is not None and e["origins"] != [q["paid_event"]["commit_ordinal"] for q in paid]:
+        if paid is not None and e["origins"] != [number(q) for q in paid]:
             return f"event {k} {x['site']}: payments of the operands"
     if len(events) != len(meaning.events):
         return "number of events"
+    ours = [("analysis-" + x[1], *x[2:5]) for x in meaning.lines if x[1] in ("enter", "select")]
+    theirs = [(x["transition"], x["site"], x["activation"], x["visit"]) for x in stream if x.get("transition") in ("analysis-enter", "analysis-select")]
+    if ours != theirs:
+        return f"analyses: here {ours}, stream {theirs}"
     end = next(x["projection"] for x in stream if x["kind"] == "public-projection")
     theirs = (end["stop"]["axis"], None) if "stop" in end else (None, str(end["result"]))
     return None if (meaning.axis, None if meaning.axis else shown(meaning.result)) == theirs else f"end: here {meaning.axis} {meaning.result!r}, stream {theirs}"
@@ -732,7 +744,7 @@ def emitted(document):
 
 
 def frozen(reached):
-    """The frozen starts of E1 and E2: plan against program, and program against the frozen stream."""
+    """The frozen starts of E1, E2 and E3: plan against program, and program against the frozen stream."""
     count, wrong = Counter(), []
     for path in sorted(FROZEN.rglob("starts/*.json")):
         stream = path.parent.parent / "streams" / f"{path.stem}-ordinary.jsonl"

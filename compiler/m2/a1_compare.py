@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from compare import COUNTERS, MAX, _live_object, _unchecked, _first_identity
 from machine.a1_emit import digest, decode, prepare, require, arm, encode, expectations
-from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, resolved_expectations
+from machine.a1_emit import call_twin, completed, e2, emit, floor_triples, later, resolved_expectations
 
 def bound(raw,b):
     return len(raw)==b["bytes"] and digest(raw)==b["sha256"]
@@ -266,19 +266,47 @@ BUILD_REFUSALS=[
     # Edition E2 has no such analysis at all. Until an image can run one, the writer's first word on it is this.
     (r"the case analysis at \S+ needs admission_mode at .+",r"analysis not supported yet")]
 
+# The same two tables for E3. A schedule that no image takes is no row of a frozen table: the image's only word for it is
+# "image or offer", and that is never a fault of the document.
+def _site(match):
+    d,n=(part.replace("~1","/").replace("~0","~") for part in match.groups())
+    return ("m1 child: analysis as a live primitive operand at "+d+"."+n+"\r\n").encode("utf-8")
+
+REFUSALS_E3=[
+    (r"analysis as a live primitive operand at /program/definitions/([^/]+)/sites/([^/]+)",_site),
+    (r"the walk of the admitted roots reached its bound of 100000 entries at /pool/.+",
+     b"m1 child: the walk of the admitted roots reached its bound of 100000 entries\r\n"),
+    (r"noncanonical high zero at /pool/.+",ENVELOPE),
+    (r"expected 3 elements, found \d+ at /selection/\d+",ENVELOPE),
+    (r"unknown pool reference .+ at /pool/[^/]+/1/\d+",b"m1 child: catalogue: a slot names no entry\r\n"),
+    (r"unknown reserved root .+ at /builtin_pool/\d+",b"m1 child: catalogue: a reserved label names no entry\r\n"),
+    (r"the start has \d+ pre-entry faults; the pages fix no order among them, so no report is defined",None)]
+BUILD_REFUSALS_E3=[
+    (r"start document: expected .+ at byte \d+ \(.*\)",r"Expecting .+"),
+    (r"(?:field outside a3[ab]-pair|statement belongs to a start with a reading|expected reserved roots|"
+     r"a start has the B8 pool or a B13 reading, not both) at /\w+",r"E3 members"),
+    (r"(?:empty natural backing|expected 3 elements, found \d+|expected a binary digit|width differs from the supplied digit extent) at /pool/.+",
+     r"Subject pool value"),
+    (r"nullary call at \S+ is outside the priced trial at /program/.+",r"E3 \S+: a call that fits no definition"),
+    (r"site \S+ has two parents at /program/.+",r"E3 \S+: site \S+ has two parents"),
+    (r"unreachable site in \S+ at /program/.+",r"E3 \S+: a site that nothing reaches"),
+    (r"unknown E3 primitive at /program/.+",r"E3 \S+: parts"),
+    (r"unknown site form at /program/.+",r"E3 \S+: unknown form"),
+    (r"unknown member guards at /program/.+",r"Choice form of a rule")]
+
 def matching(table,row,root):
     """The one entry of the table for the reference's text of this row, and that text."""
     raw=(root/"addenda"/row["suite"]/row["reference_stderr"]["path"]).read_bytes()
     require(bound(raw,row["reference_stderr"]) and raw.startswith(b"program: ") and raw.endswith(b"\n"),"reference refusal")
     text=raw[9:-1].decode("utf-8")
-    found=[other for pattern,other in table if re.fullmatch(pattern,text)]
+    found=[other(match) if callable(other) else other for pattern,other in table if (match:=re.fullmatch(pattern,text))]
     require(len(found)==1,"refusal without a counterpart")
     return found[0],text
 
 def refused(row,mode,image,v,out,err,code,triples,actions,valid_live,*,before,root):
     """Both sides refuse the document. The child's words must be the ones for this fault, or the row could pass because of
     another fault, such as the subject of another start."""
-    expected,text=matching(REFUSALS,row,root)
+    expected,text=matching(REFUSALS if e2(row) else REFUSALS_E3,row,root)
     if expected is None:
         expected=b"m1 child: "+text.encode("utf-8")+b"\r\n"
     reason=("refusal exit" if code!=2 else "records before a refusal" if out else "refusal text" if err!=expected else
@@ -300,10 +328,10 @@ def build_refusal(row,source,*,frozen_root=None):
     Nothing is built, launched or measured, so the row has no image, no stream and no cleanup. `offer` tells what the writer
     of the offer says. It decides nothing, because no image could read an offer."""
     offer=row["emitted_offer"]
-    require(e2(row) and (offer["status"],offer["expected"],offer["launch"])==("none","build-refusal",False) and
+    require(later(row) and (offer["status"],offer["expected"],offer["launch"])==("none","build-refusal",False) and
             bound(source,row["source"]),"a row without an offer")
     root=Path(__file__).resolve().parent/"frozen"/"A1" if frozen_root is None else frozen_root
-    expected,_=matching(BUILD_REFUSALS,row,root)
+    expected,_=matching(BUILD_REFUSALS if e2(row) else BUILD_REFUSALS_E3,row,root)
     def words(write,*given):
         try:
             write(source,*given)
@@ -321,8 +349,8 @@ def diagnostic(err,code,out,row):
     if before_decode(out,err,code):
         return dict(exact=True,paired=True,minimum_length=True)
     name=RESOURCE_ERRORS.get(err)
-    # An E2 image makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
-    length=(not out if name==SEEDING else name!=b"memory guard" or e2(row) and not out or
+    # An image of E2 or E3 makes its pool after the grounds, and says "memory guard" when that storage fails. No record is out then.
+    length=(not out if name==SEEDING else name!=b"memory guard" or later(row) and not out or
             out.count(b"\n")>=2+int(bool(row.get("reading"))))
     return dict(exact=name is not None,
                 paired=name is not None and (code==3 or code==4 and name not in (b"memory guard",SEEDING)),
@@ -482,7 +510,7 @@ def resource_stop(row,v,out,err,code,actions,frozen,*,mode,image,triples,healthy
     name=RESOURCE_ERRORS.get(err)
     failed=name==b"record transport"
     guard=name==b"memory guard"
-    pool=not out and (name==SEEDING or guard and e2(row))
+    pool=not out and (name==SEEDING or guard and later(row))
     if pool:
         triples=((0,0,0),)  # It can stop before any pool block. The frozen floor starts at the whole pool.
     # A refused document has no record, so any byte is wrong.

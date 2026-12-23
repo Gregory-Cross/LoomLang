@@ -271,6 +271,53 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(z.resolution, x.resolution)
         self.assertNotEqual(z.start, x.start)
 
+    def test_e3_by_hand(self):
+        """An analysis with an arm and an else, its binder, a primitive, a filled tuple and a length. The answer is written from the program."""
+        d = fixture()
+        del d["program"]["definitions"]["z"], d["program"]["definitions"]["f"]
+        d.update(declarations=[["a", 2]], builtin_pool=["n"])
+        d["context"]["descriptors"]["profile"] = "a3b-pair"
+        d["program"]["definitions"] = dict(
+            d=dict(parameters=["p"], root="s", sites=dict(
+                s=["case_of", "q", "a", [[1, "x"]], "e"], q=["call", "f", ["i"]], i=["local", "d.p"],
+                x=["prim", "add", ["l", "m"]], l=["local", "d.s.b0"], m=["literal", "n"], e=["tuple", ["t"]], t=["literal", "n"])),
+            f=dict(parameters=["r"], root="w", sites=dict(w=["length", "u"], u=["local", "f.r"])))
+        want = [0, [
+            [0, "d", ["p"], 7, [[2, "i", ["local", "param", 0]], [1, "q", ["call", 1, [0]]], [4, "l", ["local", "arm", 7, 0]],
+                                [5, "m", ["literal", "n"]], [3, "x", ["add", 2, 3]], [7, "t", ["literal", "n"]], [6, "e", ["tuple", [5]]],
+                                [0, "s", ["case_of", 1, "a", [[1, 4]], [6]]]]],
+            [1, "f", ["r"], 1, [[1, "u", ["local", "param", 0]], [0, "w", ["length", 0]]]]]]
+        self.assertEqual(capture(pack(d)).resolution, pack(want))
+        self.assertEqual(calls.capture_graph(pack(d)).resolution, pack(want))
+        # The sites are frozen to the last level: a later change of the start reaches no arm.
+        written = calls.read(d, p2_graph=True)
+        d["program"]["definitions"]["d"]["sites"]["s"][3][0][0] = 0
+        self.assertEqual(written[0].sites["s"][3], ((1, "x"),))
+        # a3a-pair has no analysis, and a program with a ground is only reported. Neither is captured.
+        for profile, reason in (("a3a-pair", "capture of a program that its image only reports"), ("a4-pair", "")):
+            d["context"]["descriptors"]["profile"] = profile
+            with self.assertRaisesRegex((ValueError, KeyError), reason):
+                capture(pack(d))
+
+    def test_the_capture_changes_nothing_in_e3(self):
+        """On each frozen start of E3 with more than one definition: the image's text is the same with the capture, byte for byte."""
+        from pathlib import Path
+        folder, seen = Path(calls.__file__).resolve().parents[1] / "frozen/A1/addenda", 0
+        if not any((folder / suite).exists() for suite in ("E3-A3A", "E3-A3B")):
+            self.skipTest("NOT RUN: there is no frozen table of E3 in this tree")
+        for suite in ("E3-A3A", "E3-A3B"):
+            rows = json.loads((folder / suite / "CONTROLS.json").read_bytes())["rows"]
+            for row in rows[::4]:
+                raw = (folder / suite / row["source"]["path"]).read_bytes()
+                if "sha256" not in row["emitted_offer"] or row.get("only_reports") or len(json.loads(raw)["program"]["definitions"]) < 2:
+                    continue
+                events = []
+                with patch.object(calls, "edition", return_value="desk-only"):
+                    self.assertEqual(run(raw, events.append), calls.emit(raw, "development"), row["control"])
+                self.assertEqual(len(json.loads(events[0].resolution)[1]), len(events[0].definitions))
+                seen += 1
+        self.assertGreater(seen, 100)
+
     def test_written_swap(self):
         d = fixture()
         before = calls.capture_graph(pack(d))

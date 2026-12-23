@@ -184,7 +184,7 @@ def without(*fields):
 
 def check(profile, frozen):
     program, expected = EXPECTED[profile]
-    trees, reached = {text(program): tree(program, profile)}, set()
+    trees, reached, declared = {text(program): tree(program, profile)}, set(), {}
     assert trees[text(program)], "the first program"
     tried = 0
     for kinds, changed in changes(program):
@@ -203,7 +203,7 @@ def check(profile, frozen):
     for changed, declarations in frozen:
         made = tree(changed, profile, {x[1]: 0 for d in changed["definitions"].values() for x in d["sites"].values() if x[0] == "literal"}, declarations)
         if made:
-            trees[text(changed)] = made
+            trees[text(changed)], declared[text(changed)] = made, text(declarations)
     lost = collisions(trees)
     assert not lost, ("two programs, one tree", lost[0])
     # The same comparison must see the loss of a field. The children are not in this list: their numbers and parents tell them too.
@@ -218,8 +218,12 @@ def check(profile, frozen):
         # In E3 the numbers of a choice and of its case, `tag`, stand beside their names, so only the loss of both can show.
         assert collisions(trees, without(*(field, "tag") if field == "choice" else (field,))), ("nothing notices the loss of " + field)
     if profile in c.E3_PROFILES:
+        # A choice's number is its place among the declarations, so it stands for the name only between programs with the same ones.
+        groups = {}
+        for key, made in trees.items():
+            groups.setdefault(declared.get(key), {})[key] = made
         for field in ("choice", "tag"):
-            assert not collisions(trees, without(field)), ("the other of choice and tag doesn't tell all programs apart without " + field)
+            assert not any(collisions(group, without(field)) for group in groups.values()), ("the other of choice and tag doesn't tell all programs apart without " + field)
     print(f"{profile}: {len(expected)} kinds of value, {tried} changes, {accepted} programs, {len(trees)} with the frozen ones, all trees different; "
           f"the loss of any of {len(needed)} parts of the tree is seen")
 

@@ -18,8 +18,10 @@ from collections import Counter
 from dataclasses import dataclass
 
 if __package__:
+    from . import shared  # here, and not where it is used: by then another module can have the name of this package
     from .a1_emit import require
 else:
+    import shared
     from a1_emit import require
 
 BUILT_IN = (("option", 2), ("order", 3), ("truth", 2))
@@ -180,10 +182,6 @@ def waiting(start):
 
     R brings the rules. The evaluator takes a case's number of any size, and an image holds it in a machine
     word: a limit of this tool, as for a case of the pool."""
-    if __package__:
-        from . import shared
-    else:
-        import shared
     definitions = start["program"]["definitions"].values()
     items = [item for d in definitions for item in d["sites"].values()]
     return [word for word, there in (
