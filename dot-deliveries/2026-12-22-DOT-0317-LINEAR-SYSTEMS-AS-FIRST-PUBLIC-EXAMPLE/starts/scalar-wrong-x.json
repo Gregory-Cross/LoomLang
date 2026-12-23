@@ -1,0 +1,762 @@
+{
+  "batch": "DOT-0317",
+  "start": "scalar-wrong-x",
+  "context": {
+    "admission": "candidate-admission",
+    "admission_map": "candidate-map",
+    "build": "linux-author-trial",
+    "descriptors": {
+      "canonical": "E3-old-wire-trial",
+      "hash": "e72c0d21614c333e4a4f9c92c7f45d6eea9b1cce69246ea524d5b57d4b45e72e",
+      "profile": "a3b-pair"
+    },
+    "export": "b",
+    "program": "scalar-certificate",
+    "schedule": "no-external-interruption",
+    "scope": "serial-root"
+  },
+  "pool": {
+    "zero": 0,
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "empty": [
+      "tuple",
+      []
+    ],
+    "none": [
+      "case",
+      "option",
+      2,
+      0,
+      "empty"
+    ],
+    "false": [
+      "case",
+      "truth",
+      2,
+      0,
+      "empty"
+    ],
+    "true": [
+      "case",
+      "truth",
+      2,
+      1,
+      "empty"
+    ],
+    "solution": [
+      "case",
+      "solution",
+      1,
+      0,
+      "empty"
+    ],
+    "contradiction": [
+      "case",
+      "contradiction",
+      1,
+      0,
+      "empty"
+    ],
+    "v0012": [
+      "case",
+      "certificate",
+      2,
+      0,
+      "one"
+    ],
+    "v0013": [
+      "tuple",
+      [
+        "one",
+        "two",
+        "v0012"
+      ]
+    ]
+  },
+  "admissions": {
+    "H0": "v0013"
+  },
+  "offered": [
+    "H0"
+  ],
+  "grant": {
+    "W": 199,
+    "C": 14
+  },
+  "declarations": [
+    [
+      "signed",
+      2
+    ],
+    [
+      "certificate",
+      2
+    ],
+    [
+      "solution",
+      1
+    ],
+    [
+      "contradiction",
+      1
+    ]
+  ],
+  "program": {
+    "entry": "check",
+    "definitions": {
+      "natok": {
+        "parameters": [
+          "x"
+        ],
+        "sites": {
+          "s000": [
+            "case_of",
+            "s001",
+            "order",
+            [
+              [
+                0,
+                "s004"
+              ],
+              [
+                1,
+                "s005"
+              ],
+              [
+                2,
+                "s006"
+              ]
+            ],
+            null
+          ],
+          "s001": [
+            "prim",
+            "compare",
+            [
+              "s002",
+              "s003"
+            ]
+          ],
+          "s002": [
+            "local",
+            "natok.x"
+          ],
+          "s003": [
+            "literal",
+            "zero"
+          ],
+          "s004": [
+            "literal",
+            "false"
+          ],
+          "s005": [
+            "literal",
+            "true"
+          ],
+          "s006": [
+            "literal",
+            "true"
+          ]
+        },
+        "root": "s000"
+      },
+      "positive": {
+        "parameters": [
+          "x"
+        ],
+        "sites": {
+          "s000": [
+            "case_of",
+            "s001",
+            "order",
+            [
+              [
+                0,
+                "s004"
+              ],
+              [
+                1,
+                "s005"
+              ],
+              [
+                2,
+                "s006"
+              ]
+            ],
+            null
+          ],
+          "s001": [
+            "prim",
+            "compare",
+            [
+              "s002",
+              "s003"
+            ]
+          ],
+          "s002": [
+            "local",
+            "positive.x"
+          ],
+          "s003": [
+            "literal",
+            "zero"
+          ],
+          "s004": [
+            "literal",
+            "false"
+          ],
+          "s005": [
+            "literal",
+            "false"
+          ],
+          "s006": [
+            "literal",
+            "true"
+          ]
+        },
+        "root": "s000"
+      },
+      "eqn": {
+        "parameters": [
+          "x",
+          "y"
+        ],
+        "sites": {
+          "s000": [
+            "case_of",
+            "s001",
+            "order",
+            [
+              [
+                0,
+                "s004"
+              ],
+              [
+                1,
+                "s005"
+              ],
+              [
+                2,
+                "s006"
+              ]
+            ],
+            null
+          ],
+          "s001": [
+            "prim",
+            "compare",
+            [
+              "s002",
+              "s003"
+            ]
+          ],
+          "s002": [
+            "local",
+            "eqn.x"
+          ],
+          "s003": [
+            "local",
+            "eqn.y"
+          ],
+          "s004": [
+            "literal",
+            "false"
+          ],
+          "s005": [
+            "literal",
+            "true"
+          ],
+          "s006": [
+            "literal",
+            "false"
+          ]
+        },
+        "root": "s000"
+      },
+      "check": {
+        "parameters": [
+          "input"
+        ],
+        "sites": {
+          "s000": [
+            "case_of",
+            "s001",
+            "truth",
+            [
+              [
+                0,
+                "s005"
+              ],
+              [
+                1,
+                "s006"
+              ]
+            ],
+            null
+          ],
+          "s001": [
+            "call",
+            "eqn",
+            [
+              "s002",
+              "s004"
+            ]
+          ],
+          "s002": [
+            "length",
+            "s003"
+          ],
+          "s003": [
+            "local",
+            "check.input"
+          ],
+          "s004": [
+            "literal",
+            "three"
+          ],
+          "s005": [
+            "literal",
+            "false"
+          ],
+          "s006": [
+            "let",
+            "s007",
+            "s010"
+          ],
+          "s007": [
+            "get",
+            "s008",
+            "s009"
+          ],
+          "s008": [
+            "local",
+            "check.input"
+          ],
+          "s009": [
+            "literal",
+            "zero"
+          ],
+          "s010": [
+            "let",
+            "s011",
+            "s014"
+          ],
+          "s011": [
+            "get",
+            "s012",
+            "s013"
+          ],
+          "s012": [
+            "local",
+            "check.input"
+          ],
+          "s013": [
+            "literal",
+            "one"
+          ],
+          "s014": [
+            "let",
+            "s015",
+            "s018"
+          ],
+          "s015": [
+            "get",
+            "s016",
+            "s017"
+          ],
+          "s016": [
+            "local",
+            "check.input"
+          ],
+          "s017": [
+            "literal",
+            "two"
+          ],
+          "s018": [
+            "case_of",
+            "s019",
+            "truth",
+            [
+              [
+                0,
+                "s026"
+              ],
+              [
+                1,
+                "s027"
+              ]
+            ],
+            null
+          ],
+          "s019": [
+            "case_of",
+            "s020",
+            "order",
+            [
+              [
+                0,
+                "s023"
+              ],
+              [
+                1,
+                "s024"
+              ],
+              [
+                2,
+                "s025"
+              ]
+            ],
+            null
+          ],
+          "s020": [
+            "prim",
+            "compare",
+            [
+              "s021",
+              "s022"
+            ]
+          ],
+          "s021": [
+            "local",
+            "check.s006"
+          ],
+          "s022": [
+            "literal",
+            "one"
+          ],
+          "s023": [
+            "literal",
+            "true"
+          ],
+          "s024": [
+            "literal",
+            "true"
+          ],
+          "s025": [
+            "literal",
+            "false"
+          ],
+          "s026": [
+            "literal",
+            "false"
+          ],
+          "s027": [
+            "case_of",
+            "s028",
+            "truth",
+            [
+              [
+                0,
+                "s030"
+              ],
+              [
+                1,
+                "s031"
+              ]
+            ],
+            null
+          ],
+          "s028": [
+            "call",
+            "natok",
+            [
+              "s029"
+            ]
+          ],
+          "s029": [
+            "local",
+            "check.s010"
+          ],
+          "s030": [
+            "literal",
+            "false"
+          ],
+          "s031": [
+            "case_of",
+            "s032",
+            "certificate",
+            [
+              [
+                0,
+                "s033"
+              ],
+              [
+                1,
+                "s053"
+              ]
+            ],
+            null
+          ],
+          "s032": [
+            "local",
+            "check.s014"
+          ],
+          "s033": [
+            "case_of",
+            "s034",
+            "truth",
+            [
+              [
+                0,
+                "s036"
+              ],
+              [
+                1,
+                "s037"
+              ]
+            ],
+            null
+          ],
+          "s034": [
+            "call",
+            "natok",
+            [
+              "s035"
+            ]
+          ],
+          "s035": [
+            "local",
+            "check.s031.b0"
+          ],
+          "s036": [
+            "literal",
+            "false"
+          ],
+          "s037": [
+            "case_of",
+            "s038",
+            "truth",
+            [
+              [
+                0,
+                "s041"
+              ],
+              [
+                1,
+                "s047"
+              ]
+            ],
+            null
+          ],
+          "s038": [
+            "call",
+            "eqn",
+            [
+              "s039",
+              "s040"
+            ]
+          ],
+          "s039": [
+            "local",
+            "check.s006"
+          ],
+          "s040": [
+            "literal",
+            "zero"
+          ],
+          "s041": [
+            "case_of",
+            "s042",
+            "truth",
+            [
+              [
+                0,
+                "s045"
+              ],
+              [
+                1,
+                "s046"
+              ]
+            ],
+            null
+          ],
+          "s042": [
+            "call",
+            "eqn",
+            [
+              "s043",
+              "s044"
+            ]
+          ],
+          "s043": [
+            "local",
+            "check.s031.b0"
+          ],
+          "s044": [
+            "local",
+            "check.s010"
+          ],
+          "s045": [
+            "literal",
+            "false"
+          ],
+          "s046": [
+            "literal",
+            "solution"
+          ],
+          "s047": [
+            "case_of",
+            "s048",
+            "truth",
+            [
+              [
+                0,
+                "s051"
+              ],
+              [
+                1,
+                "s052"
+              ]
+            ],
+            null
+          ],
+          "s048": [
+            "call",
+            "eqn",
+            [
+              "s049",
+              "s050"
+            ]
+          ],
+          "s049": [
+            "local",
+            "check.s010"
+          ],
+          "s050": [
+            "literal",
+            "zero"
+          ],
+          "s051": [
+            "literal",
+            "false"
+          ],
+          "s052": [
+            "literal",
+            "solution"
+          ],
+          "s053": [
+            "case_of",
+            "s054",
+            "truth",
+            [
+              [
+                0,
+                "s057"
+              ],
+              [
+                1,
+                "s058"
+              ]
+            ],
+            null
+          ],
+          "s054": [
+            "call",
+            "eqn",
+            [
+              "s055",
+              "s056"
+            ]
+          ],
+          "s055": [
+            "local",
+            "check.s031.b1"
+          ],
+          "s056": [
+            "literal",
+            "one"
+          ],
+          "s057": [
+            "literal",
+            "false"
+          ],
+          "s058": [
+            "case_of",
+            "s059",
+            "truth",
+            [
+              [
+                0,
+                "s062"
+              ],
+              [
+                1,
+                "s063"
+              ]
+            ],
+            null
+          ],
+          "s059": [
+            "call",
+            "eqn",
+            [
+              "s060",
+              "s061"
+            ]
+          ],
+          "s060": [
+            "local",
+            "check.s006"
+          ],
+          "s061": [
+            "literal",
+            "zero"
+          ],
+          "s062": [
+            "literal",
+            "false"
+          ],
+          "s063": [
+            "case_of",
+            "s064",
+            "truth",
+            [
+              [
+                0,
+                "s066"
+              ],
+              [
+                1,
+                "s067"
+              ]
+            ],
+            null
+          ],
+          "s064": [
+            "call",
+            "positive",
+            [
+              "s065"
+            ]
+          ],
+          "s065": [
+            "local",
+            "check.s010"
+          ],
+          "s066": [
+            "literal",
+            "false"
+          ],
+          "s067": [
+            "literal",
+            "contradiction"
+          ]
+        },
+        "root": "s000"
+      }
+    }
+  },
+  "selection": [
+    "check",
+    "s045",
+    1
+  ],
+  "builtin_pool": [
+    "empty",
+    "none"
+  ]
+}
