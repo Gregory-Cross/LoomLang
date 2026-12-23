@@ -11,14 +11,14 @@ def site(l):
 def base_of(p): return lines(sys.argv[2], p[1])
 with ThreadPoolExecutor(3) as ex: base = list(ex.map(base_of, plan))
 for im in sys.argv[3:]:
-    r = json.load(open(im + "/retired.json")); gone = {s["id"] for s in r["reads"]}; changed = same = 0; lost = collections.Counter(); suites = set(); left = []
+    r = json.load(open(im + "/retired.json")); gone = {s["id"] for s in r["reads"]}; guards = [b"\"check\":\"" + g.encode() + b"\"" for g in r["guards"]]; changed = same = 0; lost = collections.Counter(); suites = set(); left = []
     with ThreadPoolExecutor(3) as ex: new = list(ex.map(lambda p: lines(im, p[1]), plan))
     for (s, a), b, n in zip(plan, base, new):
         if b == n: continue
-        changed += 1; suites.add(s); want = [strip(l) for l in b if site(l) not in gone]; got = [strip(l) for l in n]
+        changed += 1; suites.add(s); drop = lambda l: site(l) in gone or any(g in l for g in guards); want = [strip(l) for l in b if not drop(l)]; got = [strip(l) for l in n]
         lost.update(site(l) for l in b if site(l) in gone)
         if want == got: same += 1
         else: left.append((s, a[0], a[1], len(want), len(got), next(((x[:200], y[:200]) for x, y in zip(want, got) if x != y), "length only")))
-    print("%s: %d reads retired in the table (%d of them with lines in the suites), %d guard names lost; streams of %d of %d runs change, in %d suites; %d of these equal the base's without the retired lines"
+    print("%s: %d reads retired in the table (%d of them with lines in the suites), %d guard names lost; streams of %d of %d runs change, in %d suites; %d of these equal the base's without the retired lines and lost guards"
         % (im, len(gone), len(lost), len(r["guards"]), changed, len(plan), len(suites), same)); print("   lines that vanish:", sum(lost.values()), dict(lost.most_common(6)))
     for x in left[:3]: print("   LEFT", x)
