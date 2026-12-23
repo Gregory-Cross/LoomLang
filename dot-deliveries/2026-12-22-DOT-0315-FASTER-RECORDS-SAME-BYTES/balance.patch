@@ -1,0 +1,21 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -80,7 +80,8 @@
+ static void remaining(line *l,run *r,const char *s,size_t spent) {
+     if (!spent) { put(l,s); return; }
+     size_t length=strlen(s);
+-    char *t=malloc(length+1);
++    char local[128];
++    char *t=length<sizeof local?local:malloc(length+1);
+     if (!t) { l->failed=true; return; }
+     memcpy(t,s,length+1);
+     for (size_t i=length;i && spent;) {
+@@ -90,7 +91,7 @@
+     }
+     if (spent) refuse(l,r,"record balance");
+     size_t j=0; while (j+1<length && t[j]=='0') ++j;
+-    put(l,t+j); free(t);
++    put(l,t+j); if (t!=local) free(t);
+ }
+ #define P(x) put(l,(x))
+ #define S(x) string(l,(x))

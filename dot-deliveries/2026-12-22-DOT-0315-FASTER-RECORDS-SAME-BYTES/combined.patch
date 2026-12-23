@@ -1,0 +1,1081 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -40,6 +40,15 @@
+ static void string(line *l, const char *s) {
+     static const char hex[] = "0123456789abcdef";
+     put(l, "\"");
++    /* Fast path: unchanged JSON escaping bytes for clean strings. */
++    const unsigned char *first = (const unsigned char *)s;
++    const unsigned char *end = first;
++    while (*end >= 32 && *end != '"' && *end != '\\') ++end;
++    if (!*end) {
++        append(l, s, (size_t)(end - first));
++        put(l, "\"");
++        return;
++    }
+     for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+         switch (*p) {
+         case '"': put(l, "\\\""); break;
+@@ -80,7 +89,8 @@
+ static void remaining(line *l,run *r,const char *s,size_t spent) {
+     if (!spent) { put(l,s); return; }
+     size_t length=strlen(s);
+-    char *t=malloc(length+1);
++    char local[128];
++    char *t=length<sizeof local?local:malloc(length+1);
+     if (!t) { l->failed=true; return; }
+     memcpy(t,s,length+1);
+     for (size_t i=length;i && spent;) {
+@@ -90,27 +100,28 @@
+     }
+     if (spent) refuse(l,r,"record balance");
+     size_t j=0; while (j+1<length && t[j]=='0') ++j;
+-    put(l,t+j); free(t);
++    put(l,t+j); if (t!=local) free(t);
+ }
+ #define P(x) put(l,(x))
++#define LIT(x) append(l,(x),sizeof(x)-1)
+ #define S(x) string(l,(x))
+ #define N(x) integer(l,(x))
+ static void available(line *l,run *r,pair_t d) {
+-    P("["); remaining(l,r,r->o->work,d.w); P(","); remaining(l,r,r->o->construction,d.c); P("]");
++    LIT("["); remaining(l,r,r->o->work,d.w); LIT(","); remaining(l,r,r->o->construction,d.c); LIT("]");
+ }
+ static void amount(line *l,pair_t q,bool unknown) {
+-    P("["); N(q.w); P(","); if (unknown) P("null"); else N(q.c); P("]");
++    LIT("["); N(q.w); LIT(","); if (unknown) LIT("null"); else N(q.c); LIT("]");
+ }
+ static void ref(line *l,const block *b) {
+     if (!b) { l->failed=true; return; }
+ #ifdef LOOM_A2
+-    if (b->id.pool && b->id.formed==A1_BUILTIN) { P("[\"builtin\","); S(b->id.pool); P("]"); } else
+-#endif
+-#ifdef LOOM_A3
+-    if (b->id.pool && b->id.formed==A1_CANONICAL) { P("[\"canonical\","); S(b->id.pool); P("]"); } else
++    if (b->id.pool && b->id.formed==A1_BUILTIN) { LIT("[\"builtin\","); S(b->id.pool); LIT("]"); } else
++#endif
++#ifdef LOOM_A3
++    if (b->id.pool && b->id.formed==A1_CANONICAL) { LIT("[\"canonical\","); S(b->id.pool); LIT("]"); } else
+ #endif
+     if (b->id.pool) S(b->id.pool);
+-    else { P("[\"formed\","); N(b->id.formed); P("]"); }
++    else { LIT("[\"formed\","); N(b->id.formed); LIT("]"); }
+ }
+ static const char *op(operation n) {
+     static const char *const labels[]={"entry","local","literal","call","let","add","sub"
+@@ -121,12 +132,12 @@
+     return labels[n];
+ }
+ static void loc(line *l,const node *p) {
+-    P("\"definition\":"); S(p->definition); P(",\"occurrence\":"); S(p->occ);
+-    P(",\"site\":"); S(p->site);
++    LIT("\"definition\":"); S(p->definition); LIT(",\"occurrence\":"); S(p->occ);
++    LIT(",\"site\":"); S(p->site);
+ }
+ static void paid(line *l,run *r,const activation *f,size_t i,uint64_t ordinal,uint64_t visit) {
+-    P("{\"activation\":"); N(i?f->number:r->activation+1); P(",\"commit_ordinal\":"); N(ordinal); P(","); loc(l,r->im->nodes+i);
+-    P(",\"visit\":"); N(visit); P("}");
++    LIT("{\"activation\":"); N(i?f->number:r->activation+1); LIT(",\"commit_ordinal\":"); N(ordinal); LIT(","); loc(l,r->im->nodes+i);
++    LIT(",\"visit\":"); N(visit); LIT("}");
+ }
+ static const cell *destination(const run *r,const activation *f,size_t site) {
+     return f->cells+r->im->nodes[site].dest;
+@@ -141,30 +152,30 @@
+     if (!a1_live(r,c->box,a1_cell_full(f->call,r->im->nodes[i].dest)+sizeof "full destination","record")) { l->failed=true; return; }
+     const ticket *t=r->im->tickets+c->index;
+ #ifdef LOOM_A3
+-    P("{"); supplier(l,r,f,t,"");
+-#else
+-    P("{\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+-#endif
+-    P(",\"position\":"); N(pos); P(",\"reference\":"); ref(l,c->box);
+-    if (primitive) { P(",\"site\":{"); loc(l,r->im->nodes+i); P("}"); }
+-    P("}");
++    LIT("{"); supplier(l,r,f,t,"");
++#else
++    LIT("{\"paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
++#endif
++    LIT(",\"position\":"); N(pos); LIT(",\"reference\":"); ref(l,c->box);
++    if (primitive) { LIT(",\"site\":{"); loc(l,r->im->nodes+i); LIT("}"); }
++    LIT("}");
+ }
+ #ifdef LOOM_A2
+ /* The first n fields of a tuple, as the price counts them: a natural's width, and 1 for a tuple. */
+ static void contributions(line *l,run *r,const activation *f,const node *p,size_t n) {
+-    P("\"contribution_reads\":[");
++    LIT("\"contribution_reads\":[");
+     for (size_t j=0;j<n;++j) {
+         const block *b=destination(r,f,p->args[j])->box;
+         if (!b) { refuse(l,r,"record cell"); return; }
+-        if (j) P(",");
+-        P("{\"access\":\"argument-contribution\",\"contribution\":"); N(b->width);
+-        P(",\"phase\":\"OperandObtained\",\"position\":"); N(j+1); P(",\"reference\":"); ref(l,b); P("}");
+-    }
+-    P("]");
++        if (j) LIT(",");
++        LIT("{\"access\":\"argument-contribution\",\"contribution\":"); N(b->width);
++        LIT(",\"phase\":\"OperandObtained\",\"position\":"); N(j+1); LIT(",\"reference\":"); ref(l,b); LIT("}");
++    }
++    LIT("]");
+ }
+ #endif
+ static void pending_site(line *l,run *r,const activation *f,const node *p,const node *child,bool primitive) {
+-    P("{\"activation\":"); N(f->number); P(",\"child\":"); S(child->occ); P(",\"completed\":[");
++    LIT("{\"activation\":"); N(f->number); LIT(",\"child\":"); S(child->occ); LIT(",\"completed\":[");
+     bool comma=false;
+     for (size_t j=0;j+1<child->position;++j) {
+ #ifdef LOOM_A2
+@@ -173,22 +184,22 @@
+         size_t site=primitive?p->left:p->args[j];
+ #endif
+         if (!destination(r,f,site)->box) continue;
+-        if (comma) P(",");
++        if (comma) LIT(",");
+         completed(l,r,f,site,j+1,primitive);
+         comma=true;
+     }
+ #ifdef LOOM_A2
+-    P("]");
+-    if (A1_SLOTTED(p->op)) { P(","); contributions(l,r,f,p,child->position-1); }
+-    P(",\"definition\":"); S(p->definition);
+-#else
+-    P("],\"definition\":"); S(p->definition);
+-#endif
+-    if (primitive) { P(",\"event\":"); S(op(p->op)); }
+-    P(",\"occurrence\":"); S(p->occ); P(",\"position\":"); N(child->position);
+-    P(",\"site\":"); S(p->site);
+-    if (!primitive) { P(",\"target\":"); S(p->callee); }
+-    P("}");
++    LIT("]");
++    if (A1_SLOTTED(p->op)) { LIT(","); contributions(l,r,f,p,child->position-1); }
++    LIT(",\"definition\":"); S(p->definition);
++#else
++    LIT("],\"definition\":"); S(p->definition);
++#endif
++    if (primitive) { LIT(",\"event\":"); S(op(p->op)); }
++    LIT(",\"occurrence\":"); S(p->occ); LIT(",\"position\":"); N(child->position);
++    LIT(",\"site\":"); S(p->site);
++    if (!primitive) { LIT(",\"target\":"); S(p->callee); }
++    LIT("}");
+ }
+ #ifdef LOOM_A2
+ /* The three lists of sites that wait for this one, and the list of an operation. The first two are the values of `primitive`. */
+@@ -222,13 +233,13 @@
+             const node *child=at;
+             while (nodes+child->parent!=p) child=nodes+child->parent;
+ #ifdef LOOM_A2
+-            if (primitive==TUPLES && A1_SLOTTED(p->op) && !opened) { P(",\"pending_construction\":["); opened=true; }
++            if (primitive==TUPLES && A1_SLOTTED(p->op) && !opened) { LIT(",\"pending_construction\":["); opened=true; }
+             if (waits(p->op)==primitive) {
+ #else
+             if (primitive?(p->op==ADD || p->op==SUB):p->op==CALL) {
+ #endif
+-                if (!opened) { P(",\"pending_primitives\":["); opened=true; }
+-                if (comma) P(",");
++                if (!opened) { LIT(",\"pending_primitives\":["); opened=true; }
++                if (comma) LIT(",");
+                 pending_site(l,r,frame,p,child,primitive);
+                 comma=true;
+             }
+@@ -236,7 +247,7 @@
+         }
+         previous=frame;
+     }
+-    if (opened) P("]");
++    if (opened) LIT("]");
+ }
+ void a1_bit(void *data,unsigned pos,size_t i,unsigned v) {
+     event *e=data; line *l=&e->reads;
+@@ -246,32 +257,32 @@
+ #ifdef A1_PLANT_A17_PAD
+     if (pos==2 && i>=e->q.b) A1_OBS(e->trace,"extra-right",i==e->trace->observation && !v);
+ #endif
+-    if (l->length) P(",");
+-    P("{\"digit\":"); N(v); P(",\"index\":"); N(i); P(",\"position\":"); N(pos);
+-    P(",\"reference\":"); ref(l,pos==1?e->x:e->y);
+-#ifdef LOOM_A2
+-    if (e->route==ORDERED) P(",\"sweep\":\"compare\"");
+-#endif
+-    P("}");
++    if (l->length) LIT(",");
++    LIT("{\"digit\":"); N(v); LIT(",\"index\":"); N(i); LIT(",\"position\":"); N(pos);
++    LIT(",\"reference\":"); ref(l,pos==1?e->x:e->y);
++#ifdef LOOM_A2
++    if (e->route==ORDERED) LIT(",\"sweep\":\"compare\"");
++#endif
++    LIT("}");
+ }
+ static void price(line *l,event *e,bool add) {
+     a1_quote q=e->q;
+ #ifdef A1_PLANT_A18
+-    P("\"natural_sum_price\":");
++    LIT("\"natural_sum_price\":");
+ #else
+     P(add?"\"natural_add_price\":" : "\"natural_sub_price\":");
+ #endif
+     (void)add;
+-    P("{\"R\":"); N(q.R); P(",\"T\":"); N(q.T); P(",\"left_width\":"); N(q.a);
+-    P(",\"m\":"); N(q.m); P(",\"p\":"); N(q.p); P(",\"right_width\":"); N(q.b);
+-    P(",\"work\":"); N(q.w); P("},\"operand_headers\":[");
++    LIT("{\"R\":"); N(q.R); LIT(",\"T\":"); N(q.T); LIT(",\"left_width\":"); N(q.a);
++    LIT(",\"m\":"); N(q.m); LIT(",\"p\":"); N(q.p); LIT(",\"right_width\":"); N(q.b);
++    LIT(",\"work\":"); N(q.w); LIT("},\"operand_headers\":[");
+     for (unsigned i=1;i<=2;++i) {
+         block *b=i==1?e->x:e->y;
+-        P("{\"access\":\"operand-header\",\"contribution\":"); N(b->width);
+-        P(",\"kind\":\"natural\",\"phase\":\"Quote\",\"position\":"); N(i);
+-        P(",\"reference\":"); ref(l,b); P(",\"width\":"); N(b->width); P(i==1?"},":"}");
+-    }
+-    P("],");
++        LIT("{\"access\":\"operand-header\",\"contribution\":"); N(b->width);
++        LIT(",\"kind\":\"natural\",\"phase\":\"Quote\",\"position\":"); N(i);
++        LIT(",\"reference\":"); ref(l,b); LIT(",\"width\":"); N(b->width); P(i==1?"},":"}");
++    }
++    LIT("],");
+ }
+ #ifdef LOOM_A2
+ /* Where the records of edition E3 spell a thing in another way, the printer asks here and nowhere else. */
+@@ -279,46 +290,46 @@
+ static const char *hold_name(const run *r) { return third(r)?"FullHold":"Hold"; } /* of an event with one hold */
+ /* The headers that a quote reads when an operand can be of any kind. */
+ static void headers(line *l,const run *r,const event *e,const node *p) {
+-    P("\"operand_headers\":[");
++    LIT("\"operand_headers\":[");
+     for (unsigned i=1;i<=p->arity;++i) {
+         const block *b=i==1?e->x:e->y;
+-        if (i>1) P(",");
+-        P("{\"access\":\"operand-header\",");
+-        if (e->route==MEASURED) { P("\"arity\":"); N(b->arity); P(","); }
+-        if (b->kind==A1_CASE && !third(r)) { P("\"builtin_none\":"); P(b==r->none?"true,":"false,"); }
+-        P("\"contribution\":"); N(b->width);
+-        P(",\"kind\":"); S(b->kind==A1_NATURAL?"natural":b->kind==A1_TUPLE?"tuple":"case");
+-        P(",\"phase\":\"Quote\",\"position\":"); N(i); P(",\"reference\":"); ref(l,b);
+-        if (b->kind==A1_NATURAL) { P(",\"width\":"); N(b->width); }
+-        P("}");
+-    }
+-    P("],");
++        if (i>1) LIT(",");
++        LIT("{\"access\":\"operand-header\",");
++        if (e->route==MEASURED) { LIT("\"arity\":"); N(b->arity); LIT(","); }
++        if (b->kind==A1_CASE && !third(r)) { LIT("\"builtin_none\":"); P(b==r->none?"true,":"false,"); }
++        LIT("\"contribution\":"); N(b->width);
++        LIT(",\"kind\":"); S(b->kind==A1_NATURAL?"natural":b->kind==A1_TUPLE?"tuple":"case");
++        LIT(",\"phase\":\"Quote\",\"position\":"); N(i); LIT(",\"reference\":"); ref(l,b);
++        if (b->kind==A1_NATURAL) { LIT(",\"width\":"); N(b->width); }
++        LIT("}");
++    }
++    LIT("],");
+ }
+ /* What a get learns under its hold: the index, if its value was read, and whether the tuple has that slot. */
+ static void position_check(line *l,const event *e) {
+-    P("{\"accesses\":[");
++    LIT("{\"accesses\":[");
+     if (e->read) {
+-        P("{\"access\":\"index-value\",\"phase\":\"PositionCheck\",\"position\":2,\"reference\":"); ref(l,e->y);
+-        P(",\"value\":"); N(e->index); P("}");
+-    }
+-    P("],\"arity\":"); N(e->x->arity); P(",\"in_range\":"); P(e->route==IN_RANGE?"true":"false");
+-    P(",\"index\":"); ref(l,e->y); P(",\"phase\":\"PositionCheck\",\"tuple\":"); ref(l,e->x); P("},");
++        LIT("{\"access\":\"index-value\",\"phase\":\"PositionCheck\",\"position\":2,\"reference\":"); ref(l,e->y);
++        LIT(",\"value\":"); N(e->index); LIT("}");
++    }
++    LIT("],\"arity\":"); N(e->x->arity); LIT(",\"in_range\":"); P(e->route==IN_RANGE?"true":"false");
++    LIT(",\"index\":"); ref(l,e->y); LIT(",\"phase\":\"PositionCheck\",\"tuple\":"); ref(l,e->x); LIT("},");
+ }
+ /* The result of a get or a length: which block, where it comes from, and by which route. */
+ static void selection_publication(line *l,const event *e,bool stage) {
+-    P("{\"accesses\":[");
++    LIT("{\"accesses\":[");
+     if (e->route==IN_RANGE) {
+-        P("{\"access\":\"field-slot\",\"index\":"); N(e->index); P(",\"obtained_reference\":"); ref(l,e->box);
+-        P(",\"phase\":\"Stage\",\"position\":1,\"reference\":"); ref(l,e->x); P("}");
+-    }
+-    P("]");
+-    if (e->route==MEASURED) { P(",\"arity\":"); N(e->x->arity); P(",\"interned\":"); P(e->hit?"true":"false"); }
+-    if (stage) P(",\"phase\":\"Stage\"");
+-    P(",\"reference\":"); ref(l,e->box); P(",\"result_source\":{\"kind\":");
+-    S(e->route==IN_RANGE?"field-slot":e->route==MEASURED?"arity":"admitted-none"); P(",\"reference\":"); ref(l,e->box); P("},\"route\":");
++        LIT("{\"access\":\"field-slot\",\"index\":"); N(e->index); LIT(",\"obtained_reference\":"); ref(l,e->box);
++        LIT(",\"phase\":\"Stage\",\"position\":1,\"reference\":"); ref(l,e->x); LIT("}");
++    }
++    LIT("]");
++    if (e->route==MEASURED) { LIT(",\"arity\":"); N(e->x->arity); LIT(",\"interned\":"); P(e->hit?"true":"false"); }
++    if (stage) LIT(",\"phase\":\"Stage\"");
++    LIT(",\"reference\":"); ref(l,e->box); LIT(",\"result_source\":{\"kind\":");
++    S(e->route==IN_RANGE?"field-slot":e->route==MEASURED?"arity":"admitted-none"); LIT(",\"reference\":"); ref(l,e->box); LIT("},\"route\":");
+     S(e->route==IN_RANGE?"in-range":e->route==OUT_OF_RANGE?"out-of-range":e->route==MEASURED?"tuple":"wrong-kind");
+-    if (e->route==MEASURED) { P(",\"width\":"); N(e->box->width); }
+-    P("}");
++    if (e->route==MEASURED) { LIT(",\"width\":"); N(e->box->width); }
++    LIT("}");
+ }
+ #ifdef LOOM_A3
+ #define A1_CASE_PRINTER
+@@ -329,42 +340,42 @@
+ static void wrong_kind_price(line *l,const event *e,bool add) {
+     size_t x=e->x->width,y=e->y->width;
+     P(add?",\"wrong_kind_add_price\":":",\"wrong_kind_sub_price\":");
+-    P("{\"R\":0,\"T\":0,\"alpha\":"); N(x+y); P(",\"contributions\":"); pair(l,x,y);
+-    P(",\"gamma\":1,\"route\":\"wrong-kind\"}");
++    LIT("{\"R\":0,\"T\":0,\"alpha\":"); N(x+y); LIT(",\"contributions\":"); pair(l,x,y);
++    LIT(",\"gamma\":1,\"route\":\"wrong-kind\"}");
+ }
+ #endif
+ static void domain(line *l,bool interval,size_t lo,size_t hi) {
+     if (interval) {
+-        P("{\"kind\":\"interval\",\"lower\":"); N(lo); P(",\"upper\":"); N(hi); P("}");
++        LIT("{\"kind\":\"interval\",\"lower\":"); N(lo); LIT(",\"upper\":"); N(hi); LIT("}");
+     } else {
+-        P("{\"kind\":\"set\",\"members\":["); N(lo);
+-        if (lo!=hi) { P(","); N(hi); }
+-        P("]}");
++        LIT("{\"kind\":\"set\",\"members\":["); N(lo);
++        if (lo!=hi) { LIT(","); N(hi); }
++        LIT("]}");
+     }
+ }
+ static void evidence(line *l,run *r,event *e,const node *p) {
+     size_t lo=e->deficit.c,hi=a1_short(r->o->construction,r->spent.c+e->q.hi);
+-    P(",\"size_pass\":\"unreached\",\"width_evidence\":{\"classification\":");
++    LIT(",\"size_pass\":\"unreached\",\"width_evidence\":{\"classification\":");
+     S(!hi?"sufficient":lo?"short":"undetermined");
+-    P(",\"deficit_image\":"); domain(l,e->q.interval,lo,hi);
+-    P(",\"exact_deficit\":"); if (lo==hi) N(lo); else P("null");
+-    P(",\"exact_width\":"); if (e->unknown_c) P("null"); else N(e->q.lo);
+-    P(",\"minimum\":"); N(lo); P(",\"possible_widths\":"); domain(l,e->q.interval,e->q.lo,e->q.hi);
+-    P(",\"symbolic_deficit\":{\"C\":"); remaining(l,r,r->o->construction,r->spent.c);
+-    P(",\"definition\":"); S(p->definition); P(",\"expression\":");
++    LIT(",\"deficit_image\":"); domain(l,e->q.interval,lo,hi);
++    LIT(",\"exact_deficit\":"); if (lo==hi) N(lo); else LIT("null");
++    LIT(",\"exact_width\":"); if (e->unknown_c) LIT("null"); else N(e->q.lo);
++    LIT(",\"minimum\":"); N(lo); LIT(",\"possible_widths\":"); domain(l,e->q.interval,e->q.lo,e->q.hi);
++    LIT(",\"symbolic_deficit\":{\"C\":"); remaining(l,r,r->o->construction,r->spent.c);
++    LIT(",\"definition\":"); S(p->definition); LIT(",\"expression\":");
+     S(p->op==ADD?"max(0,bits(left+right)-C)":"max(0,bits(max(left-right,0))-C)");
+-    P(",\"occurrence\":"); S(p->occ); P(",\"operands\":["); ref(l,e->x); P(","); ref(l,e->y);
+-    P("],\"price_row\":"); S(op(p->op)); P(",\"profile\":"); S(r->o->profile);
+-    P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}}");
++    LIT(",\"occurrence\":"); S(p->occ); LIT(",\"operands\":["); ref(l,e->x); LIT(","); ref(l,e->y);
++    LIT("],\"price_row\":"); S(op(p->op)); LIT(",\"profile\":"); S(r->o->profile);
++    LIT(",\"site\":"); S(p->site); LIT(",\"visit\":"); N(r->im->visits[e->i]); LIT("}}");
+ }
+ #ifdef LOOM_A2
+ static void tuple_publication(line *l,event *e,bool stage) {
+     const block *b=e->box;
+-    P("{\"header\":{\"arity\":"); N(b->arity); P(",\"kind\":\"tuple\"},\"interned\":"); P(e->hit?"true":"false");
+-    if (stage) P(",\"phase\":\"Stage\"");
+-    P(",\"reference\":"); ref(l,b); P(",\"slots\":[");
+-    for (size_t j=0;j<b->arity;++j) { if (j) P(","); ref(l,b->slot[j]); }
+-    P("]}");
++    LIT("{\"header\":{\"arity\":"); N(b->arity); LIT(",\"kind\":\"tuple\"},\"interned\":"); P(e->hit?"true":"false");
++    if (stage) LIT(",\"phase\":\"Stage\"");
++    LIT(",\"reference\":"); ref(l,b); LIT(",\"slots\":[");
++    for (size_t j=0;j<b->arity;++j) { if (j) LIT(","); ref(l,b->slot[j]); }
++    LIT("]}");
+ }
+ #endif
+ static void publication(line *l,run *r,const activation *f,event *e,const node *p,bool stage) {
+@@ -376,114 +387,114 @@
+     if (e->route==ORDERED) { order_publication(l,e,stage); return; }
+     if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
+ #endif
+-    P("{");
++    LIT("{");
+     if (p->op==ENTRY || p->op==CALL) {
+         bool call=p->op==CALL;
+         size_t arity=call?p->arity:1;
+-        P("\"activation\":"); N(r->activation+1); P(",\"bindings\":[");
++        LIT("\"activation\":"); N(r->activation+1); LIT(",\"bindings\":[");
+         for (size_t j=0;j<arity;++j) {
+-            if (j) P(",");
+-            P("{\"binder\":"); S(call?p->formals[j]:r->im->binder);
+-            P(",\"bound_by_commit\":"); N(r->prefix+1);
+-            P(",\"reference\":"); ref(l,call?destination(r,f,p->args[j])->box:e->box);
+-            P("}");
+-        }
+-        P("],\"definition\":"); S(call?p->callee:p->definition); if (stage) P(",\"phase\":\"Stage\"");
++            if (j) LIT(",");
++            LIT("{\"binder\":"); S(call?p->formals[j]:r->im->binder);
++            LIT(",\"bound_by_commit\":"); N(r->prefix+1);
++            LIT(",\"reference\":"); ref(l,call?destination(r,f,p->args[j])->box:e->box);
++            LIT("}");
++        }
++        LIT("],\"definition\":"); S(call?p->callee:p->definition); if (stage) LIT(",\"phase\":\"Stage\"");
+     } else {
+         if (A1_ARITHMETIC(e)) {
+-            P("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
+-            ref(l,e->x); P("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
+-            ref(l,e->y); P("}],\"binary_digits\":\"");
++            LIT("\"accesses\":[{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":1,\"reference\":");
++            ref(l,e->x); LIT("},{\"access\":\"natural-payload\",\"phase\":\"Stage\",\"position\":2,\"reference\":");
++            ref(l,e->y); LIT("}],\"binary_digits\":\"");
+             for (size_t i=e->box->width;i--;) P(((e->box->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
+-            P("\",\"interned\":"); P(e->hit?"true":"false"); P(",\"natural\":"); natural(l,&e->box->n); P(",");
+-        }
+-#ifdef LOOM_A2
+-        if (e->route==WRONG_KIND) P("\"construction\":0,");
+-#endif
+-        if (stage) P("\"phase\":\"Stage\",");
+-        P("\"reference\":"); ref(l,e->box);
+-        if (A1_ARITHMETIC(e)) { P(",\"width\":"); N(e->box->width); }
+-    }
+-    P("}");
++            LIT("\",\"interned\":"); P(e->hit?"true":"false"); LIT(",\"natural\":"); natural(l,&e->box->n); LIT(",");
++        }
++#ifdef LOOM_A2
++        if (e->route==WRONG_KIND) LIT("\"construction\":0,");
++#endif
++        if (stage) LIT("\"phase\":\"Stage\",");
++        LIT("\"reference\":"); ref(l,e->box);
++        if (A1_ARITHMETIC(e)) { LIT(",\"width\":"); N(e->box->width); }
++    }
++    LIT("}");
+ }
+ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t after) {
+ #ifdef LOOM_A2
+     if (A1_PAIRED(e)) {
+-        P("[{");
++        LIT("[{");
+         if (e->route==ORDERED) order_price(l,e);
+         if (A1_HEADERS(e)) headers(l,r,e,p);
+-        else { P("\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity); P(","); }
+-        P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
+-        if (e->state!=WORK || third(r)) { P("\"construction_affordable\":"); P(e->deficit.c?"false,":"true,"); }
+-        P("\"phase\":\"PairCheck\",\"work_affordable\":"); P(e->state==WORK?"false}":"true}");
+-        if (e->state==WORK || e->state==CONSTRUCTION) { P("]"); return; }
+-        P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":"); S(hold_name(r));
++        else { LIT("\"arity\":"); N(p->arity); LIT(","); contributions(l,r,f,p,p->arity); LIT(","); }
++        LIT("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); LIT("},{");
++        if (e->state!=WORK || third(r)) { LIT("\"construction_affordable\":"); P(e->deficit.c?"false,":"true,"); }
++        LIT("\"phase\":\"PairCheck\",\"work_affordable\":"); P(e->state==WORK?"false}":"true}");
++        if (e->state==WORK || e->state==CONSTRUCTION) { LIT("]"); return; }
++        LIT(",{\"pair\":"); amount(l,e->request,false); LIT(",\"phase\":"); S(hold_name(r));
+     } else {
+ #endif
+-    P("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
++    LIT("[{"); if (A1_ARITHMETIC(e)) price(l,e,p->op==ADD);
+ #ifdef LOOM_A2
+     if (A1_HEADERS(e) && p->op==COMPARE) order_price(l,e);
+     if (A1_HEADERS(e)) headers(l,r,e,p);
+ #endif
+-    P("\"phase\":\"Quote\"");
++    LIT("\"phase\":\"Quote\"");
+     if (p->op==CALL) {
+-        P(",\"prepayment\":[");
++        LIT(",\"prepayment\":[");
+         for (size_t j=0;j<p->arity;++j) {
+-            if (j) P(",");
++            if (j) LIT(",");
+ #ifdef LOOM_A3
+             prepaid(l,r,f,p->args[j],j+1);
+ #else
+             completed(l,r,f,p->args[j],j+1,false);
+ #endif
+         }
+-        P("]");
+-    }
+-#ifdef LOOM_A2
+-    P(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
++        LIT("]");
++    }
++#ifdef LOOM_A2
++    LIT(",\"requested\":"); amount(l,e->request,A1_ARITHMETIC(e));
+     if (A1_WRONG_SUM(e,p) && p->op!=COMPARE) wrong_kind_price(l,e,p->op==ADD);
+ #else
+-    P(",\"requested\":"); amount(l,e->request,e->x!=NULL);
+-#endif
+-    P("},{\"affordable\":"); P(e->state==WORK?"false":"true"); P(",\"phase\":\"WorkCheck\"");
++    LIT(",\"requested\":"); amount(l,e->request,e->x!=NULL);
++#endif
++    LIT("},{\"affordable\":"); P(e->state==WORK?"false":"true"); LIT(",\"phase\":\"WorkCheck\"");
+     if (e->state==WORK) {
+         if (A1_ARITHMETIC(e)) evidence(l,r,e,p);
+-        P("}]"); return;
+-    }
+-    P("},{\"pair\":");
++        LIT("}]"); return;
++    }
++    LIT("},{\"pair\":");
+     if (A1_ARITHMETIC(e)) {
+-        pair(l,e->request.w,0); P(",\"phase\":\"WorkHold\",\"unreserved\":");
++        pair(l,e->request.w,0); LIT(",\"phase\":\"WorkHold\",\"unreserved\":");
+         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
+-        P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
++        LIT("},{\"construction\":"); N(e->request.c); LIT(",\"digit_reads\":[");
+         append(l,e->reads.data,e->reads.length);
+-        P("],\"phase\":\"SizePass\"}");
++        LIT("],\"phase\":\"SizePass\"}");
+         if (e->state==CONSTRUCTION) {
+-            P(",{\"affordable\":false,\"deficit\":"); N(e->deficit.c);
+-            P(",\"phase\":\"ConstructionCheck\"},{\"pair\":"); pair(l,e->request.w,0);
+-            P(",\"phase\":\"Release\"}]"); return;
+-        }
+-        P(",{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"FullHold\",\"replaces\":"); pair(l,e->request.w,0);
+-    }
+-#ifdef LOOM_A2
+-    else { amount(l,e->request,false); P(",\"phase\":"); S(A1_WRONG_SUM(e,p)?"FullHold":hold_name(r)); }
+-    }
+-#else
+-    else P("[1,0],\"phase\":\"Hold\"");
+-#endif
+-    P(",\"unreserved\":"); available(l,r,after); P("},");
++            LIT(",{\"affordable\":false,\"deficit\":"); N(e->deficit.c);
++            LIT(",\"phase\":\"ConstructionCheck\"},{\"pair\":"); pair(l,e->request.w,0);
++            LIT(",\"phase\":\"Release\"}]"); return;
++        }
++        LIT(",{\"pair\":"); amount(l,e->request,false); LIT(",\"phase\":\"FullHold\",\"replaces\":"); pair(l,e->request.w,0);
++    }
++#ifdef LOOM_A2
++    else { amount(l,e->request,false); LIT(",\"phase\":"); S(A1_WRONG_SUM(e,p)?"FullHold":hold_name(r)); }
++    }
++#else
++    else LIT("[1,0],\"phase\":\"Hold\"");
++#endif
++    LIT(",\"unreserved\":"); available(l,r,after); LIT("},");
+     if (e->state==HOST) {
+-        P("{\"after\":\"hold\",\"cause\":"); S(e->cause); P(",\"outstanding\":"); amount(l,e->request,false);
+-        P(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); P(",\"phase\":\"Release\"}]"); return;
++        LIT("{\"after\":\"hold\",\"cause\":"); S(e->cause); LIT(",\"outstanding\":"); amount(l,e->request,false);
++        LIT(",\"phase\":\"HostStop\"},{\"pair\":"); amount(l,e->request,false); LIT(",\"phase\":\"Release\"}]"); return;
+     }
+ #ifdef LOOM_A2
+     if (e->route==IN_RANGE || e->route==OUT_OF_RANGE) position_check(l,e);
+ #endif
+-    publication(l,r,f,e,p,true); P(",{\"debit\":"); amount(l,e->request,false);
+-    P(",\"paid_event\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); P(",\"phase\":\"Commit\",\"publication\":");
+-    publication(l,r,f,e,p,false); P("}]");
++    publication(l,r,f,e,p,true); LIT(",{\"debit\":"); amount(l,e->request,false);
++    LIT(",\"paid_event\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); LIT(",\"phase\":\"Commit\",\"publication\":");
++    publication(l,r,f,e,p,false); LIT("}]");
+ }
+ 
+ static void reading(line *l,const m1_offer *o) {
+-    if (o->reading) { P(",\"reading\":"); S(o->reading); }
++    if (o->reading) { LIT(",\"reading\":"); S(o->reading); }
+ }
+ /* E3 has no reading, and its records say where a start or a fault is as those with a reading do. */
+ #ifdef LOOM_A3
+@@ -491,45 +502,45 @@
+ /* The three built-in choices are in the order of their names, and so are the others. This is the order of all of them. */
+ static void choices(line *l,const image *im) {
+     size_t i=0,j=A1_BUILT_IN;
+-    P("{");
++    LIT("{");
+     while (i<A1_BUILT_IN || j<im->choice_count) {
+         bool first=j==im->choice_count || (i<A1_BUILT_IN && strcmp(im->choices[i].name,im->choices[j].name)<0);
+         const m1_choice *c=im->choices+(first?i++:j++);
+-        if (i+j>A1_BUILT_IN+1) P(",");
+-        S(c->name); P(":"); P(c->count);
+-    }
+-    P("}");
++        if (i+j>A1_BUILT_IN+1) LIT(",");
++        S(c->name); LIT(":"); P(c->count);
++    }
++    LIT("}");
+ }
+ #else
+ #define LOCATED(o) ((o)->reading)
+ #endif
+ static void context(line *l,run *r) {
+     const m1_offer *o=r->o;
+-    P("{\"admission\":"); S(o->admission); P(",\"admission_map\":"); S(o->admission_map);
+-    if (LOCATED(o)) { P(",\"admitted_input\":"); ref(l,r->input); }
+-    P(",\"build\":"); S(o->build);
+-#ifdef LOOM_A3
+-    if (r->zero) P(",\"canonical_zero\":[\"canonical\",\"natural-zero\"]");
+-    P(",\"choices\":"); choices(l,r->im);
+-#endif
+-    P(",\"descriptors\":{\"canonical\":"); S(o->canonical);
+-    P(",\"hash\":"); S(o->hash); P(",\"profile\":"); S(o->profile); P("}");
+-    if (LOCATED(o)) { P(",\"entry\":"); S(r->im->definition); }
+-    P(",\"export\":"); S(o->export_name);
+-    if (LOCATED(o)) { P(",\"grant\":{\"C\":"); P(o->construction); P(",\"W\":"); P(o->work); P("}"); }
++    LIT("{\"admission\":"); S(o->admission); LIT(",\"admission_map\":"); S(o->admission_map);
++    if (LOCATED(o)) { LIT(",\"admitted_input\":"); ref(l,r->input); }
++    LIT(",\"build\":"); S(o->build);
++#ifdef LOOM_A3
++    if (r->zero) LIT(",\"canonical_zero\":[\"canonical\",\"natural-zero\"]");
++    LIT(",\"choices\":"); choices(l,r->im);
++#endif
++    LIT(",\"descriptors\":{\"canonical\":"); S(o->canonical);
++    LIT(",\"hash\":"); S(o->hash); LIT(",\"profile\":"); S(o->profile); LIT("}");
++    if (LOCATED(o)) { LIT(",\"entry\":"); S(r->im->definition); }
++    LIT(",\"export\":"); S(o->export_name);
++    if (LOCATED(o)) { LIT(",\"grant\":{\"C\":"); P(o->construction); LIT(",\"W\":"); P(o->work); LIT("}"); }
+ #ifdef LOOM_A3
+     /* Only a program without rules runs yet, so no head can be uncovered and no call unmatched. */
+-    if (!strcmp(o->profile,"a3b-pair")) P(",\"meaning_manifest\":{\"head_coverage\":{},\"possible_effects\":[]}");
+-#endif
+-    P(",\"offered\":["); S(o->offered); P("],\"program\":"); S(o->program); reading(l,o);
+-    P(",\"schedule\":");
++    if (!strcmp(o->profile,"a3b-pair")) LIT(",\"meaning_manifest\":{\"head_coverage\":{},\"possible_effects\":[]}");
++#endif
++    LIT(",\"offered\":["); S(o->offered); LIT("],\"program\":"); S(o->program); reading(l,o);
++    LIT(",\"schedule\":");
+     if (o->schedule) S(o->schedule);
+     else {
+-        P("{\"after\":"); S(o->stop_after); P(",\"cause\":"); S(o->stop_cause); P(",\"selection\":[");
+-        S(o->stop_definition); P(","); S(o->stop_occurrence); P(","); P(o->stop_visit); P("]}");
+-    }
+-    P(",\"scope\":"); S(o->scope);
+-    P(",\"selection\":["); S(o->select_definition); P(","); S(o->select_occurrence); P(","); P(o->select_visit); P("]}");
++        LIT("{\"after\":"); S(o->stop_after); LIT(",\"cause\":"); S(o->stop_cause); LIT(",\"selection\":[");
++        S(o->stop_definition); LIT(","); S(o->stop_occurrence); LIT(","); P(o->stop_visit); LIT("]}");
++    }
++    LIT(",\"scope\":"); S(o->scope);
++    LIT(",\"selection\":["); S(o->select_definition); LIT(","); S(o->select_occurrence); LIT(","); P(o->select_visit); LIT("]}");
+ }
+ static const char *axis(run *r,outcome state) {
+     (void)r;
+@@ -560,139 +571,139 @@
+     if (paired && (e->state==WORK || e->state==CONSTRUCTION)) phase="PairCheck";
+     l->limit=A1_RECORD_BYTES;
+ #endif
+-    P("{\"activation\":"); if (e->i) N(f->number); else P("null"); P(",\"attempted_debit\":");
+-    if (ok) amount(l,debit,false); else P("null");
+-    P(",\"balances_before\":"); available(l,r,r->spent); P(",\"batch\":"); S(o->batch);
+-    P(",\"committed_pair\":"); amount(l,settled,false);
+-    P(",\"committed_prefix_after\":"); N(r->prefix+ok); P(",\"committed_prefix_before\":"); N(r->prefix);
+-    P(",\"debit_attempted\":"); P(ok?"true":"false"); P(",\"deficits\":");
+-    if (e->before) P("null"); else amount(l,e->deficit,e->unknown_d);
+-    P(",\"definition\":"); S(p->definition); P(",\"event\":"); S(op(p->op));
+-    P(",\"event_debit\":"); amount(l,debit,false); P(",\"fragments\":");
+-    if (e->before) P("[]"); else fragments(l,r,f,e,p,tentative);
+-    P(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
+-    P("],\"holds_reached\":[");
++    LIT("{\"activation\":"); if (e->i) N(f->number); else LIT("null"); LIT(",\"attempted_debit\":");
++    if (ok) amount(l,debit,false); else LIT("null");
++    LIT(",\"balances_before\":"); available(l,r,r->spent); LIT(",\"batch\":"); S(o->batch);
++    LIT(",\"committed_pair\":"); amount(l,settled,false);
++    LIT(",\"committed_prefix_after\":"); N(r->prefix+ok); LIT(",\"committed_prefix_before\":"); N(r->prefix);
++    LIT(",\"debit_attempted\":"); P(ok?"true":"false"); LIT(",\"deficits\":");
++    if (e->before) LIT("null"); else amount(l,e->deficit,e->unknown_d);
++    LIT(",\"definition\":"); S(p->definition); LIT(",\"event\":"); S(op(p->op));
++    LIT(",\"event_debit\":"); amount(l,debit,false); LIT(",\"fragments\":");
++    if (e->before) LIT("[]"); else fragments(l,r,f,e,p,tentative);
++    LIT(",\"held_account\":[],\"holds_consumed\":["); if (ok) amount(l,debit,false);
++    LIT("],\"holds_reached\":[");
+     if (e->state!=WORK && !e->before) {
+-        if (A1_ARITHMETIC(e)) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) P(","); }
++        if (A1_ARITHMETIC(e)) { pair(l,e->request.w,0); if (e->state!=CONSTRUCTION) LIT(","); }
+         if (e->state!=CONSTRUCTION) amount(l,e->request,false);
+     }
+-    P("],\"holds_released\":[");
++    LIT("],\"holds_released\":[");
+     if (e->state==HOST && !e->before) amount(l,e->request,false);
+ #ifdef LOOM_A2
+     if (!paired)
+ #endif
+     if (e->state==CONSTRUCTION) pair(l,e->request.w,0);
+-    P("],\"initial\":"); available(l,r,(pair_t){0}); P(",\"kind\":\"private-event\",\"latest_debit\":");
+-    amount(l,ok?debit:r->latest,false); P(",\"observer\":"); S(o->observer); P(",\"occurrence\":"); S(p->occ);
+-    P(",\"outstanding\":[0,0]");
++    LIT("],\"initial\":"); available(l,r,(pair_t){0}); LIT(",\"kind\":\"private-event\",\"latest_debit\":");
++    amount(l,ok?debit:r->latest,false); LIT(",\"observer\":"); S(o->observer); LIT(",\"occurrence\":"); S(p->occ);
++    LIT(",\"outstanding\":[0,0]");
+     pending(l,r,f,e->i,false,false);
+ #ifdef LOOM_A2
+     pending(l,r,f,e->i,TUPLES,false);
+ #endif
+-    if (e->before) P(",\"pending_loops\":[]");
++    if (e->before) LIT(",\"pending_loops\":[]");
+     pending(l,r,f,e->i,true,e->before);
+-    P(",\"phase\":"); S(phase);
++    LIT(",\"phase\":"); S(phase);
+ #ifdef LOOM_A2
+     if (e->route==ORDERED) order_primitive(l,e,ok);
+     else if (A1_WRONG_SUM(e,p) && ok) {
+-        P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
+-        P("},\"route\":\"wrong-kind\"}");
++        LIT(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
++        LIT("},\"route\":\"wrong-kind\"}");
+     } else if (A1_ARITHMETIC(e) || A1_WRONG_SUM(e,p)) {
+ #else
+     if (A1_ARITHMETIC(e)) {
+ #endif
+-        P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
++        LIT(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
+ #ifdef LOOM_A3
+         /* A scheduled stop under the full hold names the route, as the evaluator does. The memory guard's own line doesn't. */
+         if (A1_ARITHMETIC(e) && e->state==HOST && r->o->stop_cause && e->cause==r->o->stop_cause) {
+-            P("\"unreached\",\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); P("}");
++            LIT("\"unreached\",\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); LIT("}");
+         } else
+ #endif
+-        if (!ok) P("\"unreached\",\"route\":\"unreached\"}");
++        if (!ok) LIT("\"unreached\",\"route\":\"unreached\"}");
+         else {
+-            P("{\"kind\":"); S(p->op==ADD?"constructed-sum":"constructed-difference");
+-            P(",\"reference\":"); ref(l,e->box); P("},\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); P("}");
+-        }
+-    }
+-    reading(l,o); P(",\"request_prefix\":[],\"requested\":");
+-    if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
+-    P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
++            LIT("{\"kind\":"); S(p->op==ADD?"constructed-sum":"constructed-difference");
++            LIT(",\"reference\":"); ref(l,e->box); LIT("},\"route\":"); S(p->op==ADD?"natural-add":"natural-sub"); LIT("}");
++        }
++    }
++    reading(l,o); LIT(",\"request_prefix\":[],\"requested\":");
++    if (e->before) LIT("null"); else amount(l,e->request,e->unknown_c);
++    LIT(",\"settled\":"); available(l,r,settled); LIT(",\"site\":"); S(p->site); LIT(",\"source\":{");
+ #ifdef LOOM_A2
+     if (p->op>=ADD) {
+ #ifdef LOOM_A3
+-        if (p->op==CASE) { tag_members(l,r,p->choice,p->alternative); P(","); }
+-#endif
+-        P("\"operands\":[");
+-        for (size_t j=0;j<p->arity;++j) { if (j) P(","); completed(l,r,f,p->args[j],j+1,true); }
+-        P("]");
++        if (p->op==CASE) { tag_members(l,r,p->choice,p->alternative); LIT(","); }
++#endif
++        LIT("\"operands\":[");
++        for (size_t j=0;j<p->arity;++j) { if (j) LIT(","); completed(l,r,f,p->args[j],j+1,true); }
++        LIT("]");
+     } else
+ #else
+     if (p->op>=ADD) {
+-        P("\"operands\":["); completed(l,r,f,p->left,1,true); P(","); completed(l,r,f,p->right,2,true); P("]");
++        LIT("\"operands\":["); completed(l,r,f,p->left,1,true); LIT(","); completed(l,r,f,p->right,2,true); LIT("]");
+     } else
+ #endif
+     if (p->op==CALL) {
+-        P("\"child_sites\":[");
++        LIT("\"child_sites\":[");
+         for (size_t j=0;j<p->arity;++j) {
+-            if (j) P(",");
++            if (j) LIT(",");
+             S(r->im->nodes[p->args[j]].occ);
+         }
+-        P("],\"formals\":[");
++        LIT("],\"formals\":[");
+         for (size_t j=0;j<p->arity;++j) {
+-            if (j) P(",");
++            if (j) LIT(",");
+             S(p->formals[j]);
+         }
+-        P("],\"target\":"); S(p->callee);
++        LIT("],\"target\":"); S(p->callee);
+     } else {
+ #ifdef LOOM_A3
+         bool arm=p->binder_site && arm_source(l,r,f,p);
+         if (arm) {}
+         else
+ #endif
+-        if (p->op==LITERAL) { P("\"literal\":"); S(p->literal); }
++        if (p->op==LITERAL) { LIT("\"literal\":"); S(p->literal); }
+         else if (p->binder_site) {
+             const node *binder=r->im->nodes+p->binder_site;
+             const ticket *t=r->im->tickets+f->cells[p->binding].index;
+-            P("\"activation\":"); N(f->number); P(",\"binder\":"); S(binder->site);
+-#ifdef LOOM_A3
+-            P(",\"bound_at_prefix\":"); N(t->bound); P(","); supplier(l,r,f,t,"initializer_");
+-#else
+-            P(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
+-#endif
+-            P(",\"let_site\":{"); loc(l,binder); P("}");
++            LIT("\"activation\":"); N(f->number); LIT(",\"binder\":"); S(binder->site);
++#ifdef LOOM_A3
++            LIT(",\"bound_at_prefix\":"); N(t->bound); LIT(","); supplier(l,r,f,t,"initializer_");
++#else
++            LIT(",\"initializer_paid_event\":"); paid(l,r,f,t->site,t->ordinal,t->visit);
++#endif
++            LIT(",\"let_site\":{"); loc(l,binder); LIT("}");
+         }
+         else {
+-            P("\"binder\":"); S(f->caller?r->im->nodes[f->call].formals[p->binding]:r->im->binder);
+-            if (!e->i) { P(",\"handle\":"); S(o->offered); }
+-            else { P(",\"bound_by_commit\":"); N(f->bound); }
++            LIT("\"binder\":"); S(f->caller?r->im->nodes[f->call].formals[p->binding]:r->im->binder);
++            if (!e->i) { LIT(",\"handle\":"); S(o->offered); }
++            else { LIT(",\"bound_by_commit\":"); N(f->bound); }
+         }
+ #ifdef LOOM_A3
+         if (!arm)
+ #endif
+-        { P(",\"reference\":"); ref(l,e->box); }
+-    }
+-    P("},\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"terminal\":{");
+-    if (ok) { P("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
++        { LIT(",\"reference\":"); ref(l,e->box); }
++    }
++    LIT("},\"start\":"); S(o->start); LIT(",\"start_context\":"); context(l,r); LIT(",\"terminal\":{");
++    if (ok) { LIT("\"commit\":"); paid(l,r,f,e->i,r->prefix+1,r->im->visits[e->i]); }
+     if (e->state==HOST || e->state==AFTER) {
+-        if (ok) P(",");
++        if (ok) LIT(",");
+         MARK(from);
+-        P("\"stop\":{\"after\":"); S(ok?"commit":e->before?"before-quote":"hold");
+-        P(",\"cause\":"); S(e->cause); P(",\"committed_pair\":"); amount(l,settled,false);
+-        P(",\"committed_prefix\":"); N(r->prefix+ok);
+-        P(",\"definition\":"); S(p->definition); P(",\"occurrence\":"); S(p->occ);
+-        P(",\"outstanding_at_stop\":"); amount(l,ok || e->before?(pair_t){0}:e->request,false);
+-        P(",\"phase\":\"HostStop\"");
+-        if (!e->before) { P(",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold"); }
+-        P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
++        LIT("\"stop\":{\"after\":"); S(ok?"commit":e->before?"before-quote":"hold");
++        LIT(",\"cause\":"); S(e->cause); LIT(",\"committed_pair\":"); amount(l,settled,false);
++        LIT(",\"committed_prefix\":"); N(r->prefix+ok);
++        LIT(",\"definition\":"); S(p->definition); LIT(",\"occurrence\":"); S(p->occ);
++        LIT(",\"outstanding_at_stop\":"); amount(l,ok || e->before?(pair_t){0}:e->request,false);
++        LIT(",\"phase\":\"HostStop\"");
++        if (!e->before) { LIT(",\"scheduled_stage\":"); S(ok?"after_commit":"after_full_hold"); }
++        LIT(",\"site\":"); S(p->site); LIT(",\"visit\":"); N(r->im->visits[e->i]); LIT("}");
+         MARK(to);
+     } else if (!ok) {
+         MARK(from);
+-        P("\"stop\":{\"axis\":"); S(axis(r,e->state)); P(",\"definition\":"); S(p->definition);
+-        P(",\"limiting_scope\":"); S(o->scope); P(",\"occurrence\":"); S(p->occ);
+-        P(",\"phase\":"); S(phase); P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
++        LIT("\"stop\":{\"axis\":"); S(axis(r,e->state)); LIT(",\"definition\":"); S(p->definition);
++        LIT(",\"limiting_scope\":"); S(o->scope); LIT(",\"occurrence\":"); S(p->occ);
++        LIT(",\"phase\":"); S(phase); LIT(",\"site\":"); S(p->site); LIT(",\"visit\":"); N(r->im->visits[e->i]); LIT("}");
+         MARK(to);
+     }
+-    P("},\"trail_prefix\":[],\"visit\":"); N(r->im->visits[e->i]); P("}\n");
++    LIT("},\"trail_prefix\":[],\"visit\":"); N(r->im->visits[e->i]); LIT("}\n");
+ }
+ /* Synchronous, unbuffered writes. Never retry or roll back a published debit. */
+ bool a1_transport(run *r,line *l) {
+@@ -720,7 +731,7 @@
+     return true;
+ }
+ static bool finish_line(run *r,line *l,const char *reason) {
+-    P("\n");
++    LIT("\n");
+ #ifdef LOOM_A2
+     if (l->over) reason=l->at_limit;
+ #endif
+@@ -740,17 +751,17 @@
+     const m1_offer *o=r->o;
+     const m1_natural_entry *root=o->pool+r->found.path[0],*bad=o->pool+r->found.path[r->found.depth-1];
+     const node *site=r->im->nodes+r->found.site;
+-    P("{\"alternative\":"); P(bad->number); P(",\"catalogue_reference\":"); S(bad->key);
+-    P(",\"category\":\"admission\",\"cause\":"); S(r->found.cause); P(",\"choice\":"); S(bad->choice);
+-    P(",\"count\":"); P(bad->count); P(",\"detail\":"); S(r->found.cause); P(",\"locus\":{");
+-    if (r->found.kind==LITERAL_ROOT) { P("\"definition\":"); S(site->definition); P(",\"kind\":\"literal\",\"occurrence\":"); S(site->occ); }
+-    else if (r->found.kind==INPUT_ROOT) { P("\"handle\":"); S(o->offered); P(",\"kind\":\"input\""); }
+-    else P("\"kind\":\"builtin\"");
+-    P(",\"reference\":"); S(root->key);
+-    if (r->found.kind==LITERAL_ROOT) { P(",\"site\":"); S(site->site); }
+-    P("},\"path\":[");
+-    for (size_t i=0;i<r->found.depth;++i) { if (i) P(","); S(o->pool[r->found.path[i]].key); }
+-    P("],\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); P("}}");
++    LIT("{\"alternative\":"); P(bad->number); LIT(",\"catalogue_reference\":"); S(bad->key);
++    LIT(",\"category\":\"admission\",\"cause\":"); S(r->found.cause); LIT(",\"choice\":"); S(bad->choice);
++    LIT(",\"count\":"); P(bad->count); LIT(",\"detail\":"); S(r->found.cause); LIT(",\"locus\":{");
++    if (r->found.kind==LITERAL_ROOT) { LIT("\"definition\":"); S(site->definition); LIT(",\"kind\":\"literal\",\"occurrence\":"); S(site->occ); }
++    else if (r->found.kind==INPUT_ROOT) { LIT("\"handle\":"); S(o->offered); LIT(",\"kind\":\"input\""); }
++    else LIT("\"kind\":\"builtin\"");
++    LIT(",\"reference\":"); S(root->key);
++    if (r->found.kind==LITERAL_ROOT) { LIT(",\"site\":"); S(site->site); }
++    LIT("},\"path\":[");
++    for (size_t i=0;i<r->found.depth;++i) { if (i) LIT(","); S(o->pool[r->found.path[i]].key); }
++    LIT("],\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); LIT("}}");
+ }
+ #endif
+ bool a1_report(run *r,const char *cause) {
+@@ -759,10 +770,10 @@
+     A1_WATCH(l,r,10);
+ #ifdef LOOM_A3
+     if (r->im->choice_faults || r->root_faults) {
+-        P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer); P(",\"report\":");
++        LIT("{\"batch\":"); S(o->batch); LIT(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer); LIT(",\"report\":");
+         if (r->root_faults) root_report(l,r);
+         else { P(r->im->report[0]); S(o->program); P(r->im->report[1]); }
+-        P(",\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
++        LIT(",\"start\":"); S(o->start); LIT("}"); return finish_line(r,l,"record storage");
+     }
+ #endif
+     bool missing=r->missing!=0,handle=!r->input;
+@@ -772,49 +783,49 @@
+     bool structural=!strcmp(cause,"structural-selection");
+     bool unknown=!strcmp(cause,"unknown-occurrence"),zero=!strcmp(cause,"visit-zero");
+     bool selection=structural || unknown || zero;
+-    P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer);
+-    reading(l,o); P(",\"report\":{\"category\":"); S(missing?"profile":(handle || structural)?"admission":"configuration");
+-    if (LOCATED(o)) { P(",\"cause\":"); S(cause); }
+-    P(",\"detail\":");
++    LIT("{\"batch\":"); S(o->batch); LIT(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer);
++    reading(l,o); LIT(",\"report\":{\"category\":"); S(missing?"profile":(handle || structural)?"admission":"configuration");
++    if (LOCATED(o)) { LIT(",\"cause\":"); S(cause); }
++    LIT(",\"detail\":");
+     S(!LOCATED(o) && zero?"selection-visit-out-of-range":
+       !LOCATED(o) && unknown?"unknown-selected-occurrence":cause);
+     if (LOCATED(o)) {
+-        P(",\"locus\":{");
++        LIT(",\"locus\":{");
+         if (selection) {
+-            P("\"kind\":\"selection\",\"selection\":["); S(o->select_definition);
+-            P(","); S(o->select_occurrence); P(","); P(o->select_visit); P("]");
++            LIT("\"kind\":\"selection\",\"selection\":["); S(o->select_definition);
++            LIT(","); S(o->select_occurrence); LIT(","); P(o->select_visit); LIT("]");
+         } else if (handle) {
+-            P("\"admission_map\":"); S(o->admission_map); P(",\"kind\":\"handle\",\"offered\":["); S(o->offered); P("]");
++            LIT("\"admission_map\":"); S(o->admission_map); LIT(",\"kind\":\"handle\",\"offered\":["); S(o->offered); LIT("]");
+         } else {
+-            P("\"export\":"); S(o->export_name); P(",\"kind\":"); S(missing || !strcmp(cause,"unresolvable-profile")?"profile":"export");
+-            if (missing || !strcmp(cause,"unresolvable-profile")) { P(",\"profile\":"); S(o->profile); }
+-        }
+-        P("}");
++            LIT("\"export\":"); S(o->export_name); LIT(",\"kind\":"); S(missing || !strcmp(cause,"unresolvable-profile")?"profile":"export");
++            if (missing || !strcmp(cause,"unresolvable-profile")) { LIT(",\"profile\":"); S(o->profile); }
++        }
++        LIT("}");
+         if (missing) {
+-            P(",\"operations\":[{\"occurrence\":{"); loc(l,r->im->nodes+r->missing); P("},\"operation\":"); S(op(r->im->nodes[r->missing].op)); P("}]");
+-        }
+-        P(",\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); P("}");
++            LIT(",\"operations\":[{\"occurrence\":{"); loc(l,r->im->nodes+r->missing); LIT("},\"operation\":"); S(op(r->im->nodes[r->missing].op)); LIT("}]");
++        }
++        LIT(",\"phase\":\"pre-entry\",\"subject\":{\"kind\":\"program\",\"program\":"); S(o->program); LIT("}");
+     }
+     else if (selection) {
+-        P(",\"selection\":["); S(o->select_definition); P(","); S(o->select_occurrence);
+-        P(","); P(o->select_visit); P("]");
++        LIT(",\"selection\":["); S(o->select_definition); LIT(","); S(o->select_occurrence);
++        LIT(","); P(o->select_visit); LIT("]");
+     } else if (missing) {
+         const node *site=r->im->nodes+r->missing;
+-        P(",\"operations\":[{\"occurrence\":{"); loc(l,site);
+-        P("},\"operation\":"); S(op(site->op)); P("}],\"profile\":"); S(o->profile);
+-        P(",\"program\":"); S(o->program);
++        LIT(",\"operations\":[{\"occurrence\":{"); loc(l,site);
++        LIT("},\"operation\":"); S(op(site->op)); LIT("}],\"profile\":"); S(o->profile);
++        LIT(",\"program\":"); S(o->program);
+     } else if (!strcmp(cause,"unknown-profile")) {
+-        P(",\"profile\":"); S(o->profile);
+-    }
+-    P("},\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
++        LIT(",\"profile\":"); S(o->profile);
++    }
++    LIT("},\"start\":"); S(o->start); LIT("}"); return finish_line(r,l,"record storage");
+ }
+ static void access_value(line *l,run *r,block *b) {
+-    P("{\"access\":\"natural-payload\",\"observer\":"); S(r->o->observer);
+-    P(",\"phase\":\"Projection\",\"reference\":"); ref(l,b); P("}");
++    LIT("{\"access\":\"natural-payload\",\"observer\":"); S(r->o->observer);
++    LIT(",\"phase\":\"Projection\",\"reference\":"); ref(l,b); LIT("}");
+ }
+ static void cause_field(line *l,run *r) {
+-    if (r->stop==HOST || r->stop==AFTER) { P("\"cause\":"); S(r->cause); }
+-    else { P("\"axis\":"); S(axis(r,r->stop)); }
++    if (r->stop==HOST || r->stop==AFTER) { LIT("\"cause\":"); S(r->cause); }
++    else { LIT("\"axis\":"); S(axis(r,r->stop)); }
+ }
+ #ifdef LOOM_A2
+ /* The printer's three limits. Each is the last value that passes. A stop at one is a limit of this tool: exit 3, a text of
+@@ -841,11 +852,11 @@
+ typedef struct { const block *tuple; size_t next; } cursor; /* an open tuple or case, and the slot to read next */
+ /* One access of a tuple or a case: its header, or one slot, counted from 1. */
+ static void access_tuple(line *l,run *r,const block *t,size_t position) {
+-    P("{\"access\":"); S(position?"construction-slot":"construction-header"); P(",\"observer\":"); S(r->o->observer);
+-    if (position) { P(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
+-    P(",\"phase\":\"Projection\"");
+-    if (position) { P(",\"position\":"); N(position); }
+-    P(",\"reference\":"); ref(l,t); P("}");
++    LIT("{\"access\":"); S(position?"construction-slot":"construction-header"); LIT(",\"observer\":"); S(r->o->observer);
++    if (position) { LIT(",\"obtained_reference\":"); ref(l,t->slot[position-1]); }
++    LIT(",\"phase\":\"Projection\"");
++    if (position) { LIT(",\"position\":"); N(position); }
++    LIT(",\"reference\":"); ref(l,t); LIT("}");
+ }
+ /* Print the value from its root: each header, each slot in order, and after a slot all of its child. A child that two slots
+    share is printed at each. The accesses go to l and the value's text to `text`. The path lies in `open`, one cursor for each
+@@ -862,7 +873,7 @@
+         if (c && c->next==c->tuple->arity) { put(text,c->tuple->kind==A1_CASE?")":"\xe2\x9f\xa9"); --depth; continue; }
+         if (c && !a1_live_slot(r,c->tuple,c->next,"project")) { l->failed=true; break; }
+         if (accesses==most) { stop_at(l,"projection accesses"); break; }
+-        if (accesses++) P(",");
++        if (accesses++) LIT(",");
+         if (c) {
+             if (c->next) put(text,",");
+             v=c->tuple->slot[c->next++];
+@@ -901,29 +912,29 @@
+ #endif
+     A1_WATCH(l,r,4);
+     bool linked=!strcmp(o->observer,"linked-exact");
+-    P("{\"batch\":"); S(o->batch); P(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);
+-    P(",\"private_projection_accesses\":[");
++    LIT("{\"batch\":"); S(o->batch); LIT(",\"kind\":\"public-projection\",\"observer\":"); S(o->observer);
++    LIT(",\"private_projection_accesses\":[");
+ #ifdef LOOM_A2
+     if (b) walk_value(l,&text,r,b);
+ #else
+     if (b) access_value(l,r,b);
+ #endif
+-    P("],\"projection\":{");
+-    if (linked) { P("\"available\":"); available(l,r,r->sampled?r->sample_spent:r->spent); P(","); }
+-    P("\"later_readable_state\":{},\"public_actions\":[]");
++    LIT("],\"projection\":{");
++    if (linked) { LIT("\"available\":"); available(l,r,r->sampled?r->sample_spent:r->spent); LIT(","); }
++    LIT("\"later_readable_state\":{},\"public_actions\":[]");
+ #ifdef LOOM_A2
+     if (b) {
+         /* A natural is a number, any other value one string. */
+         const char *quote=b->kind==A1_NATURAL?"":"\"";
+-        P(",\"result\":"); P(quote); append(l,text.data,text.length); P(quote);
++        LIT(",\"result\":"); P(quote); append(l,text.data,text.length); P(quote);
+     }
+     free(text.data);
+ #else
+-    if (b) { P(",\"result\":"); natural(l,&b->n); }
+-#endif
+-    if (linked) { P(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
+-    if (!b) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
+-    P("}"); reading(l,o); P(",\"start\":"); S(o->start); P("}");
++    if (b) { LIT(",\"result\":"); natural(l,&b->n); }
++#endif
++    if (linked) { LIT(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
++    if (!b) { LIT(",\"stop\":{"); cause_field(l,r); LIT("}"); }
++    LIT("}"); reading(l,o); LIT(",\"start\":"); S(o->start); LIT("}");
+     if (!finish_line(r,l,"record storage")) return false;
+ #ifdef A1_PLANT_A8
+     A1_OBS(r,"reader",o->reading!=NULL);
+@@ -931,28 +942,28 @@
+ #endif
+     if (!o->reading) return true;
+     A1_WATCH(l,r,5);
+-    P("{\"answer\":{");
+-    if (!b) { cause_field(l,r); P(",\"kind\":\"unknown\""); }
++    LIT("{\"answer\":{");
++    if (!b) { cause_field(l,r); LIT(",\"kind\":\"unknown\""); }
+     else {
+         char *v=NULL;
+         if (m1_nat_decimal(&b->n,&v)!=NAT_OK) { free(l->data); r->resource="reader storage"; return false; }
+-        if (o->accept && !strcmp(v,o->accept)) P("\"kind\":\"accept\"");
+-        else if (o->reject && !strcmp(v,o->reject)) P("\"kind\":\"reject\"");
+-        else { P("\"kind\":\"value\",\"value\":"); P(v); }
++        if (o->accept && !strcmp(v,o->accept)) LIT("\"kind\":\"accept\"");
++        else if (o->reject && !strcmp(v,o->reject)) LIT("\"kind\":\"reject\"");
++        else { LIT("\"kind\":\"value\",\"value\":"); P(v); }
+         free(v);
+     }
+-    P("},\"batch\":"); S(o->batch);
++    LIT("},\"batch\":"); S(o->batch);
+     if (b) {
+-        P(",\"claim\":{\"build\":"); S(o->build); P(",\"definition\":"); S(r->im->definition);
+-        P(",\"input\":"); natural(l,&r->input->n); P(",\"result\":"); natural(l,&b->n); P("}");
+-    }
+-    P(",\"kind\":\"check-reader\",\"observer\":"); S(o->observer);
+-    if (b) { P(",\"private_claim_accesses\":["); access_value(l,r,r->input); P("]"); }
+-    reading(l,o); P(",\"start\":"); S(o->start);
++        LIT(",\"claim\":{\"build\":"); S(o->build); LIT(",\"definition\":"); S(r->im->definition);
++        LIT(",\"input\":"); natural(l,&r->input->n); LIT(",\"result\":"); natural(l,&b->n); LIT("}");
++    }
++    LIT(",\"kind\":\"check-reader\",\"observer\":"); S(o->observer);
++    if (b) { LIT(",\"private_claim_accesses\":["); access_value(l,r,r->input); LIT("]"); }
++    reading(l,o); LIT(",\"start\":"); S(o->start);
+     if (b) {
+-        P(",\"statement_premise\":");
+-        if (!o->statement) P("null");
+-        else { P("{\"accept\":"); P(o->accept); P(",\"reject\":"); P(o->reject); P(",\"statement\":"); S(o->statement); P("}"); }
+-    }
+-    P("}"); return finish_line(r,l,"reader storage");
+-}
++        LIT(",\"statement_premise\":");
++        if (!o->statement) LIT("null");
++        else { LIT("{\"accept\":"); P(o->accept); LIT(",\"reject\":"); P(o->reject); LIT(",\"statement\":"); S(o->statement); LIT("}"); }
++    }
++    LIT("}"); return finish_line(r,l,"reader storage");
++}

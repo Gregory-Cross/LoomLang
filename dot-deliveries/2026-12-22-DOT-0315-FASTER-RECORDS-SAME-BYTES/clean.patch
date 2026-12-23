@@ -1,0 +1,18 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -40,6 +40,15 @@
+ static void string(line *l, const char *s) {
+     static const char hex[] = "0123456789abcdef";
+     put(l, "\"");
++    /* Fast path: unchanged JSON escaping bytes for clean strings. */
++    const unsigned char *first = (const unsigned char *)s;
++    const unsigned char *end = first;
++    while (*end >= 32 && *end != '"' && *end != '\\') ++end;
++    if (!*end) {
++        append(l, s, (size_t)(end - first));
++        put(l, "\"");
++        return;
++    }
+     for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
+         switch (*p) {
+         case '"': put(l, "\\\""); break;
