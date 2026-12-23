@@ -1,0 +1,163 @@
+== stops at the places the author names as missing
+ArmQ           interrupt    before-quote paid  2 spent [2, 0]    available [126, 32] out [0, 0]  match [] cuts [] 
+ArmH           interrupt    hold         paid  2 spent [2, 0]    available [126, 32] out [1, 0]  match [] cuts [] 
+ArmK           interrupt    commit       paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts [] 
+Arm0           return                    paid  3 spent [3, 0]    available [125, 32] out         match [] cuts [] 1
+ArmInQ         interrupt    before-quote paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts ['use'] 
+ArmInH         interrupt    hold         paid  3 spent [3, 0]    available [125, 32] out [1, 0]  match [] cuts ['use'] 
+ArmInK         interrupt    commit       paid  4 spent [4, 0]    available [124, 32] out [0, 0]  match [] cuts ['use'] 
+ArmIn0         return                    paid  6 spent [6, 0]    available [122, 32] out         match ['matched'] cuts [] 1
+TwoQ           interrupt    before-quote paid  2 spent [2, 0]    available [126, 32] out [0, 0]  match [] cuts ['in', 'use'] 
+TwoH           interrupt    hold         paid  2 spent [2, 0]    available [126, 32] out [1, 0]  match [] cuts ['in', 'use'] 
+TwoK           interrupt    commit       paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts ['in', 'use'] 
+Two0           return                    paid  6 spent [6, 0]    available [122, 32] out         match ['matched'] cuts [] 1
+BodyQ          interrupt    before-quote paid  5 spent [5, 0]    available [123, 32] out [0, 0]  match ['matched'] cuts [] 
+BodyH          interrupt    hold         paid  5 spent [5, 0]    available [123, 32] out [1, 0]  match ['matched'] cuts [] 
+BodyK          interrupt    commit       paid  6 spent [6, 0]    available [122, 32] out [0, 0]  match ['matched'] cuts [] 
+Body0          return                    paid  7 spent [13, 3]   available [115, 29] out         match ['matched'] cuts [] ⟨1,7⟩
+FailQ          interrupt    before-quote paid  2 spent [2, 0]    available [126, 32] out [0, 0]  match [] cuts [] 
+FailH          interrupt    hold         paid  2 spent [2, 0]    available [126, 32] out [1, 0]  match [] cuts [] 
+FailK          interrupt    commit       paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts [] 
+Fail0          failure                   paid  3 spent [3, 0]    available [125, 32] out         match ['unmatched'] cuts [] {'held': [], 'payload': {'arguments': ['c.1(1)'], 'definition': 'f'}}
+FailJumpQ      interrupt    before-quote paid  4 spent [4, 0]    available [124, 32] out [0, 0]  match ['matched'] cuts [] 
+FailJumpH      interrupt    hold         paid  4 spent [4, 0]    available [124, 32] out [1, 0]  match ['matched'] cuts [] 
+FailJumpK      interrupt    commit       paid  5 spent [5, 0]    available [123, 32] out [0, 0]  match ['matched'] cuts [] 
+FailJump0      failure                   paid  5 spent [5, 0]    available [123, 32] out         match ['matched', 'unmatched'] cuts [] {'held': [], 'payload': {'arguments': [1], 'definition': 'f'}}
+ArgSubQ        interrupt    before-quote paid  2 spent [2, 0]    available [126, 32] out [0, 0]  match [] cuts ['use'] 
+ArgSubH        interrupt    hold         paid  2 spent [2, 0]    available [126, 32] out [3, 2]  match [] cuts ['use'] 
+ArgSubK        interrupt    commit       paid  3 spent [5, 2]    available [123, 30] out [0, 0]  match [] cuts ['use'] 
+ArgSub0        return                    paid  6 spent [8, 2]    available [120, 30] out         match ['matched'] cuts [] c.0(1)
+JumpQ          interrupt    before-quote paid  8 spent [8, 0]    available [120, 32] out [0, 0]  match ['matched', 'matched'] cuts ['use'] 
+JumpH          interrupt    hold         paid  8 spent [8, 0]    available [120, 32] out [1, 0]  match ['matched', 'matched'] cuts ['use'] 
+JumpK          interrupt    commit       paid  9 spent [9, 0]    available [119, 32] out [0, 0]  match ['matched', 'matched'] cuts ['use'] 
+Jump0          return                    paid 10 spent [10, 0]   available [118, 32] out         match ['matched', 'matched', 'matched'] cuts [] option.0(⟨⟩)
+RejectQ        interrupt    before-quote paid  5 spent [5, 0]    available [123, 32] out [0, 0]  match ['matched'] cuts [] 
+RejectH        interrupt    hold         paid  5 spent [5, 0]    available [123, 32] out [1, 0]  match ['matched'] cuts [] 
+RejectK        interrupt    commit       paid  6 spent [6, 0]    available [122, 32] out [0, 0]  match ['matched'] cuts [] 
+Reject0        return                    paid  7 spent [13, 3]   available [115, 29] out         match ['matched'] cuts [] ⟨7,c.1(1)⟩
+NestQ          interrupt    before-quote paid  8 spent [8, 0]    available [120, 32] out [0, 0]  match ['matched', 'matched', 'matched'] cuts [] 
+NestH          interrupt    hold         paid  8 spent [8, 0]    available [120, 32] out [3, 2]  match ['matched', 'matched', 'matched'] cuts [] 
+NestK          interrupt    commit       paid  9 spent [11, 2]   available [117, 30] out [0, 0]  match ['matched', 'matched', 'matched'] cuts [] 
+Nest0          return                    paid 10 spent [14, 4]   available [114, 28] out         match ['matched', 'matched', 'matched'] cuts [] ⟨⟨1⟩⟩
+== finer points
+BodyQ: tuple frame open, x done, its contribution read, waiting for y          yes
+ArgSubH: frame of the call f open with nothing obtained                        yes
+ArgSubK: formation published, no owner reached f                               yes
+JumpH: activations of the two turns in the lines                               yes
+JumpK: no frame of the replaced activation left                                yes
+RejectQ: head 0 rejected at parameter 2 with x bound and discarded, head 1 chosen yes
+NestH: the stop is at the inner tuple, activation 3, and the outer tuple is still open yes
+FailK: same paid event as before the failure, but for terminal.stop            yes
+FailJumpK: same paid event as before the failure, but for terminal.stop        yes
+== allowance and stop at the same event
+CallFQ         interrupt    before-quote paid  2 spent [2, 0]    available [1, 0]    out [0, 0]  match [] cuts [] 
+CallFH         interrupt    hold         paid  2 spent [2, 0]    available [1, 0]    out [1, 0]  match [] cuts [] 
+CallFK         interrupt    commit       paid  3 spent [3, 0]    available [0, 0]    out [0, 0]  match [] cuts [] 
+CallWQ         interrupt    before-quote paid  2 spent [2, 0]    available [0, 0]    out [0, 0]  match [] cuts [] 
+CallWH         work                      paid  2 spent [2, 0]    available [0, 0]    out         match ['unreached'] cuts [] [1, 0]
+CallWK         work                      paid  2 spent [2, 0]    available [0, 0]    out         match ['unreached'] cuts [] [1, 0]
+CaseFQ         interrupt    before-quote paid  4 spent [4, 0]    available [4, 2]    out [0, 0]  match ['matched'] cuts [] 
+CaseFH         interrupt    hold         paid  4 spent [4, 0]    available [4, 2]    out [4, 2]  match ['matched'] cuts [] 
+CaseFK         interrupt    commit       paid  5 spent [8, 2]    available [0, 0]    out [0, 0]  match ['matched'] cuts [] 
+CaseWQ         interrupt    before-quote paid  4 spent [4, 0]    available [3, 2]    out [0, 0]  match ['matched'] cuts [] 
+CaseWH         work                      paid  4 spent [4, 0]    available [3, 2]    out         match ['matched'] cuts [] [1, 0]
+CaseWK         work                      paid  4 spent [4, 0]    available [3, 2]    out         match ['matched'] cuts [] [1, 0]
+CaseCQ         interrupt    before-quote paid  4 spent [4, 0]    available [4, 1]    out [0, 0]  match ['matched'] cuts [] 
+CaseCH         construction              paid  4 spent [4, 0]    available [4, 1]    out         match ['matched'] cuts [] [0, 1]
+CaseCK         construction              paid  4 spent [4, 0]    available [4, 1]    out         match ['matched'] cuts [] [0, 1]
+CaseBQ         interrupt    before-quote paid  4 spent [4, 0]    available [3, 1]    out [0, 0]  match ['matched'] cuts [] 
+CaseBH         work                      paid  4 spent [4, 0]    available [3, 1]    out         match ['matched'] cuts [] [1, 1]
+CaseBK         work                      paid  4 spent [4, 0]    available [3, 1]    out         match ['matched'] cuts [] [1, 1]
+AddFQ          interrupt    before-quote paid  5 spent [5, 0]    available [33, 4]   out [0, 0]  match ['matched'] cuts [] 
+AddFH          interrupt    hold         paid  5 spent [5, 0]    available [33, 4]   out [33, 4] match ['matched'] cuts [] 
+AddFK          interrupt    commit       paid  6 spent [38, 4]   available [0, 0]    out [0, 0]  match ['matched'] cuts [] 
+AddWQ          interrupt    before-quote paid  5 spent [5, 0]    available [32, 4]   out [0, 0]  match ['matched'] cuts [] 
+AddWH          work                      paid  5 spent [5, 0]    available [32, 4]   out         match ['matched'] cuts [] [1, 0]
+AddWK          work                      paid  5 spent [5, 0]    available [32, 4]   out         match ['matched'] cuts [] [1, 0]
+AddCQ          interrupt    before-quote paid  5 spent [5, 0]    available [33, 3]   out [0, 0]  match ['matched'] cuts [] 
+AddCH          construction              paid  5 spent [5, 0]    available [33, 3]   out         match ['matched'] cuts [] [0, 1]
+AddCK          construction              paid  5 spent [5, 0]    available [33, 3]   out         match ['matched'] cuts [] [0, 1]
+AddBQ          interrupt    before-quote paid  5 spent [5, 0]    available [32, 3]   out [0, 0]  match ['matched'] cuts [] 
+AddBH          work                      paid  5 spent [5, 0]    available [32, 3]   out         match ['matched'] cuts [] [1, None]
+AddBK          work                      paid  5 spent [5, 0]    available [32, 3]   out         match ['matched'] cuts [] [1, None]
+SubFQ          interrupt    before-quote paid  5 spent [5, 0]    available [32, 3]   out [0, 0]  match ['matched'] cuts [] 
+SubFH          interrupt    hold         paid  5 spent [5, 0]    available [32, 3]   out [32, 3] match ['matched'] cuts [] 
+SubFK          interrupt    commit       paid  6 spent [37, 3]   available [0, 0]    out [0, 0]  match ['matched'] cuts [] 
+SubWQ          interrupt    before-quote paid  5 spent [5, 0]    available [31, 3]   out [0, 0]  match ['matched'] cuts [] 
+SubWH          work                      paid  5 spent [5, 0]    available [31, 3]   out         match ['matched'] cuts [] [1, 0]
+SubWK          work                      paid  5 spent [5, 0]    available [31, 3]   out         match ['matched'] cuts [] [1, 0]
+SubCQ          interrupt    before-quote paid  5 spent [5, 0]    available [32, 2]   out [0, 0]  match ['matched'] cuts [] 
+SubCH          construction              paid  5 spent [5, 0]    available [32, 2]   out         match ['matched'] cuts [] [0, 1]
+SubCK          construction              paid  5 spent [5, 0]    available [32, 2]   out         match ['matched'] cuts [] [0, 1]
+SubBQ          interrupt    before-quote paid  5 spent [5, 0]    available [31, 2]   out [0, 0]  match ['matched'] cuts [] 
+SubBH          work                      paid  5 spent [5, 0]    available [31, 2]   out         match ['matched'] cuts [] [1, None]
+SubBK          work                      paid  5 spent [5, 0]    available [31, 2]   out         match ['matched'] cuts [] [1, None]
+CmpFQ          interrupt    before-quote paid  5 spent [5, 0]    available [25, 2]   out [0, 0]  match ['matched'] cuts [] 
+CmpFH          interrupt    hold         paid  5 spent [5, 0]    available [25, 2]   out [25, 2] match ['matched'] cuts [] 
+CmpFK          interrupt    commit       paid  6 spent [30, 2]   available [0, 0]    out [0, 0]  match ['matched'] cuts [] 
+CmpWQ          interrupt    before-quote paid  5 spent [5, 0]    available [24, 2]   out [0, 0]  match ['matched'] cuts [] 
+CmpWH          work                      paid  5 spent [5, 0]    available [24, 2]   out         match ['matched'] cuts [] [1, 0]
+CmpWK          work                      paid  5 spent [5, 0]    available [24, 2]   out         match ['matched'] cuts [] [1, 0]
+CmpCQ          interrupt    before-quote paid  5 spent [5, 0]    available [25, 1]   out [0, 0]  match ['matched'] cuts [] 
+CmpCH          construction              paid  5 spent [5, 0]    available [25, 1]   out         match ['matched'] cuts [] [0, 1]
+CmpCK          construction              paid  5 spent [5, 0]    available [25, 1]   out         match ['matched'] cuts [] [0, 1]
+CmpBQ          interrupt    before-quote paid  5 spent [5, 0]    available [24, 1]   out [0, 0]  match ['matched'] cuts [] 
+CmpBH          work                      paid  5 spent [5, 0]    available [24, 1]   out         match ['matched'] cuts [] [1, 1]
+CmpBK          work                      paid  5 spent [5, 0]    available [24, 1]   out         match ['matched'] cuts [] [1, 1]
+GetFQ          interrupt    before-quote paid  6 spent [9, 2]    available [3, 0]    out [0, 0]  match ['matched'] cuts [] 
+GetFH          interrupt    hold         paid  6 spent [9, 2]    available [3, 0]    out [3, 0]  match ['matched'] cuts [] 
+GetFK          interrupt    commit       paid  7 spent [12, 2]   available [0, 0]    out [0, 0]  match ['matched'] cuts [] 
+GetWQ          interrupt    before-quote paid  6 spent [9, 2]    available [2, 0]    out [0, 0]  match ['matched'] cuts [] 
+GetWH          work                      paid  6 spent [9, 2]    available [2, 0]    out         match ['matched'] cuts [] [1, 0]
+GetWK          work                      paid  6 spent [9, 2]    available [2, 0]    out         match ['matched'] cuts [] [1, 0]
+EntryFQ        interrupt    before-quote paid  0 spent [0, 0]    available [1, 0]    out [0, 0]  match [] cuts [] 
+EntryFH        interrupt    hold         paid  0 spent [0, 0]    available [1, 0]    out [1, 0]  match [] cuts [] 
+EntryFK        interrupt    commit       paid  1 spent [1, 0]    available [0, 0]    out [0, 0]  match [] cuts [] 
+EntryWQ        interrupt    before-quote paid  0 spent [0, 0]    available [0, 0]    out [0, 0]  match [] cuts [] 
+EntryWH        work                      paid  0 spent [0, 0]    available [0, 0]    out         match [] cuts [] [1, 0]
+EntryWK        work                      paid  0 spent [0, 0]    available [0, 0]    out         match [] cuts [] [1, 0]
+phases of the last event:
+  AddFQ    (none)
+  AddFH    Quote WorkCheck WorkHold SizePass FullHold HostStop Release
+  AddFK    Quote WorkCheck WorkHold SizePass FullHold Stage Commit
+  AddWH    Quote WorkCheck
+  AddCH    Quote WorkCheck WorkHold SizePass ConstructionCheck Release
+  AddCQ    (none)
+  AddBH    Quote WorkCheck
+  CaseCH   Quote PairCheck
+  CaseWH   Quote PairCheck
+  CaseBH   Quote PairCheck
+AddFH: work hold, sizing, full hold, stop, one release of the full pair        yes
+AddCH: only the work hold is taken and released, no debit                      yes
+AddBH: short of both, width 3 or 4 against 3, nothing sized                    yes
+Op2Q           interrupt    before-quote paid  4 spent [4, 0]    available [124, 32] out [0, 0]  match ['matched'] cuts [] 
+Op2H           interrupt    hold         paid  4 spent [4, 0]    available [124, 32] out [1, 0]  match ['matched'] cuts [] 
+Op2K           interrupt    commit       paid  5 spent [5, 0]    available [123, 32] out [0, 0]  match ['matched'] cuts [] 
+Op2Q: stop in operand two keeps operand one, without an amount (EDITION.md:49, A12) yes
+== legal but never reached; more visits; other selections
+JumpFar        return                    paid 10 spent [10, 0]   available [118, 32] out         match ['matched', 'matched', 'matched'] cuts [] option.0(⟨⟩)
+Sel            interrupt    commit       paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts [] 
+SelHeld        interrupt    hold         paid  2 spent [2, 0]    available [126, 32] out [1, 0]  match [] cuts [] 
+== document errors
+ErrCaseOf      exit 2 program: no priced event at main.use at /context/schedule/selection/1 
+ErrEntryF      exit 2 program: no priced event at f.entry at /context/schedule/selection/1 
+ErrVisit0      exit 2 program: a scheduled visit is positive at /context/schedule/selection/2 
+ErrUnknown     exit 2 program: no priced event at main.zz at /context/schedule/selection/1 
+ErrQuote       exit 2 program: expected before-quote, hold or commit at /context/schedule/after 
+ErrExtra       exit 2 program: unknown member scheduled_stage at /context/schedule/scheduled_stage 
+ErrCause       exit 2 program: expected a string at /context/schedule/cause 
+ErrRule        exit 2 program: expected before-quote, hold or commit at /context/schedule/after 
+counts {'document error': 8, "('construction', '')": 8, "('failure', '')": 2, "('interrupt', 'before-quote')": 33, "('interrupt', 'commit')": 19, "('interrupt', 'hold')": 19, "('return', '')": 9, "('work', '')": 22}
+differences from the hand values: 0
+== plants: a wrong hand value or a changed stream must be seen
+  SEEN   two cuts in the wrong order -> cut order
+  SEEN   a cut for the closed inner analysis -> cut order
+  SEEN   a cut after a failure -> cut order
+  SEEN   a matcher line after a stop at the failing call -> matcher line without a ready call
+  SEEN   work refusal reported as construction -> axis and deficits
+  SEEN   the stop placed after the allowance check -> before-quote missed
+  SEEN   the hold stop reported though construction is short -> paid though short
+TwoK           interrupt    commit       paid  3 spent [3, 0]    available [125, 32] out [0, 0]  match [] cuts ['in', 'use'] 
+   WANT {'cuts': [['main', 'use', 1], ['main', 'in', 1]]}
+  SEEN   a wrong hand value (order of the cuts of TwoK)
+plants seen 8 of 8
