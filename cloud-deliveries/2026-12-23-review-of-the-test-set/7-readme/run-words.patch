@@ -1,0 +1,143 @@
+--- a/run.py
++++ b/run.py
+@@ -1,12 +1,15 @@
+ """Runs the tests of edition 3 against the reference evaluator or against compiled programs.
+ 
+-  python3 -B run.py evaluator PROGRAM DIGEST decided|today [NAME...]
++  python3 -B run.py evaluator PROGRAM DIGEST decided|today [--own-words] [NAME...]
+   python3 -B run.py compiled REPOSITORY DIGEST decided|today [NAME...]
+   python3 -B run.py digest PROGRAM|REPOSITORY
+   python3 -B run.py show NAME decided|today ordinary|linked-exact
+   python3 -B run.py check
+ 
+ PROGRAM has the command line of reference/ocaml. REPOSITORY is a tree with compiler/m2; its programs are built here with gcc (Linux only).
++--own-words: PROGRAM isn't the reference evaluator and refuses in words of its own. Each such refusal is printed under READ beside the stored
++words, for a person to judge, and the run can't pass (exit 3 at best). Everything else is compared as without it. So is what the edition fixes in a
++message: it must name the number of grounds, or the byte at which the reader refuses.
+ DIGEST is the SHA-256 that the build record names for the program or tree. With - in its place the run says that nothing binds the program.
+ decided: the k-th value formed in a run is value k, no member `interned`, labels K0 and H0 only. today: the names before that decision.
+ 
+@@ -182,8 +185,21 @@
+     return None if n and lines[:n] == same else "before the stack ended: " + place(b"\n".join(same) + b"\n", b"\n".join(lines[:n]) + b"\n")
+ 
+ 
+-def judge(want, stored, answer, words):
+-    """None, or in words what is wrong with this answer."""
++def other_words(words, message):
++    """None, or what the edition itself finds wrong with a refusal in other words. The rest of the message is for a person to read."""
++    if not message:
++        return "refused without a word"
++    if grounds(message) not in (None, grounds(words)):
++        return "refused with another number of grounds: expected %r, found %r" % (words[:200], message[:200])
++    fixed = re.search(r"\bhas (\d+) pre-entry faults\b|\bat byte (\d+)\b", words)
++    number = fixed and (fixed[1] or fixed[2])
++    if number and number not in re.findall(r"\d+", message):
++        return "the refusal must name the number %s: expected %r, found %r" % (number, words[:200], message[:200])
++    return None
++
++
++def judge(want, stored, answer, words, read=None):
++    """None, or in words what is wrong with this answer. With a list `read`, a refusal in other words is no fault but goes into the list."""
+     code, out, message = answer
+     if code != want["exit"]:
+         if want["exit"] == 0:
+@@ -195,6 +211,11 @@
+         return None if out == stored else place(stored, out)
+     if out:
+         return "refused, but %d bytes of records came out" % len(out)
++    if read is not None and message != words:
++        wrong = other_words(words, message)
++        if not wrong:
++            read.append(message)
++        return wrong
+     if ending(code, out, message) != want["ending"] and words == want["words"]:
+         return "%s expected, %s found: %s" % (want["ending"], ending(code, out, message), message[:200])
+     if message != words:
+@@ -312,8 +333,9 @@
+ 
+ # ---- the run
+ 
+-def compare(suite, kind, answers, rule, names=()):
+-    """answers(name, document without its last LF) -> {observer: answer} or a string. Returns failures, the not run, and the counts of endings."""
++def compare(suite, kind, answers, rule, names=(), read=None):
++    """answers(name, document without its last LF) -> {observer: answer} or a string. Returns failures, the not run, and the counts of endings.
++    A dict `read` gets the refusals in other words: (name, observer) -> message."""
+     rows = [r for r in suite["expected"] if not names or r["name"] in names]
+     allowed = suite["compiled"]["not_run"] if kind == "compiled" else {}
+     pinned = suite["compiled"]["words"] if kind == "compiled" else {}
+@@ -340,7 +362,10 @@
+                 words = pinned[r["name"]][o]
+                 if words and want["exit"] == 0:                     # compiled programs refuse the other labels already
+                     want = r["decided"][o]
+-            wrong = judge(want, suite["records"].get((rule, r["name"], o)), got[o], words)
++            own = None if read is None else []
++            wrong = judge(want, suite["records"].get((rule, r["name"], o)), got[o], words, own)
++            if own:
++                read[r["name"], o] = own[0]
+             if wrong:
+                 bad.append((o, wrong))
+         return r, got, bad, None
+@@ -360,11 +385,33 @@
+             due[e["ending"]] += 1
+             a = got.get(o)
+             refused_alike = a and r["name"] in pinned and a[0] == 2 and a[2] == pinned[r["name"]][o]
+-            found[e["ending"] if refused_alike else ending(*a) if a else "no answer"] += 1
++            found[e["ending"] if refused_alike or (r["name"], o) in (read or {}) else ending(*a) if a else "no answer"] += 1
+     return failed, idle, found, due, sum(got is not None for _, got, _, _ in done), len(suite["expected"]) - len(rows)
+ 
+ 
++def print_read(suite, rule, read, tests):
++    """The refusals in other words, each beside the stored one, and the words that answer for several different refusals."""
++    rows, several = {r["name"]: r[rule] for r in suite["expected"]}, collections.defaultdict(set)
++    for name in sorted({n for n, _ in read}):
++        shown = collections.defaultdict(list)
++        for o in OBSERVERS:
++            if (name, o) in read:
++                shown[rows[name][o]["words"], read[name, o]].append(o)
++        for (stored, message), observers in shown.items():
++            several[message].add(stored)
++            print("READ %s, %s\n    stored: %s\n    found:  %s" % (name, " and ".join(observers), stored, message))
++        for s in tests[name][:3]:
++            print("    it tests %s: %s" % (s["section"], s["words"][:160]))
++    for message, stored in several.items():
++        if len(stored) > 1:
++            print("READ: the same words answer for %d different refusals: %s" % (len(stored), message[:200]))
++    print("READ: %d refusals of %d documents came in other words; nothing here has judged their reasons" % (len(read), len({n for n, _ in read})))
++
++
+ def main(argv):
++    own_words = argv[:1] == ["evaluator"] and "--own-words" in argv
++    if own_words:
++        argv = [a for a in argv if a != "--own-words"]
+     if argv == ["check"]:
+         suite = load()
+         print("the set is whole: %d documents, sealed %s" % (len(suite["expected"]), SEAL[:16]))
+@@ -402,7 +449,8 @@
+ 
+             def answers(name, raw):
+                 return {o: ask_evaluator(program, raw, o) for o in OBSERVERS}
+-        failed, idle, found, due, ran, unasked = compare(suite, kind, answers, rule, names)
++        read = {} if own_words else None
++        failed, idle, found, due, ran, unasked = compare(suite, kind, answers, rule, names, read)
+     tests = collections.defaultdict(list)
+     for s in suite["sentences"]:
+         for n in s.get("tests", ()):
+@@ -412,6 +460,8 @@
+             print("FAILED %s, %s\n    %s" % (r["name"], o, wrong))
+         for s in tests[r["name"]][:3]:
+             print("    it tests %s: %s" % (s["section"], s["words"][:160]))
++    if read:
++        print_read(suite, rule, read, tests)
+     print("ending                 expected   found")
+     for k in sorted(due | found):
+         print("%-22s %8d %7d%s" % (k, due[k], found[k], "" if due[k] == found[k] else "   DIFFERENT"))
+@@ -425,6 +475,9 @@
+     if failed or found != due:
+         print("FAILED")
+         return 1
++    if own_words:
++        print("NOT A PASS: nothing that a program can compare differs, but a person must judge what stands under READ above")
++        return 3
+     if idle or unasked or bound == "-" or ran != len(suite["expected"]):
+         print("NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
+         return 3
