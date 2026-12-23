@@ -1,0 +1,32 @@
+q0506/delivery/Join.lean:18:2: error: Type mismatch: After simplification, term
+  hp
+ has type
+  Passes shelf
+    [Value.tuple [Value.nat d, Value.nat x, Value.nat y, Value.nat 0, Value.nat a0, Value.tuple (List.map pv rs)]]
+    (match mainDef.body with
+    | Body.plain e => e
+    | Body.ruled rules => Expr.lit { definition := "", occurrence := "" } Value.empty)
+    [Value.nat d, Value.nat a0, Value.tuple (List.map pv rs), Value.nat rs.length, Value.nat 0, Value.nat 0,
+      Value.nat 1, Value.nat a0, Value.nat 0, Value.nat 1, Value.nat 1, Value.nat 0, Value.nat 0, Value.nat 0,
+      Value.nat x, Value.nat y]
+    (match loopDef.body with
+    | Body.plain e => e
+    | Body.ruled rules => Expr.lit { definition := "", occurrence := "" } Value.empty)
+    p
+but is expected to have type
+  Passes shelf
+    [Value.tuple [Value.nat d, Value.nat x, Value.nat y, Value.nat 0, Value.nat a0, Value.tuple (List.map pv rs)]]
+    (match mainDef.body with
+    | Body.plain e => e
+    | Body.ruled rules => Expr.lit { definition := "main", occurrence := "unreachable" } Value.empty)
+    [Value.nat d, Value.nat a0, Value.tuple (List.map pv rs), Value.nat rs.length, Value.nat 0, Value.nat 0,
+      Value.nat 1, Value.nat a0, Value.nat 0, Value.nat 1, Value.nat 1, Value.nat 0, Value.nat 0, Value.nat 0,
+      Value.nat x, Value.nat y]
+    (match loopDef.body with
+    | Body.plain e => e
+    | Body.ruled rules => Expr.lit { definition := "loop", occurrence := "unreachable" } Value.empty)
+    p
+q0506/delivery/Join.lean:39:20: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+'Join506.entryFromChecks' depends on axioms: [propext, sorryAx, Quot.sound]
+'Join506.smallestConditional' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+1
