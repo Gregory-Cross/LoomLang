@@ -1,0 +1,51 @@
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -171,12 +171,35 @@
+ let to_decimal (x : t) =
+   if Array.length x = 0 then "0"
+   else begin
+-    let chunks = ref [] and cur = ref x in
+-    while Array.length !cur > 0 do
+-      let q, r = divmod_small !cur 1_000_000_000 in
+-      chunks := r :: !chunks;
+-      cur := q
+-    done;
++    let chunks = ref [] in
++    if Array.length x <= 4 then begin
++      let cur = ref x in
++      while Array.length !cur > 0 do
++        let q, r = divmod_small !cur 1_000_000_000 in
++        chunks := r :: !chunks;
++        cur := q
++      done
++    end else begin
++      (* Each binary limb contributes less than two decimal chunks. *)
++      let digits = Array.make (2 * Array.length x) 0 in
++      let used = ref 0 in
++      for i = Array.length x - 1 downto 0 do
++        let carry = ref x.(i) in
++        for j = 0 to !used - 1 do
++          let v = (digits.(j) lsl base_bits) + !carry in
++          let q = v / 1_000_000_000 in
++          digits.(j) <- v - (q * 1_000_000_000);
++          carry := q
++        done;
++        while !carry > 0 do
++          let q = !carry / 1_000_000_000 in
++          digits.(!used) <- !carry - (q * 1_000_000_000);
++          incr used;
++          carry := q
++        done
++      done;
++      for j = 0 to !used - 1 do chunks := digits.(j) :: !chunks done
++    end;
+     let b = Buffer.create (9 * List.length !chunks) in
+     List.iteri
+       (fun i c -> if i = 0 then Buffer.add_string b (string_of_int c) else Buffer.add_string b (Printf.sprintf "%09d" c))
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -270,3 +270,3 @@
+ 944b1af45d1075a73aa485163b9c3598777febc767543775f8e33874b2b3f29f 1073 json_in.mli
+-aed32cefca880687c8c588b0b3a135d775dbe8399a5532df3cf0a0cf537d75a6 6268 nat.ml
++81698674d06ee4bd4536bc8e927159cf953c8f9affc405c1167c79e5bd2c7999 7063 nat.ml
+ 636c7daf8e1be3e1eaf236d1819fc4003806ef6ff8485b57c5e3a98ea1fdbd85 2079 nat.mli
