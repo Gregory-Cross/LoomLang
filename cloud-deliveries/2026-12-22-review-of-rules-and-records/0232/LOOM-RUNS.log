@@ -1,0 +1,17 @@
+C1 | result 3 | want 3 | [W,C] [841, 47] | exact grant: exit 0 0 result 3 3 available [840, 47] lines 137 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+C2 | result 3 | want 3 | [W,C] [624, 36] | exact grant: exit 0 0 result 3 3 available [623, 36] lines 146 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+T | result "\u27e8\u27e81\u27e9,\u27e81,1\u27e9,\u27e81,3,3,1\u27e9\u27e9" | want [[1], [1, 1], [1, 3, 3, 1]] | [W,C] [2804, 168] | exact grant: exit 0 0 result "\u27e8\u27e81\u27e9,\u27e81,1\u27e9,\u27e81,3,3,1\u27e9\u27e9" "\u27e8\u27e81\u27e9,\u27e81,1\u27e9,\u27e81,3,3,1\u27e9\u27e9" available [2803, 168] lines 653 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+M | result "\u27e80,0,1\u27e9" | want [0, 0, 1] | [W,C] [786, 46] | exact grant: exit 0 0 result "\u27e80,0,1\u27e9" "\u27e80,0,1\u27e9" available [785, 46] lines 188 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+U | result "\u27e811,0\u27e9" | want [11, 0] | [W,C] [3483, 254] | exact grant: exit 0 0 result "\u27e811,0\u27e9" "\u27e811,0\u27e9" available [3482, 254] lines 474 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+U-bad-degree | result "\u27e811,4\u27e9" | want [11, 4] | [W,C] [3273, 247] | exact grant: exit 0 0 result "\u27e811,4\u27e9" "\u27e811,4\u27e9" available [3272, 247] lines 458 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+L-all | result 3 | want 3 | [W,C] [1088, 49] | exact grant: exit 0 0 result 3 3 available [1087, 49] lines 246 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+L-gap | result 2 | want 2 returned: a gap is not seen | [W,C] [950, 43] | exact grant: exit 0 0 result 2 2 available [949, 43] lines 216 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+L-repeat | result 4 | want 4 returned: a repeat is not seen | [W,C] [1234, 58] | exact grant: exit 0 0 result 4 4 available [1233, 58] lines 276 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+L-gap-and-repeat | result 3 | want 3 returned from a wrong list | [W,C] [1092, 50] | exact grant: exit 0 0 result 3 3 available [1091, 50] lines 246 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+L-malformed | result "option.0(\u27e8\u27e9)" | want a return that is no count: none, passed on by add, compare and the analysis | [W,C] [1159, 50] | exact grant: exit 0 0 result "option.0(\u27e8\u27e9)" "option.0(\u27e8\u27e9)" available [1158, 50] lines 275 | W-1: {"stop": {"axis": "work"}} | C-1: {"stop": {"axis": "construction"}}
+
+ordinary projection under one start label: {'C1': '{"later_readable_state": {}, "public_actions": [], "result": 3}', 'C2': '{"later_readable_state": {}, "public_actions": [], "result": 3}', 'L-all': '{"later_readable_state": {}, "public_actions": [], "result": 3}', 'L-gap-and-repeat': '{"later_readable_state": {}, "public_actions": [], "result": 3}'}
+  all equal: True
+whole stream equal for two different documents (one more unreached definition and one more pool entry): True documents differ: True
+labels are echoed as written by the caller: build = any-build-name , program = any-program-name
+64-digit hexadecimal strings in the stream: 0 ; words in the last record: ['batch', 'kind', 'observer', 'private_projection_accesses', 'projection', 'start']

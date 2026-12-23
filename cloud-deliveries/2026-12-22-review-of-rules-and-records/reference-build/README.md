@@ -7,3 +7,5 @@ SOURCE (run). The evaluator builds on Linux from the unchanged sources at commit
 `run_start.py` runs any start document by `program-stdin`.
 
 NOT RUN: the probe image, `tools/source-gate`, any compiled program, Windows.
+
+A second plant, the main reader's own run (SUITES-COMPARE-PLANT.log): `compare` answers order.1 (equal) when the left operand is wider. **All 13 suites, 904 runs, stay byte-identical.** `compiler/m2/editions/E3/prices/compare21-F.json` shows it (order.2 becomes order.1), but no suite of `run.py` runs that file.
