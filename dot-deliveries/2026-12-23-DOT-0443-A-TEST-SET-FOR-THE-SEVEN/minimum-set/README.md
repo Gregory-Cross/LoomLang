@@ -1,0 +1,1 @@
+Exact 14-document minimum for observed 263-mutant matrix, certified by pairwise-disjoint witness supports. Same 17/20 blind first-visible scores as pre-blind 15. Both policy archives and expected.jsonl; actual Linux replay R+1 only. Individual raw record files are in top-level ARCHIVES.json and reconstruct via archive.py.

@@ -1,0 +1,1 @@
+Original pre-blind 15-document greedy suite. Both policies retained, actual Linux records separate. Use the named policy expected.jsonl and decode its records.jsonl.gz.b64. The archive.py command reconstructs individual records from the top-level ARCHIVES.json. Do not claim this first greedy suite is minimum.
