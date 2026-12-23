@@ -23,6 +23,9 @@ PLACE = re.compile(rb"(?m)^PROPOSED \xc2\xb7 Use descriptor\.json exactly as sup
 ANY = re.compile(rb"Use descriptor\.json exactly as supplied")
 
 
+MINUTES = 20                                                  # for one check; together they take about two
+
+
 class Refused(Exception):
     pass
 
@@ -97,8 +100,16 @@ def compare(old, new):
 
 def told(argv, cwd):
     """(exit, everything it printed) of one of our own programs."""
-    p = subprocess.run([sys.executable, "-I", "-B", *map(str, argv)], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    return p.returncode, p.stdout.decode("utf-8", "replace")
+    more = {} if os.name == "nt" else dict(start_new_session=True)
+    p = subprocess.Popen([sys.executable, "-I", "-B", *map(str, argv)], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **more)
+    try:
+        said = p.communicate(timeout=MINUTES * 60)[0].decode("utf-8", "replace")
+        return p.returncode, said
+    except BaseException as e:                                # also when somebody interrupts the sealing: nothing goes on running
+        run.stop(p)
+        if isinstance(e, subprocess.TimeoutExpired):
+            raise Refused("%s didn't end in %d minutes" % (Path(argv[0]).name, MINUTES))
+        raise
 
 
 def snapshot():

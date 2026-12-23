@@ -2,7 +2,7 @@
 
   python3 -B truth.py FOLDER [PAGE]          every line of every record against what the page says of it
   python3 -B truth.py FOLDER [PAGE] planted  the same assertions on records with a planted change: each fault of faults.py that
-                                             touches a record of a run must be contradicted here
+                                             touches a record of a run must be contradicted here (in each of the three smallest such records)
 
 FOLDER has documents/ and the records (loading as in faults.py). The page's own words are worked out here once more, by a small reckoner that
 was written from the page, without the source of any evaluator: it takes the start document and says for each line every member and its value.
@@ -619,7 +619,7 @@ def report_members(line):
 
 def contradictions(lines, doc, observer):
     """(line from one, path, found, said)"""
-    if lines[0]["kind"] == "pre-entry":
+    if lines[0].get("kind") == "pre-entry":
         yield from ((1, *x) for x in report_members(lines[0]))
         return
     said = Run(doc, observer).run()
@@ -658,22 +658,21 @@ def example(page):
     return bad
 
 
-def planted_job(job):
-    k, records = job
-    f, caught, missed = faults.FAULTS[k], 0, []
-    for name, observer, text, doc in records:
-        if text.startswith('{"batch"') and '"kind":"pre-entry"' in text:
+def planted_job(k):
+    """fault k in the three smallest records that it changes: (tried, those where nothing is contradicted, one contradiction)"""
+    f, small, missed, shown = faults.FAULTS[k], faults.notice(k), [], None
+    small = {n: s for n, s in sorted(small.items(), key=lambda x: (x[1], x[0]))[:3]}
+    for r in faults.DATA:
+        if r.refusal or r.name not in small or r.has.lines[0]["kind"] == "pre-entry":
             continue
-        after = f.broken(text, doc)
-        if after is None:
+        after = f.broken(r.text, r.doc, r)
+        if after is None:                                      # this observer's record shows nothing
             continue
-        if bytes_wrong(after) or any(True for _ in contradictions(faults.parse(after), doc, observer)):
-            caught += 1
-            if caught >= 3:
-                break
-        else:
-            missed.append(name + "/" + observer)
-    return k, caught, missed
+        found = ((0, ("bytes",), "another form", "E3-d") if bytes_wrong(after) else None) or next(contradictions(faults.parse(after), r.doc, r.observer), None)
+        if not found:
+            missed.append(r.name + "/" + r.observer)
+        shown = shown or found and (r.name, *found[:2])
+    return k, shown, missed
 
 
 def main(argv):
@@ -684,17 +683,20 @@ def main(argv):
     folder = Path(argv[0])
     records, _ = faults.load(folder)
     jobs = [(r.name, r.observer, r.text, r.doc) for r in records]
-    with multiprocessing.Pool(4) as pool:
+    if planted:
+        faults.prepare(folder, "")
+    with multiprocessing.get_context("fork").Pool(4) as pool:
         if planted:
             bad = seen = 0
-            small = sorted(jobs, key=lambda j: len(j[2]))
-            for k, caught, missed in pool.imap(planted_job, [(k, small) for k, f in enumerate(faults.FAULTS) if not f.refusal]):
-                if caught or missed:
-                    seen += 1
+            for k, shown, missed in pool.imap(planted_job, [k for k, f in enumerate(faults.FAULTS) if not f.refusal], 4):
+                f = faults.FAULTS[k]
+                seen += bool(shown)
+                if shown and seen % 100 == 1:
+                    print("for example  %s: %s, line %d: /%s" % (f.name, shown[0], shown[1], "/".join(map(str, shown[2]))))
                 if missed:
                     bad += 1
-                    print("NOT NOTICED  %s: %s" % (faults.FAULTS[k].name, " ".join(missed[:3])))
-            print("%d planted faults change a record of a run; %d of them are not contradicted in every record tried" % (seen, bad))
+                    print("NOT CONTRADICTED  %s: %s" % (f.name, " ".join(missed)))
+            print("%d planted faults of a run are contradicted here, %d are not" % (seen, bad))
             return int(bool(bad) or not seen)
         total = checks = lines = 0
         for name, observer, found, n, k in pool.imap(work, jobs, 4):

@@ -16,7 +16,7 @@ import collections, gzip, importlib.util, json, multiprocessing, pickle, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-MOST = 6
+MOST, LITTLE, STEPS = 6, 40000, 200000                                         # documents in a row; bytes of a record that isn't long; steps of a search
 parse = lambda text: [json.loads(x) for x in text[:-1].split("\n")]
 printed = lambda lines: "".join(json.dumps(x, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n" for x in lines)
 
@@ -783,7 +783,7 @@ row("E3-h", "| header |", members("header", "kind", is_kind("natural"), " (natur
 row("E3-h", "| contribution read |", members("contribution", "access phase position reference contribution"), put("contribution", "position", lambda o: o["position"] - 1, name="positions from zero"),
     put("contribution", "contribution", lambda o: 1, name="each value counts as one"))
 sizing = lambda o: "sweep" not in o
-row("E3-h", "| digit read |", members("digit", "position index digit reference", sizing, " (sizing)"), members("digit", "position index digit reference sweep", is_bare_ := lambda o: "sweep" in o, " (Compare)"),
+row("E3-h", "| digit read |", members("digit", "position index digit reference", sizing, " (sizing)"), members("digit", "position index digit reference sweep", lambda o: "sweep" in o, " (Compare)"),
     add("digit", "sweep", "size", sizing, "sweep in Add and Sub"), put("digit", "position", lambda o: o["position"] - 1, name="positions from zero"),
     put("digit", "index", lambda o: o["index"] + 1, name="the lowest index is one"))
 row("E3-h", "| result source |", members("result", "kind reference"))
@@ -799,7 +799,7 @@ row("E3-h", "| event |", [put("event", "event", lambda e: other(e["event"]), of(
 empty_source = {"source": {}}
 row("E3-h", "| source |", out("event", "source"), E("empty for a refused event", lambda e: empty_source, refused),
     [E("empty at a stop after " + a if a != "before-quote" else "empty at a stop before the quote", lambda e: empty_source, lambda e, a=a: stopped(e, a)) for a in ("before-quote", "hold", "commit")],
-    each("source", "without operands for a refused event", lambda s: None) if False else ev("without operands for a refused event", lambda e: e["source"].pop("operands", None), refused))
+    ev("without operands for a refused event", lambda e: e["source"].pop("operands", None), refused))
 row("E3-h", "| initial |", members("event", "initial"), E("what is left", lambda e: {"initial": e["balances_before"]}), E("the grant object", lambda e: {"initial": dict(zip("WC", e["initial"]))}))
 row("E3-h", "| balances_before |", members("event", "balances_before"), E("what is left afterwards", lambda e: {"balances_before": e["settled"]}))
 signed = lambda e: {"deficits": [e["requested"][0] - e["balances_before"][0], e["requested"][1] - e["balances_before"][1]]}
@@ -922,6 +922,13 @@ row("E3-h", "The frames of tuples and cases have also contribution_reads", [out(
     put("consframe", "contribution_reads", lambda f: f["contribution_reads"][:-1], name="not for the last child"), add("primframe", "contribution_reads", []), add("callframe", "contribution_reads", []))
 
 
+def children(s):
+    """the child sites of a written site"""
+    if s[0] == "case_of":
+        return [s[1]] + [arm[1] for arm in s[3]] + [s[4]] * (s[4] is not None)
+    return {"let": s[1:3], "get": s[1:3], "length": s[1:2], "case": s[3:4], "local": [], "literal": []}.get(s[0]) if s[0] not in ("call", "tuple", "prim") else s[-1]
+
+
 def unpriced_frame(form, child):
     """a frame while a child of a let or an analysis is evaluated"""
     def run(p, r):
@@ -932,8 +939,7 @@ def unpriced_frame(form, child):
                 while todo:
                     x = todo.pop()
                     inside[d + "." + x] = d + "." + o
-                    s2 = f["sites"][x]
-                    todo += [y for y in sum([v if type(v) is list else [v] for v in s2[1:]], []) if type(y) is str and y in f["sites"] and s2[0] not in ("local", "literal")]
+                    todo += children(f["sites"][x])
         for e in p["event"]:
             if e["site"] in inside:
                 e["pending_construction"] = [{"site": inside[e["site"]], "event": form}] + e.get("pending_construction", [])
@@ -1193,8 +1199,8 @@ row("E3-h", "Without a Commit the other two are", [P("%s null for a refused %s" 
     P("a route under the hold in Compare", lambda o: o.update(route="natural-compare"), of("compare", lambda e: stopped(e, "hold"))))
 for begin, rows in (("| Add on two naturals | \"natural-add\"", ("add.natural",)), ("| Sub on two naturals | \"natural-sub\"", ("sub.natural",)), ("| Compare on two naturals | \"natural-compare\"", COMPARES)):
     row("E3-h", begin, P("another route", lambda o: o.update(route="natural"), lambda e, rows=rows: paid(e) and row_of(e) in rows), P("another kind of result_source", lambda o: o["result_source"].update(kind="constructed"), lambda e, rows=rows: paid(e) and row_of(e) in rows))
-row("E3-h", "| a wrong kind | \"wrong-kind\" |", [f for n in ("add", "sub", "compare") for f in (P("another route in " + n, lambda o: o.update(route="none"), is_row(n + ".wrong-kind")),
-    P("another kind of result_source in " + n, lambda o: o["result_source"].update(kind="none"), is_row(n + ".wrong-kind")))])
+row("E3-h", "| a wrong kind | \"wrong-kind\" |", [f for n in ("add", "sub", "compare") for f in (P("another route in " + n, lambda o: o.update(route="none"), lambda e, n=n: paid(e) and row_of(e) == n + ".wrong-kind"),
+    P("another kind of result_source in " + n, lambda o: o["result_source"].update(kind="none"), lambda e, n=n: paid(e) and row_of(e) == n + ".wrong-kind"))])
 
 # ---------------------------------------------------------------- E3-h, the lines between the events
 def subject_now(p, r):
@@ -1337,9 +1343,54 @@ def notice(k):
     return seen
 
 
+def check(job):
+    """the fault really changes the bytes of this document: the whole record is printed and compared"""
+    k, name = job
+    return k, name, any(FAULTS[k].broken(r.text, r.doc, r) is not None for r in DATA if r.name == name and r.refusal == FAULTS[k].refusal)
+
+
 def choose(sets, used):
     """documents that together notice every fault: greedy, then the least used and smallest; at most MOST where that is enough"""
-    size = {n: s for x in sets for n, s in x.items()}
+    size, everyone = {n: s for x in sets for n, s in x.items()}, len({n for x in sets for n in x})
+    little = [{n: s for n, s in x.items() if s <= LITTLE} for x in sets]
+    if all(little) and len(cover(little, used, size)) <= MOST:  # without the longest records where that works
+        sets, size = little, {n: s for n, s in size.items() if s <= LITTLE}
+    chosen = cover(sets, used, size)
+    if len(chosen) > MOST:
+        chosen = fewest(sets, size) or chosen
+    if len(chosen) < 3:                                        # a second or third one costs little and spreads the choice
+        chosen += sorted(set(size) - set(chosen), key=lambda n: (used[n], size[n], n))[:3 - len(chosen)]
+    used.update(chosen)
+    return chosen, everyone
+
+
+def fewest(sets, size):
+    """a choice of at most MOST that notices all, if there is one; None also when STEPS are used up, which is printed"""
+    steps = [0]
+
+    def search(left, chosen):
+        steps[0] += 1
+        if steps[0] > STEPS:
+            return None
+        if not left:
+            return chosen
+        if len(chosen) == MOST:
+            return None
+        rare = min(left, key=lambda s: (len(s), sorted(s)))
+        for n in sorted(rare, key=lambda n: (-sum(n in s for s in left), size[n], n)):
+            found = search([s for s in left if n not in s], chosen + [n])
+            if found:
+                return found
+        return None
+    small = [s for s in map(frozenset, sets)]
+    small = [s for s in set(small) if not any(t < s for t in small)]
+    found = search(sorted(small, key=sorted), [])
+    if not found:
+        print("    no choice of %d documents notices all (%s, %d steps)" % (MOST, "CAPPED" if steps[0] > STEPS else "all tried", steps[0]))
+    return found
+
+
+def cover(sets, used, size):
     left, chosen = list(range(len(sets))), []
     while left:
         best = min(size, key=lambda n: (-sum(n in sets[i] for i in left), used[n], size[n], n))
@@ -1348,10 +1399,7 @@ def choose(sets, used):
     for n in list(chosen):                                     # one that the others make needless
         if all(any(m in s for m in chosen if m != n) for s in sets):
             chosen.remove(n)
-    if len(chosen) < 3:                                        # a second or third one costs little and spreads the choice
-        chosen += sorted(set(size) - set(chosen), key=lambda n: (used[n], size[n], n))[:3 - len(chosen)]
-    used.update(chosen)
-    return chosen, len(size)
+    return chosen
 
 
 def main(argv):
@@ -1362,12 +1410,12 @@ def main(argv):
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
     prepare(folder, page)
-    with multiprocessing.get_context("fork").Pool(4) as pool:
-        noticed = pool.map(notice, range(len(FAULTS)), 1)
+    pool = multiprocessing.get_context("fork").Pool(4)
+    noticed = pool.map(notice, range(len(FAULTS)), 1)
     number = {id(f): i for i, f in enumerate(FAULTS)}
     old = {(r["section"], r["words"]): r for r in map(json.loads, open(folder / "sentences.jsonl", encoding="utf-8"))}
     used, met, rows, bad, wide = collections.Counter(), set(), [], 0, 0
-    count = collections.Counter()
+    count, checks = collections.Counter(), []
     for section, words in dict.fromkeys(tool.sentences(page)):
         hit = [(i, t) for i, t in enumerate(TABLE) if t[0] == section and (words == t[1] if t[1].startswith("~~~") else words.startswith(t[1]))]
         if len(hit) > 1:
@@ -1399,11 +1447,17 @@ def main(argv):
             continue
         chosen, all_of_them = choose(sets, used)
         wide += len(chosen) > MOST
+        checks += [(number[id(f)], n) for f, s in zip(faults, sets) for n in chosen if n in s]
         r = {"section": section, "words": words, "tests": chosen}
         if all_of_them > len(chosen):
             r["and_more"] = all_of_them - len(chosen)
         rows.append(r)
         count["tested"] += 1
+    for k, name, changed in pool.imap(check, checks, 16):
+        if not changed:
+            bad += 1
+            print("NOT IN THE BYTES  %s: %s" % (name, FAULTS[k].name))
+    pool.close()
     for i, t in enumerate(TABLE):
         if i not in met:
             print("not on this page: %s: %s" % t[:2])
@@ -1411,6 +1465,7 @@ def main(argv):
         f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
     print("%d faults, %d of them noticed by none; %d rows: %d kept, %d with new tests (%d with more than %d documents), %d with a reason, %d untested" % (
         len(FAULTS), sum(not s for s in noticed), len(rows), count["kept"], count["tested"], wide, MOST, count["why"], count["untested"]))
+    print("%d pairs of a fault and a chosen document checked in the bytes" % len(checks))
     return int(bool(bad) or any(not s for s in noticed))
 
 

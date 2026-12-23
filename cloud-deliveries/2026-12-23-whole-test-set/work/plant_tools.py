@@ -1,6 +1,6 @@
 """plant_tools.py: takes each repair of the tools out again, alone, in a copy, and runs the case that is there for it. The case must come out WRONG.
 usage: plant_tools.py REPOSITORY [NUMBER...]      Exit 0: every planted fault was noticed. With the unchanged tools cases.py has no wrong case."""
-import concurrent.futures as cf, shutil, subprocess, sys, tempfile
+import concurrent.futures as cf, os, shutil, signal, subprocess, sys, tempfile
 from pathlib import Path
 SET = Path(__file__).resolve().parent.parent / "set"
 R, S, N = "run.py", "seal.py", "sentences.py"
@@ -52,12 +52,15 @@ def one(f):
             return title, "NOT PLANTED: the old text stands %d times" % t.count(old), False
         (copy / name).write_bytes(t.replace(old, new).encode())
         try:
-            p = subprocess.run([sys.executable, "-I", "-B", "cases.py", words], cwd=copy, capture_output=True, stdin=subprocess.DEVNULL, timeout=30)
+            p = subprocess.Popen([sys.executable, "-I", "-B", "cases.py", words], cwd=copy, stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, start_new_session=True)
+            out, err = p.communicate(timeout=30)
         except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)                  # with all that the case started
+            p.wait()
             return title, "the case hangs: noticed", True
-        said = p.stdout.decode("utf-8", "replace")
+        said = out.decode("utf-8", "replace")
         wrong = [x[7:] for x in said.split("\n") if x.startswith("WRONG")]
-        return title, "; ".join(wrong) or "MISSED: " + said[-200:] + p.stderr.decode()[-300:], bool(wrong)
+        return title, "; ".join(wrong) or "MISSED: " + said[-200:] + err.decode()[-300:], bool(wrong)
 
 
 if __name__ == "__main__":
