@@ -1,0 +1,247 @@
+"""The event record, as far as the evaluator writes it.
+
+    LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
+
+A record is covered when it is the report of a start that is not entered, or when it has only paid
+events entry, local and literal and then a result. The evaluator has to give a covered record byte
+for byte, under both observers. For a run with any other record it has to print nothing, give a
+reason and end with exit code 3.
+
+The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
+start documents that the repository keeps elsewhere, and that many random programs for each profile.
+The reference gives the records of the last two groups. Few of those are covered, so each document
+runs again with an entry that only reads its parameter or a literal. Then come wrong numbers of
+bytes, and values of almost 100,000 levels, the most that a start can have.
+
+The runner of the tests also judges those of its documents that end in a result under the ordinary
+observer and are covered. In the end, copies of the crate with one bug each have to differ
+somewhere, as in planted_bugs.py.
+"""
+
+import gzip
+import json
+import random
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from multiprocessing import Pool
+from pathlib import Path
+
+import evaluators
+from evaluators import EDITION, REFERENCE, canonical, execute, key
+from generate import spell
+from planted_bugs import build
+from random_programs import make
+from starts import elsewhere
+
+TESTS = EDITION / "tests"
+OBSERVERS = ("ordinary", "linked-exact")
+RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
+# UTF-16 has the second and the third in the other order.
+ODD_NAMES = ["é⊕", "～", "𝄞\u2028", "x/y", "\x7f "]
+BUGS = [
+    ("record.rs", "a run that needs more gives the lines so far",
+     'return missing(format!("the site {definition}.{occurrence} is no local or literal"));',
+     "let _ = (definition, occurrence);\nreturn Ok(run.lines.bytes);"),
+    ("record.rs", "a stop of the schedule is passed over",
+     'return missing("the schedule stops this run");', ""),
+    ("record.rs", "the entry stands in activation 1",
+     "activation: None,", "activation: Some(1),"),
+    ("record.rs", "the sample has what was available before the event",
+     "Some((debit.clone(), self.available.clone()));", "Some((debit.clone(), before.clone()));"),
+    ("record.rs", "a selected event that never pays has the first grant as available",
+     "((Nat::ZERO, Nat::ZERO), self.available.clone());", "((Nat::ZERO, Nat::ZERO), self.grant.clone());"),
+    ("record.rs", "a zero that no root reaches is not seeded",
+     "(0..start.pool.len()).find(|value| is_zero(start, *value))",
+     "(0..start.pool.len()).find(|value| is_zero(start, *value) && *value == input)"),
+    ("record.rs", "only the first head counts for the coverage",
+     "rules.iter().any(Rule::is_unconditional)", "rules.iter().take(1).any(Rule::is_unconditional)"),
+    ("record.rs", "profile a3a-pair has a meaning_manifest too",
+     "if start.profile == Profile::A3b {", "if start.profile != Profile::A3b || true {"),
+    ("record.rs", "the source of a literal names a zero as its value",
+     "let label = Out::Text(start.pool[value].label);", "let label = reference(start, value);"),
+    ("record.rs", "slots are counted from zero",
+     "Out::Number((i + 1).into())", "Out::Number(i.into())"),
+    ("record.rs", "a shared part is read once",
+     "loop {\n        if let Some(value) = next {",
+     "let mut seen = std::collections::HashSet::new();\n"
+     "loop {\n        if let Some(value) = next.filter(|value| seen.insert(*value)) {"),
+    ("output.rs", "members have the order of their names in UTF-16",
+     "members.sort_by_key(|(name, _)| *name);",
+     "members.sort_by_key(|(name, _)| name.encode_utf16().collect::<Vec<_>>());"),
+    ("main.rs", "the number of bytes is not checked",
+     "if text.len().to_string() != bytes {", "if bytes.is_empty() {"),
+]
+
+
+def run(program, document, observer, size=None):
+    """The exit code, the record, and whether a reason was given."""
+    size = str(len(document)) if size is None else size
+    ended = execute([program, key(document), observer, "program-stdin", size], document)
+    return ended.returncode, ended.stdout, ended.stderr != b""
+
+
+def covered(record):
+    """Whether the evaluator writes a record like this one."""
+    for line in map(json.loads, record.splitlines()):
+        if line["kind"] == "private-structure":
+            return False
+        if line["kind"] == "private-event":
+            if line["event"] not in ("entry", "local", "literal") or [*line["terminal"]] != ["commit"]:
+                return False
+        if line["kind"] == "public-projection" and "result" not in line["projection"]:
+            return False
+    return True
+
+
+def wanted(code, record):
+    """The kind of a right answer, and what the evaluator has to answer."""
+    if code == 2:
+        return "refused", (2, b"", True)
+    if code != 0:
+        return "THE REFERENCE GAVE NO ANSWER", None
+    if not covered(record):
+        return "not covered", (3, b"", True)
+    kind = "result" if b'"kind":"public-projection"' in record else "report"
+    return kind, (0, record, False)
+
+
+def stored():
+    """The cases of the tests: (group, document, observer, size, kind, wanted answer), and the names
+    for the runner."""
+    with gzip.open(TESTS / "records.jsonl.gz") as file:
+        records = {(name, observer): record for name, observer, record in map(json.loads, file)}
+    cases, names = [], []
+    for row in map(json.loads, (TESTS / "expected.jsonl").read_bytes().splitlines()):
+        name = row["name"]
+        # The last LF of the file is not a part of the document.
+        document = (TESTS / f"documents/{name}.json").read_bytes()[:-1]
+        for observer in OBSERVERS:
+            answer = wanted(row["answers"][observer]["exit"], records.get((name, observer), "").encode())
+            cases.append(("tests", document, observer, None, *answer))
+            if observer == "ordinary" and answer[0] == "result":
+                names.append(name)
+    return cases, names
+
+
+def shorten(start, r):
+    """Leaves one site in the entry, and changes everything that a covered record can show."""
+    program, context = start["program"], start["context"]
+    top = program["entry"]
+    entry = program["definitions"][top]
+    site = r.choice(["n0", *ODD_NAMES])
+    literal = ["literal", r.choice([*start["pool"]])]
+    entry["sites"] = {site: r.choice([literal, ["local", f"{top}.{entry['parameters'][0]}"]])}
+    entry["root"] = site
+    places = [(name, site) for name, definition in program["definitions"].items() for site in definition["sites"]]
+    places += [(top, "entry"), (top, site)] * 4
+
+    def event():
+        return [*r.choice(places), r.choice([1, 1, 1, 2, 2, 10**25])]
+
+    start["selection"] = event() if r.random() < 0.9 else [top, "nowhere", 0]
+    stop = {"selection": event(), "after": r.choice(["before-quote", "hold", "commit"]), "cause": r.choice(ODD_NAMES)}
+    context["schedule"] = stop if r.random() < 0.3 else "no-external-interruption"
+    start["grant"] = {"W": r.choice([1, 2, 2, 3, 2**64, 10**40]), "C": r.choice([0, 1, 2**64 + 1])}
+    admitted = start["admissions"].get(*start["offered"])
+    if admitted is not None:
+        handle = r.choice(["h0", *ODD_NAMES])
+        start["admissions"], start["offered"] = {handle: admitted}, [handle]
+    for labels, name in [(start, "batch"), (start, "start"), (context, "admission"), (context, "build"),
+                         (context, "admission_map"), (context, "program")]:
+        if r.random() < 0.3:
+            labels[name] = r.choice(["", *ODD_NAMES])
+    if isinstance(start["declarations"], list) and r.random() < 0.5:
+        start["declarations"] += [["～", 1], ["𝄞", 10**30]]
+
+
+def compared(job):
+    """The cases of one document: as it is, and with a short entry."""
+    group, document, seed = job
+    if document is None:
+        document = make(*seed)
+    r = random.Random(f"record/{seed}")
+    cases = []
+    for short in (False, True):
+        if short:
+            start = json.loads(document)
+            shorten(start, r)
+            document = spell(start, r)
+        for observer in OBSERVERS:
+            answer = wanted(*run(REFERENCE, document, observer)[:2])
+            title = f"{group}, short entry" if short else group
+            cases.append((title, document, observer, None, *answer))
+        if answer[0] == "refused":
+            # It can lack what a short entry needs.
+            break
+    return cases
+
+
+def special():
+    """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values."""
+    document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
+    n = len(document)
+    for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
+        yield "number of bytes", document, "ordinary", str(size)
+    start = json.loads(document)
+    start["admissions"] = {"h": "v99998"}
+    for wrap in (lambda inner: ["tuple", [inner]], lambda inner: ["case", "option", 2, 1, inner]):
+        start["pool"] = {"v0": 0} | {f"v{i}": wrap(f"v{i - 1}") for i in range(1, 99_999)}
+        yield "99,999 levels", canonical(start), "linked-exact", None
+
+
+def answered(case):
+    return *case, *wanted(*run(REFERENCE, *case[1:])[:2])
+
+
+def judge(job):
+    program, (_, document, observer, size, _, right) = job
+    return run(program, document, observer, size) == right
+
+
+def main():
+    programs = int(sys.argv[1]) if len(sys.argv) > 1 else 500
+    cases, names = stored()
+    command = [sys.executable, "-I", "-B", "run.py", "evaluator", evaluators.RUST.resolve(), "-", *names]
+    ended = subprocess.run(command, cwd=TESTS, capture_output=True, text=True)
+    judged = ended.returncode, ended.stdout.splitlines()[-1]
+    print(f"run.py on {len(names)} documents: exit {judged[0]}, {judged[1]}", flush=True)
+    failed = judged != RIGHT_END
+
+    jobs = [("elsewhere", document, i) for i, (_, document) in enumerate(elsewhere())]
+    jobs += [("random", None, (seed, profile)) for profile in ("a3a-pair", "a3b-pair") for seed in range(programs)]
+    with tempfile.TemporaryDirectory() as folder, Pool() as pool:
+        crates = [Path(folder) / f"crate{i}" for i in range(len(BUGS))]
+        copies = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, BUGS)]
+        cases += pool.map(answered, special(), chunksize=1)
+        for some in pool.imap(compared, jobs, chunksize=8):
+            cases += some
+        good = pool.map(judge, [(evaluators.RUST, case) for case in cases], chunksize=32)
+        tally = Counter((case[0], case[4], passed) for case, passed in zip(cases, good))
+        for (group, kind, passed), count in sorted(tally.items()):
+            print(f"{count:6} {'pass' if passed else 'FAIL'}  {group}: {kind}")
+        for case in [case for case, passed in zip(cases, good) if not passed][:5]:
+            print(*(str(part)[:3000] for part in (case[:5], run(evaluators.RUST, *case[1:4]), case[5])), sep="\n  ")
+        failed |= not all(good)
+        failed |= not {"result", "report", "refused", "not covered"} <= {kind for _, kind, _ in tally}
+
+        broken = [error for error in pool.map(build, copies, chunksize=1) if error]
+        if broken:
+            sys.exit("\n".join(broken))
+        # Every kind of case comes early in this order.
+        random.Random(0).shuffle(cases)
+        print("How many of the runs so far notice a bug:", flush=True)
+        for crate, (file, title, _, _) in zip(crates, BUGS):
+            found = tried = 0
+            while not found and tried < len(cases):
+                some = [(crate / "target/debug/loom-e3", case) for case in cases[tried : tried + 1000]]
+                found = pool.map(judge, some, chunksize=32).count(False)
+                tried += len(some)
+            failed |= not found
+            print(f"{found:4} of {tried:5}  {'' if found else 'NOT FOUND: '}{file} {title}", flush=True)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
