@@ -340,9 +340,10 @@ class Faults:
         self.d["program"]["entry"] = self.r.choice(["nobody", *self.definitions])
 
     def fixed_text(self):
-        context = self.d["context"]
-        where, member = self.r.choice([(context, "scope"), (context, "export"), (context["descriptors"], "profile")])
-        where[member] = self.r.choice(["", "x", "a4-pair"])
+        context, descriptors = self.d["context"], self.d["context"]["descriptors"]
+        where, member = self.r.choice([(context, "scope"), (context, "export"), (descriptors, "profile"),
+                                       (descriptors, "canonical"), (descriptors, "hash")])
+        where[member] = self.r.choice(["", "x", "a4-pair", "K0", "H0", "K1", "h0", "K0 "])
 
     def handles(self):
         change = self.r.randrange(4)

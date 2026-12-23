@@ -309,13 +309,15 @@ impl<'t> Start<'t> {
             members(descriptors, "/context/descriptors", ["canonical", "hash", "profile"])?;
         string(admission, "/context/admission")?;
         string(build, "/context/build")?;
-        string(canonical, "/context/descriptors/canonical")?;
-        string(hash, "/context/descriptors/hash")?;
-        if string(scope, "/context/scope")? != "serial-root" {
-            return wrong("/context/scope", "the scope is not serial-root");
-        }
-        if string(export, "/context/export")? != "b" {
-            return wrong("/context/export", "the export is not b");
+        for (member, place, only) in [
+            (canonical, "/context/descriptors/canonical", "K0"),
+            (hash, "/context/descriptors/hash", "H0"),
+            (scope, "/context/scope", "serial-root"),
+            (export, "/context/export", "b"),
+        ] {
+            if string(member, place)? != only {
+                return wrong(place, format!("edition 3 allows only {only} here"));
+            }
         }
         let profile = match string(profile, "/context/descriptors/profile")? {
             "a3a-pair" => Profile::A3a,

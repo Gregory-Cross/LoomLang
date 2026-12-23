@@ -129,6 +129,14 @@ case("one natural with two spellings", start(pool={"v": 5, "w": ["natural", 3, "
 case("nothing is reserved, and the run still gives the built-in none",
      start({"d": plain(["p"], "n", n=["length", "a"], a=["local", "d.p"])}), returned("option.0(⟨⟩)", 1 + 1 + 2))
 
+# The descriptors.
+for profile in ("a3a-pair", "a3b-pair"):
+    for canon, digest in (("K0", "H0"), ("K1", "H0"), ("K0", "H1"), ("H0", "K0"), ("k0", "H0"), ("K0", ""), ("K", "H")):
+        labelled = start()
+        labelled["context"]["descriptors"] = {"canonical": canon, "hash": digest, "profile": profile}
+        case(f"{profile} with the labels {canon} and {digest or 'an empty one'}", labelled,
+             returned(1, 2) if (canon, digest) == ("K0", "H0") else refused("document"))
+
 # Definitions and names.
 ZERO = plain([], "m", m=["literal", "v"])
 case("a definition without parameters that nothing calls", start({"f": ZERO, "d": plain(["p"], "n", n=["local", "d.p"])}),
