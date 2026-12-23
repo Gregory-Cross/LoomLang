@@ -1,0 +1,38 @@
+[
+  {
+    "id": 201,
+    "reader": "IR01",
+    "old": "(((a) >= (2)))\n    then Either",
+    "new": "(((a) >= (if Fault.which = 201 then 1 else 2)))\n    then Either"
+  },
+  {
+    "id": 202,
+    "reader": "IR02",
+    "old": "then Range (1, a)\n    else Either",
+    "new": "then Range (1, if Fault.which = 202 then a-1 else a)\n    else Either"
+  },
+  {
+    "id": 204,
+    "reader": "IR04",
+    "old": "refuse \"work\" check quoted view\n    in",
+    "new": "refuse (if Fault.which = 204 && pair_check && Nat.compare qc bc > 0 then \"construction\" else \"work\") check quoted view\n    in"
+  },
+  {
+    "id": 207,
+    "reader": "IR07",
+    "old": "Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0",
+    "new": "Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > (if Fault.which=207 then -1 else 0)"
+  },
+  {
+    "id": 208,
+    "reader": "IR08",
+    "old": "let value = Core.value (string_of_int arity) in",
+    "new": "let value = Core.value (string_of_int (if Fault.which=208 then List.length (List.sort_uniq compare (List.init arity (fun n -> slot_of first (n+1)))) else arity)) in"
+  },
+  {
+    "id": 209,
+    "reader": "IR09",
+    "old": "(Nat.add total (Nat.of_int width)) empty rest)",
+    "new": "(if Fault.which=209 && kind=\"tuple\" && List.exists (fun (_,p) -> p.reference=o.reference) reversed then total else Nat.add total (Nat.of_int width)) empty rest)"
+  }
+]

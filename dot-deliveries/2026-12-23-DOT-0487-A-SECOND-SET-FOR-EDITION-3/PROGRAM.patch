@@ -1,0 +1,36 @@
+--- baseline/program.ml
++++ mutant/program.ml
+@@ -5090,7 +5090,7 @@
+     let right_width, right_header = header 2 right in
+     let reservation = if adding then max left_width right_width + 1 else left_width in
+     let price = Difference.price left_width right_width reservation in
+-    let work = price.Difference.work in
++    let work = if adding && Fault.which >= 81 && Fault.which <= 100 && max left_width right_width = Fault.which - 73 then Nat.add Nat.one price.Difference.work else if not adding && Fault.which >= 101 && Fault.which <= 120 && max left_width right_width = Fault.which - 93 then Nat.add Nat.one price.Difference.work else price.Difference.work in
+     let left_digits = digits naturals left in
+     let right_digits = digits naturals right in
+     let view = Core.view a site [left_digits; right_digits] in
+@@ -5448,11 +5448,11 @@
+          perform [] (Nat.add (Nat.of_int amount) Nat.one, Nat.zero) false [obj header] wrong
+        | Tuple_node arity ->
+          let size = Nat.bits (Nat.of_int arity) in
+-         let q = Nat.add Nat.one size, size in
++         let q = Nat.add (Nat.of_int (if Fault.which >= 21 && Fault.which <= 40 && arity = Fault.which - 13 then 2 else 1)) size, size in
+          let measured = obj (("arity",i arity) :: header) in
+          perform [] q true [measured] (fun _ _ _ ->
+            (* Before E3 a hit still consumes both components of the full price. *)
+-           let value = Core.value (string_of_int arity) in
++           let value = Core.value (string_of_int (if Fault.which >= 1 && Fault.which <= 20 && arity = Fault.which + 7 then arity-1 else arity)) in
+            let key = Core.id value in
+            let hit, reference = match if mixed then None else Hashtbl.find_opt numbers.by_content key with
+              | Some r -> true, r
+@@ -6347,8 +6347,8 @@
+       | [] ->
+          let completed = List.rev reversed and j = position - 1 in
+          let q =
+-           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (j + 1))) in
+-                                   let _loom_ord5_286342_1 = (Nat.of_int (j + 1)) in
++           if kind = "tuple" then (let _loom_ord5_286342_0 = (Nat.add total (Nat.of_int (if Fault.which >= 41 && Fault.which <= 60 && j = Fault.which - 33 then j else j + 1))) in
++                                   let _loom_ord5_286342_1 = (Nat.of_int (if Fault.which >= 61 && Fault.which <= 80 && j = Fault.which - 53 then j + 2 else j + 1)) in
+                                    (_loom_ord5_286342_0), (_loom_ord5_286342_1))
+            else Nat.add total (Nat.of_int 2), Nat.of_int 2
+          in

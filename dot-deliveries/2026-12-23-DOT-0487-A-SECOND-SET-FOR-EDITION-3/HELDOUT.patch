@@ -1,0 +1,56 @@
+--- baseline/program.ml
++++ heldout/program.ml
+@@ -3327,7 +3327,7 @@
+   let possible a b =
+     if (((a) < (b))) then Range (1, 1)
+     else if (((a) = (b))) then Range (1, max 1 (a - 1))
+-    else if (((a) = (b + 1))) then Range (1, a)
++    else if (((a) = (b + 1))) then Range (1, if Fault.which = 202 then a-1 else a)
+     else Either (a - 1, a)
+ 
+   (* One pass from the lowest digit up, the left digit before the right one.
+@@ -3369,7 +3369,7 @@
+   let sum_possible a b =
+     let m = max a b in
+     if (((a) = (b))) &&
+-       (((a) >= (2)))
++       (((a) >= (if Fault.which = 201 then 1 else 2)))
+     then Either (m + 1, m + 1) else Either (m, m + 1)
+ end
+ 
+@@ -4578,7 +4578,7 @@
+         else refuse "construction" check quoted view
+       else
+         let _, check, quoted, view = prepare_check false in
+-        refuse "work" check quoted view
++        refuse (if Fault.which = 204 && pair_check && Nat.compare qc bc > 0 then "construction" else "work") check quoted view
+     in
+     begin
+       let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+@@ -5452,7 +5452,7 @@
+          let measured = obj (("arity",i arity) :: header) in
+          perform [] q true [measured] (fun _ _ _ ->
+            (* Before E3 a hit still consumes both components of the full price. *)
+-           let value = Core.value (string_of_int arity) in
++           let value = Core.value (string_of_int (if Fault.which=208 then List.length (List.sort_uniq compare (List.init arity (fun n -> slot_of first (n+1)))) else arity)) in
+            let key = Core.id value in
+            let hit, reference = match if mixed then None else Hashtbl.find_opt numbers.by_content key with
+              | Some r -> true, r
+@@ -5477,7 +5477,7 @@
+           let arity = match header_of first with
+             | Tuple_node j -> j | _ -> assert false in
+           let index, reads =
+-            if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > 0
++            if arity = 0 || Nat.compare (Nat.of_int width) (Nat.bits (Nat.of_int arity)) > (if Fault.which=207 then -1 else 0)
+             then None, []
+             else begin
+               (* The width bound above makes every prefix fit an OCaml int. *)
+@@ -6343,7 +6343,7 @@
+           | Some width ->
+             let read = contribution_read position o.reference width in
+             obtain (position + 1) ((child, o) :: reversed) (read :: reads)
+-              (Nat.add total (Nat.of_int width)) empty rest)
++              (if Fault.which=209 && kind="tuple" && List.exists (fun (_,p) -> p.reference=o.reference) reversed then total else Nat.add total (Nat.of_int width)) empty rest)
+       | [] ->
+          let completed = List.rev reversed and j = position - 1 in
+          let q =
