@@ -1,0 +1,51 @@
+NOT RUN: sudo apt install git python3 ocaml
++ cd NEW
++ git clone --bare https://github.com/Gregory-Cross/LoomLang.git loom-public.git
+Cloning into bare repository 'loom-public.git'...
++ PACKET=dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE
++ git --git-dir=loom-public.git archive 53f1845667a9658a2554350943732c97b142c5a7 dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE
++ tar -xf -
++ python3 dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE/evaluator/prepare.py --git-dir loom-public.git --out prepared
++ bash dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE/evaluator/build.sh prepared /usr build build.lock
++ EVALUATOR=NEW/build/evaluator
++ cd PAGE
++ python3 make-start.py my.json my.start.json
++ python3 make-start.py example.json first.start.json
++ python3 run.py NEW/build/evaluator first.start.json first.record.jsonl linked-exact
++ python3 make-start.py wrong.json second.start.json
++ python3 run.py NEW/build/evaluator second.start.json second.record.jsonl linked-exact
++ python3 run.py NEW/build/evaluator my.start.json my.record.jsonl linked-exact
++ python3 run.py NEW/build/evaluator scalar-6.start.json six.record.jsonl linked-exact
++ python3 run.py NEW/build/evaluator scalar-7.start.json seven.record.jsonl linked-exact
++ cmp six.record.jsonl seven.record.jsonl
++ echo cmp 0
++ python3 make-start.py example.json first.start.json
+Cannot write start: first.start.json exists and is left as it was. Choose a new name.
++ python3 make-start.py wrong.json second.start.json
+Cannot write start: second.start.json exists and is left as it was. Choose a new name.
+
+--- stdout
+245 public dependency files verified or bound at PIN; 18 regular staged source locks match.
+Wrote start. Arithmetic preview: certificate equations hold
+This preview is not the Loom result. Run the reference evaluator.
+Wrote start. Arithmetic preview: certificate equations hold
+This preview is not the Loom result. Run the reference evaluator.
+{"available": [9999999, 10000000], "later_readable_state": {}, "public_actions": [], "result": "contradiction.0(⟨⟩)", "selected_debit": [1, 0]}
+Accepted: the system in this start has no rational solution.
+Paid [work,construction] [6682, 455] commits 1366
+Wrote start. Arithmetic preview: these numbers are NOT a certificate for this system; that says nothing about whether it has a solution
+This preview is not the Loom result. Run the reference evaluator.
+{"available": [9999999, 10000000], "later_readable_state": {}, "public_actions": [], "result": "truth.0(⟨⟩)", "selected_debit": [1, 0]}
+Not accepted, or stopped: says nothing about whether the system has a solution.
+Paid [work,construction] [3406, 227] commits 726
+{"available": [9999999, 10000000], "later_readable_state": {}, "public_actions": [], "result": "contradiction.0(⟨⟩)", "selected_debit": [1, 0]}
+Accepted: the system in this start has no rational solution.
+Paid [work,construction] [8676, 607] commits 1730
+{"available": [9999799, 9999986], "later_readable_state": {}, "public_actions": [], "result": "contradiction.0(⟨⟩)", "selected_debit": [1, 0]}
+Accepted: the system in this start has no rational solution.
+Paid [work,construction] [201, 14] commits 50
+{"available": [9999799, 9999986], "later_readable_state": {}, "public_actions": [], "result": "contradiction.0(⟨⟩)", "selected_debit": [1, 0]}
+Accepted: the system in this start has no rational solution.
+Paid [work,construction] [201, 14] commits 50
+cmp 0
+

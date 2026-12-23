@@ -1,0 +1,198 @@
+diff -ru a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/FIRST-EXAMPLE.md b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/FIRST-EXAMPLE.md
+--- a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/FIRST-EXAMPLE.md
++++ b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/FIRST-EXAMPLE.md
+@@ -37,62 +37,79 @@
+ | multipliers (1,-2,2) above | truth.0(⟨⟩) | not accepted: wrong certificate or malformed input |
+ | x+y=1, x-2y=0, z=(2,1), d=3 | solution.0(⟨⟩) | certificate accepted: x=2/3,y=1/3 |
+ 
+-An option.0(⟨⟩) result also means not accepted (wrong form). A stop for work or construction means no conclusion yet.
++An option.0(⟨⟩) result also means not accepted (wrong form). A stop for work or construction (an allowance ran out) means no conclusion yet.
+ Neither refusal nor exhaustion proves the opposite claim.
+ 
+-## Try a system yourself
++## Try it in your browser (nothing to install)
+ 
+-On Linux with Python 3, Bash and flock installed, use the regular reference evaluator from
+-[the first-program tutorial](https://github.com/Gregory-Cross/LoomLang/blob/d792b867b08b381315fa38de1f5d9bf52577144b/dot-deliveries/2026-12-22-DOT-0311-YOUR-FIRST-LOOM-PROGRAM/FIRST-PROGRAM.md).
+-The evaluator must already exist. This is the shortest tested route here; a browser playground may be shorter but wasn't tested for this page.
+-Download this tutorial folder from [its branch](https://github.com/Gregory-Cross/LoomLang/tree/dot/0338-linear-systems-the-page-for-the-public),
+-and copy the files into an empty working folder on your machine. Keep make-start.py, PROGRAM-FULL.json and run.py together.
+-Set these shell variables, replacing the example paths with your actual workshop paths:
+-
+-```sh
+-EVALUATOR="/your/loom-workshop/build/evaluator"
+-LOCK="/your/loom-workshop/build.lock"
++Download the [ZIP of this branch](https://github.com/Gregory-Cross/LoomLang/archive/refs/heads/dot/0338-linear-systems-the-page-for-the-public.zip) (about 20 MB) and unpack it.
++Open playground/index.html from the unpacked folder in a browser. Click "Start document (JSON)", then "Open a file".
++Take example.start.json from the folder of this page, dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC.
++A start document is one file holding the program, its input and two allowances. Press "To the end". The page shows
++```text
++Result: contradiction.0(⟨⟩)   Paid in all: 6682 work and 455 construction.
+ ```
+-Both variables are ordinary file paths. The lock is a shared file used to serialize runs using that workshop, not a Loom value.
+-It ensures that only one run uses the evaluator build slot at a time.
+-The following commands were run from a newly created empty folder after copying the packaged inputs and tools.
+-No new machine or fresh toolchain install was tested.
++Then open wrong.start.json: the result is truth.0(⟨⟩), not accepted. You can step through each run.
++The playground is a second evaluator, for looking and learning. The reference evaluator below decides, and only it writes the full record.
+ 
+-```sh
+-python3 make-start.py example.json example.start.json
+-flock "$LOCK" python3 run.py "$EVALUATOR" example.start.json example.record.jsonl linked-exact
+-```
++## Your own system
+ 
+-The input [example.json](example.json) is:
++This needs Python 3 (tested with 3.11, 3.12 and 3.13, on Linux). In a terminal, go to the folder of this page. The input [example.json](example.json) is:
+ ```json
+ {"A":[[1,2,3],[4,5,6],[7,8,9]],"b":[1,1,2],"certificate":{"multipliers":[1,-2,1]}}
+ ```
+-Edit a copy or write your own JSON file with integer rows of equal length, b with one integer per row, and multipliers with one integer per row.
+-For a solution use "certificate":{"numerators":[2,1],"denominator":3} (length = number of columns).
+-The 72-line [make-start.py](make-start.py) uses only Python's standard library; PROGRAM-FULL.json is the unchanged checker data.
+-It writes a new start document, the exact program and input with allowances. It rejects malformed shapes with words, not a traceback.
++Write your own file my.json like it: integer rows of equal length, b with one integer per row, and multipliers with one integer per row.
++For a solution use "certificate":{"numerators":[2,1],"denominator":3} (length = number of columns). Multiply an equation with fractions by a common denominator first.
++You must bring the certificate; nothing here finds it. By hand: write the unit matrix beside A and b and row-reduce.
++A row that is zero under A and not under b shows the multipliers in the added columns (clear denominators). If there is none, read off a solution x and write it as z/d.
++```sh
++python3 make-start.py my.json my.start.json
++```
++Open my.start.json in the playground as above. (On Windows the command may be py instead of python3; not tested there.)
++The tool never overwrites. If it says "Cannot write start", no new start was written: an older my.start.json still holds the older system.
++The short program [make-start.py](make-start.py) uses only Python's standard library; PROGRAM-FULL.json is the unchanged checker data and must lie beside it.
++It rejects malformed shapes with words, not a traceback.
+ It prints a Python arithmetic preview, not the Loom result. A well-formed but wrong certificate still gets a start so you can see its refusal.
+ Optional W,C set the logical work/construction allowances; default ten million each. These are prescribed effort and new logical cells, not seconds or RAM.
+ For large numbers the checker is slow: multiplication is repeated addition, number of iterations based on the smaller factor's numeric value.
+-The wrapper also caps memory at 1GiB, output at 8MB per stream and elapsed time at 8 seconds; a cap is incomplete, not acceptance.
+-Try the wrong evidence without changing the system:
++
++## With the reference evaluator (Linux)
++
++It must be built once. On Ubuntu 24.04, whose package ocaml is version 4.14.1, this takes a few minutes; run it in a new empty folder:
++```sh
++sudo apt install git python3 ocaml
++git clone --bare https://github.com/Gregory-Cross/LoomLang.git loom-public.git
++PACKET=dot-deliveries/2026-12-22-DOT-0302-A-WORKSHOP-ON-YOUR-MACHINE
++git --git-dir=loom-public.git archive 53f1845667a9658a2554350943732c97b142c5a7 $PACKET | tar -xf -
++python3 $PACKET/evaluator/prepare.py --git-dir loom-public.git --out prepared
++bash $PACKET/evaluator/build.sh prepared /usr build build.lock
++EVALUATOR="$PWD/build/evaluator"
++```
++On another Linux, build OCaml 4.14.1 first: see [the first-program tutorial](https://github.com/Gregory-Cross/LoomLang/blob/d792b867b08b381315fa38de1f5d9bf52577144b/dot-deliveries/2026-12-22-DOT-0311-YOUR-FIRST-LOOM-PROGRAM/FIRST-PROGRAM.md) (may exceed half an hour).
++macOS and Windows are not covered: run.py uses limits that Windows lacks, and nobody has tried macOS.
++
++In the same terminal go to the folder of this page. The && matters: if no start was written, nothing runs.
+ ```sh
+-python3 make-start.py wrong.json wrong.start.json
+-flock "$LOCK" python3 run.py "$EVALUATOR" wrong.start.json wrong.record.jsonl linked-exact
++python3 make-start.py example.json first.start.json && python3 run.py "$EVALUATOR" first.start.json first.record.jsonl linked-exact
++python3 make-start.py wrong.json second.start.json && python3 run.py "$EVALUATOR" second.start.json second.record.jsonl linked-exact
+ ```
++The answer stands after "result" in the first line that run.py prints; the next line says what it means. Use new file names for each new run.
++The last word, linked-exact, selects the fuller of two reports (the other is ordinary); see the next section.
++run.py also caps memory at 1GiB, output at 64MB and elapsed time at 8 seconds; a cap is incomplete, not acceptance.
++The record is large: about 4MB for the example, 8MB and more from 5 equations in 5 unknowns.
+ 
+ ## What the record shows — keep its start with it
+ 
+-The actual first run returned contradiction, spent [6682,455] = [work,construction], and paid 1366 events.
+-The wrong evidence returned truth.0, spent [3406,227] and paid 726 events. This does not prove the wrong evidence's system solvable.
+-A record gives individual events and the final visible answer; the observer linked-exact also reports the selected event's debit and balance.
++The actual first run returned contradiction, spent [6682,455] = [work,construction], and paid 1366 events (an event is one priced step).
++The wrong evidence returned truth.0, spent [3406,227] and paid 726 events. It is the same system: it still has no solution.
++A record (first.record.jsonl) gives individual events, one JSON object per line, and in its last line the visible answer; linked-exact also reports the price and the balance of one event that the start selects.
+ Here selection is the entry event, so a displayed available balance is **after entry**, not final remaining allowance.
+ The full record names the input by a label in the start document; it need not include the input's contents.
+-Here is a separate proof of that limitation: supplied scalar starts [0x=6](scalar-6.start.json) and [0x=7](scalar-7.start.json).
++Here is a demonstration of that limitation: supplied scalar starts [0x=6](scalar-6.start.json) and [0x=7](scalar-7.start.json).
+ Both use multiplier 1, same labels and same small restricted checker. Both validly prove no solution.
+ ```sh
+-flock "$LOCK" python3 run.py "$EVALUATOR" scalar-6.start.json six.record.jsonl linked-exact
+-flock "$LOCK" python3 run.py "$EVALUATOR" scalar-7.start.json seven.record.jsonl linked-exact
++python3 run.py "$EVALUATOR" scalar-6.start.json six.record.jsonl linked-exact
++python3 run.py "$EVALUATOR" scalar-7.start.json seven.record.jsonl linked-exact
+ cmp six.record.jsonl seven.record.jsonl
+ ```
+ The complete scalar records were byte-identical (both 161565 bytes); the exact start documents differ.
+diff -ru a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/PROGRAM.md b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/PROGRAM.md
+--- a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/PROGRAM.md
++++ b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/PROGRAM.md
+@@ -1,5 +1,5 @@
+ # Readable notation of the actual candidate
+-**PROPOSED explanatory notation**, not implemented Loom surface syntax. The generated PROGRAM-FULL.json and PROGRAM-SCALAR.json are the actual written resolved form used in the starts. checker.py builds them from the same compact expression notation as bound 0270, replacing the two final tests. All arithmetic/comparison is natural, get is zero-based, "if" is analysis of truth.1 (otherwise no positive conclusion), and loops below expand to recursive calls with ordered paid arguments.
++**PROPOSED explanatory notation**, not implemented Loom surface syntax. PROGRAM-FULL.json, and the program inside scalar-6.start.json for the scalar one, are the actual written resolved form used in the starts. checker.py of delivery 0317 builds them from the same compact expression notation as bound 0270, replacing the two final tests. All arithmetic/comparison is natural, get is zero-based, "if" is analysis of truth.1 (otherwise no positive conclusion), and loops below expand to recursive calls with ordered paid arguments.
+ 
+ ## Full checker, all 18 definitions
+ - natok(x): compare x with 0; true on equal or greater.
+@@ -28,4 +28,4 @@
+ 1. Require len(input)=3, take (a,b,cert); compare a with 1, less/equal accepted (naturals only), greater rejected; require natok(b).
+ 2. Match cert.0(x): require natok(x); if eqn(a,0) require eqn(b,0), else require eqn(x,b); return literal solution.0(empty).
+ 3. Match cert.1(y): require eqn(y,1), eqn(a,0), positive(b); return literal contradiction.0(empty).
+-Only these branches produce conclusions. Any false guard/unsupported tag is refusal, not a conclusion. No search or certificate generation by the Loom program. Explicit listed witnesses are supplied as data in starts/; the Python generator has an independent simple arithmetic check, not a linear solver.
++Only these branches produce conclusions. Any false guard/unsupported tag is refusal, not a conclusion. No search or certificate generation by the Loom program. Witnesses are supplied as data in the start documents; the Python generator has an independent simple arithmetic check, not a linear solver.
+diff -ru a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/make-start.py b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/make-start.py
+--- a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/make-start.py
++++ b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/make-start.py
+@@ -5,9 +5,12 @@
+     if not ok: raise ValueError(message)
+ def integer(x): return type(x) is int
+ def vector(x, n): return type(x) is list and len(x) == n and all(map(integer,x))
++def pairs(items):
++    require(len(dict(items)) == len(items), "the same key stands twice")
++    return dict(items)
+ def build(d):
+-    require(type(d) is dict and set(d) <= {"A","b","n","certificate","W","C"} and
+-            {"A","b","certificate"} <= set(d), "need A, b and certificate")
++    require(type(d) is dict and {"A","b","certificate"} <= set(d), "need A, b and certificate")
++    require(set(d) <= {"A","b","n","certificate","W","C"}, "unknown key; allowed are A, b, n, certificate, W, C")
+     A,b,c = d["A"],d["b"],d["certificate"]
+     require(type(A) is list, "A must be a list of rows")
+     m = len(A)
+@@ -63,10 +66,14 @@
+ if __name__=="__main__":
+     try:
+         require(len(sys.argv)==3,"usage: python3 make-start.py input.json start.json")
+-        d=json.loads(pathlib.Path(sys.argv[1]).read_text())
++        d=json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8-sig"),object_pairs_hook=pairs)
+         doc,correct=build(d)
+         with open(sys.argv[2],"x",encoding="utf-8") as out: json.dump(doc,out,ensure_ascii=False);out.write("\n")
+-        print("Wrote start. Arithmetic preview:", "certificate equations hold" if correct else "these numbers are NOT a certificate for this system")
++        print("Wrote start. Arithmetic preview:", "certificate equations hold" if correct else "these numbers are NOT a certificate for this system; that says nothing about whether it has a solution")
+         print("This preview is not the Loom result. Run the reference evaluator.")
++    except FileExistsError:
++        print("Cannot write start:",sys.argv[2],"exists and is left as it was. Choose a new name.",file=sys.stderr);raise SystemExit(2)
++    except RecursionError:
++        print("Cannot write start: too many nested brackets",file=sys.stderr);raise SystemExit(2)
+     except (OSError,ValueError,TypeError,KeyError) as e:
+         print("Cannot write start:",e,file=sys.stderr);raise SystemExit(2)
+diff -ru a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/run.py b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/run.py
+--- a/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/run.py
++++ b/dot-deliveries/2026-12-23-DOT-0338-LINEAR-SYSTEMS-THE-PAGE-FOR-THE-PUBLIC/run.py
+@@ -3,10 +3,12 @@
+ if len(sys.argv)!=5: raise SystemExit("Usage: python3 run.py evaluator start.json new-record.jsonl ordinary|linked-exact")
+ exe,source,output,obs=sys.argv[1:]
+ if obs not in ("ordinary","linked-exact"): raise SystemExit("Unknown observer")
++LIMIT=64000000
++if not pathlib.Path(exe).is_file(): raise SystemExit("No evaluator at "+exe)
+ p=pathlib.Path(source);raw=p.read_bytes();doc=json.loads(raw)
+ def limit():
+     resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30))
+-    resource.setrlimit(resource.RLIMIT_FSIZE,(8000000,8000000))
++    resource.setrlimit(resource.RLIMIT_FSIZE,(LIMIT,LIMIT))
+     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+ if pathlib.Path(output).exists() or pathlib.Path(output+".receipt.json").exists() or pathlib.Path(output+".stderr").exists(): raise SystemExit("Output already exists")
+ rc=None;timed=False;t=time.monotonic()
+@@ -17,9 +19,10 @@
+ sha=lambda x:hashlib.sha256(x).hexdigest()
+ receipt={"start_sha256":sha(raw),"record_sha256":sha(body),"stderr_sha256":sha(diag),"observer":obs,"evaluator_sha256":sha(pathlib.Path(exe).read_bytes()),"exit":rc,"timeout":timed,"record_bytes":len(body),"elapsed_seconds":round(time.monotonic()-t,6)}
+ with open(output+".receipt.json","x") as f: json.dump(receipt,f,indent=2);f.write("\n")
+-if timed or rc!=0 or diag or len(body)>=8000000 or not body.endswith(b"\n"): raise SystemExit("Incomplete or refused before record; see receipt and stderr")
++if timed or rc!=0 or diag or len(body)>=LIMIT or not body.endswith(b"\n"): raise SystemExit("No conclusion: "+("time limit" if timed else "output limit" if len(body)>=LIMIT else "the evaluator refused the start or failed")+"; see receipt and stderr")
+ r=[json.loads(l) for l in body.splitlines()]
+ if not r or r[-1].get("kind")!="public-projection": raise SystemExit("No complete public result; see record")
+ print(json.dumps(r[-1]["projection"],ensure_ascii=False))
++print({"solution.0(⟨⟩)":"Accepted: the system in this start has a rational solution.","contradiction.0(⟨⟩)":"Accepted: the system in this start has no rational solution."}.get(r[-1]["projection"].get("result"),"Not accepted, or stopped: says nothing about whether the system has a solution."))
+ ev=[e for e in r if e["kind"]=="private-event"]
+ if ev: print("Paid [work,construction]",ev[-1]["committed_pair"],"commits",ev[-1]["committed_prefix_after"])
