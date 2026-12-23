@@ -1,0 +1,55 @@
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index cf35d8a..ed070f5 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3302,7 +3302,9 @@ module Values : sig
+   val contribution : t -> (* probe only *)phase:string -> (* end probe only *)legacy_empty:bool -> reference -> int option * bool
+   val payload : t -> (* probe only *)phase:string -> (* end probe only *)reference -> string
+ end = struct
+-  type t = stored References.t ref
++  (* [row] is the slots as an array, made at the first read of a slot, so that a read of position i doesn't pass i others. *)
++  type entry = { stored : stored; mutable row : reference array option }
++  type t = entry References.t ref
+   let create () = ref References.empty
+   let fork t = ref !t
+ (* probe only *)  let hook : (Json.t -> unit) option ref = ref None
+@@ -3316,7 +3318,7 @@ end = struct
+           [ (_loom_ord5_167557_0); "phase", str phase; (_loom_ord5_167557_1);
+            (_loom_ord5_167557_2) ])
+          @ (match stored.payload with Some v -> ["natural", Json.Num_ref (Core.id v)] | None -> []));
+-(* end probe only *)    values := References.add reference stored !values
++(* end probe only *)    values := References.add reference {stored; row=None} !values
+   let remove values key = values := References.remove key !values
+   let holds values key = References.mem key !values
+   (* [position] is a slot's position, or 0 for a read that has none: the
+@@ -3330,21 +3332,26 @@ end = struct
+                     ((_loom_ord5_168277_0)
+                     @ (_loom_ord5_168277_1)))));
+ (* end probe only *)    References.find reference !values
+-  let header values (* probe only *)~phase (* end probe only *)reference = (read values (* probe only *)phase "header" (* end probe only *)reference(* probe only *) 0(* end probe only *)).header
++  let header values (* probe only *)~phase (* end probe only *)reference = (read values (* probe only *)phase "header" (* end probe only *)reference(* probe only *) 0(* end probe only *)).stored.header
+   let slot values (* probe only *)~phase (* end probe only *)reference position =
+-    List.nth (read values (* probe only *)phase "slot" (* end probe only *)reference(* probe only *) position(* end probe only *)).slots (position - 1)
++    let entry = read values (* probe only *)phase "slot" (* end probe only *)reference(* probe only *) position(* end probe only *) in
++    let row = match entry.row with
++      | Some row -> row
++      | None -> let row = Array.of_list entry.stored.slots in entry.row <- Some row; row in
++    row.(position - 1)
+   (* A projection keeps just the unconsumed tail in each open frame.
+      Read and report one actual position, never traverse its prefix again. *)
+   let next_slot values reference _position tail =
+     let value = read values (* probe only *)"Projection" "slot" (* end probe only *)reference(* probe only *) _position(* end probe only *) in
+-    match (match tail with None -> value.slots | Some rest -> rest) with
++    match (match tail with None -> value.stored.slots | Some rest -> rest) with
+     | x :: xs -> x,xs
+     | [] -> invalid_arg "missing tuple slot"
+   let contribution values (* probe only *)~phase (* end probe only *)~legacy_empty reference =
+     let v = read values (* probe only *)phase "contribution" (* end probe only *)reference(* probe only *) 0(* end probe only *) in
++    let v = v.stored in
+     v.contribution, (legacy_empty && v.empty)
+   let payload values (* probe only *)~phase (* end probe only *)reference =
+-    match (read values (* probe only *)phase "natural-payload" (* end probe only *)reference(* probe only *) 0(* end probe only *)).payload with
++    match (read values (* probe only *)phase "natural-payload" (* end probe only *)reference(* probe only *) 0(* end probe only *)).stored.payload with
+     | Some v -> Core.id v
+     | None -> failwith "Program: payload read of a value that is no natural"
+ end

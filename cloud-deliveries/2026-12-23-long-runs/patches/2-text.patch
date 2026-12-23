@@ -1,0 +1,109 @@
+diff --git a/reference/ocaml/src/json.ml b/reference/ocaml/src/json.ml
+index aa71d15..c097249 100644
+--- a/reference/ocaml/src/json.ml
++++ b/reference/ocaml/src/json.ml
+@@ -8,24 +8,31 @@ type t =
+   | Num_ref of string (* Immutable natural identity, expanded only by the serializer. *)
+   | Arr of t list
+   | Dict of (string * t) list
++  | Written of string (* The text of a value, made by [written] alone. *)
+ 
+ exception Duplicate_name of string
+ 
+ let add_string b s =
++  let plain = ref 0 in
++  let until i = Buffer.add_substring b s !plain (i - !plain); plain := i + 1 in
+   Buffer.add_char b '"';
+-  String.iter
+-    (fun c ->
+-      match c with
+-      | '"' -> Buffer.add_string b "\\\""
+-      | '\\' -> Buffer.add_string b "\\\\"
+-      | c when Char.code c < 0x20 -> Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
+-      | c -> Buffer.add_char b c)
+-    s;
++  for i = 0 to String.length s - 1 do
++    match String.unsafe_get s i with
++    | '"' -> until i; Buffer.add_string b "\\\""
++    | '\\' -> until i; Buffer.add_string b "\\\\"
++    | c when Char.code c < 0x20 -> until i; Buffer.add_string b (Printf.sprintf "\\u%04x" (Char.code c))
++    | _ -> ()
++  done;
++  until (String.length s);
+   Buffer.add_char b '"'
+ 
++let rec has_name (k : string) = function
++  | [] -> false
++  | (name, _) :: rest -> String.equal k name || has_name k rest
++
+ let rec check_names = function
+   | [] -> ()
+-  | (k, _) :: rest -> if List.mem_assoc k rest then raise (Duplicate_name k) else check_names rest
++  | (k, _) :: rest -> if has_name k rest then raise (Duplicate_name k) else check_names rest
+ 
+ let rec add_to_buffer b = function
+   | Null -> Buffer.add_string b "null"
+@@ -53,3 +60,9 @@ let rec add_to_buffer b = function
+         add_to_buffer b v)
+       kvs;
+     Buffer.add_char b '}'
++  | Written text -> Buffer.add_string b text
++
++let written value =
++  let b = Buffer.create 512 in
++  add_to_buffer b value;
++  Written (Buffer.contents b)
+diff --git a/reference/ocaml/src/json.mli b/reference/ocaml/src/json.mli
+index cd2fe3b..3d2e8d5 100644
+--- a/reference/ocaml/src/json.mli
++++ b/reference/ocaml/src/json.mli
+@@ -10,6 +10,7 @@ type t =
+   | Num_ref of string (* Immutable natural identity, expanded only by the serializer. *)
+   | Arr of t list
+   | Dict of (string * t) list (* a JSON object: members in this order *)
++  | Written of string (* the text of a value, made by [written] alone *)
+ 
+ exception Duplicate_name of string
+ 
+@@ -17,3 +18,7 @@ val add_to_buffer : Buffer.t -> t -> unit
+ (** Appends the text of a value with no whitespace: a string with '"', '\\' and the control characters below 0x20
+     escaped, a natural as its exact decimal digits, members in the given order. Raises [Duplicate_name] if an object
+     would carry one name twice. *)
++
++val written : t -> t
++(** The same value with its text made now, once. For a part that many records repeat. It has the same bytes, and the
++    names in it are checked here. *)
+diff --git a/reference/ocaml/src/nat.ml b/reference/ocaml/src/nat.ml
+index 101b648..68d0ddd 100644
+--- a/reference/ocaml/src/nat.ml
++++ b/reference/ocaml/src/nat.ml
+@@ -169,8 +169,12 @@ let divmod_small (x : t) d =
+   (normalize q, !rem)
+ 
+ let to_decimal (x : t) =
+-  if Array.length x = 0 then "0"
+-  else begin
++  match x with
++  | [||] -> "0"
++  | [|low|] -> string_of_int low
++  | [|low; high|] -> string_of_int ((high lsl base_bits) lor low)
++  | _ ->
++  begin
+     let chunks = ref [] and cur = ref x in
+     while Array.length !cur > 0 do
+       let q, r = divmod_small !cur 1_000_000_000 in
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index a9d951b..cf35d8a 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -4573,8 +4573,9 @@ let run s guard_calls call_plans observer out =
+                                 ((_loom_ord5_204242_0) @
+         (_loom_ord5_204242_1)))]
+   in
++  (* Every record of the run holds it, so its text is made once. *)
+   let start_context =
+-    obj (let _loom_ord5_204581_0 = (s.context) in
++    Json.written @@ obj (let _loom_ord5_204581_0 = (s.context) in
+          let _loom_ord5_204581_1 = ((let _loom_ord5_204603_0 = ([ "offered", Json.Arr (List.map str s.offered);
+              "selection", Json.Arr [str selected_definition; str selected_occurrence; Json.Num selected_visit] ]) in
+             let _loom_ord5_204603_1 = ((let _loom_ord5_204775_0 = ((if List.mem "case" (rows s.profile)
