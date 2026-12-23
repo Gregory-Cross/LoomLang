@@ -1,0 +1,12 @@
+new flat gcc -fno-stack-protector -fcf-protection=none -fno-stack-clash-protection su {'root': 256} code {'root': 256} equal
+new calls gcc -fno-stack-protector -fcf-protection=none -fno-stack-clash-protection su {'definition_1': 256, 'root': 336} code {'definition_1': 256, 'root': 336} equal
+old flat gcc -fno-stack-protector -fcf-protection=none -fno-stack-clash-protection su {'root': 72208} code {'root': 72208} equal
+old calls gcc -fno-stack-protector -fcf-protection=none -fno-stack-clash-protection su {'definition_1': 256, 'root': 136256} code {'definition_1': 256, 'root': 136256} equal
+new flat x86_64-w64-mingw32-gcc su {'root': 288} code {'root': 288} equal
+new calls x86_64-w64-mingw32-gcc su {'definition_1': 272, 'root': 368} code {'definition_1': 272, 'root': 368} equal
+old flat x86_64-w64-mingw32-gcc su {'root': 72224} code {'root': 72224} equal
+old calls x86_64-w64-mingw32-gcc su {'definition_1': 272, 'root': 136272} code {'definition_1': 272, 'root': 136272} equal
+new flat gcc-14 su {'root': 256} code {'root': 256} equal
+new calls gcc-14 su {'definition_1': 272, 'root': 336} code {'definition_1': 272, 'root': 336} equal
+old flat gcc-14 su {'root': 72208} code {'root': 72208} equal
+old calls gcc-14 su {'definition_1': 272, 'root': 72256} code {'definition_1': 272, 'root': 72256} equal

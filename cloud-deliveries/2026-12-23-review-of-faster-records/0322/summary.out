@@ -1,0 +1,111 @@
+designs x compilers 1192 functions 6192
+
+| root frame, old / new | flat-2 | flat-1000 | calls-2 | calls-1000 | subject-79 | subject-80 | unequal-157 | unequal-158 |
+|---|---|---|---|---|---|---|---|---|
+| gcc-13 as shipped | 352 / 256 | - / 256 | 400 / 336 | - / 336 | 5872 / 3984 | 5952 / 4032 | 4336 / 3984 | 4368 / 4000 |
+| gcc-13 plain | 352 / 256 | 72208 / 256 | 528 / 336 | 136256 / 336 | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| gcc-14 plain | 352 / 256 | 72208 / 256 | 528 / 336 | 136256 / 336 | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| gcc-14 as shipped | 352 / 256 | - / - | 400 / 336 | - / - | 5872 / 3984 | 5952 / 4032 | 4336 / 3984 | 4368 / 4000 |
+| gcc-12 plain | 352 / 256 | - / - | 528 / 336 | - / - | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| gcc-11 plain | 352 / 256 | - / - | 528 / 336 | - / - | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| clang-18 | 344 / 248 | 72200 / 248 | 536 / 408 | 168200 / 80248 | 5864 / 3960 | 5928 / 4008 | 4328 / 3960 | 4344 / 3992 |
+| mingw gcc-13 | 384 / 288 | 72224 / 288 | 560 / 368 | 136272 / 368 | 5904 / 4000 | 5968 / 4048 | 4368 / 4000 | 4384 / 4032 |
+| gcc-13 -O1 plain | 336 / 240 | - / - | 384 / 320 | - / - | 5856 / 3952 | 5920 / 4000 | 4320 / 3952 | 4336 / 3984 |
+| gcc-13 -O2 plain | 336 / 240 | - / 240 | 384 / 320 | - / 320 | 5856 / 3952 | 5920 / 4000 | 4320 / 3952 | 4336 / 3984 |
+| clang-18 -O2 | 312 / 216 | - / - | 360 / 296 | - / - | 5848 / 3944 | 5912 / 3992 | 4312 / 3944 | 4328 / 3976 |
+| mingw -O2 | 368 / 272 | - / - | 448 / 352 | - / - | 5888 / 3984 | 5952 / 4032 | 4352 / 3984 | 4368 / 4016 |
+| gcc-13 protector-strong | 352 / 256 | - / - | 400 / 336 | - / - | 5872 / 3984 | 5952 / 4032 | 4336 / 3984 | 4368 / 4000 |
+| gcc-13 cf off only | 352 / 256 | - / - | 400 / 336 | - / - | 5872 / 3984 | 5952 / 4032 | 4336 / 3984 | 4368 / 4000 |
+| gcc-13 no-omit-fp | 352 / 256 | - / - | 528 / 336 | - / - | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| gcc-13 omit-fp | 352 / 256 | - / - | 528 / 336 | - / - | 5872 / 3968 | 5936 / 4016 | 4336 / 3968 | 4352 / 4000 |
+| gcc-13 -O2 omit-fp clash | 336 / 240 | - / - | 384 / 320 | - / - | 5856 / 3968 | 5936 / 4016 | 4320 / 3968 | 4352 / 3984 |
+
+| largest pass / first refused | flat old | calls old | subject old | unequal old | calls new | subject new | unequal new |
+|---|---|---|---|---|---|---|---|
+| gcc-13 as shipped | 52/53 | 51/52 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 plain | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-14 plain | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-14 as shipped | 52/53 | 51/52 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-12 plain | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-11 plain | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| clang-18 | 52/53 | 22/23 | 53/54 | 143/144 | 46/47 | 79/80 | 158/159 |
+| mingw gcc-13 | 52/53 | 27/28 | 52/53 | 141/142 | 282/none | 78/79 | 156/157 |
+| gcc-13 -O1 plain | 52/53 | 52/53 | 53/54 | 143/144 | 282/none | 79/80 | 158/159 |
+| gcc-13 -O2 plain | 52/53 | 52/53 | 53/54 | 143/144 | 282/none | 79/80 | 158/159 |
+| clang-18 -O2 | 53/54 | 52/53 | 53/54 | 144/145 | 282/none | 80/81 | 159/160 |
+| mingw -O2 | 52/53 | 51/52 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 protector-strong | 52/53 | 51/52 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 cf off only | 52/53 | 51/52 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 no-omit-fp | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 omit-fp | 52/53 | 27/28 | 52/53 | 142/143 | 282/none | 79/80 | 157/158 |
+| gcc-13 -O2 omit-fp clash | 52/53 | 52/53 | 53/54 | 143/144 | 282/none | 79/80 | 158/159 |
+
+code minus .su, per compiler:
+   gcc-13 as shipped {0: 371}
+   gcc-13 plain {0: 358}
+   gcc-14 plain {0: 358}
+   gcc-14 as shipped {0: 368}
+   gcc-12 plain {0: 352}
+   gcc-11 plain {0: 352}
+   clang-18 {8: 372}
+   mingw gcc-13 {0: 356}
+   gcc-13 -O1 plain {0: 372}
+   gcc-13 -O2 plain {0: 375}
+   clang-18 -O2 {8: 378}
+   mingw -O2 {0: 368}
+   gcc-13 protector-strong {0: 368}
+   gcc-13 cf off only {0: 368}
+   gcc-13 no-omit-fp {0: 352}
+   gcc-13 omit-fp {0: 352}
+   gcc-13 -O2 omit-fp clash {0: 372}
+unread code: Counter()
+root without a call: .su minus round_up16(24*cells+128):
+   gcc-13 as shipped {0: 16, 16: 17} | minus the frozen round_up16(24*cells+152): {-16: 33}
+   gcc-13 plain {0: 34} | minus the frozen round_up16(24*cells+152): {-16: 17, -32: 17}
+   gcc-14 plain {0: 34} | minus the frozen round_up16(24*cells+152): {-16: 17, -32: 17}
+   gcc-14 as shipped {0: 15, 16: 17} | minus the frozen round_up16(24*cells+152): {-16: 32}
+   gcc-12 plain {0: 32} | minus the frozen round_up16(24*cells+152): {-16: 15, -32: 17}
+   gcc-11 plain {0: 32} | minus the frozen round_up16(24*cells+152): {-16: 15, -32: 17}
+   clang-18 {-8: 38} | minus the frozen round_up16(24*cells+152): {-24: 19, -40: 19}
+   mingw gcc-13 {32: 31, 16: 1} | minus the frozen round_up16(24*cells+152): {16: 15, 0: 17}
+   gcc-13 -O1 plain {-16: 36} | minus the frozen round_up16(24*cells+152): {-32: 17, -48: 19}
+   gcc-13 -O2 plain {-16: 37} | minus the frozen round_up16(24*cells+152): {-32: 18, -48: 19}
+   clang-18 -O2 {-24: 38, -40: 4} | minus the frozen round_up16(24*cells+152): {-40: 14, -56: 28}
+   mingw -O2 {16: 32} | minus the frozen round_up16(24*cells+152): {0: 15, -16: 17}
+   gcc-13 protector-strong {0: 15, 16: 17} | minus the frozen round_up16(24*cells+152): {-16: 32}
+   gcc-13 cf off only {0: 15, 16: 17} | minus the frozen round_up16(24*cells+152): {-16: 32}
+   gcc-13 no-omit-fp {0: 32} | minus the frozen round_up16(24*cells+152): {-16: 15, -32: 17}
+   gcc-13 omit-fp {0: 32} | minus the frozen round_up16(24*cells+152): {-16: 15, -32: 17}
+   gcc-13 -O2 omit-fp clash {-16: 17, 0: 19} | minus the frozen round_up16(24*cells+152): {-32: 36}
+
+runs 940 ending and equal to the evaluator {('return', True): 672, ('stop: axis work', True): 152, ('stop: axis construction', True): 64, ('stop: stack guard', False): 52} | images with marks print the same: True
+   gcc-14 plain depth of generated code minus B: {0: 230, 'less': 12} | above the code's own number: 0 | helpers below it, most: 1936 | largest B 246288 | whole process from main: 249240
+   clang-18 depth of generated code minus B: {16: 64, 48: 16, 512: 38, 'less': 12, 8: 112} | above the code's own number: 0 | helpers below it, most: 2240 | largest B 244752 | whole process from main: 248536
+   gcc-13 as shipped depth of generated code minus B: {0: 216, 'less': 12} | above the code's own number: 0 | helpers below it, most: 1856 | largest B 48640 | whole process from main: 51496
+   gcc-13 -O2 plain depth of generated code minus B: {0: 216, 'less': 12} | above the code's own number: 0 | helpers below it, most: 1536 | largest B 45600 | whole process from main: 48168
+old and new program of the same design: 346 runs, equal stdout: 346
+1000 branches:
+   calls-1000 gcc-14 plain 0 ordinary B 592 bytes 20099 0ed78fa1768e6033 return equal 
+   calls-1000 gcc-14 plain 0 linked-exact B 592 bytes 20200 dd446c55798a6dd8 return equal 
+   calls-1000 gcc-14 plain 500 ordinary B 592 bytes 20622 c98b00dac6c7f67a return equal 
+   calls-1000 gcc-14 plain 500 linked-exact B 592 bytes 20723 1c55b3fc109833f8 return equal 
+   calls-1000 gcc-14 plain 999 ordinary B 592 bytes 20682 fdb8c281541d931b return equal 
+   calls-1000 gcc-14 plain 999 linked-exact B 592 bytes 20783 7cadd3e933798f00 return equal 
+   calls-1000 clang-18 0 ordinary B 80496 bytes 20099 0ed78fa1768e6033 return equal (not admitted with this compiler)
+   calls-1000 clang-18 0 linked-exact B 80496 bytes 20200 dd446c55798a6dd8 return equal (not admitted with this compiler)
+   calls-1000 clang-18 500 ordinary B 80496 bytes 20622 c98b00dac6c7f67a return equal (not admitted with this compiler)
+   calls-1000 clang-18 500 linked-exact B 80496 bytes 20723 1c55b3fc109833f8 return equal (not admitted with this compiler)
+   calls-1000 clang-18 999 ordinary B 80496 bytes 20682 fdb8c281541d931b return equal (not admitted with this compiler)
+   calls-1000 clang-18 999 linked-exact B 80496 bytes 20783 7cadd3e933798f00 return equal (not admitted with this compiler)
+   flat-1000 gcc-14 plain 0 ordinary B 256 bytes 13952 cd44307745c5090a return equal 
+   flat-1000 gcc-14 plain 0 linked-exact B 256 bytes 14041 f7dd464fd83aa679 return equal 
+   flat-1000 gcc-14 plain 500 ordinary B 256 bytes 14222 9a477bd7be71cf57 return equal 
+   flat-1000 gcc-14 plain 500 linked-exact B 256 bytes 14311 b3e041e840e387a1 return equal 
+   flat-1000 gcc-14 plain 999 ordinary B 256 bytes 14279 d3204076deef8d5e return equal 
+   flat-1000 gcc-14 plain 999 linked-exact B 256 bytes 14368 50ac621e3478a095 return equal 
+   flat-1000 clang-18 0 ordinary B 248 bytes 13952 cd44307745c5090a return equal 
+   flat-1000 clang-18 0 linked-exact B 248 bytes 14041 f7dd464fd83aa679 return equal 
+   flat-1000 clang-18 500 ordinary B 248 bytes 14222 9a477bd7be71cf57 return equal 
+   flat-1000 clang-18 500 linked-exact B 248 bytes 14311 b3e041e840e387a1 return equal 
+   flat-1000 clang-18 999 ordinary B 248 bytes 14279 d3204076deef8d5e return equal 
+   flat-1000 clang-18 999 linked-exact B 248 bytes 14368 50ac621e3478a095 return equal 
