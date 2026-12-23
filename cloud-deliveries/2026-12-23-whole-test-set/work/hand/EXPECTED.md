@@ -16,3 +16,15 @@ Names formed: none in M20, M30 and Gap21. In G21 the empty tuple is formed 1, th
 ## Correction, appended after the comparison
 
 The table above is as it was frozen. **Its row Gap21 is wrong**: `v3` has three fields, so index 2 lies inside. The right row: get inside 2+2 = 4/0, paid 7/0, result 0, which is called canonical zero, left 0/0. The numbers agreed only by chance. The other answer, `by-page.jsonl`, was written by a separate reader (a subagent) who saw neither this table nor an evaluator; it had this right. All eight records there equal those of the evaluator of dcb7e11 byte for byte (`compare.txt`), and the other three rows here agree with them.
+
+## Five more documents, for sentences that had no test
+
+INFERENCE. Proposed by the subagent that bound the sentences (`work/sentences/proposed`). It ran them; I worked these out from the page without having seen what came out, and froze them before my own run.
+
+| Start | Events or reason | Paid | Result | Left | Selected (the entry) |
+|---|---|---|---|---|---|
+| a-formed-none-chooses-its-branch | entry 1/0, empty tuple 1/1, case 3/2, branch 0, local 1/0 | 6/3 | 1 | 93/96 | 1/0, left 98/99 |
+| cut-of-work-in-add-after-construction-was-paid | entry 1/0, empty tuple 1/1, length 2/1, local 1/0, add of 0 and 1 asks 1+1+2+16+4 = 24 and has 4 | 5/2 | cut work, deficits [20,null], C in symbolic_deficit 1, possible widths 1 and 2, undetermined | 4/1 | 1/0, left 8/3 |
+| report-a-missing-construction-grant-alone | report missing-required-grant, locus export b | - | - | - | - |
+| the-payment-of-a-bare-none-below-a-bare-none | entry 1/0, local d.v 1/0, two analyses outside, call 1/0, local 1/0. The call's argument: paid by Commit 2 at d.v, origin d.y | 4/0 | option.0(⟨⟩) | 95/99 | 1/0, left 98/99 |
+| there-is-no-format | document error at /format | - | - | - | - |

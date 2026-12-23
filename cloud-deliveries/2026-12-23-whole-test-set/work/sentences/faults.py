@@ -12,7 +12,7 @@ program runs the start instead. A document notices a fault when the bytes of its
 A sentence has tests only when each of its faults is noticed; the documents chosen notice all of them together, few and small ones first.
 Otherwise the row is written with empty `tests`, which sentences.py reports as "no test".
 Exit 0: every sentence has a row and every fault is noticed. Exit 1: some fault is noticed by none (named), or a sentence of the page is in no table."""
-import collections, gzip, importlib.util, json, multiprocessing, pickle, sys
+import collections, gzip, hashlib, importlib.util, json, multiprocessing, pickle, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -48,7 +48,7 @@ def load(folder):
             return json.loads((folder / "documents" / (name + ".json")).read_text(encoding="utf-8"))
         except ValueError:
             return None                                        # a document of the reader that isn't JSON
-    records, refusals = [], []
+    records, refusals, answers = [], [], {}
     with gzip.open(path, "rt", encoding="utf-8", newline="\n") as f:
         for line in f:
             name, observer, text = json.loads(line)
@@ -56,8 +56,14 @@ def load(folder):
     for line in open(folder / "expected.jsonl", encoding="utf-8"):
         r = json.loads(line)
         for observer, a in (r.get("answers") or r["decided"]).items():
+            answers[r["name"], observer] = a
             if a["exit"] == 2:
                 refusals.append(Record(r["name"], observer, True, a["words"], document(r["name"])))
+    for r in records:                                          # the records are those that the set stands by
+        if hashlib.sha256(r.text.encode()).hexdigest() != answers.pop((r.name, r.observer))["sha256"]:
+            raise SystemExit("the record of %s, %s, isn't the one of expected.jsonl" % (r.name, r.observer))
+    if any(a["exit"] != 2 for a in answers.values()):
+        raise SystemExit("a record is missing")
     return records, refusals
 
 
@@ -1414,6 +1420,7 @@ def main(argv):
     noticed = pool.map(notice, range(len(FAULTS)), 1)
     number = {id(f): i for i, f in enumerate(FAULTS)}
     old = {(r["section"], r["words"]): r for r in map(json.loads, open(folder / "sentences.jsonl", encoding="utf-8"))}
+    elsewhere = {words: r for (_, words), r in old.items()}
     used, met, rows, bad, wide = collections.Counter(), set(), [], 0, 0
     count, checks = collections.Counter(), []
     for section, words in dict.fromkeys(tool.sentences(page)):
@@ -1424,6 +1431,10 @@ def main(argv):
             if (section, words) in old:
                 rows.append(old[section, words])
                 count["kept"] += 1
+            elif words in elsewhere:                           # the same words in another section: the same tests, a row of its own
+                rows.append(dict(elsewhere[words], section=section))
+                count["moved"] += 1
+                print("MOVED  %s: %s" % (section, words))
             else:
                 bad += 1
                 print("NOT IN THE TABLE  %s: %s" % (section, words))
@@ -1463,8 +1474,8 @@ def main(argv):
             print("not on this page: %s: %s" % t[:2])
     with open(argv[2], "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
-    print("%d faults, %d of them noticed by none; %d rows: %d kept, %d with new tests (%d with more than %d documents), %d with a reason, %d untested" % (
-        len(FAULTS), sum(not s for s in noticed), len(rows), count["kept"], count["tested"], wide, MOST, count["why"], count["untested"]))
+    print("%d faults, %d of them noticed by none; %d rows: %d kept, %d moved, %d with new tests (%d with more than %d documents), %d with a reason, %d untested" % (
+        len(FAULTS), sum(not s for s in noticed), len(rows), count["kept"], count["moved"], count["tested"], wide, MOST, count["why"], count["untested"]))
     print("%d pairs of a fault and a chosen document checked in the bytes" % len(checks))
     return int(bool(bad) or any(not s for s in noticed))
 

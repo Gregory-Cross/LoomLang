@@ -7,7 +7,7 @@
 FOLDER has documents/ and the records (loading as in faults.py). The page's own words are worked out here once more, by a small reckoner that
 was written from the page, without the source of any evaluator: it takes the start document and says for each line every member and its value.
 Each member of each object is one assertion: it is there, it has this value, and there is no other. So an assertion here is as strong as the
-page read as below; where the page leaves a value open the reckoner has a line OPEN and says so.
+page read as below.
 With PAGE the example of E3-h is worked out too, and its three printed lines are compared.
 Exit 0: no contradiction. Exit 1: some, each named with document, observer, line and member. Pre-entry reports are lines of E3-d: only their
 members are checked here."""
