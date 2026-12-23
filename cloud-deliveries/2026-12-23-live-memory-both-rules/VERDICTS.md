@@ -24,7 +24,7 @@ My expectations were written before I opened them: [EXPECTED.md](EXPECTED.md). I
 
 ## 0358
 - **The room repair:** confirmed. It is right and removes the exponential time.
-- **Quadratic time:** confirmed, and I found where it comes from. Most of it isn't the limit's: edition 3 without the limit grows the same way, since it looks up each site by walking a list, also at admission. See `results/times.txt`. My patch looks sites up by name in the run, so what the limit adds is no longer quadratic. The part before the run is untouched.
+- **Quadratic time:** confirmed, and I found where it comes from. Edition 3 without the limit grows the same way, since it finds each site by walking a list, also before the run. The room added a second such pass: 4,000 lets in a row take 4.4 s in edition 3, 8.6 s with the reviewed patch, 5.6 and 4.9 s with my two (single timings, some noise). My patch looks sites up by name, so what the limit adds is no longer quadratic. Edition 3's own part before the run, and its records, are untouched. See `results/times.txt`.
 - **The jump and a stop at "commit":** right, taken into the text.
 
 ## Who is right about the proofs?

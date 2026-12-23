@@ -1,5 +1,6 @@
-"""Time against size, for programs that make one thing large. times.py IMAGE... [--old IMAGE_OF_EDITION_3]
-Each row doubles the size; the last column says by what factor the time grew at the last doubling."""
+"""Time against size, for programs that make one thing large. times.py [only=NAME] [old:]IMAGE...   old: marks an image of edition 3.
+Rows with (1): W = 1, so only the entry is paid. They show the passes over the text, rooms and ends, without the record.
+Each row grows the size; the last column says by what factor the time grew at the last step. Edition 3 runs the same program without L."""
 import sys, time
 from run import start, raw
 BIG = 10**12
@@ -51,19 +52,30 @@ def wide(n):            # one tuple of n reads of one name
     return {"one": 1}, "one", {"main": {"parameters": ["x"], "root": "r", "sites": s}}
 
 
-FAMILIES = {"shared, not taken": (shared, [1000, 2000, 4000, 8000]), "lets in a row": (lets, [500, 1000, 2000, 4000]),
-            "names kept": (kept, [2500, 5000, 10000, 20000]), "loop": (loop, [1000, 2000, 4000, 8000]), "deep recursion": (deep, [500, 1000, 2000, 4000]),
-            "wide tuple": (wide, [500, 1000, 2000, 4000])}
+def nest(n):            # √n names, √n analyses one inside the other, all names read only at the bottom, which isn't reached
+    m = max(1, int(n ** .5)) * 4; s = {}
+    for i in range(m): s[f"i{i}"] = ["tuple", []]; s[f"l{i}"] = ["let", f"i{i}", f"l{i+1}" if i + 1 < m else "c0"]
+    for j in range(m):
+        s[f"c{j}"] = ["case_of", f"s{j}", "option", [[0, f"c{j+1}" if j + 1 < m else "t"]], f"o{j}"]; s[f"s{j}"] = ["local", "main.x"]; s[f"o{j}"] = ["tuple", []]
+    s["t"] = ["tuple", [f"e{i}" for i in range(m)]]
+    for i in range(m): s[f"e{i}"] = ["local", f"main.l{i}"]
+    return {"o": ["case", "option", 2, 0, "empty"], "empty": ["tuple", []]}, "o", {"main": {"parameters": ["x"], "root": "l0", "sites": s}}
+
+
+FAMILIES = {"shared, not taken": (shared, [2000, 4000, 8000]), "lets in a row": (lets, [500, 1000, 2000]), "names kept": (kept, [2500, 5000, 10000]),
+            "analyses nested": (nest, [900, 2500, 10000]), "loop": (loop, [500, 1000, 2000]), "deep recursion": (deep, [50, 100, 200]), "wide tuple": (wide, [250, 500, 1000]),
+            "lets (1)": (lets, [1000, 2000, 4000]), "names kept (1)": (kept, [10000, 20000, 40000]), "nested (1)": (nest, [10000, 40000, 160000])}
 if __name__ == "__main__":
-    images = sys.argv[1:]
+    only = [a[5:] for a in sys.argv[1:] if a.startswith("only=")]; images = [a for a in sys.argv[1:] if not a.startswith("only=")]
     for name, (f, sizes) in FAMILIES.items():
+        if only and name not in only: continue
         for image in images:
             old = image.startswith("old:"); image = image.removeprefix("old:"); row = []
             for n in sizes:
-                pool, i, defs = f(n); g = {"W": BIG, "C": BIG} | ({} if old else {"L": BIG})
+                pool, i, defs = f(n); one = name.endswith("(1)"); g = {"W": 1 if one else BIG, "C": BIG} | ({} if old else {"L": BIG})
                 doc = start(pool, i, defs, g, profile="a3b-pair" if old else "a4-live"); best = 99
                 for _ in range(2):
                     t = time.time(); code, out, err = raw(image, doc, timeout=100); best = min(best, time.time() - t)
-                assert code == 0 and b'"result"' in out.splitlines()[-1], (code, err[:300], out[-300:])
+                assert code == 0 and (b'"result"', b'"work"')[one] in out.splitlines()[-1], (code, err[:300], out[-300:])
                 row.append(best)
             print(f"{name:18} {image.split('/')[-2]:12}", *(f"{n}: {t:.3f}" for n, t in zip(sizes, row)), f"  x{row[-1]/row[-2]:.1f}", f"{len(out)} bytes", flush=True)
