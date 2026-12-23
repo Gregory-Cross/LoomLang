@@ -1,0 +1,135 @@
+COMPILE LoomE3.Value
+COMPILE LoomE3.Program
+COMPILE LoomE3.Price
+COMPILE LoomE3.Run
+COMPILE LoomE3.Width
+COMPILE LoomE3.Total
+COMPILE LoomE3.Allowance
+COMPILE LoomE3.Names.Named
+COMPILE LoomE3.Names.Run
+COMPILE LoomE3.Names.Invariant
+COMPILE LoomE3.Names.Count
+COMPILE LoomE3.Names.Faithful
+COMPILE LoomE3.Names.Paid
+COMPILE LoomE3.Admission
+COMPILE LoomE3.Edition3.Text
+COMPILE LoomE3.Edition3.Same
+COMPILE LoomE3.Edition3.Entry
+COMPILE LoomE3.Edition3.Record
+COMPILE LoomE3.Names.SevenTail
+LoomE3/Names/SevenTail.lean:90:24: warning: This simp argument is unused:
+  serial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [List.range_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+LoomE3/Names/SevenTail.lean:107:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 1
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f - g ≥ 4
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+where
+ c := ↑(bits x)
+ d := ↑(bits y)
+ e := ↑{ tag := Tag.divFunded,
+      W :=
+        bits x + bits y + (bits x + 4) + (bits y + 1) + 8 * pw (bits x) (bits y) +
+          (2 * (bits y + 1) + 2 * (bits x - bits y + 1) * (3 * (bits y + 1) + 1) + 2 * bits y + 3),
+      C := 3 + bits (x / y) + bits (x % y), lo := if bits y = 1 then bits x + 4 else 5, hi := bits x + 4 }.C
+ f := ↑(bits (x / y))
+ g := ↑(bits (x % y))
+ h := ↑y
+LoomE3/Names/SevenTail.lean:161:12: error: `simp` made no progress
+LoomE3/Names/SevenTail.lean:161:18: warning: This simp argument is unused:
+  serial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+LoomE3/Names/SevenTail.lean:169:52: error: unsolved goals
+case isFalse.isFalse.isFalse
+D : Catalogue
+op : Extra
+x y : NValue
+n : Nat
+b : Pair
+m : Marker
+h✝² : ¬m = Marker.beforeQuote
+h✝¹ : (invoice op x.erase y.erase).W ≤ b.W
+h✝ : (invoice op x.erase y.erase).C ≤ b.C
+h :
+  (if m = Marker.hold then
+        { status := Status.hold, available := b, formed := [], next := n, value := none, paid := false }
+      else
+        { status := if m = Marker.commit then Status.commit else Status.returned,
+          available := { W := b.W - (invoice op x.erase y.erase).W, C := b.C - (invoice op x.erase y.erase).C },
+          formed := (formResult D n op x y).forms, next := (formResult D n op x y).next,
+          value := if m = Marker.commit then none else some (formResult D n op x y).value, paid := true }).paid =
+    false
+⊢ (if b.W < (invoice op x.erase y.erase).W then
+          { status := Status.work, available := b, formed := [], next := n, value := none, paid := false }
+        else
+          if b.C < (invoice op x.erase y.erase).C then
+            { status := Status.construction, available := b, formed := [], next := n, value := none, paid := false }
+          else
+            if m = Marker.hold then
+              { status := Status.hold, available := b, formed := [], next := n, value := none, paid := false }
+            else
+              { status := if m = Marker.commit then Status.commit else Status.returned,
+                available := { W := b.W - (invoice op x.erase y.erase).W, C := b.C - (invoice op x.erase y.erase).C },
+                formed := (formResult D n op x y).forms, next := (formResult D n op x y).next,
+                value := if m = Marker.commit then none else some (formResult D n op x y).value,
+                paid := true }).available =
+      b ∧
+    (if b.W < (invoice op x.erase y.erase).W then
+            { status := Status.work, available := b, formed := [], next := n, value := none, paid := false }
+          else
+            if b.C < (invoice op x.erase y.erase).C then
+              { status := Status.construction, available := b, formed := [], next := n, value := none, paid := false }
+            else
+              if m = Marker.hold then
+                { status := Status.hold, available := b, formed := [], next := n, value := none, paid := false }
+              else
+                { status := if m = Marker.commit then Status.commit else Status.returned,
+                  available := { W := b.W - (invoice op x.erase y.erase).W, C := b.C - (invoice op x.erase y.erase).C },
+                  formed := (formResult D n op x y).forms, next := (formResult D n op x y).next,
+                  value := if m = Marker.commit then none else some (formResult D n op x y).value,
+                  paid := true }).next =
+        n ∧
+      (if b.W < (invoice op x.erase y.erase).W then
+            { status := Status.work, available := b, formed := [], next := n, value := none, paid := false }
+          else
+            if b.C < (invoice op x.erase y.erase).C then
+              { status := Status.construction, available := b, formed := [], next := n, value := none, paid := false }
+            else
+              if m = Marker.hold then
+                { status := Status.hold, available := b, formed := [], next := n, value := none, paid := false }
+              else
+                { status := if m = Marker.commit then Status.commit else Status.returned,
+                  available := { W := b.W - (invoice op x.erase y.erase).W, C := b.C - (invoice op x.erase y.erase).C },
+                  formed := (formResult D n op x y).forms, next := (formResult D n op x y).next,
+                  value := if m = Marker.commit then none else some (formResult D n op x y).value,
+                  paid := true }).formed =
+        []
+LoomE3.Edition3.same_record (D : Catalogue) (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) :
+  ∃ o,
+    Edition3.NEnds newRule D P σ (Edition3.nstart D 1 x k) o ∧
+      (∀ (o' : Edition3.NOutcome Nat), Edition3.NEnds newRule D P σ (Edition3.nstart D 1 x k) o' → o' = o) ∧
+        newRun D P.up σ x k = o.up
+LoomE3.Edition3.same_entry (P : Edition3.Program) (σ : Schedule) (x : Value) :
+  P.up.enters σ x = P.enters σ x ∧ P.up.inA3a = P.inA3a
+Traceback (most recent call last):
+  File "q0457/work/reference/lean/E3/../../../../delivery/build.py", line 15, in <module>
+    build(sys.argv[1])
+  File "q0457/work/reference/lean/E3/../../../../delivery/build.py", line 14, in build
+    subprocess.run([os.environ['LEAN_BIN'],'-j1','-s131072','-o',str(p.with_suffix('.olean')),str(p)],check=True,timeout=120)
+  File "python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['q0327/toolchain/lean-4.34.0-linux/bin/lean', '-j1', '-s131072', '-o', 'LoomE3/Names/SevenTail.olean', 'LoomE3/Names/SevenTail.lean']' returned non-zero exit status 1.

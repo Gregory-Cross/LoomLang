@@ -1,0 +1,29 @@
+LoomE3/Names/SevenTail.lean:90:24: warning: This simp argument is unused:
+  serial
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all [List.range_succ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+LoomE3/Names/SevenTail.lean:168:39: warning: `if_false` has been deprecated: Use `ite_false` instead
+LoomE3/Names/SevenTail.lean:167:20: warning: This simp argument is unused:
+  h₁
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [transact, h₂, h₃, h₄, serial]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+LoomE3/Names/SevenTail.lean:182:20: warning: This simp argument is unused:
+  h₁
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [transact, h₂, h₃, h₄]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+LoomE3.Edition3.same_record (D : Catalogue) (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) :
+  ∃ o,
+    Edition3.NEnds newRule D P σ (Edition3.nstart D 1 x k) o ∧
+      (∀ (o' : Edition3.NOutcome Nat), Edition3.NEnds newRule D P σ (Edition3.nstart D 1 x k) o' → o' = o) ∧
+        newRun D P.up σ x k = o.up
+LoomE3.Edition3.same_entry (P : Edition3.Program) (σ : Schedule) (x : Value) :
+  P.up.enters σ x = P.enters σ x ∧ P.up.inA3a = P.inA3a
