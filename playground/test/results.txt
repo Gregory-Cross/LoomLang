@@ -1,5 +1,5 @@
 Loom playground against the reference evaluator
-"=" both agree under both observers, "x" they differ. Prices are (work, construction).
+"=" both sides agree, "x" they differ. Prices are (work, construction).
 
 1. Every a3a-pair start in compiler/m2/editions/E3
 --------------------------------------------------
@@ -187,8 +187,76 @@ Loom playground against the reference evaluator
 = byte-cases.json Stop11: interrupted: timer, paid (2,0), 3 events
 = byte-cases.json Stop12: interrupted: timer, paid (5,2), 3 events
 
-2. The playground's own a3a-pair examples
------------------------------------------
+2. Every a3b-pair start there, and the reference's own suite a3b
+----------------------------------------------------------------
+= derived/DC-ordinary.json: result 0, paid (10707,1028), 1029 events
+= derived/DC.json: result 0, paid (10579,1028), 901 events
+= derived/N-x1.json: failure of f, paid (8,2), 5 events
+= derived/N-x2.json: failure of f, paid (3,0), 3 events
+= derived/N1-compare.json: failure of f, paid (3,0), 3 events
+= derived/N1-sub.json: failure of f, paid (3,0), 3 events
+= derived/N2.json: failure of f, paid (4,0), 4 events
+= derived/N3.json: failure of f, paid (3,0), 3 events
+= derived/N4.json: failure of f, paid (9,2), 6 events
+= derived/N5.json: failure of f, paid (5,0), 5 events
+= derived/N6.json: failure of g, paid (219,15), 33 events
+= derived/N8-payload-exact.json: failure of f, paid (3,0), 3 events
+= derived/N8-payload-short.json: stop: work, paid (2,0), 3 events
+= derived/N8-subject-exact.json: failure of f, paid (3,0), 3 events
+= derived/N8-subject-short.json: stop: work, paid (2,0), 3 events
+= derived/N8-tuple-exact.json: failure of f, paid (4,0), 4 events
+= derived/N8-tuple-short.json: stop: work, paid (3,0), 4 events
+= derived/T2.json: result 0, paid (645,0), 645 events
+= derived/T4.json: result 0, paid (12,0), 12 events
+= derived/W1.json: result order.1(⟨⟩), paid (217,14), 30 events
+= mixed/BareArg.json: result option.0(⟨⟩), paid (4,0), 4 events
+= mixed/BareField.json: result ⟨option.0(⟨⟩)⟩, paid (5,2), 3 events
+= mixed/BarePayload.json: result a.0(option.0(⟨⟩)), paid (5,2), 3 events
+= mixed/CallShort.json: stop: work, paid (2,0), 3 events
+= mixed/Direct.json: tool error (d.n0: an operand of add may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/n2
+= mixed/Fail.json: failure of f, paid (3,0), 3 events
+= mixed/MixB.json: result 8, paid (43,6), 8 events
+= mixed/ThroughLet.json: tool error (d.n0: an operand of sub may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/n4
+= byte-cases.json Report01: report missing-required-grant
+= byte-cases.json Report02: report visit-zero
+= byte-cases.json Report03: report unknown-occurrence
+= byte-cases.json Report04: report structural-selection
+= byte-cases.json Report05: report unadmitted-handle
+= byte-cases.json Report06: report built-in-choice-redeclared
+= byte-cases.json Report07: report duplicate-choice-declaration
+= byte-cases.json Report08: report choice-descriptor-outside-program
+= byte-cases.json Report09: report choice-descriptor-outside-program
+= byte-cases.json Report10: report choice-descriptor-outside-program
+= byte-cases.json Report11: report root-case-number-out-of-range
+= byte-cases.json Report12: report root-case-number-out-of-range
+= byte-cases.json Report13: report root-case-number-out-of-range
+= byte-cases.json Report14: report undeclared-choice
+= byte-cases.json Report15: report case-number-out-of-range
+= byte-cases.json Report16: report undeclared-analysis-choice
+= byte-cases.json Report17: report duplicate-branch-number
+= byte-cases.json Report18: report branch-number-out-of-range
+= byte-cases.json Report19: report incomplete-case-coverage
+= byte-cases.json Report20: report empty-rule-definition
+= byte-cases.json Report21: report rule-head-arity
+= byte-cases.json Report22: report duplicate-pattern-variable
+= byte-cases.json Report23: report undeclared-pattern-choice
+= byte-cases.json Report24: report pattern-alternative-out-of-range
+= byte-cases.json Stop04: interrupted: timer, paid (2,0), 3 events
+= byte-cases.json Stop05: interrupted: timer, paid (2,0), 3 events
+= byte-cases.json Stop06: interrupted: timer, paid (3,0), 3 events
+= suite a3b Bare-unmatched: failure of f, paid (4,0), 4 events
+= suite a3b Tuple-payload: result ⟨5,1⟩, paid (4,0), 4 events
+= suite a3b BN-deep-variable: result ⟨⟩, paid (4,0), 4 events
+= suite a3b BN-rejected-deep: result option.0(⟨⟩), paid (5,0), 5 events
+= suite a3b BN-field: result ⟨option.0(⟨⟩)⟩, paid (5,2), 3 events
+= suite a3b BN-field-pending: result ⟨option.0(⟨⟩),5⟩, paid (10,3), 4 events
+= suite a3b BN-payload: result a.1(option.0(⟨⟩)), paid (5,2), 3 events
+= suite a3b BN-arg-pending: result option.0(⟨⟩), paid (5,0), 5 events
+
+3. The playground's own examples
+--------------------------------
 = first-run: result 5, paid (2,0), 2 events
 = add: result 7, paid (36,3), 4 events
 = out-of-work: stop: work, paid (3,0), 4 events
@@ -203,9 +271,12 @@ Loom playground against the reference evaluator
 = big-numbers: result ⟨10000000000000000000000000000000000000000,0⟩, paid (1422,137), 9 events
 = refused: report case-number-out-of-range
 = interrupted: interrupted: the user pressed stop, paid (2,0), 2 events
+= countdown: result 0, paid (190,12), 26 events
+= rules: result 8, paid (10,2), 5 events
+= no-rule: failure of open, paid (3,0), 3 events
 
-3. Small a3a-pair starts for places where the rules are unclear
----------------------------------------------------------------
+4. Small starts for places where the rules are unclear or little tested
+-----------------------------------------------------------------------
 = 1 no line feed at the end: result 7, paid (36,3), 4 events
 = 1 a line feed at the end: result 7, paid (36,3), 4 events
 = 1 spaces, tabs and line breaks between the parts: result 7, paid (36,3), 4 events
@@ -247,10 +318,157 @@ Loom playground against the reference evaluator
 = 9 work runs out where they are not: stop: work, paid (3,0), 4 events
 = 10 an analysis with one gap in its branches: tool error (2 independent faults; edition 3 reports a start only when it has exactly one)
     the reference: program: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined
+= the entry of another definition is selected: report structural-selection
+= compare with an analysis as its second operand: tool error (d.n0: an operand of compare may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= length of an analysis in a branch: tool error (d.n: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= length of an analysis in an else: tool error (d.n: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= length of an analysis and no grant of construction: report missing-required-grant
+= get from an analysis: tool error (d.n0: an operand of get may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= length of an analysis: tool error (d.n0: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= sub from an analysis in the body of a let: tool error (d.n0: an operand of sub may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/d/sites/a
+= length of an analysis in a definition that is called: tool error (f.n: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/f/sites/a
+= the same in a definition that nobody calls: result 7, paid (36,3), 4 events
+= length of an analysis in the first rule that takes everything: tool error (f.n: an operand of length may not be a case analysis; read it through a let instead)
+    the reference: program: analysis as a live primitive operand at /program/definitions/f/sites/a
+= the same in a rule after that one: result 2, paid (4,0), 4 events
+= ch.0(⟨⟩) fits a pattern without a child: result 2, paid (7,3), 5 events
+= ch.0(5) does not: result 5, paid (9,2), 5 events
+= ch.0(⟨5⟩) does not either: result 5, paid (12,4), 6 events
+= an analysis without branches for a choice of count zero: result option.0(⟨⟩), paid (2,0), 2 events
 
-a3b-pair: the reference refuses 28 of 28 files as tool errors. NOT RUN on the reference; parts 4 and 5 are weaker checks.
+5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair
+------------------------------------------------------------------------------
+= b4 G01: result ⟨2,2⟩, paid (10,3), 4 events
+= b4 G02: stop: construction, paid (3,0), 4 events
+= b4 G03: stop: work, paid (3,0), 4 events
+= b4 G04: stop: work, paid (3,0), 4 events
+= b4 G05: stop: work, paid (2,0), 3 events
+= b4 G06: stop: work, paid (0,0), 1 events
+= b4 G07: stop: work, paid (3,0), 4 events
+= b4 G08: result ⟨5,5⟩, paid (12,3), 4 events
+= b4 G09: report unadmitted-handle
+= b4 G10: report missing-required-grant
+= b4 G11: result ⟨2,5⟩, paid (11,3), 4 events
+= b4 G12: stop: work, paid (3,0), 4 events
+= b4 G13: result ⟨⟩, paid (2,1), 2 events
+= b4 G14: stop: construction, paid (1,0), 2 events
+= b4 G15: result ⟨5⟩, paid (7,2), 3 events
+= b4 G16: stop: construction, paid (2,0), 3 events
+= b4 G17: result ⟨⟨2,2⟩,2⟩, paid (17,6), 6 events
+= b4 G18: stop: construction, paid (11,3), 6 events
+= b4 G19: stop: work, paid (10,3), 5 events
+= b4 G20: result ch0.1(2), paid (6,2), 3 events
+= b4 G21: stop: construction, paid (2,0), 3 events
+= b4 G22: stop: work, paid (2,0), 3 events
+= b4 G23: stop: work, paid (2,0), 3 events
+= b4 G24: result ch0.0(⟨⟩), paid (5,3), 3 events
+= b4 G25: stop: construction, paid (2,1), 3 events
+= b4 G26: result option.1(⟨2,5⟩), paid (14,5), 5 events
+= b4 G27: stop: work, paid (11,3), 5 events
+= b4 G28: result ch0.0(ch0.1(2)), paid (9,4), 4 events
+= b4 G29: report undeclared-choice
+= b4 G30: report case-number-out-of-range
+= b4 G31: result ⟨⟨2,5⟩,⟨2,5⟩⟩, paid (26,9), 8 events
+= b4 G32: stop: construction, paid (21,6), 8 events
+= b4 G33: result ⟨⟨2,5⟩,⟨5,2⟩⟩, paid (26,9), 8 events
+= b4 G34: stop: construction, paid (21,6), 8 events
+= b4 G35: stop: construction, paid (13,3), 7 events
+= b4 G36: stop: construction, paid (13,3), 7 events
+= b4 G37: stop: work, paid (21,6), 8 events
+= b4 G38: result ⟨⟨2,2⟩,⟨2,2⟩⟩, paid (17,6), 7 events
+= b4 G39: stop: construction, paid (12,3), 7 events
+= b4 G40: result ch0.1(⟨2,2⟩), paid (15,5), 7 events
+= b4 G41: stop: construction, paid (12,3), 7 events
+= b6 G01: result 2, paid (4,0), 4 events
+= b6 G02: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G03: result 2, paid (4,0), 4 events
+= b6 G04: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G05: report choice-descriptor-outside-program
+= b6 G06: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G07: result 5, paid (4,0), 4 events
+= b6 G08: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G09: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G10: report undeclared-analysis-choice
+= b6 G11: report branch-number-out-of-range
+= b6 G12: report duplicate-branch-number
+= b6 G13: report incomplete-case-coverage
+= b6 G14: report duplicate-choice-declaration
+= b6 G15: report built-in-choice-redeclared
+= b6 G16: report root-case-number-out-of-range
+= b6 G17: report root-case-number-out-of-range
+= b6 G18: report root-case-number-out-of-range
+= b6 G19: report unadmitted-handle
+= b6 G20: report missing-required-grant
+= b6 G21: result 2, paid (4,0), 4 events
+= b6 G22: result 5, paid (4,0), 4 events
+= b6 G23: result 5, paid (4,0), 4 events
+= b6 G24: result ch0.0(⟨⟩), paid (4,0), 4 events
+= b6 G25: result ⟨⟩, paid (4,0), 4 events
+= b6 G26: result 5, paid (5,0), 5 events
+= b6 G27: result ch1.0(5), paid (5,0), 5 events
+= b6 G28: result option.0(⟨⟩), paid (4,0), 4 events
+= b6 G29: stop: work, paid (3,0), 4 events
+= b6 G30: stop: work, paid (2,0), 3 events
+= b6 G31: stop: work, paid (1,0), 2 events
+= b6 G32: stop: work, paid (0,0), 1 events
+= b6 G33: result option.0(⟨⟩), paid (3,0), 3 events
+= b6 G34: result 2, paid (4,0), 4 events
+= b6 G35: result 2, paid (8,2), 5 events
+= b6 G36: stop: construction, paid (2,0), 3 events
+= b6 G37: stop: work, paid (7,2), 5 events
+= b6 G38: result option.0(⟨⟩), paid (7,2), 4 events
+= b14 G08: result ch1.0(5), paid (6,0), 6 events
+= b14 G01: result 2, paid (5,0), 5 events
+= b14 G02: result 5, paid (5,0), 5 events
+= b14 G03: result 5, paid (5,0), 5 events
+= b14 G04: result ch1.1(2), paid (5,0), 5 events
+= b14 G05: result ch0.0(⟨⟩), paid (5,0), 5 events
+= b14 G06: result 2, paid (5,0), 5 events
+= b14 G07: result 2, paid (6,0), 6 events
+= b14 G09: result 5, paid (6,0), 6 events
+= b14 G10: result 5, paid (5,0), 5 events
+= b14 G11: result 2, paid (5,0), 5 events
+= b14 G12: failure of d1, paid (3,0), 3 events
+= b14 G13: result 2, paid (5,0), 5 events
+= b14 G14: failure of d1, paid (4,0), 4 events
+= b14 G15: result 5, paid (6,0), 6 events
+= b14 G16: failure of d1, paid (3,0), 3 events
+= b14 G17: result 5, paid (5,0), 5 events
+= b14 G18: failure of d1, paid (3,0), 3 events
+= b14 G19: failure of d1, paid (3,0), 3 events
+= b14 G20: failure of d2, paid (5,0), 5 events
+= b14 G21: result 2, paid (7,0), 7 events
+= b14 G22: result 5, paid (8,0), 8 events
+= b14 G23: failure of d1, paid (3,0), 3 events
+= b14 G24: result 5, paid (8,0), 8 events
+= b14 G25: failure of d1, paid (4,0), 4 events
+= b14 G26: result 2, paid (9,0), 9 events
+= b14 G27: result ch1.1(2), paid (7,0), 7 events
+= b14 G28: stop: work, paid (2,0), 3 events
+= b14 G29: stop: work, paid (1,0), 2 events
+= b14 G30: stop: work, paid (2,0), 3 events
+= b14 G31: stop: work, paid (4,0), 5 events
+= b14 G32: stop: work, paid (5,0), 6 events
+= b14 G33: stop: work, paid (5,0), 6 events
+= b14 G34: stop: work, paid (1,0), 2 events
+= b14 G35: stop: work, paid (2,0), 3 events
+= b14 G36: stop: work, paid (4,0), 5 events
+= b14 G37: report empty-rule-definition
+= b14 G38: report duplicate-pattern-variable
+= b14 G39: report undeclared-pattern-choice
+= b14 G40: report pattern-alternative-out-of-range
+= b14 G41: report rule-head-arity
+= b14 G42: report unadmitted-handle
+= b14 G43: report missing-required-grant
 
-4. Every start in E3 against the edition's own desk predictions (not a run of the reference)
+6. Every start in E3 against the edition's own desk predictions (not a run of the reference)
 --------------------------------------------------------------------------------------------
 = gaps/Gap01.json: result 8, paid (41,4), 4 events
 = gaps/Gap02.json: result 6, paid (36,3), 4 events
@@ -491,144 +709,12 @@ a3b-pair: the reference refuses 28 of 28 files as tool errors. NOT RUN on the re
 = byte-cases.json Stop11: interrupted: timer, paid (2,0), 3 events
 = byte-cases.json Stop12: interrupted: timer, paid (5,2), 3 events
 
-5. b4-pair starts carried to a3b-pair, against the reference on the b4-pair original
-------------------------------------------------------------------------------------
-= b4 G01: result ⟨2,2⟩, paid (10,3), 4 events
-= b4 G02: stop: construction, paid (3,0), 4 events
-= b4 G03: stop: work, paid (3,0), 4 events
-= b4 G04: stop: work, paid (3,0), 4 events
-= b4 G05: stop: work, paid (2,0), 3 events
-= b4 G06: stop: work, paid (0,0), 1 events
-= b4 G07: stop: work, paid (3,0), 4 events
-= b4 G08: result ⟨5,5⟩, paid (12,3), 4 events
-= b4 G09: report unadmitted-handle
-= b4 G10: report missing-required-grant
-= b4 G11: result ⟨2,5⟩, paid (11,3), 4 events
-= b4 G12: stop: work, paid (3,0), 4 events
-x b4 G13: result ⟨⟩, paid (2,1), 2 events
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (ordinary) event 2: {"activation":1,"left":[0,0],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n0","visit":1} | {"activation":1,"left":[0,0],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n0","visit":1}
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (linked-exact) event 2: {"activation":1,"left":[0,0],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n0","visit":1} | {"activation":1,"left":[0,0],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n0","visit":1}
-= b4 G14: stop: construction, paid (1,0), 2 events
-= b4 G15: result ⟨5⟩, paid (7,2), 3 events
-= b4 G16: stop: construction, paid (2,0), 3 events
-= b4 G17: result ⟨⟨2,2⟩,2⟩, paid (17,6), 6 events
-= b4 G18: stop: construction, paid (11,3), 6 events
-= b4 G19: stop: work, paid (10,3), 5 events
-= b4 G20: result ch0.1(2), paid (6,2), 3 events
-= b4 G21: stop: construction, paid (2,0), 3 events
-= b4 G22: stop: work, paid (2,0), 3 events
-= b4 G23: stop: work, paid (2,0), 3 events
-x b4 G24: result ch0.0(⟨⟩), paid (5,3), 3 events
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (ordinary) event 2: {"activation":1,"left":[3,2],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n1","visit":1} | {"activation":1,"left":[3,2],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n1","visit":1}
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (linked-exact) event 2: {"activation":1,"left":[3,2],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n1","visit":1} | {"activation":1,"left":[3,2],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n1","visit":1}
-x b4 G25: stop: construction, paid (2,1), 3 events
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (ordinary) event 2: {"activation":1,"left":[3,1],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n1","visit":1} | {"activation":1,"left":[3,1],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n1","visit":1}
-    EXPLAINED: edition 3 has the empty tuple from the start, so forming it finds a value that is already there. The price is the same. (linked-exact) event 2: {"activation":1,"left":[3,1],"paid":[1,1],"requested":[1,1],"reused":true,"site":"d0.n1","visit":1} | {"activation":1,"left":[3,1],"paid":[1,1],"requested":[1,1],"reused":false,"site":"d0.n1","visit":1}
-= b4 G26: result option.1(⟨2,5⟩), paid (14,5), 5 events
-= b4 G27: stop: work, paid (11,3), 5 events
-x b4 G28: result ch0.0(ch0.1(2)), paid (9,4), 4 events
-    EXPLAINED: b4-pair refuses a case directly inside a case, edition 3 allows it (CASE.md, Admission and evidence). (ordinary) playground: result ch0.0(ch0.1(2)), paid (9,4), 4 events | reference: report absent-argument-contribution
-    EXPLAINED: b4-pair refuses a case directly inside a case, edition 3 allows it (CASE.md, Admission and evidence). (linked-exact) playground: result ch0.0(ch0.1(2)), paid (9,4), 4 events | reference: report absent-argument-contribution
-= b4 G29: report undeclared-choice
-= b4 G30: report case-number-out-of-range
-= b4 G31: result ⟨⟨2,5⟩,⟨2,5⟩⟩, paid (26,9), 8 events
-= b4 G32: stop: construction, paid (21,6), 8 events
-= b4 G33: result ⟨⟨2,5⟩,⟨5,2⟩⟩, paid (26,9), 8 events
-= b4 G34: stop: construction, paid (21,6), 8 events
-= b4 G35: stop: construction, paid (13,3), 7 events
-= b4 G36: stop: construction, paid (13,3), 7 events
-= b4 G37: stop: work, paid (21,6), 8 events
-= b4 G38: result ⟨⟨2,2⟩,⟨2,2⟩⟩, paid (17,6), 7 events
-= b4 G39: stop: construction, paid (12,3), 7 events
-= b4 G40: result ch0.1(⟨2,2⟩), paid (15,5), 7 events
-= b4 G41: stop: construction, paid (12,3), 7 events
-= b6 G01: result 2, paid (4,0), 4 events
-= b6 G02: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G03: result 2, paid (4,0), 4 events
-= b6 G04: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G05: report choice-descriptor-outside-program
-= b6 G06: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G07: result 5, paid (4,0), 4 events
-= b6 G08: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G09: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G10: report undeclared-analysis-choice
-= b6 G11: report branch-number-out-of-range
-= b6 G12: report duplicate-branch-number
-x b6 G13: report incomplete-case-coverage
-    EXPLAINED: edition 3 renames this cause from incomplete-branch-coverage to incomplete-case-coverage (E3-d). (ordinary) {"category":"admission","cause":"incomplete-case-coverage","detail":"incomplete-case-coverage","locus":{"definition":"d0","kind":"occurrence","occurrence":"n2"},"phase":"pre-entry","subject":{"kind":"program","program":"P11"}} | {"category":"admission","choice":"ch0","count":2,"covered":[1],"definition":"d0","detail":"incomplete-branch-coverage","occurrence":"n2","program":"P11","site":"d0.n2"}
-    EXPLAINED: edition 3 renames this cause from incomplete-branch-coverage to incomplete-case-coverage (E3-d). (linked-exact) {"category":"admission","cause":"incomplete-case-coverage","detail":"incomplete-case-coverage","locus":{"definition":"d0","kind":"occurrence","occurrence":"n2"},"phase":"pre-entry","subject":{"kind":"program","program":"P11"}} | {"category":"admission","choice":"ch0","count":2,"covered":[1],"definition":"d0","detail":"incomplete-branch-coverage","occurrence":"n2","program":"P11","site":"d0.n2"}
-= b6 G14: report duplicate-choice-declaration
-= b6 G15: report built-in-choice-redeclared
-= b6 G16: report root-case-number-out-of-range
-= b6 G17: report root-case-number-out-of-range
-= b6 G18: report root-case-number-out-of-range
-= b6 G19: report unadmitted-handle
-= b6 G20: report missing-required-grant
-= b6 G21: result 2, paid (4,0), 4 events
-= b6 G22: result 5, paid (4,0), 4 events
-= b6 G23: result 5, paid (4,0), 4 events
-= b6 G24: result ch0.0(⟨⟩), paid (4,0), 4 events
-= b6 G25: result ⟨⟩, paid (4,0), 4 events
-= b6 G26: result 5, paid (5,0), 5 events
-= b6 G27: result ch1.0(5), paid (5,0), 5 events
-= b6 G28: result option.0(⟨⟩), paid (4,0), 4 events
-= b6 G29: stop: work, paid (3,0), 4 events
-= b6 G30: stop: work, paid (2,0), 3 events
-= b6 G31: stop: work, paid (1,0), 2 events
-= b6 G32: stop: work, paid (0,0), 1 events
-= b6 G33: result option.0(⟨⟩), paid (3,0), 3 events
-= b6 G34: result 2, paid (4,0), 4 events
-= b6 G35: result 2, paid (8,2), 5 events
-= b6 G36: stop: construction, paid (2,0), 3 events
-= b6 G37: stop: work, paid (7,2), 5 events
-= b6 G38: result option.0(⟨⟩), paid (7,2), 4 events
-= b14 G08: result ch1.0(5), paid (6,0), 6 events
-= b14 G01: result 2, paid (5,0), 5 events
-= b14 G02: result 5, paid (5,0), 5 events
-= b14 G03: result 5, paid (5,0), 5 events
-= b14 G04: result ch1.1(2), paid (5,0), 5 events
-= b14 G05: result ch0.0(⟨⟩), paid (5,0), 5 events
-= b14 G06: result 2, paid (5,0), 5 events
-= b14 G07: result 2, paid (6,0), 6 events
-= b14 G09: result 5, paid (6,0), 6 events
-= b14 G10: result 5, paid (5,0), 5 events
-= b14 G11: result 2, paid (5,0), 5 events
-= b14 G12: failure of d1, paid (3,0), 3 events
-= b14 G13: result 2, paid (5,0), 5 events
-= b14 G14: failure of d1, paid (4,0), 4 events
-= b14 G15: result 5, paid (6,0), 6 events
-= b14 G16: failure of d1, paid (3,0), 3 events
-= b14 G17: result 5, paid (5,0), 5 events
-= b14 G18: failure of d1, paid (3,0), 3 events
-= b14 G19: failure of d1, paid (3,0), 3 events
-= b14 G20: failure of d2, paid (5,0), 5 events
-= b14 G21: result 2, paid (7,0), 7 events
-= b14 G22: result 5, paid (8,0), 8 events
-= b14 G23: failure of d1, paid (3,0), 3 events
-= b14 G24: result 5, paid (8,0), 8 events
-= b14 G25: failure of d1, paid (4,0), 4 events
-= b14 G26: result 2, paid (9,0), 9 events
-= b14 G27: result ch1.1(2), paid (7,0), 7 events
-= b14 G28: stop: work, paid (2,0), 3 events
-= b14 G29: stop: work, paid (1,0), 2 events
-= b14 G30: stop: work, paid (2,0), 3 events
-= b14 G31: stop: work, paid (4,0), 5 events
-= b14 G32: stop: work, paid (5,0), 6 events
-= b14 G33: stop: work, paid (5,0), 6 events
-= b14 G34: stop: work, paid (1,0), 2 events
-= b14 G35: stop: work, paid (2,0), 3 events
-= b14 G36: stop: work, paid (4,0), 5 events
-= b14 G37: report empty-rule-definition
-= b14 G38: report duplicate-pattern-variable
-= b14 G39: report undeclared-pattern-choice
-= b14 G40: report pattern-alternative-out-of-range
-= b14 G41: report rule-head-arity
-= b14 G42: report unadmitted-handle
-= b14 G43: report missing-required-grant
-
-6. Small a3b-pair starts with outcomes worked out by hand from the rules
-------------------------------------------------------------------------
+7. The a3b-pair starts of part 4 against outcomes worked out by hand from the rules
+-----------------------------------------------------------------------------------
 = compare with an analysis as its second operand: tool error (d.n0: an operand of compare may not be a case analysis; read it through a let instead)
+= length of an analysis in a branch: tool error (d.n: an operand of length may not be a case analysis; read it through a let instead)
+= length of an analysis in an else: tool error (d.n: an operand of length may not be a case analysis; read it through a let instead)
+= length of an analysis and no grant of construction: report missing-required-grant
 = get from an analysis: tool error (d.n0: an operand of get may not be a case analysis; read it through a let instead)
 = length of an analysis: tool error (d.n0: an operand of length may not be a case analysis; read it through a let instead)
 = sub from an analysis in the body of a let: tool error (d.n0: an operand of sub may not be a case analysis; read it through a let instead)
@@ -644,14 +730,16 @@ x b6 G13: report incomplete-case-coverage
 Totals
 ------
 1. Every a3a-pair start in compiler/m2/editions/E3
-    183 starts, 366 runs: 366 agree, 0 explained differences, 0 other differences
-2. The playground's own a3a-pair examples
-    14 starts, 28 runs: 28 agree, 0 explained differences, 0 other differences
-3. Small a3a-pair starts for places where the rules are unclear
-    29 starts, 58 runs: 58 agree, 0 explained differences, 0 other differences
-4. Every start in E3 against the edition's own desk predictions (not a run of the reference)
-    238 starts, 450 runs: 450 agree, 0 explained differences, 0 other differences
-5. b4-pair starts carried to a3b-pair, against the reference on the b4-pair original
-    122 starts, 244 runs: 234 agree, 10 explained differences, 0 other differences
-6. Small a3b-pair starts with outcomes worked out by hand from the rules
-    12 starts, 12 runs: 12 agree, 0 explained differences, 0 other differences
+    183 starts, 366 runs: 366 agree, 0 differ
+2. Every a3b-pair start there, and the reference's own suite a3b
+    63 starts, 126 runs: 126 agree, 0 differ
+3. The playground's own examples
+    17 starts, 34 runs: 34 agree, 0 differ
+4. Small starts for places where the rules are unclear or little tested
+    45 starts, 90 runs: 90 agree, 0 differ
+5. The starts of the reference's suites b4, b6 and b14, rewritten for a3b-pair
+    122 starts, 244 runs: 244 agree, 0 differ
+6. Every start in E3 against the edition's own desk predictions (not a run of the reference)
+    238 starts, 450 runs: 450 agree, 0 differ
+7. The a3b-pair starts of part 4 against outcomes worked out by hand from the rules
+    15 starts, 15 runs: 15 agree, 0 differ

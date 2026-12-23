@@ -255,7 +255,7 @@
     {
       id: "countdown",
       title: "15. Looking inside a case (a3b-pair)",
-      text: "\"look at\" checks a label and picks a branch (the rules call this case analysis). This function calls itself until x is no longer greater than 0. Choosing a branch is free; the steps in it are not. This example uses the larger profile a3b-pair, which the reference evaluator cannot run, so it is not checked against it.",
+      text: "\"look at\" checks a label and picks a branch (the rules call this case analysis). This function calls itself until x is no longer greater than 0. Choosing a branch is free; the steps in it are not. This example uses the larger profile a3b-pair, which adds this and the rules of the next two examples.",
       document: start("countdown", {
         profile: "a3b-pair", pool: { three: 3, zero: 0, one: 1 }, input: "three", grant: { W: 300, C: 30 },
         definitions: {
@@ -275,7 +275,7 @@
     {
       id: "rules",
       title: "16. A function written as rules (a3b-pair)",
-      text: "open has two rules, tried in order: a full box gives its content, an empty one gives 0. The first rule that fits is used. Like example 15, this is not checked against the reference evaluator.",
+      text: "open has two rules, tried in order: a full box gives its content, an empty one gives 0. The first rule that fits is used.",
       document: start("rules", {
         profile: "a3b-pair", pool: { eight: 8, zero: 0 }, input: "eight", grant: { W: 30, C: 5 }, declarations: [["box", 2]],
         definitions: {
@@ -292,7 +292,7 @@
     {
       id: "no-rule",
       title: "17. No rule fits (a3b-pair)",
-      text: "The same rules, but now they get a plain number instead of a box. No rule fits, so the run ends in a failure that names the function and what it was given. The call itself was paid. Not checked against the reference evaluator.",
+      text: "The same rules, but now they get a plain number instead of a box. No rule fits, so the run ends in a failure that names the function and what it was given. The call itself was paid.",
       document: start("no-rule", {
         profile: "a3b-pair", pool: { eight: 8, zero: 0 }, input: "eight", grant: { W: 30, C: 5 }, declarations: [["box", 2]],
         definitions: {

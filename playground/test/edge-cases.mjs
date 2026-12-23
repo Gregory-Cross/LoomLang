@@ -1,9 +1,9 @@
 /*
- * Small a3a-pair starts for places where the written rules leave a question
- * open or are easy to misread. compare.mjs runs each on both evaluators.
- * The numbers are those of ../RULE-NOTES.md; both sides agree on all of them.
- * At the end: a3b-pair starts, which the reference does not run, with outcomes
- * worked out by hand from the edition.
+ * Small starts for places where the written rules leave a question open or are
+ * easy to misread. compare.mjs runs each on both evaluators, which agree on all
+ * of them. The numbers are those of ../RULE-NOTES.md.
+ * At the end: a3b-pair starts, also with outcomes worked out by hand from the
+ * edition.
  */
 const start = () => ({
   batch: "E3",
@@ -91,13 +91,16 @@ add("10 an analysis with one gap in its branches", (d) => {
   d.selection = ["d", "n1", 1];
 });
 
+// E3-d: only the top entry has a price, so linked-exact cannot select this one.
+add("the entry of another definition is selected", (d) => { other({})(d); d.selection = ["f", "entry", 1]; });
+
 // ------------------------------------------------- a3b-pair, worked by hand
 
 const addRule = (name, expected, change) => {
   const document = start();
   document.context.descriptors.profile = "a3b-pair";
   change(document, document.program.definitions);
-  ruleCases.push({ name, expected, bytes: Buffer.from(JSON.stringify(document)), observers: ["ordinary"] });
+  ruleCases.push({ name, expected, bytes: Buffer.from(JSON.stringify(document)) });
 };
 const gives = (result, work, construction) => ({ paid: [BigInt(work), BigInt(construction)], outcome: { result } });
 // The words of the playground's own message: another refusal does not count.
@@ -108,6 +111,10 @@ const analysis = (name, of) => ({ [name]: ["case_of", `${name}s`, "ch", [[0, `${
 
 // E3-d, B14: no analysis as an operand of add, sub, compare, get or length.
 addRule("compare with an analysis as its second operand", refusal, (_, all) => { all.d.sites = { n0: ["prim", "compare", ["n1", "a"]], n1: ["local", "d.p"], ...analysis("a", "d.p") }; });
+addRule("length of an analysis in a branch", refusal, (d, all) => { d.selection = ["d", "n1", 1]; all.d.sites = { n0: ["case_of", "n1", "ch", [[0, "n"]], "n2"], n1: ["local", "d.p"], n2: ["literal", "two"], n: ["length", "a"], ...analysis("a", "d.n0.b0") }; });
+addRule("length of an analysis in an else", refusal, (d, all) => { d.selection = ["d", "n1", 1]; all.d.sites = { n0: ["case_of", "n1", "ch", [[0, "n2"]], "n"], n1: ["local", "d.p"], n2: ["literal", "two"], n: ["length", "a"], ...analysis("a", "d.p") }; });
+// E3-d checks the operands only when there is no ground for a report.
+addRule("length of an analysis and no grant of construction", { cause: "missing-required-grant" }, (d, all) => { delete d.grant.C; all.d.sites = { n0: ["length", "a"], ...analysis("a", "d.p") }; });
 addRule("get from an analysis", refusal, (_, all) => { all.d.sites = { n0: ["get", "a", "n1"], n1: ["literal", "two"], ...analysis("a", "d.p") }; });
 addRule("length of an analysis", refusal, (_, all) => { all.d.sites = { n0: ["length", "a"], ...analysis("a", "d.p") }; });
 addRule("sub from an analysis in the body of a let", refusal, (_, all) => { all.d.sites = { n0: ["prim", "sub", ["l", "n1"]], n1: ["literal", "two"], l: ["let", "n2", "a"], n2: ["local", "d.p"], ...analysis("a", "d.l") }; });
@@ -147,4 +154,5 @@ addRule("ch.0(⟨5⟩) does not either", gives(5n, 12, 4), (_, all) => { calls(a
 addRule("an analysis without branches for a choice of count zero", gives("option.0(⟨⟩)", 2, 0), (d, all) => {
   d.declarations.push(["never", 0]);
   all.d.sites = { n0: ["case_of", "n1", "never", [], null], n1: ["local", "d.p"] };
+  d.selection = ["d", "n1", 1];
 });
