@@ -44,6 +44,7 @@ FAULTS = [                                                     # check, title, f
     ("compare", "a second option is one ground less", HERE, "LoomE3/Decode.lean", 'if before.contains c.name then ground', 'if before.contains c.name && c.name != "option" then ground'),
     ("compare", "the document's zero keeps its label", HERE, "LoomE3/Decode.lean", "if v = .nat 0 then Names.DocName.zero else .label r", "Names.DocName.label r"),
     ("compare", "else sees the binder of the arm", HERE, "LoomE3/Decode.lean", "else some <$> expr cx d scope els", 'else some <$> expr cx d (s!"{own}.b0" :: scope) els'),
+    ("compare", "failure arguments are counted from zero", HERE, "Main.lean", "reads (toString (i + 1)) v", "reads (toString i) v"),
     ("compare", "linked-exact shows the balance at the end", HERE, "Main.lean", "| some (e, after) => (⟨e.work, e.cons⟩, after)", "| some (e, _) => (⟨e.work, e.cons⟩, final)"),
 ]
 

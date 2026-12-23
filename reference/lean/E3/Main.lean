@@ -46,14 +46,16 @@ def keyJson : Key → String
   | .tuple as => array [quoted "tuple", array (as.map nameJson)]
   | .case c j a => array [quoted "case", quoted c.name, toString c.count, toString j, nameJson a]
 
-/-- What a projection reads of a value: each access with the name read and the name obtained.
+/-- What a projection reads of a value: each access with the name read, the name obtained, and `arg`, the number of the
+failure argument or null.
+SOURCE compiler/m2/editions/E3/EDITION.md: "Preserve every repeated access, marking each access for a failure argument with its one-based failure_argument."
 SOURCE compiler/m2/editions/E3/EDITION.md: "The projection's accesses follow the text: `natural-payload` for a natural, otherwise `construction-header` and then, for each position in order, `construction-slot` and at once the accesses of the value in it." -/
-partial def reads : NValue → List String
-  | .nat a _ => [array [quoted "natural-payload", nameJson a, "null"]]
-  | .tuple a vs => array [quoted "construction-header", nameJson a, "null"] :: vs.flatMap (slot a)
-  | .case a _ _ v => array [quoted "construction-header", nameJson a, "null"] :: slot a v
+partial def reads (arg : String) : NValue → List String
+  | .nat a _ => [array [quoted "natural-payload", nameJson a, "null", arg]]
+  | .tuple a vs => array [quoted "construction-header", nameJson a, "null", arg] :: vs.flatMap (slot a)
+  | .case a _ _ v => array [quoted "construction-header", nameJson a, "null", arg] :: slot a v
 where slot (a : Name) (v : NValue) : List String :=
-  array [quoted "construction-slot", nameJson a, nameJson v.name] :: reads v
+  array [quoted "construction-slot", nameJson a, nameJson v.name, arg] :: reads arg v
 
 /-- The row in the words of the price table, and the event in the words of a record. -/
 def Row.words : Row → String × String
@@ -96,10 +98,10 @@ def widths (r : Refusal) : String :=
 
 /-- SOURCE compiler/m2/editions/E3/EDITION.md: "If such an event is refused for work, `requested` has as construction the only possible width of the result, or null if S (E3-b) has more than one member. `deficits` has as construction the only member of D, or null if D has more than one." -/
 def endJson (P : Program) (committed : Pair) : NEnd → String
-  | .returned v => object [("kind", quoted "return"), ("result", shown v.erase), ("reads", array (reads v))]
+  | .returned v => object [("kind", quoted "return"), ("result", shown v.erase), ("reads", array (reads "null" v))]
   | .failed f vs => object [("kind", quoted "failure"),
       ("definition", quoted ((P.defs[f]?.map Def.name).getD "")), ("arguments", array (vs.map (shown ·.erase))),
-      ("reads", array (vs.flatMap reads))]
+      ("reads", array (vs.zipIdx.flatMap fun (v, i) => reads (toString (i + 1)) v))]
   | .cut r ops => object [("kind", quoted "cut"),
       ("axis", quoted (if r.axis = .work then "work" else "construction")), ("phase", quoted (phase r)),
       ("place", placeJson r.site r.visit), ("rows", array (r.rows.map fun w => quoted (Row.words w).1)),

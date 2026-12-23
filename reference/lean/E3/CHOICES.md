@@ -20,10 +20,10 @@ A line marked SOURCE is copied from the page it names; `checks/quotes.py` looks 
 | 14 | The screen before entry | settled, stands beside the run |
 | 15 | Bounds of the construction in a refusal | settled |
 | 16 | The rest of the record | left out |
-| 17 | Limits of the reader | mostly settled, one left out |
+| 17 | Limits of the reader and of `e3run` | bounds settled, the program is narrower |
 | 18 | Unreached sites, definitions without parameters | settled |
 | 19 | Where the free steps are cut | PROPOSED, no run differs |
-| 20 | Sources that are not published | open |
+| 20 | Unpublished sources, binding of the descriptor | open; left out |
 
 ## Decided, not yet in the pages
 
@@ -39,7 +39,7 @@ PROPOSED: the rule holds without exception. A formed value gets the next number 
 **7 · A refused `get`.**
 SOURCE docs/spec/evaluator/GET.md: "A refused get has not established its route, so its two fragments are the same on every route."
 SOURCE compiler/m2/editions/E3/EDITION.md: "For get, fund the common request before deciding the position."
-A refusal carries the list of rows that are still possible, for a tuple and a natural both `get.inside` and `get.outside`. `get_route_hidden` proves that the request is the same too. The desk predictions in `checks.json` name one of the two rows for refused starts; read them as either.
+A refusal carries the list of rows that are still possible, for a tuple and a natural both `get.inside` and `get.outside`. `get_route_hidden` proves that the request is the same too. The refusal also keeps the operands as values, so that its exact construction can be recomputed. The desk predictions in `checks.json` name one of the two rows for refused starts; read them as either.
 
 **8 · What a visit counts.**
 SOURCE compiler/m2/editions/E3/EDITION.md: "A priced site is reached when its operands have returned, just before its quote, also when a stop comes there. So where a site is reached again inside its own operands, the inner event has the lower number."
@@ -47,7 +47,7 @@ This is line 3 of the edition, and `visitOf` does it. It decides where a schedul
 
 **3 · Shared sites.**
 SOURCE compiler/m2/editions/E3/EDITION.md: "Keep PI 53’s tree and scope rule except that the two positions of one prim argument list may name the same child."
-The text writes such a subtree twice with the same sites, so its visits count together. An `Expr` can share sites elsewhere too. The reader refuses such a document, `Program.admitted` does not look: it assumes that sites are distinct. No theorem needs that, but without it a visit number doesn't tell two places apart.
+The text writes such a subtree twice with the same sites, so its visits count together. An `Expr` can share sites elsewhere too. The reader refuses such a document, `Program.admitted` does not look: it assumes that sites are distinct. No theorem needs that, but without it a visit number doesn't tell two places apart. The same holds for the names of definitions, which are part of a site.
 
 **9 · Interruption.**
 SOURCE compiler/m2/editions/E3/EDITION.md: "These denote before Quote, after full hold and after Commit respectively."
@@ -97,10 +97,14 @@ The text has no such check. INFERENCE: it never refuses a call, since every argu
 
 **16 · The rest of the record.** The text has the committed events, the end and the sample. It has no activations; no lines between the events (`let-extension`, `analysis-enter`, `analysis-select`, `analysis-subject-cut`, `rule-selection`) and so no visit of an analysis and no rejected heads; no origins, payments and `bound_at_prefix` of operands; no fragments, holds and digit reads; no pending frames; no start context, meaning manifest and envelope. New sentences about the whole record are being written for the pages.
 
-**17 · Limits of the reader.** The three walk bounds are kept; the text reads as many bytes as it gets.
+**17 · Limits of the reader and of `e3run`.** The three walk bounds are kept; the text reads as many bytes as it gets.
 SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds."
-A file with bytes that are not UTF-8 stops `e3run` as a whole, instead of being refused as one document.
+`e3run` differs from the reference as a tool in three ways, and none is a difference of definitions:
+- It takes one document per line, so a document written over several lines must first be put on one, and an empty line is skipped.
+- A file with bytes that are not UTF-8 stops it as a whole, instead of being refused as one document.
+- Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
 
-**20 · Sources that are not published.**
+**20 · Unpublished sources, and the descriptor.**
 SOURCE compiler/m2/editions/E3/EDITION.md: "S3 R3 is not published as a file. Its rules for this edition, A01 to A14 and B01 to B14, are in the descriptor's `contract`, each under its line number there."
-PRICE.md and row-audit.json are not published either. The price table here follows the one in the edition.
+PRICE.md and row-audit.json are not published either. The price table here follows the one in the edition. The text has that one table and takes no descriptor, so the binding check is left out:
+SOURCE compiler/m2/editions/E3/EDITION.md: "Reject an absent, extra or changed row, unknown rule, changed condition, prerequisite or edition digest at the binding check, even at identical prices."

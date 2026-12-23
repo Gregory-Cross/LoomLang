@@ -7,7 +7,7 @@ This folder says in Lean 4 what a run of edition 3 is: which events it has, in w
 ## Loom in a few words
 
 A *program* is a finite list of definitions, one of them the *entry* with one parameter. Values are naturals, tuples, and *cases* `c.j(v)`: a value v marked with number j of a *choice* c, which is a name with a count. An expression reads, forms and takes apart values, compares, adds, subtracts, calls, and analyses cases; a definition may also be given by rules with patterns.
-A run gets an *allowance*, two naturals (work, construction). A *site* is a written expression, a *visit* the number of an arrival there. An *event* is one priced arrival: it is paid whole from both balances, or refused, which ends the run. Case analysis, let and matching are free. The *digits* of a natural are its binary ones.
+A run gets an *allowance*, two naturals (work, construction). A *site* is a written expression, a *visit* the number of an arrival there. An *event* is one priced arrival: it is paid whole from both balances, or refused, which ends the run. A *schedule* may tell the host to interrupt one visit of one site; that ends the run too. Case analysis, let and matching are free. The *digits* of a natural are its binary ones.
 
 ## What is defined
 
@@ -27,14 +27,14 @@ Each definition has the sentence of the page beside it, marked SOURCE. `CHOICES.
 For all programs of these definitions, admitted or not, unless it says otherwise; `THEOREMS.md` has each statement in words.
 
 - Every run ends, in exactly one way (`run_exactly_one`).
-- Result, events and price don't depend on the allowance, and a run finishes exactly if its allowance covers the price in both kinds (`price_independent`, `finishes_iff_covers`). A larger allowance passes through the state of a refusal (`refused_agrees`).
-- Allowance = paid + left (`account`). A refused `get` doesn't tell its route (`get_route_hidden`).
-- An admitted program never gets stuck (`admitted_never_malformed`).
+- A run *finishes* if it returns or ends at a call that no rule matches. Finished runs with different allowances have the same result, events and price, and a run finishes exactly if its allowance covers the price in both kinds (`price_independent`, `finishes_iff_covers`). A larger allowance passes through the state of a refusal (`refused_agrees`).
+- Allowance = paid + left (`account`). The request of a refused `get` doesn't tell its route (`get_route_hidden`).
+- An admitted program never gets stuck on an input made of its choices (`admitted_never_malformed`).
 - The k-th forming event makes value k (`kth_forming_event`). One name means one value, at every depth and at any two moments of a run, if the document's own names are in order (`one_name_one_value`).
 - A number made in a run has at most as many digits as construction was paid (`made_number_paid`). The held formed values, each counted once, cost no more construction than was paid (`held_cost_paid`).
 - Nothing need be kept about a value that is no longer held (`core_decides`, `dead_stays_dead`).
 - Under the earlier rule for names a run has the same events, prices, balances and end, up to names (`two_ways_one_run`).
-- Sound rules for proving what a program computes at what price (`Rules`), used for a sum, a greatest common divisor and a search (`Programs/`).
+- Sound rules for proving what a program computes at what price (`Rules`), for runs without interruption, used for a sum, a greatest common divisor and a search (`Programs/`).
 
 ## What is only compared
 
@@ -42,7 +42,7 @@ That the definitions say what the pages say is no theorem. It rests on the quota
 
 ## What is left out
 
-The whole record: this text has events, end and sample, but no activations, no lines between the events, no fragments, origins, pending frames or start context. Failures of storage and delivery, and all limits of a machine. The place that a report or a message names. The check that arguments were paid for. `CHOICES.md` has the details (4, 5, 6, 16, 17).
+The whole record: this text has events, end and sample, but no activations, no lines between the events, no fragments, origins, pending frames or start context. Failures of storage and delivery, and all limits of a machine. The place that a report or a message names. The check that arguments were paid for, and the binding check of the descriptor. Values are trees here, so `e3run` can take exponential time where a document shares values heavily. `CHOICES.md` has the details (4, 5, 6, 16, 17).
 
 ## Build and check
 

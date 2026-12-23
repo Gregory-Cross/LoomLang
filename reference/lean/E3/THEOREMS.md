@@ -22,13 +22,13 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
 
 **The bounds in a refusal are true and sharp** (`add_range`, `sub_range`, `addLo_attained`, `addHi_attained`, `subLo_attained`, `subHi_attained`, `LoomE3/Width.lean`). When an addition or a subtraction is refused for work, the edition reports an interval for the width of the result, read off the widths of the two operands. The true width always lies in this interval. For any two operand widths both ends of the interval occur, so no smaller interval would be right.
 
-**A refused `get` doesn't tell its route** (`get_route_hidden`, `LoomE3/Refused.lean`). On a tuple and a natural the request, its bounds and the rows left possible are the same for tuples of any length, so whether the position is inside or not.
+**The request of a refused `get` doesn't tell its route** (`get_route_hidden`, `LoomE3/Refused.lean`). On a tuple and a natural the request, its bounds and the rows left possible are the same for tuples of any length, so whether the position is inside or not. A refusal here also records the operands themselves, and from their contents one can of course work the route out.
 
 **An admitted program always has a next step** (`admitted_never_malformed`, `LoomE3/Admission.lean`). `admitted` is a finite check on the text of a program: binders in scope, calls with the right number of arguments, cases of declared choices, analyses that cover their choice. If a program passes it and the input is made of the program's choices, then its run returns, fails, is refused or is interrupted. It never comes to a state for which the pages have no rule. The check assumes that sites are distinct and doesn't look; the theorem holds without that.
 
 ## Names, and what a value costs
 
-Words. A *node* is a natural, a tuple or a case. A *name* is what a record writes for a node: a name of the document, or `["formed",k]`. A *formation* is a committed event of one of the seven rows that make a node: `add.natural`, `sub.natural`, the two `compare` rows on naturals, `length.tuple`, `tuple.form`, `case.form`. The *rule for names* keeps a counter, first 1; a formation gives its value the counter as number and moves it by one. A value is *held* if a binding, an obtained operand, an argument on its way into a body, or the value being handed on reaches it. A *moment* of a run is the state after some number of steps, or the end, where the returned value or the arguments of a failure are held.
+Words. A *node* is a natural, a tuple or a case. A *name* is what a record writes for a node: a name of the document, or `["formed",k]`. A *formation* is a committed event of one of the seven rows that make a node: `add.natural`, `sub.natural`, the two `compare` rows on naturals, `length.tuple`, `tuple.form`, `case.form`. The *rule for names* keeps a counter, first 1; a formation gives its value the counter as number and moves it by one. A value is *held* if a binding, an obtained operand, an argument on its way into a body, or the value being handed on reaches it. A *moment* of a run is the state after some number of steps, or the end, where the returned value or the arguments of a failure are held. At an end by refusal or interruption nothing counts as held; so a value formed by the very event after whose commit the run is stopped is in the record, but the theorems on held values don't speak of it.
 
 **Names don't steer a run** (`run_erase`, `Names/Run.lean`; `any_two_rules`, `Names/Compare.lean`). Take any rule for giving names. Drop all names from its run, and the run without names remains, step for step. So everything above holds for the run with names.
 
@@ -46,7 +46,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 
 ## Rules for proving what a program computes
 
-`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. Each rule is a theorem about this statement, so its proof is its soundness.
+`LoomE3/Rules.lean` defines the statement "in environment η the expression e returns v at the exact price p". It is defined by runs: with p beside any balances, in any context and after any past, the run goes from e to v and uses up exactly p. These rules, and the theorems on the three programs below, are for runs without a scheduled interruption. Each rule is a theorem about this statement, so its proof is its soundness.
 
 | Form | Rule | What it says |
 |---|---|---|
@@ -67,7 +67,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
 
 **The greatest common divisor** (`Gcd.correct`, `LoomE3/Programs/Gcd.lean`). On every pair (a,b) of naturals, zero included, repeated subtraction of the smaller from the larger returns gcd(a,b), at an exact price again given by a recursive formula. The proof is by induction on a + b and uses gcd(a, b − a) = gcd(a,b).
 
-**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. On ⟨x, l⟩ it returns the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price. If the second field is a number instead of a list, no rule matches, and the run fails with the three arguments of the call as its report.
+**Search** (`Search.correct`, `Search.fails_on_a_number`, `LoomE3/Programs/Search.lean`). The program is written with rules, one for the empty list and one for the others. On ⟨x, l⟩ it returns the first position of x in the list l of naturals, counted from zero, or none if x does not occur, at an exact price. If the second field is a number instead of a list, no rule matches, and the entry's body fails with the three arguments of the call as its report, at an exact price; `program_fails` turns this into the statement on the run and adds the entry's (1,0).
 
 ## What the theorems do not say
 

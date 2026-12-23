@@ -108,7 +108,8 @@ def cut(records, observer):
     shown = last["projection"]
     if observer == "linked-exact":
         sample = [shown["selected_debit"], shown["available"]]
-    reads = [[a["access"], a["reference"], a.get("obtained_reference")] for a in last["private_projection_accesses"]]
+    reads = [[a["access"], a["reference"], a.get("obtained_reference"), a.get("failure_argument")]
+             for a in last["private_projection_accesses"]]
     if "result" in shown:
         end = {"kind": "return", "result": shown["result"], "reads": reads}
     elif "failure" in shown:
