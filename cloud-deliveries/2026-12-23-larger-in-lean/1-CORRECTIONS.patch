@@ -1,0 +1,608 @@
+diff --git a/reference/lean/E3/EXTENSION.md b/reference/lean/E3/EXTENSION.md
+index 1bfe841..d57b319 100644
+--- a/reference/lean/E3/EXTENSION.md
++++ b/reference/lean/E3/EXTENSION.md
+@@ -21,6 +21,9 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ ## What is proved
+ 
+ - **Nothing old has changed** (`Edition3.same_runs`, `same_entry`, `same_record`). `Edition3/Text.lean` has the definitions of edition 3 as they stood on main at 93fdc265; a script makes it (`checks/edition3.py`). For every program of that text, with every schedule, input and allowance: the larger language lets it in exactly if it did before; the run has the same end, balances, events, places, visits, rows and prices; and the run with names, from which `e3run` prints, has the same names. `up_onto`: these are all programs that use none of the later operations.
++  The map from the old text to today's is one to one on programs, events, refusals and ends (`Program.up_inj`, `Outcome.up_inj`, `NOutcome.up_inj`), so no difference can hide in it; `same_run` says it without a "there is". The same holds for every other rule of names (`same_record_any_rule`), and for the check that a document's names are in order (`same_names_in_order`).
++  Not proved, only compared: the reader and the printing. One thing did change there: a document of the profile `a4-pair` was refused, and is now read.
++- **Who watches the copy.** Lean notices if today's text changes alone, or the copy alone. If both change alike it doesn't; `checks/edition3.py` (check 6) does. A slip found in edition 3 must be corrected in both.
+ - **The price fits the value.** The construction is the width of the value (`and_range`, `or_width`, `xor_range`, `shl_width`, `shr_width`; `Names/Paid.lean` uses this for `made_number_paid`). It lies between the two bounds that a refusal shows, and both bounds occur for any two widths (`andLo_attained` to `shr_attained`).
+ - **A shift that is refused without a price** (`shl_certified`). The page lets `shl` be refused without a price if b ≥ bits(W) + 2, W being the work that is left. Here each shift has its price, and the theorem says that it is then above W, so the run ends at the same place for the same reason. This keeps the plan of a run free of the balances, on which theorems 2 and 3 rest.
+ - **A program** (`Halves.solves`): ⟨⌊n/2⌋, n mod 2⟩ for every n, by one shift and one `and`, with the price in closed form.
+@@ -28,14 +31,14 @@ L is the least number of width b: 0 for b = 1, else 2^(b−1). If an operand is
+ 
+ ## What is only compared
+ 
+-`checks/later.py` (check 5): 203 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). They reach all ten rows and, for each operation, a refusal for each kind and a stop at each instant.
++`checks/later.py` (check 5): 206 documents with these operations, beside the stored answers of an evaluator that has them (main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator). They reach all ten rows and, for each operation, a refusal for each kind and a stop at each instant.
+ 
+ ## Choices
+ 
+ - **The steps of a bitwise operation, R + 1.** The owner hasn't decided; the earlier draft had 2(m+1). One line, `bitSteps` in `Price.lean`. `Halves.lean`, some examples and the stored answers name the number and change with it.
+ - **A gap in the possible widths** (`shl`, a = 1) isn't said: `lo` and `hi` are the ends of the whole set. The page has a form of its own for it.
+ - **The profile is called `a4-pair`**, as in the page. A document with `mul` or `divmod` is refused as one with an unknown name. That is a gap here, not a rule.
+-- **No limit of a machine.** The evaluator stops at 8,000,000 digits. `e3run` has no limit; a paid shift by many millions takes it very long.
++- **No limit of a machine.** The evaluator stops at 8,000,000 digits. `e3run` has no limit; a paid shift by many millions takes it very long, and one whose result has no room in memory ends the program. A shift that is refused or stopped before its commit writes no result (`nstepLazy`).
+ 
+ ## What is missing for the whole next edition
+ 
+diff --git a/reference/lean/E3/LoomE3/Checks.lean b/reference/lean/E3/LoomE3/Checks.lean
+index b6f25fd..bd5af13 100644
+--- a/reference/lean/E3/LoomE3/Checks.lean
++++ b/reference/lean/E3/LoomE3/Checks.lean
+@@ -227,6 +227,11 @@ example (D : Names.Catalogue) (P : Edition3.Program) (σ : Schedule) (x : Value)
+     ∃ o, Edition3.NEnds Names.newRule D P σ (Edition3.nstart D 1 x k) o ∧
+       (∀ o', Edition3.NEnds Names.newRule D P σ (Edition3.nstart D 1 x k) o' → o' = o) ∧ Names.newRun D P.up σ x k = o.up :=
+   Edition3.same_record D P σ x k
++example (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) (o : Edition3.Outcome) :
++    Runs P.up σ x k o.up ↔ Edition3.Runs P σ x k o := Edition3.same_run P σ x k o
++example (P Q : Edition3.Program) (h : P.up = Q.up) : P = Q := Edition3.Program.up_inj h
++example {S : Type} (R : Names.Rule S) (m : S) (D : Names.Catalogue) (P : Edition3.Program) (σ : Schedule) (x : Value) (k : Pair) (o : Edition3.NOutcome S) :
++    Edition3.NEnds R D P σ (Edition3.nstart D m x k) o ↔ Names.nrun R D P.up σ (Names.nstart D m x k) = o.up := Edition3.same_record_any_rule ..
+ example (P : Program) (h : Edition3.oldProgram P = true) : ∃ P₀ : Edition3.Program, P₀.up = P := Edition3.up_onto P h
+ example : [Sum.program, Gcd.program, Search.program, Parity.program, TupleSum.program].map Edition3.oldProgram = List.replicate 5 true := by decide
+ example : Edition3.oldProgram Halves.program = false := by decide
+diff --git a/reference/lean/E3/LoomE3/Edition3/Record.lean b/reference/lean/E3/LoomE3/Edition3/Record.lean
+index 049bf9e..36890d2 100644
+--- a/reference/lean/E3/LoomE3/Edition3/Record.lean
++++ b/reference/lean/E3/LoomE3/Edition3/Record.lean
+@@ -1,4 +1,5 @@
+ import LoomE3.Edition3.Entry
++import LoomE3.Names.Compare
+ /-
+ The run with names, from which a record is written, does with a program of edition 3 what it did before.
+ -/
+@@ -172,4 +173,69 @@ theorem same_record (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k
+   obtain ⟨o, h, e⟩ := nends_up (R := Names.newRule) (D := D) (P := P) (σ := σ) (nstart D 1 x k)
+   exact ⟨o, h, fun _ h' => nends_unique h' h, e⟩
+ 
++theorem NOutcome.up_inj {S : Type} {o p : NOutcome S} (h : o.up = p.up) : o = p := by
++  obtain ⟨e, b, t, m⟩ := o; obtain ⟨e', b', t', m'⟩ := p
++  simp only [NOutcome.up, Names.NOutcome.mk.injEq] at h
++  obtain ⟨he, rfl, ht, rfl⟩ := h
++  have ht : t = t' := map_inj (fun {a b} h => by
++    obtain ⟨x, y, z⟩ := a; obtain ⟨x', y', z'⟩ := b
++    simp only [NEvent.up, Names.NEvent.mk.injEq] at h
++    rw [Event.up_inj h.1, h.2.1, h.2.2]) ht
++  have he : e = e' := by
++    cases e <;> cases e' <;> simp only [NEnd.up, Names.NEnd.returned.injEq, Names.NEnd.failed.injEq, Names.NEnd.cut.injEq,
++      Names.NEnd.interrupted.injEq, reduceCtorEq] at he
++    · rw [he]
++    · rw [he.1, he.2]
++    · rw [Refusal.up_inj he.1, he.2]
++    · rw [he.1, he.2]
++    · rfl
++  rw [he, ht]
++
++/-- THEOREM. The same for every rule that gives names and whatever it starts with, so also for that of editions 1 and 2, which
++`e3run --earlier` prints (`Names.oldRun` is the case `Names.oldRule`, `D.table`). No outcome of edition 3 but one fits. -/
++theorem same_record_any_rule {S : Type} (R : Names.Rule S) (m : S) (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair)
++    (o : NOutcome S) : NEnds R D P σ (nstart D m x k) o ↔ Names.nrun R D P.up σ (Names.nstart D m x k) = o.up := by
++  obtain ⟨p, h, e⟩ := nends_up (R := R) (D := D) (P := P) (σ := σ) (nstart D m x k)
++  constructor
++  · intro h'; rw [nends_unique h' h]; exact e
++  · intro h'; rw [NOutcome.up_inj (h'.symm.trans e)]; exact h
++
++theorem same_earlier_record (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) (o : NOutcome Names.Table) :
++    NEnds Names.oldRule D P σ (nstart D D.table x k) o ↔ Names.oldRun D P.up σ x k = o.up := same_record_any_rule ..
++
++/-! ## The names of the document -/
++
++mutual
++theorem lits_up : (e : Expr) → Names.lits e.up = lits e
++  | .loc _ _ | .lit _ _ => rfl
++  | .letIn _ a b | .prim _ _ a b | .get _ a b => by simp only [Expr.up, Names.lits, lits, lits_up a, lits_up b]
++  | .call _ _ es | .tup _ es => by simp only [Expr.up, Names.lits, lits, litsAll_up es]
++  | .cas _ _ _ e | .len _ e => by simp only [Expr.up, Names.lits, lits, lits_up e]
++  | .caseOf _ e _ as d => by simp only [Expr.up, Names.lits, lits, lits_up e, litsArms_up as, litsOpt_up d]
++theorem litsAll_up : (es : List Expr) → Names.litsAll (Expr.upAll es) = litsAll es
++  | [] => rfl
++  | e :: es => by simp only [Expr.upAll, Names.litsAll, litsAll, lits_up e, litsAll_up es]
++theorem litsArms_up : (as : List (Nat × Expr)) → Names.litsArms (Expr.upArms as) = litsArms as
++  | [] => rfl
++  | (_, e) :: as => by simp only [Expr.upArms, Names.litsArms, litsArms, lits_up e, litsArms_up as]
++theorem litsOpt_up : (d : Option Expr) → Names.litsOpt (Expr.upElse d) = litsOpt d
++  | none => rfl
++  | some e => by simp only [Expr.upElse, Names.litsOpt, litsOpt, lits_up e]
++end
++
++/-- THEOREM. A program of edition 3 writes the same literals as before. -/
++theorem same_literals (P : Program) : Names.programLits P.up = programLits P := by
++  simp only [Names.programLits, programLits, Program.up, List.flatMap_map]
++  congr 1; funext ⟨n, a, b⟩
++  cases b with
++  | plain e => exact lits_up e
++  | ruled rs => simp only [Def.up, Body.up, Names.bodyLits, bodyLits, List.flatMap_map, Rule.up, lits_up]
++
++/-- So the check that the names of the document are in order, which `e3run` prints and `one_name_one_value` assumes, gives the same
++answer. It looks at the program by way of its literals only. -/
++theorem same_names_in_order (D : Catalogue) (P : Program) (x : Value) :
++    D.good P.up x = (decide (D.keys.map (·.2)).Nodup && decide (D.keys.map (·.1)).Nodup &&
++      (.empty :: .none :: x :: programLits P).all fun v => Names.inB D.keys (D.dress v)) := by
++  simp only [Catalogue.good, same_literals]
++
+ end LoomE3.Edition3
+diff --git a/reference/lean/E3/LoomE3/Edition3/Same.lean b/reference/lean/E3/LoomE3/Edition3/Same.lean
+index f25e693..bdc6f0a 100644
+--- a/reference/lean/E3/LoomE3/Edition3/Same.lean
++++ b/reference/lean/E3/LoomE3/Edition3/Same.lean
+@@ -251,6 +251,117 @@ theorem same_runs (P : Program) (σ : Schedule) (x : Value) (k : Pair) (o : Loom
+     LoomE3.Runs P.up σ x k o ↔ ∃ o₀, Runs P σ x k o₀ ∧ o₀.up = o :=
+   ⟨fun h => ends_down h _ rfl, fun ⟨_, h, e⟩ => e ▸ ends_up h⟩
+ 
++/-! ## `up` forgets nothing
++
++`same_runs` compares by way of `up`. If `up` took two rows, two refusals or two programs to one, a difference could hide there. It
++doesn't: each of its maps is one to one. -/
++
++/-- Each row and each operation goes to the one that stands at the same place in today's list, so the later ones stand after the old. -/
++theorem Row.up_place (r : Row) : r.up.ctorIdx = r.ctorIdx := by cases r <;> rfl
++theorem PrimOp.up_place (op : PrimOp) : op.up.ctorIdx = op.ctorIdx := by cases op <;> rfl
++
++theorem Row.up_inj : ∀ {r s : Row}, r.up = s.up → r = s := by intro r s; cases r <;> cases s <;> first | (intro; rfl) | (intro h; cases h)
++theorem PrimOp.up_inj : ∀ {r s : PrimOp}, r.up = s.up → r = s := by intro r s; cases r <;> cases s <;> first | (intro; rfl) | (intro h; cases h)
++
++/-- A map of lists is one to one if the map of members is. -/
++theorem map_inj {A B : Type} {f : A → B} (hf : ∀ {a b}, f a = f b → a = b) : ∀ {as bs : List A}, as.map f = bs.map f → as = bs
++  | [], [], _ => rfl
++  | [], _ :: _, h | _ :: _, [], h => by cases h
++  | a :: as, b :: bs, h => by
++    simp only [List.map_cons, List.cons.injEq] at h
++    rw [hf h.1, map_inj hf h.2]
++
++theorem Event.up_inj {e f : Event} (h : e.up = f.up) : e = f := by
++  obtain ⟨s, v, r, w, c⟩ := e; obtain ⟨s', v', r', w', c'⟩ := f
++  simp only [Event.up, LoomE3.Event.mk.injEq] at h
++  obtain ⟨rfl, rfl, hr, rfl, rfl⟩ := h; rw [Row.up_inj hr]
++
++theorem Refusal.up_inj {r s : Refusal} (h : r.up = s.up) : r = s := by
++  obtain ⟨a, b, rs, d, e, f, g, i, j⟩ := r; obtain ⟨a', b', rs', d', e', f', g', i', j'⟩ := s
++  simp only [Refusal.up, LoomE3.Refusal.mk.injEq] at h
++  obtain ⟨rfl, rfl, hr, rfl, rfl, rfl, rfl, rfl, rfl⟩ := h; rw [map_inj Row.up_inj hr]
++
++theorem End.up_inj {e f : End} (h : e.up = f.up) : e = f := by
++  cases e <;> cases f <;> simp only [End.up, LoomE3.End.returned.injEq, LoomE3.End.failed.injEq, LoomE3.End.cut.injEq,
++    LoomE3.End.interrupted.injEq, reduceCtorEq] at h
++  · rw [h]
++  · rw [h.1, h.2]
++  · rw [Refusal.up_inj h]
++  · rw [h.1, h.2]
++  · rfl
++
++theorem Outcome.up_inj {o p : Outcome} (h : o.up = p.up) : o = p := by
++  obtain ⟨e, b, t⟩ := o; obtain ⟨e', b', t'⟩ := p
++  simp only [Outcome.up, LoomE3.Outcome.mk.injEq] at h
++  obtain ⟨he, rfl, ht⟩ := h; rw [End.up_inj he, map_inj Event.up_inj ht]
++
++mutual
++theorem Expr.up_inj : (e f : Expr) → e.up = f.up → e = f
++  | .loc .., f, h => by cases f <;> cases h; rfl
++  | .lit .., f, h => by cases f <;> cases h; rfl
++  | .letIn s a b, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.letIn.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, ha, hb⟩ := h; rw [Expr.up_inj a _ ha, Expr.up_inj b _ hb]
++  | .call s g es, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.call.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, rfl, he⟩ := h; rw [Expr.upAll_inj es _ he]
++  | .tup s es, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.tup.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, he⟩ := h; rw [Expr.upAll_inj es _ he]
++  | .cas s c j e, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.cas.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, rfl, rfl, he⟩ := h; rw [Expr.up_inj e _ he]
++  | .caseOf s e c as d, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.caseOf.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, he, rfl, ha, hd⟩ := h; rw [Expr.up_inj e _ he, Expr.upArms_inj as _ ha, Expr.upElse_inj d _ hd]
++  | .prim s op l r, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.prim.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, ho, hl, hr⟩ := h; rw [PrimOp.up_inj ho, Expr.up_inj l _ hl, Expr.up_inj r _ hr]
++  | .len s e, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.len.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, he⟩ := h; rw [Expr.up_inj e _ he]
++  | .get s t i, f, h => by
++    cases f <;> simp only [Expr.up, LoomE3.Expr.get.injEq, reduceCtorEq] at h
++    obtain ⟨rfl, ht, hi⟩ := h; rw [Expr.up_inj t _ ht, Expr.up_inj i _ hi]
++theorem Expr.upAll_inj : (es fs : List Expr) → Expr.upAll es = Expr.upAll fs → es = fs
++  | [], [], _ => rfl
++  | [], _ :: _, h | _ :: _, [], h => by simp only [Expr.upAll, reduceCtorEq] at h
++  | e :: es, f :: fs, h => by
++    simp only [Expr.upAll, List.cons.injEq] at h; rw [Expr.up_inj e f h.1, Expr.upAll_inj es fs h.2]
++theorem Expr.upArms_inj : (as bs : List (Nat × Expr)) → Expr.upArms as = Expr.upArms bs → as = bs
++  | [], [], _ => rfl
++  | [], _ :: _, h | _ :: _, [], h => by simp only [Expr.upArms, reduceCtorEq] at h
++  | (i, e) :: as, (j, f) :: bs, h => by
++    simp only [Expr.upArms, List.cons.injEq, Prod.mk.injEq] at h; rw [h.1.1, Expr.up_inj e f h.1.2, Expr.upArms_inj as bs h.2]
++theorem Expr.upElse_inj : (d f : Option Expr) → Expr.upElse d = Expr.upElse f → d = f
++  | none, none, _ => rfl
++  | none, some _, h | some _, none, h => by simp only [Expr.upElse, reduceCtorEq] at h
++  | some e, some f, h => by simp only [Expr.upElse, Option.some.injEq] at h; rw [Expr.up_inj e f h]
++end
++
++theorem Rule.up_inj {r s : Rule} (h : r.up = s.up) : r = s := by
++  obtain ⟨ps, e⟩ := r; obtain ⟨qs, f⟩ := s
++  simp only [Rule.up, LoomE3.Rule.mk.injEq] at h
++  rw [h.1, Expr.up_inj e f h.2]
++
++theorem Def.up_inj {d e : Def} (h : d.up = e.up) : d = e := by
++  obtain ⟨n, a, b⟩ := d; obtain ⟨m, c, b'⟩ := e
++  simp only [Def.up, LoomE3.Def.mk.injEq] at h
++  obtain ⟨rfl, rfl, h⟩ := h
++  cases b <;> cases b' <;> simp only [Body.up, LoomE3.Body.plain.injEq, LoomE3.Body.ruled.injEq, reduceCtorEq] at h
++  · rw [Expr.up_inj _ _ h]
++  · rw [map_inj Rule.up_inj h]
++
++theorem Program.up_inj {P Q : Program} (h : P.up = Q.up) : P = Q := by
++  obtain ⟨c, d, i⟩ := P; obtain ⟨c', d', i'⟩ := Q
++  simp only [Program.up, LoomE3.Program.mk.injEq] at h
++  obtain ⟨rfl, hd, rfl⟩ := h; rw [map_inj Def.up_inj hd]
++
++/-- THEOREM. `same_runs` without "there is": an outcome of edition 3 is that of the old run exactly if the same outcome, read as one of
++the larger language, is that of the new run. -/
++theorem same_run (P : Program) (σ : Schedule) (x : Value) (k : Pair) (o : Outcome) : LoomE3.Runs P.up σ x k o.up ↔ Runs P σ x k o :=
++  ⟨fun h => by obtain ⟨p, hp, e⟩ := (same_runs P σ x k o.up).1 h; exact Outcome.up_inj e ▸ hp, ends_up⟩
++
+ /-! ## Which programs these are -/
+ 
+ /-- The three operations of edition 3. -/
+diff --git a/reference/lean/E3/LoomE3/Edition3/Text.lean b/reference/lean/E3/LoomE3/Edition3/Text.lean
+index 5b509a9..312c89c 100644
+--- a/reference/lean/E3/LoomE3/Edition3/Text.lean
++++ b/reference/lean/E3/LoomE3/Edition3/Text.lean
+@@ -644,4 +644,33 @@ def nstep {S : Type} (R : LoomE3.Names.Rule S) (D : Catalogue) (P : Program) (σ
+ def nstart {S : Type} (D : Catalogue) (m : S) (input : Value) (allowance : Pair) : NConfig S :=
+   ⟨.enter (D.dress input), [], allowance, [], m⟩
+ 
++mutual
++def lits : Expr → List Value
++  | .loc _ _ => []
++  | .lit _ v => [v]
++  | .letIn _ a b => lits a ++ lits b
++  | .call _ _ es => litsAll es
++  | .tup _ es => litsAll es
++  | .cas _ _ _ e => lits e
++  | .caseOf _ e _ arms els => lits e ++ (litsArms arms ++ litsOpt els)
++  | .prim _ _ l r => lits l ++ lits r
++  | .len _ t => lits t
++  | .get _ t i => lits t ++ lits i
++def litsAll : List Expr → List Value
++  | [] => []
++  | e :: es => lits e ++ litsAll es
++def litsArms : List (Nat × Expr) → List Value
++  | [] => []
++  | (_, e) :: es => lits e ++ litsArms es
++def litsOpt : Option Expr → List Value
++  | none => []
++  | some e => lits e
++end
++
++def bodyLits : Body → List Value
++  | .plain e => lits e
++  | .ruled rs => rs.flatMap fun r => lits r.body
++
++def programLits (P : Program) : List Value := P.defs.flatMap fun d => bodyLits d.body
++
+ end LoomE3.Edition3
+diff --git a/reference/lean/E3/LoomE3/Names/Run.lean b/reference/lean/E3/LoomE3/Names/Run.lean
+index c86ae06..65930cf 100644
+--- a/reference/lean/E3/LoomE3/Names/Run.lean
++++ b/reference/lean/E3/LoomE3/Names/Run.lean
+@@ -240,7 +240,7 @@ def nstep {S : Type} (R : Rule S) (D : Catalogue) (P : Program) (σ : Schedule)
+   | .pay s q ops e k => npay R σ s q ops e k c.bal c.trace c.names
+   | .halt e => .stop ⟨e, c.bal, c.trace, c.names⟩
+ 
+-/-- The same step for the computer: a left shift that is stopped before its quote, or whose work isn't covered, ends the run before
++/-- The same step for the computer: a left shift that is stopped or refused, at whatever instant before its commit, ends the run before
+ its result is written, which could have more digits than the machine has room for. -/
+ def nstepLazy {S : Type} (R : Rule S) (D : Catalogue) (P : Program) (σ : Schedule) (c : NConfig S) : NNext S :=
+   match c.control with
+@@ -253,6 +253,12 @@ def nstepLazy {S : Type} (R : Rule S) (D : Catalogue) (P : Program) (σ : Schedu
+       | none => nstep R D P σ c
+     else if c.bal.W < q.work then
+       .stop ⟨.cut ⟨s, v, [.shlNatural], .work, q.work, q.lo, q.hi, c.bal, [.nat x, .nat y]⟩ [a, b], c.bal, c.trace, c.names⟩
++    else if c.bal.C < q.cons then
++      .stop ⟨.cut ⟨s, v, [.shlNatural], .construction, q.work, q.cons, q.cons, c.bal, [.nat x, .nat y]⟩ [a, b], c.bal, c.trace, c.names⟩
++    else if σ.hits s v .hold then
++      match σ with
++      | some i => .stop ⟨.interrupted { i with after := .hold } ⟨q.work, q.cons⟩, c.bal, c.trace, c.names⟩
++      | none => nstep R D P σ c
+     else nstep R D P σ c
+   | _ => nstep R D P σ c
+ 
+@@ -274,7 +280,18 @@ def nstepLazy {S : Type} (R : Rule S) (D : Catalogue) (P : Program) (σ : Schedu
+         simp only [nstep, hc, nplan, event, Op.event, Op.priced, effect, primEvent, List.map_cons, List.map_nil, NValue.erase,
+           Option.map_some, npay, h, Bool.false_eq_true, ite_false, h', ite_true, NValue.name]
+         rfl
+-      · rfl
++      · split
++        · next h h' h'' =>
++          simp only [nstep, hc, nplan, event, Op.event, Op.priced, effect, primEvent, List.map_cons, List.map_nil, NValue.erase,
++            Option.map_some, npay, h, Bool.false_eq_true, ite_false, h', h'', ite_true, NValue.name]
++          rfl
++        · split
++          · next h h' h'' h₃ =>
++            split
++            · simp only [nstep, hc, nplan, event, Op.event, Op.priced, effect, primEvent, List.map_cons, List.map_nil, NValue.erase,
++                Option.map_some, npay, h, Bool.false_eq_true, ite_false, h', h'', h₃, ite_true]
++            · rfl
++          · rfl
+   · rfl
+ 
+ def nstart {S : Type} (D : Catalogue) (m : S) (input : Value) (allowance : Pair) : NConfig S :=
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index d7faba9..7644076 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -58,7 +58,8 @@ python3 -B checks/quotes.py                 1  every quotation stands in its pag
+ python3 -B checks/pins.py                   2  EDITION.md and descriptor.json are the ones this text was read against
+ python3 -B checks/build.py [--fresh]        3  builds without a warning; no sorry, no axiom beyond Lean's three; the kernel again
+ python3 -B checks/compare.py                4  the 132 documents (after a build)
+-python3 -B checks/later.py                  5  the 203 documents with later operations (after a build)
++python3 -B checks/later.py                  5  the 206 documents with later operations (after a build)
++python3 -B checks/edition3.py               6  the frozen copy of edition 3 is the old text
+ python3 -B checks/faults.py                 plants faults in copies; each must be noticed by its check
+ ~~~
+ 
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 145ee68..3ddeb9a 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -94,7 +94,7 @@ Each has a theorem `solves` of the form above.
+ 
+ EXTENSION.md has the operations. The theorems above hold with them.
+ 
+-**Nothing old has changed** (`Edition3.same_runs`, `same_entry`, `same_record`, `up_onto`, `LoomE3/Edition3/`). Let P be a program of the text of edition 3, kept there as it was. For every schedule, input and allowance the larger language gives P the run that edition 3 gave it, with the same end, balances and events; it lets P in exactly if edition 3 did; and the run with names has the same names. A program of today's text comes from such a P if it uses no later operation.
++**Nothing old has changed** (`Edition3.same_runs`, `same_entry`, `same_record`, `up_onto`, `LoomE3/Edition3/`). Let P be a program of the text of edition 3, kept there as it was. For every schedule, input and allowance the larger language gives P the run that edition 3 gave it, with the same end, balances and events; it lets P in exactly if edition 3 did; and the run with names has the same names. A program of today's text comes from such a P if it uses no later operation. The map between the two is one to one on programs and on outcomes (`Program.up_inj`, `Outcome.up_inj`, `same_run`), the names are the same under every rule for names (`same_record_any_rule`), and a document's names are in order exactly if they were (`same_names_in_order`).
+ 
+ **Halves** (`Halves.solves`, `LoomE3/Programs/Halves.lean`). On every natural n the program returns ⟨⌊n/2⌋, n mod 2⟩. With a = bits(n) its work is 4a + max(1, a−1) + 4(bits(2a+4) + bits(2a+6)) + 15 and its construction max(1, a−1) + 4.
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index deec7ac..3c168a3 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -17,7 +17,8 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
+   `LoomE3.finished_enters_body,
+   `LoomE3.and_range, `LoomE3.or_width, `LoomE3.xor_range, `LoomE3.shl_width, `LoomE3.shr_width, `LoomE3.shl_range, `LoomE3.shr_range,
+   `LoomE3.shl_attained, `LoomE3.shr_attained, `LoomE3.shl_certified, `LoomE3.Halves.solves, `LoomE3.Edition3.same_runs,
+-  `LoomE3.Edition3.up_onto, `LoomE3.Edition3.same_entry, `LoomE3.Edition3.same_record,
++  `LoomE3.Edition3.up_onto, `LoomE3.Edition3.same_entry, `LoomE3.Edition3.same_record, `LoomE3.Edition3.same_run,
++  `LoomE3.Edition3.same_record_any_rule, `LoomE3.Edition3.same_names_in_order, `LoomE3.Edition3.Program.up_inj,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
+diff --git a/reference/lean/E3/checks/edition3.py b/reference/lean/E3/checks/edition3.py
+index 2c4cb81..ec92bd1 100644
+--- a/reference/lean/E3/checks/edition3.py
++++ b/reference/lean/E3/checks/edition3.py
+@@ -1,19 +1,27 @@
+ #!/usr/bin/env python3
+-"""LoomE3/Edition3/Text.lean holds the definitions of edition 3 as they stood before the text got more operations.
++"""Check 6: LoomE3/Edition3/Text.lean holds the definitions of edition 3 as they stood before the text got more operations.
+ 
+-    edition3.py FOLDER            says whether the file is what FOLDER, that older text, gives
+-    edition3.py FOLDER --write    writes it
++    edition3.py                   the frozen copy and all that it shares with today's text have the digests noted below; and if this
++                                  clone has the commit BASE, the copy is what the text of BASE gives
++    edition3.py FOLDER            the same against FOLDER, an older reference/lean/E3
++    edition3.py FOLDER --write    writes the file and prints the two digests for the lines below
+ 
+-FOLDER is reference/lean/E3 of main at 93fdc265. Taken are the definitions of Program, Price, Run, of Admission up to its invariant and
+-of Names/Run up to the dropping of names, in their order, without comments. A definition of `SHARED` is not taken but must stand in
++Taken are the definitions of Program, Price, Run, of Admission up to its invariant, of Names/Run up to the dropping of names and the
++literals of a program in Names/Invariant, in their order, without comments. A definition of `SHARED` is not taken but must stand in
+ today's text word for word, comments aside, and so must all of Value and Names/Named. `CHANGES` lists every place where a word had to
+-change because the same name now stands in two namespaces. Exit 1 on any difference."""
+-import re, sys
++change because the same name now stands in two namespaces. The theorems on edition 3 say something about edition 3 only as long as
++this copy is the old text: Lean itself doesn't notice if the copy and today's text are changed alike. So if a slip of edition 3 is
++corrected, correct it in both, and give the new digests with the reason. Exit 1 on any difference."""
++import hashlib, re, subprocess, sys, tempfile
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent.parent
+-FILES = [("Program", None), ("Price", None), ("Run", None), ("Admission", "/-! ## The invariant -/"), ("Names/Run", "/-! ## Dropping the names -/")]
++FILES = [("Program", None), ("Price", None), ("Run", None), ("Admission", "/-! ## The invariant -/"), ("Names/Run", "/-! ## Dropping the names -/"),
++         ("Names/Invariant", "theorem litsArms_find")]
+ WHOLE = ["Value", "Names/Named"]
++BASE = "93fdc265e41a1e910689d3c11165d84f41b45463"           # the commit of main whose text is meant
++COPY = "db27a8079b80a8a1664c0821d9b86d18a8a95dda7c8ec5179b48367eb9871794"    # SHA-256 of Text.lean
++KEPT = "deb81025565470b72a06bd294ec04053d2dd3d4b056762a971678f77117e286f"    # and of the shared definitions without comments
+ SHARED = """Site Pattern pw addLo addHi subLo subHi orderOf Pattern.fit fitHead Pair Axis After Interrupt Schedule Schedule.hits
+ Pattern.vars distinct fit nfitHead Act""".split()
+ CHANGES = [("&& p.ok P", "&& Pattern.ok P p"), (".lit _ v => v.ok P", ".lit _ v => Value.ok P v"), ("&& x.ok P &&", "&& Value.ok P x &&"),
+@@ -56,8 +64,15 @@ def parts(folder, name, end):
+     return out
+ 
+ 
+-def main():
+-    old = Path(sys.argv[1])
++def shared_digest(folder):
++    """The digest of everything that the copy doesn't have itself but uses from today's text."""
++    found = dict(p for f in FILES for p in parts(folder, *f))
++    text = "\n\n".join([bare((folder / f"LoomE3/{n}.lean").read_text(encoding="utf-8")) for n in WHOLE] + [found.get(n, f"no {n}") for n in SHARED])
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
++
++
++def against(old, write):
++    """What is wrong when the copy is made again from the older text."""
+     taken = [(n, t) for f in FILES for n, t in parts(old, *f)]
+     today = dict(p for f in FILES for p in parts(HERE, *f))
+     bad = [f"{n} is shared but differs" for n, t in taken if n in SHARED and today.get(n) != t]
+@@ -70,13 +85,41 @@ def main():
+         text = text.replace(a, b)
+     text = HEAD + text + "\n\nend LoomE3.Edition3\n"
+     file = HERE / "LoomE3/Edition3/Text.lean"
+-    if "--write" in sys.argv and not bad:
++    if write and not bad:
+         file.parent.mkdir(exist_ok=True)
+         file.write_bytes(text.encode("utf-8"))
++        print(f"COPY {hashlib.sha256(file.read_bytes()).hexdigest()}\nKEPT {shared_digest(HERE)}")
+     if not file.exists() or file.read_bytes() != text.encode("utf-8"):
+         bad.append("Text.lean is not what the older text gives")
+     kept = sum(not t.startswith("theorem") for _, t in taken)
+-    print("\n".join(bad) or f"edition 3: {kept} definitions, {len(SHARED)} of them shared, as in the older text")
++    print(f"edition 3 made again from {old}: {kept} definitions, {len(SHARED)} of them shared, " + ("differences" if bad else "the same"))
++    return bad
++
++
++def main():
++    write, folders = "--write" in sys.argv[1:], [Path(a) for a in sys.argv[1:] if a != "--write"]
++    file = HERE / "LoomE3/Edition3/Text.lean"
++    bad = []
++    if folders:
++        bad = against(folders[0], write)
++    else:
++        names = [f"LoomE3/{n}.lean" for n in WHOLE + [f for f, _ in FILES]]
++        with tempfile.TemporaryDirectory() as tmp:
++            for n in names:
++                p = subprocess.run(["git", "show", f"{BASE}:reference/lean/E3/{n}"], cwd=HERE, capture_output=True)
++                if p.returncode:
++                    print(f"this clone doesn't have {BASE[:8]}: only the digests are looked at")
++                    break
++                (Path(tmp) / n).parent.mkdir(parents=True, exist_ok=True)
++                (Path(tmp) / n).write_bytes(p.stdout)
++            else:
++                bad = against(Path(tmp), False)
++    if not write:
++        if hashlib.sha256(file.read_bytes()).hexdigest() != COPY:
++            bad.append("Text.lean is not the noted one")
++        if shared_digest(HERE) != KEPT:
++            bad.append("a definition that edition 3 shares with today's text is not the noted one")
++    print("\n".join(f"  {b}" for b in bad) or "edition 3: the frozen copy and what it shares are the noted ones")
+     return 1 if bad else 0
+ 
+ 
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index fd5d3f7..09fee6a 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -4,7 +4,7 @@
+     faults.py [WORD...]        only the faults for a check of that name, or with the word in the title
+ 
+ Build first: the copies start from this folder's .lake, so only what a fault touches is built again. A fault for check 4
+-must build, so that the comparison finds it and not Lean. The control has no fault and must pass all five checks.
++must build, so that the comparison finds it and not Lean. The control has no fault and must pass all six checks.
+ Exit 1 if a fault is not noticed or the control fails."""
+ import os, re, shutil, subprocess, sys, tempfile, time
+ from concurrent.futures import ThreadPoolExecutor
+@@ -73,6 +73,13 @@ FAULTS = [                                                     # check, title, f
+     ("build", "an old price changes", HERE, "LoomE3/Price.lean", "work := a + b + a + 4 * pw a b + 2 * (m + 1), cons := bits (x - y)", "work := a + b + a + 4 * pw a b + 2 * m, cons := bits (x - y)"),
+     ("build", "every new run is an old one, but not the other way, the proof mended", HERE, "LoomE3/Edition3/Same.lean", "σ x k o ↔ ∃ o₀, Runs", "σ x k o → ∃ o₀, Runs",
+      "LoomE3/Edition3/Same.lean", "⟨fun h => ends_down h _ rfl, fun ⟨_, h, e⟩ => e ▸ ends_up h⟩", "fun h => ends_down h _ rfl"),
++    ("later", "the new profile has neither analyses nor rules", HERE, "LoomE3/Decode.lean", '"a4-pair" => pure (true, true)', '"a4-pair" => pure (false, true)'),
++    ("later", "the profile a3a-pair takes the later operations", HERE, "LoomE3/Decode.lean", '"a3a-pair" => pure (false, false)', '"a3a-pair" => pure (false, true)'),
++    ("later", "mul is read as a left shift", HERE, "LoomE3/Decode.lean", '("shr", .shr)]', '("shr", .shr), ("mul", .shl)]'),
++    ("edition3", "a price of edition 3 changes in the copy and in today's text alike", HERE, "LoomE3/Price.lean", "def pw (a b : Nat) : Nat := bits (2 * (a + b + 2))", "def pw (a b : Nat) : Nat := bits (2 * (a + b + 1))"),
++    ("edition3", "a row of the frozen copy gets another price", HERE, "LoomE3/Edition3/Text.lean", "def callQuote : Quote := .known .callOrdinary 1 0", "def callQuote : Quote := .known .callOrdinary 2 0"),
++    ("build", "two old rows become one in the map", HERE, "LoomE3/Edition3/Same.lean", "| .getInside => .getInside", "| .getInside => .getOutside"),
++    ("later", "a left shift without construction writes its result first", HERE, "LoomE3/Names/Run.lean", "@[csimp] theorem nstep_eq_lazy", "theorem nstep_eq_lazy"),
+     ("compare", "less and greater are exchanged", HERE, "LoomE3/Price.lean", ".case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".case order (if x < y then 2 else if x = y then 1 else 0)", "LoomE3/Names/Run.lean", ".form (.case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".form (.case order (if x < y then 2 else if x = y then 1 else 0)"),
+@@ -129,7 +136,7 @@ def main():
+                     path.write_bytes(text.replace(old, new).encode("utf-8"))
+                 call = lambda name: run([sys.executable, "-B", f"checks/{name}.py"], folder)
+                 if check == "control":
+-                    done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare", "later")]
++                    done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare", "later", "edition3")]
+                     good, said = all(c == 0 for _, c, _ in done), "; ".join(f"{n} exit {c}" for n, c, _ in done)
+                 else:
+                     code, out = run(["lake", "build", "e3run"], folder) if check in ("compare", "later") else (0, "")
+diff --git a/reference/lean/E3/checks/later-expected.jsonl b/reference/lean/E3/checks/later-expected.jsonl
+index a3e133d..bebdbe7 100644
+--- a/reference/lean/E3/checks/later-expected.jsonl
++++ b/reference/lean/E3/checks/later-expected.jsonl
+@@ -201,3 +201,6 @@
+ {"name":"and-shared","sha256":"68bddf0079aefe90034f4a6489333aa20526eaec7e38b6bb67c62cad5f1b4a92","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999,1000000000],"operands":["x"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999998,1000000000],"operands":[],"chose":"x"},{"place":["d","b",2],"event":"literal","row":"literal.read","price":[1,0],"after":[999999997,1000000000],"operands":[],"chose":"x"},{"place":["d","a",1],"event":"add","row":"add.natural","price":[29,3],"after":[999999968,999999997],"operands":["x","x"],"formed":["formed",1],"key":["natural","6"]},{"place":["d","b",3],"event":"literal","row":"literal.read","price":[1,0],"after":[999999967,999999997],"operands":[],"chose":"x"},{"place":["d","b",4],"event":"literal","row":"literal.read","price":[1,0],"after":[999999966,999999997],"operands":[],"chose":"x"},{"place":["d","a",2],"event":"add","row":"add.natural","price":[29,3],"after":[999999937,999999994],"operands":["x","x"],"formed":["formed",2],"key":["natural","6"]},{"place":["d","r",1],"event":"and","row":"and.natural","price":[33,3],"after":[999999904,999999991],"operands":[["formed",1],["formed",2]],"formed":["formed",3],"key":["natural","6"]}],"end":{"kind":"return","result":6,"reads":[["natural-payload",["formed",3],null,null]]},"balances":[999999904,999999991]}},"linked-exact":{"sample":[[33,3],[999999904,999999991]]}}
+ {"name":"or-shared","sha256":"60b72bd75e89f321a6c8fcc977444a0e0398bdc454412847d4a82ff0c1ad3116","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999,1000000000],"operands":["x"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999998,1000000000],"operands":[],"chose":"x"},{"place":["d","b",2],"event":"literal","row":"literal.read","price":[1,0],"after":[999999997,1000000000],"operands":[],"chose":"x"},{"place":["d","a",1],"event":"add","row":"add.natural","price":[29,3],"after":[999999968,999999997],"operands":["x","x"],"formed":["formed",1],"key":["natural","6"]},{"place":["d","b",3],"event":"literal","row":"literal.read","price":[1,0],"after":[999999967,999999997],"operands":[],"chose":"x"},{"place":["d","b",4],"event":"literal","row":"literal.read","price":[1,0],"after":[999999966,999999997],"operands":[],"chose":"x"},{"place":["d","a",2],"event":"add","row":"add.natural","price":[29,3],"after":[999999937,999999994],"operands":["x","x"],"formed":["formed",2],"key":["natural","6"]},{"place":["d","r",1],"event":"or","row":"or.natural","price":[33,3],"after":[999999904,999999991],"operands":[["formed",1],["formed",2]],"formed":["formed",3],"key":["natural","6"]}],"end":{"kind":"return","result":6,"reads":[["natural-payload",["formed",3],null,null]]},"balances":[999999904,999999991]}},"linked-exact":{"sample":[[33,3],[999999904,999999991]]}}
+ {"name":"xor-shared","sha256":"45899527c53c823fbf1eb2dc3de5d8dfe0b62cfc403bbd655c39ca1d2fd02640","ordinary":{"run":{"names_in_order":true,"events":[{"place":["d","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999,1000000000],"operands":["x"]},{"place":["d","b",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999998,1000000000],"operands":[],"chose":"x"},{"place":["d","b",2],"event":"literal","row":"literal.read","price":[1,0],"after":[999999997,1000000000],"operands":[],"chose":"x"},{"place":["d","a",1],"event":"add","row":"add.natural","price":[29,3],"after":[999999968,999999997],"operands":["x","x"],"formed":["formed",1],"key":["natural","6"]},{"place":["d","b",3],"event":"literal","row":"literal.read","price":[1,0],"after":[999999967,999999997],"operands":[],"chose":"x"},{"place":["d","b",4],"event":"literal","row":"literal.read","price":[1,0],"after":[999999966,999999997],"operands":[],"chose":"x"},{"place":["d","a",2],"event":"add","row":"add.natural","price":[29,3],"after":[999999937,999999994],"operands":["x","x"],"formed":["formed",2],"key":["natural","6"]},{"place":["d","r",1],"event":"xor","row":"xor.natural","price":[33,1],"after":[999999904,999999993],"operands":[["formed",1],["formed",2]],"formed":["formed",3],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",3],null,null]]},"balances":[999999904,999999993]}},"linked-exact":{"sample":[[33,1],[999999904,999999993]]}}
++{"name":"shl-too-wide-for-C","sha256":"80050a859ec8530a3c2eb059cd484b4811ae4596bf39783aa7c26f75068c15a3","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999,9],"operands":["x"]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999998,9],"operands":[],"chose":"x"},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999997,9],"operands":[],"chose":"u"}],"end":{"kind":"cut","axis":"construction","phase":"ConstructionCheck","place":["halves","half",1],"rows":["shl.natural"],"operands":["x","u"],"requested":[4398046511360,1099511627777],"deficits":[0,1099511627768],"before":[999999999999997,9],"widths":null},"balances":[999999999999997,9]}},"linked-exact":{"sample":[[0,0],[999999999999997,9]]}}
++{"name":"shl-too-wide-held","sha256":"cbfada87343bb29487568e26ca409e06742beda43e43e5b856cf71c4004cbb2e","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999,4398046511104],"operands":["x"]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999998,4398046511104],"operands":[],"chose":"x"},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999997,4398046511104],"operands":[],"chose":"u"}],"end":{"kind":"interruption","after":"hold","cause":"stop","place":["halves","half",1],"outstanding":[4398046511360,1099511627777],"committed":[3,0]},"balances":[999999999999997,4398046511104]}},"linked-exact":{"sample":[[0,0],[999999999999997,4398046511104]]}}
++{"name":"shl-of-zero-far","sha256":"e12001aae942650442f9eca5f53717f431fa240edb5ffd7433b6b1996e86f62e","ordinary":{"run":{"names_in_order":true,"events":[{"place":["halves","entry",1],"event":"entry","row":"top.entry","price":[1,0],"after":[999999999999999999999999999999,9],"operands":[["canonical","natural-zero"]]},{"place":["halves","n",1],"event":"local","row":"local.read","price":[1,0],"after":[999999999999999999999999999998,9],"operands":[],"chose":["canonical","natural-zero"]},{"place":["halves","one",1],"event":"literal","row":"literal.read","price":[1,0],"after":[999999999999999999999999999997,9],"operands":[],"chose":"u"},{"place":["halves","half",1],"event":"shl","row":"shl.natural","price":[4722366482869645214132,1],"after":[999999995277633517130354785865,8],"operands":[["canonical","natural-zero"],"u"],"formed":["formed",1],"key":["natural","0"]}],"end":{"kind":"return","result":0,"reads":[["natural-payload",["formed",1],null,null]]},"balances":[999999995277633517130354785865,8]}},"linked-exact":{"sample":[[4722366482869645214132,1],[999999995277633517130354785865,8]]}}
+diff --git a/reference/lean/E3/checks/later.jsonl b/reference/lean/E3/checks/later.jsonl
+index 8080f7f..1acfd68 100644
+--- a/reference/lean/E3/checks/later.jsonl
++++ b/reference/lean/E3/checks/later.jsonl
+@@ -201,3 +201,6 @@
+ {"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000000000,"W":1000000000},"offered":["h"],"pool":{"x":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["prim","add",["b","b"]],"b":["literal","x"],"r":["prim","and",["a","a"]]}}},"entry":"d"},"selection":["d","r",1],"start":"and-shared"}
+ {"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000000000,"W":1000000000},"offered":["h"],"pool":{"x":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["prim","add",["b","b"]],"b":["literal","x"],"r":["prim","or",["a","a"]]}}},"entry":"d"},"selection":["d","r",1],"start":"or-shared"}
+ {"admissions":{"h":"x"},"batch":"S7","builtin_pool":[],"context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"declarations":[],"grant":{"C":1000000000,"W":1000000000},"offered":["h"],"pool":{"x":3},"program":{"definitions":{"d":{"parameters":["p"],"root":"r","sites":{"a":["prim","add",["b","b"]],"b":["literal","x"],"r":["prim","xor",["a","a"]]}}},"entry":"d"},"selection":["d","r",1],"start":"xor-shared"}
++{"batch":"L","start":"shl-too-wide-for-C","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":1,"u":1099511627776},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000,"C":9},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
++{"batch":"L","start":"shl-too-wide-held","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":{"selection":["halves","half",1],"after":"hold","cause":"stop"},"scope":"serial-root"},"pool":{"x":1,"u":1099511627776},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000,"C":4398046511104},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
++{"batch":"L","start":"shl-of-zero-far","context":{"admission":"A","admission_map":"M","build":"B","descriptors":{"canonical":"K0","hash":"H0","profile":"a4-pair"},"export":"b","program":"P","schedule":"no-external-interruption","scope":"serial-root"},"pool":{"x":0,"u":1180591620717411303424},"admissions":{"h":"x"},"offered":["h"],"grant":{"W":1000000000000000000000000000000,"C":9},"declarations":[],"program":{"entry":"halves","definitions":{"halves":{"parameters":["in0"],"root":"half","sites":{"half":["prim","shl",["n","one"]],"n":["local","halves.in0"],"one":["literal","u"]}}}},"selection":["halves","half",1],"builtin_pool":[]}
+diff --git a/reference/lean/E3/checks/later.py b/reference/lean/E3/checks/later.py
+index bb52b13..6696400 100644
+--- a/reference/lean/E3/checks/later.py
++++ b/reference/lean/E3/checks/later.py
+@@ -4,11 +4,14 @@
+     later.py [--evaluator PROGRAM] [--lean E3RUN]
+     later.py --evaluator PROGRAM --write STARTS...    makes later.jsonl and later-expected.jsonl again
+ 
+-later.jsonl has one start document per line, later-expected.jsonl the answer to each, cut down as `compare.py` does it. The answers
++The last three documents are of a third reader: left shifts whose result is not written. later.jsonl has one start document per line, later-expected.jsonl the answer to each, cut down as `compare.py` does it. The answers
+ are those of main at 93fdc265 with the two patches of claude/cloud-2026-12-23-seven-in-todays-evaluator, which prices a bitwise
+ operation with R+1 steps. Neither is adopted. With --evaluator that program is asked again. --write keeps of the given documents
+-the first one of each kind of start and answer. Exit 1 on any difference, or if a row or a kind of stop is missing."""
+-import argparse, collections, hashlib, json, os, re, sys
++the first one of each kind of start and answer (give later.jsonl itself first, or its last three are lost).
++Then three questions about the profiles, with documents made from the fixed files: the starts of edition 3 written for a3b-pair must
++have the same answers under a4-pair; a program with a later operation must be refused under a3a-pair and a3b-pair; and one with `mul`,
++`divmod` or another unknown name is refused under a4-pair too. Exit 1 on any difference, or if a row or a kind of stop is missing."""
++import argparse, collections, hashlib, json, os, re, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ sys.dont_write_bytecode = True
+@@ -16,6 +19,7 @@ import compare as C
+ 
+ HERE = Path(__file__).resolve().parent
+ OPS = ["and", "or", "xor", "shl", "shr"]
++ABSENT = ["mul", "divmod", "band", "AND", "div", ""]
+ NEED = [f"{o}.{k}" for o in OPS for k in ("natural", "wrong-kind")] + [f"{o} {k}" for o in OPS for k in
+         ("cut work", "cut construction", "interruption before-quote", "interruption hold", "interruption commit")] + ["shl without a price"]
+ 
+@@ -40,6 +44,35 @@ def kinds(line, answer):
+     return found
+ 
+ 
++def profiles(program, evaluator):
++    """The faults in what the three profiles let in."""
++    as_ = lambda l, new: re.sub(r'("profile": ?")a[34][ab]?-pair"', lambda m: m[1] + new + '"', l)
++    named = lambda l: any(s[0] == "prim" and s[1] in OPS for d in json.loads(l)["program"]["definitions"].values() for s in d["sites"].values())
++    refused, cases = {o: {"refused": True} for o in C.OBSERVERS}, []
++    for l, r in zip(lines("starts.jsonl"), map(json.loads, lines("expected.jsonl"))):
++        if as_(l, "a3b-pair") == l and as_(l, "a4-pair") != l:
++            cases.append(("of a3b-pair under a4-pair", as_(l, "a4-pair"), {o: r[o] for o in C.OBSERVERS}))
++    for l in lines("later.jsonl"):
++        if named(l):
++            cases += [("with a later operation under an old profile", as_(l, p), refused) for p in ("a3a-pair", "a3b-pair")]
++    first = lines("later.jsonl")[0]
++    assert '"prim","shr"' in first
++    cases += [("with an operation that isn't there", first.replace('"prim","shr"', f'"prim","{o}"'), refused) for o in ABSENT]
++    with tempfile.TemporaryDirectory() as tmp:
++        file = Path(tmp) / "profiles"
++        file.write_bytes(("\n".join(l for _, l, _ in cases) + "\n").encode("utf-8"))
++        got = C.lean(program, file, [l for _, l, _ in cases], False)
++    faults = [f"  a document {t}: {o}{C.difference(g[o], w[o])}" for (t, _, w), g in zip(cases, got) for o in C.OBSERVERS if g[o] != w[o]]
++    if evaluator:
++        asked = [c for c in cases if c[0] != "with an operation that isn't there"]
++        with ThreadPoolExecutor(os.cpu_count()) as pool:
++            faults += [f"  a document {t}: the evaluator has another answer" for (t, _, w), g in zip(asked, pool.map(lambda c: C.ask(evaluator, c[1]), asked)) if g != w]
++    count = collections.Counter(t for t, _, _ in cases)
++    print("profiles: " + ", ".join(f"{n} documents {t}" for t, n in count.items()) + f"; {len(faults)} wrong answers")
++    print("\n".join(faults[:8]), end="\n" if faults else "")
++    return faults if len(count) == 3 else ["a kind is missing"]
++
++
+ def main():
+     p = argparse.ArgumentParser()
+     p.add_argument("--evaluator")
+@@ -72,6 +105,7 @@ def main():
+         print(f"{title}: {len(docs)} documents, {len(wrong)} differences")
+         print("\n".join(wrong[:8]), end="\n" if wrong else "")
+         bad += len(wrong)
++    bad += len(profiles(a.lean, a.evaluator))
+     for l, r in zip(docs, rows):
+         seen.update(kinds(l, r))
+     missing = [k for k in NEED if not seen[k]]
