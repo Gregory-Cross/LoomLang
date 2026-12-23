@@ -1,0 +1,5 @@
+# Scale panel and price refinement (before scale runs)
+
+Freeze phase is unchanged from FREEZE.md: connected path n≥1 and cycle n≥3, plus edgeless n≥1. Ordinary full model for path/cycle, geometric 16..16384 until first work cap, binary bracket, then fixed beyond-upper probes +1,+2,+4,+8, and twice upper when within ceiling; record all caps and note bracket not universal monotonic. Every probe has 20s model time cap, 1GiB AS, exact work grant10M plus C1B, no physical replay of capped model.
+
+Strengthen isolated family: proved W≥70n², eliminating n≥378. Accelerator countV exact width-price formula in PRICE-PROOF.md, compare all n1..16 plus32,64,128 ordinary model exact W,C,E against accelerated; then exhaust exact full prices n1..377. Replay ordinary graph model for largest affordable and next member under10M. If accelerated disagreement, retain failed attempt and use ordinary bracket only. Do not claim acceleration row-level counts or native measurements. For each family choose actual affordable moderate n16,32,64,128 and largest measured/refined member under frozen physical time/stream and memory caps. No cap escalation. 
