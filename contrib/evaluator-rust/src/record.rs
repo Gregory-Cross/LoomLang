@@ -65,7 +65,7 @@ pub fn run(start: &Start, choices: &Choices, observer: Observer) -> Result<Vec<u
     let values = Values::new(start);
     let context = start_context(start, choices, &values, input, &grant);
     let ledger = Ledger::new(start, observer, &context, grant);
-    Run::new(start, values, ledger).record(input)
+    Run::new(start, choices, values, ledger).record(input)
 }
 
 /// An event by its place and its visit, as a document writes it.

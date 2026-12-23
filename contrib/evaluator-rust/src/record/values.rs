@@ -67,18 +67,27 @@ impl<'a, 't> Values<'a, 't> {
     }
 
     fn header(&self, value: usize) -> Members<'t> {
-        match self.content(value) {
-            Content::Natural(_) => vec![("kind", Out::Text("natural"))],
-            Content::Tuple(fields) => {
-                vec![("kind", Out::Text("tuple")), ("arity", Out::Number(fields.len().into()))]
-            }
-            Content::Case { choice, count, number, .. } => vec![
-                ("kind", Out::Text("case")),
-                ("choice", Out::Text(choice)),
-                ("count", Out::Number(count.clone())),
-                ("alternative", Out::Number(number.clone())),
-            ],
-        }
+        let (kind, arity) = match self.content(value) {
+            Content::Natural(_) => ("natural", None),
+            Content::Tuple(fields) => ("tuple", Some(("arity", Out::Number(fields.len().into())))),
+            Content::Case { .. } => ("case", None),
+        };
+        let mut header = self.tag(value);
+        header.push(("kind", Out::Text(kind)));
+        header.extend(arity);
+        header
+    }
+
+    /// What tells a case from others, and nothing for a natural or a tuple.
+    pub fn tag(&self, value: usize) -> Members<'t> {
+        let Content::Case { choice, count, number, .. } = self.content(value) else {
+            return vec![];
+        };
+        vec![
+            ("choice", Out::Text(choice)),
+            ("count", Out::Number(count.clone())),
+            ("alternative", Out::Number(number.clone())),
+        ]
     }
 
     fn walk(&self, value: usize) -> Walk<'_, 't> {

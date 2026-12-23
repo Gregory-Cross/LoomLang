@@ -37,7 +37,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple")
+WRITTEN = ("entry", "local", "literal", "call", "tuple", "case")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -80,6 +80,10 @@ BUGS = [
      'members.push(("contribution_reads", self.contributions(frame)));', ""),
     ("record/values.rs", "formed values are counted from zero",
      "value - self.pool.len() + 1;", "value - self.pool.len();"),
+    ("record/run.rs", "a case has the count of the first choice of the document",
+     "self.choices.count(choice).clone()", 'self.choices.count("option").clone()'),
+    ("record/run.rs", "an open case is not listed",
+     "if let Form::Call { target, .. } = form {\n", "if matches!(form, Form::Case { .. }) {\ncontinue;\n}\nif let Form::Call { target, .. } = form {\n"),
     ("record/values.rs", "the contribution of a tuple is its arity",
      "Content::Tuple(_) | Content::Case { .. } => 1,",
      "Content::Tuple(fields) => fields.len() as u64,\nContent::Case { .. } => 1,"),
@@ -184,7 +188,7 @@ class Plain(Generator):
     """Makes programs without let, analysis and rules, and without the events still to come. Then a
     recursion has no end, so there is none."""
 
-    without = ("let", "construct", "arithmetic", "compare", "length", "get")
+    without = ("let", "arithmetic", "compare", "length", "get")
     recursive = False
 
     def __init__(self, seed, profile):
@@ -273,7 +277,7 @@ def main():
         for crate, (file, title, _, _) in zip(crates, BUGS):
             found = tried = 0
             while not found and tried < len(cases):
-                some = [(crate / "target/debug/loom-e3", case) for case in cases[tried : tried + 1000]]
+                some = [(crate / "target/debug/loom-e3", case) for case in cases[tried : tried + 300]]
                 found = pool.map(judge, some, chunksize=32).count(False)
                 tried += len(some)
             failed |= not found

@@ -7,6 +7,7 @@
 use super::ledger::{number, site_object, Check, Event, Ledger, Paid};
 use super::values::Values;
 use super::{missing, Missing};
+use crate::admission::Choices;
 use crate::document::{Body, Content, Form, Primitive, Start};
 use crate::output::{list, Members, Out};
 use crate::prices;
@@ -15,6 +16,7 @@ use std::rc::Rc;
 
 pub struct Run<'a, 't> {
     start: &'a Start<'t>,
+    choices: &'a Choices<'t>,
     values: Values<'a, 't>,
     ledger: Ledger<'a, 't>,
     activation: Activation,
@@ -84,9 +86,14 @@ fn position(index: usize) -> (&'static str, Out<'static>) {
 }
 
 impl<'a, 't> Run<'a, 't> {
-    pub fn new(start: &'a Start<'t>, values: Values<'a, 't>, ledger: Ledger<'a, 't>) -> Self {
+    pub fn new(
+        start: &'a Start<'t>,
+        choices: &'a Choices<'t>,
+        values: Values<'a, 't>,
+        ledger: Ledger<'a, 't>,
+    ) -> Self {
         let activation = Activation { number: 0, bound_by_commit: 0, parameters: Vec::new() };
-        Run { start, values, ledger, activation, activations: 0, waiting: Vec::new() }
+        Run { start, choices, values, ledger, activation, activations: 0, waiting: Vec::new() }
     }
 
     /// Runs the entry on its input and gives the whole record.
@@ -145,7 +152,18 @@ impl<'a, 't> Run<'a, 't> {
                 self.read(vec![("literal", label)], *value)
             }
             Form::Call { target, .. } => return self.call(frame, *target),
-            Form::Tuple(_) => self.tuple(&frame),
+            Form::Tuple(_) => {
+                let fields: Vec<usize> = frame.completed.iter().map(|field| field.value).collect();
+                let reads = fields.iter().map(|field| u128::from(self.values.contribution(*field)));
+                let price = prices::tuple(reads.sum(), fields.len() as u64);
+                self.form(&frame, price, Content::Tuple(fields))
+            }
+            Form::Case { choice, number, .. } => {
+                let payload = frame.completed[0].value;
+                let price = prices::case(self.values.contribution(payload));
+                let (count, number) = (self.choices.count(choice).clone(), number.clone());
+                self.form(&frame, price, Content::Case { choice, count, number, payload })
+            }
             _ => {
                 let (definition, occurrence) = self.start.names(frame.site);
                 return missing(format!("the event of the site {definition}.{occurrence}"));
@@ -167,15 +185,20 @@ impl<'a, 't> Run<'a, 't> {
         (Event { source, stage: vec![reference], ..Event::default() }, value)
     }
 
-    fn tuple(&mut self, frame: &Frame) -> (Event<'t>, usize) {
-        let fields: Vec<usize> = frame.completed.iter().map(|field| field.value).collect();
-        let sum = fields.iter().map(|field| u128::from(self.values.contribution(*field))).sum();
-        let price = prices::tuple(sum, fields.len() as u64);
-        let value = self.values.form(Content::Tuple(fields));
+    /// A tuple or a case.
+    fn form(
+        &mut self,
+        frame: &Frame,
+        price: (u128, u64),
+        content: Content<'t>,
+    ) -> (Event<'t>, usize) {
+        let value = self.values.form(content);
+        let mut source = self.values.tag(value);
+        source.push(("operands", self.completed(frame)));
         let event = Event {
             price,
             check: Check::Pair,
-            source: vec![("operands", self.completed(frame))],
+            source,
             quote: vec![
                 ("arity", Out::Number(frame.completed.len().into())),
                 ("contribution_reads", self.contributions(frame)),

@@ -58,6 +58,14 @@ impl<'t> Choices<'t> {
             _ => unreachable!("an admitted program names only its own choices"),
         }
     }
+
+    /// The count of a choice, once the program is known to have no ground.
+    pub fn count(&self, name: &str) -> &Nat {
+        match self.0.get(name) {
+            Some(Choice::One { count, .. }) => count,
+            _ => unreachable!("an admitted program names only its own choices"),
+        }
+    }
 }
 
 pub struct Report<'t> {
