@@ -1,0 +1,92 @@
+--- /tmp/claude-0/-home-user-LoomLang/b1b9581c-84e5-51b4-9a3c-15bdb0411457/scratchpad/b/dot-deliveries/2026-12-22-DOT-0271-DECIMAL-TEXT-PROVED-IN-LEAN/DecimalText.lean	2026-12-23 01:20:57.000000000 +0000
++++ decimal-text/DecimalText.lean	2026-12-23 03:15:46.896162666 +0000
+@@ -1,6 +1,6 @@
+ import Lean
+ 
+-/- Author text, NOT COMPILED. Only Lean core is requested.
++/- Compiled with Lean 4.33.0 after the mending in MENDING.diff. Only Lean core is requested.
+    Nat words with explicit bounds; digits are numeric codes, not Char objects.
+    The sealed 0250 input is its HANDOFF, not its Lean definitions. These
+    little-endian definitions reconstruct the convention in 0258 §1. -/
+@@ -75,7 +75,7 @@
+ 
+ theorem powReflect {a b n : Nat} (hn : 0 < n)
+     (h : a ^ n ≤ b ^ n) : a ≤ b := by
+-  by_contra hh
++  refine Decidable.byContradiction fun hh => ?_
+   have hb : b < a := by omega
+   have ha : 0 < a := by omega
+   cases n with
+@@ -94,7 +94,7 @@
+ 
+ theorem quotientBound {v k n : Nat} (hk : 0 < k) (hv : v < k * n) :
+     v / k < n := by
+-  by_contra hh
++  refine Decidable.byContradiction fun hh => ?_
+   have hn : n ≤ v / k := by omega
+   have hp := Nat.mul_le_mul_left k hn
+   have hi := divIdentity v k
+@@ -108,13 +108,13 @@
+   have hd := divIdentity v k
+   have hm := Nat.mod_lt v hk
+   have hle : q≤v/k := by
+-    by_contra hh
++    refine Decidable.byContradiction fun hh => ?_
+     have h1 : v/k+1≤q := by omega
+     have h2 := Nat.mul_le_mul_left k h1
+     rw [Nat.mul_add,Nat.mul_one] at h2
+     omega
+   have hre : v/k≤q := by
+-    by_contra hh
++    refine Decidable.byContradiction fun hh => ?_
+     have h1 : q+1≤v/k := by omega
+     have h2 := Nat.mul_le_mul_left k h1
+     rw [Nat.mul_add,Nat.mul_one] at h2
+@@ -507,7 +507,7 @@
+ theorem canonicalLengthUpper (ds : List Nat) (h : Canonical ds)
+     (hp : 0 < readDigits ds) (k : Nat) (hu : readDigits ds < 10^k) :
+     ds.length ≤ k := by
+-  by_contra hh
++  refine Decidable.byContradiction fun hh => ?_
+   have hK : k ≤ ds.length-1 := by omega
+   have hP := powExponentMono (a:=10) (m:=k) (n:=ds.length-1)
+                          (by decide) hK
+@@ -516,7 +516,7 @@
+ 
+ theorem digitsLengthLower (ds : List Nat) (h : DigitsOK ds)
+     (k : Nat) (hl : 10^k ≤ readDigits ds) : k+1 ≤ ds.length := by
+-  by_contra hh
++  refine Decidable.byContradiction fun hh => ?_
+   have hK : ds.length ≤ k := by omega
+   have hP := powExponentMono (a:=10) (m:=ds.length) (n:=k) (by decide) hK
+   have hU := allDigitsBound ds h
+@@ -574,8 +574,8 @@
+       simp [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm]
+     _ ≤ (n*2^s)*2^(e+e) := Nat.mul_le_mul_right _ hc
+     _ = n*2^(e+e+s) := by
+-      rw [Nat.pow_add]
+-      simp [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm]
++      rw [Nat.pow_add 2 (e+e) s]
++      ac_rfl
+ 
+ theorem lowerClose {k m e s target : Nat} (he : target = e+s)
+     (hc : 2^s ≤ m) (h : m*2^e ≤ 10^k) : 2^target ≤ 10^k := by
+@@ -1337,8 +1337,7 @@
+   have h2 : b*Q<S*2^63 := Nat.lt_of_le_of_lt
+     (Nat.mul_le_mul_right Q h1) (by decide)
+   have hd : b*Q/S<2^63 := quotientBound (by decide) h2
+-  unfold upperDigits
+-  omega
++  exact ⟨Nat.succ_le_succ (Nat.zero_le _), hd⟩
+ 
+ -- Constants and local high/low split arithmetic used by the C candidate.
+ theorem qFits95 : Q<2^95 := by decide
+@@ -1408,7 +1407,7 @@
+ 
+ theorem topWidthBound (x t : Nat) (hx : x<B) (ht : 0<t)
+     (hl : 2^(t-1)≤x) : t≤32 := by
+-  by_contra h
++  refine Decidable.byContradiction fun h => ?_
+   have he : 32≤t-1 := by omega
+   have hp := powExponentMono (a:=2) (by decide) he
+   change B≤2^(t-1) at hp

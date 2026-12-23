@@ -1,0 +1,115 @@
+[
+ {
+  "fault": "control",
+  "theorems": [],
+  "test": "978 starts, 30825 events, 0 starts with a difference",
+  "kinds": [],
+  "as_expected": true
+ },
+ {
+  "fault": "counter moves on a refused event",
+  "theorems": [
+   "pay_toOld",
+   "counted_commit"
+  ],
+  "test": "978 starts, 30825 events, 187 starts with a difference",
+  "kinds": [
+   "difference: 187 x counters"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "counter stands still at a stop after commit",
+  "theorems": [
+   "pay_toOld",
+   "counted_commit"
+  ],
+  "test": "978 starts, 30825 events, 15 starts with a difference",
+  "kinds": [
+   "difference: 15 x counters"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "a rule reads a name: con0 wants the admitted empty tuple itself",
+  "theorems": [
+   "fit_erase",
+   "fit_rename"
+  ],
+  "test": "978 starts, 30825 events, 3 starts with a difference",
+  "kinds": [
+   "difference: 3 x the translation of the new record is not the old record",
+   "difference: 2 x the new run differs in more than names"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "a formed zero keeps the name of the document's zero",
+  "theorems": [
+   "commit_toOld",
+   "fresh_step",
+   "counted_commit",
+   "new_step",
+   "event_silent",
+   "dead_step"
+  ],
+  "test": "978 starts, 30825 events, 247 starts with a difference",
+  "kinds": [
+   "difference: 3857 x new rule",
+   "difference: 247 x counters",
+   "difference: 26 x the translation of the new record is not the old record"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "two values get one number",
+  "theorems": [
+   "commit_toOld",
+   "fresh_step",
+   "new_step",
+   "event_silent",
+   "dead_step"
+  ],
+  "test": "978 starts, 30825 events, 333 starts with a difference",
+  "kinds": [
+   "difference: 201 x the translation of the new record is not the old record",
+   "difference: 5334 x new rule"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "translation forgets the values of the document",
+  "theorems": [
+   "start_toOld"
+  ],
+  "test": "978 starts, 30825 events, 361 starts with a difference",
+  "kinds": [
+   "difference: 361 x the translation of the new record is not the old record"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "translation keys a tuple by the new names of its fields",
+  "theorems": [
+   "commit_toOld"
+  ],
+  "test": "978 starts, 30825 events, 49 starts with a difference",
+  "kinds": [
+   "difference: 49 x the translation of the new record is not the old record"
+  ],
+  "as_expected": true
+ },
+ {
+  "fault": "old counter moves on a hit too",
+  "theorems": [
+   "old_step"
+  ],
+  "test": "978 starts, 30825 events, 389 starts with a difference",
+  "kinds": [
+   "difference: 256 x names",
+   "difference: 389 x counters",
+   "difference: 55 x names at the end"
+  ],
+  "as_expected": true
+ }
+]
