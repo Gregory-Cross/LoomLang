@@ -1,6 +1,6 @@
 # E4 · Multiplication, division, shifts and bitwise operations
 
-**PROPOSED · Second text, for a last review. No part of it is adopted.** E4 is E3 with seven more operations. A *row* is one priced line of the edition. An *event* is one reached operation. *Work* W and *construction* C are the two allowances, and a pair is always [work, construction]. A *hold* reserves without paying. *Commit* publishes payment and result together. The *width* of a number is the count of its binary digits, and bits(x) is the width of x, with bits(0) = 1. The *header* of a value is what is recorded about it when it is formed or admitted: its kind and, for a number, its width and at width one the *zero mark*, which says whether it is zero. A *digit* is a binary digit; digit i stands for 2^i. A *pass* goes over digits of the operands. The *size pass* finds the width of the result and the *emission* writes the result. A *schedule* is the list of steps that a price counts. A *run* carries out one start for one observer. An *image* is a compiled program. Page names without a folder are files of `docs/spec/evaluator/`.
+**PROPOSED · Second text, for a last review. No part of it is adopted.** E4 is E3 with seven more operations. A *row* is one priced line of the edition. An *event* is one reached operation. *Work* and *construction* are the two allowances, and a pair is always [work, construction]. W and C are what is left of them when an event is reached, not the grant. A *hold* reserves without paying. *Commit* publishes payment and result together. The *width* of a number is the count of its binary digits, and bits(x) is the width of x, with bits(0) = 1. The *header* of a value is what is recorded about it when it is formed or admitted: its kind and, for a number, its width and at width one the *zero mark*, which says whether it is zero. A *digit* is a binary digit; digit i stands for 2^i. A *pass* goes over digits of the operands. The *size pass* finds the width of the result and the *emission* writes the result. A *schedule* is the list of steps that a price counts. A *run* carries out one start for one observer. An *image* is a compiled program. Page names without a folder are files of `docs/spec/evaluator/`.
 
 The text has two pages. This one says what happens and what it costs. [MEMBERS.md](MEMBERS.md) lists every member of every line of the record. [EXAMPLE.md](EXAMPLE.md) shows one whole record. Where this text and E3 differ, this text holds for E4.
 
@@ -45,18 +45,20 @@ If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND,
 | `divmod.zero` | y = 0 | 3 | bits(2(a+b+2)), shown but not used | 0 | 1 | 3 |
 | `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | 2R | a+4 |
 | `divmod.funded` | y > 0, a ≥ b | a+4 | bits(2(a+b+2)) | b+1+8p | 2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1 | 3+bits(q)+bits(r) |
-| `shl.natural` | two numbers | a+U, with U = 2^b−1 | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
-| `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1 | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
+| `shl.natural` | two numbers | a+U, with U = 2^b−1; see L in the next row | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+| `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1. So L and U are the least and the greatest amount of width b | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
 | `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
 | `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | 2(m+1) | bits of the result |
 | `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | 2(m+1) | bits of the result |
 | `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |
 
-For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 for a tuple or a case. `bits(a)` is the width of the number a, which is itself a width. The members K and L of a division row are K = max(1, a−b+1) and L = min(a,b).
+For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 for a tuple or a case. `bits(a)` is the width of the number a, which is itself a width. The rows `divmod.short` and `divmod.funded` show two more numbers under the names `K` and `L`: max(1, a−b+1) and min(a,b). `divmod.zero` does not show them. This `L` is not the L of the shifts.
 
 SOURCE · All rows but `divmod.funded` have the price of their page. The new price and its proof are in [division/DIVISION-PRICE.md](division/DIVISION-PRICE.md).
 
 **What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. No digit is read before the work is held. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
+
+**Operands.** They are evaluated in written order, each occurrence anew. One child may be written in both places of an operation. It is then reached and paid twice, with visits 1 and 2, and both operands have the same name.
 
 **The phases of an event, in order.** *Before the quote* is the instant when all operands are obtained and nothing has been quoted.
 
@@ -67,13 +69,13 @@ SOURCE · All rows but `divmod.funded` have the price of their page. The new pri
 | **work only**: all others | Quote, WorkCheck, FullHold, Stage, Commit. `get.inside` and `get.outside` have PositionCheck between FullHold and Stage | after WorkCheck |
 
 - `ConstructionCheck` is written only when it refuses.
-- The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1. Its Quote has the member `header_size`. All its other phases are those of a sized row, WorkHold and ConstructionCheck included.
+- The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1. Its Quote has the member `header_size`. Everything else is as for a sized row, also a refused WorkCheck with its `width_evidence`, the WorkHold and the ConstructionCheck.
 - The size pass runs also if C = 0.
 - The checks: work w ≤ W, construction c ≤ C. PairCheck makes both. If both fail, the stop is for work.
-- `deficits` is [max(0,w−W), max(0,c−C)] for a paired row. A refused WorkCheck of a work-only row gives [w−W, 0]. A refused ConstructionCheck gives [0, c−C]. A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`. On a certified stop the first is `null`.
+- `deficits` is [max(0,w−W), max(0,c−C)] for a paired row. A refused WorkCheck of a work-only row gives [w−W, 0]. A refused ConstructionCheck gives [0, c−C]. A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`. On a certified stop it is [`null`, d] with the same d.
 - A refused or interrupted event pays nothing. Everything held is released.
 
-**S and D.** A refused WorkCheck of a sized row knows two sets. S has the constructions that the headers allow. D is its image under s ↦ max(0, s−C). S as written, with the kind of set used in the record:
+**S and D.** A refused WorkCheck of a sized row knows two sets. S has the constructions that the two widths allow. The zero mark is not used for it: at a = 1, S covers both 0 and 1. D is its image under s ↦ max(0, s−C). S as written, with the kind of set used in the record:
 
 | Row | S |
 |---|---|
@@ -90,7 +92,7 @@ SOURCE · All rows but `divmod.funded` have the price of their page. The new pri
 | `or.natural` | set {m} |
 | `xor.natural` | set {m} if a ≠ b, else interval 1..max(1,a−1) |
 
-A set with equal members has them once. D has the kind of S. There is one exception: if the point and the lower end of a *point and interval* both become 0, they are one piece, and D is the interval from 0 to the image of the upper end. Two pieces that are only neighbours, such as 0 and 1..2, stay two. `exact_width` and `exact_deficit` are the sole number of S and of D, also if they are written as an interval with equal ends. The *minimum* is the least number of D. D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
+A set with equal members has them once. D has the kind of S. There is one exception: if the point and the lower end of a *point and interval* both become 0, they are one piece, and D is the interval from 0 to the image of the upper end. Two pieces that are only neighbours, such as 0 and 1..2, stay two. `requested` in the event's line then has the number of S as its second number if S has only one, while `requested` in Quote keeps `null`. `exact_width` and `exact_deficit` are the sole number of S and of D, also if they are written as an interval with equal ends. The *minimum* is the least number of D. D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
 
 **The certified stop of `shl`.** If b ≥ bits(W) + 2, the quote forms neither 2^b nor w. It stops for work with the proof w > 2^(b−1) > W (SHIFT, phase 1). Then:
 
@@ -98,13 +100,13 @@ A set with equal members has them once. D has the kind of S. There is one except
 - The WorkCheck has `work_certificate` besides `width_evidence`.
 - In S, the ends a+L and a+U are not written out. They are `{"minus":0,"plus":a,"power":b-1}` and `{"minus":1,"plus":a,"power":b}`, with the numbers in place of the letters. The point 1 is a plain number.
 - In D, the image of such an end is 0 if 2^power + plus ≤ minus + C. Otherwise it is the same expression with C added to `minus`. This holds also if C = 0 and also if the number would be small.
-- `minimum` is written like the least end of D: a number, or the expression.
+- `minimum` is the least number of D as D writes it. If D has a point, it is the point, a plain number. Else it is the lower end, 0 or the expression. *Sufficient*, *short* and *undetermined* are decided by the numbers that the expressions mean.
 
 Without a certificate, all ends are plain numbers.
 
 SOURCE · The same operands can be certified at one W and priced at the next: 1 shifted left by 4 is certified at W = 1 and priced at W = 2.
 
-**Table E4-b, digits read.** A range names an operand, a first digit, a last digit and a sweep. It says that this sweep reads every digit from the first to the last, both included, and in which direction it goes. It does not say how often. A digit above an operand's width is never read. The ranges stand in the record in the order given here. c is the width of the result.
+**Table E4-b, digits read.** A range names an operand, a first digit, a last digit and a sweep. It says that this sweep reads every digit from the first to the last, both included, and in which direction it goes. It does not say how often. A digit above an operand's width is never read. The ranges stand in the record in the order given here. a and b are the widths of the operands, and in the rows of `and`, `or`, `xor` c is the construction, which is there the width of the result.
 
 | Row | Size pass | Emission, shown in Stage |
 |---|---|---|
@@ -123,6 +125,8 @@ If no range applies, the member is there with `[]`, unless the table says that t
 ## E4-c · Names, continuations and calls
 
 PROPOSED · **Names.** A value of the document keeps its pool label as its name, at every place, inside other values too. The number zero of the pool, under whatever label, has the name `["canonical","natural-zero"]` instead. If the empty tuple or none is not among the values that the start uses (offered, written as a literal, in `builtin_pool`, or inside one of these), it is installed under the name `["builtin","empty-tuple"]` or `["builtin","none"]`.
+
+A name is written into the record as it is, also where a value is a slot of another.
 
 DECIDED · Every other value is formed by an event, and the k-th value formed in the run has the name `["formed",k]`, with k from 1. These events form a value: a natural row of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor` one number; `length.tuple` one number; `compare` of two numbers one case; `tuple.form` and `case.form` one tuple or case, also the empty tuple; `divmod.zero` one tuple. `divmod.short` and `divmod.funded` form three: first the quotient, then the remainder, then the tuple, and they take the next three numbers in this order. An event that does not commit takes no number. A wrong kind, a read, a call, `get` and an analysis form nothing: their result keeps the name it has.
 

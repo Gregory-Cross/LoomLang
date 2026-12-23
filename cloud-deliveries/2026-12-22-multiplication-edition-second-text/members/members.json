@@ -146,7 +146,7 @@
     "name": "pending_arguments",
     "when": "",
     "form": "list of @pending-argument",
-    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for the next two and `pending_primitives`"
+    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"
    },
    {
     "name": "pending_construction",
@@ -638,7 +638,7 @@
      "name": "operands",
      "when": "",
      "form": "list of @operand",
-     "value": "the obtained children in written order; `[]` for an empty tuple"
+     "value": "the obtained children in written order; `[]` for an empty tuple. Also there if the event is refused or interrupted"
     }
    ]
   }
@@ -2883,7 +2883,7 @@
     "name": "route",
     "when": "",
     "form": "text",
-    "value": "for the seven the row's name. For the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`"
+    "value": "if the event commits: for the seven the row's name; for the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`. Else `unreached`, with the exception above"
    }
   ],
   "variants": null
@@ -3057,7 +3057,7 @@
      "name": "visit",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "of the analysis"
     }
    ],
    "analysis-select": [
@@ -3133,7 +3133,7 @@
      "name": "subject_prefix_before",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "as in its `analysis-enter`"
     },
     {
      "name": "subject_site",
@@ -3145,7 +3145,7 @@
      "name": "visit",
      "when": "",
      "form": "number",
-     "value": ""
+     "value": "of the analysis, as in its `analysis-enter`"
     }
    ],
    "let-extension": [
@@ -3619,7 +3619,7 @@
  {
   "id": "projection",
   "title": "`projection`",
-  "note": "",
+  "note": "*The text of a value*: a number is its decimal digits; a tuple is `⟨`, the texts of its fields separated by commas, `⟩`; a case is its choice, a dot, its number, `(`, the text of its payload, `)`. There are no spaces. So `⟨2,1⟩`, `⟨⟩`, `option.0(⟨⟩)`, `a.1(⟨7,order.2(⟨⟩)⟩)`. A number is a JSON number only if it is the whole result or a whole argument of a failure.",
   "members": [
    {
     "name": "available",
@@ -3649,7 +3649,7 @@
     "name": "result",
     "when": "the run returned",
     "form": "number or text",
-    "value": "a number as a number, anything else as its text"
+    "value": "a number as a number, anything else as its text, see below"
    },
    {
     "name": "selected_debit",

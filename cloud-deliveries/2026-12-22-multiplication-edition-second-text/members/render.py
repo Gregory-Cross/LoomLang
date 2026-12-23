@@ -18,6 +18,8 @@ HEAD = """# E4 · The members of every line
 
 **Forms.** *number*: a natural number. *pair*: the list of two numbers [work, construction]. *text*: a JSON text. *truth*: `true` or `false`. *reference*: a name of E4-c, which is a pool label (a text), `["canonical","natural-zero"]`, `["formed",k]`, `["builtin","empty-tuple"]` or `["builtin","none"]`. *map*: an object whose member names are not fixed here. *requested*: a pair in which one or both numbers can be `null`; *deficits* likewise. An empty second column means: always.
 
+In a start, `["natural",w,s]` is the number of width w with the digits s, **the lowest digit first**. In the record `binary_digits` has the highest first.
+
 W and C are what is left when the event is reached (`balances_before`), w and c its price. The other letters are those of E4-b.
 
 **The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. When a run stops, one `analysis-subject-cut` for each analysis whose subject is still being evaluated, the innermost first. Last the `public-projection`. The two observers buy two separate records.

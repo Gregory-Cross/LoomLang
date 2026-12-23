@@ -1,12 +1,13 @@
-"""A grid of small operands and random starts of a4-pair. Run: python3 -B check_random.py [COUNT]
+"""A grid of small operands and random starts of a4-pair. Run: python3 -B check_random.py [COUNT [SIDE]]
 
-The grid has all pairs below 16 for each of the ten binary operations, each at four grants drawn around the price.
+The grid has all pairs below SIDE (16) for each of the ten binary operations, each at four grants drawn around the price.
 
 Each record is held against ../members/table.py, and the events of the nine binary operations against a second reading of the rules, written
 here with other means: strings of digits, sets listed member by member, a division carried out as in ../division. The balances are followed
 from line to line. At the end every row of the member table must have been met, and every member with a condition also have been absent.
 """
 import collections
+import functools
 from concurrent.futures import ProcessPoolExecutor
 import json
 import random
@@ -18,6 +19,7 @@ import evaluate
 from random_starts import make
 import rows
 
+SIDE = int(sys.argv[2]) if len(sys.argv) > 2 else 16
 OPS = ("add", "sub", "compare") + rows.SEVEN * 2
 EXPECT = {"mul": lambda x, y: x * y, "and": lambda x, y: x & y, "or": lambda x, y: x | y, "xor": lambda x, y: x ^ y, "shl": lambda x, y: x * 2 ** y, "shr": lambda x, y: x // 2 ** y,
           "add": lambda x, y: x + y, "sub": lambda x, y: x - y if x > y else 0}
@@ -63,6 +65,13 @@ def work(op, x, y):
     m = max(a, b)
     R = {"add": m + 1, "sub": a, "and": min(a, b)}.get(op, m)
     return a + b + R + 4 * p + 2 * m + 2, size(EXPECT[op](x, y))
+
+
+@functools.lru_cache(None)
+def attained(op, a, b):
+    """Every construction that some operands of these widths have, by trying all of them."""
+    of = lambda n: range(2 ** (n - 1) if n > 1 else 0, 2 ** n)
+    return {work(op, x, y)[1] for x in of(a) for y in of(b)}
 
 
 def digits(ranges, position, sweep=None):
@@ -123,10 +132,16 @@ def audit(lines, seen):
         paired = op == "compare" or op == "divmod" and (y == 0 or a < b)
         want = ("PairCheck" if w > W or c > C else None) if paired else "WorkCheck" if w > W else "ConstructionCheck" if c > C else None
         assert last == want if want else last in ("Commit", "HostStop"), "ending %s" % last
+        if want:
+            assert e["terminal"]["stop"]["axis"] == ("work" if w > W else "construction"), "work first"
         if want == "WorkCheck":
             f = e["fragments"][-1]["width_evidence"]
             S, D = spread(f["possible_widths"]), spread(f["deficit_image"])
             assert c in S and D == {max(0, s - C) for s in S}, "S and D"
+            if op == "divmod":
+                assert S == ({a + 4} if b == 1 else set(range(5, a + 5))), "S of a division"
+            elif a <= 4 and b <= 4:
+                assert S == attained(op, a, b), "S is exact"
             assert f["minimum"] == min(D) and f["exact_deficit"] == (min(D) if len(D) == 1 else None) and f["exact_width"] == (min(S) if len(S) == 1 else None), "one number"
             assert e["deficits"] == [w - W, f["exact_deficit"]] and e["requested"] == [w, f["exact_width"]], "deficits"
             assert f["classification"] == ("short" if min(D) else "undetermined" if max(D) else "sufficient"), "classification"
@@ -196,8 +211,8 @@ def values_of(ref, lines, context, memo={}):
 
 def grid(op):
     r = random.Random(op)
-    for x in range(16):
-        for y in range(16):
+    for x in range(SIDE):
+        for y in range(SIDE):
             w, c = work(op, x, y)
             for _ in range(4):
                 yield make_cases.simple(op, "%s-%d-%d" % (op, x, y), x, y, dict(W=3 + r.choice([w, w, w + 3, w - 1, r.randint(0, w)]), C=r.choice([c, c, c + 2, c - 1, r.randint(0, c)])))
@@ -228,16 +243,21 @@ def main(count):
     _, _, here = make_cases.build()
     met += here
     step = max(1, count // 32)
+    jobs = sorted(set(OPS)) + [(i, min(count, i + step)) for i in range(0, count, step)]
     with ProcessPoolExecutor(4) as pool:
-        for m, s, r in pool.map(part, sorted(set(OPS)) + [(i, min(count, i + step)) for i in range(0, count, step)]):
-            met, seen, runs = met + m, seen + s, runs + r
-    print("grid of %d starts, random starts %d: %s" % (len(set(OPS)) * 1024, count, ", ".join("%s %d" % x for x in sorted(runs.items()))))
+        try:
+            for m, s, r in pool.map(part, jobs):
+                met, seen, runs = met + m, seen + s, runs + r
+        except Exception:
+            pool.shutdown(cancel_futures=True)         # one fault is enough
+            raise
+    print("grid of %d starts, random starts %d: %s" % (len(set(OPS)) * 4 * SIDE ** 2, count, ", ".join("%s %d" % x for x in sorted(runs.items()))))
     print("events held against the second reading:")
     for (op, row, phase), n in sorted(seen.items()):
         print("  %-8s %-18s %-18s %d" % (op, row, phase, n))
     left = check_records.unmet(met)
     print("rows of the member table not met, here or in checks.json: %s" % (left or "none"))
-    return 1 if left else 0
+    return 1 if left and len(sys.argv) < 3 else 0          # a smaller grid need not meet every row
 
 
 if __name__ == "__main__":

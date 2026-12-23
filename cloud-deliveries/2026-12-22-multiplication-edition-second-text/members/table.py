@@ -31,7 +31,7 @@ TABLES = [
   ("observer", "", "text", "`ordinary` or `linked-exact`"),
   ("occurrence", "", "text", "of the site; `entry` for the entry"),
   ("outstanding", "", "pair", "`[0,0]`: at the end of the event nothing is held"),
-  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for the next two and `pending_primitives`"),
+  ("pending_arguments", "", "list of @pending-argument", "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists"),
   ("pending_construction", "there is at least one", "list of @pending-construction", "the tuples and cases whose children are being evaluated"),
   ("pending_loops", "the run stops before the quote", "[]", ""),
   ("pending_primitives", "there is at least one, or the run stops before the quote", "list of @pending-primitive", "the operations, `length` and `get` whose operands are being evaluated"),
@@ -80,7 +80,7 @@ TABLES = [
                        ("reference", "", "reference", ""), ("rule", "", "number", "from 0")],
   "call": [("child_sites", "", "list of text", "the occurrences of the arguments"), ("formals", "", "list of text", "the callee's parameters, each as a binder; also for a definition with rules"), ("target", "", "text", "the callee")],
   "case": [("alternative", "", "number", "the written number"), ("choice", "", "text", ""), ("count", "", "number", ""), ("operands", "", "list of @operand", "the payload")],
-  "tuple, length, get and the binary operations": [("operands", "", "list of @operand", "the obtained children in written order; `[]` for an empty tuple")],
+  "tuple, length, get and the binary operations": [("operands", "", "list of @operand", "the obtained children in written order; `[]` for an empty tuple. Also there if the event is refused or interrupted")],
  }),
  ("place", "A place: `site` inside an operand, `let_site`, `subject_site`, `analysis_site`, `body`", "", [("definition", "", "text", ""), ("occurrence", "", "text", ""), ("site", "", "text", "definition, a dot, occurrence")]),
  ("paid_event", "`paid_event`: a payment", "", [
@@ -206,7 +206,7 @@ TABLES = [
   ("debit", "", "pair", "`[w,c]`"), ("paid_event", "", "@paid_event", "this event"), ("phase", "", "=Commit", ""), ("publication", "", "@publication", "the members of Stage without `phase`")]),
  ("primitive", "`primitive`", "All three are `\"unreached\"` if the event does not commit, with one exception taken over from E3: `add.natural` and `sub.natural` keep their route at a stop under the full hold.", [
   ("position_check", "the event is not a committed comparison of two numbers", "=unreached", ""), ("result_source", "", "@result_source or =unreached", ""),
-  ("route", "", "text", "for the seven the row's name. For the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`")]),
+  ("route", "", "text", "if the event commits: for the seven the row's name; for the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`. Else `unreached`, with the exception above")]),
  ("terminal", "`terminal`", "", [("commit", "the event commits", "@paid_event", "this event"), ("stop", "the event is refused or interrupted", "@stop", "")]),
  ("stop", "`stop` in `terminal`", "", {
   "refused": [("axis", "", "text", "`work` or `construction`"), ("definition", "", "text", ""), ("limiting_scope", "", "=serial-root", ""), ("occurrence", "", "text", ""), ("phase", "", "text", "`WorkCheck`, `PairCheck` or `ConstructionCheck`"), ("site", "", "text", ""), ("visit", "", "number", "")],
@@ -215,10 +215,10 @@ TABLES = [
                   ("scheduled_stage", "at `hold` and `commit`", "text", "`after_full_hold`, `after_commit`"), ("site", "", "text", ""), ("visit", "", "number", "")],
  }),
  ("private-structure", "Line `private-structure`, by its `transition`", "Common to all: `activation` (the running one), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The tables show the other members; the record has all of them in one order.", {
-  "analysis-enter": [("choice", "", "list of any", "name and count"), ("subject_prefix_before", "", "number", "commits when the analysis was entered"), ("subject_site", "", "@place", "the written subject"), ("visit", "", "number", "")],
+  "analysis-enter": [("choice", "", "list of any", "name and count"), ("subject_prefix_before", "", "number", "commits when the analysis was entered"), ("subject_site", "", "@place", "the written subject"), ("visit", "", "number", "of the analysis")],
   "analysis-select": [("accesses", "", "list of @analysis_access", ""), ("choice", "", "list of any", ""), ("selection", "", "@selection", ""), ("subject_header", "", "@header or @natural_header", ""), ("subject_origin", "", "@supplier", ""), ("subject_prefix_before", "", "number", ""),
                       ("subject_reference", "", "reference", ""), ("subject_site", "", "@place", ""), ("visit", "", "number", "")],
-  "analysis-subject-cut": [("choice", "", "list of any", ""), ("stop", "", "@stop", "the `stop` of the event that ended the run"), ("subject_prefix_before", "", "number", ""), ("subject_site", "", "@place", ""), ("visit", "", "number", "")],
+  "analysis-subject-cut": [("choice", "", "list of any", ""), ("stop", "", "@stop", "the `stop` of the event that ended the run"), ("subject_prefix_before", "", "number", "as in its `analysis-enter`"), ("subject_site", "", "@place", ""), ("visit", "", "number", "of the analysis, as in its `analysis-enter`")],
   "let-extension": [("binder", "", "text", "the site of the let"), ("bound_at_prefix", "", "number", ""), ("initializer_origin", "the initializer is a bare none", "@origin", ""), ("initializer_paid_event", "the initializer is no bare none", "@paid_event", ""),
                     ("let_site", "", "@place", ""), ("reference", "", "reference", "")],
   "rule-selection": [("call_commit_ordinal", "the call was paid", "number", ""), ("callee_activation", "the call was paid", "number", ""), ("failure", "no rule matched", "@rule_failure", ""), ("phase", "", "text", "`RuleSelection`, or `WorkCheck` if the call was refused"),
@@ -247,9 +247,9 @@ TABLES = [
  ("rule_failure", "`failure` of an unmatched call", "", [("argument_references", "", "list of reference", ""), ("definition", "", "text", ""), ("held", "", "[]", "")]),
  ("public-projection", "Line `public-projection`", "The last line of every run that entered.", [
   ("batch", "", "text", ""), ("kind", "", "=public-projection", ""), ("observer", "", "text", ""), ("private_projection_accesses", "", "list of @projection_access", "`[]` for a stop"), ("projection", "", "@projection", ""), ("start", "", "text", "")]),
- ("projection", "`projection`", "", [
+ ("projection", "`projection`", "*The text of a value*: a number is its decimal digits; a tuple is `⟨`, the texts of its fields separated by commas, `⟩`; a case is its choice, a dot, its number, `(`, the text of its payload, `)`. There are no spaces. So `⟨2,1⟩`, `⟨⟩`, `option.0(⟨⟩)`, `a.1(⟨7,order.2(⟨⟩)⟩)`. A number is a JSON number only if it is the whole result or a whole argument of a failure.", [
   ("available", "the observer is `linked-exact`", "pair", "what was left right after the selected event's Commit; if it never committed, what is left at the end"), ("failure", "a call was unmatched", "@projected_failure", ""), ("later_readable_state", "", "{}", ""), ("public_actions", "", "[]", ""),
-  ("result", "the run returned", "number or text", "a number as a number, anything else as its text"), ("selected_debit", "the observer is `linked-exact`", "pair", "the debit of the selected event, `[0,0]` if it never committed"), ("stop", "the run stopped", "@public_stop", "")]),
+  ("result", "the run returned", "number or text", "a number as a number, anything else as its text, see below"), ("selected_debit", "the observer is `linked-exact`", "pair", "the debit of the selected event, `[0,0]` if it never committed"), ("stop", "the run stopped", "@public_stop", "")]),
  ("public_stop", "`stop` in `projection`", "", {"refused": [("axis", "", "text", "`work` or `construction`")], "interrupted": [("cause", "", "text", "of the schedule")]}),
  ("projected_failure", "`failure` in `projection`", "", [("held", "", "[]", ""), ("payload", "", "@failure_payload", "")]),
  ("failure_payload", "`payload` in `failure`", "", [("arguments", "", "list of any", "each as a result is shown"), ("definition", "", "text", "")]),

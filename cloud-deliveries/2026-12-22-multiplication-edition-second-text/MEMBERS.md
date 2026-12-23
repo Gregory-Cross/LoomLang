@@ -6,6 +6,8 @@
 
 **Forms.** *number*: a natural number. *pair*: the list of two numbers [work, construction]. *text*: a JSON text. *truth*: `true` or `false`. *reference*: a name of E4-c, which is a pool label (a text), `["canonical","natural-zero"]`, `["formed",k]`, `["builtin","empty-tuple"]` or `["builtin","none"]`. *map*: an object whose member names are not fixed here. *requested*: a pair in which one or both numbers can be `null`; *deficits* likewise. An empty second column means: always.
 
+In a start, `["natural",w,s]` is the number of width w with the digits s, **the lowest digit first**. In the record `binary_digits` has the highest first.
+
 W and C are what is left when the event is reached (`balances_before`), w and c its price. The other letters are those of E4-b.
 
 **The lines of a run, in order.** One `private-event` for each event reached. Between them the `private-structure` lines: `analysis-enter` before the subject; `analysis-select` after it and before the chosen body; `let-extension` after the initializer and before the body; `rule-selection` right after the line of the call of a definition with rules, before its body, and also if that call was refused for work. When a run stops, one `analysis-subject-cut` for each analysis whose subject is still being evaluated, the innermost first. Last the `public-projection`. The two observers buy two separate records.
@@ -41,7 +43,7 @@ One line for each reached event. All members are there on every path unless the 
 | `observer` |  | text | `ordinary` or `linked-exact` |
 | `occurrence` |  | text | of the site; `entry` for the entry |
 | `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
-| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for the next two and `pending_primitives` |
+| `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
 | `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
 | `pending_loops` | the run stops before the quote | `[]` |  |
 | `pending_primitives` | there is at least one, or the run stops before the quote | list of [pending-primitive](#t-pending-primitive) | the operations, `length` and `get` whose operands are being evaluated |
@@ -181,7 +183,7 @@ The document's `context` with nine more members.
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `operands` |  | list of [operand](#t-operand) | the obtained children in written order; `[]` for an empty tuple |
+| `operands` |  | list of [operand](#t-operand) | the obtained children in written order; `[]` for an empty tuple. Also there if the event is refused or interrupted |
 
 <a id="t-place"></a>
 
@@ -967,7 +969,7 @@ All three are `"unreached"` if the event does not commit, with one exception tak
 |---|---|---|---|
 | `position_check` | the event is not a committed comparison of two numbers | `"unreached"` |  |
 | `result_source` |  | [result_source](#t-result_source) or `"unreached"` |  |
-| `route` |  | text | for the seven the row's name. For the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind` |
+| `route` |  | text | if the event commits: for the seven the row's name; for the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`. Else `unreached`, with the exception above |
 
 <a id="t-terminal"></a>
 
@@ -1023,7 +1025,7 @@ Common to all: `activation` (the running one), `available` (what is left), `batc
 | `choice` |  | list | name and count |
 | `subject_prefix_before` |  | number | commits when the analysis was entered |
 | `subject_site` |  | [place](#t-place) | the written subject |
-| `visit` |  | number |  |
+| `visit` |  | number | of the analysis |
 
 **`analysis-select`**
 
@@ -1045,9 +1047,9 @@ Common to all: `activation` (the running one), `available` (what is left), `batc
 |---|---|---|---|
 | `choice` |  | list |  |
 | `stop` |  | [stop](#t-stop) | the `stop` of the event that ended the run |
-| `subject_prefix_before` |  | number |  |
+| `subject_prefix_before` |  | number | as in its `analysis-enter` |
 | `subject_site` |  | [place](#t-place) |  |
-| `visit` |  | number |  |
+| `visit` |  | number | of the analysis, as in its `analysis-enter` |
 
 **`let-extension`**
 
@@ -1224,13 +1226,15 @@ The last line of every run that entered.
 
 ### `projection`
 
+*The text of a value*: a number is its decimal digits; a tuple is `⟨`, the texts of its fields separated by commas, `⟩`; a case is its choice, a dot, its number, `(`, the text of its payload, `)`. There are no spaces. So `⟨2,1⟩`, `⟨⟩`, `option.0(⟨⟩)`, `a.1(⟨7,order.2(⟨⟩)⟩)`. A number is a JSON number only if it is the whole result or a whole argument of a failure.
+
 | Member | When | Form | Value |
 |---|---|---|---|
 | `available` | the observer is `linked-exact` | pair | what was left right after the selected event's Commit; if it never committed, what is left at the end |
 | `failure` | a call was unmatched | [projected_failure](#t-projected_failure) |  |
 | `later_readable_state` |  | `{}` |  |
 | `public_actions` |  | `[]` |  |
-| `result` | the run returned | number or text | a number as a number, anything else as its text |
+| `result` | the run returned | number or text | a number as a number, anything else as its text, see below |
 | `selected_debit` | the observer is `linked-exact` | pair | the debit of the selected event, `[0,0]` if it never committed |
 | `stop` | the run stopped | [public_stop](#t-public_stop) |  |
 
