@@ -1,0 +1,43 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  g = literal zero
+  result = call count(c,f,g)
+end
+def count(xs,target,i) root result
+  a = read i
+  b = read xs
+  c = length(b)
+  d = compare(a,c)
+  e = read xs
+  f = read i
+  g = get(e,f)
+  h = read target
+  j = call equal(g,h)
+  k = read xs
+  m = read target
+  p = read i
+  q = literal one
+  r = add(p,q)
+  s = call count(k,m,r)
+  lo = add(j,s)
+  eq = literal zero
+  hi = literal zero
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def equal(a,b) root result
+  u = read a
+  v = read b
+  w = compare(u,v)
+  lo = literal zero
+  eq = literal one
+  hi = literal zero
+  result = choose(w,order,0:lo,1:eq,2:hi,else:-)
+end

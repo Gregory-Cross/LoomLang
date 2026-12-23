@@ -1,0 +1,91 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  b = literal zero
+  v = get(a,b)
+  c = read x
+  d = literal one
+  e = get(c,d)
+  r = call validate(v,e)
+end
+def validate(v,e) root r
+  a = read v
+  l = length(a)
+  b = literal one
+  needed = sub(l,b)
+  c = read e
+  actual = length(c)
+  cmp = compare(needed,actual)
+  lo = literal zero
+  hi = literal zero
+  d = read v
+  f = read e
+  i = literal one
+  yes = call scan(d,f,i)
+  r = choose(cmp,order,0:lo,1:yes,2:hi,else:-)
+end
+def scan(v,e,i) root r
+  a = read i
+  b = read v
+  l = length(b)
+  c = compare(a,l)
+  eq = literal one
+  hi = literal one
+  d = read v
+  j = read i
+  u = literal one
+  prev = sub(j,u)
+  p = get(d,prev)
+  f = read v
+  k = read i
+  q = get(f,k)
+  g = read e
+  m = read i
+  o = literal one
+  pos = sub(m,o)
+  h = get(g,pos)
+  n = read v
+  acc = read e
+  x = read i
+  y = literal one
+  advance = add(x,y)
+  lo = call check(p,q,h,n,acc,advance)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def check(p,q,d,v,e,next) root r
+  a = read p
+  b = read q
+  c = compare(a,b)
+  p1 = read p
+  q1 = read q
+  d1 = read d
+  v1 = read v
+  e1 = read e
+  n1 = read next
+  lo = call gap(p1,q1,d1,v1,e1,n1)
+  p2 = read p
+  q2 = read q
+  d2 = read d
+  v2 = read v
+  e2 = read e
+  n2 = read next
+  eq = call gap(p2,q2,d2,v2,e2,n2)
+  hi = literal zero
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def gap(p,q,d,v,e,next) root r
+  a = read q
+  b = read p
+  g = sub(a,b)
+  h = read d
+  c = compare(g,h)
+  lo = literal zero
+  hi = literal zero
+  v1 = read v
+  e1 = read e
+  n = read next
+  eq = call scan(v1,e1,n)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

@@ -1,0 +1,467 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "main.x"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "get",
+            "s3",
+            "s4"
+          ],
+          "s6": [
+            "local",
+            "main.x"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "get",
+            "s6",
+            "s7"
+          ],
+          "s1": [
+            "call",
+            "check",
+            [
+              "s2",
+              "s5"
+            ]
+          ]
+        }
+      },
+      "check": {
+        "parameters": [
+          "v",
+          "e"
+        ],
+        "root": "s1",
+        "sites": {
+          "s4": [
+            "local",
+            "check.e"
+          ],
+          "s3": [
+            "length",
+            "s4"
+          ],
+          "s7": [
+            "local",
+            "check.v"
+          ],
+          "s6": [
+            "length",
+            "s7"
+          ],
+          "s8": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "prim",
+            "sub",
+            [
+              "s6",
+              "s8"
+            ]
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s5"
+            ]
+          ],
+          "s9": [
+            "literal",
+            "zero"
+          ],
+          "s11": [
+            "local",
+            "check.v"
+          ],
+          "s12": [
+            "local",
+            "check.e"
+          ],
+          "s13": [
+            "literal",
+            "one"
+          ],
+          "s10": [
+            "call",
+            "walk",
+            [
+              "s11",
+              "s12",
+              "s13"
+            ]
+          ],
+          "s14": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s9"
+              ],
+              [
+                1,
+                "s10"
+              ],
+              [
+                2,
+                "s14"
+              ]
+            ],
+            null
+          ]
+        }
+      },
+      "walk": {
+        "parameters": [
+          "v",
+          "e",
+          "i"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "walk.i"
+          ],
+          "s5": [
+            "local",
+            "walk.v"
+          ],
+          "s4": [
+            "length",
+            "s5"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s9": [
+            "local",
+            "walk.v"
+          ],
+          "s11": [
+            "local",
+            "walk.i"
+          ],
+          "s12": [
+            "literal",
+            "one"
+          ],
+          "s10": [
+            "prim",
+            "sub",
+            [
+              "s11",
+              "s12"
+            ]
+          ],
+          "s8": [
+            "get",
+            "s9",
+            "s10"
+          ],
+          "s14": [
+            "local",
+            "walk.v"
+          ],
+          "s15": [
+            "local",
+            "walk.i"
+          ],
+          "s13": [
+            "get",
+            "s14",
+            "s15"
+          ],
+          "s7": [
+            "prim",
+            "compare",
+            [
+              "s8",
+              "s13"
+            ]
+          ],
+          "s17": [
+            "local",
+            "walk.v"
+          ],
+          "s18": [
+            "local",
+            "walk.e"
+          ],
+          "s19": [
+            "local",
+            "walk.i"
+          ],
+          "s16": [
+            "call",
+            "gap",
+            [
+              "s17",
+              "s18",
+              "s19"
+            ]
+          ],
+          "s21": [
+            "local",
+            "walk.v"
+          ],
+          "s22": [
+            "local",
+            "walk.e"
+          ],
+          "s23": [
+            "local",
+            "walk.i"
+          ],
+          "s20": [
+            "call",
+            "gap",
+            [
+              "s21",
+              "s22",
+              "s23"
+            ]
+          ],
+          "s24": [
+            "literal",
+            "zero"
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "order",
+            [
+              [
+                0,
+                "s16"
+              ],
+              [
+                1,
+                "s20"
+              ],
+              [
+                2,
+                "s24"
+              ]
+            ],
+            null
+          ],
+          "s25": [
+            "literal",
+            "one"
+          ],
+          "s26": [
+            "literal",
+            "one"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s25"
+              ],
+              [
+                2,
+                "s26"
+              ]
+            ],
+            null
+          ]
+        }
+      },
+      "gap": {
+        "parameters": [
+          "v",
+          "e",
+          "i"
+        ],
+        "root": "s1",
+        "sites": {
+          "s4": [
+            "local",
+            "gap.e"
+          ],
+          "s6": [
+            "local",
+            "gap.i"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "prim",
+            "sub",
+            [
+              "s6",
+              "s7"
+            ]
+          ],
+          "s3": [
+            "get",
+            "s4",
+            "s5"
+          ],
+          "s10": [
+            "local",
+            "gap.v"
+          ],
+          "s11": [
+            "local",
+            "gap.i"
+          ],
+          "s9": [
+            "get",
+            "s10",
+            "s11"
+          ],
+          "s13": [
+            "local",
+            "gap.v"
+          ],
+          "s15": [
+            "local",
+            "gap.i"
+          ],
+          "s16": [
+            "literal",
+            "one"
+          ],
+          "s14": [
+            "prim",
+            "sub",
+            [
+              "s15",
+              "s16"
+            ]
+          ],
+          "s12": [
+            "get",
+            "s13",
+            "s14"
+          ],
+          "s8": [
+            "prim",
+            "sub",
+            [
+              "s9",
+              "s12"
+            ]
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s8"
+            ]
+          ],
+          "s17": [
+            "literal",
+            "zero"
+          ],
+          "s19": [
+            "local",
+            "gap.v"
+          ],
+          "s20": [
+            "local",
+            "gap.e"
+          ],
+          "s22": [
+            "local",
+            "gap.i"
+          ],
+          "s23": [
+            "literal",
+            "one"
+          ],
+          "s21": [
+            "prim",
+            "add",
+            [
+              "s22",
+              "s23"
+            ]
+          ],
+          "s18": [
+            "call",
+            "walk",
+            [
+              "s19",
+              "s20",
+              "s21"
+            ]
+          ],
+          "s24": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s17"
+              ],
+              [
+                1,
+                "s18"
+              ],
+              [
+                2,
+                "s24"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

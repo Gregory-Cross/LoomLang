@@ -1,0 +1,41 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  z = literal zero
+  vals = get(a,z)
+  b = read x
+  o = literal one
+  target = get(b,o)
+  i = literal zero
+  result = call count(vals,target,i)
+end
+def count(v,k,i) root result
+  a = read v
+  n = length(a)
+  b = read i
+  cmp = compare(b,n)
+  done = literal zero
+  p = read v
+  q = read i
+  item = get(p,q)
+  r = read k
+  hit = call equal(item,r)
+  u = read v
+  w = read k
+  j = read i
+  o = literal one
+  nxt = add(j,o)
+  rest = call count(u,w,nxt)
+  total = add(hit,rest)
+  result = choose(cmp,order,0:total,else:done)
+end
+def equal(a,b) root result
+  x = read a
+  y = read b
+  cmp = compare(x,y)
+  yes = literal one
+  no = literal zero
+  result = choose(cmp,order,1:yes,else:no)
+end

@@ -1,0 +1,51 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  g = literal zero
+  result = call dot(c,f,g)
+end
+def dot(xs,ys,i) root result
+  a = read i
+  b = read xs
+  c = length(b)
+  d = compare(a,c)
+  e = read xs
+  f = read i
+  g = get(e,f)
+  h = read ys
+  j = read i
+  k = get(h,j)
+  m = call mul(g,k)
+  p = read xs
+  q = read ys
+  r = read i
+  s = literal one
+  t = add(r,s)
+  u = call dot(p,q,t)
+  lo = add(m,u)
+  eq = literal zero
+  hi = literal zero
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def mul(a,b) root result
+  x = read b
+  y = literal zero
+  c = compare(x,y)
+  lo = literal zero
+  eq = literal zero
+  u = read a
+  v = read a
+  w = read b
+  z = literal one
+  p = sub(w,z)
+  q = call mul(v,p)
+  hi = add(u,q)
+  result = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

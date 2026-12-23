@@ -1,0 +1,55 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  i = literal zero
+  t = get(a,i)
+  b = read x
+  j = literal one
+  n = get(b,j)
+  r = call find(t,n)
+end
+def find(t,n) root r
+  a = read t
+  l = length(a)
+  b = literal one
+  c = compare(l,b)
+  lo = literal zero
+  d = read t
+  i = literal zero
+  p = get(d,i)
+  q = read n
+  eq = call equal(p,q)
+  e = read t
+  j = literal zero
+  left = get(e,j)
+  f = read n
+  hit = call find(left,f)
+  g = read t
+  k = literal one
+  right = get(g,k)
+  h = read n
+  hi = call second(hit,right,h)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def equal(x,y) root r
+  a = read x
+  b = read y
+  c = compare(a,b)
+  lo = literal zero
+  eq = literal one
+  hi = literal zero
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def second(hit,t,n) root r
+  a = read hit
+  b = literal zero
+  c = compare(a,b)
+  lo = literal one
+  d = read t
+  e = read n
+  eq = call find(d,e)
+  hi = literal one
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

@@ -1,0 +1,152 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r2": [
+            "local",
+            "main.x"
+          ],
+          "r3": [
+            "literal",
+            "n0"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r1": [
+            "call",
+            "scan",
+            [
+              "r2",
+              "r3",
+              "r4"
+            ]
+          ]
+        }
+      },
+      "scan": {
+        "parameters": [
+          "t",
+          "i",
+          "acc"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "scan.i"
+          ],
+          "r5": [
+            "local",
+            "scan.t"
+          ],
+          "r4": [
+            "length",
+            "r5"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r4"
+            ]
+          ],
+          "r7": [
+            "local",
+            "scan.t"
+          ],
+          "r9": [
+            "local",
+            "scan.i"
+          ],
+          "r10": [
+            "literal",
+            "n1"
+          ],
+          "r8": [
+            "prim",
+            "add",
+            [
+              "r9",
+              "r10"
+            ]
+          ],
+          "r12": [
+            "local",
+            "scan.acc"
+          ],
+          "r14": [
+            "local",
+            "scan.t"
+          ],
+          "r15": [
+            "local",
+            "scan.i"
+          ],
+          "r13": [
+            "get",
+            "r14",
+            "r15"
+          ],
+          "r11": [
+            "prim",
+            "add",
+            [
+              "r12",
+              "r13"
+            ]
+          ],
+          "r6": [
+            "call",
+            "scan",
+            [
+              "r7",
+              "r8",
+              "r11"
+            ]
+          ],
+          "r16": [
+            "local",
+            "scan.acc"
+          ],
+          "r17": [
+            "local",
+            "scan.acc"
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r6"
+              ],
+              [
+                1,
+                "r16"
+              ],
+              [
+                2,
+                "r17"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

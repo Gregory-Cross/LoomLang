@@ -1,0 +1,246 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "main.x"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "get",
+            "r3",
+            "r4"
+          ],
+          "r6": [
+            "local",
+            "main.x"
+          ],
+          "r7": [
+            "literal",
+            "n1"
+          ],
+          "r5": [
+            "get",
+            "r6",
+            "r7"
+          ],
+          "r1": [
+            "call",
+            "gcd",
+            [
+              "r2",
+              "r5"
+            ]
+          ]
+        }
+      },
+      "gcd": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "gcd.a"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r4"
+            ]
+          ],
+          "r5": [
+            "literal",
+            "n0"
+          ],
+          "r6": [
+            "local",
+            "gcd.b"
+          ],
+          "r9": [
+            "local",
+            "gcd.b"
+          ],
+          "r10": [
+            "literal",
+            "n0"
+          ],
+          "r8": [
+            "prim",
+            "compare",
+            [
+              "r9",
+              "r10"
+            ]
+          ],
+          "r11": [
+            "literal",
+            "n0"
+          ],
+          "r12": [
+            "local",
+            "gcd.a"
+          ],
+          "r15": [
+            "local",
+            "gcd.a"
+          ],
+          "r16": [
+            "local",
+            "gcd.b"
+          ],
+          "r14": [
+            "prim",
+            "compare",
+            [
+              "r15",
+              "r16"
+            ]
+          ],
+          "r18": [
+            "local",
+            "gcd.a"
+          ],
+          "r20": [
+            "local",
+            "gcd.b"
+          ],
+          "r21": [
+            "local",
+            "gcd.a"
+          ],
+          "r19": [
+            "prim",
+            "sub",
+            [
+              "r20",
+              "r21"
+            ]
+          ],
+          "r17": [
+            "call",
+            "gcd",
+            [
+              "r18",
+              "r19"
+            ]
+          ],
+          "r22": [
+            "local",
+            "gcd.a"
+          ],
+          "r25": [
+            "local",
+            "gcd.a"
+          ],
+          "r26": [
+            "local",
+            "gcd.b"
+          ],
+          "r24": [
+            "prim",
+            "sub",
+            [
+              "r25",
+              "r26"
+            ]
+          ],
+          "r27": [
+            "local",
+            "gcd.b"
+          ],
+          "r23": [
+            "call",
+            "gcd",
+            [
+              "r24",
+              "r27"
+            ]
+          ],
+          "r13": [
+            "case_of",
+            "r14",
+            "order",
+            [
+              [
+                0,
+                "r17"
+              ],
+              [
+                1,
+                "r22"
+              ],
+              [
+                2,
+                "r23"
+              ]
+            ],
+            null
+          ],
+          "r7": [
+            "case_of",
+            "r8",
+            "order",
+            [
+              [
+                0,
+                "r11"
+              ],
+              [
+                1,
+                "r12"
+              ],
+              [
+                2,
+                "r13"
+              ]
+            ],
+            null
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r5"
+              ],
+              [
+                1,
+                "r6"
+              ],
+              [
+                2,
+                "r7"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

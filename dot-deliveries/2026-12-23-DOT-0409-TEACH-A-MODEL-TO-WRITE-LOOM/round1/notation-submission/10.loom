@@ -1,0 +1,57 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  result = call check(c,f)
+end
+def check(n,k) root result
+  a = read k
+  b = read k
+  c = call mul(a,b)
+  d = read n
+  e = compare(c,d)
+  f = read n
+  g = read k
+  h = call upper(f,g)
+  j = read n
+  m = read k
+  p = call upper(j,m)
+  hi = literal zero
+  result = choose(e,order,0:h,1:p,2:hi,else:-)
+end
+def upper(n,k) root result
+  a = read k
+  b = literal one
+  c = add(a,b)
+  d = read result
+  e = read result
+  f = call mul(d,e)
+  g = read n
+  h = compare(g,f)
+  lo = literal one
+  eq = literal zero
+  hi = literal zero
+  j = choose(h,order,0:lo,1:eq,2:hi,else:-)
+  result = let(c,j)
+end
+def mul(a,b) root result
+  x = read b
+  y = literal zero
+  c = compare(x,y)
+  lo = literal zero
+  eq = literal zero
+  u = read a
+  v = read a
+  w = read b
+  z = literal one
+  p = sub(w,z)
+  q = call mul(v,p)
+  hi = add(u,q)
+  result = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

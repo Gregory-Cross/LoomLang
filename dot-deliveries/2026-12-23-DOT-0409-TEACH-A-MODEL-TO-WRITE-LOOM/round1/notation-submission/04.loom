@@ -1,0 +1,86 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  result = call verify(c,f)
+end
+def verify(xs,ev) root result
+  a = read xs
+  b = length(a)
+  c = literal one
+  d = sub(b,c)
+  e = read ev
+  f = length(e)
+  g = compare(d,f)
+  lo = literal zero
+  h = read xs
+  i = read ev
+  j = literal one
+  eq = call scan(h,i,j)
+  hi = literal zero
+  result = choose(g,order,0:lo,1:eq,2:hi,else:-)
+end
+def scan(xs,ev,i) root result
+  a = read i
+  b = read xs
+  c = length(b)
+  d = compare(a,c)
+  e = read xs
+  f = read i
+  g = literal one
+  h = sub(f,g)
+  j = get(e,h)
+  k = read xs
+  m = read i
+  n = get(k,m)
+  p = read ev
+  q = read i
+  r = literal one
+  t = sub(q,r)
+  u = get(p,t)
+  v = call checkpair(j,n,u)
+  w = literal one
+  z = compare(v,w)
+  no = literal zero
+  aa = read xs
+  ab = read ev
+  ac = read i
+  ad = literal one
+  ae = add(ac,ad)
+  yes = call scan(aa,ab,ae)
+  other = literal zero
+  lo = choose(z,order,0:no,1:yes,2:other,else:-)
+  eq = literal one
+  hi = literal one
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def checkpair(prev,next,diff) root result
+  a = read prev
+  b = read next
+  c = compare(a,b)
+  l = read next
+  m = read prev
+  n = sub(l,m)
+  o = read diff
+  p = call equal(n,o)
+  q = literal zero
+  r = read diff
+  s = call equal(q,r)
+  hi = literal zero
+  result = choose(c,order,0:p,1:s,2:hi,else:-)
+end
+def equal(a,b) root result
+  u = read a
+  v = read b
+  w = compare(u,v)
+  lo = literal zero
+  eq = literal one
+  hi = literal zero
+  result = choose(w,order,0:lo,1:eq,2:hi,else:-)
+end

@@ -1,0 +1,79 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  z = literal zero
+  vals = get(a,z)
+  b = read x
+  o = literal one
+  ev = get(b,o)
+  result = call check(vals,ev)
+end
+def check(v,e) root result
+  a = read v
+  n = length(a)
+  step = literal one
+  expected = sub(n,step)
+  b = read e
+  k = length(b)
+  cmp = compare(expected,k)
+  p = read v
+  q = read e
+  i = literal zero
+  yes = call scan(p,q,i)
+  no = literal zero
+  result = choose(cmp,order,1:yes,else:no)
+end
+def scan(v,e,i) root result
+  a = read e
+  n = length(a)
+  b = read i
+  cmp = compare(b,n)
+  p = read v
+  q = read i
+  cur = get(p,q)
+  r = read v
+  s = read i
+  o = literal one
+  nxt = add(s,o)
+  nextval = get(r,nxt)
+  t = read e
+  u = read i
+  proof = get(t,u)
+  ok = call adjacent(cur,nextval,proof)
+  valid = call continue(varg,earg,iarg,ok)
+  varg = read v
+  earg = read e
+  iarg = read i
+  done = literal one
+  result = choose(cmp,order,0:valid,else:done)
+end
+def adjacent(a,b,d) root result
+  x = read a
+  y = read b
+  cmp = compare(x,y)
+  no = literal zero
+  p = read b
+  q = read a
+  diff = sub(p,q)
+  r = read d
+  chk = compare(diff,r)
+  yes = literal one
+  bad = literal zero
+  same = choose(chk,order,1:yes,else:bad)
+  result = choose(cmp,order,2:no,else:same)
+end
+def continue(v,e,i,ok) root result
+  a = read ok
+  z = literal zero
+  cmp = compare(a,z)
+  no = literal zero
+  p = read v
+  q = read e
+  r = read i
+  o = literal one
+  nxt = add(r,o)
+  more = call scan(p,q,nxt)
+  result = choose(cmp,order,1:no,else:more)
+end

@@ -1,0 +1,1 @@
+Candidate replacement after R1 feedback (not a reader packet): add a worked non-task example "natural repeat decrement to zero" showing compare/branch/base and recursion, plus let reuse as tuple (two reads, distinct producer sites). Retain exact syntax and distinction site/binder.

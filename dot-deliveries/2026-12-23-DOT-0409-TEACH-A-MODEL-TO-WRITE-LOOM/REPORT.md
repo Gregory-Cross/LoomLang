@@ -1,0 +1,29 @@
+# 0409 · One sheet for writing Loom — PARTIAL (bounded historical success)
+All six first-attempt episodes (three rounds) complete: 60/60 tasks and 348/348 hidden historical Linux reference runs matched, no refusal or cap. Extra independent simulated reader: 1/1 task, 6/6 tests. The current base evaluator remains NOT RUN because three source locks differ; no claim current or installed execution, population-level metric, actual human reader, or model trained by this sheet. Six fresh simulated learners and a seventh fresh single-task review learner complete. One deliberately planted diagnostic led to an exact repaired return, not a failure of a learner program.
+
+## Scope and source
+SOURCE: Root accepted queue card 0409, fetched all 841 bound public input blobs at recorded commits; independently rehashed every staged length/digest before use. INPUT_BINDINGS.json indexes four exact binding shards. Read E3 edition, PROGRAM-INPUT and 0400 corrected 0374 notation sheet/translator (the exact executable translator and name rule copied in delivery). Prior exercise examples are background to task selection, not available to learners. No inputs outside named public sources. No compiler/source build, previous/current owner installed environment, network sources, or paid service. SOURCE-LOCK.json records 19/19 equal historical reference/runner digest and length entries at 49c09ddd647938657351d35596f18ebc79bb8036 against 0302 pinned workshop, but 16/19 at card-current f2d9b0480f0deb57398248f51657434c8d57fa4d. Changed: run.py, driver.ml, program.ml. Historical regular Linux binary SHA c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad (original bound 0302 evaluator, OCaml4.14.1). These tests were run by Dot on Linux under exact historical semantics, not current source or an accepted install. No use of old image to claim current qualification.
+
+## Study (INFERENCE)
+TASKS.md has ten tasks, seven requested and three extra (count, dot, check-square). HIDDEN-TESTS.json has 58 fixed cases covering empty, duplicate, edge and wrong-evidence controls. Prior freeze SHA and make-tests.py independently compute expected values from mathematical functions, no candidate program. Every input has fixed W250000/C30000; 1GiB AS, 4.8s and64MiB per child, shared native lock, one process at a time. PHYSICAL_CAP is not a pass. Round 1 rule-first, round 2 two worked examples, round 3 two worked examples plus checklist. Different fork-none simulated agents, each got only packet and ten tasks, no edition, answer file, hidden tests/evaluator; each authored candidate programs and notes before grading. Reader attempts are not a training dataset, human trial, or independent proof of evaluator. JSON reader can generate its own packets mechanically; notation reader can write manually. Same tasks both formats. The task-level pass requires all frozen tests correct.
+  
+## Final outcome
+|Round|Format|Tasks right / submitted|Tests right / run|Pre-entry / wrong / too dear / physical cap|
+|---|---|---:|---:|---:|
+|1|JSON|10/10|58/58|0/0/0/0|
+|1|notation|10/10|58/58|0/0/0/0|
+|2|JSON|10/10|58/58|0/0/0/0|
+|2|notation|10/10|58/58|0/0/0/0|
+|3|JSON|10/10|58/58|0/0/0/0|
+|3|notation|10/10|58/58|0/0/0/0|
+|review|notation|1/1|6/6|0/0/0/0|
+
+Grade and submissions frozen separately in each round, actual raw stream hashes/lengths, result, tool status, measured paid W/C/E and exact input digest in logs. No full stream byte comparison is claimed for new programs. Round 1 logical totals JSON20344/1583, notation20693/1623; round2 JSON20528/1613, notation20697/1611. Program algorithms and outputs differ in price, not inherent notation price. Reader wall clocks include cognition and tool time, not CPU measurement. Neither notation nor examples have a success-comparison winner so far: all at ceiling. R1 both readers puzzled whether successful get/length directly return value; R2 both affirm the new example's direct return. R3 handles other minor uncertainties. No observed naturally failed attempts for feedback in any round. See exact round summaries and DESIGNERS.md.
+
+Round3 logical totals JSON20741/1502; notation20879/1620. Final independent simulated reader task4 first attempt on six unseen cases all right, total W1402/C97; nine tasks not assigned are not refusals (raw generic grader reports absent files; filtered one-task grading retained).
+
+## What changed and why
+R1→R2 both byte and whitespace-word counts fell (JSON2512→2419,298→213; notation2879→2598,431→387). R2→R3 JSON2568 bytes/230 words, +6.16%/+7.98%; notation2752/409, +5.93%/+5.68%. Removals and edits in exact round sheets/summaries. Both final sheets comfortably within two text pages (~409 and230 words), not a typeset promise. SHEET.md notation, SHEET-JSON.md alternative; same TASKS.md. Scores at ceiling: 30/30 per format, 174/174 tests each, so no empirical winner. Two examples resolved a repeated stated get/length ambiguity but did not raise already-perfect accuracy; no causal model generalization. Remaining cognitive friction: named occurrence tree, repeated reads, choice operand screening, binder scope and finite allowance. DESIGNERS.md offers changes without changing accepted semantics.
+
+## Feedback control
+Historical evaluator actual error code2, zero stdout: literal outside pool at main.b with exact JSON pointer. The independent final reviewer received planted x+1 source and actual message only after separate task4 first attempt frozen. Inserted const one 1, no other change. New exact historical run at x2 returned3 exit0 (9560 stdout bytes, empty stderr); prediction and actual in feedback-control. This is a single deliberately missing-declaration fixture, not natural learner error, not proof feedback better than another attempt without message. No natural failed programs were available.

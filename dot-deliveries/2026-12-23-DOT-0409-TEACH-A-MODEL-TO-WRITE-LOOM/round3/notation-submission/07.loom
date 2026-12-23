@@ -1,0 +1,83 @@
+entry main
+const zero 0
+const one 1
+const two 2
+def main(x) root r
+  a = read x
+  i = literal zero
+  n = get(a,i)
+  b = read x
+  j = literal one
+  f = get(b,j)
+  k = literal zero
+  p = literal one
+  r = call scan(n,f,k,p)
+end
+def scan(n,f,i,p) root r
+  a = read i
+  b = read f
+  l = length(b)
+  c = compare(a,l)
+  d = read f
+  e = read i
+  factor = get(d,e)
+  n1 = read n
+  f1 = read f
+  i1 = read i
+  u = literal one
+  next = add(i1,u)
+  p1 = read p
+  lo = call check(factor,n1,f1,next,p1)
+  n2 = read n
+  p2 = read p
+  eq = call equal(n2,p2)
+  n3 = read n
+  p3 = read p
+  hi = call equal(n3,p3)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def check(factor,n,f,i,p) root r
+  a = read factor
+  b = literal two
+  c = compare(a,b)
+  lo = literal zero
+  p1 = read p
+  f1 = read factor
+  s = call prod(p1,f1)
+  n1 = read n
+  fs1 = read f
+  i1 = read i
+  eq = call scan(n1,fs1,i1,s)
+  p2 = read p
+  f2 = read factor
+  t = call prod(p2,f2)
+  n2 = read n
+  fs2 = read f
+  i2 = read i
+  hi = call scan(n2,fs2,i2,t)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def prod(a,b) root r
+  x = read b
+  z = literal zero
+  c = compare(x,z)
+  lo = literal zero
+  eq = literal zero
+  a1 = read a
+  a2 = read a
+  b1 = read b
+  u = literal one
+  j = sub(b1,u)
+  h = call prod(a2,j)
+  hi = add(a1,h)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def equal(x,y) root r
+  a = read x
+  b = read y
+  c = compare(a,b)
+  lo = literal zero
+  eq = literal one
+  hi = literal zero
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

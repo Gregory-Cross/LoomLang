@@ -1,0 +1,137 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r2": [
+            "local",
+            "main.x"
+          ],
+          "r3": [
+            "tuple",
+            []
+          ],
+          "r1": [
+            "call",
+            "rev",
+            [
+              "r2",
+              "r3"
+            ]
+          ]
+        }
+      },
+      "rev": {
+        "parameters": [
+          "chain",
+          "acc"
+        ],
+        "root": "r1",
+        "sites": {
+          "r4": [
+            "local",
+            "rev.chain"
+          ],
+          "r3": [
+            "length",
+            "r4"
+          ],
+          "r5": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r5"
+            ]
+          ],
+          "r6": [
+            "tuple",
+            []
+          ],
+          "r7": [
+            "local",
+            "rev.acc"
+          ],
+          "r10": [
+            "local",
+            "rev.chain"
+          ],
+          "r11": [
+            "literal",
+            "n1"
+          ],
+          "r9": [
+            "get",
+            "r10",
+            "r11"
+          ],
+          "r14": [
+            "local",
+            "rev.chain"
+          ],
+          "r15": [
+            "literal",
+            "n0"
+          ],
+          "r13": [
+            "get",
+            "r14",
+            "r15"
+          ],
+          "r16": [
+            "local",
+            "rev.acc"
+          ],
+          "r12": [
+            "tuple",
+            [
+              "r13",
+              "r16"
+            ]
+          ],
+          "r8": [
+            "call",
+            "rev",
+            [
+              "r9",
+              "r12"
+            ]
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r6"
+              ],
+              [
+                1,
+                "r7"
+              ],
+              [
+                2,
+                "r8"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

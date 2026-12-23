@@ -1,0 +1,25 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  t = read x
+  z = literal zero
+  result = call sum(t,z)
+end
+def sum(t,i) root result
+  a = read i
+  b = read t
+  n = length(b)
+  cmp = compare(a,n)
+  v = read t
+  j = read i
+  item = get(v,j)
+  p = read t
+  q = read i
+  step = literal one
+  nxt = add(q,step)
+  rest = call sum(p,nxt)
+  total = add(item,rest)
+  done = literal zero
+  result = choose(cmp,order,0:total,else:done)
+end

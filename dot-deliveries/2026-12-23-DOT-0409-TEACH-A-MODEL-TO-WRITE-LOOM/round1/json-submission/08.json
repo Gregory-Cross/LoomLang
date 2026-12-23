@@ -1,0 +1,293 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "main.x"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "get",
+            "r3",
+            "r4"
+          ],
+          "r6": [
+            "local",
+            "main.x"
+          ],
+          "r7": [
+            "literal",
+            "n1"
+          ],
+          "r5": [
+            "get",
+            "r6",
+            "r7"
+          ],
+          "r8": [
+            "literal",
+            "n0"
+          ],
+          "r9": [
+            "literal",
+            "n0"
+          ],
+          "r1": [
+            "call",
+            "scan",
+            [
+              "r2",
+              "r5",
+              "r8",
+              "r9"
+            ]
+          ]
+        }
+      },
+      "scan": {
+        "parameters": [
+          "v",
+          "target",
+          "i",
+          "acc"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "scan.i"
+          ],
+          "r5": [
+            "local",
+            "scan.v"
+          ],
+          "r4": [
+            "length",
+            "r5"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r4"
+            ]
+          ],
+          "r9": [
+            "local",
+            "scan.v"
+          ],
+          "r10": [
+            "local",
+            "scan.i"
+          ],
+          "r8": [
+            "get",
+            "r9",
+            "r10"
+          ],
+          "r11": [
+            "local",
+            "scan.target"
+          ],
+          "r7": [
+            "prim",
+            "compare",
+            [
+              "r8",
+              "r11"
+            ]
+          ],
+          "r13": [
+            "local",
+            "scan.v"
+          ],
+          "r14": [
+            "local",
+            "scan.target"
+          ],
+          "r16": [
+            "local",
+            "scan.i"
+          ],
+          "r17": [
+            "literal",
+            "n1"
+          ],
+          "r15": [
+            "prim",
+            "add",
+            [
+              "r16",
+              "r17"
+            ]
+          ],
+          "r18": [
+            "local",
+            "scan.acc"
+          ],
+          "r12": [
+            "call",
+            "scan",
+            [
+              "r13",
+              "r14",
+              "r15",
+              "r18"
+            ]
+          ],
+          "r20": [
+            "local",
+            "scan.v"
+          ],
+          "r21": [
+            "local",
+            "scan.target"
+          ],
+          "r23": [
+            "local",
+            "scan.i"
+          ],
+          "r24": [
+            "literal",
+            "n1"
+          ],
+          "r22": [
+            "prim",
+            "add",
+            [
+              "r23",
+              "r24"
+            ]
+          ],
+          "r26": [
+            "local",
+            "scan.acc"
+          ],
+          "r27": [
+            "literal",
+            "n1"
+          ],
+          "r25": [
+            "prim",
+            "add",
+            [
+              "r26",
+              "r27"
+            ]
+          ],
+          "r19": [
+            "call",
+            "scan",
+            [
+              "r20",
+              "r21",
+              "r22",
+              "r25"
+            ]
+          ],
+          "r29": [
+            "local",
+            "scan.v"
+          ],
+          "r30": [
+            "local",
+            "scan.target"
+          ],
+          "r32": [
+            "local",
+            "scan.i"
+          ],
+          "r33": [
+            "literal",
+            "n1"
+          ],
+          "r31": [
+            "prim",
+            "add",
+            [
+              "r32",
+              "r33"
+            ]
+          ],
+          "r34": [
+            "local",
+            "scan.acc"
+          ],
+          "r28": [
+            "call",
+            "scan",
+            [
+              "r29",
+              "r30",
+              "r31",
+              "r34"
+            ]
+          ],
+          "r6": [
+            "case_of",
+            "r7",
+            "order",
+            [
+              [
+                0,
+                "r12"
+              ],
+              [
+                1,
+                "r19"
+              ],
+              [
+                2,
+                "r28"
+              ]
+            ],
+            null
+          ],
+          "r35": [
+            "local",
+            "scan.acc"
+          ],
+          "r36": [
+            "local",
+            "scan.acc"
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r6"
+              ],
+              [
+                1,
+                "r35"
+              ],
+              [
+                2,
+                "r36"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

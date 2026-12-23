@@ -1,0 +1,274 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "main.x"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "get",
+            "s3",
+            "s4"
+          ],
+          "s6": [
+            "local",
+            "main.x"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "get",
+            "s6",
+            "s7"
+          ],
+          "s1": [
+            "call",
+            "find",
+            [
+              "s2",
+              "s5"
+            ]
+          ]
+        }
+      },
+      "find": {
+        "parameters": [
+          "v",
+          "t"
+        ],
+        "root": "s1",
+        "sites": {
+          "s4": [
+            "local",
+            "find.v"
+          ],
+          "s3": [
+            "length",
+            "s4"
+          ],
+          "s5": [
+            "literal",
+            "one"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s5"
+            ]
+          ],
+          "s6": [
+            "literal",
+            "zero"
+          ],
+          "s10": [
+            "local",
+            "find.v"
+          ],
+          "s11": [
+            "literal",
+            "zero"
+          ],
+          "s9": [
+            "get",
+            "s10",
+            "s11"
+          ],
+          "s12": [
+            "local",
+            "find.t"
+          ],
+          "s8": [
+            "prim",
+            "compare",
+            [
+              "s9",
+              "s12"
+            ]
+          ],
+          "s13": [
+            "literal",
+            "zero"
+          ],
+          "s14": [
+            "literal",
+            "one"
+          ],
+          "s15": [
+            "literal",
+            "zero"
+          ],
+          "s7": [
+            "case_of",
+            "s8",
+            "order",
+            [
+              [
+                0,
+                "s13"
+              ],
+              [
+                1,
+                "s14"
+              ],
+              [
+                2,
+                "s15"
+              ]
+            ],
+            null
+          ],
+          "s20": [
+            "local",
+            "find.v"
+          ],
+          "s21": [
+            "literal",
+            "zero"
+          ],
+          "s19": [
+            "get",
+            "s20",
+            "s21"
+          ],
+          "s22": [
+            "local",
+            "find.t"
+          ],
+          "s18": [
+            "call",
+            "find",
+            [
+              "s19",
+              "s22"
+            ]
+          ],
+          "s23": [
+            "literal",
+            "zero"
+          ],
+          "s17": [
+            "prim",
+            "compare",
+            [
+              "s18",
+              "s23"
+            ]
+          ],
+          "s26": [
+            "local",
+            "find.v"
+          ],
+          "s27": [
+            "literal",
+            "one"
+          ],
+          "s25": [
+            "get",
+            "s26",
+            "s27"
+          ],
+          "s28": [
+            "local",
+            "find.t"
+          ],
+          "s24": [
+            "call",
+            "find",
+            [
+              "s25",
+              "s28"
+            ]
+          ],
+          "s31": [
+            "local",
+            "find.v"
+          ],
+          "s32": [
+            "literal",
+            "one"
+          ],
+          "s30": [
+            "get",
+            "s31",
+            "s32"
+          ],
+          "s33": [
+            "local",
+            "find.t"
+          ],
+          "s29": [
+            "call",
+            "find",
+            [
+              "s30",
+              "s33"
+            ]
+          ],
+          "s34": [
+            "literal",
+            "one"
+          ],
+          "s16": [
+            "case_of",
+            "s17",
+            "order",
+            [
+              [
+                0,
+                "s24"
+              ],
+              [
+                1,
+                "s29"
+              ],
+              [
+                2,
+                "s34"
+              ]
+            ],
+            null
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s7"
+              ],
+              [
+                2,
+                "s16"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = literal zero
+  result = call maxscan(a,b,c)
+end
+def maxscan(xs,i,best) root result
+  a = read i
+  b = read xs
+  c = length(b)
+  d = compare(a,c)
+  e = read xs
+  f = read i
+  g = get(e,f)
+  h = read best
+  j = call larger(g,h)
+  k = read xs
+  m = read i
+  n = literal one
+  p = add(m,n)
+  lo = call maxscan(k,p,j)
+  eq = read best
+  hi = read best
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def larger(a,b) root result
+  x = read a
+  y = read b
+  c = compare(x,y)
+  lo = read b
+  eq = read a
+  hi = read a
+  result = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

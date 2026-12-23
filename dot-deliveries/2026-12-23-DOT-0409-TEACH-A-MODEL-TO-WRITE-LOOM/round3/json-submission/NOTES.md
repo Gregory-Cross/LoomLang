@@ -1,0 +1,6 @@
+# Blind learner notes — round 3 JSON
+
+Started 2026-12-23 14:22:23 UTC; finished 2026-12-23 14:23:42 UTC (actual clock).
+Attempted all ten tasks: 01 SUM, 02 MAX, 03 REVERSE, 04 SORT-CHECK, 05 EUCLID, 06 SEARCH, 07 FACTORS, 08 COUNT, 09 DOT, 10 CHECK-SQUARE.
+
+The two examples and checklist were the only reference used. I wrote the JSON directly; no execution, parser, evaluator, test, or feedback. I interpreted valid get/length as returning their direct values, the tag order as 0/1/2, and each call's root and let site as structural identifiers. I tried to use distinct local-read sites and avoid placing case_of inside arithmetic operands by using helper calls. Naming scope and single ownership of child sites were the main cognitive burden; spelling site references or root names wrong would be easy, especially task 04. A parameter and site with the same string seemed potentially ambiguous, so I attempted to keep these distinct. The distinction between the structural occurrence tree and evaluation reuse through a let was clear from Example A. The failure-side option semantics were not needed on the stated shapes. Multiplication uses repeated addition; finite grants or stack depth may limit practical coverage. I did not validate syntax or semantics after writing and cannot assert any actual execution.

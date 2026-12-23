@@ -1,0 +1,3 @@
+Author evidence only; all native checks use the exact historical Linux regular evaluator (current three source-lock mismatches stay NOT RUN). Six fresh reader episodes plus one review episode, same frozen tasks and hidden panel, not human usability or model-training evidence. See REPORT.md, protocol, per-round sheets, inputs, exact submissions, grades and diagnostic control.
+Lessons: A direct-result example removed a shared getter ambiguity; equal success at ceiling cannot distinguish notation or example effects.
+New ideas: Test nested occurrence identity and precise allowance cuts under a randomized harder panel; diagnostic-guided repair measured on naturally failing programs, not only planted faults.

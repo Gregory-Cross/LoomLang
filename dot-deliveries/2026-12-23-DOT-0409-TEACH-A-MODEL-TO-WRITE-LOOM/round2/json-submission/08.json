@@ -1,0 +1,272 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "main.x"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "get",
+            "s3",
+            "s4"
+          ],
+          "s6": [
+            "local",
+            "main.x"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "get",
+            "s6",
+            "s7"
+          ],
+          "s8": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "call",
+            "count",
+            [
+              "s2",
+              "s5",
+              "s8"
+            ]
+          ]
+        }
+      },
+      "count": {
+        "parameters": [
+          "v",
+          "t",
+          "i"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "count.i"
+          ],
+          "s5": [
+            "local",
+            "count.v"
+          ],
+          "s4": [
+            "length",
+            "s5"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s9": [
+            "local",
+            "count.v"
+          ],
+          "s10": [
+            "local",
+            "count.i"
+          ],
+          "s8": [
+            "get",
+            "s9",
+            "s10"
+          ],
+          "s11": [
+            "local",
+            "count.t"
+          ],
+          "s7": [
+            "prim",
+            "compare",
+            [
+              "s8",
+              "s11"
+            ]
+          ],
+          "s13": [
+            "local",
+            "count.v"
+          ],
+          "s14": [
+            "local",
+            "count.t"
+          ],
+          "s16": [
+            "local",
+            "count.i"
+          ],
+          "s17": [
+            "literal",
+            "one"
+          ],
+          "s15": [
+            "prim",
+            "add",
+            [
+              "s16",
+              "s17"
+            ]
+          ],
+          "s12": [
+            "call",
+            "count",
+            [
+              "s13",
+              "s14",
+              "s15"
+            ]
+          ],
+          "s19": [
+            "literal",
+            "one"
+          ],
+          "s21": [
+            "local",
+            "count.v"
+          ],
+          "s22": [
+            "local",
+            "count.t"
+          ],
+          "s24": [
+            "local",
+            "count.i"
+          ],
+          "s25": [
+            "literal",
+            "one"
+          ],
+          "s23": [
+            "prim",
+            "add",
+            [
+              "s24",
+              "s25"
+            ]
+          ],
+          "s20": [
+            "call",
+            "count",
+            [
+              "s21",
+              "s22",
+              "s23"
+            ]
+          ],
+          "s18": [
+            "prim",
+            "add",
+            [
+              "s19",
+              "s20"
+            ]
+          ],
+          "s27": [
+            "local",
+            "count.v"
+          ],
+          "s28": [
+            "local",
+            "count.t"
+          ],
+          "s30": [
+            "local",
+            "count.i"
+          ],
+          "s31": [
+            "literal",
+            "one"
+          ],
+          "s29": [
+            "prim",
+            "add",
+            [
+              "s30",
+              "s31"
+            ]
+          ],
+          "s26": [
+            "call",
+            "count",
+            [
+              "s27",
+              "s28",
+              "s29"
+            ]
+          ],
+          "s6": [
+            "case_of",
+            "s7",
+            "order",
+            [
+              [
+                0,
+                "s12"
+              ],
+              [
+                1,
+                "s18"
+              ],
+              [
+                2,
+                "s26"
+              ]
+            ],
+            null
+          ],
+          "s32": [
+            "literal",
+            "zero"
+          ],
+          "s33": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s32"
+              ],
+              [
+                2,
+                "s33"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

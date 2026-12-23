@@ -1,0 +1,262 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "main.x"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "get",
+            "r3",
+            "r4"
+          ],
+          "r6": [
+            "local",
+            "main.x"
+          ],
+          "r7": [
+            "literal",
+            "n1"
+          ],
+          "r5": [
+            "get",
+            "r6",
+            "r7"
+          ],
+          "r1": [
+            "call",
+            "search",
+            [
+              "r2",
+              "r5"
+            ]
+          ]
+        }
+      },
+      "search": {
+        "parameters": [
+          "tree",
+          "target"
+        ],
+        "root": "r1",
+        "sites": {
+          "r4": [
+            "local",
+            "search.tree"
+          ],
+          "r3": [
+            "length",
+            "r4"
+          ],
+          "r5": [
+            "literal",
+            "n1"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r5"
+            ]
+          ],
+          "r6": [
+            "literal",
+            "n0"
+          ],
+          "r10": [
+            "local",
+            "search.tree"
+          ],
+          "r11": [
+            "literal",
+            "n0"
+          ],
+          "r9": [
+            "get",
+            "r10",
+            "r11"
+          ],
+          "r12": [
+            "local",
+            "search.target"
+          ],
+          "r8": [
+            "prim",
+            "compare",
+            [
+              "r9",
+              "r12"
+            ]
+          ],
+          "r13": [
+            "literal",
+            "n0"
+          ],
+          "r14": [
+            "literal",
+            "n1"
+          ],
+          "r15": [
+            "literal",
+            "n0"
+          ],
+          "r7": [
+            "case_of",
+            "r8",
+            "order",
+            [
+              [
+                0,
+                "r13"
+              ],
+              [
+                1,
+                "r14"
+              ],
+              [
+                2,
+                "r15"
+              ]
+            ],
+            null
+          ],
+          "r19": [
+            "local",
+            "search.tree"
+          ],
+          "r20": [
+            "literal",
+            "n0"
+          ],
+          "r18": [
+            "get",
+            "r19",
+            "r20"
+          ],
+          "r21": [
+            "local",
+            "search.target"
+          ],
+          "r17": [
+            "call",
+            "search",
+            [
+              "r18",
+              "r21"
+            ]
+          ],
+          "r24": [
+            "local",
+            "search.r16"
+          ],
+          "r25": [
+            "literal",
+            "n0"
+          ],
+          "r23": [
+            "prim",
+            "compare",
+            [
+              "r24",
+              "r25"
+            ]
+          ],
+          "r26": [
+            "literal",
+            "n0"
+          ],
+          "r29": [
+            "local",
+            "search.tree"
+          ],
+          "r30": [
+            "literal",
+            "n1"
+          ],
+          "r28": [
+            "get",
+            "r29",
+            "r30"
+          ],
+          "r31": [
+            "local",
+            "search.target"
+          ],
+          "r27": [
+            "call",
+            "search",
+            [
+              "r28",
+              "r31"
+            ]
+          ],
+          "r32": [
+            "literal",
+            "n1"
+          ],
+          "r22": [
+            "case_of",
+            "r23",
+            "order",
+            [
+              [
+                0,
+                "r26"
+              ],
+              [
+                1,
+                "r27"
+              ],
+              [
+                2,
+                "r32"
+              ]
+            ],
+            null
+          ],
+          "r16": [
+            "let",
+            "r17",
+            "r22"
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r6"
+              ],
+              [
+                1,
+                "r7"
+              ],
+              [
+                2,
+                "r16"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

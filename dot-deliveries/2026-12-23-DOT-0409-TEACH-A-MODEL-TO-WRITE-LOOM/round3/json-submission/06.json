@@ -1,0 +1,7 @@
+{"constants":{"zero":0,"one":1},"program":{"entry":"main","definitions":{
+"main":{"parameters":["x"],"root":"r","sites":{"a":["local","main.x"],"b":["literal","zero"],"t":["get","a","b"],"c":["local","main.x"],"d":["literal","one"],"target":["get","c","d"],"r":["call","find",["t","target"]]}},
+"find":{"parameters":["tree","target"],"root":"r","sites":{"a":["local","find.tree"],"len":["length","a"],"b":["literal","one"],"cmp":["prim","compare",["len","b"]],"empty":["literal","zero"],
+"c":["local","find.tree"],"d":["literal","zero"],"val":["get","c","d"],"e":["local","find.target"],"test":["prim","compare",["val","e"]],"lo":["literal","zero"],"eq":["literal","one"],"hi":["literal","zero"],"leaf":["case_of","test","order",[[0,"lo"],[1,"eq"],[2,"hi"]],null],
+"f":["local","find.tree"],"g":["literal","zero"],"left":["get","f","g"],"h":["local","find.target"],"lfind":["call","find",["left","h"]],"zero":["literal","zero"],"found":["prim","compare",["lfind","zero"]],"bad":["literal","zero"],"yes":["literal","one"],
+"i":["local","find.tree"],"j":["literal","one"],"right":["get","i","j"],"k":["local","find.target"],"rfind":["call","find",["right","k"]],"branch":["case_of","found","order",[[0,"bad"],[1,"rfind"],[2,"yes"]],null],"r":["case_of","cmp","order",[[0,"empty"],[1,"leaf"],[2,"branch"]],null]}}
+}}}

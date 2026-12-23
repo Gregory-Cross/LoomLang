@@ -1,0 +1,81 @@
+entry main
+const zero 0
+const one 1
+const two 2
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  g = literal zero
+  h = literal one
+  result = call verify(c,f,g,h)
+end
+def verify(n,factors,i,acc) root result
+  a = read i
+  b = read factors
+  c = length(b)
+  d = compare(a,c)
+  e = read factors
+  f = read i
+  g = get(e,f)
+  h = literal two
+  j = compare(g,h)
+  bad = literal zero
+  k = read n
+  m = read factors
+  p = read i
+  q = literal one
+  r = add(p,q)
+  s = read acc
+  t = read factors
+  u = read i
+  v = get(t,u)
+  w = call mul(s,v)
+  ok = call verify(k,m,r,w)
+  aa = read n
+  ab = read factors
+  ac = read i
+  ad = literal one
+  ae = add(ac,ad)
+  af = read acc
+  ag = read factors
+  ah = read i
+  ai = get(ag,ah)
+  aj = call mul(af,ai)
+  ok2 = call verify(aa,ab,ae,aj)
+  lo = choose(j,order,0:bad,1:ok,2:ok2,else:-)
+  ba = read n
+  bb = read acc
+  eq = call equal(ba,bb)
+  ca = read n
+  cb = read acc
+  hi = call equal(ca,cb)
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def mul(a,b) root result
+  x = read b
+  y = literal zero
+  c = compare(x,y)
+  lo = literal zero
+  eq = literal zero
+  u = read a
+  v = read a
+  w = read b
+  z = literal one
+  p = sub(w,z)
+  q = call mul(v,p)
+  hi = add(u,q)
+  result = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def equal(a,b) root result
+  x = read a
+  y = read b
+  z = compare(x,y)
+  lo = literal zero
+  eq = literal one
+  hi = literal zero
+  result = choose(z,order,0:lo,1:eq,2:hi,else:-)
+end

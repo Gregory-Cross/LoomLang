@@ -1,0 +1,11 @@
+{"constants":{"zero":0,"one":1,"two":2},"program":{"entry":"main","definitions":{
+"main":{"parameters":["x"],"root":"r","sites":{"a":["local","main.x"],"z":["literal","zero"],"ng":["get","a","z"],"b":["local","main.x"],"o":["literal","one"],"fg":["get","b","o"],"r":["call","check",["ng","fg"]]}},
+"check":{"parameters":["n","f"],"root":"r","sites":{"a":["local","check.n"],"b":["local","check.f"],"len":["length","b"],"fx":["local","check.f"],"z":["literal","zero"],"o":["literal","one"],"r":["call","walk",["a","fx","z","len","o"]]}},
+"walk":{"parameters":["n","f","i","end","acc"],"root":"r","sites":{"a":["local","walk.i"],"b":["local","walk.end"],"cmp":["prim","compare",["a","b"]],
+"c":["local","walk.acc"],"d":["local","walk.n"],"equal":["prim","compare",["c","d"]],"no0":["literal","zero"],"yes":["literal","one"],"no2":["literal","zero"],"done":["case_of","equal","order",[[0,"no0"],[1,"yes"],[2,"no2"]],null],"hi":["literal","zero"],
+"x":["local","walk.f"],"y":["local","walk.i"],"factor":["get","x","y"],"fa":["local","walk.saved"],"two":["literal","two"],"fc":["prim","compare",["fa","two"]],"reject":["literal","zero"],
+"nb":["local","walk.n"],"fb":["local","walk.f"],"ib":["local","walk.i"],"one":["literal","one"],"next":["prim","add",["ib","one"]],"eb":["local","walk.end"],"ac":["local","walk.acc"],"fc1":["local","walk.saved"],"prod1":["call","mul",["ac","fc1"]],"eq2":["call","walk",["nb","fb","next","eb","prod1"]],
+"nc":["local","walk.n"],"fd":["local","walk.f"],"ic":["local","walk.i"],"one2":["literal","one"],"next2":["prim","add",["ic","one2"]],"ec":["local","walk.end"],"ad":["local","walk.acc"],"fc2":["local","walk.saved"],"prod2":["call","mul",["ad","fc2"]],"gt2":["call","walk",["nc","fd","next2","ec","prod2"]],
+"cs":["case_of","fc","order",[[0,"reject"],[1,"eq2"],[2,"gt2"]],null],"saved":["let","factor","cs"],"r":["case_of","cmp","order",[[0,"saved"],[1,"done"],[2,"hi"]],null]}},
+"mul":{"parameters":["a","b"],"root":"r","sites":{"v":["local","mul.b"],"z":["literal","zero"],"c":["prim","compare",["v","z"]],"lo":["literal","zero"],"eq":["literal","zero"],"x":["local","mul.b"],"o":["literal","one"],"next":["prim","sub",["x","o"]],"y":["local","mul.a"],"t":["call","mul",["y","next"]],"a1":["local","mul.a"],"s":["prim","add",["a1","t"]],"r":["case_of","c","order",[[0,"lo"],[1,"eq"],[2,"s"]],null]}}
+}}}

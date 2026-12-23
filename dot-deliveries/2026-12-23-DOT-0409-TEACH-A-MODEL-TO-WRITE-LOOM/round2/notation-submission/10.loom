@@ -1,0 +1,50 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  z = literal zero
+  n = get(a,z)
+  b = read x
+  o = literal one
+  k = get(b,o)
+  result = call check(n,k)
+end
+def check(n,k) root result
+  a = read k
+  b = read k
+  square = call mul(a,b)
+  c = read n
+  cmp = compare(square,c)
+  no = literal zero
+  p = read n
+  q = read k
+  r = literal one
+  nxt = add(q,r)
+  more = call upper(p,nxt)
+  result = choose(cmp,order,2:no,else:more)
+end
+def upper(n,k) root result
+  a = read k
+  b = read k
+  square = call mul(a,b)
+  c = read n
+  cmp = compare(c,square)
+  yes = literal one
+  no = literal zero
+  result = choose(cmp,order,0:yes,else:no)
+end
+def mul(a,b) root result
+  x = read b
+  z = literal zero
+  cmp = compare(x,z)
+  done = literal zero
+  p = read a
+  q = read b
+  o = literal one
+  nxt = sub(q,o)
+  rest = call mul(p,nxt)
+  r = read a
+  total = add(r,rest)
+  result = choose(cmp,order,1:done,else:total)
+end

@@ -1,0 +1,49 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  z = literal zero
+  u = get(a,z)
+  b = read x
+  o = literal one
+  v = get(b,o)
+  i = literal zero
+  result = call dot(u,v,i)
+end
+def dot(a,b,i) root result
+  p = read a
+  n = length(p)
+  q = read i
+  cmp = compare(q,n)
+  done = literal zero
+  x = read a
+  ix = read i
+  item1 = get(x,ix)
+  y = read b
+  iy = read i
+  item2 = get(y,iy)
+  prod = call mul(item1,item2)
+  u = read a
+  v = read b
+  j = read i
+  o = literal one
+  nxt = add(j,o)
+  rest = call dot(u,v,nxt)
+  total = add(prod,rest)
+  result = choose(cmp,order,0:total,else:done)
+end
+def mul(a,b) root result
+  x = read b
+  z = literal zero
+  cmp = compare(x,z)
+  done = literal zero
+  p = read a
+  q = read b
+  o = literal one
+  nxt = sub(q,o)
+  rest = call mul(p,nxt)
+  r = read a
+  total = add(r,rest)
+  result = choose(cmp,order,1:done,else:total)
+end

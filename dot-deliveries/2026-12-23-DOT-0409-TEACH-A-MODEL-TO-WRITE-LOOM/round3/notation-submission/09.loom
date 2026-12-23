@@ -1,0 +1,51 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  i = literal zero
+  v = get(a,i)
+  b = read x
+  j = literal one
+  w = get(b,j)
+  k = literal zero
+  r = call scan(v,w,k)
+end
+def scan(v,w,i) root r
+  a = read i
+  b = read v
+  l = length(b)
+  c = compare(a,l)
+  eq = literal zero
+  hi = literal zero
+  d = read v
+  j = read i
+  g = get(d,j)
+  e = read w
+  k = read i
+  h = get(e,k)
+  p = call prod(g,h)
+  v1 = read v
+  w1 = read w
+  m = read i
+  u = literal one
+  next = add(m,u)
+  s = call scan(v1,w1,next)
+  lo = add(p,s)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def prod(a,b) root r
+  x = read b
+  z = literal zero
+  c = compare(x,z)
+  lo = literal zero
+  eq = literal zero
+  a1 = read a
+  a2 = read a
+  b1 = read b
+  u = literal one
+  j = sub(b1,u)
+  h = call prod(a2,j)
+  hi = add(a1,h)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

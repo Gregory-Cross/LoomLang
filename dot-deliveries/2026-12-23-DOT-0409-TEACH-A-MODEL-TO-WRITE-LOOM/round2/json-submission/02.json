@@ -1,0 +1,209 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s2": [
+            "local",
+            "main.x"
+          ],
+          "s3": [
+            "literal",
+            "zero"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "call",
+            "max",
+            [
+              "s2",
+              "s3",
+              "s4"
+            ]
+          ]
+        }
+      },
+      "max": {
+        "parameters": [
+          "v",
+          "i",
+          "acc"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "max.i"
+          ],
+          "s5": [
+            "local",
+            "max.v"
+          ],
+          "s4": [
+            "length",
+            "s5"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s7": [
+            "local",
+            "max.v"
+          ],
+          "s9": [
+            "local",
+            "max.i"
+          ],
+          "s10": [
+            "literal",
+            "one"
+          ],
+          "s8": [
+            "prim",
+            "add",
+            [
+              "s9",
+              "s10"
+            ]
+          ],
+          "s12": [
+            "local",
+            "max.acc"
+          ],
+          "s14": [
+            "local",
+            "max.v"
+          ],
+          "s15": [
+            "local",
+            "max.i"
+          ],
+          "s13": [
+            "get",
+            "s14",
+            "s15"
+          ],
+          "s11": [
+            "call",
+            "pick",
+            [
+              "s12",
+              "s13"
+            ]
+          ],
+          "s6": [
+            "call",
+            "max",
+            [
+              "s7",
+              "s8",
+              "s11"
+            ]
+          ],
+          "s16": [
+            "local",
+            "max.acc"
+          ],
+          "s17": [
+            "local",
+            "max.acc"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s16"
+              ],
+              [
+                2,
+                "s17"
+              ]
+            ],
+            null
+          ]
+        }
+      },
+      "pick": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "pick.a"
+          ],
+          "s4": [
+            "local",
+            "pick.b"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s5": [
+            "local",
+            "pick.b"
+          ],
+          "s6": [
+            "local",
+            "pick.a"
+          ],
+          "s7": [
+            "local",
+            "pick.a"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s5"
+              ],
+              [
+                1,
+                "s6"
+              ],
+              [
+                2,
+                "s7"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

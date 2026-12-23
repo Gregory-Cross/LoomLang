@@ -1,0 +1,98 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  b = literal zero
+  v = get(a,b)
+  c = read x
+  d = literal one
+  e = get(c,d)
+  r = call check(v,e)
+end
+
+def check(v,e) root r
+  a = read v
+  b = length(a)
+  c = literal one
+  need = sub(b,c)
+  d = read e
+  have = length(d)
+  cmp = compare(have,need)
+  lo = literal zero
+  x = read v
+  y = read e
+  i = literal zero
+  z = read e
+  n = length(z)
+  eq = call scan(x,y,i,n)
+  hi = literal zero
+  r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end
+
+def scan(v,e,i,n) root r
+  a = read i
+  b = read n
+  cmp = compare(a,b)
+  x = read v
+  y = read e
+  u = read i
+  t = read n
+  c = read v
+  j = read i
+  p = get(c,j)
+  d = read v
+  k = read i
+  oneval = literal one
+  next = add(k,oneval)
+  q = get(d,next)
+  f = read e
+  l = read i
+  diff = get(f,l)
+  lo = call step(x,y,u,t,p,q,diff)
+  eq = literal one
+  hi = literal zero
+  r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end
+
+def step(v,e,i,n,p,q,d) root r
+  a = read p
+  b = read q
+  cmp = compare(a,b)
+  x1 = read v
+  y1 = read e
+  i1 = read i
+  n1 = read n
+  p1 = read p
+  q1 = read q
+  d1 = read d
+  lo = call verify(x1,y1,i1,n1,p1,q1,d1)
+  x2 = read v
+  y2 = read e
+  i2 = read i
+  n2 = read n
+  p2 = read p
+  q2 = read q
+  d2 = read d
+  eq = call verify(x2,y2,i2,n2,p2,q2,d2)
+  hi = literal zero
+  r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end
+
+def verify(v,e,i,n,p,q,d) root r
+  a = read q
+  b = read p
+  diff = sub(a,b)
+  c = read d
+  cmp = compare(diff,c)
+  lo = literal zero
+  x = read v
+  y = read e
+  j = read i
+  oneval = literal one
+  next = add(j,oneval)
+  t = read n
+  eq = call scan(x,y,next,t)
+  hi = literal zero
+  r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end

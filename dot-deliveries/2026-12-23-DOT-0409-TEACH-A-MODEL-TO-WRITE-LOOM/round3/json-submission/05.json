@@ -1,0 +1,9 @@
+{"constants":{"zero":0,"one":1},"program":{"entry":"main","definitions":{
+"main":{"parameters":["x"],"root":"r","sites":{"x0":["local","main.x"],"zero":["literal","zero"],"a":["get","x0","zero"],"x1":["local","main.x"],"one":["literal","one"],"b":["get","x1","one"],"r":["call","gcd",["a","b"]]}},
+"gcd":{"parameters":["a","b"],"root":"r","sites":{"a0":["local","gcd.a"],"z":["literal","zero"],"c":["prim","compare",["a0","z"]],"lo":["local","gcd.b"],"eq":["local","gcd.b"],
+"b0":["local","gcd.b"],"z2":["literal","zero"],"bc":["prim","compare",["b0","z2"]],"a1":["local","gcd.a"],"a2":["local","gcd.a"],
+"aa":["local","gcd.a"],"bb":["local","gcd.b"],"c2":["prim","compare",["aa","bb"]],
+"ba":["local","gcd.b"],"ab":["local","gcd.a"],"db":["prim","sub",["ba","ab"]],"ac":["local","gcd.a"],"less":["call","gcd",["ac","db"]],
+"ret":["local","gcd.a"],"ad":["local","gcd.a"],"bd":["local","gcd.b"],"da":["prim","sub",["ad","bd"]],"be":["local","gcd.b"],"greater":["call","gcd",["da","be"]],
+"step":["case_of","c2","order",[[0,"less"],[1,"ret"],[2,"greater"]],null],"check_b":["case_of","bc","order",[[0,"a1"],[1,"a2"],[2,"step"]],null],"r":["case_of","c","order",[[0,"lo"],[1,"eq"],[2,"check_b"]],null]}}
+}}}

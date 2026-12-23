@@ -1,0 +1,141 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s2": [
+            "local",
+            "main.x"
+          ],
+          "s3": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "call",
+            "sum",
+            [
+              "s2",
+              "s3"
+            ]
+          ]
+        }
+      },
+      "sum": {
+        "parameters": [
+          "v",
+          "i"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "sum.i"
+          ],
+          "s5": [
+            "local",
+            "sum.v"
+          ],
+          "s4": [
+            "length",
+            "s5"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s8": [
+            "local",
+            "sum.v"
+          ],
+          "s9": [
+            "local",
+            "sum.i"
+          ],
+          "s7": [
+            "get",
+            "s8",
+            "s9"
+          ],
+          "s11": [
+            "local",
+            "sum.v"
+          ],
+          "s13": [
+            "local",
+            "sum.i"
+          ],
+          "s14": [
+            "literal",
+            "one"
+          ],
+          "s12": [
+            "prim",
+            "add",
+            [
+              "s13",
+              "s14"
+            ]
+          ],
+          "s10": [
+            "call",
+            "sum",
+            [
+              "s11",
+              "s12"
+            ]
+          ],
+          "s6": [
+            "prim",
+            "add",
+            [
+              "s7",
+              "s10"
+            ]
+          ],
+          "s15": [
+            "literal",
+            "zero"
+          ],
+          "s16": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s15"
+              ],
+              [
+                2,
+                "s16"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

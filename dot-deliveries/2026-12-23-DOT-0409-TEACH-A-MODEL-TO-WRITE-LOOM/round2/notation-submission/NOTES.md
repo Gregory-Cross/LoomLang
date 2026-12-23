@@ -1,0 +1,12 @@
+# Round 2 notation reader
+- Start (command clock): 2026-12-23 14:20:35 UTC.
+- Finish (command clock): 2026-12-23 14:21:24 UTC.
+- Attempted: all ten (01 SUM, 02 MAX, 03 REVERSE, 04 SORT-CHECK, 05 EUCLID, 06 SEARCH, 07 FACTORS, 08 COUNT, 09 DOT, 10 CHECK-SQUARE).
+- Used only TASKS.md and round2/NOTATION.md; no evaluation or feedback.
+- I interpreted choose with a subset of explicit order tags and a named else child as valid, because the sheet says exhaustive choice or else required. This form is used throughout.
+- The sheet explicitly says direct successful get/length return values, not options; programs depend on that. I avoided invalid indexes by recursion base tests before get.
+- I took the stated prohibition on choose inside arithmetic/get/length operands to apply to direct choose expressions, not calls to helpers (the sheet suggests a helper). In some places I used a call to return a natural chosen internally.
+- I assumed that helpers may call each other recursively irrespective of written order, since the sheet allows recursion and says exact arity. I interpreted finite fuel as adequate fuel rather than a requirement to set a grant in source.
+- Writing each occurrence with its own read was somewhat laborious, especially in task 04, but it made branch laziness explicit. I avoided let binders except in the explanation; helper parameters and additional read sites were enough.
+- Multiplication by repeated addition and the subtractive gcd are mathematically terminating for stated inputs, though potentially expensive; no claim about available implementation fuel.
+- No program run, parsing or validation was attempted.

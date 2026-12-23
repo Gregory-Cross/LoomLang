@@ -1,0 +1,44 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  result = call search(c,f)
+end
+def search(tree,target) root result
+  a = read tree
+  b = length(a)
+  c = literal one
+  d = compare(b,c)
+  lo = literal zero
+  e = read tree
+  f = literal zero
+  g = get(e,f)
+  h = read target
+  j = compare(g,h)
+  nlo = literal zero
+  neq = literal one
+  nhi = literal zero
+  eq = choose(j,order,0:nlo,1:neq,2:nhi,else:-)
+  p = read tree
+  q = literal zero
+  r = get(p,q)
+  t = read target
+  u = call search(r,t)
+  v = literal zero
+  w = compare(u,v)
+  aa = literal one
+  ab = read tree
+  ac = literal one
+  ad = get(ab,ac)
+  ae = read target
+  af = call search(ad,ae)
+  ag = literal one
+  hi = choose(w,order,0:aa,1:af,2:ag,else:-)
+  result = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end

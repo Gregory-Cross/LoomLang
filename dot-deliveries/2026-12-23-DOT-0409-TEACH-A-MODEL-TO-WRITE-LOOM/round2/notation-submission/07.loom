@@ -1,0 +1,66 @@
+entry main
+const zero 0
+const one 1
+const two 2
+def main(x) root result
+  a = read x
+  z = literal zero
+  n = get(a,z)
+  b = read x
+  o = literal one
+  f = get(b,o)
+  i = literal zero
+  acc = literal one
+  result = call scan(f,i,acc,n)
+end
+def scan(f,i,acc,n) root result
+  a = read f
+  len = length(a)
+  b = read i
+  cmp = compare(b,len)
+  p = read f
+  q = read i
+  v = get(p,q)
+  f1 = read f
+  i1 = read i
+  acc1 = read acc
+  n1 = read n
+  more = call step(f1,i1,acc1,n1,v)
+  x = read acc
+  y = read n
+  same = compare(x,y)
+  yes = literal one
+  no = literal zero
+  done = choose(same,order,1:yes,else:no)
+  result = choose(cmp,order,0:more,else:done)
+end
+def step(f,i,acc,n,v) root result
+  a = read v
+  b = literal two
+  cmp = compare(a,b)
+  no = literal zero
+  p = read f
+  q = read i
+  o = literal one
+  nxt = add(q,o)
+  r = read acc
+  s = read v
+  prod = call mul(r,s)
+  t = read n
+  more = call scan(p,nxt,prod,t)
+  result = choose(cmp,order,0:no,else:more)
+end
+def mul(a,b) root result
+  x = read b
+  z = literal zero
+  cmp = compare(x,z)
+  done = literal zero
+  p = read a
+  q = read b
+  o = literal one
+  nxt = sub(q,o)
+  rest = call mul(p,nxt)
+  r = read a
+  total = add(r,rest)
+  result = choose(cmp,order,1:done,else:total)
+end

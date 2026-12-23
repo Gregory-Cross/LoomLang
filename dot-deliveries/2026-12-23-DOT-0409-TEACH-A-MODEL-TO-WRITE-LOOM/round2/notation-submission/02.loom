@@ -1,0 +1,35 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  t = read x
+  i = literal zero
+  m = literal zero
+  result = call scan(t,i,m)
+end
+def scan(t,i,m) root result
+  a = read i
+  b = read t
+  n = length(b)
+  cmp = compare(a,n)
+  v = read t
+  j = read i
+  item = get(v,j)
+  old = read m
+  best = call larger(item,old)
+  p = read t
+  q = read i
+  step = literal one
+  nxt = add(q,step)
+  more = call scan(p,nxt,best)
+  done = read m
+  result = choose(cmp,order,0:more,else:done)
+end
+def larger(a,b) root result
+  x = read a
+  y = read b
+  cmp = compare(x,y)
+  u = read a
+  v = read b
+  result = choose(cmp,order,0:v,else:u)
+end

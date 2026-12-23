@@ -1,0 +1,57 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  i = literal zero
+  n = get(a,i)
+  b = read x
+  j = literal one
+  k = get(b,j)
+  r = call interval(n,k)
+end
+def interval(n,k) root r
+  a = read k
+  b = read k
+  low = call prod(a,b)
+  c = read n
+  d = compare(low,c)
+  n1 = read n
+  k1 = read k
+  lo = call upper(n1,k1)
+  n2 = read n
+  k2 = read k
+  eq = call upper(n2,k2)
+  hi = literal zero
+  r = choose(d,order,0:lo,1:eq,2:hi,else:-)
+end
+def upper(n,k) root pbind
+  a = read k
+  b = literal one
+  p = add(a,b)
+  c = read pbind
+  d = read pbind
+  square = call prod(c,d)
+  e = read n
+  cmp = compare(e,square)
+  lo = literal one
+  eq = literal zero
+  hi = literal zero
+  choice = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+  pbind = let(p,choice)
+end
+def prod(a,b) root r
+  x = read b
+  z = literal zero
+  c = compare(x,z)
+  lo = literal zero
+  eq = literal zero
+  a1 = read a
+  a2 = read a
+  b1 = read b
+  u = literal one
+  j = sub(b1,u)
+  h = call prod(a2,j)
+  hi = add(a1,h)
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

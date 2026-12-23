@@ -1,0 +1,137 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s2": [
+            "local",
+            "main.x"
+          ],
+          "s3": [
+            "tuple",
+            []
+          ],
+          "s1": [
+            "call",
+            "reverse",
+            [
+              "s2",
+              "s3"
+            ]
+          ]
+        }
+      },
+      "reverse": {
+        "parameters": [
+          "v",
+          "acc"
+        ],
+        "root": "s1",
+        "sites": {
+          "s4": [
+            "local",
+            "reverse.v"
+          ],
+          "s3": [
+            "length",
+            "s4"
+          ],
+          "s5": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s5"
+            ]
+          ],
+          "s6": [
+            "local",
+            "reverse.acc"
+          ],
+          "s7": [
+            "local",
+            "reverse.acc"
+          ],
+          "s10": [
+            "local",
+            "reverse.v"
+          ],
+          "s11": [
+            "literal",
+            "one"
+          ],
+          "s9": [
+            "get",
+            "s10",
+            "s11"
+          ],
+          "s14": [
+            "local",
+            "reverse.v"
+          ],
+          "s15": [
+            "literal",
+            "zero"
+          ],
+          "s13": [
+            "get",
+            "s14",
+            "s15"
+          ],
+          "s16": [
+            "local",
+            "reverse.acc"
+          ],
+          "s12": [
+            "tuple",
+            [
+              "s13",
+              "s16"
+            ]
+          ],
+          "s8": [
+            "call",
+            "reverse",
+            [
+              "s9",
+              "s12"
+            ]
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s6"
+              ],
+              [
+                1,
+                "s7"
+              ],
+              [
+                2,
+                "s8"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

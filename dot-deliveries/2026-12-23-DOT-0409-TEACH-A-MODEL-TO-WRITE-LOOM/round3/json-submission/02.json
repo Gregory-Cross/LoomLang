@@ -1,0 +1,7 @@
+{"constants":{"zero":0,"one":1},"program":{"entry":"main","definitions":{
+"main":{"parameters":["x"],"root":"r","sites":{"a":["local","main.x"],"b":["literal","zero"],"c":["length","a"],"d":["local","main.x"],"e":["literal","zero"],"r":["call","walk",["d","b","c","e"]]}},
+"walk":{"parameters":["x","i","n","best"],"root":"r","sites":{
+"a":["local","walk.i"],"b":["local","walk.n"],"c":["prim","compare",["a","b"]],"base":["local","walk.best"],"hi":["local","walk.best"],
+"d":["local","walk.x"],"e":["local","walk.i"],"g":["get","d","e"],"m":["local","walk.best"],"better":["call","maximum",["g","m"]],"f":["local","walk.i"],"one":["literal","one"],"next":["prim","add",["f","one"]],"xs":["local","walk.x"],"nm":["local","walk.n"],"tail":["call","walk",["xs","next","nm","better"]],"r":["case_of","c","order",[[0,"tail"],[1,"base"],[2,"hi"]],null]}},
+"maximum":{"parameters":["a","b"],"root":"r","sites":{"a0":["local","maximum.a"],"b0":["local","maximum.b"],"c":["prim","compare",["a0","b0"]],"lo":["local","maximum.b"],"eq":["local","maximum.a"],"hi":["local","maximum.a"],"r":["case_of","c","order",[[0,"lo"],[1,"eq"],[2,"hi"]],null]}}
+}}}

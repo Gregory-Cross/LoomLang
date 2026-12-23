@@ -1,0 +1,25 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  t = read x
+  acc = tuple()
+  result = call rev(t,acc)
+end
+def rev(t,acc) root result
+  a = read t
+  n = length(a)
+  z = literal zero
+  cmp = compare(n,z)
+  b = read t
+  h = literal zero
+  head = get(b,h)
+  c = read t
+  j = literal one
+  tail = get(c,j)
+  old = read acc
+  nextacc = tuple(head,old)
+  more = call rev(tail,nextacc)
+  done = read acc
+  result = choose(cmp,order,1:done,else:more)
+end

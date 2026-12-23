@@ -1,0 +1,41 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  b = literal zero
+  c = get(a,b)
+  d = read x
+  e = literal one
+  f = get(d,e)
+  result = call gcd(c,f)
+end
+def gcd(a,b) root result
+  x = read a
+  y = literal zero
+  c = compare(x,y)
+  lo = read b
+  eq = read b
+  u = read b
+  v = literal zero
+  w = compare(u,v)
+  nlo = read a
+  neq = read a
+  p = read a
+  q = read b
+  r = compare(p,q)
+  sa = read a
+  sb = read b
+  sc = read a
+  sd = sub(sb,sc)
+  slo = call gcd(sa,sd)
+  seq = read a
+  ta = read a
+  tb = read b
+  tc = sub(ta,tb)
+  td = read b
+  shi = call gcd(tc,td)
+  nhi = choose(r,order,0:slo,1:seq,2:shi,else:-)
+  hi = choose(w,order,0:nlo,1:neq,2:nhi,else:-)
+  result = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

@@ -1,0 +1,47 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  a = read x
+  z = literal zero
+  tree = get(a,z)
+  b = read x
+  o = literal one
+  target = get(b,o)
+  result = call find(tree,target)
+end
+def find(t,k) root result
+  a = read t
+  n = length(a)
+  o = literal one
+  cmp = compare(n,o)
+  empty = literal zero
+  b = read t
+  z = literal zero
+  x = get(b,z)
+  k1 = read k
+  same = compare(x,k1)
+  yes = literal one
+  no = literal zero
+  leaf = choose(same,order,1:yes,else:no)
+  p = read t
+  q = read k
+  branch = call children(p,q)
+  result = choose(cmp,order,0:empty,1:leaf,2:branch,else:-)
+end
+def children(t,k) root result
+  a = read t
+  z = literal zero
+  left = get(a,z)
+  b = read k
+  l = call find(left,b)
+  zero1 = literal zero
+  cmp = compare(l,zero1)
+  yes = literal one
+  p = read t
+  o = literal one
+  right = get(p,o)
+  q = read k
+  more = call find(right,q)
+  result = choose(cmp,order,1:more,else:yes)
+end

@@ -1,0 +1,332 @@
+{
+  "constants": {
+    "zero": 0,
+    "one": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "main.x"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "get",
+            "s3",
+            "s4"
+          ],
+          "s6": [
+            "local",
+            "main.x"
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s5": [
+            "get",
+            "s6",
+            "s7"
+          ],
+          "s1": [
+            "call",
+            "square",
+            [
+              "s2",
+              "s5"
+            ]
+          ]
+        }
+      },
+      "square": {
+        "parameters": [
+          "n",
+          "k"
+        ],
+        "root": "s1",
+        "sites": {
+          "s4": [
+            "local",
+            "square.k"
+          ],
+          "s5": [
+            "local",
+            "square.k"
+          ],
+          "s3": [
+            "call",
+            "mul",
+            [
+              "s4",
+              "s5"
+            ]
+          ],
+          "s6": [
+            "local",
+            "square.n"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s6"
+            ]
+          ],
+          "s8": [
+            "local",
+            "square.n"
+          ],
+          "s10": [
+            "local",
+            "square.k"
+          ],
+          "s11": [
+            "literal",
+            "one"
+          ],
+          "s9": [
+            "prim",
+            "add",
+            [
+              "s10",
+              "s11"
+            ]
+          ],
+          "s7": [
+            "call",
+            "upper",
+            [
+              "s8",
+              "s9"
+            ]
+          ],
+          "s13": [
+            "local",
+            "square.n"
+          ],
+          "s15": [
+            "local",
+            "square.k"
+          ],
+          "s16": [
+            "literal",
+            "one"
+          ],
+          "s14": [
+            "prim",
+            "add",
+            [
+              "s15",
+              "s16"
+            ]
+          ],
+          "s12": [
+            "call",
+            "upper",
+            [
+              "s13",
+              "s14"
+            ]
+          ],
+          "s17": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s7"
+              ],
+              [
+                1,
+                "s12"
+              ],
+              [
+                2,
+                "s17"
+              ]
+            ],
+            null
+          ]
+        }
+      },
+      "upper": {
+        "parameters": [
+          "n",
+          "k"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "upper.n"
+          ],
+          "s5": [
+            "local",
+            "upper.k"
+          ],
+          "s6": [
+            "local",
+            "upper.k"
+          ],
+          "s4": [
+            "call",
+            "mul",
+            [
+              "s5",
+              "s6"
+            ]
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s7": [
+            "literal",
+            "one"
+          ],
+          "s8": [
+            "literal",
+            "zero"
+          ],
+          "s9": [
+            "literal",
+            "zero"
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s7"
+              ],
+              [
+                1,
+                "s8"
+              ],
+              [
+                2,
+                "s9"
+              ]
+            ],
+            null
+          ]
+        }
+      },
+      "mul": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "s1",
+        "sites": {
+          "s3": [
+            "local",
+            "mul.b"
+          ],
+          "s4": [
+            "literal",
+            "zero"
+          ],
+          "s2": [
+            "prim",
+            "compare",
+            [
+              "s3",
+              "s4"
+            ]
+          ],
+          "s5": [
+            "literal",
+            "zero"
+          ],
+          "s6": [
+            "literal",
+            "zero"
+          ],
+          "s8": [
+            "local",
+            "mul.a"
+          ],
+          "s10": [
+            "local",
+            "mul.a"
+          ],
+          "s12": [
+            "local",
+            "mul.b"
+          ],
+          "s13": [
+            "literal",
+            "one"
+          ],
+          "s11": [
+            "prim",
+            "sub",
+            [
+              "s12",
+              "s13"
+            ]
+          ],
+          "s9": [
+            "call",
+            "mul",
+            [
+              "s10",
+              "s11"
+            ]
+          ],
+          "s7": [
+            "prim",
+            "add",
+            [
+              "s8",
+              "s9"
+            ]
+          ],
+          "s1": [
+            "case_of",
+            "s2",
+            "order",
+            [
+              [
+                0,
+                "s5"
+              ],
+              [
+                1,
+                "s6"
+              ],
+              [
+                2,
+                "s7"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}

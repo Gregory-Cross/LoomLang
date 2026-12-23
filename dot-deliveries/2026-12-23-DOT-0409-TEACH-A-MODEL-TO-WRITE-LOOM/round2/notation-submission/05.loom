@@ -1,0 +1,49 @@
+entry main
+const zero 0
+const one 1
+def main(x) root result
+  u = read x
+  z = literal zero
+  a = get(u,z)
+  v = read x
+  o = literal one
+  b = get(v,o)
+  result = call gcd(a,b)
+end
+def gcd(a,b) root result
+  x = read a
+  z = literal zero
+  ac = compare(x,z)
+  bval = read b
+  a1 = read a
+  b1 = read b
+  more = call second(a1,b1)
+  result = choose(ac,order,1:bval,else:more)
+end
+def second(a,b) root result
+  x = read b
+  z = literal zero
+  bc = compare(x,z)
+  aval = read a
+  a1 = read a
+  b1 = read b
+  more = call reduce(a1,b1)
+  result = choose(bc,order,1:aval,else:more)
+end
+def reduce(a,b) root result
+  x = read a
+  y = read b
+  cmp = compare(x,y)
+  p = read a
+  q = read b
+  r = read a
+  diff1 = sub(q,r)
+  low = call gcd(p,diff1)
+  eq = read a
+  s = read a
+  t = read b
+  diff2 = sub(s,t)
+  u = read b
+  high = call gcd(diff2,u)
+  result = choose(cmp,order,0:low,1:eq,2:high,else:-)
+end

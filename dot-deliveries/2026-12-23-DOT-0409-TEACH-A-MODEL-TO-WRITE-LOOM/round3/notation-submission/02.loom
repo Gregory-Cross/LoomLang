@@ -1,0 +1,37 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  i = literal zero
+  b = literal zero
+  r = call scan(a,i,b)
+end
+def scan(x,i,best) root r
+  a = read i
+  b = read x
+  l = length(b)
+  c = compare(a,l)
+  d = read x
+  e = read i
+  g = get(d,e)
+  h = read best
+  p = call larger(g,h)
+  f = read x
+  j = read i
+  k = literal one
+  n = add(j,k)
+  next = call scan(f,n,p)
+  eq = read best
+  hi = read best
+  r = choose(c,order,0:next,1:eq,2:hi,else:-)
+end
+def larger(x,y) root r
+  a = read x
+  b = read y
+  c = compare(a,b)
+  lo = read y
+  eq = read x
+  hi = read x
+  r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end

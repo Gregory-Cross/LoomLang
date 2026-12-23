@@ -1,0 +1,322 @@
+{
+  "constants": {
+    "n0": 0,
+    "n1": 1
+  },
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "main.x"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "get",
+            "r3",
+            "r4"
+          ],
+          "r7": [
+            "local",
+            "main.x"
+          ],
+          "r8": [
+            "literal",
+            "n1"
+          ],
+          "r6": [
+            "get",
+            "r7",
+            "r8"
+          ],
+          "r12": [
+            "local",
+            "main.r5"
+          ],
+          "r13": [
+            "local",
+            "main.r5"
+          ],
+          "r11": [
+            "call",
+            "mul",
+            [
+              "r12",
+              "r13"
+            ]
+          ],
+          "r14": [
+            "local",
+            "main.r1"
+          ],
+          "r10": [
+            "prim",
+            "compare",
+            [
+              "r11",
+              "r14"
+            ]
+          ],
+          "r16": [
+            "local",
+            "main.r1"
+          ],
+          "r17": [
+            "local",
+            "main.r5"
+          ],
+          "r15": [
+            "call",
+            "upper",
+            [
+              "r16",
+              "r17"
+            ]
+          ],
+          "r19": [
+            "local",
+            "main.r1"
+          ],
+          "r20": [
+            "local",
+            "main.r5"
+          ],
+          "r18": [
+            "call",
+            "upper",
+            [
+              "r19",
+              "r20"
+            ]
+          ],
+          "r21": [
+            "literal",
+            "n0"
+          ],
+          "r9": [
+            "case_of",
+            "r10",
+            "order",
+            [
+              [
+                0,
+                "r15"
+              ],
+              [
+                1,
+                "r18"
+              ],
+              [
+                2,
+                "r21"
+              ]
+            ],
+            null
+          ],
+          "r5": [
+            "let",
+            "r6",
+            "r9"
+          ],
+          "r1": [
+            "let",
+            "r2",
+            "r5"
+          ]
+        }
+      },
+      "upper": {
+        "parameters": [
+          "n",
+          "k"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "upper.k"
+          ],
+          "r4": [
+            "literal",
+            "n1"
+          ],
+          "r2": [
+            "prim",
+            "add",
+            [
+              "r3",
+              "r4"
+            ]
+          ],
+          "r7": [
+            "local",
+            "upper.n"
+          ],
+          "r9": [
+            "local",
+            "upper.r1"
+          ],
+          "r10": [
+            "local",
+            "upper.r1"
+          ],
+          "r8": [
+            "call",
+            "mul",
+            [
+              "r9",
+              "r10"
+            ]
+          ],
+          "r6": [
+            "prim",
+            "compare",
+            [
+              "r7",
+              "r8"
+            ]
+          ],
+          "r11": [
+            "literal",
+            "n1"
+          ],
+          "r12": [
+            "literal",
+            "n0"
+          ],
+          "r13": [
+            "literal",
+            "n0"
+          ],
+          "r5": [
+            "case_of",
+            "r6",
+            "order",
+            [
+              [
+                0,
+                "r11"
+              ],
+              [
+                1,
+                "r12"
+              ],
+              [
+                2,
+                "r13"
+              ]
+            ],
+            null
+          ],
+          "r1": [
+            "let",
+            "r2",
+            "r5"
+          ]
+        }
+      },
+      "mul": {
+        "parameters": [
+          "a",
+          "b"
+        ],
+        "root": "r1",
+        "sites": {
+          "r3": [
+            "local",
+            "mul.b"
+          ],
+          "r4": [
+            "literal",
+            "n0"
+          ],
+          "r2": [
+            "prim",
+            "compare",
+            [
+              "r3",
+              "r4"
+            ]
+          ],
+          "r5": [
+            "literal",
+            "n0"
+          ],
+          "r6": [
+            "literal",
+            "n0"
+          ],
+          "r8": [
+            "local",
+            "mul.a"
+          ],
+          "r10": [
+            "local",
+            "mul.a"
+          ],
+          "r12": [
+            "local",
+            "mul.b"
+          ],
+          "r13": [
+            "literal",
+            "n1"
+          ],
+          "r11": [
+            "prim",
+            "sub",
+            [
+              "r12",
+              "r13"
+            ]
+          ],
+          "r9": [
+            "call",
+            "mul",
+            [
+              "r10",
+              "r11"
+            ]
+          ],
+          "r7": [
+            "prim",
+            "add",
+            [
+              "r8",
+              "r9"
+            ]
+          ],
+          "r1": [
+            "case_of",
+            "r2",
+            "order",
+            [
+              [
+                0,
+                "r5"
+              ],
+              [
+                1,
+                "r6"
+              ],
+              [
+                2,
+                "r7"
+              ]
+            ],
+            null
+          ]
+        }
+      }
+    }
+  }
+}
