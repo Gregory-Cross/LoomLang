@@ -1,0 +1,6 @@
+PARTIAL — all 12 planted and 240 isolated wrong mathematical/model cases, 7 obstruction model cases, 10/12 positive actual complete; two larger matrix sizes file-capped. Further wrong native panel stopped at 180s shared-lock budget; exact attempted/unattempted IDs reported.
+Start UTC: 2026-12-23T08:58:21Z
+End UTC: 2026-12-23T09:06:07Z
+Reader: coordinator independent hand derivation frozen before checker source; 3 actual R0 refusals then R1 3/3 intended returns with source SHA bound. No external acceptance or self-review claimed. Root effort selected privately. Run on Linux by Dot under serial 1GiB shared lock, 5s child and 8MB /64MiB output caps; independent reader used separately frozen 128MiB file cap and 12-second child timeout. No repo writes.
+Lessons: A mathematically sound model can still violate the reference admission form rules; preserving the R0 refusals led to a narrowly paid bridge correction. Work budgets do not predict record transport volume.
+New ideas: The simple SNF check can support a short modular infeasibility witness even without generating full normal form; retain a compact, independently checkable record projection to let larger matrix examples complete on real output budgets.
