@@ -1,0 +1,9 @@
+# The reference evaluator on Linux
+
+SOURCE (run). The evaluator builds on Linux from the unchanged sources at commit 9485e685588adab3aa95dece386ba0d9df7aff95. `run.py` itself refuses anything but Windows, so `build_linux.py` takes only its staging (with its source locks) and calls a stock `ocamlopt` 5.5.2, built from the release tarball of the OCaml project. Older compilers fail: 4.14 lacks `List.find_index`, 5.2 lacks `List.filter_mapi`.
+
+`run_suites.py` runs all 13 suites, 904 runs. The records are byte for byte those that `run.py` binds for the Windows image (SUITES.log). Planted fault: a build with `2 * m` in place of `2 * (m + 1)` in the price of add and sub differs on `b13` and `b13-author` and the script exits 1 (SUITES-PLANTED.log). No other suite notices this fault, `a3b` included.
+
+`run_start.py` runs any start document by `program-stdin`.
+
+NOT RUN: the probe image, `tools/source-gate`, any compiled program, Windows.
