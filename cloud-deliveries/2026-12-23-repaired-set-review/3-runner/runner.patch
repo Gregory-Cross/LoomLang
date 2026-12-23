@@ -1,0 +1,411 @@
+--- a/tests/run.py
++++ b/tests/run.py
+@@ -1,10 +1,12 @@
+ """Runs the tests of edition 3 against the reference evaluator or against compiled programs.
+ 
+-  python3 -B run.py evaluator PROGRAM DIGEST decided|today [--own-words] [renamed] [NAME...]
+-  python3 -B run.py compiled REPOSITORY DIGEST decided|today [renamed] [NAME...]
+-  python3 -B run.py digest PROGRAM|REPOSITORY
+-  python3 -B run.py show NAME decided|today ordinary|linked-exact
+-  python3 -B run.py check
++  python3 -I -B run.py evaluator PROGRAM DIGEST decided|today [--own-words] [renamed] [NAME...]
++  python3 -I -B run.py compiled REPOSITORY DIGEST decided|today [renamed] [NAME...]
++  python3 -I -B run.py digest PROGRAM|REPOSITORY
++  python3 -I -B run.py show NAME decided|today ordinary|linked-exact
++  python3 -I -B run.py check
++
++-I: no file beside this one and no PYTHON... variable goes before Python's own.
+ 
+ PROGRAM has the command line of reference/ocaml. REPOSITORY is a tree with compiler/m2; its programs are built here with gcc (Linux only).
+ DIGEST is the SHA-256 that the build record names for the program or tree. With - in its place the run says that nothing binds the program.
+@@ -18,11 +20,11 @@
+ came out, the number of grounds and the words of the refusal. Then the endings are counted and compared with the counts in set.json.
+ 
+ Exit 0 PASS: every document ran under both observers, all as expected, the program is the bound one, and the set stands beside the page and the
+-       descriptor that it was sealed for. PASS is the exit and the last line together.
++       descriptor that it was sealed for. PASS is the exit and the last line together. The last line says under which names, and whether renamed.
+ Exit 1 FAILED: something differs.
+ Exit 2 the set itself is damaged; nothing was run.
+ Exit 3 NOT A PASS: nothing differs, but some documents were NOT RUN, or the program, the page or the descriptor isn't bound."""
+-import collections, concurrent.futures as cf, gzip, hashlib, json, os, random, re, secrets, shutil, subprocess, sys, tempfile, time
++import collections, concurrent.futures as cf, gzip, hashlib, json, os, random, re, secrets, select, shutil, subprocess, sys, tempfile, time
+ from pathlib import Path
+ 
+ HERE = Path(__file__).resolve().parent
+@@ -30,10 +32,10 @@
+ OBSERVERS = ("ordinary", "linked-exact")
+ RULES = ("decided", "today")
+ SECONDS = 20
+-SCRIPT = b"#!"                                                # the digest of a script doesn't bind the programs that it calls
++SCRIPT = b"#!"                                                # the digest of a script (also .bat, .cmd) doesn't bind the programs that it calls
+ 
+ 
+-sys.set_int_max_str_digits(0)                                 # a natural may have more digits than Python reads by itself
++getattr(sys, "set_int_max_str_digits", int)(0)                # a natural may have more digits than Python reads by itself; older ones have no limit
+ 
+ 
+ class Damaged(Exception):
+@@ -61,7 +63,7 @@
+         return [json.loads(line) for line in raw.decode("utf-8").split("\n") if line]
+ 
+     top = read(here / "set.json")
+-    need(sha(top) == (seal or SEAL), "set.json isn't the one that run.py names")
++    need(sha(top) == (seal or SEAL), "set.json isn't the one that run.py names" + (": its lines end with CR LF, as Git writes them with core.autocrlf" if b"\r\n" in top else ""))
+     top, files = json.loads(top), {}
+     for name, digest in top["files"].items():
+         files[name] = read(here / name)
+@@ -169,7 +171,7 @@
+                 return "cut " + p["stop"]["axis"]
+             events = [json.loads(line) for line in out.decode("utf-8").split("\n") if '"kind":"private-event"' in line]
+             return "stop " + events[-1]["terminal"]["stop"]["after"]
+-        except (ValueError, KeyError, IndexError, TypeError):
++        except (ValueError, KeyError, IndexError, TypeError, RecursionError):
+             return "no whole record"
+     if code == 2:
+         n = grounds(message)
+@@ -179,6 +181,8 @@
+ 
+ def place(want, got):
+     """The first place where two records differ, in words."""
++    if got.replace(b"\r\n", b"\n") == want:
++        return "only the ends of lines differ: CR LF instead of LF alone"
+     a, b = want.decode("utf-8").split("\n"), got.decode("utf-8", "replace").split("\n")
+     for n, (x, y) in enumerate(zip(a, b), 1):
+         if x == y:
+@@ -231,6 +235,8 @@
+     """None, or what the edition itself finds wrong with a refusal in other words. The rest of the message is for a person to read."""
+     if not message:
+         return "refused without a word"
++    if re.search(r"(?m)^(Fatal error: exception |Traceback \(most recent call last\)|panic: )", message):
++        return "it crashed, which is no refusal: %s" % message[:200]      # OCaml and Go end so with exit 2
+     if grounds(message) not in (None, grounds(words)):
+         return "refused with another number of grounds: expected %r, found %r" % (words[:200], message[:200])
+     fixed = re.search(r"\bhas (\d+) pre-entry faults\b|\bat byte (\d+)\b", words)
+@@ -252,7 +258,10 @@
+             return "exit 0, but nothing was printed"
+         if message:
+             return "a record, but words besides: %s" % message[:200]
+-        return None if out == stored else place(stored, out)
++        try:
++            return None if out == stored else place(stored, out)
++        except RecursionError:
++            return "it nests deeper than any record"
+     if out:
+         return "refused, but %d bytes of records came out" % len(out)
+     if read is not None and message != words:
+@@ -277,8 +286,8 @@
+     except (ValueError, KeyError, TypeError):                 # UnicodeEncodeError is a ValueError
+         key = "x/x"
+     try:
+-        env = {k: v for k, v in os.environ.items() if k.upper() == "SYSTEMROOT"}      # nothing from outside may steer the program
+-        p = subprocess.run([program, key, observer, "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=SECONDS, env=env)
++        env = {k: v for k, v in os.environ.items() if k.upper() == "SYSTEMROOT"}      # nothing from outside may steer the program, nor a file where the caller stands
++        p = subprocess.run([program, key, observer, "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=SECONDS, env=env, cwd=os.path.abspath(os.sep))
+     except subprocess.TimeoutExpired:
+         return "none", b"", "no answer in %d s" % SECONDS
+     except OSError as e:
+@@ -340,8 +349,10 @@
+             os.close(w1)
+             os.close(w2)
+             with os.fdopen(r1, "rb") as f:
++                late = not select.select([f], [], [], SECONDS)[0]      # it never said that it is ready
++                if late:
++                    p.kill()
+                 f.read(2)
+-            late = False
+             try:
+                 out, err = p.communicate(wire, timeout=SECONDS)
+             except subprocess.TimeoutExpired:
+@@ -481,7 +492,7 @@
+         sys.stdout.write(suite["records"].get((rule, name, observer), (row[rule][observer].get("words") or "").encode() + b"\n").decode())
+         return 0
+     if len(argv) < 4 or argv[0] not in ("evaluator", "compiled") or argv[3] not in RULES:
+-        raise SystemExit(__doc__)
++        raise SystemExit(__doc__ or "wrong command; see README.md")      # python -OO has no __doc__, and None would be exit 0
+     kind, program, bound, rule, *names = argv
+     suite, began = load(), time.time()
+     fresh = names[:1] == ["renamed"]
+@@ -495,10 +506,13 @@
+     except OSError as e:
+         print("FAILED: %s: %s" % (program, e.strerror))
+         return 1
+-    if bound != "-" and bound != actual:
++    if bound != "-" and bound.lower() != actual:
+         print("FAILED: this isn't the bound program. Bound: %s, found: %s. Nothing was run." % (bound, actual))
+         return 1
+     if kind == "compiled":
++        if not shutil.which("gcc"):
++            print("FAILED: there is no gcc in the path. Nothing was run.")
++            return 1
+         for name, sealed in suite["top"]["edition"].items():
+             own = Path(program) / "compiler/m2/editions/E3" / name
+             if own.exists() and sha(own.read_bytes()) != sealed:
+@@ -541,14 +555,16 @@
+         print("NOT RUN: %d documents of the set that weren't asked for" % unasked)
+     if bound == "-":
+         print("NOT BOUND: no digest was given for the program")
+-    script = kind == "evaluator" and Path(program).read_bytes().startswith(SCRIPT)
++    script = kind == "evaluator" and (Path(program).read_bytes().startswith(SCRIPT) or program.lower().endswith((".bat", ".cmd")))
+     if script:
+         print("NOT BOUND: the program is a script, and its digest doesn't bind what it calls")
+     if not suite["placed"]:
+         print("NOT BOUND: EDITION.md and descriptor.json aren't one folder up, so nobody knows which page this set tests")
+     if kind == "compiled":
+         print("%d documents are refused in words of the compiler's own, which compiled.json lists" % sum(any(w.values()) for w in suite["compiled"]["words"].values()))
++        print("NOT BOUND: built with %s" % shutil.which("gcc"))
+     print("set %s, program %s" % (SEAL, actual))
++    print("run.py %s, Python %s" % (sha(Path(__file__).read_bytes()), sys.version.split()[0]))
+     print("%s, names %s%s: %d documents in the set, %d ran under both observers, %d failed, %d not run; %.0f s" % (kind, rule, ", renamed" if fresh else "", len(suite["expected"]), ran, len(failed), len(idle) + unasked, time.time() - began))
+     if failed or found != due:
+         print("FAILED")
+@@ -559,11 +575,13 @@
+     if idle or unasked or bound == "-" or script or not suite["placed"] or ran != len(suite["expected"]):
+         print("NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
+         return 3
+-    print("PASS")
++    print("PASS, names %s%s" % (rule, ", renamed" if fresh else ""))
+     return 0
+ 
+ 
+ if __name__ == "__main__":
++    if sys.stdout:                                            # a page and a record have letters that not every console can write
++        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+     try:
+         sys.exit(main(sys.argv[1:]))
+     except Damaged as e:
+--- a/tests/cases.py
++++ b/tests/cases.py
+@@ -160,11 +160,11 @@
+ 
+ # ---- the faithful player: only here may PASS be said
+ 
+-@case("a faithful program, decided names", 0, "\nPASS\n")
++@case("a faithful program, decided names", 0, "\nPASS, names decided\n")
+ def _(p): return p.evaluator(p.answers(), real=True)
+ 
+ 
+-@case("a faithful program, names of today", 0, "\nPASS\n")
++@case("a faithful program, names of today", 0, "\nPASS, names today\n")
+ def _(p): return p.evaluator(p.answers("today"), "today", real=True)
+ 
+ 
+@@ -433,7 +433,7 @@
+ def _(p): return p.evaluator(p.answers(), real=True, names=["renamed"])
+ 
+ 
+-@case("a program that works its answers out, fresh names", 0, ", renamed: ")
++@case("a program that works its answers out, fresh names", 0, "\nPASS, names decided, renamed\n")
+ def _(p):
+     names = ("batch", "start")
+ 
+@@ -679,6 +679,127 @@
+     return (1 if one == two == 1 else "one side passed"), said
+ 
+ 
++# ---- mistakes that passed, or stopped the runner without a clear word
++
++@case("the last line names the rule: an evaluator of before the decision", 0, "\nPASS, names today\n")
++def _(p): return p.evaluator(p.answers("today"), "today")
++
++
++@case("the output names the digest of the run.py that judged", 0, "SHA of run.py")
++def _(p):
++    code, said = p.evaluator(p.answers())
++    return code, "SHA of run.py" if "\nrun.py %s, Python " % p.module().sha((p.set / "run.py").read_bytes()) in said else said
++
++
++@case("a program that is right only where the caller stands", 1, "exit 7")
++def _(p):
++    prog, name = Path(p.player(p.answers())), p.first("return")
++    prog.write_text(prog.read_text().replace("import json", 'import os\nif not os.path.exists("only-here"):\n    raise SystemExit(7)\nimport json'))
++    (p.folder / "only-here").write_text("")
++    back = os.getcwd()
++    os.chdir(p.folder)
++    try:
++        return p.run("evaluator", prog, "-", "decided", name)
++    finally:
++        os.chdir(back)
++
++
++@case("other words, but some refusals are crashes with exit 2", 1, "it crashed, which is no refusal")
++def _(p):
++    n = p.first("analysis as operand")
++    return own_words(p, lambda m, x: [2, "", "Fatal error: exception Not_found"] if m == n else x)
++
++
++@case("the ends of lines are CR LF", 1, "only the ends of lines differ")
++def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [0, x[1].replace("\n", "\r\n"), ""]))
++
++
++@case("a record of 100,000 brackets", 1, "no whole record")
++def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [0, "[" * 100000 + "\n", ""]))
++
++
++@case("a batch file, which may call anything", 3, "the program is a script")
++def _(p):
++    prog = p.player(p.answers(), "program.cmd")
++    return p.run("evaluator", prog, p.module().digest("evaluator", prog), "decided", p.first("return"), SCRIPT=b"none")
++
++
++@case("set.json with other ends of lines", 2, "core.autocrlf")
++def _(p):
++    f = p.set / "set.json"
++    f.write_bytes(f.read_bytes().replace(b"\n", b"\r\n"))
++    return p.evaluator(p.answers())
++
++
++@case("a wrong command under python -OO", 1, "wrong command")
++def _(p): return p.tool("-OO", "run.py", "evaluator", "x", "-", "decidd")
++
++
++@case("letters that the console can't write", 0, "\u27e8")
++def _(p):
++    r = subprocess.run([sys.executable, "-B", "run.py", "show", next(r["name"] for r in p.suite["expected"] if "\u27e8" in p.answers()[r["name"], "ordinary"][1]), "decided", "ordinary"],
++                       cwd=p.set, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252"))
++    return r.returncode, r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
++
++
++@case("compiled: no gcc in the path", 1, "there is no gcc")
++def _(p):
++    path, os.environ["PATH"] = os.environ["PATH"], str(p.folder)
++    try:
++        return p.compiled()
++    finally:
++        os.environ["PATH"] = path
++
++
++def child(p, script):
++    """What the runner makes of a compiled program; here a shell script stands for it."""
++    m, prog = p.module(), p.folder / "child"
++    m.SECONDS = 1
++    prog.write_text("#!/bin/sh\n" + script)
++    prog.chmod(0o755)
++    code, _, said = m.Compiled.child(prog, b"")
++    return code, said
++
++
++READY = "echo R > /proc/self/fd/$LOOM_M1_READY\n"
++LIVE = """echo '{"blocks_allocated":2,"blocks_freed":%d,"owners_acquired":1,"owners_released":1,"evidence":"ok"}' > /proc/self/fd/$LOOM_M2_LIVE\n"""
++
++
++@case("compiled: a program that never says that it is ready", "none", "no answer in 1 s")
++def _(p): return child(p, "exec /bin/sleep 30\n")
++
++
++@case("compiled: a program that is ready and doesn't answer", "none", "no answer in 1 s")
++def _(p): return child(p, READY + LIVE % 2 + "exec /bin/sleep 30\n")
++
++
++@case("compiled: a program that gives back all that it took", 0)
++def _(p): return child(p, READY + LIVE % 2)
++
++
++@case("compiled: a program that keeps a block", "none", "the live record doesn't close")
++def _(p): return child(p, READY + LIVE % 1)
++
++
++@case("a refusal that differs in its last letter", 1, "refused for another reason")
++def _(p): return p.evaluator(with_both(p.answers(), p.first("document error"), lambda x: [2, "", x[2][:-1] + "_"]))
++
++
++@case("fresh names: every batch and every start with a letter is another one", 0, "0 names stay")
++def _(p):
++    fresh, stay, seen = p.module().renamed(p.suite)["documents"], 0, 0
++    for n, raw in p.suite["documents"].items():
++        try:
++            was, now = json.loads(raw.decode("utf-8")), json.loads(fresh[n].decode("utf-8"))
++        except ValueError:
++            continue
++        for m in ("batch", "start"):
++            if isinstance(was.get(m), str) and any(c.isascii() and c.isalpha() for c in was[m]):
++                seen, stay = seen + 1, stay + (was[m] == now[m])
++    assert seen > 288, seen
++    return stay, "%d names stay" % stay
++
++
+ def one(title):
+     title, exit_code, says, f = next(c for c in CASES if c[0] == title)
+     with tempfile.TemporaryDirectory() as folder:
+--- a/tests/README.md
++++ b/tests/README.md
+@@ -3,14 +3,14 @@
+ PROPOSED place: `compiler/m2/editions/E3/tests`. The edition's page `EDITION.md` and its `descriptor.json` stand one folder up. The set judges any evaluator of edition 3, and compiled programs. It has 288 *documents*. A document is one program start, written as JSON. Each is run under two *observers*, `ordinary` and `linked-exact`. An *ending* is how a run ends: a return, a failure, a cut, a stop, a report or a refusal. A *record* is what a run prints: one line of JSON for each event and one for the result, or a single line for a report.
+ 
+ ~~~
+-python3 -B run.py digest PROGRAM                             the SHA-256 of a program or a tree
+-python3 -B run.py evaluator PROGRAM DIGEST decided           the reference evaluator
+-python3 -B run.py evaluator PROGRAM DIGEST decided --own-words      another evaluator
+-python3 -B run.py compiled REPOSITORY DIGEST decided         compiled programs, built here with gcc on Linux
+-python3 -B run.py evaluator PROGRAM DIGEST decided renamed   the same with fresh batch and start names (also for compiled)
+-python3 -B run.py check                                      whether the set is whole; the SHA-256 of run.py
+-python3 -B cases.py                                          the tests of the runner itself
+-python3 -B sentences.py EDITION.md                           which sentences of a page have no test
++python3 -I -B run.py digest PROGRAM                                 the SHA-256 of a program or a tree
++python3 -I -B run.py evaluator PROGRAM DIGEST decided               the reference evaluator
++python3 -I -B run.py evaluator PROGRAM DIGEST decided --own-words   another evaluator
++python3 -I -B run.py compiled REPOSITORY DIGEST decided             compiled programs, built here with gcc on Linux
++python3 -I -B run.py evaluator PROGRAM DIGEST decided renamed       the same with fresh batch and start names (also for compiled)
++python3 -I -B run.py check                                          whether the set is whole; the SHA-256 of run.py
++python3 -B cases.py                                                 the tests of the runner itself
++python3 -B sentences.py EDITION.md                                  which sentences of a page have no test
+ ~~~
+ 
+ Names of documents at the end of `evaluator` or `compiled` run only those. Such a run ends with exit 3 at best.
+@@ -19,6 +19,10 @@
+ 
+ **What belongs together.** The set belongs to one page and one descriptor. `set.json` has their digests. When one of them changes, nothing runs until the set is sealed again; when both are away, nothing passes. The SHA-256 of `run.py` binds the documents, the answers, `linux/`, the page and the descriptor, so the record of a freeze needs that one digest. It doesn't bind `cases.py`, `sentences.py` and `seal.py`, which say nothing about a program.
+ 
++**What a PASS doesn't say.** Each question is asked once in each run, so a program that is wrong now and then, or after many questions, can pass. A program that wants to deceive can: it can read this folder, or swap its own file. Only reading its source helps. The runner has no limit for the memory that an endless output takes.
++
++**Python.** Tried with 3.11, 3.12 and 3.13 on Linux; not on Windows. `-I` keeps a file such as `json.py` beside run.py, and the PYTHON... variables, from going before Python's own.
++
+ **A freeze needs two runs**, plain and `renamed`. In the second a table of the stored answers fails. A table that ignores the two names would still pass: no runner replaces reading the program.
+ 
+ ## Judge your own evaluator
+@@ -29,29 +33,29 @@
+ PROGRAM KEY OBSERVER program-stdin BYTES
+ ~~~
+ 
+-and writes the document to its standard input: exactly BYTES bytes, then the end of the input. OBSERVER is `ordinary` or `linked-exact`. KEY is the document's `batch/start`, or `x/x` when the document can't be read, and may be ignored. The form of a document is in `reference/ocaml/PROGRAM-INPUT.md`, and edition 3 is in `EDITION.md`.
++in the root folder, and writes the document to its standard input: exactly BYTES bytes, then the end of the input. OBSERVER is `ordinary` or `linked-exact`. KEY is the document's `batch/start`, or `x/x` when the document can't be read, and may be ignored. The form of a document is in `reference/ocaml/PROGRAM-INPUT.md`, and edition 3 is in `EDITION.md`.
+ 
+ | Your answer | Exit | Standard output | Standard error |
+ |---|---|---|---|
+-| a return, failure, cut, stop or report | 0 | the record, equal byte for byte to the stored one | ignored |
++| a return, failure, cut, stop or report | 0 | the record, equal byte for byte to the stored one, each line ended by one LF | nothing; words there fail |
+ | a refusal | 2 | nothing | the reason, in any words |
+ 
+ An answer has 20 seconds. Several are asked for at once, one for each processor.
+ 
+-**Words of a refusal.** The stored words are the reference evaluator's. Without `--own-words` any others fail. With it the runner prints each of your refusals under READ, beside the stored words and sentences it tests, and a person must judge whether they give the same reason. It compares by itself only what the edition fixes in a message: the number of grounds, and the byte at which the reader refuses. Write these as digits. Such a run never ends with PASS: exit 3 and no refusal left in doubt is the best an evaluator with its own words can reach.
++**Words of a refusal.** The stored words are the reference evaluator's. Without `--own-words` any others fail. With it the runner prints each of your refusals under READ, beside the stored words and sentences it tests, and a person must judge whether they give the same reason. It compares by itself only what the edition fixes in a message: the number of grounds, and the byte at which the reader refuses. Write these as digits. It sees only that the number stands somewhere in your words, so the reader must see that it stands for the right thing. Words of a crash (`Fatal error: exception`, `Traceback`, `panic:`) fail. Such a run never ends with PASS: exit 3 and no refusal left in doubt is the best an evaluator with its own words can reach.
+ 
+-**DIGEST** is the SHA-256 of the program that is meant to be judged, taken when it was built or published, so that no other one is judged in its place. For your own trials, take it from `run.py digest PROGRAM`, or write `-`. It covers that one file: with a script (`#!`) the run can't pass for that reason, and you name the digests of the other files yourself. The runner gives the program an empty environment, and it checks the digest again at the end.
++**DIGEST** is the SHA-256 of the program that is meant to be judged, taken when it was built or published, so that no other one is judged in its place. For your own trials, take it from `run.py digest PROGRAM`, or write `-`. It covers that one file: with a script (`#!`, `.bat`, `.cmd`) the run can't pass for that reason, and you name the digests of the other files yourself. **The runner can't see that a binary starts another program or loads a library of its own: such a PASS holds for the files of that moment only, so name their digests too.** A digest that you take from the file just before the run binds nothing: it must come from the build record. The runner gives the program an empty environment, and it checks the digest again at the end.
+ 
+ ## Read the result
+ 
+ | Exit | Last line begins | Meaning |
+ |---|---|---|
+-| 0 | PASS | every document ran under both observers, as expected, on the bound program, beside the page and descriptor of the seal |
++| 0 | PASS, names decided | every document ran under both observers, as expected, on the bound program, beside the page and descriptor of the seal |
+ | 1 | FAILED | an answer or a count of endings differs, or it is another program, or there is none |
+ | 2 | DAMAGED SET | a file is missing, too many or changed, the page or the descriptor too; nothing was run |
+ | 3 | NOT A PASS | nothing compared differs, but something was NOT RUN, is to be READ, or the program or the page isn't bound |
+ 
+-PASS is the exit and the last line together. A wrong command also ends with exit 1, and prints the usage.
++PASS is the exit and the last line together. The last line ends with `, renamed` for a run with fresh names. A freeze under the decided names needs both `PASS, names decided` and `PASS, names decided, renamed`, and `PASS, names today` is worth nothing for it. A line above it names the SHA-256 of the run.py that judged; compare it with the one of the freeze. A wrong command also ends with exit 1, and prints the usage.
+ 
+ A failure names the document, the observer and the first place that differs, and up to three sentences of the page that the document tests:
+ 
+@@ -64,8 +68,8 @@
+ 
+ ~~~
+ python3 -m json.tool --no-ensure-ascii documents/NAME.json
+-python3 -B run.py show NAME decided ordinary | python3 -m json.tool --json-lines --no-ensure-ascii
+-python3 -B run.py evaluator PROGRAM - decided NAME
++python3 -I -B run.py show NAME decided ordinary | python3 -m json.tool --json-lines --no-ensure-ascii
++python3 -I -B run.py evaluator PROGRAM - decided NAME
+ grep '"NAME"' sentences.jsonl
+ ~~~
+ 
