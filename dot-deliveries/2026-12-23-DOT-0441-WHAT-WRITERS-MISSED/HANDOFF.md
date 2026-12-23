@@ -1,0 +1,4 @@
+PARTIAL — nine named reports consolidated; unnamed earlier reports outside allowlist; no native or proposed records available. Read REPORT.md, WISHES.md, ALTERNATIVES.md, OWNER.md, READER.md and reproducible COVERAGE data/log. All 900 inputs rehashed before use. Start/end UTC files adjacent.
+Lessons: The most valuable missing feature already has a counted-loop design; exact charge and identity must be settled rather than silently elided. Tool/reader friction is real but not the same as a new semantic form.
+New ideas: Retain recursive library as a negative control for both surface sugar and priced row; use leave-one-report-out wish ranking and require a certificate-bound shape before claiming validation savings.
+Subagents: root-assigned card worker (this delivery); separate independent reader coordinated by parent, read only frozen fixture. Reader effort not independently observed, no claim. No native build, no repository writes by worker.

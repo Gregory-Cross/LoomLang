@@ -1,0 +1,2 @@
+Input verification: compare staged exact 900 paths, SHA-256 and byte count to supplied public-inputs.json, write binding manifest before use.
+Small computation: (ulimit -v 4194304; timeout 30s python -B cover.py) > COVERAGE.log (run from delivery directory, no cap reached). Other reading with grep/sed/head and Python JSON parse of bound native logs, no evaluator. No heavy jobs. Explanatory lines counted by semicolons, not executable source.
