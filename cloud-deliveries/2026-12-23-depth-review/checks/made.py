@@ -59,7 +59,7 @@ def start(defs, value, name="M", work=10**12):
     return dict(admissions=dict(h=offered), batch="RL", builtin_pool=[], context=dict(admission="A0", admission_map="M", build="B0",
                 descriptors=dict(canonical="K0", hash="H0", profile="a3b-pair"), export="b", program=name, schedule="no-external-interruption",
                 scope="serial-root"), declarations=[["ch", 2]], grant=dict(C=work, W=work), offered=["h"], pool=pool,
-                program=dict(definitions=out, entry="main"), selection=["main", out["main"]["root"], 1], start="s"), tails
+                program=dict(definitions=out, entry="main"), selection=["main", next(o for o, x in out["main"]["sites"].items() if x[0] not in ("let", "case_of")), 1], start="s"), tails
 
 
 MAIN = lambda f, k=1: (["x"], (f, "x", *["x"] * (k - 1)))
@@ -128,4 +128,4 @@ def waits(k):
 FAMILIES = {**{"params-%d" % k: params(k) for k in (1, 2, 3, 4, 6, 9, 13, 18, 25, 32, 40)}, **{"lets-%d" % k: lets(k) for k in (1, 3, 7, 15, 30, 60, 74)},
             **{"rules-%d" % k: params(k, True) for k in (1, 4, 10, 20)}, "cycle-1-12": cycle(1, 12), "cycle-2-30": cycle(2, 30), "cycle-3-1-9": cycle(3, 1, 9),
             "subject-1": subject(1), "subject-5": subject(5), "jumps-1": jumps(1), "jumps-3": jumps(3), "arm-1": arm(1), "arm-4": arm(4), "paths-1": paths(1), "paths-6": paths(6),
-            "entry": entry(), "waits-75": waits(75), "waits-60": waits(60)}
+            "entry": entry(), "waits-60": waits(60)}

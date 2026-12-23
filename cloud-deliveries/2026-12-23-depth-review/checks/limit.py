@@ -1,4 +1,4 @@
-"""One call below the limit, at it, and one above, with the limit that the compiler itself computes.      python3 limit.py [NAME..]
+"""One call below the limit, at it, and one above, with the limit that the compiler itself computes.      python3 limit.py PROCESSES [NAME..]
 Both observers, both modes, on a stack of 2 MiB as Windows gives. The greatest number of open frames comes from the evaluator's record alone. Below and
 at the limit the whole record must be the evaluator's. Above it: the evaluator's lines up to the first call that doesn't fit, that call's line as
 a1_compare.stop_record of the repository writes it with the words `stack guard`, one cut for each open subject, one projection. Everything given back."""
@@ -46,6 +46,10 @@ def expected(text, tails, D):
     return before + stop + cuts + X.encode(dict(batch=paid["batch"], kind="public-projection", observer=paid["observer"], private_projection_accesses=[], projection=p, start=paid["start"])), D, "stopped, %d subjects cut" % cuts.count(b"\n")
 
 
+# Every record of these names all open calls or subjects, so at the computed limit a stream has gigabytes. They get a limit by hand.
+GIVEN = {"subject-1": 150, "subject-5": 150, "waits-60": 90}
+
+
 def one(name):
     at, defs = time.time(), made.FAMILIES[name]
     program = lambda n: made.start(defs, n, name)
@@ -55,7 +59,11 @@ def one(name):
     images = {}
     try:
         for mode in rig.MODES:
-            u, meta = rig.whole(rig.raw(program(6)[0]), mode)
+            data = rig.raw(program(6)[0])
+            u, meta = rig.whole(data, mode)
+            if name in GIVEN:
+                u, more = rig.units(data, mode, GIVEN[name], max(meta["frames"].values()) if mode == "development" else 0)
+                meta = dict(meta, stack=dict(meta["stack"], D=GIVEN[name]), T=more["T"], B=rig.AB.stack_bound(meta["frames"], meta["calls"], GIVEN[name]))
             images[mode] = rig.link(u), meta
         D, B = images["production"][1]["stack"]["D"], images["production"][1]["B"]
         same = images["development"][1]["stack"]["D"] == D
@@ -81,13 +89,13 @@ def one(name):
         for exe, _ in images.values():
             exe.unlink()
     meta = images["production"][1]
-    return "%-12s frames %-46s D %4d  B %7d  T %6d  %2d runs %s  %4.0f s" % (name, sorted(meta["frames"].values()), D, B, meta["T"], len(rows), "right" if not wrong else "WRONG %s" % wrong[:3], time.time() - at), len(rows), bool(wrong)
+    return "%-12s%s frames %-46s D %4d  B %7d  T %6d  %2d runs %s  %4.0f s" % (name, " given" if name in GIVEN else "      ", sorted(meta["frames"].values()), D, B, meta["T"], len(rows), "right" if not wrong else "WRONG %s" % wrong[:3], time.time() - at), len(rows), bool(wrong)
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(made.FAMILIES)
+    names = sys.argv[2:] or list(made.FAMILIES)
     runs = bad = 0
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(int(sys.argv[1])) as pool:
         for text, n, w in pool.map(one, names):
             print(text, flush=True); runs += n; bad += w
     print(len(names), "programs,", runs, "runs,", bad, "programs with a fault")

@@ -1,0 +1,22 @@
+diff --git a/compiler/m2/development/stream_compare.py b/compiler/m2/development/stream_compare.py
+index 6a8e06e..b1bd48e 100644
+--- a/compiler/m2/development/stream_compare.py
++++ b/compiler/m2/development/stream_compare.py
+@@ -349,7 +349,7 @@ def guard_stop(previous, paid, row):
+         event = json.loads(paid)
+         for cause in ("stack guard", "memory guard"):
+             if cause == "stack guard" and (event["event"] != "call" or event["activation"] < DEPTH):
+-                continue        # each open frame has its own activation, so 64 frames need 64 of them
++                continue        # each open frame has its own activation, so N frames need N of them. main takes N from the image's manifest
+             if stop_record(event, latest, cause).startswith(row):
+                 return cause
+     except (ValueError, KeyError, TypeError, AttributeError, IndexError, RecursionError):
+@@ -777,6 +777,8 @@ def main():
+         static = launcher.read_json(static_bytes)
+         if static["plan_sha256"] != a.plan_sha256 or static["status"] != "MATCH":
+             raise ValueError("static plan gate")
++        global DEPTH
++        DEPTH = static["source_set"]["stack"]["D"]      # the launcher compares source_set with the manifest that it makes itself
+         raw = launcher.blob(a.offer, 8_000_000)
+         launcher.prepared_input(plan, raw, a.observer)
+         with reference(a.reference_build, root, raw, a.observer) as (argv, env, bindings), \

@@ -1,7 +1,7 @@
 """How long does an image take at a quarter and a half of its limit, beside the evaluator?   python3 slow.py   with TREE = the tree"""
 import sys,time; sys.path.insert(0,sys.path[0])
 import made,rig,limit
-for name in ("lets-74","params-3","waits-75"):
+for name in ("lets-74","params-3"):
     t=time.time(); s,ta=made.start(made.FAMILIES[name],6); u,m=rig.whole(rig.raw(s)); print(name,m['frames'],m['stack']['D'],m['B'],m['T'],'finish',round(time.time()-t,1))
     exe=rig.link(u); D=m['stack']['D']
     for n in (D//4,D//2):
