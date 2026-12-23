@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "delivery/run.py", line 64, in <module>
+    (P/name).write_bytes(b''.join(canon(x) for x in rows))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "delivery/run.py", line 64, in <genexpr>
+    (P/name).write_bytes(b''.join(canon(x) for x in rows))
+                                  ^^^^^^^^
+  File "delivery/wire.py", line 16, in canon
+    domain(x)
+  File "delivery/wire.py", line 13, in domain
+    assert type(k) is str;domain(k);domain(v)
+                                    ^^^^^^^^^
+  File "delivery/wire.py", line 10, in domain
+    for e in x:domain(e)
+               ^^^^^^^^^
+  File "delivery/wire.py", line 8, in domain
+    assert all(ord(c)>=32 and not 0xd800<=ord(c)<=0xdfff for c in x)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
