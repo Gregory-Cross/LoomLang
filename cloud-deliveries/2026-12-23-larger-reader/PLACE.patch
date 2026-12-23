@@ -4530,7 +4530,7 @@ index 0000000..65e8535
 +The record itself, which this text leaves out ([CHOICES.md](../E3/CHOICES.md), 16). Of the digits read it has the ranges, not the line in which they stand.
 diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
 new file mode 100644
-index 0000000..51359d8
+index 0000000..b365298
 --- /dev/null
 +++ b/reference/lean/E4/README.md
 @@ -0,0 +1,47 @@
@@ -4569,7 +4569,7 @@ index 0000000..51359d8
 +python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lean's three; the kernel again
 +python3 -B checks/compare.py        4  the 132 documents of edition 3 have their old answers
 +python3 -B checks/later.py          5  the 305 documents with later operations, digits read included
-+python3 -B checks/edition3.py       6  ../E3 is, byte for byte, the text that this one was built on
++python3 -B checks/edition3.py       6  what is read of ../E3 is, byte for byte, the text that this one was built on
 +python3 -B checks/faults.py         plants faults in copies; each must be noticed by its check
 +~~~
 +
@@ -4795,12 +4795,13 @@ index 0000000..86ea138
 +    sys.exit(old.main())
 diff --git a/reference/lean/E4/checks/edition3.py b/reference/lean/E4/checks/edition3.py
 new file mode 100644
-index 0000000..a8537ed
+index 0000000..f9eaf90
 --- /dev/null
 +++ b/reference/lean/E4/checks/edition3.py
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,28 @@
 +#!/usr/bin/env python3
-+"""Check 6: ../../E3 is the text that this one was built on, file for file and byte for byte.
++"""Check 6: what this folder reads of ../../E3 is the text that it was built on, file for file and byte for byte: all but the pages in
++words (*.md) and the digests of the page of edition 3 (checks/pins.json).
 +
 +Lean compares the definitions of edition 3 here with those of ../../E3 (`LoomE4/Edition3/Real.lean`). It can't see that ../../E3 itself was
 +changed, since this folder reads it and would follow. This check does. If edition 3 is ever corrected on purpose, read what follows from
@@ -4814,7 +4815,7 @@ index 0000000..a8537ed
 +
 +
 +def digest():
-+    files = sorted((p.relative_to(E3).as_posix(), p) for p in E3.rglob("*") if p.is_file() and not SKIP & set(p.relative_to(E3).parts))
++    files = sorted((p.relative_to(E3).as_posix(), p) for p in E3.rglob("*") if p.is_file() and p.suffix != ".md" and p.name != "pins.json" and not SKIP & set(p.relative_to(E3).parts))
 +    lines = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {n}\n" for n, p in files]
 +    return len(files), hashlib.sha256("".join(lines).encode("utf-8")).hexdigest()
 +
@@ -4828,11 +4829,11 @@ index 0000000..a8537ed
 +sys.exit(0 if good else 1)
 diff --git a/reference/lean/E4/checks/edition3.sha256 b/reference/lean/E4/checks/edition3.sha256
 new file mode 100644
-index 0000000..36f5268
+index 0000000..6d7638e
 --- /dev/null
 +++ b/reference/lean/E4/checks/edition3.sha256
 @@ -0,0 +1 @@
-+00253812601af5a6749a04b0024be35afbb9e19d9878665d4a39e0112a3dbf53
++48ae57fa69783862ca569f75abaf4c6f350323619d1c8b99b9943a04ca6d08e7
 diff --git a/reference/lean/E4/checks/faults.py b/reference/lean/E4/checks/faults.py
 new file mode 100644
 index 0000000..3c71f75

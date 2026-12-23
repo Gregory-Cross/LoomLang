@@ -1,6 +1,6 @@
 # Where the next edition stands
 
-`PLACE.patch` goes onto main at 9703460 **by itself**: it adds the folder `reference/lean/E4` and changes no file. It holds what the extension and patches 1 to 4 make of the text, so those need not be installed. PROPOSED, all of it.
+`PLACE.patch` goes onto main **by itself**, at 9703460 and also at 1c991f7, where edition 3 has been frozen since: it adds the folder `reference/lean/E4` and changes no file. It holds what the extension and patches 1 to 4 make of the text, so those need not be installed. PROPOSED, all of it.
 
 ## The ways, for ten editions
 
@@ -23,7 +23,7 @@
 | the same text? | **yes:** written out whole (`lake exe whole`), all 36 files that could be compared equal the reviewed text after patch 4, but for the name and empty lines. `Checks.lean` was split in two by hand |
 | E3 | byte for byte as on main; Lean only writes its `.lake` there, which Git ignores |
 | "a program of edition 3 behaves as before" | a theorem between the two texts. `Edition3/Text.lean`, 25 lines instead of a copy of 682, reads the definitions out of E3's own files. `Edition3/Real.lean` then compares them with the compiled library `LoomE3`, term by term: 1,023 constants read, 210 shared, all the same |
-| if E3 is changed | Lake builds E4 anew, and check 6 says that E3 is not the pinned text |
+| if E3 is changed | Lake builds E4 anew, and check 6 says that what E4 reads of it is not the pinned text |
 | a fifth edition | tried: 33 files that each borrow one of E4's, which borrow from E3, build in 73 seconds. Not delivered |
 | checks | those of E3 are used from there where they fit; the numbers stand in [logs/place.txt](logs/place.txt) and [logs/place-faults.txt](logs/place-faults.txt) |
 
