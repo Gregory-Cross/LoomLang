@@ -37,6 +37,7 @@ On a fixture timeout or a stream byte-limit refusal, the runner keeps a bounded 
 | `b6` | 38 | 76 | program | ordinary, linked-exact |
 | `b8` | 51 | 102 | program | ordinary, linked-exact |
 | `b14` | 43 | 86 | program | ordinary, linked-exact |
+| `a3b` | 8 | 16 | program | ordinary, linked-exact |
 | `b15` | 42 | 84 | program | ordinary, linked-exact |
 | `b16` | 32 (33 mapping variants) | 132 | admission | report, record on each track |
 | `b13` | 18 certificate starts and 22 program starts (27 reading variants) | 72 (18 + 27 x 2) | certificate and program | certificate once per start, ordinary and linked-exact per program variant |
@@ -87,3 +88,11 @@ The least completion of a turn's price is searched for at most 4,004 events. The
 **PARTIAL, author evidence only.** The selector `program-stdin` takes a start of up to 8,000,000 bytes from standard input. The limit is `input_bound` in `src/driver.ml`. The limit of 64 open containers is `depth_bound` in `src/json_in.ml` and applies to both ways in. A declared choice name with one of the marks `.`, `(`, `)`, `,`, `⟨` and `⟩` is a tool error, checked in `structure` of `src/program.ml` on every profile that takes declarations. [Program start format](PROGRAM-INPUT.md)
 
 The sources, the site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 suites are unchanged, and both new images reproduce them. No committed start declares a name with such a mark.
+
+## Case analysis and rules on edition 3
+
+**PARTIAL, author evidence only.** The profile `a3b-pair` runs case analysis and definitions by rules, and every start on it has `meaning_manifest`. `start_context` of the other profiles is unchanged. A matched head reads through the arguments that the parameters hold and gives each of its variables a holder of its own. [Program start format](PROGRAM-INPUT.md)
+
+The evaluator goes back to a caller through a continuation and gives each call a fresh activation. It makes no claim about the frame that a compiled program uses again at a jump. `src/program.ml`, the two site tables and both images have new identities in `run.py`. The bound records and probe diagnostics of the 12 older suites are unchanged, and both new images reproduce them.
+
+The suite `a3b` holds eight starts for this profile. A reviewer wrote the expected steps, balances and evidence from the edition's pages before running them. Seven of them have a none that an analysis returned for a subject of another choice: as a tuple field, as a case payload, as an earlier argument, and under a head. It has `origin` alone as a field, as a payload and in pending work, and `origin` with `paid_event` at the quote of a call.
