@@ -1,0 +1,7 @@
+# PARTIAL — exact short evidence / ordinary gzip comparison
+SOURCE: 43 complete primary streams (of 43 planned including prime1009), 43 exact original 0447 D1 streams of 43, plus six exact historical archive samples (not whole 0426 reruns). All complete primary per-line inverses agree. Prime1009 raw >64MB; D1 and gzip fit. Full largest 0426 replays unavailable because bound inputs do not include required 0419/0423 generator dependencies; no unbound source used. Independent five-frame reader passes. Synthetic500 and actual500 damage cases detected by structure or expected manifest. No native writer change or accepted evaluator claim.
+Lessons: Ordinary gzip is a formidable baseline; post-processing can cross a transport cap without improving interpreter construction or runtime.
+New ideas: Keep canonical raw bytes plus gzip transport, optional canonical shallow/selective delta view and sparse trusted checkpoints for local record inspection. A native short emitter needs its own exact run replay, not these compression timings.
+Start UTC: 2026-12-23T18:49:10Z
+End UTC: 2026-12-23T18:58:11.379221+00:00
+Work: private author worker performed data binding, frozen experiment, exact streaming and damage tests; independent reader worker wrote separate decoder from supplied format description only, verified five synthetic and five actual frames; reviewer result provided by coordinator. No model designation claimed without separately surfaced metadata.

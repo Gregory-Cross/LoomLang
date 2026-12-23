@@ -1,0 +1,4 @@
+SOURCE: separate reader, no part in author implementation, from frame description only. Parent reports independent decoder tested five synthetic records (90 bytes SHA-256 prefix 1bae) and five actual prime11 frames (9342 bytes SHA-256 prefix 17ee5), exact byte reconstruction, under shared heavy lock, 4GiB address bound and time limit, exit0. The decoder source is copied unchanged here. The actual frame pairs are sample-8-11.json. This finite independent cross-check is not proof of all corpus or hostile inputs; complete live comparisons remain author's round trips.
+reader file: 3050 bytes SHA-256 486f8a514820977f72cb2d4306acdadd1e022af250d05c3f3391452f028812f1
+actual pair file: 19830 bytes SHA-256 5436dcb7967642e528f4724456d49996b551ddbc3a232b1638b880b5c71d27f6
+actual five raw lines: 9342 bytes SHA-256 17ee5f15bb2936348f71415b11d99aaafc0aef60bb9a5889e407fcbbbc892f93

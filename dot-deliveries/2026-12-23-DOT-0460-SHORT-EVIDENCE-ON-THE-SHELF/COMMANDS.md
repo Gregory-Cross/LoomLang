@@ -1,0 +1,8 @@
+Replay in scratch with card's exact public input tree and the SHA-verified prior Linux evaluator image (see bound 0426 REPORT.md, BUILD.log, STAGED.json). Arrange relative locations as in script or adapt ONLY path constants; one common exclusive flock for all live jobs. No credentials or external source files are needed.
+1. Independently hash every file/length in INPUT_BINDINGS.json. With inputs available, create work/ and copy exact 0456 cases.py to work/cases.py; it refers to input tree's 0408 shelf adapter. Verify evaluator executable hash d5311621ce357ab00906952e09e0c74a45af2f622b37c701302774ba687881f9.
+2. Primary: python -B delivery/run.py (writes RUNS.jsonl and first five example records per case). Resume skips completed/attempted keys; no substitution.
+3. Original 0447 D1: python -B delivery/direct.py ; python -B delivery/mid_prime.py ; python -B delivery/direct_remaining.py. These are separately frozen arms; no claim that timings isolate encoder-only costs.
+4. python -B delivery/damage.py ; python -B delivery/real_damage.py (from six sample pairs) ; python -B delivery/sample_archive.py ; python -B delivery/reference_compare.py ; python -B delivery/field_analysis.py ; python -B delivery/simple.py
+5. Reader code in INDEPENDENT-READER.py, independently authored from FORM description prior to seeing implementation. Its produced actual sample bytes bound in INDEPENDENT-REVIEW.md.
+6. python -B delivery/report.py ; python -B delivery/add_report.py
+Every live run is individually time capped and its process address space capped. Do not run the driver on an owner PC. Do not overwrite frozen logs when reviewing; copy to a new scratch. Exact status, raw hash, transport lengths and terminal records are evidence; elapsed timings are observations.
