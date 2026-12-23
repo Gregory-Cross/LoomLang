@@ -1,0 +1,50 @@
+--- a/compiler/m2/editions/E4/EDITION.md
++++ b/compiler/m2/editions/E4/EDITION.md
+@@ -1,8 +1,6 @@
+ # E4 · Multiplication, division, shifts and bitwise operations
+ 
+-**PROPOSED · Edition 4, in the form for its freeze.** Nothing here is adopted yet. With the freeze every sentence of this page is decided, and this paragraph and the next go (OWNER.patch). E4 is E3 with one more profile, **a4-pair**, which has seven more operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`.
+-
+-**PROPOSED · Three answers of the owner are still missing.** The page is written as if each were yes. (Q1) `and`, `or` and `xor` pay R+1 steps: table E4-b. (Q2) A division gives its numbers in the order quotient, remainder, tuple: E4-c. (Q3) A division without room for its buffer ends as an incomplete run: E4-e.
++**DECIDED · Edition 4.** This page is frozen once a record of the freeze names its hash, and not before. E4 is E3 with one more profile, **a4-pair**, which has seven more operations: `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`.
+ 
+ **Words.** This page uses the words of E3's page: *site*, *visit*, *activation*, *binder*, *handle*, *pool*, *offered*. These come besides, or are needed before their place:
+ 
+@@ -91,8 +89,8 @@
+ | `shl.natural` | two numbers | a+u | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+ | `shr.natural`, near | b ≤ bits(a) | max(1, a−l) | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
+ | `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
+-| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 (Q1) | bits of the result |
+-| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 (Q1) | bits of the result |
++| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 | bits of the result |
++| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 | bits of the result |
+ | `mul.wrong-kind`, `divmod.wrong-kind`, `shl.wrong-kind`, `shr.wrong-kind`, `and.wrong-kind`, `or.wrong-kind`, `xor.wrong-kind` | an operand is a tuple or a case | 0 | – | 0 | 1 | 0 |
+ 
+ For a wrong kind, w = h(x) + h(y) + 1. `bits(a)` is the width of the number a, which is itself a width.
+@@ -190,7 +188,7 @@
+ 
+ **Which events form values.** A committed natural row of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor` forms one number. `length.tuple` forms one number, a `compare` of two numbers one case, `tuple.form` one tuple, `case.form` one case, `divmod.zero` one tuple.
+ 
+-**A division by a positive number forms three** (Q2). `divmod.short` and `divmod.funded` form them in one Commit: the quotient takes the next number, the remainder the one after it, the tuple the third. No stop is possible between them. This is an order of names. It doesn't say in which order a build fills its storage.
++**A division by a positive number forms three**. `divmod.short` and `divmod.funded` form them in one Commit: the quotient takes the next number, the remainder the one after it, the tuple the third. No stop is possible between them. This is an order of names. It doesn't say in which order a build fills its storage.
+ 
+ No other event forms a value. A read, a call, a `get`, an analysis and every wrong kind hand on a value with its name. An event that doesn't commit takes no number.
+ 
+@@ -222,7 +220,7 @@
+ 
+ **Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. They are no rule of the edition. A run that meets one is *incomplete*: it writes no line for the event at which it stands, no further line and no projection. It says outside the record which limit it met, at which site and visit. Its exit is neither 0 nor 2. No comparison counts an incomplete run, neither as agreement nor as a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction.
+ 
+-**No room for the buffer** (Q3). A funded division needs B digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b.
++**No room for the buffer**. A funded division needs B digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b.
+ 
+ ## E4-f · How to judge the files
+ 
+@@ -240,7 +238,7 @@
+ |---|---|---|
+ | DIVMOD | a pass clears the buffer and makes a rounds, for 8a(b+1)+2R steps | DIVISION, section 1 |
+ | DIVMOD-ZERO | a zero divisor is known by its identity | the zero mark. A computed zero counts too |
+-| BITWISE | 2(m+1) steps | R+1 (Q1) |
++| BITWISE | 2(m+1) steps | R+1 |
+ | SHIFT | the order in which the amount's digits are read is open | from b−1 down to 0 |
+ | WRONG-KIND | the other kinds are tuples and the built-in none | every case is one, and counts 1 |
+ | all | results that are "interned", and values known by their identity | E4-c |

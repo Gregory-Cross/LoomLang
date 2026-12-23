@@ -41,7 +41,7 @@ One line for each reached event. An event *commits*, is *refused* by a check (E4
 | `kind` |  | `"private-event"` |  |
 | `latest_debit` |  | pair | the pair paid, if the event commits; else the debit of the last commit before; `[0,0]` if there is none |
 | `observer` |  | text | `ordinary` or `linked-exact` |
-| `occurrence` |  | text | of the site; `entry` for the entry |
+| `occurrence` |  | text | of the site; `entry` for the entry, whose `site` is then the entry definition, a dot and `entry` |
 | `outstanding` |  | pair | `[0,0]`: at the end of the event nothing is held |
 | `pending_arguments` |  | list of [pending-argument](#t-pending-argument) | the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. A call leaves the list when its own event is reached, so it is not there while its body runs. But what was pending around the call stays there. The same order and the same rules hold for `pending_construction` and `pending_primitives`. An open analysis or let has no item in any of the lists |
 | `pending_construction` | there is at least one | list of [pending-construction](#t-pending-construction) | the tuples and cases whose children are being evaluated |
@@ -274,6 +274,8 @@ Which payment supplied a value: its own event for a read or an operation; the ca
 <a id="t-pending-primitive"></a>
 
 ### An item of `pending_primitives`
+
+If one site is written in both places of a `prim`, `child` is the same for both and `position` tells them apart.
 
 | Member | When | Form | Value |
 |---|---|---|---|
@@ -1178,8 +1180,8 @@ The members of `source` for a local of a rule.
 
 | Member | When | Form | Value |
 |---|---|---|---|
-| `expected` | the reason is `different-tag` | list | choice, count, number |
-| `observed` | the reason is `different-tag` | list | in the same order |
+| `expected` | the reason is `different-tag` | list | [choice, count, alternative] of the pattern |
+| `observed` | the reason is `different-tag` | list | the same three of the value |
 | `payload_depth` |  | number | that of the last item of `accesses`; so for `non-empty-payload` it is one more than the depth of the constructor pattern |
 | `reason` |  | text | `non-case`, `different-tag` or `non-empty-payload` |
 

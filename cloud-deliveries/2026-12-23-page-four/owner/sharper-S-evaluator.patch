@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -5469,7 +5469,7 @@
+     let check_work affordable = match plan.construction with
+      | None when not affordable && e4 s.profile ->
+        let bound n = Widths.Number (Nat.of_int n) in
+-       let widths = if y = 1 then Widths.Interval (bound (x+4), bound (x+4)) else Widths.Interval (bound 5, bound plan.bound) in
++       let widths = if y = 1 then Widths.Interval (bound (x+4), bound (x+4)) else Widths.Interval (bound (max 5 (x-y+4)), bound plan.bound) in
+        let exact_width, exact_deficit, evidence = width_evidence widths (snd before)
+          (obj ["C",Json.Num (snd before);"definition",str definition;
+                "expression",str "max(0,3+bits(quotient)+bits(remainder)-C)";"occurrence",str occurrence;
