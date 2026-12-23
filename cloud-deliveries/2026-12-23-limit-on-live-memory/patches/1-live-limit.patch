@@ -1,0 +1,590 @@
+diff --git a/reference/ocaml/PROGRAM-INPUT.md b/reference/ocaml/PROGRAM-INPUT.md
+index b4f4c78..a23d1b6 100644
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -232,3 +232,5 @@ Call Quote checks the entire argument vector before designation. A paid call tra
+ An interrupted send can leave any prefix on either channel. Even a complete line does not establish a successful flush. There is no resend or replacement projection. In program mode after E3 identification, the driver uses exit 3 for a delivery failure, 4 for storage exhaustion and 5 for an internal exception. These are incomplete runs. Keep the two received prefixes separate from payment counts. No additional record format or interruption selection is introduced.
+ 
+ The same failure policy covers the closing probe diagnostic. A closing failure does not repeat the projection. The first status survives subsequent cleanup faults. Recovery saves the reached site, phase, prefix, reservation kind and suspended body and slot position before walking outstanding uses. A failed full preparation records the reservation even after cancellation. A probe callback may observe the account but cannot change it during the observation.
++
++**`a4-live`.** Read it as `a3b-pair` with a third grant `L`, a limit on the amount alive. All of W, C and L must be present. The k-th formation gives value k and no record has `interned`. A call of a definition to itself in whole-result position releases the old bindings at its Commit. An event that forms a value or opens an activation has the fragment `LiveCheck` before its full hold, and a refusal there has the axis `live`. The public-projection line has `largest_alive`. The rules are those of the text of the limit on live memory; no other profile takes `L`.
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index e6e096b..bcf4e7e 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -285,7 +285,10 @@ type tuple_input = {
+ }
+ 
+ let tuple_profile = function "a2-tuple-pair" | "a2-pair" -> true | _ -> false
+-let e3 = function "a3a-pair" | "a3b-pair" -> true | _ -> false
++(* a4-live is a3b-pair with a third grant L, a limit on the amount alive. *)
++let live = function "a4-live" -> true | _ -> false
++let e3_rules profile = profile = "a3b-pair" || live profile
++let e3 profile = profile = "a3a-pair" || e3_rules profile
+ 
+ type ('b, 'c) start = {
+   intervention : intervention option;
+@@ -385,7 +388,7 @@ let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_i
+ (* The operations each paired trial descriptor has a row for. A case analysis
+    has no price; it belongs to the descriptor that prices case formation. *)
+ let rows = function
+-  | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
++  | "a3b-pair" | "a4-live" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
+   | "a3a-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"]
+   | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
+   | "a2-tuple-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"]
+@@ -994,7 +997,7 @@ let decode document =
+   in
+ 
+   let grant = (member "grant" doc) in
+-  only ["W"; "C"] grant;
++  only (if live tuple_name then ["W"; "C"; "L"] else ["W"; "C"]) grant;
+   let selection =
+     let selection = member "selection" doc in
+     let (d,(occurrence,(visit,()))) = unpack selection three (items selection) in
+@@ -2407,7 +2410,8 @@ let grounds ~has_add ~written s plans observer =
+   in
+   let located_only cause locus extra = { flat = None; located = Some (located "admission" cause locus extra) } in
+   let configuration =
+-    if (has_key "grant-presence" "W" s.grant) && (has_key "grant-presence" "C" s.grant) then []
++    if (has_key "grant-presence" "W" s.grant) && (has_key "grant-presence" "C" s.grant) &&
++       (not (live s.profile) || List.mem_assoc "L" s.grant) then []
+     else [{ flat = Some (obj ["category", str "configuration"; "detail", str "missing-required-grant"]);
+             located = Some (located "configuration" "missing-required-grant"
+                               ["export", str (context "export"); "kind", str "export"] []) }]
+@@ -2876,7 +2880,7 @@ let grounds ~has_add ~written s plans observer =
+                    let _loom_ord4_128450_1 = (handles @ declarations @ roots
+   @ missing_tests @ constructors @ analyses @ heads @
+     (match s.builtin_pool with
+-       | Some _ when s.profile = "a3b-pair" -> []
++       | Some _ when e3_rules s.profile -> []
+        | Some _ when e3 s.profile ->
+            let missing operation locus =
+              {flat=None; located=Some (located "profile" "missing-operation-row" locus
+@@ -3790,6 +3794,7 @@ type env = {
+   bindings : (binder * binding) list;
+   pending_arguments : Json.t list;      (* outermost first *)
+   pending_construction : Json.t list;   (* outermost first *)
++  whole : (obtained -> unit) option;    (* a4-live, in whole-result position: what the activation returns to *)
+ }
+ 
+ exception Boundary of string * Json.t
+@@ -4082,14 +4087,15 @@ let check_fields (tag, test, positions) =
+ (* E3 durable names outlive backing. A run body is keyed by the
+    producing payment, never by its interned name. Zero denotes pool. *)
+ module Bodies = struct include Map.Make(Int) end
+-type body = { mutable uses:int; children:int array; mutable cursor:int;
++type body = { mutable uses:int; cost:Nat.t; children:int array; mutable cursor:int;
+               valid_edge:bool array;
+               mutable shadow:int; mutable parent:int; mutable dead_next:int }
+ type use = { held_name:reference; body_id:int; mutable binding:(int * binder) option;
+              mutable supplier:paid option; mutable assigned:bool; mutable older:use list;
+              mutable live:bool; mutable valid_ticket:bool }
+ type ownership = { mutable top:use list; mutable bodies:body Bodies.t;
+-                   mutable dying:int; mutable dead:int }
++                   mutable dying:int; mutable dead:int;
++                   mutable alive:Nat.t (* the costs of the bodies that are neither dying out nor dead *) }
+ type action =
+   | Acquire of reference * int * int
+   | Make of reference * int array * int
+@@ -4128,6 +4134,7 @@ let rec advance_drop owners =
+     let b = Bodies.find id owners.bodies in
+     if b.cursor = 0 then begin
+       owners.dying <- b.parent;
++      owners.alive <- Nat.sub_trunc owners.alive b.cost;
+       b.dead_next <- owners.dead;
+       owners.dead <- id
+     end else begin
+@@ -4189,7 +4196,7 @@ let retain owners id n =
+ let acquire supplier owners name body_id binding =
+   owners.top <- [{supplier=Some supplier;assigned=false;held_name=name;body_id;binding;older=owners.top;live=true;valid_ticket=false}]
+ 
+-let prepare_owners paid w =
++let prepare_owners paid cost w =
+   let owners = w.owners in
+   let rec check n stack =
+     if n>0 then begin
+@@ -4214,7 +4221,8 @@ let prepare_owners paid w =
+         let n=Option.value (Bodies.find_opt id counts) ~default:0 in
+         Bodies.add id (n+1) counts) Bodies.empty children in
+       Bodies.iter (retain owners) increments;
+-      let b = {uses=1;children;valid_edge=Array.make (Array.length children) false;
++      owners.alive <- Nat.add owners.alive cost;
++      let b = {uses=1;cost;children;valid_edge=Array.make (Array.length children) false;
+                cursor=Array.length children;shadow=0;parent=0;dead_next=0} in
+       owners.bodies <- Bodies.add w.count b owners.bodies;
+       acquire paid owners name w.count None
+@@ -4247,7 +4255,7 @@ let run s guard_calls call_plans observer out =
+   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   (* B11. Unsigned 64-bit counter, bounded by L before conversion for JSON. *)
+-  let analysis_counts = if s.profile="a3b-pair" then Some (Hashtbl.create 16) else None in
++  let analysis_counts = if e3_rules s.profile then Some (Hashtbl.create 16) else None in
+   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
+   (* B11's catalogue includes unused numbers. Install the admitted
+      argument first, then literals in written order, once per name.
+@@ -4282,11 +4290,43 @@ let run s guard_calls call_plans observer out =
+   let mixed = e3 s.profile in
+   let seed = {store=values;compounds=index;nums=naturals;names=s.tags;
+     (* probe only *)inverse=s.by_token;(* end probe only *)
+-    owners={top=[];bodies=Bodies.empty;dying=0;dead=0};
++    owners={top=[];bodies=Bodies.empty;dying=0;dead=0;alive=Nat.zero};
+     number=0;activation_id=0;count=0;selected=None;wire="";action=Vacant;destination=None} in
+   let current () = match Core.publication a with
+     | Core.Empty -> seed | Core.Published (E3 w) -> w
+     | _ -> invalid_arg "foreign root" in
++  (* a4-live. The amount alive is the owners' sum and the rooms of the open
++     activations. [opens] is the room that the coming event opens, [pending]
++     the amount that a passed check allows its Commit to reach. *)
++  let limited = live s.profile in
++  let limit = if limited then List.assoc "L" s.grant else Nat.zero in
++  let rooms = ref 0 and opens = ref 0 in
++  let pending_amount = ref Nat.zero and largest = ref Nat.zero in
++  let room =
++    let known = Hashtbl.create 16 in
++    fun (d : (binder, callee) definition) -> match Hashtbl.find_opt known d.name with
++      | Some n -> n
++      | None ->
++        let rec at occurrence = match site_node d occurrence with
++          | Local _ | Literal _ -> 1
++          | Let (first, body) -> max (at first) (1 + at body)
++          | Case_of (subject, _, _, branches, otherwise) ->
++              List.fold_left (fun n (_, _, body) -> max n (1 + at body))
++                (max (at subject) (match otherwise with None -> 1 | Some body -> at body))
++                (Branch_map.entries branches)
++          | Call (_, children) | Tuple children -> children_of children
++          | Case (_, _, _, payload) -> at payload
++          | Length child -> at child
++          | Get (l, r) | Sum (l, r) | Subtract (l, r) | Primitive (_, (l, r)) -> children_of [l; r]
++          | For _ -> invalid_arg "room of a loop"
++        and children_of children =
++          snd (List.fold_left (fun (waiting, n) child -> waiting + 1, max n (waiting + at child)) (0, 1) children) in
++        let body = match d.shape with
++          | Plain root -> at root
++          | Ruled rules -> List.fold_left (fun n rule ->
++              max n (List.length (List.concat_map pattern_variables rule.patterns) + at rule.body)) 0 rules in
++        let n = 1 + List.length d.parameters + body in
++        Hashtbl.add known d.name n; n in
+   let phase = ref 0 in
+   let reached_site = ref "" in
+   let attempt = ref None in
+@@ -4311,6 +4351,8 @@ let run s guard_calls call_plans observer out =
+       if w.number=max_int then invalid_arg "formation counter";
+       w.number <- w.number+1; Formed w.number
+     end else (incr formed; Formed !formed) in
++  (* Under a4-live the k-th formation is value k, and equal contents share nothing. *)
++  let interned hit = if limited then [] else ["interned",Json.Bool hit] in
+   let stage_action action = if mixed then (private_root ()).action <- action in
+   let operands n =
+     let us = ref (current ()).owners.top in
+@@ -4485,7 +4527,7 @@ let run s guard_calls call_plans observer out =
+   let checked_definitions = List.filter_map (fun d ->
+     Option.map (fun record -> d.name, record) (d.result_check)) s.definitions in
+   let manifest =
+-    if not s.rule_mode && s.profile <> "a3b-pair" then []
++    if not s.rule_mode && not (e3_rules s.profile) then []
+     else
+       let coverage =
+         List.filter_map (fun d ->
+@@ -4691,12 +4733,12 @@ let run s guard_calls call_plans observer out =
+     let w=private_root () in
+     if w.count <> paid.p_ordinal || paid.run_token != run_token ||
+        Option.is_some paid.ticket || Core.outstanding a <> q then invalid_arg "payment preflight";
+-    prepare_owners paid w;
++    prepare_owners paid (snd q) w;
+     (match !producer with
+      | Some (activation,sites,cells,pos)
+        when activation=paid.p_activation && List.mem paid.p_occurrence sites ->
+          if pos<0 || pos>=Array.length cells ||
+-            (s.profile <> "a3b-pair" && Option.is_some cells.(pos)) then
++            (not (e3_rules s.profile) && Option.is_some cells.(pos)) then
+            invalid_arg "producer destination";
+          w.destination <- Some (cells,pos,Some paid)
+      | _ -> ());
+@@ -4719,6 +4761,8 @@ let run s guard_calls call_plans observer out =
+     Core.publish view hold site expected (E3 w) paid;
+     phase := 4;
+     attempt := None; prepared := "";
++    if Nat.compare !pending_amount !largest > 0 then largest := !pending_amount;
++    pending_amount := Nat.zero;
+     (* The root already owns the producer. Materialize its prechecked cell
+        before any callback. No observation between these two operations. *)
+     (match w.destination with
+@@ -4731,10 +4775,24 @@ let run s guard_calls call_plans observer out =
+     deliver out w.wire;
+     match boundary with Some signal -> raise signal
+     | None -> finish_owners w; phase := 0 in
++  (* The last check, after work and construction and before the full hold. *)
++  let live_check growth =
++    if not limited || Nat.equal growth Nat.zero then true, [] else begin
++      let owners = (current ()).owners in
++      if owners.dying<>0 then invalid_arg "live amount during a release";
++      let values = owners.alive in
++      let amount = Nat.add (Nat.add values (Nat.of_int !rooms)) growth in
++      let affordable = Nat.compare amount limit <= 0 in
++      pending_amount := if affordable then amount else Nat.zero;
++      affordable, ["affordable",Json.Bool affordable;"deficit",Json.Num (Nat.sub_trunc amount limit);
++        "growth",Json.Num growth;"limit",Json.Num limit;"rooms",i !rooms;"values",Json.Num values]
++    end in
+   let event_with_check ~inputs ~definition ~occurrence ~kind ~activation ~source ~pending_arguments
+       ~pending_construction ~q ~quote ~pair_check ~stage =
+     let site = site_id definition occurrence in
+     reached_site := site;
++    let opened = Nat.of_int !opens in
++    opens := 0;
+     let visit = 1 + Option.value (Hashtbl.find_opt visits site) ~default:0 in
+     Hashtbl.replace visits site visit;(* probe only *)
+     if !intake_open then pre_read "visit-write" (let _loom_ord5_211986_0 = ("previous",i (visit-1)) in
+@@ -4827,13 +4885,13 @@ let run s guard_calls call_plans observer out =
+     let refuse axis check quoted view =
+       (* Work is tested first and is the primary axis when both fail. Nothing
+          is held, staged or debited. *)
+-      let phase = if pair_check then "PairCheck" else "WorkCheck" in
++      let phase = if axis = "live" then "LiveCheck" else if pair_check then "PairCheck" else "WorkCheck" in
+       let stop =
+         obj [ "axis", str axis; "definition", str definition; "limiting_scope", str s.scope;
+               "occurrence", str occurrence; "phase", str phase; "site", str site; "visit", i visit ]
+       in
+       Core.stop view;
+-      let refused = record false ~phase ~fragments:[quoted; check] ~terminal:(obj ["stop", stop]) in
++      let refused = record false ~phase ~fragments:(quoted :: check) ~terminal:(obj ["stop", stop]) in
+       emit out refused;
+       (* B15 probe *) if Probe_switch.enabled && s.guard_mode then step "b15-event"
+         ["record", refused] (* end probe *);
+@@ -4842,16 +4900,21 @@ let run s guard_calls call_plans observer out =
+     let check, quoted, view =
+       if ((* guard Natural program-first-work *)qw (* compare *)<=(* with *) bw(* end guard *)) then
+         let construction_ok, check, quoted, view = prepare_check true in
+-        if construction_ok then check, quoted, view
+-        else refuse "construction" check quoted view
++        if construction_ok then
++          match live_check (if pair_check then qc else opened) with
++          | true, [] -> [check], quoted, view
++          | enough, fields ->
++            let checks = [check; obj (("phase",str "LiveCheck") :: fields)] in
++            if enough then checks, quoted, view else refuse "live" checks quoted view
++        else refuse "construction" [check] quoted view
+       else
+         let _, check, quoted, view = prepare_check false in
+-        refuse "work" check quoted view
++        refuse "work" [check] quoted view
+     in
+     begin
+       let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+         let held = obj ["pair",pair q;"phase",str "FullHold";"unreserved",pair (minus before q)] in
+-        let fragments = [quoted;check;held;
++        let fragments = (quoted :: check) @ [held;
+           obj ["phase",str "HostStop";"after",str "hold";"cause",str cause;"outstanding",pair q];
+           obj ["phase",str "Release";"pair",pair q]] in
+         record ~released:[pair q] false ~phase:"HostStop" ~fragments ~terminal:(obj ["stop",stop])) in
+@@ -4865,7 +4928,7 @@ let run s guard_calls call_plans observer out =
+          let stop = host_stop definition occurrence visit false cause in
+          let released = pair (Core.outstanding a) in
+          Core.stop view;
+-         let fragments = [quoted;check;held;
++         let fragments = (quoted :: check) @ [held;
+            obj ["phase",str "HostStop";"after",str "hold";"cause",str cause;"outstanding",pair q];
+            obj ["phase",str "Release";"pair",released]] in
+          emit out (record ~released:[released] false ~phase:"HostStop" ~fragments ~terminal:(obj ["stop",stop]));
+@@ -4883,7 +4946,7 @@ let run s guard_calls call_plans observer out =
+         let terminal = obj (["commit",where] @
+           (match stopped with None -> [] | Some (_,stop) -> ["stop",stop])) in
+         let row = record true ~phase:"Commit" ~terminal
+-          ~fragments:([quoted;check;held] @ checks @ [obj (("phase",str "Stage")::publication);
++          ~fragments:((quoted :: check) @ [held] @ checks @ [obj (("phase",str "Stage")::publication);
+              obj ["debit",pair q;"paid_event",where;"phase",str "Commit";
+                   "publication",obj publication]]) in
+         publish_paid view hold site paid q stopped row;
+@@ -4895,7 +4958,7 @@ let run s guard_calls call_plans observer out =
+       let line = ref Json.Null in
+       Core.commit view hold site (fun () ->
+         line := record true ~phase:"Commit"
+-          ~fragments:([quoted; check; held] @ checks @ [obj (("phase", str "Stage") :: publication);
++          ~fragments:((quoted :: check) @ [held] @ checks @ [obj (("phase", str "Stage") :: publication);
+                        obj [ "debit", pair q; "paid_event", where; "phase", str "Commit";
+                              "publication", obj publication ] ])
+           ~terminal:(obj ["commit", where]);
+@@ -4984,7 +5047,7 @@ let run s guard_calls call_plans observer out =
+                 u.body_id
+             | u::_ -> find binder u.older in
+           match owner with None -> 0 | Some b -> find b (current ()).owners.top in
+-    let checked = if s.profile="a3b-pair" then Some (source_id ()) else None in
++    let checked = if e3_rules s.profile then Some (source_id ()) else None in
+     let paid, () =
+       event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
+         ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+@@ -5108,7 +5171,12 @@ let run s guard_calls call_plans observer out =
+            | _ -> ["construction_affordable",Json.Bool c_ok;"work_affordable",Json.Bool affordable]);
+          if not affordable || not c_ok then begin
+            Core.stop view; refuse phase (if affordable then "construction" else "work") (Some (deficit c))
+-         end in
++         end;
++         match live_check c with
++         | _, [] -> ()
++         | enough, fields ->
++           fragment "LiveCheck" fields;
++           if not enough then (Core.stop view; refuse "LiveCheck" "live" (Some Nat.zero)) in
+        if ((* guard Natural b8-pair-construction *)c (* compare *)<=(* with *) snd before(* end guard *)) then check_pair true else check_pair false in
+     (if ((* guard Natural b8-work-affordable *)work (* compare *)<=(* with *) fst before(* end guard *)) then check_work true else check_work false);
+     let ready =
+@@ -5175,13 +5243,13 @@ let run s guard_calls call_plans observer out =
+     let index = if mixed && natural_domain then fork_index true else index in
+     let formation key slots header content extras =
+       let edges = if mixed then [|0|] else [||] in
+-      let hit,result = Index.intern index (key,slots) ~fresh in
++      let hit,result = if limited then false,fresh () else Index.intern index (key,slots) ~fresh in
+       if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)result content;
+       if mixed then stage_action (Make (result,edges,2));
+       result,(let _loom_ord5_231324_0 = ("slots",Json.Arr (List.map reference_json slots)) in
+               let _loom_ord5_231324_1 = ("reference",reference_json result) in
+-              ["header",header;(_loom_ord5_231324_0);"interned",Json.Bool hit;
+-              (_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
++              ["header",header;(_loom_ord5_231324_0)] @ interned hit @
++              [(_loom_ord5_231324_1);"construction",Json.Num c]) @ extras in
+     let tuple slots extras = formation Tuple_header slots (obj ["kind",str "tuple";"arity",i 2])
+       {header=Tuple_node 2; slots; contribution=Some 1;empty=false;payload=None} extras in
+     let result,publication,primitive_fields = match plan.route with
+@@ -5308,7 +5376,7 @@ let run s guard_calls call_plans observer out =
+   (* The edition must supply a quote field and admitted none together.
+      B11 supplies Add. A2 also supplies Sub. *)
+   let arithmetic_wrong_kind_field s adding = match s.profile with
+-    | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
++    | "a4-live" | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+     | "b11-pair" -> Some "wrong_kind_add_price"
+     | _ -> None in
+ 
+@@ -5498,6 +5566,17 @@ let run s guard_calls call_plans observer out =
+       refuse "ConstructionCheck" "construction" ~requested:(Some construction) ~deficits:(Nat.zero,Some short)
+         ~reached:[work_only] ~released:[released]
+     end;
++    (match live_check construction with
++     | _, [] -> ()
++     | enough, fields ->
++       fragment "LiveCheck" fields;
++       if not enough then begin
++         let released = pair (Core.outstanding a) in
++         Core.stop view;
++         fragment "Release" ["pair",released];
++         refuse "LiveCheck" "live" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero)
++           ~reached:[work_only] ~released:[released]
++       end);
+     let q=work,construction in
+     let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+       let saved = !fragments in
+@@ -5525,7 +5604,7 @@ let run s guard_calls call_plans observer out =
+     if ((* guard Int b13-result-width *)Core.width value (* compare *)<>(* with *) width(* end guard *)) then
+       failwith "Program: a subtraction's result differs from its measured width";
+     let key = Core.id value in
+-    let found = identify naturals key in
++    let found = if limited then None else identify naturals key in
+     (* probe only *)step "b13-natural-lookup" ["key",str key;"found",optional reference_json found];(* end probe only *)
+     let reference = match found with
+       | Some reference -> reference
+@@ -5551,8 +5630,7 @@ let run s guard_calls call_plans observer out =
+                        let _loom_ord5_247553_2 = ("reference",reference_json reference) in
+                        let _loom_ord5_247553_3 = ("width",i width) in
+                        [(_loom_ord5_247553_0);
+-      (_loom_ord5_247553_1);
+-      "interned",Json.Bool (Option.is_some found);"natural",Json.Num_ref key;(_loom_ord5_247553_2);
++      (_loom_ord5_247553_1)] @ interned (Option.is_some found) @ ["natural",Json.Num_ref key;(_loom_ord5_247553_2);
+       (_loom_ord5_247553_3)]) in
+     fragment "Stage" publication;
+     let paid = { p_activation = env.activation; p_ordinal = prefix + 1; p_definition = definition;
+@@ -5735,7 +5813,7 @@ let run s guard_calls call_plans observer out =
+            (* A hit still consumes both components of the full price. *)
+            let value = Core.value (string_of_int arity) in
+            let key = Core.id value in
+-           let hit, reference = match identify numbers key with
++           let hit, reference = match (if limited then None else identify numbers key) with
+              | Some r -> true, r
+              | None ->
+                let r = fresh_name () in
+@@ -5747,7 +5825,7 @@ let run s guard_calls call_plans observer out =
+                false, r in
+            if mixed then stage_action (Make (reference,[||],1));
+            publish [] "tuple" "arity" [] reference
+-             ["interned",Json.Bool hit;"arity",i arity;"width",Json.Num size]))
++             (interned hit @ ["arity",i arity;"width",Json.Num size])))
+     | Some index_reference ->
+       let other, width, other_header = access_header 2 index_reference in
+       let work = Nat.add (Nat.add (Nat.of_int amount) (Nat.of_int width)) Nat.one in
+@@ -5797,6 +5875,9 @@ let run s guard_calls call_plans observer out =
+       | _ -> perform [] (work,Nat.zero) false headers wrong
+   in
+   let rec eval env occurrence (k : obtained -> unit) : unit =
++    (* Only the bodies of a let and of an analysis stay in whole-result position. *)
++    let whole = env.whole in
++    let env = if Option.is_none whole then env else {env with whole=None} in
+     match site_node env.d occurrence with
+     | (Get _ | Length _) as operation ->
+       let kind = kind_of operation in
+@@ -5936,7 +6017,7 @@ let run s guard_calls call_plans observer out =
+         let prefix = (prefix ()) in
+          let label=Let_of (env.d.name,occurrence) in
+          let bound=Let_bound (o.reference,o.witness,occurrence,env.activation,prefix) in
+-         let inner={env with bindings=(label,bound)::env.bindings} in
++         let inner={env with bindings=(label,bound)::env.bindings; whole} in
+          let move = if mixed then begin
+            let u=position 0 (current ()).owners.top in
+            if u.held_name<>o.reference || u.binding<>None then invalid_arg "let source";
+@@ -5984,7 +6065,7 @@ let run s guard_calls call_plans observer out =
+                 ["definition", str env.d.name; "occurrence", str occurrence; "target", str callee.name;
+                 (_loom_ord5_261928_0); (_loom_ord5_261928_1)]) (* end probe *);
+              run_checks env occurrence callee completed checks k
+-           else invoke suppliers env occurrence (definition_of s callee target) arguments completed None None k)
++           else invoke suppliers { env with whole } occurrence (definition_of s callee target) arguments completed None None k)
+ 
+     | Tuple members ->
+       construct env occurrence "tuple" members Tuple_header
+@@ -6117,13 +6198,13 @@ let run s guard_calls call_plans observer out =
+                (_loom_ord5_265817_0)
+                (_loom_ord5_265817_1));
+              install ();
+-             eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings }
++             eval { env with bindings = (binder, Selected (payload, evidence)) :: env.bindings; whole }
+                body (if mixed then (fun result -> leave_scope 1; k result) else k)
+            | None, Some body ->
+              let install = prepare None in
+              select [read_header] ["body", site_json env.d.name body; "kind", str "else"];
+              install ();
+-             eval env body k
++             eval { env with whole } body k
+            | None, None -> failwith "Program: an analysis without full coverage passed admission")
+         | Case_node _ | Natural_node | Tuple_node _ ->
+           (* A subject outside the analysis's choice: the constant none, fixed
+@@ -6236,6 +6317,11 @@ let run s guard_calls call_plans observer out =
+ 
+   and invoke suppliers env occurrence callee arguments completed implicit written_visit k =
+     let target = callee.name in
++    let jump = match env.whole with
++      | Some _ as back when callee.name = env.d.name -> back
++      | _ -> None in
++    let opened = if limited && Option.is_none jump then room callee else 0 in
++    opens := opened;
+     let ready = ref None in
+     let ready_field, quote_field = match implicit with
+       | Some test ->
+@@ -6342,10 +6428,10 @@ let run s guard_calls call_plans observer out =
+               "definition", str target ])) in
+              let _loom_ord5_274507_1 = (id) in
+              (_loom_ord5_274507_0), (_loom_ord5_274507_1)))
+-      with Stopped (_, _, visit) as stop ->
++      with Stopped (axis, _, visit) as stop ->
+         (* An unaffordable quote leaves selection unreached. *)
+         (match callee.shape with
+-         | Ruled _ -> selection visit ["phase", str "WorkCheck"; "selection", str "unreached"]
++         | Ruled _ -> selection visit ["phase", str (if axis = "live" then "LiveCheck" else "WorkCheck"); "selection", str "unreached"]
+          | Plain _ -> ());
+         raise stop
+     in
+@@ -6360,7 +6446,20 @@ let run s guard_calls call_plans observer out =
+           let _loom_ord5_275420_1 = (["committed_prefix", i paid.p_ordinal] @ test.state_fields) in
+           ((_loom_ord5_275420_0)
+           @ (_loom_ord5_275420_1))) (* end probe *));
++    rooms := !rooms + opened;
++    (* E3-c at a jump: the old bindings end, innermost first, below the holders
++       that the arguments moved into. Their count is known by the activation. *)
++    if Option.is_some jump then begin
++      let owners = (current ()).owners in
++      let lowest = position (List.length completed - 1) owners.top in
++      let rec bound n = function
++        | { binding = Some (activation, _); _ } :: _ as stack when activation = env.activation ->
++            bound (n + 1) (List.hd stack).older
++        | _ -> n in
++      drop_below owners lowest (bound 0 lowest.older)
++    end;
+     let return o =
++      rooms := !rooms - opened;
+       leave_scope (List.length completed);
+       if mixed then begin
+         let u = position 0 (current ()).owners.top in
+@@ -6413,6 +6512,9 @@ let run s guard_calls call_plans observer out =
+           let stop = obj (("axis", str "result-check") :: evidence) in
+           raise (Stopped ("result-check", stop, paid.p_visit))
+     in
++    (* The new activation of a jump returns to where the old one would have. *)
++    let return = Option.value jump ~default:return in
++    let whole = if limited then Some return else None in
+     match callee.shape with
+     | Plain root ->
+       let bindings = if mixed then Option.get !staged_bindings else
+@@ -6421,7 +6523,7 @@ let run s guard_calls call_plans observer out =
+       in
+       eval { activation = fresh; d = callee; bindings;
+              pending_arguments = env.pending_arguments;
+-             pending_construction = env.pending_construction }
++             pending_construction = env.pending_construction; whole }
+         root return
+     | Ruled rules ->
+       let arguments = List.map snd completed in
+@@ -6580,7 +6682,7 @@ let run s guard_calls call_plans observer out =
+              eval { activation = fresh; d = callee;
+                     bindings = List.map (fun (binder, reference, e, _) -> binder, Selected (reference, e)) bound;
+                     pending_arguments = env.pending_arguments;
+-                    pending_construction = env.pending_construction }
++                    pending_construction = env.pending_construction; whole }
+                rule.body (if mixed then (fun result -> leave_scope (List.length bound); return result) else return))
+       in
+       attempt 0 [] rules
+@@ -6652,12 +6754,12 @@ let run s guard_calls call_plans observer out =
+                (* Equal content has one reference; the formation still pays in
+                   full. One query of the index decides, and only a first node
+                   is written and stored. *)
+-               let interned, reference =
+-                 Index.intern index key ~fresh:fresh_name
++               let hit, reference =
++                 if limited then false, fresh_name () else Index.intern index key ~fresh:fresh_name
+                in
+-               if not interned then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
++               if not hit then Values.add (fork_values ()) (* probe only *)~phase:"Stage" (* end probe only *)reference (content slots empty_payload);
+               if mixed then stage_action (Make (reference,edges,j));
+-               [ "header", obj header; "interned", Json.Bool interned;
++               [ "header", obj header ] @ interned hit @ [
+                  "reference", reference_json reference; "slots", slot_json ], reference))
+          in
+          k { reference; witness = Paid paid }
+@@ -6691,6 +6793,8 @@ let run s guard_calls call_plans observer out =
+                                     let _loom_ord5_288581_1 = (s.admissions) in
+                                     (List.assoc (_loom_ord5_288581_0) (_loom_ord5_288581_1))) in(* probe only *)
+       pre_read "entry-admission" ["handle", str handle; "reference", reference_json reference; "binder", str parameter];(* end probe only *)
++      let opened = if limited then room entry else 0 in
++      opens := opened;
+       let paid, first =
+         (let _loom_ord5_288806_0 = (entry.name) in
+          let _loom_ord5_288806_1 = ((obj ["binder", str parameter; "handle", str handle; "reference", reference_json reference])) in
+@@ -6712,17 +6816,20 @@ let run s guard_calls call_plans observer out =
+               (_loom_ord5_289164_1);
+               "definition", str entry.name ]), id))
+       in
++      rooms := opened;
+       let final = ref None in
+-      eval { activation = first; d = entry;
+-             bindings = [binder, Parameter (reference, paid.p_ordinal)];
+-             pending_arguments = []; pending_construction = [] }
+-        root (fun o ->
++      let finished o =
+         if mixed then begin
+           let u=position 0 (current ()).owners.top in
+           if u.held_name<>o.reference || Option.get u.supplier != paid_of o || u.assigned then
+             invalid_arg "returned holder"
+         end;
+-        final := Some o.reference);
++        final := Some o.reference in
++      eval { activation = first; d = entry;
++             bindings = [binder, Parameter (reference, paid.p_ordinal)];
++             pending_arguments = []; pending_construction = [];
++             whole = if limited then Some finished else None }
++        root finished;
+       (match !final with
+        | Some reference -> Returned reference
+        | None -> failwith "Program: the body returned no value")
+@@ -6857,7 +6964,8 @@ let run s guard_calls call_plans observer out =
+   in
+   let project () = emit out (obj ([
+     "batch", str s.batch; "kind", str "public-projection"; "observer", str observer;
+-    "private_projection_accesses", Json.Arr (List.rev !accesses);
++    "private_projection_accesses", Json.Arr (List.rev !accesses)]
++    @ (if limited then ["largest_alive", Json.Num !largest] else []) @ [
+     "projection", obj (["later_readable_state", obj []; "public_actions", Json.Arr []] @ outcome @ exact);
+     "start", str s.id ] @ reading_field)) in
+   (* An unpriced boundary is no end of an execution, so it has no projection. *)
