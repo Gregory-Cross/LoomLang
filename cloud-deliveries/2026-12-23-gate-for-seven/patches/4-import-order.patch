@@ -1,0 +1,26 @@
+diff --git a/compiler/m2/machine/choices.py b/compiler/m2/machine/choices.py
+index 4163158..8094c7f 100644
+--- a/compiler/m2/machine/choices.py
++++ b/compiler/m2/machine/choices.py
+@@ -17,6 +17,11 @@ The names of sites and variables are not looked at there."""
+ from collections import Counter
+ from dataclasses import dataclass
+ 
++# These stand before the imports: calls.py reads them while it is loaded, and it can be loaded from here.
++PRIMS = ("add", "sub", "compare")
++# The operations that E4 adds. An operation of a later edition is a fault of the document, as any unknown one.
++E4_PRIMS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
++
+ if __package__:
+     from . import a2_subject, shared  # here, and not where it is used: by then another module can have the name of this package
+     from .a1_emit import require
+@@ -36,9 +41,6 @@ CAUSES = frozenset({
+     "pattern-alternative-out-of-range", "missing-operation-row"})
+ # This profile reads analyses and rules, but has no row for them.
+ WITHOUT_ROWS = "a3a-pair"
+-PRIMS = ("add", "sub", "compare")
+-# The operations that E4 adds. An operation of a later edition is a fault of the document, as any unknown one.
+-E4_PRIMS = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
+ 
+ 
+ @dataclass(frozen=True)

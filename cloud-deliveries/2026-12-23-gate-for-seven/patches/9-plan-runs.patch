@@ -1,0 +1,451 @@
+diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
+index ccd0d73..39dc437 100644
+--- a/compiler/m2/development/plan_runs.py
++++ b/compiler/m2/development/plan_runs.py
+@@ -1,6 +1,6 @@
+ """Does the printed plan do what the program says? No build, no image.
+-Run: python -B compiler/m2/development/plan_runs.py            all parts, under a minute
+-     python -B compiler/m2/development/plan_runs.py PART ...   some of frozen, examples, random, trees, texts
++Run: python -B compiler/m2/development/plan_runs.py            all parts, about a minute
++     python -B compiler/m2/development/plan_runs.py PART ...   some of frozen, examples, kept, random, random-e4, trees, texts
+ 
+ `Plan` runs the C text that the emitter prints, line by line, as a1_runtime.c does: a full cell is one holder of a value with the
+ payment that made it. `Meaning` runs the written program by the pages alone and has no cells. At every payment both must have
+@@ -8,14 +8,15 @@ the same record, and the full cells of every frame must be the names in scope an
+ value too long can show only there. After a cut or the end nothing may be left. The lines of lets, analyses and searches, which have no
+ payment, are compared too: where they stand, what they bind or give, and after a cut the subjects that are still open.
+ 
+-In E3 a prim can have one site at both positions. The program is read as it is written: that site runs twice. The plan has two
++From E3 on a prim can have one site at both positions. The program is read as it is written: that site runs twice. The plan has two
+ nodes for it, and takes the visit and the literal from the node that the printed table `first` names, as the runtime does.
+ 
+-Both ask `price`, so its numbers and the order of the events are held against two outside sources: the frozen streams of E1
+-and E2, and the desk predictions of edition E3 in its checks.json, which no implementation has made.
++Both ask `price`, so its numbers and the order of the events are held against outside sources: the frozen streams of E1
++and E2, the desk predictions of edition E3 in its checks.json, which no implementation has made, and for the seven operations of E4 the tables
++TOLD and ENDS, read once from the reference evaluator. Both ask the same `price`, so nothing else sees a wrong number of E4.
+ 
+ A form, a line of C or a row that this file doesn't know is an error and never skipped. Whoever adds one to the emitter adds
+-it here: to FORMS and `price`, to `Meaning.term` and `written`, to LINES and `Plan.call`. What no program of this test reaches is
++it here: to FORMS and `price` with an outside source, to `Meaning.term` and `written`, to LINES and `Plan.call`. What no program of this test reaches is
+ printed and must equal NEVER.
+ 
+ It doesn't look at the image header, the names of definitions and the binders' sites in the rows, the arrays of formals and of
+@@ -38,6 +39,7 @@ import arms
+ import calls as c
+ 
+ sys.setrecursionlimit(20000)
++sys.set_int_max_str_digits(0)  # a difference is told with its numbers, and a shifted one can be long
+ FROZEN = HERE.parent / "frozen/A1"
+ E3 = HERE.parent / "editions/E3"
+ SEED, PROGRAMS = 12, 100  # programs for each profile and shape
+@@ -48,11 +50,14 @@ E1 = {**LEAVES, "call": None, "let": 2}
+ E2 = {**E1, "tuple": None, "add": 2, "sub": 2, "get": 2, "length": 1}
+ LATER = {**E2, "compare": 2, "case": 1}
+ CHOOSING = {**LATER, "case_of": None}  # its children: the subject, the bodies of the arms, and the else
++BITWISE = ("and", "or", "xor")
++OF_E4 = ("mul", "divmod", "shl", "shr", *BITWISE)
+ FORMS = {"b2-pair": LEAVES, "b3-pair": E1, "b4-pair": LEAVES, "b8-pair": LEAVES, "b13-pair": {**E1, "sub": 2},
+-         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING}
++         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING,
++         "a4-pair": {**CHOOSING, **dict.fromkeys(OF_E4, 2)}}
+ FREE = {"let", "case_of"}  # no payment and no place in a list of unfinished forms
+-OPERATORS = ("add", "sub", "compare", "get", "length")
+-SHARING = ("add", "sub", "compare")  # in E3, one site can stand at both positions
++OPERATORS = ("add", "sub", "compare", "get", "length", *OF_E4)
++SHARING = ("add", "sub", "compare", *OF_E4)  # from E3 on, one site can stand at both positions
+ 
+ GUARD = "stack guard"
+ 
+@@ -109,8 +114,14 @@ def shown(v):
+     return f"⟨{parts}⟩" if is_tuple(v) else f"{v.head[0]}.{v.head[1]}({parts})"
+ 
+ 
++def bitwise_steps(r):
++    """The steps of and, or, xor over r columns. PROPOSED: the choice of R+1 is the owner's and is open. Only this line decides it here."""
++    return r + 1
++
++
+ def price(op, v, tag):
+-    """Work, construction and value of a paid form over the values of its operands. A case has its choice and its number as `tag`."""
++    """Work, construction and value of a paid form over the values of its operands. A case has its choice and its number as `tag`.
++    The value of a left shift is a function: only a run that has paid for it may form it, since its amount can be any number."""
+     naturals = all(type(x) is int for x in v)
+     if op in ("entry", "local", "literal", "call"):
+         return 1, 0, None
+@@ -130,7 +141,27 @@ def price(op, v, tag):
+             return a + b + 3 + p + 1 + 2 * m * (a == b), 2, made(("order", (v[0] > v[1]) - (v[0] < v[1]) + 1), EMPTY)
+         value = v[0] + v[1] if op == "add" else max(v[0] - v[1], 0)
+         return a + b + (m + 1 if op == "add" else a) + p + 2 * (m + 1), bits(value), value
+-    c.require(op in ("length", "get", "add", "sub", "compare"), "no price for " + op)
++    if op in OF_E4 and naturals:
++        x, y = v
++        a, b = map(bits, v)
++        r, p = {"mul": a + b, "and": min(a, b)}.get(op, max(a, b)), bits(2 * (a + b + 2))
++        if op == "mul":
++            return a + b + r + 8 * p + 2 * (a * b + r), bits(x * y), x * y
++        if op == "divmod" and y == 0:
++            return a + b + 4, 3, made("tuple", 0, x)
++        if op == "divmod":
++            q, rest = divmod(x, y)
++            work = (a + 4) + 8 * p + (2 * (a + 4) if a < b else (b + 1) + 2 * (b + 1) + 2 * (a - b + 1) * (3 * (b + 1) + 1) + 2 * b + 3)
++            return a + b + work, 3 + bits(q) + bits(rest), made("tuple", q, rest)
++        if op == "shl":  # its R comes from the width of the amount. Of a stop that the runtime certifies without a price this is still the price
++            r = a + 2 ** b - 1
++            return a + b + r + 4 * bits(2 * (r + 2)) + b + 1 + r, a + y if x else 1, lambda: x << y
++        if op == "shr":
++            r, s = (1, 0) if b > bits(a) else (max(1, a - (2 ** (b - 1) if b > 1 else 0)), b)
++            return a + b + r + 4 * bits(2 * (a + 2)) + s + r, max(1, a - y), x >> y
++        value = {"and": x & y, "or": x | y, "xor": x ^ y}[op]
++        return a + b + r + 4 * p + bitwise_steps(r), bits(value), value
++    c.require(op in OPERATORS, "no price for " + op)
+     return sum(map(header, v)) + 1, 0, NONE
+ 
+ 
+@@ -192,6 +223,7 @@ class Account:
+         if self.axis:
+             raise Cut
+         self.work, self.construction, self.prefix = self.work - w, self.construction - k, self.prefix + 1
++        result = result() if callable(result) else result
+         return result if value is None else value, self.prefix
+ 
+ 
+@@ -813,7 +845,7 @@ def never(reached):
+     every = {op: arity for table in forms.values() for op, arity in table.items()}
+     lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
+               for child in every if (op, position, child) not in reached.places]
+-    lines += [f"{child} at both positions of {op}" for op in SHARING for child in LATER if (op, child) not in reached.shared]
++    lines += [f"{child} at both positions of {op}" for op in SHARING for child in (*LATER, *OF_E4) if (op, child) not in reached.shared]
+     lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
+     lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
+     return lines
+@@ -908,12 +940,82 @@ def examples(reached):
+     return count, wrong
+ 
+ 
+-# Parts of names that only E3 allows. Some would end a row or an array of C if they were printed as they are.
++# What the reference evaluator (reference/ocaml, observer `ordinary`) said of E4, read once. TOLD: the operands of an operation, with work,
++# construction and result as it pays them on a grant of 10,000,000 each. The steps of and, or, xor are its R+1, which is PROPOSED. ENDS: of each kept
++# start of a4_compared.json without an outside stop, whose stream has the digest written there, the work and the construction paid, and the result or the axis of the stop.
++TOLD = {
++    "mul": [(0, 0, 42, 1, "0"), (0, 45, 80, 1, "0"), (1, 1, 42, 1, "1"), (45, 6, 112, 9, "270"), (4294967295, 4294967295, 2368, 64, "18446744065119617025"),
++        (4294967296, 3, 328, 34, "12884901888"), (18446744073709551615, 18446744073709551615, 8776, 128, "340282366920938463426481119284349108225"), (NONE, 5, 5, 0, "option.0(⟨⟩)"),
++        (5, EMPTY, 5, 0, "option.0(⟨⟩)")],
++    "divmod": [(0, 0, 6, 3, "⟨0,0⟩"), (45, 0, 11, 3, "⟨0,45⟩"), (0, 1, 64, 5, "⟨0,0⟩"), (1, 1, 64, 5, "⟨1,0⟩"), (0, 5, 51, 5, "⟨0,0⟩"), (6, 45, 70, 7, "⟨0,6⟩"), (6, 7, 100, 7, "⟨0,6⟩"),
++        (7, 6, 100, 5, "⟨1,1⟩"), (45, 6, 184, 8, "⟨7,3⟩"), (4294967295, 4294967295, 530, 5, "⟨1,0⟩"), (18446744073709551616, 4294967296, 7200, 37, "⟨4294967296,0⟩"),
++        (18446744073709551616, 18446744073709551615, 1380, 5, "⟨1,1⟩"), (18446744073709551615, 1, 1104, 68, "⟨18446744073709551615,0⟩"), (NONE, 0, 3, 0, "option.0(⟨⟩)"),
++        (5, EMPTY, 5, 0, "option.0(⟨⟩)")],
++    "shl": [(0, 0, 24, 1, "0"), (0, 6, 44, 1, "0"), (45, 0, 43, 6, "45"), (1, 1, 24, 2, "2"), (1, 2, 30, 3, "4"), (45, 6, 59, 12, "2880"), (1, 31, 104, 32, "2147483648"),
++        (1, 33, 174, 34, "8589934592"), (4294967295, 33, 267, 65, "36893488138829168640"),
++        (3, 300, 1091, 302, "6111107929003458258805337065228134483154405180997808751908421348063143899290010118550192128"), (NONE, 5, 5, 0, "option.0(⟨⟩)"),
++        (5, EMPTY, 5, 0, "option.0(⟨⟩)")],
++    "shr": [(0, 0, 17, 1, "0"), (1, 0, 17, 1, "1"), (1, 1, 17, 1, "0"), (45, 1, 40, 5, "22"), (45, 3, 38, 3, "5"), (45, 5, 36, 1, "1"), (45, 6, 36, 1, "0"), (45, 8, 32, 1, "0"),
++        (18446744073709551616, 3, 227, 62, "2305843009213693952"), (18446744073709551616, 64, 113, 1, "1"), (18446744073709551616, 65, 113, 1, "0"),
++        (18446744073709551616, 127, 113, 1, "0"), (18446744073709551616, 128, 107, 1, "0"), (NONE, 5, 5, 0, "option.0(⟨⟩)"), (5, EMPTY, 5, 0, "option.0(⟨⟩)")],
++    "and": [(0, 0, 21, 1, "0"), (0, 1, 21, 1, "0"), (1, 1, 21, 1, "1"), (45, 6, 36, 3, "4"), (45, 45, 45, 6, "45"), (7, 8, 34, 1, "0"), (4294967295, 4294967296, 162, 1, "0"),
++        (18446744073709551615, 18446744073709551615, 293, 64, "18446744073709551615"), (EMPTY, 5, 5, 0, "option.0(⟨⟩)")],
++    "or": [(0, 0, 21, 1, "0"), (0, 1, 21, 1, "1"), (1, 1, 21, 1, "1"), (45, 6, 42, 6, "47"), (45, 45, 45, 6, "45"), (7, 8, 36, 4, "15"), (4294967295, 4294967296, 164, 33, "8589934591"),
++        (18446744073709551615, 18446744073709551615, 293, 64, "18446744073709551615"), (EMPTY, 5, 5, 0, "option.0(⟨⟩)")],
++    "xor": [(0, 0, 21, 1, "0"), (0, 1, 21, 1, "1"), (1, 1, 21, 1, "0"), (45, 6, 42, 6, "43"), (45, 45, 45, 1, "0"), (7, 8, 36, 4, "15"), (4294967295, 4294967296, 164, 33, "8589934591"),
++        (18446744073709551615, 18446744073709551615, 293, 1, "0"), (EMPTY, 5, 5, 0, "option.0(⟨⟩)"), (18446744073709551615, 18446744073709551614, 293, 1, "1")]}
++ENDS = {
++    "mul-45-6": (123, 9, "270"), "mul-45-6-w": (11, 0, "work"), "mul-45-6-c": (11, 0, "construction"), "mul-615-615": (8787, 128, "340282366920938463426481119284349108225"),
++    "mul-pair-5": (16, 0, "option.0(⟨⟩)"), "divmod-45-6": (195, 8, "⟨7,3⟩"), "divmod-45-6-w": (11, 0, "work"), "divmod-45-6-c": (11, 0, "construction"), "divmod-6-45": (81, 7, "⟨0,6⟩"),
++    "divmod-6-45-w": (11, 0, "work"), "divmod-6-45-c": (11, 0, "construction"), "divmod-45-0": (22, 3, "⟨0,45⟩"), "divmod-45-0-w": (11, 0, "work"),
++    "divmod-45-0-c": (11, 0, "construction"), "divmod-1-1": (75, 5, "⟨1,0⟩"), "divmod-558-760": (7803, 72, "⟨3737105580,68719476758⟩"), "divmod-pair-5": (16, 0, "option.0(⟨⟩)"),
++    "shl-45-6": (70, 12, "2880"), "shl-45-6-w": (11, 0, "work"), "shl-45-6-c": (11, 0, "construction"), "shl-0-6": (55, 1, "0"), "shl-1-9": (77, 10, "512"), "shl-1-1": (35, 2, "2"),
++    "shl-pair-5": (16, 0, "option.0(⟨⟩)"), "shr-45-5": (47, 1, "1"), "shr-45-5-w": (11, 0, "work"), "shr-45-5-c": (11, 0, "construction"), "shr-45-45": (45, 1, "0"),
++    "shr-617-33": (186, 32, "2147483648"), "shr-1-0": (28, 1, "1"), "shr-pair-5": (16, 0, "option.0(⟨⟩)"), "and-45-6": (47, 3, "4"), "and-45-6-w": (11, 0, "work"),
++    "and-45-6-c": (11, 0, "construction"), "and-7-2": (37, 2, "2"), "and-pair-5": (16, 0, "option.0(⟨⟩)"), "or-45-6": (53, 6, "47"), "or-45-6-w": (11, 0, "work"),
++    "or-45-6-c": (11, 0, "construction"), "or-pair-5": (16, 0, "option.0(⟨⟩)"), "xor-45-45": (56, 1, "0"), "xor-45-45-w": (11, 0, "work"), "xor-45-45-c": (11, 0, "construction"),
++    "xor-592-6": (145, 34, "8589934598"), "xor-pair-5": (16, 0, "option.0(⟨⟩)"), "euclid-48-36": (439, 20, "12"), "power-3-13": (1811, 110, "1594323"),
++    "zero-0": (152, 15, "⟨0,0,⟨0,0⟩,option.0(⟨⟩)⟩"), "zero-9": (297, 22, "⟨0,18,⟨9,0⟩,option.0(⟨⟩)⟩"), "bare-9": (124, 12, "⟨⟨0,12⟩,⟨0,0⟩⟩"), "twice-or": (284, 14, "option.0(⟨⟩)"),
++    "border-3-5-32-7": (7, 0, "work"), "border-3-5-33-7": (7, 0, "work"), "border-1-5-32-14": (11, 0, "work"), "border-1-5-17-7": (7, 0, "work"), "border-1-5-2-14": (11, 0, "work"),
++    "border-0-6-0-7": (7, 0, "work"), "border-shr-45-3-40-0": (11, 0, "work"), "point-1-40": (33, 1, "work"), "other-zero-9": (58, 4, "⟨0,9⟩")}
++
++
++def kept(reached):
++    """The prices of E4 against TOLD. Then its kept starts: plan against program, and the end against ENDS."""
++    count, wrong = Counter(), []
++    for op, rows in TOLD.items():
++        for x, y, *told in rows:
++            work, construction, result = price(op, [x, y], None)
++            got = [work, construction, shown(result() if callable(result) else result)]
++            count["prices equal" if got == told else "DIFFERENT"] += 1
++            if got != told:
++                wrong.append((op, x, y, f"told {told}, here {got}"))
++    for row in json.loads((HERE / "a4_compared.json").read_bytes()):
++        document = row["start"]
++        if document["context"]["schedule"] != "no-external-interruption":
++            count["left out: interrupted from outside"] += 1
++            continue
++        reached.document(document)
++        grant = tuple(document["grant"][k] for k in "WC")
++        meaning = Meaning(document, grant)
++        found = judged(emitted(document), document, grant, meaning, reached.steps)
++        reached.run("a4-pair", meaning)
++        got = (grant[0] - meaning.work, grant[1] - meaning.construction, meaning.axis or shown(meaning.result))
++        if found is None and got != ENDS.get(row["name"]):
++            found = f"told {ENDS.get(row['name'])}, here {got}"
++        count["equal" if found is None else "DIFFERENT"] += 1
++        if found:
++            wrong.append((row["name"], found))
++    return count, wrong
++
++
++# Parts of names that only E3 and E4 allow. Some would end a row or an array of C if they were printed as they are.
+ ODD = [",", "π", " ", "1", "};", "%d", "é"]
+ 
+ 
+ DECLARED = "\u00e9 m"  # a choice of the program's own
+ CHOICES = [(DECLARED, 3), ("option", 2), ("order", 3), ("truth", 2)]
++WIDE = (45, 2 ** 32 - 1, 2 ** 64)  # in the pools of E4 alone. As the amount of a left shift the last two are never paid
+ 
+ 
+ def written(rng, profile, single):
+@@ -921,14 +1023,17 @@ def written(rng, profile, single):
+     forms, edition = FORMS[profile], c.a2_subject.edition_name(profile)
+     unary = profile in ("b13-pair", "a1-add-pair")
+     names = {"d": 1} if single else {"d": 1, "f": 1 if unary else rng.randint(1, 3), "g": 1 if unary else 2}
+-    label = (lambda x: x) if edition != "E3" else (lambda x: rng.choice(["", *ODD]) + x)
++    later = edition in c.a2_subject.LATER  # the document of E3
++    label = (lambda x: x) if not later else (lambda x: rng.choice(["", *ODD]) + x)
+     names = {label(name): arity for name, arity in names.items()}
+     entry = next(iter(names))
+-    labels = {k: label(k) for k in ("v0", "v1", "v2", "v300", *(("t0", "t2") if edition != "E1" else ()))}
++    labels = {k: label(k) for k in ("v0", "v1", "v2", "v300", *(("t0", "t2") if edition != "E1" else ()), *(f"v{n}" for n in WIDE if edition == "E4"))}
+     values = {labels["v0"]: 0, labels["v1"]: 1, labels["v2"]: 2, labels["v300"]: 300}
+     if edition != "E1":
+         values.update({labels["t0"]: ["tuple", []], labels["t2"]: ["tuple", [labels["v300"], labels["v1"]]]})
+-    if edition == "E3":
++    if edition == "E4":
++        values.update({labels[f"v{n}"]: n for n in WIDE})
++    if later:
+         values.update({label(f"c{k}"): ["case", choice, count, j, rng.choice(list(values))] for k, (choice, count, j) in
+                        enumerate([(DECLARED, 3, 0), (DECLARED, 3, 2), ("option", 2, 1), ("order", 3, 1)])})
+     usable = [op for op in forms if not (single and op in ("call", "let"))]
+@@ -1001,11 +1106,15 @@ def written(rng, profile, single):
+                 head = rng.choice(heads[target]) if target in heads and rng.random() < .7 else None  # arguments drawn at random rarely fit a tag
+                 item = ["call", target, [matching(scope, depth, x) for x in head] if head else [below() for _ in range(names[target])]]
+             elif op == "tuple":
+-                item = [op, [below() for _ in range(rng.choice([0, 1, 2, 2, 3]))]]
++                item = [op, [below() for _ in range(rng.choice([0, 1, 2, 3 if edition == "E4" else 2, 3]))]]
++            elif op == "get" and edition == "E4" and rng.random() < .5:  # a part of a division. An index drawn at random rarely fits
++                pair, part = free.pop(), free.pop()
++                sites[pair], sites[part] = ["prim", "divmod", [below(True), below(True)]], ["literal", labels[rng.choice(["v0", "v1"])]]
++                item = [op, pair, part]
+             else:
+-                c.require(op in ("add", "sub", "compare", "get", "length"), "no program with " + op)
+-                children = [below(True)] * 2 if edition == "E3" and op in SHARING and rng.random() < .35 else [below(True) for _ in range(forms[op])]
+-                item = ["prim", op, children] if op == "compare" or edition != "E2" and op in ("add", "sub") else [op, *children]
++                c.require(op in OPERATORS, "no program with " + op)
++                children = [below(True)] * 2 if later and op in SHARING and rng.random() < (.5 if edition == "E4" else .35) else [below(True) for _ in range(forms[op])]
++                item = ["prim", op, children] if op in SHARING and (op == "compare" or edition != "E2") else [op, *children]
+             sites[occ] = item
+             return occ
+         def rule(k, patterns):
+@@ -1027,8 +1136,8 @@ def document(profile, entry, definitions, values, given):
+     edition = c.a2_subject.edition_name(profile)
+     data = dict(batch="PLAN", start="S", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile),
+                 export="b", program="P", schedule="no-external-interruption", scope="serial-root"), pool=values, admissions=dict(h=given), offered=["h"],
+-                grant=dict(W=0, C=0), declarations=[[DECLARED, 3]] if edition == "E3" else {}, selection=[entry, "entry", 1], program=dict(entry=entry, definitions=definitions))
+-    if edition == "E3":
++                grant=dict(W=0, C=0), declarations=[[DECLARED, 3]] if edition in c.a2_subject.LATER else {}, selection=[entry, "entry", 1], program=dict(entry=entry, definitions=definitions))
++    if edition in c.a2_subject.LATER:
+         data["builtin_pool"] = []
+     if profile in ("b13-pair", "a1-add-pair"):
+         data["reading"] = "metered"
+@@ -1051,9 +1160,11 @@ def grants(rng, meaning, budget):
+ 
+ 
+ BUDGET = (10 ** 9, 10 ** 9)
++SHORT = (10 ** 5, 10 ** 5)  # for E4: no left shift longer than this is formed
++BEFORE = [profile for profile in FORMS if profile != "a4-pair"]  # a4-pair has draws and counts of its own, so that those of the others stay
+ 
+ 
+-def first_events(data, limit):
++def first_events(data, limit, budget=BUDGET):
+     """The run on a large grant, or its first events if it is longer."""
+     class Short(Meaning):
+         def pay(self, *arguments):
+@@ -1061,20 +1172,20 @@ def first_events(data, limit):
+                 self.axis = "long"
+                 raise Cut
+             return super().pay(*arguments)
+-    return Short(data, BUDGET, limit + 1)
++    return Short(data, budget, limit + 1)
+ 
+ 
+-def randoms(reached):
++def randoms(reached, profiles=BEFORE, seed=SEED, budget=BUDGET):
+     count, wrong = Counter(), []
+-    rng = random.Random(SEED)
+-    for profile in FORMS:
++    rng = random.Random(seed)
++    for profile in profiles:
+         alone = c.a2_subject.edition_name(profile) == "E1"
+         for single in ((False, True) if alone else (False,)):
+-            for _ in range(PROGRAMS // 3 if FORMS[profile] is LEAVES else 2 * PROGRAMS if "case" in FORMS[profile] else PROGRAMS):
++            for _ in range(10 * PROGRAMS if profile == "a4-pair" else PROGRAMS // 3 if FORMS[profile] is LEAVES else 2 * PROGRAMS if "case" in FORMS[profile] else PROGRAMS):
+                 data = document(profile, *written(rng, profile, single))
+                 source = read_plan(emitted(data))
+                 reached.document(data)
+-                for grant in grants(rng, first_events(data, 60), BUDGET):
++                for grant in grants(rng, first_events(data, 60, budget), budget):
+                     meaning = Meaning(data, grant)
+                     found = judged(source, data, grant, meaning, reached.steps)
+                     reached.run(profile, meaning)
+@@ -1084,9 +1195,9 @@ def randoms(reached):
+                     if found:
+                         wrong.append((profile, grant, found))
+     # 64 live frames, which no short run reaches. In the last program each of them has an open subject.
+-    for profile in ("b3-pair", "a2-pair", "a3a-pair", "a3b-pair"):
++    for profile in [x for x in ("b3-pair", "a2-pair", "a3a-pair", "a3b-pair", "a4-pair") if x in profiles]:
+         body = dict(r=["call", "g", ["x"]], x=["call", "d", ["y"]], y=["local", "d.p"])
+-        if profile == "a3b-pair":
++        if "case_of" in FORMS[profile]:
+             body = dict(r=["case_of", "x", "option", [], "z"], x=["call", "d", ["y"]], y=["local", "d.p"], z=["local", "d.p"])
+         data = document(profile, "d", dict(d=dict(parameters=["p"], root="r", sites=body), g=dict(parameters=["q"], root="z", sites=dict(z=["local", "g.q"]))),
+                         dict(v=7), "v")
+@@ -1094,7 +1205,7 @@ def randoms(reached):
+         found = judged(emitted(data), data, (9999, 9999), meaning, reached.steps)
+         reached.document(data)
+         reached.run(profile, meaning)
+-        assert len(meaning.subjects) == (c.DEPTH if profile == "a3b-pair" else 0)
++        assert len(meaning.subjects) == (c.DEPTH if "case_of" in FORMS[profile] else 0)
+         count["equal" if found is None and meaning.axis == GUARD else "DIFFERENT"] += 1
+         count["ends: " + str(meaning.axis)] += 1
+         if found:
+@@ -1102,13 +1213,17 @@ def randoms(reached):
+     return count, wrong
+ 
+ 
++def randoms_e4(reached):
++    return randoms(reached, ["a4-pair"], SEED + 16, SHORT)  # the first seed found whose programs reach all that E4 allows
++
++
+ # Planted faults.
+ 
+ def small(profile):
+-    """d(p) = f(sub(let a = p in a, two), p) or without f's second argument, with f(q, r) = q, and g like f."""
++    """d(p) = f(sub(let a = p in a, two), p) or without f's second argument, with f(q, r) = q, and g like f. In E4 with shl for sub."""
+     e1, unary = c.a2_subject.edition_name(profile) == "E1", profile in ("b13-pair", "a1-add-pair")
+-    e3 = profile in ("a3a-pair", "a3b-pair")
+-    sites = dict(r=["call", "f", ["s"] if unary else ["s", "p2"]], s=["prim", "sub", ["l", "k"]] if e1 or e3 else ["sub", "l", "k"], k=["literal", "two"],
++    e3, op = c.a2_subject.edition_name(profile) in c.a2_subject.LATER, "shl" if profile == "a4-pair" else "sub"
++    sites = dict(r=["call", "f", ["s"] if unary else ["s", "p2"]], s=["prim", op, ["l", "k"]] if e1 or e3 else ["sub", "l", "k"], k=["literal", "two"],
+                  **(dict(l=["local", "d.p"]) if e3 else dict(l=["let", "v", "a"], v=["local", "d.p"], a=["local", "d.l"])),
+                  **({} if unary else dict(p2=["local", "d.p"])))
+     one = lambda name, read: dict(parameters=["q"] if unary else ["q", "r"], root="t", sites=dict(t=["literal", "two"] if read is None else ["local", f"{name}.{read}"]))
+@@ -1143,6 +1258,7 @@ TREES = {
+     "another callee": (change("r", callee=lambda n: 3 - n.callee), "Source literal, callee or choice"),
+     "two definitions with each other's name": (renamed, "Source definitions"),
+ }
++TREES_E4 = {"shr for shl": (change("s", op=lambda n: "shr"), "Source operation"), **{name: row for name, row in TREES.items() if name != "add for sub"}}
+ 
+ 
+ def trees():
+@@ -1150,11 +1266,11 @@ def trees():
+     the emitter, which knows only the graph, refuses the graph as unsound."""
+     rows = []
+     right, check = c._resolve, arms.check_source
+-    for profile in ("a1-add-pair", "a2-pair", "a3a-pair"):
++    for profile in ("a1-add-pair", "a2-pair", "a3a-pair", "a4-pair"):
+         data = small(profile)
+         meaning = Meaning(data, (500, 50))
+         assert meaning.axis is None and judged(emitted(data), data, (500, 50), meaning) is None, profile
+-        for name, (planted, refusal) in TREES.items():
++        for name, (planted, refusal) in (TREES_E4 if profile == "a4-pair" else TREES).items():
+             exchanged.profile = profile
+             faulty = []
+ 
+@@ -1262,17 +1378,17 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
+         "a counter of its own": lambda plan, i, rng: ([*plan[0][:i], plan[0][i]._replace(first=i), *plan[0][i + 1:]], *plan[1:])}
+ 
+ 
+-def texts():
++def texts(profiles=("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair"), seed=SEED + 1, budget=BUDGET, programs=250):
+     """Faults in the printed plan itself, only in steps and rows that the healthy runs of this program reach. Who sees them? Some
+     change nothing: two releases exchanged, a step left out that does nothing in these runs, a cell renumbered with nobody in the way."""
+-    rng, seen, quiet = random.Random(SEED + 1), {name: Counter() for name in (*STEPS, *ROWS)}, Counter()
+-    for k in range(250):  # after the first hundred, faults in the heads alone
+-        profile = ("b3-pair", "a1-add-pair", "a2-pair", "a3a-pair", "a3b-pair")[k % 5] if k < 100 else "a3b-pair"
++    rng, seen, quiet = random.Random(seed), {name: Counter() for name in (*STEPS, *ROWS)}, Counter()
++    for k in range(programs):  # after the first hundred, faults in the heads alone
++        profile = profiles[k % len(profiles)] if k < 100 else "a3b-pair"
+         data = document(profile, *written(rng, profile, False))
+         if k >= 100 and not any("rules" in d for d in data["program"]["definitions"].values()):
+             continue
+         plan = read_plan(emitted(data))
+-        runs = [(grant, Meaning(data, grant)) for grant in grants(rng, first_events(data, 40), BUDGET)]
++        runs = [(grant, Meaning(data, grant)) for grant in grants(rng, first_events(data, 40, budget), budget)]
+         walked = set().union(*(Plan(plan, data, grant).walked for grant, _ in runs))
+         rows, steps = sorted(x for x in walked if type(x) is int and x), sorted((x for x in walked if type(x) is tuple), key=str)
+         for name, plant in (*STEPS.items(), *ROWS.items()) if k < 100 else [x for x in ROWS.items() if getattr(x[1], "ops", None) == {"rules"}]:
+@@ -1305,8 +1421,10 @@ SEEN = {
+         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
+     "examples": {"equal": 173, "only reports": 2, "refused by its image": 2,
+         "refused: a definition by rules that may not match not supported yet": 3},
++    "kept": {"equal": 60, "left out: interrupted from outside": 27, "prices equal": 79},
+     "random": {"ends: construction": 1698, "ends: result": 962, "ends: stack guard": 4, "ends: work": 5854,
+         "equal": 8518, "events": 153436},
++    "random-e4": {"ends: construction": 2089, "ends: result": 757, "ends: stack guard": 1, "ends: work": 4713, "equal": 7560, "events": 117809},
+     "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
+     "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
+     "a release one step late": {"cells": 35},
+@@ -1322,18 +1440,33 @@ SEEN = {
+     "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
+     "a head's variable in another cell": {"fault": 31, "nothing": 18},
+     "a counter of its own": {"record": 36},
+-    "programs": 1598,
++    "E4: a step left out": {"cells": 2, "fault": 328, "nothing": 55, "record": 15},
++    "E4: two steps exchanged": {"cells": 30, "fault": 174, "nothing": 166, "record": 10},
++    "E4: a release one step late": {"cells": 68},
++    "E4: another operation": {"fault": 278, "nothing": 2, "record": 70},
++    "E4: another literal": {"cells": 68, "fault": 109, "nothing": 4, "record": 74},
++    "E4: another binder": {"cells": 12, "fault": 207, "nothing": 5, "record": 15},
++    "E4: another cell": {"fault": 324, "nothing": 44, "record": 1},
++    "E4: children reversed": {"fault": 101},
++    "E4: another choice or number": {"cells": 51, "fault": 92, "nothing": 19, "record": 95},
++    "E4: arms in another order": {"fault": 14, "nothing": 24, "record": 47},
++    "E4: the arms' variables in another cell": {"fault": 73, "nothing": 54},
++    "E4: heads in another order": {"fault": 4},
++    "E4: a head's place asks for something else": {"cells": 2, "fault": 14, "nothing": 6, "record": 2},
++    "E4: a head's variable in another cell": {"fault": 15, "nothing": 6},
++    "E4: a counter of its own": {"record": 236},
++    "programs": 2612,
+ }
+ # The edition refuses an analysis as an operand (S3 B14).
+-NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2))]
++NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2),
++                                                          *((op, k) for op in OF_E4 for k in (1, 2)))]
+ 
+ 
+ def main(parts):
+-    # OPEN: E4 is not in this test yet. Its operations need a price, a meaning and a line of their own here
+-    assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) - {arms.RULES} for profile, rows in c.A1_ROWS.items() if profile != "a4-pair"}, \
++    assert {profile: set(forms) for profile, forms in FORMS.items()} == {profile: set(rows) - {arms.RULES} for profile, rows in c.A1_ROWS.items()}, \
+         "the emitter has another table of forms: add the new ones here"
+     reached, failed = Reached(), False
+-    for name, part in dict(frozen=frozen, examples=examples, random=randoms).items():
++    for name, part in {"frozen": frozen, "examples": examples, "kept": kept, "random": randoms, "random-e4": randoms_e4}.items():
+         if parts and name not in parts:
+             continue
+         began = time.perf_counter()
+@@ -1347,11 +1480,11 @@ def main(parts):
+             print("tree:", row)
+     if not parts or "texts" in parts:
+         began = time.perf_counter()
+-        seen, quiet = texts()
+-        for name, row in seen.items():
+-            print(f"text: {name}: {dict(sorted(row.items()))}")
+-            failed |= SEEN.get(name) != dict(row)
+-        print("  nobody sees:", "; ".join(f"{name}, {what} ({n})" for (name, what), n in sorted(quiet.items())))
++        for edition, (seen, quiet) in {"": texts(), "E4: ": texts(["a4-pair"], SEED + 3, SHORT, 100)}.items():
++            for name, row in seen.items():
++                print(f"text: {edition}{name}: {dict(sorted(row.items()))}")
++                failed |= SEEN.get(edition + name) != dict(row)
++            print("  nobody sees:", "; ".join(f"{name}, {what} ({n})" for (name, what), n in sorted(quiet.items())))
+         print(f"texts {time.perf_counter() - began:.1f} s")
+     if not parts:
+         lines = never(reached)
