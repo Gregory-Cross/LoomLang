@@ -1,0 +1,71 @@
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -140,7 +140,68 @@
+     require(type(d["offered"]) is list and len(d["offered"])==1,name+" one offered handle")
+     return d
+ 
++def _outer_problem(d):
++    """First known structural fault, in document-member order (not a semantic validator)."""
++    def member(obj, key, types, path):
++        where=path+"/"+key.replace("~","~0").replace("/","~1")
++        expected=" or ".join({dict:"object",list:"array",str:"string"}[t] for t in types)
++        if key not in obj:
++            raise ValueError(f"Prepare {where}: missing member; expected {expected}")
++        value=obj[key]
++        if type(value) not in types:
++            raise ValueError(f"Prepare {where}: expected {expected}; found {type(value).__name__}")
++        return value
++
++    if type(d) is not dict:
++        raise ValueError("Prepare /: expected a start object")
++    c=member(d,"context",(dict,),"")
++    desc=member(c,"descriptors",(dict,),"/context")
++    member(desc,"profile",(str,),"/context/descriptors")
++    for key in ("canonical","hash"):
++        member(desc,key,(str,),"/context/descriptors")
++    for key in ("admission","admission_map","build","export","program","scope"):
++        member(c,key,(str,),"/context")
++    member(c,"schedule",(str,dict),"/context")
++    for key in ("batch","start"):
++        member(d,key,(str,),"")
++    for key,types in (("pool",(dict,)),("admissions",(dict,)),("offered",(list,)),
++                      ("grant",(dict,)),("declarations",(dict,list)),("selection",(list,))):
++        member(d,key,types,"")
++    if edition_name(desc["profile"])=="E3":
++        member(d,"builtin_pool",(list,),"")
++    program=member(d,"program",(dict,),"")
++    member(program,"entry",(str,),"/program")
++    definitions=member(program,"definitions",(dict,),"/program")
++    for name in definitions:
++        path="/program/definitions/"+name.replace("~","~0").replace("/","~1")
++        fn=member(definitions,name,(dict,),"/program/definitions")
++        member(fn,"parameters",(list,),path)
++        member(fn,"sites",(dict,),path)
++        if "rules" in fn:
++            member(fn,"rules",(list,),path)
++        else:
++            member(fn,"root",(str,),path)
++    if "reading" in d:
++        member(d,"reading",(str,),"")
++    if "fixture_key" in d:
++        member(d,"fixture_key",(str,),"")
++
++
+ def prepare(raw,observer,mixed=False):
++    # Keep start/emit's skeleton contract and every successful prepare byte.
++    # Only diagnose an exception on the old path. If the outer check finds
++    # no known shape error, preserve the original exception for maintainers.
++    try:
++        return _prepare(raw,observer,mixed)
++    except (KeyError,TypeError,AttributeError,IndexError):
++        try:
++            _outer_problem(decode(raw))
++        except ValueError as problem:
++            raise problem from None
++        raise
++
++
++def _prepare(raw,observer,mixed=False):
+     d=start(raw)
+     require(observer in ("ordinary","linked-exact"),"observer")
+     profile=d["context"]["descriptors"]["profile"]

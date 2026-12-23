@@ -1,0 +1,2 @@
+After initial frozen comparison, improve wording only: JSON kinds null, array, object, string, number, boolean, rather than host Python NoneType. Root is empty JSON Pointer. Change misleading comment "document-member order" to fixed diagnostic order. No control/logic change. Same panel re-run, expect identical counts. Preserve first patch and log.
+5140838922ad5a3efefc4c1b55c7c573fe1f97b7589653a1aa0896a8afe25059  q0418/delivery/PREPARE-DIAGNOSTICS.patch
