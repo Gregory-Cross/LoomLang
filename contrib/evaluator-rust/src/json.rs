@@ -4,6 +4,9 @@
 //! decimal numerals, and null. An object keeps the written order of its members and may not
 //! repeat a name. At most 64 arrays and objects may be open at once. The parsed document is one
 //! flat list.
+//!
+//! A refusal names the first byte after which no more text could make the document valid. So the
+//! bytes are judged strictly in their order, also inside a character, the word null and a name.
 
 use crate::nat::Nat;
 use std::collections::HashSet;
@@ -16,8 +19,10 @@ const MOST_OPEN: usize = 64;
 
 #[derive(Debug, PartialEq)]
 pub struct ReadError {
-    /// How many bytes come before the fault.
+    /// How many bytes come before the refused one, or all of them when more were needed.
     pub byte: usize,
+    /// The JSON Pointer of the value that was being read, or had just been read.
+    pub pointer: String,
     pub what: &'static str,
 }
 
@@ -48,10 +53,7 @@ pub struct Document<'t> {
 
 impl<'t> Document<'t> {
     pub fn read(bytes: &'t [u8]) -> Result<Document<'t>, ReadError> {
-        match std::str::from_utf8(bytes) {
-            Ok(text) => Reader::new(text).document(),
-            Err(e) => Err(ReadError { byte: e.valid_up_to(), what: "invalid UTF-8" }),
-        }
+        Reader::new(bytes).document()
     }
 
     pub fn root(&'t self) -> Node<'t> {
@@ -125,33 +127,40 @@ impl<'t> Node<'t> {
 }
 
 /// A list or an object whose end has not been read.
-struct Open {
+struct Open<'t> {
     object: bool,
     /// Its own name, when it is a member of an object.
-    name: Bytes,
+    name: Option<Bytes>,
     /// Where its children start in `Reader::pending`.
     first: usize,
+    /// The names of its members so far.
+    names: HashSet<&'t str>,
 }
 
 struct Reader<'t> {
+    bytes: &'t [u8],
+    /// The bytes before the first ones that are no character.
     text: &'t str,
     at: usize,
     nodes: Vec<Shape>,
     children: Vec<Child>,
     /// The open containers, innermost last.
-    open: Vec<Open>,
+    open: Vec<Open<'t>>,
     /// The finished children of the open containers, innermost last.
     pending: Vec<Child>,
+    /// The name of the child that is being read or has just been read. A list has none, and an
+    /// object has none before the closing quote.
+    name: Option<Bytes>,
 }
 
 impl<'t> Reader<'t> {
-    fn new(text: &'t str) -> Reader<'t> {
+    fn new(bytes: &'t [u8]) -> Reader<'t> {
+        let text = bytes.utf8_chunks().next().map_or("", |chunk| chunk.valid());
         let (nodes, children, open, pending) = Default::default();
-        Reader { text, at: 0, nodes, children, open, pending }
+        Reader { bytes, text, at: 0, nodes, children, open, pending, name: None }
     }
 
     fn document(mut self) -> Result<Document<'t>, ReadError> {
-        let mut name = 0..0;
         loop {
             // A value starts here.
             let mut shape = match self.peek() {
@@ -160,129 +169,158 @@ impl<'t> Reader<'t> {
                         return self.fail("more than 64 arrays and objects are open");
                     }
                     self.at += 1;
-                    let object = opener == b'{';
-                    self.open.push(Open { object, name, first: self.pending.len() });
-                    if self.peek() == Some(if object { b'}' } else { b']' }) {
-                        let empty = self.close()?;
-                        name = empty.0;
-                        empty.1
-                    } else {
-                        name = self.name_before_value(object)?;
+                    self.open.push(Open {
+                        object: opener == b'{',
+                        name: self.name.take(),
+                        first: self.pending.len(),
+                        names: HashSet::new(),
+                    });
+                    if !self.at_closing() {
+                        self.name_child()?;
                         continue;
                     }
+                    self.close()
                 }
                 Some(b'"') => Shape::Text(self.string()?),
                 Some(b'0'..=b'9') => Shape::Number(self.numeral()),
-                Some(b'n') if self.text[self.at..].starts_with("null") => {
-                    self.at += 4;
-                    Shape::Null
-                }
+                Some(b'n') => self.null()?,
                 _ => return self.fail("a value was expected"),
             };
             // It has ended. Close the containers that end with it.
             loop {
                 self.nodes.push(shape);
-                let node = self.nodes.len() - 1;
-                let Some(container) = self.open.last() else {
-                    return match self.peek() {
-                        None => Ok(Document {
-                            text: self.text,
-                            nodes: self.nodes,
-                            children: self.children,
-                        }),
-                        Some(_) => self.fail("text after the end of the document"),
-                    };
-                };
-                self.pending.push(Child { name, node });
-                let object = container.object;
-                match self.peek() {
-                    Some(b',') => {
-                        self.at += 1;
-                        name = self.name_before_value(object)?;
-                        break;
+                if self.open.is_empty() {
+                    if self.peek().is_some() {
+                        return self.fail("text after the end of the document");
                     }
-                    Some(b'}') if object => (name, shape) = self.close()?,
-                    Some(b']') if !object => (name, shape) = self.close()?,
-                    _ => return self.fail("a comma or a closing bracket was expected"),
+                    let Reader { text, nodes, children, .. } = self;
+                    return Ok(Document { text, nodes, children });
                 }
+                let more = self.peek() == Some(b',');
+                if !more && !self.at_closing() {
+                    return self.fail("a comma or a closing bracket was expected");
+                }
+                let name = self.name.take().unwrap_or_default();
+                self.pending.push(Child { name, node: self.nodes.len() - 1 });
+                if more {
+                    self.at += 1;
+                    self.name_child()?;
+                    break;
+                }
+                shape = self.close();
             }
         }
     }
 
     fn fail<T>(&self, what: &'static str) -> Result<T, ReadError> {
-        Err(ReadError { byte: self.at, what })
+        Err(ReadError { byte: self.at, pointer: self.pointer(), what })
+    }
+
+    /// The JSON Pointer of the child that is being read or has just been read. While an object
+    /// waits for the name of a member, it is the pointer of that object.
+    fn pointer(&self) -> String {
+        // The next step inside each open container: a name, or the number of children before it.
+        let inner = self.open.iter().skip(1).map(|inner| (&inner.name, inner.first));
+        let steps = inner.chain([(&self.name, self.pending.len())]);
+        let mut pointer = String::new();
+        for (container, (name, count)) in self.open.iter().zip(steps) {
+            if let Some(name) = name {
+                let name = self.text[name.clone()].replace('~', "~0").replace('/', "~1");
+                pointer += &format!("/{name}");
+            } else if !container.object {
+                pointer += &format!("/{}", count - container.first);
+            }
+        }
+        pointer
     }
 
     /// The next byte that is not white space.
     fn peek(&mut self) -> Option<u8> {
-        let bytes = self.text.as_bytes();
-        while let Some(b' ' | b'\t' | b'\n' | b'\r') = bytes.get(self.at) {
+        while let Some(b' ' | b'\t' | b'\n' | b'\r') = self.bytes.get(self.at) {
             self.at += 1;
         }
-        bytes.get(self.at).copied()
+        self.bytes.get(self.at).copied()
     }
 
-    /// Closes the innermost container and gives its own name and its shape.
-    fn close(&mut self) -> Result<(Bytes, Shape), ReadError> {
-        let Some(container) = self.open.pop() else {
-            return self.fail("nothing is open here");
-        };
+    /// Whether the innermost container closes here.
+    fn at_closing(&mut self) -> bool {
+        let object = self.open.last().is_some_and(|container| container.object);
+        self.peek() == Some(if object { b'}' } else { b']' })
+    }
+
+    /// Closes the innermost container and gives its shape.
+    fn close(&mut self) -> Shape {
+        let container = self.open.pop().expect("a bracket closes an open container");
+        self.at += 1;
+        self.name = container.name;
         let start = self.children.len();
         self.children.extend(self.pending.drain(container.first..));
         let range = start..self.children.len();
         if container.object {
-            let mut names = HashSet::with_capacity(range.len());
-            if !self.children[range.clone()]
-                .iter()
-                .all(|c| names.insert(&self.text[c.name.clone()]))
-            {
-                return self.fail("an object repeats a member name");
-            }
+            Shape::Object(range)
+        } else {
+            Shape::List(range)
         }
-        self.at += 1;
-        let shape = if container.object { Shape::Object(range) } else { Shape::List(range) };
-        Ok((container.name, shape))
     }
 
-    /// In an object, the name of the next member and its colon. In a list, nothing.
-    fn name_before_value(&mut self, object: bool) -> Result<Bytes, ReadError> {
-        if !object {
-            return Ok(0..0);
+    /// In an object, reads the name of the next member and its colon. In a list, nothing.
+    fn name_child(&mut self) -> Result<(), ReadError> {
+        if !self.open.last().is_some_and(|container| container.object) {
+            return Ok(());
         }
         if self.peek() != Some(b'"') {
             return self.fail("a member name was expected");
         }
         let name = self.string()?;
+        self.name = Some(name.clone());
+        if !self.open.last_mut().is_some_and(|object| object.names.insert(&self.text[name])) {
+            self.at -= 1;
+            return self.fail("an object repeats a member name");
+        }
         if self.peek() != Some(b':') {
             return self.fail("a colon was expected");
         }
         self.at += 1;
-        Ok(name)
+        Ok(())
     }
 
+    /// The bytes between the quotes.
     fn string(&mut self) -> Result<Bytes, ReadError> {
-        let start = self.at + 1;
-        self.at = start;
+        self.at += 1;
+        let start = self.at;
         loop {
             match self.text.as_bytes().get(self.at) {
                 Some(b'"') => break,
                 Some(b'\\') => return self.fail("a string has an escape sequence"),
                 Some(0..=0x1f) => return self.fail("a string has a control character"),
                 Some(_) => self.at += 1,
-                None => return self.fail("a string does not end"),
+                None if self.at == self.bytes.len() => return self.fail("a string does not end"),
+                None => {
+                    self.at += character_start(&self.bytes[self.at..]);
+                    return self.fail("a string has bytes that are no character");
+                }
             }
         }
         self.at += 1;
         Ok(start..self.at - 1)
     }
 
+    fn null(&mut self) -> Result<Shape, ReadError> {
+        for letter in b"null" {
+            if self.bytes.get(self.at) != Some(letter) {
+                return self.fail("the word null was expected");
+            }
+            self.at += 1;
+        }
+        Ok(Shape::Null)
+    }
+
     /// A canonical numeral. In 01 the numeral is 0, and the next byte is then not allowed.
     fn numeral(&mut self) -> Bytes {
         let start = self.at;
-        let bytes = self.text.as_bytes();
         self.at += 1;
-        if bytes[start] != b'0' {
-            while let Some(b'0'..=b'9') = bytes.get(self.at) {
+        if self.bytes[start] != b'0' {
+            while let Some(b'0'..=b'9') = self.bytes.get(self.at) {
                 self.at += 1;
             }
         }
@@ -290,12 +328,34 @@ impl<'t> Reader<'t> {
     }
 }
 
+/// These bytes do not start with a whole character. Gives how many of them could still start one.
+fn character_start(bytes: &[u8]) -> usize {
+    let first = bytes.utf8_chunks().next().map_or(&[][..], |chunk| chunk.invalid());
+    // The chunk has the wrong byte itself only if that byte is the first.
+    if matches!(first, [0xc2..=0xf4, ..]) {
+        first.len()
+    } else {
+        0
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn fault(text: &str) -> Option<(usize, &'static str)> {
-        Document::read(text.as_bytes()).err().map(|e| (e.byte, e.what))
+    /// The byte and the pointer of a refusal.
+    fn fault(text: &[u8]) -> Option<(usize, String)> {
+        Document::read(text).err().map(|error| (error.byte, error.pointer))
+    }
+
+    /// Checks texts in which the sign ^ marks the byte that has to be refused.
+    fn check(marked: &[(&[u8], &str)]) {
+        for (text, pointer) in marked {
+            let byte = text.iter().position(|byte| *byte == b'^').unwrap();
+            let text = [&text[..byte], &text[byte + 1..]].concat();
+            let wanted = Some((byte, pointer.to_string()));
+            assert_eq!(fault(&text), wanted, "{}", String::from_utf8_lossy(&text));
+        }
     }
 
     #[test]
@@ -325,48 +385,84 @@ mod tests {
 
     #[test]
     fn refuses_what_the_format_leaves_out() {
-        for (text, byte) in [
-            ("", 0),
-            ("[1,]", 3),
-            ("[1", 2),
-            ("[1}", 2),
-            ("{\"a\"}", 4),
-            ("{\"a\":1,}", 7),
-            ("{1:1}", 1),
-            ("[true]", 1),
-            ("[-1]", 1),
-            ("[01]", 2),
-            ("[1.5]", 2),
-            ("[1e3]", 2),
-            ("[1] 2", 4),
-            ("[\"a\\n\"]", 3),
-            ("[\"a\u{1}\"]", 3),
-            ("[\"a", 3),
-            ("\u{feff}[]", 0),
-            ("{\"a\":1,\"a\":2}", 12),
-        ] {
-            assert_eq!(fault(text).map(|f| f.0), Some(byte), "{text:?}");
-        }
-        assert_eq!(Document::read(b"[\"\xff\"]").err().map(|e| e.byte), Some(2));
-        assert_eq!(Document::read(b"[\"\xed\xa0\x80\"]").err().map(|e| e.byte), Some(2));
+        check(&[
+            (b"^", ""),
+            (b"^x", ""),
+            (b"[1,^]", "/1"),
+            (b"[1^", "/0"),
+            (b"[1^}", "/0"),
+            (b"[^true]", "/0"),
+            (b"[^-1]", "/0"),
+            (b"[0^1]", "/0"),
+            (b"[1^.5]", "/0"),
+            (b"[1^e3]", "/0"),
+            (b"[nul^x]", "/0"),
+            (b"[nu^", "/0"),
+            (b"[1]^2", ""),
+            (b"[\"a^\\n\"]", "/0"),
+            (b"[\"a^\x01\"]", "/0"),
+            (b"[\"a^", "/0"),
+            (b"^\xef\xbb\xbf[]", ""),
+        ]);
         // The same name may stand in two objects.
-        assert_eq!(fault("{\"a\":{\"a\":1},\"b\":{\"a\":1}}"), None);
+        assert_eq!(fault(b"{\"a\":{\"a\":1},\"b\":{\"a\":1}}"), None);
+    }
+
+    #[test]
+    fn names_the_place_of_a_refusal() {
+        check(&[
+            // Before the closing quote of a name it is the object, and from there on the member.
+            (b"{\"a\":1,\"b\":{\"c^\x01\":1}}", "/b"),
+            (b"{\"a\":1,\"b\":{^1:1}}", "/b"),
+            (b"{\"a\":1,\"b\":{\"c\"^}}", "/b/c"),
+            (b"{\"a\":1,\"b\":{\"c\":^}}", "/b/c"),
+            (b"{\"a\":[5,{\"b\":1,\"c\":2,\"b^\":3}]}", "/a/1/b"),
+            // After a value it is that value, and after a comma the next one.
+            (b"[0,{\"a\":[],\"b\":[1,[2]^:", "/1/b/1"),
+            (b"[0,{\"a\":[],\"b\":[1,[2],^:", "/1/b/2"),
+            (b"[0,{\"a\":[],\"b\":[1,[2]],^:", "/1"),
+            (b"{\"a/b~1\":{\"\":^x", "/a~1b~01/"),
+        ]);
+    }
+
+    #[test]
+    fn refuses_the_byte_that_spoils_a_character() {
+        check(&[
+            (b"[\"^\xff\"]", "/0"),
+            (b"[\"^\x80\"]", "/0"),
+            (b"[\"^\xc1\xbf\"]", "/0"),
+            (b"[\"\xc3^\"]", "/0"),
+            (b"[\"\xe0^\x9f\xbf\"]", "/0"),
+            (b"[\"\xed^\xa0\x80\"]", "/0"),
+            (b"[\"\xe2\x9f^\xe2\"]", "/0"),
+            (b"[\"\xf0^\x8f\xbf\xbf\"]", "/0"),
+            (b"[\"\xf0\x9f\x98^\"]", "/0"),
+            (b"[\"\xf4^\x90\x80\x80\"]", "/0"),
+            (b"[\"^\xf5\x80\"]", "/0"),
+            (b"[\"\xe2\x9f^", "/0"),
+            // An earlier fault comes first, and outside a string no such byte is allowed.
+            (b"[1 ^1,\"\xff\"]", "/0"),
+            (b"[^\xc3\xa9]", "/0"),
+            (b"[]^\xff", ""),
+        ]);
     }
 
     #[test]
     fn sixty_four_containers_may_be_open() {
-        for (open, close, empty) in [("[", "]", "[]"), ("{\"a\":", "}", "{}")] {
-            let around =
-                |levels, inside: &str| open.repeat(levels) + inside + &close.repeat(levels);
+        for (open, close, empty, step) in [("[", "]", "[]", "/0"), ("{\"a\":", "}", "{}", "/a")] {
+            let around = |levels, inside: &str| {
+                (open.repeat(levels) + inside + &close.repeat(levels)).into_bytes()
+            };
             // A scalar opens nothing. An empty container opens one, also when it is closed at once.
             assert_eq!(fault(&around(64, "1")), None);
             assert_eq!(fault(&around(63, empty)), None);
             for inside in [empty, "[1]", "[", "{"] {
-                let first = 64 * open.len();
-                assert_eq!(fault(&around(64, inside)).map(|f| f.0), Some(first), "{open} {inside}");
+                let first = Some((64 * open.len(), step.repeat(64)));
+                assert_eq!(fault(&around(64, inside)), first, "{open} {inside}");
             }
         }
         // Closed containers no longer count.
-        assert_eq!(fault(&("[".repeat(63) + &"[],".repeat(100) + "[]" + &"]".repeat(63))), None);
+        let many = "[".repeat(63) + &"[],".repeat(100) + "[]" + &"]".repeat(63);
+        assert_eq!(fault(many.as_bytes()), None);
     }
 }

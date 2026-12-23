@@ -275,6 +275,21 @@ def deep_input(n):
     return made, returned("a.0(" * n + "5" + ")" * n), total(ENTRY, READ), 2
 
 
+def long_name(n):
+    """A choice with n cases whose name has 10 n letters. An analysis has a branch for each case, and
+    a tuple holds the first case and the last. The document writes the name five times."""
+    name = "c" * (10 * n)
+    definitions = {
+        "d": plain(["p"], "t", t=["tuple", ["r", "first", "last"]], r=["call", "f", ["again"]], again=["local", "d.p"],
+                   first=["case", name, 0, "x"], last=["case", name, n - 1, "y"], x=["local", "d.p"], y=["local", "d.p"]),
+        "f": plain(["x"], "a", a=["case_of", "s", name, [[i, f"b{i}"] for i in range(n)], None], s=["local", "f.x"],
+                   **{f"b{i}": ["literal", "v"] for i in range(n)}),
+    }
+    result = f"⟨option.0(⟨⟩),{name}.0(⟨⟩),{name}.{n - 1}(⟨⟩)⟩"
+    paid = total(ENTRY, READ, CALL, READ, READ, CASE, READ, CASE, tuple_of(1, 1, 1))
+    return start(definitions, {"v": ["tuple", []]}, grant=(FAR, FAR), declarations=[[name, n]]), returned(result), paid, 9
+
+
 FAMILIES = [
     # The largest size that both evaluators run, and the size for this one alone.
     (loop, 300, 10_000_000),
@@ -289,6 +304,7 @@ FAMILIES = [
     (large_number, 200, 1_000_000),
     (deep_program, 200, 100_000),
     (deep_input, 200, 99_999),
+    (long_name, 200, 10_000),
 ]
 
 
@@ -397,6 +413,10 @@ def main():
         good = good and sum(record["kind"] == "private-event" for record in records) == events
         print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s")
 
+    print("Memory of this evaluator:")
+    text = canonical(long_name(10_000)[0])
+    _, _, seconds, peak = measured(text)
+    print(f"  {verdict(peak < 30)}  long_name 10,000 needs {peak:,.1f} MiB for a document of {len(text):,} bytes")
     print("Limits of this evaluator:")
     endless = {"d": plain(["p"], "t", t=["tuple", ["a", "c"]], a=["local", "d.p"], c=["call", "d", ["b"]],
                           b=["local", "d.p"])}

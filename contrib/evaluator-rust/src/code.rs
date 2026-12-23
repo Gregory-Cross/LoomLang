@@ -6,13 +6,13 @@ use crate::nat::Nat;
 use crate::value::{Tag, Value};
 use std::collections::HashMap;
 
-pub struct Code {
+pub struct Code<'t> {
     /// One per site of the program, with the same numbers.
     pub operations: Vec<Operation>,
     pub definitions: Vec<Procedure>,
     /// The value of every pool entry that the input or a literal reaches.
     pub constants: Vec<Option<Value>>,
-    pub tags: Vec<Tag>,
+    pub tags: Vec<Tag<'t>>,
     /// The entry definition and its admitted input.
     pub entry: u32,
     pub input: Value,
@@ -125,16 +125,16 @@ impl Pattern {
 
 /// Numbers the pairs of a choice and a case number.
 #[derive(Default)]
-struct Tags {
+struct Tags<'t> {
     numbers: HashMap<(usize, Nat), u32>,
-    tags: Vec<Tag>,
+    tags: Vec<Tag<'t>>,
 }
 
-impl Tags {
-    fn number(&mut self, choice: usize, name: &str, case: &Nat) -> u32 {
+impl<'t> Tags<'t> {
+    fn number(&mut self, choice: usize, name: &'t str, case: &Nat) -> u32 {
         *self.numbers.entry((choice, case.clone())).or_insert_with(|| {
-            let opening = format!("{name}.{}(", case.to_decimal());
-            self.tags.push(Tag { choice: index(choice), opening });
+            let opening = format!(".{}(", case.to_decimal());
+            self.tags.push(Tag { choice: index(choice), name, opening });
             index(self.tags.len() - 1)
         })
     }
@@ -148,11 +148,13 @@ fn indices(numbers: &[usize]) -> Box<[u32]> {
     numbers.iter().copied().map(index).collect()
 }
 
-impl Code {
+impl<'t> Code<'t> {
     /// The start has no ground against entry, so its handle is admitted and its choices resolve.
-    pub fn new(start: &Start, choices: &Choices, input: usize) -> Code {
+    pub fn new(start: &Start<'t>, choices: &Choices, input: usize) -> Code<'t> {
         let mut tags = Tags::default();
-        let mut tag = |name: &str, case: &Nat| tags.number(choices.number(name), name, case);
+        // Looking a long name up takes time, so an analysis does that once for all its branches.
+        let choice = |name: &'t str| (choices.number(name), name);
+        let mut tag = |(choice, name), case: &Nat| tags.number(choice, name, case);
 
         let operations = start.sites.iter().map(|site| match &site.form {
             Form::Local { slot, .. } => Operation::Local(index(*slot)),
@@ -166,10 +168,11 @@ impl Code {
                 Operation::Call { target: index(*target), arguments: indices(arguments) }
             }
             Form::Tuple(fields) => Operation::Tuple(indices(fields)),
-            Form::Case { choice, number, payload } => {
-                Operation::Case { tag: tag(choice, number), payload: index(*payload) }
+            Form::Case { choice: name, number, payload } => {
+                Operation::Case { tag: tag(choice(name), number), payload: index(*payload) }
             }
-            Form::Analysis { subject, choice, branches, otherwise } => {
+            Form::Analysis { subject, choice: name, branches, otherwise } => {
+                let choice = choice(name);
                 let mut branches: Box<[Branch]> = branches
                     .iter()
                     .map(|branch| Branch {
@@ -181,7 +184,7 @@ impl Code {
                 branches.sort_by_key(|branch| branch.tag);
                 Operation::Analysis(Analysis {
                     subject: index(*subject),
-                    choice: index(choices.number(choice)),
+                    choice: index(choice.0),
                     branches,
                     otherwise: otherwise.map(index),
                 })
@@ -193,8 +196,8 @@ impl Code {
         });
         let operations = operations.collect();
 
-        let mut pattern = |pattern: &crate::document::Pattern| Pattern {
-            tags: pattern.constructors.iter().map(|(name, case)| tag(name, case)).collect(),
+        let mut pattern = |pattern: &crate::document::Pattern<'t>| Pattern {
+            tags: pattern.constructors.iter().map(|(name, case)| tag(choice(name), case)).collect(),
             slot: match pattern.inside {
                 Inside::Variable { slot, .. } => Some(index(slot)),
                 Inside::Nothing => None,
@@ -238,8 +241,8 @@ impl Code {
                 constants[entry] = Some(match &start.pool[entry].content {
                     Content::Natural(number) => Value::Natural(number.clone()),
                     Content::Tuple(fields) => Value::tuple(fields.iter().map(part).collect()),
-                    Content::Case { choice, number, payload, .. } => {
-                        Value::case(tag(choice, number), part(payload))
+                    Content::Case { choice: name, number, payload, .. } => {
+                        Value::case(tag(choice(name), number), part(payload))
                     }
                 });
             }

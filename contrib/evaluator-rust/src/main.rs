@@ -114,8 +114,7 @@ fn run(options: &Options) -> Result<bool, Failure> {
         Some(file) => bytes = std::fs::read(file)?,
         None => _ = io::stdin().read_to_end(&mut bytes)?,
     }
-    let document = Document::read(&bytes)
-        .map_err(|error| Refusal::Reader { byte: error.byte, what: error.what })?;
+    let document = Document::read(&bytes).map_err(Refusal::Reader)?;
     let start = Start::read(document.root())?;
     let choices = match admission::decide(&start, options.linked_exact)? {
         Decision::Enter(choices) => choices,
@@ -164,7 +163,7 @@ fn add_end<'a>(
     members: &mut Members<'a>,
     outcome: &'a Outcome,
     start: &'a Start,
-    code: &'a Code,
+    code: &'a Code<'a>,
     result_limit: u64,
 ) -> bool {
     let mut room = result_limit;

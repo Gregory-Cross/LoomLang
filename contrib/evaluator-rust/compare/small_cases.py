@@ -205,12 +205,12 @@ for constructors, child, levels in ((28, [["var", "x"]], 64), (29, [], 65), (29,
     case(f"an unused pattern that opens {levels} arrays and objects at once",
          start({"d": plain(["p"], "n", n=["local", "d.p"]),
                 "f": ruled(["q"], [([pattern], "m"), ([pattern], "o")], m=["literal", "v"], o=["literal", "v"])},
-               declarations=[["a", 1]]), returned(1, 2) if levels == 64 else refused("document"))
+               declarations=[["a", 1]]), returned(1, 2) if levels == 64 else refused("reader"))
 
 # The bytes.
 case("white space between the tokens, and a line feed at the end", start(), returned(1, 2),
      spelled=lambda d: canonical(d).replace(b":", b" \t:\r\n ") + b"\n")
-case("a byte order mark", start(), refused("document"), spelled=lambda d: b"\xef\xbb\xbf" + canonical(d))
+case("a byte order mark", start(), refused("reader"), spelled=lambda d: b"\xef\xbb\xbf" + canonical(d))
 
 
 def fits(answer, wanted):

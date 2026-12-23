@@ -113,7 +113,7 @@ enum Waiting<'c> {
 }
 
 pub struct Machine<'c> {
-    code: &'c Code,
+    code: &'c Code<'c>,
     watch: Watch,
     work: Nat,
     construction: Nat,
@@ -129,7 +129,7 @@ pub struct Machine<'c> {
 }
 
 impl<'c> Machine<'c> {
-    pub fn run(code: &'c Code, watch: Watch, grant: Pair, memory_limit: usize) -> Outcome {
+    pub fn run(code: &'c Code<'c>, watch: Watch, grant: Pair, memory_limit: usize) -> Outcome {
         let (work, construction) = grant;
         let mut machine = Machine {
             code,

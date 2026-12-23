@@ -45,6 +45,7 @@ Standing rules:
 | `compare/edition.py` | test 1 |
 | `compare/generate.py`, `compare/random_programs.py` | test 2 and the counts of test 3 |
 | `compare/refusals.py` | documents with faults in them (more than was asked) |
+| `compare/reader.py` | texts that the JSON reader refuses: the byte and the pointer |
 | `compare/deep_and_long.py` | test 4 and the speed |
 | `compare/small_cases.py` | the bounds of the walks and the unclear rules, one small document each |
 | `compare/planted_bugs.py` | the planted bugs of test 3, in temporary copies, and the edition's price controls |
@@ -61,6 +62,7 @@ python3 -B compare/small_cases.py
 python3 -B compare/deep_and_long.py
 python3 -B compare/random_programs.py 5000 0
 python3 -B compare/refusals.py 12000 0
+python3 -B compare/reader.py 10000 0
 python3 -B compare/planted_bugs.py
 ```
 

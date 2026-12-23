@@ -7,11 +7,13 @@ An answer is a dictionary. `end` says how the start document fared:
     refused                              no run and no report, for the reason in `why`
     no answer                            an evaluator stopped at a limit of its own
 
-Two answers agree when the dictionaries are equal.
+Two answers agree when the dictionaries are equal. A refusal by the reader also has the `byte` and
+the `pointer` that the message names.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -46,7 +48,7 @@ def rust(document, linked=False, options=()):
     run = execute([RUST, *(["--linked-exact"] if linked else []), *options], document)
     if run.returncode == 2 and not run.stdout:
         why, _, text = run.stderr.decode().partition(": ")
-        return refused("document" if why == "reader" else why, text)
+        return refused(why, text, r'at byte (\d+), pointer "(.*)"\n')
     if run.returncode != 0:
         return {"end": "no answer", "why": f"exit {run.returncode}: {run.stderr[-300:]!r}"}
     answer = json.loads(run.stdout)
@@ -77,6 +79,9 @@ def reference(document, linked=False):
             return refused("grounds", text.split("the start has ")[1]), []
         if "analysis as a live primitive operand" in text:
             return refused("operand", text), []
+        if text.startswith("program: start document: "):
+            # It writes the empty pointer of the root as <document>.
+            return refused("reader", text.replace("(<document>)", "()"), r"at byte (\d+) \((.*)\)\n"), []
         return refused("walk" if "walk" in text else "document", text), []
     if run.returncode != 0:
         why = f"exit {run.returncode}: {text[-300:]!r}"
@@ -99,11 +104,15 @@ def reference(document, linked=False):
     return answer, records
 
 
-def refused(why, text):
-    """Only the kind of refusal is compared, and the exact number of grounds."""
+def refused(why, text, place=""):
+    """The kind of refusal is compared, the exact number of grounds, and the place of a fault for the
+    reader. The words are not."""
     answer = {"end": "refused", "why": why}
     if why == "grounds":
         answer["count"] = int(text.split()[0])
+    if why == "reader":
+        byte, pointer = re.search(place + r"\Z", text, re.DOTALL).groups()
+        answer |= {"byte": int(byte), "pointer": pointer}
     return answer
 
 

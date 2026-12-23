@@ -24,10 +24,13 @@ pub struct Case {
     pub payload: Value,
 }
 
-/// A choice, by number, and one of its cases.
-pub struct Tag {
+/// A choice and one of its cases.
+pub struct Tag<'t> {
+    /// The number of the choice.
     pub choice: u32,
-    /// How the printed form of such a case starts: `name.j(`.
+    /// The name of the choice, as the document has it. It can be long, so nothing copies it.
+    pub name: &'t str,
+    /// What follows the name in the printed form of such a case: `.j(`.
     pub opening: String,
 }
 
@@ -85,7 +88,9 @@ impl Value {
                     open.push((tuple.fields.iter(), "⟩"));
                 }
                 Value::Case(case) => {
-                    emit(Piece::Text(&tags[case.tag as usize].opening))?;
+                    let tag = &tags[case.tag as usize];
+                    emit(Piece::Text(tag.name))?;
+                    emit(Piece::Text(&tag.opening))?;
                     open.push((std::slice::from_ref(&case.payload).iter(), ")"));
                 }
             }
@@ -165,8 +170,8 @@ fn free(mut values: Vec<Value>) {
 mod tests {
     use super::*;
 
-    fn tags() -> Vec<Tag> {
-        vec![Tag { choice: 0, opening: "a.1(".to_string() }]
+    fn tags() -> Vec<Tag<'static>> {
+        vec![Tag { choice: 0, name: "a", opening: ".1(".to_string() }]
     }
 
     fn natural(x: u64) -> Value {

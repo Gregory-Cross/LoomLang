@@ -8,7 +8,7 @@
 //! list of values that one activation holds. Two binders share a slot only if they are never in
 //! scope together. Definitions, sites and pool entries are numbered in written order.
 
-use crate::json::Node;
+use crate::json::{Node, ReadError};
 use crate::nat::Nat;
 use std::collections::{HashMap, HashSet};
 use std::fmt::{self, Display};
@@ -16,10 +16,7 @@ use std::ops::Range;
 
 /// Why a start neither runs nor has a report. The process then exits with code 2.
 pub enum Refusal {
-    Reader {
-        byte: usize,
-        what: &'static str,
-    },
+    Reader(ReadError),
     Document {
         place: String,
         what: String,
@@ -37,7 +34,9 @@ pub enum Refusal {
 impl Display for Refusal {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
-            Refusal::Reader { byte, what } => write!(f, "reader: {what} at byte {byte}"),
+            Refusal::Reader(ReadError { byte, pointer, what }) => {
+                write!(f, "reader: {what} at byte {byte}, pointer \"{pointer}\"")
+            }
             Refusal::Document { place, what } => write!(f, "document: {what} at {place}"),
             Refusal::Walk(what) => write!(f, "walk: {what}"),
             Refusal::Grounds(count) => write!(f, "grounds: {count} independent grounds"),

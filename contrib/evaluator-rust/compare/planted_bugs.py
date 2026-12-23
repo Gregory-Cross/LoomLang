@@ -4,7 +4,9 @@
 
 It copies the crate to a temporary folder, plants one bug at a time there, builds the copy, and
 counts the cases in which its answer differs from the reference's. Every bug has to be found, and
-the copy without a bug must not differ at all. The crate itself is never changed.
+the copy without a bug must not differ at all. The crate itself is never changed. The cases are
+random programs, faulty documents, and texts for the reader. A bug gets those that can reach its
+file, and no more of a kind once it has made enough differences there.
 
 Then it runs the controls of checks.json. Each changes the price of one event by one, and says
 which start of the edition notices that, and how.
@@ -21,6 +23,7 @@ from pathlib import Path
 
 import evaluators
 import random_programs
+import reader
 import refusals
 
 BUGS = [
@@ -76,9 +79,20 @@ BUGS = [
     ("json.rs", "65 arrays and objects may be open at once",
      "self.open.len() == MOST_OPEN", "self.open.len() > MOST_OPEN"),
     ("json.rs", "an object may repeat a member name",
-     "names.insert(&self.text[c.name.clone()])", "names.insert(&self.text[c.name.clone()]) || true"),
+     "object.names.insert(&self.text[name])", "object.names.insert(&self.text[name]) || true"),
+    ("json.rs", "a repeated name is refused after its closing quote",
+     "self.at -= 1;", ""),
+    ("json.rs", "a wrong byte inside a character is refused at the start of the character",
+     "self.at += character_start(&self.bytes[self.at..]);", "character_start(&self.bytes[self.at..]);"),
+    ("json.rs", "a pointer counts the items of a list from one",
+     "count - container.first", "count - container.first + 1"),
+    ("json.rs", "a pointer keeps the slash of a name",
+     """.replace('/', "~1")""", ""),
 ]
-PROGRAMS, DOCUMENTS = 300, 1200
+PROGRAMS, DOCUMENTS, TEXTS = 300, 1200, 1500
+# The kinds of cases for the files that judge a document. The other files get the random programs.
+KINDS = {"json.rs": [1, 2], "document.rs": [1], "admission.rs": [1]}
+ENOUGH = 20
 
 # For the price controls: the price of the selected event changes by what the environment says.
 CHANGED_PRICE = ("machine.rs", "the price of the selected event is changed", """
@@ -110,6 +124,10 @@ def refusal(seed):
     return [case[1:4] for case in refusals.cases(seed)]
 
 
+def broken_text(seed):
+    return [case[1:4] for case in reader.cases(seed)]
+
+
 def build(job):
     """A copy of the crate with one bug, or with none."""
     crate, file, right, wrong = job
@@ -120,7 +138,9 @@ def build(job):
         if text.count(right) != 1:
             return f"{file} has the text to replace {text.count(right)} times: {right}"
         source.write_text(text.replace(right, wrong))
-    made = subprocess.run(["cargo", "build", "--quiet"], cwd=crate, capture_output=True, text=True)
+    quicker = {"CARGO_PROFILE_DEV_DEBUG": "0", "CARGO_INCREMENTAL": "0"}
+    made = subprocess.run(["cargo", "build", "--quiet"], cwd=crate, env=os.environ | quicker,
+                          capture_output=True, text=True)
     return made.stderr if made.returncode else None
 
 
@@ -129,6 +149,17 @@ def differs(job):
     # A bug can turn a loop that ends into one that does not.
     evaluators.RUST, evaluators.PATIENCE = binary, 3
     return evaluators.rust(document, linked) != answer
+
+
+def differences(pool, binary, cases):
+    """How many of the first runs differ, and how many runs these are."""
+    found = 0
+    for first in range(0, len(cases), 400):
+        some = cases[first : first + 400]
+        found += sum(pool.imap_unordered(differs, ((binary, case) for case in some), chunksize=16))
+        if found >= ENOUGH:
+            break
+    return found, first + len(some)
 
 
 def notices(job):
@@ -169,20 +200,19 @@ def main():
         broken = [error for error in pool.map(build, jobs, chunksize=1) if error]
         if broken:
             sys.exit("\n".join(broken))
-        parts = [[case for some in pool.map(program, seeds) for case in some]]
-        parts += [[case for some in pool.map(refusal, range(DOCUMENTS)) for case in some]]
-        print("Runs for each bug: random programs", len(parts[0]), "faulty documents", len(parts[1]))
-        print("Differences in each part:")
+        cases = [
+            [case for some in pool.map(make, jobs, chunksize=8) for case in some]
+            for make, jobs in ((program, seeds), (refusal, range(DOCUMENTS)), (broken_text, range(TEXTS)))
+        ]
+        print("Differences in random programs, in faulty documents, and in texts for the reader:")
         for crate, (file, title, _, _) in zip(crates, bugs):
-            binary = crate / "target/debug/loom-e3"
-            found = [
-                sum(pool.imap_unordered(differs, ((binary, case) for case in part), chunksize=32))
-                for part in parts
-            ]
-            passed = any(found) == bool(file)
+            kinds = KINDS.get(file, [0]) if file else [0, 1, 2]
+            found = {i: differences(pool, crate / "target/debug/loom-e3", cases[i]) for i in kinds}
+            passed = any(count for count, _ in found.values()) == bool(file)
             missed += not passed
             note = "" if passed else "NOT FOUND: " if file else "WRONG: "
-            print(f"{found[0]:6} {found[1]:6}  {note}{file or ''} {title}", flush=True)
+            columns = [f"{found[i][0]:4} of {found[i][1]:4}" if i in found else " " * 12 for i in range(3)]
+            print(*columns, f" {note}{file or ''} {title}", flush=True)
         binary = crates[-1] / "target/debug/loom-e3"
         jobs = [(binary, checks["examples"][control[3]]["file"], control) for control in controls]
         noticed = pool.map(notices, jobs)
