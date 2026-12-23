@@ -1,0 +1,60 @@
+# PARTIAL — live-room trial runs in the real E3 evaluator
+
+**Verdict first.** The proposed logical live counter can be attached to the real OCaml E3 ownership graph. After an explicitly documented translator repair (content-interning of immortal document roots), 1,800 of the exact 2,000 archived model draws enter the evaluator, and every one agrees with both frozen models in peak and outcome. All 136 live-refusal sites agree after the entry-name translation. The other 200 draws have incomplete case coverage under actual E3 and are pre-entry reports, not live-account trials. Separately completing the missing (provably unreachable) branch gives 200/200 agreement on changed starts; do not merge that count into the exact panel. This is an opt-in trial, not a new adopted profile, an installed evaluator, an independent production review or a host-memory bound.
+
+**LIMITS.** The changed executable was built and run on Linux by Dot (OCaml 4.14.1, regular staging stripped from hash-bound sources, the bound workshop Compat module; no source edits outside scratch). Compiler/source gate NOT RUN, broad old-suite replay NOT RUN. All 56 old-image vs changed-image-off bounded regression purchases match (both E3 profiles and one earlier profile control); all 46 E3 fixture count-on/off outputs match. Separate timing retry completed all five pairs after the initial queue-lock timeout. Full physical storage/failure-recovery, formal proof of new frame policy, and a proper new canonical profile/wire are NOT RUN. 256- and 512-wide cases time out under the intentionally small light-check limit; do not treat them as successful refusals.
+
+## SOURCE — input and locations
+All 619 committed inputs verified before use by SHA-256; INPUT_BINDINGS.json records each exact commit, path, size and hash. The prior 0459 PAGE, both models and archive manifests are public pinned inputs; decoded ledgers were independently checked against raw SHA-256 and lengths while reading. The 0302 workshop supplies the Linux OCaml compatibility module. The bound regular staging procedure is invoked directly in build.py; actual patches apply only after hash-verified source staging. PLACES.md maps the existing owner creation/release and failure paths. The source patch and script are in live-trial.patch and patch.py. The original canonical byte shape of E3 is not extended silently: a named new launch (live-room-trial) explicitly enables trial stderr; switches are absent for ordinary launches.
+
+## INFERENCE — why the counter can work
+In the normal owner graph a formed body has a strictly positive use count iff it has an external holder or an incoming live edge. All formed references point to previously formed bodies or immortal roots. Acyclicity and recursive retirement ensure that positive use at a reached paid boundary is exactly reachability from owners (after prior retire cascades finish). Thus the sum over positive-use body shallow sizes counts a shared body once. A map entry with zero uses can survive until the next Stage and must not be counted. The patch puts the shallow C on Make, not on a read, acquire, transfer or interned root. On every prospective paid event, V is summed from the current published graph; g is the new shallow C or a new F; R is the sum of reserved open frames. A tail jump preserves R, and ordinary return subtracts precisely the callee's F. The test is needed > L only when g>0 and after W and C affordability. Update peak after successful publication, before any continuation, including a scheduled post-commit stop. Stop before formation if the bound fails; in arithmetic where WorkHold preceded the size check, release it. The patch is a deliberately straightforward O(number of stored bodies) pass at each priced site, not a tuned incremental counter. It does not meter the pass itself as reference work; it does not count serializer/GC/matching temporary buffers. Administrative diagnostics and frame-bound calculation are outside admitted events; they can themselves fail, not an ordinary semantic live stop.
+
+## SOURCE — two distinct translation passes
+R0 retained the prior model's pool names. All 2,000 documents were rejected because the actual pool is interned by content: 1,492 duplicate value reports, 508 duplicate natural reports. R0 is retained. R1 quotient coalesces only exact decoded document values (including reserved immortal roots). There are no identity-equality operations in these starts and all document owners add zero to V. Formations and argument positions are not quotient-merged, all W/C/L and site structures are preserved. The correction was frozen separately before rerunning. It is a documented representation bridge, not evidence that the paper JSON format is admitted as-is.
+
+| Model outcome / actual outcome | Number |
+|---|---:|
+| return / return | 1467 |
+| construction / construction | 111 |
+| work / work | 86 |
+| live / live | 136 |
+| return / pre-entry | 114 |
+| construction / pre-entry | 86 |
+| total | 2000 |
+Peak and outcome both agree on all 1,800 actual evaluator runs; both paper models agree on all 2,000. 333/333 first W/C/live stop locations agree (136 live, 111 construction, 86 work); 136/136 first live stop locations agree, including 82 entry events named $entry in the trial and entry in the actual wire; other 54 exact site names. The 200 remaining starts are the ruled loops with absent comparison-less branch. The separate MISSING-BRANCH-FREEZE supplies an explicit else returning zero on the impossible n<0 natural case, without touching original data. All 200 changed starts enter, with 114 returns, 86 construction stops, 200 matching peaks/outcomes. This tests tail replacement through real call continuations without claiming the original inputs are admitted. Exact original R1 and R0 ledgers, supplementary results, script and digest-preserving archives are delivered. The panel is serial 128MiB and .5s per genuinely light subprocess; no timed claims from this concurrent-light work.
+
+## SOURCE — blind reader check
+The independent reader consumed only TRIAL-PAGE.md and HAND-CASES.json before seeing implementation. Its frozen predictions and notes are attached. The actual runs agree:
+| Start | F/R | Full peak; W,C | L=9 first stop; paid peak; W,C |
+|---|---|---|---|
+| alias | F(f)=5, R=5; prior shared V=2 | 10; 13,5 | f.o V2 R5 g3; 7; 8,2 |
+| ordinary call | F(f)=3 F(g)=4, R=7 | 10; 34,3 | g.t V0 R7 g3; 7; 5,0 |
+The full results are nested alias tuple and natural 4 respectively, and the stop consumes no debit. The reader identified a representational ambiguity: a local/literal has no operand list but exact model event fields require operands; use an empty array in the trial wire or specify a different interpretation. No effect on these arithmetic predictions.
+
+## SOURCE — controls outside the model
+The 24 bound a3b fixture documents contain 23 E3 documents and one older a2-pair document; both observers exercised. For all 46 E3 purchases, identical count-on/no-limit and count-off canonical stdout digests (including 10 attempts that reject before entry). The a2-pair control is intentionally rejected by the trial launcher, but ordinary launch still returns 14. Bare-unmatched returns its ordinary failure payload and a peak of 10; the wrong-kind analysis controls return none through the unchanged ordinary byte stream. Physical host faults and partial mutation recovery NOT RUN.
+* Alias hand start planned stops at f.o: before-quote and hold stop with peak 7; after-commit stop with peak 10. All 3 ordinary projection/record digests unchanged across enabling count.
+* Entry W=0,C=0,L=0 refuses work. At the first tuple (W=2,C=0,L=5) work refusal wins; W ample,C=0 refuses construction; W ample,C=2,L=5 refuses live; equality L=10 admits. Peak 5 retained in short tuple cases. No axis information inferred from external caps.
+* Width 32,64,128 tuple fields: peaks 67,131,259 respectively; L one below the peak refuses the final tuple without that debit, previous peaks 34,66,130. This is F=n+2 and new tuple C=n+1. Width 256/512 timed out at .5s on the light profile; no semantics inferred.
+* Smallest observed dead-but-held example: unary f(p)=let y=tuple(p) in p. Four paid events, peak 6 with R=4 and V=2. In the final local read y can never be read again; ownership still keeps the two-cell tuple, even though apart from that binder no future computation needs it. This matches the page. Early semantic liveness elimination would be a different policy, requiring proof that failure/stop/observer constraints remain sound.
+* Starting roots, including aliases and reserved none/empty, are immortal zero-cost; pre-entry document footprint and raw host resident memory are not represented. The opening frame reservation, successful result coexistence and actual planned stop behaviour demonstrate why cumulative construction alone is not a live bound.
+
+## PROPOSED — next change
+PAGE-CHANGES.md gives six sentences to add after the experiment. Keep this measure distinct from current metering. Add an independent canonical trial profile (including live refusal evidence and hold-release semantics) only after the owner decides whether lexical retention is desired, what should count when a formation fails, and whether fixed all-path frame reservation is the right policy. An incremental count can be maintained on zero→positive and positive→zero use transitions; prove it against positive-use graph recomputation before using it for enforcement. Precompute F once per definition with an admitted checked table; do not repeatedly walk arbitrary source at a priced boundary.
+
+## SOURCE — separate timing and baseline retry
+The first five predeclared long tail cases (n=16,32,64,128,256) were queued under the common heavy-run lock, but the 120-second aggregate wait expired before any pair was complete. R0 is **NOT RUN**, no overhead number. Two old-image build attempts likewise exceeded the 180-second lock-wait bound. The third baseline link succeeded with distinct digest (EXE.sha256 and baseline SHA below); the copied placeholder never counted as a tested baseline.
+The separate timing retry R1 was frozen unchanged, including 120s aggregate and 5s individual/4GiB limits; after the earlier long run released the common lock all five completed. Same changed-image binary with trial switch off/on, no other card's heavy run during either measured arm. Each measurement is one wall-clock observation, not an installed-system benchmark.
+
+| Start n | Paid events | Bytes | Peak | Off s | On s | Ratio on/off | Stdout exact |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 16 | 135 | 431547 | 21 | .029918 | .026684 | .892 | yes |
+| 32 | 263 | 845859 | 23 | .045099 | .042741 | .948 | yes |
+| 64 | 519 | 1677825 | 25 | .071255 | .058399 | .820 | yes |
+| 128 | 1031 | 3353969 | 27 | .141089 | .148593 | 1.053 | yes |
+| 256 | 2055 | 6726567 | 29 | .197298 | .244894 | 1.241 | yes |
+
+All ten returned 0. The two largest pairs suggest ~5% and 24% additional time in this single noisy trial; the smaller pairs ran faster on despite extra work, demonstrating measurement noise. No reliable cost coefficient or general speed bound. The count-on arm includes both scanning and stderr diagnostics; even when off, the patched body field exists. An old-vs-new timing comparison and a silent counter-only timing are not measured. Logical peak grows with bit width, not tail-call repetitions in these five family members.
+
+The independently linked regular baseline and patched-off executable reproduced the exact stdout digest, return code and stderr errors on **56/56** actual purchases: all 24 bound fixture documents with both observers (including pre-entry failures and one older-profile control), plus both hand starts with both E3 profiles and both observers (8 purchases). This is bounded byte correspondence; full old suite and source gate remain NOT RUN. Both binaries use OCaml 4.14.1 on Linux and the exact staged sources, with the bound Compat module; TOOL-VERSIONS.txt records tool versions.

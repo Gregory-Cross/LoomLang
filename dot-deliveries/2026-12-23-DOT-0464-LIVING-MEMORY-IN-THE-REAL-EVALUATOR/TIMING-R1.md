@@ -1,0 +1,2 @@
+# Supplementary timing retry freeze
+R0 wait expired at 120 seconds before any complete pair. Preserve it as NOT RUN. Retry exactly the same five inputs, off/on order, 5-second per-run/4GiB address-space limits, 120-second aggregate, same digest-first decision criterion and command. Launch only after the earlier card's long reference run and the independent Lean proof run relinquish their shared heavy lock. No new start, budget or prediction is selected from observed outcomes. An actual timeout, abort or mismatch is retained rather than re-tuned.

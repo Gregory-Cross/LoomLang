@@ -1,0 +1,8 @@
+# Independent trial-page arithmetic
+Read only TRIAL-PAGE.md and HAND-CASES.json. No source or patch read.
+
+Alias: each read r=1; r(i)=1 (unary tuple), r(o)=max(1,1,1+1)=2; r(t)=max(1,1+2)=3. Thus F(f)=1+1+3=5. The small tuple, C=2, forms once. Its binder and two read owners all reach the same formed identity, V=2 rather than 4 or 6. At outer construction the new C=3 block coexists with that reachable formed identity and R=5, giving peak 10, and quoting W=1+2+1+1=5. At L=9 all preceding events remain affordable and outer construction is refused, deficit 1; peak remains 7. Both outer outgoing references name the same identity, but decoding repeats that content.
+
+Call: the unary call r=1 gives F(f)=3. The two-argument add has r=2 so F(g)=4. This different-definition call is ordinary, even from root, therefore R=7 with both frames open. No formed blocks before add. For 2+2, a=b=m=2 and p=bwidth(12)=4. Add W=4+9+16=29; C=bwidth(4)=3. Peak is 0+7+3=10. At L=9 the add is refused, with deficit 1 and previous peak 7. Entry/call/three reads cost W=5. Neither stop debits attempted event nor produces an identity.
+
+No material ambiguity changes these two predictions. I interpret "literal/local W=1,C=0 with no operand list in event" as the observer's required operands field being an empty array; the encoding's exact field list requires operands. "Every non-alias result is freshly formed" is read consistently with local/literal holding existing identities. If a writer instead intends absent operands or a different sentinel, the page must resolve this representational detail; the V/R and peak predictions are unchanged. Rule/analysis/tail-jump clauses are not exercised and have not been audited.

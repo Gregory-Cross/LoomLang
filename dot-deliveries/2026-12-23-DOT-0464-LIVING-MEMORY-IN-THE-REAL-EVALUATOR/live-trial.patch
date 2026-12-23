@@ -1,0 +1,158 @@
+--- regular/program.ml
++++ trial/program.ml
+@@ -3792,7 +3792,7 @@
+    dead, nothing asks for its name again: the next Stage forgets the stored
+    value and its digits, on its private tables. *)
+ module Bodies = struct include Map.Make(Int) end
+-type body = { body_name:reference; mutable uses:int; children:int array; mutable cursor:int;
++type body = { live_cells:Nat.t; body_name:reference; mutable uses:int; children:int array; mutable cursor:int;
+               valid_edge:bool array;
+               mutable shadow:int; mutable parent:int; mutable dead_next:int }
+ type use = { held_name:reference; body_id:int; mutable binding:(int * binder) option;
+@@ -3919,7 +3919,7 @@
+       leave_activation owners arguments activation
+   | _ -> ()
+ 
+-let prepare_owners paid w =
++let prepare_owners paid w cells =
+   let owners = w.owners in
+   let rec check n stack =
+     if n>0 then begin
+@@ -3943,7 +3943,7 @@
+         let n=Option.value (Bodies.find_opt id counts) ~default:0 in
+         Bodies.add id (n+1) counts) Bodies.empty children in
+       Bodies.iter (retain owners) increments;
+-      let b = {body_name=name;uses=1;children;valid_edge=Array.make (Array.length children) false;
++      let b = {live_cells=cells;body_name=name;uses=1;children;valid_edge=Array.make (Array.length children) false;
+                cursor=Array.length children;shadow=0;parent=0;dead_next=0} in
+       owners.bodies <- Bodies.add w.count b owners.bodies;
+       acquire paid owners name w.count None
+@@ -4036,6 +4036,62 @@
+   let current () = match Core.publication a with
+     | Core.Empty -> seed | Core.Published (E3 w) -> w
+     | _ -> invalid_arg "foreign root" in
++  (* Distinct trial launch, not an E3 document extension. No setting means no
++     live policy. The diagnostic side channel is not the canonical record. *)
++  let live_trial = Sys.getenv_opt "LOOM_LIVE_PROFILE" = Some "live-room-trial" in
++  let live_limit = if not live_trial then None else
++    match Sys.getenv_opt "LOOM_LIVE_LIMIT" with
++    | None -> None
++    | Some raw -> Some (match Nat.of_decimal raw with Some n -> n | None -> invalid_arg "live limit")
++  in
++  if live_trial && not mixed then invalid_arg "live trial requires E3";
++  let reserve_frame d =
++    let rec r site =
++      let args xs = List.fold_left (fun (at,best) x -> at+1,max best (at+r x)) (0,1) xs |> snd in
++      match site_node d site with
++      | Local _ | Literal _ -> 1
++      | Call (_,xs) | Tuple xs -> args xs
++      | Case (_,_,_,x) | Length x -> args [x]
++      | Primitive (_,(a,b)) | Sum (a,b) | Subtract (a,b) | Get (a,b) -> args [a;b]
++      | Let (a,b) -> max (r a) (1+r b)
++      | Case_of (x,_,_,branches,other) ->
++          List.fold_left (fun v (_,_,b) -> max v (1+r b))
++            (max (r x) (Option.fold ~none:1 ~some:r other)) (Branch_map.entries branches)
++      | For _ -> invalid_arg "counted loop outside live trial"
++    in
++    Nat.of_int (1 + List.length d.parameters + (match d.shape with
++     | Plain root -> r root
++     | Ruled rules -> List.fold_left (fun v rule -> max v
++         (List.length (List.concat_map pattern_variables rule.patterns) + r rule.body)) 1 rules))
++  in
++  let live_frames = ref Nat.zero and live_peak = ref Nat.zero in
++  let live_reserved = ref Nat.zero and live_candidate = ref Nat.zero in
++  let live_v () = Bodies.fold (fun _ b v -> if b.uses > 0 then Nat.add v b.live_cells else v)
++      (current ()).owners.bodies Nat.zero in
++  let live_accept definition occurrence kind qc =
++    if not live_trial then true else begin
++      let d = find_definition s definition in
++      let frame = if kind="entry" then reserve_frame d
++        else if kind="call" && not (Hashtbl.mem jumps (definition,occurrence)) then
++          (match site_node d occurrence with Call (callee,_) -> reserve_frame (definition_of s callee callee.label)
++             | _ -> invalid_arg "live call site")
++        else Nat.zero in
++      let v = live_v () in
++      let g = Nat.add frame qc in
++      let need = Nat.add (Nat.add v !live_frames) g in
++      live_reserved := frame; live_candidate := need;
++      let ok = match live_limit with None -> true | Some l -> Nat.equal g Nat.zero || Nat.compare need l <= 0 in
++      Printf.eprintf "LIVE %s %s %s %s %s %s %s\n" definition occurrence
++        (Nat.to_decimal v) (Nat.to_decimal !live_frames) (Nat.to_decimal g) (Nat.to_decimal need)
++        (if ok then "fits" else "refused");
++      ok
++    end
++  in
++  let live_commit () = if live_trial then begin
++    live_frames := Nat.add !live_frames !live_reserved;
++    live_peak := Nat.max !live_peak !live_candidate
++  end in
++  let live_return callee = if live_trial then live_frames := Nat.sub_trunc !live_frames (reserve_frame callee) in
+   let phase = ref 0 in
+   let reached_site = ref "" in
+   let attempt = ref None in
+@@ -4434,7 +4490,7 @@
+     let w=private_root () in
+     if w.count <> paid.p_ordinal || paid.run_token != run_token ||
+        Option.is_some paid.ticket || Core.outstanding a <> q then invalid_arg "payment preflight";
+-    prepare_owners paid w;
++    prepare_owners paid w (if live_trial then snd q else Nat.zero);
+     (match !producer with
+      | Some (activation,sites,cells,pos)
+        when activation=paid.p_activation && List.mem paid.p_occurrence sites ->
+@@ -4452,6 +4508,7 @@
+     let expected,_ = Option.get !attempt in
+     phase := 3;
+     Core.publish view hold site expected (E3 w) paid;
++    live_commit ();
+     phase := 4;
+     attempt := None; prepared := "";
+     (* The root already owns the producer. Materialize its prechecked cell
+@@ -4580,6 +4637,7 @@
+         let _, check, quoted, view = prepare_check false in
+         refuse "work" check quoted view
+     in
++    if not (live_accept definition occurrence kind qc) then refuse "live" check quoted view;
+     begin
+       let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+         let held = obj ["pair",pair q;"phase",str "FullHold";"unreserved",pair (minus before q)] in
+@@ -4839,6 +4897,8 @@
+          end in
+        if ((Nat.compare (c) (snd before) <= 0)) then check_pair true else check_pair false in
+     (if ((Nat.compare (work) (fst before) <= 0)) then check_work true else check_work false);
++    if live_trial && not (live_accept definition occurrence kind (Nat.of_int (Option.get plan.construction))) then
++       (Core.stop view; refuse "PairCheck" "live" (Some Nat.zero));
+     let ready =
+       if not mixed then None else
+       let q = work,Nat.of_int (Option.get plan.construction) in
+@@ -5218,6 +5278,13 @@
+       refuse "ConstructionCheck" "construction" ~requested:(Some construction) ~deficits:(Nat.zero,Some short)
+         ~reached:[work_only] ~released:[released]
+     end;
++    if not (live_accept definition occurrence operation construction) then begin
++      let released = pair (Core.outstanding a) in
++      Core.stop view;
++      fragment "Release" ["pair",released];
++      refuse "ConstructionCheck" "live" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero)
++        ~reached:[work_only] ~released:[released]
++    end;
+     let q=work,construction in
+     let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+       let saved = !fragments in
+@@ -6077,6 +6144,7 @@
+                                                    );
+     (* A jump returns where the activation it leaves would have returned. *)
+     let return = if jump then env.return else fun o ->
++      live_return callee;
+       leave_scope (List.length completed);
+       if mixed then begin
+         let u = position 0 (current ()).owners.top in
+@@ -6614,7 +6682,8 @@
+         obj ["accept", Json.Num statement.accept_code; "reject", Json.Num statement.reject_code;
+              "statement", str statement.claim_text])]
+   in
+-  try execute (); finish ~ordered:true
++  try execute (); finish ~ordered:true;
++    if live_trial then Printf.eprintf "PEAK %s\n" (Nat.to_decimal !live_peak)
+   with exn -> failed exn
+ 
+ let evaluate ~key ~observer document out =
