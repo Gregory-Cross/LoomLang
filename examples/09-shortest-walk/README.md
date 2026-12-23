@@ -4,7 +4,7 @@
 
 An edge [u, v, w] leads from u to v and costs w, which may be negative. Points and edges are counted from 1. The certificate has these parts:
 
-- `path`: a walk from s to t that costs the claimed distance, as the numbers of its edges, not of its points. Edge 1 is the first in the list. It may have at most n − 1 edges, for n points; if there is a cheapest walk, there is one that short. If s is t, the list is empty.
+- `path`: a walk from s to t that costs the claimed distance, as the numbers of its edges, not of its points. Edge 1 is the first in the list. It may have at most n − 1 edges, for n points; if there is a cheapest walk, there is one that short. If s is t, the empty list is enough. A walk that comes back to s and costs 0 in all is accepted too, within the same limit.
 - `P`: a number for each point, 0 for s. Along an edge from u to v the number grows by at most the cost, if both points are marked in `S` and in `T` below. Every point on a walk from s to t is marked in both. Adding this up along the walk shows that none is cheaper.
 - `S` and `T`: a 1 or a 0 for each point. `S` marks s and every point that an edge from a marked point leads to, so at least all that can be reached from s. `T` marks t and every point with an edge to a marked point, so at least all from which t can be reached.
 
