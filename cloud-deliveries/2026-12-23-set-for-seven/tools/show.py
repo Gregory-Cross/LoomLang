@@ -1,7 +1,7 @@
 """Which keys of list/LIST.md does a start show? show(document, choices) -> set of keys. It reads the writer's records only.
 A key with several members in LIST.md is written out here, as in P.mul.w.at. LATER.md names the keys that came later."""
 import json
-from writer import write, bits, SEVEN, shift_ends, Silent
+from writer import write, Run, TOP, Refused, bits, SEVEN, shift_ends, Silent
 FAM = {"mul.natural": "mul", "divmod.zero": "div0", "divmod.short": "short", "divmod.funded": "funded", "shl.natural": "shl",
        "and.natural": "and", "or.natural": "or", "xor.natural": "xor", "add.natural": "add", "sub.natural": "sub"}
 def span(e): return 2 ** e["power"] + e["plus"] - e["minus"] if isinstance(e, dict) else e
@@ -13,9 +13,14 @@ def show(text, choices, detail=False):
     code, rec, facts = write(text, "ordinary", choices); code2, rec2, _ = write(text, "linked-exact", choices)
     ops = [x[1] for x in sites if x[0] == "prim"]
     if code == 2:
+        if prof == "a4-pair" and set(doc) == TOP and all(o in SEVEN + ("add", "sub", "compare") for o in ops):
+            r = Run(json.loads(text), "ordinary", choices)
+            try: r.pool(); r.document(); n = len(r.written())
+            except Refused: n = 0
+            if n > 1: K.add("B.two-grounds"); return K
         if prof != "a4-pair": K |= {f"B.old-profile.{prof}.{o}" for o in ops if o in SEVEN}
         elif "divmod" in doc: K.add("B.member")
-        elif any(o not in SEVEN + ("add", "sub", "compare") for o in ops): K.add("B.unknown")
+        elif any(o not in SEVEN + ("add", "sub", "compare") for o in ops): K.add("B.unknown.div" if "div" in ops else "B.unknown")
         elif sum(x[0] == "case_of" for x in sites) == 1:      # the screen: one analysis, one operand
             for f in doc["program"]["definitions"].values():
                 S = f["sites"]
@@ -40,12 +45,14 @@ def show(text, choices, detail=False):
         l = L[f["line"]]; op = f["event"]; row = f["row"]; frs = {q["phase"]: q for q in l["fragments"]}
         phases = ">".join(q["phase"] for q in l["fragments"])
         W, C, w, c = f["W"], f["C"], f["w"], f["c"]
-        for p in l.get("pending_primitives", []):
+        pend = l.get("pending_primitives", [])
+        if len({p["site"] for p in pend}) > 1 and (op in SEVEN or op == "compare"): K.add("E.pending.two." + op)
+        for p in pend:
             if p["event"] in SEVEN: K.add(f"E.pending.{p['event']}.{p['position']}")
         if f["hook"] and not f["paid"] and f["phase"] != "HostStop": K.add("I.refused-first")
         if f["hook"] and f["visit"] > 1: K.add("I.second-visit")
         new = op in SEVEN
-        if f["hook"] and op in ("add", "sub") and f["hook"] == "hold": K.add("I.hold.route." + op)
+        if f["hook"] and op in ("add", "sub") and f["hook"] == "hold" and f["phase"] == "HostStop": K.add("I.hold.route." + op)
         if not new and op not in ("add", "sub", "compare"): continue
         X, Y = f["x"]; num = isinstance(X, int) and isinstance(Y, int); ref = f["names"]
         if new:
@@ -98,6 +105,7 @@ def show(text, choices, detail=False):
                     if fam == "short": K.add("O.div-short"); K.add("Q.x0-short" if X == 0 else "Q.x-short")
                     else:
                         if quo and r: K.add("O.div")
+                        if quo & 1 and bin(quo)[2:] != bin(quo)[:1:-1]: K.add("O.div-odd")
                         if quo > 1 and r == 0 and Y > 1: K.add("O.div-exact")
                         if quo == 0: K.add("O.div-q0"); K.add("R.funded.q0") if b > 1 else 0
                         else: K.add("R.funded")
@@ -154,6 +162,7 @@ def show(text, choices, detail=False):
                 if bits(z) in (31, 32, 33, 62, 63, 64, 65) and not (op in ("shl", "shr") and s == "right"): K.add(f"G.word.{op}.{s}.{bits(z)}")
             if min(a, b) > 128: K.add(f"G.wide.{op}")
             if op == "mul" and power_of_two(X + 1) and power_of_two(Y + 1) and min(a, b) > 64: K.add("G.wide.carry")
+            if op == "mul" and power_of_two(X + 1) and power_of_two(Y + 1) and min(a, b) > 256: K.add("G.wide.carry.256")
             if op in ("shl", "shr") and a > 64 and Y > 64 and Y % 64 and fam != "far": K.add(f"G.wide.{op}")
             if op in ("shl", "shr") and Y in (31, 32, 33, 63, 64, 65): K.add(f"G.amount.{op}.{Y}")
             if op == "shr" and b > 64: K.add("G.amount.far-64")
@@ -193,13 +202,22 @@ def show(text, choices, detail=False):
             z = frs["WorkCheck"]["width_evidence"]; S, D, cls = z["possible_widths"], z["deficit_image"], z["classification"]
             K.add(f"H.{fam}.work"); K.add("H.sized-both") if c is not None and c > C and new else 0
             if new: K.add("D.expression." + op)
+            if new and ref[0] != ref[1]: K.add("D.expression.operands." + op)
+            if new and C != doc["grant"]["C"]: K.add("D.expression.C-spent." + op)
+            if new and f["visit"] > 1: K.add("D.expression.visit." + op)
+            if z["exact_deficit"] is None and l["deficits"][1] is None and new and not f["cert"]: K.add("D.deficits.null." + op)
             kind = S["kind"]
             if not f["cert"]:
                 sub = {"mul": "one" if a == b == 1 else "min1" if min(a, b) == 1 else "set", "funded": "b1" if b == 1 else "wide",
                        "shl": "wide" if a >= 2 else "11" if b == 1 else "point", "near": "b1" if b == 1 else "R1" if a <= shift_ends(b)[0] else "b2", "far": "far",
                        "and": "set" if a == b else "interval", "or": "set", "xor": "set" if a != b else "one" if a == 1 else "interval",
                        "add": "one" if a == b >= 2 else "a1" if a == b else "two", "sub": "less" if a < b else "equal" if a == b else "next" if a == b + 1 else "two"}[fam]
-                K.add(f"S.{fam}.{sub}"); K.add(f"D.{cls}.{kind}")
+                K.add(f"S.{fam}.{sub}")          # the sharp ones: where the next best rule would give another set
+                if fam == "funded" and (b == 1 < a or b > 1 and a - b > 1): K.add(f"S.sharp.funded.{'b1' if b == 1 else 'K3'}")
+                if fam == "far" and a > 1: K.add("S.sharp.far")
+                if fam == "near" and S["lower"] > 1: K.add("S.sharp.near")
+                if fam == "sub" and 1 < a < b: K.add("S.sharp.sub")
+                K.add(f"D.{cls}.{kind}")
                 K.add("D.kind." + kind) if C else 0
                 if kind == "set" and len(D["members"]) < len(S["members"]): K.add("D.once")
                 if kind == "interval" and S["lower"] != S["upper"] and D["lower"] == D["upper"] == 0: K.add("D.exact.fell-together")
@@ -274,4 +292,5 @@ def show(text, choices, detail=False):
     for n, f in doc["program"]["definitions"].items():
         for x in f["sites"].values():
             if x[0] == "prim" and x[1] in SEVEN and any(f["sites"][k][0] == "case_of" for k in x[2]) and n not in reach: K.add("B.screen.dead")
+            if x[0] == "prim" and x[1] in SEVEN and any(f["sites"][k][0] == "let" and f["sites"][f["sites"][k][1]][0] == "case_of" for k in x[2]): K.add("B.screen.initializer")
     return K

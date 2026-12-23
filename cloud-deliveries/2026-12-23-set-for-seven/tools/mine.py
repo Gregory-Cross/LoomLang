@@ -26,7 +26,7 @@ class Prog:
             o = o or new(); S[o] = None
             if isinstance(e, int): S[o] = ["literal", s.lab(e)]
             elif isinstance(e, str): S[o] = ["local", lets[-1]] if e == "l" else ["local", lets[-2]] if e == "ll" else ["local", e[1:]] if e[0] == "$" else ["local", f"{d}.{e}"] if e in params else ["literal", e]
-            elif e[0] in OPS + ("add", "sub", "compare", "pow"): S[o] = ["prim", e[0], [go(e[1], lets), go(e[2], lets)]]
+            elif e[0] in OPS + ("add", "sub", "compare", "pow", "div"): S[o] = ["prim", e[0], [go(e[1], lets), go(e[2], lets)]]
             elif e[0] == "same": k = go(e[2], lets); S[o] = ["prim", e[1], [k, k]]
             elif e[0] == "T": S[o] = ["tuple", [go(q, lets) for q in e[1:]]]
             elif e[0] == "case": S[o] = ["case", e[1], e[2], go(e[3], lets)]
@@ -191,6 +191,37 @@ def starts():
         for n, (y, C) in enumerate(((2, 0), (2, 1), (2, 2), (4, 1), (6, 2), (1, 0), (1, 1))):
             q = Prog({}); q.define("d", ["p"], ("@", "t", ("shl", ("sub", 1 if x else 1, 0 if x else 1), y))); yield q.doc(f"spent-shl-{x}-{n}", "w-1", C); yield q.doc(f"spent-shl-{x}-{n}-c", "w", C)
 
+def later():
+    """the starts written after the first score of the planted faults"""
+    yield tour("all-funded-odd", [("divmod", 57, 5), ("divmod", 23, 2), ("divmod", (1 << 200) + 11, 1), ("divmod", ((1 << 90) + 11) * 77 + 5, 77)], ("divmod", 93, 8))
+    yield tour("all-mul-ones", [("mul", (1 << 300) - 1, (1 << 290) - 1), ("mul", (1 << 257) - 1, (1 << 600) - 1)], ("mul", 7, 5))
+    for op, x, y in (("sub", 6, 9), ("sub", 2, 300), ("divmod", 45, 5), ("divmod", 200, 3), ("divmod", 6, 1), ("shr", 45, 2), ("shr", 45, 1), ("shr", 45, 9)):
+        for C in (0, 1, 3, 6, 50): yield one(f"sharp-{op}-{x}-{y}-C{C}", op, x, y, W="w-1", C=C)
+    P = {"mul": (13, 6), "divmod": (45, 5), "shl": (13, 5), "shr": (45, 2), "and": (12, 27), "or": (12, 27), "xor": (12, 27), "add": (12, 27), "sub": (45, 5)}
+    for op, (x, y) in P.items():                          # the refused visit is the second one, and construction was spent before
+        for C in (2, 5, 60):
+            q = Prog({}); q.define("f", ["q", "r"], ("@", "t", (op, "q", "r"))); q.define("d", ["p"], ("T", ("call", "f", 3, 2), ("call", "f", x, y))); yield q.doc(f"second-{op}-C{C}", "w-1", C, d="f", visit=2, sel=["f", "t", 2])
+        q = Prog({}); q.define("d", ["p"], ("mul", 2, ("xor", 3, ("@", "t", (op, x, y))))); yield q.doc(f"pending-two-{op}", "w-1", 60); yield q.doc(f"pending-two-{op}-F", "w+200", "c+30")
+    q = Prog({}); q.define("d", ["p"], ("mul", 2, ("xor", 3, ("@", "t", ("compare", 6, 5))))); yield q.doc("pending-two-compare", "w", "c+30")
+    q = Prog({}); q.define("d", ["p"], ("shl", 2, ("xor", 3, ("@", "t", ("divmod", ("T", 1), 5))))); yield q.doc("pending-two-wrong", "w-1", 5)
+    an = ("of", ("T", 1), "option", [(0, 1), (1, 1)], None)
+    for op in SEVEN: q = Prog({}); q.define("d", ["p"], ("@", "t", (op, ("let", an, 6), 3))); yield raw(q, f"screen-initializer-{op}")
+    q = Prog({}); q.define("d", ["p"], ("@", "t", ("div", 13, 2))); yield raw(q, "no-such-div")
+    # one start for each ground before entry, each with a division in the program
+    div = ("@", "t", ("divmod", 13, 5))
+    def ground(name, e=None, rules=None, decl=(), pool=None, params=("q",), **k):
+        q = Prog(dict(pool or {}))
+        if rules is not None: q.define("f", list(params), rules=rules)
+        q.define("d", ["p"], div if e is None else ("T", div, e)); o = raw(q, "report-" + name, **k); j = json.loads(o[1]); j["declarations"] = [list(x) for x in decl]; return [o[0], dump(j)]
+    of = lambda c, arms, other=None: ("of", ("T", 1), c, arms, other)
+    yield ground("redeclared", decl=[("option", 2)]); yield ground("declared-twice", decl=[("a", 2), ("a", 2)]); yield ground("undeclared", ("case", "a", 0, 1)); yield ground("case-number", ("case", "option", 7, 1))
+    yield ground("analysis-undeclared", of("a", [(0, 1)], 2)); yield ground("arm-twice", of("option", [(0, 1), (0, 2)], 3)); yield ground("arm-number", of("option", [(5, 1)], 3)); yield ground("not-covered", of("option", [(0, 1)]))
+    bad = {"e": ["tuple", []], "c": ["case", "a", 2, 1, "e"]}; yield ground("literal-undeclared", "c", pool=bad); yield ground("literal-count", "c", pool=bad, decl=[("a", 3)])
+    yield ground("literal-number", ("T", "c"), pool={"e": ["tuple", []], "c": ["case", "option", 2, 4, "e"]}); yield ground("listed-undeclared", pool=bad, builtin=["c"])
+    yield ground("no-rules", rules=[]); v = ["var", "x"]; yield ground("head-arity", rules=[([v, ["var", "y"]], 1)]); yield ground("variable-twice", rules=[([v, v], 1)], params=("q", "r"))
+    yield ground("pattern-undeclared", rules=[([["con", "a", 0, [v]]], 1)]); yield ground("pattern-number", rules=[([["con", "option", 1, [["con", "truth", 2, []]]]], 1)])
+    yield ground("two-grounds", ("T", ("case", "a", 0, 1), ("case", "option", 7, 1)))
+
 def raw(q, name, W=10 ** 6, C=10 ** 6, sel=None, grant=None, **k):
     d = q.doc(name, sel=sel, **k); o = json.loads(d[1]); o["grant"] = grant if grant is not None else {"W": W, "C": C}
     return [name, dump(o)]
@@ -198,6 +229,6 @@ def raw(q, name, W=10 ** 6, C=10 ** 6, sel=None, grant=None, **k):
 if __name__ == "__main__":
     import sys
     seen = set()
-    for n, d in starts():
+    for n, d in itertools.chain(starts(), later()):
         if n in seen: sys.exit("two starts with the name " + n)
         seen.add(n); print(json.dumps([n, d], ensure_ascii=False))

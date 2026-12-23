@@ -150,3 +150,13 @@ G.amount.shl	E4-b	| `shl` | x·2^y | SHIFT |
 G.amount.cert-64	E4-b	If b ≥ bits(W) + 2, the quote forms neither 2^b nor w.
 G.price	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault
 G.grant	E4-e	A machine-word overflow in a build, on a price the profile can establish, is a build fault
+S.sharp.funded	E4-b	| `divmod.funded` | interval a+4..a+4 if b = 1, else interval 5..R.
+S.sharp.far	E4-b	| `shr.natural`, far | interval 1..1 |
+S.sharp.near	E4-b	| `shr.natural`, near | interval max(1,a−U)..max(1,a−L) |
+S.sharp.sub	E4-b	| `sub.natural` | interval 1..1 if a < b; interval 1..max(1,a−1) if a = b; interval 1..a if a = b+1; else set {a−1, a} |
+D.expression.operands	MEMBERS	| `operands` |  | list of reference | both, in order |
+D.expression.C-spent	MEMBERS	| `C` |  | number | what is left of the construction |
+D.expression.visit	MEMBERS	how often this site has been reached in the run, this time included
+E.pending.two	MEMBERS	the calls whose arguments are being evaluated, the outermost first.
+B.screen.initializer	E4-d	or the body at the end of a chain of lets
+B.two-grounds	E4-d	E3-d stands, with its grounds, its reports and its order.

@@ -175,30 +175,16 @@ class Run:
                     visit(k, scope + more)
             if ruled:
                 for i, r in enumerate(f["rules"]):
-                    if len(r["patterns"]) != len(f["parameters"]): raise Silent("a fault in a rule")
                     vs = []
                     def pat(p):
                         if p[0] == "var" and (not p[1] or "." in p[1]) or p[0] == "con" and len(p[3]) > 1: raise Refused("a pattern")
                         if p[0] == "var": vs.append(f"{name}.r{i}.{p[1]}")
                         else:
-                            if s.choicemap.get(p[1], 0) <= p[2]: raise Silent("a fault in a rule")
                             for k in p[3]: pat(k)
                     for p in r["patterns"]: pat(p)
-                    if len(set(vs)) != len(vs): raise Silent("a fault in a rule")
-                    visit(r["body"], vs)
-                if not f["rules"]: raise Silent("no rules")
+                    visit(r["body"], sorted(set(vs)))
             else: visit(f["root"], [f"{name}.{p}" for p in f["parameters"]])
             if seen != set(f["sites"]): raise Refused("a site on no path")
-        names = [n for n, _ in d["declarations"]]
-        if len(set(names)) != len(names) or set(names) & set(BUILTIN): raise Silent("declarations")
-        for v in s.vals.values():
-            if v.kind == "case" and (s.choicemap.get(v.tag[0]) != v.tag[1] or v.tag[2] >= v.tag[1]): raise Silent("a case in the pool")
-        for f in s.defs.values():
-            for x in f["sites"].values():
-                if x[0] == "case" and s.choicemap.get(x[1], 0) <= x[2]: raise Silent("a case")
-                if x[0] == "case_of":
-                    n = s.choicemap.get(x[2]); num = [j for j, _ in x[3]]
-                    if n is None or len(set(num)) != len(num) or any(j >= n for j in num) or (x[4] is None and len(num) < n): raise Silent("an analysis")
         h = c["schedule"]
         if h != "no-external-interruption":
             if not isinstance(h, dict) or set(h) != {"selection", "after", "cause"} or h["after"] not in ("before-quote", "hold", "commit"): raise Refused("schedule")
@@ -208,17 +194,73 @@ class Run:
         if o == "entry": return "priced" if d == s.prog["entry"] else "structural"
         x = s.defs[d]["sites"].get(o)
         return None if x is None else "structural" if x[0] in ("let", "case_of") else "priced"
+    def written(s):
+        """the grounds of the program and of the values that it is given (table E3-d)"""
+        out = []; names = [n for n, _ in s.d["declarations"]]
+        add = lambda cause, kind, more={}, **l: out.append(("admission", cause, dict(l, kind=kind), more))
+        for i, n in enumerate(names):
+            if n in BUILTIN: add("built-in-choice-redeclared", "declaration", {"choice": n}, declaration_position=i)
+            if n in names[:i]: add("duplicate-choice-declaration", "declaration", {"choice": n}, declaration_position=i)
+        many = {n for n in names if names.count(n) > 1 or n in BUILTIN}
+        count = lambda n: None if n in many else s.choicemap.get(n)          # None: missing, or no one resolution
+        missing = lambda n: n not in many and n not in s.choicemap
+        def root(l, kind, **where):
+            def go(l, path):
+                v = s.vals[l]; q = s.d["pool"][l]
+                if v.kind == "case":
+                    more = {"alternative": v.tag[2], "catalogue_reference": l, "choice": v.tag[0], "count": v.tag[1], "path": path}
+                    if v.tag[0] not in many and count(v.tag[0]) != v.tag[1]: add("choice-descriptor-outside-program", kind, more, reference=path[0], **where)
+                    if v.tag[2] >= v.tag[1]: add("root-case-number-out-of-range", kind, more, reference=path[0], **where)
+                for k in ([] if v.kind == "natural" else q[1] if v.kind == "tuple" else [q[4]]): go(k, path + [k])
+            go(l, [l])
+        for h in s.d["offered"]:
+            if h in s.d["admissions"]: root(s.d["admissions"][h], "input", handle=h)
+        for d, f in s.defs.items():
+            for o, x in f["sites"].items():
+                if x[0] == "literal": root(x[1], "literal", **s.loc(d, o))
+        for l in s.d["builtin_pool"]: root(l, "builtin")
+        for d, f in s.defs.items():
+            for o, x in f["sites"].items():
+                at = {"definition": d, "occurrence": o}
+                if x[0] == "case":
+                    n = count(x[1])
+                    if missing(x[1]): add("undeclared-choice", "constructor", {"choice": x[1], "alternative": x[2]}, **at)
+                    elif n is not None and x[2] >= n: add("case-number-out-of-range", "constructor", {"choice": x[1], "alternative": x[2], "count": n}, **at)
+                if x[0] == "case_of":
+                    n = count(x[2]); num = [j for j, _ in x[3]]
+                    if missing(x[2]): add("undeclared-analysis-choice", "occurrence", {"choice": x[2]}, **at)
+                    for i, j in enumerate(num):
+                        more = dict({"choice": x[2], "position": i, "alternative": j}, **({} if n is None else {"count": n}))
+                        if j in num[:i]: add("duplicate-branch-number", "occurrence", more, **at)
+                        if n is not None and j >= n: add("branch-number-out-of-range", "occurrence", more, **at)
+                    if n is not None and x[4] is None and len({j for j in num if j < n}) < n: add("incomplete-case-coverage", "occurrence", **at)
+            if "rules" in f:
+                if not f["rules"]: add("empty-rule-definition", "definition", definition=d)
+                for i, r in enumerate(f["rules"]):
+                    if len(r["patterns"]) != len(f["parameters"]): add("rule-head-arity", "rule-head", {"expected": len(f["parameters"]), "observed": len(r["patterns"])}, definition=d, rule=i)
+                    seen = set()
+                    def pat(p, pos, depth):
+                        at = {"definition": d, "rule": i, "parameter_position": pos, "payload_depth": depth}
+                        if p[0] == "var":
+                            if p[1] in seen: add("duplicate-pattern-variable", "rule-head", {"variable": p[1]}, **at)
+                            seen.add(p[1]); return
+                        n = count(p[1])
+                        if missing(p[1]): add("undeclared-pattern-choice", "rule-head", {"choice": p[1]}, **at)
+                        elif n is not None and p[2] >= n: add("pattern-alternative-out-of-range", "rule-head", {"choice": p[1], "alternative": p[2], "count": n}, **at)
+                        for k in p[3]: pat(k, pos, depth + 1)
+                    for pos, p in enumerate(r["patterns"], 1): pat(p, pos, 0)
+        return out
     def grounds(s):
-        out = []
-        if set(s.d["grant"]) != {"W", "C"}: out.append(("configuration", "missing-required-grant", {"kind": "export", "export": s.ctx["export"]}))
+        out = s.written()
+        if set(s.d["grant"]) != {"W", "C"}: out.append(("configuration", "missing-required-grant", {"kind": "export", "export": s.ctx["export"]}, {}))
         if any(h not in s.d["admissions"] for h in s.d["offered"]):
-            out.append(("admission", "unadmitted-handle", {"kind": "handle", "admission_map": s.ctx["admission_map"], "offered": s.d["offered"]}))
+            out.append(("admission", "unadmitted-handle", {"kind": "handle", "admission_map": s.ctx["admission_map"], "offered": s.d["offered"]}, {}))
         if s.obs == "linked-exact":
             sel = s.d["selection"]; l = {"kind": "selection", "selection": sel}
-            if sel[2] == 0: out.append(("configuration", "visit-zero", l))
+            if sel[2] == 0: out.append(("configuration", "visit-zero", l, {}))
             k = s.kind(sel[0], sel[1])
-            if k is None: out.append(("configuration", "unknown-occurrence", l))
-            elif k == "structural": out.append(("admission", "structural-selection", l))
+            if k is None: out.append(("configuration", "unknown-occurrence", l, {}))
+            elif k == "structural": out.append(("admission", "structural-selection", l, {}))
         return out
     def screen(s):
         todo, seen = [s.prog["entry"]], set()
@@ -600,8 +642,8 @@ class Run:
         s.pool(); s.document(); g = s.grounds()
         if len(g) > 1: raise Refused("several grounds")
         if g:
-            cat, cause, locus = g[0]
-            s.emit(dict(s.base(), kind="pre-entry", report={"category": cat, "cause": cause, "detail": cause, "locus": locus, "phase": "pre-entry", "subject": {"kind": "program", "program": s.ctx["program"]}}))
+            cat, cause, locus, more = g[0]
+            s.emit(dict(s.base(), kind="pre-entry", report={**more, "category": cat, "cause": cause, "detail": cause, "locus": locus, "phase": "pre-entry", "subject": {"kind": "program", "program": s.ctx["program"]}}))
             return
         s.screen(); e = s.prog["entry"]; b = f"{e}.{s.defs[e]['parameters'][0]}"
         s.input = s.vals[s.d["admissions"][s.d["offered"][0]]]; s.sc = s.context()
