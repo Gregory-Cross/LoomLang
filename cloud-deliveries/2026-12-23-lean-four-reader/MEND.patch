@@ -1,0 +1,769 @@
+diff --git a/reference/lean/E4/Borrow.lean b/reference/lean/E4/Borrow.lean
+index aeb7bf4..f027b92 100644
+--- a/reference/lean/E4/Borrow.lean
++++ b/reference/lean/E4/Borrow.lean
+@@ -38,16 +38,22 @@ partial def findRoot (file path : System.FilePath) : IO System.FilePath := do
+     | none => break
+   throw <| .userError s!"{path} stands in no folder above {file}"
+ 
+-/-- `E3` ↦ `LoomE3` -/
+-def library (path : String) : String := "Loom" ++ (path.splitOn "/").headD ""
++/-- `E3/…` ↦ `LoomE3`. In a path that the system gives, `\` may stand between the parts (Windows). -/
++def library (path : String) : String := "Loom" ++ ((path.map fun c => if c == '\\' then '/' else c).splitOn "/").headD ""
+ 
+ /-- The name that a command declares. -/
+ partial def declared (stx : Syntax) : Option Name × Bool :=
+-  if stx.isOfKind ``Command.mutual then ((stx[1].getArgs[0]?.map (declared · |>.1)).join, false)
++  if stx.isOfKind ``Command.in then declared stx[2]
++  else if stx.isOfKind ``Command.mutual then ((stx[1].getArgs[0]?.map (declared · |>.1)).join, false)
+   else if stx.isOfKind ``Command.declaration then
+     ((stx[1].getArgs.find? (·.isOfKind ``Command.declId)).map (·[0].getId), stx[1].isOfKind ``Command.theorem)
+   else (none, false)
+ 
++/-- Commands without a name that `definitions` may leave out unsaid: they declare nothing. -/
++def silent (stx : Syntax) : Bool :=
++  [``Command.namespace, ``Command.section, ``Command.end, ``Command.open, ``Command.variable, ``Command.set_option, ``Command.moduleDoc].any stx.isOfKind ||
++    (stx.isOfKind ``Command.declaration && stx[1].isOfKind ``Command.example)
++
+ /-- What a `borrow` asks for. -/
+ structure Order where
+   definitions : Bool
+@@ -67,7 +73,7 @@ def order (stx : Syntax) : Order where
+ 
+ /-- The pieces that an order brings, and the modules that their files import, both with the names of the library `lib`. -/
+ partial def pieces (env : Environment) (root : System.FilePath) (lib : String) (o : Order) : IO (Array Piece × List Name) := do
+-  let mut text := (← IO.FS.readFile (root / o.path)).replace (library o.path) lib
++  let mut text := ((← IO.FS.readFile (root / o.path)).replace "\r\n" "\n").replace (library o.path) lib
+   for (a, b) in o.words do
+     if (text.splitOn a).length < 2 then throw <| .userError s!"{o.path}: nothing to read as {b}: {a}"
+     text := text.replace a b
+@@ -92,7 +98,7 @@ partial def pieces (env : Environment) (root : System.FilePath) (lib : String) (
+       found := found.push { stx, name, isTheorem, text := String.Pos.Raw.extract text start state.pos, file := input.fileName, map := input.fileMap }
+     start := state.pos
+   let place (n : Name) : IO Nat := match found.findIdx? (·.name == some n) with
+-    | some i => pure i
++    | some i => if (found.filter (·.name == some n)).size > 1 then throw <| .userError s!"{o.path} has more than one {n}" else pure i
+     | none => throw <| .userError s!"{o.path} has no {n}"
+   let i ← match o.first with | some n => place n | none => pure 0
+   let j ← match o.stop with | some n => place n | none => pure found.size
+@@ -100,6 +106,12 @@ partial def pieces (env : Environment) (root : System.FilePath) (lib : String) (
+   for n in o.except do
+     let k ← place n
+     if k < i || j ≤ k then throw <| .userError s!"{o.path}: {n} isn't among what is borrowed"
++  if o.definitions then for p in found.extract i j do
++    if p.name.isNone && !silent p.stx then throw <| .userError s!"{o.path}: `definitions` would leave out, without a name: {p.text.trimAscii}"
++  -- what is read otherwise must stand in what is taken, not only beside it
++  let plain ← if o.words.isEmpty then pure #[] else (·.1) <$> pieces env root lib { o with words := [] }
++  for (a, b) in o.words do
++    unless plain.any fun p => (p.text.splitOn a).length > 1 do throw <| .userError s!"{o.path}: nothing that is borrowed is read as {b}: {a}"
+   let taken := (found.extract i j).filter fun p => !(o.definitions && (p.isTheorem || p.name.isNone)) && !(p.name.any o.except.contains)
+   return (taken, imports)
+ 
+diff --git a/reference/lean/E4/LoomE4/Edition3/Real.lean b/reference/lean/E4/LoomE4/Edition3/Real.lean
+index 680ba45..f583482 100644
+--- a/reference/lean/E4/LoomE4/Edition3/Real.lean
++++ b/reference/lean/E4/LoomE4/Edition3/Real.lean
+@@ -1,6 +1,7 @@
+-import LoomE3.Names.Invariant
++import LoomE3.Names.Old
+ import LoomE3.Admission
+ import LoomE4.Edition3.Text
++import LoomE4.Names.Old
+ /-
+ `Text.lean` is edition 3. This file has the library `LoomE3` itself, as Lean builds it from `../E3`, beside the definitions that
+ `Text.lean` read from its files, and compares them as terms of Lean's kernel: every definition of `LoomE4.Edition3`, and everything of
+@@ -53,7 +54,10 @@ def constantsOf (env : Environment) (m : Name) : Array Name :=
+ 
+ run_cmd do
+   let env ← getEnv
+-  let mut todo := (constantsOf env `LoomE4.Edition3.Text).toList
++  -- and what the sentences of `Record.lean` say of edition 3 with words of today's text: the two rules for names, and the names of a document
++  let spoken := [`LoomE4.Names.newRule, `LoomE4.Names.oldRule, `LoomE4.Names.Catalogue.table, `LoomE4.Names.Catalogue.keys, `LoomE4.Names.inB]
++  for c in spoken do unless env.contains c do throwError "no {c}"
++  let mut todo := (constantsOf env `LoomE4.Edition3.Text).toList ++ spoken
+   let mut seen : NameSet := {}
+   let mut reached : NameSet := {}
+   let mut read := 0
+diff --git a/reference/lean/E4/README.md b/reference/lean/E4/README.md
+index b365298..46c7a23 100644
+--- a/reference/lean/E4/README.md
++++ b/reference/lean/E4/README.md
+@@ -34,6 +34,7 @@ python3 -B checks/build.py          3  no warning; no sorry, no axiom beyond Lea
+ python3 -B checks/compare.py        4  the 132 documents of edition 3 have their old answers
+ python3 -B checks/later.py          5  the 305 documents with later operations, digits read included
+ python3 -B checks/edition3.py       6  what is read of ../E3 is, byte for byte, the text that this one was built on
++lake env lean checks/Statements.lean  7  every theorem says what it said when checks/statements.txt was written
+ python3 -B checks/faults.py         plants faults in copies; each must be noticed by its check
+ ~~~
+ 
+@@ -43,5 +44,5 @@ There is no check 2, the digest of the page: the page of these operations isn't
+ 
+ - Make `E5` as this folder was made: a file that doesn't change is one `borrow "E4/LoomE4/…"`. A borrowed file may itself borrow.
+ - **An edition that is frozen never changes again,** its proofs included, since later ones are built from it. A slip found in it is mended in the newest edition, by a declaration that stands there in full.
+-- **All editions that borrow from one another need one version of Lean.** If a later one must have another, write its files out whole (`whole`), and it stands on its own feet from then on.
++- **All editions that borrow from one another need one version of Lean.** If a later one must have another, write its files out whole (`whole`) and leave out `Edition3/Real.lean`, which needs `LoomE3` built. It stands on its own feet from then on, but nothing compares its text of edition 3 with `E3` any more.
+ - If a change touches most declarations of a file, write that file in full.
+diff --git a/reference/lean/E4/checks/Statements.lean b/reference/lean/E4/checks/Statements.lean
+new file mode 100644
+index 0000000..47c3fb7
+--- /dev/null
++++ b/reference/lean/E4/checks/Statements.lean
+@@ -0,0 +1,27 @@
++import Lean.Elab.Command
++import LoomE4
++/-
++Check 7: every theorem says what it said when checks/statements.txt was written. A statement that is weakened together with its proof still
++builds, and no other check sees it unless it stands in a second place; here all have one. The file has a line for each theorem with a digest of
++its statement as a term of Lean, so not of its comment or its proof. After a change that is meant, `STATEMENTS=write lake env lean checks/Statements.lean`
++writes the file anew, and `git diff` shows which statements are others. A definition that changes under the same words isn't seen here.
++-/
++open Lean Elab Command
++
++def theirs (n : Name) : Bool := match n with           -- what Lean generates
++  | .str p s => s.startsWith "eq_" || ["inj", "injEq", "sizeOf_spec", "induct", "induct_unfolding", "fun_cases", "fun_cases_unfolding", "congr_simp"].contains s || theirs p
++  | .num .. => true
++  | .anonymous => false
++
++def statements (env : Environment) : Array String :=
++  (env.constants.map₁.fold (init := #[]) fun out n i => match i with
++    | .thmInfo t => if (`LoomE4).isPrefixOf n && !n.isInternalDetail && !theirs n then out.push s!"{n} {t.type.hash}" else out
++    | _ => out).qsort (· < ·)
++
++run_cmd do
++  let now := statements (← getEnv)
++  if (← IO.getEnv "STATEMENTS") == some "write" then IO.FS.writeFile "checks/statements.txt" ("\n".intercalate now.toList ++ "\n")
++  let old ← IO.FS.lines "checks/statements.txt"
++  let gone := old.filter (!now.contains ·); let new := now.filter (!old.contains ·)
++  unless gone.isEmpty && new.isEmpty && now.size > 300 do throwError "statements that were: {gone}\nstatements that are: {new}"
++  logInfo m!"statements: {now.size}, the pinned ones"
+diff --git a/reference/lean/E4/checks/statements.txt b/reference/lean/E4/checks/statements.txt
+new file mode 100644
+index 0000000..a7dc695
+--- /dev/null
++++ b/reference/lean/E4/checks/statements.txt
+@@ -0,0 +1,625 @@
++LoomE4.After.ofNat_ctorIdx 2470031404
++LoomE4.Axis.ofNat_ctorIdx 448713745
++LoomE4.Behaves.one_construction_less 3073895335
++LoomE4.Behaves.one_work_less 447749110
++LoomE4.Behaves.price 943552347
++LoomE4.Behaves.unique 3285860142
++LoomE4.Computes.cast 3419860279
++LoomE4.Decode.J.brecOn.eq 3502817107
++LoomE4.Decode.J.brecOn_1.eq 3383668866
++LoomE4.Decode.J.brecOn_2.eq 2158837983
++LoomE4.Decode.J.brecOn_3.eq 519555646
++LoomE4.Decode.documentOfBytes_ok 3334548550
++LoomE4.Edition3.Act.up_inj 3128218429
++LoomE4.Edition3.Def.up_inj 1053815669
++LoomE4.Edition3.End.up_inj 2162955002
++LoomE4.Edition3.Event.up_inj 3493507106
++LoomE4.Edition3.Expr.brecOn.eq 1962628225
++LoomE4.Edition3.Expr.brecOn_1.eq 275104478
++LoomE4.Edition3.Expr.brecOn_2.eq 2730820064
++LoomE4.Edition3.Expr.brecOn_3.eq 3709424964
++LoomE4.Edition3.Expr.brecOn_4.eq 3889324119
++LoomE4.Edition3.Expr.upAll_inj 1833874105
++LoomE4.Edition3.Expr.upArms_inj 2057556875
++LoomE4.Edition3.Expr.upElse_inj 4120162515
++LoomE4.Edition3.Expr.up_inj 33427905
++LoomE4.Edition3.NEnds.brecOn 1056240622
++LoomE4.Edition3.NOutcome.up_inj 1270055820
++LoomE4.Edition3.Outcome.up_inj 2255321205
++LoomE4.Edition3.PrimOp.ofNat_ctorIdx 3956297982
++LoomE4.Edition3.PrimOp.up_inj 2561200635
++LoomE4.Edition3.PrimOp.up_place 1865232671
++LoomE4.Edition3.Program.up_inj 2142544003
++LoomE4.Edition3.Reach.brecOn 1882779255
++LoomE4.Edition3.Refusal.up_inj 3615330136
++LoomE4.Edition3.Row.ofNat_ctorIdx 2519287476
++LoomE4.Edition3.Row.up_inj 3292777859
++LoomE4.Edition3.Row.up_place 2394131830
++LoomE4.Edition3.Rule.up_inj 3783003099
++LoomE4.Edition3.admitted_up 4000439597
++LoomE4.Edition3.allOk_up 1974676223
++LoomE4.Edition3.allParts_up 2503392775
++LoomE4.Edition3.all_onto 1386976424
++LoomE4.Edition3.analyse_up 3457881631
++LoomE4.Edition3.armsAll_up 100862945
++LoomE4.Edition3.armsOk_up 3758305469
++LoomE4.Edition3.armsParts_up 1083836707
++LoomE4.Edition3.arms_onto 1567494512
++LoomE4.Edition3.bodies_up 1120398028
++LoomE4.Edition3.callOk_up 1565627049
++LoomE4.Edition3.covered_up 3409493112
++LoomE4.Edition3.defOk_up 1516179389
++LoomE4.Edition3.effect_up 1366189495
++LoomE4.Edition3.elseOk_up 3651618622
++LoomE4.Edition3.elseParts_up 215899362
++LoomE4.Edition3.else_onto 1203251665
++LoomE4.Edition3.endsInAnalysis_up 3497082624
++LoomE4.Edition3.ends_down 2068587121
++LoomE4.Edition3.ends_up 511367004
++LoomE4.Edition3.entrySite_up 2977989674
++LoomE4.Edition3.event_up 1633131368
++LoomE4.Edition3.exprOk_up 2108712862
++LoomE4.Edition3.expr_onto 2077714474
++LoomE4.Edition3.findArm_up 1136677927
++LoomE4.Edition3.firstMatch_up 2656506634
++LoomE4.Edition3.getEffect_up 1105179176
++LoomE4.Edition3.getEvent_up 2286607992
++LoomE4.Edition3.ifRefused_up 1137623925
++LoomE4.Edition3.kth_forming_event 744388090
++LoomE4.Edition3.lengthEvent_up 3154625012
++LoomE4.Edition3.length_up 2025973213
++LoomE4.Edition3.litsAll_up 3137099184
++LoomE4.Edition3.litsArms_up 1649968603
++LoomE4.Edition3.litsOpt_up 3161943823
++LoomE4.Edition3.lits_up 1318735997
++LoomE4.Edition3.liveAt_up 1609471224
++LoomE4.Edition3.liveRules_up 2558083764
++LoomE4.Edition3.live_up 851605061
++LoomE4.Edition3.map_inj 3548567358
++LoomE4.Edition3.map_onto 1157151590
++LoomE4.Edition3.nanalyse_up 1977857846
++LoomE4.Edition3.nends_unique 2672104653
++LoomE4.Edition3.nends_up 2174799424
++LoomE4.Edition3.nevent_up 1136387258
++LoomE4.Edition3.nfirstMatch_up 4276715772
++LoomE4.Edition3.npay_up 1870872934
++LoomE4.Edition3.nplan_up 2632262049
++LoomE4.Edition3.nstep_up 2239679718
++LoomE4.Edition3.numbers_up 1876056376
++LoomE4.Edition3.old_forms_one 596000106
++LoomE4.Edition3.operandsOk_up 1814375418
++LoomE4.Edition3.parts_up 3674662174
++LoomE4.Edition3.patternOk_up 2585007031
++LoomE4.Edition3.pay_up 4095912332
++LoomE4.Edition3.plan_up 2074593768
++LoomE4.Edition3.priced_up 2800144455
++LoomE4.Edition3.primEffect_up 564382154
++LoomE4.Edition3.primEvent_up 2903255999
++LoomE4.Edition3.reached_up 3107296526
++LoomE4.Edition3.ruleOk_up 2479411691
++LoomE4.Edition3.same_earlier_record 2009128704
++LoomE4.Edition3.same_entry 1332483472
++LoomE4.Edition3.same_literals 1140084615
++LoomE4.Edition3.same_names_in_order 3559593726
++LoomE4.Edition3.same_record 1042502770
++LoomE4.Edition3.same_record_any_rule 873392528
++LoomE4.Edition3.same_run 1800475401
++LoomE4.Edition3.same_runs 857076281
++LoomE4.Edition3.scheduleOk_up 1807156525
++LoomE4.Edition3.screened_up 1153785557
++LoomE4.Edition3.step_up 1279075386
++LoomE4.Edition3.up_onto 4224558973
++LoomE4.Edition3.valueOk_up 1584054642
++LoomE4.Edition3.valuesOk_up 4150167525
++LoomE4.Edition3.visitOf_up 3958834197
++LoomE4.Euclid.computes 2761223267
++LoomE4.Euclid.solves 1779123197
++LoomE4.Expr.brecOn.eq 4155275436
++LoomE4.Expr.brecOn_1.eq 4073883518
++LoomE4.Expr.brecOn_2.eq 4121558478
++LoomE4.Expr.brecOn_3.eq 2195931975
++LoomE4.Expr.brecOn_4.eq 4036629995
++LoomE4.Gcd.admitted 399305375
++LoomE4.Gcd.computes 229559507
++LoomE4.Gcd.correct 436251845
++LoomE4.Gcd.orderOf_eq 787923439
++LoomE4.Gcd.orderOf_gt 3977081417
++LoomE4.Gcd.orderOf_lt 1046903359
++LoomE4.Gcd.solves 1357920578
++LoomE4.Halves.solves 437030455
++LoomE4.Names.Books.cost 2533740692
++LoomE4.Names.Books.held 3037625199
++LoomE4.Names.Books.kth 627273898
++LoomE4.Names.Books.number 2464334536
++LoomE4.Names.Books.numbered 706442179
++LoomE4.Names.Books.ok 1573855270
++LoomE4.Names.Books.priced 3082294774
++LoomE4.Names.Catalogue.eraseAll_dressAll 2278934788
++LoomE4.Names.Catalogue.erase_dress 877535052
++LoomE4.Names.Catalogue.good_sound 4124471238
++LoomE4.Names.Catalogue.names_dress 1205981085
++LoomE4.Names.Catalogue.names_dressAll 192805724
++LoomE4.Names.Closed.case 799819588
++LoomE4.Names.Closed.empty 1100434195
++LoomE4.Names.Closed.none 605894338
++LoomE4.Names.Closed.tuple 2404291916
++LoomE4.Names.Example.good 1555137946
++LoomE4.Names.Example.old_name_returns 1914857921
++LoomE4.Names.Example.old_needs_the_dead 985224245
++LoomE4.Names.Good.empty 1570865487
++LoomE4.Names.Good.input 294778396
++LoomE4.Names.Good.literals 3627194397
++LoomE4.Names.Good.none 3707474631
++LoomE4.Names.Good.oneKey 1498679388
++LoomE4.Names.Good.oneName 3949027968
++LoomE4.Names.InAll.mono 3069963626
++LoomE4.Names.InAll.part 1441043991
++LoomE4.Names.Made.mono 4106582889
++LoomE4.Names.Moment.books 885048034
++LoomE4.Names.NConfig.OK.held 1509662228
++LoomE4.Names.NControl.OK.mono 3000522983
++LoomE4.Names.NControl.rename_congr 4168756470
++LoomE4.Names.NFrame.OK.mono 3149061265
++LoomE4.Names.NFrame.rename_congr 860036690
++LoomE4.Names.NValue.In.mono 1966948585
++LoomE4.Names.NValue.In.part 853129605
++LoomE4.Names.NValue.In.top 1155655621
++LoomE4.Names.NValue.brecOn.eq 114044301
++LoomE4.Names.NValue.brecOn_1.eq 2643709308
++LoomE4.Names.NValue.erase_rename 1185397701
++LoomE4.Names.NValue.name_rename 3889435373
++LoomE4.Names.NValue.rename_congr 3187688655
++LoomE4.Names.NValue.self_mem_parts 4246779292
++LoomE4.Names.NewInv.below 3923932846
++LoomE4.Names.NewInv.doc 3628717144
++LoomE4.Names.NewInv.held 292501928
++LoomE4.Names.NewInv.oneKey 9947509
++LoomE4.Names.OldInv.below 2867060395
++LoomE4.Names.OldInv.doc 2654490637
++LoomE4.Names.OldInv.held 3049266599
++LoomE4.Names.OldInv.oneKey 468107747
++LoomE4.Names.OldInv.oneName 1881668516
++LoomE4.Names.Shape.erase_named 3198932140
++LoomE4.Names.Shape.erase_rename 3239355392
++LoomE4.Names.Shape.key_rename 1716574723
++LoomE4.Names.Shape.name_named 2485785066
++LoomE4.Names.Shape.named_rename 3728855042
++LoomE4.Names.TableOk.below 475548080
++LoomE4.Names.TableOk.doc 2684585494
++LoomE4.Names.TableOk.oneKey 3065325504
++LoomE4.Names.TableOk.oneName 376512609
++LoomE4.Names.add_base 2853467868
++LoomE4.Names.add_formed_below 2743443376
++LoomE4.Names.add_plain 1382024171
++LoomE4.Names.after_keeps 3729437545
++LoomE4.Names.after_run 3652679552
++LoomE4.Names.after_toOld 972741970
++LoomE4.Names.among_closed 1495687599
++LoomE4.Names.among_dress 3793430143
++LoomE4.Names.among_named 3366470680
++LoomE4.Names.analyse_erase 617699520
++LoomE4.Names.analyse_rename 3209541171
++LoomE4.Names.any_two_rules 942120754
++LoomE4.Names.back_base 756404796
++LoomE4.Names.back_name_doc 3704287878
++LoomE4.Names.below_cons 1447037828
++LoomE4.Names.below_doc 208524767
++LoomE4.Names.below_mono 4260938897
++LoomE4.Names.books_after 1247761190
++LoomE4.Names.books_end 2886042950
++LoomE4.Names.books_run 3340175267
++LoomE4.Names.books_start 1585361542
++LoomE4.Names.books_step 3502718240
++LoomE4.Names.choose_ok 3023964456
++LoomE4.Names.choose_rename 2311601935
++LoomE4.Names.commit_cost 74600450
++LoomE4.Names.commit_erase 1720236457
++LoomE4.Names.commit_toOld 237025746
++LoomE4.Names.construction_is_cost 3925853205
++LoomE4.Names.core_decides 2549809001
++LoomE4.Names.counted_commit 1291963334
++LoomE4.Names.counted_run 4171082234
++LoomE4.Names.counter_counts 2641908214
++LoomE4.Names.counter_counts_one 2537505821
++LoomE4.Names.dead_at_end 518957910
++LoomE4.Names.dead_ok 1740224890
++LoomE4.Names.dead_stays_dead 451484931
++LoomE4.Names.dead_step 2361034732
++LoomE4.Names.division_cost 3825230693
++LoomE4.Names.division_erase 1604773053
++LoomE4.Names.division_event 2895833973
++LoomE4.Names.down_get 1751736568
++LoomE4.Names.dressAll_rename 1563642624
++LoomE4.Names.dress_rename 3901442084
++LoomE4.Names.effect_chose 3756107452
++LoomE4.Names.effect_cost 2003304972
++LoomE4.Names.effect_erase 2678180295
++LoomE4.Names.effect_ok 915702906
++LoomE4.Names.effect_rename 906948490
++LoomE4.Names.eraseAll_eq 2783795258
++LoomE4.Names.eraseAll_rename 3016613635
++LoomE4.Names.event_erase 3525394250
++LoomE4.Names.event_forms 353408463
++LoomE4.Names.event_forms_its_row 3884945161
++LoomE4.Names.event_numbers 2384466683
++LoomE4.Names.event_ok 2717071107
++LoomE4.Names.event_rename 2764619055
++LoomE4.Names.event_silent 1041316080
++LoomE4.Names.firstMatch_erase 3297051150
++LoomE4.Names.firstMatch_ok 4244889426
++LoomE4.Names.firstMatch_rename 499577705
++LoomE4.Names.fitHead_erase 803780352
++LoomE4.Names.fitHead_ok 3961496957
++LoomE4.Names.fitHead_rename 2403739876
++LoomE4.Names.fit_erase 3222373827
++LoomE4.Names.fit_ok 2520550971
++LoomE4.Names.fit_rename 935566324
++LoomE4.Names.form_ok 2734939298
++LoomE4.Names.form_rename 2498656159
++LoomE4.Names.fresh_start 342271830
++LoomE4.Names.fresh_step 298057949
++LoomE4.Names.getEffect_erase 4024035835
++LoomE4.Names.getEffect_rename 2431674748
++LoomE4.Names.get_cost 542466574
++LoomE4.Names.get_forms 3255303310
++LoomE4.Names.held_cost_paid 1663851558
++LoomE4.Names.inAllB_iff 2105402008
++LoomE4.Names.inAll_iff 318379725
++LoomE4.Names.inB_iff 2081783089
++LoomE4.Names.in_closed 3009745005
++LoomE4.Names.in_named 3169085534
++LoomE4.Names.keys_doc 1104230040
++LoomE4.Names.kth_forming_event 4088142560
++LoomE4.Names.kth_value_formed 2351587499
++LoomE4.Names.ledger_congr 1831624673
++LoomE4.Names.lengthEffect_erase 536876336
++LoomE4.Names.lengthEffect_rename 1274536662
++LoomE4.Names.length_cost 3667610484
++LoomE4.Names.length_forms 1338472647
++LoomE4.Names.litsArms_find 2094860649
++LoomE4.Names.lookup_mem 1670557458
++LoomE4.Names.lookup_not_mem 377886305
++LoomE4.Names.made_closed 3629483319
++LoomE4.Names.made_cost 457784774
++LoomE4.Names.made_dress 1945204285
++LoomE4.Names.made_dress.parts_names 1975922141
++LoomE4.Names.made_dress.parts_namesAll 2345696209
++LoomE4.Names.made_named 385909484
++LoomE4.Names.made_number_paid 1553811001
++LoomE4.Names.made_reverse 812038885
++LoomE4.Names.map_erase_rename 1948823317
++LoomE4.Names.map_rename_congr 1180088034
++LoomE4.Names.mem_down 2179492616
++LoomE4.Names.mem_made 4066728076
++LoomE4.Names.mem_namesAll 2210639324
++LoomE4.Names.mem_partsAll 2624750033
++LoomE4.Names.name_mem 334348026
++LoomE4.Names.newRun_erase 2490734288
++LoomE4.Names.new_end 2845590824
++LoomE4.Names.new_start 563072990
++LoomE4.Names.new_step 2098480461
++LoomE4.Names.nodup_map_inj 380630431
++LoomE4.Names.not_formed_doc 2898850033
++LoomE4.Names.npay_go 2844422601
++LoomE4.Names.nrun_go 1170681097
++LoomE4.Names.nrun_stop 2652122833
++LoomE4.Names.nstart_erase 792481711
++LoomE4.Names.nstep_eq_lazy 212554184
++LoomE4.Names.nstep_go 2716674212
++LoomE4.Names.oldRun_erase 3050051375
++LoomE4.Names.old_names_are_contents 1677195498
++LoomE4.Names.old_step 1936241080
++LoomE4.Names.oneKey_cons 2476942240
++LoomE4.Names.one_name_one_value 1511230943
++LoomE4.Names.paidC_end 2317736608
++LoomE4.Names.paidC_state 3517666047
++LoomE4.Names.pay_erase 3399115808
++LoomE4.Names.pay_toOld 1044029183
++LoomE4.Names.plan_chose 2540229302
++LoomE4.Names.plan_cost 1596120235
++LoomE4.Names.plan_erase 3221589137
++LoomE4.Names.plan_forms 761615892
++LoomE4.Names.plan_go 3667965644
++LoomE4.Names.plan_ok 2344616221
++LoomE4.Names.plan_operands 2970441879
++LoomE4.Names.plan_rename 1111621373
++LoomE4.Names.primEffect_erase 2067889064
++LoomE4.Names.primEffect_rename 3508332172
++LoomE4.Names.prim_cost 259504958
++LoomE4.Names.prim_forms 3299590618
++LoomE4.Names.renameAll_congr 1866775884
++LoomE4.Names.renameAll_eq 3122233107
++LoomE4.Names.run_erase 3025759382
++LoomE4.Names.run_toOld 2661173957
++LoomE4.Names.same_content 3496109494
++LoomE4.Names.same_contents 3803613942
++LoomE4.Names.same_name 1304874732
++LoomE4.Names.same_names 4228976521
++LoomE4.Names.same_state_after 3070966451
++LoomE4.Names.stack_rename_congr 497163505
++LoomE4.Names.start_toOld 1278722943
++LoomE4.Names.step_core 3553103927
++LoomE4.Names.step_erase 1951618448
++LoomE4.Names.step_toOld 2612458823
++LoomE4.Names.sum_le_of_subset 103002946
++LoomE4.Names.translation_gives_old_record 270920368
++LoomE4.Names.translation_gives_old_table 2091437780
++LoomE4.Names.two_ways_one_run 3074404202
++LoomE4.Names.visits_cons 417910857
++LoomE4.Op.event_ok 3779855341
++LoomE4.Op.event_priced 2607359744
++LoomE4.Op.event_range 499416748
++LoomE4.Op.event_work 62384979
++LoomE4.Op.priced_range 1711897849
++LoomE4.Op.priced_work 1149586492
++LoomE4.Pair.add_C 1238774660
++LoomE4.Pair.add_W 2601188621
++LoomE4.Pair.add_assoc' 222862333
++LoomE4.Pair.add_comm' 3209191123
++LoomE4.Pair.exists_add 3811872232
++LoomE4.Pair.ext' 3810985497
++LoomE4.Pair.le_def 1763468860
++LoomE4.Pair.le_sup_left 1548809144
++LoomE4.Pair.le_sup_right 3256513446
++LoomE4.Pair.split 2731193721
++LoomE4.Parity.admitted 1526756914
++LoomE4.Parity.bodyPrice_posC 1561377294
++LoomE4.Parity.computes 2494876266
++LoomE4.Parity.constructionShort 1608499888
++LoomE4.Parity.construction_closed 2552615631
++LoomE4.Parity.correct 1286216785
++LoomE4.Parity.enters 3426936867
++LoomE4.Parity.fullPrice_posC 2987215293
++LoomE4.Parity.fullPrice_posW 442123705
++LoomE4.Parity.fullPrice_sum 3929870852
++LoomE4.Parity.mod_step 2289044415
++LoomE4.Parity.not_a_number 1316202798
++LoomE4.Parity.solves 854901938
++LoomE4.Parity.sum_visitCons 465084118
++LoomE4.Parity.table 351208256
++LoomE4.Parity.testPrice_C 4259740552
++LoomE4.Parity.visit_price 1102351265
++LoomE4.Parity.whole 3819792197
++LoomE4.Parity.workShort 2048192669
++LoomE4.Parity.work_bound 1533320656
++LoomE4.ParityWrong.correct_of_solves 4275391005
++LoomE4.ParityWrong.dear_fails 4255060676
++LoomE4.ParityWrong.dear_run 4219401095
++LoomE4.ParityWrong.right 860415761
++LoomE4.ParityWrong.variant_right 3208291302
++LoomE4.ParityWrong.wrongBase_fails 1553801966
++LoomE4.ParityWrong.wrongBase_run 3389999753
++LoomE4.ParityWrong.wrongReturn_fails 1948814934
++LoomE4.ParityWrong.wrongReturn_run 3854094531
++LoomE4.ParityWrong.wrongStep_fails 3504803073
++LoomE4.ParityWrong.wrongStep_run 2308827924
++LoomE4.Pattern.brecOn.eq 1473365839
++LoomE4.Pattern.fit_ok 777612830
++LoomE4.PrimOp.ofNat_ctorIdx 1960981986
++LoomE4.Reach.brecOn 4011125816
++LoomE4.Reach.trans 1631061621
++LoomE4.Returns.unique 3827062472
++LoomE4.Row.mem_ifRefused 2544473810
++LoomE4.Row.ofNat_ctorIdx 3669431778
++LoomE4.Search.admitted 2228713334
++LoomE4.Search.computes 1927421055
++LoomE4.Search.correct 4197120883
++LoomE4.Search.encode_ok 575981309
++LoomE4.Search.fails_on_a_number 1217937328
++LoomE4.Search.fails_whole 3836067782
++LoomE4.Search.firstFrom_eq 4055220275
++LoomE4.Search.solves 4077849410
++LoomE4.Site.size_pos 2438936124
++LoomE4.Solves.any_run 152989101
++LoomE4.Sum.admitted 3463409732
++LoomE4.Sum.computes 702202024
++LoomE4.Sum.correct 2078508850
++LoomE4.Sum.solves 1935803072
++LoomE4.Sum.two_sumTo 2077705774
++LoomE4.Sweep.ofNat_ctorIdx 1652046159
++LoomE4.TupleSum.admitted 1292451721
++LoomE4.TupleSum.any_tuple 2442532704
++LoomE4.TupleSum.bits_one 584498173
++LoomE4.TupleSum.constructionShort 4131038204
++LoomE4.TupleSum.correct 2570556939
++LoomE4.TupleSum.enters 279528062
++LoomE4.TupleSum.foldl_nats 2039440610
++LoomE4.TupleSum.foldl_none 2056998140
++LoomE4.TupleSum.fullPrice_posC 1282532455
++LoomE4.TupleSum.goPrice_le 3779861211
++LoomE4.TupleSum.go_computes 523150909
++LoomE4.TupleSum.nextPrice_le 1945085881
++LoomE4.TupleSum.not_a_tuple 583553377
++LoomE4.TupleSum.not_all_numbers 853185706
++LoomE4.TupleSum.plus_none_left 2025465550
++LoomE4.TupleSum.price_bound 2452824703
++LoomE4.TupleSum.solves 2475127153
++LoomE4.TupleSum.testPrice_le 3310041482
++LoomE4.TupleSum.workShort 3707725526
++LoomE4.TupleSumWrong.noStep_fails 1523868590
++LoomE4.TupleSumWrong.pastEnd_fails 1918245024
++LoomE4.TupleSumWrong.pastEnd_run 3569279326
++LoomE4.TupleSumWrong.right 2049067008
++LoomE4.TupleSumWrong.skipsFirst_fails 1319687165
++LoomE4.TupleSumWrong.skipsFirst_run 2043345025
++LoomE4.TupleSumWrong.variant_right 3515812715
++LoomE4.Value.allOk_append 4131348042
++LoomE4.Value.allOk_iff 4180433233
++LoomE4.Value.brecOn.eq 3295190216
++LoomE4.Value.brecOn_1.eq 4038697954
++LoomE4.Value.none_ok 870902126
++LoomE4.account 1076958197
++LoomE4.addHi_attained 2206313987
++LoomE4.addLo_attained 2703005318
++LoomE4.add_range 661353073
++LoomE4.admitted_never_malformed 1934623502
++LoomE4.analyse_ok 615928357
++LoomE4.andHi_attained 3664234937
++LoomE4.andLo_attained 2252200076
++LoomE4.and_range 2981364143
++LoomE4.behaves_iff 720606355
++LoomE4.behaves_of_finished 4012571971
++LoomE4.behaves_of_price 1852706339
++LoomE4.bits_double 2222502991
++LoomE4.bits_eq 1209094144
++LoomE4.bits_least_most 3172165786
++LoomE4.bits_lt_of_far 1265272623
++LoomE4.bits_mono 100845960
++LoomE4.bits_ones 430155085
++LoomE4.bits_pos 1295578995
++LoomE4.bits_two_pow 3081530927
++LoomE4.bits_zero 4279009986
++LoomE4.callOk_iff 756244460
++LoomE4.compareQuote_cons 4242869302
++LoomE4.compare_width 4050545461
++LoomE4.computes_add 493783421
++LoomE4.computes_and 132499237
++LoomE4.computes_call 1319900356
++LoomE4.computes_call_ruled 1455552958
++LoomE4.computes_cas 1024671707
++LoomE4.computes_caseOf 48176111
++LoomE4.computes_caseOf_outside 611931476
++LoomE4.computes_compare 3774466940
++LoomE4.computes_divmod 1948583918
++LoomE4.computes_get 289198954
++LoomE4.computes_get_inside 2993811240
++LoomE4.computes_get_outside 3156442584
++LoomE4.computes_len 2525758178
++LoomE4.computes_let 1671853576
++LoomE4.computes_lit 3732237641
++LoomE4.computes_loc 1124380445
++LoomE4.computes_mul 2748171609
++LoomE4.computes_or 3392965201
++LoomE4.computes_prim 639904639
++LoomE4.computes_shl 3643650594
++LoomE4.computes_shr 1670568503
++LoomE4.computes_sub 3482145657
++LoomE4.computes_tup 3087351115
++LoomE4.computes_xor 209987164
++LoomE4.cut_axis 1277698343
++LoomE4.cut_iff_short 999484495
++LoomE4.cut_step 3306337108
++LoomE4.cut_step_axis 336846166
++LoomE4.digits_enough 3222049268
++LoomE4.digits_inside 3379990561
++LoomE4.div_short 3590769940
++LoomE4.div_width 2253064606
++LoomE4.divmod_cons 991321636
++LoomE4.divmod_range 1046255919
++LoomE4.divmod_right 3448163079
++LoomE4.ends_account 1760375202
++LoomE4.ends_iff 727736842
++LoomE4.ends_run 1418750200
++LoomE4.ends_trace 3096414928
++LoomE4.ends_up 275771604
++LoomE4.event_range 3615678011
++LoomE4.events_comparable 3405653181
++LoomE4.events_grow 797862526
++LoomE4.exact_allowance 537416772
++LoomE4.exists_solves_iff 3736691007
++LoomE4.fails_body 2114031468
++LoomE4.fails_body_ruled 2876187595
++LoomE4.fails_branch 1322269446
++LoomE4.fails_call 2211620704
++LoomE4.fails_child 1465934374
++LoomE4.fails_let_left 1454670783
++LoomE4.fails_let_right 901435512
++LoomE4.fails_subject 1908653378
++LoomE4.findArm_ok 3972689685
++LoomE4.findArm_size 2386176886
++LoomE4.finished_enters_body 2978553124
++LoomE4.finished_not_cut 3963903251
++LoomE4.finished_stop_bal 3086563652
++LoomE4.finishes_iff 3258956735
++LoomE4.finishes_iff_covers 3432573549
++LoomE4.firstMatch_ok 4265473108
++LoomE4.firstMatch_size 4109114354
++LoomE4.fitHead_ok 567128677
++LoomE4.getEvent_ok 1063823029
++LoomE4.get_route_hidden 113368293
++LoomE4.larger_allowance 1158498579
++LoomE4.least_most 3057043127
++LoomE4.lengthEvent_ok 79716067
++LoomE4.lt_bits_of_two_pow_le 2891438105
++LoomE4.lt_two_pow_bits 1468183886
++LoomE4.lt_two_pow_iff_bits_le 3958848468
++LoomE4.lt_two_pow_mul 2649626915
++LoomE4.move_smaller 3482404939
++LoomE4.mul_attained 4011135783
++LoomE4.mul_range 2407663044
++LoomE4.not_returns_of_cut 2546770879
++LoomE4.obtains_cons 1723638797
++LoomE4.obtains_event 1745371920
++LoomE4.obtains_nil 3969385752
++LoomE4.obtains_one 35171560
++LoomE4.obtains_two 3597130122
++LoomE4.one_digit 2889625798
++LoomE4.or_width 1919779990
++LoomE4.orderOf_ok 4249729443
++LoomE4.order_from 1873878432
++LoomE4.pay_go 154998632
++LoomE4.plan_ok 94192781
++LoomE4.plan_range 2453105582
++LoomE4.plan_work 2329794678
++LoomE4.price_independent 3022266314
++LoomE4.price_unique 2512923853
++LoomE4.price_work_pos 2326911042
++LoomE4.primEvent_ok 525740333
++LoomE4.prim_work 1653975429
++LoomE4.program_fails 3278092448
++LoomE4.program_fails_whole 94136104
++LoomE4.program_returns 3816061863
++LoomE4.program_returns_whole 404350752
++LoomE4.quote_range 1619020459
++LoomE4.reach_account 1346014267
++LoomE4.reach_bal_le 3236026019
++LoomE4.reach_down 2857283042
++LoomE4.reach_move 2505642416
++LoomE4.reach_paid 1607307427
++LoomE4.reach_trace 3410405204
++LoomE4.reach_up 2123085077
++LoomE4.refused_agrees 1135637205
++LoomE4.refused_below_price 3200188079
++LoomE4.returns_of_computed 1405068202
++LoomE4.returns_of_price 4167082496
++LoomE4.runFor_ends 1341052136
++LoomE4.run_exactly_one 1958848600
++LoomE4.run_go 2532632617
++LoomE4.run_ok 3860032696
++LoomE4.run_reach 1799680303
++LoomE4.run_stop 503693852
++LoomE4.runs_iff 1621203597
++LoomE4.runs_iff_body 57910669
++LoomE4.runs_unique 2331568320
++LoomE4.runs_without_schedule 4226958402
++LoomE4.shiftRight_congr 3940330067
++LoomE4.shl_attained 1049028558
++LoomE4.shl_certified 2495188146
++LoomE4.shl_range 2913021826
++LoomE4.shl_width 3775591389
++LoomE4.shr_attained 668059396
++LoomE4.shr_range 3185590507
++LoomE4.shr_width 89427055
++LoomE4.step_account_go 1917653810
++LoomE4.step_account_stop 3817137761
++LoomE4.step_bal_le 530028441
++LoomE4.step_down 49643972
++LoomE4.step_down_go 3326923443
++LoomE4.step_down_halt 3434173535
++LoomE4.step_trace_go 3792364961
++LoomE4.step_trace_stop 3640334677
++LoomE4.step_up_go 2524053524
++LoomE4.step_up_stop 1053881009
++LoomE4.subHi_attained 1169768494
++LoomE4.subLo_attained 2831614146
++LoomE4.sub_range 3086121418
++LoomE4.sumFrom1_le 2273797652
++LoomE4.sum_bits 64177824
++LoomE4.testBit_above 1125760386
++LoomE4.testBit_top 2710630209
++LoomE4.todoSize_le 3206252659
++LoomE4.total_append_le 926003288
++LoomE4.two_pow_le 1970746550
++LoomE4.xorHi_attained 3392116759
++LoomE4.xorLo_attained 3512440768
++LoomE4.xor_range 3290387231
