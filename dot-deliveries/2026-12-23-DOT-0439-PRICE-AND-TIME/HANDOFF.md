@@ -1,0 +1,5 @@
+# Status: PARTIAL — 0439 Price and time
+Author evidence only. Source-certified shape and previous native measurements preserved; current panel tally: 56/148 rows, {'COMPLETE': 54, 'TIMEOUT': 2}, 92 NOT RUN. No compiler, installation or accepted review.
+Started from accepted card and frozen panel; R2 launch recorded 2026-12-23T16:55:28Z; final R3 recorded separately; tally sealed 2026-12-23T17:01:01.027555+00:00. Max-effort lead; independent desk reader by coordinator, effort as assigned by coordinator, reviewed alternative compact DAG, no runs. No repository writes by lead. Shared one-child lock and 4GiB/8s/32MiB caps per child; 180s panel includes lock wait.
+Lessons: Exact semantic charges are no physical time or memory guarantee; mandated expanded projection dominates even a compact alias chain. Separate tool/record limits from semantic refusal.
+New ideas: multiplicity-preserving DAG admission DP, canonical conversion caching, transactional record streaming, and independently checked physical resource refinement. New compact observation must be a separate owner decision.
