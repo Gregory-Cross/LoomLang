@@ -1,0 +1,4 @@
+PARTIAL — 24 group types through12, 24 same-order distinct pairs, 336/336 model comparisons and 19/19 actual Linux matches. Remaining 317 actual cases, Windows and installation NOT RUN. Order16 minimal collision conditional on standard finite-group theorems. Independent reader346 desk hand count plus nonassoc loop counterexample agree with worker.
+Lessons: Neither Latin rows nor two-sided inverses alone imply associativity. A checked generating-word certificate and induction can save triples without assuming group laws early. Equal profiles show limits, not equivalence.
+New ideas: Add a separate checked commutativity obstruction for the order16 equal-profile pair and measure exact proof cost with all pairs versus a supplied generator proof, without making order counts claim more than they prove.
+Start UTC 2026-12-23T08:08:36Z; end UTC 2026-12-23T08:12:09Z. Reader346 separate Max-effort hand check (author-side only); no repo writes by worker.

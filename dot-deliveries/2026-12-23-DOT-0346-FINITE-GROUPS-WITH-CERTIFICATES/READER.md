@@ -1,0 +1,3 @@
+# Independent reader346 hand check
+SOURCE (private separate author-side reader). C4 table addition modulo4, identity0, inverse [0,3,2,1]; exact orders [1,4,2,4], counts at k1,2,4 =1,1,2. V4 table XOR, identity0, each self-inverse; orders [1,2,2,2], counts 1,3,0. Both squares distinguish. Verified generators C4 [1], V4 [1,2]. 
+Loop10 is symmetric, rows and columns each permutations, identity0 and every diagonal0 so each self inverse; nonetheless at zero-based (1,2,4), (1*2)*4=T[3,4]=8, 1*(2*4)=T[1,9]=5. Predict refusal, no native run or precise runtime reason by reader. Worker actual loop10 and loop10-gen both got truth.0 refusal, and C4--V4 both modes returned nonisomorphic.0.
