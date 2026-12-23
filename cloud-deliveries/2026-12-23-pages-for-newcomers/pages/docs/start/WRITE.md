@@ -1,0 +1,81 @@
+# 2. Write a program
+
+*How do I write a program of my own?*
+
+Loom has no written syntax yet. A program is written as JSON, in a file called a **start**: the program, its input and the two allowances. You can run a start [in the browser or on Linux](RUN.md).
+
+## The parts of a start
+
+Copy [first.json](first.json) to `my.json`; don't begin with an empty file, because every member is needed. It computes x + 2. These are the parts that you change:
+
+| Member | What it holds |
+|---|---|
+| `pool` | the values that the program needs, each under a name you choose: `"five": 5` |
+| `admissions` | which pool entry is the input: `{"input": "five"}` |
+| `grant` | the two allowances: `W` for work, `C` for construction |
+| `program` | the definitions, and in `entry` the one to begin with; it takes one input |
+
+Leave the rest as it is, also `selection`: it may name a site that your program doesn't have. The [sheet](SHEET.md#the-other-members) says what it is for.
+
+A definition has parameters, a `root` and `sites`. Each **site** is one expression under a name you choose. An expression names its parts by their sites:
+
+```json
+"root": "sum",
+"sites": {
+  "sum": ["prim", "add", ["left", "right"]],
+  "left": ["local", "main.x"],
+  "right": ["literal", "two"]
+}
+```
+
+Read it from the root: `sum` adds `left` and `right`; `left` is the parameter `x` of `main`; `right` is the pool entry `two`. A value never stands in a site, only its name in the pool.
+
+## Change it
+
+Let x be 12. In the pool, add the line `"twelve": 12,` and let `admissions` say `{"input": "twelve"}`. Run it.
+
+```text
+Stopped: work ran out at main.sum
+```
+
+That is a proper ending, not a mistake in your file: the addition of longer numbers costs more than what was left. The [price list](SHEET.md#expressions-and-prices) gives 41 work for this addition, and 1 each for entering `main` and for the two reads. Set `W` to 44 and run it again: 14.
+
+## A choice and a loop
+
+Loom can add, subtract and compare, but not multiply. [times.json](times.json) multiplies by adding again and again. In words:
+
+```text
+times(a, n) = if n = 0 then 0 else a + times(a, n − 1)
+main(x)     = times(7, x)
+```
+
+The loop is a definition that calls itself. Its choice is this site:
+
+```json
+"look": ["case_of", "test", "order", [[1, "done"]], "step"],
+"test": ["prim", "compare", ["n1", "z1"]],
+```
+
+`compare` answers `order.0` for less, `order.1` for equal and `order.2` for greater. `case_of` looks at that answer: for number 1 it goes on with the site `done`, for every other with `step`. Only the chosen one is run and paid.
+
+Run it with its input 6. It gives 42 and costs 639 work and 55 construction.
+
+Four rules explain most first errors:
+
+- Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`. (Only the two operands of one `prim` may be the same site.)
+- Every site must be used.
+- A site and a parameter of the same definition can't have the same name.
+- A `case_of` can't be an operand of `prim`, `length` or `get`. Put it into a definition of its own and call that.
+
+## Now your own
+
+Say the result before you run it. Some ideas, from easy to harder:
+
+- the larger of x and 10;
+- 1 + 2 + … + x (for 4 it is 10);
+- x to the power 3, with `times`;
+- the pair of quotient and remainder of x by 3.
+
+You have whole numbers from 0 up, of any size, ordered groups of values (tuples) and labelled values (cases). Subtraction stops at 0: 3 − 5 is 0. There are no negative numbers, fractions, texts, input during a run or imports.
+
+If a start is refused, see [what the messages say](MESSAGES.md). To see each step that was paid, [read the record](RECORD.md). All forms and prices are on the [sheet](SHEET.md).

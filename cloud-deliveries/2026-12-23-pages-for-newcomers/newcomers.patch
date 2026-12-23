@@ -1,5 +1,5 @@
 diff --git a/README.md b/README.md
-index adba6f1..cf235ed 100644
+index adba6f1..0c2eefa 100644
 --- a/README.md
 +++ b/README.md
 @@ -2,5 +2,31 @@
@@ -48,8 +48,8 @@ index adba6f1..cf235ed 100644
 -| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL: its README says which edition and starts were independently reviewed and which suites are the author's evidence only. |
 -| Native compiler, first slice ([compiler/m1](compiler/m1/README.md)) | Compiles five tiny test programs into Windows x64 programs, whose output matches the reference byte for byte. PARTIAL, with open items. |
 -| Native compiler, milestone 2 ([compiler/m2 ledger](compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and let. Both exited at PARTIAL for their measured scope. The ledger records their inherited nonpasses and evidence limits. |
-+| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs, and decides what a program means. Whole numbers, tuples, cases, choices, calls and rules. An early version had an independent review. What was added since has only its [authors' tests](reference/ocaml/README.md#receipt-and-standing) and a comparison with the playground. |
-+| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs and compares them with the evaluator. Unfinished, and it can't be built from a clone of this repository. |
++| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers, groups of values (tuples), labelled values (cases), functions and loops. An early version had an independent review. What was added since has only its [authors' tests](reference/ocaml/README.md#receipt-and-standing) and a comparison with the playground. |
++| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
  | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
 -| Surface syntax | **None chosen yet.** The reference evaluator reads programs as resolved JSON graphs, and the milestone B driver reads a small provisional notation. The syntax below is invented for illustration and has never run. |
 -| Proofs | "Nothing is proved in Loom" (DESIGN.md §14). The two main theorems are still owed. |
@@ -202,10 +202,10 @@ index ca77a2d..8d6b32f 100644
  6. **`compiler/README.md` is out of date.** It still describes only the bootstrap.
 diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
 new file mode 100644
-index 0000000..ca378e6
+index 0000000..fd585d2
 --- /dev/null
 +++ b/docs/start/MESSAGES.md
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,74 @@
 +# 4. What the messages say
 +
 +*My start was refused, or it stopped. What do I change?*
@@ -218,7 +218,7 @@ index 0000000..ca378e6
 +|---|---|
 +| `Refused:` | The file breaks a rule. Look for the message below. |
 +| `Refused before the run:` | The file can be read, but this run isn't allowed. See [the last table](#refused-before-the-run). |
-+| `Stopped:` | An allowance ran out: work is `W`, construction is `C`. This is a proper ending, not a mistake. Raise it in `grant` if you want to allow more. |
++| `Stopped:` | An allowance ran out: work is `W`, construction is `C`. This is a proper ending, not a mistake. Raise it in `grant` if you want to allow more. If that doesn't help, your loop may never end: check the numbers of the branches in `case_of`, and remember that subtraction stops at 0. |
 +| `No rule fits:` | No rule of the called definition fits its arguments. |
 +| `Result:` | The program ran to its end. If the answer is `option.0(⟨⟩)`, an operation may have got the wrong kind of value. |
 +
@@ -241,13 +241,14 @@ index 0000000..ca378e6
 +| Message | What to do |
 +|---|---|
 +| `unknown member grnat at …` | Correct the spelling. |
-+| `missing member grant at …` | Add it. The next row is an exception. |
++| `missing member grant at …` | Add it. [first.json](first.json) shows what it looks like. The next row is an exception. |
 +| `missing member fixture_key …`, `unknown B8 primitive …` | Don't add anything. Correct the spelling of `profile` in `context`: it is `a3b-pair` or `a3a-pair`. |
 +| `expected a natural at …` | Write a whole number without quotes. |
 +| `expected a string at …` | A name in double quotes belongs here. An expression names a pool entry, never a number. |
++| `expected reserved roots at /builtin_pool` | Add `"builtin_pool": []`. |
 +| `expected 3 elements, found 4 at …` | The list has too many or too few entries. The two parts of a `prim` are one list: `["prim", "add", ["a", "b"]]`. |
 +| `unknown pool entry form at …` | A pool entry is a number, or a list that begins with `"tuple"` or `"case"`. |
-+| `two pool references hold one natural: …`, `… hold one value: …` | Two pool entries have the same value. Remove one and use the other name. |
++| `two pool references hold one natural: …`, `… hold one value: …` | Two pool entries have the same value; the place shows the second. Remove it and use the other name. |
 +| `admission to an unknown pool reference … at …` | The input isn't in the pool. Correct the name or add the entry. |
 +| `literal outside the pool at …` | The same, for a `literal`. |
 +
@@ -260,6 +261,7 @@ index 0000000..ca378e6
 +| `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
 +| `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
 +| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. |
++| `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
 +| `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
 +| `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
 +| `parameter name "x" in main at …` | A site has the same name as this parameter. Rename one of them. |
@@ -275,20 +277,20 @@ index 0000000..ca378e6
 +| `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
 +| `missing-required-grant` | `grant` needs both `W` and `C`. |
 +| `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
-+| `choice-descriptor-outside-program`, `undeclared-analysis-choice` | Declare the choice, with the same number of cases everywhere. |
++| `choice-descriptor-outside-program`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
 +| `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |
 +| `unknown-occurrence`, `structural-selection`, `visit-zero` | Only with `linked-exact`: `selection` must name a site that has a price, and count from 1. |
 diff --git a/docs/start/RECORD.md b/docs/start/RECORD.md
 new file mode 100644
-index 0000000..e6f2492
+index 0000000..342f45f
 --- /dev/null
 +++ b/docs/start/RECORD.md
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,67 @@
 +# 3. Read a record
 +
 +*What does the record of a run say, and what can I check in it?*
 +
-+The reference evaluator writes a **record** of each run: one line for each priced step, then one line for the ending. A `case_of` or a choice among rules adds lines without a price; the table below leaves them out, so its line numbers can have gaps. It is meant for programs, so the lines are long. After you have run [first.json](first.json) as in [Run it](RUN.md), this prints the record as a table:
++The reference evaluator writes a **record** of each run: one line for each priced step, also for one that could not be paid, then one line for the ending. A `case_of` or a choice among rules adds lines without a price; the table below leaves them out, so its line numbers can have gaps. It is meant for programs, so the lines are long. After you have run [first.json](first.json) as in [Run it](RUN.md), this prints the record as a table:
 +
 +```sh
 +python3 docs/start/read_record.py ../loom-linux/record.jsonl
@@ -308,7 +310,7 @@ index 0000000..e6f2492
 +
 +## What a line holds
 +
-+Open `record.jsonl` in an editor and look at line 4. The names to look for:
++Open `record.jsonl` in an editor and look at line 4. The names to look for, as members of the line itself; some stand again further inside:
 +
 +| Member | In line 4 | Meaning |
 +|---|---|---|
@@ -344,6 +346,7 @@ index 0000000..e6f2492
 +What agreement of the sums doesn't show:
 +
 +- that each price is the right one, that no step is missing just before the end, or that 7 is the right answer; the script doesn't look;
++- that the names of steps, sites and values are right, or anything in the lines that the table leaves out;
 +- which program ran: the record has the labels from the start, not the program, so keep the start with it;
 +- that the run took place at all: somebody could write a record by hand.
 +
@@ -352,7 +355,7 @@ index 0000000..e6f2492
 +If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
 diff --git a/docs/start/RUN.md b/docs/start/RUN.md
 new file mode 100644
-index 0000000..66ae195
+index 0000000..b254277
 --- /dev/null
 +++ b/docs/start/RUN.md
 @@ -0,0 +1,84 @@
@@ -399,7 +402,7 @@ index 0000000..66ae195
 +Paid in all: 36 work and 3 construction.
 +```
 +
-+The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep.
++The line after that says where the record of the run is. The next run replaces it (a refused one doesn't), so copy a record that you want to keep.
 +
 +This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
 +
@@ -421,15 +424,15 @@ index 0000000..66ae195
 +7x + 8y + 9z = 2
 +```
 +
-+Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. The left side becomes 0 and the right side 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. The three numbers are a *certificate*. To find them takes a whole elimination, to check them a few products and sums, and you needn't trust whoever found them. For a system without a solution there are always such numbers.
++Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations by them and add. Each unknown disappears on the left, and the right side is 1 − 2 + 2 = 1. A solution would make 0 equal to 1, so there is none. Any other number than 0 on the right would do as well. The three numbers are a *certificate*. You can find such numbers by elimination whenever a system has no solution. To check them takes only a few products and sums, and you needn't trust whoever found them.
 +
 +[no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
 +
-+Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested by its author and by a reviewer, not proved.
++Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved; the tests are in other branches of this repository.
 +
 +<details><summary>Your own equations</summary>
 +
-+Change only the pool, and keep the entries that are there: the program itself uses some of them.
++Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none`, `true`, `false`, `solution` and `contradiction`: the program itself uses them. Don't write a value twice; use the name it has.
 +
 +- `"system and certificate"` holds the number of equations, the number of unknowns, the left sides, the right sides and the certificate.
 +- Each number in them has a sign: `["case", "signed", 2, 0, "two"]` is 2, and with 1 in place of 0 it is −2. Zero is `["case", "signed", 2, 0, "zero"]`. Multiply fractions away first.
@@ -442,15 +445,15 @@ index 0000000..66ae195
 +Next: [write a program of your own](WRITE.md).
 diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
 new file mode 100644
-index 0000000..b5ff7d3
+index 0000000..73f8e38
 --- /dev/null
 +++ b/docs/start/SHEET.md
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,93 @@
 +# 5. Edition 3 on one page
 +
 +*Which expressions are there, and what do they cost?*
 +
-+A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and a draft: any rule or price may still change. The [edition's own page](../../compiler/m2/editions/E3/EDITION.md) decides; it is written for implementers.
++A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and a draft: any rule or price may still change. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
 +
 +## Values, and how the pool writes them
 +
@@ -482,7 +485,7 @@ index 0000000..b5ff7d3
 +| `["case_of", S, "option", [[1, B]], E]` | B if S is case 1, else E | 0 / 0 |
 +| `["prim", "add", [A, B]]` | the sum | a + b + 3(m + 1) + 4p / bits of the result |
 +| `["prim", "sub", [A, B]]` | the difference, or 0 if B is larger | 2a + b + 2(m + 1) + 4p / bits of the result |
-+| `["prim", "compare", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if a and b are the same / 2 |
++| `["prim", "compare", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if both have the same number of bits / 2 |
 +
 +- **bits(n)** is the number of binary digits; bits(0) = 1.
 +- **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
@@ -507,13 +510,20 @@ index 0000000..b5ff7d3
 +A definition can have `rules` in place of `root`. They are tried in order at each call, and matching costs nothing:
 +
 +```json
-+"rules": [
-+  {"patterns": [["con", "option", 1, [["var", "v"]]]], "body": "found"},
-+  {"patterns": [["var", "other"]], "body": "nothing"}
-+]
++"f": {
++  "parameters": ["p"],
++  "rules": [
++    {"patterns": [["con", "option", 1, [["var", "v"]]]], "body": "found"},
++    {"patterns": [["var", "other"]], "body": "nothing"}
++  ],
++  "sites": {
++    "found": ["local", "f.r0.v"],
++    "nothing": ["local", "f.r1.other"]
++  }
++}
 +```
 +
-+There is one pattern for each parameter: `var` takes anything, `con` one case of a choice, with a pattern for its content or an empty list if that is `⟨⟩`. In a definition with rules, `local` reaches only these variables, not the parameters. If no rule fits, the run ends with a `failure`.
++This one gives the content of `option.1(…)`, and anything else unchanged. There is one pattern for each parameter: `var` takes anything, `con` one case of a choice, with a pattern for its content or an empty list if that is `⟨⟩`. In a definition with rules, `local` reaches only these variables, not the parameters. If no rule fits, the run ends with a `failure`.
 +
 +## How a run ends
 +
@@ -534,7 +544,7 @@ index 0000000..b5ff7d3
 +| `builtin_pool` | an empty list will do |
 diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
 new file mode 100644
-index 0000000..cf3acee
+index 0000000..3989f5c
 --- /dev/null
 +++ b/docs/start/WRITE.md
 @@ -0,0 +1,81 @@
@@ -546,7 +556,7 @@ index 0000000..cf3acee
 +
 +## The parts of a start
 +
-+Copy [first.json](first.json) to `my.json`. It computes x + 2. These are the parts that you change:
++Copy [first.json](first.json) to `my.json`; don't begin with an empty file, because every member is needed. It computes x + 2. These are the parts that you change:
 +
 +| Member | What it holds |
 +|---|---|
@@ -1337,10 +1347,10 @@ index 17635cd..c70dc19 100644
  
 diff --git a/reference/ocaml/linux-quickstart.py b/reference/ocaml/linux-quickstart.py
 new file mode 100644
-index 0000000..4a36922
+index 0000000..2f6bb8d
 --- /dev/null
 +++ b/reference/ocaml/linux-quickstart.py
-@@ -0,0 +1,80 @@
+@@ -0,0 +1,81 @@
 +#!/usr/bin/env python3
 +"""Build the reference evaluator on Linux and run start documents. NOT the pinned Windows build."""
 +import hashlib, json, os, pathlib, resource, runpy, shutil, subprocess, sys, tempfile, time
@@ -1391,11 +1401,12 @@ index 0000000..4a36922
 +    try: doc = json.loads(data); key = doc.get("fixture_key") or doc["batch"]+"/"+doc["start"]
 +    except (ValueError, KeyError, TypeError, AttributeError): key = "start/unread"   # the evaluator names the fault
 +    else: key += "/"+doc["reading"] if "reading" in doc else ""
-+    record = out / "record.jsonl"
-+    with open(record, "wb") as f:
++    record, fresh = out / "record.jsonl", out / "record.new"   # a refused run leaves the old record alone
++    with open(fresh, "wb") as f:
 +        try: p = subprocess.run([str(out/"evaluator"), key, observer, "program-stdin", str(len(data))], input=data, stdout=f, stderr=subprocess.PIPE, timeout=60)
 +        except subprocess.TimeoutExpired: raise SystemExit("No answer: the run took more than 60 s and was ended from outside. Grant less work, or a smaller input.")
-+    if p.returncode: record.unlink(); print("Refused:", p.stderr.decode(errors="replace").strip(), file=sys.stderr); sys.exit(p.returncode)
++    if p.returncode: fresh.unlink(); print("Refused:", p.stderr.decode(errors="replace").strip(), file=sys.stderr); sys.exit(p.returncode)
++    fresh.replace(record)
 +    rows = [json.loads(line) for line in record.read_text(encoding="utf-8").splitlines()]
 +    last, paid = rows[-1], next((x["committed_pair"] for x in reversed(rows) if "committed_pair" in x), [0, 0])
 +    if last["kind"] == "pre-entry": print("Refused before the run:", last["report"]["cause"], "at", json.dumps(last["report"]["locus"], ensure_ascii=False))

@@ -1,0 +1,93 @@
+# 5. Edition 3 on one page
+
+*Which expressions are there, and what do they cost?*
+
+A sheet to look things up in. An **edition** is one fixed set of rules and prices. Edition 3 is the newest, and a draft: any rule or price may still change. The rules stand in full on the [edition's own page](../../compiler/m2/editions/E3/EDITION.md), which is written for implementers. If this sheet differs from it, the sheet is wrong.
+
+## Values, and how the pool writes them
+
+| Value | In the pool |
+|---|---|
+| whole number from 0, any size | `7` |
+| tuple: values in order, perhaps none | `["tuple", ["five", "two"]]`, with names of pool entries |
+| case: a label with one value in it | `["case", "option", 2, 1, "five"]`: choice, how many cases it has, which one (from 0), content |
+
+Two entries can't hold the same value. Three choices are built in: `option` with 2 cases, `order` with 3, `truth` with 2. You declare others in `declarations`: `[["colour", 3]]`. Results are written `⟨5,2⟩` for a tuple and `option.1(5)` for a case.
+
+**None** is `option.0(⟨⟩)`. You get it where an operation makes no sense, such as adding a tuple.
+
+## Expressions and prices
+
+Capitals stand for names of sites. A price is work / construction, on top of the prices of the parts, which are paid first.
+
+| Expression | Gives | Price |
+|---|---|---|
+| *(entering the program)* | | 1 / 0 |
+| `["local", "d.x"]` | the value of a name | 1 / 0 |
+| `["literal", "five"]` | a pool entry | 1 / 0 |
+| `["let", A, B]` | B, in which this site's name stands for A | 0 / 0 |
+| `["call", "d", [A, …]]` | a definition with its arguments, at least one | 1 / 0 |
+| `["tuple", [A, …]]` | a tuple | s + j + 1 / j + 1 |
+| `["length", T]` | how many fields | 1 + bits(j) / bits(j) |
+| `["get", T, I]` | field I, from 0 | 2 + bits(i) / 0 |
+| `["case", "option", 1, A]` | a case (without the count that the pool has) | h(A) + 2 / 2 |
+| `["case_of", S, "option", [[1, B]], E]` | B if S is case 1, else E | 0 / 0 |
+| `["prim", "add", [A, B]]` | the sum | a + b + 3(m + 1) + 4p / bits of the result |
+| `["prim", "sub", [A, B]]` | the difference, or 0 if B is larger | 2a + b + 2(m + 1) + 4p / bits of the result |
+| `["prim", "compare", [A, B]]` | `order.0` less, `order.1` equal, `order.2` greater | a + b + 4 + 4p, and 2m more if both have the same number of bits / 2 |
+
+- **bits(n)** is the number of binary digits; bits(0) = 1.
+- **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
+- **h** is the bits of a number, and 1 for a tuple or a case. **j** is the number of fields, **s** the sum of their h.
+- **None instead of an answer** costs less and no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
+
+Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
+
+## Names in `local`
+
+| Name | Stands for |
+|---|---|
+| `d.x` | parameter `x` of definition `d` |
+| `d.s` | the value of the `let` at site `s` of `d` |
+| `d.s.b0` | the content of the case, in the first branch written in the `case_of` at site `s`; `b1` in the second |
+| `d.r0.v` | variable `v` of the first rule of `d` |
+
+## Choosing
+
+In `case_of`, the last part is taken when no branch fits. It may be `null` if every case has a branch. If the subject isn't a case of the named choice, the answer is none.
+
+A definition can have `rules` in place of `root`. They are tried in order at each call, and matching costs nothing:
+
+```json
+"f": {
+  "parameters": ["p"],
+  "rules": [
+    {"patterns": [["con", "option", 1, [["var", "v"]]]], "body": "found"},
+    {"patterns": [["var", "other"]], "body": "nothing"}
+  ],
+  "sites": {
+    "found": ["local", "f.r0.v"],
+    "nothing": ["local", "f.r1.other"]
+  }
+}
+```
+
+This one gives the content of `option.1(…)`, and anything else unchanged. There is one pattern for each parameter: `var` takes anything, `con` one case of a choice, with a pattern for its content or an empty list if that is `⟨⟩`. In a definition with rules, `local` reaches only these variables, not the parameters. If no rule fits, the run ends with a `failure`.
+
+## How a run ends
+
+- **A result.**
+- **Stopped.** An allowance doesn't cover the next step. Nothing is paid for that step. If both fall short, work is named.
+- **No rule fits.** The call was paid.
+
+A start that breaks a rule is refused before the run and pays nothing: [what the messages say](MESSAGES.md).
+
+## The other members
+
+| Member | What to write |
+|---|---|
+| `batch`, `start` | any two names; together they name the run |
+| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` is `K0` and `hash` is `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. |
+| `offered` | the one name that `admissions` defines |
+| `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. |
+| `builtin_pool` | an empty list will do |
