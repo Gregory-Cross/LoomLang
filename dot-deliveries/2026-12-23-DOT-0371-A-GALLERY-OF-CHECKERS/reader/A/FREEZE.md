@@ -1,0 +1,5 @@
+# Frozen page-only expectation
+
+I read START-HERE.md and GALLERY.md only, not example files, source, author panel or implementation. I chose a different mathematical instance using the Pell schema: d=5. An exact independent hand calculation: floor sqrt(5)=2, initial m=0,q=1,a=2; next m=qa−m=2, q=(5−m²)/previous q=1, a=floor((2+m)/q)=4. This is the first q=1 and a=2a0, so period odd of length 1. The first −1 solution is (2,1); its square as a unit produces (9,4) since 2²+5×1²=9 and 2×2×1=4. Independently y=1,2,3 give 5y²+1=6,21,46, each between consecutive squares, then y=4 gives 81=9². Expected successful positive fundamental evidence, SHOWN exit 0. No prediction of work/construction prices because the page does not supply the metering rates.
+
+The outer JSON wrapper seems intended to be an object with keys question and evidence; the pages call them “Question object” and “Evidence” but do not show the entire enclosing document. This is my interpretation before execution. I will not inspect examples or source if the parser rejects this form.
