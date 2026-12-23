@@ -39,9 +39,10 @@ Capitals stand for names of sites. A price is work / construction, on top of the
 - **bits(n)** is the number of binary digits; bits(0) = 1.
 - **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
 - **h** is the bits of a number, and 1 for a tuple or a case. **j** is the number of fields, **s** the sum of their h.
+- **A call** costs 1 on top of its arguments. Entering the called definition isn't charged again.
 - **None instead of an answer** has its own price and costs no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
 
-Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
+Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. The tuple `⟨3,2⟩`: s = 2 + 2 and j = 2, so 7 work and 3 construction. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
 
 ## Names in `local`
 
@@ -87,7 +88,7 @@ A start that breaks a rule is refused before the run and pays nothing: [what the
 | Member | What to write |
 |---|---|
 | `batch`, `start` | any two names; together they name the run |
-| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. |
+| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
 | `offered` | the one name that `admissions` defines |
 | `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. To get the longer one, add `linked-exact` at the end of the [`run` command](RUN.md#the-reference-evaluator-on-linux) and read the last line of the record. |
 | `builtin_pool` | an empty list will do |

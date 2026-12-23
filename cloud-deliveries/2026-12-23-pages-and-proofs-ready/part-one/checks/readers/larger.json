@@ -1,0 +1,36 @@
+{
+  "batch": "mine",
+  "start": "larger",
+  "context": {
+    "admission": "A0", "admission_map": "M0", "build": "B0",
+    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
+  },
+  "pool": {
+    "seven": 7,
+    "ten": 10
+  },
+  "admissions": {"input": "seven"},
+  "offered": ["input"],
+  "grant": {"W": 1000, "C": 100},
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": ["x"],
+        "root": "look",
+        "sites": {
+          "look": ["case_of", "test", "order", [[0, "limit"]], "same"],
+          "test": ["prim", "compare", ["x1", "t1"]],
+          "x1": ["local", "main.x"],
+          "t1": ["literal", "ten"],
+          "limit": ["literal", "ten"],
+          "same": ["local", "main.x"]
+        }
+      }
+    }
+  },
+  "selection": ["main", "test", 1],
+  "builtin_pool": []
+}

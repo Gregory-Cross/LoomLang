@@ -10,8 +10,8 @@
 - The compiler can't be tried, and the evaluator was tried on Ubuntu only.
 - All readers and reviewers so far were AI sessions. No real newcomer has tried the pages.
 
-**Not finished.** Two new readers were planned for this last version and did not take place here (READERS.md).
+**Two new readers**, AI sessions that knew nothing. One would try the browser and the equations, and then leave. The other wrote two programs by hand from the pages alone; both ran at once, with the exact price it had said beforehand.
 
-**What nobody else has read.** The page "How a run can end" and about 60 single sentences are new: OWN-WORDS.md. Two repairs in the Linux program are new too.
+**New words.** The page "How a run can end" and about 75 single sentences are new, and two repairs in the Linux program. One other session has read most of them, no person any. The last 12 or so nobody has: end of OWN-WORDS.md.
 
-**Question: publish or not?** I recommend yes, after somebody else has read OWN-WORDS.md.
+**Question: publish or not?** I recommend yes.

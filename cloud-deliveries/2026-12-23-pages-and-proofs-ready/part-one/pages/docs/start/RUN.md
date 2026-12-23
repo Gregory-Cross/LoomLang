@@ -67,7 +67,7 @@ Somebody says no, and gives you the numbers 1, −2, 1. Multiply the equations b
 
 [no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
 
-Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
+Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`, which means *false*: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
 
 <details><summary>Your own equations</summary>
 

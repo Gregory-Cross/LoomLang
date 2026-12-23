@@ -62,12 +62,14 @@ The loop is a definition that calls itself. Its choice is this site:
 
 Run it with its input 6. It gives 42 and costs 639 work and 55 construction.
 
+To give back two values, end with a tuple: `["tuple", ["q1", "n2"]]`, where `q1` and `n2` are sites. The result is then written like `⟨3,2⟩`. To carry a second value through a loop, give the definition one more parameter, and pass the new value in each call.
+
 Four rules explain most first errors:
 
-- Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`. (Only the two operands of one `prim` may be the same site.)
+- Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`; they may name the same parameter or pool entry. (Only the two operands of one `prim` may be the same site.)
 - Every site must be used.
 - A site and a parameter of the same definition can't have the same name.
-- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that.
+- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`.
 
 ## Now your own
 

@@ -2,6 +2,8 @@
 
 Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; only choosing between branches and naming a value are free. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
 
+Why a price for every step? A run always ends, because its allowance does. Its cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
+
 It is a research project, not a tool for daily work. No part of it has been proved correct or has passed the project's own final checks, and any rule may still change.
 
 ## Run something now
@@ -16,7 +18,7 @@ You see this program compute x + 2, one priced step at a time. The example sets 
 "right": ["literal", "two"]
 ```
 
-The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
+The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
 
 The browser shows the steps. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
 

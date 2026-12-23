@@ -1,15 +1,15 @@
 diff --git a/README.md b/README.md
-index adba6f1..2bda3f4 100644
+index adba6f1..4b10807 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,107 +1,66 @@
+@@ -1,107 +1,68 @@
  # Loom
  
 -Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
 +Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; only choosing between branches and naming a value are free. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
  
 -The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
-+It is a research project, not a tool for daily work. No part of it has been proved correct or has passed the project's own final checks, and any rule may still change.
++Why a price for every step? A run always ends, because its allowance does. Its cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
  
 -Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 -
@@ -29,31 +29,32 @@ index adba6f1..2bda3f4 100644
 -| Proofs | "Nothing is proved in Loom" (DESIGN.md §14). The two main theorems are still owed. |
 -
 -PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. [The M2 ledger](compiler/m2/OPEN-ITEM.md#a-1a-metered-add-and-sub-and-reads-in-the-compiled-path) records an owner exception: A-1a exited with the launcher finding F5 open; A-1b records its repair. No part of Loom has full acceptance.
-+## Run something now
- 
+-
 -## A taste
 -
 -This sample is from the design and uses **invented syntax that has never run**:
--
++It is a research project, not a tool for daily work. No part of it has been proved correct or has passed the project's own final checks, and any rule may still change.
+ 
 -```
 -theory Monoid
 -  sort M
 -  op   (·) : M, M → M
 -  law  assoc : (a·b)·c = a·(b·c)
-+Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
- 
+-
 -interpret Monoid in ℤ with M = ℤ, (·) = (+)          -- assoc: a claim at this instance
 -
 -represent ℤ in Machine.Word64 + Big as I64              -- cheaper names for integers
 -  names   Small w, z where z = signed w
 -  names   Big b, z   where z = b
 -  reaches (+) = add_checked, (·) = mul_checked
--
++## Run something now
+ 
 -claim spectral_edges : ∀ g : Graph. edges g = − coeff (charpoly (adjacency g)) 2
 -```
 -
 -A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* replaces values with cheaper names. It must say how each operation the client can reach works on those names.
--
++Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
+ 
 -What actually runs today is smaller. Here is a real program in the evaluator's input form, `reference/ocaml/b3-program-starts.json`. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
 +You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
  
@@ -68,7 +69,7 @@ index adba6f1..2bda3f4 100644
  ```
  
 -Every step costs **work** from a budget the caller grants. With input 2, the evaluator gives:
-+The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
++The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
  
 -- with a work grant of 2: `{"stop": {"axis": "work"}}`, meaning it ran out of work partway through;
 -- with a work grant of 5: `{"result": 2}`.
@@ -476,7 +477,7 @@ index 0000000..8cf65be
 +If a run was refused, there is no such table: see [what the messages say](MESSAGES.md).
 diff --git a/docs/start/RUN.md b/docs/start/RUN.md
 new file mode 100644
-index 0000000..dc4e572
+index 0000000..8c1e71b
 --- /dev/null
 +++ b/docs/start/RUN.md
 @@ -0,0 +1,84 @@
@@ -549,7 +550,7 @@ index 0000000..dc4e572
 +
 +[no-solution.json](no-solution.json) holds these equations, the certificate and a Loom program that does the check. Run it either way. In the browser, press **To the end**. The answer is `contradiction.0(⟨⟩)`: the certificate is right, so there is no solution. It costs 6682 work and 455 construction.
 +
-+Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
++Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`, and run it again. The answer is `truth.0(⟨⟩)`, which means *false*: the certificate is rejected. That says nothing about the equations, which still have no solution. The program has been tested, not proved.
 +
 +<details><summary>Your own equations</summary>
 +
@@ -566,10 +567,10 @@ index 0000000..dc4e572
 +Next: [write a program of your own](WRITE.md).
 diff --git a/docs/start/SHEET.md b/docs/start/SHEET.md
 new file mode 100644
-index 0000000..ea07963
+index 0000000..26c0cc8
 --- /dev/null
 +++ b/docs/start/SHEET.md
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,94 @@
 +# 6. Edition 3 on one page
 +
 +*Which expressions are there, and what do they cost?*
@@ -611,9 +612,10 @@ index 0000000..ea07963
 +- **bits(n)** is the number of binary digits; bits(0) = 1.
 +- **a, b** are the bits of the two numbers, not the numbers. m is the larger of a and b, and p = bits(2(a + b + 2)).
 +- **h** is the bits of a number, and 1 for a tuple or a case. **j** is the number of fields, **s** the sum of their h.
++- **A call** costs 1 on top of its arguments. Entering the called definition isn't charged again.
 +- **None instead of an answer** has its own price and costs no construction: add, sub or compare with something that is no number, and get with a wrong position or kind, h + h + 1; length of something that is no tuple, h + 1.
 +
-+Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
++Example, 5 + 2: a = 3, b = 2, m = 3, p = bits(14) = 4. Work 3 + 2 + 12 + 16 = 33. The result 7 has three bits, so construction is 3. The tuple `⟨3,2⟩`: s = 2 + 2 and j = 2, so 7 work and 3 construction. To compare 5 with 6: a = b = m = 3 and p = bits(16) = 5, so 3 + 3 + 4 + 20 + 6 = 36 work, and 2 construction.
 +
 +## Names in `local`
 +
@@ -659,16 +661,16 @@ index 0000000..ea07963
 +| Member | What to write |
 +|---|---|
 +| `batch`, `start` | any two names; together they name the run |
-+| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. |
++| `context` | Copy it. `admission`, `admission_map`, `build` and `program` are labels of your choice. `canonical` must be `K0` and `hash` must be `H0`. `profile` is the set of prices: `a3b-pair` has everything on this sheet, `a3a-pair` lacks `case_of` and rules. Leave `export`, `schedule` and `scope` as they are. |
 +| `offered` | the one name that `admissions` defines |
 +| `selection` | a definition, a site and a count: the one step on which the longer report `linked-exact` gives price and balance. The ordinary report ignores it. To get the longer one, add `linked-exact` at the end of the [`run` command](RUN.md#the-reference-evaluator-on-linux) and read the last line of the record. |
 +| `builtin_pool` | an empty list will do |
 diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
 new file mode 100644
-index 0000000..37a92c9
+index 0000000..5be9915
 --- /dev/null
 +++ b/docs/start/WRITE.md
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,85 @@
 +# 2. Write a program
 +
 +*How do I write a program of my own?*
@@ -733,12 +735,14 @@ index 0000000..37a92c9
 +
 +Run it with its input 6. It gives 42 and costs 639 work and 55 construction.
 +
++To give back two values, end with a tuple: `["tuple", ["q1", "n2"]]`, where `q1` and `n2` are sites. The result is then written like `⟨3,2⟩`. To carry a second value through a loop, give the definition one more parameter, and pass the new value in each call.
++
 +Four rules explain most first errors:
 +
-+- Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`. (Only the two operands of one `prim` may be the same site.)
++- Each site is used in one place. To read `n` twice, write two sites, like `n1` and `n2`; they may name the same parameter or pool entry. (Only the two operands of one `prim` may be the same site.)
 +- Every site must be used.
 +- A site and a parameter of the same definition can't have the same name.
-+- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that.
++- A `case_of` can't be an operand of `prim`, `length` or `get`, and neither can a `let` that ends in one. Put it into a definition of its own and call that. It may be an argument of a `call`, or a part of a `tuple` or a `case`.
 +
 +## Now your own
 +

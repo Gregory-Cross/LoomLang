@@ -1,6 +1,6 @@
 # My own words on the pages
 
-Nobody else has read these sentences. SOURCE: made by comparing the final pages with the reviewed and the joined ones; every sentence that stands in neither is listed. All of `docs/start/ENDINGS.md` is mine too (590 words), and so is the layout of its two example files, `unmatched.json` and `interrupted.json`.
+These sentences were written while the pages were joined. One other session has read them since; no person has. SOURCE: made by comparing the final pages with the reviewed and the joined ones; every sentence that stands in neither is listed. All of `docs/start/ENDINGS.md` is mine too (590 words), and so is the layout of its two example files, `unmatched.json` and `interrupted.json`.
 
 ## README.md
 
@@ -109,4 +109,30 @@ A build made another way must reproduce that staging: choose the regular `probe_
 
 ```text
 The reference evaluator [builds on Linux](../start/RUN.md#the-reference-evaluator-on-linux) and gives the recorded output of all 13 suites there, but its own runner, `run.py`, works only on Windows.
+```
+
+## Added after the two readers
+
+By a second session, after it had read all the words above. These sentences nobody else has read.
+
+```text
+README.md
+Why a price for every step? A run always ends, because its allowance does.
+Its cost follows from fixed rules, not from the speed of a computer, so it is the same on every one.
+And whoever gets a result also gets a list of what was done for it.
+Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2.
+
+docs/start/RUN.md
+The answer is `truth.0(⟨⟩)`, which means *false*: the certificate is rejected.
+
+docs/start/WRITE.md
+To give back two values, end with a tuple: `["tuple", ["q1", "n2"]]`, where `q1` and `n2` are sites. The result is then written like `⟨3,2⟩`.
+To carry a second value through a loop, give the definition one more parameter, and pass the new value in each call.
+... they may name the same parameter or pool entry.
+It may be an argument of a `call`, or a part of a `tuple` or a `case`.
+
+docs/start/SHEET.md
+**A call** costs 1 on top of its arguments. Entering the called definition isn't charged again.
+The tuple `⟨3,2⟩`: s = 2 + 2 and j = 2, so 7 work and 3 construction.
+Leave `export`, `schedule` and `scope` as they are.
 ```

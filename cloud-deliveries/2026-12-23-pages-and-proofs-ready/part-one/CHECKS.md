@@ -52,7 +52,8 @@ The patch adds no address, no key, no path of a computer. It names Gregory Cross
 
 ## NOT RUN
 
-- **The two new readers** ([READERS.md](READERS.md)), and any real person.
+- Any real person as a reader. The two new readers were AI sessions ([READERS.md](READERS.md)); after their repairs the commands, numbers, links and browser were run again, but the pages weren't read again by a newcomer.
+- The planted faults were seen before the readers' repairs and not all planted again; the check scripts are unchanged.
 - Windows, macOS, Debian and other systems; Firefox, Safari and a screen reader on the pages.
 - The link to LoomLang-previous: this machine may not open that address. The link to LoomLang answers.
 - A clone from GitHub with the pages in it.
