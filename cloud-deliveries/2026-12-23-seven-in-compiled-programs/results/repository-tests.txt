@@ -1,0 +1,19 @@
+The repository's tests in compiler/m2, on Linux, before the patches and after all three. INFERENCE: run through on_linux.py of the branches
+claude/cloud-2026-12-23-compiled-rules-compared and claude/cloud-2026-12-23-wrong-documents-compiled. The copy "after" had the evaluator's program.ml
+with its two patches, since profile_names.py reads the names there.
+
+Pass before and after:
+  development: runtime_finds, e3_offer, a1_kinds, a1_form, a1_log, a1_order, a1_analysis, a1_frames, a1_charge, stack_report, call_shapes, arm_shapes,
+               export_shapes, rule_shapes, choice_shapes, form_values, e3_shared, e3_stops, profile_names (13 names in place of 12), plan_runs
+  integration: p2_gate_test, p2_receive_test, p2_receive_e3_test, p2_verify_test, p2_runs_test        machine: resolution_capture_test
+
+Two of them failed first, and that was my patch's fault:
+  a1_order   plants its faults in lines that I had split or changed. The lines are whole again; anchors.py now looks for every such text (anchors.txt)
+  plan_runs  wants its own table of forms for each profile. Patch 3 leaves a4-pair out there, with a note. OPEN
+
+The runs of a1_kinds, a1_analysis, e3_shared, e3_stops and a few more came before the last edit of two shared lines. After it older_text.py showed
+that the compiler gets the same text for the older editions, and a1_order, a1_form and a1_log ran again.
+
+End with an error before and after alike, so they say nothing (Windows, the pinned GCC, or arguments that I did not give):
+  strict_labels, twins_anchors, a1_sized, bundle_files, a1_checker, a1_differential, test_a1_import, test_a1_recording, a1_rules, a1_jumps
+NOT RUN: every other test of the folder
