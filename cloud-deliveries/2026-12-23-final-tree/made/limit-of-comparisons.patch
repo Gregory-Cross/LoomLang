@@ -1,0 +1,20 @@
+diff --git a/compiler/m2/runtime/a1_order.h b/compiler/m2/runtime/a1_order.h
+index 0c2e969..5cd53ab 100644
+--- a/compiler/m2/runtime/a1_order.h
++++ b/compiler/m2/runtime/a1_order.h
+@@ -68,12 +68,12 @@ static bool compare(run *r,activation *f,event *e) {
+     if (!u) return false;
+     const block *x=e->x=t->box,*y=e->y=u->box;
+     if (!r->none) return fail(r,"a comparison in a profile without none");
+-    if (x->width>=SIZE_MAX-y->width) return fail(r,"quote capacity");
++    if (x->width>=SIZE_MAX-y->width) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
+-    if (!order_quote(x->width,y->width,&e->q)) return fail(r,"quote capacity");
++    if (!order_quote(x->width,y->width,&e->q)) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); return fail(r,"quote capacity"); }
+     e->route=ORDERED;
+     e->request=(pair_t){e->q.w,2};
+-    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) return fail(r,"account capacity");
++    if (e->request.w>SIZE_MAX-r->spent.w || e->request.c>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); return fail(r,"account capacity"); }
+     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
+     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
+     if (!prepare_stop(r,f,e)) return false;

@@ -1,0 +1,48 @@
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index e871a54..e405204 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -336,7 +336,7 @@ typedef struct {
+     a4_quote u;
+     a4_shift shift;
+     bool certified;      /* the work is known to exceed the grant, and no price was formed */
+-    bool far;            /* the headers give the width, so there is no size pass */
++    bool beyond;         /* the headers give the width, so there is no size pass */
+     size_t short_lo,short_hi,short_point; /* of the widths that the headers allow, what the construction left does not cover. Of a certified stop: 0 or not */
+     digit_pass pass[2];  /* of the size pass and of the emission. A comparison has one pass. A sum's emission goes over the same digits as its size pass */
+     size_t emitting;     /* which of the two runs */
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index 679e2f6..0e3f7b9 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -518,7 +518,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
+ #ifdef LOOM_A4
+         P("}");
+-        if (!e->far) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\""); if (p->op==DIVMOD) part_widths(l,e); P("}"); }
++        if (!e->beyond) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\""); if (p->op==DIVMOD) part_widths(l,e); P("}"); }
+ #else
+         P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
+         append(l,e->reads.data,e->reads.length);
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+index 899ae2c..2b53a4b 100644
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -50,7 +50,7 @@ static void row_price(line *l,const event *e,const node *p) {
+     }
+     if (!e->certified) { P(",\"gamma\":"); N(q->gamma); P(",\"p\":"); N(q->p); }
+     P(",\"route\":"); row_name(l,e,p); P("},");
+-    if (e->far) P("\"header_size\":{\"basis\":\"headers\",\"construction\":1,\"size_pass\":\"unreached\"},");
++    if (e->beyond) P("\"header_size\":{\"basis\":\"headers\",\"construction\":1,\"size_pass\":\"unreached\"},");
+ }
+ /* What is left of an allowance, and one more. */
+ static void remaining_and_one(line *l,run *r,const char *s,size_t spent) {
+@@ -253,7 +253,7 @@ static bool reckon(run *r,activation *f,event *e) {
+     if (quoted==A4_CAPACITY) { A4_NOTE(r,e->i,A4_LIMIT_QUOTE); r->resource="quote capacity"; return false; }
+     e->route=q->c?PARTED:ARITHMETIC;
+     e->certified=quoted==A4_CERTIFIED;
+-    e->far=op==A4_SHR && y->width>bits(x->width);
++    e->beyond=op==A4_SHR && y->width>bits(x->width);
+     if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { A4_NOTE(r,e->i,A4_LIMIT_ACCOUNT); r->resource="account capacity"; return false; }
+     e->request.w=q->w;
+     e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);

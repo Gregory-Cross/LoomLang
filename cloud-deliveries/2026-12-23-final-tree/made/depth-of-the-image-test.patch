@@ -1,0 +1,65 @@
+diff --git a/compiler/m2/development/stream_compare_test.py b/compiler/m2/development/stream_compare_test.py
+index b8209ef..b14bd6e 100644
+--- a/compiler/m2/development/stream_compare_test.py
++++ b/compiler/m2/development/stream_compare_test.py
+@@ -4,8 +4,10 @@ python -B stream_compare_test.py
+ stream_compare_test.json has small starts and the evaluator's stream for each. The context of the start, which every event repeats, is kept once.
+ Each right stream is taken as it is, and each planted fault is refused with the reason that it has, although both sides show the same bytes.
+ Then whole comparisons run, with a small process in the place of the evaluator and a thread in the place of the launcher and the image."""
++import contextlib
+ import copy
+ from hashlib import sha256
++import io
+ import json
+ import os
+ from pathlib import Path
+@@ -14,6 +16,7 @@ import tempfile
+ import threading
+ import types
+ import unittest
++import unittest.mock
+ 
+ HERE = Path(__file__).resolve().parent
+ sys.path[:0] = [str(HERE), str(HERE.parent / "machine"), str(HERE.parent)]
+@@ -222,6 +225,41 @@ class StreamCompareTests(unittest.TestCase):
+                 before = line if paid["kind"] == "private-event" else before
+         self.assertEqual(kinds, {"entry", "local", "literal", "call", "mul", "divmod"})
+ 
++    def test_a_stack_stop_needs_the_open_calls_of_the_image(self):
++        """The guard stops the call that is one too many, so a call with fewer activations before it is no stop of the guard."""
++        case = KEPT["after a ruled call"]
++        at = next(i for i, r in enumerate(case.records) if r.get("event") == "call")
++        before = next((x for x, r in zip(reversed(case.lines[:at]), reversed(case.records[:at])) if r["kind"] == "private-event"), None)
++        paid = {k: v for k, v in case.records[at].items()}
++        paid["terminal"] = {"commit": paid["terminal"]["commit"]}
++        stop = a1_compare.stop_record(paid, json.loads(before)["latest_debit"] if before else [0, 0], "stack guard")
++        with unittest.mock.patch.object(S, "DEPTH", paid["activation"]):
++            self.assertEqual(S.guard_stop(before, a1_emit.encode(paid), stop), "stack guard")
++        with unittest.mock.patch.object(S, "DEPTH", paid["activation"] + 1):
++            self.assertIsNone(S.guard_stop(before, a1_emit.encode(paid), stop))
++
++    def test_main_takes_the_depth_from_the_manifest(self):
++        """The static comparison has the manifest of the image. Everything after it is cut off here."""
++        class Reached(Exception):
++            pass
++
++        def blob(path, limit):
++            if path.name == "offer":
++                raise Reached(S.DEPTH)
++            return path.read_bytes()
++        with tempfile.TemporaryDirectory() as folder:
++            root = Path(folder)
++            (root / "static").write_text(json.dumps(dict(plan_sha256="p", status="MATCH", source_set=dict(stack=dict(D=1187)))), encoding="utf-8")
++            (root / "build").write_bytes(b"")
++            plan = dict(input_transport="M2-offer-1", a1=dict(plant=None), g2={}, build=dict(path=str(root / "build")))
++            launcher = types.SimpleNamespace(read_plan=lambda path, digest: plan, checked_file=lambda item: None, blob=blob, digest=lambda raw: "s", read_json=json.loads)
++            argv = ["stream_compare.py", "--plan", "plan", "--comparison", str(root / "static"), "--build", str(root / "build"), "--reference-build", "r", "--offer", "offer", "--out", str(root / "out"),
++                    "--plan-sha256", "p", "--comparison-sha256", "s", "--answer", "frozen", "--observer", "ordinary", "--seconds", "1", "--bytes", "1", "--record-bytes", "1"]
++            with unittest.mock.patch.object(S, "DEPTH", 64), unittest.mock.patch.object(S, "setup", lambda m2: (launcher, None)), unittest.mock.patch.object(sys, "argv", argv), \
++                    contextlib.redirect_stdout(io.StringIO()):
++                S.main()
++            self.assertEqual(json.loads((root / "out/receipt.json").read_text(encoding="utf-8"))["failure"], "Reached(1187)")
++
+     def test_whole_comparisons(self):
+         """Agreement needs a result and equal bytes. A difference is a mismatch only after the reference's own exit 0."""
+         for name, case in KEPT.items():
