@@ -17,7 +17,7 @@ SOURCE = seen in a file or a run here, INFERENCE = argued, PROPOSED = my choice.
 | **A7 the map forgets nothing** | **not said.** If two rows went to one, `same_runs` could still hold and hide it | proved: `Program.up_inj`, `Outcome.up_inj`, `NOutcome.up_inj`; `same_run` has no "there is" any more |
 | A8 the map says what it seems to say | read, constructor by constructor: yes | `Row.up_place`, `PrimOp.up_place` pin the order too |
 | **A9 before entry** | `same_entry`: yes, but not whether the document's names are in order, which `e3run` prints and `one_name_one_value` assumes | `same_literals`, `same_names_in_order` |
-| A10 reader and printing | only compared, and EXTENSION.md didn't say so | said; 3,133 documents of edition 3 give the same bytes from the old and the new `e3run`, under both rules for names (`tools/old_and_new.py`) |
+| A10 reader and printing | only compared, and EXTENSION.md didn't say so | said; 3,132 documents, all that are not of the new profile, give the same bytes from the old and the new `e3run`, under both rules for names (`tools/old_and_new.py`) |
 | A11 the copy is the old text | yes, see below | a check that runs by itself |
 | A12 what is new is only new | `up_onto`: yes. **One old behaviour did change:** a document of the profile `a4-pair` was refused and is now read | said; all programs with a later operation are still refused under both old profiles, now tested |
 
@@ -74,7 +74,7 @@ With planted faults it reports 180 of 600 runs.
 - **More is coming.** The register also has a limit on what is alive at one time, a third allowance, for the edition after edition 3. That changes the state of a run, not only a table. In one folder the text of a frozen edition would be rebuilt around it.
 - **The old text stays the old text.** `edition3.py` can then compare the copy with the real folder next door, and a change of either is seen.
 
-**The price.** A second text of 10,700 lines, of which about 8,000 are the same. I tried it: with the library renamed it builds at once, in 35 seconds on four processors, and answers the documents of check 5. Check 3 runs twice. A slip in a shared part is mended twice, but a frozen text has few. Three names in `edition3.py` must follow the new library name (NOT RUN).
+**The price.** A second text of 10,700 lines, of which about 7,700 are the same. I tried it: with the library renamed it builds at once, in 35 seconds on four processors, and answers the documents of check 5. Check 3 runs twice. A slip in a shared part is mended twice, but a frozen text has few. Three names in `edition3.py` must follow the new library name (NOT RUN).
 
 **The best argument against:** one text with a proof that the old one lives in it says more than two texts side by side. In a copy each better proof has to be carried over by hand, and the two drift apart in what isn't compared. That argument wins if edition 3 is not frozen soon, since then both texts move.
 
