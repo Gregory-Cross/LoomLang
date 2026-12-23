@@ -1,0 +1,9 @@
+Tool versions: Python 3.12.16; git 2.56.1 (observed with --version).
+Public files staged through git cat-file blob at the exact pinned commits; no source code executed. All eighteen source byte SHA-256 matches verified before use.
+
+Replay in the delivery folder using an isolated writable copy and one serial lock. The original shared scratch check lock is represented as 'queue-check.lock' here to avoid publishing local workspace routing:
+  flock queue-check.lock bash -c 'ulimit -v 1048576; python -B experiment.py'
+  flock queue-check.lock bash -c 'ulimit -v 1048576; python -B check_packet.py'
+  flock queue-check.lock bash -c 'ulimit -v 1048576; python -B -c "from pathlib import Path; [compile(Path(f).read_text(),f,\"exec\") for f in (\"program.py\",\"model.py\",\"experiment.py\",\"check_packet.py\")]; print(\"PASS syntax only\")"'
+Initial uncapped syntax-only py_compile of newly authored program.py succeeded before model runs; generated cache was removed. The evidence runs were capped. The first capped syntax command had shell quoting error (SYNTAX-FIRST.log), corrected command passed (SYNTAX.log); no source or model result changed. This was a harness invocation error, not a program failure. Read-only static input hash and count inspections were not run as model checks. The panel model runs, independent check and corrected syntax check used one lock, 1,048,576 KiB virtual memory.
+No installed E3 reader, evaluator, reference/compiler source, native build or external command was run for semantic comparison.
