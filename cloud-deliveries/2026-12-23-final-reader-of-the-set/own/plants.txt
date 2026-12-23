@@ -1,0 +1,144 @@
+Ten mistakes that the set of c9f530b5 didn't notice (plants.py m07 to m31), first with that set, then with the repaired one. m11 is a control that both notice.
+
+m07      0  an unrooted empty tuple or none of the pool is used as the constant
+            NOBODY NOTICES
+m11     42  contributions of a formation read at the quote, so that a frame shows none while a child runs
+            G21-of-B11-in-a3a-pair a-formed-case-shares-no-name a-head-without-child-asks-for-the-empty-tuple
+m12      0  bindings are kept in one table by their written names, and an arm leaves its own behind
+            NOBODY NOTICES
+m13      0  names sorted by code points of UTF-16 or by locale, not by UTF-8 bytes
+            NOBODY NOTICES
+m14      0  a written literal in an uncalled definition is no root
+            NOBODY NOTICES
+m26      0  any option.0 of the roots is taken for the none
+            NOBODY NOTICES
+m27      0  the screen doesn't look into fields, payloads and the initializer of a let
+            NOBODY NOTICES
+m28      0  Sub of equal widths: [1,a-1] without the max
+            NOBODY NOTICES
+m29      0  Sub with a<b: [1,a] as for the next case
+            NOBODY NOTICES
+m30      0  strings that Unicode calls equivalent name one choice
+            NOBODY NOTICES
+m31      0  the characters of a string pass for a list of names
+            NOBODY NOTICES
+
+---- with the repaired set
+
+m07      2  an unrooted empty tuple or none of the pool is used as the constant
+            a-none-holds-the-empty-tuple-that-a-field-of-the-input-roots constants-of-the-pool-that-no-root-reaches-are-not-reused
+m11     48  contributions of a formation read at the quote, so that a frame shows none while a child runs
+            G21-of-B11-in-a3a-pair a-formed-case-shares-no-name a-head-without-child-asks-for-the-empty-tuple
+m12      1  bindings are kept in one table by their written names, and an arm leaves its own behind
+            an-arm-in-rule-zero-with-the-name-of-its-variable
+m13      1  names sorted by code points of UTF-16 or by locale, not by UTF-8 bytes
+            members-are-sorted-by-bytes-not-by-utf-16
+m14      1  a written literal in an uncalled definition is no root
+            a-literal-in-an-uncalled-definition-roots-the-constants
+m26      1  any option.0 of the roots is taken for the none
+            option-0-over-something-else-is-not-the-none
+m27      2  the screen doesn't look into fields, payloads and the initializer of a let
+            an-analysis-in-an-operation-in-a-field an-analysis-in-an-operation-in-a-payload
+m28      1  Sub of equal widths: [1,a-1] without the max
+            cut-of-work-in-sub-equal-widths-of-one
+m29      1  Sub with a<b: [1,a] as for the next case
+            cut-of-work-in-sub-smaller-of-width-two
+m30      1  strings that Unicode calls equivalent name one choice
+            two-spellings-of-one-letter-are-two-names
+m31      3  the characters of a string pass for a list of names
+            form-the-arguments-of-a-call-are-no-string form-the-fields-of-a-tuple-are-no-string form-the-operands-of-a-prim-are-no-string
+
+---- the first round, all plants, with the set of c9f530b5. m11 and m12 changed nothing in the program there; they were made again above.
+
+sound    0  no fault planted
+            NOBODY NOTICES
+s01      1  Omit builtin_none / a site: the inner event has the lower number (visit counted at the quote)
+            a-self-call-that-is-no-jump
+s02      2  S for Add is {a+1} if a=b>=2, otherwise {m,m+1}
+            cut-of-work-in-add-after-construction-was-paid cuts-close-open-subjects-inside-out
+s03      1  S for Sub is [1,a] if a=b+1
+            cut-of-work-in-sub-one-wider
+s04      1  PositionCheck has one access if bits(i)<=bits(j) and j>0
+            get-inside-and-outside
+s05      1  the same with j=0: an index into the empty tuple is not looked at
+            get-inside-and-outside
+s06      1  The paid_event of a bare none ... if that subject is a bare none itself, the same rule gives its payment
+            the-payment-of-a-bare-none-below-a-bare-none
+s07      2  A nested call supplies its caller-site Commit, also when its body ends in a bare none
+            a-self-call-that-is-no-jump operand-call-of-an-analysis-is-no-analysis
+s08      1  same for a ruled body
+            six-fields-over-analyses-rules-and-compare
+s09     10  pending_primitives is there at a stop before the quote, also when empty
+            a-stop-before-quote-precedes-refusal-and-closes-subjects stop-before-quote-at-an-add stop-before-quote-at-case
+s10      1  On committed failure emit no such cut
+            a-failure-ends-everything-without-a-cut
+s11      4  discarded_bindings of a head that fails later
+            a-failure-after-two-rejected-heads-names-three-arguments a-rejected-head-leaves-no-binding four-heads-fail-and-a-self-call-starts-at-the-first-again
+s12     98  sample at once after the selected Commit, not at the end
+            a-bare-none-argument-names-its-subjects-payment a-branch-variable-keeps-the-visit-of-its-own-analysis a-case-over-the-empty-tuple-of-the-document
+s13      1  width_evidence is a set for Sub only if a>=b+2, else an interval, also if both ends are equal
+            cut-of-work-in-sub-smaller
+s14      1  The rules are tried from zero in every activation, an empty child list asks for the empty tuple by contents
+            a-head-without-child-takes-a-formed-empty-tuple
+s15     23  Retain binary amounts by h: every case and tuple is one
+            a-site-twice-in-one-wrong-kind-add a3a-runs-its-twelve-forms prices-of-length
+s16      7  digits differ last at bit zero / equal numbers read all, first_difference null
+            an-order-of-compare-shares-no-name-with-a-literal prices-of-compare rules-count-down-until-none-fits
+s17      4  pending_construction is left out when there is none, also before the quote
+            a-stop-before-quote-precedes-refusal-and-closes-subjects stop-before-a-quote-inside-two-operations stop-before-quote-at-entry
+s18      3  holds_reached: Add at a refused size holds [w,0] only; ConstructionCheck releases
+            cut-of-construction-after-sizing cut-of-construction-gives-the-work-back cut-of-construction-inside-a-subject
+s19      2  In a stop under the hold Add and Sub have their route
+            stop-hold-at-an-add stop-hold-at-sub
+s20      4  a PairCheck states both also when work fails
+            cut-of-work-and-construction-in-compare-names-work cut-of-work-and-construction-names-work cut-of-work-in-a-case
+m01      3  equal contents share a name, as in editions 1 and 2
+            G21-of-B11-in-a3a-pair a-formed-case-shares-no-name a-formed-none-chooses-its-branch
+m02      2  a computed zero is called canonical zero
+            cut-of-work-in-add-after-construction-was-paid prices-of-length
+m03     15  Add asks for the size of the result (m+1) in S also as construction: a+b+m+4p.. scratch p from 2(a+b+1)
+            a-tuple-dies-with-the-get-or-length-that-takes-it an-analysis-in-one-site-at-both-places-of-a-prim an-order-of-compare-shares-no-name-with-a-literal
+m04      1  the visit of a site is counted before its operands are evaluated
+            a-self-call-that-is-no-jump
+m05     12  a subject that is no case of the choice runs else
+            a-bare-none-argument-names-its-subjects-payment a-none-from-a-bare-none-names-its-own-analysis a-self-call-that-is-no-jump
+m06      5  zero in the pool is seeded only when a root reaches it
+            G21-of-B11-in-a3a-pair Gap21-of-the-edition contents-that-differ-in-one-point
+m07      0  an unrooted empty tuple or none of the pool is used as the constant
+            NOBODY NOTICES
+m08      5  a failure is reported with cuts and an axis / arguments rendered as text also for naturals
+            a-failure-after-two-rejected-heads-names-three-arguments a-failure-ends-everything-without-a-cut a-failure-names-one-value-twice
+m09     13  bound_at_prefix of a branch binder taken when the analysis was entered
+            a-branch-variable-keeps-the-visit-of-its-own-analysis a-formed-none-chooses-its-branch a-jump-that-swaps-its-arguments
+m10      2  a refused pair names construction when both fail
+            cut-of-work-and-construction-in-compare-names-work cut-of-work-and-construction-names-work
+m11      0  contributions of a formation read at the quote, so a cut child shows none
+            NOBODY NOTICES
+m12      0  the arm f.r0.b0 and rule zero's variable b0 are taken for one binder
+            NOBODY NOTICES
+m13      0  names sorted by code points of UTF-16 or by locale, not by UTF-8 bytes
+            NOBODY NOTICES
+m14      0  a written literal in an uncalled definition is no root
+            NOBODY NOTICES
+m15     11  compare reads equal widths from the lowest digit
+            compare-33-digits-that-differ-at-digit-31 compare-34-digits-that-differ-at-digit-32 compare-65-digits-that-differ-at-digit-63
+m16      1  a local of two binders of one written name is read from the inner one, not refused
+            a-local-fits-one-binder-only
+m17      1  a repeated branch number out of range is counted once
+            three-grounds-a-repeated-number-out-of-range
+m18      1  option declared twice counts two
+            five-grounds-in-declarations
+m19      1  coverage of the screen: operands in rules after the first all-variable head
+            the-screen-ends-after-the-first-head-of-variables
+m20      7  the size of a printed value: a shared part printed once
+            get-inside-and-outside one-formed-value-twice-in-a-tuple-a-case-and-a-call prices-of-length
+m21      6  head_coverage is unestablished only if the first head has a constructor
+            a-head-without-child-asks-for-the-empty-tuple a-head-without-child-takes-a-formed-empty-tuple a-rejected-head-leaves-no-binding
+m22    127  manifest left out when no definition has rules
+            a-bare-none-argument-names-its-subjects-payment a-branch-variable-keeps-the-visit-of-its-own-analysis a-case-over-the-empty-tuple-of-the-document
+m23      2  a refused ruled call writes its unreached line after the cuts, or none
+            a-refused-call-with-rules-inside-two-subjects a-refused-call-with-rules-tries-none
+m24      3  an interrupted ruled call also writes unreached
+            a-ruled-call-stopped-after-its-commit-writes-no-rule-line a-stop-before-quote-precedes-refusal-and-closes-subjects stop-hold-at-a-site-name-in-two-definitions
+m25    157  an entry event says activation 1
+            G21-of-B11-in-a3a-pair Gap21-of-the-edition a-bare-none-argument-names-its-subjects-payment

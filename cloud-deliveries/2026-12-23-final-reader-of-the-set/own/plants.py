@@ -4,7 +4,8 @@ import sys, json, gzip, threading, types, re
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 HERE = Path(__file__).resolve().parent
-T = Path("/tmp/w/repo/compiler/m2/editions/E3/tests")
+import os
+T = Path(os.environ.get("SET", "/tmp/w/repo/compiler/m2/editions/E3/tests"))
 SRC = (HERE / "page_eval.py").read_text()
 # name: (sort, sentence or mistake, old, new)
 P = dict(
@@ -39,8 +40,8 @@ P = dict(
  m08=("mistake", "a failure is reported with cuts and an axis / arguments rendered as text also for naturals", "arguments=[x.num if x.kind == \"n\" else t for", "arguments=[t for"),
  m09=("mistake", "bound_at_prefix of a branch binder taken when the analysis was entered", "branch_position=i, bound_at_prefix=s.commits", "branch_position=i, bound_at_prefix=four['subject_prefix_before']"),
  m10=("mistake", "a refused pair names construction when both fail", "if w > W: return refuse(\"work\", check)\n                if c > C: return refuse(\"construction\", check)", "if c > C: return refuse(\"construction\", check)\n                if w > W: return refuse(\"work\", check)"),
- m11=("mistake", "contributions of a formation read at the quote, so a cut child shows none", "\"contribution_reads\"].append(", "\"contribution_reads\"] = fr[\"contribution_reads\"] + 0 * [0] if i < len(kids) else fr[\"contribution_reads\"]; fr[\"contribution_reads\"].append("),
- m12=("mistake", "the arm f.r0.b0 and rule zero's variable b0 are taken for one binder", "D.binder[dn, o] = hit[0]", "D.binder[dn, o] = [b for b in sc if written(dn, b) == s[1]][-1]"),
+ m11=("mistake", "contributions of a formation read at the quote, so that a frame shows none while a child runs", "if s.pc: L[\"pending_construction\"] = s.pc", "if s.pc: L[\"pending_construction\"] = [dict(x, contribution_reads=[]) for x in s.pc]"),
+ m12=("mistake", "bindings are kept in one table by their written names, and an arm leaves its own behind", "return s.eval(d, b, act, {**env, (\"arm\", o, i): (x, bind)})", "env['rule', i, 'b%d' % i] = (x, bind) if o == 'r%d' % i and ('rule', i, 'b%d' % i) in env else env.get(('rule', i, 'b%d' % i)); return s.eval(d, b, act, {**env, (\"arm\", o, i): (x, bind)})"),
  m13=("mistake", "names sorted by code points of UTF-16 or by locale, not by UTF-8 bytes", "sorted(x, key=lambda s: s.encode())", "sorted(x, key=lambda s: s.encode('utf-16-be'))"),
  m14=("mistake", "a written literal in an uncalled definition is no root", "for f in D.defs.values() for x in f[\"sites\"].values() if x[0] == \"literal\")}", "for f in [D.defs[D.entry]] for x in f[\"sites\"].values() if x[0] == \"literal\")}"),
  m15=("mistake", "compare reads equal widths from the lowest digit", "for i in range(m - 1, (first or 0) - 1, -1)", "for i in range((first or 0), m)"),
@@ -53,6 +54,12 @@ P = dict(
  m22=("mistake", "manifest left out when no definition has rules", "if D.profile == \"a3b-pair\":\n            cov", "if D.profile == \"a3b-pair\" and any('rules' in f for f in D.defs.values()):\n            cov"),
  m23=("mistake", "a refused ruled call writes its unreached line after the cuts, or none", "if kind == \"call\" and stop[\"phase\"] == \"WorkCheck\" and", "if False and"),
  m24=("mistake", "an interrupted ruled call also writes unreached", "stop[\"phase\"] == \"WorkCheck\" and \"rules\"", "\"rules\""),
+ m26=("mistake", "any option.0 of the roots is taken for the none", "x.tag == (\"option\", 2, 0) and x.slots[0].kind == \"t\" and not x.slots[0].slots", "x.tag == (\"option\", 2, 0)"),
+ m27=("mistake", "the screen doesn't look into fields, payloads and the initializer of a let", "elif k == \"tuple\": kids = s[1]\n            elif k == \"case\": kids = s[3:]\n            elif k == \"prim\": kids = ops", "elif k == \"prim\": kids = ops"),
+ m28=("mistake", "Sub of equal widths: [1,a-1] without the max", "(1, max(1, A - 1))", "(1, A - 1)"),
+ m29=("mistake", "Sub with a<b: [1,a] as for the next case", "(1, 1) if A < B else", "(1, A) if A < B else"),
+ m30=("mistake", "strings that Unicode calls equivalent name one choice", "many.setdefault(n_, [])", "many.setdefault(__import__('unicodedata').normalize('NFC', n_), [])"),
+ m31=("mistake", "the characters of a string pass for a list of names", "strs = lambda x: type(x) is list and", "strs = lambda x: type(x) in (list, str) and"),
  m25=("mistake", "an entry event says activation 1", "s.event(\"entry\", D.entry, \"entry\", None,", "s.event(\"entry\", D.entry, \"entry\", 1,"),
 )
 VIS = ("s.visits[d, o] = visit = s.visits.get((d, o), 0) + 1", "visit = s.pre.pop() if kind in ('call','tuple','case','add','sub','compare','get','length') else s.visits.get((d, o), 0) + 1; s.visits[d, o] = max(visit, s.visits.get((d, o), 0))")

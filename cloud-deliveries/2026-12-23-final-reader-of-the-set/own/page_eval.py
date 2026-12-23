@@ -991,7 +991,7 @@ def main():
     raw = sys.stdin.buffer.read()
     code, out, message = answer(raw, sys.argv[2])
     sys.stdout.buffer.write(out.encode()); sys.stdout.buffer.flush()
-    if message: sys.stderr.buffer.write((message + "\n").encode())
+    if message: sys.stderr.buffer.write((message + "\n").encode()); sys.stderr.buffer.flush()
     os._exit(code)
 
 
