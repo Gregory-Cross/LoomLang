@@ -1,0 +1,6 @@
+/* Which characters draw nothing in this Chromium and are still not written out? Usage: node ink.cjs APP_JS */
+"use strict"; const { chromium } = require("playwright"), fs = require("node:fs");
+(async () => { const line = /const HIDDEN = (.*);/.exec(fs.readFileSync(process.argv[2], "utf8"))[1]; const b = await chromium.launch({ args: ["--no-sandbox"] }), p = await b.newPage();
+  console.log(line); console.log(JSON.stringify(await p.evaluate((src) => { const at = src.lastIndexOf("/"), re = new RegExp(src.slice(1, at), "u"), c = document.createElement("canvas"); c.width = 60; c.height = 40; const g = c.getContext("2d", { willReadFrequently: true }); g.font = "20px system-ui, sans-serif"; const blank = []; let tried = 0, out = 0;
+    for (let i = 0x21; i < 0x110000; i++) { if (i >= 0x3400 && i < 0xa000 || i >= 0xac00 && i < 0xd7a4 || i >= 0x17000 && i < 0x18d00 || i >= 0x20000 && i < 0xe0000 || i >= 0xe1000) continue; const s = String.fromCodePoint(i); if (re.test(s)) { out++; continue; } if (/\p{Cn}|\p{Co}/u.test(s)) continue; tried++; g.clearRect(0, 0, 60, 40); g.fillText(s, 20, 28); if (!g.getImageData(0, 0, 60, 40).data.some((x) => x)) blank.push(i.toString(16)); }
+    return { writtenOut: out, tried, blankCount: blank.length, blank: blank.slice(0, 80) }; }, line))); await b.close(); })();

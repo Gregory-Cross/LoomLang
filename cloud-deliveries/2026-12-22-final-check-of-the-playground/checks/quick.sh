@@ -1,0 +1,4 @@
+# every small Python check of the repository that starts on Linux without the Windows toolchain; $1 is the tree
+cd $1; for t in "compiler/check_pins.py" "reference/ocaml/tools/source-gate/selftest.py" ".agents/skills/loom-git-guardrails/scripts/test_block_dangerous_git.py" compiler/m2/integration/p2_gate_test.py compiler/m2/integration/p2_receive_test.py compiler/m2/integration/p2_runs_test.py compiler/m2/integration/p2_verify_test.py compiler/m2/machine/resolution_capture_test.py compiler/m2/development/test_a1_import.py compiler/m2/development/test_a1_recording.py; do
+ ( timeout 60 python3 -B $t > /tmp/$(basename $t).log 2>&1; echo "$t exit $? lines $(wc -l < /tmp/$(basename $t).log) :: $(tail -1 /tmp/$(basename $t).log | cut -c1-200)" ) & done; wait
+echo "pins:"; grep -o '"state": "[a-z]*"' /tmp/check_pins.py.log | sort | uniq -c; mkdir -p /home/box/out/q-$1; cp /tmp/*.log /home/box/out/q-$1/
