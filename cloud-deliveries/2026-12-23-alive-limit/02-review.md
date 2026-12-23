@@ -43,9 +43,9 @@ The one difference: the reader first numbered a visit when a site is *reached*, 
 **Faults to repair before it is more than a trial**
 1. **It can hang.** The frame size is worked out by walking the body as a tree, and E3 lets the two operands of a primitive be one site. A chain of k sums over a shared operand takes 2^k steps: with W=1, k=24 takes 1.6 s on and 0.00 s off. k=40 would take a day (INFERENCE). Keep the result for each site.
 2. **A live stop's record doesn't say why.** It shows deficits `[0,0]`, no limit, no live size and no request. For a call by rules the line after it gives the phase `WorkCheck`, though work was enough.
-3. **The peak at a planned hold stop** is too small to repeat the run (part 6). Ten lines repair it (tools/hold-peak.patch, tried).
+3. **The peak at a planned hold stop** is too small to repeat the run (part 6). One added line repairs it (tools/hold-peak.patch, tried).
 
-**Cases that were missing.** The 200 programs that didn't enter lacked the arm "less" of a comparison. Nothing is wrong in them but the coverage. Missing altogether from the panel and now run: failures, a rule that fits only at the second or third head, recursion that isn't last, last calls to another definition, else taken, a formed value held by a binder through a self tail call, get outside, wrong kinds, compare as a value, all combinations of short limits. Still NOT RUN: host failures of storage, the probe image, values over some thousand digits.
+**Cases that were missing.** The 200 programs that didn't enter lacked the arm "less" of a comparison. Nothing is wrong in them but the coverage. Missing altogether from the panel and now run: failures, recursion that isn't last, else taken, a formed value held by a binder through a self tail call, get outside, wrong kinds, compare as a value, all combinations of short limits. Still NOT RUN: host failures of storage, the probe image, values over some thousand digits.
 
 ## 6. Three limits at one event
 
