@@ -10,7 +10,7 @@
 | **Planted faults** | 12 over the five steps, 12 noticed by tests that stay in the repository |
 | **mingw** | Every C file that main can compile compiles; 56 whole images link |
 
-[INSTALL.md](INSTALL.md) is the page for whoever installs. Its commands for both systems were run from the page itself in a fresh clone, and so was the way back.
+[INSTALL.md](INSTALL.md) is the page for whoever installs. The blocks marked "both" were run from the page itself in a fresh clone, and the way back was tried. The blocks marked "Windows" were not run.
 
 **Still open**
 - **Owner, unchanged:** the price of `and`, `or`, `xor` (R+1 here); the order quotient, remainder, tuple; the limit of 8,000,000 digits; a depth for each program or a fixed one. The patches contain an answer to each.
@@ -81,7 +81,7 @@ Patch 7 goes on (two offsets of 4), and `a1_frames.py` and `a1_deep.py` pass wit
 ## 6. Tests
 
 - After each of the five steps alone the quick tests pass: 72 of 72 ([results/steps.txt](results/steps.txt)).
-- On the whole tree the longer tests pass too. Three can't end on Linux, and end alike on main: `a1_rules`, `a1_jumps`, `test_a1_import` ([results/repository-tests.txt](results/repository-tests.txt)). Eight others need the PC as well ([results/other-tests.txt](results/other-tests.txt)).
+- On the whole tree the longer tests pass too. Three can't end on Linux, and end alike on main: `a1_rules`, `a1_jumps`, `test_a1_import` ([results/repository-tests.txt](results/repository-tests.txt)). Nine others stop early here, on main as well, since they need the PC or its files ([results/other-tests.txt](results/other-tests.txt)).
 - Faults: [results/faults.txt](results/faults.txt). mingw: [results/mingw.txt](results/mingw.txt); `runtime_driver.c` of m1 lacks a generated header, on main too.
 
 ## NOT RUN
