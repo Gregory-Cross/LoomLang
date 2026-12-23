@@ -1,0 +1,57 @@
+Traceback (most recent call last):
+  File "./model.py", line 20, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "./model.py", line 17, in main
+    q=one(r);f.write(json.dumps(q,ensure_ascii=False,separators=(',',':'))+'\n');f.flush()
+      ^^^^^^
+  File "./model.py", line 8, in one
+    got=m.run();cl=pack(got.p) if isinstance(got,Case) and got.ch=='homology' and got.j==0 else None
+        ^^^^^^^
+  File "./checker.py", line 158, in run
+    def run(self):self.pay('top.entry',1,0);return self.call('main',[self.pool(self.doc['admissions']['input'])])
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 161, in call
+    return self.eval(n,d,d['root'],env)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 173, in eval
+    if tag==x.j:return self.eval(n,d,k,dict(env,**{n+'.'+s+'.b'+str(j):x.p}))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 168, in eval
+    if op=='let':x=ev(a[1]);return self.eval(n,d,a[2],dict(env,**{n+'.'+s:x}))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 168, in eval
+    if op=='let':x=ev(a[1]);return self.eval(n,d,a[2],dict(env,**{n+'.'+s:x}))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 168, in eval
+    if op=='let':x=ev(a[1]);return self.eval(n,d,a[2],dict(env,**{n+'.'+s:x}))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 10 more times]
+  File "./checker.py", line 170, in eval
+    x=ev(a[1]);
+      ^^^^^^^^
+  File "./checker.py", line 164, in ev
+    def ev(k):return self.eval(n,d,k,env)
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 187, in eval
+    kind=a[1];x,y=(ev(k) for k in a[2]);
+              ^^^
+  File "./checker.py", line 187, in <genexpr>
+    kind=a[1];x,y=(ev(k) for k in a[2]);
+                   ^^^^^
+  File "./checker.py", line 164, in ev
+    def ev(k):return self.eval(n,d,k,env)
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 167, in eval
+    if op=='call':xs=[ev(k) for k in a[2]];self.pay('call.ordinary',1,0);return self.call(a[1],xs)
+                                                                                ^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 161, in call
+    return self.eval(n,d,d['root'],env)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 167, in eval
+    if op=='call':xs=[ev(k) for k in a[2]];self.pay('call.ordinary',1,0);return self.call(a[1],xs)
+                                                                                ^^^^^^^^^^^^^^^^^^
+  File "./checker.py", line 161, in call
+    return self.eval(n,d,d['root'],env)
+                         ~^^^^^^^^
+KeyError: 'root'
