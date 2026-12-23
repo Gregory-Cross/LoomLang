@@ -1,9 +1,9 @@
 import LoomE3.Names.Old
 /-
-From the record under the decided rule to the record under the rule of today.
+From the record under the rule for names to the record under the earlier rule.
 
 The translation reads a record and the names of the document, nothing else. It goes through the events in
-their order and keeps the table of the old rule and, for each value formed so far, its old name.
+their order and keeps the table of the earlier rule and, for each value formed so far, its old name.
 -/
 namespace LoomE3.Names
 
@@ -229,7 +229,7 @@ end
 
 /-! ## The two runs, step for step -/
 
-/-- The state of the run of today that belongs to a state of the new run. -/
+/-- The state of the run of the earlier rule that belongs to a state of the run of the edition. -/
 def NConfig.toOld (D : Catalogue) (c : NConfig Nat) : NConfig Table :=
   let T := back D c.trace
   ⟨c.control.rename T.name, c.stack.map (NFrame.rename T.name), c.bal, T.events, T.table⟩
@@ -298,7 +298,7 @@ theorem stack_rename_congr {f g : Name → Name} {q : Name → Prop} {k : List N
     (h : ∀ a, q a → f a = g a) : k.map (NFrame.rename f) = k.map (NFrame.rename g) :=
   List.map_congr_left fun fr hfr => NFrame.rename_congr fun v hv a ha => h a ((hk fr hfr).1 v hv a ha)
 
-/-- Committing under the rule of today what the translation gives is the translation of the commit. -/
+/-- Committing under the earlier rule what the translation gives is the translation of the commit. -/
 theorem commit_toOld {T : Trans} {n : Nat} {e : Effect} (b : Event) (ops : List Name)
     (hg : ∀ a c, e = .go a c → ∀ k x, a ≠ .formed k x)
     (he : e.OK D (Among (Below n))) {k : List NFrame} (hk : ∀ f ∈ k, f.OK D (Among (Below n))) :
@@ -353,7 +353,7 @@ theorem pay_toOld {σ : Schedule} {s : Site} {q : Quote} {ops : List Name} {e : 
   cases σ <;> (repeat' split) <;>
     simp_all [NNext.toOld, NOutcome.toOld, NConfig.toOld, NEnd.rename, back]
 
-/-- One step of the run of today from the translated state is the translation of the new step. -/
+/-- One step of the run of the earlier rule from the translated state is the translation of the new step. -/
 theorem step_toOld {D : Catalogue} {P : Program} {σ : Schedule} {c : NConfig Nat} (hc : Fresh D c) :
     nstep oldRule D P σ (c.toOld D) = (nstep newRule D P σ c).toOld D := by
   have hok := plan_ok (P := P) (among_closed (below_doc c.names)) (fun v _ => among_dress (below_doc c.names) v) hc.1 hc.2

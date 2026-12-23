@@ -95,7 +95,10 @@ def Def.ok (P : Program) (d : Def) : Bool :=
   | .plain e => e.ok P d.arity
   | .ruled rs => !rs.isEmpty && rs.all (Rule.ok P d.arity)
 
-/-- The program is admitted.
+/-- The program is admitted. The sites are assumed to be distinct: this check does not look at them. If two events
+share a site, `visitOf` counts them together, and a schedule or an observer takes them for one place. Every program
+from `Decode.lean` has distinct sites, but for the subtree that both positions of one `prim` name (CHOICE 3). No
+theorem here needs it.
 SOURCE compiler/m2/editions/E3/EDITION.md: "one plain unary entry"
 SOURCE docs/spec/evaluator/CASE.md: "Declarations differ in name from each other and from the three built-ins" -/
 def Program.admitted (P : Program) : Bool :=

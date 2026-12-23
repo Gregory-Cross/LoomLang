@@ -346,7 +346,7 @@ def Below (n : Nat) (a : Name) : Prop := ∀ k, a = .formed k → k < n
 
 theorem below_doc (n : Nat) (d : DocName) : Below n (.doc d) := fun _ h => by cases h
 
-/-- All names in a state of the new run have been given already. -/
+/-- All names in a state of the run of the edition have been given already. -/
 def Fresh (D : Catalogue) (c : NConfig Nat) : Prop := c.OK D (Among (Below c.names))
 
 /-- A paid effect that goes on without a formation says so. -/

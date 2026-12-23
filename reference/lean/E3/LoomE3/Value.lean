@@ -2,7 +2,7 @@
 Values of edition 3, and the size that a header shows.
 
 Convention of these files. A sentence after `SOURCE` is copied from a page of the repository, whose
-name stands before it; `scripts/check_quotes.py` looks each one up. `CHOICE n` points to entry n of
+name stands before it; `checks/quotes.py` looks each one up. `CHOICE n` points to entry n of
 CHOICES.md, where the pages left something open or where the model leaves something out.
 -/
 namespace LoomE3
@@ -18,7 +18,7 @@ deriving DecidableEq, Repr
 SOURCE reference/ocaml/PROGRAM-INPUT.md: "the finite set of values the document writes: naturals, tuples and cases"
 SOURCE docs/spec/evaluator/GET.md: "A *tuple* is several values in fixed positions; it never changes and is read by position"
 SOURCE docs/spec/evaluator/CASE.md: "A *case* `name.j(v)` is one value marked as case j of a declared choice"
-CHOICE 1: a value here is its content; the names of nodes are left out. -/
+A value here is its content. `Names/Named.lean` adds the names of the nodes. -/
 inductive Value where
   | nat (n : Nat)
   | tuple (fields : List Value)

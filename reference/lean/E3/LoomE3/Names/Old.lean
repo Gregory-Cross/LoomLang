@@ -178,7 +178,7 @@ def new (x n : Nat) : Option (NConfig Nat) := after newRule D P none n (nstart D
 def held {S : Type} (c : Option (NConfig S)) : List Name := (c.map fun c => namesAll c.holders).getD []
 
 /-- The earlier rule brings a name back: `["formed",1]` is held after 11 steps, held by nothing after 17, and
-held again after 23. Under the decided rule the second tuple is value 2. -/
+held again after 23. Under the rule for names the second tuple is value 2. -/
 theorem old_name_returns :
     Name.formed 1 ∈ held (old 4 11) ∧ Name.formed 1 ∉ held (old 4 17) ∧ Name.formed 1 ∈ held (old 4 23) ∧
     Name.formed 1 ∉ held (new 4 23) ∧ Name.formed 2 ∈ held (new 4 23) := by decide

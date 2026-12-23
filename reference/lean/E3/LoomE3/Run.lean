@@ -280,13 +280,16 @@ inductive Next where
   | stop (o : Outcome)
 deriving Repr
 
-/-- The number of this visit.
-SOURCE docs/spec/evaluator/ENTRY.md: "a *visit* numbers the arrivals at one site within a run, from 1" -/
+/-- The number of this visit. An event is numbered when its operands are there, so of two visits of one site, one
+inside the operands of the other, the inner one has the lower number. Every earlier visit has committed, or the run
+would have ended there; so counting commits counts visits (CHOICE 8, settled).
+SOURCE docs/spec/evaluator/ENTRY.md: "a *visit* numbers the arrivals at one site within a run, from 1"
+SOURCE compiler/m2/editions/E3/EDITION.md: "A priced site is reached when its operands have returned, just before its quote, also when a stop comes there. So where a site is reached again inside its own operands, the inner event has the lower number." -/
 def visitOf (s : Site) (t : List Event) : Nat := t.countP (fun e => decide (e.site = s)) + 1
 
 /-- One event: boundary before the quote, check of work, check of construction, full hold, commit.
 SOURCE compiler/m2/editions/E3/EDITION.md: "Failure pays nothing."
-SOURCE compiler/m2/editions/E3/EDITION.md: "If short, report (0,c−C) deficits and release without debit."
+SOURCE compiler/m2/editions/E3/EDITION.md: "If short, write a ConstructionCheck fragment, report (0,c−C) deficits and release without debit."
 SOURCE docs/spec/evaluator/FUELED-RUN.md: "If both axes are short, work is primary and the construction shortfall is retained, decided."
 SOURCE compiler/m2/editions/E3/EDITION.md: "Neither earlier phase has a terminal.commit." -/
 def pay (σ : Schedule) (s : Site) (q : Quote) (c : Control) (k : List Frame)

@@ -28,7 +28,7 @@ theorem ledger_congr {k : Pair} {t u : List NEvent} (h : t.map NEvent.base = u.m
     | nil => simp at h
     | cons y u => simp only [List.map_cons, List.cons.injEq] at h; simp [ledger, h.1, ih h.2]
 
-/-! ## The counter of the decided rule -/
+/-! ## The counter of the rule for names -/
 
 /-- The rows whose payment forms a value. -/
 def forms : Row → Bool
@@ -147,7 +147,7 @@ theorem counted_run {D : Catalogue} {P : Program} {σ : Schedule} {c : NConfig N
 termination_by (c.erase.bal.W, measureOf P c.erase.control c.erase.stack)
 decreasing_by exact step_down (nstep_go (by assumption))
 
-/-- THE COUNTER. At the end of a new run the counter is 1 plus the number of committed events of the seven
+/-- THE COUNTER. At the end of a run the counter is 1 plus the number of committed events of the seven
 forming rows. -/
 theorem counter_counts (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
     (newRun D P σ x k).names = (newRun D P σ x k).trace.countP (fun x => forms x.base.row) + 1 :=

@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Check 3: the text builds, without a warning, and rests on no more than Lean's three axioms.
+
+    build.py [--fresh]
+
+--fresh builds from nothing in a temporary folder and leaves this one as it is. One thread on one processor is used
+(so on Linux; elsewhere only the number of threads is set). The time and the largest memory of all processes together (their resident sets added up, so shared pages count more than once) are
+printed. Exit 1 if the build fails, warns, or some theorem rests on `sorry` or on an added axiom."""
+import os, re, shutil, subprocess, sys, tempfile, threading, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent.parent
+PAGE = os.sysconf("SC_PAGE_SIZE")
+
+
+def family(root):
+    """Resident bytes of a process and all below it (Linux); 0 where /proc is missing."""
+    parents, size = {}, {}
+    for p in Path("/proc").glob("[0-9]*/stat"):
+        try:
+            f = p.read_text().rpartition(")")[2].split()
+            parents[int(p.parent.name)], size[int(p.parent.name)] = int(f[1]), int(f[21]) * PAGE
+        except (OSError, IndexError):
+            pass
+    total, todo = 0, [root]
+    while todo:
+        x = todo.pop()
+        total += size.get(x, 0)
+        todo += [c for c, q in parents.items() if q == x]
+    return total
+
+
+def run(args, cwd):
+    """Exit code, output, largest memory."""
+    top, done = [0], threading.Event()
+    one = (lambda: os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})) if hasattr(os, "sched_setaffinity") else None
+    p = subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", preexec_fn=one,
+                         env={**os.environ, "LEAN_NUM_THREADS": "1"})
+    def watch():
+        while not done.wait(0.05):
+            top[0] = max(top[0], family(p.pid))
+    t = threading.Thread(target=watch)
+    t.start()
+    out = p.communicate()[0]
+    done.set()
+    t.join()
+    return p.returncode, out, top[0]
+
+
+def check(place):
+    text = "\n".join(re.sub(r"/-.*?-/|--[^\n]*", "", f.read_text(encoding="utf-8"), flags=re.S) for f in [*place.glob("*.lean"), *place.glob("LoomE3/**/*.lean")])
+    for word in ("sorry", "axiom", "native_decide"):
+        if re.search(rf"\b{word}\b", text):
+            print(f"the text has the word {word} outside a comment")
+            return 1
+    began = time.time()
+    code, out, top = run(["lake", "build"], place)
+    if code or "warning:" in out:
+        print(out[-6000:])
+        print("build: " + ("failed" if code else "warnings"))
+        return 1
+    print(f"build: passed in {time.time() - began:.0f} s, at most {top / 1e6:.0f} MB")
+    code, out, top = run(["lake", "env", "lean", "checks/Audit.lean"], place)
+    print(re.sub(r"^\S+: info: ", "", out.strip()))
+    print(f"audit: {'failed' if code else 'passed'}, at most {top / 1e6:.0f} MB")
+    return 1 if code or "axioms: " not in out else 0
+
+
+def main():
+    if "--fresh" not in sys.argv[1:]:
+        return check(HERE)
+    with tempfile.TemporaryDirectory() as tmp:
+        place = Path(tmp) / "E3"
+        shutil.copytree(HERE, place, ignore=shutil.ignore_patterns(".lake", "__pycache__"))
+        return check(place)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

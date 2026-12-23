@@ -48,8 +48,8 @@ example : (one lit0).scheduleOk (some ⟨s, 1, .hold, "x"⟩) = true := by decid
 example : (one lit0).scheduleOk (some ⟨⟨"d", "entry"⟩, 1, .hold, "x"⟩) = true := by decide
 example : (one lit0).scheduleOk (some ⟨⟨"d", "m"⟩, 1, .hold, "x"⟩) = false := by decide
 
-/-! Matching and analysis. The reference evaluator does not run these forms on edition 3, so each
-clause of the pages has its own case here. Expected answers are from MATCH.md and ANALYSIS.md. -/
+/-! Matching and analysis. Each clause of the pages has a case of its own here, since a comparison of runs
+can miss a clause that its starts do not reach. Expected answers are from MATCH.md and ANALYSIS.md. -/
 
 def a3 : Choice := ⟨"a", 3⟩
 def n (k : Nat) : Value := .nat k

@@ -1,8 +1,8 @@
 import LoomE3.Names.Count
 /-
-Names are good references. Under both rules one name never stands on two different values, so a state
-written with names alone, beside a store that says once what each name denotes, loses nothing. Under the
-rule of today the converse holds too: equal contents have equal names. Under the decided rule it does not.
+Names are good references. One name never stands on two different values, at any depth and at any two moments of a
+run, so a state written with names alone, beside a store that says once what each name denotes, loses nothing.
+The converse does not hold: equal contents may have different names (under the earlier rule they had one, `Old.lean`).
 -/
 namespace LoomE3.Names
 
@@ -144,7 +144,7 @@ theorem inAllB_iff (L : Log) : (vs : List NValue) → inAllB L vs = true → InA
       simp only [inAllB, Bool.and_eq_true] at h; exact ⟨inB_iff L v h.1, inAllB_iff L vs h.2⟩
 end
 
-/-- The condition as a finite check, which `e3names` makes for every document. -/
+/-- The condition as a finite check, which `e3run` makes for every document. -/
 def Catalogue.good (D : Catalogue) (P : Program) (x : Value) : Bool :=
   let L := D.keys
   decide (L.map (·.2)).Nodup && decide (L.map (·.1)).Nodup &&
@@ -199,7 +199,7 @@ theorem in_named {L : Log} {w : Shape} {a : Name} (h : (w.key, a) ∈ L) (hw : �
   | tuple vs => exact ⟨h, inAll_iff.2 hw⟩
   | case c j v => exact ⟨h, hw v (by simp [Shape.children])⟩
 
-/-- The state of the new run: names are given once, and all that is held is in the log. -/
+/-- The state of the run of the edition: names are given once, and all that is held is in the log. -/
 structure NewInv (D : Catalogue) (c : NConfig Nat) : Prop where
   doc : ∀ x ∈ D.keys, x ∈ log D c.trace
   oneKey : OneKey (log D c.trace)

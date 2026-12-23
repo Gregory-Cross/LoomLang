@@ -2,9 +2,8 @@ import LoomE3.Total
 /-
 Values with names, and the two rules that give the names.
 
-The evaluator of `LoomE3/Run.lean` is taken over unchanged. There a value is its content. Here every
-node of a value carries its name as well, and a committed formation asks a naming rule for the name.
-The words SOURCE, INFERENCE and PROPOSED are used as in the reports.
+In `LoomE3/Run.lean` a value is its content. Here every node of a value carries its name as well, and a committed
+formation gives the name. `Names/Run.lean` proves that the run stays the same.
 -/
 namespace LoomE3.Names
 
@@ -201,7 +200,7 @@ theorem Catalogue.names_dressAll (D : Catalogue) : (vs : List Value) → ∀ a �
       · exact D.names_dressAll vs a ha
 end
 
-/-! ## Formations and the two rules -/
+/-! ## Formations and the rule for names -/
 
 /-- What a formation makes, before it has a name. -/
 inductive Shape where

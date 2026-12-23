@@ -4,27 +4,28 @@ The theorem on the two ways of naming values.
 -/
 namespace LoomE3.Names
 
-/-- THE TRANSLATION. For every document and every allowance the translation of the new record is the old
-record: names, `interned`, events, prices, balances, end. No hypothesis on the document is needed. -/
+/-- THE TRANSLATION. For every document and every allowance the translation of the record is the earlier
+record: names, events, prices, balances, end. No hypothesis on the document is needed. -/
 theorem translation_gives_old_record (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
     translate D (newRun D P σ x k).record = (oldRun D P σ x k).record := by
   have h := run_toOld (D := D) (P := P) (σ := σ) (fresh_start D x k 1)
   rw [start_toOld] at h
   rw [oldRun, h]; rfl
 
-/-- The translation also gives what the old rule holds at the end, its counter and its table. -/
+/-- The translation also gives what the earlier rule holds at the end: its counter, its table, and the member
+`interned` of each formation. -/
 theorem translation_gives_old_table (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) :
     (back D (newRun D P σ x k).trace).table = (oldRun D P σ x k).names := by
   have h := run_toOld (D := D) (P := P) (σ := σ) (fresh_start D x k 1)
   rw [start_toOld] at h
   rw [oldRun, h]; rfl
 
-/-- The old name of each value of a new run. -/
+/-- The old name of each value of a run. -/
 def oldName (D : Catalogue) (P : Program) (σ : Schedule) (x : Value) (k : Pair) : Name → Name :=
   (back D (newRun D P σ x k).trace).name
 
 /-- THE THEOREM ON NAMES. For every document (program, input, schedule, names of its values) and every
-allowance, the run of today and the run of the decided rule have
+allowance, the run of the earlier rule and the run of the edition have
 
 1. the same events in the same order, with the same sites, visits, rows and prices;
 2. the same balances after each event, and at the end;

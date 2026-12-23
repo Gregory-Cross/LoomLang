@@ -1,11 +1,11 @@
 import LoomE3.Names.Faithful
 /-
-What a run under the decided rule has to remember.
+What a run under the rule for names has to remember.
 
 A state has five parts: what is being evaluated, what waits, the two balances, the record so far, and what
 the naming rule keeps. The record is an output. The theorems say that the run needs of it only how often
 each site was visited, and that a value which lost its last holder is never named again; so its memory may
-be given back at that moment. The rule of today has neither property, and two small runs show it.
+be given back at that moment. The earlier rule has neither property, and two small runs show it.
 -/
 namespace LoomE3.Names
 
@@ -55,7 +55,7 @@ theorem step_core {D : Catalogue} {P : Program} {σ : Schedule} {c d : NConfig N
         | exact ⟨rfl, rfl, rfl, [_], rfl, rfl⟩
         | exact ⟨by simp only [NConfig.core, Core.mk.injEq, true_and]; exact funext (visits_cons hv), [_], rfl, rfl⟩
 
-/-- THE CORE DECIDES. Under the decided rule two states with one core, however different their pasts, have
+/-- THE CORE DECIDES. Under the rule for names two states with one core, however different their pasts, have
 the same rest of the run: the same end, balances and counter, and the same further events with the same
 names. So nothing about a past value has to be kept. -/
 theorem core_decides {D : Catalogue} {P : Program} {σ : Schedule} {c d : NConfig Nat} (h : c.core = d.core) :
