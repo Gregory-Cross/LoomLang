@@ -59,7 +59,7 @@ def main():
                 if code: ok = isinstance(state, str) and out == b""; end = "both refuse: evaluator %r, compiled side %s %r" % (err.strip(), state, got)
                 else:
                     ok = state == (0, "", True) and got == out; last = ref.records(out)[-1]["projection"]
-                    end = "stop " + d["context"]["schedule"]["after"] if "stop" in last else "return" if "result" in last else str(last)
+                    end = "cut " + last["stop"]["axis"] if "axis" in last.get("stop", {}) else "stop " + d["context"]["schedule"]["after"] if "stop" in last else "return" if "result" in last else str(last)
                 rows.append((ok, kind, end, name))
             return rows
         rows = [r for x in pool.map(one, [(d, o) for d in docs for o in OBSERVERS]) for r in x]
