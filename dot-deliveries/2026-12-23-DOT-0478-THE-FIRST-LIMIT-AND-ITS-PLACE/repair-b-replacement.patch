@@ -1,0 +1,431 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -798,11 +798,12 @@
+     }
+     return true;
+ }
+-static bool finish_line(run *r,line *l,const char *reason) {
++static bool finish_line(run *r,line *l,const char *reason,const char *site,uint64_t visit) {
+     P("\n");
+ #ifdef LOOM_A2
+     if (l->over) reason=l->at_limit;
+ #endif
++    if (l->failed && !r->fault) note_limit(r,reason,site,visit);
+     if (!l->failed) ++r->published;
+     bool ok=a1_transport(r,l);
+     free(l->data); *l=(line){0};
+@@ -848,7 +849,7 @@
+         P("{\"batch\":"); S(o->batch); P(",\"kind\":\"pre-entry\",\"observer\":"); S(o->observer); P(",\"report\":");
+         if (r->root_faults) root_report(l,r);
+         else { P(r->im->report[0]); S(o->program); P(r->im->report[1]); }
+-        P(",\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
++        P(",\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage","start",0);
+     }
+ #endif
+     bool missing=r->missing!=0,handle=!r->input;
+@@ -892,7 +893,7 @@
+     } else if (!strcmp(cause,"unknown-profile")) {
+         P(",\"profile\":"); S(o->profile);
+     }
+-    P("},\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage");
++    P("},\"start\":"); S(o->start); P("}"); return finish_line(r,l,"record storage","start",0);
+ }
+ static void access_value(line *l,run *r,block *b) {
+     P("{\"access\":\"natural-payload\",\"observer\":"); S(r->o->observer);
+@@ -1010,7 +1011,7 @@
+     if (linked) { P(",\"selected_debit\":"); amount(l,r->sample_cost,false); }
+     if (!b) { P(",\"stop\":{"); cause_field(l,r); P("}"); }
+     P("}"); reading(l,o); P(",\"start\":"); S(o->start); P("}");
+-    if (!finish_line(r,l,"record storage")) return false;
++    if (!finish_line(r,l,"record storage","projection",0)) return false;
+ #ifdef A1_PLANT_A8
+     A1_OBS(r,"reader",o->reading!=NULL);
+     return true;
+@@ -1021,7 +1022,7 @@
+     if (!b) { cause_field(l,r); P(",\"kind\":\"unknown\""); }
+     else {
+         char *v=NULL;
+-        if (m1_nat_decimal(&b->n,&v)!=NAT_OK) { free(l->data); r->resource="reader storage"; return false; }
++        if (m1_nat_decimal(&b->n,&v)!=NAT_OK) { free(l->data); note_limit(r,"reader storage","projection",0); r->resource="reader storage"; return false; }
+         if (o->accept && !strcmp(v,o->accept)) P("\"kind\":\"accept\"");
+         else if (o->reject && !strcmp(v,o->reject)) P("\"kind\":\"reject\"");
+         else { P("\"kind\":\"value\",\"value\":"); P(v); }
+@@ -1040,5 +1041,5 @@
+         if (!o->statement) P("null");
+         else { P("{\"accept\":"); P(o->accept); P(",\"reject\":"); P(o->reject); P(",\"statement\":"); S(o->statement); P("}"); }
+     }
+-    P("}"); return finish_line(r,l,"reader storage");
+-}
++    P("}"); return finish_line(r,l,"reader storage","projection",0);
++}
+--- a/compiler/m2/runtime/a1_analysis.h
++++ b/compiler/m2/runtime/a1_analysis.h
+@@ -53,7 +53,7 @@
+     P(",\"subject_prefix_before\":"); N(q->prefix);
+     if (t) { P(",\"subject_reference\":"); ref(l,t->box); }
+     P(",\"subject_site\":"); place(l,r->im->nodes+s->args[0]); P(",\"transition\":"); S(transition); P(",\"visit\":"); N(q->visit); P("}");
+-    return finish_line(r,l,"record storage");
++    return finish_line(r,l,"record storage",s->site,q->visit);
+ }
+ bool a1_entered(run *r,const activation *f,const open_subject *q) { return subject_line(r,f,q,"analysis-enter",NULL,0,NULL,NULL,13); }
+ bool a1_selected(run *r,const activation *f,const open_subject *q,const ticket *t,size_t k,const ticket *next) {
+@@ -111,6 +111,7 @@
+ /* The subject of analysis i starts. Its visit counts from here, whatever comes of it. */
+ bool a1_enter(run *r,activation *f,size_t i) {
+     uint64_t *v=r->im->visits+FIRST(r->im,i); /* the copies of a shared operand are one site */
++    r->diagnostic_site=r->im->nodes[i].site; r->diagnostic_visit=*v==A1_LIMIT?*v:*v+1;
+     if (r->open==r->im->subject_count) return fail(r,"open subject table");
+     if (*v==A1_LIMIT) return fail(r,"analysis visit");
+     ++*v;
+@@ -130,6 +131,7 @@
+     size_t from=im->nodes[s->args[0]].dest,paths=s->arity-1,k=paths,to=s->dest,at=0;
+     const open_subject *q=r->open?im->subjects+r->open-1:NULL;
+     if (!q || q->site!=i || q->number!=f->number) { fail(r,"open subject"); return -1; }
++    r->diagnostic_site=s->site; r->diagnostic_visit=q->visit;
+     const ticket *t=owner(r,f,f->cells+from,from,"select");
+     if (!t) return -1;
+     const block *b=t->box;
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -219,14 +219,14 @@
+     if (!prepare_stop(r,f,e)) return false;
+     if (STOPPED(e)) return true;
+     size_t width=e->request.c;
+-    if (!a4_printable(width)) { r->resource="record bytes"; return false; } /* before any room is taken for it */
++    if (!a4_printable(width)) { resource_limit(r,"record bytes"); return false; } /* before any room is taken for it */
+     e->emitting=1;
+     if (op==A4_DIVMOD) {
+-        if (!part_room(r,e,x)) { e->state=HOST; return true; }
++        if (!part_room(r,e,x)) { current_limit(r,"memory guard"); e->state=HOST; return true; }
+         return !e->part[0] || nat_divmod(q->row,&e->part[0]->n,&e->part[1]->n,&x->n,&y->n,scratch,e) || fail(r,"digit fill");
+     }
+     block *b=e->box=allocate_block(0);
+-    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
++    if (!b || !a1_reserve(&b->n,width)) { current_limit(r,"memory guard"); e->state=HOST; return true; }
+     bool made=op==A4_MUL?nat_mul(&b->n,&x->n,&y->n,e):op==A4_SHL?nat_shl(&b->n,&x->n,&e->shift,e):op==A4_SHR?nat_shr(&b->n,&x->n,&e->shift,e):
+               nat_bits(op,&b->n,&x->n,&y->n,width,e);
+     if (!made || m1_nat_width(&b->n,&b->width)!=NAT_OK || b->width!=width) return fail(r,"digit fill");
+@@ -250,11 +250,11 @@
+     const a4_op op=A4_OP(s->op);
+     const a4_quote *q=&e->u;
+     a4_quoted quoted=a4_price(op,x->width,y->width,op==A4_DIVMOD && m1_nat_zero(&y->n),op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
+-    if (quoted==A4_CAPACITY) { r->resource="quote capacity"; return false; }
++    if (quoted==A4_CAPACITY) { resource_limit(r,"quote capacity"); return false; }
+     e->route=q->c?PARTED:ARITHMETIC;
+     e->certified=quoted==A4_CERTIFIED;
+     e->far=op==A4_SHR && y->width>bits(x->width);
+-    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { r->resource="account capacity"; return false; }
++    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { resource_limit(r,"account capacity"); return false; }
+     e->request.w=q->w;
+     e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
+     if (q->c) {
+@@ -267,7 +267,7 @@
+        them, since the line of a stop needs the full pair. So the run ends as one that this tool did not complete, after the last line that it sent, as
+        it does when the digits of a sum find no room in the editions before (whether the edition should have a line for it is open). */
+     uint32_t *scratch=calloc(y->n.count,sizeof *scratch);
+-    if (!scratch) { r->resource="division buffer"; return false; }
++    if (!scratch) { resource_limit(r,"division buffer"); return false; }
+     bool on=stage(r,f,e,op,scratch);
+     free(scratch);
+     return on;
+--- a/compiler/m2/runtime/a1_rules.h
++++ b/compiler/m2/runtime/a1_rules.h
+@@ -93,7 +93,7 @@
+     }
+     P(",\"selection\":"); S(s?"matched":"unreached"); P(",\"site\":"); S(p->site); P(",\"start\":"); S(o->start);
+     P(",\"start_context\":"); context(l,r); P(",\"target\":"); S(p->callee); P(",\"transition\":\"rule-selection\",\"visit\":"); N(r->im->visits[i]); P("}");
+-    return finish_line(r,l,"record storage");
++    return finish_line(r,l,"record storage",p->site,r->im->visits[i]);
+ }
+ bool a1_matched(run *r,const activation *f,size_t i,size_t k) {
+     const activation caller={.number=r->im->tickets[f->cells[0].index].payer};
+--- a/compiler/m2/runtime/a1_case.h
++++ b/compiler/m2/runtime/a1_case.h
+@@ -16,7 +16,7 @@
+     P(",\"kind\":\"private-structure\",\"let_site\":{"); loc(l,s); P("},\"observer\":"); S(o->observer);
+     P(",\"occurrence\":"); S(s->occ); P(",\"reference\":"); ref(l,t->box); P(",\"site\":"); S(s->site);
+     P(",\"start\":"); S(o->start); P(",\"start_context\":"); context(l,r); P(",\"transition\":\"let-extension\"}");
+-    return finish_line(r,l,"record storage");
++    return finish_line(r,l,"record storage",s->site,0);
+ }
+ #elif defined A1_CASE_PRINTER
+ /* The tag of a case, with the name from the image's table. A count can be longer than a machine word, so it is a text. */
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -257,6 +257,8 @@
+     bool transport_stop,planted_guard;
+     bool controlled; /* the stop was predicted at the depth limit, or scheduled */
+     const char *resource,*cause;
++    const char *first_limit,*limit_site,*diagnostic_site;
++    uint64_t limit_visit,diagnostic_visit;
+     uint64_t accepted;
+ #ifdef A1_OBSERVE
+     size_t current,observation;
+@@ -284,6 +286,18 @@
+     A1_GUARD(release_account,block *quarantine;
+         size_t abandoned,missing_edges,nesting,deepest,stacked,tallest;)
+ } run;
++/* Diagnostic metadata only. Borrow immutable image or static strings. */
++static inline void note_limit(run *r,const char *why,const char *site,uint64_t visit) {
++    if (!r->first_limit) {
++        r->first_limit=why; r->limit_site=site; r->limit_visit=visit;
++    }
++}
++static inline void current_limit(run *r,const char *why) {
++    note_limit(r,why,r->diagnostic_site?r->diagnostic_site:"start",r->diagnostic_visit);
++}
++static inline void resource_limit(run *r,const char *why) {
++    current_limit(r,why); r->resource=why;
++}
+ #ifdef LOOM_A4
+ /* The digits of the operands that a pass goes over (E4-b): each range as its first and its last digit in the order of reading. */
+ #define A4_RANGES 3
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -23,7 +23,15 @@
+     size_t n=clamped(s);
+     return v>n ? v-n : 0;
+ }
+-static bool fail(run *r,const char *why) { r->fault=why; return false; }
++static bool fail(run *r,const char *why) {
++    if (!strcmp(why,"quote capacity") || !strcmp(why,"account capacity") ||
++        !strcmp(why,"ticket table") || !strcmp(why,"argument set table") ||
++        !strcmp(why,"argument set width") || !strcmp(why,"open subject table") ||
++        !strcmp(why,"retain overflow") || !strcmp(why,"activation") ||
++        !strcmp(why,"site visit") || !strcmp(why,"analysis visit"))
++        current_limit(r,why);
++    r->fault=why; return false;
++}
+ static const char memory_guard[]="memory guard",stack_guard[]="stack guard";
+ /* Faults that name an activation. After a jump one cell can hold a ticket of
+    an earlier activation of the same frame. */
+@@ -371,7 +379,7 @@
+         const m1_natural_entry *e=r->o->pool+i;
+         m1_nat *n=c->value+i;
+         if (!is_natural(e)) continue;
+-        if (!read_natural(n,e)) { r->resource="memory guard"; return false; }
++        if (!read_natural(n,e)) { resource_limit(r,"memory guard"); return false; }
+         r->zero|=m1_nat_zero(n);
+     }
+     return true;
+@@ -413,7 +421,7 @@
+     size_t depth=0;
+     for (size_t at=i+1;at;at=c->above[at-1]) ++depth;
+     r->found.path=malloc(depth*sizeof *r->found.path);
+-    if (!r->found.path) { r->resource="memory guard"; return false; }
++    if (!r->found.path) { resource_limit(r,"memory guard"); return false; }
+     r->found.cause=cause; r->found.kind=kind; r->found.site=site; r->found.depth=depth;
+     for (size_t at=i+1;at;at=c->above[at-1]) r->found.path[--depth]=at-1;
+     return true;
+@@ -471,19 +479,19 @@
+ static bool make_block(run *r,catalogue *c,size_t i) {
+     const m1_natural_entry *e=r->o->pool+i;
+     block *b=allocate_block(e->arity);
+-    if (!b) { r->resource="memory guard"; return false; }
++    if (!b) { resource_limit(r,"memory guard"); return false; }
+ #ifdef LOOM_A3
+     b->kind=is_natural(e)?A1_NATURAL:e->choice?A1_CASE:A1_TUPLE; b->width=1;
+     if (e->choice) {
+         b->tag=(struct case_tag){choice_number(r->im,e->choice),clamped(e->number)}; /* no ground is left, so the choice is declared */
+-        if (by_length(e->number,"18446744073709551615")>0) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
++        if (by_length(e->number,"18446744073709551615")>0) { discard(r,b); resource_limit(r,"a case number beyond a machine word"); return false; }
+     }
+     if (is_natural(e) && (m1_nat_copy(&b->n,c->value+i)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+ #else
+     b->kind=e->decimal?A1_NATURAL:A1_TUPLE; b->width=1;
+     if (e->decimal && (m1_nat_parse(&b->n,e->decimal)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+ #endif
+-        discard(r,b); r->resource="memory guard";
++        discard(r,b); resource_limit(r,"memory guard");
+         return false;
+     }
+     for (size_t j=0;j<e->arity;++j) {
+@@ -497,7 +505,7 @@
+     b->id=(name){e->key,0};
+     if (b->kind==A1_TUPLE) {
+         content *k=reserve_content(r,b,slots_hash(b));
+-        if (!k) { discard(r,b); r->resource="memory guard"; return false; }
++        if (!k) { discard(r,b); resource_limit(r,"memory guard"); return false; }
+         k->id=b->id;
+         install_content(r,k);
+     }
+@@ -572,16 +580,16 @@
+     if (!open_index(&c->keys,n,size) || !open_index(&c->handles,o->admission_count,table_size(o->admission_count)) ||
+         !c->contents || !c->entry || !c->next || !c->above || !c->state || !c->literal || !c->made ||
+ #ifdef LOOM_A3
+-        !r->pool || !r->literals) { r->resource="memory guard"; return false; }
+-#else
+-        !r->pool || !r->literals || !r->contents) { r->resource="memory guard"; return false; }
++        !r->pool || !r->literals) { resource_limit(r,"memory guard"); return false; }
++#else
++        !r->pool || !r->literals || !r->contents) { resource_limit(r,"memory guard"); return false; }
+ #endif
+ #ifdef LOOM_A3
+     c->value=calloc(n+1,sizeof *c->value);
+     c->reserved=calloc(o->builtin_count+1,sizeof *c->reserved);
+     c->counted=calloc(n+1,sizeof *c->counted);
+     c->entered=calloc(n+1,sizeof *c->entered);
+-    if (!c->value || !c->reserved || !c->counted || !c->entered) { r->resource="memory guard"; return false; }
++    if (!c->value || !c->reserved || !c->counted || !c->entered) { resource_limit(r,"memory guard"); return false; }
+     c->count=n;
+     if (!read_values(r,c)) return false;
+ #endif
+@@ -615,7 +623,7 @@
+         m1_nat value={0};
+         key *k=m1_nat_parse(&value,e->decimal)==NAT_OK?make_key(&value,(name){e->key,0}):NULL;
+         m1_nat_clear(&value);
+-        if (!k) { r->resource="memory guard"; return false; }
++        if (!k) { resource_limit(r,"memory guard"); return false; }
+         k->next=r->names; r->names=k;
+     }
+     return true;
+@@ -635,7 +643,7 @@
+ static bool hold_constant(run *r,block *b,const char *word) {
+     b->width=1; b->id=(name){word,A1_BUILTIN};
+     content *k=reserve_content(r,b,slots_hash(b));
+-    if (!k) { discard(r,b); r->resource="memory guard"; return false; }
++    if (!k) { discard(r,b); resource_limit(r,"memory guard"); return false; }
+     k->id=b->id;
+     install_content(r,k);
+     b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
+@@ -655,7 +663,7 @@
+         if (r->pool[i]->kind==A1_TUPLE && !r->pool[i]->arity) e=r->pool[i];
+     if (!e) {
+         e=allocate_block(0);
+-        if (!e) { r->resource="memory guard"; return false; }
++        if (!e) { resource_limit(r,"memory guard"); return false; }
+         e->kind=A1_TUPLE;
+         if (!hold_constant(r,e,empty_tuple)) return false;
+     }
+@@ -666,7 +674,7 @@
+     }
+ #endif
+     block *b=allocate_block(1);
+-    if (!b) { r->resource="memory guard"; return false; }
++    if (!b) { resource_limit(r,"memory guard"); return false; }
+     b->kind=A1_CASE;
+     b->slot[0]=e;
+     if (!hold_constant(r,b,none)) return false;
+@@ -683,7 +691,7 @@
+     for (size_t j=0;j<r->registered;++j)
+         if (r->pool[j]->kind==A1_NATURAL && m1_nat_zero(&r->pool[j]->n)) { r->standing=r->pool[j]; return true; }
+     block *b=allocate_block(0);
+-    if (!b || !a1_reserve(&b->n,1)) { discard(r,b); r->resource="memory guard"; return false; }
++    if (!b || !a1_reserve(&b->n,1)) { discard(r,b); resource_limit(r,"memory guard"); return false; }
+     b->width=1; b->id=natural_name(NULL,&b->n);
+     b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
+     r->standing=r->pool[r->registered++]=b;
+@@ -899,6 +907,7 @@
+ bool a1_open(run *r,activation *f,size_t site) {
+     const image *im=r->im;
+     size_t k=im->nodes[site].arity;
++    r->diagnostic_site=im->nodes[site].site; r->diagnostic_visit=im->visits[site]+1;
+     if (k>im->position_count-r->used) return fail(r,"argument set width");
+     if (r->depth==im->set_count) return fail(r,"argument set table");
+     argument_set *a=&im->sets[r->depth++];
+@@ -1249,10 +1258,10 @@
+     a1_record(r,f,e,&r->fallback);
+     if (r->fault) return false;
+ #ifdef LOOM_A2
+-    if (r->fallback.over) { r->resource="record bytes"; return false; }
++    if (r->fallback.over) { resource_limit(r,"record bytes"); return false; }
+     e->lined=!r->fallback.failed;
+ #endif
+-    if (r->fallback.failed) { r->resource="stop record storage"; return false; }
++    if (r->fallback.failed) { resource_limit(r,"stop record storage"); return false; }
+ #ifdef LOOM_A3
+     if (here) { r->controlled=true; return true; }
+ #endif
+@@ -1332,9 +1341,9 @@
+ #endif
+ #ifdef LOOM_A2
+     /* Every line from here on holds the digits, so no line of this event fits. */
+-    if (e->reads.over) { r->resource="record bytes"; return false; }
+-#endif
+-    if (e->reads.failed) { r->resource="record storage"; return false; }
++    if (e->reads.over) { resource_limit(r,"record bytes"); return false; }
++#endif
++    if (e->reads.failed) { resource_limit(r,"record storage"); return false; }
+     e->request.c=width;
+ #ifdef A1_PLANT_A16_ROUND
+     e->request.c=32*((width-1)/32+1);
+@@ -1569,6 +1578,7 @@
+     }
+ #endif
+     uint64_t *v=r->im->visits+FIRST(r->im,i);
++    r->diagnostic_site=s->site; r->diagnostic_visit=*v==A1_LIMIT?*v:*v+1;
+     if (*v==A1_LIMIT) return fail(r,"site visit");
+     ++*v;
+ #ifdef LOOM_A3
+@@ -1626,7 +1636,7 @@
+             bool deep=s->op==CALL && !tail && f->level==A1_DEPTH;
+             if (deep) e.cause=stack_guard;
+             if ((s->op==CALL || HOLDS(r,i)) && !prepare_stop(r,f,&e)) goto cancel;
+-            if (deep) { e.state=HOST; r->controlled=true; } else
++            if (deep) { if (!STOPPED(&e)) current_limit(r,"stack guard"); e.state=HOST; r->controlled=true; } else
+             if (STOPPED(&e)) {} else
+ #ifdef A1_PLANT_DC2_twin
+             if (s->op==CALL && f->level==50) {
+@@ -1661,7 +1671,7 @@
+         a1_record(r,f,&e,&record);
+         if (r->fault) goto cancel;
+ #ifdef LOOM_A2
+-        if (record.over || e.reads.over) { r->resource="record bytes"; goto cancel; }
++        if (record.over || e.reads.over) { resource_limit(r,"record bytes"); goto cancel; }
+ #endif
+         if (record.failed) {
+ #ifdef LOOM_A2
+@@ -1669,7 +1679,7 @@
+ #else
+             if ((!primitive && s->op!=CALL) || (e.state!=PAID && e.state!=AFTER)) {
+ #endif
+-                r->resource="record storage";
++                resource_limit(r,"record storage");
+                 goto cancel;
+             }
+ #if defined(A1_FAIL_KIND) && A1_FAIL_KIND==2
+@@ -1678,7 +1688,7 @@
+                 fprintf(stderr,"U7 1 %s PAID %llu 1\n",s->site,(unsigned long long)r->prefix);
+             }
+ #endif
+-            e.state=HOST;
++            current_limit(r,"record storage"); e.state=HOST;
+ #ifdef LOOM_A3
+             e.cause=memory_guard;
+ #endif
+@@ -1725,6 +1735,7 @@
+         k=NULL;
+     }
+     if (e.state==HOST) {
++        if (!r->controlled && !r->planted_guard) current_limit(r,"memory guard");
+         if (e.box && !e.box->refs) discard(r,e.box);
+         e.box=NULL;
+ #ifdef LOOM_A4
+@@ -1990,7 +2001,7 @@
+ #else
+     m1_status seeded=seed(&r);
+     if (seeded!=M1_OK) {
+-        if (seeded==M1_INCOMPLETE) r.resource="catalogue storage";
++        if (seeded==M1_INCOMPLETE) resource_limit(&r,"catalogue storage");
+         else fail(&r,"catalogue");
+         goto done;
+     }
+@@ -2062,7 +2073,7 @@
+ #ifdef LOOM_A4
+     /* The reader has taken both as naturals without leading zeros, so only room can be missing. close_run gives them back. */
+     if (made && !grounds && (m1_nat_parse(&r.work,o->work)!=NAT_OK || m1_nat_parse(&r.construction,o->construction)!=NAT_OK)) {
+-        r.resource="memory guard"; made=false;
++        resource_limit(&r,"memory guard"); made=false;
+     }
+ #endif
+     if (!made) goto done;
+@@ -2087,6 +2098,9 @@
+         status=M1_INCOMPLETE;
+         r.fault="memory guard";
+     }
++    if (r.first_limit)
++        fprintf(stderr,"loom limit: %s; site=%s; visit=%llu\n",
++                r.first_limit,r.limit_site,(unsigned long long)r.limit_visit);
+     *why=r.fault;
+     return status;
+ }
