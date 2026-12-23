@@ -6,7 +6,7 @@ For a word w = w(1)…w(n), inv(w) is the number of pairs i < j with w(i) > w(j)
 
 **Theorem.** Let n ≥ 1 and let m₁, m₂, … ≥ 0 satisfy Σ k·m_k = n. Some permutation w of {1,…,n} has exactly m_k cycles of length k for each k, and inv(w) = maj(w).
 
-**Step 1: a valley permutation v of the cycle type.** Call v a *valley* if, for some c, it decreases on {1,…,c} and increases on {c+1,…,n}. Let g(x) = |2x−1| on [0,1]. It decreases on the left half x < ½ and increases on the right half x > ½. Take these finite sets, each permuted by g in one cycle:
+**Step 1: a valley permutation v of the cycle type.** Call v a *valley* if, for some c with 0 ≤ c ≤ n, it decreases on {1,…,c} and increases on {c+1,…,n}. Let g(x) = |2x−1| on [0,1]. It decreases on the left half x < ½ and increases on the right half x > ½. Take these finite sets, each permuted by g in one cycle:
 
 - O₁ = {1}, a fixed point in the right half;
 - O₂ = {⅓}, a fixed point in the left half;
@@ -22,4 +22,4 @@ Its cycles: the block of 1 gives m₁ fixed places. The block of ⅓ is reversed
 
 **Example.** Type (3,2,1): the points are 1/7 < 1/3 < 3/7 < 5/7 < 1, with blocks of 1, 2, 1, 1, 1 places. So v = 5 3 2 1 4 6, w = 4 3 2 5 1 6, and inv(w) = maj(w) = 1+2+4 = 7.
 
-**What is known.** SOURCE: see the literature part of the review in `../4-cycle-types/THIBON.md`. That such permutations are given by periodic orbits of a one-humped map is a known method. This page only makes the choice of orbits explicit.
+**What is known.** The result isn't new in substance. SOURCE (0324/LITERATURE.md, which read the paper): it follows from Thibon's count of unimodal permutations by cycle type (2001). Periodic orbits of one-humped maps are the usual way to describe such permutations. The papers could not be opened in this review: see `../4-cycle-types/THIBON.md`.
