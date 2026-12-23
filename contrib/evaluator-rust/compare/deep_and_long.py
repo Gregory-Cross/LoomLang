@@ -292,15 +292,37 @@ FAMILIES = [
 ]
 
 
-# A process counts the memory of the one it was forked from, so a small one starts the evaluator.
+# The runs with large sizes: the family, the size, and the KiB of the process stack.
+LARGE = [(family, size, 256) for family, _, size in FAMILIES] + [(family, 200_000, 1024) for family in REPEATED]
+
+
+# The kernel reports as the peak of a child process at least the size of its parent, here Python. So
+# this stops the evaluator when it is about to exit, and reads the peak of its own memory.
 LAUNCHER = """
-import os, resource, sys, time
+import ctypes, os, resource, sys, time
+ptrace = ctypes.CDLL(None).ptrace
+ptrace.argtypes = [ctypes.c_long] * 4
+TRACEME, CONTINUE, SETOPTIONS, TRACEEXIT, EXIT_EVENT = 0, 7, 0x4200, 1 << 6, 5 | 6 << 8
 stack = int(sys.argv[1]) << 10
 resource.setrlimit(resource.RLIMIT_STACK, (stack, stack))
 began = time.perf_counter()
-child = os.posix_spawn(sys.argv[2], sys.argv[2:], os.environ, file_actions=[(os.POSIX_SPAWN_DUP2, 1, 2)])
-_, status, usage = os.wait4(child, 0)
-print(os.waitstatus_to_exitcode(status), time.perf_counter() - began, usage.ru_maxrss / 1024, file=sys.stderr)
+child = os.fork()
+if child == 0:
+    os.dup2(1, 2)
+    ptrace(TRACEME, 0, 0, 0)
+    os.execv(sys.argv[2], sys.argv[2:])
+os.waitpid(child, 0)
+ptrace(SETOPTIONS, child, 0, TRACEEXIT)
+ptrace(CONTINUE, child, 0, 0)
+peak = 0
+while os.WIFSTOPPED(status := os.waitpid(child, 0)[1]):
+    if status >> 8 == EXIT_EVENT:
+        with open(f"/proc/{child}/status") as file:
+            peak = next(int(line.split()[1]) for line in file if line.startswith("VmHWM"))
+        ptrace(CONTINUE, child, 0, 0)
+    else:
+        ptrace(CONTINUE, child, 0, os.WSTOPSIG(status))
+print(os.waitstatus_to_exitcode(status), time.perf_counter() - began, peak / 1024, file=sys.stderr)
 """
 
 
@@ -308,8 +330,10 @@ def measured(text, *options, stack=256):
     """Runs this evaluator with a stack of so many KiB. Gives exit code, output, seconds and peak MiB."""
     command = [sys.executable, "-I", "-S", "-c", LAUNCHER, str(stack), RUST, *options]
     run = subprocess.run(command, input=text, capture_output=True, check=True)
-    code, seconds, peak = run.stderr.split()
-    return int(code), run.stdout, float(seconds), float(peak)
+    code, seconds, peak = map(float, run.stderr.split())
+    if not peak:
+        raise ValueError("the peak of the memory was not read")
+    return int(code), run.stdout, seconds, peak
 
 
 def answer(end, paid):
@@ -323,7 +347,8 @@ def small(number):
     return rust(text) == reference(text)[0] == {**end, "paid": paid}
 
 
-def large(family, size, stack=256):
+def large(number):
+    family, size, stack = LARGE[number]
     made, end, paid, events = family(size)
     text = canonical(made)
     code, out, seconds, peak = measured(text, stack=stack)
@@ -344,13 +369,13 @@ def main():
             print(f"  {verdict(good)}  {family.__name__} {size}")
 
     print("Large sizes, this evaluator against the answer worked out here. NOT COMPARED with the reference:")
-    for family, _, size in FAMILIES:
-        good, events, seconds, peak, length, out = large(family, size)
-        print(f"  {verdict(good)}  {family.__name__} {size:,}: {events:,} events, {seconds:.2f} s, "
-              f"{peak:,.0f} MiB, document of {length:,} bytes" + ("" if good else f"\n{out!r}"))
-    for family in REPEATED:
-        good, *_, out = large(family, 200_000, stack=1024)
-        print(f"  {verdict(good)}  {family.__name__} 200,000 with a stack of 1 MiB" + ("" if good else f"\n{out!r}"))
+    # Four runs at a time, so these times are not good for comparing speeds.
+    with Pool(4) as pool:
+        for (family, size, stack), found in zip(LARGE, pool.imap(large, range(len(LARGE)))):
+            good, events, seconds, peak, length, out = found
+            print(f"  {verdict(good)}  {family.__name__} {size:,}: {events:,} events, {seconds:.2f} s, "
+                  f"{peak:,.1f} MiB, stack of {stack} KiB, document of {length:,} bytes"
+                  + ("" if good else f"\n{out!r}"))
 
     print("Speed of the long loop, three runs, and one of a loop that is ten times as long:")
     for size in (10_000_000, 10_000_000, 10_000_000, 100_000_000):
@@ -358,7 +383,7 @@ def main():
         code, out, seconds, peak = measured(canonical(made))
         good = code == 0 and out == answer(end, paid)
         rate = events / seconds / 1e6
-        print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s, {rate:.0f} million a second, {peak:.0f} MiB")
+        print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s, {rate:.0f} million a second, {peak:.1f} MiB")
     print("The same loop on the reference, which also writes a record of every event:")
     for size in (1000, 2000, 4000):
         made, end, paid, events = loop(size)
