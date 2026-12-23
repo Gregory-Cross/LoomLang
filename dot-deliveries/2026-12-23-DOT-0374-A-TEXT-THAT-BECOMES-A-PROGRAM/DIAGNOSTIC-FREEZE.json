@@ -1,0 +1,202 @@
+[
+  {
+    "name": "missing entry",
+    "text": "const one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "entry declaration"
+  },
+  {
+    "name": "duplicate entry",
+    "text": "entry main\nentry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "one entry"
+  },
+  {
+    "name": "bad token",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read !\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "word, quoted"
+  },
+  {
+    "name": "quoted malformed",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read \"x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "word, quoted"
+  },
+  {
+    "name": "missing end",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\n",
+    "expected": "end"
+  },
+  {
+    "name": "unknown top",
+    "text": "start main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "entry, const"
+  },
+  {
+    "name": "missing entry target",
+    "text": "entry ghost\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "plain unary entry"
+  },
+  {
+    "name": "entry arity zero",
+    "text": "entry main\nconst one 1\ndef main() root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "plain unary entry"
+  },
+  {
+    "name": "duplicate param",
+    "text": "entry main\nconst one 1\ndef main(x,x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "distinct parameter"
+  },
+  {
+    "name": "reserved parameter",
+    "text": "entry main\nconst one 1\ndef main(entry) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "without dot or reserved"
+  },
+  {
+    "name": "parameter site collision",
+    "text": "entry main\nconst one 1\ndef main(a) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "parameter name distinct"
+  },
+  {
+    "name": "duplicate def",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\ndef main(y) root a\n a = read y\nend\n",
+    "expected": "unique definition"
+  },
+  {
+    "name": "wrong def suffix",
+    "text": "entry main\nconst one 1\ndef main(x) foo sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "root SITE or rules"
+  },
+  {
+    "name": "reserved site",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n entry = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "reserved entry"
+  },
+  {
+    "name": "duplicate site",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n a = literal one\n sum = add(a,b)\nend\n",
+    "expected": "fresh site"
+  },
+  {
+    "name": "missing equals",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "="
+  },
+  {
+    "name": "unknown operation",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = multiply(a,b)\nend\n",
+    "expected": "read, literal"
+  },
+  {
+    "name": "primitive arity",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a)\nend\n",
+    "expected": "two primitive"
+  },
+  {
+    "name": "primitive missing close",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b\nend\n",
+    "expected": ")"
+  },
+  {
+    "name": "extra line tokens",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x y\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "end of line"
+  },
+  {
+    "name": "unknown binder",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read q\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "in-scope binder"
+  },
+  {
+    "name": "unknown declared literal",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal two\n sum = add(a,b)\nend\n",
+    "expected": "declared constant"
+  },
+  {
+    "name": "negative constant",
+    "text": "entry main\nconst one -1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "natural numeral"
+  },
+  {
+    "name": "duplicate constant",
+    "text": "entry main\nconst one 1\nconst one 2\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "unique const"
+  },
+  {
+    "name": "duplicate choice",
+    "text": "entry main\nconst one 1\nchoice v 2\nchoice v 2\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "unique choice"
+  },
+  {
+    "name": "unresolved child",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,c)\nend\n",
+    "expected": "defined child"
+  },
+  {
+    "name": "unreachable child",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(a,a)\nend\n",
+    "expected": "reachable site"
+  },
+  {
+    "name": "self site cycle",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = add(sum,b)\nend\n",
+    "expected": "acyclic"
+  },
+  {
+    "name": "get arity",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = get(a)\nend\n",
+    "expected": "2 child"
+  },
+  {
+    "name": "length arity",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = length(a,b)\nend\n",
+    "expected": "1 child"
+  },
+  {
+    "name": "let arity",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = let(a)\nend\n",
+    "expected": "2 child"
+  },
+  {
+    "name": "duplicate tuple labels",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = tuple(v:a,v:b)\nend\n",
+    "expected": "distinct tuple field"
+  },
+  {
+    "name": "unknown call",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = call other(a,b)\nend\n",
+    "expected": "defined called"
+  },
+  {
+    "name": "call arity mismatch",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = call main(a,b)\nend\n",
+    "expected": "positive matching"
+  },
+  {
+    "name": "nullary call",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = call main()\nend\n",
+    "expected": "positive matching"
+  },
+  {
+    "name": "missing else",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = choose(a,order,0:b)\nend\n",
+    "expected": "explicit else"
+  },
+  {
+    "name": "duplicate branch",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = choose(a,order,0:b,0:b,else:-)\nend\n",
+    "expected": "distinct choice"
+  },
+  {
+    "name": "out-of-range branch",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = choose(a,order,3:b,else:-)\nend\n",
+    "expected": "in-range covered"
+  },
+  {
+    "name": "branch coverage",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n a = read x\n b = literal one\n sum = choose(a,order,0:b,else:-)\nend\n",
+    "expected": "in-range covered"
+  },
+  {
+    "name": "rule in plain def",
+    "text": "entry main\nconst one 1\ndef main(x) root sum\n rule var(x) -> a\n a = read x\n b = literal one\n sum = add(a,b)\nend\n",
+    "expected": "rule in a ruled"
+  }
+]
