@@ -1,0 +1,191 @@
+diff --git a/reference/lean/E3/CHOICES.md b/reference/lean/E3/CHOICES.md
+index d7b8b31..774f768 100644
+--- a/reference/lean/E3/CHOICES.md
++++ b/reference/lean/E3/CHOICES.md
+@@ -101,7 +101,7 @@ SOURCE compiler/m2/editions/E3/EDITION.md: "Only its number may still stand in a
+ **17 · Limits of the reader and of `e3run`.** The three walk bounds are kept; the text reads as many bytes as it gets.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds."
+ `e3run` differs from the reference as a tool in two ways, and none is a difference of definitions:
+-- It takes one document per line, so a document written over several lines must first be put on one, and an empty line is skipped.
++- It takes one document per line, ended by LF or CR LF, so a document written over several lines must first be put on one, and an empty line is skipped.
+ - Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
+ 
+ **20 · Unpublished sources, and the descriptor.**
+diff --git a/reference/lean/E3/LoomE3/Checks.lean b/reference/lean/E3/LoomE3/Checks.lean
+index 14b0036..cfbe8d9 100644
+--- a/reference/lean/E3/LoomE3/Checks.lean
++++ b/reference/lean/E3/LoomE3/Checks.lean
+@@ -3,6 +3,7 @@ import LoomE3.Programs.Gcd
+ import LoomE3.Programs.Search
+ import LoomE3.Programs.ParityWrong
+ import LoomE3.Programs.TupleSumWrong
++import LoomE3.Decode
+ /-
+ Small cases, decided by Lean at build time: programs that the checks before entry must accept or refuse,
+ the clauses of matching and case analysis, and the claims on the five programs, two of them in full.
+@@ -179,6 +180,20 @@ example (a b W C : Nat) (σ : Schedule) : match (outcome Gcd.program σ (.tuple
+     | .failed _ _ | .malformed => False := by
+   rcases Gcd.solves.any_run (a, b) (σ := σ) (k := ⟨W, C⟩) (runs_iff.2 rfl) with ⟨_, h, _⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩ <;> simp only [h]
+ 
++-- the theorems that nothing above uses in full, word for word
++example {A : Type} (P : Program) (enc f : A → Value) (p : A → Pair) (h : Solves P enc f p) (a : A) (σ : Schedule) (k : Pair) (o : Outcome)
++    (ho : Runs P σ (enc a) k o) : (p a ≤ k ∧ o.result = .returned (f a) ∧ total o.trace = p a) ∨
++      (¬ p a ≤ k ∧ ∃ r, o.result = .cut r) ∨ ∃ i out, o.result = .interrupted i out := h.any_run a ho
++example {A : Type} (P : Program) (enc f : A → Value) : (∃ p, Solves P enc f p) ↔ Nonempty A ∧ ∀ a, P.enters none (enc a) = true ∧
++    ∃ k o, Runs P none (enc a) k o ∧ o.result = .returned (f a) := exists_solves_iff
++example (P : Program) (x : Value) (d : Def) (e : Expr) (k : Pair) (o : Outcome) (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e)
++    (hk : 1 ≤ k.W) : Runs P none x k o ↔
++      Ends P none ⟨.eval [x] e, [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ o := runs_iff_body hd hb hk
++example (P : Program) (x : Value) (d : Def) (e : Expr) (k : Pair) (o : Outcome) (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e)
++    (h : Runs P none x k o) (hf : o.result.finished = true) : 1 ≤ k.W ∧ Ends P none (bodyStart P x e k) o := finished_enters_body hd hb h hf
++example (bytes : ByteArray) (d : Decode.Document) (h : Decode.documentOfBytes bytes = .ok d) :
++    ∃ text : String, text.toUTF8 = bytes ∧ Decode.document text = .ok d := Decode.documentOfBytes_ok h
++
+ -- without an input there is no claim
+ example (P : Program) (enc f : Empty → Value) (p : Empty → Pair) : ¬ Solves P enc f p := fun h => h.1.elim (nomatch ·)
+ 
+diff --git a/reference/lean/E3/LoomE3/Rules.lean b/reference/lean/E3/LoomE3/Rules.lean
+index d58666a..6d0f321 100644
+--- a/reference/lean/E3/LoomE3/Rules.lean
++++ b/reference/lean/E3/LoomE3/Rules.lean
+@@ -359,7 +359,8 @@ event of the entry is the only one. -/
+ def bodyStart (P : Program) (x : Value) (e : Expr) (k : Pair) : Config :=
+   ⟨.eval [x] e, [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩
+ 
+-/-- With a unit of work the run of a program is the run of its entry's body from `bodyStart`, whatever its end is. -/
++/-- With a unit of work and no scheduled interruption the run of a program is the run of its entry's body from `bodyStart`,
++whatever its end is. -/
+ theorem runs_iff_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
+     (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (hk : 1 ≤ k.W) :
+     Runs P none x k o ↔ Ends P none (bodyStart P x e k) o := by
+@@ -369,7 +370,7 @@ theorem runs_iff_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair}
+       .go (bodyStart P x e k) := by simp [bodyStart, step, plan, hd, hb]
+   rw [Runs, ends_iff, ends_iff, run_go h₁, run_go h₂]
+ 
+-/-- A run that finished has paid the entry and gone into its body. So what a program returns, or how it fails, is decided there.
++/-- A run without a scheduled interruption that finished has paid the entry and gone into its body. So what a program returns, or how it fails, is decided there.
+ This is only the first step back from a run to the rules above; that they suffice for every finished run isn't proved. -/
+ theorem finished_enters_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
+     (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Runs P none x k o) (hf : o.result.finished = true) :
+@@ -430,7 +431,7 @@ theorem not_returns_of_cut {P : Program} {x v : Value} {n : Nat} {k p : Pair} (h
+ The edition lets P in with each of them (`Program.enters`: the checks of the program, of the input and of the operands),
+ no interruption is scheduled, and with every allowance P does what `Returns` says, with the value `f a` and the price
+ `p a`. Nothing is said about other inputs. What `enc`, `f` and `p` are, a reader has to look up in each use: a coding that
+-puts the answer beside the input makes the task empty. The price adds no demand of its own (`exists_solves_iff`), so a wasteful
++puts the answer beside the input leaves nothing to compute. The price adds no demand of its own (`exists_solves_iff`), so a wasteful
+ program solves the task too. `enters` is asked without a schedule and for the ordinary observer (linked-exact refuses more, by the
+ place it is told to sample), and it doesn't see two sites with one name (see `Program.admitted`). -/
+ def Solves {A : Type} (P : Program) (enc f : A → Value) (p : A → Pair) : Prop :=
+diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
+index 2e07a8d..29cef20 100644
+--- a/reference/lean/E3/Main.lean
++++ b/reference/lean/E3/Main.lean
+@@ -164,7 +164,8 @@ def answers (bytes : ByteArray) (earlier : Bool) : String × String × String :=
+     (d.name, if d.grounds.isEmpty then run.1 else groundsJson d.grounds,
+       if d.grounds.isEmpty && d.linkedGrounds.isEmpty then run.2 else groundsJson (d.grounds ++ d.linkedGrounds))
+ 
+-/-- The lines of a file, as `IO.FS.lines` cuts them (LF or CR LF ends one), but in bytes: that function puts U+FFFD in the
++/-- The lines of a file, cut where `IO.FS.lines` cuts them (LF or CR LF ends one), and what follows the last LF, which may be
++empty; `main` skips empty lines. They are bytes, not text: `IO.FS.lines` puts U+FFFD in the
+ place of bytes that are not UTF-8, and the reader wouldn't see them. -/
+ def byteLines (b : ByteArray) : Array ByteArray := Id.run do
+   let mut lines := #[]
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index 7522ff4..26ad07a 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -39,7 +39,7 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ ## What is only compared
+ 
+-That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document. The reader and the printing are not proved, but that a document is read from its very bytes is (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
++That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document and cuts files into lines in several ways. The reader, the cutting and the printing are not proved. Proved is only that the reader replaces no byte of the line it is given (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
+ 
+ ## What is left out
+ 
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 9a50a8b..8603e89 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -6,7 +6,7 @@ Every statement below is proved for all programs of the definitions in `LoomE3`,
+ 
+ ## The four theorems
+ 
+-**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance.
++**1. A run has exactly one result** (`run_exactly_one`, `LoomE3/Total.lean`). For every program, schedule, input and allowance there is one and only one outcome in which the run ends. Uniqueness is clear, since each state determines the next. Existence says that no run goes on for ever: every event costs at least one unit of work, and between two events there are only finitely many free steps, because each of them makes a certain size smaller. This is no promise about the program: its allowance is finite, and a program that calls itself for ever is refused with every allowance, unless the host interrupts it before.
+ 
+ **2. The price does not depend on the allowance** (`price_independent`, `LoomE3/Allowance.lean`). If a program finishes on an input with one allowance and also with another, then both runs have the same result, the same events in the same order, and so the same price. This makes it possible to speak of *the* price of a program on an input.
+ 
+@@ -65,7 +65,7 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ | whole program | `program_returns`, `program_fails` | From the entry's body to the run: the price is the body's and (1,0) for the entry, and every allowance that covers it gives this result. |
+ | whole program, every allowance | `program_returns_whole`, `program_fails_whole` | The same with what happens below the price. `Returns P x v p` is `Behaves` with the value v as end and no interruption. |
+ 
+-**From the run back to the body** (`runs_iff_body`, `finished_enters_body`, `LoomE3/Rules.lean`). Let the entry have a body without rules, as every admitted entry does. With at least one unit of work the run of the program is the run of that body, with the input bound, nothing waiting, one unit of work paid and the entry's event written; and a run that finished has had this unit. This is the converse of the last step of `program_returns` and no more: that each finished run of a body can be put together from the rules isn't proved.
++**From the run back to the body** (`runs_iff_body`, `finished_enters_body`, `LoomE3/Rules.lean`). Here too no interruption is scheduled. Let the entry have a body without rules, as every admitted entry does. With at least one unit of work the run of the program is the run of that body, with the input bound, nothing waiting, one unit of work paid and the entry's event written; and a run that finished has had this unit. This is the converse of the last step of `program_returns` and no more: that each finished run of a body can be put together from the rules isn't proved.
+ 
+ **Single runs** (`returns_of_computed`, `not_returns_of_cut`, `LoomE3/Rules.lean`; `runFor`, `LoomE3/Total.lean`). One run that Lean computes shows the value and the price on that input, so it refutes a statement that claims others (`Returns.unique`). One computed run that is refused with an allowance of p or more shows that p is not the price.
+ 
+diff --git a/reference/lean/E3/checks/compare.py b/reference/lean/E3/checks/compare.py
+index 0b25076..cbf9bbe 100644
+--- a/reference/lean/E3/checks/compare.py
++++ b/reference/lean/E3/checks/compare.py
+@@ -9,7 +9,7 @@ compared with these answers. With it the program (command line of reference/ocam
+ and Lean is compared with what it says now: if its records still have the member `interned`, with the run
+ under the earlier rule for names. --starts takes other documents than the fixed file and needs --evaluator.
+ Then the first of these documents is taken with other bytes in one of its texts (`TEXTS`): every wrong form of UTF-8 must be
+-refused, and every right one must change nothing. The evaluator is asked too, if there is one.
++refused, and every right one must change nothing. The evaluator is asked too, if there is one. Last, files are cut into lines (`cuts`).
+ Exit 1 on any difference, if an answer is cut off or names another start, if nothing was compared, and if some row, kind of end or kind of refusal never occurs in the fixed file."""
+ import argparse, collections, hashlib, json, os, subprocess, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+@@ -226,6 +226,25 @@ def texts(program, line, expected, evaluator):
+     return faults
+ 
+ 
++def cuts(program, a, b, expected):
++    """The faults in cutting a file into lines: LF or CR LF ends one, an empty line is skipped, the last one may have no LF."""
++    refused = {x: {"refused": True} for x in OBSERVERS}
++    a, b, (at, to) = a.encode(), b.encode(), expected
++    files = [(a + b"\n" + b, [at, to]), (b"\n\r\n" + a + b"\r\n\r\n\n" + b + b"\n\n", [at, to]), (a.replace(b",", b",\r", 1), [at]),
++             (a + b"\r" + b, [refused]), (a + b, [refused]), (b"\xef\xbb\xbf" + a + b"\n" + b, [refused, to]),
++             (b"\xff" + a + b"\n" + b + b"\xfe\n" + a, [refused, refused, at]), (b" \n" + a, [refused, at]), (b"", [])]
++    faults = []
++    with tempfile.TemporaryDirectory() as tmp:
++        for i, (raw, want) in enumerate(files):
++            file = Path(tmp) / str(i)
++            file.write_bytes(raw)
++            out = subprocess.run([program, str(file)], capture_output=True, check=True).stdout
++            got = [{x: {"refused": True} if "refused" in o[x] else o[x] for x in OBSERVERS} for o in (lines_of(out) if out else [])]
++            faults += [f"  the file {raw[:12]}… of {len(raw)} bytes is cut wrongly: {len(got)} answers"] if got != want else []
++    print(f"files cut into lines: {len(files)}, {len(faults)} wrong")
++    return faults
++
++
+ def kinds(a):
+     """What occurs in an answer, for the count of what the file covers."""
+     if "run" not in a:
+@@ -294,6 +313,7 @@ def main():
+     if not a.starts:
+         now_too = a.evaluator if a.evaluator and not earlier_rule(now) else None
+         faults = texts(a.lean, lines[0], {o: rows[0][o] for o in OBSERVERS}, now_too)
++        faults += cuts(a.lean, *lines[:2], [{o: r[o] for o in OBSERVERS} for r in rows[:2]])
+         print("\n".join(faults[:8]), end="\n" if faults else "")
+         bad += len(faults)
+     missing = [k for k in NEED if not seen[k]]
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index b31fa32..5b4935e 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -55,6 +55,12 @@ FAULTS = [                                                     # check, title, f
+     ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
+     ("compare", "wrong bytes in a text are replaced, not refused", HERE, "Main.lean", "match Decode.documentOfBytes bytes with",
+      "match Decode.document (String.ofList ((String.fromUTF8? bytes).map String.toList |>.getD (bytes.toList.map fun b => if b < 128 then Char.ofNat b.toNat else '\uFFFD'))) with"),
++    ("compare", "the last document of a file without a line feed is lost", HERE, "Main.lean", "  return lines.push (b.extract start b.size)", "  return lines"),
++    ("compare", "a carriage return ends a line", HERE, "Main.lean", "    if b[i]! = 10 then", "    if b[i]! = 10 ∨ b[i]! = 13 then"),
++    ("build", "the way back from a run to the body goes in one direction, the proofs mended", HERE, "LoomE3/Rules.lean",
++     "Runs P none x k o ↔ Ends P none (bodyStart P x e k) o := by", "Runs P none x k o → Ends P none (bodyStart P x e k) o := by",
++     "LoomE3/Rules.lean", "ends_iff, run_go h₁, run_go h₂]\n", "ends_iff, run_go h₁, run_go h₂]; exact id\n",
++     "LoomE3/Rules.lean", "(runs_iff_body hd hb hk).1 h", "runs_iff_body hd hb hk h"),
+     ("compare", "a right text with U+FFFD is refused", HERE, "LoomE3/Decode.lean", "  | some text => document text\n",
+      "  | some text => if text.contains '\uFFFD' then bad \"not UTF-8\" else document text\n",
+      "LoomE3/Decode.lean", "    · cases ht; exact ⟨_, rfl, h⟩\n", "    · split at h\n      · cases h\n      · cases ht; exact ⟨_, rfl, h⟩\n"),
