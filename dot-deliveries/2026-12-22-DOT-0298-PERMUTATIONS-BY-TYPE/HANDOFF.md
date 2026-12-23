@@ -1,0 +1,6 @@
+PARTIAL — completed bounded author tables and E3 source-graph model; independent external review and installed reference/native replay NOT RUN. No quick cycle-type formula established.
+
+Card 0298, base 7bae139e15a710fc57c1136afbb8a795c8b267cc. Twenty named public inputs checked, no others. Counts agree across direct, interval and exact suffix methods n1..9; n8 3,634 /22, n9 26,620 /30. Independent Laurent marginal agrees. Candidate a3b-pair program generated and static graph audit passed; exact modeled W/C/events for n1..5. No cap reached. Do not describe Python scripts as a run of the Loom implementation. Program has no authority beyond author evidence. External review should use generation by canonical cycle decomposition.
+
+Lessons: Descent-set knowledge plus cycle type fails to decide inv=maj at n5; exact residual-difference feasibility can substantially reduce completed enumeration without solving the cycle-index problem.
+New ideas: a type-aware DP over open partial permutation chains with their endpoints, lengths, and closed cycle multiset may retain precisely the missing map information; measure state collisions before investing. The conjecture that every class has a matching permutation is a small mathematical question in its own right.
