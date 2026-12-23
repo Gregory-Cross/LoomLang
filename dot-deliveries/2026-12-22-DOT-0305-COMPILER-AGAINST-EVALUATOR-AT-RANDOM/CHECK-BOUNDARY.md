@@ -1,0 +1,6 @@
+SOURCE: the original normal benchmark continued while the original worker encountered an automated safety stop in a separate activity. The replacement worker was authorized only to read healthy ordinary benchmark logs and package unaffected evidence, never rerun a stopped activity. The original frozen normal program-number plan, original logs, source hashes and normal limits are retained. Stopped-arm detailed code, mutation procedures, security tests, and sanitizer replay were not delivered/retried. Only the parent-supplied completed aggregate counts are carried over:
+- comparison controls: 8/10 completed, all eight detected a different output; the remaining two NOT RUN after the automated worker stop.
+- combined GCC address+undefined sanitizers: build success, 4 attempted startup refusals before readiness, ENOMEM mapping shadow under 1GiB; no successful combined executions; 2,000 requested comparisons NOT RUN.
+- exploratory UBSan-only: 26 observer checks, 14 agree-return and 12 agree-stop, no diagnostic reported by the original worker; partial separate arm, never a substitute for combined.
+- no new native run or shrink invoked by the replacement supervisor.
+These are original-worker aggregates, not independently replayed checks. Normal byte-agreement analysis is independent read-only recomputation from completed ordinary logs.
