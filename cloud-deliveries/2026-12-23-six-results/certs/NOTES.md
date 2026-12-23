@@ -26,7 +26,7 @@ INFERENCE: none of these hypotheses is missing in the programs, except N ≤ 64,
 - **Graphs:** 30,000 random ones on 12 points agree with a direct judge. **Matrices and polynomials:** 5,000 cases with changed entries, exchanged entries, false hints and carries that keep the packed number: no difference.
 - **Damaged inputs:** 612 with a tuple for a number, a number for a tuple, missing or extra members. Only extra members at the end of a row or of the whole input are accepted; nothing reads them, and the statement stays true.
 - **One wrong certificate is accepted, outside their sizes:** the generator takes N = 65. There a false product (first entry 32,321, true value 4,226,625) gets the answer 1, in my reader and in the evaluator. Their text names the limit; the code does not. `domain.patch` refuses to build it.
-- **Planted faults** (one inner check that always says yes) are seen: 36 composites, 8,414 false graphs and 471 false products get through (`planted.txt`).
+- **Planted faults** (one inner check that always says yes) are seen: 36 composites, 8,414 false graphs and 557 false products get through (`planted.txt`).
 
 ## Right ones that are refused
 - **Most primes.** 5, 11, 13, 17, 19, 23, 31 have no certificate of this form. Below 10^6 only 2,589 of 78,498 primes (3.3 %) have one (`reach.txt`). So 35 = 5·7 can't be certified as a factorization either.
