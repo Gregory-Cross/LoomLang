@@ -1,0 +1,208 @@
+{
+ "forms": [
+  "mul",
+  "divmod",
+  "shl",
+  "shr",
+  "and",
+  "or",
+  "xor"
+ ],
+ "note": "Only what E4 adds to the descriptor of E3. Not a descriptor: it has no digest anywhere.",
+ "prerequisites": {
+  "and": [
+   "and.natural",
+   "and.wrong-kind"
+  ],
+  "divmod": [
+   "divmod.zero",
+   "divmod.short",
+   "divmod.funded",
+   "divmod.wrong-kind"
+  ],
+  "mul": [
+   "mul.natural",
+   "mul.wrong-kind"
+  ],
+  "or": [
+   "or.natural",
+   "or.wrong-kind"
+  ],
+  "shl": [
+   "shl.natural",
+   "shl.wrong-kind"
+  ],
+  "shr": [
+   "shr.natural",
+   "shr.wrong-kind"
+  ],
+  "xor": [
+   "xor.natural",
+   "xor.wrong-kind"
+  ]
+ },
+ "profile": "a4-pair",
+ "rows": {
+  "and.natural": {
+   "kind": "event",
+   "page": "BITWISE.md",
+   "price": [
+    "a+b+min(a,b)+4p+2(m+1)",
+    "bits(x and y)"
+   ],
+   "rule": "Size from column min(a,b)-1 down, emit.",
+   "steps": "sized"
+  },
+  "and.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "divmod.funded": {
+   "kind": "event",
+   "page": "DIVMOD.md",
+   "price": [
+    "a+b+R+(b+1+8p)+8a(b+1)+2R with R=a+4",
+    "3+bits(q)+bits(r)"
+   ],
+   "rule": "a>=b, divisor positive. Size both parts, emit them, form the tuple.",
+   "steps": "sized"
+  },
+  "divmod.short": {
+   "kind": "event",
+   "page": "DIVMOD.md",
+   "price": [
+    "a+b+R+8p+2R with R=a+4",
+    "a+4"
+   ],
+   "rule": "a<b. Quotient zero, copy the dividend, form the tuple.",
+   "steps": "paired"
+  },
+  "divmod.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND-B8.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "divmod.zero": {
+   "kind": "event",
+   "page": "DIVMOD-ZERO.md",
+   "price": [
+    "a+b+4",
+    "3"
+   ],
+   "rule": "Natural dividend, divisor zero by identity. Select zero and the dividend, form the tuple.",
+   "steps": "paired"
+  },
+  "mul.natural": {
+   "kind": "event",
+   "page": "MUL.md",
+   "price": [
+    "a+b+(a+b)+8p+2(ab+a+b)",
+    "bits(xy)"
+   ],
+   "rule": "Two obtained naturals. Reserve R=a+b and T=8p. Size and emit xy.",
+   "steps": "sized"
+  },
+  "mul.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "or.natural": {
+   "kind": "event",
+   "page": "BITWISE.md",
+   "price": [
+    "a+b+m+4p+2(m+1)",
+    "bits(x or y)"
+   ],
+   "rule": "Size from column m-1 down, emit.",
+   "steps": "sized"
+  },
+  "or.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "shl.natural": {
+   "kind": "event",
+   "page": "SHIFT.md",
+   "price": [
+    "a+b+R+4bits(2(R+2))+b+1+R with R=a+2^b-1",
+    "a+n if x>0, else 1"
+   ],
+   "rule": "Certified work stop if b>=bits(W)+2. Read the amount, test x for zero if a=1, emit.",
+   "steps": "sized"
+  },
+  "shl.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "shr.natural": {
+   "kind": "event",
+   "page": "SHIFT.md",
+   "price": [
+    "a+b+R+4bits(2(a+2))+s+R with (R,s)=(1,0) if b>bits(a), else (max(1,a-L),b), L=2^(b-1), L=0 at b=1",
+    "max(1,a-n)"
+   ],
+   "rule": "Skip the size pass if b>bits(a). Else read the amount, emit.",
+   "steps": "sized"
+  },
+  "shr.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  },
+  "xor.natural": {
+   "kind": "event",
+   "page": "BITWISE.md",
+   "price": [
+    "a+b+m+4p+2(m+1)",
+    "bits(x xor y)"
+   ],
+   "rule": "Size from column m-1 down, emit.",
+   "steps": "sized"
+  },
+  "xor.wrong-kind": {
+   "kind": "event",
+   "page": "WRONG-KIND.md",
+   "price": [
+    "h(x)+h(y)+1",
+    "0"
+   ],
+   "rule": "At least one non-natural. Retain admitted none. Every case contributes one.",
+   "steps": "wrong-kind"
+  }
+ },
+ "standing": "PROPOSED"
+}
