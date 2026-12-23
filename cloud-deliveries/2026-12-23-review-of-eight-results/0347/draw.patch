@@ -1,0 +1,304 @@
+--- a/dot-deliveries/2026-12-23-DOT-0347-AN-EVENT-BY-EVENT-DRAWING/draw.py
++++ b/dot-deliveries/2026-12-23-DOT-0347-AN-EVENT-BY-EVENT-DRAWING/draw.py
+@@ -1,6 +1,12 @@
+-"""Bounded, structural record visualizer, not a semantics checker."""
+-import argparse, json, html, sys, collections, xml.etree.ElementTree as ET
+-from pathlib import Path
++"""Draw one record of the reference evaluator (edition 3) as an SVG picture.
++
++It checks that the record is whole and agrees with itself (order, balances, what each stop lacked).
++It does not check the prices or the result: for those, run the evaluator again.
++"""
++import argparse, json, html, sys, collections, unicodedata, xml.etree.ElementTree as ET
++
++PROFILES=('a3a-pair','a3b-pair')
++EVENTS=('entry','local','literal','call','tuple','case','add','sub','compare','get','length')
+ 
+ def dump(x):
+     return json.dumps(x,ensure_ascii=False,separators=(',',':'))
+@@ -19,28 +25,44 @@
+     require(len(raw)<=64*1024**2,'byte limit reached')
+     require(raw.endswith(b'\n'),'cut off: final LF absent')
+     lines=raw.splitlines()
+-    require(1<len(lines)<=100001,'line limit or missing body')
++    require(1<=len(lines)<=100001,'line limit or empty record')
+     r=[json.loads(x,object_pairs_hook=unique,parse_constant=lambda x: (_ for _ in ()).throw(ValueError('nonfinite JSON'))) for x in lines]
+     require(all(isinstance(x,dict) for x in r),'invalid line object')
+     ident=tuple(r[0].get(k) for k in ('batch','start','observer'))
+     require(ident[2] in ('ordinary','linked-exact'),'unsupported observer')
+     require(all(tuple(x.get(k) for k in ('batch','start','observer'))==ident for x in r),'mixed run identity')
+     require(all(x.get('edition','E3')=='E3' for x in r),'wrong explicit edition')
++    if len(r)==1 and r[0].get('kind')=='pre-entry':
++        report=r[0]['report']; require(isinstance(report,dict) and report,'invalid pre-entry report')
++        return [],None,{'report':report},ident+(None,)
+     require(r[-1].get('kind')=='public-projection','cut off: missing final projection')
++    require(len(r)>1,'missing body')
+     p=r[-1]['projection']; require(sum(k in p for k in ('result','stop','failure'))==1,'bad terminal projection')
+     require((('available' in p) and ('selected_debit' in p)) if ident[2]=='linked-exact' else not ('available' in p or 'selected_debit' in p),'wrong observer projection')
+     balance=initial=pair(r[0]['initial']); prefix=0; names=set(); rows=[]; stopped=False; samples=[]; stop=None; subjects=[]
+     context=r[0]['start_context']; selection=context.get('selection')
++    profile=context['descriptors']['profile']; require(profile in PROFILES,f'profile {profile} is not one of edition 3')
++    ruled=context.get('meaning_manifest',{}).get('head_coverage',{}); visits=collections.Counter(); due=None; unmatched=None; opened=0
+     if 'grant' in context: require([context['grant']['W'],context['grant']['C']]==initial,'grant mismatch')
+     for n,x in enumerate(r[:-1],1):
+         require(x.get('start_context')==context,'changed context')
+-        kind=x['kind']; marks=[]; texts=[]
++        kind=x['kind']; marks=[]; texts=[]; price=None
++        require(unmatched is None,'line after an unmatched call')
++        require(due is None or (kind=='private-structure' and x['transition']=='rule-selection' and due==(x['site'],x['visit'],prefix)),'missing rule selection'); due=None
+         if kind=='private-event':
+             require(not stopped,'event after terminal stop')
++            require(x['event'] in EVENTS,'unknown event '+str(x['event']))
+             require(pair(x['initial'])==initial and pair(x['balances_before'])==balance,'balance discontinuity')
+             require(x['committed_prefix_before']==prefix,'prefix discontinuity')
+             debit=pair(x['event_debit']); after=pair(x['settled']); term=x['terminal']
+-            paid='commit' in term; require(after==[balance[i]-debit[i] for i in range(2)],'balance/debit mismatch')
++            paid='commit' in term; price=x['requested']
++            visits[x['site']]+=1; require(x['visit']==visits[x['site']],'visit out of order')
++            for z in term.values():
++                require(all(z[k]==x[k] for k in ('definition','occurrence','site','visit')),'event and its terminal disagree')
++            require(not paid or price==debit,'price and debit disagree')
++            require(all(q in (None,z) for f in x['fragments'] if f['phase']=='Quote' for q,z in zip(f['requested'],price)),'price and quote disagree')
++            require(x['event']=='entry' or all(z.get('activation',x['activation'])==x['activation'] for z in term.values()),'event and its terminal disagree')
++            require(after==[balance[i]-debit[i] for i in range(2)],'balance/debit mismatch')
+             require(paid or debit==[0,0],'unpaid debit')
+             prefix+=int(paid); require(x['committed_prefix_after']==prefix,'commit prefix mismatch')
+             if 'committed_pair' in x: require(pair(x['committed_pair'])==[initial[i]-after[i] for i in range(2)],'cumulative debit mismatch')
+@@ -50,8 +72,7 @@
+                 z=f.get('publication',{}) if f['phase']=='Commit' else f if f['phase']=='Stage' else {}
+                 zr=z.get('reference')
+                 if isinstance(zr,list) and len(zr)==2 and zr[0]=='formed':
+-                    require('interned' not in z,'legacy interned member unsupported in fresh-name subset')
+-                    if f['phase']=='Stage' and ('header' in z or 'digits' in z): stages.append(zr)
++                    if f['phase']=='Stage' and ('interned' in z or 'header' in z or 'digits' in z): stages.append(zr)
+             commits=[f for f in fragments if f['phase']=='Commit']
+             require(len(commits)==int(paid),'Commit fragment mismatch')
+             if paid:
+@@ -59,36 +80,56 @@
+                 pub=c.get('publication',{}); ref=pub.get('reference')
+                 if isinstance(ref,list) and len(ref)==2 and ref[0]=='formed':
+                     k=ref[1]; require(type(k)==int and k>0,'invalid formed name')
+-                    if 'header' in pub or 'digits' in pub:
++                    if pub['interned'] is False if 'interned' in pub else 'header' in pub or 'digits' in pub:
+                         require(k==len(names)+1,'nonsequential or repeated formed name')
+-                        names.add(k); marks.append('value'); texts.append(f'formed value ID {k}')
++                        names.add(k); marks.append('new value'); texts.append(f'forms new value, name {k}')
+                     else:
+                         require(k in names,'unknown formed alias')
++                if pub.get('interned') is True:
++                    marks.append('reused value'); texts.append('value already there, name '+(str(ref[1]) if isinstance(ref,list) and ref[0]=='formed' else dump(ref)))
+                 require(all(z==ref for z in stages),'Stage/Commit formed reference mismatch')
+-                if x['event']=='entry' and 'activation' in pub: texts.append(f'entry activation {pub["activation"]}')
++                if 'activation' in pub: opened+=1; require(pub['activation']==opened,'activation out of order')
++                if x['event']=='entry' and 'activation' in pub: texts.append(f'opens activation {pub["activation"]}')
+                 if x['event']=='call' and 'activation' in pub:
+-                    marks.append('call'); texts.append(f'call {x["activation"]} → {pub["activation"]}')
++                    marks.append('call'); texts.append(f'activation {x["activation"]} calls {pub["activation"]}')
++                    if x['source']['target'] in ruled and 'stop' not in term: due=(x['site'],x['visit'],prefix)
+                 if selection==[x['definition'],x['occurrence'],x['visit']]: samples.append((debit,after,n))
+             if 'stop' in term:
+-                stopped=True; stop=term['stop']; marks.append('stop'); texts.append('stop '+str(stop.get('axis',stop.get('cause','unspecified')))+'; requested '+dump(x.get('requested'))+'; deficits '+dump(x.get('deficits')))
++                stopped=True; stop=term['stop']; marks.append('stop')
++                if 'axis' in stop:
++                    short=x['deficits']
++                    require(not paid and all((d is None and q is None) or d==max(0,(q or 0)-b) for d,q,b in zip(short,price,balance)) and any(short),'deficits do not fit price and balance')
++                    require(stop['axis']==('work' if short[0] else 'construction'),'stop axis does not fit the deficits')
++                    texts.append(f'REFUSED: {stop["axis"]} is short by {short[0] or short[1]}'+(f', construction by {short[1]}' if short[0] and short[1] else ''))
++                else: texts.append('INTERRUPTED'+(' after payment' if paid else ', not paid')+': '+str(stop['cause']))
+             balance=after
+-            label=f'{x["event"]} {x["site"]} #{x["visit"]}'
++            label=f'{x["event"]} {x["site"]}'+(f', visit {x["visit"]}' if x['visit']>1 else '')
+         elif kind=='private-structure':
+             require(pair(x['available'])==balance and x['committed_prefix']==prefix,'structure prefix or balance mismatch')
+-            label=x['transition']+' '+x['site']
++            label={'let-extension':'let','analysis-enter':'case analysis begins','analysis-select':'case analysis chooses','analysis-subject-cut':'case analysis cut','rule-selection':'rules of '+str(x.get('target'))}.get(x['transition'],'?')+', '+x['site']
+             key=(x['site'],x.get('visit'),x.get('activation'))
+             if x['transition']=='analysis-enter': subjects.append(key)
+             if x['transition'] in ('analysis-select','analysis-subject-cut'):
+                 require(subjects and subjects.pop()==key,'unmatched analysis boundary')
++            if x['transition']=='analysis-select':
++                h=x['subject_header']; body=x['selection'].get('body')
++                texts.append('on '+(f'{h["choice"]}.{h["alternative"]}' if h['kind']=='case' else 'a '+str(h['kind']))+': '+('goes to '+body['site'] if body else 'no branch, returns none'))
+             if x['transition']=='rule-selection':
+-                marks.append('rule')
+-                texts.append('rules '+dump([z['rule'] for z in x.get('rejected',[])])+' rejected; '+x['selection']+(' '+str(x['selected']['rule']) if 'selected' in x else ''))
+-                if 'callee_activation' in x: texts.append(f'caller {x["activation"]} → callee {x["callee_activation"]}')
++                marks.append('rule choice')
++                tried=[z['rule'] for z in x.get('rejected',[])]
++                require(tried==list(range(len(tried))) and x.get('selected',{'rule':len(tried)})['rule']==len(tried),'rules tried out of order')
++                require(x.get('callee_activation',opened)==opened,'wrong called activation')
++                if tried: texts.append('no fit: rule '+', '.join(map(str,tried)))
++                texts.append({'matched':'fits: rule '+str(x.get('selected',{}).get('rule')),'unmatched':'UNMATCHED: no rule fits','unreached':'unreached: the call was not paid'}[x['selection']])
++                if x['selection']=='unmatched': unmatched=x['failure']
+             elif x['transition'] not in ('let-extension','analysis-enter','analysis-select','analysis-subject-cut'):
+                 raise ValueError('unsupported structural transition')
+         else: raise ValueError('unexpected line kind')
+-        rows.append((n,balance,label,marks,texts))
+-    require(not subjects,'cut off: open analysis subject')
++        rows.append((n,balance,label,marks,texts,price if kind=='private-event' else False,kind=='private-event' and paid))
++    require(due is None,'missing rule selection')
++    require(not subjects or 'failure' in p,'cut off: open analysis subject')
++    require(('failure' in p)==(unmatched is not None),'failure without its unmatched call')
++    if unmatched: require(p['failure']['payload']['definition']==unmatched['definition'],'wrong projected failure')
+     require(('stop' in p)==stopped,'stop/projection mismatch')
+     if stopped:
+         require(all(stop.get(k)==v for k,v in p['stop'].items()),'wrong projected stop')
+@@ -97,56 +138,101 @@
+         require((p['selected_debit'],p['available'])==(samples[0][:2] if samples else ([0,0],balance)),'sample mismatch')
+     p=dict(p)
+     if ident[2]=='linked-exact': p['_sample_line']=samples[0][2] if samples else None
+-    return rows,initial,p,ident
++    return rows,initial,p,ident+(profile,)
++
++def show(x):
++    """Text as it can be read: invisible, blank and direction-turning characters are written out."""
++    return ''.join(c if c==' ' or unicodedata.category(c)[0] not in 'CZ' else f'\\u{{{ord(c):x}}}' for c in str(x))
++def advance(c):
++    if c.isascii() or c in '–→×…⟨⟩': return .61
++    return 0 if unicodedata.category(c)=='Mn' else 1.05
++def wrap(s,room,cap):
++    """Lines of at most `room` em. Text beyond `cap` lines is counted, never dropped silently."""
++    out=[]; s=show(s); i=0
++    while i<len(s):
++        if len(out)==cap: out.append(f'… {len(s)-i} more characters in the record'); break
++        used=0; j=i
++        while j<len(s) and used+advance(s[j])<=room: used+=advance(s[j]); j+=1
++        if j<len(s):
++            k=s.rfind(' ',i+1,j)
++            if k>i+(j-i)//2: j=k+1
++        out.append(s[i:j].rstrip(' ') or ' '); i=j
++    return out or ['']
++def amounts(p): return ', '.join('–' if v is None else str(v) for v in p)
+ 
++# 480 units wide: shown 375 px wide, the 16 and 15 unit letters are 12.5 and 11.7 px high.
++WIDTH=480; LEFT=16; INK='#152536'; COLOR=('#134fa0','#ad4300'); ALARM='#a3123a'
+ def draw(rows,initial,p,ident,mode,provenance):
+-    N=len(rows); width=1200; limit=40
+-    bsize=max(1,(N+limit-1)//limit)
+-    bins=[rows[i:i+bsize] for i in range(0,N,bsize)]
+-    height=440+min(40,len(bins))*34 if mode!='timeline' else 550
+-    a=[f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">', '<rect width="100%" height="100%" fill="white"/>', '<g font-family="sans-serif" font-size="15" fill="#152536">']
+-    def t(x,y,s,size=15):
+-        a.append(f'<text x="{x}" y="{y}" font-size="{size}">{html.escape(str(s))}</text>')
+-    def line(x1,y1,x2,y2,color):
+-        a.append(f'<path d="M{x1:.2f},{y1:.2f} L{x2:.2f},{y2:.2f}" stroke="{color}" stroke-width="2" fill="none"/>')
+-    t(20,28,f'{provenance} | declared E3 | {ident[2]} | {N} private lines',22)
+-    t(20,55,f'Start {ident[1]} • initial W/C {initial} • final settled W/C {rows[-1][1]}')
+-    term=next(k for k in ('result','stop','failure') if k in p)
+-    t(20,82,'END '+term+': '+dump(p[term]),17)
+-    if 'available' in p: t(20,105,'Selected sample (not necessarily final): debit '+dump(p['selected_debit'])+' available '+dump(p['available'])+(' from L'+str(p['_sample_line']) if p['_sample_line'] else ' (no selected Commit; final availability)'))
+-    # timeline uses separate normalized lanes; no interpolation: horizontal then vertical.
+-    if mode!='ledger':
+-        points=[(0,initial)]+[(g[-1][0],g[-1][1]) for g in bins]
+-        for i,color in enumerate(('#134fa0','#ad4300')):
+-            y=145+i*100; maxv=max(1,initial[i]); t(20,y+15,('W' if i==0 else 'C')+f' 0–{initial[i]}',15)
+-            if bsize>1: a.append(f'<circle cx="150" cy="{y+80-80*initial[i]/maxv:.2f}" r="4" fill="{color}"/>')
+-            for (n,b),(m,c) in zip(points,points[1:]):
+-                x1=150+1000*n/N;x2=150+1000*m/N
+-                y1=y+80-80*b[i]/maxv;y2=y+80-80*c[i]/maxv
+-                if bsize==1: line(x1,y1,x2,y1,color);line(x2,y1,x2,y2,color)
+-                else: # aggregated endpoints only: no fabricated intermediate curve
+-                    a.append(f'<circle cx="{x2:.2f}" cy="{y2:.2f}" r="4" fill="{color}"/>')
+-            t(150,y+97,'0'); t(1100,y+97,str(N))
+-        t(20,365,'Each point = last recorded balance of bin; no interpolated events.' if bsize>1 else 'Step = settled balance after each private record line.')
+-    if mode!='timeline':
+-        start=400 if mode=='hybrid' else 140
+-        for j,g in enumerate(bins):
+-            n,b,label,ms,ts=g[-1]; first=g[0][0]
+-            counts=collections.Counter(m for row in g for m in row[3])
+-            s=f'L{first}–{n} W/C {b} '+(label if len(g)==1 else str(len(g))+' lines')+' '+str(dict(counts))
+-            y=start+34*j
+-            t(20,y,s)
+-            detail='; '.join(txt for row in g for txt in row[4])
+-            if detail:
+-                a.append('<g><title>'+html.escape(detail)+'</title>')
+-                t(35,y+16,detail[:135]+('… (hover for exact details)' if len(detail)>135 else ''),12)
+-                a.append('</g>')
++    a=[]; y=10
++    def path(d,color,w=2): a.append(f'<path d="{d}" stroke="{color}" stroke-width="{w}" fill="none"/>')
++    def t(s,size=16,x=LEFT,cap=4,bold=False,color=INK):
++        nonlocal y
++        for l in wrap(s,(WIDTH-LEFT-x)/size,cap):
++            y+=round(size*1.35)
++            a.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" xml:space="preserve" direction="ltr" unicode-bidi="bidi-override"'+(' font-weight="bold"' if bold else '')+f'>{html.escape(l)}</text>')
++    batch,name,observer,profile=ident
++    t(f'Run {name}',20,bold=True)
++    t(f'{provenance}, declared E3'+(f', {profile}' if profile else '')+f', {observer}',15)
++    y+=8
++    if 'report' in p:
++        t('Refused before the start. No event, nothing paid.',bold=True,color=ALARM)
++        for k,v in p['report'].items(): t(f'{k}: '+(v if isinstance(v,str) else dump(v)))
+     else:
+-        counts=collections.Counter(m for row in rows for m in row[3])
+-        t(20,400,'Recorded marks: '+str(dict(counts)))
+-        for j,row in enumerate([r for r in rows if r[3]][:5]): t(20,425+18*j,f'L{row[0]} '+': '.join(row[4])[:135])
+-    t(20,height-18,'L = record line; # = occurrence visit; braces = mark counts. No inferred death, memory or call depth.',13)
+-    return '\n'.join(a+['</g></svg>'])+'\n'
++        if 'result' in p: t('Returned '+(p['result'] if isinstance(p['result'],str) else dump(p['result'])),bold=True,cap=8)
++        elif 'failure' in p:
++            f=p['failure']; t('Failed: no rule of '+f['payload']['definition']+' fits ('+', '.join(v if isinstance(v,str) else dump(v) for v in f['payload']['arguments'])+')',bold=True,color=ALARM,cap=8)
++            if f.get('held'): t('held: '+dump(f['held']))
++        else: t('Stopped: '+('not enough '+p['stop']['axis'] if 'axis' in p['stop'] else 'interrupted, '+str(p['stop'].get('cause'))),bold=True,color=ALARM)
++        t('Pairs are work, construction.',15)
++        t(f'Allowed {amounts(initial)}; left at the end {amounts(rows[-1][1])}',cap=9)
++        if 'available' in p:
++            t(f'Selected event on line {p["_sample_line"]}: paid {amounts(p["selected_debit"])}, then left {amounts(p["available"])}' if p['_sample_line'] else 'The selected event was not paid.',cap=9)
++        N=len(rows); limit=40; stop=rows[-1:] if 'stop' in rows[-1][3] and N>limit else []
++        body=rows[:N-len(stop)]; bsize=(len(body)+limit-1)//limit
++        bins=[body[i:i+bsize] for i in range(0,len(body),bsize)]+([stop] if stop else [])
++        if mode!='ledger':
++            points=[(0,initial)]+[(g[-1][0],g[-1][1]) for g in bins]; x0,x1=LEFT,WIDTH-LEFT; h=56
++            for i,color in enumerate(COLOR):
++                y+=10; t(("Work","Construction")[i]+(f' left, from {initial[i]} (top) to 0 (bottom)' if initial[i] else ': none allowed'),15); y+=8
++                path(f'M{x0},{y+h}H{x1}','#8a939c',1); top=max(1,initial[i])
++                at=lambda n,b: (x0+(x1-x0)*n/N,y+h-h*b[i]/top)
++                if bsize==1:
++                    d='M%.2f,%.2f'%at(*points[0])
++                    for n,b in points[1:]: d+='H%.2f V%.2f'%at(n,b)
++                    path(d,color)
++                else:
++                    for q in points: a.append('<circle cx="%.2f" cy="%.2f" r="3" fill="%s"/>'%(*at(*q),color))
++                for r in rows:
++                    if any(z.startswith('REFUSED: '+('work','construction')[i]) for z in r[4]):
++                        cx,cy=at(r[0],r[1]); cx-=6; path(f'M{cx-5:.2f},{cy-5:.2f}l10,10m0,-10l-10,10',ALARM,3)
++                y+=h
++            t('Left to right: record lines 1 to '+str(N)+('. A dot is the balance after a group of lines; the steps between are not drawn.' if bsize>1 else '.'),15)
++        if mode!='timeline':
++            y+=8
++            for g in bins:
++                y+=6; n,b,label,marks,texts,price,paid=g[-1]; alarm='stop' in marks or any(z.startswith('UNMATCHED') for z in texts); y0=y
++                sel=' (selected)' if any(r[0]==p.get('_sample_line') for r in g) else ''
++                if len(g)==1:
++                    t(f'{n}. {label}{sel}',bold=bool(marks),color=ALARM if alarm else INK)
++                    if price is False: t(f'no price; left {amounts(b)}',15,36)
++                    elif paid: t(f'paid {amounts(price)}; left {amounts(b)}',15,36)
++                    else: t((f'price {amounts(price)}; ' if price else '')+f'left {amounts(b)}',15,36)
++                    for z in texts: t(z,15,36)
++                else:
++                    done=[r[5] for r in g if r[6]]; c=collections.Counter(r[2].split(' ')[0] for r in g if r[5] is not False); m=collections.Counter(z for r in g for z in r[3] if z not in ('call','stop'))
++                    t(f'{g[0][0]}–{n}. {len(done)} paid'+(', the selected event among them' if sel else ''),bold=True)
++                    t(f'together {amounts([sum(v[i] for v in done) for i in (0,1)])}; left {amounts(b)}',15,36)
++                    t(', '.join(f'{k} {v}' for k,v in (c+m).items()) or 'steps without a price',15,36)
++                    for r in g:
++                        for z in r[4]:
++                            if z.startswith(('UNMATCHED','INTERRUPTED')): t(f'line {r[0]}: {z}',15,36,color=ALARM)
++                if alarm: path(f'M6,{y0+4}V{y+4}',ALARM,4)
++        else:
++            c=collections.Counter(m for r in rows for m in r[3]); y+=6
++            t(f'{sum(r[6] for r in rows)} paid events'+(': ' if c else '')+', '.join(f'{k} {v}' for k,v in c.items()),15)
++    y+=10; t('The report is repeated from the record, not checked.' if 'report' in p else 'Order and balances were checked. Prices, branches and the result are repeated from the record, not checked.',15)
++    y+=14
++    return '\n'.join([f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{y}" viewBox="0 0 {WIDTH} {y}" role="img" font-family="ui-monospace, Menlo, Consolas, monospace">',f'<title>{html.escape(show(name))}</title>','<style>@media (max-device-width:600px){svg:root{width:100%;height:auto}}</style>','<rect width="100%" height="100%" fill="white"/>']+a+['</svg>'])+'\n'
+ 
+ if __name__=='__main__':
+     ap=argparse.ArgumentParser();ap.add_argument('record');ap.add_argument('--edition',required=True);ap.add_argument('--provenance',required=True,choices=['translated-capture','synthetic','external-unverified']);ap.add_argument('--mode',choices=['ledger','timeline','hybrid'],default='hybrid')
+@@ -155,6 +241,6 @@
+         with open(args.record,'rb') as f: raw=f.read(64*1024**2+1)
+         svg=draw(*parse(raw,args.edition),args.mode,args.provenance)
+         ET.fromstring(svg)
+-        print(svg,end='')
+-    except (ValueError,TypeError,KeyError,IndexError,OSError,RecursionError,MemoryError,ET.ParseError) as e:
+-        print('No picture: '+str(e));sys.exit(2)
++        sys.stdout.buffer.write(svg.encode())
++    except (ValueError,TypeError,KeyError,AttributeError,IndexError,OSError,RecursionError,MemoryError,ET.ParseError) as e:
++        print('No picture: '+show(str(e) or type(e).__name__),file=sys.stderr);sys.exit(2)

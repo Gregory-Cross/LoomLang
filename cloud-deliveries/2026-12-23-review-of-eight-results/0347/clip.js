@@ -1,0 +1,4 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage();
+for(const d of process.argv.slice(2)){let n=0,c=0,h=0,ex='';for(const f of fs.readdirSync(d).filter(x=>x.endsWith('hybrid.svg'))){const s=fs.readFileSync(d+'/'+f,'utf8');if(!s.includes('<svg'))continue;await p.setContent('<body style="margin:0">'+s);
+const r=await p.evaluate(()=>{const s=document.querySelector('svg'),W=s.viewBox.baseVal.width,H=s.viewBox.baseVal.height;let T=[...s.querySelectorAll('text')].map(t=>t.getBBox());return [T.filter(q=>q.x+q.width>W||q.y+q.height>H).length,T.filter((q,i)=>i&&q.y<T[i-1].y+T[i-1].height*.65&&q.x<T[i-1].x+T[i-1].width&&q.y+q.height>T[i-1].y+3).length]});
+n++;if(r[0]){c++;ex=f}if(r[1])h++}console.log(d,n,'pictures; with clipped text',c,ex,'; with overlapping lines',h)}await b.close()})()

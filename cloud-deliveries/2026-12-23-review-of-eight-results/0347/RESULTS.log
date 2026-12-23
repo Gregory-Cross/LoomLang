@@ -1,0 +1,90 @@
+draw.py as delivered: sha256 b8018f4d735b285f12d03f05821adcbdc912ab45ba4425ec6fd448b37aa152bc
+draw.py with draw.patch: sha256 bff7d0bfefc2402ede03b215be460d24cc5601ea7c9fc26a2e11d1b344db891a
+
+== as delivered, every edition 3 record (corpus.py, corpus_draw.py)
+353 drawn 021d71bfb867a706.linked-exact.jsonl
+74 ValueError: legacy interned member unsupported in fresh-name subset 0429c7e4f8a389e9.linked-exact.jsonl
+53 ValueError: line limit or missing body 10a13a82fa4c7313.linked-exact.jsonl
+8 ValueError: cut off: open analysis subject c3bc2d4c948b8b60.linked-exact.jsonl
+== as delivered, own records (check_picture.py)
+A-calls-ok.linked-exact NO PICTURE
+A-calls-ok.ordinary NO PICTURE
+B-cut-work.linked-exact NO PICTURE
+B-cut-work.ordinary NO PICTURE
+C-cut-construction.linked-exact 3 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown; line 3: price '1,0' not shown
+C-cut-construction.ordinary 3 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown; line 3: price '1,0' not shown
+D-refusal.linked-exact NO PICTURE
+D-refusal.ordinary NO PICTURE
+F-long.linked-exact 74 differences: line 1–5: paid count '4paid' not shown; line 1–5: sum of prices '4,0' not shown; line 6–10: paid count '3paid' not shown; line 6
+F-long.ordinary 74 differences: line 1–5: paid count '4paid' not shown; line 1–5: sum of prices '4,0' not shown; line 6–10: paid count '3paid' not shown; line 6–1
+G-odd-names.linked-exact NO PICTURE
+G-odd-names.ordinary NO PICTURE
+H-unmatched.linked-exact 3 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown; line 3: price '1,0' not shown
+H-unmatched.ordinary 3 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown; line 3: price '1,0' not shown
+I-wide.linked-exact NO PICTURE
+I-wide.ordinary NO PICTURE
+J-case-analysis.linked-exact 3 differences: line 1: price '1,0' not shown; line 3: price '1,0' not shown; line 5: price '1,0' not shown
+J-case-analysis.ordinary 3 differences: line 1: price '1,0' not shown; line 3: price '1,0' not shown; line 5: price '1,0' not shown
+K-direction.linked-exact 8 differences: line 1: site 'e\\u{202e}abאבc.entry' not shown; line 1: price '1,0' not shown; line 2: site 'e\\u{202e}abאבc.a' not shown; lin
+K-direction.ordinary 8 differences: line 1: site 'e\\u{202e}abאבc.entry' not shown; line 1: price '1,0' not shown; line 2: site 'e\\u{202e}abאבc.a' not shown; line 2:
+L-long-result.linked-exact 2 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown
+L-long-result.ordinary 2 differences: line 1: price '1,0' not shown; line 2: price '1,0' not shown
+14 pictures, 400 facts compared, 22 records not fully shown
+== as delivered, false copies (hostile.py), only the drawn ones
+DRAWN   exit 0 C-cut-construction.ordinary | (control: unchanged) | 
+DRAWN   exit 0 C-cut-construction.ordinary | requested price changed, debit kept | 
+DRAWN   exit 0 C-cut-construction.ordinary | site changed, paid_event kept | 
+DRAWN   exit 0 C-cut-construction.ordinary | visit changed, paid_event kept | 
+DRAWN   exit 0 C-cut-construction.ordinary | event name unknown | 
+DRAWN   exit 0 C-cut-construction.ordinary | profile says another edition | 
+DRAWN   exit 0 C-cut-construction.ordinary | deficits of the stop changed | 
+DRAWN   exit 0 C-cut-construction.ordinary | requested price of the stop changed | 
+DRAWN   exit 0 C-cut-construction.ordinary | axis changed in both places | 
+DRAWN   exit 0 H-unmatched.ordinary | (control: unchanged) | 
+DRAWN   exit 0 H-unmatched.ordinary | unmatched rule selection removed | 
+DRAWN   exit 0 H-unmatched.ordinary | failure turned into a result | 
+DRAWN   exit 0 F-long.ordinary | (control: unchanged) | 
+DRAWN   exit 0 F-long.ordinary | one matched rule selection removed | 
+DRAWN   exit 0 F-long.ordinary | result turned into a failure | 
+DRAWN   exit 0 J-case-analysis.linked-exact | (control: unchanged) | 
+planted 36: refused 24, drawn 12, not planted 0
+== with draw.patch
+488 drawn 021d71bfb867a706.linked-exact.jsonl
+24 pictures, 640 facts compared, 0 records not fully shown
+24 pictures, 640 facts compared, 0 records not fully shown
+CORPUS
+488 pictures, 9089 facts compared, 0 records not fully shown
+DRAWN   exit 0 C-cut-construction.ordinary | (control: unchanged) | 
+DRAWN   exit 0 H-unmatched.ordinary | (control: unchanged) | 
+DRAWN   exit 0 F-long.ordinary | (control: unchanged) | 
+DRAWN   exit 0 J-case-analysis.linked-exact | (control: unchanged) | 
+planted 36: refused 36, drawn 0, not planted 0
+== faults planted in pictures (plant.py)
+caught A-calls-ok.linked-exact price | line 4: numbers not in the record ['8']
+caught A-calls-ok.linked-exact balance | line 5: numbers not in the record ['6']
+caught A-calls-ok.linked-exact row dropped | rows cover [[2, 2]] of 7
+caught A-calls-ok.linked-exact two rows swapped | line 2: site 'd.a' not shown
+caught A-calls-ok.linked-exact event name | line 3: event 'literal' not shown
+caught A-calls-ok.linked-exact result | result not shown
+caught A-calls-ok.linked-exact grant | grant not shown
+caught A-calls-ok.linked-exact selected balance | selected availability not shown
+caught A-calls-ok.linked-exact value name | line 7: new value '2' not shown
+caught A-calls-ok.linked-exact invented number | line 4: numbers not in the record ['77', '23']
+caught A-calls-ok.linked-exact activation | line 5: activation '2' not shown
+caught B-cut-work.ordinary refused as paid | line 5: refused event shown as paid
+caught B-cut-work.ordinary axis | line 5: refusal 'work' not shown
+caught B-cut-work.ordinary deficit | line 5: deficit '1' not shown
+caught D-refusal.ordinary cause | refusal: 'missing-required-grant' not shown
+caught H-unmatched.ordinary failure as result | line 4: rule 'unmatched' not shown
+caught F-long.ordinary sum of a group | line 6–10: sum of prices '3,0' not shown
+caught F-long.ordinary group dropped | rows cover [[1, 5]] of 185
+18 planted, 18 caught
+== one number raised at a time (one_number.py)
+orig.py {'drawn, same picture': 271, 'refused': 210, 'DRAWN, false picture': 23, '    fragments.publication.activation': 4, '    visit': 9, '    deficits': 2, '    requested': 2, '    projection.result': 1, '    activation': 2, '    callee_activation': 1, '    rejected.rule': 1, '    projection.failure.payload.arguments': 1}
+new.py {'drawn, same picture': 226, 'refused': 275, 'DRAWN, false picture': 3, '    subject_header.alternative': 1, '    projection.result': 1, '    projection.failure.payload.arguments': 1}
+== text past the edge, or lines overlapping, in Chromium (as delivered: o1 own, o2 edition; patched: n1, n2)
+o1 14 pictures; with clipped text 2 L-long-result.ordinary.hybrid.svg ; with overlapping lines 0
+o2 353 pictures; with clipped text 0  ; with overlapping lines 0
+n1 24 pictures; with clipped text 0  ; with overlapping lines 0
+n2 488 pictures; with clipped text 0  ; with overlapping lines 0
+== long run with draw.patch: 9,006 lines, 17 MB: exit 0, 1.03 s, 120 facts agree. The author's reader-audit records: 3 drawn, the truncated one refused
