@@ -1,0 +1,269 @@
+diff --git a/docs/start/MESSAGES.md b/docs/start/MESSAGES.md
+index 37909d0..85faa4c 100644
+--- a/docs/start/MESSAGES.md
++++ b/docs/start/MESSAGES.md
+@@ -54,8 +54,9 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `unknown site main.lft at …` | Some expression, or `root`, names a site that isn't there. The place shown is the missing site, not where it is named: search for the name. |
+ | `unknown definition tims at …` | The same, for a call or `entry`. |
+ | `unbound local x at main.left at …` | Write the definition too: `main.x`. Other names: [the sheet](SHEET.md#names-in-local). |
++| `… a unary entry with one offered handle only at …` | `main` takes one input. Put several values into one tuple and read them with `get`. |
+ | `argument count at …` | The call has more or fewer arguments than the definition has parameters. |
+-| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. |
++| `unknown site form at …` | The first word of the expression is unknown. Add, sub and compare go into `prim`. If the word is right, as `length` or `get`, check the spelling of `profile` in `context`. |
+ | `unknown pattern form at …` | A pattern begins with `"var"` or `"con"`. |
+ | `unknown E3 primitive at …` | `prim` takes only `add`, `sub` and `compare`. To multiply, use a loop as in [times.json](times.json). |
+ | `site main.left has two parents at …` | Two expressions use this site. Write a second one with the same content. |
+@@ -73,6 +74,7 @@ A byte is a place counted from the start of the file, from 0. It can be on the l
+ | `unadmitted-handle` | The name in `offered` isn't the one in `admissions`. |
+ | `missing-required-grant` | `grant` needs both `W` and `C`. |
+ | `missing-operation-row` | The profile has no price for this expression. `case_of` and rules need `a3b-pair`. |
+-| `choice-descriptor-outside-program`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
++| `choice-descriptor-outside-program`, `undeclared-choice`, `undeclared-analysis-choice`, `undeclared-pattern-choice` | Check the spelling of the choice. If it is your own, declare it in `declarations`, with the same number of cases everywhere. |
++| `case-number-out-of-range`, `branch-number-out-of-range`, `pattern-alternative-out-of-range` | The number of the case is too large. Cases count from 0. |
+ | `incomplete-case-coverage` | The last part of a `case_of` is `null`, but a case has no branch. |
+ | `unknown-occurrence`, `structural-selection`, `visit-zero` | Only with `linked-exact`: `selection` must name a site that has a price, and count from 1. |
+diff --git a/docs/start/MODEL.md b/docs/start/MODEL.md
+index 422e9f6..11ca525 100644
+--- a/docs/start/MODEL.md
++++ b/docs/start/MODEL.md
+@@ -4,7 +4,7 @@
+ 
+ Give the model everything below the line, then your task. Save its answer as `my.json` in the folder `LoomLang`, and run it [as on page 1](RUN.md). This page says again what pages [2](WRITE.md) and [6](SHEET.md) say, because the model gets nothing else.
+ 
+-Test what you get with inputs whose answer you know. Models that got an earlier form of this page wrote most small programs right at the first try, and made the same mistake where it left something unsaid.
++Test what you get with inputs whose answer you know. A model can get this wrong, and a program that runs isn't yet a right one.
+ 
+ ---
+ 
+diff --git a/docs/start/RUN.md b/docs/start/RUN.md
+index 26491a2..eb49616 100644
+--- a/docs/start/RUN.md
++++ b/docs/start/RUN.md
+@@ -12,7 +12,7 @@ There are two ways. The first takes a minute and needs only a browser. The secon
+ 
+ You see x + 2 computed for x = 5. Each step takes its price from two allowances: **work** pays for effort, **construction** pays for new values. Then choose example 3, the same program with less work. It stops before the addition, and says so.
+ 
+-To run a file of your own, open "Start document (JSON)" on the same page and press **Open a file**. Take [first.json](first.json) as a trial: it is the same x + 2.
++To run a file of your own, open "Start document (JSON)" on the same page and choose your file beside **Open a file**. Take [first.json](first.json) as a trial: it is the same x + 2.
+ 
+ The playground is an outside contribution and a second evaluator, for looking and learning. It shows the steps but doesn't write [records](RECORD.md). Where it differs from the reference evaluator, the playground is wrong until shown otherwise.
+ 
+@@ -43,7 +43,7 @@ Result: 7
+ Paid in all: 36 work and 3 construction.
+ ```
+ 
+-The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run and the old record stays.
++The line after that says where the record of the run is. The next run replaces it, so copy a record that you want to keep. If your file breaks a rule, nothing is run. After `Refused:` the old record stays; after `Refused before the run:` a report of one line takes its place.
+ 
+ This isn't the authors' own build, which needs their exact Windows tools ([evaluator's README](../../reference/ocaml/README.md)). You can check that it writes the same records, byte for byte, on the 13 sets of test runs in this repository:
+ 
+@@ -53,7 +53,7 @@ python3 reference/ocaml/linux-quickstart.py ../loom-linux suites
+ 
+ Expect 13 lines that end in `PASS`. Each gives the name of a set, its number of runs (936 in all), the size and fingerprint (SHA-256) of the records, and the time. Ten of the runs must be refused, and the script checks that they are. It takes a few seconds.
+ 
+-Tried on Ubuntu 24.04 only, from an empty system. Ubuntu 22.04 installs OCaml 4.13, which is older than what was tried. On Windows and macOS, use the browser. On Windows the script can't start. For macOS it was only read, never run: `brew install git python ocaml` should bring the tools, but macOS may refuse the memory limit that the script sets.
++Tried on Ubuntu 24.04 only, from an empty system. Ubuntu 22.04 installs OCaml 4.13, which is older than what was tried; on another system, look with `ocamlopt -version` first. On Windows and macOS, use the browser. On Windows the script can't start. For macOS it was only read, never run: `brew install git python ocaml` should bring the tools, but macOS may refuse the memory limit that the script sets.
+ 
+ ## A program worth running
+ 
+@@ -76,7 +76,7 @@ Now find the line `"multipliers"` in the file, change the last `"+1"` to `"+2"`,
+ Change only the pool, and keep the numbers from `zero` to `five`, `empty`, `none`, `true`, `false`, `solution` and `contradiction`: the program itself uses them. Don't write a value twice; use the name it has.
+ 
+ - `"system and certificate"` holds the number of equations, the number of unknowns, the left sides, the right sides and the certificate.
+-- Each number in them has a sign: `["case", "signed", 2, 0, "two"]` is 2, and with 1 in place of 0 it is −2. Zero is `["case", "signed", 2, 0, "zero"]`. Multiply fractions away first.
++- The two counts are plain numbers. Each number in the left sides, the right sides and the certificate has a sign: `["case", "signed", 2, 0, "two"]` is 2, and with 1 in place of 0 it is −2. Zero is `["case", "signed", 2, 0, "zero"]`. Multiply fractions away first.
+ - To claim that there is a solution, use `["case", "certificate", 2, 0, "found"]`, where `found` is a tuple of two entries: first the common denominator, a plain number above 0, then a tuple of the numerators, with signs. If it is right, the answer is `solution.0(⟨⟩)`.
+ 
+ `truth.0(⟨⟩)` or `option.0(⟨⟩)` can also mean that the input has the wrong shape.
+diff --git a/docs/start/WRITE.md b/docs/start/WRITE.md
+index 69f7f41..6007b7f 100644
+--- a/docs/start/WRITE.md
++++ b/docs/start/WRITE.md
+@@ -36,13 +36,13 @@ Read it from the root: `sum` adds `left` and `right`; `left` is the parameter `x
+ 
+ ## Change it
+ 
+-Let x be 12. In the pool, add the line `"twelve": 12,` and let `admissions` say `{"input": "twelve"}`. Run it.
++Let x be 12. At the top of the pool, add the line `"twelve": 12,` and let `admissions` say `{"input": "twelve"}`. Run it.
+ 
+ ```text
+ Stopped: work ran out at main.sum
+ ```
+ 
+-That is a proper ending, not a mistake in your file: the addition of longer numbers costs more than what was left. The [price list](SHEET.md#expressions-and-prices) gives 41 work for this addition, and 1 each for entering `main` and for the two reads. Set `W` to 44 and run it again: 14. (The 4 construction for it are covered by the 5 in `C`.)
++(The browser says the same in words of its own.) That is a proper ending, not a mistake in your file: the addition of longer numbers costs more than what was left. The [price list](SHEET.md#expressions-and-prices) gives 41 work for this addition, and 1 each for entering `main` and for the two reads. Set `W` to 44 and run it again: 14. (The 4 construction for it are covered by the 5 in `C`.)
+ 
+ ## A choice and a loop
+ 
+diff --git a/docs/start/check_pages.py b/docs/start/check_pages.py
+index 34d21f3..7236671 100644
+--- a/docs/start/check_pages.py
++++ b/docs/start/check_pages.py
+@@ -51,6 +51,9 @@ with tempfile.TemporaryDirectory() as tmp:
+             said("run it again: 14", start("docs/start/first.json", x=12, W=44), "Result: 14"); out = start("docs/start/times.json"); said("639 work and 55 construction", out); said("gives 42", out, "Result: 42")
+         for w, c, says, pw, pc in re.findall(r"^\| (\d+) \| (\d+) \| `(.*?)` \| (\d+) work, (\d+) construction", text[page], re.M):
+             out = start("docs/start/first.json", W=int(w), C=int(c)); check(f"{says}\nPaid in all: {pw} work and {pc} construction" in out, page, f"W {w}, C {c}: {says}", out)
++        if page.endswith("03-recursive-sum/README.md"):   # a stop inside the subject of a case_of: a line without a price follows it
++            (here / "my-input.json").write_text('{"data":100,"grant":{"W":1000,"C":200}}', encoding="utf-8")
++            stop = type_in("python3 examples/run.py 03-recursive-sum --input my-input.json"); said("the run stops", stop, "Stopped: work ran out")
+         for inp, says, paid in re.findall(r"^\| \[(input-\d\.json)\].*?\| `(.*?)` \| (.*?) \|$", text[page], re.M):   # the shelf
+             row = next((x for x in out.splitlines() if f" {inp} " in x), "")
+             check(says in row and paid in row and row.endswith("MATCH"), page, f"{inp}: {says}, {paid}", row)
+diff --git a/examples/08-prime-proof-tree/README.md b/examples/08-prime-proof-tree/README.md
+index 9d8e703..5035666 100644
+--- a/examples/08-prime-proof-tree/README.md
++++ b/examples/08-prime-proof-tree/README.md
+@@ -2,7 +2,7 @@
+ 
+ `prime.0(⟨⟩)` means: the n of the question is prime.
+ 
+-The certificate is a tree. For n = 7 it gives g = 3 and the factors 2 · 3 of n − 1. Each row has a prime q, how often it divides n − 1 (k), the exponent t = (n − 1)/q, and a certificate that q is prime. The rows stand in rising order of q and hold every prime factor of n − 1. The tree ends at 2, whose certificate is `{"leaf": true}`.
++The certificate is a tree. For n = 7 it gives g = 3 and the factors 2 · 3 of n − 1. g must lie between 1 and n. Each row has a prime q, how often it divides n − 1 (k), the exponent t = (n − 1)/q, and a certificate that q is prime. The rows stand in rising order of q and hold every prime factor of n − 1. The tree ends at 2, whose certificate is `{"leaf": true}`.
+ 
+ The program checks that the powers q^k multiply to n − 1, that g^(n−1) is 1 modulo n, and that g^t isn't, for each row. Modulo 7: 3^6 is 1, 3^3 is 6, 3^2 is 2. If all this holds, the powers of g run through n − 1 different numbers, so none of 1, 2, …, n − 1 has a factor in common with n, and n is prime.
+ 
+@@ -10,6 +10,8 @@ In the second input the first t is 2 instead of 3. The certificate is rejected,
+ 
+ Try 8 in place of 7: not shown.
+ 
++This is a check for small numbers. The certificate for 1009 is right too, but the run gives `No answer:`, because its record grows past the limit of `examples/run.py`.
++
+ | Input | Ending | Paid |
+ |---|---|---|
+ | [input-1.json](input-1.json) | `Result: prime.0(⟨⟩)` | 8626 work and 630 construction |
+diff --git a/examples/09-shortest-walk/README.md b/examples/09-shortest-walk/README.md
+index faf376e..b4b3db3 100644
+--- a/examples/09-shortest-walk/README.md
++++ b/examples/09-shortest-walk/README.md
+@@ -4,9 +4,9 @@
+ 
+ An edge [u, v, w] leads from u to v and costs w, which may be negative. Points and edges are counted from 1. The certificate has these parts:
+ 
+-- `path`: a walk from s to t that costs the claimed distance, as the numbers of its edges, not of its points. Edge 1 is the first in the list.
++- `path`: a walk from s to t that costs the claimed distance, as the numbers of its edges, not of its points. Edge 1 is the first in the list. It may have at most n − 1 edges, for n points; if there is a cheapest walk, there is one that short. If s is t, the list is empty.
+ - `P`: a number for each point, 0 for s. Along an edge from u to v the number grows by at most the cost. Adding this up along any walk from s to t shows that no walk is cheaper.
+-- `S` and `T`: a 1 or a 0 for each point. `S` marks at least every point that can be reached from s, and `T` at least every point from which t can be reached. The rule for `P` holds only for edges between points marked in both.
++- `S` and `T`: a 1 or a 0 for each point. `S` marks s and every point that an edge from a marked point leads to, so at least all that can be reached from s. `T` marks t and every point with an edge to a marked point, so at least all from which t can be reached. The rule for `P` holds only for edges between points marked in both.
+ 
+ In the first input there is one edge, from 1 to 2, with cost 2. `P` is [0, 2] and the path is [1], so the distance is 2. The second input claims 3 with `P` = [0, 3]. There the number grows by more than the cost, so it is rejected.
+ 
+diff --git a/examples/10-pell-least-solution/README.md b/examples/10-pell-least-solution/README.md
+index a28165d..3fb899b 100644
+--- a/examples/10-pell-least-solution/README.md
++++ b/examples/10-pell-least-solution/README.md
+@@ -2,7 +2,7 @@
+ 
+ `pell.0(⟨⟩)` means: the x and y of the question are the least positive whole numbers with x² − d·y² = 1. d isn't a square. The word `plus` in the question stands for the + in front of the 1; there is no other choice here.
+ 
+-The certificate has the whole part of √d (`a0`) and one full period of the continued fraction of √d (`period`). A row [m, q, a] of the period stands for (m + √d)/q, and a is the whole part of that number. For d = 13, `a0` is 3 and the period is [3, 4, 1], [1, 3, 1], [2, 3, 1], [1, 4, 1], [3, 1, 6]. Give the period once, also when it has an odd number of rows; the program then goes through it twice. The program checks the period and computes from it the first solution, which is the least one. So it checks more than whether x and y solve the equation.
++The certificate has the whole part of √d (`a0`) and one full period of the continued fraction of √d (`period`). A row [m, q, a] of the period stands for (m + √d)/q, and a is the whole part of that number. For d = 13, `a0` is 3 and the period is [3, 4, 1], [1, 3, 1], [2, 3, 1], [1, 4, 1], [3, 1, 6]. Give the period once, also when it has an odd number of rows. The program checks the period and computes from it a pair p, q. If the number of rows is even, this pair is the solution. If it is odd, p² − d·q² is −1, and the program takes 2p² + 1 and 2pq instead: for d = 13 it gets 18 and 5, and from them 649 and 180. By a theorem on continued fractions, which the program doesn't check, this is the least solution. So it checks more than whether x and y solve the equation.
+ 
+ For d = 2 the least solution is (3, 2), since 9 − 8 = 1. The second input claims (17, 12). That solves the equation too, 289 − 288 = 1, but it isn't the least, so it is rejected.
+ 
+diff --git a/examples/11-planar-triangle/README.md b/examples/11-planar-triangle/README.md
+index 49e7339..d36321e 100644
+--- a/examples/11-planar-triangle/README.md
++++ b/examples/11-planar-triangle/README.md
+@@ -5,11 +5,11 @@
+ The graph is a triangle with the points 0, 1, 2 and the edges [0,1], [1,2], [2,0]. Here everything is counted from 0. Each edge e has two directions, called *darts*: number 2e runs from the point written first to the other, and 2e + 1 runs back. The certificate has these parts:
+ 
+ - `rotations`: for each point, the darts that leave it, in the order in which they stand around it.
+-- `faces`: the darts around each face, the outer one included. After a dart comes this one: take its opposite dart, and then the next in the rotation where that stands. Here the faces are [0, 2, 4] and [1, 5, 3]. If the graph has several parts, list an outer face for each.
++- `faces`: the darts around each face, the outer one included. After a dart comes this one: take its opposite dart, and then the next in the rotation where that stands. Here the faces are [0, 2, 4] and [1, 5, 3]. If the graph has several parts, list an outer face for each part that has an edge. A point without edges has an empty rotation and no face.
+ - `darts`: for each dart five numbers: its point, its place in the rotation, its face, its place in the face, and its opposite dart.
+ - `forest`: a tree in each connected part, with three numbers for each point: the root of its tree, the number of steps to the root, and the edge towards the root. For a root the last number is the number of all edges, here 3.
+ 
+-The program checks that the lists fit together and counts points − edges + faces, here 3 − 3 + 2 = 2. It does this for each connected part. The number is 2 exactly when the order of the darts belongs to a drawing without crossings.
++The program checks that the lists fit together and counts points − edges + faces, here 3 − 3 + 2 = 2. It does this for each connected part that has an edge. The number is 2 exactly when the order of the darts belongs to a drawing without crossings.
+ 
+ In the second input a dart is missing from a face. It is rejected, and the triangle can still be drawn.
+ 
+diff --git a/examples/12-irreducible-polynomial/README.md b/examples/12-irreducible-polynomial/README.md
+index 4355905..0c60724 100644
+--- a/examples/12-irreducible-polynomial/README.md
++++ b/examples/12-irreducible-polynomial/README.md
+@@ -2,9 +2,11 @@
+ 
+ `answer.1(⟨⟩)` or `answer.2(⟨⟩)` means: the polynomial of the question isn't a product of two polynomials of lower degree with fractions as coefficients. The number says which kind of certificate was used. Coefficients are written from the constant upwards, and the last one is 1.
+ 
+-**Kind 1, Eisenstein's test.** For x² + 2, written `[2, 0, 1]`, the certificate is the prime 2: it divides every coefficient but the last, and 4 doesn't divide the constant. `shift` is a whole number s from 0: the test is made after x is replaced by x + s. Here s is 0.
++The program takes only the primes 2, 3, 5 and 7, only the shifts 0 and 1, and for kind 2 only degrees up to 6. Any other certificate is rejected, also a right one. Some certificates of kind 2 within these limits still give `No answer:`, because the record grows too long, for example x⁴ + x + 2 modulo 3.
+ 
+-**Kind 2, factors modulo primes.** For each prime the certificate gives the factors of the polynomial modulo that prime. It is accepted if no degree of a proper factor is possible for all the primes at once. Often one prime is enough. The second input is 1 − 7x² + 3x³ + x⁴.
++**Kind 1, Eisenstein's test.** For x² + 2, written `[2, 0, 1]`, the certificate is the prime 2: it divides every coefficient but the last, and 4 doesn't divide the constant. `shift` is a number s, 0 or 1: the test is made after x is replaced by x + s. Here s is 0.
++
++**Kind 2, factors modulo primes.** For each prime the certificate gives the factors of the polynomial modulo that prime, each written like the polynomial, with coefficients from 0 to p − 1 and 1 as the last. A factor that occurs twice is written twice. It is accepted if no degree of a proper factor is possible for all the primes at once. Often one prime is enough. The second input is 1 − 7x² + 3x³ + x⁴.
+ 
+ - Modulo 2 it is (x + 1)(x³ + x + 1), with factors of degree 1 and 3 that can't be split further.
+ - Modulo 3 it is (x² + 1)², with degrees 2 and 2.
+diff --git a/examples/13-code-distance/README.md b/examples/13-code-distance/README.md
+index 0607e4d..fe82d04 100644
+--- a/examples/13-code-distance/README.md
++++ b/examples/13-code-distance/README.md
+@@ -6,7 +6,7 @@ The words are all sums of rows of G, where 1 + 1 is 0. The difference of two wor
+ 
+ The certificate has two parts:
+ 
+-- `witness`: the choice of rows and the word that has exactly d ones.
++- `witness`: a 1 or a 0 for each row of G, where 1 marks the rows that are added, and then their sum, a word with exactly d ones.
+ - `lower`: the sums of all choices of rows, also those that repeat a word, with the first row changing fastest. For two rows a and b the order is 0, a, b, a + b. The program recomputes and counts each.
+ 
+ The second input claims d = 4 and is rejected.
+diff --git a/examples/README.md b/examples/README.md
+index f8e54cd..bb05509 100644
+--- a/examples/README.md
++++ b/examples/README.md
+@@ -39,7 +39,7 @@ It runs 13 programs with two inputs each and prints 26 lines like these:
+ 
+ Each gets a question and a certificate, and only checks. None of them searches for a certificate.
+ 
+-- `shown`: the certificate was accepted, so the claim in the question is true, if the program is a correct checker and the evaluator ran it correctly. Both have been tested, neither is proved.
++- `shown`: the certificate was accepted, so the claim in the question is true, if the program is a correct checker, `run.py` passed on your question faithfully, and the evaluator ran the program correctly. All three have been tested, none is proved.
+ - `not shown`: the certificate was rejected. That says nothing about the claim: a prime with a bad certificate is still prime.
+ - `nothing shown`: the run stopped, or it answered another question than the one you asked.
+ 
+@@ -63,12 +63,12 @@ An input is a short form. `[5, 3]` is a tuple, and `{"case": "option", "number":
+ python3 examples/run.py 08-prime-proof-tree --records my-records
+ ```
+ 
+-With `--prepare` added, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it. That way needs only Python. It was tried on Linux only.
++With `--prepare` added and another new folder, it writes only the starts and needs no evaluator. Open one [in the browser](../docs/start/RUN.md#in-the-browser-on-any-system) with **Open a file** to step through it. That way needs only Python. It was tried on Linux only.
+ 
+-A run may take 30 seconds and write 64 MiB. The second input of program 12 already writes 53 MiB, so a larger polynomial may give `No answer:`.
++A run may take 30 seconds and write 64 MiB. That is soon used up, since a record has about one line for each step, and long ones. Program 08 finishes for every prime below 300, but not for 1009, and the second input of program 12 already writes 53 MiB. Beyond the limit the line says `No answer:`, whatever the allowance.
+ 
+ ## Where they come from
+ 
+-An outside AI model wrote the programs, except 07. Other AI sessions read them and tried thousands of true, false and damaged certificates on programs 08 to 13; no false claim was accepted. No person has read them.
++An outside AI model wrote the programs, except 07. Other AI sessions read them and tried them with right, false and damaged certificates, and no false claim was accepted. Those tests aren't in this repository, so you have only our word for it. No person has read the programs.
+ 
+ Next: [a page for a language model](../docs/start/MODEL.md).
+diff --git a/examples/run.py b/examples/run.py
+index a1338d3..46126df 100644
+--- a/examples/run.py
++++ b/examples/run.py
+@@ -209,8 +209,8 @@ def make_start(t, kind, x):
+     # Bind actual program/data/grants rather than using a guessed display label.
+     identity=sha(raw([t,kind,x]))
+     entry=t['program']['entry']
+-    doc={'batch':'Shelf0408','start':identity,
+-         'context':{'admission':'shelf','admission_map':'shelf-map','build':'shelf-selected-image',
++    doc={'batch':'shelf','start':identity,
++         'context':{'admission':'shelf','admission_map':'shelf-map','build':'shelf-build',
+                     'descriptors':{'canonical':'K0','hash':'H0','profile':'a3b-pair'},
+                     'export':'b','program':identity,'schedule':'no-external-interruption','scope':'serial-root'},
+          'pool':pool,'admissions':{'input':root},'offered':['input'],'grant':g,
+@@ -304,11 +304,11 @@ def observe(out,doc):
+             ctx=c
+             require(c['program']==doc['context']['program'] and c['grant']==doc['grant'] and c['entry']==doc['program']['entry'] and c['descriptors']==doc['context']['descriptors'] and c['offered']==doc['offered'] and c['selection']==doc['selection'],'start context')
+         require(c==ctx,'changed start context')
+-        require(not stopped,'line after allowance stop')
+         left=[grant[i]-paid[i] for i in (0,1)]
+         if k=='private-structure':
+             require(r['available']==left and r['committed_prefix']==prefix,'structural balance')
+-            continue
++            continue                        # such a line may still follow a stop, without a payment
++        require(not stopped,'priced line after allowance stop')
+         if first:require(r['event']=='entry','no entry');first=False
+         d=r['event_debit']; require(type(d)is list and len(d)==2 and all(type(v)is int and v>=0 for v in d),'event debit')
+         require(r['initial']==grant and r['balances_before']==left and r['committed_prefix_before']==prefix,'event before')

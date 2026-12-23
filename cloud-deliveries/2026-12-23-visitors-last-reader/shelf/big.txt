@@ -1,0 +1,115 @@
+# clone empty/LoomLang  evaluator sha256 16009204c18c2051  fuzz 330 seed 2
+## printed inputs
+  11-planar-triangle input-1.json | Result: planar.0(⟨⟩) | 11210 work and 694 construction | shown | MATCH
+  11-planar-triangle input-2.json | Result: truth.0(⟨⟩) | 4815 work and 322 construction | not shown | MATCH
+  12-irreducible-polynomial input-1.json | Result: answer.1(⟨⟩) | 2897 work and 234 construction | shown | MATCH
+  12-irreducible-polynomial input-2.json | Result: answer.2(⟨⟩) | 54074 work and 4657 construction | shown | MATCH
+  13-code-distance input-1.json | Result: code.0(⟨⟩) | 4115 work and 256 construction | shown | MATCH
+  13-code-distance input-2.json | Result: truth.0(⟨⟩) | 2293 work and 143 construction | not shown | MATCH
+## hand inputs: page = what the page's words promise; read = what program.json does by reading
+  11 cube | claim True | page shown | read shown | got shown   [Result: planar.0(⟨⟩) | 42963 work and 2639 construction | shown]
+  11 octahedron | claim True | page shown | read shown | got shown   [Result: planar.0(⟨⟩) | 41386 work and 2598 construction | shown]
+  11 triangle + double edge with loop + isolated point, no face for the point | claim True | page shown | read shown | got shown   [Result: planar.0(⟨⟩) | 27353 work and 1646 construction | shown]
+  11   same, outer face [] listed for the isolated point | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: truth.0(⟨⟩) | 19638 work and 1215 construction | not shown]
+  11 no points | claim True | page shown | read shown | got shown   [Result: planar.0(⟨⟩) | 694 work and 50 construction | shown]
+  11 3 points, no edges | claim True | page shown | read shown | got shown   [Result: planar.0(⟨⟩) | 4147 work and 255 construction | shown]
+  11 K5, best rotation, honest lists | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 33204 work and 2104 construction | not shown]
+  11 K5, faces cut up until there are 7 | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 25821 work and 1656 construction | not shown]
+  11 K3,3, best rotation, honest lists | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 30750 work and 1890 construction | not shown]
+  11 K3,3 + 2 isolated points booked to its part (8-9+3=2) | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 6417 work and 403 construction | not shown]
+  11 K4, a rotation that lies on a torus | claim True | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 20168 work and 1266 construction | not shown]
+  11 cube, root with edge 0 in place of 12 | claim True | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 5011 work and 339 construction | not shown]
+  12 x^5-4x+2, prime 2 | claim True | page shown | read shown | got shown   [Result: answer.1(⟨⟩) | 4737 work and 381 construction | shown]
+  12 x^8-6x^3+10, prime 2 | claim True | page shown | read shown | got shown   [Result: answer.1(⟨⟩) | 6899 work and 547 construction | shown]
+  12 x^4+x^3+x^2+x+1, prime 5, shift 1 | claim True | page shown | read shown | got shown   [Result: answer.1(⟨⟩) | 22460 work and 2087 construction | shown]
+  12 x+6, prime 3 (degree 1) | claim True | page shown | read shown | got shown   [Result: answer.1(⟨⟩) | 2657 work and 212 construction | shown]
+  12 x^2+2, prime 2, shift 2 (input-1 with shift 2) | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 1830 work and 151 construction | not shown]
+  12 x^2-4x+1, prime 3, shift 2 | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 1888 work and 155 construction | not shown]
+  12 x^2+11, prime 11 | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 1926 work and 156 construction | not shown]
+  12 x^5+13x+26, prime 13 | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 2987 work and 246 construction | not shown]
+  12 x^4+4 = (x^2-2x+2)(x^2+2x+2), prime 2 | claim False | page not shown | read not shown | got not shown   [Result: 0 | 4212 work and 333 construction | not shown]
+  12 x^4+4, prime 5, shift 1 (5 divides only the constant) | claim False | page not shown | read not shown | got not shown   [Result: 0 | 19468 work and 1817 construction | not shown]
+  12 x^2+6, "prime" 6 | claim True | page not shown | read not shown | got not shown   [Result: 0 | 1922 work and 156 construction | not shown]
+  12 x^2+4, mod 3 | claim True | page shown | read shown | got shown   [Result: answer.2(⟨⟩) | 15901 work and 1341 construction | shown]
+  12 x^5+x^2+1, mod 2 | claim True | page shown | read shown | got shown   [Result: answer.2(⟨⟩) | 43405 work and 3610 construction | shown]
+  12 [-2, 3, 3, 6, 1], mod 2 (1+3) and mod 3 (2+2) | claim True | page shown | read shown | got shown   [Result: answer.2(⟨⟩) | 56359 work and 4834 construction | shown]
+  12 x^7+x+1, mod 2 (irreducible there) | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 4190 work and 361 construction | not shown]
+  12 x^2+1, mod 11 | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 2610 work and 216 construction | not shown]
+  12 x^2+4, mod 3, factor written [4,0,1] and not [1,0,1] | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: 0 | 3116 work and 263 construction | not shown]
+  12 x^4+x^2+1 = (x^2+x+1)(x^2-x+1), honest rows 2,3 | claim False | page not shown | read not shown | got not shown   [Result: 0 | 58311 work and 5177 construction | not shown]
+  12 x^4+x^2+1, forged: irreducible mod 2 | claim False | page not shown | read not shown | got not shown   [Result: 0 | 27993 work and 2236 construction | not shown]
+  12 (x^2+1)(x^3+2), forged row of x^5+x^2+1 mod 2 | claim False | page not shown | read not shown | got not shown   [Result: 0 | 39624 work and 3281 construction | not shown]
+  12 x^4+x+2, mod 3, irreducible there | claim True | page shown | read no answer | got no answer   <-- differs from the page   [No answer: stdout-cap | nothing shown | NOT COMPARED]
+  13 [7,4] Hamming, d=3 | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 35028 work and 2159 construction | shown]
+  13 [7,4] Hamming, d=4 with a word of 4 ones | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 13295 work and 837 construction | not shown]
+  13 [7,4] Hamming, d=2 | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 9413 work and 596 construction | not shown]
+  13 [6,3], d=3 | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 18235 work and 1126 construction | shown]
+  13 [8,4] extended Hamming, d=4 | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 39461 work and 2470 construction | shown]
+  13 3 rows, third = sum of the others, all 8 sums | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 15726 work and 975 construction | shown]
+  13   same, repeated words left out | claim True | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 6175 work and 396 construction | not shown]
+  13 zero row beside [1,1,1,1] | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 8161 work and 515 construction | shown]
+  13 only a zero row, d=1 | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 2585 work and 162 construction | not shown]
+  13 no rows, d=1 | claim False | page not shown | read not shown | got not shown   [Result: truth.0(⟨⟩) | 1608 work and 103 construction | not shown]
+  13 witness rows 0 and 2 as marks [1,0,1] | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 18476 work and 1137 construction | shown]
+  13 witness rows 0 and 2 as numbers [0,2] | claim True | page shown | read not shown | got not shown   <-- differs from the page   [Result: option.0(⟨⟩) | 2676 work and 179 construction | not shown]
+  13 table with the last row changing fastest | claim True | page not shown | read not shown | got not shown   [Result: option.0(⟨⟩) | 8731 work and 550 construction | not shown]
+  13 [10,5] code | claim True | page shown | read shown | got shown   [Result: code.0(⟨⟩) | 85488 work and 5370 construction | shown]
+  count 11 false claim not shown 4
+  count 11 true claim not shown 3
+  count 11 true claim shown 5
+  count 12 false claim not shown 5
+  count 12 true claim no answer 1
+  count 12 true claim not shown 8
+  count 12 true claim shown 7
+  count 13 false claim not shown 4
+  count 13 true claim not shown 3
+  count 13 true claim shown 7
+## facts on the pages
+  Try of 11: NOT_SHOWN truth.0(⟨⟩)
+  Try of 12: NOT_SHOWN 0
+  Try of 13: NOT_SHOWN option.0(⟨⟩)
+  discriminant 33489 = 183^2: True | irreducible over Q: True | reducible mod all primes < 60: True | mod 2 [[1, 1], [1, 1, 0, 1]] mod 3 [[1, 0, 1], [1, 0, 1]]
+## fuzz
+   | 127 | 11 | nonplanar graph | claim false | page rejects | NOT_SHOWN
+   | 6 | 11 | planar, damaged certificate | claim true | page accepts | SHOWN
+   | 68 | 11 | planar, damaged certificate | claim true | page rejects | NOT_SHOWN
+   | 73 | 11 | planar, good certificate | claim true | page accepts | SHOWN
+   | 42 | 11 | planar, shuffled rotation, honest lists | claim true | page accepts | SHOWN
+   | 14 | 11 | planar, shuffled rotation, honest lists | claim true | page rejects | NOT_SHOWN
+   | 8 | 12 | irreducible, damaged kind 2 | claim true | page accepts | SHOWN
+   | 3 | 12 | irreducible, damaged kind 2 | claim true | page rejects | NO ANSWER
+   | 38 | 12 | irreducible, damaged kind 2 | claim true | page rejects | NOT_SHOWN
+   | 7 | 12 | irreducible, good kind 2 | claim true | page accepts | NO ANSWER
+   | 73 | 12 | irreducible, good kind 2 | claim true | page accepts | SHOWN
+   | 2 | 12 | kind 1 | claim false | page rejects | NOT_SHOWN
+   | 33 | 12 | kind 1 | claim true | page accepts | NOT_SHOWN
+   | 39 | 12 | kind 1 | claim true | page accepts | SHOWN
+   | 24 | 12 | kind 1 | claim true | page rejects | NOT_SHOWN
+   | 23 | 12 | reducible, kind 1 | claim false | page rejects | NOT_SHOWN
+   | 80 | 12 | reducible, kind 2 | claim false | page rejects | NOT_SHOWN
+   | 48 | 13 | another G | claim false | page rejects | NOT_SHOWN
+   | 26 | 13 | another G | claim true | page rejects | NOT_SHOWN
+   | 38 | 13 | d from another word | claim false | page rejects | NOT_SHOWN
+   | 46 | 13 | d from another word | claim true | page accepts | SHOWN
+   | 23 | 13 | damaged certificate | claim true | page accepts | SHOWN
+   | 65 | 13 | damaged certificate | claim true | page rejects | NOT_SHOWN
+   | 84 | 13 | good certificate | claim true | page accepts | SHOWN
+  endings:
+    | 209 | 11 | NOT_SHOWN | truth.0(⟨⟩)
+    | 121 | 11 | SHOWN | planar.0(⟨⟩)
+    | 10 | 12 | NO ANSWER | stdout-cap
+    | 200 | 12 | NOT_SHOWN | 0
+    | 39 | 12 | SHOWN | answer.1(⟨⟩)
+    | 81 | 12 | SHOWN | answer.2(⟨⟩)
+    | 122 | 13 | NOT_SHOWN | option.0(⟨⟩)
+    | 55 | 13 | NOT_SHOWN | truth.0(⟨⟩)
+    | 153 | 13 | SHOWN | code.0(⟨⟩)
+  false claims shown: 0 of 318 false claims
+## planted faults (each must be noticed)
+  second way 11: number 0 asked for in place of 2: 185 disagreements
+  second way 12: p^2 not looked at: 3 disagreements
+  second way 13: least row of G in place of least word: 45 disagreements
+  program 11 with 0 in place of 2 in eulerRoot, honest K5 on a torus: SHOWN planar.0(⟨⟩)
+  program 12 with f_irred always 1, forged x^4+x^2+1: SHOWN answer.2(⟨⟩)
+  program 13 with the test d <= ones always true, Hamming d=4: SHOWN code.0(⟨⟩)
+## ALL AS PREDICTED; 585 s
