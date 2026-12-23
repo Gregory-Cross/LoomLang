@@ -1,0 +1,107 @@
+# recount.py
+rules pairs overlap unmatched  S-fresh  P-fresh  saved   pct   ratio(H+N)/S  ratio H/S  least headers for the winner alone
+    2 4000    605      942     19007    18060     947   4.98     29.15     20.07      10401 of 11172
+    4 4000   1055      819     28149    21600    6549  23.27      5.86      4.30      11805 of 13636
+    8 4000   1258      904     48126    27616   20510  42.62      3.01      2.35      15011 of 17249
+   16 4000   1852      481     72558    29692   42866  59.08      2.18      1.69      15726 of 18725
+   32 4000   2227      501    109754    30508   79246  72.20      1.75      1.38      16248 of 19319
+all {'H': 277594, 'P': 127476, 'P headers': 80101, 'S': 277594, 'discarded': 42167, 'non-case': 33026, 'nonempty-payload': 6801, 'not reached': 96227, 'other-alternative': 31950, 'other-choice': 63643, 'overlap': 6997, 'pairs': 20000, 'pairs with hit': 14765, 'rejected': 135420, 'selected': 40599, 'steps': 28976, 'unmatched': 3647, 'winner only, headers': 69191} saved 150118 54.08
+matched 16353 distinct rule sets 200
+all-pair digest  fb2052246d3ded2e77be2226720854c3926eada27520b97ad8d21d3c85866aec True
+kept 2400 digest 67452638ee49d327e79e753f4dc15fc262ba98d08bbf84097ea5afa009fa1ce0 True
+rule set digest  85e145a84deb10bfa99bb0841e4ac82fb0452e0a3c9598ffa804529c54f47e22 True
+
+# check_bounds.py
+1. family of PROOF.md:25: r earlier heads on own pairs of positions, a last head of variables
+   r=1: 4 argument vectors, 2 vectors of failing positions with winner 1; 2^r=2 OK
+   r=2: 16 argument vectors, 4 vectors of failing positions with winner 2; 2^r=4 OK
+   r=3: 64 argument vectors, 8 vectors of failing positions with winner 3; 2^r=8 OK
+   r=4: 256 argument vectors, 16 vectors of failing positions with winner 4; 2^r=16 OK
+   half the parameters suffice if the cause counts: one position per head, causes other tag / no case
+   r=1: 2 different lists of failures OK
+   r=2: 4 different lists of failures OK
+   r=3: 8 different lists of failures OK
+   r=4: 16 different lists of failures OK
+   r=5: 32 different lists of failures OK
+2. bound 2^(U+1)-1 for a tree of yes/no tests without repetition (U distinct tests)
+   5250 rule lists; U=0: most 1 of 1  U=1: most 3 of 3  U=2: most 7 of 7  U=3: most 11 of 15  U=4: most 17 of 31  U=5: most 25 of 63  U=6: most 33 of 127  U=7: most 43 of 255  U=8: most 55 of 511  U=9: most 53 of 1023  U=10: most 61 of 2047
+3. smallest pairs of argument vectors that the winner alone cannot tell apart (all cases of growing size)
+   no winner, other cause -> 1 parameter(s), 1 rule(s): [('con', ('A', 2, 0), ('var', 'x0'))]  args (('nat', 0),) / (('case', ('A', 2, 1), ('tuple', ())),)
+   a winner, other cause -> 1 parameter(s), 2 rule(s): [('con', ('A', 2, 0), ('var', 'x0'))] | [('var', 'x0')]  args (('nat', 0),) / (('case', ('A', 2, 1), ('tuple', ())),)
+   no winner, other failing position -> 1 parameter(s), 1 rule(s): [('con', ('A', 2, 0), None)]  args (('nat', 0),) / (('case', ('A', 2, 0), ('nat', 0)),)
+   a winner, other failing position -> 1 parameter(s), 2 rule(s): [('con', ('A', 2, 0), None)] | [('var', 'x0')]  args (('nat', 0),) / (('case', ('A', 2, 0), ('nat', 0)),)
+4. smallest pair with the same truth values of ALL tests asked (a leaf of the yes/no tree) and different records
+   one rule ('con', ('A', 2, 0), ('var', 'x')) : the only test 'has tag A.0' is false for both ('nat', 0) and ('case', ('A', 2, 1), ('tuple', ())) ; causes non-case / other-alternative
+   one rule ('con', ('A', 2, 0), ('var', 'x')) : the only test 'has tag A.0' is false for both ('nat', 0) and ('case', ('B', 2, 0), ('tuple', ())) ; causes non-case / other-choice
+   one rule ('con', ('A', 2, 0), ('var', 'x')) : the only test 'has tag A.0' is false for both ('case', ('A', 2, 1), ('tuple', ())) and ('case', ('B', 2, 0), ('tuple', ())) ; causes other-alternative / other-choice
+
+# check_bytes.py ref
+== 1 parameter, all lists of 1..3 of 13 heads, 16 values 
+   bytes 77270668, needed header reads 56436, overlap 4324, overlap after a rejected head 1252, pairs 38064, popular header reads 56436, reference DIFFERENT 0, reference rows 38064, scan accesses 148838, scan header reads 112250, tree nodes needed 20015, tree nodes popular 20015, unmatched 20398
+   digest {'scan': '19b6f364b3e6ddf1', 'ref': '19b6f364b3e6ddf1', 'needed': '19b6f364b3e6ddf1', 'popular': '19b6f364b3e6ddf1'}
+== 2 parameters, all lists of 1..2 of 25 heads, 36 vectors 
+   bytes 48097832, needed header reads 39360, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, reference DIFFERENT 0, reference rows 23400, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   digest {'scan': '7fabdf3cdb9c17f2', 'ref': '7fabdf3cdb9c17f2', 'needed': '7fabdf3cdb9c17f2', 'popular': '7fabdf3cdb9c17f2'}
+== random, up to 32 rules 
+   bytes 32072499, needed header reads 21872, overlap 2448, overlap after a rejected head 1680, pairs 6000, popular header reads 27173, reference DIFFERENT 0, reference rows 6000, scan accesses 79811, scan header reads 59321, tree nodes needed 11777, tree nodes popular 16505, unmatched 1530
+   digest {'scan': '0decd4d624296349', 'ref': '0decd4d624296349', 'needed': '0decd4d624296349', 'popular': '0decd4d624296349'}
+
+real	1m42.039s
+user	2m47.493s
+sys	0m46.372s
+
+# check_bytes.py python
+== 1 parameter, all lists of 1..4 of 13 heads, 16 values 
+   bytes 1113970404, needed header reads 755960, overlap 95230, overlap after a rejected head 41784, pairs 495040, popular header reads 755960, scan accesses 2344648, scan header reads 1776312, tree nodes needed 289532, tree nodes popular 289532, unmatched 218868
+   digest {'scan': '6f43ae1bf2d33e7b', 'needed': '6f43ae1bf2d33e7b', 'popular': '6f43ae1bf2d33e7b'}
+== 2 parameters, all lists of 1..3 of 25 heads, 36 vectors 
+   bytes 1409841132, needed header reads 1102952, overlap 49216, overlap after a rejected head 14416, pairs 585900, popular header reads 1275216, scan accesses 2430728, scan header reads 1906328, tree nodes needed 207739, tree nodes popular 276195, unmatched 362956
+   digest {'scan': '9768c40c8b62f4b6', 'needed': '9768c40c8b62f4b6', 'popular': '9768c40c8b62f4b6'}
+== random, up to 32 rules 
+   bytes 106414384, needed header reads 72366, overlap 8485, overlap after a rejected head 5818, pairs 20000, popular header reads 89851, scan accesses 260780, scan header reads 194129, tree nodes needed 39341, tree nodes popular 54733, unmatched 4944
+   digest {'scan': '7ccb4a6b84724dd8', 'needed': '7ccb4a6b84724dd8', 'popular': '7ccb4a6b84724dd8'}
+== random, tree that stops at the winner 
+   bytes 106414384, needed header reads 72366, overlap 8485, overlap after a rejected head 5818, pairs 20000, scan accesses 260780, scan header reads 194129, tree nodes needed 39341, tree nodes winner 36418, unmatched 4944, winner header reads 69297, winner: row cannot be written 7855
+   digest {'scan': '7ccb4a6b84724dd8', 'needed': '7ccb4a6b84724dd8', 'winner': '58a6a524c1a23c6f'}
+
+real	2m59.744s
+user	4m39.353s
+sys	0m2.406s
+
+# check_bytes.py plants
+== random, up to 32 rules PLANT tie
+   bytes 21748801, needed header reads 16404, needed: DIFFERENT 815, needed: different, overlapping 815, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 20003, popular: DIFFERENT 815, popular: different, overlapping 815, scan accesses 53691, scan header reads 40172, tree nodes needed 6383, tree nodes popular 9032, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT tie
+   bytes 48097832, needed header reads 39712, needed: DIFFERENT 228, needed: different, overlapping 228, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48544, popular: DIFFERENT 228, popular: different, overlapping 228, scan accesses 70248, scan header reads 54872, tree nodes needed 6081, tree nodes popular 8453, unmatched 16840
+   first: ([(((), 'x'), ((), 'y')), (((), 'x'), ((('A', 0),), 'y'))], ['n', 'a'])
+== random, up to 32 rules PLANT discarded
+   bytes 21748801, needed header reads 14460, needed: DIFFERENT 2105, needed: different, overlapping 499, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 18221, popular: DIFFERENT 2105, popular: different, overlapping 499, scan accesses 53691, scan header reads 40172, tree nodes needed 8001, tree nodes popular 11259, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT discarded
+   bytes 48097832, needed header reads 39360, needed: DIFFERENT 7432, needed: different, overlapping 0, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, popular: DIFFERENT 7432, popular: different, overlapping 0, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   first: ([(((), 'x'), ((('A', 0),), 'y'))], ['n', 'n'])
+== random, up to 32 rules PLANT shared
+   bytes 21748801, needed header reads 14460, needed: DIFFERENT 873, needed: different, overlapping 197, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 18221, popular: DIFFERENT 2143, popular: different, overlapping 533, scan accesses 53691, scan header reads 40172, tree nodes needed 8001, tree nodes popular 11259, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT shared
+   bytes 48097832, needed header reads 39360, needed: DIFFERENT 1080, needed: different, overlapping 0, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, popular: DIFFERENT 9608, popular: different, overlapping 0, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   first: ([(((('A', 0),), 'x'), ((('A', 0),), 'y'))], ['n', 'n'])
+== random, up to 32 rules PLANT order
+   bytes 21748801, needed header reads 14460, needed: DIFFERENT 522, needed: different, overlapping 89, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 18221, popular: DIFFERENT 1422, popular: different, overlapping 229, scan accesses 53691, scan header reads 40172, tree nodes needed 8001, tree nodes popular 11259, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT order
+   bytes 48097832, needed header reads 39360, needed: DIFFERENT 576, needed: different, overlapping 0, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, popular: DIFFERENT 5088, popular: different, overlapping 208, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   first: ([(((('A', 0),), 'x'), ((('A', 0),), 'y'))], ['a', 'n'])
+== random, up to 32 rules PLANT truth
+   bytes 21748801, needed header reads 14460, needed: DIFFERENT 3091, needed: different, overlapping 1086, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 18221, popular: DIFFERENT 3091, popular: different, overlapping 1086, scan accesses 53691, scan header reads 40172, tree nodes needed 8001, tree nodes popular 11259, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT truth
+   bytes 48097832, needed header reads 39360, needed: DIFFERENT 10096, needed: different, overlapping 0, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, popular: DIFFERENT 10096, popular: different, overlapping 0, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   first: ([(((), 'x'), ((('A', 0),), 'y'))], ['n', 'n'])
+== random, up to 32 rules PLANT physical
+   bytes 21748801, needed header reads 14460, needed: DIFFERENT 3004, needed: different, overlapping 1019, overlap 1672, overlap after a rejected head 1176, pairs 4000, popular header reads 18221, popular: DIFFERENT 3004, popular: different, overlapping 1019, scan accesses 53691, scan header reads 40172, tree nodes needed 8001, tree nodes popular 11259, unmatched 987
+   first: (a long rule list)
+== 2 parameters, lists of 1..2 PLANT physical
+   bytes 48097832, needed header reads 39360, needed: DIFFERENT 14256, needed: different, overlapping 0, overlap 784, overlap after a rejected head 0, pairs 23400, popular header reads 48272, popular: DIFFERENT 14256, popular: different, overlapping 0, scan accesses 70248, scan header reads 54872, tree nodes needed 6202, tree nodes popular 8610, unmatched 16840
+   first: ([(((), 'x'), ((('A', 0),), 'y')), (((), 'x'), ((('A', 0),), 'y'))], ['n', 'n'])
