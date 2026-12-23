@@ -1,0 +1,2 @@
+Lessons: Constructor-head dispatch saves one subject read in the eight selected direct match cases, but computed predicates may cost an added helper call; incomplete fallback analysis and builtin redeclaration were real pre-entry document mistakes exposed by native checks.
+New ideas: A mechanically checked case-to-rule refactoring certificate should retain guard subtrees, require total fallback coverage and transport each matched invocation's work delta before attempting finite-grant correspondence.
