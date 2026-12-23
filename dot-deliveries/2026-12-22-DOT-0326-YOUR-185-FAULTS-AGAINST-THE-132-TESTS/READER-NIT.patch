@@ -1,0 +1,11 @@
+--- a/run_set.py
++++ b/run_set.py
+@@ -150,6 +150,8 @@
+                     try: got[o] = observe.evaluator(program, raw, o)
+                     except subprocess.TimeoutExpired: got[o] = (7, b"", "no answer in 20 s")
+             if isinstance(got, str):
++                if kind != "compiled" or got != "waits: rules":
++                    raise ValueError("unexpected adapter result instead of observer answers")
+                 for o in OBSERVERS: actual_endings["waiting"] += 1
+                 return r, None
+             if not isinstance(got, dict) or set(got) != set(OBSERVERS):

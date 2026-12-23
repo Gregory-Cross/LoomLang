@@ -1,0 +1,55 @@
+"""Independent record-only control harness; actual patched comparator, no native evaluator."""
+import contextlib,gzip,hashlib,importlib.util,io,json,os,resource,sys,types
+from pathlib import Path
+P=Path(sys.argv[1]).resolve();OUT=Path(sys.argv[2]);
+resource.setrlimit(resource.RLIMIT_AS,(1<<30,1<<30));resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+paths={r['name']:r for r in map(json.loads,(P/'set/EXPECTED.jsonl').read_bytes().splitlines())};B={(n,o):t.encode('utf-8') for n,o,t in map(json.loads,gzip.open(P/'set/records-today.jsonl.gz','rt',encoding='utf8'))};BY={r['document_sha256']:r for r in paths.values()};obs=('ordinary','linked-exact')
+S='a-balance-falls-from-three-digits-to-one';G='five-grounds-in-declarations';R='a-call-has-no-argument-too-many'
+def sha(b):return hashlib.sha256(b).hexdigest()
+def expected(r,o):
+ x=r['today'][o];code=x['exit'];data=B.get((r['name'],o),b'');assert (code==0 and sha(data)==x['sha256']) or (code==2 and data==b'');
+ err=(f'fixture has {x["grounds"]} pre-entry faults' if x['grounds'] is not None else 'analysis as operand' if x['ending']=='analysis as operand' else 'document error') if code else ''
+ return code,data,err
+spec=importlib.util.spec_from_file_location('independent_proposed_runner',P/'run_set.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+def run(id,mode,name,plant,expect,places=True,args=None):
+ calls=[];stdout=io.StringIO();stderr=io.StringIO();oldargv=sys.argv[:];oldenv=os.environ.get('PLACES');oldcompiled=sys.modules.get('compiled');old_eval=mod.observe.evaluator
+ def respond(raw,o):
+  r=BY[sha(raw)];calls.append((r['name'],o));z=expected(r,o);return z if plant is None or o!='ordinary' else plant(z)
+ def fakeeval(program,raw,o):return respond(raw,o)
+ class Stub:
+  def __init__(self,program,folder):pass
+  def answers(self,n,raw,observers):
+   assert BY[sha(raw)]['name']==n
+   if mode=='wait':calls.append((n,'wait'));return plant
+   if mode=='missing':return {'ordinary':respond(raw,'ordinary')}
+   return {o:respond(raw,o) for o in observers}
+ mod.observe.evaluator=fakeeval;sys.modules['compiled']=types.SimpleNamespace(Compiled=Stub);sys.argv=['run_set.py','compiled' if mode in ('compiled','wait','missing') else 'evaluator','synthetic-stub','today',*(args if args is not None else [name])];
+ if places:os.environ['PLACES']='1'
+ else:os.environ.pop('PLACES',None)
+ exception=None;code=None
+ try:
+  with contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr):
+   try:code=mod.main()
+   except (ValueError,KeyError,TypeError,FileNotFoundError) as e:exception=type(e).__name__+': '+str(e)
+ finally:
+  mod.observe.evaluator=old_eval;sys.argv=oldargv
+  if oldcompiled is None:sys.modules.pop('compiled',None)
+  else:sys.modules['compiled']=oldcompiled
+  if oldenv is None:os.environ.pop('PLACES',None)
+  else:os.environ['PLACES']=oldenv
+ t=stdout.getvalue();e=stderr.getvalue();summary=None
+ for l in (e+'\n'+t).splitlines():
+  try:v=json.loads(l)
+  except (ValueError,TypeError):continue
+  if isinstance(v,dict) and 'counts_agree' in v:summary=v
+ assert code==expect if type(expect) is int else exception is not None and code is None,(id,code,exception,expect)
+ if id in ('C-SA','C-GR'):assert summary['counts_agree'] and len(calls)==2
+ if id in ('F01','F02','F03','F04','F07'):assert not summary['counts_agree']
+ if id=='F05':assert summary['counts_agree'] # exact bytes, not only counts, must catch it
+ if id in ('F08','F09'):assert not summary['counts_agree'] and summary['observer_counts']['actual']=={}
+ if id=='F10':assert not calls
+ return dict(id=id,mode=mode,document=name,expected=expect,code=code,exception=exception,stub_calls=calls,counts=summary,stdout=t,stderr=e)
+def replace(z):
+ c,b,e=z;rows=b.splitlines(keepends=True);last=json.loads(rows[-1]);assert 'result' in last['projection'];last['projection']['result']='reader-test-different-value';return c,b''.join(rows[:-1])+(json.dumps(last,separators=(',',':'),ensure_ascii=False)+'\n').encode(),e
+cases=[('C-SA','eval',S,None,0),('C-GR','eval',G,None,0),('F01','eval',R,lambda z:(4,z[1],z[2]),1),('F02','eval',R,lambda z:(z[0],b'{"reader":"benign"}\n',z[2]),1),('F03','eval',S,lambda z:(0,b'',z[2]),1),('F04','eval',S,lambda z:(0,b''.join(z[1].splitlines(keepends=True)[:-1]),z[2]),1),('F05','eval',S,replace,1),('F06','missing',S,None,'exception'),('F07','eval',G,lambda z:(z[0],z[1],'document error'),1),('F08','wait',S,'waits: rules',2),('F09','wait',S,'waits: other',2,False),('F10','eval',S,None,'exception',True,[S,S])]
+a=[run(*x) for x in cases];OUT.write_text(json.dumps(a,indent=2,ensure_ascii=False)+'\n');print('12 isolated cases: 2 controls, 10 fault/contract challenges. All non-pass expectations satisfied; F09 classification:',next(x['stdout'].splitlines()[-2:] for x in a if x['id']=='F09'))

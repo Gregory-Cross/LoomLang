@@ -1,0 +1,199 @@
+--- a/run_set.py
++++ b/run_set.py
+@@ -10,12 +10,36 @@
+ Exact are: exit, and every byte of the records or of the report; for a refused document that it is refused without a record (exit 2), and the number
+ of grounds where one is given. Messages are not compared. A compiled program waits where it has no rules yet; that is said and is no failure.
+ The broken sentence is read from faults/SIGNS.jsonl: which documents failed, and where, under each planted fault. Without a like fault it is read from the
+-sentences that the failing documents are for, and up to three are named. Exit 0: all as expected. Exit 1: something differs."""
+-import concurrent.futures as cf, gzip, hashlib, json, os, re, subprocess, sys, tempfile, time
++sentences that the failing documents are for, and up to three are named. Exit 0: all selected offers comparable and expected. Exit 1: a difference or invalid inventory. Exit 2: incomplete waiting."""
++import gzip, hashlib, json, os, re, subprocess, sys, tempfile, time
+ from pathlib import Path
+ HERE = Path(__file__).resolve().parent
+ sys.path.insert(0, str(HERE / "tools"))
+ import observe
++EXPECTED_COUNTS = {"set": 132, "more": 193}
++EXPECTED_MANIFESTS = {"set": "f52980fbe1488f3729b31abdddf66a438fa0f64bc17c11cc623c17df82e9ee06",
++                      "more": "841c08a43fab35818003c5bfadd202e2b76f6fc14a86d7be16402a5eddc5d5dd"}
++OBSERVERS = ("ordinary", "linked-exact")
++
++def load_part(part, names):
++    manifest = HERE / part / "EXPECTED.jsonl"
++    data = manifest.read_bytes()
++    chunk = [dict(json.loads(l), part=part) for l in data.split(b"\n") if l]
++    identities = [r["name"] for r in chunk]
++    digests = [r["document_sha256"] for r in chunk]
++    if len(identities) != len(set(identities)):
++        raise ValueError("duplicate expected document name")
++    if len(digests) != len(set(digests)):
++        raise ValueError("duplicate expected document bytes")
++    if len(chunk) != EXPECTED_COUNTS[part] or set(identities) != {p.stem for p in manifest.parent.glob("*.json")}:
++        raise ValueError("suite manifest is incomplete or has extra documents")
++    if hashlib.sha256(data).hexdigest() != EXPECTED_MANIFESTS[part]:
++        raise ValueError("suite manifest identity changed")
++    for r in chunk:
++        if set(r[names]) != set(OBSERVERS):
++            raise ValueError("observer identities differ from frozen set")
++    return chunk
++
+ SENTENCES = dict(l.rstrip("\n").split("\t", 1) for l in open(HERE / "rules/sentences.tsv", encoding="utf-8"))
+ def shape(code, out, err):
+     m = re.search(r"has (\d+) pre-entry faults", err)
+@@ -66,35 +90,102 @@
+     return sorted({x for n in failed for x in asks[n]}, key=lambda x: (-len(docs[x] & lost) / len(docs[x] | lost), min(asks[n].index(x) for n in docs[x] & lost)))[:3], None
+ def main():
+     kind, program, *rest = sys.argv[1:]; began = time.time(); names = rest.pop(0) if rest and rest[0] in ("today", "frozen") else "today"
+-    parts = ["set", "more"] if rest else ["set"]; rest = [x for x in rest if x != "all"]
+-    rows = [dict(json.loads(l), part=p) for p in parts for l in open(HERE / p / "EXPECTED.jsonl", encoding="utf-8")]; rows = [r for r in rows if not rest or r["name"] in rest]
+-    assert rows, "no document of that name"
++    whole_more = "all" in rest
++    rest = [x for x in rest if x != "all"]
++    if len(set(rest)) != len(rest):
++        raise ValueError("duplicate requested document")
++    parts = ["set"]
++    all_rows = load_part("set", names)
++    if whole_more or set(rest) - {r["name"] for r in all_rows}:
++        parts.append("more")
++        all_rows += load_part("more", names)
++    if len({r["name"] for r in all_rows}) != len(all_rows):
++        raise ValueError("duplicate document name across suites")
++    if len({r["document_sha256"] for r in all_rows}) != len(all_rows):
++        raise ValueError("duplicate document bytes across suites")
++    rows = [r for r in all_rows if not rest or r["name"] in rest]
++    if not rows or (rest and set(rest) != {r["name"] for r in rows}):
++        raise ValueError("no document of a requested name")
++    if tuple(observe.OBSERVERS) != OBSERVERS:
++        raise ValueError("runner observer identities differ from frozen set")
+     records = {}
+     for p in parts:
+-      for l in gzip.open(HERE / p / ("records-%s.jsonl.gz" % names), "rt", encoding="utf-8"): n, o, t = json.loads(l); records[n, o] = t
++      for l in gzip.open(HERE / p / ("records-%s.jsonl.gz" % names), "rt", encoding="utf-8"):
++        n, o, t = json.loads(l)
++        if (n,o) in records:
++            raise ValueError("duplicate expected stream")
++        records[n, o] = t
++    # On a default full run independently bind every required archived success
++    # and require that no refused purchase has an archived success stream.
++    expected_keys = {(r["name"],o) for r in all_rows for o in observe.OBSERVERS if r[names][o]["exit"] == 0}
++    if set(records) != expected_keys:
++        raise ValueError("expected-stream archive coverage mismatch")
++    for r in rows:
++      for o in observe.OBSERVERS:
++        want = r[names][o]
++        if want["exit"] == 0:
++            t = records.get((r["name"],o))
++            if not isinstance(t,str) or not t or not t.endswith("\n") or hashlib.sha256(t.encode("utf-8")).hexdigest() != want["sha256"]:
++                raise ValueError("bad archived successful stream: " + r["name"])
++            last = json.loads(t.rstrip("\n").split("\n")[-1])
++            if last.get("kind") not in ("pre-entry","public-projection"):
++                raise ValueError("archived stream lacks terminal: " + r["name"])
++        elif want["exit"] != 2 or (r["name"],o) in records:
++            raise ValueError("unexpected archived refusal descriptor: " + r["name"])
++    from collections import Counter
++    actual_endings = Counter()
++    expected_endings = Counter(r[names][o]["ending"] for r in rows for o in OBSERVERS)
++    actual_offers = Counter()
+     with tempfile.TemporaryDirectory() as folder:
+         if kind == "compiled":
+             import compiled; machine = compiled.Compiled(program, folder)
+         def one(r):
+-            raw = (HERE / r["part"] / (r["name"] + ".json")).read_bytes(); assert hashlib.sha256(raw).hexdigest() == r["document_sha256"], r["name"]
++            raw = (HERE / r["part"] / (r["name"] + ".json")).read_bytes()
++            if hashlib.sha256(raw).hexdigest() != r["document_sha256"]:
++                raise ValueError("document digest mismatch: " + r["name"])
+             if kind == "compiled": got = machine.answers(r["name"], raw, observe.OBSERVERS)
+             else:
+                 got = {}
+                 for o in observe.OBSERVERS:
+                     try: got[o] = observe.evaluator(program, raw, o)
+                     except subprocess.TimeoutExpired: got[o] = (7, b"", "no answer in 20 s")
+-            if isinstance(got, str): return r, None
++            if isinstance(got, str):
++                for o in OBSERVERS: actual_endings["waiting"] += 1
++                return r, None
++            if not isinstance(got, dict) or set(got) != set(OBSERVERS):
++                raise ValueError("actual observer identities differ from frozen set")
+             bad = []
+             for o in observe.OBSERVERS:
+-                rule = "frozen" if r["labels"] and kind == "compiled" else names                 # compiled programs already refuse other labels
+-                want, have = r[rule][o], shape(*got[o]); want = {k: want[k] for k in ("exit", "sha256", "grounds")}
+-                if kind == "compiled" and have["grounds"] is None: have["grounds"] = want["grounds"] if have["exit"] == want["exit"] else None   # its reader in front doesn't count
++                rule = names    # do not silently mix label policies in today's mode
++                code, out, err = got[o]
++                actual_offers[o] += 1
++                try:
++                    ending = observe.short(code, out, err)["ending"]
++                except (ValueError, KeyError, IndexError, TypeError):
++                    ending = "unclassified record"
++                if code == 0 and not out: ending = "missing record"
++                if code != 0 and out: ending = "nonvoid refusal"
++                actual_endings[ending] += 1
++                if code != 0 and out:
++                    bad.append((o, "refused purchase emitted forbidden stdout")); continue
++                if code == 0 and not out:
++                    bad.append((o, "successful process emitted no record")); continue
++                want, have = r[rule][o], shape(code, out, err); want = {k: want[k] for k in ("exit", "sha256", "grounds")}
++                # Missing observed grounds are never filled from expectations.
++                if ending != r[rule][o]["ending"]:
++                    bad.append((o, "ending: expected %s, found %s" % (r[rule][o]["ending"], ending))); continue
+                 if want != have: bad.append((o, first(records.get((r["name"], o)) if rule == names else None, got[o][1], got[o][2], got[o][0]) if want["grounds"] == have["grounds"] or not have["exit"] else "%s grounds expected, %s found" % (want["grounds"], have["grounds"])))
+             return r, bad
+-        with cf.ThreadPoolExecutor(os.cpu_count()) as pool: done = list(pool.map(one, rows))
++        done = [one(r) for r in rows]  # one native process at a time
+     waits = [r["name"] for r, bad in done if bad is None]; failed = [(r, bad) for r, bad in done if bad]
++    expected_offers = {o:len(rows) for o in OBSERVERS}
++    count_ok = dict(actual_offers) == expected_offers and actual_endings == expected_endings and len(done) == len(rows)
++    print(json.dumps({"scope":"named" if rest else "full", "document_count":{"expected":len(rows),"actual":len(done)},
++                      "observer_counts":{"expected":expected_offers,"actual":dict(actual_offers)},
++                      "ending_counts":{"expected":dict(expected_endings),"actual":dict(actual_endings)},
++                      "counts_agree":count_ok},sort_keys=True),file=sys.stderr if os.environ.get("PLACES") else sys.stdout)
+     signs = [json.loads(l) for l in open(HERE / "faults/SIGNS.jsonl", encoding="utf-8")] if (HERE / "faults/SIGNS.jsonl").exists() else []
+-    if os.environ.get("PLACES"): print(json.dumps({r["name"]: place(bad[0][1]) for r, bad in failed})); return bool(failed)
++    if os.environ.get("PLACES"): print(json.dumps({r["name"]: place(bad[0][1]) for r, bad in failed})); return 1 if failed else 2 if waits else 1 if not count_ok else 0
+     for r, bad in failed:
+         print("FAILED %s   (%s)" % (r["name"], ", ".join(o for o, _ in bad))); print("   ", bad[0][1]); alone = {r["name"]: place(bad[0][1])}
+         s, f = blame(alone, [x for x in signs if r["name"] in x["seen"] and x["seen"][r["name"]] == alone[r["name"]]], {r["name"]: r["asks"]}, {r["name"]: r["asks"]})
+@@ -105,5 +196,5 @@
+         for x in s: print("    %s  %s" % (x, SENTENCES[x]))
+     if waits: print("waiting for rules in the compiler: %d documents" % len(waits))
+     print("%d documents, %d as expected, %d failed, %d waiting; names of %s; %.0f s" % (len(done), len(done) - len(failed) - len(waits), len(failed), len(waits), names, time.time() - began))
+-    return bool(failed)
++    return 1 if failed else 2 if waits else 1 if not count_ok else 0
+ if __name__ == "__main__": sys.exit(main())
+--- a/tools/observe.py
++++ b/tools/observe.py
+@@ -1,20 +1,30 @@
+ """One run of an evaluator or of a compiled program, and the short answer that a record gives.
+ Evaluator: a program with the command line of reference/ocaml (KEY OBSERVER program-stdin COUNT, the document on standard input)."""
+-import hashlib, json, subprocess
++import hashlib, json, subprocess, tempfile, resource
+ OBSERVERS = ("ordinary", "linked-exact")
+ def key(raw):
+     try: d = json.loads(raw); return "%s/%s" % (d["batch"], d["start"])
+     except Exception: return "x/x"
+ def evaluator(program, raw, observer, timeout=20):
+-    p = subprocess.run([program, key(raw), observer, "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=timeout)
+-    return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").strip()
++    cap = 8_000_000
++    def limit():
++        resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
++        resource.setrlimit(resource.RLIMIT_FSIZE, (cap + 1, cap + 1))
++        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
++    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
++        p = subprocess.run([program, key(raw), observer, "program-stdin", str(len(raw))], input=raw,
++                           stdout=out, stderr=err, timeout=timeout, preexec_fn=limit)
++        if out.tell() > cap or err.tell() > cap:
++            return 7, b"", "bounded stream incomplete"
++        out.seek(0); err.seek(0)
++        return p.returncode, out.read(), err.read().decode("utf-8", "replace").strip()
+ def digest(out): return hashlib.sha256(out).hexdigest()
+ def short(code, out, err):
+     """ending, result, W, C, paid events, events: what the records say. A refusal has no records."""
+     if code or not out:
+         several = err.partition(" pre-entry faults")[0].rpartition(" ")[2] if "pre-entry faults" in err else None
+         return dict(ending="%s grounds" % several if several else "analysis as operand" if "analysis" in err and "operand" in err else "document error" if code == 2 else "exit %d" % code, message=err)
+-    rs = [json.loads(l) for l in out.splitlines()]
++    rs = [json.loads(l) for l in out.split(b"\n") if l]
+     if rs[-1]["kind"] == "pre-entry":
+         r = rs[-1]["report"]; return dict(ending="report", result={k: v for k, v in r.items() if k not in ("detail", "phase", "subject")}, lines=len(rs))
+     ev, p = [r for r in rs if r["kind"] == "private-event"], rs[-1].get("projection", {}); stop = p.get("stop", {})

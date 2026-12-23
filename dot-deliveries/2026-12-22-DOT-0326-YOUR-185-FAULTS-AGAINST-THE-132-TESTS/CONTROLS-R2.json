@@ -1,0 +1,177 @@
+[
+  {
+    "control": "positive",
+    "runner": "original",
+    "exit": 0,
+    "stdout": "1 documents, 1 as expected, 0 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "positive",
+    "runner": "repaired",
+    "exit": 0,
+    "stdout": "{\"counts_agree\": true, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"return\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\n1 documents, 1 as expected, 0 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "empty-manifest",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: suite manifest is incomplete or has extra documents"
+  },
+  {
+    "control": "missing-file",
+    "runner": "original",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "FileNotFoundError: [Errno 2] No such file or directory: '<fixture>/missing-file-old/set/names-of-a-length-the-document-has.json'"
+  },
+  {
+    "control": "missing-file",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: suite manifest is incomplete or has extra documents"
+  },
+  {
+    "control": "empty-success",
+    "runner": "original",
+    "exit": 1,
+    "stdout": "FAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    line 1 is not JSON\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "empty-success",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"missing record\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    successful process emitted no record\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "both-wrong-exits",
+    "runner": "original",
+    "exit": 1,
+    "stdout": "FAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    refused (exit 2): document error\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "both-wrong-exits",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"document error\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    ending: expected return, found document error\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "nonvoid-refusal",
+    "runner": "original",
+    "exit": 0,
+    "stdout": "1 documents, 1 as expected, 0 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "nonvoid-refusal",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"nonvoid refusal\": 2}, \"expected\": {\"5 grounds\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED five-grounds-in-declarations   (ordinary, linked-exact)\n    refused purchase emitted forbidden stdout\n    broken: L104.1  Count each built-in redeclaration and each declaration repeating an earlier name separately.\n    this document is for: L104.1 L13.9 L86\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L104.1  Count each built-in redeclaration and each declaration repeating an earlier name separately.\n    L13.9  Use ordered declaration pairs for repeats.\n    L86  | admission | built-in-choice-redeclared or duplicate-choice-declaration | declaration(declaration_position) | choice |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "compiled-no-count",
+    "runner": "original",
+    "exit": 0,
+    "stdout": "1 documents, 1 as expected, 0 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "compiled-no-count",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"document error\": 2}, \"expected\": {\"5 grounds\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED five-grounds-in-declarations   (ordinary, linked-exact)\n    ending: expected 5 grounds, found document error\n    broken: L104.1  Count each built-in redeclaration and each declaration repeating an earlier name separately.\n    this document is for: L104.1 L13.9 L86\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L104.1  Count each built-in redeclaration and each declaration repeating an earlier name separately.\n    L13.9  Use ordered declaration pairs for repeats.\n    L86  | admission | built-in-choice-redeclared or duplicate-choice-declaration | declaration(declaration_position) | choice |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "all-wait",
+    "runner": "original",
+    "exit": 0,
+    "stdout": "waiting for rules in the compiler: 1 documents\n1 documents, 0 as expected, 0 failed, 1 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "all-wait",
+    "runner": "repaired",
+    "exit": 2,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"waiting\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nwaiting for rules in the compiler: 1 documents\n1 documents, 0 as expected, 0 failed, 1 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "shortened-full-set",
+    "runner": "original",
+    "exit": 0,
+    "stdout": "1 documents, 1 as expected, 0 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "shortened-full-set",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: suite manifest is incomplete or has extra documents"
+  },
+  {
+    "control": "duplicate-name",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: duplicate expected document name"
+  },
+  {
+    "control": "duplicate-doc-bytes",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: duplicate expected document bytes"
+  },
+  {
+    "control": "old-doc-under-new-name",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: document digest mismatch: names-of-a-length-the-document-has"
+  },
+  {
+    "control": "self-consistent-reseal",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: suite manifest identity changed"
+  },
+  {
+    "control": "duplicate-request",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: duplicate requested document"
+  },
+  {
+    "control": "missing-observer",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "",
+    "stderr_final": "ValueError: actual observer identities differ from frozen set"
+  },
+  {
+    "control": "unexpected-exit",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"exit 9\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    ending: expected return, found exit 9\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  },
+  {
+    "control": "wrong-ending",
+    "runner": "repaired",
+    "exit": 1,
+    "stdout": "{\"counts_agree\": false, \"document_count\": {\"actual\": 1, \"expected\": 1}, \"ending_counts\": {\"actual\": {\"document error\": 2}, \"expected\": {\"return\": 2}}, \"observer_counts\": {\"actual\": {\"linked-exact\": 1, \"ordinary\": 1}, \"expected\": {\"linked-exact\": 1, \"ordinary\": 1}}, \"scope\": \"named\"}\nFAILED names-of-a-length-the-document-has   (ordinary, linked-exact)\n    ending: expected return, found document error\n    broken: L59.9  A hit keeps the name and records interned true.\n    this document is for: L59.9 L36\nTOGETHER this is the sentence that is broken, the likeliest first (no planted fault failed like this):\n    L59.9  A hit keeps the name and records interned true.\n    L36  | length.tuple | 1+bits(j) / bits(j) | Count j positions, including aliases. Construct natural j even at j=0. L1. |\n1 documents, 0 as expected, 1 failed, 0 waiting; names of today; 0 s\n",
+    "stderr_final": ""
+  }
+]
