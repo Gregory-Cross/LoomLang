@@ -36,7 +36,7 @@ SOURCE, run here (`shelf.txt`, `memory.txt`; with the ledger patch).
 
 | | Cells at the peak | Memory |
 |---|---:|---:|
-| the 26 starts of examples/ | 3 to 185 | 5 to 10 MB, nearly all of it the bare process |
+| the 26 starts of examples/ | 3 to 185 | 5 to 10 MB (first input of each), nearly all of it the bare process |
 | their start cells I | 2 to 173 | |
 | their b(P) | 4 to 53 | |
 | list of 300 / 3,000 pairs | 3,095 / 40,911 | 8.8 / 22.0 MB: about 0.36 KB a cell |

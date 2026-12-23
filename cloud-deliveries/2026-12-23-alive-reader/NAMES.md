@@ -21,14 +21,14 @@ SOURCE, run here with my own counter (`names.txt`, `rules.txt`). It gives the au
 
 ## What it costs
 
-- **The reader of a record.** Under scope one looks at the program and asks "is this let closed?". Under last read one needs, for each site, the set of names that can still be read after it: a table of five rows, four moments at which a name can end, and an exception for a shared operand. My counter needed 14 lines more. No line of the record shows either kind of end.
+- **The reader of a record.** Under scope one looks at the program and asks "is this let closed?". Under last read one needs, for each site, the set of names that can still be read after it: a table of five rows, four moments at which a name can end, and an exception for a shared operand. My counter needed about 15 lines more. No line of the record shows either kind of end.
 - **The writer of an evaluator.** New places to let go, in the reference and in the compiled runtime.
 - **The program text.** A read added in a branch that isn't taken changes the amount. Under scope only what the run does counts, given the names. This is the same fault for which the written path was dropped in question 1, and the strongest point against it.
 - **No way back.** Scope can be loosened later without stopping a program that fits; the reverse can't.
 
 ## A third way (PROPOSED)
 
-**A call in last place lets go of all names, also when it calls another definition.** Today only a call of the same definition does, by the jump. It needs one sentence, no table, and an evaluator already knows the last places.
+**A call in last place lets go of all names, also when it calls another definition.** Today only a call of the same definition does, by the jump. It needs one sentence and no table. The walk over the text that finds the jumps finds these calls too.
 
 | | scope | third way | last read |
 |---|---:|---:|---:|
@@ -39,5 +39,5 @@ SOURCE, run here with my own counter (`names.txt`, `rules.txt`). It gives the au
 | 08 prime proof tree | 113 | 113 | 45 |
 | 12, second input | 185 | 167 | 117 |
 
-It doesn't look at reads, so it has none of the costs above but one: E3-b lets a let go *after* its body, and this changes that for a body that ends in a call. It never asked more than scope or less than last read. The open call itself still counts 1.
+It doesn't look at reads, so a branch not taken can't change the number and the reader needs no sets. It costs one new place to let go in both evaluator and runtime, and a change to E3-b, where a let goes *after* its body. It never asked more than scope or less than last read. The open call itself still counts 1.
 Why not now: nobody has reviewed or built it. It lies between the two, so it can be taken later without stopping a program that fits. That makes "scope now" the better first step.

@@ -28,7 +28,7 @@
 
 Without unfolding, in one pass: form of each entry and `m` against `choices` of `start_context`; places smaller; no entry twice; then the walk of rule 3, where each entry finished must be the next one, and all must be reached. It must never unfold first: 200 entries can stand for 2^200 characters. `size` gives the length of the unfolded text without writing it, so a viewer can decide; I propose the usual form up to 1,000 characters.
 
-SOURCE, run here: 98 lists of drawn runs pass. Of 334 damaged ones 325 are refused (an entry doubled, one that nobody needs, a wrong root, a wrong case, neighbours exchanged). The other 9 were exchanges of two numbers, which is a correct list of *another* result: no check of form can see that.
+SOURCE, run here: 98 lists of drawn runs pass. Of 361 damaged ones 352 are refused (an entry doubled, one that nobody needs, a wrong root, a wrong case, neighbours exchanged). The other 9 were exchanges of two numbers, which is a correct list of *another* result: no check of form can see that.
 
 ## The records of older editions
 

@@ -25,7 +25,7 @@ The author said that only these two remain silent. I found no third.
 
 ## The second counting
 
-`tools/count.py` interprets a start and adds up what the places reach at every check. I wrote it from PAGE.md, the sheet of edition 3 and table E4-b, before opening the author's evaluator `one.py`, which I never read.
+`tools/count.py` interprets a start and adds up what the places reach at every check. I wrote it from PAGE.md, the sheet of edition 3 and table E4-b. By then I had read the author's patches and `lang.py`, so it isn't blind; `one.py`, the author's own second evaluator, I never opened. It counts in another way than the evaluator: it adds up from all places anew each time and keeps no running sum.
 
 Each program ran with large grants; L = `largest_alive`, one less, and a drawn one; short W; short C; all three short; and up to three planned stops, each again at L and one less. Compared: every check with its place and four numbers, the end, the pair paid, the number of events, `largest_alive`, the list and its roots.
 

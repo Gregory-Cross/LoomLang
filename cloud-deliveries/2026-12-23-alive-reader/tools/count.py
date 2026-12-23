@@ -1,6 +1,6 @@
 """Second counting, written from PAGE.md, the sheet of edition 3 and table E4-b. It interprets a start document and keeps a list of
-places for each open call. At every check it adds up what the places reach. It has read no code of the evaluator and none of the
-delivery under review."""
+places for each open call. At every check it adds up what the places reach. Its author had read the
+patches under review by then, but not the delivery's own second evaluator, one.py."""
 import sys, threading
 from collections import Counter
 sys.setrecursionlimit(1000000); threading.stack_size(512 << 20)
