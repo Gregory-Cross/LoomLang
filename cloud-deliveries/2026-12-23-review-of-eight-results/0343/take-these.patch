@@ -1,0 +1,81 @@
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,8 @@
+ # Loom
+ 
+-Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
++**New here?** [Step through a small program in your browser](#try-it), or read [ten ideas from the design](docs/about/IDEAS.md), which has a glossary.
++
++Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. By design, every accepted program has a plain way to run, which ends with an answer or with a stated reason for stopping. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
+ 
+ The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
+ 
+@@ -25,7 +27,23 @@
+ 
+ ## A taste
+ 
+-This sample is from the design and uses **invented syntax that has never run**:
++Here is a program that runs today, as the evaluator reads it. It is the program part of start `G01`, the first in [b3-program-starts.json](reference/ocaml/b3-program-starts.json). The rest of the start gives the input (2), the value of `v1` (5) and the budgets. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
++
++```json
++"program": {"entry": "d0", "definitions": {
++  "d0": {"parameters": ["p0"], "root": "n0",
++         "sites": {"n0": ["call", "d1", ["n1", "n2"]], "n1": ["local", "d0.p0"], "n2": ["literal", "v1"]}},
++  "d1": {"parameters": ["p0", "p1"], "root": "n0", "sites": {"n0": ["local", "d1.p0"]}}}}
++```
++
++Every step costs **work** from a budget the caller grants. A second budget, **construction**, pays for new values; this program builds none. With input 2, the evaluator ends with:
++
++- with a work grant of 2: `{"stop": {"axis": "work"}}`, meaning it ran out of work partway through;
++- with a work grant of 5 (start `G05`): `{"result": 2}`.
++
++Running out of budget is a defined outcome, not a crash. A compiled program must agree with the reference run. The design lets it stop earlier only for a resource it declares, such as memory, and never the other way round.
++
++The design aims at much more. This sample is from the design and uses **invented syntax that has never run**:
+ 
+ ```
+ theory Monoid
+@@ -43,29 +61,20 @@
+ claim spectral_edges : ∀ g : Graph. edges g = − coeff (charpoly (adjacency g)) 2
+ ```
+ 
+-A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* replaces values with cheaper names. It must say how each operation the client can reach works on those names.
+-
+-What actually runs today is smaller. Here is a real program in the evaluator's input form, `reference/ocaml/b3-program-starts.json`. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
++A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* lets other names, often cheaper ones, stand for the values. It must say how each operation the client can reach works on those names.
+ 
+-```json
+-"program": {"entry": "d0", "definitions": {
+-  "d0": {"parameters": ["p0"], "root": "n0",
+-         "sites": {"n0": ["call", "d1", ["n1", "n2"]], "n1": ["local", "d0.p0"], "n2": ["literal", "v1"]}},
+-  "d1": {"parameters": ["p0", "p1"], "root": "n0", "sites": {"n0": ["local", "d1.p0"]}}}}
+-```
+-
+-Every step costs **work** from a budget the caller grants. With input 2, the evaluator gives:
++## Try it
+ 
+-- with a work grant of 2: `{"stop": {"axis": "work"}}`, meaning it ran out of work partway through;
+-- with a work grant of 5: `{"result": 2}`.
++**In the browser, on any system.** Clone or download this repository and open `playground/index.html`. There is nothing to install or build. It has 17 worked examples and runs edition 3, the newest set of rules, one priced step at a time. It is an outside contribution; [its guide](playground/README.md) says what it leaves out.
+ 
+-Running out of budget is a defined outcome, not a crash. A compiled program must agree with the reference run. The design lets it stop earlier only for a resource it declares, such as memory, and never the other way round.
++**The reference evaluator on Linux.** `playground/test/build_reference.py` compiles the evaluator's sources with an ordinary OCaml 5.5.2 (4.14.1 and 5.2.1 are too old) and checks that every suite gives the recorded output. [The playground's guide](playground/README.md#tests) has the command.
+ 
+-## Try it
++**The authors' own build, on Windows.** This needs their exact toolchain, which is not in this repository.
+ 
+ Use Windows x64 and the recorded OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Matching version numbers alone will not do. Before compiling, the builder checks the byte counts and SHA-256 digests of 191 distribution entries and 25 link inputs. A missing or changed input can stop the build before any B3 run. Use Python 3.10 or later for the probe and source gate because they use `zip(strict=True)`. This minimum comes from the source. It does not guarantee compatibility with every later release. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`.
+ 
+ ```powershell
++New-Item -ItemType Directory -Force C:\temp\loom | Out-Null
+ cd reference/ocaml
+ python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out C:\temp\loom\build
+ python -B run.py run --build C:\temp\loom\build --suite b3 --out C:\temp\loom\b3
+--- a/reference/ocaml/README.md
++++ b/reference/ocaml/README.md
+@@ -1,4 +1,4 @@
+-# OCaml reference evaluator · increment 1
++# OCaml reference evaluator
+ 
+ The R2 baseline evaluates Loom’s resolved, unary natural-number programs. It runs top entry, local and literal reads, Add and truncated Sub under one serial root with separate work and construction grants. The production compiler is a separate implementation. The [program reader](PROGRAM-INPUT.md#tuple-inputs-and-tuple-operations) also accepts tuple inputs on `a2-tuple-pair` and get and length on `b11-pair`.
+ 

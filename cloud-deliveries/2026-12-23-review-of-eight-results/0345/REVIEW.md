@@ -23,8 +23,9 @@ So the evaluator stands after about 31 s of machine time on this fast cloud line
 1. **One command fails.** On a machine whose package lists are empty or old, the install line stops with exit 100. Smallest example: a fresh Ubuntu image, first command. Correction: `sudo apt-get update` before it.
 2. **The script ties itself to one commit.** `linux-quickstart.py` refuses every `run.py` except the one with digest `00c306f1…`. INFERENCE: once it is in the repository, the next change to `run.py` (8 commits have touched it so far) would break the page, and checking out the old commit would remove the page itself. The source locks and the 13 record digests in `run.py` already do the work. Correction: the script lies in the clone, uses its own clone's `run.py`, and needs no download and no checkout.
 3. **The visitor can't run anything of their own.** The page offers one fixed example. The pages 0350, 0340 and 0346 all need a start of one's own, and 0346 and 0350 each give a different shell line for it. Correction: `run START.json`, which prints the last record, keeps all of them and passes the evaluator's message and exit code on.
-4. Nit: the page asks for `libzarith-ocaml-dev` and says that it isn't used. `ldd` shows only libc and libm. Dropped.
-5. Nit: "raw and staged source locks" and "regular (non-probe) OCaml expressions" say nothing to a newcomer. Reworded.
+4. **The repository already holds a Linux build, and the author doesn't mention it.** `playground/test/build_reference.py` compiles the same sources and checks the same 13 digests, but only with a new OCaml: with Ubuntu's 4.14.1 it stops at `List.find_index` (SOURCE, run here). The reader of 0343 built it with 5.5.2 and all suites passed. So 0345 adds two real things: it works with the OCaml that a distribution ships, and it runs a start. PROPOSED: keep 0345 as the visitor's way, leave the playground's script for its own test, and later let that test call the one script.
+5. Nit: the page asks for `libzarith-ocaml-dev` and says that it isn't used. `ldd` shows only libc and libm. Dropped.
+6. Nit: "raw and staged source locks" and "regular (non-probe) OCaml expressions" say nothing to a newcomer. Reworded.
 
 ## What holds
 
