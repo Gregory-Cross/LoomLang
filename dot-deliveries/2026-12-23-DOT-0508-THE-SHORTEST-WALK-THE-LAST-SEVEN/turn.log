@@ -1,0 +1,38 @@
+q0508/delivery/WalkLoop.lean:69:6: error: unsolved goals
+q : Input
+i c a b j : Nat
+hi : i < q.ids.length
+hj : q.ids[i]? = some j
+hb : ¬(1 ≤ j ∧ j ≤ q.G.length)
+hids : (List.map Value.nat q.ids)[i]? = some (Value.nat j)
+env : List Value := walkEnv q i c a b
+h₀ :
+  Computes program env
+    (Expr.prim { definition := "walk", occurrence := "s001" } PrimOp.compare
+      (Expr.loc { definition := "walk", occurrence := "s002" } 4)
+      (Expr.loc { definition := "walk", occurrence := "s003" } 3))
+    (Value.case order 0 Value.empty) (localQuote.price + localQuote.price + (compareQuote i q.ids.length).price)
+h₁ :
+  Computes program (Value.empty :: env)
+    (Expr.get { definition := "walk", occurrence := "s005" } (Expr.loc { definition := "walk", occurrence := "s006" } 3)
+      (Expr.loc { definition := "walk", occurrence := "s007" } 5))
+    (Value.nat j) (localQuote.price + localQuote.price + (Quote.known Row.getInside (2 + bits i) 0).price)
+h₂ :
+  Computes program (Value.nat j :: Value.empty :: env)
+    (Expr.call { definition := "walk", occurrence := "s009" } 23
+      [Expr.loc { definition := "walk", occurrence := "s010" } 0,
+        Expr.loc { definition := "walk", occurrence := "s011" } 3])
+    (Edges.bool (isVertex q.G.length j))
+    (localQuote.price + localQuote.price + callQuote.price + vertexPrice q.G.length j)
+⊢ 1 ≤ j → q.G.length < j
+q0508/delivery/WalkLoop.lean:69:59: warning: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [isVertex]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'LoomE3.ShortestShelf.walkTurn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShortestShelf.walkBadId' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShortestShelf.walkBadAdj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE3.ShortestShelf.walkEnd' depends on axioms: [propext, Quot.sound]

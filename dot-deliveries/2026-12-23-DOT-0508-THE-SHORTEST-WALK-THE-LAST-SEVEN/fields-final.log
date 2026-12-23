@@ -1,0 +1,25 @@
+q0508/delivery/Fields.lean:37:4: error: Type mismatch: After simplification, term
+  computes_len_tuple (computes_loc rfl)
+ has type
+  Computes program [Value.tuple (List.map Value.nat A), Value.nat n]
+    (Expr.len { definition := "mask", occurrence := "s002" }
+      (Expr.loc { definition := "mask", occurrence := "s003" } 0))
+    (Value.nat A.length) (localQuote.price + lenOf A.length)
+but is expected to have type
+  Computes program [Value.tuple (List.map Value.nat A), Value.nat n]
+    (Expr.len { definition := "mask", occurrence := "s002" }
+      (Expr.loc { definition := "mask", occurrence := "s003" } 0))
+    (Value.nat A.length) (Edges.read + lenOf A.length)
+q0508/delivery/Fields.lean:59:4: error: Type mismatch: After simplification, term
+  computes_len_tuple (computes_loc rfl)
+ has type
+  Computes program [Value.tuple (List.map (fun x => Value.tuple [Value.nat x.fst, Value.nat x.snd]) A), Value.nat n]
+    (Expr.len { definition := "pot", occurrence := "s002" } (Expr.loc { definition := "pot", occurrence := "s003" } 0))
+    (Value.nat A.length) (localQuote.price + lenOf A.length)
+but is expected to have type
+  Computes program [Value.tuple (List.map (fun x => Value.tuple [Value.nat x.fst, Value.nat x.snd]) A), Value.nat n]
+    (Expr.len { definition := "pot", occurrence := "s002" } (Expr.loc { definition := "pot", occurrence := "s003" } 0))
+    (Value.nat A.length) (Edges.read + lenOf A.length)
+'LoomE3.ShortestShelf.fieldsFromPrechecks' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShortestShelf.maskYesLength' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'LoomE3.ShortestShelf.potYesLength' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
