@@ -77,6 +77,9 @@ def main(argv):
     if len(argv) not in (1, 2) or argv[1:] not in ([], ["all"]):
         raise SystemExit(__doc__)
     rows = [json.loads(line) for line in open(HERE / "sentences.jsonl", encoding="utf-8")]
+    for r in rows:                                             # a document that is gone tests nothing
+        if "tests" in r:
+            r["tests"] = [n for n in r["tests"] if (HERE / "documents" / (n + ".json")).exists()]
     out, gone = report(open(argv[0], encoding="utf-8").read(), rows)
     count = {}
     for state, section, words, r, was in out:

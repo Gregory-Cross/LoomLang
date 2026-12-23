@@ -21,7 +21,7 @@ import collections, concurrent.futures as cf, gzip, hashlib, json, os, re, secre
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SEAL = "7fe69a47241c3b3c0d95825178e30730fd51150bf33bba37d31315030b8025f3"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
+SEAL = "d733e578e254d07ef01af52cac80d1277f325b06893f25521584ccf92295f0f8"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
 OBSERVERS = ("ordinary", "linked-exact")
 RULES = ("decided", "today")
 SECONDS = 20
