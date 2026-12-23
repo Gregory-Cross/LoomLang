@@ -1,0 +1,5 @@
+input = [3,1,4,1]
+cell(i, A, n0) = get(A, sub(sub(n0, lit(1)), i))
+row_outer(n, A, n0) = go_outer(lit(0), n, lit([]), A, n0)
+go_outer(i, n, acc, A, n0) = choose compare(i, n) as order {0: go_outer(add(i, lit(1)), n, append(acc, cell(i, A, n0)), A, n0); 1: acc; 2: acc; else: none}
+main(x) = let n = length(x) in row_outer(n, x, n)

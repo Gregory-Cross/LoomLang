@@ -1,0 +1,8 @@
+input = [3,1,4,1]
+isbefore(v, j, target, k) = choose compare(v, target) as order {0: lit(1); 1: choose compare(j, k) as order {0: lit(1); 1: lit(0); 2: lit(0); else: none}; 2: lit(0); else: none}
+rank(j, n, A, k, target) = choose compare(j, n) as order {0: add(isbefore(get(A, j), j, target, k), rank(add(j, lit(1)), n, A, k, target)); 1: lit(0); 2: lit(0); else: none}
+find(k, n, A, r) = choose compare(k, n) as order {0: choose compare(rank(lit(0), n, A, k, get(A, k)), r) as order {0: find(add(k, lit(1)), n, A, r); 1: tuple(get(A, k), k); 2: find(add(k, lit(1)), n, A, r); else: none}; 1: lit([]); 2: lit([]); else: none}
+cell(i, A, n0) = find(lit(0), n0, A, i)
+row_outer(n, A, n0) = go_outer(lit(0), n, A, n0)
+go_outer(i, n, A, n0) = choose compare(i, n) as order {0: tuple(cell(i, A, n0), go_outer(add(i, lit(1)), n, A, n0)); 1: lit([]); 2: lit([]); else: none}
+main(x) = let n = length(x) in row_outer(n, x, n)

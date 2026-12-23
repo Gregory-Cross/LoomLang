@@ -1,0 +1,7 @@
+input = [[1,2,3],[4,5]]
+coef(i, A) = choose compare(i, length(A)) as order {0: get(A, i); 1: lit(0); 2: lit(0); else: none}
+cell(i, A, B) = add(coef(i, A), coef(i, B))
+row_outer(n, A, B) = go_outer(lit(0), n, A, B)
+go_outer(i, n, A, B) = choose compare(i, n) as order {0: tuple(cell(i, A, B), go_outer(add(i, lit(1)), n, A, B)); 1: lit([]); 2: lit([]); else: none}
+max(a, b) = choose compare(a, b) as order {0: b; 1: a; 2: a; else: none}
+main(x) = let A = get(x, lit(0)) in let B = get(x, lit(1)) in row_outer(max(length(A), length(B)), A, B)

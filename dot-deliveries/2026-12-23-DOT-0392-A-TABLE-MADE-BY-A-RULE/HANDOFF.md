@@ -1,0 +1,2 @@
+Lessons: Dynamic flat output is a genuine missing E3 capability; same funded price for upfront table, incremental builder and delayed formation does not fix finite-grant prefixes; table alone does not replace carried-state computation.
+New ideas: Test a single-owner row builder inside a general counted loop with an explicit reserve-or-incremental payment choice, before adding independent table semantics; compare nested matrix rows and data-dependent sieve/filter cuts.

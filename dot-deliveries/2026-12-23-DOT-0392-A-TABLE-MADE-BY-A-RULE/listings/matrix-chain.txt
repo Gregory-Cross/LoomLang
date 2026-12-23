@@ -1,0 +1,10 @@
+input = [[[1,2,3],[4,5,6]],[[7,8],[9,10],[11,12]],2]
+mul(a, b) = choose compare(b, lit(0)) as order {0: add(a, mul(a, sub(b, lit(1)))); 1: lit(0); 2: add(a, mul(a, sub(b, lit(1)))); else: none}
+dot(t, k, r, B, j) = choose compare(t, k) as order {0: add(mul(get(r, t), get(get(B, t), j)), dot(add(t, lit(1)), k, r, B, j)); 1: lit(0); 2: lit(0); else: none}
+mcell(j, r, B, k) = dot(lit(0), k, r, B, j)
+row_inner(n, r, B, k) = go_inner(lit(0), n, r, B, k)
+go_inner(i, n, r, B, k) = choose compare(i, n) as order {0: tuple(mcell(i, r, B, k), go_inner(add(i, lit(1)), n, r, B, k)); 1: lit([]); 2: lit([]); else: none}
+arow(i, A, B, cols, k) = row_inner(cols, get(A, i), B, k)
+row_outer(n, A, B, cols, k) = go_outer(lit(0), n, A, B, cols, k)
+go_outer(i, n, A, B, cols, k) = choose compare(i, n) as order {0: tuple(arow(i, A, B, cols, k), go_outer(add(i, lit(1)), n, A, B, cols, k)); 1: lit([]); 2: lit([]); else: none}
+main(x) = let A = get(x, lit(0)) in let B = get(x, lit(1)) in let cols = get(x, lit(2)) in row_outer(length(A), A, B, cols, length(B))

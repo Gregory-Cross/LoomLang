@@ -1,0 +1,5 @@
+input = 4
+mul(a, b) = choose compare(b, lit(0)) as order {0: add(a, mul(a, sub(b, lit(1)))); 1: lit(0); 2: add(a, mul(a, sub(b, lit(1)))); else: none}
+cell(i) = mul(i, i)
+row_outer(n) = table i < n of cell(i)
+main(x) = row_outer(x)

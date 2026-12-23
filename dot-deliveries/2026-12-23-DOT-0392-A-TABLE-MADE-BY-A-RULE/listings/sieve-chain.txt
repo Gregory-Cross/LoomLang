@@ -1,0 +1,7 @@
+input = 10
+rem(a, d) = choose compare(a, d) as order {0: a; 1: rem(sub(a, d), d); 2: rem(sub(a, d), d); else: none}
+unmarked(i, d) = choose compare(d, i) as order {0: choose compare(rem(i, d), lit(0)) as order {0: unmarked(i, add(d, lit(1))); 1: lit(0); 2: unmarked(i, add(d, lit(1))); else: none}; 1: lit(1); 2: lit(1); else: none}
+cell(i) = choose compare(i, lit(2)) as order {0: lit(0); 1: unmarked(i, lit(2)); 2: unmarked(i, lit(2)); else: none}
+row_outer(n) = go_outer(lit(0), n)
+go_outer(i, n) = choose compare(i, n) as order {0: tuple(cell(i), go_outer(add(i, lit(1)), n)); 1: lit([]); 2: lit([]); else: none}
+main(x) = row_outer(x)
