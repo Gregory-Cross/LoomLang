@@ -1,0 +1,45 @@
+== NEW-CASES.json
+   same zero-miss a3b return [26, 1] [['formed', 1]]
+   same zero-hit a3b return [26, 1] [['canonical', 'natural-zero']]
+   same next-name-after-zero-miss a3b return [30, 3] [['formed', 2]]
+   same next-name-after-zero-hit a3b return [30, 3] [['formed', 1]]
+   same empty-constructor a3b return [4, 0] 
+   same nonempty-constructor a3b return [4, 0] 
+   same different-ordinal a3b return [4, 0] 
+   same different-choice a3b return [4, 0] 
+   same nested-head a3b return [4, 0] 
+   same nested-head-different a3b return [4, 0] 
+   same unpaid-test b15 route cut [2, 0] 
+   same cut-in-committed-test b15 route cut [3, 0] 
+   same rejected-condition b15 route guard-failure [4, 0] 
+   same accepted-then-unpaid-written b15 route cut [4, 0] 
+   same accepted-condition b15 route return [6, 0] 
+   same nontruth-unreached b15 route cut [3, 0] 
+   same nontruth-completed b15 route exit 2 program: a supplied test returned outside the two trial truth cases None 
+   same test-unmatched b15 route failure [3, 0] 
+   same bare-origin-call a3b return [4, 0] 
+   same first-accept-second-test-cut b15 route cut [5, 0] 
+== OLD-HAND-CONTROLS.json
+   same entry unpaid cut [0, 0] [0, 0]
+   same tuple followed by paid read return [7, 2] [7, 2]
+   same tuple C only cut [2, 0] [2, 0]
+   same case C only cut [2, 0] [2, 0]
+   same arithmetic C only cut [3, 0] [3, 0]
+   same natural get decision return [6, 0] [6, 0]
+   same guard accepts (my evaluator; the b4 route has no primitives) return [42, 2] [42, 2]
+   same guard rejects (my evaluator; the b4 route has no primitives) guard-failure [38, 2] [38, 2]
+   same tail replacement return [137, 8] [137, 8]
+   same paid unmatched failure [7, 2] [7, 2]
+== SYNTHETIC-*.jsonl against the reference
+{
+ "rows": 2400,
+ "stated return": 846,
+ "same end, paid, left": 2100,
+ "reaches": 16622,
+ "commits": 15238,
+ "stated cut": 1384,
+ "stated failure": 65,
+ "stated guard-failure": 105,
+ "guard family on deval.py: same end, paid, left": 300,
+ "written skeletons": 28
+}

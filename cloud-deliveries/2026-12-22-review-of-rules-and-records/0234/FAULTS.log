@@ -1,0 +1,30 @@
+Each line: planted fault, mode, number of runs that differ, first difference. Faults named p1, p2 are built into the reference (p1: 2*m for 2*(m+1); p2: a con pattern without child accepts a nonempty payload); the others into deval.py.
+f-analysis-ignores-choice-repo: DIFFERENT 52
+   compiler/m2/development/a1_analysis.json:b-same-number ordinary row 3 select ('d', 'n0', 1, 1): bound mine='s' ref=None; pos mine=0 ref=None; sel mine='branch' ref='none'
+f-match-ignores-choice-repo: DIFFERENT 2
+   reference/ocaml/a3b-program-starts.json:Bare-unmatched ordinary row 6 matcher ('d', 'r', 1, 1): rejected mine=[(0, 1, [('header', 1, 0, 'none')], [])] ref=[(0, 1, [('header', 1, 0, 'none')], []), (1, 1, [('header', 1, 0, 'none')], [])]; selected mine=(1, [(
+f-reuse-repeated-operand-repo: DIFFERENT 26
+   compiler/m2/development/a1_case.json:CQ11-shared-child-twice ordinary row 2 event ('d0', 'r', 1, 1): binder mine=None ref='d0.p'; debit mine=(24, 2) ref=(1, 0); interned mine=False ref=None; loc mine=('d0', 'r', 1, 1) ref=('d0', 'left', 2, 1)
+f-zero-preseeded-repo: DIFFERENT 8
+   compiler/m2/development/a1_case.json:zero-reverse-absent ordinary row 3 event ('d', 'n1', 1, 1): interned mine=True ref=False; result mine=('canonical', 'natural-zero') ref=('formed', 1)
+f-analysis-ignores-choice-random: DIFFERENT 102
+   random 1/2 linked-exact row 5 select ('d', 's2', 1, 1): bound mine='q0' ref=None; pos mine=0 ref=None; sel mine='branch' ref='none'
+f-match-ignores-choice-random: DIFFERENT 22
+   random 1/9 linked-exact row 10 matcher ('d', 's9', 1, 1): rejected mine=[(0, 1, [('header', 1, 0, 'q6')], []), (1, 1, [('header', 1, 0, 'q6'), ('payload', 1, 0, 'q6')], [])] ref=[(0, 1, [('header', 1, 0, 'q6')], []), (1, 1, [('header', 1, 0, 'q6')], [])]
+f-reuse-repeated-operand-random: DIFFERENT 27
+   random 1/2 linked-exact row 14 event ('f', 's4', 1, 2): binder mine=None ref='f.p2'; debit mine=(52, 1) ref=(1, 0); interned mine=True ref=None; loc mine=('f', 's4', 1, 2) ref=('f', 's5', 2, 2)
+f-seed-every-compound-random: DIFFERENT 60
+   random 1/7 linked-exact row 5 event ('d', 's1', 1, 1): result mine='q1' ref=('builtin', 'none')
+f-zero-preseeded-random: DIFFERENT 6
+   random 1/95 linked-exact row 3 event ('d', 's0', 1, 1): interned mine=True ref=False; result mine=('canonical', 'natural-zero') ref=('formed', 1)
+p1-repo: DIFFERENT 384
+   compiler/m2/development/a1_analysis.json:primitives-inside ordinary row 14 event ('d', 'n0', 1, 1): debit mine=(28, 3) ref=(26, 3); post mine=(938, 992) ref=(940, 992); reached mine=[(28, 0), (28, 3)] ref=[(26, 0), (26, 3)]; request mine=(28, 3) ref=(26, 3)
+p2-random: DIFFERENT 1
+   random 1/225 linked-exact row 9 matcher ('h', 's2', 1, 2): rejected mine=[(0, 1, [('header', 1, 0, 'q10'), ('payload', 1, 0, 'q10')], [])] ref=[(0, 2, [('header', 1, 0, 'q10'), ('payload', 1, 0, 'q10'), ('header', 2, 0, ('formed', 1))], [])]
+delivered.py on a reference with 2*m for 2*(m+1): 6 lines DIFFERENT
+   DIFFERENT zero-miss a3b return [24, 1] [['formed', 1]]
+   DIFFERENT zero-hit a3b return [24, 1] [['canonical', 'natural-zero']]
+   DIFFERENT next-name-after-zero-miss a3b return [28, 3] [['formed', 2]]
+   DIFFERENT next-name-after-zero-hit a3b return [28, 3] [['formed', 1]]
+DIFFERENT 60
+   random 1/7 linked-exact row 5 event ('d', 's1', 1, 1): result mine='q1' ref=('builtin', 'none')
