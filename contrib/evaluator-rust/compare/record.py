@@ -41,7 +41,7 @@ from starts import elsewhere
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
 # How a run can end before it has a result, as far as the evaluator can write it.
-ENDS = ["cut work"]
+ENDS = ["cut work", "cut construction"]
 # The most events of a document at which it ends in every way.
 EVENTS = 20
 WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
@@ -64,6 +64,16 @@ BUGS = [
      '("phase", Out::Text(check)),', '("phase", Out::Text("WorkCheck")),'),
     ("record/ledger.rs", "a check without enough work does not look at the construction",
      '("construction_affordable", construction)', '("construction_affordable", work && construction)'),
+    ("record/ledger.rs", "a cut names the construction if both are short",
+     'phases.refusal = Some(("work", name));',
+     'phases.refusal = Some((if construction { "work" } else { "construction" }, name));'),
+    ("record/ledger.rs", "a refused size does not give the work back",
+     "phases.release(first);", "let _ = first;"),
+    ("record/ledger.rs", "a refused size lacks all of its width",
+     '("deficit", Out::Number(deficits.1))', '("deficit", Out::Number(price.1.clone()))'),
+    ("record/ledger.rs", "a pair short of construction is refused like a measured size",
+     'phases.refusal = Some(("construction", name));',
+     'phases.refusal = Some(("construction", "ConstructionCheck"));'),
     ("record/ledger.rs", "a refused sum asks for its real width",
      "phases.requested = Out::List(vec![Out::Number(price.0.clone()), sizing.widths.only()]);", ""),
     ("record/ledger.rs", "a refused sum lacks what its real width lacks",
@@ -228,17 +238,17 @@ def ended(job):
         work, construction = line["event_debit"]
         W, C = (all - left for all, left in zip(line["initial"], line["balances_before"]))
         enough = {"W": W + work, "C": C + construction}
-        less = {"W": W + work - 1}
-        ways = [("cut", enough | less), ("cut", {"W": W, "C": C + i % 3}), ("cut", {"W": W, "C": 10**25})]
+        short = [enough | {"W": W + work - 1}, {"W": W, "C": C + i % 3}, {"W": W, "C": 10**25}]
         if construction:
-            ways.append(("cut", {"W": 10**25, "C": C + construction - 1 - i % construction}))
+            short.append({"W": 10**25, "C": C + construction - 1 - i % construction})
+        ways = [("", grant) for grant in short]
         ways += [("before-quote", {"W": W, "C": C}), ("hold", enough), ("commit", enough)]
-        # The refusal comes first, except before the quote.
-        ways.append((("hold", "commit")[i % 2], enough | less))
+        # A refusal comes first, except before the quote.
+        ways += [("hold", short[0]), ("commit", short[-1])]
         start["selection"] = event
         for after, grant in ways:
             stop = {"selection": event, "after": after, "cause": ODD_NAMES[i % len(ODD_NAMES)]}
-            start["context"]["schedule"] = "no-external-interruption" if after == "cut" else stop
+            start["context"]["schedule"] = stop if after else "no-external-interruption"
             start["grant"] = grant
             changed = canonical(start)
             for observer in OBSERVERS:

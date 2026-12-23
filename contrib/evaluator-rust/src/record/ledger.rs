@@ -102,8 +102,17 @@ struct Phases<'a> {
     requested: Out<'a>,
     deficits: Out<'a>,
     holds_reached: Vec<Out<'a>>,
+    holds_released: Vec<Out<'a>>,
     /// The axis with too little, and the check that finds it.
     refusal: Option<(&'static str, &'static str)>,
+}
+
+impl<'a> Phases<'a> {
+    /// Gives a hold back.
+    fn release(&mut self, hold: Out<'a>) {
+        self.fragments.push(fragment("Release", vec![("pair", hold.clone())]));
+        self.holds_released.push(hold);
+    }
 }
 
 pub struct Ledger<'a, 't> {
@@ -176,7 +185,7 @@ impl<'a, 't> Ledger<'a, 't> {
         place.push(("visit", number(visit)));
         let price = (Nat::from(event.price.0), Nat::Small(event.price.1));
         let before = self.available.clone();
-        let mut phases = self.phases(&event, &price, &place)?;
+        let mut phases = self.phases(&event, &price, &place);
 
         let paid = phases.refusal.is_none();
         if paid && stop.is_some() {
@@ -238,7 +247,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("committed_pair", pair(&self.paid)),
             ("fragments", Out::List(phases.fragments)),
             ("holds_reached", Out::List(phases.holds_reached)),
-            ("holds_released", nothing()),
+            ("holds_released", Out::List(phases.holds_released)),
             ("holds_consumed", if paid { Out::List(vec![pair(&price)]) } else { nothing() }),
             ("outstanding", pair(&NOTHING)),
             ("held_account", nothing()),
@@ -268,12 +277,7 @@ impl<'a, 't> Ledger<'a, 't> {
     }
 
     /// The phases of an event before its Commit. `place` are the members that name it.
-    fn phases<'e>(
-        &self,
-        event: &Event<'e>,
-        price: &Pair,
-        place: &Members<'e>,
-    ) -> Result<Phases<'e>, Missing> {
+    fn phases<'e>(&self, event: &Event<'e>, price: &Pair, place: &Members<'e>) -> Phases<'e> {
         let available = &self.available;
         let deficits = less(price, available);
         let [work, construction] = [&deficits.0, &deficits.1].map(|deficit| *deficit == Nat::ZERO);
@@ -282,6 +286,7 @@ impl<'a, 't> Ledger<'a, 't> {
             requested: pair(price),
             deficits: pair(&deficits),
             holds_reached: vec![],
+            holds_released: vec![],
             refusal: None,
         };
         let mut quote = event.quote.clone();
@@ -312,10 +317,11 @@ impl<'a, 't> Ledger<'a, 't> {
         phases.fragments.push(fragment(name, check));
         if !work {
             phases.refusal = Some(("work", name));
-            return Ok(phases);
+            return phases;
         }
-        if !construction {
-            return missing("the grant has too little construction for this run");
+        if !construction && event.sizing.is_none() {
+            phases.refusal = Some(("construction", name));
+            return phases;
         }
 
         let left = less(available, price);
@@ -327,19 +333,27 @@ impl<'a, 't> Ledger<'a, 't> {
                 ("construction", Out::Number(price.1.clone())),
                 ("digit_reads", sizing.digit_reads.clone()),
             ];
-            hold.push(("replaces", first.clone()));
             phases.holds_reached.push(first.clone());
             phases.fragments.extend([
-                fragment("WorkHold", vec![("pair", first), ("unreserved", unreserved)]),
+                fragment("WorkHold", vec![("pair", first.clone()), ("unreserved", unreserved)]),
                 fragment("SizePass", size),
             ]);
+            if !construction {
+                let check =
+                    vec![("affordable", Out::Truth(false)), ("deficit", Out::Number(deficits.1))];
+                phases.fragments.push(fragment("ConstructionCheck", check));
+                phases.release(first);
+                phases.refusal = Some(("construction", "ConstructionCheck"));
+                return phases;
+            }
+            hold.push(("replaces", first));
         }
         phases.holds_reached.push(pair(price));
         phases.fragments.push(fragment("FullHold", hold));
         let position_check = event.position_check.clone();
         phases.fragments.extend(position_check.map(|members| fragment("PositionCheck", members)));
         phases.fragments.push(fragment("Stage", event.stage.clone()));
-        Ok(phases)
+        phases
     }
 
     /// Writes the last line, which says how the run ended and which reads show it. Gives the
