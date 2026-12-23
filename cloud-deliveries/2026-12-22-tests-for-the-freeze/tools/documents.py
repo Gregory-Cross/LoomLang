@@ -39,7 +39,7 @@ def doc(name, tests, defs=None, pool=None, input=None, decl=(), W=99, C=99, sel=
     pool = {"n": 1} if pool is None else pool; defs = defs or {"d(p)": "x; x=local p"}
     program = {"entry": next(iter(defs)).split("(")[0], "definitions": dict(definition(h, b) for h, b in defs.items())}
     d = {"batch": "freeze", "start": name, "context": {"admission": "A", "admission_map": "M", "build": "B", "descriptors": {"canonical": "K0", "hash": "H0", "profile": profile},
-         "export": "b", "program": "P", "schedule": dict(selection=list(stop[0]), after=stop[1], cause="timer") if stop else "no-external-interruption", "scope": "serial-root"},
+         "export": "b", "program": "P", "schedule": dict(selection=list(stop[0]), after=stop[1], cause="power-loss") if stop else "no-external-interruption", "scope": "serial-root"},
          "pool": pool, "admissions": {"h": input or next(iter(pool))}, "offered": ["h"], "grant": {"W": W, "C": C}, "declarations": [list(x) for x in decl],
          "program": program, "selection": list(sel or (program["entry"], "entry", 1)), "builtin_pool": list(builtin)}
     if edit: d = edit(d) or d
@@ -319,8 +319,8 @@ doc("root-walk-of-100001-entries", "L104.10 L75.2", {"d(p)": "x; x=lit n"}, {"o"
 doc("reserved-grounds-stop-at-a-bound", "L104.10", pool={"n": 1, **doubling(17, ["case", "z", 1, 0, "n"])}, builtin=["x17"], expect=E)
 doc("65536-grounds-below-a-reserved-root", "L104.7 L104.10", pool={"n": 1, **doubling(16, ["case", "z", 1, 0, "n"])}, builtin=["x16"], expect="65536 grounds")
 doc("grounds-come-before-the-screen", "L75.7 L108.2 L108.3", {"d(p)": "x; x=length y; y=of u truth else v; u=local p; v=lit n"}, edit=put(["offered"], ["k"]), expect=report("admission", "unadmitted-handle", dict(kind="handle", admission_map="M", offered=["k"])))
-doc("three-grounds-of-three-kinds", "L75.3 L75.4 L108.1", {"d(p)": "x; x=case a 7 y; y=local p"}, {"c": ["case", "z", 1, 0, "n"], "n": 1}, decl=A2, edit=put(["grant"], {"W": 1}), expect="3 grounds")
-doc("selected-site-of-an-uncalled-definition", "L102.11", {"d(p)": "x; x=local p", "f(q)": "z; z=local q"}, sel=("f", "z", 1), W=2, C=0)
+doc("four-grounds-of-three-kinds", "L75.3 L75.4 L108.1", {"d(p)": "x; x=case a 7 y; y=local p"}, {"o": ["tuple", ["c", "c"]], "c": ["case", "z", 1, 0, "n"], "n": 1}, decl=A2, edit=put(["grant"], {"W": 1}), expect="4 grounds")
+doc("selected-site-in-an-unselectable-rule", "L102.11", {"d(p)": "x; x=local p", "f(q)": "y -> z | y -> w; z=lit n; w=lit n"}, sel=("f", "w", 1), W=2, C=0)
 doc("report-redeclared-choice-resolves-to-nothing", "L104.2 L104.3 L86", {"d(p)": "x; x=case order 9 y; y=local p"}, decl=[("order", 3)], expect=report("admission", "built-in-choice-redeclared", dict(kind="declaration", declaration_position=0), choice="order"))
 doc("four-grounds-below-a-reserved-root", "L104.7 L13.5", pool={"n": 1, "o": ["tuple", ["c", "c"]], "c": ["case", "z", 2, 2, "n"]}, builtin=["o"], expect="4 grounds")
 doc("case-numbers-are-compared-as-numbers", "L106.1", {"d(p)": "x; x=of y a 9:z else w; y=case a 9 u; u=local p; z=local x.b0; w=lit n"}, {"n": 5}, decl=[("a", 10)])
@@ -338,6 +338,21 @@ doc("report-shared-operand-is-one-site", "L15.12", {"d(p)": "x; x=compare y y; y
 doc("one-site-at-both-places-of-every-prim", "L15.5 L15.11 L15.12", {"d(p)": "x; x=tuple a b c; a=add y y; y=local p; b=sub z z; z=local p; c=compare w w; w=local p"}, W=200)
 doc("empty-names-are-names-of-choices-and-labels", "L15.19", {"d(p)": "x; x=local p"}, {"": 1}, decl=[("", 1)], W=2, C=0)
 doc("a3a-prices-every-case-one", "L9.4 L9.7 L9.8", {"d(p)": "x; x=tuple y; y=call f z; z=case a 0 w; w=local p", "f(q)": "x; x=let a b; a=local q; b=length c; c=local x"}, {"c": ["case", "a", 2, 1, "n"], "n": 9}, decl=A2, profile="a3a-pair")
+# ---- 5. Written after the first look at the faults of running ----
+doc("add-with-exactly-its-price", "L51.2 L53.12", {"d(p)": "x; x=add y z; y=lit n; z=lit m"}, {"n": 2, "m": 3}, W=32, C=3)
+doc("cut-of-construction-gives-the-work-back", "L53.10 L53.11 L51.3", {"d(p)": "x; x=add y z; y=lit n; z=lit m"}, {"n": 2, "m": 3}, W=32, C=0, sel=("d", "x", 1))
+doc("names-of-tuples-with-the-same-parts-in-another-order", "L59.8", {"d(p)": "x; x=tuple a b; a=tuple a1 a2; a1=lit n; a2=lit m; b=tuple b1 b2; b1=lit m; b2=lit n"}, {"n": 1, "m": 2})
+doc("a-head-tests-every-tag-below-the-first", "L69.4", {"d(p)": "x; x=call f y; y=local p", "f(q)": "a.0(b.0(a.1(u))) -> k | a.0(b.0(b.0(u))) -> l | a.0(b.0(a.0(u))) -> r; k=lit n; l=lit n; r=local r2.u"},
+    {"o": ["case", "a", 2, 0, "i"], "i": ["case", "b", 2, 0, "j"], "j": ["case", "a", 2, 0, "k"], "k": 9, "n": 1}, decl=AB)
+doc("coverage-asks-for-any-head-of-variables", "L126.3", {"d(p)": "x; x=local p", "f(q)": "y -> z | a.0(y) -> w; z=lit n; w=lit n"}, decl=A2, W=2, C=0)
+doc("stop-before-quote-comes-before-the-refusal", "L122.2", {"d(p)": "x; x=tuple y; y=local p"}, stop=(["d", "x", 1], "before-quote"), W=2, C=0)
+doc("report-position-in-declarations-written-as-an-object", "L110.6 L11.12 L106.13", edit=put(["declarations"], {"z": 1, "option": 2}), expect=report("admission", "built-in-choice-redeclared", dict(kind="declaration", declaration_position=1), choice="option"))
+doc("cut-of-work-and-construction-in-compare-names-work", "L51.1", {"d(p)": "x; x=compare y z; y=lit n; z=lit m"}, {"n": 2, "m": 3}, W=5, C=0, sel=("d", "x", 1))
+doc("another-choice-over-the-empty-tuple-is-not-none", "L49.10 L59.3 L13.6", {"d(p)": "x; x=tuple a b c; a=length a1; a1=lit z; b=lit z; c=case a 0 c1; c1=tuple"}, {"n": 1, "z": ["case", "a", 2, 0, "e"], **T0}, decl=A2)
+doc("stop-hold-at-the-entry", "L120.5 L120.7 L122.5", stop=(["d", "entry", 1], "hold"))
+doc("stop-hold-at-a-read", "L120.7 L122.5", stop=(["d", "x", 1], "hold"))
+doc("a-none-from-a-bare-none-names-its-own-analysis", "L65.4 L65.5", {"d(p)": "x; x=tuple y; y=of z truth else w; z=of u truth else v; u=local p; v=lit n; w=lit n"})
+doc("records-write-every-character-but-two-literally", "L110.4 L110.5", {"d(p)": "x; x=local p"}, {"q é e\u0301 \x7f /": ["case", "é \x7f\u2028", 1, 0, "n"], "n": 1}, decl=[("é \x7f\u2028", 1)], W=2, C=0)
 def main():
     import model
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
