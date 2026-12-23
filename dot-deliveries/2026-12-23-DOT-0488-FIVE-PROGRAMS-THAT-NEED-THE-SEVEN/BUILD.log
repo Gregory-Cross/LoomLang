@@ -1,0 +1,56 @@
+COMMAND ocamlopt -version
+4.14.1
+COMMAND ocamlopt -c compat.ml
+COMMAND ocamlopt -open Compat -c nat.mli
+COMMAND ocamlopt -open Compat -c nat.ml
+COMMAND ocamlopt -open Compat -c json.mli
+COMMAND ocamlopt -open Compat -c json.ml
+COMMAND ocamlopt -open Compat -c json_in.mli
+COMMAND ocamlopt -open Compat -c json_in.ml
+COMMAND ocamlopt -open Compat -c probe_switch.ml
+COMMAND ocamlopt -open Compat -c core.mli
+COMMAND ocamlopt -open Compat -c core.ml
+COMMAND ocamlopt -open Compat -c resolved_graph.mli
+COMMAND ocamlopt -open Compat -c resolved_graph.ml
+COMMAND ocamlopt -open Compat -c arithmetic.mli
+COMMAND ocamlopt -open Compat -c arithmetic.ml
+COMMAND ocamlopt -open Compat -c program.mli
+COMMAND ocamlopt -open Compat -c program.ml
+File "program.ml", line 368, characters 28-50:
+368 |     | Some seen -> ["value",Probe_switch.Seen.wire seen]
+                                  ^^^^^^^^^^^^^^^^^^^^^^
+Error: Unbound module Probe_switch.Seen
+Traceback (most recent call last):
+  File "<scratch>/delivery/build.py", line 19, in <module>
+    if (W/(m+ext)).exists():run('ocamlopt','-open','Compat','-c',m+ext)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<scratch>/delivery/build.py", line 14, in run
+    def run(*args):print('COMMAND',*args,flush=True);subprocess.run(args,cwd=W,env=env,check=True,timeout=90)
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '('ocamlopt', '-open', 'Compat', '-c', 'program.ml')' returned non-zero exit status 2.
+staged source locks matched except repaired program.ml
+COMMAND ocamlopt -version
+4.14.1
+COMMAND ocamlopt -c compat.ml
+COMMAND ocamlopt -open Compat -c nat.mli
+COMMAND ocamlopt -open Compat -c nat.ml
+COMMAND ocamlopt -open Compat -c json.mli
+COMMAND ocamlopt -open Compat -c json.ml
+COMMAND ocamlopt -open Compat -c json_in.mli
+COMMAND ocamlopt -open Compat -c json_in.ml
+COMMAND ocamlopt -open Compat -c probe_switch.ml
+COMMAND ocamlopt -open Compat -c core.mli
+COMMAND ocamlopt -open Compat -c core.ml
+COMMAND ocamlopt -open Compat -c resolved_graph.mli
+COMMAND ocamlopt -open Compat -c resolved_graph.ml
+COMMAND ocamlopt -open Compat -c arithmetic.mli
+COMMAND ocamlopt -open Compat -c arithmetic.ml
+COMMAND ocamlopt -open Compat -c program.mli
+COMMAND ocamlopt -open Compat -c program.ml
+COMMAND ocamlopt -open Compat -c admission.mli
+COMMAND ocamlopt -open Compat -c admission.ml
+COMMAND ocamlopt -open Compat -c driver.ml
+COMMAND ocamlopt -o evaluator compat.cmx nat.cmx json.cmx json_in.cmx probe_switch.cmx core.cmx resolved_graph.cmx arithmetic.cmx program.cmx admission.cmx driver.cmx
+image SHA256 8db352a72f01a28c6fc3fcea589cca2cf88804d36dcd7de815b11a491224a549

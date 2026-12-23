@@ -1,0 +1,3 @@
+PARTIAL — 30/30 actual answers matched independent mathematical oracle; full non-evaluator patch path absent. Linux by Dot only, no installed or accepted run. Independent reader derived gcd predicate from final graph with no explanation; see INDEPENDENT-READER.md.
+Lessons: Signed difference is manageable via balancing sides, but width-sensitive naturalness guards, unnecessary quotient formation and JSON occurrence naming impose tangible authoring and metering burdens.
+New ideas: A shape-declared input contract and a future remainder-only row might retain the exact mathematics while reducing checks and unnecessary constructions; measure separately, never silently change tariff or semantics.
