@@ -1,0 +1,7 @@
+# Reproduction (public inputs only)
+COMMON is exact card-bound 0393/common.py, BIN historical workshop evaluator with digest in report, LOCK a shared lock outside delivery. On empty scratch copy of delivery code, run sequentially:
+    python -B run.py model "$COMMON" "$BIN" "$LOCK" > MODEL.log
+    python -B run.py native "$COMMON" "$BIN" "$LOCK" > NATIVE.log
+    python -B run.py supplement "$COMMON" "$BIN" "$LOCK" > SUPPLEMENT.log
+    python -B run.py twoswitch "$COMMON" "$BIN" "$LOCK" > TWO-SWITCH.log
+R0 invalid graph generator CHECKERS-R0.py and RUN-LAUNCH-R0.py historical copies retained as evidence, not recommended launch. R0 launch failed because /usr/bin/time absent; R1 same graph with wait4 launcher; R2 checkers.py fixes PI132. No source change after R2 modeling except supplemental modes. Main R2 outputs preserved exactly; no filtering of cap rows. For reader record, use E3 counted stdin key DOT0423/reader-smallest, ordinary observer, exact PETERSEN-READER.json bytes with file/memory/time caps and lock. Decode concatenated READER-RECORD-*.gz.b64 using base64 then gzip decompression; verify raw SHA in READER-RECORD.json. Reader capture uses generous grant decoded from document, not exact-grant main run. Primary raw bank retained SHA/size/count/projection summary, not full raw stream; deterministic graph+data+bound tool reproduce it. Tool timing and memory observed, not bitwise expected outputs.

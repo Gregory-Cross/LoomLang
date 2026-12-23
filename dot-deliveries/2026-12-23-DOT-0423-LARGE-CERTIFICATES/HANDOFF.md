@@ -1,0 +1,5 @@
+# PARTIAL
+Four educational certificates, exact E3 model + independent direct mathematical duty oracle. Historical Linux replay completes full Petersen and entire square via nonoverlapping chunks, model supports both larger objects but actual whole not completed at unchanged cap. Independent parent reader hand-checked smallest pair, prior graph R0 and identical R2 duties; no reviewer approval or current/installed machine run.
+Start 2026-12-23 approximately 15:29 UTC; end 2026-12-23 15:36 UTC. Source hash verification complete 1066/1066. Private author agent and independent root hand reader; no additional subagent effort claims. No main/repository modifications by author.
+Lessons: tiny dense input/low RSS can generate gigabytes of evidence; static E3 operand-origin restrictions matter even for an otherwise correct price model.
+New ideas: licensed compact-coordinate certificate or structural fold replay could avoid writing one detailed event per trivial algebraic comparison; retain exact detailed mode for disputes.
