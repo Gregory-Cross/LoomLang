@@ -1,0 +1,26 @@
+# From this delivery directory (restore archived original files to another scratch folder if needed):
+(ulimit -v 1048576; python -B panel.py PANEL-replay.json)
+(ulimit -v 1048576; python -B run.py . oracle)
+(ulimit -v 1048576; python -B run.py . model)
+# matching Linux evaluator EXE exact SHA c2712bb7... and shared LOCK
+for ((i=0;i<213;i+=5)); do
+ (flock -x 9; ulimit -v 1048576; python -B run.py . native "$EXE" "$i" "$((i+5))") 9>"$LOCK"
+done
+# Separately frozen alternative compact Mersenne and grouped EGS complete near-miss panels:
+(ulimit -v 1048576; python -B run_compact.py . model)
+for ((i=29;i<55;i+=5)); do
+ (flock -x 9; ulimit -v 1048576; python -B run_compact.py . native "$EXE" "$i" "$((i+5<55?i+5:55))") 9>"$LOCK"
+done
+for ((i=133;i<161;i+=5)); do
+ (flock -x 9; ulimit -v 1048576; python -B run_egs.py . native "$EXE" "$i" "$((i+5<161?i+5:161))") 9>"$LOCK"
+done
+for k in mersenne euler5 goldbach polignac egs; do
+ (flock -x 9; ulimit -v 1048576; python -B native_extension.py . "$EXE" "$k") 9>"$LOCK"
+done
+(flock -x 9; ulimit -v 1048576; python -B native_egs.py . "$EXE" egs) 9>"$LOCK"
+(ulimit -v 1048576; python -B latin_extension.py .)
+(ulimit -v 1048576; python -B latin_inverse.py .)
+(flock -x 9; ulimit -v 1048576; python -B native_latin_inverse.py . "$EXE" latin) 9>"$LOCK"
+(flock -x 9; ulimit -v 1048576; python -B native_latin_large.py . "$EXE" latin) 9>"$LOCK"
+python -B visit.py FERMAT-EVIDENCE.json --evaluator "$EXE" --lock "$LOCK"
+python -B unpack.py . restored
