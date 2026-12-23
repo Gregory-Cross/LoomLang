@@ -1,0 +1,180 @@
+== nested number vs absent exit 0
+field: first byte that differs 2; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["a"]
+left ["1","2.0"] | right <absent>
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== nested number vs text same spelling exit 0
+field: first byte that differs 7; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["a"][0]
+left 1 | right "1"
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== start list exit 0
+field: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["d"]
+left 2 | right 3
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== start duplicate exit 0
+field: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["d"]
+left 2 | right 3
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== start nonfinite exit 0
+field: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["d"]
+left 2 | right 3
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== same malformed exit 0
+equal: first byte that differs none; line none
+Equal supplied bytes.
+consult E3-f; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== duplicate row exit 0
+transport: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+left: malformed JSON; right: None
+consult E3-d; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== cut exit 0
+transport: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+left: missing LF or cut record; right: None
+consult E3-d; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== EOF cut extra exit 0
+EOF: first byte that differs 1; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+One side ended. Possible omission or extra final line. Later lines are not checked.
+consult E3-d; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== control text exit 0
+field: first byte that differs 17; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["a\n\t\u001b"]
+left "one" | right "two"
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== huge path key exit 0
+field: first byte that differs 1005; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz... (display sha256=2f551a67e0a36b14)]
+left 1 | right 2
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== huge numeric exit 0
+field: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["a"]
+left 99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999... (display sha256=663bbd9ed59af005) | right 88888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888... (display sha256=f1f264c48f7b9c13)
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== number spelling exit 0
+field: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["a"]
+left 0 | right -0
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== possible alignment repeated exit 0
+possible alignment: first byte that differs 6; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+The next line on left and right equals the other side's line. Possible omission or change of order. Later lines are not checked.
+consult E3-d; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== fake call quote after commit exit 0
+field: first byte that differs 31; line 1
+left step null / "call" / null / null / null / null
+right step null / "call" / null / null / null / null
+first member that differs, in the order of the page: $["event_debit"]
+left 999 | right 888
+left from this side's record: read requested=0 debit=999; derived W=1 C=0 from E3-b row at Quote
+right from this side's record: read requested=0 debit=888; derived W=1 C=0 from E3-b row at Quote
+consult E3-b / E3-e / E3-h | E3-b / E3-e / E3-h; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== fake size pass exit 0
+field: first byte that differs 39; line 1
+left step null / "add" / null / null / null / null
+right step null / "add" / null / null / null / null
+first member that differs, in the order of the page: $["fragments"][0]["construction"]
+left 999 | right <absent>
+left from this side's record: read requested=0 debit=<absent>; derived W=29 C=999 from Quote widths; read SizePass construction
+right from this side's record: read requested=0 debit=<absent>; derived W=29 C=3 from Quote widths (singleton)
+consult E3-b / E3-e / E3-h | E3-b / E3-e / E3-h; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== invalid zero tuple arity exit 0
+field: first byte that differs 96; line 1
+left step null / "tuple" / null / null / null / null
+right step null / "tuple" / null / null / null / null
+first member that differs, in the order of the page: $["requested"]
+left 0 | right 1
+left from this side's record: read requested=0 debit=<absent>; derived W=1 C=1 from Quote contributions and arity
+right from this side's record: read requested=1 debit=<absent>; derived W=1 C=1 from Quote contributions and arity
+consult E3-b / E3-e / E3-h | E3-b / E3-e / E3-h; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== string width unknown exit 0
+field: first byte that differs 91; line 1
+left step null / "add" / null / null / null / null
+right step null / "add" / null / null / null / null
+first member that differs, in the order of the page: $["fragments"][0]["operand_headers"][0]["width"]
+left "2" | right 2
+left from this side's record: read requested=0 debit=<absent>; can't be told from what was reached
+right from this side's record: read requested=0 debit=<absent>; derived W=29 C=3 from Quote widths (singleton)
+consult E3-b / E3-e / E3-h | E3-b / E3-e / E3-h; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== BOM exit 0
+encoding: first byte that differs 1; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+Same parsed members; byte spelling or order differs.
+consult E3-d; cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
+== surrogate key exit 0
+field: first byte that differs 11; line 1
+left step null / null / null / null / null / null
+right step null / null / null / null / null / null
+first member that differs, in the order of the page: $["\ud800"]
+left 1 | right 2
+left from this side's record: can't be told from what was reached
+right from this side's record: can't be told from what was reached
+consult E3-h (consult row; no cause determined) | E3-h (consult row; no cause determined); cause not established by comparison.
+Work out both sides from the start and the part that agrees. Equal bytes alone say neither that a run is complete nor that it is right.
