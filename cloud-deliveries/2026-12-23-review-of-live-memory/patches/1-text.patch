@@ -1,0 +1,32 @@
+--- a/cloud-deliveries/2026-12-23-limit-on-live-memory/text/EDITION.md
++++ b/cloud-deliveries/2026-12-23-limit-on-live-memory/text/EDITION.md
+@@ -26,7 +26,7 @@
+ | Holder | From | Until |
+ |---|---|---|
+ | operand, field, payload or argument of a priced site | its child has returned | just after the Commit of that site's event, once the result has its holder. At the Commit of a call an argument becomes the parameter |
+-| subject of an analysis | the subject has returned | the selection, once a mapped payload or the none has its holder |
++| subject of an analysis | the subject has returned | the selection, once a mapped payload or the none has its holder. If the else is taken, neither is held, and the subject ends before the else is evaluated |
+ | parameter | the Commit of the call, or of the entry | its activation has returned and the result has its holder, or the activation jumps |
+ | binder of a let | its initializer has returned | the body of the let has returned and the result has its holder, or the activation jumps |
+ | binder of a branch | the selection | the branch has returned and the result has its holder, or the activation jumps |
+@@ -104,7 +104,7 @@
+ 
+ ## L-f · The rest of a run in brief
+ 
+-This section restates edition 3 as far as the limit needs it, so that the text can be carried out alone. Where it differs from E3, E3 holds.
++This section restates edition 3 as far as the limit needs it. For a start that E3 admits, it is meant to be enough for the result, every price, every amount alive and every refusal by W, C or L. The full conditions for a start and the other members of the record stand only in E3. Where it differs from E3, E3 holds.
+ 
+ **Values.** A natural; a tuple of values; a case `name.j(payload)` of a choice, which is a name with a count, 0 ≤ j < count. The choices option (2), order (3) and truth (2) are always there. *none* is option.0(empty tuple).
+ 
+@@ -112,9 +112,9 @@
+ 
+ **Forms.** `["local",binder]`, `["literal",label]`, `["let",init,body]`, `["call",definition,[args…]]`, `["tuple",[fields…]]`, `["case",name,j,payload]`, `["case_of",subject,name,[[j,body]…],elseOrNull]`, `["prim",op,[left,right]]` with op add, sub or compare, `["length",t]`, `["get",t,i]`. Children are names of sites. In definition d the binder of parameter p is `d.p`, that of the let at site l is `d.l`, that of the n-th written branch, from 0, of the analysis at site s is `d.s.bn`, and that of variable x in rule n, from 0, is `d.rn.x`. In a definition by rules the parameters have no readable name.
+ 
+-**Refused before entry**, among others: a site named `entry`; a name that two binders in scope share; a variable twice in one head; an analysis without else that lacks a number of its choice; a case whose count isn't the declared one; a scheduled stop at a let or an analysis.
++**Refused before entry**, among others: a site named `entry`; a name that two binders in scope share; a variable twice in one head; an analysis without else that lacks a number of its choice; a case whose count isn't the declared one, if the input, a written literal or `builtin_pool` leads to it; a site that two places name, except the child that both positions of one add, sub or compare name, or a site that no way down leads to; an analysis that is an operand of add, sub, compare, length or get, also below bodies of lets, where E3-d (B14) looks for it; a scheduled stop at a let or an analysis.
+ 
+-**Order.** Children are evaluated in written order, each time anew. Then the site has its event. A site is *visited* when its children have returned, and its visits are counted from 1 over the whole run. The entry has the site `entry` of the entry definition and is the first event. A let evaluates the initializer, binds, and evaluates the body. An analysis evaluates its subject. If that is a case of its choice (same name and count) and its number has a branch, the branch's binder gets the payload and the branch is evaluated. If the number has none, the else is evaluated. For any other subject the answer is none, without a price, also where there is an else. A call evaluates its arguments, pays, and evaluates the body. For a definition by rules the rules are tried in order. Pattern `["var",x]` matches everything. `["con",name,j,[]]` matches the case with this choice, count and number whose payload is the empty tuple, `["con",name,j,[q]]` that case if q matches its payload. If no rule matches, the run ends in a failure with the definition called and the arguments, and the whole call stays paid.
++**Order.** Children are evaluated in written order, each time anew. Then the site has its event. A site with a price is *visited* when its children have returned, before the checks and also when a stop comes there, and its visits are counted from 1 over the whole run. An analysis is counted too, but when it starts, before its subject. The entry has the site `entry` of the entry definition and is the first event. A let evaluates the initializer, binds, and evaluates the body. An analysis evaluates its subject. If that is a case of its choice (same name and count) and its number has a branch, the branch's binder gets the payload and the branch is evaluated. If the number has none, the else is evaluated. For any other subject the answer is none, without a price, also where there is an else. A call evaluates its arguments, pays, and evaluates the body. For a definition by rules the rules are tried in order. Pattern `["var",x]` matches everything. `["con",name,j,[]]` matches the case with this choice, count and number whose payload is the empty tuple, `["con",name,j,[q]]` that case if q matches its payload. If no rule matches, the run ends in a failure with the definition called and the arguments, and the whole call stays paid.
+ 
+ **Prices.** bits(x) is the binary length, bits(0) = 1. a and b are the widths of the operands, m the larger one, p = bits(2(a+b+2)). h(v) is the width of a natural and 1 for a tuple or a case.
+ 
