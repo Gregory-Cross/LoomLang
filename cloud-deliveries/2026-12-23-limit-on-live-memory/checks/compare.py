@@ -15,6 +15,7 @@ import evaluator
 from draw import draw
 
 HERE = Path(__file__).resolve().parent
+SHORT = collections.Counter()  # how often a chunk drew the rare grants
 AMPLE = {"W": 1500, "C": 3000, "L": 3000}
 
 
@@ -74,10 +75,23 @@ def cases(seed):
     go({"W": 1500, "C": 3000, "L": r.randrange(need + 1)})
     go({"W": max(0, w - 1), "C": c, "L": need} if r.random() < .3 else {"W": w, "C": max(0, c - 1), "L": need})
     go({"W": r.randrange(w + 1), "C": r.randrange(c + 1), "L": r.randrange(need + 1)})
-    if r.random() < .03:
+    # Short in L and in W or C, or in all three, at the event that first reaches the largest amount: W wins, then C, then L.
+    peak = next((n for n, e in enumerate(full["events"]) if e[5] and sum(e[5]) == need), None)
+    if peak is not None:
+        w1, c1 = (sum(e[3][i] for e in full["events"][:peak + 1]) for i in (0, 1))
+        forms = full["events"][peak][3][1] > 0
+        short_w = not forms or r.random() < .4
+        short_c = forms and (not short_w or r.random() < .5)
+        both = go({"W": w1 - short_w, "C": c1 - short_c, "L": need - 1})
+        end = both["end"]
+        if (end["kind"], end.get("axis"), end.get("site"), end.get("visit")) != ("refused", "work" if short_w else "construction", *full["events"][peak][:2]):
+            false.append((seed, "the order of the limits"))
+        SHORT["short in " + "W" * short_w + "C" * short_c + "L at one event"] += 1
+    if r.random() < .08:
         g = dict(AMPLE)
-        for k in r.sample("WCL", r.choice([1, 1, 2, 3])):
+        for k in r.choice(["L", "L", "W", "C", "WC", "WL", "CL", "WCL"]):
             del g[k]
+        SHORT["missing " + ("L alone" if len(g) == 2 and "L" not in g else "others")] += 1
         go(g)
     if r.random() < .01:
         go(dict(AMPLE, M=1))
@@ -86,6 +100,7 @@ def cases(seed):
 
 def chunk(args):
     seeds, second = args
+    SHORT.clear()
     runs, false = [], []
     for s in seeds:
         o, f = cases(s)
@@ -96,7 +111,7 @@ def chunk(args):
         return runs[:0], false, [("second program", p.stderr.decode()[-800:])], collections.Counter()
     theirs = [json.loads(l) for l in p.stdout.decode().split("\n") if l]
     assert len(theirs) == len(runs)
-    different, kinds = [], collections.Counter()
+    different, kinds = [], collections.Counter({"  drawn: " + k: n for k, n in SHORT.items()})
     for (d, a), b in zip(runs, theirs):
         if "error" in a: a = {"error": True}
         if a != b: different.append((d, a, b))
@@ -141,7 +156,8 @@ def main():
             print("DIFFERENT", *(str(x)[:3000] for x in d), sep="\n  ")
     need = ["return", "failure", "refused work", "refused construction", "refused live", "report missing-required-grant", "document error",
             "interrupted before-quote", "interrupted hold", "interrupted commit"] + ["  live at " + x for x in "entry call tuple case add sub compare length".split()]
-    missing = [k for k in need if not kinds[k]] if a.programs >= 5000 else []
+    need += ["  drawn: " + k for k in ("short in WL at one event", "short in CL at one event", "short in WCL at one event", "missing L alone")]
+    missing = [k for k in need if not kinds[k]] if a.programs >= 1000 else []
     if missing: print("never seen:", missing)
     return bool(different or false or missing)
 
