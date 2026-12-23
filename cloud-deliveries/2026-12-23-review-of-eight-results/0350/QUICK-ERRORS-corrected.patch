@@ -1,0 +1,130 @@
+--- a/dot-deliveries/2026-12-23-DOT-0350-WHAT-THE-MESSAGES-SAY/QUICK-ERRORS.md	2026-12-23 09:13:26.415083687 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0350-WHAT-THE-MESSAGES-SAY/QUICK-ERRORS.md	2026-12-23 09:14:40.251705359 +0000
+@@ -1,32 +1,105 @@
+-# Your first Loom document: ten common messages
+-This is a guide for the resolved JSON input used by the reference evaluator, not surface syntax. A tool error usually has stderr and exit 2; an ordinary result, pre-entry report or resource stop can exit 0. Look at the last record, not just the exit code. The paths below are JSON Pointers: / means one nested member, array positions begin at zero. Byte offsets refer to input bytes, not necessarily characters. The location can point just after the missing token.
++# Your first Loom document: what the messages say
+ 
+-All 15 distinct tool-error families in our fixed 200 ordinary mutations were tied (10 apiece). These ten are selected by breadth of first-use repairs, not a measured ranking of real people. Real examples use the same pinned Linux evaluator; the rest are tips, not changes to the code.
++This page is for the resolved JSON start documents of the reference evaluator ([format](../../reference/ocaml/PROGRAM-INPUT.md)). It is not about a surface syntax. It covers slips that a beginner is likely to make, not every message. The messages were seen on a Linux teaching build at base 3240bc18, which isn't the pinned Windows build. Nobody has measured which of them people meet most.
+ 
+-| If you see | Meaning and what to do |
++## Three endings
++
++Look at the exit code first, then at the last line of the output.
++
++| Exit | Output | Meaning |
++|---|---|---|
++| 2 | one line on stderr | The document or the command is refused. Ignore anything on stdout. |
++| 0 | a last record with `"kind":"pre-entry"` | The document can be read, but the start isn't admitted. `cause` says why, `locus` says where. |
++| 0 | a last record with `"kind":"public-projection"` | The program ran. `result` is its answer, `stop` says which grant ran out, `failure` names a call that no rule matched. |
++
++A place such as `/program/definitions/d/sites/n1/1` is a path into the document: one name or array position after each `/`, and positions count from zero. A byte number counts bytes from the start of the document, also from zero. When a comma, brace or quote is missing, it is the byte where that mark was expected, after any spaces and line breaks. That can be on the next line. `<document>` means the outermost object. If your message isn't on this page, go to the path at its end first.
++
++## The JSON itself
++
++These messages begin `program: start document:`.
++
++| Message | What to do |
++|---|---|
++| `expected ',' or '}' at byte … (/grant/C)` | Something other than a comma or a closing brace follows the value at that path. Usually a comma or a brace is missing. After a number it can also be a decimal point: only whole numbers are read. |
++| `expected '"' at byte … (/grant)` | A member name in double quotes was expected in that object. Look for a comma before the closing brace, or for single quotes. |
++| `unexpected byte at byte … (/grant/W)` | No value begins like this. Common causes are a minus sign, `true` or `false`, and a value in single quotes. With `<document>` and byte 0: a comment, a byte-order mark or an empty document. |
++| `noncanonical natural at byte … (/grant/W)` | Remove the leading zeros: 20, not 020. Zero is 0. |
++| `repeated member zero at byte … (/pool/zero)` | The object has two members of this name. Keep one. |
++
++## Names and shapes
++
++These begin `program:`.
++
++| Message | What to do |
++|---|---|
++| `unknown member grnat at /grnat` | The name isn't one of the members this object may have. Correct its spelling. |
++| `missing member program at /program` | Add the member at that path. **Exception:** for `missing member fixture_key`, don't add it. First check the spelling of `/context/descriptors/profile`: an unknown profile name is read by the rules of another profile. |
++| `unknown B8 primitive at …` | If you meant edition 3, check the spelling of the profile here too (`a3a-pair` or `a3b-pair`). |
++| `field outside a3b-pair at /admission_mode` | This profile doesn't take that member. Remove it. |
++| `expected reserved roots at /builtin_pool` | The `a3a-pair` and `a3b-pair` profiles need this member. It may be an empty list: `"builtin_pool":[]`. |
++| `expected a natural at /grant/W` | Write a whole number without quotes: 2000, not "2000". |
++| `expected a string at …` | A name in double quotes belongs here. A literal and the fields of a tuple in the pool give the name of a pool entry, not a number. |
++| `expected 3 elements, found 4 at …` | The array at that path has too many or too few entries. In edition 3 the operands of `prim` are one list: `["prim","add",["a","b"]]`. |
++| `unknown pool entry form at /pool/v2` | A pool entry is a number without quotes, or an array that begins with `"tuple"`, `"case"` or (edition 3) `"natural"`. |
++| `pool reference y7 holds itself at /pool/y7/4` | An entry can't contain itself. Give the payload another pool entry. |
++| `admission to an unknown pool reference y8 at /admissions/h0` | The handle names a pool entry that isn't there. Correct the name or add the entry. |
++| `two pool references hold one natural: the pool is interned by content at /pool/naught` | Every value has one name in the pool. Remove one entry and use the other name. |
++
++## Definitions and sites
++
++| Message | What to do |
+ |---|---|
+-| unknown member grnat at /grnat | You misspelled a named field; change grnat to grant. |
+-| missing member program at /program (or parameters) | Add the required member at that path, preserving the other fields; use the program or parameter list from your working example. |
+-| expected a natural at /grant/W | A budget must be an unquoted nonnegative whole number, for example 2000, not "2000". |
+-| unexpected byte at byte … (/grant/W) | A negative sign is not accepted by this reader's natural-only grammar; provide a nonnegative number. In other contexts inspect the offending byte instead of assuming it is a minus sign. |
+-| noncanonical natural at byte … (/grant/W) | Remove leading zeroes: write 20 rather than 020 (zero itself is 0). |
+-| expected ',' or '}' … (/grant/C) | The value ended and another member began without a separator. Put a comma between C and W, or close the object if it is done. |
+-| repeated member grant at byte … (/grant) | You have two members with the same name. Keep the intended one; the reader rejects duplicates. |
+-| unknown pool entry form at /pool/v2 | Use a natural number or supported descriptor, not the string "2". Compare with the corresponding pool entry in a working start. |
+-| literal outside the pool at d.n1 … /sites/n1/1 | The literal names a pool key not present in the pool. Check spelling of the key or define its value. |
+-| unknown definition dd at /program/entry | The entry names a definition absent from definitions. Correct the name to the intended existing definition. |
+-
+-Other tied tool-error families in this panel: expected quote after an extra comma; unknown root site; unknown site form; unknown E3 primitive; missing parameters. Compare the tagged arrays to your working example and note that unknown root site is reported at the named missing site, not the root field that referred to it.
++| `unknown definition dd at /program/entry` | `entry` names a definition that isn't there. Correct the name. |
++| `unknown definition dd at /program/definitions/dd` | A call names a definition that isn't there. The path shows the missing definition, not the call: search your sites for the name. |
++| `unknown site d.n9 at /program/definitions/d/sites/n9` | Something in definition `d` names the site `n9`, which isn't there. The path shows the missing site, not the place that names it: look at `root`, at rule bodies and at the other sites. Correct the name there, or add the site. |
++| `definition d has either a root site or a list of rules at …` | The definition has neither `root` nor `rules`, or it has both. Keep exactly one. |
++| `literal outside the pool at d.n1 at …/sites/n1/1` | The literal names a pool entry that isn't there. Correct the name or add the entry. |
++| `unbound local p at d.s at …/sites/s/1` | No such binder is in scope. Write a parameter with its definition: `d.p`. A branch of an analysis is `d.look.b0`, where 0 is the position of the branch in the list, not its case number. |
++| `argument count at d.dbl at …/sites/dbl/2` | The call has more or fewer arguments than the definition has parameters. |
++| `unknown site form at …/sites/n0/0` | The first word of the array isn't a form this profile reads. In edition 3, add, sub and compare are written with `prim`. |
++| `unknown E3 primitive at …/sites/n0/1` | `prim` takes `add`, `sub` or `compare`. |
++| `site d.l has two parents at …/sites/l` | Each site is used at one place (except as both operands of one `prim`). Write a second site with the same content. A site that leads back to itself gives this message too. |
++| `unreachable site in d at …/sites/spare` | Nothing uses this site. Remove it, or refer to it. A forgotten `else` or branch shows up this way. |
++| `the start has 2 pre-entry faults; …` | The document can be read but has several faults, and the message doesn't name them. One slip can count more than once. Look for a choice that is missing or misspelt in `declarations` first. |
+ 
+-**Not a tool error:** unknown offered handle produces a pre-entry report (unadmitted-handle); put the offered handle in admissions or correct it. A zero work grant produces a work stop, not invalid JSON. Ordinary ignores syntactically valid selection faults; linked-exact reports visit-zero or unknown-occurrence before entry (exit 0). Fix the visit to a positive number and the site name to an actual priced occurrence. For linked-exact, a permitted never-reached visit may produce zero selected debit and final availability.
++## The command
+ 
+-**Read the exact location:** If a launch says the key differs from batch/start at argv[1], fix your command's purchase key to the document's batch/start (plus the stated fixture/reading suffix if applicable), not the JSON program.
++| Message | What to do |
++|---|---|
++| `the key differs from the document's batch and start at argv[1]` | The first argument is the document's `batch`, a slash and its `start`. Change the command, not the document. |
++| `unknown observer linked_exact at argv[2]` | The observers are `ordinary` and `linked-exact`. |
++| `Fatal error: exception Invalid_argument("argv[4]: …")` | The document didn't arrive. With `program` it must be given in hexadecimal, two digits for each byte. With `program-stdin` the number must be the exact count of bytes. |
++
++## When the exit code is 0
++
++- `unadmitted-handle`: the name in `offered` has no entry in `admissions`. Correct one of them.
++- `missing-required-grant`: `grant` needs both `W` (work) and `C` (construction).
++- `missing-operation-row`: the profile has no price for this operation. On `a3a-pair` that is so for `case_of` and for rules. They run on `a3b-pair`.
++- `choice-descriptor-outside-program`, `undeclared-analysis-choice`: the choice isn't in `declarations` with that count.
++- `visit-zero`, `unknown-occurrence`, `structural-selection`: `selection` must name a site that has a price, and a visit from 1 on. Only `linked-exact` checks this. `ordinary` doesn't.
++- `"stop":{"axis":"work"}` or `"construction"`: the grant ran out. This is a proper ending, not a mistake in the document. Raise `W` or `C` only if you want to allow more.
++- With `linked-exact`, `"selected_debit":[0,0]` can mean that the selected visit never happened.
++
++## A start that works
++
++Save this as `start.json`. It compares 2 with 13.
++
++```json
++{"admissions":{"h0":"e"},"batch":"E3","builtin_pool":["e","none"],
++ "context":{"admission":"A0","admission_map":"M1","build":"B0",
++  "descriptors":{"canonical":"K0","hash":"H0","profile":"a3b-pair"},
++  "export":"b","program":"P1","schedule":"no-external-interruption","scope":"serial-root"},
++ "declarations":[["a",2]],"grant":{"C":200,"W":2000},"offered":["h0"],
++ "pool":{"e":["tuple",[]],"none":["case","option",2,0,"e"],"v2":2,"v3":13},
++ "program":{"definitions":{"d":{"parameters":["p"],"root":"n0","sites":{
++   "n0":["prim","compare",["n1","n2"]],"n1":["literal","v2"],"n2":["literal","v3"]}}},"entry":"d"},
++ "selection":["d","n0",1],"start":"newcomer-00"}
++```
+ 
+-**If a definition has neither root nor rules:** “definition d has either a root site or a list of rules at /program/definitions/d/root and /program/definitions/d/rules”. Restore the intended root or the rule list, not both. A misspelled root may instead say “unknown site d.n9 at /program/definitions/d/sites/n9”; the wrong reference was in the root field.
++On Linux, with your own build of the evaluator:
+ 
+-### Re-run the first example
+-If you have already built the compatible evaluator, save the supplied healthy example as start.json. Example on Linux (the executable path is your built evaluator):
+ ```sh
+ ./evaluator E3/newcomer-00 ordinary program-stdin "$(wc -c < start.json | tr -d '[:space:]')" < start.json
+ ```
+-Use the actual batch/start key for other examples. The reader takes exactly the stated byte count followed by EOF. This is a launch command, not a fresh-install recipe. The command is derived from bound driver source and was exercised via Python subprocess (not a fresh shell install); no Windows acceptance claim.
++
++The last line of the output contains `"result":"order.0(⟨⟩)"`, which means less. This command wasn't tried on Windows.

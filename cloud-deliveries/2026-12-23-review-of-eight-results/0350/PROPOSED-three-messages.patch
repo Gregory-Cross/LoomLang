@@ -1,0 +1,66 @@
+--- a/reference/ocaml/src/json_in.ml	2026-12-23 09:13:26.459604289 +0000
++++ b/reference/ocaml/src/json_in.ml	2026-12-23 09:13:26.501047956 +0000
+@@ -62,7 +62,7 @@
+     end
+   in
+   let string path =
+-    expect path '"';
++    if peek () = '"' then incr pos else fail path "expected a member name in double quotes";
+     let start = !pos in
+     while !pos < n && text.[!pos] <> '"' do
+       if text.[!pos] = '\\' then fail path "escape sequences are not accepted";
+--- a/reference/ocaml/src/program.ml	2026-12-23 09:13:26.459437663 +0000
++++ b/reference/ocaml/src/program.ml	2026-12-23 09:13:35.903683111 +0000
+@@ -1578,6 +1578,7 @@
+     (* A B8 occurrence can be used by two written positions. Check each distinct
+        lexical environment once and reject a cycle before descending again. *)
+     let active = Hashtbl.create 8 and checked = Hashtbl.create 16 in
++    let written_at = ref "" in  (* where the site to be read next is written *)
+     let rec walk scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+       else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence"
+@@ -1593,8 +1594,11 @@
+                                                              let _loom_ord4_76457_1 = (d.name) in
+                                                              fail (_loom_ord4_76457_0) "site %s.%s has two parents" (_loom_ord4_76457_1) occurrence);
+       Hashtbl.replace seen occurrence ();
++      let here = !written_at in
++      if not (List.mem_assoc occurrence d.sites) then fail here "unknown site %s.%s" d.name occurrence;
+       let n = site_node d occurrence in
+-      match n with
++      written_at := site_path d.name occurrence;
++      (match n with
+       | Local written ->
+         (match List.sort_uniq compare (List.filter_map (fun binder -> if (let _loom_ord4_76739_0 = (spelling binder) in
+                                                              let _loom_ord4_76739_1 = (written) in
+@@ -1617,7 +1621,8 @@
+                                                              let _loom_ord4_77523_1 = (d.name) in
+                                                              fail (_loom_ord4_77523_0) "literal outside the pool at %s.%s" (_loom_ord4_77523_1) occurrence)
+       | Call (target, arguments) ->
+-        let found = (find_definition s target) in
++        let found = (try find_definition s target with Malformed _ ->
++          fail (site_path d.name occurrence ^ "/1") "unknown definition %s" target) in
+         let expected = List.length found.parameters in
+         Hashtbl.replace targets occurrence (place_of s.definitions found);
+         let count = List.length arguments in
+@@ -1648,10 +1653,11 @@
+         walk scope subject;
+         List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: scope) body)
+           (Branch_map.entries branches);
+-        Option.iter (walk scope) otherwise
++        Option.iter (walk scope) otherwise);
++      written_at := here
+     in
+     (match d.shape with
+-     | Plain root -> walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
++     | Plain root -> written_at := definition_path d.name ^ "/root"; walk (List.map (fun p -> Parameter_of (d.name, p)) d.parameters) root
+      | Ruled rules ->
+        if not (e3 s.profile) && not s.rule_mode then (let _loom_ord4_79279_0 = ((definition_path d.name ^ "/rules")) in
+                                 let _loom_ord4_79279_1 = (d.name) in
+@@ -1675,6 +1681,7 @@
+          (* A rule body sees its own head's variables and nothing else. *)
+          (let _loom_ord4_80671_0 = ((List.map (fun x -> Variable_of (d.name, index, x)) (List.concat_map pattern_variables rule.patterns))) in
+           let _loom_ord4_80671_1 = (rule.body) in
++          written_at := indexed_path (definition_path d.name ^ "/rules") index ^ "/body";
+           walk (_loom_ord4_80671_0)
+            (_loom_ord4_80671_1)))
+          rules);
