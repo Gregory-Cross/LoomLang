@@ -1,0 +1,441 @@
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index cdf6969..ea49c3e 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -400,7 +400,7 @@ A1_ROWS = {
+     "a2-pair": CALLS_AND_LETS | {"tuple", "add", "sub", "get", "length"},
+     "a3a-pair": E3_FORMS,
+     "a3b-pair": E3_FORMS | {"case_of", "rules"},
+-    "a4-pair": E3_FORMS | {"case_of", "rules", "shl", "shr", "and", "or", "xor"},
++    "a4-pair": E3_FORMS | {"case_of", "rules", *choices.E4_PRIMS},
+ }
+ 
+ 
+diff --git a/compiler/m2/machine/choices.py b/compiler/m2/machine/choices.py
+index 1c3f657..4163158 100644
+--- a/compiler/m2/machine/choices.py
++++ b/compiler/m2/machine/choices.py
+@@ -196,7 +196,6 @@ def waiting(start):
+         ("a case number beyond a machine word", any(j >= 1 << 64 for item in items for j in (
+             [item[2]] if item[0] == "case" else [j for j, _ in item[3]] if item[0] == "case_of" else []))
+             or any(j >= 1 << 64 for rules in heads for head in rules for tags, _ in head for _, j in tags)),
+-        *((f"the operation {op}", any(item[0] == "prim" and item[1] == op for item in items)) for op in ("mul", "divmod")),
+         ("so many copies of a shared operand", shared.beyond(definitions))) if there]
+ 
+ 
+diff --git a/compiler/m2/runtime/a1.h b/compiler/m2/runtime/a1.h
+index d7d16d9..b0a3476 100644
+--- a/compiler/m2/runtime/a1.h
++++ b/compiler/m2/runtime/a1.h
+@@ -125,7 +125,11 @@ typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB,COMPARE,
+ #define A1_RIGHT(p) ((p)->args[1])
+ #define A1_ARITHMETIC(e) ((e)->route==ARITHMETIC)
+ /* The way of an event through its steps. An operation can have more than one. */
+-typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED,ORDERED } route;
++typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURED,ORDERED
++#ifdef LOOM_A4
++    ,PARTED /* a division whose headers give both parts of the price: by zero, or by a longer number */
++#endif
++} route;
+ /* From WRONG_KIND on, the quote reads the headers of operands of any kind. A sum or a difference has more to say about a wrong kind. */
+ #define A1_HEADERS(e) ((e)->route>=WRONG_KIND)
+ #define A1_WRONG_SUM(e,p) ((e)->route==WRONG_KIND && (p)->op<TUPLE)
+@@ -138,7 +142,11 @@ typedef enum { PLAIN,ARITHMETIC,FORMING,WRONG_KIND,IN_RANGE,OUT_OF_RANGE,MEASURE
+ #define A1_SLOTTED(op) ((op)==TUPLE)
+ #endif
+ /* The commit makes a block that owns its slots. */
++#ifdef LOOM_A4
++#define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED || (e)->divided)
++#else
+ #define A1_FILLED(e) ((e)->route==FORMING || (e)->route==ORDERED)
++#endif
+ #else
+ typedef enum { ENTRY,LOCAL,LITERAL,CALL,LET,ADD,SUB } operation;
+ #define A1_LEFT(p) ((p)->left)
+@@ -240,6 +248,7 @@ typedef struct {
+     key *names;
+ #endif
+ #ifdef LOOM_A4
++    block *standing;          /* the zero of n divided by 0, in a program that divides. The pool holds it */
+     m1_nat work,construction; /* the grant. A stop that is certified compares it with a power that no machine word holds */
+ #endif
+     cell *result;
+@@ -311,6 +320,9 @@ typedef struct {
+     size_t short_lo,short_hi,short_point; /* of the widths that the headers allow, what the construction left does not cover. Of a certified stop: 0 or not */
+     digit_pass pass[2];  /* of the size pass and of the emission. A comparison has one pass. A sum's emission goes over the same digits as its size pass */
+     size_t emitting;     /* which of the two runs */
++    size_t wide[2];      /* of a division: the widths of the quotient and the remainder */
++    bool divided;        /* the box is the pair of a division */
++    block *part[2];      /* its quotient and its remainder, if this event forms them. They are private as the box is, and the commit takes all three */
+ #endif
+ #ifdef A1_PLANT_A17_PAD
+     run *trace;
+diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
+index ff88b56..7833873 100644
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -405,6 +405,9 @@ static void publication(line *l,run *r,const activation *f,event *e,const node *
+     if (p->op==CASE) { case_publication(l,r,e,stage); return; }
+ #endif
+     if (e->route==FORMING) { tuple_publication(l,e,stage); return; }
++#ifdef LOOM_A4
++    if (e->divided) { division_publication(l,e,stage); return; }
++#endif
+     if (e->route==ORDERED) { order_publication(l,e,stage); return; }
+     if (A1_HEADERS(e) && p->op>TUPLE) { selection_publication(l,e,stage); return; }
+ #endif
+@@ -452,6 +455,9 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+     if (A1_PAIRED(e)) {
+         P("[{");
+         if (e->route==ORDERED) order_price(l,e);
++#ifdef LOOM_A4
++        if (e->route==PARTED) row_price(l,e,p);
++#endif
+         if (A1_HEADERS(e)) headers(l,r,e,p);
+         else { P("\"arity\":"); N(p->arity); P(","); contributions(l,r,f,p,p->arity); P(","); }
+         P("\"phase\":\"Quote\",\"requested\":"); amount(l,e->request,false); P("},{");
+@@ -508,7 +514,7 @@ static void fragments(line *l,run *r,activation *f,event *e,const node *p,pair_t
+         available(l,r,(pair_t){r->spent.w+e->request.w,r->spent.c});
+ #ifdef LOOM_A4
+         P("}");
+-        if (!e->far) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\"}"); }
++        if (!e->far) { P(",{\"construction\":"); N(e->request.c); P(","); digit_ranges(l,e,0); P(",\"phase\":\"SizePass\""); if (p->op==DIVMOD) part_widths(l,e); P("}"); }
+ #else
+         P("},{\"construction\":"); N(e->request.c); P(",\"digit_reads\":[");
+         append(l,e->reads.data,e->reads.length);
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index 7e2244f..aaa7c42 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -559,7 +559,11 @@ static bool check_catalogue(run *r,catalogue *c) {
+     c->state=calloc(n+1,sizeof *c->state);
+     c->literal=calloc(r->im->written_count+1,sizeof *c->literal);
+     c->made=calloc(n+1,sizeof(block *));
++#ifdef LOOM_A4
++    r->pool=calloc(n+3,sizeof(block *)); /* with the two constants and the standing zero */
++#else
+     r->pool=calloc(n+2,sizeof(block *)); /* with the two constants */
++#endif
+     r->literals=calloc(r->im->count,sizeof(block *));
+ #ifndef LOOM_A3
+     r->contents=calloc(size,sizeof *r->contents);
+@@ -669,6 +673,23 @@ static bool install_constants(run *r) {
+     r->none=b;
+     return true;
+ }
++#ifdef LOOM_A4
++/* The standing zero of n divided by 0. If the pool has a block of the number zero, it is that block, with no second holder. Else one is made here,
++   before the first event, so that no division has to find room for it. A program that doesn't divide gets none. */
++static bool install_zero(run *r) {
++    bool divides=false;
++    for (size_t i=1;i<r->im->count && !divides;++i) divides=r->im->nodes[i].op==DIVMOD;
++    if (!divides) return true;
++    for (size_t j=0;j<r->registered;++j)
++        if (r->pool[j]->kind==A1_NATURAL && m1_nat_zero(&r->pool[j]->n)) { r->standing=r->pool[j]; return true; }
++    block *b=allocate_block(0);
++    if (!b || !a1_reserve(&b->n,1)) { discard(r,b); r->resource="memory guard"; return false; }
++    b->width=1; b->id=natural_name(NULL,&b->n);
++    b->state=LIVE; b->pool=true; b->refs=1; live_pool_acquire();
++    r->standing=r->pool[r->registered++]=b;
++    return true;
++}
++#endif
+ /* The pool: the offered root, then the written literals, each after its
+    children. An entry that none of them reaches gets no block. */
+ static bool install(run *r,catalogue *c) {
+@@ -681,6 +702,9 @@ static bool install(run *r,catalogue *c) {
+ #ifdef LOOM_A3
+     for (size_t i=0;i<r->o->builtin_count;++i) if (!descend(r,c,c->reserved[i],MADE)) return false;
+     if (!install_constants(r)) return false;
++#ifdef LOOM_A4
++    if (!install_zero(r)) return false;
++#endif
+ #else
+     if (!strcmp(r->o->profile,"a2-pair") && !install_constants(r)) return false;
+ #endif
+@@ -1141,6 +1165,9 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line
+         if (e->box->state==PRIVATE) ++r->formed; /* this event forms a value, and that is its number */
+ #endif
+         e->box->state=LIVE; ++e->box->refs; live_acquire();
++#ifdef LOOM_A4
++        for (size_t j=0;j<2;++j) if (e->part[j]) { ++r->formed; e->part[j]->state=LIVE; e->part[j]=NULL; } /* the pair owns them from here on, see below */
++#endif
+ #ifdef A1_PLANT_A433
+         if (r->prefix==7) A1_OBS(r,A1_CONTROL,collision && t->holder==dst && t->ordinal==7 && t->gen==prior);
+ #endif
+@@ -1492,8 +1519,19 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
+ #endif
+ }
+ /* Before the commit: each field is live, and its count has room for every slot of this tuple, so equal fields need no counting. */
++#ifdef LOOM_A4
++/* What a division has made and nobody owns yet. */
++static void discard_parts(run *r,event *e) {
++    for (size_t j=0;j<2;++j) { discard(r,e->part[j]); e->part[j]=NULL; }
++}
++#define OWN_PART(j) (e->part[0] && e->part[j]==b->slot[j]) /* fresh and private: the commit is its first owner */
++static bool fields_ready(run *r,const event *e,const block *b) {
++    for (size_t j=0;j<b->arity;++j) {
++        if (e->divided && OWN_PART(j)) continue;
++#else
+ static bool fields_ready(run *r,const block *b) {
+     for (size_t j=0;j<b->arity;++j) {
++#endif
+         if (!live(b->slot[j])) return a1_live_slot(r,b,j,"retain");
+         if (b->slot[j]->refs>SIZE_MAX-b->arity) return fail(r,"retain overflow");
+     }
+@@ -1665,7 +1703,11 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+             }
+             if (e.box->refs==SIZE_MAX) { fail(r,"retain overflow"); goto cancel; }
+ #ifdef LOOM_A2
++#ifdef LOOM_A4
++            if (A1_FILLED(&e) && !fields_ready(r,&e,e.box)) goto cancel;
++#else
+             if (A1_FILLED(&e) && !fields_ready(r,e.box)) goto cancel;
++#endif
+ #endif
+             idx=preflight(r,f,destination,i,&position);
+             if (idx==SIZE_MAX) goto cancel;
+@@ -1685,6 +1727,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+     if (e.state==HOST) {
+         if (e.box && !e.box->refs) discard(r,e.box);
+         e.box=NULL;
++#ifdef LOOM_A4
++        discard_parts(r,&e);
++#endif
+ #ifndef LOOM_A3
+         forget(k); k=NULL;
+ #ifdef LOOM_A2
+@@ -1714,6 +1759,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
+ #endif
+ cancel:
+     if (primitive && e.box && !e.box->refs) discard(r,e.box);
++#ifdef LOOM_A4
++    discard_parts(r,&e);
++#endif
+ #ifndef LOOM_A3
+     forget(k);
+ #ifdef LOOM_A2
+diff --git a/compiler/m2/runtime/a4_event.h b/compiler/m2/runtime/a4_event.h
+index 4411105..d4c95c9 100644
+--- a/compiler/m2/runtime/a4_event.h
++++ b/compiler/m2/runtime/a4_event.h
+@@ -28,20 +28,28 @@ static void digit_ranges(line *l,const event *e,size_t emitting) {
+     }
+     P("]");
+ }
+-static void row_name(line *l,const node *p,bool natural) { P("\""); P(op(p->op)); P(natural?".natural\"":".wrong-kind\""); }
++static void row_name(line *l,const event *e,const node *p) {
++    static const char *const divisions[]={"",".zero\"",".short\"",".funded\""}; /* by a4_row */
++    P("\""); P(op(p->op)); P(e->route==WRONG_KIND?".wrong-kind\"":p->op==DIVMOD?divisions[e->u.row]:".natural\"");
++}
+ /* The price stands before the headers, also that of a wrong kind. A certified stop has formed no price. */
+ static void row_price(line *l,const event *e,const node *p) {
+     const a4_quote *q=&e->u;
+     size_t x=e->x->width,y=e->y->width;
+     P("\"e4_price\":{");
+     if (e->route==WRONG_KIND) {
+-        P("\"R\":0,\"T\":0,\"alpha\":"); N(x+y); P(",\"contributions\":"); pair(l,x,y); P(",\"gamma\":1,\"route\":"); row_name(l,p,false); P("},");
++        P("\"R\":0,\"T\":0,\"alpha\":"); N(x+y); P(",\"contributions\":"); pair(l,x,y); P(",\"gamma\":1,\"route\":"); row_name(l,e,p); P("},");
+         return;
+     }
++    if (p->op==DIVMOD && q->row!=A4_ZERO_DIVISOR) { P("\"K\":"); N(x>=y?x-y+1:1); P(",\"L\":"); N(x<y?x:y); P(","); }
+     if (!e->certified) { P("\"R\":"); N(q->R); P(",\"T\":"); N(q->T); P(","); }
+     P("\"a\":"); N(x); P(",\"alpha\":"); N(x+y); P(",\"b\":"); N(y);
++    if (p->op==DIVMOD) {
++        P(",\"divisor_classification\":{\"classification\":"); S(q->row==A4_ZERO_DIVISOR?"zero":"positive");
++        P(",\"method\":"); S(y==1?"zero-mark":"validated-width"); P(",\"reference\":"); ref(l,e->y); P("}");
++    }
+     if (!e->certified) { P(",\"gamma\":"); N(q->gamma); P(",\"p\":"); N(q->p); }
+-    P(",\"route\":"); row_name(l,p,true); P("},");
++    P(",\"route\":"); row_name(l,e,p); P("},");
+     if (e->far) P("\"header_size\":{\"basis\":\"headers\",\"construction\":1,\"size_pass\":\"unreached\"},");
+ }
+ /* What is left of an allowance, and one more. */
+@@ -76,13 +84,14 @@ static void widths(line *l,run *r,const event *e,bool image) {
+     P(",\"upper\":"); end(l,r,e,true,image); P("}");
+ }
+ static void symbolic(line *l,run *r,const event *e,const node *p,bool work) {
+-    static const char *const results[]={"left*right","","left<<right","left>>right","left&right","left|right","left^right"};
++    static const char *const results[]={"bits(left*right)","3+bits(quotient)+bits(remainder)","bits(left<<right)","bits(left>>right)","bits(left&right)","bits(left|right)",
++        "bits(left^right)"};
+     P("{\""); P(work?"W":"C"); P("\":"); remaining(l,r,work?r->o->work:r->o->construction,work?r->spent.w:r->spent.c);
+     P(",\"definition\":"); S(p->definition); P(",\"expression\":\"");
+     if (work) P("a+b+R+T+gamma-W");
+-    else { P("max(0,bits("); P(results[A4_OP(p->op)]); P(")-C)"); }
++    else { P("max(0,"); P(results[A4_OP(p->op)]); P("-C)"); }
+     P("\",\"occurrence\":"); S(p->occ); P(",\"operands\":["); ref(l,e->x); P(","); ref(l,e->y);
+-    P("],\"price_row\":"); row_name(l,p,true); P(",\"profile\":"); S(r->o->profile);
++    P("],\"price_row\":"); row_name(l,e,p); P(",\"profile\":"); S(r->o->profile);
+     P(",\"site\":"); S(p->site); P(",\"visit\":"); N(r->im->visits[e->i]); P("}");
+ }
+ static void row_evidence(line *l,run *r,const event *e,const node *p) {
+@@ -96,18 +105,49 @@ static void row_evidence(line *l,run *r,const event *e,const node *p) {
+     P(",\"possible_widths\":"); widths(l,r,e,false);
+     P(",\"symbolic_deficit\":"); symbolic(l,r,e,p,false); P("}");
+     if (!e->certified) return;
+-    P(",\"work_certificate\":{\"available\":"); remaining(l,r,r->o->work,r->spent.w); P(",\"power\":"); N(e->u.b-1); P(",\"row\":"); row_name(l,p,true);
++    P(",\"work_certificate\":{\"available\":"); remaining(l,r,r->o->work,r->spent.w); P(",\"power\":"); N(e->u.b-1); P(",\"row\":"); row_name(l,e,p);
+     P(",\"symbolic_deficit\":"); symbolic(l,r,e,p,true); P(",\"width\":"); N(e->u.b); P("}");
+ }
++static void part_widths(line *l,const event *e) { P(",\"widths\":{\"quotient\":"); N(e->wide[0]); P(",\"remainder\":"); N(e->wide[1]); P("}"); }
++/* The pair of a division. By zero it is the standing zero and the dividend itself, and no digit is read. */
++static void division_publication(line *l,const event *e,bool stage) {
++    static const char *const roles[]={"quotient","remainder"},*const sources[]={"descriptor-canonical-zero","obtained-dividend"};
++    const block *b=e->box;
++    bool zero=e->u.row==A4_ZERO_DIVISOR;
++    P("{\"construction\":"); N(e->request.c); P(",");
++    if (!zero) { digit_ranges(l,e,1); P(","); }
++    P("\"header\":{\"arity\":2,\"kind\":\"tuple\"}");
++    if (!zero) {
++        P(",\"natural_stages\":[");
++        for (size_t j=0;j<2;++j) {
++            const block *n=b->slot[j];
++            P(j?",{\"binary_digits\":\"":"{\"binary_digits\":\"");
++            for (size_t i=n->width;i--;) P(((n->n.limbs[i/32]>>(i%32))&1u)?"1":"0");
++            P("\",\"natural\":"); natural(l,&n->n); P(",\"reference\":"); ref(l,n); P(",\"role\":"); S(roles[j]);
++            P(",\"width\":"); N(n->width); P("}");
++        }
++        P("]");
++    }
++    if (stage) P(",\"phase\":\"Stage\"");
++    P(",\"reference\":"); ref(l,b);
++    if (zero) {
++        P(",\"slot_origins\":[");
++        for (size_t j=0;j<2;++j) { P(j?",{\"reference\":":"{\"reference\":"); ref(l,b->slot[j]); P(",\"source\":"); S(sources[j]); P("}"); }
++        P("]");
++    }
++    P(",\"slots\":["); ref(l,b->slot[0]); P(","); ref(l,b->slot[1]); P("]");
++    if (!zero) part_widths(l,e);
++    P("}");
++}
+ /* The member `primitive`. Only a commit names the row; add and sub name theirs also at a scheduled stop under the full hold. */
+ static void row_primitive(line *l,const event *e,const node *p,bool ok) {
+     P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":");
+     if (!ok) { P("\"unreached\",\"route\":\"unreached\"}"); return; }
+-    P("{\"kind\":"); S(e->route==WRONG_KIND?"admitted-none":p->op==SHL || p->op==SHR?"constructed-shift":"constructed-bits");
+-    P(",\"reference\":"); ref(l,e->box); P("},\"route\":"); row_name(l,p,e->route!=WRONG_KIND); P("}");
++    P("{\"kind\":"); S(e->route==WRONG_KIND?"admitted-none":p->op==DIVMOD?"formed-tuple":p->op==MUL?"constructed-product":p->op==SHL || p->op==SHR?"constructed-shift":"constructed-bits");
++    P(",\"reference\":"); ref(l,e->box); P("},\"route\":"); row_name(l,e,p); P("}");
+ }
+ #else
+-_Static_assert(A4_OP(SHL)==A4_SHL && A4_OP(SHR)==A4_SHR && A4_OP(AND)==A4_AND && A4_OP(OR)==A4_OR && A4_OP(XOR)==A4_XOR,"the order of the operations");
++_Static_assert(A4_OP(MUL)==A4_MUL && A4_OP(DIVMOD)==A4_DIVMOD && A4_OP(SHL)==A4_SHL && A4_OP(SHR)==A4_SHR && A4_OP(AND)==A4_AND && A4_OP(OR)==A4_OR && A4_OP(XOR)==A4_XOR,"the order of the operations");
+ /* bits(n-less), or 0 if n is below `less`. Nothing is stored: the words of the difference go by from the lowest up. */
+ static size_t width_left(const m1_nat *n,size_t less) {
+     size_t top=0;
+@@ -138,9 +178,63 @@ static void refuse_work(const run *r,event *e) {
+     e->unknown_d=e->short_lo!=e->short_hi || e->short_point || (e->certified && e->short_lo);
+     e->deficit.c=e->unknown_d?0:e->short_lo;
+ }
+-/* A row with a size pass. The quote takes the widths from the headers, and for a left shift the width of the work that is left. Then the order is that
+-   of `arith`: the work, a pass that finds the width and stores nothing, the construction, the line of a possible stop, the room, the digits.
+-   A price or a result that this build can't hold is no cut. The run is then incomplete and says which limit it met. */
++/* Under the full hold, all the room of a division before its first digit: the quotient, the remainder and the pair, whose slots borrow the two. If one
++   is missing, the event has what there is, and event_step gives it back. A division by zero makes the pair alone, over the standing zero and x. */
++static bool part_room(run *r,event *e,block *x) {
++    if (e->u.row!=A4_ZERO_DIVISOR)
++        for (size_t j=0;j<2;++j) {
++            block *n=e->part[j]=allocate_block(0);
++            if (!n || !a1_reserve(&n->n,e->wide[j])) return false;
++            n->width=e->wide[j];
++            n->id=(name){NULL,r->formed+1+j};
++        }
++    block *b=e->box=allocate_block(2);
++    if (!b) return false;
++    b->kind=A1_TUPLE; b->width=1;
++    b->slot[0]=e->part[0]?e->part[0]:r->standing;
++    b->slot[1]=e->part[1]?e->part[1]:x;
++    b->id=(name){NULL,r->formed+(e->part[0]?3:1)};
++    e->divided=true;
++    return true;
++}
++/* What `reckon` does after the quote. The two early divisions have both checks behind them, and any other row holds its work. The order is that of `arith`:
++   a pass that finds the width and stores nothing, the construction, the line of a possible stop, the room, the digits. The scratch is lent for both
++   passes of a division, and this function neither keeps it nor gives it back. */
++static bool stage(run *r,activation *f,event *e,a4_op op,uint32_t *scratch) {
++    block *x=e->x,*y=e->y;
++    const a4_quote *q=&e->u;
++    if (q->c) {
++        e->wide[0]=1; e->wide[1]=x->width; /* of a short division */
++    } else {
++        size_t width;
++        if (op==A4_MUL) width=nat_size_mul(&x->n,&y->n,q,e);
++        else if (op==A4_SHL) width=(e->shift=nat_size_shl(&x->n,&y->n,q,e)).width;
++        else if (op==A4_SHR) width=(e->shift=nat_size_shr(&y->n,q,e)).width;
++        else if (op==A4_DIVMOD) { nat_size_divmod(&x->n,&y->n,q,scratch,e,e->wide,e->wide+1); width=3+e->wide[0]+e->wide[1]; }
++        else width=nat_size_bits(op,&x->n,&y->n,q,e);
++        e->request.c=width;
++        e->deficit.c=a1_short(r->o->construction,r->spent.c+width);
++        if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
++    }
++    if (!prepare_stop(r,f,e)) return false;
++    if (STOPPED(e)) return true;
++    size_t width=e->request.c;
++    if (!a4_printable(width)) { r->resource="record bytes"; return false; } /* before any room is taken for it */
++    e->emitting=1;
++    if (op==A4_DIVMOD) {
++        if (!part_room(r,e,x)) { e->state=HOST; return true; }
++        return !e->part[0] || nat_divmod(q->row,&e->part[0]->n,&e->part[1]->n,&x->n,&y->n,scratch,e) || fail(r,"digit fill");
++    }
++    block *b=e->box=allocate_block(0);
++    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
++    bool made=op==A4_MUL?nat_mul(&b->n,&x->n,&y->n,e):op==A4_SHL?nat_shl(&b->n,&x->n,&e->shift,e):op==A4_SHR?nat_shr(&b->n,&x->n,&e->shift,e):
++              nat_bits(op,&b->n,&x->n,&y->n,width,e);
++    if (!made || m1_nat_width(&b->n,&b->width)!=NAT_OK || b->width!=width) return fail(r,"digit fill");
++    b->id=(name){NULL,r->formed+1};
++    return true;
++}
++/* An event of table E4-b. The quote takes the widths from the headers, for a division also whether the divisor is zero, and for a left shift the width
++   of the work that is left. A price or a result that this build can't hold is no cut. The run is then incomplete and says which limit it met. */
+ static bool reckon(run *r,activation *f,event *e) {
+     const node *s=r->im->nodes+e->i;
+     size_t at=r->im->nodes[s->args[0]].dest;
+@@ -155,31 +249,27 @@ static bool reckon(run *r,activation *f,event *e) {
+     if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);
+     const a4_op op=A4_OP(s->op);
+     const a4_quote *q=&e->u;
+-    e->route=ARITHMETIC;
+-    a4_quoted quoted=a4_price(op,x->width,y->width,false,op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
++    a4_quoted quoted=a4_price(op,x->width,y->width,op==A4_DIVMOD && m1_nat_zero(&y->n),op==A4_SHL?width_left(&r->work,r->spent.w):0,&e->u);
+     if (quoted==A4_CAPACITY) { r->resource="quote capacity"; return false; }
++    e->route=q->c?PARTED:ARITHMETIC;
+     e->certified=quoted==A4_CERTIFIED;
+     e->far=op==A4_SHR && y->width>bits(x->width);
+-    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->hi)>SIZE_MAX-r->spent.c) { r->resource="account capacity"; return false; }
++    if (q->w>SIZE_MAX-r->spent.w || (e->certified?q->a:q->c?q->c:q->hi)>SIZE_MAX-r->spent.c) { r->resource="account capacity"; return false; }
+     e->request.w=q->w;
+     e->deficit.w=a1_short(r->o->work,r->spent.w+q->w);
+-    if (e->certified || e->deficit.w) { refuse_work(r,e); return true; }
+-    size_t width;
+-    if (op==A4_SHL) width=(e->shift=nat_size_shl(&x->n,&y->n,q,e)).width;
+-    else if (op==A4_SHR) width=(e->shift=nat_size_shr(&y->n,q,e)).width;
+-    else width=nat_size_bits(op,&x->n,&y->n,q,e);
+-    e->request.c=width;
+-    e->deficit.c=a1_short(r->o->construction,r->spent.c+width);
+-    if (e->deficit.c) { e->state=CONSTRUCTION; return true; }
+-    if (!prepare_stop(r,f,e)) return false;
+-    if (STOPPED(e)) return true;
+-    if (!a4_printable(width)) { r->resource="record bytes"; return false; } /* before any room is taken for it */
+-    e->emitting=1;
+-    block *b=e->box=allocate_block(0);
+-    if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
+-    bool made=op==A4_SHL?nat_shl(&b->n,&x->n,&e->shift,e):op==A4_SHR?nat_shr(&b->n,&x->n,&e->shift,e):nat_bits(op,&b->n,&x->n,&y->n,width,e);
+-    if (!made || m1_nat_width(&b->n,&b->width)!=NAT_OK || b->width!=width) return fail(r,"digit fill");
+-    b->id=(name){NULL,r->formed+1};
+-    return true;
++    if (q->c) {
++        e->request.c=q->c;
++        e->deficit.c=a1_short(r->o->construction,r->spent.c+q->c);
++        if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
++    } else if (e->certified || e->deficit.w) { refuse_work(r,e); return true; }
++    if (op!=A4_DIVMOD || q->c) return stage(r,f,e,op,NULL);
++    /* The work is held, and the b+1 digits of the remainder that runs along are paid in T. Nothing in the record can say yet that there was no room for
++       them, since the line of a stop needs the full pair. So the run ends as one that this tool did not complete, after the last line that it sent, as
++       it does when the digits of a sum find no room in the editions before (whether the edition should have a line for it is open). */
++    uint32_t *scratch=calloc(y->n.count,sizeof *scratch);
++    if (!scratch) { r->resource="division buffer"; return false; }
++    bool on=stage(r,f,e,op,scratch);
++    free(scratch);
++    return on;
+ }
+ #endif

@@ -435,7 +435,7 @@ index 801944b..0c2e969 100644
          P("\"first_difference\":"); if (e->read) N(e->index); else P("null");
          P(",\"method\":\"digits\"");
 diff --git a/compiler/m2/runtime/a1_records.c b/compiler/m2/runtime/a1_records.c
-index 0b2ed00..0ffae8d 100644
+index 0b2ed00..ff88b56 100644
 --- a/compiler/m2/runtime/a1_records.c
 +++ b/compiler/m2/runtime/a1_records.c
 @@ -105,6 +105,14 @@ static void remaining(line *l,run *r,const char *s,size_t spent) {
@@ -609,12 +609,15 @@ index 0b2ed00..0ffae8d 100644
      if (e->route==ORDERED) order_primitive(l,e,ok);
      else if (A1_WRONG_SUM(e,p) && ok) {
          P(",\"primitive\":{\"position_check\":\"unreached\",\"result_source\":{\"kind\":\"admitted-none\",\"reference\":"); ref(l,e->box);
-@@ -628,7 +684,7 @@ void a1_record(run *r,activation *f,event *e,line *l) {
+@@ -628,7 +684,11 @@ void a1_record(run *r,activation *f,event *e,line *l) {
          }
      }
      reading(l,o); P(",\"request_prefix\":[],\"requested\":");
--    if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
++#ifdef LOOM_A4
 +    if (e->before) P("null"); else parts(l,e,e->request,e->unknown_c);
++#else
+     if (e->before) P("null"); else amount(l,e->request,e->unknown_c);
++#endif
      P(",\"settled\":"); available(l,r,settled); P(",\"site\":"); S(p->site); P(",\"source\":{");
  #ifdef LOOM_A2
      if (p->op>=ADD) {

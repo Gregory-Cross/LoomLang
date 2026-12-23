@@ -27,7 +27,7 @@ def answer(d, o="ordinary"):
 
 
 def variants(r, d, asked):
-    plenty = dict(d, grant=dict(W=10**7, C=10**6), context=dict(d["context"], schedule="no-external-interruption"))
+    plenty = dict(d, grant=dict(W=400000, C=30000), context=dict(d["context"], schedule="no-external-interruption"))
     yield "first", d
     yield "plenty", plenty
     code, out, _ = answer(plenty)
@@ -36,7 +36,7 @@ def variants(r, d, asked):
     events = [x for x in map(json.loads, out.splitlines()) if x["kind"] == "private-event"]
     chosen = [x for x in events if x["event"] in asked] or events
     for x in r.sample(chosen, min(3, len(chosen))):
-        w, c = (10**7 - x["balances_before"][0], 10**6 - x["balances_before"][1])
+        w, c = (400000 - x["balances_before"][0], 30000 - x["balances_before"][1])
         grant = lambda W, C: dict(plenty, grant=dict(W=max(0, W), C=max(0, C)))
         if x["event_debit"] != [0, 0]:
             dw, dc = x["event_debit"]
