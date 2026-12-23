@@ -3,8 +3,9 @@
 Unless a line says otherwise, every result comes from one run of the scripts in `compare/` on commit
 `e3556c19a1cc`, started on 2026-12-23 16:56:18 UTC on Linux x86-64 with 4 processors and Rust 1.97.0.
 The rules and the reference are those of commit `93fdc265e41a` of Gregory-Cross/LoomLang. These are
-the author's own tests. `REVIEW.md` reviews the first version, commit `289d934`. Nobody else has
-reviewed this one.
+the author's own tests.
+[`REVIEW.md`](https://github.com/nnevess/LoomLang/blob/4516bea51b8f3814b5ca9dbfc77491e4f34cb919/contrib/evaluator-rust/REVIEW.md)
+reviews the first version, commit `289d934`. Nobody else has reviewed this one.
 
 ## Words
 
@@ -24,7 +25,8 @@ reviewed this one.
 - *Levels*: a text is nested *n* levels deep when at most *n* of its brackets are open at once.
 - *Process stack*: the memory in which a program keeps its unfinished function calls. Code that calls
   itself once per level of a deep value can run out of it.
-- *Finding n*: entry *n* in the table of findings in `REVIEW.md`.
+- *Finding n*: entry *n* in the table of findings in
+  [`REVIEW.md`](https://github.com/nnevess/LoomLang/blob/4516bea51b8f3814b5ca9dbfc77491e4f34cb919/contrib/evaluator-rust/REVIEW.md).
 - *SOURCE*: a rule says it, or a run showed it. *INFERENCE*: my own conclusion. *PROPOSED*: a
   suggestion. Results without a label are SOURCE.
 
@@ -75,9 +77,51 @@ $ target/release/loom-e3 ../../compiler/m2/editions/E3/mixed/MixA.json
 input. The exit code is 0 when the run ended or has a report, 1 when the command or a file failed, 2
 when the document is refused, and 3 when a limit of this program was reached.
 
-To repeat the tests, build the reference with `compare/build_reference.py`, set `LOOM_REFERENCE` to
-the executable that it prints, and run the other scripts in `compare/`. That takes about 10 minutes.
-`NOTES.md` has the commands and what a new session needs to go on from here.
+## Repeating the tests
+
+The scripts need Linux. The commands below were run on x86-64 with Rust 1.97.0, Python 3.13 and `nix`
+2.34.
+
+**Build the evaluator** and run its unit tests, in this folder:
+
+```
+cargo build --release
+cargo test --release
+```
+
+**Build the reference** in an empty folder outside the repository. OCaml 5.5.2 and GCC 16.2.0 are the
+versions that the Windows build pins.
+
+```
+NAME=nixos-27.05pre1143916.23bf3288d87f
+curl -sSL -o nixexprs.tar.xz https://releases.nixos.org/nixos/unstable/$NAME/nixexprs.tar.xz
+mkdir tree && tar -xJf nixexprs.tar.xz -C tree --strip-components=1
+nix-build tree -A ocaml-ng.ocamlPackages_5_5.ocaml -o ocaml
+nix-build tree -A stdenv.cc -o cc
+python3 -B <this folder>/compare/build_reference.py --ocaml $PWD/ocaml --cc $PWD/cc --out $PWD/reference
+```
+
+The archive has SHA-256 `843be4a22baeb71fda45ec93862ce05c074301eb61d21e93f0c36809f20abff1`. The last
+command takes about 5 seconds, checks all 13 recorded suites, and prints the path of the executable.
+With `--probe` it builds the image with diagnostics instead.
+
+**Run the tests** in this folder, with the arguments that this report is based on. They take about 10
+minutes.
+
+```
+export LOOM_REFERENCE=<the executable that build_reference.py prints>
+python3 -B compare/edition.py                      # test 1
+python3 -B compare/random_programs.py 5000 0       # tests 2 and 3
+python3 -B compare/planted_bugs.py                 # test 3: the planted bugs and the controls
+python3 -B compare/exact_grant.py 1500 95000000    # exactly enough, and one unit less
+python3 -B compare/deep_and_long.py                # test 4 and the speed
+python3 -B compare/refusals.py 12000 0             # documents with faults
+python3 -B compare/reader.py 10000 0               # refusals by the reader
+python3 -B compare/small_cases.py                  # the small documents
+```
+
+Each script ends with exit code 0 only when all of it passes and nothing that it should count is
+missing.
 
 ## What works
 
@@ -188,7 +232,10 @@ the same byte.
 
 ### With the tools of the review
 
-The scripts are those of the branch `review-tools`, unchanged. They ran on the same source.
+The scripts are those of the branch
+[`review-tools`](https://github.com/nnevess/LoomLang/tree/78e7695ceb5b2dfaa7849e83af9ddf4c296cede0/contrib/evaluator-rust/review),
+unchanged. They ran on the same source. To run them, copy that folder here, next to `compare/`. Its README
+has the commands.
 
 | Script | Documents | Rust and reference differ |
 |---|---|---|
