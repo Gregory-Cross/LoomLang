@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -596,7 +596,7 @@
+     let seen = Hashtbl.create (List.length entries) in
+     List.for_all (fun x ->
+       if Hashtbl.mem seen x then false
+-      else (Hashtbl.add seen x (); true)) entries
++      else (Hashtbl.reset seen; Hashtbl.add seen x (); true)) entries
+   end
+ 
+ let rec pattern resolve j =

@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1614,7 +1614,7 @@
+     let extend binder (written, names) =
+       let name = spelling binder in
+       let prior = Option.value (Scope_names.find_opt name names) ~default:[] in
+-      binder :: written, Scope_names.add name (binder :: prior) names in
++      binder :: written, (ignore prior; Scope_names.add name [binder] names) in
+     let scope_of binders =
+       List.fold_right extend binders ([], Scope_names.empty) in
+     let rec walk scope occurrence =

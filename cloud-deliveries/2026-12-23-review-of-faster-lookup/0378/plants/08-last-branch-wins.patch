@@ -1,0 +1,12 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -200,8 +200,7 @@
+           "site", str (definition ^ "." ^ occurrence) ]);
+ (* end probe only *)
+     let by_number = List.fold_left (fun index (position, number, body) ->
+-      if Branch_numbers.mem number index then index
+-      else Branch_numbers.add number (position,body) index)
++      Branch_numbers.add number (position,body) index)
+       Branch_numbers.empty map in
+     { written = map; by_number }
+   let entries map = map.written

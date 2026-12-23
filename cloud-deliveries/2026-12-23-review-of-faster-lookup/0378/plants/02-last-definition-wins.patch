@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1133,7 +1133,7 @@
+   let definition_array = Array.of_list decoded.definitions in
+   let definition_positions = Hashtbl.create (Array.length definition_array) in
+   Array.iteri (fun position d ->
+-    if not (Hashtbl.mem definition_positions d.name) then Hashtbl.add definition_positions d.name position) definition_array;
++    Hashtbl.replace definition_positions d.name position) definition_array;
+   {decoded with definition_array; definition_positions}
+ 
+ let definition_path name = Input.path "/program/definitions" name

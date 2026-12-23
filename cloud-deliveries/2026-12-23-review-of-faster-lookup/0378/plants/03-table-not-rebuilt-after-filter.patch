@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1718,7 +1718,7 @@
+          rules);
+     let d = if (e3 s.profile || Option.is_none s.builtin_pool) then d else
+       let sites = List.filter (fun (site,_) -> Hashtbl.mem seen site) d.sites in
+-      {d with sites; site_index = first_index sites} in
++      {d with sites} in
+     let expected = List.length d.sites in
+     let count = Hashtbl.length seen in
+     if ((* guard Int reached-site-count *)count (* compare *)<>(* with *) expected(* end guard *)) then begin

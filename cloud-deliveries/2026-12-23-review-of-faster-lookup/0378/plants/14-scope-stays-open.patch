@@ -1,0 +1,17 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1611,10 +1611,12 @@
+     (* A B8 occurrence can be used by two written positions. Check each distinct
+        lexical environment once and reject a cycle before descending again. *)
+     let active = Hashtbl.create 8 and checked = Hashtbl.create 16 in
+-    let extend binder (written, names) =
++    let ever = ref Scope_names.empty in
++    let extend binder (written, _) =
++      let names = !ever in
+       let name = spelling binder in
+       let prior = Option.value (Scope_names.find_opt name names) ~default:[] in
+-      binder :: written, Scope_names.add name (binder :: prior) names in
++      ever := Scope_names.add name (List.sort_uniq compare (binder :: prior)) names; binder :: written, !ever in
+     let scope_of binders =
+       List.fold_right extend binders ([], Scope_names.empty) in
+     let rec walk scope occurrence =

@@ -1,0 +1,73 @@
+add natural/inside: price, exact grant returns                              agrees     169
+add wrong kind/outside: price, exact grant returns                          agrees     231
+add: deficit of construction is 0 when every width fits                     agrees     169
+add: one construction too few: stop by construction, nothing paid           agrees     169
+add: one work too few: request [w, null] iff more than one width            agrees     169
+add: one work too few: request is the full pair                             agrees     231
+add: work and construction short: deficits                                  agrees     169
+compare natural/inside: price, exact grant returns                          agrees     169
+compare wrong kind/outside: price, exact grant returns                      agrees     231
+compare: one construction too few: stop by construction, nothing paid       agrees     169
+compare: one work too few: request is the full pair                         agrees     400
+get natural/inside: price, exact grant returns                              agrees     40
+get wrong kind/outside: price, exact grant returns                          agrees     360
+get: one work too few: request is the full pair                             agrees     400
+length natural/inside: price, exact grant returns                           agrees     3
+length wrong kind/outside: price, exact grant returns                       agrees     17
+length: one construction too few: stop by construction, nothing paid        agrees     3
+length: one work too few: request is the full pair                          agrees     20
+make: one construction too few: stop by construction, nothing paid          agrees     20
+make: one work too few: request is the full pair                            agrees     20
+make: price, exact grant returns                                            agrees     20
+sub natural/inside: price, exact grant returns                              agrees     169
+sub wrong kind/outside: price, exact grant returns                          agrees     231
+sub: deficit of construction is 0 when every width fits                     agrees     169
+sub: one construction too few: stop by construction, nothing paid           agrees     169
+sub: one work too few: request [w, null] iff more than one width            agrees     169
+sub: one work too few: request is the full pair                             agrees     231
+sub: work and construction short: deficits                                  agrees     169
+tuple: one construction too few: stop by construction, nothing paid         agrees     48
+tuple: one work too few: request is the full pair                           agrees     48
+tuple: price, exact grant returns                                           agrees     48
+
+equal content again pays in full: [[1, 0], [1, 0], [1, 0], [6, 3], [1, 0], [1, 0], [6, 3], [5, 3]]
+call of a ruled definition with s8 -> ['later_readable_state', 'public_actions', 'result'] events [('d.entry', [1, 0]), ('d.v', [1, 0]), ('d.r', [1, 0]), ('f.a', [1, 0])]
+call of a ruled definition with n8 -> ['failure', 'later_readable_state', 'public_actions'] events [('d.entry', [1, 0]), ('d.v', [1, 0]), ('d.r', [1, 0])]
+analysis under length, direct -> (2, 'program: analysis as a live primitive operand at /program/definitions/d/sites/c')
+analysis under length, through a let -> (2, 'program: analysis as a live primitive operand at /program/definitions/d/sites/c')
+the same behind a call -> {'later_readable_state': {}, 'public_actions': [], 'result': 0}
+
+what the marks do not show: n nested additions, each with both operands the same site (&)
+  n=1: marks ! in the text 2 (NESTED 2), bytes 47, paid events 4, paid [27, 2]
+  n=2: marks ! in the text 3 (NESTED 3), bytes 57, paid events 8, paid [82, 7]
+  n=4: marks ! in the text 5 (NESTED 5), bytes 77, paid events 32, paid [444, 41]
+  n=8: marks ! in the text 9 (NESTED 9), bytes 117, paid events 512, paid [7876, 757]
+  n=12: marks ! in the text 13 (NESTED 13), bytes 162, paid events 8192, paid [127136, 12273]
+entry d
+def d(p) root
+  !b:r:d.p &b !a:+ &a !r:-
+end
+entry d
+def d(p) root
+  @r!sub(@a!add(@b!read(d.p), &b), &a)
+end
+entry d
+def d(p) root r
+  r = sub(a,a)
+  a = add(b,b)
+  b = read d.p
+end
+
+[('d.entry', 1, [1, 0]), ('d.b', 1, [1, 0]), ('d.b', 2, [1, 0]), ('d.a', 1, [24, 2]), ('d.b', 3, [1, 0]), ('d.b', 4, [1, 0]), ('d.a', 2, [24, 2]), ('d.r', 1, [28, 1])]
+
+same text, other data: P1 of the packet with other inputs
+  input 0 sum pays [24, 1]
+  input 2 sum pays [28, 2]
+  input 255 sum pays [56, 9]
+  input 126765060022 sum pays [440, 101]
+  input ['tuple', [' sum pays [3, 0]
+
+hold: fragments of an add that is short of one construction, and of one that pays
+  short: ['Quote', 'WorkCheck', 'WorkHold', 'SizePass', 'ConstructionCheck', 'Release'] [0, 0]
+  paid:  ['Quote', 'WorkCheck', 'WorkHold', 'SizePass', 'FullHold', 'Stage', 'Commit'] [28, 2]
+ keys of an event: ['activation', 'attempted_debit', 'balances_before', 'batch', 'committed_pair', 'committed_prefix_after', 'committed_prefix_before', 'debit_attempted', 'deficits', 'definition', 'event', 'event_debit', 'fragments', 'held_account', 'holds_consumed', 'holds_reached', 'holds_released', 'initial', 'kind', 'latest_debit', 'observer', 'occurrence', 'outstanding', 'pending_arguments', 'phase', 'primitive', 'request_prefix', 'requested', 'settled', 'site', 'source', 'start', 'start_context', 'terminal', 'trail_prefix', 'visit']

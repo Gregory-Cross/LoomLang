@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -2761,7 +2761,7 @@
+             List.filter_map (fun (position, alternative, _) ->
+               if Branch_numbers.mem alternative !seen then
+                 Some (at "duplicate-branch-number" (position, alternative))
+-              else (seen := Branch_numbers.add alternative () !seen; None))
++              else (seen := Branch_numbers.singleton alternative (); None))
+               numbered
+           in
+           (match resolution with

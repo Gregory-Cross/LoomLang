@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -257,7 +257,7 @@
+ let first_index entries =
+   let table = Hashtbl.create (List.length entries) in
+   List.iter (fun (key,value) ->
+-    if not (Hashtbl.mem table key) then Hashtbl.add table key value) entries;
++    Hashtbl.replace table key value) entries;
+   table
+ 
+ type ('b, 'c) definition = {

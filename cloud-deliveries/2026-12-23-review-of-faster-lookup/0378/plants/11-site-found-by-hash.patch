@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1146,7 +1146,7 @@
+   find [] 0 xs
+ 
+ let find_definition s name =
+-  match Hashtbl.find_opt s.definition_positions name with
++  match (match Hashtbl.find_opt s.definition_positions name with None -> Hashtbl.fold (fun k p a -> if Hashtbl.hash k = Hashtbl.hash name then Some p else a) s.definition_positions None | x -> x) with
+   | Some position -> s.definition_array.(position)
+   | None -> fail (definition_path name) "unknown definition %s" name
+ 

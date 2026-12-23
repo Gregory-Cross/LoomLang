@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1684,7 +1684,7 @@
+                                       let _loom_ord4_78772_1 = (d.name) in
+                                       fail (_loom_ord4_78772_0) "the case analysis at %s.%s needs admission_mode" (_loom_ord4_78772_1) occurrence);
+         walk scope subject;
+-        List.iter (fun (position, _, body) -> walk (extend (Branch_of (d.name, occurrence, position)) scope) body)
++        List.iter (fun (position, _, body) -> walk (Branch_of (d.name, occurrence, position) :: fst scope, snd scope) body)
+           (Branch_map.entries branches);
+         Option.iter (walk scope) otherwise
+     in

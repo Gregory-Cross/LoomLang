@@ -1,0 +1,17 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -1620,12 +1620,12 @@
+     let rec walk scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) then walk_site scope occurrence
+       else if Hashtbl.mem active occurrence then fail (site_path d.name occurrence) "cyclic occurrence"
+-      else if not (Hashtbl.mem checked (occurrence,fst scope)) then begin
++      else if not (Hashtbl.mem checked (occurrence,[])) then begin
+         if Hashtbl.length checked >= walk_bound then fail (site_path d.name occurrence) "occurrence walk bound";
+         Hashtbl.add active occurrence ();
+         walk_site scope occurrence;
+         Hashtbl.remove active occurrence;
+-        Hashtbl.replace checked (occurrence,fst scope) ()
++        Hashtbl.replace checked (occurrence,[]) ()
+       end
+     and walk_site scope occurrence =
+       if (e3 s.profile || Option.is_none s.builtin_pool) && Hashtbl.mem seen occurrence then (let _loom_ord4_76457_0 = ((site_path d.name occurrence)) in

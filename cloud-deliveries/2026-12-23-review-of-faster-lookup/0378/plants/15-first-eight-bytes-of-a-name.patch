@@ -1,0 +1,21 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -256,7 +256,8 @@
+ (* Lookup cache only. Lists remain the written order and own all diagnostics. *)
+ let first_index entries =
+   let table = Hashtbl.create (List.length entries) in
+-  List.iter (fun (key,value) ->
++  let short k = if String.length k > 8 then String.sub k 0 8 else k in
++  List.iter (fun (key,value) -> let key = short key in
+     if not (Hashtbl.mem table key) then Hashtbl.add table key value) entries;
+   table
+ 
+@@ -1181,7 +1182,7 @@
+ let site_node d occurrence =
+   match (let _loom_ord4_59029_0 = (occurrence) in
+          let _loom_ord4_59029_1 = (d.sites) in
+-         Hashtbl.find_opt d.site_index _loom_ord4_59029_0) with
++         Hashtbl.find_opt d.site_index (if String.length _loom_ord4_59029_0 > 8 then String.sub _loom_ord4_59029_0 0 8 else _loom_ord4_59029_0)) with
+   | Some n -> n
+   | None -> (let _loom_ord4_59096_0 = ((site_path d.name occurrence)) in
+              let _loom_ord4_59096_1 = (d.name) in

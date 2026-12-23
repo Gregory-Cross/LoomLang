@@ -1,0 +1,86 @@
+-- texts that look alike
+TEXT plain                              accepted; evaluator: W,C [2, 0], 2 events, result
+TEXT comment hides code after U+2028    accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT comment hides code after U+000B    accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT comment hides code after U+001C    accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT comment hides code after U+0085    accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT comment hides code after U+000D    accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT names equal after normalization    accepted; evaluator: W,C [848, 201], 4 events, result
+TEXT the same picture, other name       accepted; evaluator: W,C [31, 2], 4 events, result
+-- one program text, two documents (inverse drops the pool)
+texts equal: True | W,C [31, 2], 4 events, result | W,C [848, 201], 4 events, result
+back from the text without the pool: exit 2 program: literal outside the pool at m.a at /program/definitions/m/sites/a/1
+-- strict and graph-only on one text
+  strict {'r': ['local', 'm.x']}
+TEXT graph-only read x                  accepted; evaluator: exit 2 program: unbound local x at m.r at /program/definitions/m/sites/r/1
+-- malformed texts
+TEXT numeral 007                        accepted; evaluator: W,C [2, 0], 2 events, result
+TEXT site named (                       accepted; evaluator: W,C [6, 2], 3 events, result
+TEXT site named 5                       accepted; evaluator: W,C [6, 2], 3 events, result
+TEXT double site                        REFUSED Error: line 4, column 2, word 'r': expected fresh site name
+TEXT two entries                        REFUSED Error: line 2, column 7, word 'm': expected one entry declaration
+TEXT no end                             REFUSED Error: line 4, column 1, word 'EOF': expected end
+TEXT trailing word                      REFUSED Error: line 3, column 13, word 'y': expected end of line
+TEXT trailing comma                     REFUSED Error: line 3, column 14, word ')': expected identifier or quoted name
+TEXT unreachable site                   REFUSED Error: line 4, column 2, word 'q': expected reachable site
+TEXT shared site in a tuple             REFUSED Error: line 4, column 2, word 'a': expected one written parent (only equal primitive positions may share)
+TEXT shared in primitive                accepted; evaluator: W,C [32, 3], 4 events, result
+TEXT choice option 5                    accepted; evaluator: pre-entry {"category": "admission", "cause": "built-in-choice-redeclared", "choice": "option", "detail": "built-in-choice-redeclared", "locus": {"declaration_po
+TEXT equal constants                    accepted; evaluator: exit 2 program: two pool references hold one natural: the pool is interned by content at /pool/b
+TEXT undeclared choice                  accepted; evaluator: pre-entry {"alternative": 4, "category": "admission", "cause": "undeclared-choice", "choice": "foo", "detail": "undeclared-choice", "locus": {"definition": "m",
+TEXT no constant declared               accepted; evaluator: exit 2 program: literal outside the pool at m.r at /program/definitions/m/sites/r/1
+TEXT unknown escape                     REFUSED Error: line 3, column 11, word '"\\x"': expected valid JSON quoted name
+TEXT lone surrogate                     accepted; evaluator: no run: UnicodeEncodeError
+TEXT shadowed branch binder b0          REFUSED Error: line 7, column 11, word 'b0': expected one in-scope binder named b0
+TEXT empty name                         REFUSED Error: line 2, column 5, word '""': expected nonempty definition without dot or reserved entry
+TEXT name with a dot                    REFUSED Error: line 2, column 5, word 'a.b': expected nonempty definition without dot or reserved entry
+TEXT numeral of 5000 digits             REFUSED ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() t
+-- program documents, good and bad
+PROG control: read                      graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'end'                         graph-only refused (line 3, column 7, word '=': expected end of line); strict refused (line 3, column 7, word '=': expected end of line); evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'rule'                        graph-only refused (line 3, column 3, word 'rule': expected rule in a ruled definition); strict refused (line 3, column 3, word 'rule': expected rule in a ruled definition); evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'else'                        graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'entry2'                      graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'read'                        graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '-'                           graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '5'                           graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'a b'                         graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '[x]'                         graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '"'                           graph-only same; strict same; evaluator on the original: exit 2 program: start document: escape sequences are not accepted at byte 430 (/program/definitions/m/root)
+PROG site '\\'                          graph-only same; strict same; evaluator on the original: exit 2 program: start document: escape sequences are not accepted at byte 430 (/program/definitions/m/root)
+PROG site '\n'                          graph-only same; strict same; evaluator on the original: exit 2 program: start document: escape sequences are not accepted at byte 430 (/program/definitions/m/root)
+PROG site '\x01'                        graph-only same; strict same; evaluator on the original: exit 2 program: start document: escape sequences are not accepted at byte 430 (/program/definitions/m/root)
+PROG site 'wwwwwwwww'                   graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site 'é'                          graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '\u2028'                      graph-only refused (line 2, column 15, word '"': expected a word, quoted name, punctuation or c); strict refused (line 2, column 15, word '"': expected a word, quoted name, punctuation or c); evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '\x85'                        graph-only refused (line 2, column 15, word '"': expected a word, quoted name, punctuation or c); strict refused (line 2, column 15, word '"': expected a word, quoted name, punctuation or c); evaluator on the original: W,C [2, 0], 2 events, result
+PROG site '\x7f'                        graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG site with a dot                    graph-only refused (line 3, column 3, word 'a.b': expected nonempty site without dot or reserve); strict refused (line 3, column 3, word 'a.b': expected nonempty site without dot or reserve); evaluator on the original: exit 2 program: site name "a.b" in m at /program/definitions/m/sites/a.b
+PROG empty site                         graph-only refused (line 3, column 3, word '""': expected nonempty site without dot or reserved); strict refused (line 3, column 3, word '""': expected nonempty site without dot or reserved); evaluator on the original: exit 2 program: site name "" in m at /program/definitions/m/sites/
+PROG pattern with two subpatterns       graph-only CHANGED to W,C [3, 0], 3 events, failure; strict CHANGED to W,C [3, 0], 3 events, failure; evaluator on the original: exit 2 program: a constructor pattern in f holds more than one subpattern at /program/definitions/f/rules/0/patterns/0/3/1
+PROG unknown pattern word               graph-only CHANGED to W,C [3, 0], 3 events, failure; strict CHANGED to W,C [3, 0], 3 events, failure; evaluator on the original: exit 2 program: unknown pattern form at /program/definitions/f/rules/0/patterns/0/0
+PROG prim named tuple                   graph-only CHANGED to W,C [10, 3], 4 events, result; strict CHANGED to W,C [10, 3], 4 events, result; evaluator on the original: exit 2 program: unknown E3 primitive at /program/definitions/m/sites/r/1
+PROG literal with a third part          graph-only CHANGED to W,C [2, 0], 2 events, result; strict CHANGED to W,C [2, 0], 2 events, result; evaluator on the original: exit 2 program: expected 2 elements, found 3 at /program/definitions/m/sites/r/2
+PROG case number as a string            graph-only CHANGED to W,C [6, 2], 3 events, result; strict CHANGED to W,C [6, 2], 3 events, result; evaluator on the original: exit 2 program: expected a natural at /program/definitions/m/sites/r/2
+PROG extra member in a definition       graph-only CHANGED to W,C [2, 0], 2 events, result; strict CHANGED to W,C [2, 0], 2 events, result; evaluator on the original: exit 2 program: unknown member note at /program/definitions/m/note
+PROG extra member in the program        graph-only CHANGED to W,C [2, 0], 2 events, result; strict CHANGED to W,C [2, 0], 2 events, result; evaluator on the original: exit 2 program: unknown member note at /program/note
+PROG root and rules at once             graph-only refused (line 3, column 3, word 'rule': expected rule in a ruled definition); strict refused (line 3, column 3, word 'rule': expected rule in a ruled definition); evaluator on the original: exit 2 program: definition m has either a root site or a list of rules at /program/definitions/m/root and /program/definitions/m/rules
+PROG rule member that is not known      graph-only CHANGED to W,C [4, 0], 4 events, result; strict CHANGED to W,C [4, 0], 4 events, result; evaluator on the original: exit 2 program: unknown member note at /program/definitions/f/rules/0/note
+PROG shared site in a tuple             graph-only same; strict refused (line 4, column 3, word 'a': expected one written parent (only equal primiti); evaluator on the original: exit 2 program: site m.a has two parents at /program/definitions/m/sites/a
+PROG unreachable site                   graph-only same; strict refused (line 4, column 3, word 'q': expected reachable site); evaluator on the original: exit 2 program: unreachable site in m at /program/definitions/m/sites/q
+PROG choice name with bracket           graph-only same; strict same; evaluator on the original: exit 2 program: choice name o(1 has a mark of the printed form, one of . ( ) , ⟨ ⟩ at /declarations/0/0
+PROG uncalled definition                graph-only same; strict same; evaluator on the original: W,C [2, 0], 2 events, result
+PROG two binders of one written name    graph-only same; strict same; evaluator on the original: exit 2 program: the local f.r0.b0 at f.s is the written name of two binders in scope, a branch binder and a rule variable: the written fo
+PROG branch number twice                graph-only same; strict refused (line 3, column 3, word 'r': expected distinct choice alternatives); evaluator on the original: pre-entry {"alternative": 0, "category": "admission", "cause": "duplicate-branch-number", "choice": "truth", "count": 2, "detail": "duplicate-branch-number", "l
+PROG analysis under add                 graph-only same; strict refused (line 3, column 3, word 'r': expected B14: no live analysis as primitive/get); evaluator on the original: exit 2 program: analysis as a live primitive operand at /program/definitions/m/sites/a
+PROG empty rule list, not called        graph-only same; strict refused (line 5, column 1, word 'f': expected one root or at least one rule); evaluator on the original: pre-entry {"category": "admission", "cause": "empty-rule-definition", "detail": "empty-rule-definition", "locus": {"definition": "f", "kind": "definition"}, "ph
+PROG 100 lets, one in the other         graph-only same; strict same; evaluator on the original: W,C [102, 0], 102 events, result
+PROG 400 lets, one in the other         graph-only same; strict same; evaluator on the original: W,C [402, 0], 402 events, result
+PROG 600 lets, one in the other         graph-only same; strict refused (maximum recursion depth exceeded); evaluator on the original: W,C [602, 0], 602 events, result
+PROG 5000 lets, one in the other        graph-only same; strict refused (maximum recursion depth exceeded); evaluator on the original: W,C [5002, 0], 5002 events, result
+-- the example's price
+   W,C [31, 2], 4 events, result
+-- one line that pays in two places
+TEXT comparebranch                      accepted; evaluator: W,C [32, 2], 5 events, result
+TEXT compare, then choose               accepted; evaluator: W,C [32, 2], 5 events, result
+TEXT add(a,b)                           accepted; evaluator: W,C [32, 3], 4 events, result

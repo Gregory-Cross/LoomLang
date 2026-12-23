@@ -1,0 +1,16 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -2758,11 +2758,11 @@
+           in
+           let repeated =
+             let seen = ref Branch_numbers.empty in
+-            List.filter_map (fun (position, alternative, _) ->
++            List.rev @@ List.filter_map (fun (position, alternative, _) ->
+               if Branch_numbers.mem alternative !seen then
+                 Some (at "duplicate-branch-number" (position, alternative))
+               else (seen := Branch_numbers.add alternative () !seen; None))
+-              numbered
++              (List.rev numbered)
+           in
+           (match resolution with
+            | Unavailable -> repeated
