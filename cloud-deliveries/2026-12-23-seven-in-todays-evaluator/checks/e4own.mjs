@@ -1,0 +1,2 @@
+import fs from 'node:fs'; import {pathToFileURL} from 'node:url'; import {createHash} from 'node:crypto'; const [,,e4,f]=process.argv; const {evaluate}=await import(pathToFileURL(e4));
+for (const d of fs.readFileSync(f,'utf8').split('\n')) if (d && !d.includes('"limit-shl')) for (const o of ['ordinary','linked-exact']) { let r; try { r=evaluate(d,o); } catch (e) { r={code:9,out:String(e)}; } process.stdout.write([o,r.code,createHash('sha256').update(r.out).digest('hex'),'',d].join('\t')+'\n'); }
