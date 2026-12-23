@@ -1,0 +1,7 @@
+# Editorial run record (UTC)
+- 09:49:28 read card, verified all 21 named inputs by Python SHA-256, found zero mismatch. The manifest gives exact full public commit and expected byte count.
+- 09:49:39 frozen editorial plan, copied old 0349 delivery to fresh scratch, applied bound 0349-corrections.patch with git apply --check then git apply in the copy, no remote write/branch. The patch reports one trailing-whitespace warning, not a hunk failure. Produced diff -ru and SHA-256 before/after for all four altered files. No change to originals.
+- 09:49:40–09:50:28 opened primary public sources using web open/find on the listed URLs, selecting relevant sections. CakeML guessed extra URL unavailable; excluded. Website and author paper separately opened. The seven final page neighbours plus Reproducible Builds proposal are in SOURCES.md. No external scripts executed; no external browser login.
+- 09:50:14 first 61-line draft sealed (SHA 9f2543e8c7703a76dd3e12696a44d3ae260ce9719ff94cc77c6dcd42afa868e4). Two simulated readers read just this draft. Their notes are preserved unchanged.
+- 09:51:55 revised 66-line draft in response; 09:52:11 added explicit charged formation-on-equal-data rule. READER-REVISION.diff compares original and final. Root separately opened primary sources.
+- Pre-delivery editorial structural tests: sequential Python under address limit 1 GiB verifies 21 input sizes/digests, final line count, seven headings, all reference links defined, source and reader digests; no builds, tests of Loom executable, other tools or experiments. 

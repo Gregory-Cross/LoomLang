@@ -1,0 +1,3 @@
+Reader page NEIGHBOURS.md (seven neighbours, 66 lines) revised after two simulated readers; source-ledger and corrections are separate. Three optional bounded pilots, not adopted or run.
+Lessons: A reference implementation, certificate checker, static bound, execution meter and canonical data encoder establish different things. Give a concrete unpaid-next-event example before comparing tools.
+New ideas: Pilot a producer-independent event/identity checker with withheld same-result faults; combine format and stop-class corpus; try an independently certified budget forecast without changing invoices.
