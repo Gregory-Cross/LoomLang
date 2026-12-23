@@ -69,6 +69,7 @@ def main():
         plants = {"the cause is the tool's own": ("e.state=AFTER; e.cause=r->o->stop_cause;", "e.state=AFTER;"),
                   "the visit is not asked for": ("&& clamped(o->stop_visit)==r->im->visits[i];\n}\n#define", ";\n}\n#define"),
                   "the hold is not a boundary": ("bool here=!e->before && HOLDS(r,e->i);", "bool here=false;")}
+        if all(e["visit"] == 1 for e in whole): del plants["the visit is not asked for"]  # it can't show without a second visit
         jobs = [d for d in docs if d[1] == "sweep"]; images = list(pool.map(lambda x: build(x[0], plain[sweep], "production", [("m1_runtime.c", *x[1])]), plants.items()))
         for name, image in zip(plants, images):
             differ = sum(pool.map(lambda j: compiled(image, j[2], "ordinary")[1] != ref.run(REF, j[2])[1], jobs)); print("planted: %s: %d of %d sweep runs differ" % (name, differ, len(jobs))); bad += [] if differ else [name]
