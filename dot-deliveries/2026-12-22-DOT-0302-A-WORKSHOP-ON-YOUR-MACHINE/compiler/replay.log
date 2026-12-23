@@ -1,0 +1,40 @@
+compiler/m2/editions/E3/EDITION.md: OK
+compiler/m2/editions/E3/checks.json: OK
+compiler/m2/editions/E3/descriptor.json: OK
+compiler/m2/editions/E3/mixed/G28.json: OK
+compiler/m2/integration/child.c: OK
+compiler/m2/machine/a1_bundle.py: OK
+compiler/m2/machine/a1_emit.py: OK
+compiler/m2/machine/a2_export.py: OK
+compiler/m2/machine/a2_subject.py: OK
+compiler/m2/machine/arms.py: OK
+compiler/m2/machine/call_twins.py: OK
+compiler/m2/machine/calls.py: OK
+compiler/m2/machine/choices.py: OK
+compiler/m2/machine/resolution_capture.py: OK
+compiler/m2/runtime/a1.h: OK
+compiler/m2/runtime/a1_analysis.h: OK
+compiler/m2/runtime/a1_case.h: OK
+compiler/m2/runtime/a1_nat.c: OK
+compiler/m2/runtime/a1_nat.h: OK
+compiler/m2/runtime/a1_order.h: OK
+compiler/m2/runtime/a1_records.c: OK
+compiler/m2/runtime/a1_runtime.c: OK
+compiler/m2/runtime/live.c: OK
+compiler/m2/runtime/live.h: OK
+compiler/m2/runtime/m1_internal.h: OK
+compiler/m2/runtime/m1_nat.c: OK
+compiler/m2/runtime/m1_nat.h: OK
+compiler/m2/runtime/m1_runtime.h: OK
+gcc (Debian 14.2.0-19) 14.2.0
+Python 3.12.16
+{"command": ["python", "-B", "compiler/m2/machine/a1_bundle.py", "compiler/m2/editions/E3/mixed/G28.json", "generated", "production"], "elapsed_seconds": 0.1142235930001334, "peak_child_RSS_KiB": 17636, "exit": 0, "timed_out": false, "RLIMIT_AS_bytes": 1073741824}
+{"command": ["gcc", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-DA1_DEVELOPMENT=0", "-Istandins", "generated/child.c", "generated/m1_admission.c", "generated/m1_nat.c", "generated/m1_records.c", "generated/m1_runtime.c", "generated/live.c", "generated/program.c", "-o", "image"], "elapsed_seconds": 2.1198381049998716, "peak_child_RSS_KiB": 44976, "exit": 0, "timed_out": false, "RLIMIT_AS_bytes": 1073741824}
+{"command": ["python", "-B", "run_child.py", "image", "offer.json", "native.jsonl", "native.err"], "elapsed_seconds": 0.031808973999432055, "peak_child_RSS_KiB": 8832, "exit": 0, "timed_out": false, "RLIMIT_AS_bytes": 1073741824}
+ready=b'R', exit=0, stdout bytes=8715, stderr bytes=0
+a1a585b34d6e22e41acc1af8bacc9d34f2a7d60719f36fd6a06a7c7fe97bb2f2  generated/program.c
+a2c91f709e438bf5498b3ce6a0287b449635f64941e4c736c211fe94f1cf2b31  generated/manifest.json
+841bc9f43267fb986588050444b1db02af554f1c812c25546bdef416909d5100  generated/export.p2
+118bc7b4e743b79ac3620c2b3841388f86c74e3cb924009f9b77199a426f1adc  offer.json
+f2dabd367ca96c034a0f97cb7d756167d2a67c8732c2f3a66d5514427ca09f12  image
+3b2d954b56fe883e5561fb46c61350623285b01ee3a7a74198f557395b79a3f1  native.jsonl

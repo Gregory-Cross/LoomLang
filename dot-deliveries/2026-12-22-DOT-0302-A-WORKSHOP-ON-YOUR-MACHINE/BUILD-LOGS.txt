@@ -1,0 +1,132 @@
+=== ocaml-build-first-failed.log ===
+raw_bytes=55 raw_sha256=5fdf03370ed63b1b2dedd0118d4951d5f133b8c2c8d7070fb8769d90bf137a26
+full raw build output retained in workshop; this is a diagnostic extract
+--- final 12 lines ---
+bash: line 1: /usr/bin/time: No such file or directory
+=== ocaml-build.full.log ===
+raw_bytes=915468 raw_sha256=51c6073bff0283effe488356277331f3d9da90fef73780ecfd8d8a4150992357
+full raw build output retained in workshop; this is a diagnostic extract
+{"exit": 0, "wall_s": 7.091, "max_rss_KiB": 28432, "user_s": 5.047, "sys_s": 2.292}
+{"exit": 0, "wall_s": 264.856, "max_rss_KiB": 218556, "user_s": 238.86, "sys_s": 25.742}
+{"exit": 0, "wall_s": 2.422, "max_rss_KiB": 218556, "user_s": 244.411, "sys_s": 30.015}
+--- final 12 lines ---
+   driver/optmain.cmx driver/optmain.o \
+   toplevel/topstart.o \
+   "<WORKSHOP>/prefix/lib/ocaml/compiler-libs"
+make[2]: Leaving directory '<WORKSHOP>/source/ocaml-4.14.1'
+make -C tools installopt
+make[2]: Entering directory '<WORKSHOP>/source/ocaml-4.14.1/tools'
+/usr/bin/install -c -p -m 644 \
+          profiling.cmx profiling.o \
+  "<WORKSHOP>/prefix/lib/ocaml"
+make[2]: Leaving directory '<WORKSHOP>/source/ocaml-4.14.1/tools'
+make[1]: Leaving directory '<WORKSHOP>/source/ocaml-4.14.1'
+{"exit": 0, "wall_s": 2.422, "max_rss_KiB": 218556, "user_s": 244.411, "sys_s": 30.015}
+=== gmp-zarith-build.full.log ===
+raw_bytes=9070 raw_sha256=0efe73f981dce8e3ab7553040ecbc28d24255b3db985607fd94234546ee8688f
+full raw build output retained in workshop; this is a diagnostic extract
+checking for suitable m4... configure: error: No usable m4 in $PATH or /usr/5bin (see config.log for reasons).
+{"exit": 1, "wall_s": 8.742, "max_rss_KiB": 28056, "user_s": 6.389, "sys_s": 2.647}
+--- final 12 lines ---
+checking for strtoul... yes
+checking for sysconf... yes
+checking for sysctl... no
+checking for sysctlbyname... no
+checking for times... yes
+checking for library containing clock_gettime... none required
+checking for vsnprintf... yes
+checking whether vsnprintf works... yes
+checking whether sscanf needs writable input... no
+checking for struct pst_processor.psp_iticksperclktick... no
+checking for suitable m4... configure: error: No usable m4 in $PATH or /usr/5bin (see config.log for reasons).
+{"exit": 1, "wall_s": 8.742, "max_rss_KiB": 28056, "user_s": 6.389, "sys_s": 2.647}
+=== gmp-zarith-noasm-build.full.log ===
+raw_bytes=9032 raw_sha256=e5b4a8cd74591d0681057e9f39f0778db4d69fd3c9cfec77cedc3a16fbd2b762
+full raw build output retained in workshop; this is a diagnostic extract
+checking for suitable m4... configure: error: No usable m4 in $PATH or /usr/5bin (see config.log for reasons).
+{"exit": 1, "wall_s": 8.376, "max_rss_KiB": 28068, "user_s": 6.255, "sys_s": 2.37}
+--- final 12 lines ---
+checking for strtoul... yes
+checking for sysconf... yes
+checking for sysctl... no
+checking for sysctlbyname... no
+checking for times... yes
+checking for library containing clock_gettime... none required
+checking for vsnprintf... yes
+checking whether vsnprintf works... yes
+checking whether sscanf needs writable input... no
+checking for struct pst_processor.psp_iticksperclktick... no
+checking for suitable m4... configure: error: No usable m4 in $PATH or /usr/5bin (see config.log for reasons).
+{"exit": 1, "wall_s": 8.376, "max_rss_KiB": 28068, "user_s": 6.255, "sys_s": 2.37}
+=== m4-gmp-zarith-build.full.log ===
+raw_bytes=472049 raw_sha256=de9068bd2885d5d263d7f22d9a7f7993c7566ce8958685d2730a89704cc371c4
+full raw build output retained in workshop; this is a diagnostic extract
+{"exit": 0, "wall_s": 27.754, "max_rss_KiB": 21560, "user_s": 15.657, "sys_s": 7.335}
+{"exit": 0, "wall_s": 13.438, "max_rss_KiB": 82236, "user_s": 11.249, "sys_s": 2.334}
+{"exit": 0, "wall_s": 0.53, "max_rss_KiB": 8192, "user_s": 0.392, "sys_s": 0.167}
+m4 (GNU M4) 1.4.19
+{"exit": 0, "wall_s": 11.679, "max_rss_KiB": 27956, "user_s": 8.875, "sys_s": 3.477}
+{"exit": 0, "wall_s": 65.987, "max_rss_KiB": 35920, "user_s": 54.428, "sys_s": 12.478}
+{"exit": 0, "wall_s": 0.335, "max_rss_KiB": 8192, "user_s": 0.231, "sys_s": 0.115}
+{"exit": 0, "wall_s": 0.163, "max_rss_KiB": 15088, "user_s": 0.116, "sys_s": 0.051}
+{"exit": 0, "wall_s": 1.97, "max_rss_KiB": 60188, "user_s": 1.761, "sys_s": 0.193}
+{"exit": 0, "wall_s": 0.055, "max_rss_KiB": 9924, "user_s": 0.036, "sys_s": 0.017}
+--- final 12 lines ---
+ocamlopt -g -I +compiler-libs  -c big_int_Z.ml
+ocamlmklib -g -failsafe -o zarith zarith_version.cmx z.cmx q.cmx big_int_Z.cmx -lgmp  -L<WORKSHOP>/prefix/lib -Wl,-rpath,<WORKSHOP>/prefix/lib
+ocamlopt -shared -o zarith.cmxs -I . zarith.cmxa -linkall
+{"exit": 0, "wall_s": 1.97, "max_rss_KiB": 60188, "user_s": 1.761, "sys_s": 0.193}
+install -d <WORKSHOP>/prefix/lib/ocaml/zarith <WORKSHOP>/prefix/lib/ocaml/zarith/zarith <WORKSHOP>/prefix/lib/ocaml/zarith/stublibs
+for i in zarith.cma libzarith.a z.cmi q.cmi big_int_Z.cmi zarith_top.cma z.mli zarith.cmxa zarith_version.cmx z.cmx q.cmx big_int_Z.cmx zarith.cmxs zarith.h q.mli big_int_Z.mli zarith.a z.cmti q.cmti big_int_Z.cmti; do \
+	if test -f $i; then install -m 0644 $i <WORKSHOP>/prefix/lib/ocaml/zarith/zarith/$i; fi; \
+done
+if test -f dllzarith.so; then install -m 0755 dllzarith.so <WORKSHOP>/prefix/lib/ocaml/zarith/stublibs/dllzarith.so; fi
+{"exit": 0, "wall_s": 0.055, "max_rss_KiB": 9924, "user_s": 0.036, "sys_s": 0.017}
+4.14.1
+4.14.1
+=== smoke.log ===
+raw_bytes=334 raw_sha256=dd4ed63777768e6513218832155429de0693c17ed7e01a8b029afb7772425559
+full raw build output retained in workshop; this is a diagnostic extract
+{"exit": 2, "wall_s": 0.009, "max_rss_KiB": 15480, "user_s": 0.0, "sys_s": 0.009}
+--- final 12 lines ---
+File "Z-smoke.ml", line 1:
+Warning 24 [bad-module-name]: bad source file name: "Z-smoke" is not a valid module name.
+File "Z-smoke.ml", line 2, characters 13-18:
+2 |   let huge = Z.pow (Z.of_int 2) 128 in
+                 ^^^^^
+Error: Unbound module Z
+{"exit": 2, "wall_s": 0.009, "max_rss_KiB": 15480, "user_s": 0.0, "sys_s": 0.009}
+=== smoke-r1.log ===
+raw_bytes=527 raw_sha256=23374947982d2de1e185097bf41000b4de6a00dd3c7cab601309284342b2019a
+full raw build output retained in workshop; this is a diagnostic extract
+{"exit": 0, "wall_s": 0.105, "max_rss_KiB": 19924, "user_s": 0.078, "sys_s": 0.027}
+{"exit": 0, "wall_s": 0.002, "max_rss_KiB": 8192, "user_s": 0.002, "sys_s": 0.0}
+m4 (GNU M4) 1.4.19
+--- final 12 lines ---
+{"exit": 0, "wall_s": 0.105, "max_rss_KiB": 19924, "user_s": 0.078, "sys_s": 0.027}
+340282366920938463463374607431768211473
+{"exit": 0, "wall_s": 0.002, "max_rss_KiB": 8192, "user_s": 0.002, "sys_s": 0.0}
+4.14.1
+m4 (GNU M4) 1.4.19
+grep: <WORKSHOP>/prefix/lib/ocaml/zarith/zarith/META: No such file or directory
+#define __GNU_MP_VERSION            6
+#define __GNU_MP_VERSION_MINOR      3
+#define __GNU_MP_VERSION_PATCHLEVEL 0
+	libgmp.so.10 => <PREFIX>/lib/libgmp.so.10 (0x00007ff7f7238000)
+=== smoke-r2.log ===
+raw_bytes=414 raw_sha256=b4db304554c2474cb5cca7963a830d61acc2651d2a64daad13ac0c745e70af43
+full raw build output retained in workshop; this is a diagnostic extract
+{"exit": 0, "wall_s": 0.1, "max_rss_KiB": 19840, "user_s": 0.066, "sys_s": 0.033}
+{"exit": 0, "wall_s": 0.002, "max_rss_KiB": 8192, "user_s": 0.001, "sys_s": 0.001}
+m4 (GNU M4) 1.4.19
+--- final 12 lines ---
+{"exit": 0, "wall_s": 0.1, "max_rss_KiB": 19840, "user_s": 0.066, "sys_s": 0.033}
+1.13
+340282366920938463463374607431768211473
+{"exit": 0, "wall_s": 0.002, "max_rss_KiB": 8192, "user_s": 0.001, "sys_s": 0.001}
+4.14.1
+m4 (GNU M4) 1.4.19
+#define __GNU_MP_VERSION            6
+#define __GNU_MP_VERSION_MINOR      3
+#define __GNU_MP_VERSION_PATCHLEVEL 0
+	libgmp.so.10 => <PREFIX>/lib/libgmp.so.10 (0x00007f20686cd000)

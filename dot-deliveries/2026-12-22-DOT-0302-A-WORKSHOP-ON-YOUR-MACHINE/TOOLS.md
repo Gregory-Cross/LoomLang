@@ -1,0 +1,8 @@
+# Tools and source provenance
+SOURCE: public official archives downloaded 2026-12-23 UTC; actual SHA-256s in tools.sha256. No keys/sign-ins/privileged package changes. This is a dedicated, workspace-local prefix. The source downloads are pinned in reproduction script.
+- OCaml 4.14.1: https://github.com/ocaml/ocaml/archive/4.14.1.tar.gz (release https://ocaml.org/releases/4.14.1; source hash confirmed with https://ocaml.org/p/ocaml-base-compiler/4.14.1/).
+- GMP 6.3.0: https://gmplib.org/download/gmp/gmp-6.3.0.tar.xz (official project https://gmplib.org/; hash computed on retrieved archive, no signature checked).
+- Zarith 1.13: https://github.com/ocaml/Zarith/archive/release-1.13.tar.gz (official project package metadata https://ocaml.org/p/zarith/1.13; source hash checked).
+- GNU m4 1.4.19: https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.xz (official GNU archive; hash computed as retrieved, no signature checked). Added as a necessary GMP build dependency after two configure attempts failed for absence of m4. GMP built with the supported --disable-assembly flag, using portable C.
+- Existing host: GCC Debian 14.2.0-19, Python 3.12.16, Git 2.56.1; clang absent. Linux x86_64 glibc 2.41. See LEAN.md; not installed for this card.
+No accuracy claim about Windows toolchain lock, no original source change. Memory cap 1 GiB per build/check process; make -j1. Wall/RSS numbers are per invocation, not an aggregate process-tree physical-memory peak. Raw logs stay in the workshop; build-log extracts preserve raw hash, byte count, timing/exit records and decisive diagnostics with local workspace path removed.
