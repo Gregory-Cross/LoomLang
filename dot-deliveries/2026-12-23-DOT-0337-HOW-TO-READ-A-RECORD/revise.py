@@ -1,0 +1,8 @@
+from pathlib import Path
+p=Path('q0337/delivery/HOW-TO-READ-A-RECORD-R0.md')
+s=p.read_text()
+s=s.replace('A new formation, even equal to a previous value, has a new name: value 1, value 2, and so on.','A formation is the making of a logical value, not merely reading one.\nThe new rule names each committed formation value 1, value 2, and so on, even if its contents equal an earlier one.\nA read keeps the name it obtained: names identify formation occurrences here, not physical memory addresses.')
+s=s.replace('FullHold (reserve the pair), Stage (prepare the effect), Commit (payment and effect become part of the run).','FullHold (reserve the pair), Stage (prepare the effect), Commit (payment and effect become part of the run).\nThis tuple knows its two prices, so PairCheck tests both at once. Some arithmetic instead checks work first\n(WorkCheck) because the required construction size must still be measured; that is not the case here.')
+s=s.replace('We bought the linked-exact observation of d.pair at visit 1: its paid debit and balance immediately afterward are included.','The selection in tuple.json is ["d","pair",1]. We choose the linked-exact observer (a view of the record)\nto include that event’s paid debit and balance immediately afterward. It adds no separate paid event here.')
+s=s.replace('The ordinary observation omits those two sample fields ([ordinary record](tuple-ordinary.jsonl)); it is the same result.','The ordinary observation omits those two sample fields ([ordinary record](tuple-ordinary.jsonl));\nthe actual ordinary capture has the same result, three paid events and total [6,2].')
+p.with_name('HOW-TO-READ-A-RECORD.md').write_text(s)

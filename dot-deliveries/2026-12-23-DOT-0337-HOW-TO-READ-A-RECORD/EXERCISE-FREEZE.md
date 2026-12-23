@@ -1,0 +1,1 @@
+Freeze: check.py should exit 0 for the translated funded linked record. Change only line 3 event_debit from [4,2] to [3,2] on a copy; script should refuse it with nonzero exit. This is an edited output copy, not a changed evaluator or real run. Ten logical Python lines; not a whole record checker.
