@@ -1,14 +1,14 @@
 """Which sentences of a page of edition 3 have no test.
 
-  python3 -B sentences.py PAGE            what changed for the sentences of PAGE, and which of them have no test
-  python3 -B sentences.py PAGE all        a line for every sentence
+  python3 -I -B sentences.py PAGE            what changed for the sentences of PAGE, and which of them have no test
+  python3 -I -B sentences.py PAGE all        a line for every sentence
 
 sentences.jsonl binds each sentence by its section and its words, so lines and order may change freely. White space and the targets of links don't
 count. The head rows of the three tables are known by heart (HEADS): a changed one is a new sentence. A sentence that stands more than once in a section is one entry; the entry holds for each place.
 A row has either `tests` (documents that notice a planted fault which breaks the sentence; in `written` those that were written for it, where no
 fault could be planted) or `why` it can't be tested by a document (WHY below).
-Exit 0: every sentence of PAGE is bound, and has a test or a reason, and no bound sentence is gone. Exit 1: some are new, changed or gone: read
-them, write tests, bind them, take the rows of the gone ones out."""
+Exit 0: every sentence of PAGE is bound, and has a test or a reason, and no bound sentence is gone. Exit 1: some are new, changed, gone or moved to
+another section: read them, write tests, bind them, take the rows of the gone ones out."""
 import difflib, json, re, sys
 from pathlib import Path
 
@@ -98,8 +98,10 @@ def main(argv):
     for r in gone:
         print("GONE     %s: %s\n         tests: %s" % (r["section"], r["words"], " ".join(r.get("tests", [])) or r.get("why")))
     print("%d different sentences: %s; %d bound sentences are gone" % (len(out), ", ".join("%d %s" % (n, k) for k, n in sorted(count.items())), len(gone)))
-    return int(not out or bool(gone) or any(state in ("new", "changed", "no test") for state, *_ in out))
+    return int(not out or bool(gone) or any(state in ("new", "changed", "moved", "no test") for state, *_ in out))
 
 
 if __name__ == "__main__":
+    if sys.stdout:
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     sys.exit(main(sys.argv[1:]))

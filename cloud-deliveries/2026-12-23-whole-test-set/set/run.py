@@ -1,9 +1,9 @@
-"""Runs the tests of edition 3 against the reference evaluator or against compiled programs.
+"""Runs the tests of edition 3 against an evaluator or against compiled programs.
 
-  python3 -I -B run.py evaluator PROGRAM DIGEST decided|today [--own-words] [renamed] [NAME...]
-  python3 -I -B run.py compiled REPOSITORY DIGEST decided|today [renamed] [NAME...]
+  python3 -I -B run.py evaluator PROGRAM DIGEST [--own-words] [renamed] [NAME...]
+  python3 -I -B run.py compiled REPOSITORY DIGEST [renamed] [NAME...]
   python3 -I -B run.py digest PROGRAM|REPOSITORY
-  python3 -I -B run.py show NAME decided|today ordinary|linked-exact
+  python3 -I -B run.py show NAME ordinary|linked-exact
   python3 -I -B run.py check
 
 -I: no file beside this one and no PYTHON... variable goes before Python's own.
@@ -14,25 +14,28 @@ DIGEST is the SHA-256 that the build record names for the program or tree. With 
 words, for a person to judge, and the run can't pass (exit 3 at best). Everything else is compared as without it. So is what the edition fixes in a
 message: it must name the number of grounds, or the byte at which the reader refuses.
 renamed: every document gets a fresh batch and start name, and its records are expected with them. A table of the stored answers fails then.
-decided: the k-th value formed in a run is value k, no member `interned`, labels K0 and H0 only. today: the names before that decision.
+NAME may have * and ? in it, as in "cut-*".
 
 Every answer is compared with the stored one, never with another run: the exit code, every byte of the records, and for a refusal that no record
 came out, the number of grounds and the words of the refusal. Then the endings are counted and compared with the counts in set.json.
 
 Exit 0 PASS: every document ran under both observers, all as expected, the program is the bound one, and the set stands beside the page and the
-       descriptor that it was sealed for. PASS is the exit and the last line together. The last line says under which names, and whether renamed.
-Exit 1 FAILED: something differs.
-Exit 2 the set itself is damaged; nothing was run.
-Exit 3 NOT A PASS: nothing differs, but some documents were NOT RUN, or the program, the page or the descriptor isn't bound."""
-import collections, concurrent.futures as cf, gzip, hashlib, json, os, random, re, secrets, select, shutil, subprocess, sys, tempfile, time
+descriptor that it was sealed for, by a final seal. Exit 1 FAILED. Exit 2 DAMAGED SET: nothing was run. Exit 3 NOT A PASS: nothing that ran differs,
+but something wasn't run, must be read by a person, or isn't bound, or the seal is a trial."""
+import collections, concurrent.futures as cf, fnmatch, gzip, hashlib, json, os, random, re, secrets, shutil, signal, subprocess, sys, tempfile, threading, time, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SEAL = "00a005aed1074574402c33cea5d996b0924fb840af548905d5748731014018bc"                    # SHA-256 of set.json, written by seal.py; a new seal is a new set and needs a review
+LINE = re.compile(rb'(?m)^SEAL = "([^"\r\n]*)"')
 OBSERVERS = ("ordinary", "linked-exact")
-RULES = ("decided", "today")
-SECONDS = 20
+DATA = ("compiled.json", "expected.jsonl", "linux/io.h", "linux/windows.h", "open.json", "records.jsonl", "sentences.jsonl")      # records.jsonl is kept packed
+TOOLS = ("README.md", "cases.py", "run.py", "seal.py", "sentences.py")
+SECONDS = 20                                                  # for one answer, from the start of the program until all its output has ended
+LIMIT = 8_000_000                                             # bytes of one output; the longest stored record has about 371,000
+LATE = 10                                                     # after so many answers that never came nothing more is asked
 SCRIPT = b"#!"                                                # the digest of a script (also .bat, .cmd) doesn't bind the programs that it calls
+LEAD = ()                                                     # only cases.py sets this: what starts its players, which are Python programs
 
 
 getattr(sys, "set_int_max_str_digits", int)(0)                # a natural may have more digits than Python reads by itself; older ones have no limit
@@ -46,9 +49,44 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+def strict(text):
+    """JSON in which no object has a member twice: of two, Python would silently take the last."""
+    def once(pairs):
+        d = dict(pairs)
+        if len(d) != len(pairs):
+            raise ValueError("a member stands twice")
+        return d
+    return json.loads(text, object_pairs_hook=once)
+
+
+def pack(raw):
+    """Gzip with a header written here. Python's own differs between systems (it names the system) and between versions."""
+    z = zlib.compressobj(9, zlib.DEFLATED, -15, 8)
+    return b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff" + z.compress(raw) + z.flush() + (zlib.crc32(raw) & 0xffffffff).to_bytes(4, "little") + (len(raw) & 0xffffffff).to_bytes(4, "little")
+
+
+def due_words(e):
+    """The words of a refusal that the reference evaluator of main must give. Where main changed only the wording, the row keeps the old words too."""
+    return e.get("words_on_main", e.get("words"))
+
+
+def flagged(x, user=False):
+    """Has an object in x a member `interned`? In choices and head_coverage the members are names that a user chose; there it may stand."""
+    if type(x) is dict:
+        return not user and "interned" in x or any(flagged(v, k in ("choices", "head_coverage") and not user) for k, v in x.items())
+    return type(x) is list and any(map(flagged, x))
+
+
 # ---- the set, checked before anything runs
 
 def load(here=HERE, seal=None):
+    try:
+        return checked(Path(here), seal or SEAL)
+    except (KeyError, TypeError, ValueError, AttributeError, IndexError, RecursionError, OSError) as e:
+        raise Damaged("a row or a file lacks something or has the wrong form: %r" % e)
+
+
+def checked(here, seal):
     def need(ok, *what):
         if not ok:
             raise Damaged(" ".join(map(str, what)))
@@ -60,14 +98,30 @@ def load(here=HERE, seal=None):
             raise Damaged("%s can't be read: %s" % (path.name, e.strerror))
 
     def rows(raw):
-        return [json.loads(line) for line in raw.decode("utf-8").split("\n") if line]
+        need(raw.endswith(b"\n"), "a list breaks off in the middle of a line")
+        return [strict(line) for line in raw.decode("utf-8").split("\n")[:-1]]
 
     top = read(here / "set.json")
-    need(sha(top) == (seal or SEAL), "set.json isn't the one that run.py names" + (": its lines end with CR LF, as Git writes them with core.autocrlf" if b"\r\n" in top else ""))
-    top, files = json.loads(top), {}
+    need(sha(top) == seal, "set.json isn't the one that run.py names" + (": its lines end with CR LF, as Git writes them with core.autocrlf" if b"\r\n" in top else ""))
+    top, files = strict(top), {}
+    need(sorted(top) == sorted(("why", "before", "trial", "page_commit", "edition", "documents", "endings", "files", "tools")), "set.json has other members than it must have")
+    need(type(top["trial"]) is bool, "set.json doesn't say whether its seal is a trial")
+    need(sorted(top["files"]) == sorted(DATA) and sorted(top["tools"]) == sorted(TOOLS) and sorted(top["edition"]) == ["EDITION.md", "descriptor.json"], "set.json doesn't name every file")
+    due = {"set.json", "documents", "linux", "records.jsonl.gz", *TOOLS, *(n for n in DATA if "/" not in n and n != "records.jsonl")}
+    extra = {p.name for p in here.iterdir()} - due - {"__pycache__"}
+    need(not extra, "not in the list:", *sorted(extra))
     for name, digest in top["files"].items():
-        files[name] = read(here / name)
+        if name == "records.jsonl":
+            packed = read(here / "records.jsonl.gz")
+            try:                                              # bound by what is in it; another zlib may pack the same otherwise
+                files[name] = gzip.decompress(packed)
+            except (OSError, EOFError, zlib.error) as e:
+                raise Damaged("records.jsonl.gz can't be unpacked: %s" % e)
+        else:
+            files[name] = read(here / name)
         need(sha(files[name]) == digest, name, "isn't the file that set.json names")
+    for name, digest in top["tools"].items():
+        need(sha(LINE.sub(b'SEAL = ""', read(here / name))) == digest, name, "isn't the program or text that set.json names")
     for p in (here / "linux").iterdir():                      # gcc would take any other header there before its own
         need("linux/" + p.name in files, "not in the list: linux/" + p.name)
     placed = any((here.parent / name).exists() for name in top["edition"])
@@ -76,7 +130,10 @@ def load(here=HERE, seal=None):
     expected = rows(files["expected.jsonl"])
     names = [r["name"] for r in expected]
     need(expected and len(expected) == top["documents"], len(expected), "documents in expected.jsonl,", top["documents"], "in set.json")
-    need(len(set(names)) == len(names), "a name stands twice in expected.jsonl")
+    need(names == sorted(set(names)), "the names in expected.jsonl aren't in their order, or one stands twice")
+    need(len({n.lower() for n in names}) == len(names), "two names differ only in small and capital letters, which Windows takes for one")
+    for n in names:
+        need(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9@-]{0,99}", n) and not re.fullmatch(r"(?i)con|prn|aux|nul|com\d|lpt\d", n), "no name for a file on every system:", n)
     there = {p.name for p in (here / "documents").iterdir()} if (here / "documents").is_dir() else set()
     listed = {n + ".json" for n in names}
     need(not listed - there, "missing:", *sorted(listed - there))
@@ -85,43 +142,48 @@ def load(here=HERE, seal=None):
     for r in expected:
         raw = documents[r["name"]] = read(here / "documents" / (r["name"] + ".json"))
         need(sha(raw) == r["document"], r["name"], "isn't the document that was listed")
+        need(raw.endswith(b"\n"), r["name"], "has no LF at its end")
+        need(r["source"] and r["checked"], r["name"], "doesn't say who made it and who checked it")
     need(len(set(documents.values())) == len(documents), "two documents are equal")
     records = {}
-    for rule in RULES:
-        packed = files["records-%s.jsonl.gz" % rule]
-        for name, observer, text in rows(gzip.decompress(packed)):
-            need((rule, name, observer) not in records, "two records for", rule, name, observer)
-            records[rule, name, observer] = text.encode()
-    wanted = set()
-    for rule in RULES:
-        counts = collections.Counter()
-        for r in expected:
-            need(set(r[rule]) == set(OBSERVERS), r["name"], "lacks an observer")
-            for observer, e in r[rule].items():
-                key = rule, r["name"], observer
-                counts[e["ending"]] += 1
-                if e["exit"] == 0:
-                    wanted.add(key)
-                    need(key in records and records[key] and sha(records[key]) == e["sha256"], "the stored record isn't the listed one:", *key)
-                    need(ending(0, records[key], "") == e["ending"], "the stored record has another ending:", *key)
-                    need(rule == "today" or b'"interned"' not in records[key], "a decided record has the member interned:", *key)
-                else:
-                    need(e["exit"] == 2 and e["words"], "neither a record nor a refusal is stored:", *key)
-                    need(ending(2, b"", e["words"]) == e["ending"], "the stored words have another ending:", *key)
-        need(dict(counts) == top["endings"][rule], "the endings of", rule, "aren't those in set.json")
-    need(set(records) == wanted, "records without a listed run")
+    for name, observer, text in rows(files["records.jsonl"]):
+        need((name, observer) not in records, "two records for", name, observer)
+        records[name, observer] = text.encode()
+    wanted, counts = [], collections.Counter()
+    for r in expected:
+        need(list(r["answers"]) == list(OBSERVERS), r["name"], "lacks an observer")
+        for observer, e in r["answers"].items():
+            key = r["name"], observer
+            counts[e["ending"]] += 1
+            if e["exit"] == 0:
+                wanted.append(key)
+                need(key in records and records[key] and sha(records[key]) == e["sha256"], "the stored record isn't the listed one:", *key)
+                need(ending(0, records[key], "") == e["ending"], "the stored record has another ending:", *key)
+                need(records[key].endswith(b"\n"), "the stored record breaks off:", *key)
+                start = json.loads(documents[r["name"]])
+                for line in records[key].decode().split("\n")[:-1]:
+                    line, may = json.loads(line), '"interned"' in line
+                    need((line["batch"], line["start"], line["observer"]) == (start["batch"], start["start"], observer), "a line of the record belongs to another run:", *key)
+                    need(not may or not flagged(line), "a record has the member interned:", *key)
+            else:
+                need(e["exit"] == 2 and e["words"] and due_words(e), "neither a record nor a refusal is stored:", *key)
+                need(ending(2, b"", e["words"]) == ending(2, b"", due_words(e)) == e["ending"], "the stored words have another ending:", *key)
+    need(dict(counts) == top["endings"], "the endings aren't those in set.json")
+    need(list(records) == wanted, "records without a listed run, or not in their order")
     sentences = rows(files["sentences.jsonl"])
     unknown = {n for s in sentences for n in (*s.get("tests", ()), *s.get("written", ()))} - set(names)
     need(not unknown, "sentences.jsonl names an unknown document:", *sorted(unknown))
-    compiled = json.loads(files["compiled.json"])
+    compiled = strict(files["compiled.json"])
     for table in ("not_run", "words"):
         need(set(compiled[table]) <= set(names), "compiled.json names an unknown document")
     for r in expected:
+        if r["name"] in compiled["words"]:
+            need(set(compiled["words"][r["name"]]) == set(OBSERVERS) and r["name"] not in compiled["not_run"], "compiled.json lacks an observer or lists a document twice:", r["name"])
         for observer, words in compiled["words"].get(r["name"], {}).items():
-            e = r["decided"][observer]
-            need((words is None) == (e["exit"] == 0), "compiled.json has the wrong sort of answer for", r["name"], observer)
-            need(words is None or grounds(words) == grounds(e["words"]), "compiled.json has another number of grounds for", r["name"], observer)
-    return dict(expected=expected, documents=documents, records=records, compiled=compiled, sentences=sentences, top=top, placed=placed)
+            e = r["answers"][observer]
+            need((words is None) == (e["exit"] == 0) and words != "", "compiled.json has the wrong sort of answer for", r["name"], observer)
+            need(words is None or grounds(words) == grounds(due_words(e)), "compiled.json has another number of grounds for", r["name"], observer)
+    return dict(expected=expected, documents=documents, records=records, compiled=compiled, sentences=sentences, top=top, placed=placed, open=strict(files["open.json"]))
 
 
 def renamed(suite):
@@ -141,7 +203,7 @@ def renamed(suite):
                 continue
             old, new = (('"%s":"%s"' % (member, s)).encode() for s in (d[member], d[member].translate(other)))
             documents[name] = documents[name].replace(old, new)
-            for key in [k for k in records if k[1] == name]:
+            for key in [(name, o) for o in OBSERVERS if (name, o) in records]:
                 if raw.count(old) != 1 or any(line.count(old) != 1 for line in records[key].splitlines()):
                     raise Damaged("%s can't be renamed: %s in a record" % (name, member))
                 records[key] = records[key].replace(old, new)
@@ -233,7 +295,7 @@ def before_the_stop(want, stored, answer, due):
 
 def other_words(words, message):
     """None, or what the edition itself finds wrong with a refusal in other words. The rest of the message is for a person to read."""
-    if not message:
+    if not message.strip():
         return "refused without a word"
     if re.search(r"(?m)^(Fatal error: exception |Traceback \(most recent call last\)|panic: )", message):
         return "it crashed, which is no refusal: %s" % message[:200]      # OCaml and Go end so with exit 2
@@ -257,7 +319,7 @@ def judge(want, stored, answer, words, read=None):
         if not out:
             return "exit 0, but nothing was printed"
         if message:
-            return "a record, but words besides: %s" % message[:200]
+            return "a record, but words besides: %r" % message[:200]
         try:
             return None if out == stored else place(stored, out)
         except RecursionError:
@@ -269,7 +331,7 @@ def judge(want, stored, answer, words, read=None):
         if not wrong:
             read.append(message)
         return wrong
-    if ending(code, out, message) != want["ending"] and words == want["words"]:
+    if ending(code, out, message) != want["ending"] and words == due_words(want):
         return "%s expected, %s found: %s" % (want["ending"], ending(code, out, message), message[:200])
     if message != words:
         return "refused for another reason: expected %r, found %r" % (words[:200], message[:200])
@@ -278,6 +340,113 @@ def judge(want, stored, answer, words, read=None):
 
 # ---- the two sides; each gives (exit, standard output, message)
 
+def stop(p):
+    """Ends the program and what it started. It hasn't been waited for yet, so its number can't belong to another one."""
+    try:
+        if os.name == "nt":
+            subprocess.run([os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32", "taskkill.exe"), "/F", "/T", "/PID", str(p.pid)], stdin=subprocess.DEVNULL, capture_output=True, timeout=SECONDS)
+        elif p.returncode is None:
+            os.killpg(p.pid, signal.SIGKILL)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:
+        p.kill()
+    except OSError:
+        pass
+
+
+def ask(argv, data, ready=None, live=None, **more):
+    """Starts a program, gives it `data` and takes what it writes: (exit or "none", standard output, message, what came through `live`).
+    Nothing here can wait for ever: each pipe has a thread of its own, one clock runs for all of them, and at its end, or when the output is too long,
+    the program is stopped and whatever still holds a pipe is left behind. `ready` is a pipe on which it must first say that it is ready: the one byte R, then the end."""
+    clock, over, unready = time.monotonic() + SECONDS, threading.Event(), []
+    if os.name == "nt":
+        more["creationflags"] = subprocess.CREATE_NO_WINDOW
+    else:
+        more["start_new_session"] = True                      # a group of its own, so that it can be stopped with all that it started
+    try:
+        p = subprocess.Popen([*LEAD, *argv], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0, **more)
+    except (OSError, ValueError) as e:
+        for fd in (ready, live):
+            if fd is not None:
+                os.close(fd)
+        return "none", b"", "it doesn't start: %s" % (getattr(e, "strerror", None) or e), b""
+    finally:
+        for fd in more.get("pass_fds", ()):
+            os.close(fd)
+    got = [bytearray(), bytearray(), bytearray()]
+
+    def take(fd, into):
+        try:
+            while part := os.read(fd, 65536):
+                if len(into) + len(part) > LIMIT:
+                    over.set()
+                    stop(p)
+                    return
+                into += part
+        except OSError:
+            pass
+
+    def give():
+        try:
+            if ready is not None:
+                said_so = b""
+                while len(said_so) < 2 and (part := os.read(ready, 2)):
+                    said_so += part
+                if said_so != b"R":
+                    unready.append(said_so)
+                    stop(p)
+                    return
+            rest = memoryview(data)
+            while rest:
+                rest = rest[os.write(p.stdin.fileno(), rest[:65536]):]
+        except OSError:                                       # it closed its input; what it answered is judged
+            pass
+        finally:
+            try:
+                p.stdin.close()
+            except OSError:
+                pass
+
+    threads = [threading.Thread(target=take, args=(fd, into), daemon=True) for fd, into in ((p.stdout.fileno(), got[0]), (p.stderr.fileno(), got[1]), (live, got[2])) if fd is not None]
+    threads.append(threading.Thread(target=give, daemon=True))
+    for t in threads:
+        t.start()
+    late = False
+    for t in threads:
+        t.join(max(0, clock - time.monotonic()))
+        late = late or t.is_alive()
+    if not late:
+        try:
+            p.wait(max(0.01, clock - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            late = True
+    if late:
+        stop(p)
+        for t in threads:
+            t.join(1)
+        try:
+            p.wait(5)
+        except subprocess.TimeoutExpired:
+            pass
+    if not any(t.is_alive() for t in threads):                # a pipe that a thread still reads must stay open, or its number would soon mean another file
+        for f in (p.stdout, p.stderr):
+            f.close()
+        for fd in (ready, live):
+            if fd is not None:
+                os.close(fd)
+    out, err = bytes(got[0]), bytes(got[1]).decode("utf-8", "backslashreplace")
+    if os.name == "nt" and p.returncode == 0xC0000135:
+        return "none", out, "it doesn't start: Windows finds a DLL of it nowhere. It gets no PATH, so put the DLL beside the program", b""
+    if over.is_set():
+        return "none", out, "more than %d bytes came out" % LIMIT, b""
+    if late:
+        return "none", out, "no answer in %d s" % SECONDS, b""
+    if unready:
+        return "none", out, "it didn't say that it is ready, but %r: %s" % (unready[0], err[:200]), b""
+    return p.returncode, out, re.sub(r"\r?\n\Z", "", err) if p.returncode else err, bytes(got[2])
+
+
 def ask_evaluator(program, raw, observer):
     try:
         d = json.loads(raw)
@@ -285,14 +454,8 @@ def ask_evaluator(program, raw, observer):
         key.encode()
     except (ValueError, KeyError, TypeError):                 # UnicodeEncodeError is a ValueError
         key = "x/x"
-    try:
-        env = {k: v for k, v in os.environ.items() if k.upper() == "SYSTEMROOT"}      # nothing from outside may steer the program, nor a file where the caller stands
-        p = subprocess.run([program, key, observer, "program-stdin", str(len(raw))], input=raw, capture_output=True, timeout=SECONDS, env=env, cwd=os.path.abspath(os.sep))
-    except subprocess.TimeoutExpired:
-        return "none", b"", "no answer in %d s" % SECONDS
-    except OSError as e:
-        return "none", b"", "it doesn't start: %s" % e.strerror
-    return p.returncode, p.stdout, p.stderr.decode("utf-8", "replace").strip()
+    env = {k: v for k, v in os.environ.items() if k.upper() == "SYSTEMROOT"}      # nothing from outside may steer the program, nor a file where the caller stands
+    return ask([program, key, observer, "program-stdin", str(len(raw))], raw, env=env, cwd=os.path.abspath(os.sep))[:3]
 
 
 class Compiled:
@@ -308,6 +471,10 @@ class Compiled:
         a1_offer.FLAGS = (*a1_offer.FLAGS, "-isystem", str(HERE / "linux"))
         self.emit, self.build = a1_emit, a1_offer.workshop(Path(folder))[0]
 
+    @staticmethod
+    def lacks_rules(e):
+        return str(e).endswith("a definition by rules that may not match not supported yet")
+
     def answers(self, name, raw):
         """An answer for each observer; or "rules": nothing could be run; or ("frames", answers): the stack ended before the run did."""
         def refused(e):
@@ -321,13 +488,13 @@ class Compiled:
         except SystemExit as e:
             return {o: ("none", b"", "it doesn't compile: %s" % str(e)[-300:]) for o in OBSERVERS}
         except Exception as e:
-            if "rules not supported" not in str(e):
+            if not self.lacks_rules(e):
                 return refused(e)
             try:                                              # the document may be refused before its rules matter
                 for o in OBSERVERS:
                     self.emit.prepare(raw, o)
             except (Exception, SystemExit) as x:
-                if "rules not supported" not in str(x):
+                if not self.lacks_rules(x):
                     return refused(x)
             return "rules"
         got = {}
@@ -342,39 +509,19 @@ class Compiled:
 
     @staticmethod
     def child(program, wire):
-        r1, w1 = os.pipe()
-        r2, w2 = os.pipe()
+        ready, w1 = os.pipe()
+        live, w2 = os.pipe()
         env = dict(LOOM_M1_READY=str(w1), LOOM_M2_LIVE=str(w2), LOOM_M2_CHALLENGE=secrets.token_hex(16))
-        with subprocess.Popen([str(program)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, pass_fds=(w1, w2)) as p:
-            os.close(w1)
-            os.close(w2)
-            with os.fdopen(r1, "rb") as f:
-                late = not select.select([f], [], [], SECONDS)[0]      # it never said that it is ready
-                if late:
-                    p.kill()
-                f.read(2)
+        code, out, message, record = ask([str(program)], wire, ready, live, env=env, pass_fds=(w1, w2))
+        if code == 0:
             try:
-                out, err = p.communicate(wire, timeout=SECONDS)
-            except subprocess.TimeoutExpired:
-                p.kill()
-                out, err = p.communicate()
-                late = True
-            except BrokenPipeError:
-                p.wait()
-                out, err = b"", b"it closed its input"
-            with os.fdopen(r2, "rb") as f:
-                live = f.read()
-        if late:
-            return "none", out, "no answer in %d s" % SECONDS
-        if p.returncode == 0:
-            try:
-                n = json.loads(live)
+                n = json.loads(record)
                 sound = n["blocks_allocated"] == n["blocks_freed"] and n["owners_acquired"] == n["owners_released"] and n["evidence"] == "ok"
             except (ValueError, KeyError, TypeError):
                 sound = False
             if not sound:
                 return "none", out, "the live record doesn't close"
-        return p.returncode, out, err.decode("utf-8", "replace").strip()
+        return code, out, message
 
 
 def digest(kind, path):
@@ -395,15 +542,18 @@ def digest(kind, path):
 
 # ---- the run
 
-def compare(suite, kind, answers, rule, names=(), read=None):
+def compare(suite, kind, answers, names=(), read=None):
     """answers(name, document without its last LF) -> {observer: answer} or a string. Returns failures, the not run, and the counts of endings.
     A dict `read` gets the refusals in other words: (name, observer) -> message."""
     rows = [r for r in suite["expected"] if not names or r["name"] in names]
     allowed = suite["compiled"]["not_run"] if kind == "compiled" else {}
     pinned = suite["compiled"]["words"] if kind == "compiled" else {}
+    late = []                                                 # answers that never came
 
     def one(r):
         raw = suite["documents"][r["name"]]
+        if len(late) >= LATE:
+            return r, {}, [("both", "not asked: %d answers before it never came" % LATE)], None
         got = answers(r["name"], raw[:-1] if raw.endswith(b"\n") else raw)
         if isinstance(got, (str, tuple)):
             why, (reason, partly) = allowed.get(r["name"]), (got, {}) if isinstance(got, str) else got
@@ -411,7 +561,7 @@ def compare(suite, kind, answers, rule, names=(), read=None):
             if why and reason == "frames" and set(partly) != set(OBSERVERS):
                 wrong.append(("both", "an observer has no answer"))
             for o, answer in partly.items():
-                said = before_the_stop(r[rule][o], suite["records"].get((rule, r["name"], o)), answer, (why or {}).get("lines"))
+                said = before_the_stop(r["answers"][o], suite["records"].get((r["name"], o)), answer, (why or {}).get("lines"))
                 if said:
                     wrong.append((o, said))
             return r, None, wrong, why
@@ -421,13 +571,13 @@ def compare(suite, kind, answers, rule, names=(), read=None):
         if r["name"] in allowed:
             bad.append(("both", "it ran, but compiled.json lists it as not run; correct the list"))
         for o in OBSERVERS:
-            want, words = r[rule][o], r[rule][o].get("words")
+            want, words = r["answers"][o], due_words(r["answers"][o])
             if r["name"] in pinned:
                 words = pinned[r["name"]][o]
-                if words and want["exit"] == 0:                     # compiled programs refuse the other labels already
-                    want = r["decided"][o]
+            if got[o][0] == "none" and got[o][2].startswith("no answer in "):
+                late.append(r["name"])
             own = None if read is None else []
-            wrong = judge(want, suite["records"].get((rule, r["name"], o)), got[o], words, own)
+            wrong = judge(want, suite["records"].get((r["name"], o)), got[o], words, own)
             if own:
                 read[r["name"], o] = own[0]
             if wrong:
@@ -443,9 +593,7 @@ def compare(suite, kind, answers, rule, names=(), read=None):
         if got is None:
             continue
         for o in OBSERVERS:
-            e = r[rule][o]
-            if r["name"] in pinned and pinned[r["name"]][o] and e["exit"] == 0:
-                e = r["decided"][o]
+            e = r["answers"][o]
             due[e["ending"]] += 1
             a = got.get(o)
             refused_alike = a and r["name"] in pinned and a[0] == 2 and a[2] == pinned[r["name"]][o]
@@ -453,14 +601,14 @@ def compare(suite, kind, answers, rule, names=(), read=None):
     return failed, idle, found, due, sum(got is not None for _, got, _, _ in done), len(suite["expected"]) - len(rows)
 
 
-def print_read(suite, rule, read, tests):
+def print_read(suite, read, tests):
     """The refusals in other words, each beside the stored one, and the words that answer for several different refusals."""
-    rows, several = {r["name"]: r[rule] for r in suite["expected"]}, collections.defaultdict(set)
+    rows, several = {r["name"]: r["answers"] for r in suite["expected"]}, collections.defaultdict(set)
     for name in sorted({n for n, _ in read}):
         shown = collections.defaultdict(list)
         for o in OBSERVERS:
             if (name, o) in read:
-                shown[rows[name][o]["words"], read[name, o]].append(o)
+                shown[due_words(rows[name][o]), read[name, o]].append(o)
         for (stored, message), observers in shown.items():
             several[message].add(stored)
             print("READ %s, %s\n    stored: %s\n    found:  %s" % (name, " and ".join(observers), stored, message))
@@ -478,29 +626,37 @@ def main(argv):
         argv = [a for a in argv if a != "--own-words"]
     if argv == ["check"]:
         suite = load()
-        print("the set is whole: %d documents, sealed %s, %s" % (len(suite["expected"]), SEAL[:16], "beside its page and descriptor" if suite["placed"] else "but its page and descriptor aren't one folder up"))
+        print("the set is whole: %d documents, sealed %s, %s" % (len(suite["expected"]), SEAL, "beside its page and descriptor" if suite["placed"] else "but its page and descriptor aren't one folder up"))
+        print("made for the page of commit %s" % suite["top"]["page_commit"])
+        for point in suite["open"]:
+            print("OPEN: %s" % point)
+        if suite["top"]["trial"]:
+            print("TRIAL SEAL: no run of this set can pass")
         print("SHA-256 of this run.py, which binds all of it: %s" % sha(Path(__file__).read_bytes()))
         return 0
     if len(argv) == 2 and argv[0] == "digest":
         print(digest("compiled" if Path(argv[1]).is_dir() else "evaluator", argv[1]))
         return 0
-    if len(argv) == 4 and argv[0] == "show":
-        suite, (_, name, rule, observer) = load(), argv
+    if len(argv) == 3 and argv[0] == "show":
+        suite, (_, name, observer) = load(), argv
         row = next((r for r in suite["expected"] if r["name"] == name), None)
-        if not row or rule not in RULES or observer not in OBSERVERS:
-            raise SystemExit("no such document, rule or observer")
-        sys.stdout.write(suite["records"].get((rule, name, observer), (row[rule][observer].get("words") or "").encode() + b"\n").decode())
+        if not row or observer not in OBSERVERS:
+            raise SystemExit("no such document or observer")
+        sys.stdout.write(suite["records"].get((name, observer), (due_words(row["answers"][observer]) or "").encode() + b"\n").decode())
         return 0
-    if len(argv) < 4 or argv[0] not in ("evaluator", "compiled") or argv[3] not in RULES:
+    if len(argv) < 3 or argv[0] not in ("evaluator", "compiled"):
         raise SystemExit(__doc__ or "wrong command; see README.md")      # python -OO has no __doc__, and None would be exit 0
-    kind, program, bound, rule, *names = argv
+    kind, program, bound, *names = argv
     suite, began = load(), time.time()
     fresh = names[:1] == ["renamed"]
     if fresh:
         suite, names = renamed(suite), names[1:]
-    unknown = set(names) - {r["name"] for r in suite["expected"]}
-    if unknown or len(set(names)) != len(names):
-        raise SystemExit("asked for twice or not in the set: " + " ".join(sorted(unknown) or names))
+    if names:
+        every = [r["name"] for r in suite["expected"]]
+        unknown = [n for n in names if not fnmatch.filter(every, n)]
+        if unknown:
+            raise SystemExit("not in the set: " + " ".join(unknown))
+        names = [n for n in every if any(fnmatch.fnmatchcase(n, m) for m in names)]
     try:
         actual = digest(kind, program)
     except OSError as e:
@@ -531,7 +687,7 @@ def main(argv):
             def answers(name, raw):
                 return {o: ask_evaluator(program, raw, o) for o in OBSERVERS}
         read = {} if own_words else None
-        failed, idle, found, due, ran, unasked = compare(suite, kind, answers, rule, names, read)
+        failed, idle, found, due, ran, unasked = compare(suite, kind, answers, names, read)
     if digest(kind, program) != actual:
         print("FAILED: the program was changed while it ran")
         return 1
@@ -545,7 +701,7 @@ def main(argv):
         for s in tests[r["name"]][:3]:
             print("    it tests %s: %s" % (s["section"], s["words"][:160]))
     if read:
-        print_read(suite, rule, read, tests)
+        print_read(suite, read, tests)
     print("ending                 expected   found")
     for k in sorted(due | found):
         print("%-22s %8d %7d%s" % (k, due[k], found[k], "" if due[k] == found[k] else "   DIFFERENT"))
@@ -565,17 +721,19 @@ def main(argv):
         print("NOT BOUND: built with %s" % shutil.which("gcc"))
     print("set %s, program %s" % (SEAL, actual))
     print("run.py %s, Python %s" % (sha(Path(__file__).read_bytes()), sys.version.split()[0]))
-    print("%s, names %s%s: %d documents in the set, %d ran under both observers, %d failed, %d not run; %.0f s" % (kind, rule, ", renamed" if fresh else "", len(suite["expected"]), ran, len(failed), len(idle) + unasked, time.time() - began))
+    print("%s%s: %d documents in the set, %d ran under both observers, %d failed, %d not run; %.0f s" % (kind, ", renamed" if fresh else "", len(suite["expected"]), ran, len(failed), len(idle) + unasked, time.time() - began))
     if failed or found != due:
         print("FAILED")
         return 1
+    if suite["top"]["trial"]:
+        print("NOT BOUND: the seal is a trial")
     if own_words:
         print("NOT A PASS: nothing that a program can compare differs, but a person must judge what stands under READ above")
         return 3
-    if idle or unasked or bound == "-" or script or not suite["placed"] or ran != len(suite["expected"]):
+    if idle or unasked or bound == "-" or script or not suite["placed"] or suite["top"]["trial"] or ran != len(suite["expected"]):
         print("NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
         return 3
-    print("PASS, names %s%s" % (rule, ", renamed" if fresh else ""))
+    print("PASS%s" % (", renamed" if fresh else ""))
     return 0
 
 

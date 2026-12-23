@@ -1,30 +1,34 @@
 """Tests of the runner: every way in which it could pass wrongly must end as said here.
 
-  python3 -B cases.py [WORD...]        all cases, or those whose title has one of the words
+  python3 -I -B cases.py [WORD...]        all cases, or those whose title has one of the words
 
 It needs no evaluator. A small program plays the stored answers back, once faithfully and then with one thing wrong, and copies of this folder are
-damaged in one place. EDITION.md and descriptor.json must stand one folder up. Exit 0: every case ended as it must. Exit 1: some case didn't, or none was chosen."""
-import concurrent.futures as cf, contextlib, gzip, importlib.util, io, json, os, shutil, subprocess, sys, tempfile
+damaged in one place. A copy counts as finally sealed, since a trial can't pass. The files of the page must stand one folder up, or in compiler/m2/editions/E3
+of the repository around this folder. Exit 0: every case ended as it must. Exit 1: some case didn't, or none was chosen. Exit 3: what ran is right, but this
+system can't run some (they are for compiled programs, which need Linux and gcc)."""
+import concurrent.futures as cf, contextlib, gzip, importlib.util, io, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PLAYER = '''#!%s -IS
+PAGE = next((p for p in (HERE.parent, *(q / "compiler/m2/editions/E3" for q in HERE.parents)) if (p / "EDITION.md").is_file()), HERE.parent)
+FILES = ("EDITION.md", "descriptor.json", "checks.json", "byte-cases.json", "SST-map.json")
+PLAYER = '''#!python, started by LEAD of run.py
 import json, sys, time, zlib
-table = json.loads(zlib.decompress(open(%r, "rb").read()))
 observer, raw = sys.argv[2], sys.stdin.buffer.read()
-code, out, words = table[observer + str(zlib.crc32(raw))]
+code, out, words = json.loads(open(%r + "/" + observer + str(zlib.crc32(raw)), "rb").read())
 if code == "sleep":
     time.sleep(9)
 sys.stdout.buffer.write(out.encode())
 sys.stderr.write(words)
 sys.exit(code)
 '''
-CASES = []
+CASES, BASE = [], {}
+LINUX = sys.platform.startswith("linux") and bool(shutil.which("gcc"))
 
 
-def case(title, exit_code, says=""):
+def case(title, exit_code, says="", linux=False):
     def keep(f):
-        CASES.append((title, exit_code, says, f))
+        CASES.append((title, exit_code, says, f, linux or title.startswith(("compiled", "a tree"))))
         return f
     return keep
 
@@ -33,28 +37,40 @@ class Place:
     """A copy of this folder, the module run.py of the copy, and the stored answers as a table (document, observer) -> [exit, output, words]."""
     def __init__(self, folder):
         self.folder, self.set = Path(folder), Path(folder) / "set"
-        shutil.copytree(HERE, self.set, ignore=shutil.ignore_patterns("__pycache__"))
         for name in ("EDITION.md", "descriptor.json"):
-            shutil.copy(HERE.parent / name, self.folder / name)
-        self.suite = self.module().load()
+            shutil.copy(PAGE / name, self.folder / name)
+        if not BASE:                                          # once in each process: the copy that all its cases start from is made and loaded
+            shutil.copytree(HERE, self.set, ignore=shutil.ignore_patterns("__pycache__"))
+            self.reseal(True, trial=False)
+            BASE.update({n: (self.set / n).read_bytes() for n in ("set.json", "run.py")}, suite=self.module().load())
+        else:
+            shutil.copytree(HERE, self.set, ignore=shutil.ignore_patterns("__pycache__"))
+            for n in ("set.json", "run.py"):
+                (self.set / n).write_bytes(BASE[n])
+        self.suite = BASE["suite"]
 
     def module(self):
         spec = importlib.util.spec_from_file_location("run_copy", self.set / "run.py")
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
+        m.LEAD = (sys.executable, "-IS")                      # Windows can't start a Python file by itself
         return m
 
-    def answers(self, rule="decided"):
-        return {(r["name"], o): [e["exit"], self.suite["records"].get((rule, r["name"], o), b"").decode(), e.get("words", "")] for r in self.suite["expected"] for o, e in r[rule].items()}
+    def answers(self):
+        return {(r["name"], o): [e["exit"], self.suite["records"].get((r["name"], o), b"").decode(), e.get("words_on_main", e.get("words", ""))] for r in self.suite["expected"] for o, e in r["answers"].items()}
 
-    def player(self, answers, name="program"):
+    def older(self):
+        """The answers of a program from before the rule for names: a second formed value gets the name of the first."""
+        return {k: [a, b.replace('["formed",2]', '["formed",1]'), c] for k, (a, b, c) in self.answers().items()}
+
+    def player(self, answers, name="program", real=True):
         import zlib
-        table = {o + str(zlib.crc32(self.suite["documents"][n][:-1])): a for (n, o), a in answers.items()}
         data = self.folder / (name + ".data")
-        data.write_bytes(zlib.compress(json.dumps(table).encode()))
+        data.mkdir()
+        for (n, o), a in answers.items() if real else ():      # a file for each question, so that a player starts quickly
+            (data / (o + str(zlib.crc32(self.suite["documents"][n][:-1])))).write_bytes(json.dumps(a).encode())
         p = self.folder / name
-        p.write_text(PLAYER % (sys.executable, str(data)))
-        p.chmod(0o755)
+        p.write_bytes((PLAYER % str(data)).encode())
         return str(p)
 
     def run(self, *argv, **changes):
@@ -72,19 +88,18 @@ class Place:
                 code = "stopped: %s" % str(e)[:60]
         return code, said.getvalue()
 
-    def evaluator(self, answers, rule="decided", bound=True, names=(), real=False, **changes):
+    def evaluator(self, answers, bound=True, names=(), real=False, **changes):
         """With `real` the player runs as a program for each question; otherwise its answers are handed over inside this process, which is quicker."""
-        p = self.player(answers)
+        p = self.player(answers, real=real)
         changes.setdefault("SCRIPT", b"none")                 # the player is a script; only here may one pass
         if not real:
             table = {(self.suite["documents"][n][:-1], o): (a[0], a[1].encode(), a[2]) for (n, o), a in answers.items()}
             changes["ask_evaluator"] = lambda program, raw, observer: table[raw, observer]
-        return self.run("evaluator", p, self.module().digest("evaluator", p) if bound else "-", rule, *names, **changes)
+        return self.run("evaluator", p, self.module().digest("evaluator", p) if bound else "-", *names, **changes)
 
-    def compiled(self, change=lambda name, got: got, rule="decided"):
+    def compiled(self, change=lambda name, got: got):
         """The compiled side played back: what compiled.json lists is not run, its words are used for refusals."""
-        table, stored = self.suite["compiled"], self.answers(rule)
-        decided = self.answers("decided")
+        table, stored = self.suite["compiled"], self.answers()
         outer = self
 
         class Played:
@@ -98,13 +113,13 @@ class Place:
                 got = {}
                 for o in ("ordinary", "linked-exact"):
                     words = table["words"].get(name, {}).get(o)
-                    code, out, w = stored[name, o] if words is None else decided[name, o]
+                    code, out, w = stored[name, o]
                     got[o] = code, out.encode(), w if words is None else words
                 return change(name, got)
         tree = outer.folder / "tree"
         (tree / "compiler/m2/runtime").mkdir(parents=True)
         (tree / "compiler/m2/runtime/a.c").write_text("x")
-        return self.run("compiled", tree, self.module().digest("compiled", tree), rule, Compiled=Played)
+        return self.run("compiled", tree, self.module().digest("compiled", tree), Compiled=Played)
 
     @staticmethod
     def stopped(record, lines=128):
@@ -113,7 +128,7 @@ class Place:
 
     def tool(self, *argv):
         """seal.py or sentences.py of the copy."""
-        r = subprocess.run([sys.executable, "-B", *map(str, argv)], cwd=self.set, capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-I", "-B", *map(str, argv)], cwd=self.set, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8")
         return r.returncode, r.stdout + r.stderr
 
     def tree(self, change):
@@ -124,32 +139,66 @@ class Place:
             (m2 / f / "a.c").write_text("x")
         bound = self.module().digest("compiled", self.folder / "tree")
         change(m2)
-        return self.run("compiled", self.folder / "tree", bound, "decided")
+        return self.run("compiled", self.folder / "tree", bound)
 
-    def first(self, ending, rule="decided"):
-        return next(r["name"] for r in self.suite["expected"] if r[rule]["linked-exact"]["ending"] == ending == r[rule]["ordinary"]["ending"])
+    def first(self, ending):
+        return next(r["name"] for r in self.suite["expected"] if r["answers"]["linked-exact"]["ending"] == ending == r["answers"]["ordinary"]["ending"])
 
     def rows(self, change):
         p = self.set / "expected.jsonl"
         rows = change([json.loads(x) for x in p.read_text(encoding="utf-8").split("\n") if x])
-        p.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+        p.write_bytes("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows).encode())
 
-    def reseal(self, into_runner):
+    def records(self, change):
+        """The stored records as a list of [name, observer, text], changed and packed again; the digests in expected.jsonl follow."""
+        p, m = self.set / "records.jsonl.gz", self.module()
+        kept = change([json.loads(x) for x in gzip.decompress(p.read_bytes()).decode().split("\n") if x])
+        p.write_bytes(m.pack("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in kept).encode()))
+        text = {(n, o): t for n, o, t in kept}
+
+        def follow(rows):
+            for r in rows:
+                for o, e in r["answers"].items():
+                    if (r["name"], o) in text:
+                        e["sha256"] = m.sha(text[r["name"], o].encode())
+            return rows
+        self.rows(follow)
+
+    def reseal(self, into_runner, **more):
         """set.json as if someone had sealed the damaged folder; with into_runner also the digest in run.py."""
         m = self.module()
         top = json.loads((self.set / "set.json").read_text(encoding="utf-8"))
         rows = [json.loads(x) for x in (self.set / "expected.jsonl").read_text(encoding="utf-8").split("\n") if x]
-        top["documents"], top["files"] = len(rows), {n: m.sha((self.set / n).read_bytes()) for n in top["files"]}
-        for rule in m.RULES:
-            count = {}
-            for r in rows:
-                for e in r[rule].values():
-                    count[e["ending"]] = count.get(e["ending"], 0) + 1
-            top["endings"][rule] = count
-        (self.set / "set.json").write_text(json.dumps(top), encoding="utf-8")
+        raw = {n: (self.set / n).read_bytes() for n in (*m.DATA[:-2], "sentences.jsonl", *m.TOOLS)}
+        raw["records.jsonl"] = gzip.decompress((self.set / "records.jsonl.gz").read_bytes())
+        count = {}
+        for r in rows:
+            for e in r["answers"].values():
+                count[e["ending"]] = count.get(e["ending"], 0) + 1
+        top.update(documents=len(rows), endings=count, files={n: m.sha(raw[n]) for n in m.DATA}, tools={n: m.sha(m.LINE.sub(b'SEAL = ""', raw[n])) for n in m.TOOLS}, **more)
+        (self.set / "set.json").write_bytes(json.dumps(top, indent=1).encode())
         if into_runner:
-            text = (self.set / "run.py").read_text(encoding="utf-8")
-            (self.set / "run.py").write_text(text.replace(m.SEAL, m.sha((self.set / "set.json").read_bytes())), encoding="utf-8")
+            (self.set / "run.py").write_bytes(m.LINE.sub(b'SEAL = "%s"' % m.sha((self.set / "set.json").read_bytes()).encode(), raw["run.py"]))
+
+    def repository(self, change=lambda e3: None):
+        """A repository with the files of the page and this set in its place; `change` acts on the page's folder before the commit. Gives the set's folder."""
+        e3 = self.folder / "repository/compiler/m2/editions/E3"
+        e3.mkdir(parents=True)
+        for name in FILES:
+            shutil.copy(PAGE / name, e3 / name)
+        change(e3)
+        shutil.copytree(self.set, e3 / "tests", ignore=shutil.ignore_patterns("__pycache__"))
+        for argv in (["init", "-q"], ["add", "-A"], ["-c", "user.name=case", "-c", "user.email=case@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "case"]):
+            subprocess.run(["git", "-C", str(self.folder / "repository"), "-c", "core.autocrlf=false", *argv], check=True, capture_output=True, stdin=subprocess.DEVNULL)
+        return e3 / "tests"
+
+    def seal(self, kind="trial", change=lambda e3: None, commit="HEAD"):
+        """What seal.py says there. These cases all end in a refusal before its long checks; sealing itself is what seal.py does when it runs these cases."""
+        tests = self.repository(change)
+        was = {n: (tests / n).read_bytes() for n in ("set.json", "run.py")}
+        r = subprocess.run([sys.executable, "-I", "-B", "seal.py", kind, commit, str(self.player({}, real=False)), "a case", "--without-compiled", "a case"], cwd=tests, capture_output=True, stdin=subprocess.DEVNULL, text=True, encoding="utf-8")
+        same = was == {n: (tests / n).read_bytes() for n in was}
+        return r.returncode if same else "set.json or run.py was written", r.stdout + r.stderr
 
 
 def with_both(a, name, answer):
@@ -160,24 +209,19 @@ def with_both(a, name, answer):
 
 # ---- the faithful player: only here may PASS be said
 
-@case("a faithful program, decided names", 0, "\nPASS, names decided\n")
+@case("a faithful program", 0, "\nPASS\n")
 def _(p): return p.evaluator(p.answers(), real=True)
-
-
-@case("a faithful program, names of today", 0, "\nPASS, names today\n")
-def _(p): return p.evaluator(p.answers("today"), "today", real=True)
 
 
 # ---- the set
 
-@case("an empty set, sealed as such", 2, "0 documents")
+@case("an empty set, sealed as such", 2, "breaks off")
 def _(p):
     shutil.rmtree(p.set / "documents")
     (p.set / "documents").mkdir()
     a = p.answers()
     p.rows(lambda rows: [])
-    for r in ("decided", "today"):
-        (p.set / ("records-%s.jsonl.gz" % r)).write_bytes(gzip.compress(b""))
+    (p.set / "records.jsonl.gz").write_bytes(gzip.compress(b""))
     p.reseal(True)
     return p.evaluator(a)
 
@@ -239,13 +283,13 @@ def _(p):
 
 @case("a stored record is missing, everything sealed again", 2, "the stored record isn't the listed one")
 def _(p):
-    f = p.set / "records-decided.jsonl.gz"
+    f = p.set / "records.jsonl.gz"
     f.write_bytes(gzip.compress(b"\n".join(gzip.decompress(f.read_bytes()).split(b"\n")[1:])))
     p.reseal(True)
     return p.evaluator(p.answers())
 
 
-@case("a name that isn't in the set is asked for", "stopped: asked for twice or not in the set: no-such-document")
+@case("a name that isn't in the set is asked for", "stopped: not in the set: no-such-document")
 def _(p): return p.evaluator(p.answers(), names=["no-such-document"])
 
 
@@ -268,7 +312,7 @@ def _(p): return p.evaluator({k: [5, "", "Fatal error"] for k in p.answers()}, r
 
 
 @case("a program that doesn't exist", 1, "No such file")
-def _(p): return p.run("evaluator", p.folder / "nothing", "-", "decided")
+def _(p): return p.run("evaluator", p.folder / "nothing", "-")
 
 
 @case("a program that doesn't answer", 1, "no answer in 1 s")
@@ -278,12 +322,12 @@ def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x:
 @case("another program under the bound name", 1, "isn't the bound program")
 def _(p):
     good = p.player(p.answers(), "good")
-    old = p.player(p.answers("today"), "old")
-    return p.run("evaluator", old, p.module().digest("evaluator", good), "decided")
+    old = p.player(p.older(), "old")
+    return p.run("evaluator", old, p.module().digest("evaluator", good))
 
 
 @case("the program of yesterday, bound to nothing", 1, "\nFAILED\n")
-def _(p): return p.evaluator(p.answers("today"), bound=False)
+def _(p): return p.evaluator(p.older(), bound=False)
 
 
 @case("a faithful program that nothing binds", 3, "NOT BOUND")
@@ -321,7 +365,7 @@ def _(p):
 
 @case("other words for the reader without the byte", 1, "must name the number")
 def _(p):
-    n = next(r["name"] for r in p.suite["expected"] if " at byte " in r["decided"]["ordinary"].get("words", ""))
+    n = next(r["name"] for r in p.suite["expected"] if " at byte " in r["answers"]["ordinary"].get("words", ""))
     return own_words(p, lambda m, x: [2, "", "unreadable"] if m == n else x)
 
 
@@ -340,8 +384,8 @@ def _(p):
 @case("a sentence names a document that isn't there, everything sealed again", 2, "names an unknown document")
 def _(p):
     f = p.set / "sentences.jsonl"
-    t, n = f.read_text(encoding="utf-8"), p.first("return")
-    assert '"%s"' % n in t
+    t = f.read_text(encoding="utf-8")
+    n = next(n for r in p.suite["sentences"] for n in r.get("tests", ()))
     f.write_text(t.replace('"%s"' % n, '"%s-"' % n), encoding="utf-8")
     p.reseal(True)
     return p.evaluator(p.answers())
@@ -423,7 +467,7 @@ def _(p):
 def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [3, x[1], ""]))
 
 
-@case("the records are right, but words come out besides", 1, "words besides: warning")
+@case("the records are right, but words come out besides", 1, "words besides: 'warning'")
 def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [0, x[1], "warning"]))
 
 
@@ -433,7 +477,7 @@ def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x:
 def _(p): return p.evaluator(p.answers(), real=True, names=["renamed"])
 
 
-@case("a program that works its answers out, fresh names", 0, "\nPASS, names decided, renamed\n")
+@case("a program that works its answers out, fresh names", 0, "\nPASS, renamed\n")
 def _(p):
     names = ("batch", "start")
 
@@ -463,7 +507,7 @@ def _(p):
         code, out, words = table[nameless(text, d), observer]
         return code, (swap(out, none, d) if d else out).encode(), words
     prog = p.player({})
-    return p.run("evaluator", prog, p.module().digest("evaluator", prog), "decided", "renamed", ask_evaluator=ask, SCRIPT=b"none")
+    return p.run("evaluator", prog, p.module().digest("evaluator", prog), "renamed", ask_evaluator=ask, SCRIPT=b"none")
 
 
 # ---- what is bound
@@ -520,7 +564,7 @@ def _(p):
         with open(program, "a") as f:
             f.write("#")
         return table[raw, observer]
-    return p.run("evaluator", prog, p.module().digest("evaluator", prog), "decided", ask_evaluator=ask, SCRIPT=b"none")
+    return p.run("evaluator", prog, p.module().digest("evaluator", prog), ask_evaluator=ask, SCRIPT=b"none")
 
 
 @case("a variable of the caller steers the program", 3, "0 failed")
@@ -529,7 +573,7 @@ def _(p):
     prog.write_text(prog.read_text().replace("import json", 'import os\nif "LOOM_CASE" in os.environ:\n    raise SystemExit(7)\nimport json'))
     os.environ["LOOM_CASE"] = "1"
     try:
-        return p.run("evaluator", prog, "-", "decided", name)
+        return p.run("evaluator", prog, "-", name)
     finally:
         del os.environ["LOOM_CASE"]
 
@@ -552,7 +596,7 @@ def _(p):
     e.mkdir(parents=True)
     (e / "EDITION.md").write_text("another page")
     (e / "descriptor.json").write_bytes((p.folder / "descriptor.json").read_bytes())
-    return p.run("compiled", p.folder / "tree", p.module().digest("compiled", p.folder / "tree"), "decided")
+    return p.run("compiled", p.folder / "tree", p.module().digest("compiled", p.folder / "tree"))
 
 
 @case("a tree whose checks.json changed", 1, "isn't the bound program")
@@ -563,37 +607,114 @@ def _(p): return p.tree(lambda m2: ((m2 / "editions/E3").mkdir(parents=True, exi
 def _(p):
     (p.folder / "tree/compiler/m2/development").mkdir(parents=True)
     (p.folder / "tree/compiler/m2/development/a1_emit.py").write_text("raise SystemExit(0)")
-    return p.run("compiled", p.folder / "tree", p.module().digest("compiled", p.folder / "tree"), "decided")
+    return p.run("compiled", p.folder / "tree", p.module().digest("compiled", p.folder / "tree"))
 
 
 # ---- sealing
 
-@case("sealing the set as it is", 0, "sealed ")
-def _(p): return p.tool("seal.py", "again")
-
-
-@case("sealing a set whose record is missing", 1, "not sealed: the stored record")
+@case("sealing a set whose record is missing", 1, "the stored record isn't the listed one")
 def _(p):
-    f, was = p.set / "records-decided.jsonl.gz", (p.set / "set.json").read_bytes()
+    f = p.set / "records.jsonl.gz"
     f.write_bytes(gzip.compress(b"\n".join(gzip.decompress(f.read_bytes()).split(b"\n")[1:])))
-    code, said = p.tool("seal.py", "wrong")
-    return (code if (p.set / "set.json").read_bytes() == was else "set.json was written"), said
+    return p.seal()
 
 
 @case("sealing words that belong to another ending", 1, "the stored words have another ending")
 def _(p):
     def change(rows):
-        next(r for r in rows if r["decided"]["ordinary"]["ending"] == "analysis as operand")["decided"]["ordinary"]["words"] = "refused"
+        next(r for r in rows if r["answers"]["ordinary"]["ending"] == "analysis as operand")["answers"]["ordinary"]["words"] = "refused"
         return rows
     p.rows(change)
-    return p.tool("seal.py", "wrong")
+    return p.seal()
 
 
-@case("sealing with a page that has a new sentence", 1, "not sealed: sentences.jsonl doesn't fit")
+@case("sealing with a page that has a new sentence", 1, "NEW      E3-h: A run may stop when it likes.")
 def _(p):
-    with open(p.folder / "EDITION.md", "ab") as f:
-        f.write(b"A run may stop when it likes.\n")
-    return p.tool("seal.py", "wrong")
+    def change(e3):
+        with open(e3 / "EDITION.md", "ab") as f:
+            f.write(b"A run may stop when it likes.\n")
+    return p.seal(change=change)
+
+
+@case("sealing with a page that lost a sentence", 1, "1 bound sentences are gone")
+def _(p): return p.seal(change=lambda e3: swap(e3 / "EDITION.md", " The table gives what each kind has beside these.", ""))
+
+
+def swap(path, old, new):
+    raw = path.read_bytes()
+    assert raw.count(old.encode()) == 1, old
+    path.write_bytes(raw.replace(old.encode(), new.encode()))
+
+
+def other_digest(e3):
+    """The page binds another descriptor and names the right digest in a remark."""
+    raw = (e3 / "EDITION.md").read_bytes()
+    due = re.search(rb"SHA-256 `([0-9a-f]{64})`", raw)[1]
+    (e3 / "EDITION.md").write_bytes(raw.replace(due, b"0" * 64) + b"\nThe file here has " + due + b".\n")
+
+
+@case("sealing: the page binds another descriptor, and the right digest stands elsewhere on it", 1, "EDITION.md binds another descriptor.json")
+def _(p): return p.seal(change=other_digest)
+
+
+@case("sealing: the page binds the descriptor twice", 1, "and has it 2 times")
+def _(p): return p.seal(change=lambda e3: (e3 / "EDITION.md").write_bytes((e3 / "EDITION.md").read_bytes() + b"\n" + next(x for x in (e3 / "EDITION.md").read_bytes().split(b"\n") if b"Use descriptor.json exactly" in x) + b"\n"))
+
+
+@case("sealing: checks.json has the right digest, but not in its member", 1, "checks.json names another descriptor.json")
+def _(p):
+    def change(e3):
+        d = json.loads((e3 / "checks.json").read_bytes())
+        d["note"], d["descriptor_sha256"] = d["descriptor_sha256"], "0" * 64
+        (e3 / "checks.json").write_bytes(json.dumps(d).encode())
+    return p.seal(change=change)
+
+
+@case("a final seal while points are open", 1, "open: ")
+def _(p):
+    (p.set / "open.json").write_bytes(b'["somebody must still read this"]\n')
+    p.reseal(True)
+    return p.seal("final")
+
+
+@case("sealing for a commit that isn't there", 1, "REFUSED")
+def _(p): return p.seal(commit="0123456789abcdef0123456789abcdef01234567")
+
+
+def old_and_new(p, change, new=lambda p: None):
+    """OLD is the set as it is, damaged afterwards by `change`; the new folder is changed by `new` and sealed."""
+    old = p.folder / "old/set"
+    shutil.copytree(p.set, old)
+    for name in ("EDITION.md", "descriptor.json"):
+        shutil.copy(p.folder / name, p.folder / "old" / name)
+    new(p)
+    p.reseal(True)
+    change(old)
+    return p.tool("seal.py", "compare", old)
+
+
+def another_answer(p):
+    n = p.first("document error")
+
+    def change(rows):
+        for e in next(r for r in rows if r["name"] == n)["answers"].values():
+            e["words"] = "program: another place"
+            e.pop("words_on_main", None)
+        return rows
+    p.rows(change)
+
+
+@case("compare: an answer was changed", 0, "answers changed: 1 ")
+def _(p): return old_and_new(p, lambda old: None, another_answer)
+
+
+@case("compare: OLD was damaged so that the changed answer looks unchanged", 1, "OLD is damaged, so nothing is compared: expected.jsonl")
+def _(p):
+    return old_and_new(p, lambda old: (old / "expected.jsonl").write_bytes((p.set / "expected.jsonl").read_bytes()), another_answer)
+
+
+@case("compare: a document of OLD is damaged", 1, "OLD is damaged")
+def _(p): return old_and_new(p, lambda old: (old / "documents" / (p.first("return") + ".json")).write_bytes(b"{}\n"))
 
 
 @case("a sentence is taken out of the page", 1, "1 bound sentences are gone")
@@ -614,10 +735,6 @@ def _(p):
 
 @case("compiled: what runs is right, the listed rest is not run", 3, "NOT A PASS")
 def _(p): return p.compiled()
-
-
-@case("compiled, names of today: the same", 3, "NOT A PASS")
-def _(p): return p.compiled(rule="today")
 
 
 @case("compiled: nothing is run at all", 1, "doesn't say so")
@@ -676,7 +793,7 @@ def _(p): return p.compiled(lambda name, got: got if isinstance(got, (str, tuple
 
 @case("compiled: wrong in the same way as the evaluator", 1, "FAILED")
 def _(p):
-    n = next(r["name"] for r in p.suite["expected"] if r["name"] not in p.suite["compiled"]["not_run"] and r["decided"]["ordinary"]["ending"] == "return")
+    n = next(r["name"] for r in p.suite["expected"] if r["name"] not in p.suite["compiled"]["not_run"] and r["answers"]["ordinary"]["ending"] == "return")
     wrong = lambda b: b.replace(b'"committed_prefix_after":1', b'"committed_prefix_after":2')
     one, _ = p.evaluator({k: [v[0], wrong(v[1].encode()).decode(), v[2]] if k[0] == n else v for k, v in p.answers().items()})
     two, said = p.compiled(lambda name, got: {o: (c, wrong(b), w) for o, (c, b, w) in got.items()} if name == n else got)
@@ -684,10 +801,6 @@ def _(p):
 
 
 # ---- mistakes that passed, or stopped the runner without a clear word
-
-@case("the last line names the rule: an evaluator of before the decision", 0, "\nPASS, names today\n")
-def _(p): return p.evaluator(p.answers("today"), "today")
-
 
 @case("the output names the digest of the run.py that judged", 0, "SHA of run.py")
 def _(p):
@@ -703,7 +816,7 @@ def _(p):
     back = os.getcwd()
     os.chdir(p.folder)
     try:
-        return p.run("evaluator", prog, "-", "decided", name)
+        return p.run("evaluator", prog, "-", name)
     finally:
         os.chdir(back)
 
@@ -725,7 +838,7 @@ def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x:
 @case("a batch file, which may call anything", 3, "the program is a script")
 def _(p):
     prog = p.player(p.answers(), "program.cmd")
-    return p.run("evaluator", prog, p.module().digest("evaluator", prog), "decided", p.first("return"), SCRIPT=b"none")
+    return p.run("evaluator", prog, p.module().digest("evaluator", prog), p.first("return"), SCRIPT=b"none")
 
 
 @case("set.json with other ends of lines", 2, "core.autocrlf")
@@ -736,12 +849,12 @@ def _(p):
 
 
 @case("a wrong command under python -OO", 1, "wrong command")
-def _(p): return p.tool("-OO", "run.py", "evaluator", "x", "-", "decidd")
+def _(p): return p.tool("-OO", "run.py", "evaluatr", "x", "-")
 
 
 @case("letters that the console can't write", 0, "\u27e8")
 def _(p):
-    r = subprocess.run([sys.executable, "-B", "run.py", "show", next(r["name"] for r in p.suite["expected"] if "\u27e8" in p.answers()[r["name"], "ordinary"][1]), "decided", "ordinary"],
+    r = subprocess.run([sys.executable, "-B", "run.py", "show", next(r["name"] for r in p.suite["expected"] if "\u27e8" in p.answers()[r["name"], "ordinary"][1]), "ordinary"],
                        cwd=p.set, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252"))
     return r.returncode, r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
 
@@ -755,34 +868,251 @@ def _(p):
         os.environ["PATH"] = path
 
 
-def child(p, script):
-    """What the runner makes of a compiled program; here a shell script stands for it."""
-    m, prog = p.module(), p.folder / "child"
-    m.SECONDS = 1
-    prog.write_text("#!/bin/sh\n" + script)
-    prog.chmod(0o755)
-    code, _, said = m.Compiled.child(prog, b"")
+def child(p, script, **changes):
+    """What the runner makes of a compiled program; here a Python program stands for it."""
+    m, prog, began = p.module(), p.folder / "child", time.monotonic()
+    m.SECONDS = 2
+    for k, v in changes.items():
+        setattr(m, k, v)
+    prog.write_bytes(("import os, subprocess, sys, time\nready, live = int(os.environ['LOOM_M1_READY']), int(os.environ['LOOM_M2_LIVE'])\n" + script).encode())
+    code, _, said = m.Compiled.child(prog, b"x" * 100000)
+    assert time.monotonic() - began < 12, "it took %.0f s" % (time.monotonic() - began)
     return code, said
 
 
-READY = "echo R > /proc/self/fd/$LOOM_M1_READY\n"
-LIVE = """echo '{"blocks_allocated":2,"blocks_freed":%d,"owners_acquired":1,"owners_released":1,"evidence":"ok"}' > /proc/self/fd/$LOOM_M2_LIVE\n"""
+READY = "os.write(ready, b'R'); os.close(ready); sys.stdin.buffer.read()\n"
+LIVE = """os.write(live, b'{"blocks_allocated":2,"blocks_freed":%d,"owners_acquired":1,"owners_released":1,"evidence":"ok"}'); os.close(live)\n"""
+HOLDER = "subprocess.Popen([sys.executable, '-ISc', 'import time; time.sleep(60)'], %s)\n"
 
 
-@case("compiled: a program that never says that it is ready", "none", "no answer in 1 s")
-def _(p): return child(p, "exec /bin/sleep 30\n")
+@case("compiled: a program that never says that it is ready", "none", "no answer in 2 s", linux=True)
+def _(p): return child(p, "time.sleep(60)\n")
 
 
-@case("compiled: a program that is ready and doesn't answer", "none", "no answer in 1 s")
-def _(p): return child(p, READY + LIVE % 2 + "exec /bin/sleep 30\n")
+@case("compiled: a program that ends without saying that it is ready", "none", "it didn't say that it is ready, but b''", linux=True)
+def _(p): return child(p, "")
 
 
-@case("compiled: a program that gives back all that it took", 0)
+@case("compiled: a program that sends its byte and never ends that pipe", "none", "no answer in 2 s", linux=True)
+def _(p): return child(p, "os.write(ready, b'R'); time.sleep(60)\n")
+
+
+@case("compiled: a program that sends two bytes for one", "none", "but b'RR'", linux=True)
+def _(p): return child(p, "os.write(ready, b'RR'); os.close(ready)\n" + LIVE % 2 + "time.sleep(60)\n")
+
+
+@case("compiled: a program that sends another byte", "none", "but b'X'", linux=True)
+def _(p): return child(p, READY.replace("b'R'", "b'X'") + LIVE % 2)
+
+
+@case("compiled: a program that is ready and doesn't answer", "none", "no answer in 2 s", linux=True)
+def _(p): return child(p, READY + LIVE % 2 + "time.sleep(60)\n")
+
+
+@case("compiled: a program that doesn't take its input", "none", "no answer in 2 s", linux=True)
+def _(p): return child(p, READY.split("sys.stdin")[0] + "\n" + LIVE % 2 + "time.sleep(60)\n")
+
+
+@case("compiled: it ends, but a program that it started keeps the live pipe", "none", "no answer in 2 s", linux=True)
+def _(p): return child(p, HOLDER % "pass_fds=(live,), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True" + READY + LIVE % 2)
+
+
+@case("compiled: a program that gives back all that it took", 0, linux=True)
 def _(p): return child(p, READY + LIVE % 2)
 
 
-@case("compiled: a program that keeps a block", "none", "the live record doesn't close")
+@case("compiled: a program that keeps a block", "none", "the live record doesn't close", linux=True)
 def _(p): return child(p, READY + LIVE % 1)
+
+
+# ---- programs that don't end, write too much, or leave something behind
+
+def asked(p, script, seconds=2, **changes):
+    """The answer that the runner takes from a Python program for one question, and that it doesn't wait for ever."""
+    m, prog, began = p.module(), p.folder / "asked", time.monotonic()
+    m.SECONDS = seconds
+    for k, v in changes.items():
+        setattr(m, k, v)
+    prog.write_bytes(("import os, subprocess, sys, time\n" + script).encode())
+    code, out, said = m.ask_evaluator(str(prog), b'{"batch":"b","start":"s"}', "ordinary")
+    assert time.monotonic() - began < 12, "it took %.0f s" % (time.monotonic() - began)
+    return code, "%s; %d bytes" % (said, len(out))
+
+
+@case("a program that writes without end", "none", "more than 100000 bytes came out")
+def _(p): return asked(p, "while True: os.write(1, b'x' * 65536)\n", 9, LIMIT=100000)
+
+
+@case("a program that writes words without end", "none", "more than 100000 bytes came out")
+def _(p): return asked(p, "while True: os.write(2, b'x' * 65536)\n", 9, LIMIT=100000)
+
+
+@case("a program that answers, ends its output and goes on running", "none", "no answer in 2 s")
+def _(p): return asked(p, "os.write(1, b'record'); os.close(1); os.close(2); os.close(0); time.sleep(60)\n")
+
+
+@case("a program that ends, while one that it started keeps its output", "none", "no answer in 2 s")
+def _(p): return asked(p, HOLDER % "")
+
+
+@case("the same, and the one that it started has left its group", "none", "no answer in 2 s", linux=True)
+def _(p): return asked(p, HOLDER % "start_new_session=True")
+
+
+@case("a program that answers without reading its input", 0, "6 bytes")
+def _(p): return asked(p, "os.write(1, b'record')\n", 9)
+
+
+@case("a program that never answers isn't asked to the end", 1, "not asked: 2 answers before it never came")
+def _(p):
+    m = {}
+    return p.run("evaluator", p.player({}), "-", ask_evaluator=lambda *a: ("none", b"", "no answer in 20 s"), LATE=2, SCRIPT=b"none", **m)
+
+
+@case("a record and an empty line on standard error", 1, "words besides")
+def _(p): return p.evaluator(with_both(p.answers(), p.first("return"), lambda x: [0, x[1], "\n"]))
+
+
+@case("other words, but a refusal is only white space", 1, "refused without a word")
+def _(p):
+    n = p.first("document error")
+    return own_words(p, lambda m, x: [2, "", "  \n "] if m == n else x)
+
+
+# ---- a damaged set that is sealed as if it were right, and a right one that must not be refused
+
+def in_line(change):
+    """The first record of the set with its first line changed."""
+    def go(rows):
+        first, *rest = rows[0][2].split("\n")
+        line = json.loads(first)
+        change(line)
+        rows[0][2] = "\n".join([json.dumps(line, ensure_ascii=False, sort_keys=True, separators=(",", ":")), *rest])
+        return rows
+    return go
+
+
+@case("a record with the member interned in a publication, everything sealed again", 2, "has the member interned")
+def _(p):
+    p.records(in_line(lambda line: line["fragments"][-1]["publication"].update(interned=False)))
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("a record with the member interned where it never stood, everything sealed again", 2, "has the member interned")
+def _(p):
+    p.records(in_line(lambda line: line["source"].update(interned=True)))
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("interned as the name of a choice and of a definition, as a string and in a list", 0, "free: True, True, True; member: False, False")
+def _(p):
+    f = p.module().flagged
+    free = [{"start_context": {"choices": {"interned": 2}}}, {"meaning_manifest": {"head_coverage": {"interned": "all-variable-head"}}}, {"definition": "interned", "x": ["interned"]}]
+    return 0, "free: %s; member: %s" % (", ".join(str(not f(x)) for x in free), ", ".join(str(not f(x)) for x in ({"a": [{"interned": 1}]}, {"choices": {"a": {"interned": 1}}})))
+
+
+@case("the records of the two observers are exchanged, everything sealed again", 2, "belongs to another run")
+def _(p):
+    def change(rows):
+        rows[0][2], rows[1][2] = rows[1][2], rows[0][2]
+        return rows
+    p.records(change)
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("a stored record without its last line feed, everything sealed again", 2, "breaks off")
+def _(p):
+    def change(rows):
+        rows[0][2] = rows[0][2][:-1]
+        return rows
+    p.records(change)
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("a row with a member twice, everything sealed again", 2, "a member stands twice")
+def _(p):
+    f = p.set / "expected.jsonl"
+    f.write_bytes(f.read_bytes().replace(b'{"name": ', b'{"name": "x", "name": ', 1))
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("a row without its document, everything sealed again", 2, "KeyError('document')")
+def _(p):
+    def change(rows):
+        del rows[0]["document"]
+        return rows
+    p.rows(change)
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("the packed records are cut off", 2, "can't be unpacked")
+def _(p):
+    f = p.set / "records.jsonl.gz"
+    f.write_bytes(f.read_bytes()[:-5000])
+    return p.evaluator(p.answers())
+
+
+@case("the same records, packed by another program", 0, "\nPASS\n")
+def _(p):
+    f = p.set / "records.jsonl.gz"
+    was, raw = f.read_bytes(), gzip.decompress(f.read_bytes())
+    f.write_bytes(gzip.compress(raw, 1))
+    assert f.read_bytes() != was
+    return p.evaluator(p.answers())
+
+
+@case("packing: a header that names no system, no time and no file", 0, "1f8b08000000000002ff True")
+def _(p):
+    m = p.module()
+    a = m.pack(b"loom" * 1000)
+    return 0, "%s %s" % (a[:10].hex(), gzip.decompress(a) == b"loom" * 1000 and a == m.pack(b"loom" * 1000))
+
+
+@case("a file too many in the folder itself", 2, "not in the list: records-today.jsonl.gz")
+def _(p):
+    (p.set / "records-today.jsonl.gz").write_bytes(b"")
+    return p.evaluator(p.answers())
+
+
+@case("a cut off README, or another program of the set", 2, "seal.py isn't the program")
+def _(p):
+    f = p.set / "seal.py"
+    f.write_bytes(f.read_bytes() + b"\n")
+    return p.run("check")
+
+
+@case("two names that Windows takes for one, everything sealed again", 2, "small and capital letters")
+def _(p):
+    a, b = p.suite["expected"][0]["name"], p.suite["expected"][1]["name"]
+    new = a.swapcase()
+    (p.set / "documents" / (b + ".json")).unlink()
+    (p.set / "documents" / (new + ".json")).write_bytes(b"{}\n")
+
+    def change(rows):
+        rows[1]["name"], rows[1]["document"] = new, p.module().sha(b"{}\n")
+        return sorted(rows, key=lambda r: r["name"])
+    p.rows(change)
+    p.reseal(True)
+    return p.evaluator(p.answers())
+
+
+@case("a faithful program, but the seal is a trial", 3, "NOT BOUND: the seal is a trial")
+def _(p):
+    p.reseal(True, trial=True)
+    return p.evaluator(p.answers())
+
+
+@case("documents asked for with a star", 3, "NOT RUN")
+def _(p):
+    code, said = p.evaluator(p.answers(), names=["cut-*"])
+    ran = int(re.search(r"(\d+) ran", said)[1])
+    return code, said if ran == sum(r["name"].startswith("cut-") for r in p.suite["expected"]) else "%d ran" % ran
 
 
 @case("a refusal that differs in its last letter", 1, "refused for another reason")
@@ -805,8 +1135,10 @@ def _(p):
 
 
 def one(title):
-    title, exit_code, says, f = next(c for c in CASES if c[0] == title)
-    with tempfile.TemporaryDirectory() as folder:
+    title, exit_code, says, f, linux = next(c for c in CASES if c[0] == title)
+    if linux and not LINUX:
+        return None, title, exit_code, "-", ""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         try:
             code, said = f(Place(folder))
         except Exception as e:
@@ -816,16 +1148,19 @@ def one(title):
 
 def main(argv):
     chosen = [c[0] for c in CASES if not argv or any(w in c[0] for w in argv)]
-    bad = 0
-    with cf.ProcessPoolExecutor() as pool:                     # processes, because a case redirects standard output
+    bad = idle = 0
+    with cf.ProcessPoolExecutor(min(os.cpu_count() or 1, 32)) as pool:      # processes, because a case redirects standard output
         for ok, title, want, code, said in pool.map(one, chosen):
-            bad += not ok
-            print("%-6s exit %s  %s" % ("ok" if ok else "WRONG", code, title))
-            if not ok:
+            bad += ok is False
+            idle += ok is None
+            print("%-7s exit %s  %s" % ("NOT RUN" if ok is None else "ok" if ok else "WRONG", code, title))
+            if ok is False:
                 print("       expected exit %s; it said: %s" % (want, said[-400:]))
-    print("%d cases, %d wrong" % (len(chosen), bad))
-    return int(bad > 0 or not chosen)
+    print("%d cases, %d wrong, %d not run" % (len(chosen), bad, idle))
+    return 1 if bad or not chosen else 3 if idle else 0
 
 
 if __name__ == "__main__":
+    if sys.stdout:
+        sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     sys.exit(main(sys.argv[1:]))

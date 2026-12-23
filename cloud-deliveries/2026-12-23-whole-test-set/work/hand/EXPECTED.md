@@ -12,3 +12,7 @@ G21 has two readings. Edition 3 calls B11's start G21 (contract 25, contract 28)
 | Gap21 | entry 1/0, two literals 1/0 each, get outside 1+2+1 = 4/0 | 7/0 | option.0(⟨⟩), the admitted none of the pool | d.n0: 4/0, left 0/0 |
 
 Names formed: none in M20, M30 and Gap21. In G21 the empty tuple is formed 1, though the pool has an equal one, the case is formed 2, also with an equal one in the pool, and the outer tuple is formed 3.
+
+## Correction, appended after the comparison
+
+The table above is as it was frozen. **Its row Gap21 is wrong**: `v3` has three fields, so index 2 lies inside. The right row: get inside 2+2 = 4/0, paid 7/0, result 0, which is called canonical zero, left 0/0. The numbers agreed only by chance. The other answer, `by-page.jsonl`, was written by a separate reader (a subagent) who saw neither this table nor an evaluator; it had this right. All eight records there equal those of the evaluator of dcb7e11 byte for byte (`compare.txt`), and the other three rows here agree with them.

@@ -1,125 +1,227 @@
-"""Writes set.json (digests and counts) and its digest into run.py, after the page, the descriptor, documents or expected answers have changed on purpose.
+"""Seals the set for one commit of the page: checks everything first, then writes set.json and its digest into run.py.
 
-  python3 -B seal.py "why the set changes" [OLD]      seals, and prints what changed
-  python3 -B seal.py compare OLD                      prints the same and writes nothing; for the second person
+  python3 -I -B seal.py final COMMIT PROGRAM "why" [--without-compiled "reason"]      the seal of a freeze
+  python3 -I -B seal.py trial COMMIT PROGRAM "why" [--without-compiled "reason"]      the same, but open points may remain; no run of a trial can pass
+  python3 -I -B seal.py compare OLD                                                   what differs from OLD; writes nothing. For the second person
 
-OLD is this folder as it was sealed before, for example from the repository. Without it only the names of the changed files can be printed.
-The set must stand in its place, with EDITION.md and descriptor.json one folder up, and every sentence of that page must be in sentences.jsonl.
-A set that load() refuses isn't sealed; set.json stays as it was. Beyond that it judges nothing: whoever seals answers for the change, and a second
-person reads the difference (README, "The second person")."""
-import collections, json, os, re, sys
+COMMIT: a commit of the repository in which this folder lies. EDITION.md, descriptor.json, checks.json, SST-map.json and byte-cases.json are taken from
+it, never from the folder. PROGRAM: the reference evaluator, built from the same commit. OLD: this folder as it was sealed before.
+
+Checked, all of it each time: the folder and every row (run.py, load); that each digest of the descriptor stands in its place, on the page and in
+the three lists; that sentences.jsonl fits the page; open.json; PROGRAM against every answer, plain and renamed; the compiled programs of that commit,
+plain and renamed (Linux with gcc); the runner's own tests (cases.py). The checks run on a copy. If one fails, nothing is written.
+What no command checks: whether the expected answers are right. Whoever seals answers for the change, and a second person reads it (README)."""
+import collections, concurrent.futures as cf, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile
 from pathlib import Path
-import run, sentences
 
 HERE = Path(__file__).resolve().parent
-LINE = re.compile(r'(?m)^SEAL = "([^"]*)"')
-TOOLS = ("run.py", "seal.py", "sentences.py", "cases.py")
+sys.path.insert(0, str(HERE))                                 # -I leaves it out; what Python itself has is loaded already
+import run, sentences
+
+E3 = "compiler/m2/editions/E3/"
+PLACE = re.compile(rb"(?m)^PROPOSED \xc2\xb7 Use descriptor\.json exactly as supplied, SHA-256 `([^`]*)`\.")
+ANY = re.compile(rb"Use descriptor\.json exactly as supplied")
+
+
+class Refused(Exception):
+    pass
+
+
+def git(*argv):
+    p = subprocess.run(["git", "-C", str(HERE), *argv], capture_output=True, stdin=subprocess.DEVNULL)
+    if p.returncode:
+        raise Refused("git %s: %s" % (argv[0], p.stderr.decode("utf-8", "replace").strip()[:300]))
+    return p.stdout
 
 
 def rows(folder, name):
-    return [json.loads(line) for line in open(folder / name, encoding="utf-8")]
+    return [json.loads(line) for line in (folder / name).read_bytes().decode("utf-8").split("\n") if line]
 
 
-def bound(folder):
-    """The digests of the page, the descriptor and the files of data: (edition, files)."""
-    names = ("compiled.json", "expected.jsonl", *("records-%s.jsonl.gz" % rule for rule in run.RULES), "sentences.jsonl", *sorted("linux/" + p.name for p in (folder / "linux").iterdir()))
-    return {n: run.sha((folder.parent / n).read_bytes()) for n in ("EDITION.md", "descriptor.json")}, {n: run.sha((folder / n).read_bytes()) for n in names}
-
-
-def tools(folder):
-    """The digests of the programs, that of run.py without its seal. They bind nothing; they show that one was changed."""
-    return {n: run.sha(LINE.sub('SEAL = ""', (folder / n).read_bytes().decode()).encode()) for n in TOOLS if (folder / n).exists()}
+def places(files):
+    """What is wrong with the digests of the descriptor: each must stand in its own place. Elsewhere in a file it proves nothing."""
+    due, wrong = run.sha(files["descriptor.json"]), []
+    found = PLACE.findall(files["EDITION.md"].replace(b"\r\n", b"\n"))
+    if len(found) != 1 or len(ANY.findall(files["EDITION.md"])) != 1:
+        wrong.append("EDITION.md must have the sentence that binds descriptor.json once, and has it %d times" % len(found))
+    elif found[0].decode("utf-8", "replace") != due:
+        wrong.append("EDITION.md binds another descriptor.json: %s instead of %s" % (found[0].decode("utf-8", "replace"), due))
+    for name in ("checks.json", "byte-cases.json", "SST-map.json"):
+        try:
+            d = run.strict(files[name].decode("utf-8"))
+            given = [d["descriptor_sha256"]] if name != "SST-map.json" else [x["descriptor_sha256"] for x in d["purchases"].values()]
+        except (ValueError, KeyError, TypeError, AttributeError) as e:
+            given = ["nothing (%r)" % e]
+        if not given or set(given) != {due}:
+            wrong.append("%s names another descriptor.json in descriptor_sha256: %s" % (name, ", ".join(sorted(set(map(str, given)) - {due})) or "nothing"))
+    return wrong
 
 
 def compare(old, new):
-    """Names what two folders have differently: programs, documents, answers, sentences and their tests."""
-    seal = run.sha((old / "set.json").read_bytes())
-    if seal != LINE.search((old / "run.py").read_text(encoding="utf-8"))[1]:
-        raise SystemExit("OLD isn't a sealed set: %s" % old)
-    print("compared with the set sealed", seal)
-    was, now = ({r["name"]: r for r in rows(f, "expected.jsonl")} for f in (old, new))
+    """Names what two folders have differently: programs, documents, answers, sentences and their tests. Both must be whole first."""
+    suites = []
+    for folder, word in ((old, "OLD"), (new, "this folder")):
+        try:
+            seal = run.LINE.search((folder / "run.py").read_bytes())[1].decode()
+            suites.append(run.load(folder, seal))
+        except (OSError, TypeError) as e:
+            raise Refused("%s isn't a sealed set: %s" % (word, e))
+        except run.Damaged as e:
+            raise Refused("%s is damaged, so nothing is compared: %s" % (word, e))
+        print("%s: sealed %s%s" % (word, seal, ", a trial" if suites[-1]["top"]["trial"] else ""))
+    was, now = suites
     def show(what, names):
-        print("%s: %d %s" % (what, len(names), " ".join(sorted(names))))
-    top, (edition, files) = json.loads((old / "set.json").read_text(encoding="utf-8")), bound(new)
-    a, b = dict(top["edition"], **top["files"], **tools(old)), dict(edition, **files, **tools(new))
+        names = sorted(names)
+        print("%s: %d %s" % (what, len(names), " ".join(names)))
+    a, b = ({**s["top"]["edition"], **s["top"]["files"], **s["top"]["tools"]} for s in suites)
     show("files changed", [n for n in a.keys() | b.keys() if a.get(n) != b.get(n)])
-    show("documents added", now.keys() - was.keys())
-    show("documents removed", was.keys() - now.keys())
-    both = [n for n in now if n in was]
-    show("documents changed", [n for n in both if now[n]["document"] != was[n]["document"]])
-    for rule in run.RULES:
-        show("answers changed, " + rule, [n for n in both if now[n][rule] != was[n].get(rule)])
-        kinds = {n: [" and ".join(sorted({e["ending"] for e in r[n].get(rule, {}).values()})) for r in (was, now)] for n in both}
-        show("of these another ending, " + rule, ["%s (%s -> %s)" % (n, *k) for n, k in kinds.items() if k[0] != k[1]])
-    was, now = ({(r["section"], r["words"]): r for r in rows(f, "sentences.jsonl")} for f in (old, new))
-    for mark, one, other in (("- ", was, now), ("+ ", now, was)):
-        for section, words in one:
-            if (section, words) not in other:
-                r = one[section, words]
-                print("%s%s: %s\n      %s" % (mark, section, words, " ".join(r.get("tests", ())) or r.get("why")))
-    drop = lambda r: {k: v for k, v in r.items() if k != "words"}
-    for key in now:
-        if key in was and drop(now[key]) != drop(was[key]):
-            print("re-pointed %s: %s\n      %s -> %s" % (*key, *(" ".join(r.get("tests", ())) or r.get("why") for r in (was[key], now[key]))))
+    was_, now_ = ({r["name"]: r for r in s["expected"]} for s in suites)
+    show("documents added", now_.keys() - was_.keys())
+    show("documents removed", was_.keys() - now_.keys())
+    both = [n for n in now_ if n in was_]
+    show("documents changed", [n for n in both if now_[n]["document"] != was_[n]["document"]])
+    show("answers changed", [n for n in both if now_[n]["answers"] != was_[n]["answers"]])
+    kinds = {n: [" and ".join(sorted({e["ending"] for e in r[n]["answers"].values()})) for r in (was_, now_)] for n in both}
+    show("of these another ending", ["%s (%s -> %s)" % (n, *k) for n, k in kinds.items() if k[0] != k[1]])
+    show("another word on who made or checked it", [n for n in both if any(now_[n][k] != was_[n][k] for k in ("source", "checked"))])
+    was_, now_ = ({(r["section"], r["words"]): r for r in s["sentences"]} for s in suites)
+    why = lambda r: " ".join(r.get("tests", ())) or str(r.get("why"))
+    for mark, one, other in (("- ", was_, now_), ("+ ", now_, was_)):
+        for key in one:
+            if key not in other:
+                print("%s%s: %s\n      %s" % (mark, *key, why(one[key])))
+    for key in now_:
+        if key in was_ and now_[key] != was_[key]:
+            print("re-pointed %s: %s\n      %s -> %s" % (*key, why(was_[key]), why(now_[key])))
 
 
-def main(argv):
-    if len(argv) not in (1, 2) or not argv[0].strip() or argv == ["compare"]:
-        raise SystemExit(__doc__)
-    if argv[0] == "compare":
-        return compare(Path(argv[1]).resolve(), HERE)
-    expected = rows(HERE, "expected.jsonl")
-    old = (HERE / "set.json").read_bytes() if (HERE / "set.json").exists() else b""
-    before = json.loads(old or b"{}")
+def told(argv, cwd):
+    """(exit, everything it printed) of one of our own programs."""
+    p = subprocess.run([sys.executable, "-I", "-B", *map(str, argv)], cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    return p.returncode, p.stdout.decode("utf-8", "replace")
+
+
+def snapshot():
+    return {p.relative_to(HERE).as_posix(): run.sha(p.read_bytes()) for p in HERE.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+
+
+def seal(trial, commit, program, why, without):
+    if not why.strip():
+        raise Refused("say why the set changes")
+    commit = git("rev-parse", "--verify", "--end-of-options", commit + "^{commit}").decode().strip()
+    files = {n: git("cat-file", "blob", "%s:%s%s" % (commit, E3, n)) for n in ("EDITION.md", "descriptor.json", "checks.json", "byte-cases.json", "SST-map.json")}
+    began = snapshot()
+    raw = (HERE / "run.py").read_bytes()
+    if len(run.LINE.findall(raw)) != 1:
+        raise Refused("run.py must have one line SEAL")
+    named, old = run.LINE.search(raw)[1].decode(), (HERE / "set.json").read_bytes() if (HERE / "set.json").exists() else b""
     try:
-        edition, files = bound(HERE)
-    except OSError as e:
-        raise SystemExit("not sealed: %s is missing" % e.filename)
-    for name in ("EDITION.md", "checks.json"):                 # both name the descriptor; compiled programs refuse every start when one doesn't
-        if (HERE.parent / name).exists() and edition["descriptor.json"].encode() not in (HERE.parent / name).read_bytes():
-            raise SystemExit("not sealed: %s doesn't name the digest of descriptor.json, %s" % (name, edition["descriptor.json"]))
-    if sentences.main([str(HERE.parent / "EDITION.md")]):
-        raise SystemExit("not sealed: sentences.jsonl doesn't fit the page")
-    keys = collections.Counter((r["section"], r["words"]) for r in rows(HERE, "sentences.jsonl"))
-    if max(keys.values()) > 1:
-        raise SystemExit("not sealed: two rows for one sentence in sentences.jsonl: %s: %s" % keys.most_common(1)[0][0])
-    text = (HERE / "run.py").read_bytes().decode()
-    if len(LINE.findall(text)) != 1:
-        raise SystemExit("not sealed: run.py has no line SEAL")
-    named = LINE.search(text)[1]
-    if len(argv) == 2:
-        compare(Path(argv[1]).resolve(), HERE)
-    top = dict(why=argv[0], before=named, edition=edition, documents=len(expected), endings={rule: dict(sorted(collections.Counter(e["ending"] for r in expected for e in r[rule].values()).items())) for rule in run.RULES},
-               files=files, tools=tools(HERE))
-    raw = (json.dumps(top, indent=1, ensure_ascii=False) + "\n").encode()
-    new = LINE.sub('SEAL = "%s"' % run.sha(raw), text).encode()
+        before = json.loads(old or b"{}")
+    except ValueError:
+        before = {}
+    wrong = places(files)
+    for n in ("EDITION.md", "descriptor.json"):
+        if (HERE.parent / n).exists() and (HERE.parent / n).read_bytes() != files[n]:
+            wrong.append("%s one folder up isn't the one of commit %s" % (n, commit[:12]))
+    open_points = run.strict((HERE / "open.json").read_bytes().decode("utf-8"))
+    if type(open_points) is not list or not all(type(x) is str and x.strip() for x in open_points):
+        raise Refused("open.json must be a list of points in words")
+    if without:
+        open_points = [*open_points, "compiled programs weren't run: " + without]
+    if without == "":
+        raise Refused("say why compiled programs aren't run")
+    if not trial:
+        wrong += ["open: " + x for x in run.strict((HERE / "open.json").read_bytes().decode("utf-8"))]
+    program = Path(program).resolve()
+    if not program.is_file():
+        raise Refused("there is no program %s" % program)
+    expected = rows(HERE, "expected.jsonl")
+    top = dict(why=why + ("" if without is None else " (compiled programs NOT RUN: %s)" % without), before=named, trial=trial, page_commit=commit, edition={n: run.sha(files[n]) for n in ("EDITION.md", "descriptor.json")},
+               documents=len(expected), endings=dict(sorted(collections.Counter(e["ending"] for r in expected for e in r["answers"].values()).items())),
+               files={n: run.sha(run.gzip.decompress((HERE / "records.jsonl.gz").read_bytes()) if n == "records.jsonl" else (HERE / n).read_bytes()) for n in run.DATA},
+               tools={n: run.sha(run.LINE.sub(b'SEAL = ""', (HERE / n).read_bytes())) for n in run.TOOLS})
+    set_json = (json.dumps(top, indent=1, ensure_ascii=False) + "\n").encode()
+    run_py = run.LINE.sub(b'SEAL = "%s"' % run.sha(set_json).encode(), raw)
+
+    with tempfile.TemporaryDirectory() as folder:
+        place = Path(folder) / "E3"
+        copy = place / "tests"
+        shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        for n in files:
+            (place / n).write_bytes(files[n])
+        (copy / "set.json").write_bytes(set_json)
+        (copy / "run.py").write_bytes(run_py)
+        try:
+            suite = run.load(copy, run.sha(set_json))
+        except run.Damaged as e:
+            raise Refused("\n".join([*wrong, str(e)]))
+        for name in ("expected.jsonl", "sentences.jsonl"):
+            if (HERE / name).read_bytes() != b"".join((json.dumps(r, ensure_ascii=False) + "\n").encode() for r in rows(HERE, name)):
+                wrong.append("%s isn't written as this program writes it" % name)
+        keys = collections.Counter((r["section"], r["words"]) for r in suite["sentences"])
+        wrong += ["two rows for one sentence in sentences.jsonl: %s: %s" % k for k, n in keys.items() if n > 1]
+        wrong += ["a sentence has both tests and a reason why it has none, or neither: %s: %s" % (r["section"], r["words"]) for r in suite["sentences"] if bool(r.get("tests") or r.get("written")) == ("why" in r)]
+        jobs = {"sentences": [copy / "sentences.py", place / "EDITION.md"], "cases": [copy / "cases.py"]}
+        digest = run.digest("evaluator", program)
+        for word in ("", "renamed"):
+            jobs["evaluator " + word] = [copy / "run.py", "evaluator", program, digest, *word.split()]
+        if without is None and not wrong:
+            tree = Path(folder) / "tree"
+            tree.mkdir()
+            with tarfile.open(fileobj=io.BytesIO(git("archive", commit, "compiler"))) as t:
+                t.extractall(tree, filter="data")
+            for word in ("", "renamed"):
+                jobs["compiled " + word] = [copy / "run.py", "compiled", tree, run.digest("compiled", tree), *word.split()]
+        if wrong:                                             # the long checks only for a set that may still be sealed
+            jobs = {"sentences": jobs["sentences"]}
+        with cf.ThreadPoolExecutor(2) as pool:
+            answers = dict(zip(jobs, pool.map(lambda argv: told(argv, folder), jobs.values())))
+        for name, (code, said) in answers.items():
+            good = code == 0
+            if name.startswith(("evaluator", "compiled")):    # a trial, a script and compiled programs end with 3; only these reasons are allowed
+                reasons = {x for x in said.split("\n") if x.startswith("NOT BOUND")}
+                fine = {"NOT BOUND: the seal is a trial"} if trial else set()
+                if name.startswith("compiled"):
+                    reasons = {x for x in reasons if not x.startswith("NOT BOUND: built with ")}
+                    good = code == 3 and reasons <= fine
+                else:
+                    good = code == (3 if trial else 0) and reasons == fine and "\nNOT RUN" not in said
+            if not good:
+                wrong.append("%s ends with exit %d:\n    %s" % (name.strip(), code, "\n    ".join(said.strip().split("\n")[-25 if name != "sentences" else 0:])))
+            else:
+                print("checked: %-20s %s" % (name, [x for x in said.strip().split("\n") if ":" in x and ("documents in the set" in x or "cases" in x or "sentences" in x)][-1:]))
+    if wrong:
+        raise Refused("\n".join(wrong))
+    if snapshot() != began:
+        raise Refused("the folder was changed while it was checked")
+
     done = False
     try:
-        write(HERE / "set.json", raw)
-        run.load(HERE, run.sha(raw))
-        write(HERE / "run.py", new)
+        write(HERE / "set.json", set_json)
+        write(HERE / "run.py", run_py)
         done = True
-    except (run.Damaged, KeyError, TypeError, ValueError) as e:
-        raise SystemExit("not sealed: %s" % (e if isinstance(e, run.Damaged) else "a row lacks something or has the wrong form: %r" % e))
     finally:
-        if not done:                                           # also after an interruption; set.json and run.py must fit each other
-            write(HERE / "set.json", old)
-    if named != run.sha(old):
-        print("CAREFUL: set.json wasn't the one that run.py named, so an earlier sealing was broken off or a file was edited; what is said below to have changed is counted from that file")
-    differ = [n for part in ("edition", "files", "tools") if part in before for n in sorted(top[part].keys() | before.get(part, {}).keys()) if top[part].get(n) != before.get(part, {}).get(n)]
-    for name in differ:
-        print("changed:", name)
-    if "EDITION.md" in differ and "sentences.jsonl" not in differ:
-        print("CAREFUL: the page changed and no sentence did. Order, white space, a link, a heading, a head row or a sentence that stands twice: read its difference")
+        if not done:                                          # also after an interruption; set.json and run.py must fit each other
+            write(HERE / "run.py", raw)
+            if old:
+                write(HERE / "set.json", old)
+            else:
+                (HERE / "set.json").unlink(missing_ok=True)
+    run.load(HERE, run.sha(set_json))
+    for part in ("edition", "files", "tools"):
+        for n in sorted(top[part].keys() | before.get(part, {}).keys()):
+            if top[part].get(n) != before.get(part, {}).get(n):
+                print("changed:", n)
+    if before.get("edition", {}).get("EDITION.md") not in (None, top["edition"]["EDITION.md"]) and before.get("files", {}).get("sentences.jsonl") == top["files"]["sentences.jsonl"]:
+        print("CAREFUL: the page changed and no sentence did. Order, white space, a link, a heading or a sentence that stands twice: read its difference")
     print("documents", before.get("documents"), "->", top["documents"])
-    for rule in run.RULES:
-        was = before.get("endings", {}).get(rule, {})
-        print("endings of %s: %s" % (rule, ", ".join("%s %s -> %s" % (k, was.get(k, 0), top["endings"][rule].get(k, 0)) for k in sorted(was.keys() | top["endings"][rule].keys()) if was.get(k) != top["endings"][rule].get(k)) or "the same counts"))
-    if len(argv) == 1:
-        print("no OLD was given, so documents, answers and sentences aren't named; see: seal.py compare OLD")
+    for x in open_points:
+        print("OPEN:", x)
+    print("page of commit", commit)
+    print("evaluator", digest)
     print("before", named)
-    print("sealed", run.sha(raw))
-    print("SHA-256 of run.py, for the second person and the record of a freeze:", run.sha(new))
+    print("sealed", run.sha(set_json), "AS A TRIAL: no run of it can pass" if trial else "")
+    print("SHA-256 of run.py, for the second person and the record of a freeze:", run.sha(run_py))
 
 
 def write(path, raw):
@@ -129,5 +231,25 @@ def write(path, raw):
     os.replace(part, path)
 
 
+def main(argv):
+    without = None
+    if "--without-compiled" in argv[4:]:
+        i = argv.index("--without-compiled", 4)
+        if len(argv) != i + 2 or i != 4:
+            raise SystemExit(__doc__)
+        without, argv = argv[i + 1].strip(), argv[:i]
+    if len(argv) == 2 and argv[0] == "compare":
+        return compare(Path(argv[1]).resolve(), HERE)
+    if len(argv) == 4 and argv[0] in ("trial", "final"):
+        return seal(argv[0] == "trial", *argv[1:], without)
+    raise SystemExit(__doc__ or "wrong command; see README.md")
+
+
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    for stream in (sys.stdout, sys.stderr):
+        if stream:
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n", line_buffering=True)
+    try:
+        main(sys.argv[1:])
+    except (Refused, run.Damaged, KeyError, TypeError, ValueError, OSError) as e:
+        raise SystemExit("REFUSED, nothing was sealed or changed. %s" % (e if isinstance(e, (Refused, run.Damaged)) else "Something lacks or has the wrong form: %r" % e))
