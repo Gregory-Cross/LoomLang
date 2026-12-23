@@ -6,6 +6,7 @@ use crate::nat::{bits, Nat};
 use crate::output::{list, Members, Out};
 use crate::prices;
 use crate::record::ledger::{number, Check, Event};
+use crate::record::sizing::{Range, Sizing};
 use std::io::Write;
 use std::rc::Rc;
 
@@ -18,14 +19,14 @@ impl<'t> Run<'_, 't> {
         };
         let (a, b) = (x.bits(), y.bits());
         let (m, p) = (a.max(b), prices::p(a, b));
-        let (names, work, result_width, result) = if is_add {
-            let names = ["natural_add_price", "natural-add", "constructed-sum"];
-            (names, prices::add(a, b), m + 1, x.add(&y))
+        let (names, work, widths, result_width, result) = if is_add {
+            let names = ["add", "natural_add_price", "natural-add", "constructed-sum"];
+            (names, prices::add(a, b), Range::of_sum(a, b), m + 1, x.add(&y))
         } else {
-            let names = ["natural_sub_price", "natural-sub", "constructed-difference"];
-            (names, prices::sub(a, b), a, x.monus(&y))
+            let names = ["sub", "natural_sub_price", "natural-sub", "constructed-difference"];
+            (names, prices::sub(a, b), Range::of_difference(a, b), a, x.monus(&y))
         };
-        let [price_name, route, source_kind] = names;
+        let [row, price_name, route, source_kind] = names;
         let price = vec![
             ("left_width", number(a)),
             ("right_width", number(b)),
@@ -38,12 +39,13 @@ impl<'t> Run<'_, 't> {
         let construction = result.bits();
         let value = self.values.form(Content::Natural(result.clone()));
         let reference = self.values.name(value);
-        let payloads = frame.completed.iter().enumerate().map(|(i, operand)| {
+        let operands = [0, 1].map(|i| self.values.name(frame.completed[i].value));
+        let payloads = operands.iter().enumerate().map(|(i, operand)| {
             Out::Object(vec![
                 ("access", Out::Text("natural-payload")),
                 ("phase", Out::Text("Stage")),
                 position(i),
-                ("reference", self.values.name(operand.value)),
+                ("reference", operand.clone()),
             ])
         });
         let event = Event {
@@ -53,7 +55,12 @@ impl<'t> Run<'_, 't> {
                 ("operand_headers", self.operand_headers(frame)),
                 (price_name, Out::Object(price)),
             ],
-            size_reads: Some(self.digit_reads(frame, [x, y], 0..m, None)),
+            sizing: Some(Sizing {
+                row,
+                operands: operands.to_vec(),
+                widths,
+                digit_reads: self.digit_reads(frame, [x, y], 0..m, None),
+            }),
             stage: vec![
                 ("natural", Out::Number(result.clone())),
                 ("width", number(construction)),
@@ -61,7 +68,7 @@ impl<'t> Run<'_, 't> {
                 ("reference", reference.clone()),
                 ("accesses", Out::List(payloads.collect())),
             ],
-            primitive: Some(primitive(route, source_kind, reference)),
+            primitive: Some((route, source(source_kind, reference))),
             ..Event::default()
         };
         (event, value)
@@ -123,10 +130,7 @@ impl<'t> Run<'_, 't> {
                 ("b8_price", Out::Object(price)),
             ],
             stage,
-            primitive: Some(Out::Object(vec![
-                ("result_source", source("order-case", reference)),
-                ("route", Out::Text("natural-compare")),
-            ])),
+            primitive: Some(("natural-compare", source("order-case", reference))),
             ..Event::default()
         };
         (event, value)
@@ -246,7 +250,7 @@ impl<'t> Run<'_, 't> {
                 (price_name, Out::Object(price)),
             ],
             stage: vec![("construction", number(0)), ("reference", reference.clone())],
-            primitive: Some(primitive("wrong-kind", "admitted-none", reference)),
+            primitive: Some(("wrong-kind", source("admitted-none", reference))),
             ..Event::default()
         };
         (event, none)
@@ -311,15 +315,6 @@ impl<'t> Run<'_, 't> {
             list(out, indices.clone().flat_map(both).filter(exists).map(read))
         }))
     }
-}
-
-/// The member `primitive` of a line. It says where the result comes from.
-fn primitive<'t>(route: &'static str, kind: &'static str, reference: Out<'t>) -> Out<'t> {
-    Out::Object(vec![
-        ("position_check", Out::Text("unreached")),
-        ("result_source", source(kind, reference)),
-        ("route", Out::Text(route)),
-    ])
 }
 
 /// Where a value comes from, and its name.

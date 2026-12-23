@@ -2,21 +2,22 @@
 
     LOOM_REFERENCE=PATH python3 -B record.py [PROGRAMS]
 
-A record is covered when it is the report of a start that is not entered, or when it has only paid
-events and then a result. The evaluator has to give a covered record byte for byte, under both
-observers. For a run with any other record it has to print nothing, give a reason and end with exit
-code 3.
+A record is covered when it is the report of a start that is not entered, or when no line stands
+between its events and it ends with a result or in one of the ways in ENDS. The evaluator has to give
+a covered record byte for byte, under both observers. For a run with any other record it has to print
+nothing, give a reason and end with exit code 3.
 
 The documents are those of compiler/m2/editions/E3/tests, whose right records are stored there, the
 start documents that the repository keeps elsewhere, and that many random programs for each profile,
 once with all forms and once without let, analysis and rules. The reference gives the records of all
 but the first group. Few of those with all forms are covered, so they run again with an entry that
-only reads its parameter or a literal. Then come wrong numbers of bytes, and values of almost
-100,000 levels, the most that a start can have.
+only reads its parameter or a literal. The documents of the tests that run do so again with other
+grants and schedules, which end the run at each of its events in every way. Then come wrong numbers
+of bytes, and values of almost 100,000 levels, the most that a start can have.
 
-The runner of the tests also judges those of its documents that end in a result under the ordinary
-observer and are covered. In the end, copies of the crate with one bug each have to differ
-somewhere, as in planted_bugs.py.
+The runner of the tests also judges those of its documents whose record is covered under the ordinary
+observer. In the end, copies of the crate with one bug each have to differ somewhere, as in
+planted_bugs.py.
 """
 
 import gzip
@@ -39,22 +40,48 @@ from starts import elsewhere
 
 TESTS = EDITION / "tests"
 OBSERVERS = ("ordinary", "linked-exact")
+# How a run can end before it has a result, as far as the evaluator can write it.
+ENDS = ["cut work"]
+# The most events of a document at which it ends in every way.
+EVENTS = 20
+WIDTHS = [1, 2, 3, 4, 5, 64, 65, 130]
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
 ODD_NAMES = ["é⊕", "～", "𝄞\u2028", "x/y", "\x7f "]
 BUGS = [
     ("record/run.rs", "a run that needs more gives the lines so far",
-     "let value = self.evaluate(root)?;",
-     "let Ok(value) = self.evaluate(root) else {\n"
-     'return self.ledger.close(("result", Out::Null), Out::Null);\n};'),
+     "Err(Halt::Missing(missing)) => return Err(missing),",
+     'Err(Halt::Missing(_)) => return self.ledger.close(("result", Out::Null), Out::Null),'),
     ("record/ledger.rs", "a stop of the schedule is passed over",
-     'return missing("the schedule stops this run");', ""),
+     "if paid && stop.is_some() {", "if paid && stop.is_some() && false {"),
+    ("record/ledger.rs", "a stop at the hold comes before a refusal",
+     "if stop.is_some_and(|stop| stop.after == After::BeforeQuote) {", "let _ = After::Hold;\nif stop.is_some() {"),
+    ("record/run.rs", "a let does not wait for its value",
+     "Form::Let { initializer, .. } => std::slice::from_ref(initializer),", "Form::Let { .. } => &[],"),
+    ("record/ledger.rs", "the latest debit is that of the event alone",
+     '("latest_debit", pair(&self.latest)),', '("latest_debit", pair(if paid { &self.latest } else { &NOTHING })),'),
+    ("record/ledger.rs", "a stop always names the work check",
+     '("phase", Out::Text(check)),', '("phase", Out::Text("WorkCheck")),'),
+    ("record/ledger.rs", "a check without enough work does not look at the construction",
+     '("construction_affordable", construction)', '("construction_affordable", work && construction)'),
+    ("record/ledger.rs", "a refused sum asks for its real width",
+     "phases.requested = Out::List(vec![Out::Number(price.0.clone()), sizing.widths.only()]);", ""),
+    ("record/ledger.rs", "a refused sum lacks what its real width lacks",
+     "phases.deficits = Out::List(vec![Out::Number(deficits.0), construction]);", "let _ = construction;"),
+    ("record/sizing.rs", "the evidence reckons with no construction at all",
+     "let deficits = self.widths.deficits(available);", "let deficits = self.widths.deficits(&Nat::ZERO);"),
+    ("record/sizing.rs", "the sum of two naturals of one width can have that width",
+     "if a == b && a >= 2 { a + 1 } else { m }", "m"),
+    ("record/sizing.rs", "a difference is no wider than the widths differ",
+     "Range::new(1, a, false)", "Range::new(1, a - b, false)"),
+    ("record/sizing.rs", "the two widths of a difference are an interval",
+     "Range::new(a - 1, a, true)", "Range::new(a - 1, a, false)"),
     ("record/ledger.rs", "the entry stands in activation 1",
      "activation.map_or(Out::Null, number)", "number(activation.unwrap_or(1))"),
     ("record/ledger.rs", "the sample has what was available before the event",
-     "Some((debit.clone(), self.available.clone()));", "Some((debit.clone(), before.clone()));"),
+     "Some((price.clone(), self.available.clone()));", "Some((price.clone(), before.clone()));"),
     ("record/ledger.rs", "a selected event that never pays has the first grant as available",
-     "((Nat::ZERO, Nat::ZERO), self.available.clone());", "((Nat::ZERO, Nat::ZERO), self.grant.clone());"),
+     "(NOTHING, self.available.clone());", "(NOTHING, self.grant.clone());"),
     ("record.rs", "a zero that no root reaches is not seeded",
      "(0..start.pool.len()).find(|value| values.is_zero(*value))",
      "(0..start.pool.len()).find(|value| values.is_zero(*value) && *value == input)"),
@@ -81,7 +108,7 @@ BUGS = [
     ("record/run/primitives.rs", "the right digit is read before the left one",
      "[(index, 0), (index, 1)]", "[(index, 1), (index, 0)]"),
     ("record/run/primitives.rs", "the price of a difference has the width of a sum",
-     "(names, prices::sub(a, b), a, x.monus(&y))", "(names, prices::sub(a, b), m, x.monus(&y))"),
+     "Range::of_difference(a, b), a, x.monus(&y))", "Range::of_difference(a, b), m, x.monus(&y))"),
     ("record/run/primitives.rs", "both digits are read only while both exist",
      "[x, y], 0..m, None", "[x, y], 0..a.min(b), None"),
     ("record/run/primitives.rs", "digits are compared from the lowest up",
@@ -89,9 +116,8 @@ BUGS = [
      "let sweep = first_difference.unwrap_or(0)..m;"),
     ("record/run/primitives.rs", "a comparison reads on after the first difference",
      "let sweep = (first_difference.unwrap_or(0)..m).rev();", "let sweep = (0..m).rev();"),
-    ("record/run/primitives.rs", "a paid comparison names its position check",
-     '("result_source", source("order-case", reference)),',
-     '("result_source", source("order-case", reference)),\n("position_check", Out::Text("unreached")),'),
+    ("record/ledger.rs", "a paid comparison names its position check",
+     'if !paid || route != "natural-compare" {', "if true {"),
     ("record/values.rs", "an order case always holds the built-in empty tuple",
      "none],\n            empty,", "none],\n            empty: pool.len(),"),
     ("record/run/primitives.rs", "every header of a tuple says its arity",
@@ -105,10 +131,9 @@ BUGS = [
     ("record/run/primitives.rs", "a field gets a name of its own",
      "return (event, field);", "return (event, self.values.none.max(field));"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
-     "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
-     "let unreserved = pair(&self.available);"),
+     "let unreserved = pair(&(left.0, available.1.clone()));", "let unreserved = pair(&left);"),
     ("record/ledger.rs", "the quote of a sum knows its construction",
-     "requested = Out::List(vec![work, Out::Null]);", "let _ = (work, &mut requested);"),
+     "Some(_) => Out::List(vec![Out::Number(price.0.clone()), Out::Null]),", "Some(_) => pair(price),"),
     ("record/values.rs", "a wrong kind always gives the built-in none",
      "none: entry(&is_none).unwrap_or(pool.len() + 1),", "none: entry(&is_none).map_or(pool.len() + 1, |_| pool.len() + 1),"),
     ("record/values.rs", "a constant of the pool is used without a root",
@@ -123,7 +148,7 @@ BUGS = [
      "Content::Tuple(_) | Content::Case { .. } => 1,",
      "Content::Tuple(fields) => fields.len() as u64,\nContent::Case { .. } => 1,"),
     ("record/ledger.rs", "what is left names the pair before the hold",
-     '("unreserved", pair(&self.available))', '("unreserved", pair(&before))'),
+     '("unreserved", pair(&left))', '("unreserved", pair(available))'),
     ("record/values.rs", "slots are counted from zero",
      "Out::Number(position.into())", "Out::Number((position - 1).into())"),
     ("record/values.rs", "a part that stands twice in a tuple is read once",
@@ -141,21 +166,22 @@ BUGS = [
 def run(program, document, observer, size=None):
     """The exit code, the record, and whether a reason was given."""
     size = str(len(document)) if size is None else size
-    ended = execute([program, key(document), observer, "program-stdin", size], document)
-    return ended.returncode, ended.stdout, ended.stderr != b""
+    done = execute([program, key(document), observer, "program-stdin", size], document)
+    return done.returncode, done.stdout, done.stderr != b""
 
 
-def covered(record):
-    """Whether the evaluator writes a record like this one."""
-    for line in map(json.loads, record.splitlines()):
-        if line["kind"] == "private-structure":
-            return False
-        if line["kind"] == "private-event":
-            if [*line["terminal"]] != ["commit"]:
-                return False
-        if line["kind"] == "public-projection" and "result" not in line["projection"]:
-            return False
-    return True
+def ending(record):
+    """How a record ends, or that the evaluator does not write a record like this one."""
+    lines = [json.loads(line) for line in record.splitlines()]
+    if any(line["kind"] == "private-structure" for line in lines):
+        return "not covered"
+    if lines[-1]["kind"] == "pre-entry":
+        return "report"
+    if "result" in lines[-1]["projection"]:
+        return "result"
+    stop = lines[-2]["terminal"]["stop"]
+    end = f"cut {stop['axis']}" if "axis" in stop else f"stop {stop['after']}"
+    return end if end in ENDS else "not covered"
 
 
 def wanted(code, record):
@@ -164,28 +190,61 @@ def wanted(code, record):
         return "refused", (2, b"", True)
     if code != 0:
         return "THE REFERENCE GAVE NO ANSWER", None
-    if not covered(record):
-        return "not covered", (3, b"", True)
-    kind = "result" if b'"kind":"public-projection"' in record else "report"
-    return kind, (0, record, False)
+    kind = ending(record)
+    return kind, (3, b"", True) if kind == "not covered" else (0, record, False)
 
 
 def stored():
-    """The cases of the tests: (group, document, observer, size, kind, wanted answer), and the names
-    for the runner."""
+    """The cases of the tests: (group, document, observer, size, kind, wanted answer), the names for
+    the runner, and the documents that run, with their records."""
     with gzip.open(TESTS / "records.jsonl.gz") as file:
-        records = {(name, observer): record for name, observer, record in map(json.loads, file)}
-    cases, names = [], []
+        records = {(name, observer): record.encode() for name, observer, record in map(json.loads, file)}
+    cases, names, runs = [], [], []
     for row in map(json.loads, (TESTS / "expected.jsonl").read_bytes().splitlines()):
         name = row["name"]
         # The last LF of the file is not a part of the document.
         document = (TESTS / f"documents/{name}.json").read_bytes()[:-1]
         for observer in OBSERVERS:
-            answer = wanted(row["answers"][observer]["exit"], records.get((name, observer), "").encode())
+            answer = wanted(row["answers"][observer]["exit"], records.get((name, observer)))
             cases.append(("tests", document, observer, None, *answer))
-            if observer == "ordinary" and answer[0] == "result":
-                names.append(name)
-    return cases, names
+        if cases[-2][4] != "not covered":
+            names.append(name)
+        record = records.get((name, "ordinary"), b"")
+        if b'"kind":"private-event"' in record:
+            runs.append((document, record))
+    return cases, names, runs
+
+
+def ended(job):
+    """The cases of a document that runs, ended at each of its first events in every way. An event
+    after a line of another kind is out of reach."""
+    document, record = job
+    start = json.loads(document)
+    cases = []
+    for i, line in enumerate(map(json.loads, record.splitlines()[:EVENTS])):
+        if line["kind"] != "private-event" or "commit" not in line["terminal"]:
+            break
+        event = [line["definition"], line["occurrence"], line["visit"]]
+        work, construction = line["event_debit"]
+        W, C = (all - left for all, left in zip(line["initial"], line["balances_before"]))
+        enough = {"W": W + work, "C": C + construction}
+        less = {"W": W + work - 1}
+        ways = [("cut", enough | less), ("cut", {"W": W, "C": C + i % 3}), ("cut", {"W": W, "C": 10**25})]
+        if construction:
+            ways.append(("cut", {"W": 10**25, "C": C + construction - 1 - i % construction}))
+        ways += [("before-quote", {"W": W, "C": C}), ("hold", enough), ("commit", enough)]
+        # The refusal comes first, except before the quote.
+        ways.append((("hold", "commit")[i % 2], enough | less))
+        start["selection"] = event
+        for after, grant in ways:
+            stop = {"selection": event, "after": after, "cause": ODD_NAMES[i % len(ODD_NAMES)]}
+            start["context"]["schedule"] = "no-external-interruption" if after == "cut" else stop
+            start["grant"] = grant
+            changed = canonical(start)
+            for observer in OBSERVERS:
+                answer = wanted(*run(REFERENCE, changed, observer)[:2])
+                cases.append(("ended at each event", changed, observer, None, *answer))
+    return cases
 
 
 def shorten(start, r):
@@ -253,10 +312,17 @@ def compared(job):
     return cases
 
 
+def natural(width, r):
+    """A natural of this width. At least half of them are the lowest."""
+    lowest = 2 ** (width - 1) if width > 1 else 0
+    return r.choice([lowest, r.randrange(lowest, 2**width)])
+
+
 def special():
     """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values.
     Then a wrong kind and a comparison, with other constants of the pool in reach of the roots each
-    time."""
+    time. In the end sums and differences of naturals of many widths, without work for them and with
+    enough, and with all sorts of construction."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -283,6 +349,21 @@ def special():
         start["builtin_pool"] = [reserved] if reserved else []
         yield "constants in reach", canonical(start), "linked-exact", None
 
+    start["admissions"], start["builtin_pool"] = {"h": "x"}, []
+    sites = {"n1": ["local", "d.p"]}
+    start["program"]["definitions"] = {"d": {"parameters": ["p"], "root": "n0", "sites": sites}}
+    r = random.Random("widths")
+    for operation, a, b in product(("add", "sub"), WIDTHS, WIDTHS):
+        sites["n0"] = ["prim", operation, ["n1", "n2"]]
+        x, y = natural(a, r), natural(b, r)
+        # No two entries of the pool are equal.
+        start["pool"] = {"x": x, "y": y} if x != y else {"x": x}
+        sites["n2"] = ["literal", "y" if x != y else "x"]
+        for construction in {0, 1, a - 1, a, a + 1, max(a, b) + 1, 10**25}:
+            for work in (3, 10**25):
+                start["grant"] = {"W": work, "C": construction}
+                yield "sums and differences", canonical(start), "ordinary", None
+
 
 def answered(case):
     return *case, *wanted(*run(REFERENCE, *case[1:])[:2])
@@ -295,10 +376,10 @@ def judge(job):
 
 def main():
     programs = int(sys.argv[1]) if len(sys.argv) > 1 else 500
-    cases, names = stored()
+    cases, names, runs = stored()
     command = [sys.executable, "-I", "-B", "run.py", "evaluator", evaluators.RUST.resolve(), "-", *names]
-    ended = subprocess.run(command, cwd=TESTS, capture_output=True, text=True)
-    judged = ended.returncode, ended.stdout.splitlines()[-1]
+    runner = subprocess.run(command, cwd=TESTS, capture_output=True, text=True)
+    judged = runner.returncode, runner.stdout.splitlines()[-1]
     print(f"run.py on {len(names)} documents: exit {judged[0]}, {judged[1]}", flush=True)
     failed = judged != RIGHT_END
 
@@ -310,6 +391,8 @@ def main():
         crates = [Path(folder) / f"crate{i}" for i in range(len(BUGS))]
         copies = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, BUGS)]
         cases += pool.map(answered, special(), chunksize=1)
+        for some in pool.imap(ended, runs, chunksize=1):
+            cases += some
         for some in pool.imap(compared, jobs, chunksize=8):
             cases += some
         good = pool.map(judge, [(evaluators.RUST, case) for case in cases], chunksize=32)
@@ -319,7 +402,7 @@ def main():
         for case in [case for case, passed in zip(cases, good) if not passed][:5]:
             print(*(str(part)[:3000] for part in (case[:5], run(evaluators.RUST, *case[1:4]), case[5])), sep="\n  ")
         failed |= not all(good)
-        failed |= not {"result", "report", "refused", "not covered"} <= {kind for _, kind, _ in tally}
+        failed |= {kind for _, kind, _ in tally} != {"result", "report", "refused", "not covered", *ENDS}
 
         broken = [error for error in pool.map(build, copies, chunksize=1) if error]
         if broken:

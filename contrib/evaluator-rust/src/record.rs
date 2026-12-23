@@ -9,6 +9,7 @@
 mod ledger;
 mod lines;
 mod run;
+mod sizing;
 mod values;
 
 use crate::admission::{Choices, Report};
@@ -43,8 +44,8 @@ impl Observer {
 /// What this program cannot write yet.
 pub struct Missing(pub String);
 
-fn missing<T>(what: impl Into<String>) -> Result<T, Missing> {
-    Err(Missing(what.into()))
+fn missing<T, E: From<Missing>>(what: impl Into<String>) -> Result<T, E> {
+    Err(Missing(what.into()).into())
 }
 
 /// The record of a start with one ground against its entry.

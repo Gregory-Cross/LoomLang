@@ -6,7 +6,7 @@
 
 mod primitives;
 
-use super::ledger::{number, site_object, Check, Event, Ledger, Paid};
+use super::ledger::{number, site_object, Check, Event, Halt, Ledger, Paid};
 use super::values::Values;
 use super::{missing, Missing};
 use crate::admission::Choices;
@@ -113,15 +113,21 @@ impl<'a, 't> Run<'a, 't> {
 
     /// Runs the entry on its input and gives the whole record.
     pub fn record(mut self, input: usize) -> Result<Vec<u8>, Missing> {
-        let root = self.entry(input)?;
-        let value = self.evaluate(root)?;
+        let value = match self.entry(input).and_then(|root| self.evaluate(root)) {
+            Ok(value) => value,
+            Err(Halt::Cut(axis)) => {
+                let stop = Out::Object(vec![("axis", Out::Text(axis))]);
+                return self.ledger.close(("stop", stop), Out::List(vec![]));
+            }
+            Err(Halt::Missing(missing)) => return Err(missing),
+        };
         let (values, observer) = (&self.values, self.ledger.observer());
         let shown = move |out: &mut dyn Write| values.show(value, out);
         let reads = move |out: &mut dyn Write| list(out, values.reads(value, observer));
         self.ledger.close(("result", Out::Lazy(Rc::new(shown))), Out::Lazy(Rc::new(reads)))
     }
 
-    fn evaluate(&mut self, root: usize) -> Result<usize, Missing> {
+    fn evaluate(&mut self, root: usize) -> Result<usize, Halt> {
         let mut next = Next::Site(root);
         loop {
             let frame = match next {
@@ -140,19 +146,27 @@ impl<'a, 't> Run<'a, 't> {
                     frame
                 }
             };
-            let operands = self.start.sites[frame.site].form.operands();
-            next = match operands.get(frame.completed.len()) {
-                Some(operand) => {
+            next = match self.children(frame.site).get(frame.completed.len()) {
+                Some(child) => {
                     self.frames.push(frame);
-                    Next::Site(*operand)
+                    Next::Site(*child)
                 }
                 None => self.perform(frame)?,
             };
         }
     }
 
+    /// The sites that a site waits for. A let waits for its value too, but it has no event, so it
+    /// is no open frame.
+    fn children(&self, site: usize) -> &'a [usize] {
+        match &self.start.sites[site].form {
+            Form::Let { initializer, .. } => std::slice::from_ref(initializer),
+            form => form.operands(),
+        }
+    }
+
     /// The event of a site whose operands are all there.
-    fn perform(&mut self, frame: Frame) -> Result<Next, Missing> {
+    fn perform(&mut self, frame: Frame) -> Result<Next, Halt> {
         let (event, value) = match &self.start.sites[frame.site].form {
             Form::Local { binder, slot } => {
                 let source = vec![
@@ -193,7 +207,7 @@ impl<'a, 't> Run<'a, 't> {
         Ok(Next::Value(Supplied { value, paid }))
     }
 
-    fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Missing> {
+    fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Halt> {
         let name = event_name(&self.start.sites[frame.site].form);
         let pending = self.pending();
         self.ledger.pay(name, frame.site, Some(frame.activation), event, pending)
@@ -230,7 +244,7 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     /// The top entry. Gives the root of its definition.
-    fn entry(&mut self, input: usize) -> Result<usize, Missing> {
+    fn entry(&mut self, input: usize) -> Result<usize, Halt> {
         let entry = &self.start.definitions[self.start.entry];
         let Body::Root(root) = entry.body else {
             unreachable!("the entry is not defined by rules")
@@ -248,7 +262,7 @@ impl<'a, 't> Run<'a, 't> {
         Ok(root)
     }
 
-    fn call(&mut self, frame: Frame, target: usize) -> Result<Next, Missing> {
+    fn call(&mut self, frame: Frame, target: usize) -> Result<Next, Halt> {
         let definition = &self.start.definitions[target];
         let Body::Root(root) = definition.body else {
             return missing(format!("a call of {}, which has rules", definition.name));
@@ -331,6 +345,9 @@ impl<'a, 't> Run<'a, 't> {
         let (mut arguments, mut primitives, mut construction) = (vec![], vec![], vec![]);
         for frame in &self.frames {
             let form = &self.start.sites[frame.site].form;
+            if let Form::Let { .. } = form {
+                continue;
+            }
             let done = frame.completed.len();
             let mut members = site_object(self.start, frame.site);
             members.extend([

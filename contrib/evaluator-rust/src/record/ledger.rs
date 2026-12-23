@@ -1,8 +1,9 @@
 //! What a recorded run pays, and the lines that say so (EDITION.md E3-e and E3-h).
 
 use super::lines::Lines;
+use super::sizing::Sizing;
 use super::{missing, Missing, Observer};
-use crate::document::{Start, Target};
+use crate::document::{After, Start, Target};
 use crate::machine::Pair;
 use crate::nat::Nat;
 use crate::output::{pair, Members, Out};
@@ -19,6 +20,19 @@ pub fn site_object<'t>(start: &Start<'t>, event: usize) -> Members<'t> {
         ("occurrence", Out::Text(occurrence)),
         ("site", Out::Name(format!("{definition}.{occurrence}"))),
     ]
+}
+
+/// Why a run goes no further.
+pub enum Halt {
+    /// The grant has too little of this, which is work or construction.
+    Cut(&'static str),
+    Missing(Missing),
+}
+
+impl From<Missing> for Halt {
+    fn from(missing: Missing) -> Halt {
+        Halt::Missing(missing)
+    }
 }
 
 /// An event that has paid.
@@ -50,14 +64,14 @@ pub struct Event<'a> {
     pub source: Members<'a>,
     /// What its Quote has beside the request.
     pub quote: Members<'a>,
-    /// The digits read to measure the construction, if the quote does not know it.
-    pub size_reads: Option<Out<'a>>,
+    /// For an Add or a Sub of two naturals.
+    pub sizing: Option<Sizing<'a>>,
     /// The test of an index, for a get of a tuple by a natural.
     pub position_check: Option<Members<'a>>,
     /// What its Stage has, and so its publication.
     pub stage: Members<'a>,
-    /// The member `primitive` of its line.
-    pub primitive: Option<Out<'a>>,
+    /// The route of an Add, a Sub or a Compare, and where its result comes from.
+    pub primitive: Option<(&'static str, Out<'a>)>,
 }
 
 /// What is tested before the hold: the work alone, or both parts of the price.
@@ -74,12 +88,22 @@ impl Default for Event<'_> {
             check: Check::Work,
             source: vec![],
             quote: vec![],
-            size_reads: None,
+            sizing: None,
             position_check: None,
             stage: vec![],
             primitive: None,
         }
     }
+}
+
+/// What the line of an event says of the phases that it reaches.
+struct Phases<'a> {
+    fragments: Vec<Out<'a>>,
+    requested: Out<'a>,
+    deficits: Out<'a>,
+    holds_reached: Vec<Out<'a>>,
+    /// The axis with too little, and the check that finds it.
+    refusal: Option<(&'static str, &'static str)>,
 }
 
 pub struct Ledger<'a, 't> {
@@ -92,6 +116,8 @@ pub struct Ledger<'a, 't> {
     grant: Pair,
     available: Pair,
     paid: Pair,
+    /// What the newest paid event has paid.
+    latest: Pair,
     /// How many events have paid.
     commits: u64,
     /// How often each event was reached.
@@ -110,7 +136,8 @@ impl<'a, 't> Ledger<'a, 't> {
             selected: if observer == Observer::LinkedExact { start.selected() } else { None },
             lines: Lines::new(start, observer),
             available: grant.clone(),
-            paid: (Nat::ZERO, Nat::ZERO),
+            paid: NOTHING,
+            latest: NOTHING,
             grant,
             commits: 0,
             visits: vec![0; start.sites.len() + 1],
@@ -127,8 +154,9 @@ impl<'a, 't> Ledger<'a, 't> {
         self.commits + 1
     }
 
-    /// Pays the event of a site, or the top entry, and writes its line. It stands in this
-    /// activation, and the entry comes before all of them. `pending` are the open frames.
+    /// Takes an event as far as the grant lets it come, and writes its line. It is the event of a
+    /// site or the top entry. It stands in this activation, and the entry comes before all of them.
+    /// `pending` are the open frames.
     pub fn pay(
         &mut self,
         name: &'static str,
@@ -136,103 +164,182 @@ impl<'a, 't> Ledger<'a, 't> {
         activation: Option<u64>,
         event: Event,
         pending: Members,
-    ) -> Result<Paid, Missing> {
+    ) -> Result<Paid, Halt> {
         self.visits[site] += 1;
         let visit = self.visits[site];
         let reached = |target: &Target| target.event == site && target.visit == Nat::Small(visit);
-        if self.start.interruption.as_ref().is_some_and(|i| reached(&i.target)) {
+        let stop = self.start.interruption.as_ref().filter(|stop| reached(&stop.target));
+        if stop.is_some_and(|stop| stop.after == After::BeforeQuote) {
             return missing("the schedule stops this run");
         }
-        let (work, construction) = (event.price.0, u128::from(event.price.1));
-        if !self.available.0.covers(work) || !self.available.1.covers(construction) {
-            return missing("the grant cuts this run");
-        }
-        let debit = (Nat::from(work), Nat::from(construction));
+        let mut place = site_object(self.start, site);
+        place.push(("visit", number(visit)));
+        let price = (Nat::from(event.price.0), Nat::Small(event.price.1));
         let before = self.available.clone();
-        self.available.0.take(work);
-        self.available.1.take(construction);
-        self.paid = (self.paid.0.add(&debit.0), self.paid.1.add(&debit.1));
-        self.commits += 1;
-        if self.selected.as_ref().is_some_and(reached) {
-            self.sample = Some((debit.clone(), self.available.clone()));
-        }
+        let mut phases = self.phases(&event, &price, &place)?;
 
+        let paid = phases.refusal.is_none();
+        if paid && stop.is_some() {
+            return missing("the schedule stops this run");
+        }
         // The Commit of the entry makes activation 1.
-        let paid =
-            Paid { event: site, visit, activation: activation.unwrap_or(1), commit: self.commits };
-        let check = match event.check {
-            Check::Work => fragment("WorkCheck", vec![("affordable", Out::Truth(true))]),
-            Check::Pair => {
-                let yes = [("work_affordable", true), ("construction_affordable", true)];
-                fragment("PairCheck", yes.map(|(name, yes)| (name, Out::Truth(yes))).to_vec())
+        let paid_event = Paid {
+            event: site,
+            visit,
+            activation: activation.unwrap_or(1),
+            commit: self.next_commit(),
+        };
+        if paid {
+            self.available = less(&before, &price);
+            self.paid = (self.paid.0.add(&price.0), self.paid.1.add(&price.1));
+            self.latest = price.clone();
+            self.commits += 1;
+            if self.selected.as_ref().is_some_and(reached) {
+                self.sample = Some((price.clone(), self.available.clone()));
+            }
+            let commit = vec![
+                ("debit", pair(&price)),
+                ("paid_event", paid_event.to_out(self.start)),
+                ("publication", Out::Object(event.stage)),
+            ];
+            phases.fragments.push(fragment("Commit", commit));
+        }
+        let (phase, terminal) = match phases.refusal {
+            None => ("Commit", ("commit", paid_event.to_out(self.start))),
+            Some((axis, check)) => {
+                let mut stop = place.clone();
+                stop.extend([
+                    ("axis", Out::Text(axis)),
+                    ("phase", Out::Text(check)),
+                    ("limiting_scope", Out::Text("serial-root")),
+                ]);
+                (check, ("stop", Out::Object(stop)))
             }
         };
-        let mut quote = event.quote;
-        let mut requested = pair(&debit);
-        let mut hold = vec![("pair", pair(&debit)), ("unreserved", pair(&self.available))];
-        let mut holds = vec![pair(&debit)];
-        let mut sizing = vec![];
-        if let Some(reads) = event.size_reads {
-            let [work, construction] = [&debit.0, &debit.1].map(|part| Out::Number(part.clone()));
-            requested = Out::List(vec![work, Out::Null]);
-            let first = pair(&(debit.0.clone(), Nat::ZERO));
-            let unreserved = pair(&(self.available.0.clone(), before.1.clone()));
-            hold.push(("replaces", first.clone()));
-            holds.insert(0, first.clone());
-            let first = vec![("pair", first), ("unreserved", unreserved)];
-            sizing.push(fragment("WorkHold", first));
-            let size = vec![("construction", construction), ("digit_reads", reads)];
-            sizing.push(fragment("SizePass", size));
-        }
-        quote.push(("requested", requested));
-        let commit = vec![
-            ("debit", pair(&debit)),
-            ("paid_event", paid.to_out(self.start)),
-            ("publication", Out::Object(event.stage.clone())),
-        ];
-        let mut fragments = vec![fragment("Quote", quote), check];
-        fragments.extend(sizing);
-        fragments.push(fragment("FullHold", hold));
-        fragments.extend(event.position_check.map(|members| fragment("PositionCheck", members)));
-        fragments.push(fragment("Stage", event.stage));
-        fragments.push(fragment("Commit", commit));
 
         let nothing = || Out::List(vec![]);
-        let zero = || pair(&(Nat::ZERO, Nat::ZERO));
-        let mut members = site_object(self.start, site);
+        let mut members = place;
         members.extend([
             ("start_context", Out::Written(&self.context)),
-            ("visit", number(visit)),
             ("activation", activation.map_or(Out::Null, number)),
             ("event", Out::Text(name)),
             ("source", Out::Object(event.source)),
             ("initial", pair(&self.grant)),
             ("balances_before", pair(&before)),
-            ("requested", pair(&debit)),
-            ("deficits", zero()),
+            ("requested", phases.requested),
+            ("deficits", phases.deficits),
             ("settled", pair(&self.available)),
-            ("attempted_debit", pair(&debit)),
-            ("debit_attempted", Out::Truth(true)),
-            ("event_debit", pair(&debit)),
-            ("latest_debit", pair(&debit)),
-            ("committed_prefix_before", number(self.commits - 1)),
+            ("attempted_debit", if paid { pair(&price) } else { Out::Null }),
+            ("debit_attempted", Out::Truth(paid)),
+            ("event_debit", pair(if paid { &price } else { &NOTHING })),
+            ("latest_debit", pair(&self.latest)),
+            ("committed_prefix_before", number(self.commits - u64::from(paid))),
             ("committed_prefix_after", number(self.commits)),
             ("committed_pair", pair(&self.paid)),
-            ("fragments", Out::List(fragments)),
-            ("holds_reached", Out::List(holds)),
+            ("fragments", Out::List(phases.fragments)),
+            ("holds_reached", Out::List(phases.holds_reached)),
             ("holds_released", nothing()),
-            ("holds_consumed", Out::List(vec![pair(&debit)])),
-            ("outstanding", zero()),
+            ("holds_consumed", if paid { Out::List(vec![pair(&price)]) } else { nothing() }),
+            ("outstanding", pair(&NOTHING)),
             ("held_account", nothing()),
             ("request_prefix", nothing()),
             ("trail_prefix", nothing()),
-            ("phase", Out::Text("Commit")),
-            ("terminal", Out::Object(vec![("commit", paid.to_out(self.start))])),
+            ("phase", Out::Text(phase)),
+            ("terminal", Out::Object(vec![terminal])),
         ]);
         members.extend(pending);
-        members.extend(event.primitive.map(|primitive| ("primitive", primitive)));
+        if let Some((route, result_source)) = event.primitive {
+            let unreached = || Out::Text("unreached");
+            let mut primitive = if paid {
+                vec![("route", Out::Text(route)), ("result_source", result_source)]
+            } else {
+                vec![("route", unreached()), ("result_source", unreached())]
+            };
+            if !paid || route != "natural-compare" {
+                primitive.push(("position_check", unreached()));
+            }
+            members.push(("primitive", Out::Object(primitive)));
+        }
         self.lines.add("private-event", members)?;
-        Ok(paid)
+        match phases.refusal {
+            None => Ok(paid_event),
+            Some((axis, _)) => Err(Halt::Cut(axis)),
+        }
+    }
+
+    /// The phases of an event before its Commit. `place` are the members that name it.
+    fn phases<'e>(
+        &self,
+        event: &Event<'e>,
+        price: &Pair,
+        place: &Members<'e>,
+    ) -> Result<Phases<'e>, Missing> {
+        let available = &self.available;
+        let deficits = less(price, available);
+        let [work, construction] = [&deficits.0, &deficits.1].map(|deficit| *deficit == Nat::ZERO);
+        let mut phases = Phases {
+            fragments: vec![],
+            requested: pair(price),
+            deficits: pair(&deficits),
+            holds_reached: vec![],
+            refusal: None,
+        };
+        let mut quote = event.quote.clone();
+        quote.push((
+            "requested",
+            match event.sizing {
+                None => pair(price),
+                Some(_) => Out::List(vec![Out::Number(price.0.clone()), Out::Null]),
+            },
+        ));
+        phases.fragments.push(fragment("Quote", quote));
+
+        let (name, mut check) = match event.check {
+            Check::Work => ("WorkCheck", vec![("affordable", Out::Truth(work))]),
+            Check::Pair => {
+                let both = [("work_affordable", work), ("construction_affordable", construction)];
+                ("PairCheck", both.map(|(name, enough)| (name, Out::Truth(enough))).to_vec())
+            }
+        };
+        if let (false, Some(sizing)) = (work, &event.sizing) {
+            let evidence = sizing.evidence(place, &available.1, self.start.profile.name());
+            check.push(("size_pass", Out::Text("unreached")));
+            check.push(("width_evidence", evidence));
+            let construction = sizing.widths.deficits(&available.1).only();
+            phases.requested = Out::List(vec![Out::Number(price.0.clone()), sizing.widths.only()]);
+            phases.deficits = Out::List(vec![Out::Number(deficits.0), construction]);
+        }
+        phases.fragments.push(fragment(name, check));
+        if !work {
+            phases.refusal = Some(("work", name));
+            return Ok(phases);
+        }
+        if !construction {
+            return missing("the grant has too little construction for this run");
+        }
+
+        let left = less(available, price);
+        let mut hold = vec![("pair", pair(price)), ("unreserved", pair(&left))];
+        if let Some(sizing) = &event.sizing {
+            let first = pair(&(price.0.clone(), Nat::ZERO));
+            let unreserved = pair(&(left.0, available.1.clone()));
+            let size = vec![
+                ("construction", Out::Number(price.1.clone())),
+                ("digit_reads", sizing.digit_reads.clone()),
+            ];
+            hold.push(("replaces", first.clone()));
+            phases.holds_reached.push(first.clone());
+            phases.fragments.extend([
+                fragment("WorkHold", vec![("pair", first), ("unreserved", unreserved)]),
+                fragment("SizePass", size),
+            ]);
+        }
+        phases.holds_reached.push(pair(price));
+        phases.fragments.push(fragment("FullHold", hold));
+        let position_check = event.position_check.clone();
+        phases.fragments.extend(position_check.map(|members| fragment("PositionCheck", members)));
+        phases.fragments.push(fragment("Stage", event.stage.clone()));
+        Ok(phases)
     }
 
     /// Writes the last line, which says how the run ended and which reads show it. Gives the
@@ -244,7 +351,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("later_readable_state", Out::Object(vec![])),
         ];
         if self.observer() == Observer::LinkedExact {
-            let unpaid = ((Nat::ZERO, Nat::ZERO), self.available.clone());
+            let unpaid = (NOTHING, self.available.clone());
             let (debit, available) = self.sample.as_ref().unwrap_or(&unpaid);
             projection.push(("selected_debit", pair(debit)));
             projection.push(("available", pair(available)));
@@ -254,6 +361,13 @@ impl<'a, 't> Ledger<'a, 't> {
         self.lines.add("public-projection", members)?;
         Ok(self.lines.into_bytes())
     }
+}
+
+const NOTHING: Pair = (Nat::ZERO, Nat::ZERO);
+
+/// What is left of each part, or zero.
+fn less(pair: &Pair, taken: &Pair) -> Pair {
+    (pair.0.monus(&taken.0), pair.1.monus(&taken.1))
 }
 
 /// A phase of an event with its members.
