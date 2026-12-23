@@ -1,0 +1,1130 @@
+[
+  {
+    "name": "let-body-peeling",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "b"
+            ],
+            "b": [
+              "let",
+              "i",
+              "analysis"
+            ],
+            "i": [
+              "literal",
+              "n"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "main.x"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "B14-REFUSAL",
+    "causes": null
+  },
+  {
+    "name": "let-init-not-peeled",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "b"
+            ],
+            "b": [
+              "let",
+              "analysis",
+              "finish"
+            ],
+            "finish": [
+              "local",
+              "main.b"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "main.x"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "ADMITTED-SUBSET",
+    "causes": null
+  },
+  {
+    "name": "call-not-peeled",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "b"
+            ],
+            "b": [
+              "call",
+              "f",
+              [
+                "c"
+              ]
+            ],
+            "c": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        },
+        "f": {
+          "params": [
+            "p"
+          ],
+          "sites": {
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "f.p"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          },
+          "root": "analysis"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "ADMITTED-SUBSET",
+    "causes": null
+  },
+  {
+    "name": "post-cover-dead-b14",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "call",
+              "f",
+              [
+                "b"
+              ]
+            ],
+            "b": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        },
+        "f": {
+          "params": [
+            "p"
+          ],
+          "rules": [
+            {
+              "patterns": [
+                [
+                  "var",
+                  "x"
+                ]
+              ],
+              "body": "simple"
+            },
+            {
+              "patterns": [
+                [
+                  "var",
+                  "y"
+                ]
+              ],
+              "body": "bad"
+            }
+          ],
+          "sites": {
+            "simple": [
+              "literal",
+              "n"
+            ],
+            "bad": [
+              "length",
+              "analysis"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "f.r1.y"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          }
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "ADMITTED-SUBSET",
+    "causes": null
+  },
+  {
+    "name": "pre-cover-live-b14",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "call",
+              "f",
+              [
+                "b"
+              ]
+            ],
+            "b": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        },
+        "f": {
+          "params": [
+            "p"
+          ],
+          "rules": [
+            {
+              "patterns": [
+                [
+                  "con",
+                  "option",
+                  0,
+                  []
+                ]
+              ],
+              "body": "simple"
+            },
+            {
+              "patterns": [
+                [
+                  "var",
+                  "y"
+                ]
+              ],
+              "body": "bad"
+            }
+          ],
+          "sites": {
+            "simple": [
+              "literal",
+              "n"
+            ],
+            "bad": [
+              "length",
+              "analysis"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "f.r1.y"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          }
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "B14-REFUSAL",
+    "causes": null
+  },
+  {
+    "name": "profile-grounds-before-b14",
+    "input": {
+      "profile": "a3a-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "analysis"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "main.x"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "PRE-ENTRY-ONE",
+    "causes": [
+      "missing-operation-row"
+    ]
+  },
+  {
+    "name": "grant-grounds-before-b14",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "analysis"
+            ],
+            "analysis": [
+              "case_of",
+              "subject",
+              "option",
+              [
+                [
+                  0,
+                  "selected"
+                ]
+              ],
+              "fallback"
+            ],
+            "subject": [
+              "local",
+              "main.x"
+            ],
+            "selected": [
+              "literal",
+              "n"
+            ],
+            "fallback": [
+              "literal",
+              "n"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "C": 1
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "PRE-ENTRY-ONE",
+    "causes": [
+      "missing-required-grant"
+    ]
+  },
+  {
+    "name": "tree-before-grant",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "length",
+              "missing"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {},
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "zero-count-covered",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [
+        [
+          "z",
+          0
+        ]
+      ],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "case_of",
+              "b",
+              "z",
+              [],
+              null
+            ],
+            "b": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "entry",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "ADMITTED-SUBSET",
+    "causes": null
+  },
+  {
+    "name": "zero-count-constructor",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [
+        [
+          "z",
+          0
+        ]
+      ],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "case",
+              "z",
+              0,
+              "b"
+            ],
+            "b": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "PRE-ENTRY-ONE",
+    "causes": [
+      "case-number-out-of-range"
+    ]
+  },
+  {
+    "name": "pool-cycle-offroot",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2,
+        "c": [
+          "tuple",
+          [
+            "c"
+          ]
+        ]
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "pool-dangling-offroot",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2,
+        "c": [
+          "tuple",
+          [
+            "unavailable"
+          ]
+        ]
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "pool-choice-offroot",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2,
+        "c": [
+          "case",
+          "unbound",
+          0,
+          1,
+          "n"
+        ]
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "ADMITTED-SUBSET",
+    "causes": null
+  },
+  {
+    "name": "disconnected-cycle",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ],
+            "b": [
+              "length",
+              "c"
+            ],
+            "c": [
+              "length",
+              "b"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "scope-subject-cannot-read-branch",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "case_of",
+              "b",
+              "option",
+              [
+                [
+                  0,
+                  "c"
+                ]
+              ],
+              "e"
+            ],
+            "b": [
+              "local",
+              "main.a.b0"
+            ],
+            "c": [
+              "local",
+              "main.a.b0"
+            ],
+            "e": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "rule-param-hidden",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        },
+        "f": {
+          "params": [
+            "x"
+          ],
+          "rules": [
+            {
+              "patterns": [
+                [
+                  "var",
+                  "p"
+                ]
+              ],
+              "body": "a"
+            }
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "f.x"
+            ]
+          }
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "main",
+        "a",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "DOCUMENT-ERROR",
+    "causes": null
+  },
+  {
+    "name": "non-entry-entry-selection",
+    "input": {
+      "profile": "a3b-pair",
+      "entry": "main",
+      "choices": [],
+      "pool": {
+        "n": 2
+      },
+      "builtin_pool": [],
+      "definitions": {
+        "main": {
+          "params": [
+            "x"
+          ],
+          "sites": {
+            "a": [
+              "local",
+              "main.x"
+            ]
+          },
+          "root": "a"
+        },
+        "f": {
+          "params": [],
+          "root": "a",
+          "sites": {
+            "a": [
+              "literal",
+              "n"
+            ]
+          }
+        }
+      },
+      "admission_map": {
+        "h": "n"
+      },
+      "offered": "h",
+      "grant": {
+        "W": 0,
+        "C": 0
+      },
+      "observer": "linked-exact",
+      "selection": [
+        "f",
+        "entry",
+        1
+      ],
+      "schedule": "no-external-interruption"
+    },
+    "status": "PRE-ENTRY-ONE",
+    "causes": [
+      "structural-selection"
+    ]
+  }
+]
