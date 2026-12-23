@@ -1,0 +1,5 @@
+# Three proposed rules for writers
+1. If a call will take many steps, compute its arguments from left to right into names first; do not keep an already-completed sibling operand waiting throughout a long later operand. Example: replace tuple(a,work(b)) by let x=a in let y=work(b) in tuple(x,y).
+2. Keep the recursive call in the whole-result position where possible. Do not wrap the return in a tuple or price operation unless the requested result needs it. Example: check(x)=check(step(x)), not box(check(step(x))) if the box's contents are irrelevant; actual conversion must prove result preservation.
+3. Do not carry a large waiting tuple through a long computation. Complete independent subresults into named values before opening the next operation. Example: let y=long(x) in get(tuple(y,b),0), if the original order is preserved.
+Trade-off: extra local reads/lets change exact invoices and may hurt short code; preserve left-to-right computation, shape guards and every proof obligation. Do not infer same stop/identity/record from same successful value.
