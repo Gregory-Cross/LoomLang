@@ -3,7 +3,7 @@
   python3 -I -B plant.py CRATE NEW_FOLDER      builds NEW_FOLDER/<name> for each fault, and NEW_FOLDER/blind-all with all blind-* at once
 
 rule-NN: a fault against rule NN of RULES-LIST.md; thirty.py must name that rule. blind-*: faults that the pull request's own tests don't see.
-seen-*: two that I took for such faults, and that its tests do see.
+seen-*: three that I took for such faults, and that its tests do see.
 """
 import concurrent.futures as cf, os, shutil, subprocess, sys
 from pathlib import Path
@@ -40,12 +40,17 @@ FAULTS = {
     "rule-29": ("admission.rs", "last.map_or(rules.len(), |i| i + 1)", "rules.len()"),
     "rule-30": ("machine.rs", "if stop == Some(After::Hold) {\n            return", "if stop == Some(After::Hold) {\n            self.work.take(work);\n            return"),
     "blind-file": ("main.rs", "Some(file) => bytes = std::fs::read(file)?,", "Some(file) => { bytes = std::fs::read(file)?; bytes.pop(); }"),
-    "blind-order-of-long-numbers": ("nat.rs", "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(20).cmp(b.iter().rev().take(20))"),
+    "blind-order-of-long-numbers": ("nat.rs", "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(60).cmp(b.iter().rev().take(60))"),
+    "seen-order-at-20": ("nat.rs", "a.iter().rev().cmp(b.iter().rev())", "a.iter().rev().take(20).cmp(b.iter().rev().take(20))"),
     "blind-borrow-of-long-numbers": ("nat.rs", "borrow = under || again;", "borrow = (under || again) && i != 60;"),
     "seen-borrow-at-24": ("nat.rs", "borrow = under || again;", "borrow = (under || again) && i != 24;"),
     "blind-deep-pattern": ("code.rs", "Value::Case(case) if case.tag == *tag => value = &case.payload,", "Value::Case(case) if case.tag == *tag || std::ptr::from_ref(tag) >= std::ptr::from_ref(self.tags.get(6).unwrap_or(tag)) && self.tags.len() > 6 => value = &case.payload,"),
-    "blind-field-64": ("machine.rs", "tuple.fields.get(usize::try_from(i).ok()?)", "tuple.fields.get(usize::try_from(i & 63 | (i >> 6 << 40)).ok()?)"),
+    "blind-field-64": ("machine.rs", "tuple.fields.get(usize::try_from(i).ok()?)", "tuple.fields.get(usize::try_from(if i < 64 { i } else { u64::MAX }).ok()?)"),
     "seen-rule-ten": ("document.rs", "middle == format!(\"r{rule}\")", "middle == format!(\"r{}\", rule % 10)"),
+    # other answers to questions of REPORT.md: would the sealed set notice?
+    "other-white-space": ("json.rs", "while let Some(b' ' | b'\\t' | b'\\n' | b'\\r') = self.bytes.get(self.at) {", "while let (Some(b' ' | b'\\t' | b'\\n' | b'\\r'), true) = (self.bytes.get(self.at), self.open.is_empty() && !self.nodes.is_empty()) {"),
+    "other-entry": ("document.rs", "check_name(name, &place)?;", "check_name(name, &place)?;\n        if name == \"entry\" || node.object().is_some_and(|mut m| m.any(|(k, v)| k == \"rules\" && v.list().is_some_and(|mut l| l.any(|r| r.object().is_some_and(|mut o| o.any(|(k, p)| k == \"patterns\" && p.list().is_some_and(|mut q| q.any(|v| v.list().is_some_and(|mut w| w.nth(1).and_then(Node::text) == Some(\"entry\")))))))))) {\n            return wrong(place, \"named entry\");\n        }"),
+    "other-walk": ("admission.rs", "visits += 1;", "visits += usize::from(!matches!(start.pool[entry].content, Content::Natural(_)));"),
 }
 
 
