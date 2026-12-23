@@ -1,0 +1,6 @@
+# PARTIAL — kernel-checked mathematical proof packet; machine/price simulation remains open
+The seven result algorithms have exact value/canonical/room theorems. 83 named results, all printed for axioms, three false mutants rejected. See REPORT.md, C-CORRESPONDENCE.md, PAIRS.md and REPLAY.log. No Loom repository source edited, no C run, no accepted installation, no actual evaluator integration. Author evidence, not independent implementation review.
+Subagents: primary private author (highest available reasoning, parent-dispatched); independent statement reader (parent-dispatched, highest available as reported by parent), statements only in STATEMENT-REVIEW.md and STATEMENT-SUPPLEMENT.md. Parent controls publication and receipts.
+Lessons: 0407 division uses conditional-subtract binary restoring, not normalized multidigit estimation; test equality and downward correction explicitly. Grouped action bound does not establish actual C trace or physical memory.
+New ideas: impose C-shaped per-loop counted simulation as next layer and use packed-limb boundary controls; then connect to evaluator price/hold rules.
+Start: 2026-12-23T14:48Z (parent task dispatch, minute precision). End: see END.utc (command observation).
