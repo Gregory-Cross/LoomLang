@@ -1,0 +1,1 @@
+Want to run a first Loom reference example on Linux? Follow [the Linux quickstart](reference/ocaml/LINUX-QUICKSTART.md) for a separate, non-pinned teaching build and one-command example. You can also compare every regular fixture suite with the repository's expected record digests; this does not replace the pinned Windows build.
