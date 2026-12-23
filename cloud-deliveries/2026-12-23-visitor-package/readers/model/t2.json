@@ -1,0 +1,253 @@
+{
+ "batch": "mine",
+ "start": "example",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "zero": 0,
+  "one": 1,
+  "two": 2,
+  "four": 4,
+  "nine": 9,
+  "in": [
+   "tuple",
+   [
+    "four",
+    "nine",
+    "two"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "in"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 1000000,
+  "C": 100000
+ },
+ "declarations": [],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "low",
+    "sites": {
+     "low": [
+      "let",
+      "run",
+      "pair"
+     ],
+     "run": [
+      "call",
+      "walk",
+      [
+       "x1",
+       "start",
+       "none_yet"
+      ]
+     ],
+     "x1": [
+      "local",
+      "main.x"
+     ],
+     "start": [
+      "literal",
+      "zero"
+     ],
+     "none_yet": [
+      "literal",
+      "zero"
+     ],
+     "pair": [
+      "tuple",
+      [
+       "count",
+       "big"
+      ]
+     ],
+     "count": [
+      "length",
+      "x2"
+     ],
+     "x2": [
+      "local",
+      "main.x"
+     ],
+     "big": [
+      "local",
+      "main.low"
+     ]
+    }
+   },
+   "walk": {
+    "parameters": [
+     "t",
+     "i",
+     "m"
+    ],
+    "root": "wroot",
+    "sites": {
+     "wroot": [
+      "case_of",
+      "wcmp",
+      "order",
+      [
+       [
+        0,
+        "more"
+       ]
+      ],
+      "stop"
+     ],
+     "wcmp": [
+      "prim",
+      "compare",
+      [
+       "i1",
+       "len"
+      ]
+     ],
+     "i1": [
+      "local",
+      "walk.i"
+     ],
+     "len": [
+      "length",
+      "t1"
+     ],
+     "t1": [
+      "local",
+      "walk.t"
+     ],
+     "more": [
+      "call",
+      "walk",
+      [
+       "t2",
+       "nexti",
+       "nextm"
+      ]
+     ],
+     "t2": [
+      "local",
+      "walk.t"
+     ],
+     "nexti": [
+      "prim",
+      "add",
+      [
+       "i2",
+       "u"
+      ]
+     ],
+     "i2": [
+      "local",
+      "walk.i"
+     ],
+     "u": [
+      "literal",
+      "one"
+     ],
+     "nextm": [
+      "call",
+      "larger",
+      [
+       "m1",
+       "field"
+      ]
+     ],
+     "m1": [
+      "local",
+      "walk.m"
+     ],
+     "field": [
+      "get",
+      "t3",
+      "i3"
+     ],
+     "t3": [
+      "local",
+      "walk.t"
+     ],
+     "i3": [
+      "local",
+      "walk.i"
+     ],
+     "stop": [
+      "local",
+      "walk.m"
+     ]
+    }
+   },
+   "larger": {
+    "parameters": [
+     "a",
+     "b"
+    ],
+    "root": "lroot",
+    "sites": {
+     "lroot": [
+      "case_of",
+      "lcmp",
+      "order",
+      [
+       [
+        0,
+        "second"
+       ]
+      ],
+      "first"
+     ],
+     "lcmp": [
+      "prim",
+      "compare",
+      [
+       "a1",
+       "b1"
+      ]
+     ],
+     "a1": [
+      "local",
+      "larger.a"
+     ],
+     "b1": [
+      "local",
+      "larger.b"
+     ],
+     "second": [
+      "local",
+      "larger.b"
+     ],
+     "first": [
+      "local",
+      "larger.a"
+     ]
+    }
+   }
+  }
+ },
+ "selection": [
+  "main",
+  "low",
+  1
+ ],
+ "builtin_pool": []
+}

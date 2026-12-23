@@ -1,0 +1,341 @@
+{
+ "batch": "mine",
+ "start": "example",
+ "context": {
+  "admission": "A0",
+  "admission_map": "M0",
+  "build": "B0",
+  "descriptors": {
+   "canonical": "K0",
+   "hash": "H0",
+   "profile": "a3b-pair"
+  },
+  "export": "b",
+  "program": "P0",
+  "schedule": "no-external-interruption",
+  "scope": "serial-root"
+ },
+ "pool": {
+  "zero": 0,
+  "one": 1,
+  "thirteen": 13,
+  "eleven": 11,
+  "in": [
+   "tuple",
+   [
+    "thirteen",
+    "eleven"
+   ]
+  ]
+ },
+ "admissions": {
+  "input": "in"
+ },
+ "offered": [
+  "input"
+ ],
+ "grant": {
+  "W": 1000000,
+  "C": 100000
+ },
+ "declarations": [],
+ "program": {
+  "entry": "main",
+  "definitions": {
+   "main": {
+    "parameters": [
+     "x"
+    ],
+    "root": "low",
+    "sites": {
+     "low": [
+      "let",
+      "run",
+      "first"
+     ],
+     "run": [
+      "call",
+      "step",
+      [
+       "b",
+       "a",
+       "unit"
+      ]
+     ],
+     "b": [
+      "get",
+      "x1",
+      "i1"
+     ],
+     "x1": [
+      "local",
+      "main.x"
+     ],
+     "i1": [
+      "literal",
+      "one"
+     ],
+     "a": [
+      "get",
+      "x2",
+      "i0"
+     ],
+     "x2": [
+      "local",
+      "main.x"
+     ],
+     "i0": [
+      "literal",
+      "zero"
+     ],
+     "unit": [
+      "literal",
+      "one"
+     ],
+     "first": [
+      "get",
+      "res",
+      "i2"
+     ],
+     "res": [
+      "local",
+      "main.low"
+     ],
+     "i2": [
+      "literal",
+      "zero"
+     ]
+    }
+   },
+   "step": {
+    "parameters": [
+     "n",
+     "pa",
+     "pb"
+    ],
+    "root": "sroot",
+    "sites": {
+     "sroot": [
+      "case_of",
+      "scmp",
+      "order",
+      [
+       [
+        0,
+        "base"
+       ]
+      ],
+      "rec"
+     ],
+     "scmp": [
+      "prim",
+      "compare",
+      [
+       "n1",
+       "pb1"
+      ]
+     ],
+     "n1": [
+      "local",
+      "step.n"
+     ],
+     "pb1": [
+      "local",
+      "step.pb"
+     ],
+     "base": [
+      "tuple",
+      [
+       "bz",
+       "n2"
+      ]
+     ],
+     "bz": [
+      "literal",
+      "zero"
+     ],
+     "n2": [
+      "local",
+      "step.n"
+     ],
+     "rec": [
+      "call",
+      "join",
+      [
+       "deeper",
+       "pa1",
+       "pb2"
+      ]
+     ],
+     "deeper": [
+      "call",
+      "step",
+      [
+       "n3",
+       "dpa",
+       "dpb"
+      ]
+     ],
+     "n3": [
+      "local",
+      "step.n"
+     ],
+     "dpa": [
+      "prim",
+      "add",
+      [
+       "pa2",
+       "pa3"
+      ]
+     ],
+     "pa2": [
+      "local",
+      "step.pa"
+     ],
+     "pa3": [
+      "local",
+      "step.pa"
+     ],
+     "dpb": [
+      "prim",
+      "add",
+      [
+       "pb3",
+       "pb4"
+      ]
+     ],
+     "pb3": [
+      "local",
+      "step.pb"
+     ],
+     "pb4": [
+      "local",
+      "step.pb"
+     ],
+     "pa1": [
+      "local",
+      "step.pa"
+     ],
+     "pb2": [
+      "local",
+      "step.pb"
+     ]
+    }
+   },
+   "join": {
+    "parameters": [
+     "r",
+     "p",
+     "q"
+    ],
+    "root": "jroot",
+    "sites": {
+     "jroot": [
+      "case_of",
+      "jcmp",
+      "order",
+      [
+       [
+        0,
+        "keep"
+       ]
+      ],
+      "take"
+     ],
+     "jcmp": [
+      "prim",
+      "compare",
+      [
+       "rem",
+       "q1"
+      ]
+     ],
+     "rem": [
+      "get",
+      "r1",
+      "j1"
+     ],
+     "r1": [
+      "local",
+      "join.r"
+     ],
+     "j1": [
+      "literal",
+      "one"
+     ],
+     "q1": [
+      "local",
+      "join.q"
+     ],
+     "keep": [
+      "local",
+      "join.r"
+     ],
+     "take": [
+      "tuple",
+      [
+       "acc",
+       "left"
+      ]
+     ],
+     "acc": [
+      "prim",
+      "add",
+      [
+       "old",
+       "p1"
+      ]
+     ],
+     "old": [
+      "get",
+      "r2",
+      "j0"
+     ],
+     "r2": [
+      "local",
+      "join.r"
+     ],
+     "j0": [
+      "literal",
+      "zero"
+     ],
+     "p1": [
+      "local",
+      "join.p"
+     ],
+     "left": [
+      "prim",
+      "sub",
+      [
+       "rem2",
+       "q2"
+      ]
+     ],
+     "rem2": [
+      "get",
+      "r3",
+      "j2"
+     ],
+     "r3": [
+      "local",
+      "join.r"
+     ],
+     "j2": [
+      "literal",
+      "one"
+     ],
+     "q2": [
+      "local",
+      "join.q"
+     ]
+    }
+   }
+  }
+ },
+ "selection": [
+  "main",
+  "low",
+  1
+ ],
+ "builtin_pool": []
+}
