@@ -1,0 +1,6 @@
+# Supplemental exact native confirmations (after price-model reveal, before this run)
+The model found an informative contrast: the first common-factor family with target1 wins W only; the second varied-target family contains W-only at h8 and both-axis at h32+. To test actual recorded prices, fix two cases per op: width8, result 3/5; width32, result 13/21. Run both calculator and Bézout checker of final fraction F, eight actual observations. This confirms selected model prices, not an independent estimate of population frequencies.
+
+For integer guard placement, valid multiply(3, 2^127), multiply(2^127,3), multiply(7,8) and valid check(16,16,1,0) across O,U,E,F (16 observations), plus entry-only E for two old wrong-shape extremes (zero multiply with bad row payload; mixed-sign comparison with bad payload; check malformed claim) where E must refuse. O and U only run on valid shapes, per their stated contract. F native main bank remains the primary safety panel. Confirm exact value and model price, same limits. 
+
+Exploratory separating-case scan (after first orientation results): all integer magnitude pairs 1≤a<b≤128 by exact closed body recurrence. Keep all found counterexamples to cost reduction; not a new optimization or threshold fit. 
