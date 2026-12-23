@@ -1,0 +1,1 @@
+NATIVE-FREEZE: exact start renderer regenerates every input; sample exact bytes under starts/, all SHA256s in frozen prediction chunks. Cuts 3 scale cases at model W>10m; no native offer in those three. Raw capture record files retained only when <=120KB (selected examples), otherwise SHA, length, prefix and selected entry excerpt.
