@@ -1,9 +1,9 @@
-"""python3 rare.py OUT.jsonl     right starts of rare shapes. The evaluator runs or reports each. What does the compiled way do?
+"""python3 rare.py OUT.jsonl [KIND ...]     right starts of rare shapes. The evaluator runs or reports each. What does the compiled way do?
 
 A row that differs is a gap in the other direction, or a limit that OPEN-ITEM.md names. The rows are those of compare.py; `rule` has the kind of rareness."""
 import copy, json, sys, time
-import compare, docs, rig
-from docs import L, RIGHT, at, change, edition, replaced, start, tree
+import compare, rig, wrong_documents as docs
+from wrong_documents import L, RIGHT, at, change, edition, replaced, start, tree
 
 D = ("program", "definitions")
 z = ["literal", "z"]
@@ -101,6 +101,7 @@ def shapes():
         if n >= 2:
             body = tree(root="t", t=["tuple", ["f%d" % i for i in range(300)]], **{"f%d" % i: z for i in range(300)})
             yield name, "wide: a tuple of 300 sites", "", dict(change(name, ("program", "definitions", "d"), body), selection=["d", "t", 1], context=dict(s["context"], schedule="no-external-interruption"))
+    yield from longest()
     yield from metered()
     yield from third()
 
@@ -122,6 +123,8 @@ def metered():
 
 
 def third():
+    for what, body in docs.walks("a3b", 0):
+        yield "a3b", "limit: the walk of the roots", what, body
     foo = {"foo": 2}
     for name in ("a3a", "a3b"):
         s = RIGHT[name]
@@ -181,6 +184,14 @@ def third():
         yield name, "wide: a branch and a pattern", str(k), body
 
 
+def longest():
+    """Documents near the 8,000,000 bytes that the evaluator takes. An offer has 8,000,000, too, with other members in it."""
+    for name in ("b2one", "b3", "a2", "a3b"):
+        for size in (7_900_000, 7_999_990):
+            body = change(name, ("context", "build"), "")
+            yield name, "limit: a long document", f"{size:,} bytes", change(name, ("context", "build"), "x" * (size - len(docs.raw(body))))
+
+
 def docs_depth(x):
     return 1 + max((docs_depth(y) for y in x if isinstance(y, list)), default=0)
 
@@ -189,7 +200,7 @@ if __name__ == "__main__":
     begun, seen, work = time.time(), set(), []
     for name, kind, what, doc in shapes():
         data = docs.raw(doc)
-        if data not in seen:
+        if data not in seen and (len(sys.argv) < 3 or any(k in kind for k in sys.argv[2:])):
             seen.add(data)
             work.append((name, kind, what, doc))
     with rig.pool() as pool, open(sys.argv[1], "w") as out:

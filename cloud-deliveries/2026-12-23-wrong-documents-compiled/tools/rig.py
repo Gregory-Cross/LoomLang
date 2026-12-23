@@ -13,7 +13,7 @@ M2 = Path(os.environ.get("LOOM_M2", REPO / "compiler/m2"))
 SHIM = HERE.parent / "shim"
 WORK = Path(os.environ["LOOM_WORK"])
 EVALUATOR = os.environ.get("LOOM_EVALUATOR", str(WORK / "ev/evaluator"))
-sys.path.insert(0, str(M2 / "machine"))
+sys.path[:0] = [str(M2 / "machine"), str(HERE.parent / "standing")]
 import a1_bundle, a1_emit  # noqa: E402
 sys.setrecursionlimit(100000)
 CC = ["gcc", "-std=c11", os.environ.get("LOOM_O", "-O1"), "-fno-inline", "-fno-lto", "-Wall", "-Wextra"]

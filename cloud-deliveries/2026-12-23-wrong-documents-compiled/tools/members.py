@@ -2,7 +2,7 @@
 
 No rule is asked for here, so a gap that no rule names can show. The rows are those of compare.py, with the rule `-`."""
 import copy, json, random, sys, time
-import compare, docs, rig
+import compare, rig, wrong_documents as docs
 
 
 def places(x, path=()):

@@ -10,7 +10,7 @@ import hashlib, json, sys, time
 from pathlib import Path
 import rig
 from rig import a1_bundle, a1_emit
-import docs
+import wrong_documents as docs
 sys.path.insert(0, str(rig.M2 / "integration"))
 import p2_receive, p2_receive_e3, p2_resolve  # noqa: E402
 
@@ -33,7 +33,7 @@ def key_of(data, name):
         d = json.loads(data.decode("utf-8"))
         k = d["fixture_key"] if type(d.get("fixture_key")) is str else d["batch"] + "/" + d["start"]
         k += "/" + d["reading"] if type(d.get("reading")) is str else ""
-        if "\0" not in k and k.isprintable():
+        if "\0" not in k:
             return k
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
         pass
@@ -81,10 +81,10 @@ def gate(name, offer, start):
         program = p2_resolve.resolve(start, docs.RIGHT[name]["context"]["descriptors"]["profile"], p2_resolve.Budget(10_000_000, 100_000_000))
     except Exception as e:  # noqa: BLE001  whatever it raises withholds the offer
         return "resolver: " + type(e).__name__ + " " + str(e)[:120]
-    if found is not None:
-        answer = receive.judge(found, program.entry, program.definitions)
-        if type(answer) in (p2_receive.Refusal, p2_receive_e3.Unsupported):
-            return "judge: " + type(answer).__name__ + " " + str(getattr(answer, "reason", getattr(answer, "form", "")))
+    found = receive.read(by_hand(docs.RIGHT[name], "0" * 64, "ordinary")) if found is None else found
+    answer = receive.judge(found, program.entry, program.definitions)
+    if type(answer) in (p2_receive.Refusal, p2_receive_e3.Unsupported, p2_receive.Several):  # Several is sent. The image then refuses with the same number
+        return "judge: " + type(answer).__name__ + " " + str(getattr(answer, "reason", getattr(answer, "form", getattr(answer, "count", ""))))
     return ""
 
 
@@ -100,7 +100,7 @@ def right(name):
             subject = json.loads(offer)["subject"]
             got = child(images[mode], offer)
             hand = child(images[mode], by_hand(docs.RIGHT[name], subject, observer))
-            if not (ref[0] == 0 and ref[1] in ("public-projection", "check-reader") and got[:3] == ref[:3] and hand[:3] == ref[:3] and got[4] and (gate(name, offer, data) or "judge: Unsupported").startswith("judge: Unsupported")):
+            if not (ref[0] == 0 and (ref[1] in ("public-projection", "check-reader")) == (name not in docs.REPORTS) and got[:3] == ref[:3] and hand[:3] == ref[:3] and got[4] and (gate(name, offer, data) or "judge: Unsupported").startswith("judge: Unsupported")):
                 raise SystemExit(f"the right start {name} doesn't run alike: {ref} {got} {hand} {gate(name, offer, data)}")
     return images, subject
 

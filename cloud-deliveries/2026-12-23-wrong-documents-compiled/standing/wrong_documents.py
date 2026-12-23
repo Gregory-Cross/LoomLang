@@ -90,6 +90,15 @@ RIGHT = {
     "a3a-stop": timed(start("a3a-pair", dict(d=cases, g=second, i=two), CATALOGUE, **E3), STOP("d", "a", 1, "hold")),
     "a3b": start("a3b-pair", dict(d=arms, g=second, f=ruled), CATALOGUE, **dict(E3, declarations={"foo": 2, "none left": 0})),
 }
+# The writer has other ways for these. One definition without a call or a let is read by a1_emit.read, and a program with a ground of its own is only
+# reported. The last four have a right report and never run: a reading in a profile that has none, a profile that nobody knows, a missing row.
+ALONE = {"b2one": start("b2-pair", dict(d=tree(r=L("d.p"))), NATS),
+         "a1one": start("a1-add-pair", dict(d=tree(r=["prim", "add", ["a", "b"]], a=L("d.p"), b=["literal", "z"])), NATS, **METERED)}
+REPORTS = {"b3met": start("b3-pair", dict(d=body3, g=one(), i=tree(("s",), r=["literal", "z"])), NATS, **METERED),
+           "b5": start("b5-pair", dict(d=tree(r=L("d.p"))), NATS),
+           "a2case": start("a2-pair", dict(d=tree(r=["case", "option", 0, "a"], a=L("d.p")), g=one(), i=two), COMPOUND),
+           "a3ground": start("a3a-pair", dict(d=tree(r=["case_of", "a", "foo", [[1, "b"]], "c"], a=L("d.p"), b=L("d.r.b0"), c=["literal", "w"]), g=second, i=two), CATALOGUE, **E3)}
+RIGHT.update(ALONE, **REPORTS)
 EDITION = {"b": 1, "a1": 1, "a2": 2, "a3": 3}
 edition = lambda name: EDITION[name[0] if name[0] == "b" else name[:2]]
 
@@ -142,6 +151,7 @@ def texts(name):
     """T: the text. Each fault in the part that the offer keeps, and in the program, which it doesn't."""
     n = edition(name)
     s = RIGHT[name]
+    end = next(reversed(s["program"]["definitions"]))
     body = lambda b: [("in a context text", ("context", "build"), b), ("in a pool label's use", ("admissions", "h"), b), ("in a local", SITES("d", next(k for k, v in s["program"]["definitions"]["d"]["sites"].items() if v[0] == "local"), 1), b)]
     for rule, what, bad in (
             ("T01", "escaped letter", b'"B\\u0030"'), ("T01", "escaped slash", b'"B0\\/"'), ("T01", "escaped line feed", b'"B0\\n"'), ("T01", "escaped surrogate pair", b'"\\ud83d\\ude00"'),
@@ -161,7 +171,8 @@ def texts(name):
     if n == 3:
         numbers += [("a count", ("pool", "c", 2)), ("a case number", ("pool", "c", 3)), ("a width", ("pool", "b", 1))]
         numbers += [("a declared count", ("declarations", 0, 1) if name != "a3b" else ("declarations", "foo"))]
-        numbers += [("a case number in the program", SITES("d", "y", 2) if name != "a3b" else SITES("d", "x", 2))]
+        if name != "a3ground":
+            numbers += [("a case number in the program", SITES("d", "y", 2) if name != "a3b" else SITES("d", "x", 2))]
         if name == "a3b":
             numbers += [("a branch number", SITES("d", "r", 3, 0, 0)), ("a pattern's number", DEFINITION("f", "rules", 0, "patterns", 1, 2))]
         if name == "a3a-stop":
@@ -188,12 +199,12 @@ def texts(name):
     deep = lambda k: Raw(b"[" * k + b"]" * k)
     yield "T08", "65 containers in the pool", change(name, ("pool", "w"), Raw(b'["tuple",' + b"[" * 63 + b"]" * 63 + b"]"))
     yield "T08", "2000 containers in the selection", change(name, ("selection", 0), deep(2000))
-    yield "T08", "2000 containers in the program", change(name, DEFINITION("g", "root"), deep(2000))
+    yield "T08", "2000 containers in the program", change(name, DEFINITION(end, "root"), deep(2000))
     yield "T09", "no comma in the pool", change(name, ("pool", "v"), Raw(b'2 "x":3'))
     yield "T09", "a comma before the end of the pool", change(name, ("pool", "zz"), Raw(b"9,"))
     yield "T09", "a comma before the end of a list", change(name, ("selection", 2), Raw(b"1,"))
     yield "T09", "a semicolon for a comma", change(name, ("pool", "v"), Raw(b'2;"x":3'))
-    yield "T09", "no comma in the program", change(name, SITES("g", "r", 0), Raw(json.dumps(at(s, SITES("g", "r", 0))).encode() + b' "x"'))
+    yield "T09", "no comma in the program", change(name, SITES(end, "r", 0), Raw(json.dumps(at(s, SITES(end, "r", 0))).encode() + b' "x"'))
     for what, b in (("another document", b"{}"), ("a number", b"0"), ("a comma", b","), ("a NUL", b"\0"), ("a bracket", b"}")):
         yield "T10", "after it " + what, Doc(copy.deepcopy(s), after=b)
     for what, b in (("nothing at all", b""), ("blanks only", b" ")):
@@ -271,6 +282,8 @@ def kinds(name):
         for v in (value, "another", None):
             yield "S07", f"{mode} {v}", dict(copy.deepcopy(s), **{mode: v})
     yield "S07", "all three modes", dict(copy.deepcopy(s), admission_mode="program-choice-roots", rule_mode="guard-free-first-match", guard_mode="supplied-membership")
+    if edition(name) == 1:
+        yield "S07", "guard_mode without rule_mode", dict(copy.deepcopy(s), admission_mode="program-choice-roots", guard_mode="supplied-membership")
     yield "S08", "result_maps", dict(copy.deepcopy(s), result_maps={})
     if "reading" not in s and name != "b3":  # b3 has a definition with two parameters
         yield "S12", "metered without a key", dict(copy.deepcopy(s), reading="metered", statement=None)
@@ -287,6 +300,8 @@ def kinds(name):
             yield ("G10" if v in ("A", "B") else "S10"), f"reading {v!r}", change(name, ("reading",), v)
         if s["statement"]:
             yield "S11", "equal answer codes", change(name, ("statement", "accept"), 0)
+        if name == "b13":
+            yield "G10", "reading A with a sum", dict(replaced(name, ["prim", "add", ["m0", "m1"]]), reading="A")
         for k in ("B/S", "B/S@", "B/T@E", "C/S@E", "B/SS@E", "BS@E", "", "B/S E", "/@E"):
             yield "G02", f"key {k!r}", change(name, ("fixture_key",), k)
     if edition(name) != 3:
@@ -374,6 +389,24 @@ def forms(name):
         for v in ("", "a.b"):
             yield "G36", f"variable {v!r}", change(name, P, ["var", v])
         yield "G37", "two patterns below one", change(name, P, ["con", "foo", 0, [["var", "m"], ["var", "o"]]])
+
+
+def walks(name, over):
+    """Starts of edition 3 whose roots take exactly 100,000 steps, or `over` more: visits below the offered and literal roots, labels below the reserved ones."""
+    if name != "a3b":
+        return
+    literal = 6  # c and all below it are 4, z and v are one each
+    body = change(name, ("pool", "t"), ["tuple", ["z"] * (100_000 - literal - 1 + over)])
+    body["admissions"]["h"] = "t"
+    yield f"{100_000 + over:,} visits below the offered handle and the literals", body
+    body = change(name, ("pool",), lambda p: dict(p, **{f"n{i}": i + 100 for i in range(100_000 + over)}))
+    body["builtin_pool"] = [f"n{i}" for i in range(100_000 + over)]
+    yield f"{100_000 + over:,} reserved labels", body
+    if over:
+        twos = {f"t{i}": ["tuple", [f"t{i-1}"] * 2] for i in range(1, 18)}
+        body = change(name, ("pool",), lambda p: dict(p, t0=["case", "foo", 2, 2, "v"], **twos))
+        body["builtin_pool"] = ["t17"]
+        yield "131,072 grounds below one reserved label", body
 
 
 def structure(name):
@@ -497,6 +530,8 @@ def structure(name):
         yield "G35", "a definition by rules", change(name, D, lambda d: dict(d, j=dict(parameters=["q"], sites=dict(r=z), rules=[dict(patterns=[["var", "x"]], body="r")])))
         return
     # Edition 3 alone.
+    for what, body in walks(name, 1):
+        yield "G38", what, body
     yield "G28", "one site in two fields", replaced(name, ["tuple", ["m0", "m0"]])
     yield "G28", "one site as two arguments", replaced(name, ["call", "g", ["m0", "m0"]])
     yield "G28", "one site as both parts of get", replaced(name, ["get", "m0", "m0"])
@@ -512,6 +547,24 @@ def structure(name):
         yield "G28", "two rules with one body", change(name, DEFINITION("f", "rules", 1, "body"), "r")
         yield "G39", "an analysis as an operand", replaced(name, ["length", "m0"]) and change(name, D, lambda d: dict(d, d=tree(r=["length", "a"], a=["case_of", "b", "option", [], "c"], b=L("d.p"), c=z)))
         yield "G39", "through a let", change(name, D, lambda d: dict(d, d=tree(r=["prim", "add", ["e", "k"]], e=let("f", "a"), f=z, k=z, a=["case_of", "b", "option", [], "c"], b=L("d.p"), c=z)))
+
+
+def trees(name):
+    """What structure() says of a program, for one definition alone, and the outside of it that the first checks see."""
+    D, z, N = ("program", "definitions"), ["literal", "z"], lambda **sites: tree(**sites)
+    for rule, what, d in (
+            ("G23", "no parameter", tree((), r=z)), ("G23", "two parameters", tree(("p", "q"), r=z)), ("G25", "a parameter entry", tree(("entry",), r=z)), ("G25", "a parameter named like a site", tree(("r",), r=z)),
+            ("G25", "an empty parameter", tree(("",), r=z)), ("G25", "a parameter with a dot", tree(("a.b",), r=z)), ("G26", "a site entry", tree(("p",), "entry", entry=z)), ("G26", "a site with a dot", tree(("p",), "a.b", **{"a.b": z})),
+            ("G26", "an empty site", tree(("p",), "", **{"": z})), ("G27", "no root site", tree(("p",), "nowhere", r=z)), ("G29", "a site too many", N(r=z, a=z)), ("G29", "no site", dict(parameters=["p"], root="r", sites={})),
+            ("G30", "no binder", N(r=L("d.q"))), ("G30", "no name", N(r=L(""))), ("G30", "only the last part", N(r=L("p"))), ("G30", "another definition's", N(r=L("e.p"))), ("G32", "no entry", N(r=["literal", "nowhere"])),
+            ("G27", "an operand that is no site", N(r=["prim", "sub", ["a", "nowhere"]], a=z)), ("G28", "an operand twice", N(r=["prim", "sub", ["a", "a"]], a=z)), ("G28", "itself", N(r=["prim", "sub", ["a", "r"]], a=z))):
+        yield rule, what, change(name, D, dict(d=d))
+    for v in ("e", "", "D"):
+        yield "G22", f"entry {v!r}", change(name, ("program", "entry"), v)
+    for v in ("", "a.b"):
+        yield "G24", f"a definition {v!r}", change(name, ("program",), dict(entry=v, definitions={v: tree(r=z)}))
+    for what, path in (("G04", ("context", "export")), ("G05", ("context", "scope")), ("G06", ("context", "schedule"))):
+        yield what, "another text", change(name, path, "c")
 
 
 def grounds(name):
@@ -583,15 +636,60 @@ def grounds(name):
     yield "F13", "visit 0 at no site", change(name, ("selection",), ["d", "nowhere", 0])
 
 
+def sound(name):
+    """Right documents of rare shapes: a station that refuses one of them is wrong, or the shape is a limit that OPEN-ITEM.md names."""
+    n, z, D = edition(name), ["literal", "z"], ("program", "definitions")
+    add = lambda d: change(name, D, lambda x: dict(x, j=d))
+    if name not in ALONE and "reading" not in RIGHT[name]:
+        yield "a definition without parameters", add(tree((), r=z))
+    if name not in REPORTS:
+        yield "a very large number", change(name, ("pool", "v"), 10 ** 3000 + 7)
+        yield "a grant beyond every machine word", change(name, ("grant",), dict(W=2 ** 70, C=2 ** 70))
+        yield "another text in every label of the context", change(name, ("context",), lambda c: dict(c, admission="", admission_map="é \u2028", build="*/ %s", program="\U0001f600"))
+    if n < 3:
+        yield "canonical by another name", change(name, ("context", "descriptors", "canonical"), "K1")
+        yield "hash by another name", change(name, ("context", "descriptors", "hash"), "")
+        if name not in ALONE:
+            yield "a site's name with a mark", add(tree(("q",), "it's", **{"it's": z}))
+    if n == 3 and name not in REPORTS:
+        yield "a site's name with a mark", change(name, D, lambda x: dict(x, j=tree(("q ",), "*/", **{"*/": z})))
+        yield "a definition with a name of another alphabet", change(name, D, lambda x: dict(x, **{"é%s": tree(("ß",), r=L("é%s.ß"))}))
+        for number in (2 ** 63, 2 ** 64 - 1):
+            body = change(name, ("pool", "n"), ["case", "wide", 2 ** 65, number, "e"])
+            body.update(declarations={"foo": 2, "none left": 0, "wide": 2 ** 65}, builtin_pool=["n", "n"])
+            yield f"a reserved case with the number {number}", body
+    if name == "a3b":
+        arm = dict(r=["case_of", "s", "foo", [[0, "a"]], "e"], s=["literal", "c"], a=L("j.r.b0"), e=z)
+        yield "an analysis with an arm in a definition without parameters", add(tree((), **arm))
+        yield "the same below a rule without parameters", add(dict(parameters=[], sites=dict(arm), rules=[dict(patterns=[], body="r")]))
+        yield "a choice of nothing taken apart", add(tree(("q",), r=["case_of", "s", "none left", [], None], s=L("j.q")))
+        yield "rules after the one that always fits", add(dict(parameters=["q"], sites=dict(r=z, o=z), rules=[dict(patterns=[["var", "x"]], body="r"), dict(patterns=[["con", "foo", 1, []]], body="o")]))
+        for what, body in walks(name, 0):
+            yield what, body
+        for depth in (27, 28):  # each constructor opens two containers, and 28 make 64
+            p = ["var", "x"]
+            for _ in range(depth):
+                p = ["con", "foo", 1, [p]]
+            yield f"a pattern of {depth} constructors", add(dict(parameters=["q"], sites=dict(r=z, o=z), rules=[dict(patterns=[p], body="r"), dict(patterns=[["var", "x"]], body="o")]))
+
+
 def wrong(name):
     seen = set()
-    for part in (texts, kinds, lookalikes, forms, structure, grounds):
+    few = (texts, kinds, lookalikes, forms)
+    for part in few + (trees,) if name in ALONE or name == "b5" else (*few, structure, grounds):
         for rule, what, doc in part(name):
             data = raw(doc)
             if data in seen:
                 continue
             seen.add(data)
             yield rule, what, doc
+    if name == "a3b":
+        p = ["var", "x"]
+        for _ in range(29):
+            p = ["con", "foo", 1, [p]]
+        yield "T08", "a pattern of 29 constructors", change(name, DEFINITION("f", "rules", 0, "patterns", 0), p)
+    for what, doc in sound(name):
+        yield "right", what, doc
 
 
 if __name__ == "__main__":

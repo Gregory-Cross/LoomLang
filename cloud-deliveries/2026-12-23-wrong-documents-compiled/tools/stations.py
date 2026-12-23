@@ -4,7 +4,9 @@ writer, emitter: a1_emit.prepare, a1_bundle.bundle. image: an offer written by h
 (child.c) and the first checks (a1_runtime.c). gate: the reader and the resolver of integration/, editions 2 and 3. `-`: no offer can show the fault."""
 import json, sys
 from collections import defaultdict
-import docs
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "standing"))
+import wrong_documents as docs  # noqa: E402
 rows = [json.loads(l) for l in open(sys.argv[1])]
 table = defaultdict(list)
 for r in rows:
