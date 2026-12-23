@@ -1,0 +1,24 @@
+--- a/certify.py
++++ b/certify.py
+@@ -694,12 +694,15 @@
+ 
+ 
+ if __name__ == "__main__":
+-    with open(sys.argv[1], "rb") as a, open(sys.argv[2], "rb") as b:
+-        try:
++    try:
++        need(len(sys.argv) in (3,4), "usage: certify.py START C [SUBJECT]")
++        with open(sys.argv[1], "rb") as a, open(sys.argv[2], "rb") as b:
+             document = json.loads(a.read(), object_pairs_hook=once)
+-        except (Refused, ValueError) as fault:
+-            sys.exit(f"REFUSED, the start: {fault}")
+-        subject = sys.argv[3] if len(sys.argv) == 4 else None
+-    accepted, why = check(document, b.read(), subject)
++            source = b.read()
++    except (Refused, ValueError, OSError) as fault:
++        print("REFUSED, input:", fault)
++        sys.exit(1)
++    subject = sys.argv[3] if len(sys.argv) == 4 else None
++    accepted, why = check(document, source, subject)
+     print("CERTIFIED, capacity bound" if accepted else "UNBOUND" if subject is None else "REFUSED", why)
+     sys.exit(0 if accepted else 2 if subject is None else 1)

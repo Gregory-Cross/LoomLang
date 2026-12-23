@@ -1,0 +1,166 @@
+--- a/compiler/m2/development/certify.py
++++ b/compiler/m2/development/certify.py
+@@ -112,6 +112,8 @@
+                 name = (m[2], int(m[3])) if m[3] else m[2]
+                 need((KINDS if m[3] else SINGLE).get(m[2]) == m[1] and name not in self.array and str(name[1]) == m[3] if m[3] else SINGLE.get(m[2]) == m[1]
+                      and name not in self.array, "array " + line[:60])
++                if isinstance(name, tuple) and name[0] == "heads":
++                    need(("tags",name[1]) in self.array,"heads before tags")
+                 self.array[name] = rows(m[4]) if m[4][0] == "{" else atoms(m[4])
+             elif line == "static const node nodes[]={" and not self.nodes:
+                 while (line := self.next()) != "};":
+@@ -153,7 +155,7 @@
+             for column in (13,14,18,19):
+                 if r[column] == "NULL": continue
+                 m = re.fullmatch(r"(args|formals|arms|heads)_([0-9]+)", r[column])
+-                need(m, "array reference")
++                need(m and str(int(m[2]))==m[2], "array reference or aliased suffix")
+                 kind, n = m[1], int(m[2]); names.add((kind,n))
+                 if kind == "heads": names.add(("tags",n))
+         need(set(self.array) == names, "unused or missing array")
+@@ -204,7 +206,7 @@
+         def chooses(xs):
+             return any(s[0] in ("select","match") for s in xs)
+         need(len(declared) == int(chooses(steps)), "int b declaration/usage")
+-        need(not declared or steps[0] == ("declare_b",), "int b outside prologue")
++        need(not declared or steps[0] == ("declare_b",) or (not top and steps[:2]==[("void_pass",),("declare_b",)]), "int b outside prologue")
+         for line in (f"if(r->fault) return {bad};", f"for(size_t i={m[1]};i-->0;) if(!a1_release(r,&f,i,true)) return {bad};", "a1_abandon(r,&f);",
+                      *(("if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }", *ROOT_END)
+                        if top else ("return false;", "}"))):
+@@ -217,11 +219,11 @@
+             if line == "body:":
+                 steps.append(("body",))
+             elif line == "int b;":
+-                need(not steps and ends == {"stop:"}, "int b outside function prologue")
++                need((not steps or (not top and steps == [("void_pass",)])) and ends == {"stop:"}, "int b outside function prologue")
+                 steps.append(("declare_b",))
+             elif line == "(void)pass;":
+                 need(not top and not steps and ends == {"stop:"}, "pass declaration")
+-                steps.append(("nothing",))
++                steps.append(("void_pass",))
+             elif line == "a1_close(r,&f);" and not top:
+                 steps.append(("close",))
+             elif line == "A1_GUARD(stack_call,fill();)":
+@@ -297,7 +299,8 @@
+     def __init__(self, start, text):
+         self.text, self.nodes, program = text, text.nodes, start["program"]
+         self.definitions, self.entry = program["definitions"], program["entry"]
+-        profile = start["context"]["descriptors"]["profile"]
++        self.reserved_first = {self.entry.encode()} | {string(row[9]) for row in self.nodes if row[3] == "CALL"}
++        self.profile = profile = start["context"]["descriptors"]["profile"]
+         need(profile in ("a3a-pair", "a3b-pair"), "profile outside edition 3")
+         pairs = start["declarations"]
+         pairs = [tuple(p) for p in (pairs.items() if isinstance(pairs, dict) else pairs)]
+@@ -309,9 +312,11 @@
+             need(text.array.get(name) is not None and [(string(a), string(b)) for a, b in text.array[name]] == [(n.encode(), b"%d" % c) for n, c in want] + [(None, None)], name)
+         need(text.array.get("spoiled") == ["NULL"], "spoiled")
+         self.site, self.children, self.variable, self.copies, self.root, self.ruled, self.steps = {}, {}, {}, {}, {}, [], 0
++        need(2 <= len(self.nodes) <= 8000001, "image row count")
+         tops = {}
+         for i, row in enumerate(self.nodes[1:], 1):
+             if row[6] == "0":
++                need(i+1==len(self.nodes) or string(row[8])!=string(self.nodes[i+1][8]), "root not last row of definition")
+                 need(tops.setdefault(string(row[8]), i) == i, "two roots")
+         need(set(tops) == {n.encode() for n in self.definitions}, "roots")
+         for name, d in self.definitions.items():
+@@ -366,6 +371,7 @@
+             need(0 <= item[2] < self.counts[item[1]], "alternative")
+             extra = dict(tag=(self.numbers[item[1]], item[2]))
+         elif op == "analysis":
++            need(self.profile == "a3b-pair", "analysis in this profile")
+             listed = [j for j, _ in item[3]]
+             need(len(set(listed)) == len(listed) and all(0 <= j < self.counts[item[2]] for j in listed) and (item[4] is not None or len(listed) == self.counts[item[2]]), "arms with a ground")
+             extra = dict(tag=(self.numbers[item[2]], len(listed)), arms=bool(listed))
+@@ -380,6 +386,7 @@
+             for k, (j, (n, c, word)) in enumerate(zip(listed, arms)):
+                 need(number(n) == j and string(word) == f"{name}.{occ}.b{k}".encode(), "arm")
+                 binder[k + 1] = f"{name}.{occ}.b{k}", ("var", i, k, 0)
++                need(number(c) != 0 or name.encode() not in self.reserved_first, "analysis cell zero reserved")
+                 self.variable["var", i, k, 0] = number(c)
+         elif op == "local":
+             found = scope.get(item[1], [])
+@@ -399,9 +406,11 @@
+         need(self.cell(i, 11) == self.cell(i, 15) == 0 and rules, "rules")
+         places, tags, used = self.text.array[("heads", i)], [(number(a), number(b)) for a, b in self.text.array[("tags", i)]], 0
+         need(len(places) == n * len(rules) + 1, "heads")
++        always = False
+         for k, (rule, (child, site)) in enumerate(zip(rules, pairs)):
+             need(len(rule["patterns"]) == n, "arity of a head")
+             scope = {}
++            free, unrestricted = n, True
+             for j, pattern in enumerate(rule["patterns"]):
+                 (asked, variable), (where, depth, c, word) = line_of(pattern), places[k * n + j]
+                 need(where == f"tags_{i}+{used}" and number(depth) == len(asked) and all(0 <= a < self.counts[choice] for choice, a in asked)
+@@ -409,10 +418,17 @@
+                 used += len(asked)
+                 full = f"{name}.r{k}.{variable}"
+                 need(string(word) == (None if variable is None else full.encode()) and full not in scope and (variable is not None or c == "0"), "variable of a head")
++                unrestricted &= not asked
+                 if variable is not None:
++                    need(number(c) >= free, "rule variable cells not increasing from arity")
++                    free = number(c) + 1
+                     scope[full] = [("var", i, k, j)]
+                     self.variable["var", i, k, j] = number(c)
++                else:
++                    need(len(asked)>0 and number(c)==0, "unnamed pattern has no tag or nonzero cell")
++            always |= unrestricted
+             self.visit(name, site, child, i, k + 1, scope)
++        need(always, "no unrestricted rule head")
+         need(used == len(tags) - 1 and tags[-1] == (0, 0) and places[-1] == [f"tags_{i}+{used}", "0", "0", "NULL"], "end of the heads")
+         self.ruled.append(i)
+ 
+@@ -477,7 +493,7 @@
+         self.cells, self.sets, self.subjects, self.peaks, self.calls = {}, [], 0, [(0, 0, 0, 0)], []
+         root, n = tree.root[name], len(tree.definitions[name]["parameters"])
+         self.formals = {j: ("param", j) for j in range(n)}
+-        steps = [s for s in steps if s[0] not in ("nothing","declare_b")]
++        steps = [s for s in steps if s[0] not in ("nothing","declare_b","void_pass")]
+         if top:
+             self.take(steps, "step", 0)
+             self.put(0, ("param", 0))
+@@ -486,6 +502,7 @@
+                 self.take(steps, "receive", j)
+                 self.put(j, ("param", j))
+             self.take(steps, "close")
++        self.jumped = False
+         self.loops = steps[:1] == [("body",)]
+         if self.loops:
+             steps.pop(0)
+@@ -497,6 +514,7 @@
+             self.take(steps, "done")
+             need(not self.cells, "values left at the end")
+         need(not steps, "steps after the end")
++        need(not self.loops or self.jumped, "unused body label")
+ 
+     def dest(self, i):
+         return self.tree.cell(i, 12)
+@@ -597,6 +615,7 @@
+             while steps and steps[0][0] == "release":
+                 self.release(steps.pop(0)[1])
+             self.take(steps, "jump", i)
++            self.jumped = True
+             need(self.loops and not steps and self.cells == {self.dest(a): ("node", a) for a in below} and [s for s, _ in self.sets] == [i] and not self.subjects, "jump")
+             # Runtime copies argument to formal j then clears the source.
+             # Old formal cells must be empty, including all argument sources.
+@@ -694,12 +713,15 @@
+ 
+ 
+ if __name__ == "__main__":
+-    with open(sys.argv[1], "rb") as a, open(sys.argv[2], "rb") as b:
+-        try:
++    try:
++        need(len(sys.argv) in (3,4), "usage: certify.py START C [SUBJECT]")
++        with open(sys.argv[1], "rb") as a, open(sys.argv[2], "rb") as b:
+             document = json.loads(a.read(), object_pairs_hook=once)
+-        except (Refused, ValueError) as fault:
+-            sys.exit(f"REFUSED, the start: {fault}")
+-        subject = sys.argv[3] if len(sys.argv) == 4 else None
+-    accepted, why = check(document, b.read(), subject)
++            source = b.read()
++    except (Refused, ValueError, OSError) as fault:
++        print("REFUSED, input:", fault)
++        sys.exit(1)
++    subject = sys.argv[3] if len(sys.argv) == 4 else None
++    accepted, why = check(document, source, subject)
+     print("CERTIFIED, capacity bound" if accepted else "UNBOUND" if subject is None else "REFUSED", why)
+     sys.exit(0 if accepted else 2 if subject is None else 1)

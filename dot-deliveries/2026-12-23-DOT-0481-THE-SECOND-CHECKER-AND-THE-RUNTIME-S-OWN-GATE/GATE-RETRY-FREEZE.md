@@ -1,0 +1,1 @@
+R1 repeats exact same frozen gate-run.py, two safe controls and good images; no change to source, per-command cap 20s and 4GiB. First 90s aggregate expired during waiting with zero results. The retry permits up to 720s elapsed including lock wait (long adjacent card), not a semantic-test relaxation. All actual commands remain bounded 20s. No raw records retained.

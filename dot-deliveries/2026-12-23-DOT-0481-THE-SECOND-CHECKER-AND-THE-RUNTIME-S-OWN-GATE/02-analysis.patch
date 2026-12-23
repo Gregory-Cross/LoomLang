@@ -1,0 +1,28 @@
+--- a/certify.py
++++ b/certify.py
+@@ -297,7 +297,8 @@
+     def __init__(self, start, text):
+         self.text, self.nodes, program = text, text.nodes, start["program"]
+         self.definitions, self.entry = program["definitions"], program["entry"]
+-        profile = start["context"]["descriptors"]["profile"]
++        self.reserved_first = {self.entry.encode()} | {string(row[9]) for row in self.nodes if row[3] == "CALL"}
++        self.profile = profile = start["context"]["descriptors"]["profile"]
+         need(profile in ("a3a-pair", "a3b-pair"), "profile outside edition 3")
+         pairs = start["declarations"]
+         pairs = [tuple(p) for p in (pairs.items() if isinstance(pairs, dict) else pairs)]
+@@ -366,6 +367,7 @@
+             need(0 <= item[2] < self.counts[item[1]], "alternative")
+             extra = dict(tag=(self.numbers[item[1]], item[2]))
+         elif op == "analysis":
++            need(self.profile == "a3b-pair", "analysis in this profile")
+             listed = [j for j, _ in item[3]]
+             need(len(set(listed)) == len(listed) and all(0 <= j < self.counts[item[2]] for j in listed) and (item[4] is not None or len(listed) == self.counts[item[2]]), "arms with a ground")
+             extra = dict(tag=(self.numbers[item[2]], len(listed)), arms=bool(listed))
+@@ -380,6 +382,7 @@
+             for k, (j, (n, c, word)) in enumerate(zip(listed, arms)):
+                 need(number(n) == j and string(word) == f"{name}.{occ}.b{k}".encode(), "arm")
+                 binder[k + 1] = f"{name}.{occ}.b{k}", ("var", i, k, 0)
++                need(number(c) != 0 or name.encode() not in self.reserved_first, "analysis cell zero reserved")
+                 self.variable["var", i, k, 0] = number(c)
+         elif op == "local":
+             found = scope.get(item[1], [])

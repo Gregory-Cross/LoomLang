@@ -1,0 +1,32 @@
+--- a/certify.py
++++ b/certify.py
+@@ -402,9 +402,11 @@
+         need(self.cell(i, 11) == self.cell(i, 15) == 0 and rules, "rules")
+         places, tags, used = self.text.array[("heads", i)], [(number(a), number(b)) for a, b in self.text.array[("tags", i)]], 0
+         need(len(places) == n * len(rules) + 1, "heads")
++        always = False
+         for k, (rule, (child, site)) in enumerate(zip(rules, pairs)):
+             need(len(rule["patterns"]) == n, "arity of a head")
+             scope = {}
++            free, unrestricted = n, True
+             for j, pattern in enumerate(rule["patterns"]):
+                 (asked, variable), (where, depth, c, word) = line_of(pattern), places[k * n + j]
+                 need(where == f"tags_{i}+{used}" and number(depth) == len(asked) and all(0 <= a < self.counts[choice] for choice, a in asked)
+@@ -412,10 +414,17 @@
+                 used += len(asked)
+                 full = f"{name}.r{k}.{variable}"
+                 need(string(word) == (None if variable is None else full.encode()) and full not in scope and (variable is not None or c == "0"), "variable of a head")
++                unrestricted &= not asked
+                 if variable is not None:
++                    need(number(c) >= free, "rule variable cells not increasing from arity")
++                    free = number(c) + 1
+                     scope[full] = [("var", i, k, j)]
+                     self.variable["var", i, k, j] = number(c)
++                else:
++                    need(len(asked)>0 and number(c)==0, "unnamed pattern has no tag or nonzero cell")
++            always |= unrestricted
+             self.visit(name, site, child, i, k + 1, scope)
++        need(always, "no unrestricted rule head")
+         need(used == len(tags) - 1 and tags[-1] == (0, 0) and places[-1] == [f"tags_{i}+{used}", "0", "0", "NULL"], "end of the heads")
+         self.ruled.append(i)
+ 

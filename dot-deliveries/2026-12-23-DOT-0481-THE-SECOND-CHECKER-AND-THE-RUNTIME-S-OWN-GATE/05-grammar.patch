@@ -1,0 +1,44 @@
+--- a/certify.py
++++ b/certify.py
+@@ -112,6 +112,8 @@
+                 name = (m[2], int(m[3])) if m[3] else m[2]
+                 need((KINDS if m[3] else SINGLE).get(m[2]) == m[1] and name not in self.array and str(name[1]) == m[3] if m[3] else SINGLE.get(m[2]) == m[1]
+                      and name not in self.array, "array " + line[:60])
++                if isinstance(name, tuple) and name[0] == "heads":
++                    need(("tags",name[1]) in self.array,"heads before tags")
+                 self.array[name] = rows(m[4]) if m[4][0] == "{" else atoms(m[4])
+             elif line == "static const node nodes[]={" and not self.nodes:
+                 while (line := self.next()) != "};":
+@@ -153,7 +155,7 @@
+             for column in (13,14,18,19):
+                 if r[column] == "NULL": continue
+                 m = re.fullmatch(r"(args|formals|arms|heads)_([0-9]+)", r[column])
+-                need(m, "array reference")
++                need(m and str(int(m[2]))==m[2], "array reference or aliased suffix")
+                 kind, n = m[1], int(m[2]); names.add((kind,n))
+                 if kind == "heads": names.add(("tags",n))
+         need(set(self.array) == names, "unused or missing array")
+@@ -498,6 +500,7 @@
+                 self.take(steps, "receive", j)
+                 self.put(j, ("param", j))
+             self.take(steps, "close")
++        self.jumped = False
+         self.loops = steps[:1] == [("body",)]
+         if self.loops:
+             steps.pop(0)
+@@ -509,6 +512,7 @@
+             self.take(steps, "done")
+             need(not self.cells, "values left at the end")
+         need(not steps, "steps after the end")
++        need(not self.loops or self.jumped, "unused body label")
+ 
+     def dest(self, i):
+         return self.tree.cell(i, 12)
+@@ -609,6 +613,7 @@
+             while steps and steps[0][0] == "release":
+                 self.release(steps.pop(0)[1])
+             self.take(steps, "jump", i)
++            self.jumped = True
+             need(self.loops and not steps and self.cells == {self.dest(a): ("node", a) for a in below} and [s for s, _ in self.sets] == [i] and not self.subjects, "jump")
+             # Runtime copies argument to formal j then clears the source.
+             # Old formal cells must be empty, including all argument sources.

@@ -1,0 +1,34 @@
+--- a/certify.py
++++ b/certify.py
+@@ -206,7 +206,7 @@
+         def chooses(xs):
+             return any(s[0] in ("select","match") for s in xs)
+         need(len(declared) == int(chooses(steps)), "int b declaration/usage")
+-        need(not declared or steps[0] == ("declare_b",) or (not top and steps[:2]==[("nothing",),("declare_b",)]), "int b outside prologue")
++        need(not declared or steps[0] == ("declare_b",) or (not top and steps[:2]==[("void_pass",),("declare_b",)]), "int b outside prologue")
+         for line in (f"if(r->fault) return {bad};", f"for(size_t i={m[1]};i-->0;) if(!a1_release(r,&f,i,true)) return {bad};", "a1_abandon(r,&f);",
+                      *(("if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }", *ROOT_END)
+                        if top else ("return false;", "}"))):
+@@ -219,11 +219,11 @@
+             if line == "body:":
+                 steps.append(("body",))
+             elif line == "int b;":
+-                need((not steps or (not top and steps == [("nothing",)])) and ends == {"stop:"}, "int b outside function prologue")
++                need((not steps or (not top and steps == [("void_pass",)])) and ends == {"stop:"}, "int b outside function prologue")
+                 steps.append(("declare_b",))
+             elif line == "(void)pass;":
+                 need(not top and not steps and ends == {"stop:"}, "pass declaration")
+-                steps.append(("nothing",))
++                steps.append(("void_pass",))
+             elif line == "a1_close(r,&f);" and not top:
+                 steps.append(("close",))
+             elif line == "A1_GUARD(stack_call,fill();)":
+@@ -493,7 +493,7 @@
+         self.cells, self.sets, self.subjects, self.peaks, self.calls = {}, [], 0, [(0, 0, 0, 0)], []
+         root, n = tree.root[name], len(tree.definitions[name]["parameters"])
+         self.formals = {j: ("param", j) for j in range(n)}
+-        steps = [s for s in steps if s[0] not in ("nothing","declare_b")]
++        steps = [s for s in steps if s[0] not in ("nothing","declare_b","void_pass")]
+         if top:
+             self.take(steps, "step", 0)
+             self.put(0, ("param", 0))

@@ -1,0 +1,20 @@
+--- a/certify.py
++++ b/certify.py
+@@ -204,7 +204,7 @@
+         def chooses(xs):
+             return any(s[0] in ("select","match") for s in xs)
+         need(len(declared) == int(chooses(steps)), "int b declaration/usage")
+-        need(not declared or steps[0] == ("declare_b",), "int b outside prologue")
++        need(not declared or steps[0] == ("declare_b",) or (not top and steps[:2]==[("nothing",),("declare_b",)]), "int b outside prologue")
+         for line in (f"if(r->fault) return {bad};", f"for(size_t i={m[1]};i-->0;) if(!a1_release(r,&f,i,true)) return {bad};", "a1_abandon(r,&f);",
+                      *(("if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }", *ROOT_END)
+                        if top else ("return false;", "}"))):
+@@ -217,7 +217,7 @@
+             if line == "body:":
+                 steps.append(("body",))
+             elif line == "int b;":
+-                need(not steps and ends == {"stop:"}, "int b outside function prologue")
++                need((not steps or (not top and steps == [("nothing",)])) and ends == {"stop:"}, "int b outside function prologue")
+                 steps.append(("declare_b",))
+             elif line == "(void)pass;":
+                 need(not top and not steps and ends == {"stop:"}, "pass declaration")
