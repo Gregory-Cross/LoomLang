@@ -1,0 +1,167 @@
+E4Theorems.lean:50:4: error: Tactic `contradiction` failed
+
+case h_1
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.mul { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    mkPrice "mul.natural" "natural-mul" (LoomSchedule.width x) (LoomSchedule.width y)
+        (LoomSchedule.room LoomSchedule.Op.mul (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+        (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (8 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (LoomSchedule.gamma pol LoomSchedule.Op.mul (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.mul (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+E4Theorems.lean:51:10: error(lean.unknownIdentifier): Unknown identifier `op`
+E4Theorems.lean:51:4: error: Tactic `cases` failed: major premise type is not an inductive type
+  ?m.122
+
+Explanation: the `cases` tactic is for constructor-based reasoning as well as for applying custom cases principles with a 'using' clause or a registered '@[cases_eliminator]' theorem. The above type neither is an inductive type nor has a registered theorem.
+
+case h_2
+pol : Policy
+x y W : Nat
+q : Price
+x✝¹ : Op
+h :
+  certified LoomSchedule.Op.divmod { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    (if y = 0 then
+        mkPrice "divmod.zero" "divmod-zero" (LoomSchedule.width x) (LoomSchedule.width y)
+          (LoomSchedule.room LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+          (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2))) 0
+          (LoomSchedule.gamma pol LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) false
+          (some 3)
+      else
+        if LoomSchedule.width x < LoomSchedule.width y then
+          mkPrice "divmod.short" "divmod-short" (LoomSchedule.width x) (LoomSchedule.width y)
+            (LoomSchedule.room LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+            (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+            (8 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+            (LoomSchedule.gamma pol LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) false
+            (some (LoomSchedule.width x + 4))
+        else
+          mkPrice "divmod.funded" "divmod-funded" (LoomSchedule.width x) (LoomSchedule.width y)
+            (LoomSchedule.room LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+            (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+            (LoomSchedule.width y + 1 + 8 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+            (LoomSchedule.gamma pol LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+            true) =
+      q
+x✝ : ?m.122
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.divmod (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+E4Theorems.lean:47:98: error: unsolved goals
+case h_3
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.shl { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    mkPrice "shl.natural" "natural-shl" (LoomSchedule.width x) (LoomSchedule.width y)
+        (LoomSchedule.room LoomSchedule.Op.shl (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+        (LoomSchedule.width
+          (2 * (LoomSchedule.room LoomSchedule.Op.shl (LoomSchedule.width x) (LoomSchedule.width y) (y == 0) + 2)))
+        (4 *
+          LoomSchedule.width
+            (2 * (LoomSchedule.room LoomSchedule.Op.shl (LoomSchedule.width x) (LoomSchedule.width y) (y == 0) + 2)))
+        (LoomSchedule.gamma pol LoomSchedule.Op.shl (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.shl (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+
+case h_4
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.shr { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    (if LoomSchedule.width (LoomSchedule.width x) < LoomSchedule.width y then
+        mkPrice "shr.natural" "natural-shr" (LoomSchedule.width x) (LoomSchedule.width y)
+          (LoomSchedule.room LoomSchedule.Op.shr (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+          (LoomSchedule.width (2 * (LoomSchedule.width x + 2)))
+          (4 * LoomSchedule.width (2 * (LoomSchedule.width x + 2)))
+          (LoomSchedule.gamma pol LoomSchedule.Op.shr (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true
+          (some 1) true
+      else
+        mkPrice "shr.natural" "natural-shr" (LoomSchedule.width x) (LoomSchedule.width y)
+          (LoomSchedule.room LoomSchedule.Op.shr (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+          (LoomSchedule.width (2 * (LoomSchedule.width x + 2)))
+          (4 * LoomSchedule.width (2 * (LoomSchedule.width x + 2)))
+          (LoomSchedule.gamma pol LoomSchedule.Op.shr (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true) =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.shr (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+
+case h_5
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.band { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    mkPrice (Op.text LoomSchedule.Op.band ++ ".natural") ("natural-" ++ Op.text LoomSchedule.Op.band)
+        (LoomSchedule.width x) (LoomSchedule.width y)
+        (LoomSchedule.room LoomSchedule.Op.band (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+        (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (4 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (LoomSchedule.gamma pol LoomSchedule.Op.band (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.band (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+
+case h_6
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.bor { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    mkPrice (Op.text LoomSchedule.Op.bor ++ ".natural") ("natural-" ++ Op.text LoomSchedule.Op.bor)
+        (LoomSchedule.width x) (LoomSchedule.width y)
+        (LoomSchedule.room LoomSchedule.Op.bor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+        (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (4 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (LoomSchedule.gamma pol LoomSchedule.Op.bor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.bor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+
+case h_7
+pol : Policy
+x y W : Nat
+q : Price
+x✝ : Op
+h :
+  certified LoomSchedule.Op.bxor { kind := "natural", width := LoomSchedule.width x, zeroAtOne := x == 0 }
+        { kind := "natural", width := LoomSchedule.width y, zeroAtOne := y == 0 } W =
+      false ∧
+    mkPrice (Op.text LoomSchedule.Op.bxor ++ ".natural") ("natural-" ++ Op.text LoomSchedule.Op.bxor)
+        (LoomSchedule.width x) (LoomSchedule.width y)
+        (LoomSchedule.room LoomSchedule.Op.bxor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0))
+        (LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (4 * LoomSchedule.width (2 * (LoomSchedule.width x + LoomSchedule.width y + 2)))
+        (LoomSchedule.gamma pol LoomSchedule.Op.bxor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)) true =
+      q
+⊢ q.gamma = LoomSchedule.gamma pol LoomSchedule.Op.bxor (LoomSchedule.width x) (LoomSchedule.width y) (y == 0)
+'LoomE4.old_preserved' depends on axioms: [propext, Quot.sound]
+'LoomE4.old_erasure' depends on axioms: [propext, Quot.sound]
+'LoomE4.width_agrees' depends on axioms: [propext]
+'LoomE4.original_schedule_theorem' depends on axioms: [propext, Quot.sound]
+'LoomE4.no_quote_on_early_hook' depends on axioms: [propext]
+'LoomE4.certificate_no_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.euclidean_model' depends on axioms: [propext]
+'LoomE4.zero_model' depends on axioms: [propext]
+'LoomE4.positive_division_names' depends on axioms: [propext]
+'LoomE4.zero_division_names' depends on axioms: [propext]
+'LoomE4.quote_gamma' depends on axioms: [propext, sorryAx, Quot.sound]

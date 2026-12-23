@@ -1,0 +1,24 @@
+COMPILE BitDigits
+BitDigits.lean:182:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  value (xs.append ys)
+in the target expression
+  bit x + 2 * (value xs + 2 ^ xs.length * value ys) = bit x + 2 * value xs + 2 ^ xs.length * 2 * value ys
+
+case cons
+ys : List Bool
+x : Bool
+xs : List Bool
+ih : value (xs ++ ys) = value xs + 2 ^ xs.length * value ys
+⊢ bit x + 2 * (value xs + 2 ^ xs.length * value ys) = bit x + 2 * value xs + 2 ^ xs.length * 2 * value ys
+BitDigits.lean:196:20: warning: This simp argument is unused:
+  read
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [List.drop]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Digit.band_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Digit.bor_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Digit.bxor_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Digit.shl_correct' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Digit.shr_correct' depends on axioms: [propext, Classical.choice, Quot.sound]

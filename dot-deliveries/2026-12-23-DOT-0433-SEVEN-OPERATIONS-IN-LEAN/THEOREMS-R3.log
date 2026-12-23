@@ -1,0 +1,259 @@
+E4Theorems.lean:65:27: error: unknown tactic
+E4Theorems.lean:63:61: error: unsolved goals
+case isTrue
+pol : Policy
+op : Op
+x y : V
+b : Pair
+k : Nat
+hook : Hook
+h✝ : hook = Hook.beforeQuote
+⊢ have r :=
+    have base :=
+      { row := "", phases := [], requested := (none, none), quoteRequest := (none, none), deficits := (none, none),
+        before := b, settled := b, debit := { W := 0, C := 0 }, held := [], released := none, stop := "", size := none,
+        emission := none, S := none, D := none, result := none, forms := [], nextName := k };
+    { row := base.row, phases := base.phases, requested := base.requested, quoteRequest := base.quoteRequest,
+      deficits := base.deficits, before := base.before, settled := base.settled, debit := base.debit, held := base.held,
+      released := base.released, stop := "before-quote", size := base.size, emission := base.emission, S := base.S,
+      D := base.D, result := base.result, forms := base.forms, nextName := base.nextName };
+  r.settled.W + r.debit.W = b.W ∧ r.settled.C + r.debit.C = b.C
+
+case isFalse
+pol : Policy
+op : Op
+x y : V
+b : Pair
+k : Nat
+hook : Hook
+h✝ : ¬hook = Hook.beforeQuote
+⊢ have r :=
+    have base :=
+      { row := "", phases := [], requested := (none, none), quoteRequest := (none, none), deficits := (none, none),
+        before := b, settled := b, debit := { W := 0, C := 0 }, held := [], released := none, stop := "", size := none,
+        emission := none, S := none, D := none, result := none, forms := [], nextName := k };
+    have hx := header x.content;
+    have hy := header y.content;
+    have a := hx.width;
+    have d := hy.width;
+    match quote pol op hx hy b.W with
+    | none =>
+      have S := evidence op a d true;
+      have D := S.image b.C;
+      { row := "shl.natural", phases := ["Quote", "WorkCheck"], requested := base.requested,
+        quoteRequest := base.quoteRequest, deficits := (none, D.exact), before := base.before, settled := base.settled,
+        debit := base.debit, held := base.held, released := base.released, stop := "work", size := base.size,
+        emission := base.emission, S := some S, D := some D, result := base.result, forms := base.forms,
+        nextName := base.nextName }
+    | some q =>
+      have qr := (some q.work, if q.sized = true then none else q.known);
+      have check := if (q.sized || q.known == some 0) = true then "WorkCheck" else "PairCheck";
+      have start :=
+        { row := q.row, phases := ["Quote", check], requested := qr, quoteRequest := qr, deficits := base.deficits,
+          before := base.before, settled := base.settled, debit := base.debit, held := base.held,
+          released := base.released, stop := base.stop, size := base.size, emission := base.emission, S := base.S,
+          D := base.D, result := base.result, forms := base.forms, nextName := base.nextName };
+      if b.W < q.work then
+        if q.sized = true then
+          have S := evidence op a d false;
+          have D := S.image b.C;
+          { row := start.row, phases := start.phases, requested := (some q.work, S.exact),
+            quoteRequest := start.quoteRequest, deficits := (some (q.work - b.W), D.exact), before := start.before,
+            settled := start.settled, debit := start.debit, held := start.held, released := start.released,
+            stop := "work", size := start.size, emission := start.emission, S := some S, D := some D,
+            result := start.result, forms := start.forms, nextName := start.nextName }
+        else
+          { row := start.row, phases := start.phases, requested := start.requested, quoteRequest := start.quoteRequest,
+            deficits := (some (q.work - b.W), some (q.known.getD 0 - b.C)), before := start.before,
+            settled := start.settled, debit := start.debit, held := start.held, released := start.released,
+            stop := "work", size := start.size, emission := start.emission, S := start.S, D := start.D,
+            result := start.result, forms := start.forms, nextName := start.nextName }
+      else
+        match publication op x y k with
+        | (result, forms) =>
+          have c := if q.known.isSome = true then q.known.getD 0 else consCharge result.content;
+          have amount := { W := q.work, C := c };
+          have sr :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q c
+            | x, x_1 => none;
+          have sizedPhases :=
+            if q.sized = true then ["WorkHold"] ++ if q.headerSize = true then [] else ["SizePass"] else [];
+          have holds := if q.sized = true then [{ W := q.work, C := 0 }] else [];
+          have measured :=
+            { row := start.row, phases := start.phases ++ sizedPhases, requested := (some q.work, some c),
+              quoteRequest := start.quoteRequest, deficits := start.deficits, before := start.before,
+              settled := start.settled, debit := start.debit, held := holds, released := start.released,
+              stop := start.stop, size := sr, emission := start.emission, S := start.S, D := start.D,
+              result := start.result, forms := start.forms, nextName := start.nextName };
+          if b.C < c then
+            if q.sized = true then
+              { row := measured.row, phases := measured.phases ++ ["ConstructionCheck", "Release"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest,
+                deficits := (some 0, some (c - b.C)), before := measured.before, settled := measured.settled,
+                debit := measured.debit, held := measured.held, released := some { W := q.work, C := 0 },
+                stop := "construction", size := measured.size, emission := measured.emission, S := measured.S,
+                D := measured.D, result := measured.result, forms := measured.forms, nextName := measured.nextName }
+            else
+              { row := measured.row, phases := measured.phases, requested := measured.requested,
+                quoteRequest := measured.quoteRequest, deficits := (some 0, some (c - b.C)), before := measured.before,
+                settled := measured.settled, debit := measured.debit, held := measured.held,
+                released := measured.released, stop := "construction", size := measured.size,
+                emission := measured.emission, S := measured.S, D := measured.D, result := measured.result,
+                forms := measured.forms, nextName := measured.nextName }
+          else
+            if hook = Hook.hold then
+              { row := measured.row, phases := measured.phases ++ ["FullHold", "HostStop", "Release"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest, deficits := (some 0, some 0),
+                before := measured.before, settled := measured.settled, debit := measured.debit,
+                held := holds ++ [amount], released := some amount, stop := "hold", size := measured.size,
+                emission := measured.emission, S := measured.S, D := measured.D, result := measured.result,
+                forms := measured.forms, nextName := measured.nextName }
+            else
+              have er :=
+                match x.content, y.content with
+                | Value.nat m, Value.nat n => emitRanges op m n q c
+                | x, x_1 => none;
+              { row := measured.row, phases := measured.phases ++ ["FullHold", "Stage", "Commit"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest, deficits := (some 0, some 0),
+                before := measured.before, settled := { W := b.W - q.work, C := b.C - c }, debit := amount,
+                held := holds ++ [amount], released := measured.released,
+                stop := if hook = Hook.commit then "commit" else "", size := measured.size, emission := er,
+                S := measured.S, D := measured.D, result := some result, forms := forms, nextName := k + forms.length };
+  r.settled.W + r.debit.W = b.W ∧ r.settled.C + r.debit.C = b.C
+E4Theorems.lean:71:27: error: unknown tactic
+E4Theorems.lean:69:39: error: unsolved goals
+case isTrue
+pol : Policy
+op : Op
+x y : V
+b : Pair
+k : Nat
+hook : Hook
+h✝ : hook = Hook.beforeQuote
+⊢ have r :=
+    have base :=
+      { row := "", phases := [], requested := (none, none), quoteRequest := (none, none), deficits := (none, none),
+        before := b, settled := b, debit := { W := 0, C := 0 }, held := [], released := none, stop := "", size := none,
+        emission := none, S := none, D := none, result := none, forms := [], nextName := k };
+    { row := base.row, phases := base.phases, requested := base.requested, quoteRequest := base.quoteRequest,
+      deficits := base.deficits, before := base.before, settled := base.settled, debit := base.debit, held := base.held,
+      released := base.released, stop := "before-quote", size := base.size, emission := base.emission, S := base.S,
+      D := base.D, result := base.result, forms := base.forms, nextName := base.nextName };
+  r.nextName = k + r.forms.length
+
+case isFalse
+pol : Policy
+op : Op
+x y : V
+b : Pair
+k : Nat
+hook : Hook
+h✝ : ¬hook = Hook.beforeQuote
+⊢ have r :=
+    have base :=
+      { row := "", phases := [], requested := (none, none), quoteRequest := (none, none), deficits := (none, none),
+        before := b, settled := b, debit := { W := 0, C := 0 }, held := [], released := none, stop := "", size := none,
+        emission := none, S := none, D := none, result := none, forms := [], nextName := k };
+    have hx := header x.content;
+    have hy := header y.content;
+    have a := hx.width;
+    have d := hy.width;
+    match quote pol op hx hy b.W with
+    | none =>
+      have S := evidence op a d true;
+      have D := S.image b.C;
+      { row := "shl.natural", phases := ["Quote", "WorkCheck"], requested := base.requested,
+        quoteRequest := base.quoteRequest, deficits := (none, D.exact), before := base.before, settled := base.settled,
+        debit := base.debit, held := base.held, released := base.released, stop := "work", size := base.size,
+        emission := base.emission, S := some S, D := some D, result := base.result, forms := base.forms,
+        nextName := base.nextName }
+    | some q =>
+      have qr := (some q.work, if q.sized = true then none else q.known);
+      have check := if (q.sized || q.known == some 0) = true then "WorkCheck" else "PairCheck";
+      have start :=
+        { row := q.row, phases := ["Quote", check], requested := qr, quoteRequest := qr, deficits := base.deficits,
+          before := base.before, settled := base.settled, debit := base.debit, held := base.held,
+          released := base.released, stop := base.stop, size := base.size, emission := base.emission, S := base.S,
+          D := base.D, result := base.result, forms := base.forms, nextName := base.nextName };
+      if b.W < q.work then
+        if q.sized = true then
+          have S := evidence op a d false;
+          have D := S.image b.C;
+          { row := start.row, phases := start.phases, requested := (some q.work, S.exact),
+            quoteRequest := start.quoteRequest, deficits := (some (q.work - b.W), D.exact), before := start.before,
+            settled := start.settled, debit := start.debit, held := start.held, released := start.released,
+            stop := "work", size := start.size, emission := start.emission, S := some S, D := some D,
+            result := start.result, forms := start.forms, nextName := start.nextName }
+        else
+          { row := start.row, phases := start.phases, requested := start.requested, quoteRequest := start.quoteRequest,
+            deficits := (some (q.work - b.W), some (q.known.getD 0 - b.C)), before := start.before,
+            settled := start.settled, debit := start.debit, held := start.held, released := start.released,
+            stop := "work", size := start.size, emission := start.emission, S := start.S, D := start.D,
+            result := start.result, forms := start.forms, nextName := start.nextName }
+      else
+        match publication op x y k with
+        | (result, forms) =>
+          have c := if q.known.isSome = true then q.known.getD 0 else consCharge result.content;
+          have amount := { W := q.work, C := c };
+          have sr :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q c
+            | x, x_1 => none;
+          have sizedPhases :=
+            if q.sized = true then ["WorkHold"] ++ if q.headerSize = true then [] else ["SizePass"] else [];
+          have holds := if q.sized = true then [{ W := q.work, C := 0 }] else [];
+          have measured :=
+            { row := start.row, phases := start.phases ++ sizedPhases, requested := (some q.work, some c),
+              quoteRequest := start.quoteRequest, deficits := start.deficits, before := start.before,
+              settled := start.settled, debit := start.debit, held := holds, released := start.released,
+              stop := start.stop, size := sr, emission := start.emission, S := start.S, D := start.D,
+              result := start.result, forms := start.forms, nextName := start.nextName };
+          if b.C < c then
+            if q.sized = true then
+              { row := measured.row, phases := measured.phases ++ ["ConstructionCheck", "Release"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest,
+                deficits := (some 0, some (c - b.C)), before := measured.before, settled := measured.settled,
+                debit := measured.debit, held := measured.held, released := some { W := q.work, C := 0 },
+                stop := "construction", size := measured.size, emission := measured.emission, S := measured.S,
+                D := measured.D, result := measured.result, forms := measured.forms, nextName := measured.nextName }
+            else
+              { row := measured.row, phases := measured.phases, requested := measured.requested,
+                quoteRequest := measured.quoteRequest, deficits := (some 0, some (c - b.C)), before := measured.before,
+                settled := measured.settled, debit := measured.debit, held := measured.held,
+                released := measured.released, stop := "construction", size := measured.size,
+                emission := measured.emission, S := measured.S, D := measured.D, result := measured.result,
+                forms := measured.forms, nextName := measured.nextName }
+          else
+            if hook = Hook.hold then
+              { row := measured.row, phases := measured.phases ++ ["FullHold", "HostStop", "Release"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest, deficits := (some 0, some 0),
+                before := measured.before, settled := measured.settled, debit := measured.debit,
+                held := holds ++ [amount], released := some amount, stop := "hold", size := measured.size,
+                emission := measured.emission, S := measured.S, D := measured.D, result := measured.result,
+                forms := measured.forms, nextName := measured.nextName }
+            else
+              have er :=
+                match x.content, y.content with
+                | Value.nat m, Value.nat n => emitRanges op m n q c
+                | x, x_1 => none;
+              { row := measured.row, phases := measured.phases ++ ["FullHold", "Stage", "Commit"],
+                requested := measured.requested, quoteRequest := measured.quoteRequest, deficits := (some 0, some 0),
+                before := measured.before, settled := { W := b.W - q.work, C := b.C - c }, debit := amount,
+                held := holds ++ [amount], released := measured.released,
+                stop := if hook = Hook.commit then "commit" else "", size := measured.size, emission := er,
+                S := measured.S, D := measured.D, result := some result, forms := forms, nextName := k + forms.length };
+  r.nextName = k + r.forms.length
+'LoomE4.old_preserved' depends on axioms: [propext, Quot.sound]
+'LoomE4.old_erasure' depends on axioms: [propext, Quot.sound]
+'LoomE4.width_agrees' depends on axioms: [propext]
+'LoomE4.original_schedule_theorem' depends on axioms: [propext, Quot.sound]
+'LoomE4.no_quote_on_early_hook' depends on axioms: [propext]
+'LoomE4.certificate_no_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.euclidean_model' depends on axioms: [propext]
+'LoomE4.zero_model' depends on axioms: [propext]
+'LoomE4.positive_division_names' depends on axioms: [propext]
+'LoomE4.zero_division_names' depends on axioms: [propext]
+'LoomE4.quote_gamma' depends on axioms: [propext, Quot.sound]
+'LoomE4.transaction_account' depends on axioms: [propext, sorryAx]
+'LoomE4.transaction_name_account' depends on axioms: [propext, sorryAx]

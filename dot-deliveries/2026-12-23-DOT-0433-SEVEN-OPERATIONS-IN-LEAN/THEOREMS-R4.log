@@ -1,0 +1,193 @@
+E4Theorems.lean:74:20: error: `simp` made no progress
+E4Theorems.lean:74:20: error: `simp` made no progress
+E4Theorems.lean:75:33: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 1
+  c ≥ 0
+  a ≥ 0
+  a - c ≥ 0
+  a - f - g ≥ 1
+where
+ a := ↑b.W
+ c := ↑q.work
+ d := ↑(consCharge (publication op x y k).fst.content)
+ e := ↑b.C
+ f := ↑(if q.sized = true then
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              "WorkCheck" ::
+                "WorkHold" :: ((if q.headerSize = true then [] else ["SizePass"]) ++ ["ConstructionCheck", "Release"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none),
+          deficits := (some 0, some (consCharge (publication op x y k).fst.content - b.C)), before := b, settled := b,
+          debit := { W := 0, C := 0 }, held := [{ W := q.work, C := 0 }], released := some { W := q.work, C := 0 },
+          stop := "construction",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }
+      else
+        { row := q.row, phases := ["Quote", "PairCheck"],
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none),
+          deficits := (some 0, some (consCharge (publication op x y k).fst.content - b.C)), before := b, settled := b,
+          debit := { W := 0, C := 0 }, held := [], released := none, stop := "construction",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }).settled.W
+ g := ↑(if q.sized = true then
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              "WorkCheck" ::
+                "WorkHold" :: ((if q.headerSize = true then [] else ["SizePass"]) ++ ["ConstructionCheck", "Release"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none),
+          deficits := (some 0, some (consCharge (publication op x y k).fst.content - b.C)), before := b, settled := b,
+          debit := { W := 0, C := 0 }, held := [{ W := q.work, C := 0 }], released := some { W := q.work, C := 0 },
+          stop := "construction",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }
+      else
+        { row := q.row, phases := ["Quote", "PairCheck"],
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none),
+          deficits := (some 0, some (consCharge (publication op x y k).fst.content - b.C)), before := b, settled := b,
+          debit := { W := 0, C := 0 }, held := [], released := none, stop := "construction",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }).debit.W
+E4Theorems.lean:75:33: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  d ≥ 0
+  d - e ≥ 0
+  c ≥ 0
+  a ≥ 0
+  a - c ≥ 0
+  a - f - g ≥ 1
+where
+ a := ↑b.W
+ c := ↑q.work
+ d := ↑b.C
+ e := ↑(consCharge (publication op x y k).fst.content)
+ f := ↑(if hook = Hook.hold then
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              (if q.sized = true then "WorkCheck" else "PairCheck") ::
+                ((if q.sized = true then "WorkHold" :: if q.headerSize = true then [] else ["SizePass"] else []) ++
+                  ["FullHold", "HostStop", "Release"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none), deficits := (some 0, some 0), before := b, settled := b,
+          debit := { W := 0, C := 0 },
+          held :=
+            (if q.sized = true then [{ W := q.work, C := 0 }] else []) ++
+              [{ W := q.work, C := consCharge (publication op x y k).fst.content }],
+          released := some { W := q.work, C := consCharge (publication op x y k).fst.content }, stop := "hold",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }
+      else
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              (if q.sized = true then "WorkCheck" else "PairCheck") ::
+                ((if q.sized = true then "WorkHold" :: if q.headerSize = true then [] else ["SizePass"] else []) ++
+                  ["FullHold", "Stage", "Commit"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none), deficits := (some 0, some 0), before := b,
+          settled := { W := b.W - q.work, C := b.C - consCharge (publication op x y k).fst.content },
+          debit := { W := q.work, C := consCharge (publication op x y k).fst.content },
+          held :=
+            (if q.sized = true then [{ W := q.work, C := 0 }] else []) ++
+              [{ W := q.work, C := consCharge (publication op x y k).fst.content }],
+          released := none, stop := if hook = Hook.commit then "commit" else "",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => emitRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          S := none, D := none, result := some (publication op x y k).fst, forms := (publication op x y k).snd,
+          nextName := k + (publication op x y k).snd.length }).settled.W
+ g := ↑(if hook = Hook.hold then
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              (if q.sized = true then "WorkCheck" else "PairCheck") ::
+                ((if q.sized = true then "WorkHold" :: if q.headerSize = true then [] else ["SizePass"] else []) ++
+                  ["FullHold", "HostStop", "Release"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none), deficits := (some 0, some 0), before := b, settled := b,
+          debit := { W := 0, C := 0 },
+          held :=
+            (if q.sized = true then [{ W := q.work, C := 0 }] else []) ++
+              [{ W := q.work, C := consCharge (publication op x y k).fst.content }],
+          released := some { W := q.work, C := consCharge (publication op x y k).fst.content }, stop := "hold",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission := none, S := none, D := none, result := none, forms := [], nextName := k }
+      else
+        { row := q.row,
+          phases :=
+            "Quote" ::
+              (if q.sized = true then "WorkCheck" else "PairCheck") ::
+                ((if q.sized = true then "WorkHold" :: if q.headerSize = true then [] else ["SizePass"] else []) ++
+                  ["FullHold", "Stage", "Commit"]),
+          requested := (some q.work, some (consCharge (publication op x y k).fst.content)),
+          quoteRequest := (some q.work, none), deficits := (some 0, some 0), before := b,
+          settled := { W := b.W - q.work, C := b.C - consCharge (publication op x y k).fst.content },
+          debit := { W := q.work, C := consCharge (publication op x y k).fst.content },
+          held :=
+            (if q.sized = true then [{ W := q.work, C := 0 }] else []) ++
+              [{ W := q.work, C := consCharge (publication op x y k).fst.content }],
+          released := none, stop := if hook = Hook.commit then "commit" else "",
+          size :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => sizeRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          emission :=
+            match x.content, y.content with
+            | Value.nat m, Value.nat n => emitRanges op m n q (consCharge (publication op x y k).fst.content)
+            | x, x_1 => none,
+          S := none, D := none, result := some (publication op x y k).fst, forms := (publication op x y k).snd,
+          nextName := k + (publication op x y k).snd.length }).debit.W
+E4Theorems.lean:90:20: error: `simp` made no progress
+E4Theorems.lean:90:20: error: `simp` made no progress
+E4Theorems.lean:91:20: error: `simp` made no progress
+E4Theorems.lean:91:20: error: `simp` made no progress
+'LoomE4.old_preserved' depends on axioms: [propext, Quot.sound]
+'LoomE4.old_erasure' depends on axioms: [propext, Quot.sound]
+'LoomE4.width_agrees' depends on axioms: [propext]
+'LoomE4.original_schedule_theorem' depends on axioms: [propext, Quot.sound]
+'LoomE4.no_quote_on_early_hook' depends on axioms: [propext]
+'LoomE4.certificate_no_quote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LoomE4.euclidean_model' depends on axioms: [propext]
+'LoomE4.zero_model' depends on axioms: [propext]
+'LoomE4.positive_division_names' depends on axioms: [propext]
+'LoomE4.zero_division_names' depends on axioms: [propext]
+'LoomE4.quote_gamma' depends on axioms: [propext, Quot.sound]
+'LoomE4.transaction_account' depends on axioms: [propext, sorryAx, Quot.sound]
+'LoomE4.transaction_name_account' depends on axioms: [propext, sorryAx, Quot.sound]
