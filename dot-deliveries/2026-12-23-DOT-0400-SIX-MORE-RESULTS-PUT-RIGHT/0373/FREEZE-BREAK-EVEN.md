@@ -1,0 +1,1 @@
+Frozen grid 0..32 all ordered pairs; width1,2,4,8,16,32,64,128,256,512,1024 edge values 0,1,2,3,all-ones,power-of-two. Natural multiply, positive divisor old ladder(weight1) and remainder vs new. Both successful return values must match; compare body W,C,E, retaining caps. This is a mathematical price model, not native timing. 

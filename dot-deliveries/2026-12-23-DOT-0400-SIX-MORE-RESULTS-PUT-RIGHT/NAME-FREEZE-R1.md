@@ -1,0 +1,1 @@
+Before first trial, equality helper refined to compare written order only on the actual definitions and sites maps, not any arbitrary dictionary key that happens to be named 'definitions' or 'sites'. No changed predictions or sample. This prevents false refusal for those legitimate name choices.

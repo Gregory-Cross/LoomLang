@@ -1,0 +1,121 @@
+--- a/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/COMPACT.md
++++ b/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/COMPACT.md
+@@ -5,7 +5,7 @@
+     def main(x) root
+       !a:r:main.x !b:v:one !sum:+
+     end
+-a=read(main.x), b=literal(one), sum=add(a,b). Last stack item is root. No implied read, literal or cache. For unnamed tokens !:r:main.x or ~:b, assign u0,u1,... in token encounter order skipping all explicit IDs in the same definition. Inverse always includes names. &id pushes an existing site; does not create a new site or reuse a previously obtained value. Only both positions of one prim may share under E3, and both reached reads pay.
++a=read(main.x), b=literal(one), sum=add(a,b). Last stack item is root. No implied read, literal or cache. For unnamed tokens !:r:main.x or ~:b, assign u0,u1,... in token encounter order skipping all explicit IDs in the same definition. Inverse always includes names. &id pushes an existing site; does not create a new site or reuse a previously obtained value. Only both positions of one prim may share under E3, and each position evaluates and pays the whole expression below it: n nested shared additions show n+1 marks and pay for 2^(n+1) events.
+ 
+ |token op|ordered children consumed; metadata|
+ |---|---|
+--- a/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/NESTED.md
++++ b/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/NESTED.md
+@@ -6,7 +6,7 @@
+       @sum!add(@a!read(main.x), @b!lit(one))
+     end
+ 
+-An @prefix is the written occurrence ID, not a variable. read uses the *resolved* name (main.x is parameter x); lit selects pool name one. No implicit reads or pooled arithmetic literals. If @id is omitted, writer allocates u0,u1,... in nested text encounter order, skipping all explicitly used IDs in that definition; a rule/let/branch binder can name the resulting ID by this rule. Inverse always writes every ID, so no renaming. &id denotes an existing written site (not a cached value); in E3 only both positions of the same prim may share a child; each reached position still pays. Graph transport can preserve other malformed references without admitting them.
++An @prefix is the written occurrence ID, not a variable. read uses the *resolved* name (main.x is parameter x); lit selects pool name one. No implicit reads or pooled arithmetic literals. If @id is omitted, writer allocates u0,u1,... in nested text encounter order, skipping all explicitly used IDs in that definition; a rule/let/branch binder can name the resulting ID by this rule. Inverse always writes every ID, so no renaming. &id denotes an existing written site (not a cached value); in E3 only both positions of the same prim may share a child; each reached position still evaluates and pays the whole expression below it, not only that site; n nested shared additions show n+1 marks and pay for 2^(n+1) events. Graph transport can preserve other malformed references without admitting them.
+ 
+     @n!length(@t!read(main.p))
+     @p!tuple(@a!lit(one), @b!read(main.x))
+--- a/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/PRICE-CRIB.md
++++ b/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/PRICE-CRIB.md
+@@ -6,5 +6,7 @@
+ - compare: a+b+4+4p (+2m when equal widths) / 2. Order 0 less,1 equal,2 greater.
+ - tuple j fields sum h=s: s+j+1 / j+1. make case payload v: h(v)+2 / 2.
+ - get tuple index i: 2+bits(i) / 0, length j fields: 1+bits(j) / bits(j). Field index begins 0.
+-- wrong-kind arithmetic/get or outside get: h(left)+h(right)+1 / 0; length wrong kind h(v)+1 / 0; none.
+-An operation obtains children first left to right. Only branch selected runs. Price on committed formation even when equal content shares name. No charge for refused event; paid prefix remains. If work is short, add/sub can quote exact W with C unknown (null), possible width set from a,b: add {a+1} if a=b≥2 else {m,m+1}; deficits from available C. Thus C deficit may be exactly zero even when exact result width unknown. Ordinary observation result/stop/failure; pre-entry refusal is separate. Work first if both short. B14 prohibits direct/let-peeled analysis in arithmetic/get/length operands; explicit call boundary is priced. 
++- wrong-kind add/sub/compare/get or outside get: h(left)+h(right)+1 / 0; length wrong kind h(v)+1 / 0; none.
++An operation obtains children first left to right. Only branch selected runs. Price on committed formation even when equal content shares name. No charge for refused event; paid prefix remains. If work is short, add/sub can quote exact W with C unknown (null), possible width set from a,b: add {a+1} if a=b≥2 else {m,m+1}, sub {1} if a<b, 1..max(1,a-1) if a=b, 1..a if a=b+1, else {a-1,a}. C is null exactly when that set has more than one member; if it has one, that number is written. The C deficit is written when all members give the same. Thus C deficit may be exactly zero even when exact result width unknown. Ordinary observation result/stop/failure; pre-entry refusal is separate. Work first if both short. B14 prohibits direct/let-peeled analysis in arithmetic/get/length operands; explicit call boundary is priced. 
++- A call of a definition by rules is paid (1/0) also when no rule matches; the run then ends in a failure, and no more is paid.
++- The widths and field counts come from the data: a text and its marks alone fix no amount. `&id` as second operand evaluates the whole expression id again and pays all of it again.
+--- a/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/notation.py
++++ b/dot-deliveries/2026-12-23-DOT-0379-ONE-NOTATION-READ-ALOUD/notation.py
+@@ -36,7 +36,42 @@
+  if op=='choose':
+   js,e=choice; return ['case_of',children[0],meta[0],[[j,children[i+1]] for i,j in enumerate(js)],children[-1] if e else None]
+  raise ValueError(op)
++def nat(s):
++ if not re.fullmatch('0|[1-9][0-9]*',s):raise ValueError('natural expected '+s)
++ return int(s)
++def unique(p):
++ d=dict(p)
++ if len(d)!=len(p):raise ValueError('repeated JSON member')
++ return d
++def check(g):
++ """Refuse whatever the text would drop or could not write; sharing, cycles and unknown sites stay allowed."""
++ def need(ok,x):
++  if not ok:raise ValueError('not a program of this notation: '+repr(x)[:80])
++ def members(x,*sets):need(type(x)is dict and set(x) in sets,x)
++ def text(*xs):
++  for x in xs:need(type(x)is str,x)
++ def number(j):need(type(j)is int and j>=0,j)
++ def pat(p):
++  need(type(p)is list and len(p)==(2 if p[:1]==['var'] else 4) and p[0] in ('var','con'),p);text(p[1])
++  if p[0]=='con':
++   number(p[2]);need(type(p[3])is list and len(p[3])<2,p)
++   for q in p[3]:pat(q)
++ members(g,{'entry','definitions'});text(g['entry'])
++ for d in g['definitions'].values():
++  members(d,{'parameters','sites','root'},{'parameters','sites','rules'});text(*d['parameters'])
++  if 'root'in d:text(d['root'])
++  for r in d.get('rules',[]):
++   members(r,{'patterns','body'});text(r['body'])
++   for p in r['patterns']:pat(p)
++  for n in d['sites'].values():
++   k=n[0];need(len(n)=={'local':2,'literal':2,'length':2,'tuple':2,'let':3,'get':3,'call':3,'prim':3,'case':4,'case_of':5}.get(k),n)
++   if k=='prim':need(n[1] in ('add','sub','compare') and len(n[2])==2,n)
++   if k=='case':number(n[2])
++   if k=='case_of':
++    for a in n[3]:need(len(a)==2,n);number(a[0])
++   text(*child_info(n)[2])
+ def emit_nested(g):
++ check(g)
+  lines=['entry '+enc(g['entry'])]
+  for dn,d in g['definitions'].items():
+   lines.append('def '+enc(dn)+'('+','.join(map(enc,d['parameters']))+') '+('root' if 'root'in d else 'rules'))
+@@ -61,6 +96,7 @@
+ codes={'read':'r','lit':'v','add':'+','sub':'-','compare':'?','get':'g','length':'n','let':'b','tuple':'t','call':'f','make':'c','choose':'s'}
+ rev={v:k for k,v in codes.items()}
+ def emit_compact(g):
++ check(g)
+  lines=['entry '+enc(g['entry'])]
+  for dn,d in g['definitions'].items():
+   lines.append('def '+enc(dn)+'('+','.join(map(enc,d['parameters']))+') '+('root' if 'root'in d else 'rules'))
+@@ -102,8 +138,7 @@
+  def name(self):return dec(self.pop())
+  def num(self):
+   x=self.pop()
+-  if not x.isdecimal():raise ValueError('natural expected')
+-  return int(x)
++  return nat(x)
+  def finish(self):
+   if self.peek() is not None:raise ValueError('extra token '+self.peek())
+ def pat(t):
+@@ -206,11 +241,11 @@
+     if op in ('read','lit'):arity=0;meta=[dec(a[2])];expected=3
+     elif op in ('add','sub','compare','get','let'):arity=2;expected=2
+     elif op=='length':arity=1;expected=2
+-    elif op=='tuple':arity=int(a[2]);expected=3
+-    elif op=='call':arity=int(a[3]);meta=[dec(a[2])];expected=4
+-    elif op=='make':arity=1;meta=[dec(a[2]),int(a[3])];expected=4
++    elif op=='tuple':arity=nat(a[2]);expected=3
++    elif op=='call':arity=nat(a[3]);meta=[dec(a[2])];expected=4
++    elif op=='make':arity=1;meta=[dec(a[2]),nat(a[3])];expected=4
+     elif op=='choose':
+-     meta=[dec(a[2])];js=[] if a[3]=='-' else list(map(int,a[3].split(',')));e=int(a[4]);assert e in (0,1);choice=(js,bool(e));arity=1+len(js)+e;expected=5
++     meta=[dec(a[2])];js=[] if a[3]=='-' else list(map(nat,a[3].split(',')));e=['0','1'].index(a[4]);choice=(js,bool(e));arity=1+len(js)+e;expected=5
+     if len(a)!=expected or arity<0 or len(stack)<arity:raise ValueError('arity/stack error '+tok)
+     ch=stack[-arity:] if arity else []
+     if arity:del stack[-arity:]
+@@ -237,6 +272,6 @@
+ def main():
+  a=argparse.ArgumentParser();a.add_argument('way',choices=['encode','decode']);a.add_argument('notation',choices=['nested','compact']);a.add_argument('input');a.add_argument('output');x=a.parse_args();p=pathlib.Path(x.input);q=pathlib.Path(x.output)
+  if x.way=='encode':
+-  g=json.loads(p.read_bytes());g=g.get('program',g);q.write_text((emit_nested if x.notation=='nested' else emit_compact)(g))
++  g=json.loads(p.read_bytes(),object_pairs_hook=unique);g=g.get('program',g);q.write_text((emit_nested if x.notation=='nested' else emit_compact)(g))
+  else:q.write_bytes(canon((parse_nested if x.notation=='nested' else parse_compact)(p.read_text())))
+ if __name__=='__main__':main()

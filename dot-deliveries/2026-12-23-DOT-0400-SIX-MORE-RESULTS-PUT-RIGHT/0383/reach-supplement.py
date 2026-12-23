@@ -1,0 +1,9 @@
+"""New frozen gaps not included in first new panel: divergent self call, matched empty head, different choice, failure-in-analysis, rejected partial bindings."""
+from reach import *
+PANEL.clear()
+simple('divergent-self-cut','r',{'r':C('f','a'),'a':L('one')},[m('a','literal'),m('r','call')]+[x for a in (2,3,4)for x in (v('a','local',a=a),v('r','call',a=a))],{'axis':'work'},defs={'f':f({'r':C('f','a'),'a':R('f.p')})},grant={'W':9,'C':0},tag='stop',special={'unpaid':['f.a','local',[1,0],[1,0]]})
+simple('empty-head-match','r',{'r':C('f','q'),'q':K('c',0,'a'),'a':L('empty')},[m('a','literal'),m('q','case',3,2),m('r','call'),v('x','literal')],1,defs={'f':rule({'x':L('one'),'y':L('z')},[([['con','c',0,[]]],'x'),([['var','y']],'y')])},struct=[['main.r','rule-selection','matched']])
+simple('different-choice-skips-else','r',{'r':A('q','c',[[0,'x']],'y'),'q':K('truth',1,'a'),'a':L('empty'),'x':L('one'),'y':L('two')},[m('a','literal'),m('q','case',3,2)],'option.0(⟨⟩)',struct=[['main.r','analysis-enter',None],['main.r','analysis-select','Q-CaseNone']])
+simple('failure-in-analysis-subject','r',{'r':A('q','c',[[0,'x']],'y'),'q':C('f','a'),'a':L('two'),'x':L('one'),'y':L('z')},[m('a','literal'),m('q','call')],{'held':[],'payload':{'definition':'f','arguments':[2]}},defs={'f':unmatch},tag='failure',struct=[['main.r','analysis-enter',None],['main.q','rule-selection','unmatched']])
+simple('discard-tentative-bindings','r',{'r':C('f','a','b'),'a':L('one'),'b':L('two')},[m('a','literal'),m('b','literal'),m('r','call'),v('y','local')],1,defs={'f':rule({'x':R('f.r0.x'),'y':R('f.r1.x')},[([['var','x'],['con','c',0,[]]],'x'),([['var','x'],['var','y']],'y')],params=('p','q'))},struct=[['main.r','rule-selection','matched']],flags=['head-rejected'])
+(P/'R1-SUPPLEMENT-PANEL.json').write_text(json.dumps(PANEL,ensure_ascii=False,separators=(',',':'))+'\n')

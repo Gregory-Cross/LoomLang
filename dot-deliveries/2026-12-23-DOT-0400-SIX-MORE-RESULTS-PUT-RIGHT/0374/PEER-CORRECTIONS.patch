@@ -1,0 +1,120 @@
+--- a/dot-deliveries/2026-12-23-DOT-0374-A-TEXT-THAT-BECOMES-A-PROGRAM/NOTATION.md
++++ b/dot-deliveries/2026-12-23-DOT-0374-A-TEXT-THAT-BECOMES-A-PROGRAM/NOTATION.md
+@@ -1,5 +1,5 @@
+ # An explicit occurrence notation (experiment only)
+-One line per written site, not one line per dynamic event. Comments start # outside quotes. Identifier words use letters, digits, underscore, hyphen; quote unusual names as JSON strings. Every site has a name. Every child named in an expression is evaluated at that occurrence, in written order; two positions of one primitive may name the same site and each evaluation pays again. No implicit dereference.
++One line per written site, not one line per dynamic event. Comments start # outside quotes. Identifier words use letters, digits, underscore, hyphen; quote unusual names as JSON strings. The names end and rule are quoted too. Outside comments the inverse writes ASCII only, and every other character of a name as a JSON escape, so two names never look alike. LF or CRLF ends a line; an invisible character is refused, in a comment as well. Every site has a name. Every child named in an expression is evaluated at that occurrence, in written order; two positions of one primitive may name the same site and each evaluation pays again. No implicit dereference.
+ 
+ A complete first program (unary natural input, adding 1):
+     entry main
+@@ -32,7 +32,7 @@
+     end
+ The constructor head may have no payload pattern (con(option,0)); choice uses builtin option/order/truth or explicit choice name count declaration (e.g. choice verdict 2). No priced match-head row; calling pays before selected body. Rules ordered; no rule match may stop with failure.
+ Use import numbers SHA name1,name2 to copy exactly named definitions from the explicitly supplied bound library file (--library FILE). SHA is full file SHA256, no auto dependency closure or runtime module operation; enumerate all required helper definitions, resolve collisions/refuse missing dependencies. Imported literal data must be supplied by matching pool in a start; import itself creates no paid operations. 
+-Translate: python -B notation.py translate example.loom program.json map.json. Inverse: python -B notation.py inverse program.json output.loom. Canonical graph bytes preserve exact ordered children/branches/rules and IDs, not JSON whitespace or field order. Output map relates each definition/site to line/word; explicit imported source provenance; not proof of original source meaning. This is a small notation for exact E3 graph data, not a new language, price table or compiler. 
++Translate: python -B notation.py translate example.loom program.json map.json. Inverse: python -B notation.py inverse program.json output.loom. The text holds the program member only: pool, declarations, admissions, grant and the rest of a start document are named on stderr and are not in the text. So the price of add(a,b) over a literal cannot be read off an inverse text; the value stands in the document's pool. With --graph-only write every binder in full (read main.x). Canonical graph bytes preserve exact ordered children/branches/rules and IDs, not JSON whitespace or field order. Output map relates each definition/site to line/word; explicit imported source provenance; not proof of original source meaning. This is a small notation for exact E3 graph data, not a new language, price table or compiler. 
+ 
+ Exact E3 price crib (SOURCE EDITION §b lines23–51): widths a,b, m=max(a,b), p=bits(2(a+b+2)), h(v)=natural width or1 for tuple/case; bits(0)=1. Work / construction:
+ |Site|Price|
+--- a/dot-deliveries/2026-12-23-DOT-0374-A-TEXT-THAT-BECOMES-A-PROGRAM/notation.py
++++ b/dot-deliveries/2026-12-23-DOT-0374-A-TEXT-THAT-BECOMES-A-PROGRAM/notation.py
+@@ -10,7 +10,18 @@
+   d[k]=v
+  return d
+ def load(b):return json.loads(b,object_pairs_hook=unique,parse_constant=lambda x:(_ for _ in ()).throw(ValueError('nonfinite JSON')))
+-def word(s):return s if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*',s) else json.dumps(s,ensure_ascii=False)
++def word(s):
++ # end and rule open a line of their own; everything outside printable ASCII is written as an escape, so that two names never look alike
++ if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*',s) and s not in ('end','rule'):return s
++ return json.dumps(s).replace('\x7f','\\u007f')
++def source_lines(text):
++ # LF (or CRLF) alone ends a line; a character no reader can see is refused, in comments too
++ out=[x[:-1] if x.endswith('\r') else x for x in text.split('\n')]
++ if out[-1]=='':out.pop()
++ for i,x in enumerate(out,1):
++  for c,ch in enumerate(x,1):
++   if ch!='\t' and not ch.isprintable():raise Error(i,c,'U+%04X'%ord(ch),'printable characters only; write others as an escape in a quoted name')
++ return out
+ class Error(ValueError):
+  def __init__(self,line,col,token,expected):super().__init__(f'line {line}, column {col}, word {token!r}: expected {expected}');self.location=[line,col,token,expected]
+ class Lex:
+@@ -43,7 +54,7 @@
+   self.pop();return s
+  def num(self):
+   s=self.peek()
+-  if not re.fullmatch(r'[0-9]+',s):self.error('natural numeral')
++  if not re.fullmatch(r'0|[1-9][0-9]*',s):self.error('natural numeral without leading zeros')
+   self.pop();return int(s)
+  def end(self):
+   if self.peek()!='<end>':self.error('end of line')
+@@ -76,7 +87,8 @@
+   total+=1
+   if total>100000:raise Error(*loc,'at most 100000 sites')
+   d['sites'][n]=node;locs[current,n]=loc;mp['sites'][current][n]={'line':loc[0],'column':loc[1],'word':loc[2]}
+- for i,line in enumerate(text.splitlines(),1):
++ lines=source_lines(text)
++ for i,line in enumerate(lines,1):
+   l=Lex(line,i)
+   if l.peek()=='<end>':continue
+   loc=l.where();op=l.pop()
+@@ -143,8 +155,10 @@
+    while l.peek()==',':l.pop();pats.append(pattern(l))
+    l.eat('->');body=l.name();l.end();d['rules'].append({'patterns':pats,'body':body});mp['rules'][current].append({'line':i,'column':loc[1]});continue
+   # first token may be quoted identifier
+-  n=json.loads(op) if op.startswith('"') else op;l.eat('=');kloc=l.where();kind=l.pop()
+-  if kind in ('read','literal'):node=['local' if kind=='read' else kind,l.name()]
++  l.i-=1;n=l.name();l.eat('=');kloc=l.where();kind=l.pop()
++  if kind in ('read','literal'):
++   nloc=l.where();node=['local' if kind=='read' else kind,l.name()]
++   if graph_only and kind=='read' and '.' not in node[1]:raise Error(*nloc,'fully written binder (definition.binder) in graph-only mode')
+   elif kind in ('add','sub','compare'):
+    xs=l.args()
+    if len(xs)!=2:raise Error(*loc,'two primitive child occurrences')
+@@ -185,11 +199,11 @@
+    c,a,b,lo,eq,hi=xs;addsite(c,['prim','compare',[a,b]],cloc);node=['case_of',c,'order',[[0,lo],[1,eq],[2,hi]],None]
+   else:raise Error(*kloc,'read, literal, add/sub/compare, tuple, make, choose, get, length, let, call, again or comparebranch')
+   l.end();addsite(n,node,loc)
+- if current is not None:raise Error(len(text.splitlines())+1,1,'EOF','end')
++ if current is not None:raise Error(len(lines)+1,1,'EOF','end')
+  if graph['entry'] is None:raise Error(1,1,'entry','entry declaration')
+  if total>100000:raise Error(1,1,'program','at most 100000 sites')
+  if not graph_only:
+-  validate(graph,locs,again,data,external_pool,text.splitlines(),mp['definitions'])
++  validate(graph,locs,again,data,external_pool,lines,mp['definitions'])
+   for k,v in data['import_pool'].items():
+    if k in data['constants'] and data['constants'][k]!=v:raise Error(1,1,k,'constant agrees with bound library value')
+   for k,v in data['import_choices'].items():
+@@ -308,7 +322,12 @@
+      while sites[t][0]=='let':t=sites[t][2]
+      if sites[t][0]=='case_of':err(d,s,'B14: no live analysis as primitive/get/length operand; explicit ordinary helper boundary')
+ def inverse(g):
++ # the text carries the program only; a text that does not give back this very program is refused, never written
+  if 'program' in g:g=g['program']
++ t=write(g)
++ if canonical(parse(t,graph_only=True)[0])!=canonical(g):raise ValueError('this program has a part the text cannot carry')
++ return t
++def write(g):
+  def w(x):return word(x)
+  def args(xs):return '('+','.join(map(w,xs))+')'
+  def pt(p):
+@@ -379,14 +398,18 @@
+   out.append({'event':r['event'],'definition':r['definition'],'occurrence':r['occurrence'],'visit':r['visit'],'location':loc,'debit':r['event_debit'],'cumulative':r['committed_pair'],'left':r['settled'],'requested':r.get('requested'),'deficits':r.get('deficits'),'terminal':r['terminal']})
+  return out
+ def main():
++ sys.setrecursionlimit(max(sys.getrecursionlimit(),400000)) # validate goes down one written child at a time, at most 100000 sites
+  a=argparse.ArgumentParser();s=a.add_subparsers(dest='cmd',required=True)
+  t=s.add_parser('translate');t.add_argument('source');t.add_argument('program');t.add_argument('map');t.add_argument('--library');t.add_argument('--graph-only',action='store_true')
+  t=s.add_parser('inverse');t.add_argument('program');t.add_argument('source')
+  t=s.add_parser('run');t.add_argument('source');t.add_argument('--input',type=int,required=True);t.add_argument('--work',type=int,required=True);t.add_argument('--construction',type=int,required=True);t.add_argument('--evaluator',required=True);t.add_argument('--lock',required=True);t.add_argument('--record');t.add_argument('--trace');t.add_argument('--library')
+  x=a.parse_args()
+  try:
+-  if x.cmd=='inverse':pathlib.Path(x.source).write_text(inverse(load(pathlib.Path(x.program).read_bytes())));return
+-  g,mp,d=parse(pathlib.Path(x.source).read_text(),x.library,getattr(x,'graph_only',False))
++  if x.cmd=='inverse':
++   a=load(pathlib.Path(x.program).read_bytes());pathlib.Path(x.source).write_bytes(inverse(a).encode())
++   if 'program' in a:print('not in the text: '+', '.join(k for k in a if k!='program'),file=sys.stderr)
++   return
++  g,mp,d=parse(pathlib.Path(x.source).read_bytes().decode('utf-8'),x.library,getattr(x,'graph_only',False))
+   if x.cmd=='translate':pathlib.Path(x.program).write_bytes(canonical(g));pathlib.Path(x.map).write_bytes(canonical({'source_sha256':sha(pathlib.Path(x.source).read_bytes()),'graph_sha256':sha(canonical(g)),'map':mp,'data':d}));return
+   if min(x.input,x.work,x.construction)<0:raise Error(1,1,'run','natural input and allowances')
+   doc=start(g,d,x.input,x.work,x.construction);rc,b,err=execute(doc,x.evaluator,x.lock)

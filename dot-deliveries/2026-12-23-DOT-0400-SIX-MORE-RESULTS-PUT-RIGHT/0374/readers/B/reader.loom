@@ -1,0 +1,12 @@
+entry main
+def main(x) root result
+  a = read x
+  tagged = make(option,1,a)
+  result = call peel(tagged)
+end
+def peel(x) rules
+  rule con(option,1,var(v)) -> result
+  rule var(w) -> fallback
+  result = read v
+  fallback = read w
+end

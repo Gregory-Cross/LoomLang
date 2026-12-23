@@ -1,0 +1,2 @@
+Lessons: A compact notation can preserve static price sites and exact IDs while obscuring dynamic branch order; explicit and nested views have different large-program navigation costs, and metering ambiguities affect all three.
+New ideas: Try editor-generated stable occurrence IDs, a checked marker overlay and a root/dependency navigation view; then test exact site/price tasks with real novices and unseen equivalent programs.

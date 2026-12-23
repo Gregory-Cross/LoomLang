@@ -1,0 +1,1 @@
+Initial source harness exited before any test because name-panel.py uses a hyphen, not an importable underscore name; fix explicit module load by exact path. No changed fixtures/predictions. Initial traceback saved with private scratch path redacted, raw digest retained. No evaluator run in failed attempt.

@@ -1,0 +1,1 @@
+First primitive smoke reached outer120s wall deadline due shared-lock wait after19/63 successful. Continue only unattempted44, one exclusive group for cheap tests, same per-child1GiB/12s/64MiB and fresh outer120s. Do not repeat judged rows, no increased child cap. 

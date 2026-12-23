@@ -1,0 +1,5 @@
+**PARTIAL — six corrected packets sealed, ready for independent owner review.** Start freeze 2026-12-23T13:10:22Z, end preparing seal 2026-12-23T13:30:09Z. All752 inputs verified, exact other-author patches read before use, original evidence preserved. Private highest available reasoning author lane 0374/0379/0383 and integration; separate private worker 0373/0380, another 0382, independent fresh reader of ten ugly names initial and same final hash rerun. Internal only; current reference differs, old actual runs explicitly scoped. Restore with pack.py restore . NEW_SCRATCH before replay; exact body/log archives and per-member hashes. No Git/Work/Codex or email by author.
+
+Lessons: Test the whole lexical class, every reached obligation and exact ordered source/record, not just healthy results or a corpus cardinality. No cap is a pass, no unbound input is guessed.
+
+New ideas: Publish obligation-to-counterfactual matrices and compare exact ordered graph separately from content identity; add context-specific name fixtures and omitted-form reach ledgers to each little interpreter card, with price loss separators.

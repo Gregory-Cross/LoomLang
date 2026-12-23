@@ -1,0 +1,1 @@
+First forecast physical panel reached outer180s scheduling deadline after15/69 exact. Continue only unattempted54 with the exact same inputs, price predictions and child caps. Group lock releases every ~4s (last child may cross); fresh outer180s. Preserve previous results and missing statuses; don't repeat matched cases.
