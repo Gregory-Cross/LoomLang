@@ -1,0 +1,5 @@
+**PARTIAL — ready for independent review, not freeze or acceptance.** All 22 hashes match, 1,237 leaves and 425 reverse units covered by two blinded passes; all 25 price/class rows agree, while exact historical provenance and byte schemas remain unbound. See REPORT.md and the prioritized JOINED.md. Reader 1 (Dot) and private blind second reader (requested max reasoning, independently frozen before joining) both performed source-only reviews; no compiler/native run. No changes to repository content except this card delivery. External review still required. 
+Lessons: Count quoted source paragraphs and provenance fields separately from structured semantics; identical prices do not settle byte grammar or exact source binding. Canonicalization and no-move/terminal cases are high-value independent checks.
+New ideas: Generate an explicit grammar/record schema and profile closure from a single pinned typed edition contract, retaining independently measured behavior as evidence rather than another hand-maintained rule table.
+Started UTC: 2026-12-23T03:10:50Z
+Finished UTC: 2026-12-23T03:15:47Z
