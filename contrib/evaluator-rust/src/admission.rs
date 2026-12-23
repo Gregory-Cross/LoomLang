@@ -33,7 +33,8 @@ impl<'t> Choices<'t> {
         let mut names = HashMap::new();
         for (number, (name, count)) in built_in.chain(declarations.iter().cloned()).enumerate() {
             let single = !names.contains_key(name);
-            names.insert(name, if single { Choice::One { number, count } } else { Choice::Several });
+            names
+                .insert(name, if single { Choice::One { number, count } } else { Choice::Several });
         }
         Choices(names)
     }
@@ -199,11 +200,7 @@ fn fault_details<'t>(start: &Start<'t>, path: &[usize]) -> Members<'t> {
 }
 
 /// Every case on every path from the offered input, a literal or a reserved label (A04).
-fn judge_roots<'t>(
-    start: &Start<'t>,
-    choices: &Choices,
-    grounds: &mut Grounds<'t>,
-) -> Checked<()> {
+fn judge_roots<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds<'t>) -> Checked<()> {
     // The offered input and the literals share one walk. Each visit counts.
     let mut visits = 0;
     let literals = start.sites.iter().enumerate().filter_map(|(i, site)| match site.form {
@@ -237,7 +234,9 @@ fn judge_roots<'t>(
             if arrived {
                 visits += 1;
                 if visits > WALK_LIMIT {
-                    return Err(Refusal::Walk("over 100000 visits from the input and the literals"));
+                    return Err(Refusal::Walk(
+                        "over 100000 visits from the input and the literals",
+                    ));
                 }
                 for cause in faults(&start.pool[entry].content, choices) {
                     grounds.add("admission", cause, || {
@@ -323,12 +322,15 @@ fn judge_program<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds
         };
         match &site.form {
             Form::Case { choice, number, .. } => {
-                let tag =
-                    || vec![("choice", Out::Text(choice)), ("alternative", Out::Number(number.clone()))];
+                let tag = || {
+                    vec![
+                        ("choice", Out::Text(choice)),
+                        ("alternative", Out::Number(number.clone())),
+                    ]
+                };
                 match choices.get(choice) {
-                    None => grounds.add("admission", "undeclared-choice", || {
-                        ("constructor", place(), tag())
-                    }),
+                    None => grounds
+                        .add("admission", "undeclared-choice", || ("constructor", place(), tag())),
                     Some(Choice::One { count, .. }) if number >= count => {
                         grounds.add("admission", "case-number-out-of-range", || {
                             let mut extras = tag();
@@ -359,7 +361,7 @@ fn judge_program<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds
                 for (position, branch) in branches.iter().enumerate() {
                     let details = || {
                         let mut extras = vec![
-                            ("choice", Out::Text(*choice)),
+                            ("choice", Out::Text(choice)),
                             ("position", Out::Number(position.into())),
                             ("alternative", Out::Number(branch.number.clone())),
                         ];
@@ -429,7 +431,7 @@ fn judge_program<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds
                         Some(Choice::One { count, .. }) if number >= count => {
                             grounds.add("admission", "pattern-alternative-out-of-range", || {
                                 let extras = vec![
-                                    ("choice", Out::Text(*choice)),
+                                    ("choice", Out::Text(choice)),
                                     ("alternative", Out::Number(number.clone())),
                                     ("count", Out::Number(count.clone())),
                                 ];

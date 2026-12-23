@@ -27,11 +27,21 @@ pub enum Operation {
     Local(u32),
     /// Read a constant.
     Literal(u32),
-    Let { initializer: u32, body: u32, slot: u32 },
+    Let {
+        initializer: u32,
+        body: u32,
+        slot: u32,
+    },
     Analysis(Analysis),
-    Call { target: u32, arguments: Box<[u32]> },
+    Call {
+        target: u32,
+        arguments: Box<[u32]>,
+    },
     Tuple(Box<[u32]>),
-    Case { tag: u32, payload: u32 },
+    Case {
+        tag: u32,
+        payload: u32,
+    },
     Primitive(Primitive, [u32; 2]),
     Length(u32),
 }
@@ -237,9 +247,8 @@ impl Code {
 
         let empty = Value::tuple(Box::new([]));
         let none = Value::case(tags.number(OPTION, "option", &Nat::ZERO), empty.clone());
-        let orders = [0, 1, 2].map(|case| {
-            Value::case(tags.number(ORDER, "order", &Nat::Small(case)), empty.clone())
-        });
+        let orders = [0, 1, 2]
+            .map(|case| Value::case(tags.number(ORDER, "order", &Nat::Small(case)), empty.clone()));
         Code {
             operations,
             definitions,

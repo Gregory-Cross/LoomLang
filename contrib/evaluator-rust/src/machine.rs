@@ -10,7 +10,7 @@
 //! linked-exact sample, stop if it says commit.
 
 use crate::code::{Analysis, Code, Entrance, Operation};
-use crate::document::{After, Primitive};
+use crate::document::{After, Primitive, Target};
 use crate::memory;
 use crate::nat::Nat;
 use crate::prices;
@@ -20,7 +20,10 @@ use crate::value::Value;
 pub enum End {
     Returned(Value),
     /// No rule of this definition matches these arguments.
-    Failed { definition: u32, arguments: Vec<Value> },
+    Failed {
+        definition: u32,
+        arguments: Vec<Value>,
+    },
     /// The grant does not cover the next event.
     Cut(Axis),
     /// The schedule stopped the run.
@@ -44,12 +47,6 @@ pub struct Outcome {
     pub available: Pair,
     /// The debit of the selected event and what was left right after it, if it was paid.
     pub sample: Option<(Pair, Pair)>,
-}
-
-/// An event, by its number and visit.
-pub struct Target {
-    pub event: usize,
-    pub visit: Nat,
 }
 
 /// Which events need more than their price.
@@ -83,11 +80,7 @@ impl Watched {
 }
 
 impl Watch {
-    pub fn new(
-        code: &Code,
-        selected: Option<Target>,
-        scheduled: Option<(Target, After)>,
-    ) -> Watch {
+    pub fn new(code: &Code, selected: Option<Target>, scheduled: Option<(Target, After)>) -> Watch {
         let mut watched = vec![false; code.operations.len() + 1].into_boxed_slice();
         for target in selected.iter().chain(scheduled.iter().map(|(target, _)| target)) {
             watched[target.event] = true;
@@ -103,12 +96,20 @@ impl Watch {
 /// What a value is waited for.
 enum Waiting<'c> {
     /// The operands of `site` before number `next` are done.
-    Operand { site: u32, next: u32 },
+    Operand {
+        site: u32,
+        next: u32,
+    },
     /// The value goes to the slot, then the body is evaluated.
-    LetBody { body: u32, slot: u32 },
+    LetBody {
+        body: u32,
+        slot: u32,
+    },
     Subject(&'c Analysis),
     /// The value goes back to the activation whose slots start here.
-    Caller { base: usize },
+    Caller {
+        base: usize,
+    },
 }
 
 pub struct Machine<'c> {
@@ -222,7 +223,6 @@ impl<'c> Machine<'c> {
     }
 
     /// One event. Nothing is paid unless the whole price is.
-    #[inline(always)]
     fn event<T>(
         &mut self,
         event: usize,
@@ -264,7 +264,6 @@ impl<'c> Machine<'c> {
         Ok(built)
     }
 
-    #[inline(always)]
     fn pay(&mut self, event: usize, work: u128, construction: u64) -> Result<(), End> {
         self.event(event, work, || (construction, ()))
     }

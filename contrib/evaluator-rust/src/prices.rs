@@ -71,3 +71,23 @@ pub fn order(ordering: Ordering) -> usize {
         Ordering::Greater => 2,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The selected debits that checks.json of edition 3 predicts for its examples.
+    #[test]
+    fn prices_of_the_examples() {
+        assert_eq!(add(3, 3), 38, "Gap01: 4 + 4");
+        assert_eq!(wrong_kind(1, 1), 3, "Gap05: 0 + ⟨⟩");
+        assert_eq!(sub(1, 1), 23, "Gap38: 0 - 0");
+        assert_eq!(compare(1, 4), 25, "Gap14: 0 and 8");
+        assert_eq!(compare(2, 2), 28, "MixA: 2 and 3");
+        assert_eq!(get_inside(2), 4, "Gap21: field 2");
+        assert_eq!(length(1), (2, 1), "Gap33: a tuple of one field");
+        assert_eq!(length_wrong_kind(2), 3, "Gap34: the length of 2");
+        assert_eq!(tuple(1, 1), (3, 2), "Gap45: ⟨0⟩");
+        assert_eq!(case(1), (3, 2), "G28: a case around a case");
+    }
+}

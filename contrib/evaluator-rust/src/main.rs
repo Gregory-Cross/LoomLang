@@ -18,7 +18,7 @@ use admission::Decision;
 use code::Code;
 use document::{Refusal, Start};
 use json::Document;
-use machine::{Axis, End, Machine, Outcome, Pair, Target, Watch};
+use machine::{Axis, End, Machine, Outcome, Pair, Watch};
 use nat::Nat;
 use output::{Members, Out};
 use std::io::{self, BufWriter, Read, Write};
@@ -126,10 +126,7 @@ fn run(options: &Options) -> Result<bool, Failure> {
     let code = Code::new(&start, &choices, input);
     let grant = (work.clone(), construction.clone());
     let selected = if options.linked_exact { start.selected() } else { None };
-    let scheduled = start.interruption.as_ref().map(|interruption| {
-        let target = Target { event: interruption.event, visit: interruption.visit.clone() };
-        (target, interruption.after)
-    });
+    let scheduled = start.interruption.as_ref().map(|i| (i.target.clone(), i.after));
     let watch = Watch::new(&code, selected, scheduled);
     let outcome = Machine::run(&code, watch, grant, options.memory_limit);
 

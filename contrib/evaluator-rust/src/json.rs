@@ -226,7 +226,9 @@ impl<'t> Reader<'t> {
         let range = start..self.children.len();
         if container.object {
             let mut names = HashSet::with_capacity(range.len());
-            if !self.children[range.clone()].iter().all(|c| names.insert(&self.text[c.name.clone()]))
+            if !self.children[range.clone()]
+                .iter()
+                .all(|c| names.insert(&self.text[c.name.clone()]))
             {
                 return self.fail("an object repeats a member name");
             }

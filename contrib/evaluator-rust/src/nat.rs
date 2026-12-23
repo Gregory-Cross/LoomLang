@@ -97,7 +97,6 @@ impl Nat {
     }
 
     /// Whether self is at least `amount`.
-    #[inline]
     pub fn covers(&self, amount: u128) -> bool {
         match self {
             Nat::Small(x) => u128::from(*x) >= amount,
@@ -108,7 +107,6 @@ impl Nat {
     }
 
     /// Takes `amount` away. The caller has checked `covers(amount)`.
-    #[inline]
     pub fn take(&mut self, amount: u128) {
         match self {
             Nat::Small(x) => *x -= amount as u64,

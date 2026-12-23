@@ -16,14 +16,22 @@ use std::ops::Range;
 
 /// Why a start neither runs nor has a report. The process then exits with code 2.
 pub enum Refusal {
-    Reader { byte: usize, what: &'static str },
-    Document { place: String, what: String },
+    Reader {
+        byte: usize,
+        what: &'static str,
+    },
+    Document {
+        place: String,
+        what: String,
+    },
     /// A walk over the roots passes its bound.
     Walk(&'static str),
     /// Several independent grounds, with their exact number.
     Grounds(usize),
     /// An operand of a primitive is an analysis (B14).
-    Operand { place: String },
+    Operand {
+        place: String,
+    },
 }
 
 impl Display for Refusal {
@@ -144,7 +152,10 @@ pub struct Pattern<'t> {
 }
 
 pub enum Inside<'t> {
-    Variable { name: &'t str, slot: usize },
+    Variable {
+        name: &'t str,
+        slot: usize,
+    },
     /// The innermost constructor has no subpattern, so its case holds the empty tuple.
     Nothing,
 }
@@ -188,9 +199,15 @@ pub enum Primitive {
     Get,
 }
 
-pub struct Interruption<'t> {
+/// An event, by its number and visit.
+#[derive(Clone)]
+pub struct Target {
     pub event: usize,
     pub visit: Nat,
+}
+
+pub struct Interruption<'t> {
+    pub target: Target,
     pub after: After,
     pub cause: &'t str,
 }
@@ -238,10 +255,10 @@ impl<'t> Start<'t> {
     }
 
     /// The selected event, for an observer that has one.
-    pub fn selected(&self) -> Option<crate::machine::Target> {
+    pub fn selected(&self) -> Option<Target> {
         let (definition, occurrence, visit) = &self.selection;
         match self.find(definition, occurrence) {
-            Named::Event(event) => Some(crate::machine::Target { event, visit: visit.clone() }),
+            Named::Event(event) => Some(Target { event, visit: visit.clone() }),
             _ => None,
         }
     }
@@ -389,8 +406,7 @@ impl<'t> Start<'t> {
                 _ => wrong(place, "unknown schedule"),
             };
         }
-        let [selection, after, cause] =
-            members(schedule, place, ["selection", "after", "cause"])?;
+        let [selection, after, cause] = members(schedule, place, ["selection", "after", "cause"])?;
         let (definition, occurrence, visit) = read_event(selection, place)?;
         let Named::Event(event) = self.find(definition, occurrence) else {
             return wrong(place, "the target is not a priced event of the program");
@@ -404,7 +420,8 @@ impl<'t> Start<'t> {
             "commit" => After::Commit,
             _ => return wrong(place, "unknown boundary"),
         };
-        Ok(Some(Interruption { event, visit, after, cause: string(cause, place)? }))
+        let target = Target { event, visit };
+        Ok(Some(Interruption { target, after, cause: string(cause, place)? }))
     }
 }
 
@@ -471,7 +488,10 @@ fn read_declarations<'t>(node: Node<'t>) -> Checked<Vec<(&'t str, Nat)>> {
     }
     for (name, _) in &declarations {
         if name.contains(['.', '(', ')', ',', '⟨', '⟩']) {
-            return wrong(place, format!("the choice name {name:?} has a mark of the printed form"));
+            return wrong(
+                place,
+                format!("the choice name {name:?} has a mark of the printed form"),
+            );
         }
     }
     Ok(declarations)
@@ -485,7 +505,8 @@ fn read_pool<'t>(node: Node<'t>) -> Checked<(Vec<Entry<'t>>, HashMap<&'t str, us
     let labels: HashMap<_, _> = written.iter().enumerate().map(|(i, (l, _))| (*l, i)).collect();
     let mut pool = Vec::with_capacity(written.len());
     for (label, node) in written {
-        let content = read_content(node, &labels).or_else(|what| wrong(format!("/pool/{label}"), what))?;
+        let content =
+            read_content(node, &labels).or_else(|what| wrong(format!("/pool/{label}"), what))?;
         pool.push(Entry { label, content });
     }
     Ok((pool, labels))
@@ -569,7 +590,10 @@ fn check_pool(pool: &[Entry]) -> Checked<Vec<usize>> {
                     match marks[part] {
                         Mark::Done => {}
                         Mark::Open => {
-                            return wrong(format!("/pool/{}", pool[part].label), "the pool has a cycle")
+                            return wrong(
+                                format!("/pool/{}", pool[part].label),
+                                "the pool has a cycle",
+                            )
                         }
                         Mark::New => {
                             marks[part] = Mark::Open;
@@ -834,10 +858,8 @@ fn read_head<'t>(node: Node<'t>) -> Result<Vec<Pattern<'t>>, String> {
                 return Err(shape());
             }
             let [_, choice, number, children] = node.items().ok_or_else(shape)?;
-            constructors.push((
-                choice.text().ok_or_else(shape)?,
-                number.number().ok_or_else(shape)?,
-            ));
+            constructors
+                .push((choice.text().ok_or_else(shape)?, number.number().ok_or_else(shape)?));
             let mut children = children.list().ok_or_else(shape)?;
             match (children.next(), children.next()) {
                 (None, _) => break Inside::Nothing,
