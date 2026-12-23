@@ -1,0 +1,2 @@
+Lessons: Patch identity requires exact preimage: the today README succeeded where the old placeholder snapshot could not; new names are source-confirmed but implementation changed and isn't bound to earlier Linux image. Keep old helper record observations clearly historical.
+New ideas: Bind current reference/quickstart source and suite receipts, rerun printed commands from a fresh post-merge Linux checkout, check actual hosted/browser behavior and legacy-page links, then ask real visitors to try the certificate and priced record.

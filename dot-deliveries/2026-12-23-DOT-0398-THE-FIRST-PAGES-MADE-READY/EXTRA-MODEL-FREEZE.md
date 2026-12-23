@@ -1,0 +1,1 @@
+Before extra model: reader2 subtract(5,2) result3 paid35/2, W34 stops at sub paid3/0, W35 C1 construction stop paid3/0. New names repeated equal empty tuple example (not page fixture): entry1, two empty tuple formations each1/1, outer tuple5/3 -> result ⟨⟨⟩,⟨⟩⟩ W8/C5, three committed formed IDs 1,2,3. No native claim or fabricated reference bytes. 

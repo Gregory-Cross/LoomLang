@@ -1,0 +1,19 @@
+# Command-by-command disposition
+SOURCE: literal commands in reader packet and final pages; commands audited before any execution. Linux cloud, 1GiB address-space serial checks. Current base regular source gate differs in exactly run.py, driver.ml, program.ml from bound 0302 hashes. Changed bodies unbound; no current reference build/runner, no pretending prior binary equivalent, no compiled execution.
+
+| Printed command / visitor action | This card's result |
+|---|---|
+| git clone https://github.com/Gregory-Cross/LoomLang (inline browser and Linux route) | NOT RUN literal clone: unpublished pages are absent from exact base, moving main would not reproduce this patch. Public bare base metadata checked read-only, no checkout of unbound source. Clone remains a conditional instruction after owner merges. |
+| Download ZIP / unpack, open playground/index.html, choose example2/3, Forward / To the end / Open a file | NOT RUN current browser: playground source unbound, path exists in exact tree. Earlier peer reports give Chromium tests, not current replay. Browser may not display names or projections like reference; pages state educational scope. |
+| cd LoomLang | Actual entered a fresh scratch folder named LoomLang containing joined page and known historical record helper; not new repository clone. |
+| python3 reference/ocaml/linux-quickstart.py ../loom-linux build | NOT RUN current: exact reconstructed corrected helper read in full; uses runpy on unbound changed run.py and new source locks, cannot pass bound source gate. Old command previously run on earlier sources but not current. |
+| python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/first.json | NOT RUN current: build prerequisite unavailable. E3 rule-derived result7 W36/C3, exact prior bound capture agrees. |
+| python3 reference/ocaml/linux-quickstart.py ../loom-linux suites | NOT RUN current: source gate and current fixture bytes unbound. Recount old receipts13 suites/904 runs, not new suite count or current hashes. |
+| python3 docs/start/read_record.py ../loom-linux/record.jsonl | RUN exactly in fresh scratch working directory under1GiB against hash-verified prior first record, exit0 empty stderr, exact printed table/result/payments and sums agree. RECORD-COMMAND.out; historical capture identity PRIOR-RECORD.log. No new evaluator record. |
+| copy record and change event_debit [33,3]→[32,3], run helper | RUN synthetic record-only control, exit1; missing ending exit1, changed result999 with sums intact exit0, as warned. Original prior record restored. |
+| evaluator mine/first ordinary program-stdin "$(wc -c < first.json)" < first.json | actual byte count first.json815; executable invocation NOT RUN current because source gate. Hand/model expected terminal. For sample unmatched/interrupted substitute exact batch/start from same files. |
+| Write copy my.json, change input12, set W44; times input6; change certificate last multiplier | Exact supplied programs/edits checked independently by value/price model and original arithmetic; actual current evaluator NOT RUN. |
+| Original sudo apt-get update / sudo apt-get install ... | Removed executable instructions in joined draft; list system package names, tell visitor install if needed. Earlier tests used local tools; do not install globally or alter current environment. |
+| Windows pinned run.py build/run | Not in short new README command block; source path exists in base, actual Windows NOT RUN. Requires exact toolchain distributions and image receipts, not merely Python/OCaml version; old base README stated Windows x64 versions and counts, not verified at new source. macOS similarly NOT RUN. |
+
+No command to modify repository main. New joined patch is an artifact, not applied publicly. No current source code beyond named texts read. Record helper exact peer-corrected hash before run; no current new run.py import.
