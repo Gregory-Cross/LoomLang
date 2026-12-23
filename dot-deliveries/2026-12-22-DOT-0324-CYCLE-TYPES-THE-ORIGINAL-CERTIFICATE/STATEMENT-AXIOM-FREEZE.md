@@ -1,0 +1,1 @@
+Blind reader saw successful exact CycleType-blind-read.lean.txt (original unnamed examples). Naming those five same example propositions permits explicit `#print axioms` audit without changing Target, definitions, examples or their tactics. Separate kernel check with same cap. No change to reader's statement.

@@ -1,0 +1,7 @@
+# Blind statement reading
+
+A separate private reader was given only CycleType.lean, not the queued card or mathematical explanation, after its Lean 4.19.0 statement build succeeded. Parent relayed the reader's paraphrase (desk interpretation, not a second machine build):
+
+> For every positive n and every partition (positive parts sum n), one permutation of 1..n presented by images with exactly those cycle-length multiset multiplicities, inversion count equals 1-based descent-position sum. No universal per-permutation/distribution/algorithm claim; n=0 excluded, n=1 trivial; repeated parts allowed, order irrelevant. Total fallback irrelevant for valid indices. Target only Prop, not proof.
+
+INFERENCE: this matches the requested 0298/0318 theorem under translating one-based labels to zero-based words: candidate `IsPermutation` has length n, distinct entries in [1,n], hence exactly all labels; `IsPartition` positive parts sum n, `List.Perm` compares multiset not order; inversion count uses positions i<j, major sum uses 1-based descent positions, `cycleType` tests least element in orbit and first positive return up to n. The mathematical reason the orbit functions give the conventional cycle type needs a universal Lean lemma; the reading does not certify code behavior on invalid inputs. This is a statement, not a claimed theorem. Examples reduce in the kernel but do not prove Target. Independent final review should build on another machine and reread statement first, as card asks. 

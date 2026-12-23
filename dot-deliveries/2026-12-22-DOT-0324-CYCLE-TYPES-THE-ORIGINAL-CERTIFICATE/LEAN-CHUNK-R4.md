@@ -1,0 +1,1 @@
+One R2 original core chunk 13_02 (three theorems) hit memory. Split exactly its three unchanged propositions into three individual source modules (namespace only; no new hypotheses). Same ≤1GiB, ≤5s, separate retry; no previous failure erased. Full original core claim only if all three complete without prohibited axioms.
