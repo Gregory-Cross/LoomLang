@@ -142,7 +142,7 @@ Then, by hand, since each needs a plan of the PC:
 ## Back
 
 - **A step that isn't committed yet:** `git apply --index -R "$P/patches/N-....patch"`. In step 1 after `new_images.py`: first `git checkout HEAD -- reference/ocaml/run.py compiler/m2/development/stream_reference.py`, then `git apply --index -R --exclude=reference/ocaml/run.py --exclude=compiler/m2/development/stream_reference.py "$P/patches/1-evaluator.patch"`. Then `git status --porcelain` prints nothing.
-- **Committed steps:** `git revert --no-edit HEAD`, once for each step, the last one first. After all five the tree is the old one, byte for byte. Step 5 can go alone, then 4, and so on; never an earlier one alone.
+- **Committed steps:** `git revert --no-edit HEAD~5..HEAD` takes back all five, the last one first, and the tree is the old one, byte for byte. For the last two only: `HEAD~2..HEAD`. Always from the end; never an earlier step alone. Don't repeat `git revert HEAD`: the second one takes back the first.
 - Images and folders under `W` and `N` can stay. Nothing in the repository points to them, except the two digests that the revert takes back.
 
 ## Optional, each only after the owner's yes

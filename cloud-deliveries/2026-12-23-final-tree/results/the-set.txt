@@ -1,0 +1,25 @@
+== the whole tree, two halves
+254 {'match': 854, 'refused': 108, 'no image': 12, 'only reported': 38, 'incomplete': 4}
+254 {'match': 862, 'incomplete': 8, 'refused': 108, 'only reported': 38}
+== without reports-of-a4.patch
+{"documents": 508, "runs": {"match": 1716, "incomplete": 12, "refused": 216, "no image": 12, "only reported": 24, "DIFFERENT": 52}, "failed": [["report-redeclared", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-declared-twice", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-undeclared", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-case-number", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-analysis-undeclared", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-arm-twice", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-arm-number", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-not-covered", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-no-rules", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-head-arity", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-variable-twice", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-pattern-undeclared", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-pattern-number", [["DIFFERENT", "m1 child: Admission shape"]]], ["report-two-grounds", [["refused", "m1 child: Admission shape"]]]]}
+== without limit.patch
+{"documents": 508, "runs": {"match": 1716, "incomplete": 12, "refused": 216, "no image": 12, "only reported": 76}, "failed": [["far-shl-1-65b-64.5-1", [["incomplete", "m1 child: quote capacity"]]], ["far-shl-5-65b-64.5-0", [["incomplete", "m1 child: quote capacity"]]], ["far-shl-A-65b-64.5-0", [["incomplete", "m1 child: quote capacity"]]]]}
+== fifty shifts, then a comparison (checks/fifty.py)
+ordinary production exit 2 stderr 'loom limit: account capacity at d.c visit 1\nm1 child: account capacity\n' lines 203 last local d.v spent [18446744073709547085, 50]
+ordinary development exit 2 stderr 'loom limit: account capacity at d.c visit 1\nm1 child: account capacity\n' lines 203 last local d.v spent [18446744073709547085, 50]
+evaluator exit 0 205 
+{'later_readable_state': {}, 'public_actions': [], 'result': 'order.1(⟨⟩)'}
+prefix equal True
+{'event': 'compare', 'site': 'd.c', 'latest_debit': [8056, 2], 'attempted_debit': [8056, 2], 'committed_pair': [18446744073709555141, 52], 'phase': 'Commit'} 2^64-1-spent = 4530
+linked-exact production exit 2 stderr 'loom limit: account capacity at d.c visit 1\nm1 child: account capacity\n' lines 203 last local d.v spent [18446744073709547085, 50]
+linked-exact development exit 2 stderr 'loom limit: account capacity at d.c visit 1\nm1 child: account capacity\n' lines 203 last local d.v spent [18446744073709547085, 50]
+evaluator exit 0 205 
+{'available': [1208925819614629174706175, 1208925819614629174706176], 'later_readable_state': {}, 'public_actions': [], 'result': 'order.1(⟨⟩)', 'selected_debit': [1, 0]}
+prefix equal True
+{'event': 'compare', 'site': 'd.c', 'latest_debit': [8056, 2], 'attempted_debit': [8056, 2], 'committed_pair': [18446744073709555141, 52], 'phase': 'Commit'} 2^64-1-spent = 4530
+== patch 5 of depth-review on real stops (checks/guard5.py)
+lets, one call too many exit 0 limit 501 frames 502 activation 501 answers {64: 'stack guard', 500: 'stack guard', 501: 'stack guard', 502: None}
+everything waits, at the limit exit 0 limit 66 frames 70 activation 66 answers {64: 'stack guard', 65: 'stack guard', 66: 'stack guard', 67: None}
+open subjects at the limit exit 0 limit 80 frames 92 activation 80 answers {64: 'stack guard', 79: 'stack guard', 80: 'stack guard', 81: None}
+rules at the limit exit 0 limit 100 frames 202 activation 100 answers {64: 'stack guard', 99: 'stack guard', 100: 'stack guard', 101: None}
