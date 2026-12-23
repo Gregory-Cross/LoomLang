@@ -1,0 +1,37 @@
+3735 documents
+  2756 both answer alike                                  b2:260 b3:387 a1add:320 a2tuple:287 a2:392 a3a:473 a3b:598 b13:39
+   928 only compiled refuses                              b2:169 b3:193 a1add:189 a2tuple:186 a2:186 a3a:1 a3b:4
+    28 ONLY THE EVALUATOR REFUSES                         b2:4 b3:4 a1add:4 a2tuple:4 a2:4 a3a:4 a3b:4
+    18 OTHER RECORD                                       b3:3 a1add:3 a2tuple:3 a2:3 a3a:3 a3b:3
+     3 both refuse                                        a1add:2 a3b:1
+     2 only compiled stops                                a3a:1 a3b:1
+| OTHER RECORD | deep: calls in calls | check-reader | check-reader  | 3 | a1add | 65 frames; 66 frames; 67 frames
+| OTHER RECORD | deep: calls in calls | public-projection | public-projection  | 15 | a2,a2tuple,a3a,a3b,b3 | 65 frames; 66 frames; 67 frames
+| only compiled refuses | declarations: not empty | check-reader | refuses: declarations | 3 | a1add | {"foo": 2}; [["foo", 2]]; {"": 0}
+| only compiled refuses | declarations: not empty | public-projection | refuses: declarations | 6 | b2,b3 | {"foo": 2}; [["foo", 2]]; {"": 0}
+| only compiled refuses | form: one that has only a report, case | pre-entry | refuses: Read form | 2 | b2,b3 | 
+| only compiled refuses | form: one that has only a report, tuple | pre-entry | refuses: Read form | 2 | b2,b3 | 
+| only compiled refuses | label: canonical | check-reader | refuses m1 child: image or offer | 35 | a1add | 'é'; 'a b'; '0'; 'int'
+| only compiled refuses | label: canonical | public-projection | refuses m1 child: image or offer | 140 | a2,a2tuple,b2,b3 | 'é'; 'a b'; '0'; 'int'
+| only compiled refuses | label: hash | check-reader | refuses m1 child: image or offer | 35 | a1add | 'é'; 'a b'; '0'; 'int'
+| only compiled refuses | label: hash | public-projection | refuses m1 child: image or offer | 140 | a2,a2tuple,b2,b3 | 'é'; 'a b'; '0'; 'int'
+| only compiled refuses | name: a definition that is called | check-reader | refuses: Read identifier | 23 | a1add | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a definition that is called | public-projection | refuses: Read identifier | 69 | a2,a2tuple,b3 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a definition that nothing calls | check-reader | refuses: Read identifier | 23 | a1add | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a definition that nothing calls | pre-entry | refuses: Read identifier | 23 | b2 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a definition that nothing calls | public-projection | refuses: Read identifier | 69 | a2,a2tuple,b3 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a label of the pool | check-reader | refuses: Name literal | 23 | a1add | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a label of the pool | public-projection | refuses: Name literal | 92 | a2,a2tuple,b2,b3 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a site | check-reader | refuses: Read identifier | 23 | a1add | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: a site | public-projection | refuses: Read identifier | 92 | a2,a2tuple,b2,b3 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: the empty label | check-reader | refuses: Name literal | 1 | a1add | ''
+| only compiled refuses | name: the empty label | public-projection | refuses: Name literal | 4 | a2,a2tuple,b2,b3 | ''
+| only compiled refuses | name: the entry's parameter | check-reader | refuses: Read identifier | 23 | a1add | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | name: the entry's parameter | public-projection | refuses: Read identifier | 92 | a2,a2tuple,b2,b3 | 'é'; 'a b'; '0'; '-x'
+| only compiled refuses | uncalled: one without parameters, literal | public-projection | refuses: Read zero arity outside A-1 | 2 | b2,b3 | 
+| only compiled refuses | uncalled: one without parameters, with a let | public-projection | refuses: Read zero arity outside A-1 | 1 | b3 | 
+| only compiled refuses | uncalled: rules that cover a choice | public-projection | refuses: a definition by rules that may not match not supported yet | 1 | a3b | 
+| only compiled refuses | uncalled: rules that may all fail | public-projection | refuses: a definition by rules that may not match not supported yet | 1 | a3b | 
+| only compiled refuses | wide: a branch and a pattern | public-projection | refuses: a case number beyond a machine word not supported yet | 1 | a3b | 18446744073709551616
+| only compiled refuses | wide: a case in the program | public-projection | refuses: a case number beyond a machine word not supported yet | 2 | a3a,a3b | 18446744073709551616 of 1180591620717411303424
+| only compiled stops | wide: a reserved case | public-projection | stops m1 child: a case number beyond a machine word | 2 | a3a,a3b | 18446744073709551616 of 1180591620717411303424

@@ -29,7 +29,7 @@ import time
 HERE = Path(__file__).resolve().parent
 M2 = Path(os.environ["LOOM_M2"]).resolve() if "LOOM_M2" in os.environ else HERE.parent if (HERE.parent / "machine").exists() else HERE.parents[2] / "compiler/m2"
 MACHINE = Path(os.environ.get("LOOM_RULES_M2", M2))  # a twin of the writer or of the gate has a folder of its own
-sys.path[:0] = [str(HERE), str(M2 / "development"), str(MACHINE / "machine"), str(MACHINE / "integration"), str(M2.parent / "m1/machine")]
+sys.path[:0] = [str(HERE), str(M2 / "development"), str(MACHINE / "machine"), str(MACHINE / "integration")]
 import wrong_documents as documents  # noqa: E402
 import a1_bundle  # noqa: E402
 import a1_emit  # noqa: E402
@@ -280,6 +280,7 @@ def edited(folder, at, old, new):
 
 
 def twin(build, out, k, row, table, subjects):
+    """What went wrong, or how many documents have shown the fault."""
     station, name, at, old, new, start, rule = row
     want = unpacked(table["starts"][start]["letters"])
     rules = [r for r, _, _ in documents.wrong(start)]
@@ -298,7 +299,7 @@ def twin(build, out, k, row, table, subjects):
         except SystemExit as e:
             return str(e)
         differ = [i for i, (a, (b, _)) in enumerate(zip(want, sent(image, wires(start, subjects[start]), 3))) if a[5:7].isupper() and a[5:7] != b]
-    return "" if any(rules[i] == rule for i in differ) else "not noticed: %d other letters, none at %s" % (len(differ), rule)
+    return len(differ) if any(rules[i] == rule for i in differ) else "not noticed: %d other letters, none at %s" % (len(differ), rule)
 
 
 def text_twins():
@@ -407,6 +408,7 @@ def main():
     else:
         import a1_offer
         options.folder.mkdir()
+        seen = {}  # by which documents each twin was noticed
         build, subjects, count = a1_offer.workshop(options.folder)[0], {}, Counter()
         with ProcessPoolExecutor(options.jobs) as pool:  # all of it before the first thread, since a process that has threads must not fork
             stations = list(pool.map(station_letters, names))
@@ -431,9 +433,12 @@ def main():
                 rows = [(k, t) for k, t in enumerate(TWINS) if t[5] in subjects]
                 for (k, t), said in zip(rows, builders.map(lambda x: twin(build, options.folder, *x, table, subjects), rows)):
                     count["twins"] += 1
-                    if said:
+                    if type(said) is int:
+                        seen[f"{t[0]}: {t[1]}"] = f"{said} documents of {t[5]}, rule {t[6]}"
+                    else:
                         report.append(dict(case=f"twin of the {t[0]}: {t[1]}", differ=said))
                 count["twins"] += len(twins)
+        (options.folder / "twins.json").write_text(json.dumps(seen, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         (options.folder / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     for r in report[:40]:
         print("BAD", ascii(json.dumps(r, ensure_ascii=False))[:400])

@@ -11,7 +11,6 @@ sys.path[:0] = [str(development), str(rig.M2 / "machine"), str(rig.M2)]
 launcher = types.ModuleType("launcher")  # it needs Windows. The tests that can run here take one number from it
 launcher.LIMIT = eval(re.search(r"^LIMIT *= *([0-9_*<]+)", (rig.M2 / "machine/launcher.py").read_text(encoding="utf-8"), re.M)[1])
 sys.modules["launcher"] = launcher
-sys.path.append(str(rig.M2.parent / "m1/machine"))
 import a1_offer
 import c_forms
 
