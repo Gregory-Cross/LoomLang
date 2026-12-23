@@ -1,0 +1,10 @@
+"""plant_reader.py EVALUATOR : faults in my reader, live sites and uses; reader.py must notice each."""
+import sys, os, subprocess, tempfile, shutil
+H = os.path.dirname(os.path.abspath(__file__)); src = open(H + '/e4.py').read(); n = 0
+F = [('strip VT and FF', "t = raw.decode('utf-8')", "t = raw.decode('utf-8').strip('\\x0b\\x0c')"), ('no space before', "t = raw.decode('utf-8')", "t = raw.decode('utf-8'); need(t[:1] not in ' \\n')"), ('definition entry refused', "need(nm(d)); need(isinstance(f, dict))", "need(nm(d) and d != 'entry'); need(isinstance(f, dict))"),
+ ('variable entry refused', "need(len(p) == 2 and nm(p[1]))", "need(len(p) == 2 and nm(p[1]) and p[1] != 'entry')"), ('parameter entry allowed', "nm(p) and p != 'entry'", "nm(p)"), ('all definitions live', "seen = {D['program']['entry']}; todo", "seen = set(F); todo"), ('all rules live', "if allvar(r): break\n        while", "if 0: break\n        while"),
+ ('only the first rule live', "if allvar(r): break\n        while", "break\n        while"), ('no peeling of lets', "while S[x][0] == 'let'", "while 0"), ('every handle is a use', "todo = [D['admissions'][D['offered'][0]]]", "todo = list(D['admissions'].values())"), ('pool all used', "used = set(); todo =", "used = set(); todo = list(P) +"), ('depth 65', "need(dep < 64", "need(dep < 65"), ('depth 63', "need(dep < 64", "need(dep < 63"), ('8,000,001 bytes', "<= 8000000", "<= 8000001"), ('zero only if used', "for v in P.values(): zero", "for v in [P[q] for q in used]: zero")]
+for name, x, y in F:
+    assert src.count(x) == 1, name; d = tempfile.mkdtemp(); open(d + '/e4.py', 'w').write(src.replace(x, y)); shutil.copy(H + '/reader.py', d)
+    p = subprocess.run([sys.executable, '-B', d + '/reader.py', sys.argv[1]], capture_output=True, text=True); shutil.rmtree(d); l = p.stdout.splitlines(); ok = len(l) > 1; n += ok; print(name, '|', l[-1].split(' {')[0] if l else p.stderr[-200:], '|', '; '.join(sorted({q.split(' | ')[0][5:].replace(' ordinary', '').replace(' linked-exact', '') for q in l[:-1]}))[:150])
+print(n, 'of', len(F), 'noticed')
