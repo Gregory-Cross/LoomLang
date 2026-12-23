@@ -1,0 +1,41 @@
+"""Writes added-inputs.json: small inputs the author's tests lack. value is a Python expression over graphrun's builders."""
+import json
+Q="cert((1,1,1),'mod',[(2,[(1,1,1)])])"
+m="Case('claim',2,%s)";f3="poly((1,1,1))";g="linked((1,1,1))"
+L=[
+('constant-second-factor',"cert((0,1),'fac',(0,1),(1,))",None,'x is not (x)(1); false claim if the second monic check is lost'),
+('padded-modular-factor',"cert((1,0,1,0,1),'mod',[(2,[(1,1,1,0),(1,1,1,0)])])",None,'x^4+x^2+1=(x^2+x+1)(x^2-x+1); false claim if the leading-one check is lost'),
+('unreduced-coefficient',"cert((0,0,1),'mod',[(2,[(2,0,1)])])",None,'x^2=x*x; false claim if coefficient<p is lost'),
+('unreduced-coefficient-3',"cert((0,0,1),'mod',[(3,[(3,0,1)])])",None,'same at p=3'),
+('composite-modular-prime',"cert((0,1),'mod',[(4,[(0,1)])])",None,'4 is no prime (modular row)'),
+('shift-two',"cert((1,0,0,0,1),'eis',2,2)",None,'shift must be 0 or 1'),
+('no-rows',"cert((0,1),'mod',[])",None,'no evidence offered'),
+('degree-seven',"cert((1,1,0,0,0,0,0,1),'mod',[(2,[(1,1,0,0,0,0,0,1)])])",None,'true claim beyond the stated degree limit'),
+('constant-modular-factor',"cert((1,1,1),'mod',[(2,[(1,),(1,1,1)])])",None,'factor of degree 0 in a list'),
+('mod-5',"cert((2,0,1),'mod',[(5,[(2,0,1)])])",2,'prime 5 is accepted'),
+('mod-7',"cert((1,0,1),'mod',[(7,[(1,0,1)])])",2,'prime 7 is accepted'),
+('eisenstein-5',"cert((-5,0,1),'eis',5,0)",1,'prime 5, negative constant'),
+('eisenstein-7',"cert((7,0,1),'eis',7,0)",1,'prime 7'),
+('eisenstein-zero-constant',"cert((0,2,1),'eis',2,0)",None,'x^2+2x: constant 0 is divisible by 4'),
+('mixed-signs-with-zero',"cert((-2,1,-2,1),'fac',(-2,1),(1,0,1))",0,'negative times zero and times positive'),
+('one-prime-multi',"cert((1,0,5,3,1),'mod',[(7,[(1,0,5,3,1)])])",2,"the page's two-prime example falls to 7 alone"),
+('two-prime-genuine',"cert((1,0,-7,3,1),'mod',[(2,[(1,1),(1,1,0,1)]),(3,[(1,0,1),(1,0,1)])])",2,'no single prime works for this one'),
+('bare-natural-coefficient',"((0,()),Case('claim',1,(2,0)))",None,'coefficient without a sign'),
+('natural-as-tail',"((zr(0),0),Case('claim',1,(2,0)))",None,'list does not end in the empty tuple'),
+('unsigned-inner-coefficient',"((zr(2),(0,(zr(1),()))),Case('claim',1,(2,0)))",None,'wrong kind inside'),
+('unsigned-inner-coefficient-shifted',"((zr(1),(0,(zr(1),()))),Case('claim',1,(2,1)))",None,'wrong kind inside, shift 1: without the sign check the run does not end'),
+('empty-polynomial',"cert((),'eis',2,0)",None,'no coefficients'),
+('wrong-kind-factor',"((zr(0),(zr(1),())),Case('claim',0,((zr(0),(zr(1),())),0)))",None,'second factor is a number'),
+('modular-factor-number',f"({f3},"+m%"((2,(0,())),())"+")",None,'modular factor is a number'),
+('modular-factor-empty',f"({f3},"+m%"((2,((),())),())"+")",None,'modular factor is empty'),
+('modular-factor-bad-tail',f"({f3},"+m%"((2,((1,0),())),())"+")",None,'modular factor list does not end'),
+('extra-field-main',Q+"+(0,)",None,'three fields'),
+('extra-field-coefficient',"((zr(2),(zr(0),(zr(1),()),0)),Case('claim',1,(2,0)))",None,'three fields'),
+('extra-field-residue',f"({f3},"+m%"((2,((1,(1,(1,()),0)),())),())"+")",None,'three fields'),
+('extra-field-factor-list',f"({f3},"+m%f"((2,({g},(),0)),())"+")",None,'three fields'),
+('extra-field-row',f"({f3},"+m%f"((2,({g},()),0),())"+")",None,'three fields'),
+('extra-field-row-list',f"({f3},"+m%f"((2,({g},())),(),0)"+")",None,'three fields'),
+('extra-field-factor-claim',"(poly((0,0,1)),Case('claim',0,(poly((0,1)),poly((0,1)),0)))",None,'three fields'),
+('extra-field-eisenstein',"(poly((2,0,1)),Case('claim',1,(2,0,0)))",None,'three fields'),
+]
+json.dump([dict(id=a,value=b,tag=c,why=d) for a,b,c,d in L],open('added-inputs.json','w'),indent=1)

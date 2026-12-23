@@ -1,0 +1,162 @@
+Guard removed or boundary moved | first noticed by | author input | added input | (own set) what happens
+"accepts" means: accepted although the strict reading of the certificate refuses; the claim itself may still be true
+unchanged program: author inputs 295 added 34 mine 10058 all as expected
+ADDED | true | main: q_nat_eq(length(x),two) | [] | ['extra-field-main'] | -
+author | true | main: f_monic(let:get(x,zero)) | ['X002', 'X020'] | ['unsigned-inner-coefficient-shifted', 'extra-field-coefficient'] | accepts
+ADDED | true | f_valid: q_nat_eq(length(a),zero) | [] | ['natural-as-tail', 'unsigned-inner-coefficient-shifted', 'wrong-kind-factor', 'extra-field-coefficient'] | does not end
+ADDED | true | f_valid: q_nat_eq(length(a),two) | [] | ['extra-field-coefficient'] | -
+ADDED | true | f_valid: q_isint(get(a,zero)) | [] | ['unsigned-inner-coefficient-shifted'] | does not end
+ADDED | true | f_valid: f_valid(get(a,one)) | [] | ['natural-as-tail', 'unsigned-inner-coefficient-shifted', 'extra-field-coefficient'] | does not end
+author | true | f_valid: q_nat_eq(length(get(a,one)),zero) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'eisenstein-5', 'eisenstein-7'] | loses
+author | true | f_valid: f_bridge([compare(size(get(a,zero)),zero)?zero|one|zero]) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'eisenstein-5', 'eisenstein-7'] | loses
+author | true | f_len: q_nat_eq(length(a),zero) | ['X006', 'X008'] | ['degree-seven'] | accepts
+author | true | f_top: q_nat_eq(length(get(a,one)),zero) | ['P00', 'P01'] | ['padded-modular-factor', 'mod-5', 'eisenstein-5', 'eisenstein-7'] | loses
+ADDED | true | f_monic: f_valid(a) | [] | ['natural-as-tail', 'unsigned-inner-coefficient-shifted', 'wrong-kind-factor', 'extra-field-coefficient'] | does not end
+ADDED | true | f_monic: f_bridge([compare(q_nat_eq(length(a),zero),one)?one|zero|one]) | [] | ['empty-polynomial'] | does not end
+author | true | f_monic: q_nat_eq(length(a),zero) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'eisenstein-5', 'eisenstein-7'] | loses
+author | true | f_monic: f_bridge([compare(q_nat_eq(length(get(a,one)),zero),one)?one|zero|one]) | ['X001', 'X010'] | ['constant-second-factor'] | accepts
+author | true | f_monic: q_nat_eq(length(get(a,one)),zero) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'eisenstein-5', 'eisenstein-7'] | loses
+author | true | f_cons: f_bridge([compare(q_nat_eq(length(b),zero),one)?zero|[compare(f_bridge([compare(size(a),zero)?zero|one|zero]), | ['P00', 'P03'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_cons: q_nat_eq(length(b),zero) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_cons: f_bridge([compare(size(a),zero)?zero|one|zero]) | ['P03', 'P11'] | [] | loses
+author | true | f_add: q_nat_eq(length(a),zero) | ['P00', 'P03'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_add: q_nat_eq(length(b),zero) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_scale: q_nat_eq(length(a),zero) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_scale: f_bridge([compare(size(b),zero)?zero|one|zero]) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_mul: q_nat_eq(length(a),zero) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_mul: q_nat_eq(length(b),zero) | ['P00', 'P04'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | true | f_eq: q_nat_eq(length(a),zero) | ['P00', 'P10'] | ['mixed-signs-with-zero'] | loses
+author | true | f_eq: q_nat_eq(length(b),zero) | ['P00', 'P10'] | ['mixed-signs-with-zero'] | loses
+author | true | f_eq: q_order_eq(cmp(get(a,zero),get(b,zero))) | ['X000', 'X009'] | [] | accepts
+author | true | f_shift: q_nat_eq(length(a),zero) | ['P03', 'P11'] | [] | loses
+author | true | f_prime: f_bridge([compare(p,two)?zero|one|zero]) | ['X003', 'X012'] | ['composite-modular-prime'] | accepts
+author | true | f_prime: f_bridge([compare(p,three)?zero|one|zero]) | ['X003', 'X012'] | ['composite-modular-prime'] | accepts
+author | true | f_prime: f_bridge([compare(p,five)?zero|one|zero]) | ['X003', 'X012'] | ['composite-modular-prime'] | accepts
+author | true | f_prime: f_bridge([compare(p,add(three,four))?zero|one|zero]) | ['X003', 'X012'] | ['composite-modular-prime'] | accepts
+author | true | f_eisenlower: q_nat_eq(length(get(a,one)),zero) | ['X004', 'X022'] | [] | accepts
+author | true | f_eisenlower: f_bridge([compare(f_remint(get(a,zero),p),zero)?zero|one|zero]) | ['X004', 'X022'] | [] | accepts
+author | true | f_eisen: f_prime(p) | ['X003', 'X012'] | [] | does not end
+ADDED | true | f_eisen: f_bridge([compare(f_bridge([compare(s,zero)?zero|one|zero]),one)?[compare(f_bridge([compare(s,one)?zero|one|ze | [] | ['shift-two'] | accepts
+ADDED | true | f_eisen: f_bridge([compare(s,zero)?zero|one|zero]) | [] | ['shift-two'] | accepts
+ADDED | true | f_eisen: f_bridge([compare(s,one)?zero|one|zero]) | [] | ['shift-two'] | accepts
+author | true | f_eisen: f_eisenlower(let:[compare(s,zero)?f_shift(f)|f|f_shift(f)],p) | ['X004', 'X022'] | [] | accepts
+author | true | f_eisen: f_bridge([compare(f_bridge([compare(f_remint(get(let:[compare(s,zero)?f_shift(f)|f|f_shift(f)],zero),nmul(p,p) | ['X005', 'X014'] | ['eisenstein-zero-constant'] | accepts
+author | true | f_eisen: f_bridge([compare(f_remint(get(let:[compare(s,zero)?f_shift(f)|f|f_shift(f)],zero),nmul(p,p)),zero)?zero|one|z | ['P01', 'P02'] | ['eisenstein-5', 'eisenstein-7'] | loses
+author | true | f_res: q_nat_eq(length(a),zero) | ['X007', 'X016'] | [] | accepts
+author | true | f_nlist_eq: q_nat_eq(length(a),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_nlist_eq: q_nat_eq(length(b),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_nlist_eq: q_nat_eq(get(a,zero),get(b,zero)) | ['X007', 'X016'] | [] | accepts
+ADDED | true | f_resvalid: q_nat_eq(length(a),zero) | [] | ['unreduced-coefficient', 'unreduced-coefficient-3', 'modular-factor-number', 'modular-factor-bad-tail'] | does not end
+ADDED | true | f_resvalid: q_nat_eq(length(a),two) | [] | ['extra-field-residue'] | -
+ADDED | true | f_resvalid: f_bridge([compare(get(a,zero),p)?one|zero|zero]) | [] | ['unreduced-coefficient', 'unreduced-coefficient-3'] | accepts
+ADDED | true | f_resvalid: f_resvalid(get(a,one),p) | [] | ['modular-factor-bad-tail', 'extra-field-residue'] | does not end
+author | true | f_natpoly: q_nat_eq(length(a),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_nz: q_nat_eq(length(a),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_step: q_nat_eq(length(d),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | true | f_fieldrem: q_nat_eq(length(f),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_digits: f_enum(f,p,k,add(n,one),<i,d>) | ['X006', 'X015'] | [] | accepts
+author | true | f_irdegrees: f_enum(f,p,k,zero,empty) | ['X006', 'X015'] | [] | accepts
+ADDED | true | f_irred: f_bridge([compare(q_nat_eq(length(f),zero),one)?one|zero|one]) | [] | ['modular-factor-empty'] | does not end
+author | true | f_irred: q_nat_eq(length(f),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+ADDED | true | f_irred: f_bridge([compare(q_nat_eq(length(get(f,one)),zero),one)?one|zero|one]) | [] | ['constant-modular-factor'] | accepts
+author | true | f_irred: q_nat_eq(length(get(f,one)),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+ADDED | true | f_irred: f_resvalid(f,p) | [] | ['unreduced-coefficient', 'unreduced-coefficient-3', 'modular-factor-number', 'modular-factor-bad-tail'] | does not end
+ADDED | true | f_irred: f_bridge([compare(f_top(f),one)?zero|one|zero]) | [] | ['padded-modular-factor'] | accepts
+ADDED | true | f_irred: f_top(f) | [] | ['padded-modular-factor'] | accepts
+author | true | f_factorsok: q_nat_eq(length(a),zero) | ['X006', 'X015'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'constant-modular-factor'] | does not end
+ADDED | true | f_factorsok: q_nat_eq(length(a),two) | [] | ['extra-field-factor-list'] | -
+author | true | f_factorsok: f_irred(get(a,zero),p) | ['X006', 'X015'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'constant-modular-factor'] | does not end
+author | true | f_factorprod: q_nat_eq(length(a),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+ADDED | true | f_rowok: q_nat_eq(length(r),two) | [] | ['extra-field-row'] | -
+ADDED | true | f_rowok: f_prime(let:get(r,zero)) | [] | ['composite-modular-prime'] | accepts
+nobody | true | f_rowok: f_bridge([compare(q_nat_eq(length(let:get(r,one)),zero),one)?one|zero|one]) | [] | [] | -
+author | true | f_rowok: q_nat_eq(length(let:get(r,one)),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_rowok: f_factorsok(let:get(r,one),let:get(r,zero)) | ['X006', 'X015'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'constant-modular-factor'] | does not end
+author | true | f_rowok: f_nlist_eq(f_res(f,let:get(r,zero)),f_res(f_factorprod(let:get(r,one)),let:get(r,zero))) | ['X007', 'X016'] | [] | accepts
+author | true | f_rowsok: q_nat_eq(length(s),zero) | ['X006', 'X007'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'composite-modular-prime'] | accepts
+ADDED | true | f_rowsok: q_nat_eq(length(s),two) | [] | ['extra-field-row-list'] | -
+author | true | f_rowsok: f_rowok(f,get(s,zero)) | ['X006', 'X007'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'composite-modular-prime'] | accepts
+author | true | f_subset: q_nat_eq(length(a),zero) | ['X008', 'X017'] | [] | accepts
+author | true | f_subset: f_subset(get(a,one),k) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_allallow: q_nat_eq(length(s),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_allallow: f_subset(get(get(s,zero),one),k) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_exclude: f_allallow(s,k) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+ADDED | true | f_mod: f_bridge([compare(f_len(f),add(four,four))?one|zero|zero]) | [] | ['degree-seven'] | accepts
+ADDED | true | f_mod: f_bridge([compare(q_nat_eq(length(s),zero),one)?one|zero|one]) | [] | ['no-rows'] | accepts
+author | true | f_mod: q_nat_eq(length(s),zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | loses
+author | true | f_mod: f_rowsok(f,s) | ['X006', 'X007'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'composite-modular-prime'] | accepts
+ADDED | true | f_claim: q_nat_eq(length(payloadb0),two) | [] | ['extra-field-factor-claim'] | -
+author | true | f_claim: f_bridge([compare(f_monic(get(payloadb0,zero)),one)?zero|[compare(f_monic(get(payloadb0,one)),one)?zero|[compa | ['X000', 'X001'] | ['constant-second-factor', 'wrong-kind-factor'] | accepts
+author | true | f_claim: f_monic(get(payloadb0,zero)) | ['X001', 'X010'] | [] | does not end
+ADDED | true | f_claim: f_monic(get(payloadb0,one)) | [] | ['constant-second-factor', 'wrong-kind-factor'] | does not end
+author | true | f_claim: f_eq(f,f_mul(get(payloadb0,zero),get(payloadb0,one))) | ['X000', 'X009'] | [] | accepts
+ADDED | true | f_claim: q_nat_eq(length(payloadb1),two) | [] | ['extra-field-eisenstein'] | -
+author | true | f_claim: f_eisen(f,get(payloadb1,zero),get(payloadb1,one)) | ['X003', 'X004'] | ['shift-two', 'eisenstein-zero-constant'] | accepts
+author | true | f_claim: f_mod(f,payloadb2) | ['X006', 'X007'] | ['padded-modular-factor', 'unreduced-coefficient', 'unreduced-coefficient-3', 'composite-modular-prime'] | accepts
+nobody | eq as less | mixed: compare(x,y) | [] | [] | -
+nobody | eq as less | ladder: compare(step,n) | [] | [] | -
+nobody | eq as less | ladder: compare(step,let:get(let:ladder(n,add(step,step),add(w,w)),one)) | [] | [] | -
+nobody | eq as less | nmul: compare(a,zero) | [] | [] | -
+nobody | eq as less | nmul: compare(b,zero) | [] | [] | -
+ADDED | eq as less | mulmix: compare(x,zero) | [] | ['mixed-signs-with-zero'] | loses
+nobody | eq as less | q_rem: compare(d,n) | [] | [] | -
+nobody | eq as less | q_rem: compare(d,let:q_rem(n,add(d,d))) | [] | [] | -
+nobody | eq as less | f_valid: compare(size(get(a,zero)),zero) | [] | [] | -
+nobody | eq as less | f_cons: compare(size(a),zero) | [] | [] | -
+nobody | eq as less | f_scale: compare(size(b),zero) | [] | [] | -
+author | eq as less | f_prime: compare(p,two) | ['P01', 'P03'] | ['two-prime-genuine'] | loses
+author | eq as less | f_prime: compare(p,three) | ['P02', 'P05'] | ['two-prime-genuine'] | loses
+ADDED | eq as less | f_prime: compare(p,five) | [] | ['mod-5', 'eisenstein-5'] | loses
+ADDED | eq as less | f_prime: compare(p,add(three,four)) | [] | ['mod-7', 'eisenstein-7', 'one-prime-multi'] | loses
+author | eq as less | f_remint: compare(let:q_rem(size(a),p),zero) | ['P02'] | ['eisenstein-5'] | loses
+author | eq as less | f_eisenlower: compare(f_remint(get(a,zero),p),zero) | ['P01', 'P02'] | ['eisenstein-5', 'eisenstein-7'] | loses
+author | eq as less | f_eisen: compare(s,zero) | ['P01', 'P02'] | ['eisenstein-5', 'eisenstein-7'] | loses
+author | eq as less | f_eisen: compare(s,one) | ['P03', 'P11'] | [] | loses
+author | eq as less | f_eisen: compare(f_remint(get(let:[compare(s,zero)?f_shift(f)|f|f_shift(f)],zero),nmul(p,p)),zero) | ['X005', 'X014'] | ['eisenstein-zero-constant'] | accepts
+ADDED | eq as less | f_resvalid: compare(get(a,zero),p) | [] | ['unreduced-coefficient', 'unreduced-coefficient-3'] | accepts
+author | eq as less | f_zeros: compare(k,zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as less | f_nz: compare(get(a,zero),zero) | ['X006', 'X015'] | [] | accepts
+nobody | eq as less | f_addmod: compare(let:add(a,b),p) | [] | [] | -
+author | eq as less | f_submod: compare(a,b) | ['X006', 'X015'] | [] | accepts
+author | eq as less | f_mmul: compare(b,zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as less | f_enum: compare(n,k) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as less | f_digits: compare(i,p) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+nobody | eq as less | f_irdegrees: compare(add(k,k),n) | [] | [] | -
+author | eq as less | f_subset: compare(k,zero) | ['X008', 'X017'] | [] | accepts
+nobody | eq as less | f_subset: compare(let:sub(f_len(get(a,zero)),one),k) | [] | [] | -
+nobody | eq as less | f_exclude: compare(add(k,k),n) | [] | [] | -
+ADDED | eq as less | f_mod: compare(f_len(f),add(four,four)) | [] | ['degree-seven'] | accepts
+author | eq as greater | mixed: compare(x,y) | ['P00', 'reader-factor-good'] | [] | loses
+author | eq as greater | ladder: compare(step,n) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+author | eq as greater | ladder: compare(step,let:get(let:ladder(n,add(step,step),add(w,w)),one)) | ['P00', 'P01'] | ['mod-5', 'mod-7', 'mixed-signs-with-zero', 'one-prime-multi'] | loses
+nobody | eq as greater | nmul: compare(a,zero) | [] | [] | -
+nobody | eq as greater | nmul: compare(b,zero) | [] | [] | -
+ADDED | eq as greater | mulmix: compare(x,zero) | [] | ['mixed-signs-with-zero'] | loses
+author | eq as greater | q_rem: compare(d,n) | ['P01', 'P03'] | ['eisenstein-7', 'two-prime-genuine'] | loses
+author | eq as greater | q_rem: compare(d,let:q_rem(n,add(d,d))) | ['P01', 'P03'] | ['eisenstein-7', 'two-prime-genuine'] | loses
+nobody | eq as greater | f_valid: compare(size(get(a,zero)),zero) | [] | [] | -
+nobody | eq as greater | f_cons: compare(size(a),zero) | [] | [] | -
+nobody | eq as greater | f_scale: compare(size(b),zero) | [] | [] | -
+author | eq as greater | f_prime: compare(p,two) | ['P01', 'P03'] | ['two-prime-genuine'] | loses
+author | eq as greater | f_prime: compare(p,three) | ['P02', 'P05'] | ['two-prime-genuine'] | loses
+ADDED | eq as greater | f_prime: compare(p,five) | [] | ['mod-5', 'eisenstein-5'] | loses
+ADDED | eq as greater | f_prime: compare(p,add(three,four)) | [] | ['mod-7', 'eisenstein-7', 'one-prime-multi'] | loses
+author | eq as greater | f_remint: compare(let:q_rem(size(a),p),zero) | ['P02'] | ['eisenstein-5'] | loses
+author | eq as greater | f_eisenlower: compare(f_remint(get(a,zero),p),zero) | ['P01', 'P02'] | ['eisenstein-5', 'eisenstein-7'] | loses
+author | eq as greater | f_eisen: compare(s,zero) | ['P01', 'P02'] | ['eisenstein-5', 'eisenstein-7'] | loses
+author | eq as greater | f_eisen: compare(s,one) | ['P03', 'P11'] | [] | loses
+author | eq as greater | f_eisen: compare(f_remint(get(let:[compare(s,zero)?f_shift(f)|f|f_shift(f)],zero),nmul(p,p)),zero) | ['X005', 'X014'] | ['eisenstein-zero-constant'] | accepts
+nobody | eq as greater | f_resvalid: compare(get(a,zero),p) | [] | [] | -
+author | eq as greater | f_zeros: compare(k,zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as greater | f_nz: compare(get(a,zero),zero) | ['X006', 'X015'] | [] | accepts
+nobody | eq as greater | f_addmod: compare(let:add(a,b),p) | [] | [] | -
+nobody | eq as greater | f_submod: compare(a,b) | [] | [] | -
+author | eq as greater | f_mmul: compare(b,zero) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as greater | f_enum: compare(n,k) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as greater | f_digits: compare(i,p) | ['P04', 'P05'] | ['mod-5', 'mod-7', 'one-prime-multi', 'two-prime-genuine'] | does not end
+author | eq as greater | f_irdegrees: compare(add(k,k),n) | ['X006', 'X015'] | [] | accepts
+author | eq as greater | f_subset: compare(k,zero) | ['X008', 'X017'] | [] | accepts
+author | eq as greater | f_subset: compare(let:sub(f_len(get(a,zero)),one),k) | ['X008', 'X017'] | [] | accepts
+author | eq as greater | f_exclude: compare(add(k,k),n) | ['X008', 'X017'] | [] | accepts
+nobody | eq as greater | f_mod: compare(f_len(f),add(four,four)) | [] | [] | -
+{('true', 'ADDED'): 28, ('true', 'author'): 63, ('true', 'nobody'): 1, ('eq as less', 'nobody'): 14, ('eq as less', 'ADDED'): 5, ('eq as less', 'author'): 14, ('eq as greater', 'author'): 21, ('eq as greater', 'nobody'): 9, ('eq as greater', 'ADDED'): 3}

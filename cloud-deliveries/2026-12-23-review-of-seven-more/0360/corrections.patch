@@ -1,0 +1,53 @@
+--- a/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/PAGE.md
++++ b/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/PAGE.md
+@@ -17,12 +17,14 @@
+ The checker tries every monic possible divisor up to half the degree and computes its remainder exactly; no trusted declaration that the reduction is irreducible.
+ 
+ ## Sometimes one prime isn't enough
+-Let F=1+5x²+3x³+x⁴.
++Let G=1−7x²+3x³+x⁴.
+ Modulo 2 it is (x+1)(x³+x+1), with irreducible degrees 1 and 3.
+ Modulo 3 it is (x²+1)², with irreducible degrees 2 and 2.
+ The cubic has no root in F2; the quadratic has no root in F3.
+ A factor of a quartic may be chosen with degree 1 or 2. Modulo 2 only 1 is possible; modulo 3 only 2.
+-There is no degree that works for both, so F is irreducible over Q.
++There is no degree that works for both, so G is irreducible over Q.
++No single prime could have done this. The discriminant of G is 33489=183². If G were irreducible modulo an odd prime p, raising to the p-th power would move its four different roots around in one cycle. A cycle of four changes the sign of the product of the root differences. But that product is ±183, a nonzero number modulo p that the p-th power leaves alone. Impossible, and p=2 is settled by the factors above.
++(The similar polynomial 1+5x²+3x³+x⁴ has the same factors modulo 2 and 3, yet it stays irreducible modulo 7, so there one prime is enough.)
+ The checker checks the full products and every factor's irreducibility before using degree subsets.
+ 
+ ## A harder example: x⁴+1
+@@ -35,4 +37,4 @@
+ Supply coefficients in increasing degree order and a certificate kind: factor, eisenstein (prime and shift 0/1), or mod (prime, list of factors, repeated for more primes).
+ It returns answer.0 for an accepted factorization, answer.1 for accepted Eisenstein, answer.2 for accepted degree exclusion.
+ It accepts only primes 2,3,5,7 and modular target degree at most six in this educational checker.
+-A refusal doesn't mean a polynomial factors. The method is incomplete. A fuel or host stop proves neither conclusion.
++A refusal doesn't mean a polynomial factors. The method is incomplete: x⁴−x²+1 is irreducible, but no certificate of these kinds exists for it. Modulo 2, 3, 5 and 7 it always splits into two quadratics (modulo 2 and 3 a square), and neither it nor its shift by 1 passes Eisenstein's test. A fuel or host stop proves neither conclusion.
+--- a/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/MATHEMATICS.md
++++ b/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/MATHEMATICS.md
+@@ -13,6 +13,6 @@
+ 
+ **Every prime can fail.** Φ8=x⁴+1. For p=2 it is (x+1)^4. For odd p, p²≡1 mod8; in F_(p²), the multiplicative group has order p²−1 divisible by8 and is cyclic. Brief justification: in finite abelian group of field units, exponent e has an element of order e by combining prime-power components, all elements are roots of X^e−1, so e≥group size by root bound; hence e=size. The field of order p² exists for odd p (adjoin square root of a nonsquare). All eighth roots of unity lie there; roots of x⁴+1 have order8 and lie there, hence irreducible factors over F_p have degree≤2. Therefore no prime makes this polynomial irreducible; degree2 is always an allowed subset sum (one degree2 or two degree1, including p2). Even unshifted multi-prime degree intersection cannot settle it. But (x+1)^4+1=x⁴+4x³+6x²+4x+2 is Eisenstein2. This is the extra argument.
+ 
+-**The genuine multi-prime example.** F=1+5x²+3x³+x⁴. Mod2: (x+1)(x³+x+1); cubic no F2 root, hence irreducible. Mod3: (x²+1)^2, quadratic no F3 root, hence irreducible. Small proper degrees {1} versus {2}, empty intersection. No assertion that every prime fails for this example (only these two primes are needed).
++**The genuine multi-prime example.** F=1+5x²+3x³+x⁴. Mod2: (x+1)(x³+x+1); cubic no F2 root, hence irreducible. Mod3: (x²+1)^2, quadratic no F3 root, hence irreducible. Small proper degrees {1} versus {2}, empty intersection. These two primes suffice, but they are not needed: F is irreducible modulo 7, an accepted prime, so [7, F mod 7] alone is a certificate. An example that no single prime settles is G=1−7x²+3x³+x⁴, with the same factors modulo 2 and 3 (5≡−7 mod 12). Its discriminant is 33489=183², a square. If G mod p were irreducible for an odd p, Frobenius would permute its four distinct roots in one 4-cycle, an odd permutation, and so send δ=∏(r_i−r_j) to −δ. But δ²=183², so δ=±183 lies in F_p, is fixed and is nonzero, a contradiction. Modulo 2 G factors as shown.
+ 
+ PROPOSED implementation accepts primes 2,3,5,7 only, each proved prime by checking integers 2..floor(sqrt p) (none divides; 2 and3 vacuous,5/7 not even). This is a genuine finite membership test, not primality oracle for arbitrary p. Modular route target degree≤6. A refused or exhausted certificate is no conclusion.
+--- a/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/PRICE.md
++++ b/dot-deliveries/2026-12-23-DOT-0360-POLYNOMIALS-THAT-DO-NOT-FACTOR/PRICE.md
+@@ -1,5 +1,5 @@
+ # Proved conservative exact-meter bound
+-Let B≥1 be max binary width of absolute integer coefficient (including asserted factors). Let D≥1 bound the degree of F, each supplied nonconstant factor, and the total degrees of each supplied factor list in a modular row. Let r be number of supplied modular rows (0 for other certificate kinds). It is impossible to bound checking an arbitrarily long list merely in terms of F's degree/digit widths: r matters, especially redundant rows or oversized false evidence. For a valid modular certificate D=deg F≤6 per row. On well-shaped but incorrect inputs the supplied larger D controls cost before rejection; malformed documents may fail admission rather than execute. This is an upper bound on sufficient-grant checker evaluation, not host memory, wall time or actual record size.
++Let B≥1 be max binary width of absolute integer coefficient (including asserted factors) and of every other natural in the certificate: each p and the shift. (Without these the per-event limit fails: F=x with p=2^999 has H=28 and limit 900, but one comparison of p with 2 costs 1050.) Let D≥1 bound the degree of F, each supplied nonconstant factor, and the total degrees of each supplied factor list in a modular row. Let r be number of supplied modular rows (0 for other certificate kinds). It is impossible to bound checking an arbitrarily long list merely in terms of F's degree/digit widths: r matters, especially redundant rows or oversized false evidence. For a valid modular certificate D=deg F≤6 per row. On well-shaped but incorrect inputs the supplied larger D controls cost before rejection; malformed documents may fail admission rather than execute. This is an upper bound on sufficient-grant checker evaluation, not host memory, wall time or actual record size.
+ 
+ For exact factor branch, product coefficient is sum of ≤D+1 terms of magnitudes ≤2^(2B), thus width ≤2B+ceil(log2(D+1))+1. All partial products/sums bounded similarly by triangle inequality. For shifting x+1, coefficient sums ≤(D+1) 2^B 2^D from binomial expansion (all recurrence partial polynomials smaller degree, same bound). Modular row input residues <p≤7; exact product of factor multiset has ℓ1 norm ≤[7(D+1)]^D (each factor degree≥1, at most D factors), including intermediate products. Reduction via doubling remainder uses divisor ≤49 (Eisenstein p²), doubles until above magnitude, and unwinds bounded natural differences. Signed arithmetic's adjusted magnitude and multiplication doubling add a fixed few bits. Remainder vectors only natural residues <p, modular multiplications repeat addition at most6 times, indices/lengths ≤D+1 or r lists traversed without integer counter. Therefore a safe common backing-width bound
+ H=2B+2D+D ceil(log2(7(D+1)))+20.
+@@ -7,7 +7,7 @@
+ 
+ Count loop visits. Polynomial add/scale/multiply recursions use nested coefficient scans bounded by O((D+2)^3); Horner shift invokes multiplier D+1 times with degree-one factor, even coarse O((D+2)^4) suffices. Natural integer multiplication ladder and q_rem recurse at most H+2 doubling stages with one return per level (small residue routines at most7 levels, comparator branches finite). Modular irreducibility per factor tries Σ_{k≤floor(D/2)}p^k ≤7^(D+1) candidate monic divisors. For each, Horner remainder has at most D+1 coefficient steps each visiting ≤D vector slots including top scan; each residue multiply ≤7 additions. At most D factors per row, r rows. Subset degree test branches at most two at each factor (≤2^(D+1) recursion nodes per degree), scans at most D candidate degrees, r rows. Other shape/canonical checks and product congruences smaller. Let S total written sites, J number of definitions in generated checker. Between recursive loop boundaries, acyclic call expansion bounded by (S+1)^(J+2) priced events (overcounts all arms); repeated recursive visits counted above, and bounded doubling stages included separately. Safe
+ E ≤ 1000(r+1)(D+2)^4(7^(D+1)+2^(D+1))(H+3)(S+1)^(J+2).
+-Proof: the nested loops and candidate enumerations above dominate each repeated helper call, count their exits and unwind operations with factor1000. No recursion increases length/degree beyond indicated bounds. This is intentionally extremely conservative, not a fitted empirical exponent.
++Proof: the nested loops and candidate enumerations above dominate each repeated helper call, count their exits and unwind operations with factor1000. No recursion increases length/degree beyond indicated bounds. This is intentionally extremely conservative, not a fitted empirical exponent. It is of no use for choosing a grant: the graph has 2599 written sites in 53 definitions, so the factor (S+1)^(J+2) alone is about 10^188.
+ 
+ E3 natural add/sub/compare price formulas from E3-b give W≤30(H+2) per charged event, C≤H+2; tuple/case constructs in this graph have at most two fields (linked lists, paired tuples) and bounded argument contributions, get/length index widths ≤H. Thus W≤30(H+2)E and C≤(H+2)E. The theorem is for exact graph and verified arithmetic helper invariants, not a claim of efficient factoring or source gate.
+ 
