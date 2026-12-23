@@ -1,0 +1,7 @@
+# Replay (run on Linux by Dot)
+Exact prior 0416 bound core files BitDigits.lean, Product.lean, Division.lean, Counts.lean, Buffer.lean copied byte-for-byte into this delivery before compiling extensions. Lean tool reused from prior approved 0416 official distribution: Lean 4.8.0 x86_64-unknown-linux-gnu df668f00e6c0 Release, official archive SHA computed c1c6b8c431e0358de4ee75be3a1ced682fb6cedcef63c153adf268d267711a20 (publisher digest absent), https://github.com/leanprover/lean4/releases/download/v4.8.0/lean-4.8.0-linux.tar.zst. Source metadata recorded in bound 0416 COMMANDS.md; tool executable SHA c2059c8da4034467e5f391cfd07b81c4a7b32a7e04ff7e50c7c385993cd77010 checked in this card. No installation/download in this card, no tool other than existing official Lean. 
+From delivery directory, create scratch output directory outside delivery and use absolute tool and shared-lock paths:
+
+    LEAN_BIN=/absolute/lean-4.8.0/bin/lean WORK=/absolute/empty-scratch-dir BUILD_LOCK=/absolute/shared-slot.lock bash REPLAY.sh > REPLAY.log 2>&1
+
+REPLAY.sh uses flock, one native check at a time, RLIMIT_AS 1048576KiB, 120s per Lean invocation. Olean outputs are not included. Axioms420.lean prints every named theorem (232). Earlier development errors fixed; final replay only evidence. Four deliberately false declarations must exit1 because kernel decide proves proposition false; no compiler trusting tactic. No C code run/installed. No actual source-to-machine qualification or new tariff adopted.

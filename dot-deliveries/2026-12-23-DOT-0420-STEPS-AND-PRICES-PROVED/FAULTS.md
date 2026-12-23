@@ -1,0 +1,6 @@
+# Wrong versions (SOURCE final kernel check; INFERENCE explanation)
+- WrongBool420: badAndSmall intentionally begins at R−1 rather than R, 3 AND 3 loses high bit and produces 1. Fails equality with band, although the reduced output is still well formed. 
+- WrongShift420: reversed amount makes bit list [false,true] (2) into [true,false] (1), 1 << 2 should return4, defective result2. Fails exact left result. 
+- WrongDiv420: strict d<z instead of d≤z; for 1/1, initial s0,next bit1,d1, z=d and wrong branch leaves remainder1 instead of0, quotient0 instead of1. Fails step equation/remainder bound/equality.
+- WrongCount420: subtract one counted column action, 0 AND 0 width1 then claims1 instead of exact R+1=2. Fails exact price equality without changing the result.
+Faults420.lean proves each separation with ordinary kernel decide, and healthy controls for small AND, SHL, DIVMOD and MUL. Each deliberately false theorem in companion source is rejected by Lean; never include these files as successful build modules. Extra actual C-group near-SHR case separately checked in ShiftSteps: x=1,y=0 has 3 actions if a singleton zero test charged distinctly; ideal width-only near gamma=2. This is an honest distinction between grouped schedules, not a wrong-result C exploit or assertion of actual physical cost. 
