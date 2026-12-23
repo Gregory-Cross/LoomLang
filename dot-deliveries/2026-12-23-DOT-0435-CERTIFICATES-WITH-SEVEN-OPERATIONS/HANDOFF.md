@@ -1,0 +1,3 @@
+PARTIAL — proposed E4 24/24 model answers and 3/3 actual historical E3 selected comparisons, native E4/compiled/current admission NOT RUN. See REPORT/TABLE for bounds.
+Lessons: modular power and packing are mathematically concise but logical work is not cheap arithmetic count; very small proof input can generate huge exact records. Constructive prime chains prove real 50/100/200-digit primes without assuming a probable prime test.
+New ideas: use exact bounded packing certificates to reduce structural event volume; compare a separate divisor-one/two exact schedule only after deciding new owner tariff; bind a compact resumable trace protocol with explicit checked evidence obligations.
