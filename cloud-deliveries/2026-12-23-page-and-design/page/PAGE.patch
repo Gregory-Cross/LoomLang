@@ -1,0 +1,263 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/DIVISION-PRICE.md b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/DIVISION-PRICE.md
+index 65d69774..9252b58f 100644
+--- a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/DIVISION-PRICE.md
++++ b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/DIVISION-PRICE.md
+@@ -1,6 +1,6 @@
+ # The price of division
+ 
+-SOURCE · The owner decided that division costs the exact count of proposal 0293. This page fixes the schedule behind that count, proves it, and says what changes. It replaces the price and the schedule of the row "a ≥ b" on [DIVMOD.md](../../../../docs/spec/evaluator/DIVMOD.md). Everything else on that page and on [DIVMOD-ZERO.md](../../../../docs/spec/evaluator/DIVMOD-ZERO.md) stays.
++SOURCE · The owner decided that division costs the exact count of proposal 0293. This page fixes the schedule behind that count, proves it, and says what changes. It replaces the price and the schedule of the row "a ≥ b" on [DIVMOD.md](../../../../docs/spec/evaluator/DIVMOD.md). What else of that page and of [DIVMOD-ZERO.md](../../../../docs/spec/evaluator/DIVMOD-ZERO.md) doesn't hold in E4 stands in [EDITION.md](EDITION.md), E4-h.
+ 
+ Labels: SOURCE is taken from a page or a decision, INFERENCE is proved or computed here, PROPOSED is a choice made here.
+ 
+@@ -156,7 +156,7 @@ INFERENCE · **The new price does not cover today's schedule.** Today's page cle
+ - **The smallest pair is 2 ÷ 2:** 53 reserved (47 carried out), and N = 33. Every other uncovered pair has n ≥ 2 and d ≥ 2.
+ - Even the whole price w is not enough in general: at the widths 4 and 4 (8 ÷ 8) the schedule needs 96 actions more than N, while w−N = 61. This is the least such case.
+ 
+-So whoever takes this price must also take the schedule of section 1. The record changes too: `compare` reads the divisor K times in each pass, not a times.
++So whoever takes this price must also take the schedule of section 1. The record changes too: in each pass `compare` goes over the divisor K times, not a times. A range is still written once (EDITION.md, table of the digits read).
+ 
+ ## 4. What the review left open
+ 
+@@ -202,6 +202,4 @@ INFERENCE · **Checked by running.** Three builds of the reference evaluator's s
+ - **The unit is an assumption.** One action takes in reading at most one digit of n or d, the buffer and field changes at one place, and at most one cell formed. SOURCE · DIVMOD.md asks for separate evidence that an implementation can do this within its bounds; this page does not give it.
+ - **No bound for the other two rows.** For a < b and for d = 0, w grows with b or a while the actions need not. Those prices are unchanged.
+ - **A refusal on work** does none of these actions, so the ratios do not speak about it.
+-- **Standing update (SOURCE peer REPORT.md):** the peer evaluator reports 80/80 byte matches on 0415 and independent larger comparisons. No exact raw peer captures or complete source tree bound to 0430, so replay NOT RUN here; compiled Loom program NOT RUN. Historical referenced scripts not in this card; historical checks are not new evidence.
+-
+-
++- **How it was checked.** INFERENCE · A review ran the schedule of section 1 step by step for all n and d below 128 with a ≥ b, d > 0. Results, widths, N and the skipped actions were as stated. The reference evaluator with the patches of 2026-12-23 pays this price. No compiled Loom program is claimed.
+diff --git a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/EDITION.md b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/EDITION.md
+index 7221f325..7b2f99a1 100644
+--- a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/EDITION.md
++++ b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/EDITION.md
+@@ -1,24 +1,29 @@
+ # E4 · Multiplication, division, shifts and bitwise operations
+ 
+-**PROPOSED · E4 corrected supplement for card 0430, against E3 at 93fdc265.** Owner decisions marked DECIDED; other rows retain draft standing. In particular Boolean γ=R+1 is the reviewer proposal, not adopted. E4 is E3 with seven more operations. A *row* is one priced line of the edition. An *event* is one reached operation. *Work* and *construction* are the two allowances, and a pair is always [work, construction]. W and C are what is left of them when an event is reached, not the grant. A *hold* reserves without paying. *Commit* publishes payment and result together. The *width* of a number is the count of its binary digits, and bits(x) is the width of x, with bits(0) = 1. The *header* of a value is what is stored about it when formed or admitted: kind, natural width and at width one an internal *zero mark*, tuple arity, or case choice, count and alternative. The natural zero mark is internal, not itself a record member. A division of width-one divisor records the classification in divisor_classification; this does not disclose the zero mark of every admitted value. The recorded construction header for a natural contains only kind; an operand-header read supplies its width. A *digit* is a binary digit; digit i stands for 2^i. A *pass* goes over digits of the operands. The *size pass* finds the width of the result and the *emission* writes the result. A *schedule* is the list of steps that a price counts. A *run* carries out one start for one observer. An *image* is a compiled program. Page names without a folder are files of `docs/spec/evaluator/`.
++**PROPOSED · Draft for review, against E3 at commit 93fdc265.** What the owner decided is marked DECIDED. All else is PROPOSED, also where a paragraph says SOURCE, which names only where a rule comes from. E4 is E3 with seven more operations. A *row* is one line of table E3-b or E4-b. An *event* is one reached priced site: the entry, a read, a call, or an operation. Here `tuple`, `case`, `length` and `get` are operations too. A structural row has no event. *Work* and *construction* are the two allowances, and a pair is always [work, construction]. W and C are what is left of them when an event is reached, not the grant. A *hold* reserves without paying. *Commit* publishes payment and result together. The *width* of a number is the count of its binary digits, and bits(x) is the width of x, with bits(0) = 1. The *header* of a value is what is stored about it when formed or admitted: kind, natural width and at width one an internal *zero mark*, tuple arity, or case choice, count and alternative. The record shows a header in parts: the member `header` of a number has only its kind, an item of `operand_headers` has also its width, and the zero mark is seen only in the `divisor_classification` of a division. A *digit* is a binary digit; digit i stands for 2^i. A *pass* goes over digits of the operands. The *size pass* finds the width of the result and the *emission* writes the result. A *step schedule* is the list of steps that a price counts. The *schedule of a start* is something else: the member `context.schedule`, which can stop a run (E4-e). A *run* carries out one start for one observer. An *image* is a compiled program. Page names without a folder are files of `docs/spec/evaluator/`.
+ 
+-The text has two pages. This one says what happens and what it costs. [MEMBERS.md](MEMBERS.md) lists every member of every line of the record. The examples and complete record predictions accompany the supplement. Where this text and E3, or this text and a page of `docs/spec/evaluator/`, differ, this text holds for a4-pair. [CHANGES.md](../CHANGES.md) maps the replaced sentences of the current E3 page and the known changed evaluator clauses; unbound underlying page wording is explicitly missing.
++The text has three pages. This one says what happens and what it costs. [MEMBERS.md](MEMBERS.md) lists every member of every line of the record. [DIVISION-PRICE.md](DIVISION-PRICE.md) fixes the steps of a division and proves its price. Where this text and E3, or this text and a page of `docs/spec/evaluator/`, differ, this text holds for a4-pair. E4-h lists the sentences of those pages that don't hold here.
+ 
+ ## E4-a · Domain and document
+ 
+-DECIDED (SOURCE: the task's statement of the owner's decisions) · (1) A record shows the digits that were read as ranges. (2) The k-th value formed in a run is value k, whether an equal one was formed before or not. The logical store retains neither content nor header of a dead value. Its name may stand in records and provenance; no physical storage release is claimed. A computed zero is value k like any other number. Only the zero in the result (0, n) of n divided by 0 is a standing constant with a fixed name. (3) Division costs the exact count of [DIVISION-PRICE.md](DIVISION-PRICE.md). (4) All seven operations come in one edition, and the bitwise ones are built first.
++DECIDED · (1) A record of a4-pair shows the digits that were read as ranges, for every operation. (2) The k-th value formed in a run is value k. A computed zero is a value like any other. Only the zero in the result (0, n) of n divided by 0 is a standing constant with a fixed name. (3) A division with y > 0 and a ≥ b costs the exact count of [DIVISION-PRICE.md](DIVISION-PRICE.md). (4) All seven operations come in one edition. (5) Quotient and remainder are one operation. Here it works on numbers. For integers, which this edition doesn't have, the remainder is never negative.
+ 
+-PROPOSED · One new profile, **a4-pair**. It has the 25 rows of a3b-pair and the sixteen rows of table E4-b, 41 in all. The operations and their rows are exactly table E4-b and the 25 inherited rows. Its descriptor is a new file with its own digest. E1 to E3 keep their digests, starts and records.
++PROPOSED, OWNER UNDECIDED · Four things: the steps γ of `and`, `or`, `xor` (E4-b); the order in which a division numbers its three values (E4-c); how a division ends that finds no room for its buffer, and the limit of 8,000,000 digits of today's evaluator (both E4-e).
+ 
+-PROPOSED · **Read a4-pair as a3b-pair** in E3-a through E3-e and E3-h (including the current member clarifications); E4-f/g cover the new test and gate obligations, while all existing E3 populations are untouched (`compiler/m2/editions/E3/EDITION.md`), with exactly these changes:
++PROPOSED · As in E3-c, nothing is kept about a value that has died. Only its name may still stand in a line.
++
++PROPOSED · One new profile, **a4-pair**. It has the 25 rows of a3b-pair and the sixteen rows of table E4-b, 41 in all. The operations and their rows are exactly table E4-b and the 25 inherited rows. Its descriptor is a new file with its own digest. That file doesn't exist yet, so no digest is given here. The labels `canonical` and `hash` are K0 and H0, as in E3-a, and any other text there is a document error. E1 to E3 keep their digests, starts and records.
++
++PROPOSED · **Read a4-pair as a3b-pair** in E3-a to E3-e and E3-h (`compiler/m2/editions/E3/EDITION.md`), with exactly these changes:
+ 
+ 1. `["prim",op,[left,right]]` also takes the names `mul`, `divmod`, `shl`, `shr`, `and`, `or`, `xor`. For a shift, left is the number and right is the amount. For `divmod`, left is the dividend and right is the divisor.
+ 2. `divmod` is now an operation of `prim`. No document member is added; a top-level member named `divmod` is rejected. All other E3-a exclusions remain.
+ 3. The new rows and their timing: E4-b.
+-4. E3 already uses fresh formation names; E4-c extends that rule to the new operations, with division formation order proposed separately. Existing formation names are unchanged.
++4. The seven form values too: E4-c. A division forms up to three in one event, so the number of names can be greater than the number of formations. The rule for the old operations stays.
+ 5. The screen before entry covers the seven: E4-d.
+ 6. Digits are shown as ranges, also for `add`, `sub` and `compare`: E4-b.
+-7. As in E3, no `interned` or `alias_of_staged_child` member. For a4-pair only, use `digit_ranges` in place of `digit_reads` (including Compare order_witness); drop `accesses` in the Stage of `add` and `sub`. No other old member is deleted.
++7. `digit_ranges` stands where E3 has `digit_reads`, also in the `order_witness` of a `compare`. The Stage of `add` and `sub` has `digit_ranges` and no `accesses`. No other member of an old operation changes.
++8. The digest, the 41 rows and the name of the profile are those of a4-pair.
+ 
+ So `meaning_manifest` is always there and all 25 old rows keep their price. A program with one of the seven names under a3a-pair or a3b-pair stays a document error.
+ 
+@@ -35,9 +40,9 @@ So `meaning_manifest` is always there and all 25 old rows keep their price. A pr
+ | `shr` | ⌊x/2^y⌋ | SHIFT |
+ | `and`, `or`, `xor` | digit by digit, without a fixed width | BITWISE |
+ 
+-If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND, SHIFT, BITWISE). No one of these operations on obtained operands itself fails. Each committed natural row forms its E4-c values anew even when zero or equal to an operand; a wrong kind forms nothing. Operand failure or stop propagates.
++If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND, SHIFT, BITWISE). No one of these operations on obtained operands itself fails. Each committed natural row forms its values anew (E4-c), also if one is zero or equals an operand. A wrong kind forms nothing. If an operand ends in a stop or in an unmatched call, the operation isn't reached.
+ 
+-**Table E4-b, prices.** a and b are the widths of x and y in this order, m = max(a,b). For two natural operands, work is **w = a + b + R + T + γ**; for wrong kinds the separate rule below governs. R reserves the result, T the working space, γ counts the steps. c is the construction.
++PROPOSED, except the γ of `divmod.funded`, which is DECIDED · **Table E4-b, prices.** a and b are the widths of x and y in this order, m = max(a,b). For two natural operands, work is **w = a + b + R + T + γ**; for wrong kinds the separate rule below governs. R reserves the result, T the working space, γ counts the steps. c is the construction.
+ 
+ | Row | When | R | p | T | γ | c |
+ |---|---|---|---|---|---|---|
+@@ -48,19 +53,19 @@ If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND,
+ | `shl.natural` | two numbers | a+U, with U = 2^b−1; see L in the next row | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+ | `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1. So L and U are the least and the greatest amount of width b | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
+ | `shr.natural`, far | b > bits(a) | 1 | bits(2(a+2)) | 4p | 1 | 1 |
+-| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 (**PROPOSED**) | bits of the result |
+-| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 (**PROPOSED**) | bits of the result |
++| `and.natural` | two numbers | min(a,b) | bits(2(a+b+2)) | 4p | R+1 (**OWNER UNDECIDED**) | bits of the result |
++| `or.natural`, `xor.natural` | two numbers | m | bits(2(a+b+2)) | 4p | R+1 (**OWNER UNDECIDED**) | bits of the result |
+ | `mul.wrong-kind` and six more, one for each operation | an operand is no number | 0 | – | 0 | 1 | 0 |
+ 
+-**Reason for each summand.** α=a+b charges two validated operand widths even if their digits are not read, as in E3 Compare. R bounds total new logical cells: product width ≤a+b; divmod includes pair and both widths; for shifts R follows from both operand widths; Boolean uses min/max width as appropriate. T reserves cursor/state fields of p digits (four generally, eight for multiply and positive division, none for division by zero, with a B-digit buffer for funded division). γ reserves the schedule actions: product a·b plus a+b output-column work per pass, funded division as derived in DIVISION-PRICE, zero division one transfer action, short division 2R per draft, shifts b amount steps plus R emission and one possible zero test in shl, far shr one zero emission. Boolean PROPOSED: in the prescribed grouped column schedule, downward size pass and forward emission cover R+1 steps, not 2(m+1), including a zero result. This is an exact count for that schedule, not a lower bound for every algorithm. Work w depends only on the headers and, in the left-shift certificate, the available W. Construction c is the exact result charge and can depend on the digits; in a sized row it is established after WorkHold (far shr by headers alone).
++**Why the price is so.** This paragraph explains and adds no rule. a+b pays for the two operands, also if no digit of them is read. R is never less than c. T holds fields of p digits: eight for a product and for a division by a positive number, none for a division by 0 and for a wrong kind, else four. A funded division has b+1 digits more, its buffer. γ counts steps. For `and`, `or`, `xor` the size pass goes down from place R−1 to place c−1 and the emission up from 0 to c−1, together R+1 steps. For a shift there are at most b steps for the amount, one zero test (`shl` alone) and R digits written. The work w depends only on the headers. The construction c is that of the result. So it can depend on digits: 2·2 costs [56,3] and 3·3 costs [56,4].
+ 
+ For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 for a tuple or a case. `bits(a)` is the width of the number a, which is itself a width. The rows `divmod.short` and `divmod.funded` show two more numbers under the names `K` and `L`: max(1, a−b+1) and min(a,b). `divmod.zero` does not show them. This `L` is not the L of the shifts.
+ 
+-SOURCE · Of the draft prices, all except the three Boolean γ terms retain their draft rule here. Boolean γ=R+1 is the reviewer proposal and not adopted. The division funded count is owner-decided; its proof is in [DIVISION-PRICE.md](DIVISION-PRICE.md).
++SOURCE · The prices of `mul`, of the shifts, of `divmod.zero` and of `divmod.short` are those of MUL, SHIFT, DIVMOD-ZERO and DIVMOD. For `and`, `or`, `xor` the page BITWISE has γ = 2(m+1). R+1 is the count that a review proposed and that today's patches use.
+ 
+-**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. No digit is read before the work is held. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
++**What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. A sized row reads no digit before its WorkHold. A paired row reads none before its FullHold. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
+ 
+-**Operands.** They are evaluated in written order, each occurrence anew. One child may be written in both places of an operation. It is then reached and paid twice, and each reach is a visit of its own. Each reach is evaluated anew. A read of the same bound value gives the same name twice; a child ending in a formation gives fresh names on each Commit.
++**Operands.** They are evaluated in written order, each occurrence anew. One child may be written in both places of a `prim`, and only there (E3-a). It is then reached and paid twice, and each reach is a visit of its own. Each reach is evaluated anew. A read of the same bound value gives the same name twice; a child ending in a formation gives fresh names on each Commit.
+ 
+ **The phases of an event, in order.** *Before the quote* is the instant when all operands are obtained and nothing has been quoted.
+ 
+@@ -68,16 +73,16 @@ SOURCE · Of the draft prices, all except the three Boolean γ terms retain thei
+ |---|---|---|
+ | **sized**: `add.natural`, `sub.natural`, `mul.natural`, `divmod.funded`, `shl.natural`, `shr.natural`, `and.natural`, `or.natural`, `xor.natural` | Quote, WorkCheck, WorkHold, SizePass, FullHold, Stage, Commit | after WorkCheck; or WorkHold, SizePass, ConstructionCheck, Release |
+ | **paired**: `divmod.zero`, `divmod.short`, both natural rows of `compare`, `tuple.form`, `case.form`, `length.tuple` | Quote, PairCheck, FullHold, Stage, Commit | after PairCheck |
+-| **work only**: all others | Quote, WorkCheck, FullHold, Stage, Commit. `get.inside` and `get.outside` have PositionCheck between FullHold and Stage | after WorkCheck |
++| **work only**: all other rows that have events | Quote, WorkCheck, FullHold, Stage, Commit. `get.inside` and `get.outside` have PositionCheck between FullHold and Stage | after WorkCheck |
+ 
+ - `ConstructionCheck` is written only when it refuses.
+-- The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1. Its Quote has the member `header_size`. Everything else is as for a sized row: Quote [w,null], WorkCheck (width_evidence on refusal), WorkHold, then full hold or ConstructionCheck refusal and release. Stage digit_ranges is []; never a paired check.
++- The far row of `shr.natural` is sized but has no SizePass, since its headers already give c = 1. Its Quote has the member `header_size`, and `digit_ranges` in its Stage is `[]`. All else is as for a sized row, the `null` in Quote and the ConstructionCheck included.
+ - The size pass runs also if C = 0.
+ - The checks: work w ≤ W, construction c ≤ C. PairCheck makes both. If both fail, the stop is for work.
+ - `deficits` is [max(0,w−W), max(0,c−C)] for a paired row. A refused WorkCheck of a work-only row gives [w−W, 0]. A refused ConstructionCheck gives [0, c−C]. A refused WorkCheck of a sized row gives [w−W, d], where d is the number of D if D has only one, else `null`. On a certified stop it is [`null`, d] with the same d.
+ - A refused event or interruption before Commit pays nothing. Everything held is released. A stop at Commit preserves that Commit and its debit.
+ 
+-**S and D.** A refused WorkCheck of a sized row knows two sets. S covers constructions permitted by the two widths; it is an exact set except the explicitly enclosing interval for divmod.funded. The interval is not a claim of attainability of every member. The zero mark is not used for it: at a = 1, S covers both 0 and 1. D is its image under s ↦ max(0, s−C). S as written, with the kind of set used in the record:
++**S and D.** A refused WorkCheck of a sized row knows two sets. S has the constructions c that occur for operands of these two widths in this row. Only for `divmod.funded` with b ≥ 2 it may have more. The digits of x and its zero mark are not used: at a = 1, S covers the results for x = 0 and for x = 1. D is its image under s ↦ max(0, s−C). S as written, with the kind of set used in the record:
+ 
+ | Row | S |
+ |---|---|
+@@ -94,7 +99,7 @@ SOURCE · Of the draft prices, all except the three Boolean γ terms retain thei
+ | `or.natural` | set {m} |
+ | `xor.natural` | set {m} if a ≠ b, else interval 1..max(1,a−1) |
+ 
+-A set with equal members has them once. D has the kind of S. There is one exception: if the point and the lower end of a *point and interval* both become 0, they are one piece, and D is the interval from 0 to the image of the upper end. Two pieces that are only neighbours, such as 0 and 1..2, stay two. `requested` in the event's line then has the number of S as its second number if S has only one, while `requested` in Quote keeps `null`. `exact_width` and `exact_deficit` are the sole number of S and of D, also if they are written as an interval with equal ends. The *minimum* is the least number of D. D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
++A set with equal members has them once. D has the kind of S. There is one exception: if the point and the lower end of a *point and interval* both become 0, they are one piece, and D is the interval from 0 to the image of the upper end. Two pieces that are only neighbours, such as 0 and 1..2, stay two. On a refused WorkCheck without a certificate, `requested` in the event's line is [w,s] if S has the one number s, else [w,null]. `requested` in Quote is [w,null] in both cases. `exact_width` and `exact_deficit` are the sole number of S and of D, also if they are written as an interval with equal ends. The *minimum* is the least number of D. D is *sufficient* if its greatest number is 0, *short* if its least number is above 0, else *undetermined*.
+ 
+ **The certified stop of `shl`.** If b ≥ bits(W) + 2, the quote forms neither 2^b nor w. It stops for work with the proof w > 2^(b−1) > W (SHIFT, phase 1). Then:
+ 
+@@ -106,9 +111,9 @@ A set with equal members has them once. D has the kind of S. There is one except
+ 
+ Without a certificate, all ends are plain numbers.
+ 
+-SOURCE · The same operands can be certified at one W and priced at the next: 1 shifted left by 4 is certified at remaining W = 1 and priced at remaining W = 2. With entry and two reads the respective initial work grants are 4 and 5.
++INFERENCE · The same operands can be certified at one W and get a written price at the next: 1 shifted left by 4 is certified if W = 1, and if W = 2 its price is written, and it is refused all the same. W is what is left at the event. With the entry and two reads before it, the grants are 4 and 5.
+ 
+-**Table E4-b, digits read.** A range names an operand, a first digit, a last digit and a sweep. It says that this sweep reads every digit from the first to the last, both included, and in which direction it goes. It does not say how often. A digit above an operand's width is never read. The ranges stand in the record in the order given here (sweep order then operand position); this is record order, not a temporal order of individual reads. Each table range is listed once, not one entry per interleaved digit. a and b are the widths of the operands, and in the rows of `mul`, `and`, `or`, `xor` c is the construction, which is there the width of the result.
++PROPOSED · **Table E4-b, digits read.** A range names an operand, a first digit, a last digit and a sweep. It says that this sweep reads every digit from the first to the last, both included, and in which direction it goes. It does not say how often. A digit above an operand's width is never read. The ranges stand in the record in the order given here (sweep order then operand position); this is record order, not a temporal order of individual reads. Each table range is listed once, not one entry per interleaved digit. a and b are the widths of the operands, and in the rows of `mul`, `and`, `or`, `xor` c is the construction, which is there the width of the result.
+ 
+ | Row | Size pass | Emission, shown in Stage |
+ |---|---|---|
+@@ -124,7 +129,9 @@ SOURCE · The same operands can be certified at one W and priced at the next: 1
+ | `compare`, a ≠ b | no size pass | none |
+ | every wrong kind | no size pass | no member `digit_ranges` |
+ 
+-If no range applies, the member is there with `[]`, unless the table says that there is no such member. The ranges are those of the schedule that the price counts. The price can reserve steps not made, as in a product with a factor zero. Reading a width or zero mark from a stored header is a header read and not a digit read. An image may read whole words. Each word that it reads holds a digit of a range of the same pass, and the width and the number that it gives do not depend on digits of that word outside the ranges. It may do without some digits of a range, for example when a difference is 0.
++If no range applies, the member is there with `[]`, unless the table says that there is no such member. The ranges are those of the step schedule that the price counts, whatever a program really reads. The price can pay for steps that are not made, as in a product with a factor zero. Reading a width or a zero mark is no digit read.
++
++PROPOSED · An image may read whole words. Each word that it reads holds a digit of a range of the same pass, and the width and the number that it gives don't depend on digits of that word outside the ranges. It may leave out digits of a range that it doesn't need. It writes the ranges of the table in every case.
+ 
+ ## E4-c · Names, continuations and calls
+ 
+@@ -136,7 +143,7 @@ DECIDED · The k-th value formed in the run has the name `["formed",k]`, with k
+ 
+ SOURCE for inherited E3 formations, PROPOSED for new E4 rows · These events form a value: a natural row of `add`, `sub`, `mul`, `shl`, `shr`, `and`, `or`, `xor` one number; `length.tuple` one number; `compare` of two numbers one case; `tuple.form` and `case.form` one tuple or case, also the empty tuple; `divmod.zero` one tuple.
+ 
+-PROPOSED, OWNER UNDECIDED: `divmod.short` and `divmod.funded` form quotient, remainder and tuple. Assign next names first to quotient, then remainder, then tuple, all in the same atomic Commit; this is the candidate used for this page and its tests. The owner decided fresh sequential names, not this internal order. On a different order, all affected references and subsequent predictions must be regenerated. No observable intermediate stop is proposed. This is a role order for wire names, not a physical allocation order.
++PROPOSED, OWNER UNDECIDED · `divmod.short` and `divmod.funded` form three values in one Commit: the quotient takes the next number, the remainder the one after it, the tuple the third. No stop is possible between them. This is an order of names. It doesn't say in which order a program reserves or fills its storage.
+ 
+ SOURCE inherited E3-c · An event that does not commit takes no number. A wrong kind, a read, a call, `get` and an analysis form nothing: their result keeps the name it has.
+ 
+@@ -164,15 +171,28 @@ PROPOSED · The lines and their members are in [MEMBERS.md](MEMBERS.md). The sec
+ 
+ If the event is refused before the selected `hold` or `commit`, refusal ends the run and the schedule has no effect. An unreached valid visit likewise has no effect. Target not a priced site or visit zero is a document error. At refusal and under-hold stop primitive.route and result_source are unreached, except the inherited natural Add/Sub route at under-hold; before quote primitive is absent. After any stop come the `analysis-subject-cut` lines of the open analyses and the projection. Only the `rule-selection` line of a call refused for work comes before them. In the projection, `stop` of interruption has only the cause; that of refusal has only the axis. The observer `linked-exact` has `selected_debit` and `available` there as always.
+ 
+-**Limits of a build.** SOURCE · SHIFT: "A machine-word overflow in a build, on a price the profile can establish, is a build fault: never an allowance cut and never 'unavailable'." PROPOSED · How long a number, how high a price and how long a record may be is the choice of the build. A build names its limits. When a run meets one, the run is incomplete, and no comparison counts it, neither as agreement nor as a difference. Such a run is incomplete: no further canonical line or projection; report the limit, site and visit outside the record.
++**Limits of a build.** SOURCE · SHIFT: "A machine-word overflow in a build, on a price the profile can establish, is a build fault: never an allowance cut and never "unavailable"." PROPOSED · How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. A refusal and a stop of the schedule before the Commit come before a limit on the length of a result. When a run meets a limit, it writes no further line and no projection, and it tells the limit, the site and the visit outside the record. Its exit is not 0. Such a run is incomplete. No comparison counts it, neither as agreement nor as a difference. OWNER UNDECIDED · Today's evaluator forms no number of more than 8,000,000 digits. That is a limit of this build and no rule of the edition.
++
++**No room for the buffer.** PROPOSED, OWNER UNDECIDED · A funded division needs b+1 digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the run ends as at a storage failure in E3-b: the hold is released, no line is written for the event, no projection follows, the exit is not 0, and the run is incomplete.
+ 
+ ## E4-f · How to judge the files
+ 
+-PROPOSED · Freeze the companion forty documents and their exact records with the standing of every price explicit. Compare one fresh run per observer, preserving actual output bytes, exit and independently bound descriptor/page. No compiled qualification follows.
++PROPOSED · Expected records are made without the evaluator that they judge, and frozen before it runs. Compare one fresh run for each observer: the bytes of the output and the exit. Which starts are frozen is written down outside this page.
+ 
+ ## E4-g · Boundary
+ 
+-SOURCE · All earlier populations are preserved. PROPOSED · E4 can be frozen only with a reviewed text, its descriptor, reference support for all seven operations, and records of the reference that agree with the frozen companion records. The bitwise operations may be built and compared before the others exist; until a row is built, the emitter refuses a program that asks for it. No freeze, no compiled run and no qualification is claimed here.
++PROPOSED · The starts and records of all earlier editions stay as they are. PROPOSED · E4 can be frozen only with a reviewed text, its descriptor, reference support for all seven operations, and records of the reference that agree with the frozen ones. The bitwise operations may be built and compared before the others exist; until a row is built, the emitter refuses a program that asks for it. No freeze, no compiled run and no qualification is claimed here.
+ 
+-### Current E3-h inheritance (clarification, not new law)
+-The private event envelope and complete source at stops, ordered source operands including child site strings where applicable, open ancestor pending frames, holds reached/released and phase sequence, Quote and WorkCheck evidence, SizePass/ranges, Stage/Compare order_witness, and route/result_source table retain the current E3-h member discipline. See CHANGES.md at 195–297 for explicit additions only. Entry event activation is null while its paid_event names activation 1. Before-quote has no primitive; refusal/hold has unreached route except inherited natural Add/Sub. Construction refusal releases [w,0], not the unfunded [w,c]; hold-stop releases full pair. Commit-stop preserves publication and selected sample but ordinary projection gives stop cause, not successful result. Conditional records require correct admission and descriptor; K0/H0 are fixture placeholders, not a real descriptor seal.
++## E4-h · Sentences of the older pages that don't hold here
++
++PROPOSED · For a4-pair, in `docs/spec/evaluator/`:
++
++| Page | What doesn't hold | Here instead |
++|---|---|---|
++| DIVMOD | γ = 8a(b+1)+2R for a ≥ b; a pass that clears the buffer and makes a rounds | [DIVISION-PRICE.md](DIVISION-PRICE.md), section 1 |
++| DIVMOD-ZERO | a zero divisor is known by its identity ("identity route") | the zero mark, E4-b. A computed zero counts too |
++| BITWISE | γ = 2(m+1) | R+1, OWNER UNDECIDED |
++| SHIFT | the order in which the amount's digits are read is left open | from b−1 down to 0 |
++| WRONG-KIND | only tuples and the built-in none are other kinds | every case is one, and counts 1 |
++| all of them | the profile names b1-pair, b9-pair, b10-pair; "interned"; an operand or result known by its identity | a4-pair; E4-c |
++| pages on `add`, `sub`, `compare` | digits listed one by one | ranges, E4-b |
+diff --git a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/MEMBERS.md b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/MEMBERS.md
+index de811de2..97fa4def 100644
+--- a/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/MEMBERS.md
++++ b/dot-deliveries/2026-12-23-DOT-0430-THE-PAGE-OF-SEVEN-CORRECTED/page/MEMBERS.md
+@@ -6,7 +6,7 @@
+ 
+ **Forms.** *number*: a natural number. *pair*: the list of two numbers [work, construction]. *text*: a JSON text. *truth*: `true` or `false`. *reference*: a name of E4-c, which is a pool label (a text), `["canonical","natural-zero"]`, `["formed",k]`, `["builtin","empty-tuple"]` or `["builtin","none"]`. *map*: an object whose member names are not fixed here. *requested*: a pair in which one or both numbers can be `null`; *deficits* likewise. An empty second column means: always.
+ 
+-In a start, `["natural",w,s]` is the number of width w with the digits s, **the lowest digit first**. In the record `binary_digits` has the highest first.
++In a start, `["natural",w,s]` is the number of width w. s is a text of w digits, each 0 or 1, **the lowest digit first**: `["natural",3,"011"]` is 6. The number zero is `["natural",1,"0"]`. In the record `binary_digits` has the highest first.
+ 
+ W and C are what is left when the event is reached (`balances_before`), w and c its price. The other letters are those of E4-b.
+ 
+@@ -64,7 +64,7 @@ One line for each reached event. All members are there on every path unless the
+ 
+ ### `start_context`
+ 
+-The document's `context` with nine more members.
++The document's `context` with eight more members, `canonical_zero` among them.
+ 
+ | Member | When | Form | Value |
+ |---|---|---|---|
+@@ -428,7 +428,7 @@ One for each operand, in order.
+ 
+ ### `e4_price` of a natural row
+ 
+-Capital letters come before small ones. For and, or, xor the gamma is R+1 (PROPOSED, reviewer tariff, not adopted). The letters are those of table E4-b.
++Capital letters come before small ones. For `and`, `or`, `xor` the gamma is R+1 (OWNER UNDECIDED, E4-b). The letters are those of table E4-b.
+ 
+ | Member | When | Form | Value |
+ |---|---|---|---|
+@@ -684,6 +684,8 @@ It means 2^power + plus − minus. Only in a certified stop.
+ | `or` | `bits(left\|right)` |
+ | `xor` | `bits(left^right)` |
+ 
++For `or` the text is `bits(left|right)`. The backslash in the table belongs to the table and not to the text.
++
+ <a id="t-work_certificate"></a>
+ 
+ ### `work_certificate`
+@@ -1318,13 +1320,15 @@ The only line of a purchase with exactly one ground. The grounds, causes and loc
+ | `subject` |  | map | `{"kind":"program","program":P}` with P the program's name |
+ 
+ 
+-## Explicit nesting supplements (PROPOSED, no extra members)
+-In these examples f and v stand for references; they may be strings or reference arrays. Objects are shown with schematic values, not additional restrictions on references.
++## How some objects are nested (no new members)
++
++f, v, t and e stand for references. Values are written short here; in the record every member name has its quotes and the order of the bytes.
++
+ - length.tuple: Stage={phase:"Stage",route:"tuple",result_source:{kind:"arity",reference:f},arity:j,width:bits(j),reference:f,accesses:[]}.
+ - get.inside: Stage={phase:"Stage",route:"in-range",result_source:{kind:"field-slot",reference:v},reference:v,accesses:[{access:"field-slot",phase:"Stage",position:1,index:i,reference:t,obtained_reference:v}]}.
+-- get.outside or wrong kind: Stage has route "out-of-range" or "wrong-kind" respectively, result_source={kind:"admitted-none",reference:none}, reference:none, accesses:[].
++- get.outside, and a wrong kind in get or length: Stage has route "out-of-range" or "wrong-kind" respectively, result_source={kind:"admitted-none",reference:none}, reference:none, accesses:[].
+ - Compare: Stage.payload_source={kind:"admitted-empty-tuple",reference:e}; Stage.order_witness is a sibling. Stage.reference is the new case, not e.
+ - FullHold: {phase:"FullHold",pair:[w,c],unreserved:[W−w,C−c],replaces:[w,0]} after WorkHold; omit replaces otherwise.
+ - A division Stage.natural_stages is an array of exactly two objects, not an object keyed by role; each has binary_digits,natural,reference,role,width. Stage.widths is {quotient:bits(q),remainder:bits(r)}; Stage.slots=[qref,rref]; Stage.reference names the tuple. Commit.publication is the entire Stage object minus only its top-level phase, nested phase fields survive.
+ - The terminal is {stop:...}, {commit:...}, or {commit:...,stop:...}; never a flattened paid event. Holds are arrays of pairs, not pairs themselves.
+-- The Quote e4_price object and all WidthEvidence subobjects are nested exactly under their named member. Do not spread width_evidence or symbolic_deficit into WorkCheck. Refer to table above for the exact variants.
++- `e4_price` is one object inside Quote. `width_evidence` and `work_certificate` are objects inside WorkCheck, and each has a `symbolic_deficit` of its own.

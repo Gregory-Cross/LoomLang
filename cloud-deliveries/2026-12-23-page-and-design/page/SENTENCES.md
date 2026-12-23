@@ -2,7 +2,7 @@
 
 Page: dot/0430, folder `page/`. E = EDITION.md, M = MEMBERS.md, P = DIVISION-PRICE.md, with their line numbers. E3 = `compiler/m2/editions/E3/EDITION.md` at 93fdc265. "Evaluator" = main at 93fdc265 with the four patches of `seven-in-todays-evaluator`, built here with OCaml 4.14.1, all pins equal. Statements are INFERENCE from my reading and runs unless marked.
 
-**Result.** Every table is right: prices, sets S, ranges, phases, members. The faults are in the prose. Two sentences are false, four mislead, seven can be read in two ways, and three things are called decided that aren't in the decisions given to me. All are corrected in [PAGE.patch](PAGE.patch).
+**Result.** Every table is right: prices, sets S, ranges, phases, members. The faults are in the prose. Three sentences are false, five mislead, twelve can be read in two ways, and three things are called decided that aren't in the decisions given to me. All are corrected in [PAGE.patch](PAGE.patch).
 
 ## Evidence for the tables
 
@@ -32,6 +32,8 @@ Missing among the decided: quotient and remainder are one operation, and for int
 | E:178 | "K0/H0 are fixture placeholders, not a real descriptor seal" | E3-a fixes both labels, and any other text is a document error. The evaluator refuses K1 with exit 2 | the rule itself, in E4-a |
 | E:55 | "Work w depends only on the headers and, in the left-shift certificate, the available W" | With a certificate no w is formed, and W never enters w | "w depends only on the headers" |
 
+| M:67 | "The document's `context` with nine more members" | Eight. A record without `canonical_zero` has 15 members, 8 of them from the document | "eight more" |
+
 ## True, but it leads astray
 
 | Place | Words | Trouble | Instead |
@@ -40,6 +42,7 @@ Missing among the decided: quotient and remainder are one operation, and for int
 | P:3 | "Everything else on that page and on DIVMOD-ZERO.md stays" | DIVMOD-ZERO finds a zero divisor by its identity. Here the zero mark decides, so 7 divided by 5−5 takes the zero row | "What else doesn't hold stands in E4-h" |
 | E:5, E:178 | CHANGES.md, "unbound underlying page wording is explicitly missing", "at 195–297" | A builder has no CHANGES.md. The pages do exist in the repository | a list of seven rows, E4-h |
 | E:171 | "Freeze the companion forty documents" | They belong to another delivery | which starts are frozen is written down outside the page |
+| P:159 | "The record changes too: `compare` reads the divisor K times in each pass" | The record has one range for it, however often it is read (E:111, E:117) | that sentence, with "A range is still written once" |
 
 ## Ten sentences, each noun in turn
 
@@ -56,7 +59,19 @@ Missing among the decided: quotient and remainder are one operation, and for int
 | 9 | E:127 "without some digits of a range, for example when a difference is 0" | difference of what? And does the record then show less? | Yes, for the record | "It writes the ranges of the table in every case" |
 | 10 | M, last section: "get.outside or wrong kind: Stage has route …" | the wrong kind of `get` and `length`; or also of the binary operations, whose Stage has no `route` | Yes | "a wrong kind in get or length" |
 
+Two more were found by a fresh reader of the corrected page, and I ran both:
+
+| Place | Two readings | The evaluator |
+|---|---|---|
+| E:63 "One child may be written in both places of an operation" | also in `get` and `tuple`; or only in a `prim`, as E3-a says | `["get","a","a"]` is refused: "site d.a has two parents". Now "of a `prim`, and only there" |
+| M, table of E, the row of `or`: `bits(left\|right)` | with the backslash of the table; or without | without. Now said below the table |
+
+## The corrected page, read again
+
+A subagent read the corrected page and E3, and nothing else. It found no wrong price, set or standing. It named the two places above, M:67, P:159 and a missing word on the exit of an unfinished run ("not 0", added). All were put right after its reading; the last wording has had no further reader. Its answers by hand (6 ÷ 6, 13 xor 13 refused at C = 2, 1 shifted by 9 with a certificate, the name after a division) agree with my records. A new page also needs its descriptor, which doesn't exist yet.
+
 ## Other sentences with a changed wording
+
 
 - E:61 "No digit is read before the work is held". A paired row has no work hold. Now said for both kinds of row.
 - E:77 and E:101 use "hold", "certified" and "refused" rightly. I tested them with starts 04, 07, 08.
