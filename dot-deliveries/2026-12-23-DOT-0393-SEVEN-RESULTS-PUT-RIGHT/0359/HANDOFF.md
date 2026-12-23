@@ -1,0 +1,9 @@
+**Status: PARTIAL** — full correct/bad primary checker panel and independent reader R1 complete; exact edgeless price frontier, adjacent path/cycle measured brackets, nine native large-scale stream caps and global path/cycle maximality open. See REPORT.md.
+
+Start (recorded freeze file timestamp UTC): 2026-12-23T09:30:19Z. End (post-results packaging timestamp UTC): 2026-12-23T09:44:22Z. Private Dot Max-effort author and separate root independent hand/native reader, no outside reviewer. Verified public inputs and exact Linux workshop binary. No Git/Work/Codex writes or owner-machine use.
+
+Lessons: A rotation is evidence of a surface, not necessarily the sphere; even a genuine rotation may refute only that particular planar witness. Separate darts, inverse positions, and per-component counts prevent surprisingly subtle duplicates, missing walks and isolate mistakes. Actual E3 B14 caught inline analysis as index before execution; ordinary helper repaired only the admission shape. Verbose capture limits precede logical work frontiers.
+
+New ideas: Use component-wise inverse index lists or a verified tree-cotree decomposition to avoid repeated component scans (linear event count even with isolates); a compact face-walk replay could reduce physical output, without changing price or omitting evidence; test the same certificate schema for orientable genus g rather than only g0, with explicit owner decision.
+
+0393 correction: peer review independently closed fixed path/cycle maxima (1,672/1,701 at W10M within specified families using proved ceilings; peer executed every n, not a new author scan). Old wording above is historical, not an open global mathematical maximum. Native work frontiers still earlier physical output caps, not passed. 39 new tests, all 52 named lost checks detected in exact graph model. Fresh author replay scope in CORRECTED-0393.md.

@@ -1,0 +1,45 @@
+# 0364 · Loom and its neighbours
+
+**FINISHED one-page draft, author-side editorial work.** 66 lines, seven neighbours, direct opened primary-source links with access date. The page tells a programmer when to use each neighbour instead of Loom; no novelty or superiority claim. Corrected original 0349 reports first in a copy, then gave a frozen draft to two simulated readers (one sceptic) and revised it. Three small proposals consolidate five earlier ideas. Independent source opening/audit recorded separately below. This is a literature/reader exercise, not a claim of acceptance or proof about Loom.
+
+**Limits:** no actual outside human reader, no new Loom run, no experiment comparing software products, no compiler/build/proof implementation, no performance verification, and no adoption of proposals. Those are NOT RUN. Dot's previous 0349 work is not independently reviewed by Dot here; peer corrections are applied as a revision to our own earlier artifact. This corrects prior claims without asserting a new independent verdict.
+
+## 1 · Inputs and correction first (SOURCE)
+Inputs materialized by card intake from named public full commits: base 3208040f034c5e68302cc7f29de4a9c4fd25dd5a, prior Dot branch a07cd051b2e84e4eec5fa11de9d921e973562f77, peer review branch 8c5322c7b3feda8a6a6913b07db8fd822c69f1bc. All 21 file bytes/size/SHA-256 match INPUT_BINDINGS.json before use. No source files outside these inputs opened as Loom authority. Public first-party documentation/papers accessed subsequently for neighbour claims.
+
+The peer correction patch SHA ff89b2411600bda04c44ea10e4cc62af4d0cc7c089fa6abcbe018af026bca225 applied exactly to a new copy; git apply --check succeeded and actual apply succeeded; trailing whitespace warning one, no hunk failure. Four changed postimages preserved under corrected-0349, before/after hashes and full diff separate; original inputs untouched. Key changes:
+
+| Before | After |
+|---|---|
+| README heading Current state; vague partial status | Status and no proved Loom theorem; explicit scope |
+| EVM gas citation §6, insufficient Wasmtime refusal distinction | §5, exact-accounting caveat when WebAssembly traps |
+| JCS separation left admissibility uncertain | Peer tested Unicode choice-key and large natural examples; preserve peer result as attributed history, not re-run |
+| Missing/overbroad comparisons | Add Ethereum runnable reference/fixtures, CakeML theorem, Metamath, WebAssembly profile, Unison; Lean checker ports caveat; RISC Zero cycle detail, corrected bibliographic facts |
+| Older ACL2 binding limitation might be read as ongoing | Historical limitation distinctly labeled, later peer evidence closes it |
+| Proposals implied some stop/record checks absent | Peer reports existing stop tests, stream compare classes, playground agreement in measured scope, but no canonical byte equality; existing work credited rather than reproduced |
+
+Corrected reports remain historical peer-author evidence; statements in the 66-line visitor page rest on sources opened during this card. Only the final page is the proposed visitor text; no direct README/other repository edit. APPLIED-CORRECTION.diff and CORRECTION-HASHES.txt give exact before/after.
+
+## 2 · Source selection and page (SOURCE / INFERENCE)
+Prior dense report listed 22 neighbours after correction; selected seven by practical relevance to someone choosing a tool: mathematical proof (Lean), certifying Boolean impossibility (LRAT), runtime budget (Wasmtime), runnable reference and comparable traces (Ethereum), forecast (RAML), deterministic data encoding (JCS), verified compilation (CakeML). Reproducible Builds stays in proposals and draft history, not counted as eighth neighbour on final page. The old page's missing CakeML parallel and Ethereum executable reference are material improvements. Omitting the others is editorial scope, not a claim against them. All sentences about chosen works tie to opened primary pages/manuals/author papers with date. SOURCE marks factual exposition, INFERENCE marks comparisons and practical recommendations. Explicit evidence of Loom status from bound README/E3, not current unrestricted tool claims.
+
+Source ledger lists precise sections and limits, including dev-version Wasmtime docs and Last Call EIP status. The CakeML author's paper allows a resource-limit stop on matching observable prefix subject to machine/installation/environment assumptions; no claim of a universal compiler succeeding or exact meter. Lean's kernels are separately implemented, some ports, not guaranteed independently designed. JCS numbers restrict IEEE754 double precision (strings for more); UTF-16 key order differs from E3's UTF-8 byte order. EVM optional fields mean byte equality isn't a universal trace requirement. E3 construction is cumulative, pays even equal-data formations, not physical memory. These are comparisons of stated contracts, never "better" or "new".
+
+Hand E3 example independently recalculated: input2, literal3 with widths a=b=m=2, p=bits(2(a+b+2))=4. Quote add w=2+2+3+16+6=29, c=bits(5)=3. Entry local literal each1/0, total32/3. Grant31/3 leaves W28 after prefix paid3, insufficient work by1, exact C adequate and no new debit; return5 under32/3. This is a source-derived hand illustration, no new executable capture in this card. Peer past add event evidence is distinct. 
+An extra guessed CakeML URL was inaccessible, excluded; official site and authors' actual paper accessed. No use of snippet-only factual material. 
+
+## 3 · Readers and revision (simulated, not real human testing)
+Frozen first draft 61 lines SHA 9f2543e8c7703a76dd3e12696a44d3ae260ce9719ff94cc77c6dcd42afa868e4. Two separately tasked private simulated readers saw only that page, no author results or source audit. Their notes copied unchanged, digests checked. Both could select the right tool for seven presented use cases; reader reactions do not establish correctness.
+- Programmer: did not understand logical cell and whether consumed prefix still charged; wanted concrete example, explicit choice for Loom, date labels, explanation of why fuel bounds call even if count not exact, and a plain explanation of Last Call.
+- Sceptic: broad wording sounded universal, challenged check vs current accomplishment, CPU/RAM confusion, equal-content formation, possible shared parser/pricing mistakes, exact bytes versus semantic equality, and dismissive wording around Wasmtime/EVM; requested concrete admitted example and actual vs hand evidence.
+- Revision (READER-REVISION.diff): limited E3 to admitted starts; explained charged logical data, even equal-content formation, no refund; added precise hand example returning or refusing by one unit with paid prefix; no actual comparison experiment claimed; stated agreement goal rather than guarantee. Fuel budget and reported count separated; Last Call explained; exact bytes not proof; recommendations now directly linked and scope clarified. Added executable Ethereum reference and CakeML (replaces draft standalone Reproducible Builds topic which remains a proposal source). Explicit when to explore Loom, not replace mature tool, and bounded future SkeinLab aim. Final page 66 lines including link definitions, seven headings, precise illustrative example.
+Both readers were simulations; they did not read the revised page, so no invented second-round reaction. Their feedback incorporated as editorial changes; source validation separate.
+
+## 4 · Small proposals (PROPOSED)
+PROPOSALS.md merges #1 + #5 into independent event checker and identity-bound inputs (2–3 person-days estimate, 8 healthy+6 hostile controls); #2 + #3 into canonical wire/stop classification page and tiny corpus (1–2 days, 20 healthy+5 hostile controls); #4 into separately checked forecast (2–3 days, 50 measured starts + unsupported/forged controls). Existing E3 rules and peer-reported tests should be reused; optional work, not adopted. Each names cost, exact change, measurable success/drop, and source inspiration. These are experiments proposed, NOT RUN.
+
+## 5 · Editorial checks
+Local sequential script under 1GiB address cap verified exactly 21 size/hash bindings, seven headings, 66 lines, 11 link definitions and all 28 reference-link usages resolved; draft and two reader digests match. See EDITORIAL-CHECK.log and COMMANDS.md. No bound reached. Public web opens and peer correction changes documented; no external scripts, no remote writes, no hidden implementation assumptions.
+
+## 6 · Separate source audit (INFERENCE)
+Parent independently opened all nine external final-page links and checked the revised wording, as documented in SOURCE-AUDIT.md. One precision correction requested and made: CakeML's earlier Resource_limit_hit stop preserves an I/O prefix, not merely a generic output prefix or any physical resource failure. The parent also independently recomputed the E3 illustrative meter and opened Reproducible Builds for proposal. No other unsupported neighbour claim or novelty wording found. The audit is separate from simulated readability reactions, not a review of Dot's own prior 0349 artifact.

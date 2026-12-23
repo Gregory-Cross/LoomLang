@@ -1,0 +1,12 @@
+# Independent normalized reader v2 supplement
+
+The v1 reader and freeze have not been edited. The supplement adds a successful-read witness, NOT new acceptance authority. Call reader_v2.read(raw: bytes) -> (status, payload). For any status other than ADMITTED-SUBSET return v1's original status and reason unchanged; do not expose a parsed value. For ADMITTED-SUBSET, payload has:
+
+* decoded: exact normalized JSON value (Python dictionaries retain written member order, but ordinary dict equality is not order-aware);
+* ordered_tree: recursively tagged arrays: ["object",[[key,child],...]]; ["array",[child,...]]; ["natural",n]; ["string",s]; ["null"]; ["boolean",true/false]. Keys and strings are their decoded Unicode scalar sequences, not normalized. Each object and each array retains all positions in original order, including repeats. Tags make object pairs, arrays and scalar shapes disjoint. The entire input is represented, not only program-reachable members. Booleans are distinct from naturals; v1's admitted domain has none in natural positions.
+* canonical: UTF-8 JSON text serialization of ordered_tree, compact separators comma and colon, no ASCII escaping except required JSON escapes, no BOM or final newline. JSON string escape spelling and structural input whitespace are forgotten on purpose. The canonical field is a Unicode str; .encode("utf-8") yields the bytes.
+* sha256: lowercase SHA-256 of those exact bytes, a convenience identity, not a proof of semantic equality. Compare ordered_tree or canonical text for collision-independent identity.
+
+Canonical form here means the unique encoding of this normalized ordered syntax tree, NOT E3 canonical programme identity, wire bytes, renderer identity, descriptor binding, or semantic equivalence. Numeral 2 and ["natural",2,"01"] are intentionally distinct syntax trees even though their decoded pool values can coincide in separate valid documents. Reordering any member distinguishes the trees even if that order would not matter to E3 (conservative). Repeated equal array values/paths remain separate positions. Original PI and descriptor binding limitations remain.
+
+The test fixture v2_cases.json is generated and frozen before implementation. Each expected comparison is between literal input fixtures, with a decision on whether canonical representations agree, plus exact expected tree fragment or status. v1 reader.py and v1 frozen files are protected by their existing SHA-256 record; no original project parser/model was inspected.

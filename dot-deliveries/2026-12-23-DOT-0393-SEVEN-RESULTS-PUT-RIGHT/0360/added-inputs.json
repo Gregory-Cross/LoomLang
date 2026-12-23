@@ -1,0 +1,206 @@
+[
+ {
+  "id": "constant-second-factor",
+  "value": "cert((0,1),'fac',(0,1),(1,))",
+  "tag": null,
+  "why": "x is not (x)(1); false claim if the second monic check is lost"
+ },
+ {
+  "id": "padded-modular-factor",
+  "value": "cert((1,0,1,0,1),'mod',[(2,[(1,1,1,0),(1,1,1,0)])])",
+  "tag": null,
+  "why": "x^4+x^2+1=(x^2+x+1)(x^2-x+1); false claim if the leading-one check is lost"
+ },
+ {
+  "id": "unreduced-coefficient",
+  "value": "cert((0,0,1),'mod',[(2,[(2,0,1)])])",
+  "tag": null,
+  "why": "x^2=x*x; false claim if coefficient<p is lost"
+ },
+ {
+  "id": "unreduced-coefficient-3",
+  "value": "cert((0,0,1),'mod',[(3,[(3,0,1)])])",
+  "tag": null,
+  "why": "same at p=3"
+ },
+ {
+  "id": "composite-modular-prime",
+  "value": "cert((0,1),'mod',[(4,[(0,1)])])",
+  "tag": null,
+  "why": "4 is no prime (modular row)"
+ },
+ {
+  "id": "shift-two",
+  "value": "cert((1,0,0,0,1),'eis',2,2)",
+  "tag": null,
+  "why": "shift must be 0 or 1"
+ },
+ {
+  "id": "no-rows",
+  "value": "cert((0,1),'mod',[])",
+  "tag": null,
+  "why": "no evidence offered"
+ },
+ {
+  "id": "degree-seven",
+  "value": "cert((1,1,0,0,0,0,0,1),'mod',[(2,[(1,1,0,0,0,0,0,1)])])",
+  "tag": null,
+  "why": "true claim beyond the stated degree limit"
+ },
+ {
+  "id": "constant-modular-factor",
+  "value": "cert((1,1,1),'mod',[(2,[(1,),(1,1,1)])])",
+  "tag": null,
+  "why": "factor of degree 0 in a list"
+ },
+ {
+  "id": "mod-5",
+  "value": "cert((2,0,1),'mod',[(5,[(2,0,1)])])",
+  "tag": 2,
+  "why": "prime 5 is accepted"
+ },
+ {
+  "id": "mod-7",
+  "value": "cert((1,0,1),'mod',[(7,[(1,0,1)])])",
+  "tag": 2,
+  "why": "prime 7 is accepted"
+ },
+ {
+  "id": "eisenstein-5",
+  "value": "cert((-5,0,1),'eis',5,0)",
+  "tag": 1,
+  "why": "prime 5, negative constant"
+ },
+ {
+  "id": "eisenstein-7",
+  "value": "cert((7,0,1),'eis',7,0)",
+  "tag": 1,
+  "why": "prime 7"
+ },
+ {
+  "id": "eisenstein-zero-constant",
+  "value": "cert((0,2,1),'eis',2,0)",
+  "tag": null,
+  "why": "x^2+2x: constant 0 is divisible by 4"
+ },
+ {
+  "id": "mixed-signs-with-zero",
+  "value": "cert((-2,1,-2,1),'fac',(-2,1),(1,0,1))",
+  "tag": 0,
+  "why": "negative times zero and times positive"
+ },
+ {
+  "id": "one-prime-multi",
+  "value": "cert((1,0,5,3,1),'mod',[(7,[(1,0,5,3,1)])])",
+  "tag": 2,
+  "why": "the page's two-prime example falls to 7 alone"
+ },
+ {
+  "id": "two-prime-genuine",
+  "value": "cert((1,0,-7,3,1),'mod',[(2,[(1,1),(1,1,0,1)]),(3,[(1,0,1),(1,0,1)])])",
+  "tag": 2,
+  "why": "no single prime works for this one"
+ },
+ {
+  "id": "bare-natural-coefficient",
+  "value": "((0,()),Case('claim',1,(2,0)))",
+  "tag": null,
+  "why": "coefficient without a sign"
+ },
+ {
+  "id": "natural-as-tail",
+  "value": "((zr(0),0),Case('claim',1,(2,0)))",
+  "tag": null,
+  "why": "list does not end in the empty tuple"
+ },
+ {
+  "id": "unsigned-inner-coefficient",
+  "value": "((zr(2),(0,(zr(1),()))),Case('claim',1,(2,0)))",
+  "tag": null,
+  "why": "wrong kind inside"
+ },
+ {
+  "id": "unsigned-inner-coefficient-shifted",
+  "value": "((zr(1),(0,(zr(1),()))),Case('claim',1,(2,1)))",
+  "tag": null,
+  "why": "wrong kind inside, shift 1: without the sign check the run does not end"
+ },
+ {
+  "id": "empty-polynomial",
+  "value": "cert((),'eis',2,0)",
+  "tag": null,
+  "why": "no coefficients"
+ },
+ {
+  "id": "wrong-kind-factor",
+  "value": "((zr(0),(zr(1),())),Case('claim',0,((zr(0),(zr(1),())),0)))",
+  "tag": null,
+  "why": "second factor is a number"
+ },
+ {
+  "id": "modular-factor-number",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,(0,())),())))",
+  "tag": null,
+  "why": "modular factor is a number"
+ },
+ {
+  "id": "modular-factor-empty",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,((),())),())))",
+  "tag": null,
+  "why": "modular factor is empty"
+ },
+ {
+  "id": "modular-factor-bad-tail",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,((1,0),())),())))",
+  "tag": null,
+  "why": "modular factor list does not end"
+ },
+ {
+  "id": "extra-field-main",
+  "value": "cert((1,1,1),'mod',[(2,[(1,1,1)])])+(0,)",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-coefficient",
+  "value": "((zr(2),(zr(0),(zr(1),()),0)),Case('claim',1,(2,0)))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-residue",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,((1,(1,(1,()),0)),())),())))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-factor-list",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,(linked((1,1,1)),(),0)),())))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-row",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,(linked((1,1,1)),()),0),())))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-row-list",
+  "value": "(poly((1,1,1)),Case('claim',2,((2,(linked((1,1,1)),())),(),0)))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-factor-claim",
+  "value": "(poly((0,0,1)),Case('claim',0,(poly((0,1)),poly((0,1)),0)))",
+  "tag": null,
+  "why": "three fields"
+ },
+ {
+  "id": "extra-field-eisenstein",
+  "value": "(poly((2,0,1)),Case('claim',1,(2,0,0)))",
+  "tag": null,
+  "why": "three fields"
+ }
+]
