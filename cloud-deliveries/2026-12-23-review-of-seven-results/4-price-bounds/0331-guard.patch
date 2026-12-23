@@ -1,0 +1,22 @@
+--- a/dot-deliveries/2026-12-23-DOT-0331-PRICE-BOUNDS-WITH-TWO-KERNELS/final/guard_io.py
++++ b/dot-deliveries/2026-12-23-DOT-0331-PRICE-BOUNDS-WITH-TWO-KERNELS/final/guard_io.py
+@@ -20,7 +20,9 @@
+ def loads(raw):
+  if len(raw)>LIMIT_BYTES:raise Cap("bounded input bytes")
+  try:d=json.loads(raw,object_pairs_hook=pairs,parse_float=reject_number,parse_constant=reject_number)
+- except (ValueError,RecursionError) as e:raise Refused("JSON") from e
++ except (ValueError,RecursionError) as e:
++  if "integer string conversion" in str(e):raise Cap("natural digits") from e
++  raise Refused("JSON") from e
+  tree(d);return d
+ def tree(v,limit=LIMIT_TREE,depth=LIMIT_DEPTH):
+  # Bounded occurrence expansion AND conservative character-size accounting.
+@@ -94,7 +96,7 @@
+ def choices(doc):
+  d={"option":2,"order":3,"truth":2}
+  for k,v in (doc["declarations"].items() if type(doc["declarations"]) is dict else doc["declarations"]):
+-  if type(k) is not str or k in d or type(v) is not int or v<=0:raise Refused("declaration")
++  if type(k) is not str or k in d or type(v) is not int or v<0:raise Refused("declaration")
+   d[k]=v
+  return d
+ def premise(doc):

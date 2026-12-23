@@ -1,0 +1,24 @@
+guard_io imports ['import json, hashlib']
+kernel_a imports ['from guard_io import tree, Cap, Refused']
+kernel_b imports ['import sys', 'from guard_io import tree, Cap, Refused']
+checker_a imports ['from guard_io import *', 'import kernel_a as K']
+checker_b imports ['from guard_io import *', 'import kernel_b as K']
+proposer imports ['from guard_io import *', 'import kernel_a as A', 'import kernel_b as B']
+safe_cli imports ['import sys, resource, pathlib', 'from guard_io import *', 'from proposer import build_a, build_b', 'import checker_a, checker_b, kernel_a, kernel_b']
+checker_a.verify             checker_b.verify         form 0.74  form and names 0.71
+kernel_a.charge_shape        kernel_b.cost            form 1.00  form and names 0.94
+kernel_a.values              kernel_b.pool_value      form 0.46  form and names 0.43
+kernel_a.widths_only         kernel_b.blur            form 0.48  form and names 0.37
+kernel_a.width               kernel_b.hs              form 0.52  form and names 0.49
+kernel_a.join                kernel_b.hull            form 0.45  form and names 0.31
+kernel_a.plus                kernel_b.seqadd          form 0.45  form and names 0.51
+kernel_a.matches             kernel_b.pmatch          form 0.46  form and names 0.29
+kernel_a.prim                kernel_b.arith           form 0.22  form and names 0.18
+kernel_a.getop               kernel_b.fetch           form 0.24  form and names 0.32
+kernel_a.lengthop            kernel_b.size            form 0.55  form and names 0.42
+kernel_a.Engine.definition   kernel_b.Kernel.body     form 0.50  form and names 0.43
+kernel_a.Engine.expr         kernel_b.Kernel.ex       form 0.36  form and names 0.23
+kernel_a.overall             kernel_b.bound           form 0.67  form and names 0.61
+kernel_a.start_args          kernel_b.start_domain    form 0.91  form and names 0.84
+lines of checker_a that stand word for word in checker_b: 16 of 29
+same for the kernels: ['from guard_io import tree, Cap, Refused', 'class Unknown(Exception): pass', 'except (Cap,Refused) as e:raise Unknown(str(e))']
