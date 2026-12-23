@@ -1,8 +1,8 @@
 //! The run that a record tells: in which order the sites are evaluated, and what each event has
 //! in its line (EDITION.md E3-b and E3-h).
 //!
-//! The run keeps its own list of what is waiting, so neither the depth of the program nor the
-//! depth of its calls uses the process stack.
+//! The run keeps its own lists of the open frames and calls, so neither the depth of the program nor
+//! the depth of its calls uses the process stack.
 
 mod primitives;
 
@@ -24,8 +24,10 @@ pub struct Run<'a, 't> {
     activation: Activation,
     /// How many activations there have been.
     activations: u64,
-    /// What the values still to come are for, innermost last.
-    waiting: Vec<Waiting>,
+    /// The sites that wait for an operand, the innermost last.
+    frames: Vec<Frame>,
+    /// The calls that wait for the value of their body, the innermost last.
+    calls: Vec<Call>,
 }
 
 /// One invocation of a definition.
@@ -36,12 +38,13 @@ struct Activation {
     parameters: Vec<usize>,
 }
 
-/// What a value is waited for.
-enum Waiting {
-    /// It is the next operand of this site.
-    Operand(Frame),
-    /// It is the value of a call, which has paid for it, and goes back to this activation.
-    Caller { caller: Activation, paid: Paid },
+/// A call whose body runs.
+struct Call {
+    caller: Activation,
+    /// The event of the call, which pays for its value.
+    paid: Paid,
+    /// How many frames were open before its body. They are the only ones when the body has a value.
+    frames: usize,
 }
 
 /// A site with the operands that it has so far. While it waits for more of them, it is an open
@@ -96,7 +99,16 @@ impl<'a, 't> Run<'a, 't> {
         ledger: Ledger<'a, 't>,
     ) -> Self {
         let activation = Activation { number: 0, bound_by_commit: 0, parameters: Vec::new() };
-        Run { start, choices, values, ledger, activation, activations: 0, waiting: Vec::new() }
+        Run {
+            start,
+            choices,
+            values,
+            ledger,
+            activation,
+            activations: 0,
+            frames: vec![],
+            calls: vec![],
+        }
     }
 
     /// Runs the entry on its input and gives the whole record.
@@ -116,23 +128,22 @@ impl<'a, 't> Run<'a, 't> {
                 Next::Site(site) => {
                     Frame { site, activation: self.activation.number, completed: Vec::new() }
                 }
-                Next::Value(supplied) => match self.waiting.pop() {
-                    None => return Ok(supplied.value),
-                    Some(Waiting::Caller { caller, paid }) => {
-                        self.activation = caller;
-                        next = Next::Value(Supplied { paid, ..supplied });
+                Next::Value(supplied) => {
+                    let open = self.frames.len();
+                    if let Some(call) = self.calls.pop_if(|call| call.frames == open) {
+                        self.activation = call.caller;
+                        next = Next::Value(Supplied { paid: call.paid, ..supplied });
                         continue;
                     }
-                    Some(Waiting::Operand(mut frame)) => {
-                        frame.completed.push(supplied);
-                        frame
-                    }
-                },
+                    let Some(mut frame) = self.frames.pop() else { return Ok(supplied.value) };
+                    frame.completed.push(supplied);
+                    frame
+                }
             };
             let operands = self.start.sites[frame.site].form.operands();
             next = match operands.get(frame.completed.len()) {
                 Some(operand) => {
-                    self.waiting.push(Waiting::Operand(frame));
+                    self.frames.push(frame);
                     Next::Site(*operand)
                 }
                 None => self.perform(frame)?,
@@ -254,7 +265,7 @@ impl<'a, 't> Run<'a, 't> {
         let (activation, stage) = self.activate(target, parameters);
         let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() })?;
         let caller = std::mem::replace(&mut self.activation, activation);
-        self.waiting.push(Waiting::Caller { caller, paid });
+        self.calls.push(Call { caller, paid, frames: self.frames.len() });
         Ok(Next::Site(root))
     }
 
@@ -318,8 +329,7 @@ impl<'a, 't> Run<'a, 't> {
     /// The lists of the open frames, from the outermost to the innermost.
     fn pending(&self) -> Members<'t> {
         let (mut arguments, mut primitives, mut construction) = (vec![], vec![], vec![]);
-        for waiting in &self.waiting {
-            let Waiting::Operand(frame) = waiting else { continue };
+        for frame in &self.frames {
             let form = &self.start.sites[frame.site].form;
             let done = frame.completed.len();
             let mut members = site_object(self.start, frame.site);
