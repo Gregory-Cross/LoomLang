@@ -1,0 +1,13 @@
+diff --git a/compiler/m2/runtime/a1_runtime.c b/compiler/m2/runtime/a1_runtime.c
+index e74ceeb..4bd2a7b 100644
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -472,7 +472,7 @@ static bool make_block(run *r,catalogue *c,size_t i) {
+     b->kind=is_natural(e)?A1_NATURAL:e->choice?A1_CASE:A1_TUPLE; b->width=1;
+     if (e->choice) {
+         b->tag=(struct case_tag){choice_number(r->im,e->choice),clamped(e->number)}; /* no ground is left, so the choice is declared */
+-        if (b->tag.number==SIZE_MAX) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
++        if (by_length(e->number,"18446744073709551615")>0) { discard(r,b); r->resource="a case number beyond a machine word"; return false; }
+     }
+     if (is_natural(e) && (m1_nat_copy(&b->n,c->value+i)!=NAT_OK || m1_nat_width(&b->n,&b->width)!=NAT_OK)) {
+ #else

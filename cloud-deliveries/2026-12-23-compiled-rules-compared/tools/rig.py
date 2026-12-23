@@ -17,6 +17,7 @@ sys.path.insert(0, str(M2 / "machine"))
 import a1_bundle, a1_emit  # noqa: E402
 sys.setrecursionlimit(100000)
 CC = ["gcc", "-std=c11", "-O1", "-fno-inline", "-fno-lto", "-Wall", "-Wextra"]
+FRAMES = "the image stops at its limit of frames"
 MODES, OBSERVERS = ("production", "development"), ("ordinary", "linked-exact")
 
 
@@ -107,10 +108,10 @@ def judge(ref, got):
     if code == 2:
         return None if c == 2 and not o else f"the evaluator refuses ({err[:120]!r}), the image has exit {c} and {len(o)} bytes"
     if (c, o) != (code, out):
-        if c == 3 and b"stack" in e or b"frame" in e:
-            return f"stack stop: {e[:100]!r}"
         a, b = out.splitlines(), o.splitlines()
         n = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        if c == 0 and b and b'"stop":{"cause":"stack guard"}' in b[-1] and n < len(b) - 1 and json.loads(b[n]).get("event") == "call":
+            return FRAMES  # the 65th frame. Equal up to that call; CONFORMANCE.md: incomplete, never agreement
         return f"exit {code}/{c}, line {n} of {len(a)}/{len(b)} differs, stderr {e[:160]!r}"
     if live is None or live["evidence"] != "ok" or live["blocks_allocated"] != live["blocks_freed"] or live["final_acquired"] != live["final_released"]:
         return f"the live record does not close: {live}"
