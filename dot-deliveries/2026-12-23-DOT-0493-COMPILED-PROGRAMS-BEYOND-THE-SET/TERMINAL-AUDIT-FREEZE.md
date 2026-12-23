@@ -1,0 +1,1 @@
+Supplementary audit, same bound: parse final JSON line and report projection kind only for representative healthy/refusal runs; add decimal 10^9−1 and 10^9+1 controls (same limb). These test classifications, not a claim that all streams were independently decoded. No raw output retained.
