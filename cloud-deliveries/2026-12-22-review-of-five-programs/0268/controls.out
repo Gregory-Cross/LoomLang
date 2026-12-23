@@ -1,0 +1,64 @@
+SELFCHECK: one entry flipped, 289 ways Counter({0: 289}) | one pair flipped both ways, 136 Counter({0: 136})
+SELFCHECK: 40 random relabellings Counter({1: 40})
+
+author, red and blue run: 361 runnable mutants, 63 silent
+  silent also after controls ['red+K4 0,5,11,16'] 17
+  silent also after controls ['red+K4 0,5,11,16', 'blue+K4 13,14,15,16'] 16
+  silent also after controls ['red+K4 0,5,11,16', 'blue+K4 13,14,15,16', 'K4 13..16 alone'] 16
+  silent also after controls ['red+K4 0,5,11,16', 'blue+K4 13,14,15,16', 'K4 13..16 alone', 'K4 0..3 alone'] 14
+    main.s4 ["case_of", "s5", "order", [[2, "s8"]], "s9"] -> ["case_of", "s5", "order", [[0, "s8"]], "s9"]
+    main.s5 ["prim", "compare", ["s6", "s7"]] -> ["prim", "compare", ["s7", "s6"]]
+    main.s8 ["literal", "n0"] -> ["literal", "n1"]
+    main.s8 ["literal", "n0"] -> ["literal", "n4"]
+    main.s8 ["literal", "n0"] -> ["literal", "n17"]
+    main.s8 ["literal", "n0"] -> ["literal", "nil"]
+    main.s10 ["call", "expand", ["s11", "s12", "s15", "s16"]] -> ["call", "siblings", ["s11", "s12", "s15", "s16"]]
+    main.s10 ["call", "expand", ["s11", "s12", "s15", "s16"]] -> ["call", "expand", ["s11", "s12", "s16", "s15"]]
+    main.s16 ["literal", "n0"] -> ["literal", "n1"]
+    range.s2 ["prim", "compare", ["s3", "s4"]] -> ["prim", "compare", ["s4", "s3"]]
+    filter.s5 ["prim", "compare", ["s6", "s12"]] -> ["prim", "compare", ["s12", "s6"]]
+    filter.s6 ["call", "edge", ["s7", "s8", "s9"]] -> ["call", "edge", ["s7", "s9", "s8"]]
+    siblings.s15 ["prim", "add", ["s16", "s17"]] -> ["prim", "add", ["s17", "s16"]]
+    siblings.s19 ["call", "siblings", ["s20", "s21", "s24", "s25"]] -> ["call", "expand", ["s20", "s21", "s24", "s25"]]
+
+SELFCHECK, one run: 673 runnable mutants, 126 silent
+  silent also after controls ['pair 13,16 turned red'] 82
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue'] 68
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only'] 45
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue'] 43
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red'] 43
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only'] 42
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only', 'diagonal 0'] 38
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only', 'diagonal 0', 'entries 0 and 2'] 34
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only', 'diagonal 0', 'entries 0 and 2', 'diagonal 16'] 34
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only', 'diagonal 0', 'entries 0 and 2', 'diagonal 16', '16 rows'] 30
+  silent also after controls ['pair 13,16 turned red', 'pair 15,16 turned blue', 'entry 16,14 only', 'one red pair turned blue', 'one blue pair turned red', 'entry 16,0 only', 'diagonal 0', 'entries 0 and 2', 'diagonal 16', '16 rows', 'rows of 18'] 27
+    main.s4 ["prim", "compare", ["s2", "s3"]] -> ["prim", "compare", ["s3", "s2"]]
+    main.s9 ["prim", "compare", ["s7", "s8"]] -> ["prim", "compare", ["s8", "s7"]]
+    main.s18 ["prim", "compare", ["s16", "s17"]] -> ["prim", "compare", ["s17", "s16"]]
+    main.s27 ["prim", "compare", ["s25", "s26"]] -> ["prim", "compare", ["s26", "s25"]]
+    table.s3 ["prim", "compare", ["s1", "s2"]] -> ["prim", "compare", ["s2", "s1"]]
+    table.s14 ["prim", "compare", ["s12", "s13"]] -> ["prim", "compare", ["s13", "s12"]]
+    table.s17 ["local", "table.s5"] -> ["local", "table.u"]
+    table.s18 ["call", "row", ["s15", "s16", "s17"]] -> ["call", "row", ["s15", "s17", "s16"]]
+    table.s20 ["prim", "compare", ["s18", "s19"]] -> ["prim", "compare", ["s19", "s18"]]
+    table.s24 ["literal", "n0"] -> ["literal", "n4"]
+    table.s24 ["literal", "n0"] -> ["literal", "n17"]
+    table.s26 ["literal", "n0"] -> ["literal", "n4"]
+    table.s26 ["literal", "n0"] -> ["literal", "n17"]
+    row.s3 ["prim", "compare", ["s1", "s2"]] -> ["prim", "compare", ["s2", "s1"]]
+    row.s10 ["prim", "compare", ["s8", "s9"]] -> ["prim", "compare", ["s9", "s8"]]
+    row.s12 ["literal", "n0"] -> ["literal", "n4"]
+    row.s12 ["literal", "n0"] -> ["literal", "n17"]
+    row.s33 ["prim", "compare", ["s27", "s32"]] -> ["prim", "compare", ["s32", "s27"]]
+    row.s38 ["literal", "n0"] -> ["literal", "n4"]
+    row.s38 ["literal", "n0"] -> ["literal", "n17"]
+    row.s40 ["literal", "n0"] -> ["literal", "n4"]
+    row.s40 ["literal", "n0"] -> ["literal", "n17"]
+    range.s3 ["prim", "compare", ["s1", "s2"]] -> ["prim", "compare", ["s2", "s1"]]
+    keep.s12 ["prim", "compare", ["s10", "s11"]] -> ["prim", "compare", ["s11", "s10"]]
+    keep.s32 ["case_of", "s12", "order", [[1, "s24"]], "s31"] -> ["case_of", "s12", "order", [[1, "s31"]], "s24"]
+    four.s3 ["prim", "compare", ["s1", "s2"]] -> ["prim", "compare", ["s2", "s1"]]
+    four.s24 ["prim", "compare", ["s22", "s23"]] -> ["prim", "compare", ["s23", "s22"]]
+
+author with best<5 (red doc): {'red+K4 0,5,11,16': 0, 'blue+K4 13,14,15,16': 0, 'K4 13..16 alone': 1, 'K4 0..3 alone': 1, 'red': 1, 'blue': 1}
