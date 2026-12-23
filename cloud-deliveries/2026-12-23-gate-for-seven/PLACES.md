@@ -26,7 +26,7 @@ SOURCE, found by search in `compiler/m2` of the tree with all patches. "Now" say
 | `development/stream_compare.py`, `Ending`: `== "a3b-pair"` | a list with a4-pair |
 | the same, `Names`: one name for each paid formation | a division gives three names or one, told by its price |
 | `development/a1_form.py`, `misnamed`: uses `Names` for edition 3 | unchanged; `a4_compared.py` brings a rule of its own |
-| `a1_compare.py`, `stop_record`: a guard's stop, made from the paid record | right for the seven: 13 stops under the hold, made by it, equal the evaluator's (results/as-strict-as-before.txt) |
+| `a1_compare.py`, `stop_record`: a guard's stop, made from the paid record | right where I tried it: 13 stops under the hold for `mul`, `divmod`, `shl`, `shr` and `xor`, made by it, equal the evaluator's (results/as-strict-as-before.txt) |
 
 ## Left as they are, to be opened with the table of stored starts
 
