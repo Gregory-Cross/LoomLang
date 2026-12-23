@@ -1,0 +1,24 @@
+diff --git a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md
+index e1e872a..a6814fd 100644
+--- a/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md
++++ b/cloud-deliveries/2026-12-22-bitwise-in-the-evaluator/text/EDITION.md
+@@ -43,7 +43,7 @@ If an operand is a tuple or a case, the result is the admitted none (WRONG-KIND,
+ |---|---|---|---|---|---|---|
+ | `mul.natural` | two numbers | a+b | bits(2(a+b+2)) | 8p | 2(ab+R) | bits(xy) |
+ | `divmod.zero` | y = 0 | 3 | bits(2(a+b+2)), shown but not used | 0 | 1 | 3 |
+-| `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | 2R | a+4 |
++| `divmod.short` | y > 0, a < b | a+4 | bits(2(a+b+2)) | 8p | R | a+4 |
+ | `divmod.funded` | y > 0, a ≥ b | a+4 | bits(2(a+b+2)) | b+1+8p | 2B + 2K(3B+1) + 2b + 3, with B = b+1, K = a−b+1 | 3+bits(q)+bits(r) |
+ | `shl.natural` | two numbers | a+U, with U = 2^b−1; see L in the next row | bits(2(R+2)) | 4p | b+1+R | a+y, or 1 if x = 0 |
+ | `shr.natural`, near | b ≤ bits(a) | max(1, a−L), with L = 2^(b−1), but L = 0 if b = 1. So L and U are the least and the greatest amount of width b | bits(2(a+2)) | 4p | b+R | max(1, a−y) |
+@@ -56,7 +56,9 @@ For a wrong kind, w = h(x) + h(y) + 1, where h is the width of a number and 1 fo
+ 
+ INFERENCE · **Why R+1.** For `and`, `or` and `xor` the size pass goes down from place R−1 to the first digit 1 of the result, or to place 0. If it stops at place i, it has made R−i steps. The emission then writes places 0 to i, i+1 steps. Together R+1, for all digits.
+ 
+-SOURCE · All rows but `divmod.funded`, `and.natural`, `or.natural` and `xor.natural` have the price of their page. BITWISE has γ = 2(m+1) for the last three. The new price and its proof are in [division/DIVISION-PRICE.md](division/DIVISION-PRICE.md).
++INFERENCE · `divmod.short` has no size pass. It writes a digits of the remainder, one digit 0 and three cells, so γ = R = a+4. DIVMOD has 2R.
++
++SOURCE · All rows but `divmod.funded`, `divmod.short`, `and.natural`, `or.natural` and `xor.natural` have the price of their page. BITWISE has γ = 2(m+1) for the last three. The new price and its proof are in [division/DIVISION-PRICE.md](division/DIVISION-PRICE.md).
+ 
+ **What a quote may use.** The headers of the two operands, for `shl` also W, and nothing else. No digit is read before the work is held. The divisor is classified so: b ≥ 2 means positive. At b = 1 the zero mark decides. The name of the divisor plays no part, so 7 divided by a computed zero takes the row `divmod.zero`.
+ 

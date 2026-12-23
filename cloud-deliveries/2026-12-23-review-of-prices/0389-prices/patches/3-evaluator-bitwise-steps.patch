@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -3828,7 +3828,7 @@
+         | And -> if a = b then Widths.Set [n a] else interval Nat.one (n r)
+         | Xor when a = b -> interval Nat.one (n (max 1 (a - 1)))
+         | _ -> Widths.Set [n widest] in
+-      { price = price (n r) (n (a + b)) (n (2 * (widest + 1))); from_headers = false; widths }
++      { price = price (n r) (n (a + b)) (n (r + 1)); from_headers = false; widths }
+     | Shr ->
+       let wide = Nat.compare (n b) (Nat.bits (n a)) > 0 in
+       (* Below, 2^b is at most twice a. *)
