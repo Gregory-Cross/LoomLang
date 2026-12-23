@@ -21,7 +21,7 @@ def rows():
             elif "file" in r:
                 f = r["file"].split()[0]; p = HERE / card / f
                 raw = lines(p if p.exists() else DEL / card / f)[r["line"] - 1]
-            else: raw = r["document"].encode()
+            else: raw = (HERE / card / r["document"]).read_bytes()
             want = r.get("sha256") or r.get("sha256_of_line_without_LF")
             assert want is None or want in (sha(raw), sha(raw + b"\n")), (card, r["name"])
             yield card, r, raw
@@ -58,6 +58,7 @@ def measure(row):
     want = r.get("exit", r.get("expected_exit"))
     if want is not None and want != code: differ["exit"] = [want, code]
     if card == "0285" and "message" in r and a["ending"] == "refused" and r["message"] != a["message"]: differ["message"] = [r["message"], a["message"]]
+    if card == "0291" and "W" in a and "paid" in r and [a["W"], a["C"]] != r["paid"]: differ["paid"] = [r["paid"], a["W"], a["C"]]
     if card == "0284" and (a["W"], a["C"]) != tuple(r["paid"]): differ["paid"] = [r["paid"], a["W"], a["C"]]
     return a, raw, same, group, differ
 def main():

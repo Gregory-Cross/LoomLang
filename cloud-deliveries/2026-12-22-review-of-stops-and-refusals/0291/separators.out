@@ -1,0 +1,42 @@
+empty-tuple-taken-for-zero | empty-tuple-taken-for-zero | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+kind-ignored-case-tuple | kind-ignored-case-tuple | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+choice-ignored | choice-ignored,descriptor-ignored | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+count-ignored | count-ignored | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+number-ignored | number-ignored | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+arity-ignored | arity-ignored | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+last-slot-ignored | last-slot-ignored | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+slots-as-a-set | slots-as-a-set | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+slots-by-address | slots-by-address | value | exit 2 | program: two pool references hold one value: the pool is interned by content at /pool/c | agrees | not kept: two equal tuples (development/a1_offer.py:189)
+spelling-compared | spelling-compared | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | not kept: one natural in two spellings (development/e3_offer.py:285)
+lowest-limb-only | lowest-limb-only | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+highest-limb-only | highest-limb-only,hash-only,low-half-of-hash | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+limb-count-only | limb-count-only | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | not kept: lowest-limb-only, here
+one-side-limbs-reversed | one-side-limbs-reversed | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | not kept: binary-read-from-the-highest, here
+binary-read-from-the-highest | binary-read-from-the-highest | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | kept
+handles-before-labels | handles-before-labels | label | exit 2 | program: start document: repeated member a at byte 17 (/pool/a) | agrees | not kept: the reader in front refuses a repeated member (machine/a1_emit.py:79-82)
+contents-after-all-walks | contents-after-all-walks | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | kept
+values-before-cycles | values-before-cycles | cycle | exit 2 | program: pool reference a holds itself at /pool/a/1/0 | agrees | kept
+cycle-before-missing | cycle-before-missing,slots-from-the-right | slot | exit 2 | program: unknown pool reference z at /pool/a/1/0 | agrees | kept
+entries-from-the-last | entries-from-the-last | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | not kept: two equal naturals (development/a1_offer.py:187)
+reachable-entries-only | reachable-entries-only,cycle-not-seen-when-direct | cycle | exit 2 | program: pool reference a holds itself at /pool/a/1/0 | agrees | not kept: bad-self-cycle (development/a1_e2_rows.py:27)
+shared-entry-taken-for-a-cycle | shared-entry-taken-for-a-cycle | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+only-the-offered-handle-resolved | only-the-offered-handle-resolved | target | exit 2 | program: admission to an unknown pool reference z at /admissions/h | agrees | not kept: a mapping to no entry (development/e3_offer.py:286)
+offered-handle-required | offered-handle-required | valid | exit 0 | {"ending": "report", "cause": "unadmitted-handle", "records": 1} | agrees | kept
+literals-not-looked-up | literals-not-looked-up | literal | exit 2 | program: literal outside the pool at l0.n0 at /program/definitions/l0/sites/n0/1 | agrees | not kept: a literal without an entry (development/e3_offer.py)
+reserved-before-literals | reserved-before-literals | literal | exit 2 | program: unknown reserved root z at /builtin_pool/0 | DIFFERS | not kept: the two sides name different faults, see REVIEW.md
+rotation-loses-a-child | rotation-loses-a-child | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+single-rotation-wrong-way | single-rotation-wrong-way,root-not-moved | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+find-goes-the-other-way | find-goes-the-other-way | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+labels-by-first-byte | labels-by-first-byte | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+labels-by-signed-bytes | labels-by-signed-bytes | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+missing-slot-then-cycle | - | slot | exit 2 | program: unknown pool reference z at /pool/a/1/0 | agrees | kept
+cycle-then-missing-slot | - | cycle | exit 2 | program: pool reference a holds itself at /pool/a/1/0 | agrees | kept
+missing-slot-then-equal-values | - | slot | exit 2 | program: unknown pool reference z at /pool/a/1/0 | agrees | kept
+equal-values-then-missing-slot | - | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/b | agrees | kept
+cycle-then-equal-values | - | cycle | exit 2 | program: pool reference a holds itself at /pool/a/1/0 | agrees | kept
+equal-values-then-cycle | the same document as contents-after-all-walks
+equal-values-below-a-later-missing-slot | - | value | exit 2 | program: two pool references hold one natural: the pool is interned by content at /pool/c | agrees | kept
+equal-values-found-above-their-entry | - | value | exit 2 | program: two pool references hold one value: the pool is interned by content at /pool/d | agrees | kept
+shared-entry-by-two-ways | - | valid | exit 0 | {"ending": "done", "result": "\u27e8\u27e80\u27e9,\u27e80,0\u27e9\u27e9", "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
+equal-cases-off-every-root | - | value | exit 2 | program: two pool references hold one value: the pool is interned by content at /pool/c | agrees | kept
+sorted-labels-133 | height-never-updated,only-the-parent-balanced | valid | exit 0 | {"ending": "done", "result": 0, "records": 3, "W": 999, "C": 9, "paid": [2, 0]} | agrees | kept
