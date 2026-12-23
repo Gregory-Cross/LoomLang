@@ -1,0 +1,12 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0444-A-HUNDRED-DIGITS-WITH-A-PROOF/candidate.py b/dot-deliveries/2026-12-23-DOT-0444-A-HUNDRED-DIGITS-WITH-A-PROOF/candidate.py
+index 85a6360..20079b9 100644
+--- a/dot-deliveries/2026-12-23-DOT-0444-A-HUNDRED-DIGITS-WITH-A-PROOF/candidate.py
++++ b/dot-deliveries/2026-12-23-DOT-0444-A-HUNDRED-DIGITS-WITH-A-PROOF/candidate.py
+@@ -63,5 +63,6 @@ def make(kind):
+  body=Let('result',calc,C('print_digits',G(result,L(0)),G(result,L(1)),s,d))
+  if kind.startswith('check_'):
+   body=Eq(C('check_root',rad,s,G(a,L(2)),G(a,L(3))),L(1),body,T(L(2),L(0),L(0),L(0),L(0)))
+- p.d('entrypoint','a',Let('s',G(a,L(0)),Let('d',G(a,L(1)),body)))
++ # Scale 0 divides by zero below, and both floors would agree at 0: answer 'invalid' instead.
++ p.d('entrypoint','a',Let('s',G(a,L(0)),Let('d',G(a,L(1)),Lt(L(0),s,body,T(L(2),L(0),L(0),L(0),L(0))))))
+  return p

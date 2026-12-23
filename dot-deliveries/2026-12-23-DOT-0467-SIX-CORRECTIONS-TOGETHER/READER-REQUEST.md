@@ -1,0 +1,5 @@
+Three corrections to independently check:
+1. 0419 PROOFS.md upper prefix comparison count: recursion compares index/depth before each field, then one final index check = 2m+1 versus m+1. Check bound sources and patch, not my code.
+2. 0427 PROOFS.md and structures.py: operation keys must be natural; bound E3 subtraction quote a+b+a+4p+2(m+1), current model uses a+b+m+4p+2m. Verify old expression, edition, and absence/presence of actual Sub in emitted programs.
+3. 0444 candidate.py positive scale guard: with S=0 and sqrt bracket (0,1) old flag 1 can be obtained because division by zero yields zero quotient, although paper proof requires S>0. Reviewer proposed guard responds flag 2 before calculation. Check original source and review independently.
+One public sentence to check: "For the stated canonical colour tuple and fixed sizes, Loom's finite checkers establish the supplied lower-colouring certificates and the two small upper impossibilities; later 0426 whole runs completed the historical Schur3 upper tree and the large lower examples, not a new number theorem." Review scope against 0419/0426.
