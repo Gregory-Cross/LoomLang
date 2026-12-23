@@ -1,0 +1,2 @@
+# Selected raw capture preservation (separate replay after main results)
+Re-execute unchanged ordinary E3 on H096-doubling, H100-nested-loop, H079-analysis, R312784 (maximum work ratio), chosen from the completed measured table. Same byte-bound starts, evaluator SHA, serial native lock, 1GiB, two seconds, eight million bytes/channel. Predict exact stdout SHA identity to recorded original native digest. Preserve raw files only if within delivery file size cap, otherwise digest/status only. No new bound measurement or changed input.

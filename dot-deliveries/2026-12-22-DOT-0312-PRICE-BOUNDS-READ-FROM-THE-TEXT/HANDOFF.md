@@ -1,0 +1,11 @@
+# SEALED — 0312 bounded author evidence
+
+Status: conditional abstract price/width certificate and checker complete; 3,100 actual Linux regular runs, 0 unknown/cap native and 0 bound violations; all 100 hand price/count/width predictions match actual. Old paper model H096 cap retained, 3,099 noncap matches, not counted as pass. All 27 rule faults noticed by checker, 26 by an actual price/count violation; intentionally loose upper detected only by canonical replay. Eight corrupted recursive proof controls refused. 192 supplementary width-envelope cells tested over 196,608 concrete operation cases. Four selected raw native replays match original exact hashes. Independent reviewer and new operations NOT RUN. No universal arbitrary-width/recursion or installed compiler/memory claim.
+
+Start: 2026-12-23T04:42:39Z. End: 2026-12-23T04:51:22Z.
+
+Private Max worker: mathematical domains, rule proof, calculator and independent proof replay, exact hand recurrences, serial native replay, mutation and analysis. Parent staged and verified card public inputs and existing source-identical Linux evaluator; worker rehashed all 146 input bindings. No extra reviewers or Codex/Work tasks. No repository code edits; parent publishes own authorized delivery branch.
+
+Lessons: A scalar contribution width is not a compound shape contract; recursively typed shape/domain information is prerequisite to useful finite bounds. Separate ideal successful/failure intervals from paid cutoff prefixes. Same physical or logical content does not waive paid position reads. Finite rank tables give a checkable termination certificate even when a longer-growing accumulator or reset loop defeats simplistic single-size measures. Explicit width-only and correlation cases reveal slack hidden in the literal-heavy random generator.
+
+New ideas: add a relational equality domain for shared value identities without deleting their separate read events, and a schedule-aware prefix abstraction rather than always zero lower on interrupted starts. Independently derive storage coefficient bounds before using these logical allowances to plan memory. Ask the reviewer to challenge the admitted input domain, rank state key, branch continuation joins, and a symbolic future shift width with huge amount. A tighter certificate is a separate target from coverage.
