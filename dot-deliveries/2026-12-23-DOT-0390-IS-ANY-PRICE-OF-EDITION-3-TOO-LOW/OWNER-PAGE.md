@@ -1,0 +1,14 @@
+# Owner decision: freeze reference prices with one written clarification
+ 
+**Lean YES for logical E3 tariffs, NO to freezing a claim of universal machine-time or instruction-count sufficiency.** No underprice found among all18 priced rows under an explicit bounded-action schedule consistent with E3 and the 0389 convention. 267,248 complete bounded model checks, all widths≤8 for arithmetic/get, width-set equality, additional wider/phase controls. The proof, not finite count, covers arbitrary widths under its premises. No actual new evaluator run or production release qualification.
+ 
+Before freeze, confirm exactly this contract (PROPOSED clarification, no row change):
+- A digit-column transition includes its indexed operand reads, bounded carry/borrow/Boolean state and cursor, and optional output slot write. Result reserve and abstract work are the specified logical units, not CPU instructions.
+- Quote/header metadata reads, frame/ownership/ticket/record/transport administration belong to separately justified finite admission and bookkeeping bounds; a required payload digit scan is funded, never hidden as metadata. Per-position call producer acquisition and vector transfer follow E3 B04. 
+- For get, common work is checked before position; two headers used to classify kind/arity/width belong to grouped metadata/route step (not two independently charged payload reads). Index scan ≤bits(i), one select and one route decision fit W=bits(i)+2. This is an accounting decision, not a new price.
+ 
+If instead you want every header independently charged as a reference action in the funded get schedule, **NO**, existing get.inside/outside are too low under that alternative: smallest inside j=1,i=0, tuple-header and index-header each1, position digit1, slot read1 =4 vs quote3. Same outside j=1,i=1 if scan and none retain counted. If every copy into k parameter slots charged solely to call, k≥2 exceeds call's W1 too. Those are genuine separating conventions, not unconditional defects under current named grouping/separate metadata. Independent reader confirmed both add bound and get ambiguity. Choose accounting interpretation explicitly before anyone says “price bounds all actions.”
+ 
+Do not change numeric tariffs solely because they are conservative. Wrong-kind, unequal-width compare, large outside get, high-width tuple/case payload reserves may charge much more than actual grouped payload actions. This is allowed by current reservation convention. Record and admission can dominate without bound relative to W; no change to political owner choice needed to acknowledge separate host capacity.
+ 
+Still owed before accepted freeze qualification: exact source/descriptor identity, independently reviewed ownership/metadata/preflight/record bounds and failure semantics, actual gate/conformance evidence on installed candidate. This price paper alone does not close those. 
