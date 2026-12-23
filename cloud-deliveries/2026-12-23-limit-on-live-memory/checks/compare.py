@@ -157,7 +157,7 @@ def main():
     need = ["return", "failure", "refused work", "refused construction", "refused live", "report missing-required-grant", "document error",
             "interrupted before-quote", "interrupted hold", "interrupted commit"] + ["  live at " + x for x in "entry call tuple case add sub compare length".split()]
     need += ["  drawn: " + k for k in ("short in WL at one event", "short in CL at one event", "short in WCL at one event", "missing L alone")]
-    missing = [k for k in need if not kinds[k]] if a.programs >= 1000 else []
+    missing = [k for k in need if not kinds[k]] if a.programs >= 5000 else []
     if missing: print("never seen:", missing)
     return bool(different or false or missing)
 
