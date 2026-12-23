@@ -1,0 +1,38 @@
+price: mul reserves one digit less                                   all small pairs
+price: mul pays each pair of digits once                             all small pairs
+price: mul forgets that a factor may be 0                            all small pairs
+price: a product of widths may wrap                                  prices of any width
+price: the short division holds b+1 cells                            all small pairs
+price: the certificate starts one digit early                        certificates
+price: the certificate starts one digit late                         certificates
+price: shr takes the bypass one digit early                          shifts
+price: xor of equal widths keeps the top digit                       all small pairs
+price: and reserves the longer operand                               all small pairs
+mul: the carries out of 64 bits are lost                             random words
+mul: the high carry is dropped at the next column                    random words
+mul: a column misses its last product                                random words
+mul: a wrong destination passes                                      a wrong destination was accepted
+bits: the shorter operand is read although its header settles it     all small pairs
+bits: the scan stops at the second word                              extreme words
+bits: the emission reads past the shorter operand                    sanitizer: heap-buffer-overflow, random words
+bits: a lost word above the destination passes                       a wrong destination was accepted
+shl: zero gets the width of its amount                               shifts
+shl: the digits from the word below are lost                         shifts
+shl: the amount keeps its low 16 digits                              shifts
+shr: an amount equal to the width leaves a digit                     shifts
+shr: the neighbour is read past the end                              sanitizer: heap-buffer-overflow, shifts
+shr: the amount is read on the bypass                                shifts
+divide: no normalization                                             random words
+divide: the estimate is not corrected                                random words
+divide: the correction is asked past B too                           extreme words
+divide: the correction is asked with >=                              extreme words
+divide: the estimate at equal top words                              extreme words
+divide: nothing is added back                                        random words
+divide: added back, but the digit stays                              random words
+divide: a borrow is lost                                             random words
+divide: the third word is always the incoming one                    extreme words
+divide: the remainder keeps the k zeros                              random words
+divide: the scratch is one word too long                             sanitizer: heap-buffer-overflow, random words
+divmod: the short row leaves its remainder empty                     all small pairs
+divmod: the remainder is not moved back                              random words
+37 of 37 noticed

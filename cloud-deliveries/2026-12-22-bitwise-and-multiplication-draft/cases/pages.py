@@ -88,8 +88,8 @@ def quote(op, x, y, W=None):
         T, g = 4 * p, b + 1 + R
     elif op == SHR:
         p = bits(2 * (a + 2))
-        bypass = b > bits(a)
-        low, high = (0, 1) if b == 1 else (2 ** (b - 1), 2 ** b - 1)
+        bypass = b > bits(a)                           # "the quote takes that case from the two widths and never forms L_b"
+        low, high = (0, 1) if b == 1 or bypass else (2 ** (b - 1), 2 ** b - 1)
         R = 1 if bypass else max(1, a - low)
         T, g, row = 4 * p, (0 if bypass else b) + R, "shr.natural"
         S = width_set("interval", 1, 1) if bypass else width_set("interval", max(1, a - high), max(1, a - low))
@@ -221,6 +221,7 @@ def run(start):
         visits[d, o] = v = visits.get((d, o), 0) + 1
         due = schedule["after"] if isinstance(schedule, dict) and tuple(schedule["selection"]) == (d, o, v) else None
         if due == "before-quote":
+            last = dict(site=[d, o, v], phase="HostStop", prefix=list(paid))  # nothing was quoted (E3-e: null requested)
             raise Stop("interrupted")
         e = priced(W - paid[0], C - paid[1])
         last = dict(e, site=[d, o, v], prefix=list(paid))
