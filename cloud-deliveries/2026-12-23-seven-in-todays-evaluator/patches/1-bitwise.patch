@@ -1,0 +1,780 @@
+diff --git a/reference/ocaml/PROGRAM-INPUT.md b/reference/ocaml/PROGRAM-INPUT.md
+index c1f40ae..a156be2 100644
+--- a/reference/ocaml/PROGRAM-INPUT.md
++++ b/reference/ocaml/PROGRAM-INPUT.md
+@@ -136,6 +136,16 @@ Each case contributes one, including option.0 of a nonempty payload. Case format
+ 
+ Use `no-external-interruption` or a schedule object with `selection` naming a priced site and positive visit, `cause` a string and `after` one of `before-quote`, `hold` and `commit`. Stop before header reads or argument assignment, after full hold with release, or after publishing the debit and any selected sample, respectively. A stage never reached cannot fire.
+ 
++**`a4-pair`, in part.** Read it as `a3b-pair` with these differences. `prim` also takes `shl`, `shr`, `and`, `or` and `xor`. Their rows, prices, phases and refusals are those of the text of the edition with multiplication, table E4-b. `mul` and `divmod` belong to the profile too, but this evaluator hasn't built them: it answers a document that writes one, reachable or not, with exit 2 and `is not built in this evaluator yet`. Under every other profile the names stay document errors, except the `divmod` of `b8-pair`.
++
++The digits that a pass read stand as `digit_ranges`, for `add`, `sub` and `compare` as well. Each range is made from the reads of that pass and not from a formula. `digit_reads`, and `accesses` in the Stage of `add` and `sub`, are not written.
++
++Names are those of `a3b-pair`: the k-th value formed is value k, a computed zero too, and no line has `interned`.
++
++The steps of `and`, `or` and `xor` are R+1, PROPOSED by the review of prices; the draft has 2(max(a,b)+1). `bitwise_steps` in `src/program.ml` is the one line that decides it.
++
++A left shift can be paid for and still have a result wider than 8,000,000 binary digits (`digits_bound` in `src/program.ml`). This build doesn't form such a number. It stops when the full pair is held and before the Stage, writes no further line of the record, names site, visit and width on stderr, and ends with exit 4. That is a limit of the build and no refusal: the run is incomplete, and no comparison counts it.
++
+ ## Case analysis and rules
+ 
+ Neither has an event or a price; each leaves `private-structure` records.
+diff --git a/reference/ocaml/src/program.ml b/reference/ocaml/src/program.ml
+index a9d951b..4f2a91c 100644
+--- a/reference/ocaml/src/program.ml
++++ b/reference/ocaml/src/program.ml
+@@ -204,9 +204,11 @@ end
+ 
+ (* A site's form. ['b] is what a local holds: its written spelling in a
+    decoded document, its binder once the document check has resolved it. *)
+-type primitive = Divmod | Compare
++type bitwise = Shl | Shr | And | Or | Xor
++type primitive = Divmod | Compare | Bitwise of bitwise
+ 
+-let primitive_name = function Divmod -> "divmod" | Compare -> "compare"
++let bitwise_name = function Shl -> "shl" | Shr -> "shr" | And -> "and" | Or -> "or" | Xor -> "xor"
++let primitive_name = function Divmod -> "divmod" | Compare -> "compare" | Bitwise op -> bitwise_name op
+ 
+ type callee = { position : int; label : string }
+   (* A resolved definition: its place in the start's definitions, and its
+@@ -285,7 +287,10 @@ type tuple_input = {
+ }
+ 
+ let tuple_profile = function "a2-tuple-pair" | "a2-pair" -> true | _ -> false
+-let e3 = function "a3a-pair" | "a3b-pair" -> true | _ -> false
++(* E4 is read as E3 with rules and analyses, and has more operations. *)
++let e4 = function "a4-pair" -> true | _ -> false
++let e3_rules profile = profile = "a3b-pair" || e4 profile
++let e3 profile = profile = "a3a-pair" || e3_rules profile
+ 
+ type ('b, 'c) start = {
+   intervention : intervention option;
+@@ -385,6 +390,8 @@ let builtins = ["option", Nat.of_int 2; "order", Nat.of_int 3; "truth", Nat.of_i
+ (* The operations each paired trial descriptor has a row for. A case analysis
+    has no price; it belongs to the descriptor that prices case formation. *)
+ let rows = function
++  | "a4-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection";
++                  "shl"; "shr"; "and"; "or"; "xor"]
+   | "a3b-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"; "analysis"; "rule-selection"]
+   | "a3a-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "case"; "add"; "sub"; "compare"; "get"; "length"]
+   | "a2-pair" -> ["entry"; "local"; "literal"; "call"; "let"; "tuple"; "add"; "sub"; "get"; "length"]
+@@ -587,7 +594,7 @@ let rec pattern resolve j =
+       Con (name, n, resolve name n, List.map (pattern resolve) (items subpatterns)))
+   | _ -> fail (path j.path "0") "unknown pattern form"
+ 
+-let node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
++let node ~e3_mode ~e4_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~occurrence resolve resolve_choice j =
+   let xs = items j in
+   let tag = tag j xs in
+   match tag with
+@@ -642,6 +649,12 @@ let node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition ~oc
+        | "add" -> Sum (left, right)
+        | "sub" -> Subtract (left, right)
+        | "compare" -> Primitive (Compare, (left, right))
++       | "shl" when e4_mode -> Primitive (Bitwise Shl, (left, right))
++       | "shr" when e4_mode -> Primitive (Bitwise Shr, (left, right))
++       | "and" when e4_mode -> Primitive (Bitwise And, (left, right))
++       | "or" when e4_mode -> Primitive (Bitwise Or, (left, right))
++       | "xor" when e4_mode -> Primitive (Bitwise Xor, (left, right))
++       | ("mul" | "divmod") as name when e4_mode -> fail operation.path "%s is not built in this evaluator yet" name
+        | _ -> fail operation.path "unknown E3 primitive")
+   | ("add" | "sub") as op when tuple_mode ->
+       let _, (x, (y, ())) = unpack j three xs in
+@@ -720,6 +733,7 @@ let decode document =
+     | _ -> "" in
+   let tuple_mode = tuple_profile tuple_name in
+   let e3_mode = e3 tuple_name in
++  let e4_mode = e4 tuple_name in
+   if e3_mode then begin
+     if not !binary_descriptor then fail "/builtin_pool" "expected reserved roots";
+     List.iter (fun (k, _) -> match k with
+@@ -927,7 +941,7 @@ let decode document =
+     in
+     (let _loom_order_42845_0 = (List.map text (items (member "parameters" j))) in
+      let _loom_order_42845_1 = (List.map (fun (occurrence, form) ->
+-          occurrence, node ~e3_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
++          occurrence, node ~e3_mode ~e4_mode ~tuple_mode ~b11 ~is_b8 ~is_fueled ~guard_mode ~definition:name ~occurrence resolve resolve_choice form) sites) in
+      { name; memberships; conditions; result_check;
+       parameters = (_loom_order_42845_0);
+       shape;
+@@ -2884,7 +2898,7 @@ let grounds ~has_add ~written s plans observer =
+                    let _loom_ord4_128450_1 = (handles @ declarations @ roots
+   @ missing_tests @ constructors @ analyses @ heads @
+     (match s.builtin_pool with
+-       | Some _ when s.profile = "a3b-pair" -> []
++       | Some _ when e3_rules s.profile -> []
+        | Some _ when e3 s.profile ->
+            let missing operation locus =
+              {flat=None; located=Some (located "profile" "missing-operation-row" locus
+@@ -3462,14 +3476,14 @@ module B8 = struct
+     let half = scale (n lsr 1) (Nat.add x x) in
+     if n land 1 = 0 then half else Nat.add half x
+ 
+-  let price operation right a b naturals =
++  let price ?(wrong=name Wrong_kind) operation right a b naturals =
+     let alpha = (let _loom_ord5_174754_0 = ((Nat.of_int a)) in
+                  let _loom_ord5_174754_1 = ((Nat.of_int b)) in
+                  Nat.add (_loom_ord5_174754_0) (_loom_ord5_174754_1)) in
+     let make route c bound temporary gamma fields =
+       let work = Nat.add (Nat.add alpha (Nat.of_int bound)) (Nat.add temporary gamma) in
+       {route;work;construction=c;bound;
+-       formula=obj (["route",str (name route);"alpha",Json.Num alpha;"R",i bound;
++       formula=obj (["route",str (match route with Wrong_kind -> wrong | _ -> name route);"alpha",Json.Num alpha;"R",i bound;
+                      "T",Json.Num temporary;"gamma",Json.Num gamma] @ fields)} in
+     if not naturals then make Wrong_kind (Some 0) 0 Nat.zero Nat.one ["contributions",Json.Arr (let _loom_ord5_175235_0 = (i a) in
+                                                              let _loom_ord5_175235_1 = (i b) in
+@@ -3480,6 +3494,7 @@ module B8 = struct
+                     let _loom_ord5_175341_1 = ("b",i b) in
+                     [(_loom_ord5_175341_0);(_loom_ord5_175341_1);"p",Json.Num p]) in
+       match Option.get operation with
++      | Bitwise _ -> invalid_arg "Program: a row of Bitwise priced as B8"
+       | Compare ->
+         let gamma = if ((* guard Int b8-compare-equal-width *)a (* compare *)=(* with *) b(* end guard *))
+           then Nat.add Nat.one (scale 2 (Nat.of_int a)) else Nat.one in
+@@ -3661,6 +3676,202 @@ module Difference = struct
+     then Either (m + 1, m + 1) else Either (m, m + 1)
+ end
+ 
++(* What one pass read, as ranges. A range has an operand, a sweep, the digit
++   read first and the digit read last. It is taken from the reads themselves:
++   a digit read again changes nothing, and any other digit must be the next
++   one in the range's direction. The order is that of the sweeps, and within
++   a sweep that of the operands. *)
++module Ranges = struct
++  type range = { position : int; sweep : string; first : int; mutable last : int }
++
++  let note ranges sweep position index =
++    match List.find_opt (fun r -> r.position = position && r.sweep = sweep) !ranges with
++    | None -> ranges := { position; sweep; first = index; last = index } :: !ranges
++    | Some r when index >= min r.first r.last && index <= max r.first r.last -> ()
++    | Some r when (index = r.last + 1 && r.last >= r.first) || (index = r.last - 1 && r.last <= r.first) -> r.last <- index
++    | Some _ -> failwith "Program: the digits of a pass are no range"
++
++  let json ranges reference =
++    let read = List.rev !ranges in
++    let sweeps = List.fold_left (fun seen r -> if List.mem r.sweep seen then seen else seen @ [r.sweep]) [] read in
++    let line r =
++      let last = i r.last in
++      let name = reference_json (reference r.position) in
++      obj ["first",i r.first; "last",last; "position",i r.position; "reference",name; "sweep",str r.sweep] in
++    Json.Arr (List.concat_map (fun sweep ->
++      List.map line (List.sort (fun x y -> compare x.position y.position)
++        (List.filter (fun r -> r.sweep = sweep) read))) sweeps)
++end
++
++(* The widths that a result can have as far as the two headers tell, and what
++   of them the construction left would not cover. A bound of a certified stop
++   is not written out: it means 2^power + plus - minus. *)
++module Widths = struct
++  type bound = Number of Nat.t | Power of { minus : Nat.t; plus : Nat.t; power : int }
++  type t = Set of Nat.t list | Interval of bound * bound | Point_interval of Nat.t * bound * bound
++
++  (* A loop: a power can have as many digits as the grant. *)
++  let two_to power =
++    let rec go n power = if power = 0 then n else go (Nat.add n n) (power - 1) in
++    go Nat.one power
++  let is_zero = function Number n -> Nat.equal n Nat.zero | Power _ -> false
++
++  (* s -> max(0, s-C). An expression stays an expression where it is above 0.
++     Its power is formed only if C has at least as many digits. *)
++  let short available = function
++    | Number n -> Number (Nat.sub_trunc n available)
++    | Power { minus; plus; power } ->
++      let minus = Nat.add minus available in
++      if Nat.compare (Nat.of_int power) (Nat.bits minus) >= 0
++         || Nat.compare (Nat.add (two_to power) plus) minus > 0
++      then Power { minus; plus; power } else Number Nat.zero
++
++  let image available = function
++    | Set members ->
++      Set (List.sort_uniq Nat.compare (List.map (fun n -> Nat.sub_trunc n available) members))
++    | Interval (low, high) -> Interval (short available low, short available high)
++    | Point_interval (point, low, high) ->
++      let point = Nat.sub_trunc point available and low = short available low and high = short available high in
++      if Nat.equal point Nat.zero && is_zero low then Interval (low, high) else Point_interval (point, low, high)
++
++  let sole widths =
++    let equal low high =
++      if ((* guard Natural b13-singleton *)low (* compare *)=(* with *) high(* end guard *)) then Some low else None in
++    match widths with
++    | Set members -> equal (List.hd members) (List.hd (List.rev members))
++    | Interval (Number low, Number high) -> equal low high
++    | Interval _ | Point_interval _ -> None
++  let least = function
++    | Set members -> Number (List.hd members) | Interval (low, _) -> low | Point_interval (point, _, _) -> Number point
++  let greatest = function
++    | Set members -> Number (List.hd (List.rev members)) | Interval (_, high) | Point_interval (_, _, high) -> high
++
++  let bound_json = function
++    | Number n -> Json.Num n
++    | Power { minus; plus; power } -> obj ["minus",Json.Num minus; "plus",Json.Num plus; "power",i power]
++  let json = function
++    | Set members -> obj ["kind",str "set"; "members",Json.Arr (List.map (fun n -> Json.Num n) members)]
++    | Interval (low, high) -> obj ["kind",str "interval"; "lower",bound_json low; "upper",bound_json high]
++    | Point_interval (point, low, high) ->
++      obj ["kind",str "point-interval"; "point",Json.Num point; "lower",bound_json low; "upper",bound_json high]
++
++  let of_ints = function
++    | Difference.Range (low, high) -> Interval (Number (Nat.of_int low), Number (Nat.of_int high))
++    | Difference.Either (low, high) -> Set (List.sort_uniq Nat.compare [Nat.of_int low; Nat.of_int high])
++end
++
++(* The shifts and the three operations digit by digit (SHIFT.md, BITWISE.md,
++   E4-b). The quote sees the widths a and b, and for shl the work left. A pass
++   reads digits by [read sweep position index]; position 1 is the left
++   operand, index 0 the lowest digit. *)
++module Bits = struct
++  (* A count that the widths of operands bound. *)
++  let small n = int_of_string (Nat.to_decimal n)
++  (* A limit of this build, and its own choice: a left shift forms at most as
++     many binary digits as a start can have bytes (input_bound in driver.ml).
++     It doesn't depend on the memory at hand. A wider result that was paid for
++     is no cut and gets no line of the record: the run ends with exit 4,
++     incomplete, and says why on stderr. *)
++  let digits_bound = 8_000_000
++  let grown ~site ~visit n =
++    if Nat.compare n (Nat.of_int digits_bound) <= 0 then small n else begin
++      prerr_endline (Printf.sprintf "program: limit of this build: the result at %s, visit %d, has %s binary digits, and it forms at most %d"
++        site visit (Nat.to_decimal n) digits_bound);
++      raise (Storage "a number wider than this build forms")
++    end
++
++  type price = { r : Nat.t; p : Nat.t; t : Nat.t; gamma : Nat.t; work : Nat.t }
++  type quote = {
++    price : price option;   (* none: certified, the work is above 2^(b-1) and that is above the work left *)
++    from_headers : bool;    (* the headers already give the construction: no size pass *)
++    widths : Widths.t }
++
++  let row op = bitwise_name op ^ ".natural"
++
++  (* The steps of and, or, xor. The one line that decides their price:
++     r + 1 is the count of the review of prices, 2 * (widest + 1) the draft's. *)
++  let bitwise_steps ~r ~widest = ignore widest; r + 1
++
++  let quote op a b available_work =
++    let n = Nat.of_int in
++    let plus = List.fold_left Nat.add Nat.zero in
++    let price r scale_of gamma =
++      let p = Nat.bits (B8.scale 2 (Nat.add scale_of (n 2))) in
++      let t = B8.scale 4 p in
++      Some { r; p; t; gamma; work = plus [n a; n b; r; t; gamma] } in
++    let interval low high = Widths.Interval (Widths.Number low, Widths.Number high) in
++    match op with
++    | And | Or | Xor ->
++      let widest = max a b in
++      let r = match op with And -> min a b | _ -> widest in
++      let widths = match op with
++        | And -> if a = b then Widths.Set [n a] else interval Nat.one (n r)
++        | Xor when a = b -> interval Nat.one (n (max 1 (a - 1)))
++        | _ -> Widths.Set [n widest] in
++      { price = price (n r) (n (a + b)) (n (bitwise_steps ~r ~widest)); from_headers = false; widths }
++    | Shr ->
++      let wide = Nat.compare (n b) (Nat.bits (n a)) > 0 in
++      (* Below, 2^b is at most twice a. *)
++      let least = if wide || b = 1 then 0 else 1 lsl (b - 1) in
++      let r = if wide then 1 else max 1 (a - least) in
++      { price = price (n r) (n a) (n (if wide then 1 else b + r)); from_headers = wide;
++        widths = if wide then interval Nat.one Nat.one
++                 else interval (n (max 1 (a - (1 lsl b - 1)))) (n r) }
++    | Shl when Nat.compare (n b) (Nat.add (Nat.bits available_work) (n 2)) >= 0 ->
++      let low = Widths.Power { minus = Nat.zero; plus = n a; power = b - 1 }
++      and high = Widths.Power { minus = Nat.one; plus = n a; power = b } in
++      { price = None; from_headers = false;
++        widths = if a >= 2 then Widths.Interval (low, high) else Widths.Point_interval (Nat.one, low, high) }
++    | Shl ->
++      let least = if b = 1 then Nat.zero else Widths.two_to (b - 1) in
++      let most = Nat.sub_trunc (Widths.two_to b) Nat.one in
++      let low = Nat.add (n a) least and r = Nat.add (n a) most in
++      { price = price r r (plus [n (b + 1); r]); from_headers = false;
++        widths = if a >= 2 || b = 1 then interval low r
++                 else Widths.Point_interval (Nat.one, Widths.Number low, Widths.Number r) }
++
++  let fields op a b quote =
++    ["a",i a; "alpha",i (a + b); "b",i b; "route",str (row op)]
++    @ (match quote.price with
++       | None -> []
++       | Some price -> ["R",Json.Num price.r; "T",Json.Num price.t; "gamma",Json.Num price.gamma; "p",Json.Num price.p])
++
++  let amount b read =
++    let rec down index n =
++      if index < 0 then n
++      else down (index - 1) (let twice = Nat.add n n in if read "amount" 2 index = 1 then Nat.add twice Nat.one else twice) in
++    down (b - 1) Nat.zero
++
++  let combine op x y = match op with
++    | And -> x land y | Or -> x lor y | Xor -> x lxor y
++    | Shl | Shr -> invalid_arg "Program: a shift digit by digit"
++
++  (* The size pass gives the construction and the emission. The emission writes
++     each digit of the result by [keep index digit], what it does not write is
++     0, and it answers whether the result is zero whatever it wrote. *)
++  let measure op a b read =
++    match op with
++    | And | Or | Xor ->
++      let digit read index =
++        let left = if index < a then read "column" 1 index else 0 in
++        let right = if index < b then read "column" 2 index else 0 in
++        combine op left right in
++      let rec top index = if digit read index = 1 || index = 0 then index + 1 else top (index - 1) in
++      let width = top ((match op with And -> min a b | _ -> max a b) - 1) in
++      Nat.of_int width, (fun read keep -> for index = 0 to width - 1 do keep index (digit read index) done; false)
++    | Shr when Nat.compare (Nat.of_int b) (Nat.bits (Nat.of_int a)) > 0 -> Nat.one, (fun _ _ -> true)
++    | Shr ->
++      let shift = small (amount b read) in
++      Nat.of_int (max 1 (a - shift)),
++      (fun read keep -> for index = shift to a - 1 do keep (index - shift) (read "copy" 1 index) done; false)
++    | Shl ->
++      let shift = amount b read in
++      if a = 1 && read "zero-test" 1 0 = 0 then Nat.one, (fun _ _ -> true)
++      else Nat.add (Nat.of_int a) shift, (fun read keep ->
++        let shift = small shift in
++        for index = 0 to a - 1 do keep (index + shift) (read "copy" 1 index) done; false)
++end
++
+ (* The legacy reading admits the entire natural catalogue under Pool names. *)
+ let starting_naturals s =
+   let n = new_naturals () in
+@@ -4300,7 +4511,7 @@ let run s guard_calls call_plans observer out =
+   let visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   let analysis_visits : (string, int) Hashtbl.t = Hashtbl.create 16 in
+   (* B11. Unsigned 64-bit counter, bounded by L before conversion for JSON. *)
+-  let analysis_counts = if s.profile="a3b-pair" then Some (Hashtbl.create 16) else None in
++  let analysis_counts = if e3_rules s.profile then Some (Hashtbl.create 16) else None in
+   let commits = ref 0 and activations = ref 0 and formed = ref 0 in
+   (* B11's catalogue includes unused numbers. Install the admitted
+      argument first, then literals in written order, once per name.
+@@ -4534,7 +4745,7 @@ let run s guard_calls call_plans observer out =
+   let checked_definitions = List.filter_map (fun d ->
+     Option.map (fun record -> d.name, record) (d.result_check)) s.definitions in
+   let manifest =
+-    if not s.rule_mode && s.profile <> "a3b-pair" then []
++    if not s.rule_mode && not (e3_rules s.profile) then []
+     else
+       let coverage =
+         List.filter_map (fun d ->
+@@ -4745,7 +4956,7 @@ let run s guard_calls call_plans observer out =
+      | Some (activation,sites,cells,pos)
+        when activation=paid.p_activation && List.mem paid.p_occurrence sites ->
+          if pos<0 || pos>=Array.length cells ||
+-            (s.profile <> "a3b-pair" && Option.is_some cells.(pos)) then
++            (not (e3_rules s.profile) && Option.is_some cells.(pos)) then
+            invalid_arg "producer destination";
+          w.destination <- Some (cells,pos,Some paid)
+      | _ -> ());
+@@ -5033,7 +5244,7 @@ let run s guard_calls call_plans observer out =
+                 u.body_id
+             | u::_ -> find binder u.older in
+           match owner with None -> 0 | Some b -> find b (current ()).owners.top in
+-    let checked = if s.profile="a3b-pair" then Some (source_id ()) else None in
++    let checked = if e3_rules s.profile then Some (source_id ()) else None in
+     let paid, () =
+       event ~definition:env.d.name ~occurrence ~kind ~activation:(Some env.activation) ~source
+         ~pending_arguments:env.pending_arguments ~pending_construction:env.pending_construction
+@@ -5047,7 +5258,7 @@ let run s guard_calls call_plans observer out =
+     k { reference; witness = Paid paid }
+   in
+   let finish_binary env occurrence kind visit left right source numbers constants
+-      left_tag right_tag ~price_field ~op =
++      left_tag right_tag ?wrong ~price_field ~op () =
+     let definition = env.d.name in
+     let site = site_id definition occurrence in
+     reached_site := site;
+@@ -5068,7 +5279,7 @@ let run s guard_calls call_plans observer out =
+     let lx,x,hx = header 1 left left_tag in
+     let ry,y,hy = header 2 right right_tag in
+     let natural_domain = lx && ry in
+-    let plan = B8.price op right x y natural_domain in
++    let plan = B8.price ?wrong op right x y natural_domain in
+     let body reference (* probe only *)position (* end probe only *)=
+       let value = digits numbers reference in
+       (* probe only *)step "b8-backing-reference" (let _loom_ord5_222923_0 = ("visit",i visit) in
+@@ -5088,7 +5299,7 @@ let run s guard_calls call_plans observer out =
+     let request () = Json.Arr [Json.Num work;nullable !requested] in
+     let fragments = ref [] and holds = ref [] and releases = ref [] in
+     let fragment phase fields = fragments := obj (("phase",str phase)::fields):: !fragments in
+-    let route = B8.name plan.route in
++    let route = match plan.route, wrong with B8.Wrong_kind, Some name -> name | _ -> B8.name plan.route in
+     fragment "Quote" [price_field,plan.formula;"operand_headers",Json.Arr [hx;hy];"requested",request ()];
+     let insufficient = Nat.sub_trunc work (fst before) in
+     let deficit c = Nat.sub_trunc c (snd before) in
+@@ -5172,7 +5383,7 @@ let run s guard_calls call_plans observer out =
+         let row = make_record "HostStop" unreached Nat.zero (Some Nat.zero) None ["stop",stop] in
+         fragments := saved; holds := []; releases := []; row) in
+     let hold = Core.hold_work view work in
+-    let reads = ref [] in
++    let reads = ref [] and ranges = ref [] in
+     let digit phase position address sweep =
+       let reference = if position=1 then left else right in
+       (* probe only *)Core.phase phase;(* end probe only *)
+@@ -5182,10 +5393,13 @@ let run s guard_calls call_plans observer out =
+                      let _loom_ord5_228756_2 = ("position",i position) in
+                      let _loom_ord5_228756_3 = ("reference",reference_json reference) in
+                      [(_loom_ord5_228756_0);(_loom_ord5_228756_1);(_loom_ord5_228756_2);(_loom_ord5_228756_3);"sweep",str sweep]) in
+-      reads := row :: !reads;
++      if e4 s.profile then Ranges.note ranges sweep position address else reads := row :: !reads;
+       (* probe only *)step "b8-digit" ["site",str site;"visit",i visit;"phase",str phase;"read",row];(* end probe only *)
+       bit in
+     let take_reads () = let rows = List.rev !reads in reads := []; Json.Arr rows in
++    let shown_reads () =
++      if e4 s.profile then "digit_ranges",Ranges.json ranges (fun position -> if position = 1 then left else right)
++      else "digit_reads",take_reads () in
+     let c,measured_widths = match plan.construction with
+       | Some c -> Nat.of_int c,None
+       | None ->
+@@ -5256,7 +5470,7 @@ let run s guard_calls call_plans observer out =
+                    (if mixed then let w = private_root () in s.resolve_tag w.names (* probe only *)w.inverse (* end probe only *)else s.tag_of) (_loom_ord5_232436_0) (_loom_ord5_232436_1)) and empty = constants.c_empty in
+         let slots = [empty] in
+         let r,fields = (let _loom_ord5_232581_0 = ((header_json (Case_node tag))) in
+-                        let _loom_ord5_232581_1 = ((let _loom_ord5_232745_0 = ("order_witness",obj (("digit_reads",take_reads ())::witness)) in
++                        let _loom_ord5_232581_1 = ((let _loom_ord5_232745_0 = ("order_witness",obj (shown_reads ()::witness)) in
+            let _loom_ord5_232745_1 = ("payload_source",result_source "admitted-empty-tuple" empty) in
+            [(_loom_ord5_232745_0);
+            (_loom_ord5_232745_1)])) in
+@@ -5352,12 +5566,12 @@ let run s guard_calls call_plans observer out =
+     let left_tag = header_of (* probe only *)"Quote" (* end probe only *)left in
+     let right_tag = header_of (* probe only *)"Quote" (* end probe only *)right in
+     finish_binary env occurrence kind visit left right source numbers constants
+-      left_tag right_tag ~price_field:"b8_price" ~op:(Some op))
++      left_tag right_tag ~price_field:"b8_price" ~op:(Some op) ())
+   in
+   (* The edition must supply a quote field and admitted none together.
+      B11 supplies Add. A2 also supplies Sub. *)
+   let arithmetic_wrong_kind_field s adding = match s.profile with
+-    | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
++    | "a4-pair" | "a3b-pair" | "a3a-pair" | "a2-pair" -> Some (if adding then "wrong_kind_add_price" else "wrong_kind_sub_price")
+     | "b11-pair" -> Some "wrong_kind_add_price"
+     | _ -> None in
+ 
+@@ -5366,14 +5580,16 @@ let run s guard_calls call_plans observer out =
+      work credit the work alone is held while one pass measures the result;
+      the construction check is made on that width, and the hold is either
+      released or extended to the full pair, under which the digits are written. *)
+-  let run_arithmetic adding operation env occurrence left right source =
+-    let price_name, expression, result_kind, route, possible, scan =
+-      if adding then
+-        "natural_add_price", "max(0,bits(left+right)-C)", "constructed-sum",
+-        "natural-add", Difference.sum_possible, Difference.sum_scan
+-      else
+-        "natural_sub_price", "max(0,bits(max(left-right,0))-C)", "constructed-difference",
+-        "natural-sub", Difference.possible, Difference.scan in
++  let run_arithmetic row operation env occurrence left right source =
++    let expression, result_kind, route, price_row = match row with
++      | `Add -> "max(0,bits(left+right)-C)", "constructed-sum", "natural-add", operation
++      | `Sub -> "max(0,bits(max(left-right,0))-C)", "constructed-difference", "natural-sub", operation
++      | `Bits op ->
++        let result, kind = match op with
++          | Shl -> "left<<right", "constructed-shift" | Shr -> "left>>right", "constructed-shift"
++          | And -> "left&right", "constructed-bits" | Or -> "left|right", "constructed-bits"
++          | Xor -> "left^right", "constructed-bits" in
++        "max(0,bits(" ^ result ^ ")-C)", kind, Bits.row op, Bits.row op in
+     let naturals = Option.get (current ()).nums in
+     let definition = env.d.name in
+     let site = site_id definition occurrence in
+@@ -5387,7 +5603,11 @@ let run s guard_calls call_plans observer out =
+                           let _loom_ord5_237520_1 = ("position",i position) in
+                           ["phase",str phase;"site",str site;(_loom_ord5_237520_0);(_loom_ord5_237520_1);
+                           "identity",str identity;"access",str access;"index",str (string_of_int address)]));(* end probe only *)
+-    let tags = match arithmetic_wrong_kind_field s adding with
++    let wrong_kind_field = match row with
++      | `Add -> arithmetic_wrong_kind_field s true
++      | `Sub -> arithmetic_wrong_kind_field s false
++      | `Bits _ -> Some "e4_price" in
++    let tags = match wrong_kind_field with
+       | None -> None
+       | Some field ->
+         let l = header_of (* probe only *)"Quote" (* end probe only *)left in
+@@ -5397,7 +5617,8 @@ let run s guard_calls call_plans observer out =
+     | Some (field,l,r) when (match l,r with Natural_node,Natural_node -> false | _ -> true) ->
+       let builtin = Option.get constants in
+       finish_binary env occurrence operation visit left right source naturals builtin
+-        l r ~price_field:field ~op:None
++        l r ?wrong:(match row with `Bits op -> Some (bitwise_name op ^ ".wrong-kind") | _ -> None)
++        ~price_field:field ~op:None ()
+     | _ ->
+     let header position reference =
+       (match tags with
+@@ -5417,29 +5638,47 @@ let run s guard_calls call_plans observer out =
+                     (_loom_ord5_238178_1);(_loom_ord5_238178_2);(_loom_ord5_238178_3)]) in
+     let left_width, left_header = header 1 left in
+     let right_width, right_header = header 2 right in
+-    let reservation = if adding then max left_width right_width + 1 else left_width in
+-    let price = Difference.price left_width right_width reservation in
+-    let work = price.Difference.work in
++    let (available_work, available_construction) as before = Core.available a in
++    (* The row's own part: its price, or none on a certified stop; whether the
++       headers already give the construction; the widths that the result can
++       have; and the size pass, which returns the construction and the emission. *)
++    let price_fields, price, from_headers, widths, measure = match row with
++      | (`Add | `Sub) as row ->
++        let price_name, reservation, possible, scan = match row with
++          | `Add -> "natural_add_price", max left_width right_width + 1, Difference.sum_possible, Difference.sum_scan
++          | `Sub -> "natural_sub_price", left_width, Difference.possible, Difference.scan in
++        let price = Difference.price left_width right_width reservation in
++        [price_name,obj ["R",i reservation; "T",Json.Num price.Difference.t; "left_width",i left_width;
++                         "m",i price.Difference.m; "p",Json.Num price.Difference.p; "right_width",i right_width;
++                         "work",Json.Num price.Difference.work]],
++        Some price.Difference.work, false,
++        (fun () -> Widths.of_ints (possible left_width right_width)),
++        (fun read ->
++          let width, _ = scan left_width right_width (read "column") (fun _ _ -> ()) in
++          Nat.of_int width, (fun read keep ->
++            let emitted, is_zero = scan left_width right_width (read "column") keep in
++            if ((* guard Int b13-emission-width *)emitted (* compare *)<>(* with *) width(* end guard *)) then
++              failwith "Program: a subtraction's emission differs from its size pass";
++            is_zero))
++      | `Bits op ->
++        let quote = Bits.quote op left_width right_width available_work in
++        ("e4_price",obj (Bits.fields op left_width right_width quote))
++        :: (if quote.Bits.from_headers
++            then ["header_size",obj ["basis",str "headers"; "construction",i 1; "size_pass",str "unreached"]] else []),
++        Option.map (fun price -> price.Bits.work) quote.Bits.price, quote.Bits.from_headers,
++        (fun () -> quote.Bits.widths),
++        Bits.measure op left_width right_width in
+     let left_digits = digits naturals left in
+     let right_digits = digits naturals right in
+     let view = Core.view a site [left_digits; right_digits] in
+-    let (available_work, available_construction) as before = Core.available a and prefix = (prefix ()) in
++    let prefix = (prefix ()) in
+     let nullable = function None -> Json.Null | Some n -> Json.Num n in
+-    let singleton low high =
+-      if ((* guard Natural b13-singleton *)low (* compare *)=(* with *) high(* end guard *)) then Some low else None in
+     let fragments = ref [] in
+     let fragment phase fields = fragments := obj (("phase",str phase)::fields) :: !fragments in
+     let construction_short c = Nat.sub_trunc c available_construction in
+-    let work_short = Nat.sub_trunc work available_work in
+     fragment "Quote"
+-      [price_name,obj (let _loom_ord5_239323_0 = ("R",i reservation) in
+-                                let _loom_ord5_239323_1 = ("left_width",i left_width) in
+-                                let _loom_ord5_239323_2 = ("m",i price.Difference.m) in
+-                                let _loom_ord5_239323_3 = ("right_width",i right_width) in
+-                                [(_loom_ord5_239323_0);"T",Json.Num price.Difference.t;(_loom_ord5_239323_1);(_loom_ord5_239323_2);
+-                                "p",Json.Num price.Difference.p;(_loom_ord5_239323_3);"work",Json.Num work]);
+-       "operand_headers",Json.Arr [left_header;right_header];
+-       "requested",Json.Arr [Json.Num work;Json.Null]];
++      (price_fields @ ["operand_headers",Json.Arr [left_header;right_header];
++       "requested",Json.Arr [nullable price;Json.Null]]);
+     let make_record phase ~requested ~deficits ~reached ~released ~paid ~primitive ~terminal =
+       let after,settled,total,latest,outstanding =
+         if not mixed then !commits,Core.settled a,Core.committed a,Core.last a,Core.outstanding a
+@@ -5456,14 +5695,14 @@ let run s guard_calls call_plans observer out =
+         "balances_before",pair before;"committed_pair",pair total;
+         (_loom_ord5_239850_1);(_loom_ord5_239850_2);
+         "debit_attempted",Json.Bool (Option.is_some paid);
+-        "deficits",Json.Arr [Json.Num (fst deficits);nullable (snd deficits)];
++        "deficits",Json.Arr [nullable (fst deficits);nullable (snd deficits)];
+         "definition",str definition;"event",str operation;
+         "event_debit",pair (Option.value paid ~default:zero);"fragments",Json.Arr (List.rev !fragments);
+         "held_account",Json.Arr [];"holds_consumed",Json.Arr consumed;"holds_reached",Json.Arr reached;
+         "holds_released",Json.Arr released;"initial",pair grant;"kind",str "private-event";
+         "latest_debit",pair latest;"occurrence",str occurrence;"outstanding",pair outstanding;
+         "pending_arguments",Json.Arr env.pending_arguments;"phase",str phase;"primitive",primitive;
+-        "request_prefix",Json.Arr [];"requested",Json.Arr [Json.Num work;nullable requested];
++        "request_prefix",Json.Arr [];"requested",Json.Arr [nullable price;nullable requested];
+         "settled",pair settled;"site",str site;"source",source;"start_context",start_context;
+         "terminal",obj terminal;"trail_prefix",Json.Arr [];(_loom_ord5_239850_3) ])
+         @ (match !primitive_frames with [] -> [] | stack -> ["pending_primitives",Json.Arr (List.rev stack)])
+@@ -5480,82 +5719,80 @@ let run s guard_calls call_plans observer out =
+         ~primitive:(obj ["position_check",str "unreached";"result_source",str "unreached";"route",str "unreached"])
+         ~terminal:["stop",stop];
+       raise (Stopped (axis,stop,visit)) in
+-    if ((* guard Natural b13-work-short *)work (* compare *)>(* with *) available_work(* end guard *)) then begin
+-      let interval low high = obj ["kind",str "interval";"lower",Json.Num low;"upper",Json.Num high] in
+-      let widths, low, high, image = match possible left_width right_width with
+-        | Difference.Range (low, high) ->
+-          (let _loom_ord5_242280_0 = (Nat.of_int low) in
+-           let _loom_ord5_242280_1 = (Nat.of_int high) in
+-           let low = (_loom_ord5_242280_0) and high = (_loom_ord5_242280_1) in
+-          interval low high, low, high, interval (construction_short low) (construction_short high))
+-        | Difference.Either (low, high) ->
+-          (let _loom_ord5_242488_0 = (Nat.of_int low) in
+-           let _loom_ord5_242488_1 = (Nat.of_int high) in
+-           let low = (_loom_ord5_242488_0) and high = (_loom_ord5_242488_1) in
+-          let members = function
+-            | first, second when Nat.equal first second -> [Json.Num first]
+-            | first, second -> [Json.Num first;Json.Num second] in
+-          let set pair = obj ["kind",str "set";"members",Json.Arr (members pair)] in
+-          set (low,high), low, high, set (construction_short low,construction_short high)) in
+-      let least = construction_short low and most = construction_short high in
+-      (let _loom_ord5_242982_0 = (singleton low high) in
+-       let _loom_ord5_242982_1 = (singleton least most) in
+-       let exact_width = (_loom_ord5_242982_0) and exact_deficit = (_loom_ord5_242982_1) in
++    let cut_for_work work_short certificate =
++      let widths = widths () in
++      let image = Widths.image available_construction widths in
++      let least = Widths.least image and most = Widths.greatest image in
++      let exact_width = Widths.sole widths in
++      let exact_deficit = Widths.sole image in
++      let sufficient = match most with
++        | Widths.Number most -> ((* guard Natural b13-widths-sufficient *)most (* compare *)=(* with *) Nat.zero(* end guard *))
++        | Widths.Power _ -> false in
+       let classification =
+-        if ((* guard Natural b13-widths-sufficient *)most (* compare *)=(* with *) Nat.zero(* end guard *)) then "sufficient"
+-        else if ((* guard Natural b13-widths-open *)least (* compare *)=(* with *) Nat.zero(* end guard *)) then "undetermined"
+-        else "short" in
+-      fragment "WorkCheck" ["affordable",Json.Bool false;"size_pass",str "unreached";
+-        "width_evidence",obj ["classification",str classification;"deficit_image",image;
+-          "exact_deficit",nullable exact_deficit;"exact_width",nullable exact_width;"minimum",Json.Num least;
+-          "possible_widths",widths;
+-          "symbolic_deficit",obj (let _loom_ord5_243722_0 = ("operands",Json.Arr (let _loom_ord5_243913_0 = (reference_json left) in
+-                                 let _loom_ord5_243913_1 = (reference_json right) in
+-                                 [(_loom_ord5_243913_0);(_loom_ord5_243913_1)])) in
+-                                  let _loom_ord5_243722_1 = ("visit",i visit) in
+-                                  ["C",Json.Num available_construction;"definition",str definition;
+-            "expression",str expression;"occurrence",str occurrence;
+-            (_loom_ord5_243722_0);"price_row",str operation;
+-            "profile",str s.profile;"site",str site;(_loom_ord5_243722_1)])]];
++        if sufficient then "sufficient"
++        else match least with
++          | Widths.Number least when ((* guard Natural b13-widths-open *)least (* compare *)=(* with *) Nat.zero(* end guard *)) -> "undetermined"
++          | _ -> "short" in
++      let symbolic limit available expression =
++        obj [limit,Json.Num available;"definition",str definition;"expression",str expression;
++             "occurrence",str occurrence;"operands",Json.Arr [reference_json left;reference_json right];
++             "price_row",str price_row;"profile",str s.profile;"site",str site;"visit",i visit] in
++      fragment "WorkCheck" (["affordable",Json.Bool false;"size_pass",str "unreached";
++        "width_evidence",obj ["classification",str classification;"deficit_image",Widths.json image;
++          "exact_deficit",nullable exact_deficit;"exact_width",nullable exact_width;"minimum",Widths.bound_json least;
++          "possible_widths",Widths.json widths;
++          "symbolic_deficit",symbolic "C" available_construction expression]]
++        @ (if certificate then
++             ["work_certificate",obj ["available",Json.Num available_work;"power",i (right_width - 1);
++                "row",str price_row;"width",i right_width;
++                "symbolic_deficit",symbolic "W" available_work "a+b+R+T+gamma-W"]] else []));
+       Core.stop view;
+-      refuse "WorkCheck" "work" ~requested:exact_width ~deficits:(work_short,exact_deficit) ~reached:[] ~released:[])
+-    end;
++      refuse "WorkCheck" "work" ~requested:exact_width ~deficits:(work_short,exact_deficit) ~reached:[] ~released:[] in
++    let work = match price with
++      | None -> cut_for_work None true
++      | Some work ->
++        if ((* guard Natural b13-work-short *)work (* compare *)>(* with *) available_work(* end guard *))
++        then cut_for_work (Some (Nat.sub_trunc work available_work)) false else work in
+     fragment "WorkCheck" ["affordable",Json.Bool true];
+     let hold = Core.hold_work view work in
+     let work_only = pair (work,Nat.zero) in
+     fragment "WorkHold" ["pair",work_only;"unreserved",pair (Core.available a)];
+-    let reads = ref [] in
+-    let digit position index =
++    let reads = ref [] and ranges = ref [] in
++    let digit sweep position index =
+       let bit = if Core.bit view hold position index then 1 else 0 in
+       let reference = if ((* guard Int b13-digit-operand *)position (* compare *)=(* with *) 1(* end guard *)) then left else right in
+-      reads := obj (let _loom_ord5_244704_0 = ("digit",i bit) in
+-                    let _loom_ord5_244704_1 = ("index",i index) in
+-                    let _loom_ord5_244704_2 = ("position",i position) in
+-                    let _loom_ord5_244704_3 = ("reference",reference_json reference) in
+-                    [(_loom_ord5_244704_0);(_loom_ord5_244704_1);(_loom_ord5_244704_2);(_loom_ord5_244704_3)]) :: !reads;
++      if e4 s.profile then Ranges.note ranges sweep position index
++      else reads := obj ["digit",i bit;"index",i index;"position",i position;"reference",reference_json reference] :: !reads;
+       bit in
++    let shown_ranges () =
++      let shown = Ranges.json ranges (fun position -> if position = 1 then left else right) in
++      ranges := []; "digit_ranges",shown in
+     (* probe only *)Core.phase "SizePass";(* end probe only *)
+-    let width, _ = scan left_width right_width digit (fun _ _ -> ()) in
+-    let construction = Nat.of_int width in
+-    fragment "SizePass" ["construction",Json.Num construction;"digit_reads",Json.Arr (List.rev !reads)];
++    let construction, emit_digits = measure digit in
++    if not from_headers then
++      fragment "SizePass" ["construction",Json.Num construction;
++        if e4 s.profile then shown_ranges () else "digit_reads",Json.Arr (List.rev !reads)];
+     if ((* guard Natural b13-construction-short *)construction (* compare *)>(* with *) available_construction(* end guard *)) then begin
+       let short = construction_short construction in
+       fragment "ConstructionCheck" ["affordable",Json.Bool false;"deficit",Json.Num short];
+       let released = pair (Core.outstanding a) in
+       Core.stop view;
+       fragment "Release" ["pair",released];
+-      refuse "ConstructionCheck" "construction" ~requested:(Some construction) ~deficits:(Nat.zero,Some short)
++      refuse "ConstructionCheck" "construction" ~requested:(Some construction) ~deficits:(Some Nat.zero,Some short)
+         ~reached:[work_only] ~released:[released]
+     end;
+     let q=work,construction in
++    (* Only the two old operations name their route before Commit. *)
++    let row_at_hold = match row with `Add | `Sub -> Some route | `Bits _ -> None in
+     let ready = prepare_stop definition occurrence visit q (fun cause stop ->
+       let saved = !fragments in
+       fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (minus before q)];
+       fragment "HostStop" ["after",str "hold";"cause",str cause;"outstanding",pair q];
+       fragment "Release" ["pair",pair q];
+-      let row = make_record "HostStop" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero)
++      let row = make_record "HostStop" ~requested:(Some construction) ~deficits:(Some Nat.zero,Some Nat.zero)
+         ~reached:[work_only;pair q] ~released:[pair q] ~paid:None
+-        ~primitive:(obj ["route",str route;"position_check",str "unreached";"result_source",str "unreached"])
++        ~primitive:(obj ["route",str (match row_at_hold with Some route -> route | None -> "unreached");
++          "position_check",str "unreached";"result_source",str "unreached"])
+         ~terminal:["stop",stop] in
+       fragments := saved; row) in
+     Core.reserve view hold construction;
+@@ -5564,11 +5801,10 @@ let run s guard_calls call_plans observer out =
+     fragment "FullHold" ["pair",pair q;"replaces",work_only;"unreserved",pair (Core.available a)];
+     begin_stage view hold;
+     (* probe only *)Core.phase "Stage";(* end probe only *)
++    let width = match row with `Bits Shl -> Bits.grown ~site ~visit construction | _ -> Bits.small construction in
+     let cells = Array.make width false in
+-    let emitted, is_zero = scan left_width right_width digit (fun index digit ->
++    let is_zero = emit_digits digit (fun index digit ->
+       if ((* guard Int b13-emitted-extent *)index (* compare *)<(* with *) width(* end guard *)) then cells.(index) <- digit <> 0) in
+-    if ((* guard Int b13-emission-width *)emitted (* compare *)<>(* with *) width(* end guard *)) then
+-      failwith "Program: a subtraction's emission differs from its size pass";
+     if is_zero then cells.(0) <- false;
+     let value = Core.of_b8_bits cells in
+     if ((* guard Int b13-result-width *)Core.width value (* compare *)<>(* with *) width(* end guard *)) then
+@@ -5588,13 +5824,10 @@ let run s guard_calls call_plans observer out =
+           { header = Natural_node; slots = []; contribution = Some width; empty = false; payload = Some value };
+         reference in
+     if mixed then stage_action (Make (reference,[||],2));
+-    let access position reference = obj (let _loom_ord5_247375_0 = ("position",i position) in
+-                                         let _loom_ord5_247375_1 = ("reference",reference_json reference) in
+-                                         ["access",str "natural-payload";"phase",str "Stage";(_loom_ord5_247375_0);
+-                                        (_loom_ord5_247375_1)]) in
+-    let publication = (let _loom_ord5_247553_0 = ("accesses",Json.Arr (let _loom_ord5_247574_0 = (access 1 left) in
+-                                            let _loom_ord5_247574_1 = (access 2 right) in
+-                                            [(_loom_ord5_247574_0);(_loom_ord5_247574_1)])) in
++    let access position reference =
++      obj ["access",str "natural-payload";"phase",str "Stage";"position",i position;"reference",reference_json reference] in
++    let publication = (let _loom_ord5_247553_0 = if e4 s.profile then shown_ranges ()
++                         else "accesses",Json.Arr [access 1 left;access 2 right] in
+                        let _loom_ord5_247553_1 = ("binary_digits",str (String.init width (fun k -> if cells.(width - 1 - k) then '1' else '0'))) in
+                        let _loom_ord5_247553_2 = ("reference",reference_json reference) in
+                        let _loom_ord5_247553_3 = ("width",i width) in
+@@ -5609,7 +5842,7 @@ let run s guard_calls call_plans observer out =
+     if mixed then begin
+       let stopped = paid_stop paid q in
+       fragment "Commit" ["debit",pair q;"paid_event",where;"publication",obj publication];
+-      let row = make_record "Commit" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero)
++      let row = make_record "Commit" ~requested:(Some construction) ~deficits:(Some Nat.zero,Some Nat.zero)
+         ~reached:[work_only;pair q] ~released:[] ~paid:(Some q)
+         ~primitive:(obj ["position_check",str "unreached";
+           "result_source",obj ["kind",str result_kind;"reference",reference_json reference];
+@@ -5630,7 +5863,7 @@ let run s guard_calls call_plans observer out =
+       Option.map (fun cause -> cause, host_stop definition occurrence visit true cause)
+         (scheduled definition occurrence visit true)
+       else None in
+-    record "Commit" ~requested:(Some construction) ~deficits:(Nat.zero,Some Nat.zero) ~reached:[work_only;pair q]
++    record "Commit" ~requested:(Some construction) ~deficits:(Some Nat.zero,Some Nat.zero) ~reached:[work_only;pair q]
+       ~released:[] ~paid:(Some q)
+       ~primitive:(obj ["position_check",str "unreached";
+         "result_source",obj ["kind",str result_kind;"reference",reference_json reference];
+@@ -5885,9 +6118,11 @@ let run s guard_calls call_plans observer out =
+         obtain 2 second [left_origin] (fun right ->
+           let right_origin = completed_operand env.d.name 2 (second,right) in
+           let source = obj ["operands",Json.Arr [left_origin;right_origin]] in
+-          k (run_primitive env occurrence op left.reference right.reference source)))
++          k (match op with
++             | Bitwise op -> run_arithmetic (`Bits op) (bitwise_name op) env occurrence left.reference right.reference source
++             | Divmod | Compare -> run_primitive env occurrence op left.reference right.reference source)))
+     | (Sum (first, second) | Subtract (first, second)) as arithmetic ->
+-      let adding = match arithmetic with Sum _ -> true | _ -> false in
++      let row = match arithmetic with Sum _ -> `Add | _ -> `Sub in
+       let operation = kind_of arithmetic in
+       let obtain position child completed consume =
+         let frame = obj (let _loom_ord5_255812_0 = ("activation",i env.activation) in
+@@ -5904,7 +6139,7 @@ let run s guard_calls call_plans observer out =
+         obtain 2 second [left_origin] (fun right ->
+           let right_origin = completed_operand env.d.name 2 (second,right) in
+           let source = obj ["operands",Json.Arr [left_origin;right_origin]] in
+-          k (run_arithmetic adding operation env occurrence left.reference right.reference source)))
++          k (run_arithmetic row operation env occurrence left.reference right.reference source)))
+     | For (bound, seed, body) ->
+       (* Entry and the bound decision have no event and no price. The bound is
+          obtained first, then the seed, each once. *)
