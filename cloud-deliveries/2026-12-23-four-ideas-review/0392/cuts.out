@@ -1,0 +1,33 @@
+A. table i < n of i: entry 1, read 1, reserve (n+1,n+1), turn (1+bits i, bits i), read 1, fill bits i
+ok   n=0 ((), (3, 1)) 
+ok   n=1 ((0,), (8, 3)) 
+ok   n=2 ((0, 1), (13, 5)) 
+ok   n=5 ((0, 1, 2, 3, 4), (36, 15)) 
+B. every grant W 0..14 x C 0..6 for n=2: the stop is the first unpaid event of the full list
+ok   grants with a wrong stop or paid pair 0 
+     endings by kind {'entry': 7, 'read': 12, 'table.reserve': 51, 'table.index': 26, 'table.fill': 5, 'return': 4}
+C. count not a natural, huge count, body with no matching rule, nested
+ok   count () (('return', ('option', 0)), (4, 0)) 
+ok   count 2^100 ('stop', 'table.reserve', (2, 0)) 
+ok   no rule at i=0 (('failure', 'f'), (8, 3)) 
+ok   nested n=2 (((), (0,)), (20, 9)) 
+     events [('entry', 1, 0), ('read', 1, 0), ('table.reserve', 3, 3), ('table.index', 2, 1), ('read', 1, 0), ('table.reserve', 1, 1), ('table.fill', 1, 0), ('table.index', 2, 1), ('read', 1, 0), ('table.reserve', 2, 2), ('table.index', 2, 1), ('read', 1, 0), ('table.fill', 1, 0), ('table.fill', 1, 0)]
+D. two counts of one size, two quotes: the quote reads the digits of n and nobody has paid for it
+     n=2, bits 2, grant (5,4): ('stop', 'table.index', (2, 1), (0, 1)) (5, 3)
+     n=3, bits 2, grant (5,4): ('stop', 'table.reserve', (4, 4), (3, 4)) (2, 0)
+ok   n=2 passes the reserve, n=3 does not ('table.index', 'table.reserve') 
+     with the PROPOSED event (h(n)+1,0) first: n=0 (5, 1)  n=2 (16, 5)  n=3 (23, 8)  () (4, 0)
+E. live cells (blocks only, no frames): the bound let go after the reserve, or kept to the end
+     table i < add(x,x) of i, x=1: peak 5 or 7
+     table i < add(x,x) of i, x=2: peak 11 or 14
+     table i < add(x,x) of i, x=8: peak 67 or 72
+ok   they differ at x=1 (5, 7) 
+F. the unpaid last test and clearing: digit steps per paid work, worst of n=0..199, 1000, 5000
+     largest steps/paid (5.0, 0)
+G. prefix sums of a row of n ones, (work, construction)
+     n=4 carried chain (441, 41)  table alone (681, 54)
+     n=8 carried chain (935, 88)  table alone (2899, 224)
+     n=16 carried chain (2005, 195)  table alone (12509, 1026)
+     n=32 carried chain (4443, 438)  table alone (55871, 4836)
+     n=64 carried chain (9701, 985)  table alone (249313, 22758)
+checks failed: 0

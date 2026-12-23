@@ -1,0 +1,39 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/ALTERNATIVES.md b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/ALTERNATIVES.md
+index b49384f..55b6053 100644
+--- a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/ALTERNATIVES.md
++++ b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/ALTERNATIVES.md
+@@ -36,7 +36,7 @@ All following alternatives PROPOSED for flat immutable output except existing pa
+ 
+ 5. Use changing sequence and contents (DESIGN paper, not selected)
+ - Make(n,seed) evaluates seed once, returns named mutable sequence. Write each position; freeze via contents.
+-- Illustrative future schedule make (n+1+h(seed),n+1), write(i,v) (1+bits(i)+h(v),0); contents (sum h+n+1,n+1).
++- Illustrative future schedule make (n+3+bits(ν)+h(seed),n+3+bits(ν)) after a paid reading of n, with ν the count of earlier makes (size of a sequence, DESIGN §15.11), write(i,v) (1+bits(i)+h(v),0); contents (sum h+n+1,n+1).
+ - These numerical quotes are our proposed complete example, not DESIGN’s owed rows; includes copying contents to immutable flat result.
+ - Sequence state/identity/trail observable; multi-holder mutation cannot be a silent implementation of table.
+ - Suitable for sieves and overwrites with shared state, but separate effect/usage/evidence and scope decisions needed.
+diff --git a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/DESIGNERS.md b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/DESIGNERS.md
+index 41afef2..c8ed87f 100644
+--- a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/DESIGNERS.md
++++ b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/DESIGNERS.md
+@@ -1,7 +1,7 @@
+ # Page 1 — why a known-length row deserves a real expression
+ The narrow gain is not arithmetic speed. E3 fixed tuple arity lets a program select a row or assemble text-fixed fields but not directly return arbitrary flat n values. A nested chain gives a different value and burdens every later consumer with a traversal; an external flat input does not solve generating a result. Table says exactly which shape will be returned on success, with no externally visible changing identity. Matrix product is a natural example: outer dimension and row dimension are obtained once in their respective scopes, each cell computes an ordinary dot product. E3 array representation remains an implementation choice. A matrix with zero rows retains its column dimension only if represented with separate dimensions; a flat/nested tuple alone does not encode an empty matrix's second dimension.
+ 
+-Six source families tested with the same cell algorithms and three row constructors. Table total W is lower in all six finite examples, construction lower in all six, and source expression nodes lower than either recursive builder. The largest relative W gain is reversal (591→313 vs chain), but in arithmetic-heavy matrix product it is small (14170→13720). Table removes recursive control checks/reads/calls and avoids repeated copied slots; it does not remove dot products or rank computation. These are author-modeled invoices under proposed new forms, not timings, exact reference equivalence, or adoption. Persistent append may beat pair-chain construction for tiny n, and empty chain uses existing literal vs table pays for header. The strongest benefits are simpler flat result and scoped index, not universally smaller W/C.
++Six source families tested with the same cell algorithms and three row constructors. Table total W is lower in all six finite examples, construction lower in all six, and source expression nodes lower than either recursive builder. The largest relative W gain is reversal (591→313 vs chain), but in arithmetic-heavy matrix product it is small (14170→13720). Table removes recursive control checks/reads/calls and avoids repeated copied slots; it does not remove dot products or rank computation. Much of the gain is a lower fee for the same control, not less control: in squares n=4 the chain pays 238 for its compares and advances, the table 10 for its turns. These are author-modeled invoices under proposed new forms, not timings, exact reference equivalence, or adoption. Persistent append may beat pair-chain construction for tiny n, and empty chain uses existing literal vs table pays for header. The strongest benefits are simpler flat result and scoped index, not universally smaller W/C.
+ 
+ Separating example: n=2 and bound already obtained; body returns two natural coefficients widths3. Upfront table, delayed table, incremental builder all pay94/11 in independent common-boundary check. At 100/9 they don't agree on ending: upfront reserves header+slots, stops at second Add (58/8 paid), delayed stops at tuple (85/8), incremental stops at second append (89/9). Thus the choice of payment boundary is observable even when all funded values/total prices agree. A compiler may not freely slide header or index payment across body simply because pure expressions return equal values. The proposed schedule gives an early funding check before any n-sized reservation; it also spends construction for the eventual row even if the first body fails. That may be justified or rejected, but is a real semantic choice, not allocation detail.
+ 
+diff --git a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/REPORT.md b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/REPORT.md
+index a8e9e58..0d8cc36 100644
+--- a/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/REPORT.md
++++ b/dot-deliveries/2026-12-23-DOT-0392-A-TABLE-MADE-BY-A-RULE/REPORT.md
+@@ -25,6 +25,8 @@ FREEZE.md (mathematical values/limits), PROGRAM-FREEZE.sha256 (18 exact source b
+ | Sort/evidence 4 value-index pairs |6823/434|6832/436|6545/415|
+ | Total (these six only) |27835/2169|27974/2207|25635/2024|
+ 
++The table column was measured without the count event that MEANING.md now has. With it, by the reader's model: 664/53, 13729/1194, 405/46, 4000/288, 317/28, 6549/415, total 25664/2024. The pair-chain column was confirmed by the reader on the E3 reference evaluator.
++
+ Actual JSON program bytes, expression-tree nodes, human listing lengths, logical row length, model private table-slot high-water and invoice: METRICS.tsv. Table nodes by task 28/91/46/55/20/89 vs chain41/131/63/68/37/106; table listings5/8/6/6/4/7 lines of one definition each; chain6/10/7/7/5/8. Compact listing lines not a readability measure. The original RESULTS field source_nodes is a coarse bracket count, not node count; corrected structured expression-tree count is METRICS.tsv (raw first output retained). Pair-chain represented nested cons tuples; matrix normalized outer and inner rows separately, evidence pairs not flattened. Matrix result ((58,64),(139,154)); polynomial (5,7,3), sieve flags0,0,1,1,0,1,0,1,0,0, reverse1,4,1,3, stable sorting evidence ((1,1),(1,3),(3,0),(4,2)) verifies index bijection and value correspondence. Sieve is transposed proper-divisor marking, not stateful Eratosthenes; sort uses rank search, not efficient insertion/merge. They intentionally expose where table alone is awkward. Dot products, prefix arithmetic, sieves/worklists and efficient sort need general carried state, which independent table body does not supply. DESIGNERS.md two pages.
+ 
+ ## Bounds and separating control
