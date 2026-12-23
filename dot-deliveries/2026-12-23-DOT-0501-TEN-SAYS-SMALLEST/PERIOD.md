@@ -1,0 +1,10 @@
+# Period lemma (paper before Lean)
+SOURCE: 0495 Pell.lean state(n) is the current convergent after a_n, and its m,z,a are complete quotient n. Shelf 10 carries the previous two convergents *before* applying ap to compute p_i/q_i while it checks submitted complete quotient i+1.
+INFERENCE: For a valid start, row equality M+mp=ap*dp and 0<Z, d=M²+dp*Z, A*Z≤a0+M<(A+1)*Z force the next complete quotient exactly by natural subtraction and Euclidean quotient uniqueness.
+By induction rows match states 1 through L. No internal z=1 is allowed, and the final row is (a0,1,2a0). This is a first terminal row, not just some cycle.
+For every state with positive index j and z_j=1, write M=m_j and prior m,z,a. Since a≥1, z≤za=M+m≤M+a0. The exact identity d=M²+z with M≤a0 forces M=a0: if M<a0 then d−M²>(a0−M)(a0+M)≥a0+M, a contradiction. The floor gives a_j=2a0.
+At L, next complete data equal state 1 by the recurrence. The complete data (m,z,a) evolve independently of p,q, so all positive-index complete data repeat with shift L. Thus z_j≠1 for 1≤j<L and L<j<2L, while z_L=z_2L=1.
+0495 normSign and alternating determinants show norm(p_i,q_i)=(-1)^(i+1) z_(i+1). Hence the first positive +1 is i=L−1 for even L and i=2L−1 for odd L.
+Let (u,v)=(p_(L−1),q_(L−1)). Tail identities at that index give preceding p r=d v−a0 u and q s=u−a0 v. The convergent at L (a_L=2a0) is (a0 u+d v,u+a0 v), the product of (u,v) by (a0,1). Its preceding convergent is (u,v), product of (u,v) by (1,0). Since coefficients repeat, induction gives state(L+j)'s convergent = (u,v)*(p_j,q_j) under multiplication (u,v)*(p,q)=(up+dvq,uq+vp).
+For odd L, take j=L−1. Norm(u,v)=-1, so u²−dv²=-1 and u²+dv²=2u²+1. Thus second-period endpoint is (2u²+1,2uv), exactly the shelf finish branch. First-hit minimality follows from 0495 smallest.
+The negative and no-negative modes are separate (pell.1 and pell.2), not part of the README's pell.0 positive claim. Their additional claims require separate completeness for norm -1 or a nonexistence argument.
