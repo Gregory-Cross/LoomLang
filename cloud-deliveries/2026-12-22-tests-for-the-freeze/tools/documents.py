@@ -117,7 +117,7 @@ doc("pool-equal-cases-are-one-content", "L13.4", pool={"n": 1, "t": ["case", "a"
 doc("offered-handle-maps-into-the-pool", "L102.4", edit=put(["admissions", "h"], "absent"), expect=E)
 doc("unused-handle-maps-into-the-pool", "L102.4", edit=put(["admissions", "k"], "absent"), expect=E)
 # the program
-doc("definition-has-root-or-rules-not-both", "L15.1", {"d(p)": "x; x=local p", "f(q)": "y -> z; z=local r0.y"}, edit=put(["program", "definitions", "f", "root"], "z"), expect=E)
+doc("definition-has-root-or-rules-not-both", "L15.1", {"d(p)": "x; x=local p", "f(q)": "y -> z; z=lit n"}, edit=put(["program", "definitions", "f", "root"], "z"), expect=E)
 doc("definition-has-root-or-rules", "L15.1", {"d(p)": "x; x=local p", "f(q)": "z; z=local q"}, edit=drop("program", "definitions", "f", "root"), expect=E)
 doc("child-names-a-site", "L15.2 L15.4", {"d(p)": "x; x=tuple y"}, expect=E)
 doc("prim-knows-three-operations", "L15.3", {"d(p)": "x; x=mul y z; y=local p; z=local p"}, edit=put(["program", "definitions", "d", "sites", "x"], ["prim", "mul", ["y", "z"]]), expect=E)
@@ -269,8 +269,8 @@ doc("wrong-kinds-in-get", "L35", {"d(p)": "x; x=tuple a b c; a=get a1 a2; a1=lit
 doc("prices-of-length", "L36 L37", {"d(p)": "x; x=tuple a b c e; a=length a1; a1=lit e; b=length b1; b1=lit t; c=length c1; c1=lit n; e=length e1; e1=lit c"}, {**KINDS, **T0}, decl=A2)
 doc("prices-of-tuple-and-case", "L27 L47 L9.4 L15.11", {"d(p)": "x; x=tuple a b c; a=tuple; b=case a 1 b1; b1=lit n; c=case a 0 c1; c1=case a 1 c2; c2=lit n"}, KINDS, decl=A2)
 doc("one-site-at-both-places-of-a-prim", "L15.5 L15.11 L15.12", {"d(p)": "x; x=add y y; y=let a b; a=local p; b=add c c; c=local y"}, {"n": 3}, W=200, sel=("d", "c", 3))
-doc("wide-numbers", "L19.6", {"d(p)": "x; x=tuple a b c; a=add a1 a2; a1=local p; a2=lit one; b=sub b1 b2; b1=lit big; b2=lit one; c=compare c1 c2; c1=local p; c2=lit low"},
-    {"m": 2**64 - 1, "one": 1, "big": 2**64, "low": 2**64 - 2}, W=2000, C=300)
+doc("wide-numbers", "L19.6", {"d(p)": "x; x=tuple a b c e; a=add a1 a2; a1=local p; a2=lit one; b=sub b1 b2; b1=lit big; b2=lit one; c=compare c1 c2; c1=local p; c2=lit low; e=add e1 e2; e1=lit six; e2=lit one"},
+    {"m": 2**64 - 1, "one": 1, "big": 2**64, "low": 2**64 - 2, "six": 10**18 + 6}, W=2000, C=300)
 # refusals
 for name, x, y, c in (("add-equal-widths", 2, 3, 2), ("add-other-widths", 6, 1, 3), ("add-zeros", 0, 0, 0)):
     for op in ("add",): doc("cut-of-work-in-" + name, "L53.2 L53.3 L53.4 L53.7 L53.8", {"d(p)": "x; x=add y z; y=lit x; z=lit y"} if x != y else {"d(p)": "x; x=add y y; y=lit x"}, {"x": x, "y": y} if x != y else {"x": x}, W=20, C=c)
@@ -310,6 +310,34 @@ for q, more in (("before-quote", "L122.4 L124.4 L124.5"), ("hold", "L122.5 L122.
 doc("stop-at-the-entry", "L120.5 L122.3", stop=(["d", "entry", 1], "commit"))
 doc("stop-that-is-never-reached", "L120.8 L120.3", stop=(["d", "x", 2], "hold"), W=2, C=0)
 doc("stop-in-a-refused-event", "L120.8 L122.2", {"d(p)": "x; x=tuple y; y=local p"}, stop=(["d", "x", 1], "hold"), W=2)
+# ---- 4. Written after the first look at the faults of reading and admission, to close gaps ----
+def doubling(k, first): return {**{"x%d" % i: ["tuple", ["x%d" % (i - 1)] * 2] for i in range(1, k + 1)}, "x0": first}
+doc("root-walk-has-a-bound", "L104.10 L75.2", {"d(p)": "x; x=local p"}, {"n": 1, "o": ["tuple", ["c", "x16"]], "c": ["case", "z", 1, 0, "n"], **doubling(16, 2)}, input="o", expect=E)
+NEAR = ["x15", "x14", "x9", "x8", "x6", "x4", "x1", "x0"]                         # 99,998 entries; with the tuple over them 99,999
+doc("root-walk-of-exactly-100000-entries", "L104.10", {"d(p)": "x; x=lit n"}, {"o": ["tuple", NEAR], "n": 1, **doubling(15, 2), "y": ["tuple", ["n", "x1", "n"]]}, builtin=["y"], W=2, C=0)
+doc("root-walk-of-100001-entries", "L104.10 L75.2", {"d(p)": "x; x=lit n"}, {"o": ["tuple", NEAR + ["x0"]], "n": 1, **doubling(15, 2)}, W=2, C=0, expect=E)
+doc("reserved-grounds-stop-at-a-bound", "L104.10", pool={"n": 1, **doubling(17, ["case", "z", 1, 0, "n"])}, builtin=["x17"], expect=E)
+doc("65536-grounds-below-a-reserved-root", "L104.7 L104.10", pool={"n": 1, **doubling(16, ["case", "z", 1, 0, "n"])}, builtin=["x16"], expect="65536 grounds")
+doc("grounds-come-before-the-screen", "L75.7 L108.2 L108.3", {"d(p)": "x; x=length y; y=of u truth else v; u=local p; v=lit n"}, edit=put(["offered"], ["k"]), expect=report("admission", "unadmitted-handle", dict(kind="handle", admission_map="M", offered=["k"])))
+doc("three-grounds-of-three-kinds", "L75.3 L75.4 L108.1", {"d(p)": "x; x=case a 7 y; y=local p"}, {"c": ["case", "z", 1, 0, "n"], "n": 1}, decl=A2, edit=put(["grant"], {"W": 1}), expect="3 grounds")
+doc("selected-site-of-an-uncalled-definition", "L102.11", {"d(p)": "x; x=local p", "f(q)": "z; z=local q"}, sel=("f", "z", 1), W=2, C=0)
+doc("report-redeclared-choice-resolves-to-nothing", "L104.2 L104.3 L86", {"d(p)": "x; x=case order 9 y; y=local p"}, decl=[("order", 3)], expect=report("admission", "built-in-choice-redeclared", dict(kind="declaration", declaration_position=0), choice="order"))
+doc("four-grounds-below-a-reserved-root", "L104.7 L13.5", pool={"n": 1, "o": ["tuple", ["c", "c"]], "c": ["case", "z", 2, 2, "n"]}, builtin=["o"], expect="4 grounds")
+doc("case-numbers-are-compared-as-numbers", "L106.1", {"d(p)": "x; x=of y a 9:z else w; y=case a 9 u; u=local p; z=local x.b0; w=lit n"}, {"n": 5}, decl=[("a", 10)])
+doc("report-repeated-branch-number-apart", "L106.2 L91", {"d(p)": "x; x=of y a 1:z 0:u 1:v; y=local p; z=lit n; u=lit n; v=lit n"}, decl=A2, expect=report("admission", "duplicate-branch-number", occ("d", "x"), choice="a", position=2, alternative=1, count=2))
+doc("two-grounds-a-number-out-of-range-covers-nothing", "L106.3 L106.2", {"d(p)": "x; x=of y a 0:z 2:u; y=local p; z=lit n; u=lit n"}, decl=A2, expect="2 grounds")
+doc("two-grounds-an-analysis-in-a-rule-body", "L106.14 L98", {"d(p)": "x; x=local p", "f(q)": "y -> z; z=of w truth else v; w=local r0.y; v=lit n"}, profile="a3a-pair", expect="2 grounds")
+doc("operand-in-the-first-rule-of-variables-is-an-analysis", "L112.3", {"d(p)": "x; x=call f y; y=local p", "f(q)": "a.0(y) -> u | y -> v; u=lit n; v=length s; s=of z truth else k; z=local r1.y; k=lit n"}, decl=A2, expect="analysis as operand")
+doc("operand-call-of-an-analysis-is-no-analysis", "L112.6", {"d(p)": "x; x=add l i; l=lit n; i=call f y; y=local p", "f(q)": "x; x=of y truth else z; y=local q; z=lit n"})
+doc("every-builtin-pool-label-resolves", "L11.16", builtin=["n", "absent"], expect=E)
+doc("selection-has-no-fourth-part", "L11.13", edit=put(["selection"], ["d", "x", 1, 1]), expect=E)
+doc("start-label-with-an-at@sign", "L11.18 L15.19", W=2, C=0)
+doc("binary-two-digits-high-digit-is-one", "L13.2", pool={"n": ["natural", 2, "10"]}, expect=E)
+doc("report-constructor-in-an-unselectable-rule", "L15.10 L28 L88", {"d(p)": "x; x=local p", "f(q)": "y -> z | y -> w; z=lit n; w=case a 5 v; v=lit n"}, decl=A2, expect=report("admission", "case-number-out-of-range", occ("f", "w", "constructor"), choice="a", alternative=5, count=2))
+doc("report-shared-operand-is-one-site", "L15.12", {"d(p)": "x; x=compare y y; y=case a 5 v; v=local p"}, decl=A2, expect=report("admission", "case-number-out-of-range", occ("d", "y", "constructor"), choice="a", alternative=5, count=2))
+doc("one-site-at-both-places-of-every-prim", "L15.5 L15.11 L15.12", {"d(p)": "x; x=tuple a b c; a=add y y; y=local p; b=sub z z; z=local p; c=compare w w; w=local p"}, W=200)
+doc("empty-names-are-names-of-choices-and-labels", "L15.19", {"d(p)": "x; x=local p"}, {"": 1}, decl=[("", 1)], W=2, C=0)
+doc("a3a-prices-every-case-one", "L9.4 L9.7 L9.8", {"d(p)": "x; x=tuple y; y=call f z; z=case a 0 w; w=local p", "f(q)": "x; x=let a b; a=local q; b=length c; c=local x"}, {"c": ["case", "a", 2, 1, "n"], "n": 9}, decl=A2, profile="a3a-pair")
 def main():
     import model
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
