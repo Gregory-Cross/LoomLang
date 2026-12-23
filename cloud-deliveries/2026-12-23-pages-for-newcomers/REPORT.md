@@ -21,7 +21,7 @@ Written 2026-12-23T10:22:56Z, after everything else was pushed.
 | RUN.md | 0345 with its patch, 0338 with its patch | one command for any start; the equations have readable names and a recipe for one's own |
 | WRITE.md | new | no draft taught a first program |
 | RECORD.md | 0337 with its patch | uses the same example as the other pages, and a script that works on any record of edition 3 |
-| MESSAGES.md | 0350 in the replacement | rows for the command line are gone, since the script handles it; seven messages are new |
+| MESSAGES.md | 0350 in the replacement | rows for the command line are gone, since the script handles it; six messages are new |
 | SHEET.md | 0351 with its patch | tables; lines that only an implementer needs are gone |
 
 SOURCE: four older pages changed where they contradicted the new ones or received the README's history: HOW-IT-WAS-BUILT, WHERE-TO-PICK-UP, DESIGN-EXPLAINED and the evaluator's README.
@@ -36,7 +36,7 @@ SOURCE: four older pages changed where they contradicted the new ones or receive
 - 3,000 random expressions agree with the price list. A price changed on purpose was noticed.
 - `read_record.py` accepts all 392 records with priced steps from the starts of edition 3, and notices a changed payment, a changed price and a missing ending.
 - On an evaluator with the decided names (the scratch change of an earlier review), the record of first.json differs only by the member `interned`.
-- Four walks: [WALKS.md](WALKS.md). Each reader wrote a program of their own and predicted its result; in each case the price was predicted too.
+- Four walks: [WALKS.md](WALKS.md). Each reader wrote a program of their own and predicted its result and price rightly. A second program of one reader missed the price by 2 work, because a line of the price list was unclear; that line is reworded.
 
 ## What is claimed about proof and testing
 
