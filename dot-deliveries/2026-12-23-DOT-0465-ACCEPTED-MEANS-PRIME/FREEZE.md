@@ -1,0 +1,6 @@
+# Freeze (before Lean or executable checks)
+- Translate 0435/checker.py Program.primes, prime and factor, profile a4-pair, the exact program family used in 0458/generate.py, on well-shaped natural tuples. Keep the earlier 0408 Pratt-tree separate; no assertion they are the same checker.
+- Primary theorem: accepted chain implies every row prime and target prime. Pocklington via a least positive modular order and a counting argument (the full Fermat theorem is not needed for this argument). Base prime 2. Factor checker: acceptance implies named target is exactly the product of two primes.
+- Expect not all primes have a chain: q must divide n-1, q^2>n, q already certified. In particular n=5 should have no chain, since q=2 is the only prime divisor of 4 and 5>=4. n=3 has row (3,1,2).
+- Test 0,1,2, prime squares, Carmichael 561, a composite intermediate in a chain, and a single changed comparison (reverse the large-factor inequality); seek an accepted composite. Separate failure of a certificate from compositeness.
+- Bound each Lean invocation to 180s, 8 GiB address space, one heavy run/build at a time (shared lock). Lean 4 core/Std libraries only (no external math library, no sorry/axiom). Report actual failed lemmas and limits rather than fill with assumptions.

@@ -1,0 +1,19 @@
+# The value function to be proved
+
+SOURCE: the SHA-bound 0435 packet's checker.py lines 25–37 and 50–55, and 76–80, is the a4-pair generator. Its MODEL evaluator, lines 135–163 onward, implements exact arithmetic on funded natural values. The 0458 packet's generate.py explicitly constructs Program('a4-pair').prime() / .factor(), so these are the long-running candidate programs the question names. The 0408 shelf's examples/08-prime-proof-tree/README.md instead describes a full factorization tree with a primitive-generator criterion. It is a different, older checker; nothing below proves that source. The exact source and prior manifests are in INPUT_BINDINGS.json. Precise generator line numbers in the staged file, counted from line 1: powmod=52, gcd=53, prime_step=54, prime_loop=55; the independently authored reader's specific 52/53/54 row citations are one line earlier than these actual definitions, though the compared equations agree. E3/EDITION.md line 15 explicitly excludes divmod, so this a4-pair arithmetic theorem cannot be presented as E3 admission evidence.
+
+The proof uses Lean natural values and typed row triples. A funded complete execution of the source in this shape has the following correspondence. (It is an argument by definition; no general Loom evaluator refinement or real execution equivalence is asserted.)
+
+| 0435/checker.py | Checker.lean | Correspondence |
+|---|---|---|
+| self.m / self.dv / self.rem, shr and bitand, using a4-pair primitive rows | native Nat multiplication, remainder, shift, bit-and | Same natural arithmetic including total remainder r%0=r. Every positive-modulus use in a successful later theorem is ≥2. |
+| primes(): powmod | powmod | e=0 literal 1; recurse on e>>>1; square/reduce; test e&&&1; multiply/reduce only if odd. e decreases for e>0. Left occurrence of r is obtained first as in source let; no cost-equivalence intended. |
+| primes(): gcd | gcdLoop | y=0 gives x; otherwise recurse on y,x%y; y strictly decreases. |
+| All and prime_step, Lt and Eq | primeStep | Exact Boolean tests in the same order: q>1; k>0; n=kq+1; n<q²; a>1; a<n; powmod(a,n−1,n)=1; gcd(powmod(a,k,n)−1,n)=1. Natural subtraction, not signed subtraction. Each false result short circuits. No added check of q primality in the program: invariant is established by theorem. |
+| prime_loop (rows,i,q,target) | primeLoop (unconsumed suffix,q,target) | Initial i=0 and suffix=rows. For i=len, suffix empty, compare q,target. If i<len, suffix head is rows[i], run prime_step; if true consume that head, recurse with q=head.n and i+1. If false return 0. No reachable i>len. The only state change is source index increment, represented as list-tail consumption. |
+| prime(): entrypoint | checkPrime | Input tuple (row list,target); q=2 initially. Return yes=1, no=0. |
+| factor(): entrypoint | checkFactor | Tuple (target,p,q,pRows,qRows). Product test exactly followed by primeLoop on p then q. p=q allowed. |
+
+INFERENCE: The suffix equivalence is a simple induction over remaining row positions; termination of arithmetic recursion follows from the decrease in e or y. Lean's Bool true corresponds to the returned natural 1, false to 0. This equivalence ignores all evaluation events, ticks, logical/physical allocation and resource refusals; it does not identify prices or bytes. A false value is not necessarily a mathematical negation of the claimed fact.
+
+UNSURE / outside proof: malformed tuples or wrong kinds. Independent reader found an overlong row (3,1,2,99) at target3 is projected to the first three members in source and can accept; it has no corresponding typed Row. The theorem cannot be claimed for all admitted wire values, nor for an arbitrary source cursor or interrupted native result. A separate shape-preserving admission/semantic refinement is required. See INDEPENDENT-READER.md, SOURCE-EXPECTATIONS.md and its precomparison hash.

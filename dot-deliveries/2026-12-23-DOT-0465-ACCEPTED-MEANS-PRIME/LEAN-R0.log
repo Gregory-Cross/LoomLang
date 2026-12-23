@@ -1,0 +1,99 @@
+delivery/Checker.lean:13:5: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+delivery/Checker.lean:22:5: warning: Variable name `h` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+delivery/Proof.lean:37:53: error: unsolved goals
+a n : Nat
+hn : 1 < n
+e : Nat
+ih : ∀ (m : Nat), m < e → powmod a m n = a ^ m % n
+he : ¬e = 0
+hh : e / 2 < e
+hs : a ^ (e / 2) % n * (a ^ (e / 2) % n) % n = a ^ (e / 2 + e / 2) % n
+h0 : ¬e % 2 = 0
+hsum : e / 2 + e / 2 + 1 = e
+⊢ a ^ (e / 2 + e / 2) % n * (a % n) % n = a ^ (e / 2 + e / 2) * a % n
+delivery/Proof.lean:39:48: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  e / 2 + e / 2 + 1
+in the target expression
+  a ^ (e / 2 + e / 2).succ % n = a ^ e % n
+
+a n : Nat
+hn : 1 < n
+e : Nat
+ih : ∀ (m : Nat), m < e → powmod a m n = a ^ m % n
+he : ¬e = 0
+hh : e / 2 < e
+hs : a ^ (e / 2) % n * (a ^ (e / 2) % n) % n = a ^ (e / 2 + e / 2) % n
+h0 : ¬e % 2 = 0
+hsum : e / 2 + e / 2 + 1 = e
+⊢ a ^ (e / 2 + e / 2).succ % n = a ^ e % n
+delivery/Proof.lean:99:5: error: unknown tactic
+delivery/Proof.lean:98:21: error: unsolved goals
+b m t s : Nat
+hm : 1 < m
+ht : 0 < t
+hper : b ^ t % m = 1
+hmin : ∀ (j : Nat), 0 < j → j < t → b ^ j % m ≠ 1
+hs : b ^ s % m = 1
+hsum : t * (s / t) + s % t = s
+h : 1 = b ^ (s % t) % m
+hlt : s % t < t
+⊢ s % t = 0
+delivery/Proof.lean:93:28: error: unsolved goals
+b m t s : Nat
+hm : 1 < m
+ht : 0 < t
+hper : b ^ t % m = 1
+hmin : ∀ (j : Nat), 0 < j → j < t → b ^ j % m ≠ 1
+hs : b ^ s % m = 1
+hsum : t * (s / t) + s % t = s
+h : 1 = b ^ (s % t) % m
+hlt : s % t < t
+hz : s % t = 0
+⊢ t ∣ s
+delivery/Proof.lean:108:43: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 2
+where
+ a := ↑m
+delivery/Proof.lean:205:73: error(lean.unknownIdentifier): Unknown constant `Bool.beq_eq_true`
+delivery/Proof.lean:217:51: error: Application type mismatch: The argument
+  hs
+has type
+  ((r.a ^ r.k % r.n - 1).gcd r.n == 1) = true
+but is expected to have type
+  (r.a ^ r.k % r.n - 1).gcd r.n = 1
+in the application
+  pocklington r.n q r.k r.a hq hk he hbig hf hs
+delivery/Proof.lean:205:24: warning: This simp argument is unused:
+  ite_eq_right_iff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [primeStep, Bool.false_eq_true, imp_false, Bool.beq_eq_true] at hs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/Proof.lean:205:42: warning: This simp argument is unused:
+  Bool.false_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [primeStep, ite_eq_right_iff, imp_false, Bool.beq_eq_true] at hs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+delivery/Proof.lean:205:62: warning: This simp argument is unused:
+  imp_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [primeStep, ite_eq_right_iff, Bool.false_eq_true, Bool.beq_eq_true] at hs
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Card465.prime_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Card465.factor_sound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
