@@ -1,0 +1,12 @@
+--- a/compiler/m2/runtime/a1_runtime.c
++++ b/compiler/m2/runtime/a1_runtime.c
+@@ -1242,8 +1242,9 @@
+     block *b=e->box=allocate_block(0);
+     if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
+     if (!(add?nat_add(&b->n,&x->n,&y->n):nat_sub_floor(&b->n,&x->n,&y->n)) ||
+         m1_nat_width(&b->n,&b->width)!=NAT_OK) return fail(r,"digit fill");
++    if (width!=b->width || e->request.c!=b->width) return fail(r,"digit width");
+     key *found=lookup(r,&b->n);
+ #ifdef A1_PLANT_IX0AX
+     found=NULL;
+ #endif
