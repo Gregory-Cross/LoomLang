@@ -1,0 +1,7 @@
+Final packaging R0 failed on a marker row with baseline-incomplete (no `first_reverse_difference` member). R1 uses absent field as null/NOT RUN. It also takes union of measured notices for exact duplicate raw input bytes (checks existing complete baseline SHA equality) when solving unit-cost set cover, rather than keeping duplicate rows with differing partial numeric coverage as two candidates. Exact input replays are identical tests; unrun duplicate cells are not new coverage. These are read-only packaging/comparison changes after source runs, not changes to any test, mutation, baseline, or outcome. No native rerun triggered by this correction. Original data and all actual row hashes unchanged.
+
+R1 packaging also failed because the TSV splitter accepted line strings but the rows were lists; R2 joins each list with tabs before serialization. Again read-only packaging correction, no native run or mutation outcome changed.
+
+R2 packaging reached selected-byte copying and exposed an omitted SHA helper; R3 adds standard-library hashlib.sha256. This rechecks byte identity, not a change to measurements.
+
+Final tie convention: when the separately frozen 17-document key+generated cover itself is a full 162-fault cover at the proved minimum, retain it (map any identical raw document to its earliest ID) so the selected bank has complete safe numeric observer comparisons. Also preserve alternate exact-search solution in CHOSEN.json. No test or output changed.

@@ -1,0 +1,39 @@
+"""Healthy chosen-bank runtime timing and live-counter control, no mutation."""
+import argparse,json,os,resource,secrets,subprocess,tempfile,time
+from pathlib import Path
+import run as r
+p=argparse.ArgumentParser()
+for k in ('public','work','delivery','prior','standins','lock'):p.add_argument('--'+k,type=Path,required=True)
+a=p.parse_args()
+for k in vars(a):setattr(a,k,getattr(a,k).resolve())
+resource.setrlimit(resource.RLIMIT_AS,(r.MEM,r.MEM));resource.setrlimit(resource.RLIMIT_FSIZE,(r.CAP+1,r.CAP+1))
+b=r.Builder(a);base={(x['id'],x['observer']):x for x in r.rows(a.work/'baseline.jsonl')};selected=r.load(a.delivery/'CHOSEN.json')['selected_documents'];results=[]
+for d in selected:
+ for ob in d['observers']:
+  ref=base[d['id'],ob];exe,meta=b.build(ref['bundle'],'base')
+  if exe is None:results.append({'id':d['id'],'observer':ob,'status':'NOT RUN','build':meta['status']});continue
+  raw=(a.work/'offers'/(d['id']+'-'+ob+'.json')).read_bytes();actual,data,err=r.child(a,exe,raw)
+  results.append({'id':d['id'],'observer':ob,'status':'match' if actual['exit']==ref['run']['exit'] and actual['sha256']==ref['run']['sha256'] and actual['stderr_sha256']==ref['run']['stderr_sha256'] and not actual['error'] else 'mismatch','run':actual,'image_sha256':meta['image_sha256']})
+r.dump(a.work/'MEASURE.json',{'rows':results,'sum_child_s':round(sum(x.get('run',{}).get('seconds',0) for x in results),6),'match_rows':sum(x['status']=='match' for x in results)})
+# Healthy auxiliary liveness channel (not a host fault or accepted Windows telemetry).
+controls=[]
+for id in ('E3-G28','E3-Repeat-F'):
+ ob='ordinary';ref=base.get((id,ob));
+ if not ref or not ref['complete']:controls.append({'id':id,'status':'NOT RUN','reason':'no complete baseline'});continue
+ exe,meta=b.build(ref['bundle'],'base');raw=(a.work/'offers'/(id+'-'+ob+'.json')).read_bytes();challenge=secrets.token_hex(16)
+ with r.locked(a.lock):
+  rr,rw=os.pipe();lr,lw=os.pipe()
+  try:
+   with tempfile.TemporaryFile() as out,tempfile.TemporaryFile() as err:
+    child=subprocess.Popen([str(exe.resolve())],stdin=subprocess.PIPE,stdout=out,stderr=err,env={'LC_ALL':'C.UTF-8','LOOM_M1_READY':str(rw),'LOOM_M2_LIVE':str(lw),'LOOM_M2_CHALLENGE':challenge},pass_fds=(rw,lw));os.close(rw);rw=None;os.close(lw);lw=None
+    try:child.communicate(raw,timeout=2);code=child.returncode;error=None
+    except subprocess.TimeoutExpired:child.kill();child.communicate();code=None;error='timeout'
+    ready=os.read(rr,2);live=os.read(lr,4097);out.seek(0);err.seek(0);body=out.read(r.CAP+1);diag=err.read(r.CAP+1)
+  finally:
+   for fd in (rr,rw,lr,lw):
+    if fd is not None:os.close(fd)
+ try:rec=json.loads(live);challenge_match=rec.pop('challenge',None)==challenge
+ except (ValueError,AttributeError):rec=None;challenge_match=False
+ controls.append({'id':id,'status':'healthy-observation' if code==0 and not error and ready==b'R' and challenge_match else 'unknown','exit':code,'error':error,'stdout_same':r.sha(body)==ref['run']['sha256'],'stderr_same':r.sha(diag)==ref['run']['stderr_sha256'],'challenge_match':challenge_match,'live':rec,'live_sha256':r.sha(live)})
+r.dump(a.work/'LIVE-CONTROLS.json',controls)
+print('timing rows',len(results),'matches',sum(x['status']=='match' for x in results),'live healthy',sum(x['status']=='healthy-observation' for x in controls))

@@ -1,0 +1,24 @@
+"""Use safe frozen replacement and same real grouped lock; no mutated runtime behavior."""
+from contextlib import contextmanager
+import time
+import run as r
+original_init=r.Builder.__init__;original_lock=r.locked;original_build=r.Builder.build;held=None
+def init(self,a):
+ original_init(self,a);x=r.load(a.delivery/'SAFE-NUMERIC-R1.json');self.faults=[f for f in self.faults if f['id'] not in x['not_run']]+[x['replacement']];self.by={f['id']:f for f in self.faults}
+@contextmanager
+def locked(path):
+ global held
+ if held is not None:
+  assert path.resolve()==held
+  yield
+ else:
+  with original_lock(path):
+   held=path.resolve()
+   try:yield
+   finally:held=None
+def group(self,bundle,variant):
+ with locked(self.a.lock):
+  start=time.monotonic();v=original_build(self,bundle,variant)
+  if time.monotonic()-start>5:print('bounded single build group exceeded nominal 5s',flush=True)
+  return v
+r.Builder.__init__=init;r.locked=locked;r.Builder.build=group;r.main()

@@ -1,0 +1,8 @@
+"""Safety-only variant selection; grouped exact lock, unchanged native comparison."""
+import run as r
+original=r.Builder.__init__
+def init(self,a):
+ original(self,a);x=r.load(a.delivery/'SAFE-NUMERIC-R1.json');self.faults=[f for f in self.faults if f['id'] not in x['not_run']]+[x['replacement']];self.by={f['id']:f for f in self.faults}
+r.Builder.__init__=init
+# The grouped wrapper holds the actual shared lock once per build, then invokes main.
+exec(compile(open(__file__.replace('safe-numeric-run.py','grouped-run.py')).read(),'grouped-run.py','exec'))
