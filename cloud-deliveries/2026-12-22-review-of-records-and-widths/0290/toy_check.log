@@ -1,0 +1,58 @@
+file lines in the form S1: 10 of 10
+01-entry-return 3 1 393 1520 {"kind": "return", "value": 3}
+02-add 5 2 780 2344 {"kind": "return", "value": 8}
+03-sub 6 2 950 2364 {"kind": "return", "value": 0}
+04-tuple-get-length 7 3 1126 3223 {"kind": "return", "value": 2}
+05-work-entry 3 1 416 1524 {"axis": "work", "kind": "cut", "pc": 0}
+06-construction 4 2 601 2318 {"axis": "construction", "kind": "cut", "pc": 1}
+07-before-quote 5 2 786 2393 {"kind": "stop", "pc": 2, "phase": "before-quote"}
+08-hold 4 2 616 2304 {"kind": "stop", "pc": 1, "phase": "hold"}
+09-commit 4 2 625 2404 {"kind": "stop", "pc": 1, "phase": "commit"}
+10-unmatched 4 2 634 2422 {"arguments": [3], "kind": "failure", "pc": 1}
+rows, pieces, full bytes, short bytes: [45, 19, 6927, 22816]
+
+How S2's words are read: digest of the chain start and link over which bytes?
+  checkpoint = its line   segment = its line  start same  link same
+  checkpoint = its line   segment = its meta  start same  link OTHER
+  checkpoint = its state  segment = its line  start OTHER  link OTHER
+  checkpoint = its state  segment = its meta  start OTHER  link OTHER
+
+The eight controls (run 04):
+ 1 start    refuses: frame or start
+ 2 field    refuses: piece hash
+ 3 order    refuses: piece hash
+ 4 missing  refuses: piece length
+ 5 state    refuses: state hash
+ 6 interval refuses: piece coordinates
+ 7 tally    refuses: footer ending
+ 8 other piece: piece 2 accepts (3 pieces) | whole refuses: piece hash
+
+Changed records (run 04), each made consistent where a hash must fit:
+ a full digest of zeroes in the footer
+   hashes only: accepts (3 pieces)
+   one piece by replay: 0 accepts (3 pieces); 1 accepts (3 pieces); 2 accepts (3 pieces)
+   whole: refuses: full digest
+ b another ending in the footer, no hash touched
+   hashes only: accepts (3 pieces)
+   one piece by replay: 0 refuses: footer ending; 1 refuses: footer ending; 2 refuses: footer ending
+   whole: refuses: footer ending
+ c checkpoint 6 with another register
+   hashes only: accepts (3 pieces)
+   one piece by replay: 0 accepts (3 pieces); 1 refuses: state after piece; 2 refuses: state after piece
+   whole: refuses: state after piece
+ d digest of piece 1 replaced
+   hashes only: accepts (3 pieces)
+   one piece by replay: 0 accepts (3 pieces); 1 refuses: piece hash; 2 refuses: piece hash
+   whole: refuses: piece hash
+ e header with another stride, view and one more member
+   hashes only: accepts (3 pieces)
+   one piece by replay: 0 accepts (3 pieces); 1 accepts (3 pieces); 2 accepts (3 pieces)
+   whole: accepts (3 pieces)
+ f run 01, footer "paid":1 -> "paid":true
+   compared as bytes: refuses: footer ending 
+   compared as Python objects (checker.py:79,87,93,103 compare this way): accepts (1 pieces)
+ g pieces 0 and 1 exchanged: refuses: piece coordinates
+ h footer missing: refuses: frame or start
+
+Mode D loses the order: local,literal against literal,local (3 then 7, 7 then 3, tuple of both):
+  counts and totals equal: True  bytes equal: False  values {'kind': 'return', 'value': [3, 7]} {'kind': 'return', 'value': [7, 3]}

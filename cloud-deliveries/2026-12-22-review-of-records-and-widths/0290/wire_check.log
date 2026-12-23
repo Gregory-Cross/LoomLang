@@ -1,0 +1,27 @@
+lines of the corpus: {'same': 16713, 'OTHER BYTES': 446}  with bytes above ASCII: 304
+lines that are not in the form S1, by group: {'suite-add-grid': 108, 'suite-baseline': 338}
+planted faults on one line (each must not be 'same'):
+  space after a colon    OTHER BYTES
+  two keys exchanged     OTHER BYTES
+  a digit 01             refused: Expecting ',' delimiter: line 1 column 4
+  1.0                    refused: no natural: 1.0
+  no LF                  OTHER BYTES
+  CR LF                  OTHER BYTES
+  key twice              refused: a key twice
+  \u0001                 refused: control
+  \/                     OTHER BYTES
+starts made to break it, program name PBareArg replaced:
+  plain                    exit 0 lines 7 {'same': 7} 
+  DEL U+007F               exit 0 lines 7 {'same': 7} 
+  U+0080                   exit 0 lines 7 {'same': 7} 
+  U+2028                   exit 0 lines 7 {'same': 7} 
+  astral and private use   exit 0 lines 7 {'same': 7} 
+  U+FFFF                   exit 0 lines 7 {'same': 7} 
+  keys astral / U+FFFF     exit 0 lines 7 {'same': 7} 
+  a control byte 0x01      exit 2 lines 0 {} program: start document: control byte in a string at byte 226 (/context/program)
+  0x1f                     exit 2 lines 0 {} program: start document: control byte in a string at byte 226 (/context/program)
+  an escape \u0001         exit 2 lines 0 {} program: start document: escape sequences are not accepted at byte 226 (/context
+  an escaped quote         exit 2 lines 0 {} program: start document: escape sequences are not accepted at byte 226 (/context
+  a surrogate as bytes     exit 2 lines 0 {} program: start document: invalid UTF-8 at byte 227 (/context/program)
+  grant W of 5000 digits   exit 0 lines 7 {'same': 7} 
+  literal of 1500 digits   exit 0 lines 7 {'same': 7} 
