@@ -1,0 +1,2 @@
+# Replay
+SOURCE: each reader's exact commands, versions, forecasts and outputs in walks/<role>/. <WORKSPACE> in prose/commands denotes fresh local scratch. Use matching exact snapshot and public base 3240bc189346a71dad3962dae1191fb6033a4ff8, OCaml4.14.1/GCC/Python, shared lock and bounds as REPORT. Read script before using. Excluded clones, binaries and temporary build products; raw input/output and predictions kept. R1 source-scope deviation recorded. Nothing here is an independent installed/accepted build.
