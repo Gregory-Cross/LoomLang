@@ -1,0 +1,16 @@
+as prepared                exit 0 as E3-a says the evaluator's bytes 
+empty                      exit 2 as E3-a says 0 bytes of records m1 child: expected one nonempty JSON frame followed by LF and EOF
+LF alone                   exit 2 as E3-a says 0 bytes of records m1 child: expected one nonempty JSON frame followed by LF and EOF
+no LF                      exit 2 as E3-a says 0 bytes of records m1 child: expected one nonempty JSON frame followed by LF and EOF
+two LF                     exit 2 as E3-a says 0 bytes of records m1 child: expected one nonempty JSON frame followed by LF and EOF
+another line               exit 2 as E3-a says 0 bytes of records m1 child: expected one nonempty JSON frame followed by LF and EOF
+CR before LF               exit 0 the evaluator's bytes 
+8,000,000 bytes with LF    exit 0 as E3-a says the evaluator's bytes 
+8,000,001 bytes with LF    exit 3 as E3-a says 0 bytes of records m1 child: child stdin exceeds transport byte limit
+8,000,000 bytes, no LF     exit 3 as E3-a says 0 bytes of records m1 child: child stdin exceeds transport byte limit
+limit/100000 visits                evaluator exit 0  | image exit 3 m1 child: projection bytes other bytes
+limit/100001 visits                evaluator exit 2 program: the walk of the admitted roots reached its bound of 100000 entries at /pool/n | image exit 2 m1 child: the walk of the admitted roots reached its bound of 100000 entries same bytes
+limit/100000 reserved labels       evaluator exit 0  | image exit 0  same bytes
+limit/100001 reserved labels       evaluator exit 2 program: the walk of the admitted roots reached its bound of 100000 entries at /pool/n99999 | image exit 2 m1 child: the walk of the admitted roots reached its bound of 100000 entries same bytes
+limit/100000 reserved grounds      evaluator exit 2 program: the start has 100000 pre-entry faults; the pages fix no order among them, so no report is defined | image exit 2 m1 child: the start has 100000 pre-entry faults; the pages fix no order among them, so no report is defined same bytes
+limit/100001 reserved grounds      evaluator exit 2 program: the walk of the admitted roots reached its bound of 100000 entries at /pool/bad | image exit 2 m1 child: the walk of the admitted roots reached its bound of 100000 entries same bytes
