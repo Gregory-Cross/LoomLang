@@ -22,7 +22,7 @@ def child(program, wire):
 
 a1_offer.pinned = lambda: True
 a1_offer.TOOLS = c_forms.TOOLS = [(cc, None), *a1_offer.TOOLS[1:]]
-a1_offer.FLAGS = c_forms.FLAGS = ["-std=c11", "-O1", "-fno-inline", "-Wall", "-Wextra", "-Werror"]
+a1_offer.FLAGS = c_forms.FLAGS = ["-std=c11", "-O0", "-fno-inline", "-Wall", "-Wextra", "-Werror"]
 a1_offer.child = child
 sys.path.insert(0, str(Path(sys.argv[1]).resolve().parent))
 sys.argv = sys.argv[1:]
