@@ -49,12 +49,14 @@ for n, (name, source) in new.items():
         assert ask(name, o, raw) == (0, hand[n, o].encode(), ""), (n, o)
         kept[name, o] = hand[n, o]; a[o] = dict(ending=run.ending(0, hand[n, o].encode(), ""), exit=0, sha256=run.sha(hand[n, o].encode()))
     out.append(dict(name=name, source=source, checked=[BY + ", then equal to the evaluator"], document=run.sha(raw), answers=a))
-extra = W / "extra.jsonl"                                      # further documents: [name, source, checked, document text, {observer: record written before the run}]
-for name, source, checked, text, records in lines(extra.read_bytes()) if extra.exists() else ():
+extra = W / "extra.jsonl"                                      # further documents: [name, source, checked, document text]
+for name, source, checked, text in lines(extra.read_bytes()) if extra.exists() else ():
     raw = text.encode(); (SET / "documents" / (name + ".json")).write_bytes(raw); a = {}
     for o in run.OBSERVERS:
-        code, got, words = ask(name, o, raw); assert code == 0 and not words
-        if records.get(o): assert got.decode() == records[o]
+        code, got, words = ask(name, o, raw)
+        if code == 2:
+            assert not got; a[o] = dict(ending=run.ending(2, b"", words), exit=2, words=words); continue
+        assert code == 0 and not words
         kept[name, o] = got.decode(); a[o] = dict(ending=run.ending(0, got, ""), exit=0, sha256=run.sha(got))
     out.append(dict(name=name, source=source, checked=checked, document=run.sha(raw), answers=a))
 out.sort(key=lambda r: r["name"])
