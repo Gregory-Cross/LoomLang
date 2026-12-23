@@ -5,8 +5,13 @@
 It copies the crate to a temporary folder, plants one bug at a time there, builds the copy, and
 counts the cases in which its answer differs from the reference's. Every bug has to be found, and
 the copy without a bug must not differ at all. The crate itself is never changed.
+
+Then it runs the controls of checks.json. Each changes the price of one event by one, and says
+which start of the edition notices that, and how.
 """
 
+import json
+import os
 import shutil
 import subprocess
 import sys
@@ -69,6 +74,27 @@ BUGS = [
 ]
 PROGRAMS, DOCUMENTS = 300, 1200
 
+# For the price controls: the price of the selected event changes by what the environment says.
+CHANGED_PRICE = ("machine.rs", "the price of the selected event is changed", """
+        if !self.work.covers(work) {
+            return Err(End::Cut(Axis::Work));
+        }
+        let (construction, built) = build();
+""", """
+        let changes = std::env::var("CHANGES").expect("changes of work and construction");
+        let mut changes = changes.split(' ').map(|c| if selected { c.parse().unwrap() } else { 0i64 });
+        let work = work.checked_add_signed(changes.next().unwrap().into()).unwrap();
+        if !self.work.covers(work) {
+            return Err(End::Cut(Axis::Work));
+        }
+        let (construction, built) = build();
+        let construction = construction.checked_add_signed(changes.next().unwrap()).unwrap();
+""")
+UNIT_ROWS = {"top.entry": "entry", "literal.read": "literal", "local.read": "local", "call.ordinary": "call"}
+# With free entry the first read is refused instead, and nothing is paid either way. Only the event
+# record tells the two apart.
+NOT_VISIBLE = [["top.entry", 0, -1, "Entry"]]
+
 
 def program(job):
     return [case[1:4] for case in random_programs.cases(job)]
@@ -99,13 +125,41 @@ def differs(job):
     return evaluators.rust(document, linked) != answer
 
 
+def notices(job):
+    """Whether a start of the edition notices a price that is off by one, in the way that
+    checks.json predicts."""
+    binary, file, (group, axis, change, _, effect) = job
+    evaluators.RUST = binary
+    document = json.loads((evaluators.EDITION / file).read_bytes())
+    if group in UNIT_ROWS:
+        # These starts select another event, so the event of the row is selected here.
+        definition = document["program"]["entry"]
+        forms = document["program"]["definitions"][definition]["sites"] | {"entry": ["entry"]}
+        site = next(site for site, form in forms.items() if form[0] == UNIT_ROWS[group])
+        document["selection"] = [definition, site, 1]
+    answers = []
+    for changes in ([0, 0], [change * (axis == 0), change * (axis == 1)]):
+        os.environ["CHANGES"] = " ".join(map(str, changes))
+        answers.append(evaluators.rust(evaluators.canonical(document), True))
+    before, after = answers
+    cut = {"axis": ["work", "construction"][axis]}
+    if effect == "return instead of refusal":
+        return before.get("stop") == cut and after["end"] == "returned"
+    if effect == "refusal instead of return":
+        return before["end"] == "returned" and after.get("stop") == cut
+    return before != after
+
+
 def main():
     bugs = [(None, "no bug", None, None), *BUGS]
+    checks = json.loads((evaluators.EDITION / "checks.json").read_bytes())
+    controls = checks["unit_perturbations"]["cases"]
     seeds = [(seed, profile) for profile in ("a3a-pair", "a3b-pair") for seed in range(PROGRAMS)]
     missed = 0
     with tempfile.TemporaryDirectory() as folder, Pool() as pool:
-        crates = [Path(folder) / f"crate{i}" for i in range(len(bugs))]
-        jobs = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, bugs)]
+        copies = [*bugs, CHANGED_PRICE]
+        crates = [Path(folder) / f"crate{i}" for i in range(len(copies))]
+        jobs = [(crate, file, right, wrong) for crate, (file, _, right, wrong) in zip(crates, copies)]
         broken = [error for error in pool.map(build, jobs, chunksize=1) if error]
         if broken:
             sys.exit("\n".join(broken))
@@ -123,7 +177,14 @@ def main():
             missed += not passed
             note = "" if passed else "NOT FOUND: " if file else "WRONG: "
             print(f"{found[0]:6} {found[1]:6}  {note}{file or ''} {title}", flush=True)
+        binary = crates[-1] / "target/debug/loom-e3"
+        jobs = [(binary, checks["examples"][control[3]]["file"], control) for control in controls]
+        noticed = pool.map(notices, jobs)
     print("Bugs not found, or differences without a bug:", missed)
+    print(f"Prices off by one: {sum(noticed)} of {len(controls)} noticed as checks.json predicts")
+    unnoticed = [control[:4] for control, seen in zip(controls, noticed) if not seen]
+    print("Not noticed:", unnoticed, "as expected" if unnoticed == NOT_VISIBLE else "WRONG")
+    missed += unnoticed != NOT_VISIBLE
     sys.exit(1 if missed else 0)
 
 

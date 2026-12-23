@@ -11,7 +11,7 @@ from multiprocessing import Pool
 
 from evaluators import canonical, reference, rust
 
-E, NONE = ["tuple", []], ["case", "option", 2, 0, "e"]
+E = ["tuple", []]
 
 
 def start(definitions=None, pool=None, offered="v", profile="a3b-pair", grant=(1000, 1000), **changes):
@@ -126,6 +126,9 @@ case("a choice without cases: an analysis without branches covers it",
      returned("option.0(⟨⟩)", 2))
 case("one natural with two spellings", start(pool={"v": 5, "w": ["natural", 3, "101"]}), refused("document"))
 
+case("nothing is reserved, and the run still gives the built-in none",
+     start({"d": plain(["p"], "n", n=["length", "a"], a=["local", "d.p"])}), returned("option.0(⟨⟩)", 1 + 1 + 2))
+
 # Definitions and names.
 ZERO = plain([], "m", m=["literal", "v"])
 case("a definition without parameters that nothing calls", start({"f": ZERO, "d": plain(["p"], "n", n=["local", "d.p"])}),
@@ -141,6 +144,10 @@ case("the entry definition is named entry",
 case("a rule variable is named entry",
      start({"d": plain(["p"], "n", n=["call", "f", ["m"]], m=["local", "d.p"]),
             "f": ruled(["q"], [([["var", "entry"]], "b")], b=["local", "f.r0.entry"])}), returned(1, 4))
+case("two fields of a tuple share a child", start({"d": plain(["p"], "n", n=["tuple", ["a", "a"]], a=["local", "d.p"])},
+     builtin_pool=["v"]), refused("document"))
+case("two operands of a sum share a child", start({"d": plain(["p"], "n", n=["prim", "add", ["a", "a"]], a=["local", "d.p"])}),
+     returned(2, 27, 2))
 case("one written name for a branch binder and a rule variable",
      start({"d": plain(["p"], "n", n=["call", "f", ["m"]], m=["local", "d.p"]),
             "f": ruled(["q"], [([["var", "b0"]], "r0")], r0=["case_of", "s", "order", [[0, "b"]], "o"],

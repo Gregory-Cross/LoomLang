@@ -70,10 +70,10 @@ def cases(job):
 def compare(job):
     rows, faults, found = [], [], Counter()
     for title, document, linked, theirs, records in cases(job):
-        ours = rust(document, linked)
-        if "no answer" in (ours["end"], theirs["end"]):
-            rows.append((title, "NOT COMPARED: a limit of an evaluator"))
+        if theirs["end"] == "no answer":
+            rows.append((title, "NOT COMPARED: the reference gave no answer"))
             continue
+        ours = rust(document, linked)
         rows.append((title, kind(theirs)))
         if ours != theirs:
             faults.append((job, title, ours, theirs))

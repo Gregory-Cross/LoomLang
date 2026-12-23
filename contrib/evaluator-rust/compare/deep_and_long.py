@@ -2,7 +2,7 @@
 
     LOOM_REFERENCE=PATH python3 -B deep_and_long.py
 
-The wanted result and prices of every case are worked out here from EDITION.md E3-b, apart from
+The wanted answer and prices of every case are worked out here from EDITION.md E3-b, apart from
 both evaluators. Each family runs small on both evaluators and large on this one alone. This
 evaluator gets a process stack of only 256 KiB, so any recursion over a value would crash it.
 """
@@ -13,7 +13,7 @@ import sys
 import time
 from multiprocessing import Pool
 
-from evaluators import RUST, canonical, reference, rust
+from evaluators import REFERENCE, RUST, canonical, key, reference, rust
 from small_cases import plain, refused, ruled, start
 
 # The prices, as [work, construction].
@@ -67,7 +67,7 @@ def countdown(n, step):
     return bill
 
 
-# The families. Each gives a document for a size, and the wanted end, result and prices.
+# The families. Each gives a document for a size, and the wanted end, prices and number of events.
 
 FAR = 10**30
 ZERO_TEST = dict(t=["prim", "compare", ["t1", "t2"]], t1=["local", "f.n"], t2=["literal", "zero"])
@@ -84,6 +84,10 @@ def document(definitions, n, **pool):
     return start(definitions, pool, grant=(FAR, FAR), declarations=[["a", 1]])
 
 
+def returned(result):
+    return {"end": "returned", "result": result}
+
+
 def loop(n):
     """f(n) = n if n is 0, else f(n - 1)"""
     definitions = {
@@ -93,7 +97,7 @@ def loop(n):
     }
     rounds = countdown(n, lambda k: total(test_and_less(k), CALL))
     paid = total(ENTRY, READ, CALL, rounds, READ, READ, compare(1, 1), READ)
-    return document(definitions, n), 0, paid, 7 * n + 7
+    return document(definitions, n), returned(0), paid, 7 * n + 7
 
 
 def loop_by_rules(n):
@@ -112,7 +116,7 @@ def loop_by_rules(n):
         READ, CALL, READ, READ, sub(width(k), 1, width(k - 1)),
         READ, READ, compare(width(k - 1), 1), READ, CALL))
     paid = total(ENTRY, READ, READ, compare(width(n), 1), READ, CALL, rounds, READ)
-    return document(definitions, n), 0, paid, 10 * n + 7
+    return document(definitions, n), returned(0), paid, 10 * n + 7
 
 
 def nested_calls(n):
@@ -132,7 +136,7 @@ def nested_calls(n):
         bill[1] += construction
     rounds = countdown(n, lambda k: total(test_and_less(k), READ, CALL))
     paid = total(ENTRY, READ, CALL, rounds, bill, READ, READ, compare(1, 1), READ)
-    return document(definitions, n), result, paid, 9 * n + 7
+    return document(definitions, n), returned(result), paid, 9 * n + 7
 
 
 BUILD = plain(
@@ -147,14 +151,31 @@ def build_bill(n):
     return total(rounds, READ, READ, compare(1, 1), READ)
 
 
+def deep_text(n):
+    return "".join([f"a.0(⟨{k}," for k in range(1, n + 1)]) + "0" + "⟩)" * n
+
+
 def deep_result(n):
     """A loop wraps its value n times in a case around a pair, and the whole value is printed."""
     definitions = {
         "d": plain(["p"], "c", c=["call", "f", ["a", "z"]], a=["local", "d.p"], z=["literal", "zero"]),
         "f": BUILD,
     }
-    text = "".join([f"a.0(⟨{k}," for k in range(1, n + 1)]) + "0" + "⟩)" * n
-    return document(definitions, n), text, total(ENTRY, READ, READ, CALL, build_bill(n)), 11 * n + 8
+    paid = total(ENTRY, READ, READ, CALL, build_bill(n))
+    return document(definitions, n), returned(deep_text(n)), paid, 11 * n + 8
+
+
+def deep_failure(n):
+    """The same value goes to a definition that has no rule for it, so the run fails with it."""
+    definitions = {
+        "d": plain(["p"], "s", s=["call", "g", ["c", "z2"]], z2=["literal", "zero"],
+                   c=["call", "f", ["a", "z"]], a=["local", "d.p"], z=["literal", "zero"]),
+        "f": BUILD,
+        "g": ruled(["x", "y"], [([["con", "a", 0, []], ["var", "y"]], "end")], end=["local", "g.r0.y"]),
+    }
+    payload = {"definition": "g", "arguments": [deep_text(n), 0]}
+    paid = total(ENTRY, READ, READ, CALL, build_bill(n), READ, CALL)
+    return document(definitions, n), {"end": "failed", "failure": {"held": [], "payload": payload}}, paid, 11 * n + 10
 
 
 def deep_taken_apart(n):
@@ -179,7 +200,7 @@ def deep_taken_apart(n):
         bill[1] += construction
     apart = total(READ, READ, get(1), READ, READ, READ, get(0), CALL)
     paid = total(ENTRY, READ, READ, CALL, build_bill(n), READ, CALL, bill, [n * x for x in apart], READ)
-    return document(definitions, n), result, paid, 20 * n + 11
+    return document(definitions, n), returned(result), paid, 20 * n + 11
 
 
 def doubling(n):
@@ -193,7 +214,7 @@ def doubling(n):
     rounds = countdown(n, lambda k: total(test_and_less(k), READ, READ, CALL))
     sums = total(*(add(w, w, w + 1) for w in range(1, n + 1)))
     paid = total(ENTRY, READ, READ, CALL, rounds, sums, READ, READ, compare(1, 1), READ)
-    return document(definitions, n), 2**n, paid, 10 * n + 8
+    return document(definitions, n), returned(2**n), paid, 10 * n + 8
 
 
 def deep_program(n):
@@ -201,7 +222,7 @@ def deep_program(n):
     sites = {f"l{i}": ["let", f"i{i}", f"l{i + 1}"] for i in range(n)} | {f"i{i}": ["local", "d.p"] for i in range(n)}
     sites |= {f"l{n + i}": ["tuple", [f"l{n + i + 1}"]] for i in range(n)} | {f"l{2 * n}": ["local", f"d.l{n - 1}"]}
     paid = total([n, 0], ENTRY, READ, tuple_of(width(2)), *([tuple_of(1)] * (n - 1)))
-    return document({"d": plain(["p"], "l0", **sites)}, 2), "⟨" * n + "2" + "⟩" * n, paid, 2 * n + 2
+    return document({"d": plain(["p"], "l0", **sites)}, 2), returned("⟨" * n + "2" + "⟩" * n), paid, 2 * n + 2
 
 
 def nested_patterns(n):
@@ -216,7 +237,7 @@ def nested_patterns(n):
         "f": ruled(["n"], [([pattern], "x")], x=["local", "f.r0.x"]),
     }
     deep = start(definitions, pool, offered=f"v{n}", grant=(FAR, FAR), declarations=[["a", 1]])
-    return deep, 5, total(ENTRY, READ, CALL, READ), 4
+    return deep, returned(5), total(ENTRY, READ, CALL, READ), 4
 
 
 FAMILIES = [
@@ -225,6 +246,7 @@ FAMILIES = [
     (loop_by_rules, 200, 1_000_000),
     (nested_calls, 100, 1_000_000),
     (deep_result, 100, 1_000_000),
+    (deep_failure, 100, 1_000_000),
     (deep_taken_apart, 100, 1_000_000),
     (doubling, 200, 100_000),
     (deep_program, 200, 100_000),
@@ -266,25 +288,23 @@ def spelled(value):
         return canonical(value).replace(b'"DEEP"', deep.encode())
 
 
-def answer(result, paid):
-    line = {"end": "returned", "result": result, "paid": {"work": paid[0], "construction": paid[1]}}
-    return canonical(line) + b"\n"
+def answer(end, paid):
+    return canonical({**end, "paid": {"work": paid[0], "construction": paid[1]}}) + b"\n"
 
 
 def small(number):
     family, size, _ = FAMILIES[number]
-    made, result, paid, _ = family(size)
+    made, end, paid, _ = family(size)
     text = canonical(made)
-    wanted = {"end": "returned", "result": result, "paid": paid}
-    return rust(text) == reference(text)[0] == wanted
+    return rust(text) == reference(text)[0] == {**end, "paid": paid}
 
 
 def large(number):
     family, _, size = FAMILIES[number]
-    made, result, paid, events = family(size)
+    made, end, paid, events = family(size)
     text = spelled(made)
     code, out, seconds, peak = measured(text)
-    return code == 0 and out == answer(result, paid), events, seconds, peak, len(text), out[:200]
+    return code == 0 and out == answer(end, paid), events, seconds, peak, len(text), out[:200]
 
 
 def main():
@@ -312,21 +332,23 @@ def main():
     print(f"  {verdict(rust(text)['result'] == 5)}  this evaluator accepts them")
 
     print("Speed of the long loop, three runs:")
-    size = 10_000_000
-    made, result, paid, events = loop(size)
+    made, end, paid, events = loop(10_000_000)
     for _ in range(3):
         code, out, seconds, _ = measured(canonical(made))
-        good = code == 0 and out == answer(result, paid)
+        good = code == 0 and out == answer(end, paid)
         print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s, {events / seconds / 1e6:.0f} million a second")
-    size = 3000
-    made, result, paid, events = loop(size)
-    began = time.perf_counter()
-    theirs, records = reference(canonical(made))
-    seconds = time.perf_counter() - began
-    good = theirs == {"end": "returned", "result": result, "paid": paid}
-    good = good and sum(record["kind"] == "private-event" for record in records) == events
-    print(f"  {verdict(good)}  for scale, the reference: {events:,} events in {seconds:.2f} s, "
-          "with its records written and read")
+    print("The same loop on the reference, which also writes a record of every event:")
+    for size in (1000, 2000, 4000):
+        made, end, paid, events = loop(size)
+        text = canonical(made)
+        command = [REFERENCE, key(text), "ordinary", "program-stdin", str(len(text))]
+        began = time.perf_counter()
+        subprocess.run(command, input=text, stdout=subprocess.DEVNULL, check=True)
+        seconds = time.perf_counter() - began
+        theirs, records = reference(text)
+        good = theirs == {**end, "paid": paid}
+        good = good and sum(record["kind"] == "private-event" for record in records) == events
+        print(f"  {verdict(good)}  {events:,} events in {seconds:.2f} s")
 
     print("Limits of this evaluator:")
     endless = {"d": plain(["p"], "t", t=["tuple", ["a", "c"]], a=["local", "d.p"], c=["call", "d", ["b"]],

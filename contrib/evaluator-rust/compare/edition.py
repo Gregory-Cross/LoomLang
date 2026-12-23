@@ -6,6 +6,7 @@ edition's own expectation, and the two answers against each other.
     LOOM_REFERENCE=PATH python3 -B edition.py
 """
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -14,6 +15,7 @@ from evaluators import EDITION, canonical, reference, rust
 
 tally = Counter()
 faults = []
+answers = {}
 
 
 def expect(name, what, found, wanted):
@@ -44,6 +46,9 @@ ENDS = {"return": "returned", "failure": "failed", "work": "cut", "W": "cut", "c
 
 def predicted(name, file, wanted):
     document = (EDITION / file).read_bytes()
+    if "sha256" in wanted:
+        found = [len(document), hashlib.sha256(document).hexdigest()]
+        expect(name, "size and SHA-256 of the file", found, [wanted["bytes"], wanted["sha256"]])
     outcome = wanted.get("outcome") or wanted["status"]
     for linked in (False, True):
         answer, records = both(document, name, linked)
@@ -70,12 +75,21 @@ def predicted(name, file, wanted):
         if "count" in wanted:
             events = sum(record["kind"] == "private-event" for record in records)
             expect(name, "reached events (reference only)", events, wanted["count"])
+        answers[name] = answer
+
 
 checks = json.loads((EDITION / "checks.json").read_bytes())
 for name, wanted in checks["examples"].items():
     predicted(name, wanted["file"], wanted)
 for name, wanted in checks["derived_predictions"].items():
     predicted(name, f"derived/{name}.json", wanted)
+# A witness gives the exact price of the last event of its starts. F can just pay it. The others
+# have one unit less of work, construction or both, so they pay only what came before.
+for witness in checks["witnesses"].values():
+    exact = [before + price for before, price in zip(witness["prefix"], witness["full_request"])]
+    for grant, name in witness["starts"].items():
+        paid = exact if grant == "F" else witness["prefix"]
+        expect(name, "the price that a witness gives", answers[name]["paid"], paid)
 
 cases = json.loads((EDITION / "byte-cases.json").read_bytes())
 for case in cases["reports"]:
@@ -95,8 +109,8 @@ for case in cases["interruptions"]:
     expect(name, "the interruption", answer, {"end": "interrupted", "paid": paid, **wanted})
 
 sizes = [len(checks["examples"]), len(checks["derived_predictions"])]
-sizes += [len(cases["reports"]), len(cases["interruptions"])]
-print("examples, derived predictions, reports, interruptions:", *sizes)
+sizes += [len(checks["witnesses"]), len(cases["reports"]), len(cases["interruptions"])]
+print("examples, derived predictions, witnesses, reports, interruptions:", *sizes)
 for (what, passed), count in sorted(tally.items()):
     print(f"{count:5} {'pass' if passed else 'FAIL'}  {what}")
 print("\n".join(faults))
