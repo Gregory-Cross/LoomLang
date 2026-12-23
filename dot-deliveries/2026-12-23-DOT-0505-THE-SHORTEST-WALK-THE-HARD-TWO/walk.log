@@ -1,0 +1,78 @@
+q0505/delivery/WalkInvariant.lean:46:3: error: unknown tactic
+q0505/delivery/WalkInvariant.lean:45:28: error: unsolved goals
+q : Input
+x y z : Nat
+h : done boundedWalkBody q.walkArgs (Value.tuple [Value.nat x, Value.nat y, Value.nat z])
+⊢ q.ids.length ≤ q.n - 1
+q0505/delivery/WalkInvariant.lean:68:17: error: Ambiguous term
+  cost
+Possible interpretations:
+  CertifiedWalk.cost : List CertifiedWalk.Edge → Int
+  
+  Edges.cost : Nat → List Edges.Edge → Nat → Pair
+q0505/delivery/WalkInvariant.lean:68:8: error: unsolved goals
+case nil
+fs : List CertifiedWalk.Edge
+⊢ CertifiedWalk.cost fs = CertifiedWalk.cost [] + CertifiedWalk.cost fs
+q0505/delivery/WalkInvariant.lean:69:26: error: Ambiguous term
+  cost
+Possible interpretations:
+  CertifiedWalk.cost : List CertifiedWalk.Edge → Int
+  
+  Edges.cost : Nat → List Edges.Edge → Nat → Pair
+q0505/delivery/WalkInvariant.lean:69:17: error: unsolved goals
+case cons
+fs : List CertifiedWalk.Edge
+e : CertifiedWalk.Edge
+es : List CertifiedWalk.Edge
+ih : CertifiedWalk.cost (es ++ fs) = CertifiedWalk.cost es + CertifiedWalk.cost fs
+⊢ CertifiedWalk.cost (e :: (es ++ fs)) = CertifiedWalk.cost (e :: es) + CertifiedWalk.cost fs
+q0505/delivery/WalkInvariant.lean:69:31: warning: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cost, Int.add_assoc]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0505/delivery/WalkInvariant.lean:69:34: warning: This simp argument is unused:
+  Int.add_assoc
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [cost, ih]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+q0505/delivery/WalkInvariant.lean:74:2: error: Too many variable names provided at alternative `empty`: 1 provided, but 0 expected
+q0505/delivery/WalkInvariant.lean:74:38: error: Ambiguous term
+  cost
+Possible interpretations:
+  CertifiedWalk.cost : List CertifiedWalk.Edge → Int
+  
+  Edges.cost : Nat → List Edges.Edge → Nat → Pair
+q0505/delivery/WalkInvariant.lean:74:29: error: unsolved goals
+G : List Edges.Edge
+s : Nat
+ids : List Nat
+t a b : Nat
+es : List CertifiedWalk.Edge
+⊢ CertifiedWalk.cost [] = 0
+q0505/delivery/WalkInvariant.lean:75:2: error: Too many variable names provided at alternative `next`: 13 provided, but 12 expected
+q0505/delivery/WalkInvariant.lean:76:44: error: Application type mismatch: The argument
+  he
+has type
+  es.u = j
+but is expected to have type
+  G[?m.45]? = some ?m.42
+in the application
+  List.mem_of_getElem? he
+q0505/delivery/WalkInvariant.lean:76:14: error: Application type mismatch: The argument
+  e
+has type
+  Prefix G s✝ s j c a b
+of sort `Prop` but is expected to have type
+  Edges.Edge
+of sort `Type` in the application
+  e ∈ G
+'LoomE3.ShortestShelf.boundedComputes' depends on axioms: [propext, Quot.sound]
+'LoomE3.ShortestShelf.boundedTooLong' depends on axioms: [propext, Quot.sound]
+'LoomE3.ShortestShelf.boundedReturnedLength' depends on axioms: [propext, sorryAx]
+'LoomE3.ShortestShelf.prefixSound' depends on axioms: [propext, sorryAx]

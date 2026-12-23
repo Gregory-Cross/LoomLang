@@ -1,0 +1,4 @@
+PARTIAL: actual localFiniteEdge computation and soundness now proved on present typed fields, boundedWalk length and mathematical Prefix proof complete. Join seven named residual premises, six operational and one field-domain. Nine executable controls including four source plants completed. Remaining full actual walk loop/prefix link and five outer wrappers open.
+Lessons: exact field availability is a domain premise, not a theorem inferred from a return; guard on ID must precede truncated subtraction.
+New ideas: use actual cursor state invariant to prove Prefix extraction, derive general reverse prefix lemma for successful returns to shorten the five outer wrappers.
+Independent final statement review by root: no counterexample under premises, emphasized exact per-edge coverage and source/target/index range.
