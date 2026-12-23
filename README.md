@@ -6,6 +6,8 @@ The longer-term aim, called **SkeinLab**, is to use the same representation mach
 
 Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 
+The folder [playground](playground/README.md) is the exception: it is an outside contribution, and the paragraph above does not speak for it.
+
 ## Status
 
 | Part | State |

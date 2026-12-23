@@ -2,6 +2,8 @@
 
 Loom was built by one person directing a team of AI agents. No human wrote the code or the specification. This page describes how that team worked, what it produced, what worked well and what did not. It is written for anyone thinking of running a similar project.
 
+The folder `playground/` is an exception. It came later, as an outside contribution by SpysyWeeb on GitHub, and this page does not describe how it was made.
+
 ## The numbers
 
 Counted from the work folders on 2026-12-12:
