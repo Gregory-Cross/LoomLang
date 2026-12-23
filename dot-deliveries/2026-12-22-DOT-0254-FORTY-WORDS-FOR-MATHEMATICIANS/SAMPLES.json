@@ -1,0 +1,1635 @@
+[
+  {
+    "head": "sort",
+    "literal_hits": 236,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 52,
+        "column": 35,
+        "surface": "sort",
+        "line_text": "| $A, B, C$ | sorts; $S$ a hidden sort, $N$ its sort of names, $O$ an observed sort |"
+      },
+      {
+        "occurrence": 59,
+        "line": 357,
+        "column": 23,
+        "surface": "sort",
+        "line_text": "A representation of a sort $S$ in a target theory $U$ is $\\rho = (N, \\mathrm{names}, \\Sigma, \\{\\tilde f\\}_{f \\in \\Sigma}, \\mathit{form}, \\mathit{opt})$:"
+      },
+      {
+        "occurrence": 118,
+        "line": 1002,
+        "column": 124,
+        "surface": "sort",
+        "line_text": "A literal $v$ is a member of its sort $A$ by a claim, settled by a run of the sort's literal check $\\mathrm{chk}_A$ on the sort's indices and $v$. $\\mathrm{chk}_A$ is a definition in the evaluator's language that the sort's signature names."
+      },
+      {
+        "occurrence": 177,
+        "line": 1450,
+        "column": 164,
+        "surface": "sort",
+        "line_text": "In slice 1 a last rule whose patterns are all variables covers every call, whatever rules precede it. Slice 1 also accepts rules giving each constructor of a data sort once at one argument, with variables below. Counting only the last all-variable rule was considered and not taken. From slice 2 the case split shows coverage. `[decided]`"
+      },
+      {
+        "occurrence": 236,
+        "line": 3012,
+        "column": 61,
+        "surface": "sort",
+        "line_text": "- Test held-out access through a use-once value of a hidden sort and the named protocol. A permitted second look receives a new value. Beyond observed inputs the theorem must cover the actual access path. (§20.21)"
+      }
+    ]
+  },
+  {
+    "head": "carrier",
+    "literal_hits": 9,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 239,
+        "column": 56,
+        "surface": "carrier",
+        "line_text": "Open: are an interpretation and a record with the same carrier, operations and laws one thing, or two connected by a claim? Test: in slice 2 write one monoid both ways and look for a client that tells them apart. `[open]`"
+      },
+      {
+        "occurrence": 3,
+        "line": 1412,
+        "column": 605,
+        "surface": "carrier",
+        "line_text": "Open: whether the scope of an owner that can hold a wait returns a use-once `Ended_A`, which is `Clear(A)` or `Waiting(A, the owner's final state)`, the plain value being got by `settle : Ended_A → A` on the condition that its argument is `Clear` (§7.8). The possibility of a wait is then carried by the result's sort and by an ordinary guard's failure in the manifest, with no new kind of manifest entry. New and not run. Owed before it stands: (1) owner completion defined for every state: `Clear` must certify that every remaining obligation was finished or transferred into `A` or another continuing carrier, since an owner can end with `Free(s)` and no wait, and `Clear(Unit)` would then leave `s` out; (2) the bridge from \"no outcome holds a waiting task\" to `Clear` at this call, which the first does not give; (3) the test named as §7.8 asks: a pure, total probe that returns its whole `Ended` argument with the answer, with its claim, and with the whole carrier kept on failure. `[open]`"
+      },
+      {
+        "occurrence": 5,
+        "line": 2575,
+        "column": 22,
+        "surface": "carrier",
+        "line_text": "- (a) For §9.12: the carrier of a finished owner is clear or residual, where clear means this owner kept nothing, not that nothing waits; a probe that is pure, total and returns its whole argument; and the missing premise, that wherever an owner returns residual the whole outcome holds a wait. Without that premise a free cell holding a value is residual with no wait."
+      },
+      {
+        "occurrence": 7,
+        "line": 2800,
+        "column": 59,
+        "surface": "carrier",
+        "line_text": "- How should a wait-capable owner return its entire final carrier, including obligations held by a free cell? (§§9.12, 22.3)"
+      },
+      {
+        "occurrence": 9,
+        "line": 2903,
+        "column": 61,
+        "surface": "carrier",
+        "line_text": "- In slice 2 write one monoid as an interpretation and as a carrier/operations/laws record. Seek a distinguishing client. (§§1.35, 14.10)"
+      }
+    ]
+  },
+  {
+    "head": "theory",
+    "literal_hits": 144,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 122,
+        "column": 360,
+        "surface": "theory",
+        "line_text": "**§1.1 Store.** A program, a theorem and a compiled artefact are terms in one store; every fact about them is a claim $\\kappa = (\\varphi, \\mathit{scope}, \\mathit{status}, \\mathit{evidence}, \\mathit{deps})$, $\\mathit{deps}$ being what it rests on. Here status is a reading at a site (§4.2), not an independently stored field. The seven constructs in order are theory, term, interpretation, manifest, open choice with its resolver, representation and claim. The first four describe what is said and the last three describe what is known about it. `[decided]`"
+      },
+      {
+        "occurrence": 36,
+        "line": 423,
+        "column": 70,
+        "surface": "theory",
+        "line_text": "| Home first | The default theory, Home, is an extensional dependent theory with universes, quotients, subsets whose membership is a claim, and proof sorts whose inhabitants are all equal. Whether Lean's theory is included in Home is a separate claim (§1.63); test 1 of §1.62 is evidence that it is feasible and cannot settle it |"
+      },
+      {
+        "occurrence": 72,
+        "line": 736,
+        "column": 71,
+        "surface": "theory",
+        "line_text": "In the assumptions row \"rule\" is the ordinary word, not the rule of a theory (§1.5). Evidence with assumptions shows its statement where its assumptions hold, and §4.5 reads it so, each assumption replaced by the site's own evidence. It is no step of the reference run and no rule of a theory. `[proposed]`"
+      },
+      {
+        "occurrence": 108,
+        "line": 1666,
+        "column": 137,
+        "surface": "theory",
+        "line_text": "$$\\frac{\\mathrm{gives}(\\mathit{chk},\\varphi,\\mathsf{yes}) \\qquad \\text{sound}(\\mathit{chk}):\\ \\forall \\psi \\text{ of this form, in this theory and scope}.\\ \\ \\mathrm{gives}(\\mathit{chk},\\psi,\\mathsf{yes}) \\Rightarrow \\psi}{\\varphi}\\ \\textsf{(L-Sound)}$$"
+      },
+      {
+        "occurrence": 144,
+        "line": 2944,
+        "column": 183,
+        "surface": "theory",
+        "line_text": "- Prove composition first on finite single-form systems with one hidden sort. Check random realisers of realisers against the original meaning. Wider claims require identical middle theory, agreement at intermediate observations, no added failures and well-founded measures composed inner first. (§§14.2–14.3, 14.10)"
+      }
+    ]
+  },
+  {
+    "head": "model",
+    "literal_hits": 41,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 144,
+        "column": 196,
+        "surface": "model",
+        "line_text": "Where an effect stays in the manifest and the host answers it, nothing in the term can be counted and the declared multiplicity decides (§3.13). That the host keeps it is part of the system-call model, which with the multiplicity declarations is among the declarations a build takes as true (§13.2). Slice 1 has only this host case. `[proposed]` Its output sends bytes and the host replies “done” carrying nothing. `[decided]` One request takes one admitted reply (§8.9). That fixes the first output direction; it neither qualifies the host model nor gives the concrete interface and encoding. From slice 2 an image that is a term keeps the multiplicity by the rules it is applied through (§1.40), checked as here. No interpretation and no host is exempt. `[proposed]`"
+      },
+      {
+        "occurrence": 11,
+        "line": 553,
+        "column": 486,
+        "surface": "model",
+        "line_text": "- C3, signature. A term is covered only if every operation it applies at $S$ is in $\\Sigma$, with each of its clauses, at the site of use: yes; or unknown and tested by a guard whose other branch is covered; or unknown and assumed by name within the bound. A no licenses nothing. An assumed clause stays unknown: it is an entry of the manifest's second source (claims settled never, by name, §1.43) and a selection in the semantic part of the lock. No clause that discharges a machine-model condition is assumed (§4.13). (assumption by name goes with §7.6) `[decided]`"
+      },
+      {
+        "occurrence": 21,
+        "line": 1468,
+        "column": 102,
+        "surface": "model",
+        "line_text": "For every admitted $P$ the plain path gives a plan $\\pi_0$ under the default bound, with its machine-model conditions settled as §4.13 requires (§10.11). A missing proof about a representation makes code slower, never stuck; a missing membership or way to run is a refusal, or a failure the manifest names; no assumption supplies a way to run. `[decided]`"
+      },
+      {
+        "occurrence": 31,
+        "line": 2648,
+        "column": 28,
+        "surface": "model",
+        "line_text": "| 1 | Use-once, the larger model, 657,283 terms: the old count accepted 37,564 wrong; clauses (a) to (d) accepted none and kept 160,022 of 161,498 right; the narrower rule kept 126,014 | One run for each node, sites by identity. The current rule counts occurrences |"
+      },
+      {
+        "occurrence": 41,
+        "line": 2928,
+        "column": 20,
+        "surface": "model",
+        "line_text": "- Test the machine-model guard rule on a guard and its evidence, including transitive assumptions and the marked theory’s laws. (§4.13)"
+      }
+    ]
+  },
+  {
+    "head": "term",
+    "literal_hits": 179,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 36,
+        "column": 64,
+        "surface": "term",
+        "line_text": "- **Facets.** The design retains five views used to describe a term (§1.59). `[decided]` The proposed account distinguishes meaning, effects, usage, representation and evidence. Their checks can depend on one another. `[proposed]`"
+      },
+      {
+        "occurrence": 45,
+        "line": 285,
+        "column": 1923,
+        "surface": "term",
+        "line_text": "Each law $\\varphi$ of $T$ becomes a claim with statement $\\hat\\iota(\\varphi)$: the law's statement, with the definitions it uses, carried through the map; never given by the map. Where $\\iota$ gives a defined symbol $g$ its own image, that $\\iota(g)$ agrees with $g$'s definition carried through is a further claim. `[decided]` Open: what this claim says where $g^{\\iota}$ does not exist (§1.40). `[open]` Until that is settled the claim reads unknown there. `[proposed]` If $d$ derives $\\psi$ from laws $\\varphi_1, \\dots, \\varphi_n$ of $T$, $\\hat\\iota(d)$ is evidence for $\\hat\\iota(\\psi)$ with assumptions $\\hat\\iota(\\varphi_1), \\dots, \\hat\\iota(\\varphi_n)$. `[decided]` Its assumptions also hold what $d$ took from the declarations of $T$: for each case split, that the declaration gives every value; for each induction, that every value is built from the constructors; for each direct use, that two constructors or declared values differ, or that a constructor is one to one. At home the declarations settle these. At $\\iota$ each is a claim, owed only by a derivation that used it. A step by a rule of a defined symbol needs again at $\\iota$ what let the rule apply. A yes that a run gave at home is not carried. `[decided]` For such a step this is the carried premises of §1.5: the arguments have values, the call is ready, the pattern matches, and no earlier rule does. The step's own conclusion is never its support (§4.5). Where the symbol has an image of its own, the step also rests on the claim that this image agrees with the definition carried through. Case: `f(A) = 0`, `f(x) = 1`, with $A$ and $B$ sent to one value. The step `f(B) = 1` finds that the earlier rule now matches, and gives no support. Wherever $d$ used that a term has a value, in the sense given below, its image must have one in that same sense. Case: $c = c$ holds at home for a constructor $c$, and is false where $\\iota$ sends $c$ to a term that never returns. `[proposed]` A term $t$ *has the value* $v$ at given values of its variables when every run of $t$ there returns $v$, from every state of the sequences and of the counts that name new things, and the run makes no request, writes no sequence that existed before it, and consumes no use-once value bound outside $t$. An equation $s = t$ in a law is true at given values when one value is the value of both sides there. Otherwise it is false there. So $t = t$ says that $t$ has a value. $s \\simeq t$ is another statement: the two runs agree as §8.10 compares runs. \"Equal where either side has a value\" is written $(s = s \\lor t = t) \\Rightarrow s = t$. (the project owner's choice) `[decided]` For $s \\simeq t$ each side runs on its own from the same state. Every run that either side allows must agree with some run of the other, with the names of new things matched (§21.8). `[proposed]` Two runs that never end agree when their whole sequences of requests agree, in order, and their consumption does; a run that ends agrees with no run that never ends. Two runs that end must also leave the same contents, names matched, in every sequence that existed before them, that their result or payload reaches, or that is held, at any depth, in the contents of such a sequence. One matching of names serves the whole comparison: it is one to one, fixes every sequence that existed before the runs, and keeps the order of those compared that were made in them (as in §18.2). This says when $s \\simeq t$ is true. It changes neither the conclusions of a comparison (§8.10) nor what §3.18 leaves open. Controls: `write(s, 0, 1) ≃ write(s, 0, 2)` is false, and so is `write(s, 0, make(1, 0)) ≃ write(s, 0, make(1, 1))`; printing `a` for ever does not agree with printing it once and then looping. `[proposed]` Open: what $s \\simeq t$ asks of the contents at a request, which a handler may read or change before it replies. `[open]` A fuel cut or a resource stop by itself settles neither $s = t$ nor $s \\simeq t$; what the completed part of the run already shows stands (§8.10). `[proposed]` A derivation that uses $t = t$, or puts $t$ for a variable, needs \"$t$ has a value\": either it derives this from its other assumptions, or this is among its assumptions $\\varphi_i$. (derived from the reading of $=$ above) `[decided]` One claim for each symbol that $t$ applies (constructor, operation or defined symbol), that its image has a value at all values, gives this for terms without binders. `[proposed]`"
+      },
+      {
+        "occurrence": 90,
+        "line": 968,
+        "column": 3,
+        "surface": "term",
+        "line_text": "A term is admitted in a context."
+      },
+      {
+        "occurrence": 134,
+        "line": 1710,
+        "column": 297,
+        "surface": "term",
+        "line_text": "Write $\\mathrm{Asm}(\\kappa)$ for the named assumptions on which a guarantee $\\kappa$ still depends, and $\\mathrm{Acc}(\\mathcal{B})$ for those that a build $\\mathcal{B}$ accepts by name. Then $\\mathcal{B}$ uses $\\kappa$ only where $\\mathrm{Asm}(\\kappa) \\subseteq \\mathrm{Acc}(\\mathcal{B})$; every term or export $u$ that depends on $\\kappa$ has $\\mathrm{Asm}(\\kappa) \\subseteq \\mathcal{M}(u)$, whichever build accepted them; a strict build has $\\mathrm{Acc}(\\mathcal{B}) = \\emptyset$ and refuses any dependency on a $\\kappa$ with $\\mathrm{Asm}(\\kappa) \\neq \\emptyset$; and each build's $\\mathrm{Acc}$ is its own: an assumption in a provider's $\\mathrm{Acc}$ is in its client's only where the client's build accepts it by name itself."
+      },
+      {
+        "occurrence": 179,
+        "line": 2985,
+        "column": 18,
+        "surface": "term",
+        "line_text": "- For one stated term check invariance of its meaning manifest across representations, plans and guard removals. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "value",
+    "literal_hits": 389,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 9,
+        "column": 299,
+        "surface": "value",
+        "line_text": "A program, a theorem and a compiled artefact are terms in one store. A claim about any of them has a scope, a status, evidence and dependencies (§1.1). A program can admit several right answers. A compiler that selects one must account for the run that produced it, including outside requests, any value held on failure, and any resource stop. Every admitted runnable definition has a plain execution path. A faster path needs evidence that its replacement is valid at the use site (§§8–11)."
+      },
+      {
+        "occurrence": 98,
+        "line": 366,
+        "column": 83,
+        "surface": "value",
+        "line_text": "$\\mathrm{names}$ is a relation, not a map: a name may stand for several values, a value may have several names. `[proposed]`"
+      },
+      {
+        "occurrence": 195,
+        "line": 1389,
+        "column": 351,
+        "surface": "value",
+        "line_text": "Invariant (one holder): the value is with one holder at a time, and nobody gives what they do not hold. Invariant (undivided take and give): from reading the cell to writing it there is no pick; in a contended take the function given to `suspend` writes the cell before it returns to $\\mathsf{next}$. The cell does not give return: a task may take a value and finish it, or send it elsewhere; the cell then stays `Out`, whoever waits on it goes on waiting, and §9.11 says where that shows. After `f` returns, `hold` attempts one `give` of its result, and that `give` may fail when the cell has been filled meanwhile, by `f` itself or by another task. `hold` does not promise that the value taken is the value given back: `f` may finish its input and return another value of `S`. A promise of return to this cell needs a condition or an authority that excludes intervening gives; that is further interface and evidence, not given here. `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 292,
+        "line": 2170,
+        "column": 83,
+        "surface": "value",
+        "line_text": "In the deferred account, a kept point $K$ is the rest of the run from there, as a value. Restored at $K$: bindings, frames, loop state, handlers, activation and use-once information, the memo's entries, the result so far, and the contents $\\sigma_K(\\xi)$ of every sequence $\\xi$ reachable at the point, where $\\sigma_K$ is the sequence state there. Never restored: the count that names new sequences."
+      },
+      {
+        "occurrence": 389,
+        "line": 3019,
+        "column": 137,
+        "surface": "value",
+        "line_text": "- For every system of ≤4 values with one or two operations of one hidden argument and one question with a set of right answers for each value, find the fewest names over closed partitions and over closed covers, and the greatest closed family. Repeat with one binary hidden operation. Compare every cover’s name-runs with allowed outcomes, using hand-found representations as controls. (§20.27)"
+      }
+    ]
+  },
+  {
+    "head": "occurrence",
+    "literal_hits": 22,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 41,
+        "column": 502,
+        "surface": "occurrence",
+        "line_text": "The partial first build (milestone B) is a reader, a checker, an evaluator with a fuel meter and a file driver. It reads and checks first-order definitions whose expressions are natural literals, a reference to the definition's parameter, tuple construction, calls of named definitions and the three natural primitives `add`, `sub` and `mul`. It has exact naturals, interned immutable values, a meter that works out and pays each charge before the event, and left-to-right evaluation once per written occurrence. It distinguishes a returned value, execution-fuel exhaustion, a refusal before execution and a host or tool fault. Its development prices are provisional. See §15 for the abstract accounting and the concrete implementation profile. `[built: milestone B, partial]` The full comparison with compiled programs in slice 1 remains due (§19)."
+      },
+      {
+        "occurrence": 6,
+        "line": 323,
+        "column": 227,
+        "surface": "occurrence",
+        "line_text": "Case: $(x + y)(x + z)$, $x$ at 5, $y$, $z$ at 3. The cost reading picks $y$ and $z$: 6. Settling $x$ once: 5. (The reading adds across a product and takes the least across a sum, $\\min(5, 3) + \\min(5, 3) = 6$; it charges each occurrence, so it is an upper bound where one settlement serves two places.)"
+      },
+      {
+        "occurrence": 11,
+        "line": 1946,
+        "column": 524,
+        "surface": "occurrence",
+        "line_text": "Record the program and entry, admitted input and starting state, the executing build, and the complete canonical, hash and meter descriptors. The paired record gives initial, committed and remaining $W,C$ and the result or stop. The committed pair of a run account is the componentwise sum of the debits of the events committed to that account so far, or $(0,0)$ if there are none. With no hold outstanding, that account's initial pair equals its committed pair plus its remaining pair. Name a reached event by definition, occurrence and visit, phase, and the effective boundary and limiting scope. Retain the committed request and trail prefix, state and held use-once account. Repeated source occurrences and repeated visits can have different first unpaid events. The record can refer to already bound evidence by identity. It does not require a permanent log of every debit. `[proposed]`"
+      },
+      {
+        "occurrence": 16,
+        "line": 2462,
+        "column": 315,
+        "surface": "occurrence",
+        "line_text": "Illustration of the failed premise: the matchings of a path of three edges weighted 2, 3, 2. Greedy takes the middle edge, 3; the two end edges together weigh 4. With $I$ the middle edge alone and $J$ the two ends, no edge of $J$ can be added to $I$, so exchange fails. The one pass from the leaves up, with every occurrence paid and costs additive, computes for each class $c$"
+      },
+      {
+        "occurrence": 22,
+        "line": 2664,
+        "column": 332,
+        "surface": "occurrence",
+        "line_text": "| 17 | Local reuse, 44 independently checked cases. When reuse ignores whether the result may be copied, a single use-once result stands at two places and is consumed twice in two events. With the copyability condition, only the ordinary term is reused. The comparison changes this local condition within the rule for running each occurrence (§8.3) | §8.3 |"
+      }
+    ]
+  },
+  {
+    "head": "binder",
+    "literal_hits": 30,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 172,
+        "column": 110,
+        "surface": "binder",
+        "line_text": "**§1.12 Scopes, values.** The check runs on every use-once value, scope by scope. A scope $D$: the body of a binder, the right-hand side of a rule, or a whole term. A use-once value $a$: a bound or pattern variable of a use-once sort, or a node of a use-once sort (the result of an operation returning one, or a function made by clause (c)). `[decided]` The body of a core let is no scope: it belongs to the scope the let stands in (§21.3, §21.5). `[decided]` A use-once function is a use-once value however it arises (the three ways of §9.3): made by clause (c); a pattern variable standing for a bound argument of multiplicity $\\mathbf{1}$ (§1.14); a continuation holding use-once state (§3.12). So a binder whose body has a site of a use-once function bound outside it is a binder of clause (c), refused by the narrower rule (§1.30). `[proposed]`"
+      },
+      {
+        "occurrence": 8,
+        "line": 219,
+        "column": 988,
+        "surface": "binder",
+        "line_text": "**§1.30 Narrower rule.** Until the test of §1.32 passes, slice 1 may build the narrower rule: clauses (a) and (b), and refusal of any binder that consumes a use-once value from outside ($\\#_t(x) \\ne 0$ for its body $t$ and a use-once $x$ bound outside). `[decided]` In the batch 17 narrower check, after the form tests, consider each use-once value in introduction order. If the value has exactly one site in its scope, that site lies in a branch or the else of an analysis in that scope, and the value is introduced outside that analysis's branches and else, refuse it under the same clause, (a) or (b), at the site of the first such analysis in written order. This test precedes the placement test for that value. `[proposed]` Clause (d) is in slice 1's check too, for the one kind of use-once function the narrower rule leaves: a pattern variable standing for a bound argument of multiplicity $\\mathbf{1}$, with exactly one site, where clause (d) allows (§1.14). No other arises, the binder clause (c) would make into one being refused. Slice 1 source may declare an operation taking a bound argument, and call it; it has no exported operation that takes a function (§1.46). `[proposed]` The narrower rule ends with slice 1: under it a use-once value cannot be used after an effect, everything after an effect being inside its continuation, and slice 2 brings effects. `[proposed]`"
+      },
+      {
+        "occurrence": 15,
+        "line": 1057,
+        "column": 1610,
+        "surface": "binder",
+        "line_text": "A signature may carry conditions $\\varphi_1, \\dots, \\varphi_n$: statements over its indices and parameters. At a call $f(\\vec t)$ each $\\varphi_j[\\vec x := \\vec t]$ is a claim the term rests on, beside its membership claims, settled as §1.44 says. A statement is not a test. Where $\\varphi_j$ has a test $q_j$, the signature names $q_j$ and the claim that ties the outcomes of $q_j$ to $\\varphi_j$, with what §13.8 asks of that claim. A test that does not finish, or fails for want of fuel, settles nothing. (working rule: its test is still owed) `[proposed: working rule]` **What a body may assume.** The body of a rule of $f$ may rely on $f$'s own stated conditions. This covers only a condition on the values bound at entry, and none about something that can change or be used up while the body runs. A call of $f$ inside the body must still establish $f$'s conditions for its own arguments. (the project owner's choice, `owner-record-2026-12-19-two-tiers-dot-rerun-decisions-2-3.json`) `[decided]` In detail: when $f(\\vec p) = u$ is admitted, the context of $u$ holds $\\varphi_j[\\vec x := \\vec p]$ for each condition $\\varphi_j$ of $f$ that qualifies (§7.2, §7.15). A condition qualifies when it mentions no parameter of a use-once sort and no function to be called once, and when neither it nor anything it can call has an effect, leaves a choice open, or reads or writes a sequence. The claim of a condition at a call in $u$, or in a bound argument written in $u$, is $\\mathsf{yes}$ where its statement is the same node as one of these, with the variables of each renumbered for that place, since every binder between the rule and the call shifts them. That yes names the assumption it used, and the call takes no guard for it. This holds also where the call's own test is stricter than the one at entry: §7.9's rule on a stricter test is about taking away a guard that admission put in, and here none is put in. Any other claim needs a guard or evidence of its own, and that evidence lists the assumptions it uses. Every entry into $f$ owes $f$'s conditions: a call, a call inside a bound argument, and an entry from the host. Where an entry settles a condition by name, whatever the body settled from it rests on that name too (§13.13). A condition marked under §4.13 is never settled from one of these assumptions: it needs its own evidence or its own test (§4.13). Where the body is put in place of a call, or a part of it is moved out, the claim is read again at the new site (§8.6). `[proposed]` Case: $p$ and $g$ each have the condition $n \\ge 1$ and a test for it, and `g(n) = p(n)`. Then `g(1)` runs one test, and `g(0)` fails at `g`. Control, something that changes: on the condition that position 0 of a sequence `s` holds 1, a `g(s)` that writes 0 there and then calls `p(s)` must fail at `p`. Control, something used up: where `g(h) = p(h)` with `h` use-once and both have one condition on `h`, the call of `p` keeps its own guard. Control, a new binding: `g(n) = let y = sub(n, 1) in p(y)`, started at 1, fails at `p`; with `p(n)` in place of `p(y)` the call takes no guard. Control, recursion: `f(n) = f(sub(n, 1))` on the condition $n \\ge 1$, started at 1, fails at its second call; a build that carries the assumption over to the new argument runs for ever. `[proposed]` Open: the form of a condition's own claim, for which §7.15 has no constructor. `[open]`"
+      },
+      {
+        "occurrence": 22,
+        "line": 2508,
+        "column": 28,
+        "surface": "binder",
+        "line_text": "Admit a let as the applied binder in §7.3 (F-Beta), in the same ambient context. For an admitted initializer the result sort instantiates the body’s dependent indices:"
+      },
+      {
+        "occurrence": 30,
+        "line": 2990,
+        "column": 90,
+        "surface": "binder",
+        "line_text": "- Check a let whose body uses an outer use-once value and require refusal of its applied-binder counterpart under the narrower rule. (§§21.3–21.5)"
+      }
+    ]
+  },
+  {
+    "head": "scope",
+    "literal_hits": 149,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 9,
+        "column": 102,
+        "surface": "scope",
+        "line_text": "A program, a theorem and a compiled artefact are terms in one store. A claim about any of them has a scope, a status, evidence and dependencies (§1.1). A program can admit several right answers. A compiler that selects one must account for the run that produced it, including outside requests, any value held on failure, and any resource stop. Every admitted runnable definition has a plain execution path. A faster path needs evidence that its replacement is valid at the use site (§§8–11)."
+      },
+      {
+        "occurrence": 38,
+        "line": 622,
+        "column": 130,
+        "surface": "scope",
+        "line_text": "A lax representation is in the forward form and may add two claims, with $\\mathrm{w}$ a width. Resolution, for each value $v$ in scope and each requested width $\\varepsilon$: $\\forall v, \\varepsilon.\\ \\exists n.\\ \\mathrm{names}(n, v) \\wedge \\mathrm{w}(\\gamma(n)) \\le \\varepsilon$. Width: a stated bound on how much a tracker widens its answer. A request for a result to a given precision is a claim about the result's name, checked on the result. A representation whose resolution claim is no is refused such a request before it runs. `[decided]` Illustration: the positive intervals $[1,2]$ and $[1/2,3/2]$ both have width 1. Their reciprocal images are $[1/2,1]$ and $[2/3,2]$, of widths $1/2$ and $4/3$. More generally, the image of $[a,a+1]$ has width $1/(a(a+1))$, unbounded as $a$ tends to zero from above. A finite bound depending on input width alone can hold on domains bounded away from zero."
+      },
+      {
+        "occurrence": 75,
+        "line": 1666,
+        "column": 148,
+        "surface": "scope",
+        "line_text": "$$\\frac{\\mathrm{gives}(\\mathit{chk},\\varphi,\\mathsf{yes}) \\qquad \\text{sound}(\\mathit{chk}):\\ \\forall \\psi \\text{ of this form, in this theory and scope}.\\ \\ \\mathrm{gives}(\\mathit{chk},\\psi,\\mathsf{yes}) \\Rightarrow \\psi}{\\varphi}\\ \\textsf{(L-Sound)}$$"
+      },
+      {
+        "occurrence": 112,
+        "line": 2373,
+        "column": 89,
+        "surface": "scope",
+        "line_text": "At the first reusable domain with §4.2, consider: \"A domain merge records the question, scope and evidence of its inputs. Its completion test requires a consistent, certified answer.\" Try an inconsistent pair, two distinct existential witnesses, and claims with disjoint assumptions. Report the support for a conflict separately from completion, and distinguish a budget stop from a certified result. `[proposed]`"
+      },
+      {
+        "occurrence": 149,
+        "line": 3005,
+        "column": 102,
+        "surface": "scope",
+        "line_text": "- At the first finite SRE stage, check a nonzero minor over the declared field for the named probes, scope and endpoint assumptions. Check the vector trackers independently and supply an attaining state before claiming a minimum. (§20.9)"
+      }
+    ]
+  },
+  {
+    "head": "reference",
+    "literal_hits": 138,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 41,
+        "column": 199,
+        "surface": "reference",
+        "line_text": "The partial first build (milestone B) is a reader, a checker, an evaluator with a fuel meter and a file driver. It reads and checks first-order definitions whose expressions are natural literals, a reference to the definition's parameter, tuple construction, calls of named definitions and the three natural primitives `add`, `sub` and `mul`. It has exact naturals, interned immutable values, a meter that works out and pays each charge before the event, and left-to-right evaluation once per written occurrence. It distinguishes a returned value, execution-fuel exhaustion, a refusal before execution and a host or tool fault. Its development prices are provisional. See §15 for the abstract accounting and the concrete implementation profile. `[built: milestone B, partial]` The full comparison with compiled programs in slice 1 remains due (§19)."
+      },
+      {
+        "occurrence": 35,
+        "line": 1141,
+        "column": 5,
+        "surface": "reference",
+        "line_text": "The reference run is a program for the evaluator, called `step`. It is call by value: the arguments of an operation run before it, left to right."
+      },
+      {
+        "occurrence": 69,
+        "line": 1917,
+        "column": 31,
+        "surface": "reference",
+        "line_text": "The full table belongs to the reference evaluator. Two conforming builds use the same rows, event order, size unit, treatment of edges and schedule of the price check. They may use different layouts. §15.12 gives a concrete proposed fragment. The following historically measured table describes the existing single-balance driver only. `[proposed]`"
+      },
+      {
+        "occurrence": 103,
+        "line": 2439,
+        "column": 16,
+        "surface": "reference",
+        "line_text": "For the paired reference profile, $k$ names both allowances. Replay in two conforming reference builds requires equal reached events, invoices, cuts and balances under equal admissible conditions. `[proposed]` Whether every optimizer rule must preserve an exact reference-budget verdict across compiled builds remains open (§24.1). `[open]` Enforce the particular exported promises of §3.19, including an opted-in meter and any enclosing boundary. A faster host implementation, cheaper work or lower physical peak alone does not establish these claims. `[proposed]`"
+      },
+      {
+        "occurrence": 138,
+        "line": 2997,
+        "column": 145,
+        "surface": "reference",
+        "line_text": "- Write trusted graph walks in both recursion forms. Measure against direct builds with the project owner’s reported replay measurements as the reference. (§§13.5, 14.10, 15.10)"
+      }
+    ]
+  },
+  {
+    "head": "environment",
+    "literal_hits": 12,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 63,
+        "column": 62,
+        "surface": "environment",
+        "line_text": "| $e$ | an expression of the evaluator's language; $\\eta$ an environment |"
+      },
+      {
+        "occurrence": 3,
+        "line": 221,
+        "column": 406,
+        "surface": "environment",
+        "line_text": "**§1.31 Narrower rule and output.** Slice 1 has one effect, its output (§1.46), so that last claim is true of the text of one scope, not of a run. Refused: the output's own continuation whose body consumes a use-once value bound outside it (a continuation is a binder as any other). Not refused: a value that waits while an output is asked from inside a call: in an argument already obtained, in a rule's environment, or in a let whose initializer calls a defined symbol whose run reaches the output. For a term otherwise meeting admission and clauses (a) and (b), such waiting is no additional refusal. An output written in the initializer itself is no such case: the reader lifts it over the whole let (§21.4), and its continuation then holds the let's body. Case (schematic terms, admitted signatures): `h` of a use-once sort, an ordinary output result, rule `say(b) = out(b, r -> unit)`, caller `let y = say(b); finish(h, y)` finishing `h` once. The continuation in `say` captures no outside use-once value. One request takes one admitted reply (§8.9), so the caller resumes at most once; if no reply is committed, `h` stays held. The rightness claim is for this fixture; it does not follow merely from a waiting value or from the host's one-reply rule. So one program is refused with its output written straight and accepted with the output behind a defined symbol: one more case refused though right (§1.32), ending with the narrower rule. Slice 1's generated terms include both shapes, and the reference run's count is compared on the accepted one (§19.2). `[proposed]` Open: should the straight form be admitted in slice 1? Nothing here chooses it. `[open]`"
+      },
+      {
+        "occurrence": 6,
+        "line": 1155,
+        "column": 225,
+        "surface": "environment",
+        "line_text": "An argument runs each time the operation that holds it runs, in that operation's activation. A variable stands for the value already bound to it in the activation of its binder ($x$ gives $\\eta(x)$, $\\eta$ that activation's environment); using it runs nothing again. So a run is shared only where the term binds it. `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 9,
+        "line": 1322,
+        "column": 283,
+        "surface": "environment",
+        "line_text": "A function is use-once when clause (c) of the use-once rules makes it so (by it, a function that holds a use-once function is use-once), when it stands for a bound parameter of multiplicity $\\mathbf{1}$ (§1.14), or when it is a continuation that holds use-once state (§3.12): in an environment, in a frame that waits with an argument already obtained, or in handler state. Invariant (one obligation): putting a function in a datum, taking it out and handing it on each move the one obligation; only running the function discharges it, and what it returns is then owed in its own right. In §3.10, fields of data are among the places a store's state is held, and in §3.12 \"runs it exactly once\" reads: runs it exactly once, or hands it on once. (to be tested; owed and not run: the census of the whole language with functions in data, by context) `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 12,
+        "line": 2506,
+        "column": 36,
+        "surface": "environment",
+        "line_text": "$e$ runs first, once, in the let's environment, even where $b$ never reads $x$; reading $x$ runs nothing again (§8.3). A source core let begins no activation: $b$ runs in the activation of the scope the let stands in. This gives no permission to replace an applied binder or erase a called rule's reference activation. A rule step or lowering that binds obtained arguments with a let must retain the reference activation of the replaced call and attribute its consumption there, unless a claim licenses the change (§8.6, §8.10)."
+      }
+    ]
+  },
+  {
+    "head": "literal",
+    "literal_hits": 53,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 194,
+        "column": 739,
+        "surface": "literal",
+        "line_text": "**§1.23 Stops.** A run stops without returning in three ways: a failure nothing answers, a stop for a resource, running out of fuel. A stop is no drop: the stopped run holds every use-once value it had not consumed, as an endless run does, and its outcome names them. What the check promises of a run that returns it does not promise of one that stops. `[decided]` The possible failure is in the manifest (§7.6, §10.1), and a bound may refuse it. `[proposed]` Case, full check: `pair(fail(e), read(x))` passes every clause and its run ends in a failure with `x` never consumed. Slice 1 has no explicit failing operation to write; §10.1 and §7.6 specify its unmatched-call and membership-guard failures, and the evaluated result-check and literal-check outcomes left open in §7.7 stay open. `[proposed]`"
+      },
+      {
+        "occurrence": 14,
+        "line": 1012,
+        "column": 5,
+        "surface": "literal",
+        "line_text": "For literal checks using the paired profile, the single admission envelope written $k_{\\mathrm{lit}}$ supplies a fixed $(W_{\\mathrm{lit}},C_{\\mathrm{lit}})$ in that profile, identical across hosts. Neither component comes from the enclosing execution. A cut on either leaves membership unknown and the literal is refused. An ordinary condition test reached in execution draws on that run after argument evaluation (§7.9). These rules supply no numeric admission preset. `[proposed]`"
+      },
+      {
+        "occurrence": 27,
+        "line": 1105,
+        "column": 21,
+        "surface": "literal",
+        "line_text": "§7.5 gives a sort's literal check and a finite sort's given values; §7.7 gives the field-by-field admission of a constructor term returned by an evaluated symbol. These do not by themselves specify a total runtime membership test for every argument value, its treatment of use-once fields, or how an index is read at the call. Two future alternatives remain. One uses literal checks and finite-value comparison. The other adds a constructor-field walk that needs its own design. The proposal calls for a reviewed contract per new test for acceptance, indices, use-once fields, charges and failure. `[proposed]`"
+      },
+      {
+        "occurrence": 40,
+        "line": 1869,
+        "column": 1334,
+        "surface": "literal",
+        "line_text": "**§15.3 Judgment.** Write $\\eta,\\sigma\\vdash e\\Downarrow^{k\\to k'}r\\dashv\\sigma'$. The environment, sequence state and run-local memo pass through the judgments in written order. In the paired profile $k=(W,C)$, $k'=(W',C')$, and $r$ is a value, an allowance cut with its reason and held account, or, where a reached call can fail (§10.1, §10.3), a failure with its payload and held account. The charges $q,c_{\\mathsf{var}},c_{\\mathsf{lit}},c_{\\mathsf{call}},c_{\\mathsf{turn}},c_{\\mathsf{tup}},c_{\\mathsf{con}}$ in these rules are pairs. A scalar work-only event fee $n$ abbreviates $(n,0)$. The fee for a loop turn may depend on the index of that turn (§15.4). Affordability $q\\le k$ means both component inequalities. Subtraction is componentwise and is defined for payment only when both hold. Failure of affordability is $\\neg(q\\le k)$, including incomparable pairs. The judgment is parameterized by the meter profile. In the scalar milestone B profile $k,k'\\in\\mathbb N$ are the fuel before and after and $r ::= v \\mid \\mathsf{oof}$ (out of fuel). Its charges are naturals of the meter. These abstract rules leave $c_{\\mathsf{var}}$, $c_{\\mathsf{lit}}$, $c_{\\mathsf{tup}}$ and $c_{\\mathsf{con}}$ to the applicable table. An unspecified charge cannot be read as zero. The provisional §15.6 table gives prices for the local read, literal and tuple in the partial first build. General case construction is outside that build. In the paired profile, $\\mathsf{oof}$ in these rules and elsewhere in the design names either allowance cut. `[proposed]`"
+      },
+      {
+        "occurrence": 53,
+        "line": 2960,
+        "column": 142,
+        "surface": "literal",
+        "line_text": "- At either proposed review trigger, count first-build refusals solely for lack of a membership test. Bring both written test contracts, for literal checking and comparison with a finite collection. (§7.13)"
+      }
+    ]
+  },
+  {
+    "head": "tuple",
+    "literal_hits": 77,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 41,
+        "column": 240,
+        "surface": "tuple",
+        "line_text": "The partial first build (milestone B) is a reader, a checker, an evaluator with a fuel meter and a file driver. It reads and checks first-order definitions whose expressions are natural literals, a reference to the definition's parameter, tuple construction, calls of named definitions and the three natural primitives `add`, `sub` and `mul`. It has exact naturals, interned immutable values, a meter that works out and pays each charge before the event, and left-to-right evaluation once per written occurrence. It distinguishes a returned value, execution-fuel exhaustion, a refusal before execution and a host or tool fault. Its development prices are provisional. See §15 for the abstract accounting and the concrete implementation profile. `[built: milestone B, partial]` The full comparison with compiled programs in slice 1 remains due (§19)."
+      },
+      {
+        "occurrence": 20,
+        "line": 1921,
+        "column": 150,
+        "surface": "tuple",
+        "line_text": "For this profile take $\\mathrm{bits}(0)=1$ and $\\mathrm{bits}(x)=\\lfloor\\log_2 x\\rfloor+1$ for $x>0$. A natural's argument part is its bit length; a tuple or the built-in `none` contributes one. Write $a=\\mathrm{bits}(x), b=\\mathrm{bits}(y), m=\\max(a,b)$ for two obtained naturals. The charge adds four components in this order: argument parts, reserved result, reserved temporary space and logical work. The result and temporary reservations together are the $\\beta$ of the abstract rule. For a tuple of $j$ obtained fields, $s$ sums their argument parts, counting each position even if its node is shared."
+      },
+      {
+        "occurrence": 39,
+        "line": 1979,
+        "column": 195,
+        "surface": "tuple",
+        "line_text": "**Candidate paired prices for the partial driver's expressions.** These prices are for a new reference profile. For naturals use their digit counts. For the argument contribution of an obtained tuple or the built-in none use one. `[proposed]` A case other than the built-in none contributes one work unit wherever a step charges for that argument. Take the contribution when the value arrives. Admission need not predict the value’s form solely to determine that contribution. `[decided]` (Owner record `owner-record-2026-12-19-case-price-a-wait.json`.) Independent checks on the origin of an answer and on calls that match no rule still apply. Frozen descriptors retain their own terms. See [Case contribution one](../spec/evaluator/CASE.md#case-contribution-one). Let $a,b$ be natural operand widths, $m=\\max(a,b)$, $j$ tuple arity and $s$ the sum of all field argument contributions with repetitions. Let $p=\\mathrm{bits}(2(a+b+2))$. The following abstract price includes the read-only size pass even when a build can obtain the same answer faster. `[proposed]`"
+      },
+      {
+        "occurrence": 58,
+        "line": 2077,
+        "column": 284,
+        "surface": "tuple",
+        "line_text": "For the paired schedule an edge that selects the already admitted none pays the specified argument and work charge and has zero construction. An edge that builds a value gives that construction's exact logical size and reserves the result and any scratch under its own row. Thus the tuple returned by division by zero still pays for its header and both slots. An out-of-range write publishes no trail entry. `[proposed]`"
+      },
+      {
+        "occurrence": 77,
+        "line": 2849,
+        "column": 140,
+        "surface": "tuple",
+        "line_text": "- When a sketch or program shows a need for direct ordered multiargument memoization, which key identity and arity fee apply? One explicit tuple remains one argument. (§§15.7, 17.3)"
+      }
+    ]
+  },
+  {
+    "head": "constructor",
+    "literal_hits": 65,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 53,
+        "column": 40,
+        "surface": "constructor",
+        "line_text": "| $f, g, h$ | operation symbols; $c$ a constructor; $f : A_1 \\times \\dots \\times A_k \\to B$ |"
+      },
+      {
+        "occurrence": 17,
+        "line": 898,
+        "column": 458,
+        "surface": "constructor",
+        "line_text": "The walk that gives the first source of the manifest gives two results. The manifest $\\mathcal{M}(t)$ follows the rules of every defined symbol and leaves out constructors. The uses are taken against a candidate's signature $\\Sigma$: the walk does not enter the rules of an operation in $\\Sigma$, and reports that operation as a use. It enters the rules of every other defined symbol, whatever sorts its own signature mentions, and reports what it finds. A constructor of the sort is a use, and so is a pattern that matches one, as an operation that inspects a name (§1.56). It is one text with two results, and the second is counted in the trusted base. `[decided]`"
+      },
+      {
+        "occurrence": 33,
+        "line": 1318,
+        "column": 998,
+        "surface": "constructor",
+        "line_text": "A constructor may take a bound parameter, of multiplicity $m \\in \\{\\mathbf{1}, \\boldsymbol{\\omega}\\}$ (one, any); a binder may stand there. A constructor calls nothing: it holds the function, and $m$ is what the holder owes. In any rule that takes the datum apart, the function held is use-once if $m = \\mathbf{1}$ and ordinary if $m = \\boldsymbol{\\omega}$. A data sort with a constructor holding a function at $\\mathbf{1}$ must be declared use-once, and so must every data sort that holds a value of it. Applying the same requirement to each holder propagates it through nested data sorts; a declaration is refused otherwise. A use-once function may stand in exactly five places: (i) where it is applied; (ii) at a bound parameter declared $\\mathbf{1}$; (iii) at a bound parameter of an operation whose rules are in the term, where every rule that can take the call (and, where the check cannot tell which can, every rule) passes the check with that parameter read as use-once (§3.12); (iv) at a constructor's bound parameter of multiplicity $\\mathbf{1}$; (v) as the result of its scope. It is never held at a constructor's parameter of multiplicity $\\boldsymbol{\\omega}$. This adds to §1.4, §1.7, §1.16 and §7.2. (to be tested; three bounded tests ran with it assumed) `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 49,
+        "line": 2234,
+        "column": 1084,
+        "surface": "constructor",
+        "line_text": "For a sort $A$ declared both data and finite: each value given is a constructor term of $A$, admitted as such, and one that is not refuses the declaration; $A$'s values are those given and no other. A constructor's result sort is its data sort at index terms over its own indices and parameters; its application is admitted as in §7.2 with those indices put in. A pattern naming the constructor brings its indices into the rule's context as variables; that the matched argument's sort is the constructor's result sort is a membership claim like any other (§7.6): $\\mathsf{yes}$ where the two are one node, otherwise $\\mathsf{unknown}$. A consistency account is needed too: every value a constructor $c$ can produce at admitted arguments and indices $\\vec u$ belongs to the declared finite collection, $c(\\vec u) \\in \\mathrm{Fin}(A)$. Checking only the given values is insufficient: $\\mathrm{Fin}(A) = \\{\\mathtt{nil}\\}$ with constructors `nil` and `cons` is inconsistent when `cons(nil)` is admitted and is a distinct value. The declaration check must detect such contradictions, and constructor admission must not silently get round the finite constraint. `[proposed]` Open: the exact consistency procedure, its evidence, fuel and $\\mathsf{unknown}$ outcomes. `[open]` This is neither a completed check nor a new blanket exclusion; the existing attribute syntax remains, and any further restriction on otherwise valid declarations must go to the project owner. `[proposed]`"
+      },
+      {
+        "occurrence": 65,
+        "line": 2964,
+        "column": 121,
+        "surface": "constructor",
+        "line_text": "- Check maker correspondence across two sites, a revisited site and equal starts. Swap equal-payload productions of one constructor, preserving destinations and activations, against a correct control. (§21.8)"
+      }
+    ]
+  },
+  {
+    "head": "pattern",
+    "literal_hits": 27,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 55,
+        "column": 28,
+        "surface": "pattern",
+        "line_text": "| $t, u, s$ | terms; $p$ a pattern; $x, y, z$ variables |"
+      },
+      {
+        "occurrence": 7,
+        "line": 219,
+        "column": 834,
+        "surface": "pattern",
+        "line_text": "**§1.30 Narrower rule.** Until the test of §1.32 passes, slice 1 may build the narrower rule: clauses (a) and (b), and refusal of any binder that consumes a use-once value from outside ($\\#_t(x) \\ne 0$ for its body $t$ and a use-once $x$ bound outside). `[decided]` In the batch 17 narrower check, after the form tests, consider each use-once value in introduction order. If the value has exactly one site in its scope, that site lies in a branch or the else of an analysis in that scope, and the value is introduced outside that analysis's branches and else, refuse it under the same clause, (a) or (b), at the site of the first such analysis in written order. This test precedes the placement test for that value. `[proposed]` Clause (d) is in slice 1's check too, for the one kind of use-once function the narrower rule leaves: a pattern variable standing for a bound argument of multiplicity $\\mathbf{1}$, with exactly one site, where clause (d) allows (§1.14). No other arises, the binder clause (c) would make into one being refused. Slice 1 source may declare an operation taking a bound argument, and call it; it has no exported operation that takes a function (§1.46). `[proposed]` The narrower rule ends with slice 1: under it a use-once value cannot be used after an effect, everything after an effect being inside its continuation, and slice 2 brings effects. `[proposed]`"
+      },
+      {
+        "occurrence": 14,
+        "line": 974,
+        "column": 178,
+        "surface": "pattern",
+        "line_text": "$$\\frac{P=(\\vec y{:}\\vec C;D)\\quad\\Gamma,\\vec y{:}\\vec C\\vdash u\\in D}{\\Gamma\\vdash(\\vec y\\mapsto u)\\text{ admitted at }P}\\ \\textsf{(F-Bound)}\\quad\\frac{p_i\\text{ a constructor pattern of }A_i^*\\ (i\\le k)\\quad\\Gamma_{\\vec p},\\Phi_{\\vec p}\\vdash u\\in B^*}{f(\\vec p)=u\\text{ admitted}}\\ \\textsf{(F-Rule)}$$"
+      },
+      {
+        "occurrence": 20,
+        "line": 2234,
+        "column": 365,
+        "surface": "pattern",
+        "line_text": "For a sort $A$ declared both data and finite: each value given is a constructor term of $A$, admitted as such, and one that is not refuses the declaration; $A$'s values are those given and no other. A constructor's result sort is its data sort at index terms over its own indices and parameters; its application is admitted as in §7.2 with those indices put in. A pattern naming the constructor brings its indices into the rule's context as variables; that the matched argument's sort is the constructor's result sort is a membership claim like any other (§7.6): $\\mathsf{yes}$ where the two are one node, otherwise $\\mathsf{unknown}$. A consistency account is needed too: every value a constructor $c$ can produce at admitted arguments and indices $\\vec u$ belongs to the declared finite collection, $c(\\vec u) \\in \\mathrm{Fin}(A)$. Checking only the given values is insufficient: $\\mathrm{Fin}(A) = \\{\\mathtt{nil}\\}$ with constructors `nil` and `cons` is inconsistent when `cons(nil)` is admitted and is a distinct value. The declaration check must detect such contradictions, and constructor admission must not silently get round the finite constraint. `[proposed]` Open: the exact consistency procedure, its evidence, fuel and $\\mathsf{unknown}$ outcomes. `[open]` This is neither a completed check nor a new blanket exclusion; the existing attribute syntax remains, and any further restriction on otherwise valid declarations must go to the project owner. `[proposed]`"
+      },
+      {
+        "occurrence": 27,
+        "line": 2904,
+        "column": 76,
+        "surface": "pattern",
+        "line_text": "- In slice 2 send a constructor to a term that is no pattern, and one to a pattern that holds a variable twice. Require a refusal that names the symbol and the constructor, also for a symbol that only calls the one concerned. Give the equality place as `none`, leave it out, and fill it; only the first is accepted. (§§1.40, 2.1) `[proposed]`"
+      }
+    ]
+  },
+  {
+    "head": "rule",
+    "literal_hits": 321,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 15,
+        "column": 35,
+        "surface": "rule",
+        "line_text": "Read each tag with the statement, rule or table immediately before it. A tag covers every sentence after the previous tag or the start of its paragraph. A qualification can restrict the scope, timing or strength of a decision."
+      },
+      {
+        "occurrence": 81,
+        "line": 324,
+        "column": 569,
+        "surface": "rule",
+        "line_text": "The settled account of a claim (§4.1) is a time, one of the five, and a route. The route is no value of a second enumeration: it is what the settling job's context holds, identified by the selected evidence and the context in which it is read. It may take several jobs, costs summed; for a fact established by a run it is one of the three routes of §13.5. The account refers to the settling job or jobs; to one root job only when its record and context identify the selected evidence and recover the whole route unambiguously, with every distinct job required and the rule under which each run is evidence (§13.7). The reference must determine the route in the context where the evidence is read (§4.5); one compatible with two routes does not complete the account. A claim settled at each evaluation of its site is settled by a guard: each evaluation is a job, and before the run the account names the guard. A planner-chosen route is recorded with the plan before any job runs. Two pieces of evidence give two accounts, each in its context: alternatives that add; a reader choosing one records which. A claim settled never has no job and no route, and stands in the manifest by name. In slice 1 nothing chooses among routes (§19.2). (no record bytes, no new admission restriction chosen) `[proposed]`"
+      },
+      {
+        "occurrence": 161,
+        "line": 1170,
+        "column": 57,
+        "surface": "rule",
+        "line_text": "A writer who wants one run of a costly term names it. A rule step may copy a value where its sort allows, and must bind a term that has not run before it puts it in two places. Nothing changes for identity: sort membership by `same`, laws that are yes by identity, caches and claims are about code and stay on nodes. `[proposed: working rule]` The fresh-production restriction on \"yes by identity\" is recorded in §21.1. `[decided]` For laws, §14.8 says what is needed in place of the full result-reuse condition. `[proposed]`"
+      },
+      {
+        "occurrence": 241,
+        "line": 2239,
+        "column": 1067,
+        "surface": "rule",
+        "line_text": "Agreement, check (3) of §19.2, is one-way, because the narrower rule refuses right terms by its make (§1.30, §1.32). With $\\#_r(w)$ the reference run's count of consumptions of the use-once value $w$ in run $r$ (§1.22), it holds when for every generated term the check accepts and every generated input: $\\#_r(w) \\le 1$ for every $w$; if $r$ returned, each value it had was consumed once or handed on; and if $r$ failed, ran out of fuel or waits, each value not consumed is named as held, nothing more being asked (§1.23). A refused term whose runs consume rightly is no disagreement. One accepted term with one run that consumes a value twice, or returns with a value neither consumed nor handed on, is a disagreement. The generated terms include negative controls, whose runs do consume wrongly and which the check must refuse: agreement on right terms shows nothing about a check that accepts everything (§13.6). Refused right terms are counted. The declared corpus also has positive controls within the narrower rule, their expected acceptance justified by that rule, which the check must accept; refusing every term fails. Both sets and outcomes are reported. `[proposed]` Open: corpus and coverage qualification. `[open]`"
+      },
+      {
+        "occurrence": 321,
+        "line": 2991,
+        "column": 81,
+        "surface": "rule",
+        "line_text": "- Census a let with a use-once initializer under the enclosing scope's one-site rule, including moving it to the variable and handing on the result. (§21.5)"
+      }
+    ]
+  },
+  {
+    "head": "guard",
+    "literal_hits": 83,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 136,
+        "column": 460,
+        "surface": "guard",
+        "line_text": "**§1.5 Rule.** A rule is a step of the reference run. Rule $i$ of $f$, $f(\\vec p_i) \\to u_i$ with variables $\\vec x_i$, applies only to arguments that are values and that no earlier rule of $f$ matches. Write $f_{\\rm ready}(\\vec v)$ for the call state after all attached membership guards pass in parameter order and then all attached condition tests pass in listed order on those values (§7.6, §7.9). The enclosing run retains their work and observations. A guard that fails, stops or never finishes does not enter this state. The rule describes the remaining run ($\\simeq$):"
+      },
+      {
+        "occurrence": 21,
+        "line": 833,
+        "column": 643,
+        "surface": "guard",
+        "line_text": "A testable part of any of these still requires its check, including the interface checks before entry and the available output-address checks. Passing such a check establishes only what it checks. No blanket claim is made that the nine descriptions contain no testable facts. Each residual obligation stands in the artefact manifest as trusted (§1.45), naming its condition and the bound part of the build it rests on (§1.44). This does not make an unproved checker a proved or generally trusted text. It is not a yes, and is not an assumption of the second source that a program, a bound or a lock choice may select. It removes no available guard. It leaves the manifest only when evidence resting on no assumption replaces it. The set is closed: no program or build adds an obligation to it without a further decision of the project owner. Alternatives not selected: checked handle tickets, and freeing nothing during a run. This classification does not qualify the build or prove memory safety. `[decided]`"
+      },
+      {
+        "occurrence": 42,
+        "line": 1066,
+        "column": 134,
+        "surface": "guard",
+        "line_text": "Charging. The guarded call accounts for the test work that actually runs, on the existing meter for its invocation and work; being a guard has no extra price. In the reference evaluator this work uses execution fuel, after the call's arguments and before its operation, for membership guards and condition tests alike."
+      },
+      {
+        "occurrence": 62,
+        "line": 1536,
+        "column": 273,
+        "surface": "guard",
+        "line_text": "The stack is a resource of its own, named in the manifest on the same terms as memory in the first build. `[decided]` So a refused reservation is a stack resource stop, with the resource-stop prefix and held-value requirements, not a newly permitted semantic failure. The guard making this a clean stop on the C route is unqualified; an uncontrolled overflow or a broken reservation contract gives no permitted-stop evidence. `[proposed]` Open: the runtime reservation, root/prologue/helper/cleanup coverage and the matching manifest and bound entries, to be specified and reviewed. `[open]`"
+      },
+      {
+        "occurrence": 83,
+        "line": 2985,
+        "column": 98,
+        "surface": "guard",
+        "line_text": "- For one stated term check invariance of its meaning manifest across representations, plans and guard removals. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "admission",
+    "literal_hits": 76,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 85,
+        "column": 7,
+        "surface": "Admission",
+        "line_text": "- [§7 Admission](#ch-7)"
+      },
+      {
+        "occurrence": 19,
+        "line": 1010,
+        "column": 454,
+        "surface": "admission",
+        "line_text": "Slice 1: a literal check run for admission has one allowance $k_{\\mathrm{lit}}$, fixed with the bound, the same for every host and run, stated apart from execution fuel. `[decided]` So, for the same literal and checker, indices, value, admission context, evaluator state and common meter, the host's chosen execution budget is not this check's fuel limit. That alone does not guarantee identical whole-program or reply admission across hosts: the other admission conditions must also match. Finite enumerated literals and constructor terms keep their own rules above. `[proposed]`"
+      },
+      {
+        "occurrence": 38,
+        "line": 1240,
+        "column": 22,
+        "surface": "admission",
+        "line_text": "Open: request, reply-admission and resumption charges, their amounts and protocols, are unstated. `[open]` Under the common export rule in §3.19 each published function states its finite limits or requires the caller to supply them. A fresh invocation uses a published finite default when the caller omits that grant. `[decided]` Its first numerical presets, the host's admission interface, and any elapsed-time policy remain open. The fixed literal-check allowance of §7.5 is supplied separately. `[open]`"
+      },
+      {
+        "occurrence": 57,
+        "line": 2110,
+        "column": 323,
+        "surface": "admission",
+        "line_text": "Open: the normalization, identity, hash and profile premises of the construction. `[open]` Starts, imported identities, saved states and records must retain a compatible complete canonical, hash and meter profile; changing the function or the encoding cannot silently reuse old names. `[proposed]` Open: complete framing, admission and replay. `[open]`"
+      },
+      {
+        "occurrence": 76,
+        "line": 2955,
+        "column": 45,
+        "surface": "Admission",
+        "line_text": "**Admission, execution and compilation** · [Admission](#ch-7) · [Reference run](#ch-8) · [Plain compilation](#ch-10) · [Slices](#ch-19)"
+      }
+    ]
+  },
+  {
+    "head": "claim",
+    "literal_hits": 283,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 9,
+        "column": 72,
+        "surface": "claim",
+        "line_text": "A program, a theorem and a compiled artefact are terms in one store. A claim about any of them has a scope, a status, evidence and dependencies (§1.1). A program can admit several right answers. A compiler that selects one must account for the run that produced it, including outside requests, any value held on failure, and any resource stop. Every admitted runnable definition has a plain execution path. A faster path needs evidence that its replacement is valid at the use site (§§8–11)."
+      },
+      {
+        "occurrence": 71,
+        "line": 575,
+        "column": 262,
+        "surface": "claim",
+        "line_text": "- B0, non-empty. $\\gamma(n) \\neq \\emptyset$ for every $n$ reachable through $\\Sigma$. `[decided]` To cover a run without end, also $|\\gamma(n)| < \\infty$. Without it the claim speaks of each finite stretch of a run, and whether the whole run ends is a separate claim about the client. `[decided]`"
+      },
+      {
+        "occurrence": 142,
+        "line": 947,
+        "column": 237,
+        "surface": "claim",
+        "line_text": "Admission assesses the term as stated. Its evidence or assumption goes in $\\mathcal{M}_m$, including evidence from analysis. If a term is admitted with a guard and a stage-4 representation removes that guard by its tracking claim, that claim’s manifest goes in $\\mathcal{M}_a$ alone. $\\mathcal{M}_m$ retains the possible failure. A bound excluding it refuses the program unless the writer brings the analysis forward as admission evidence (§1.44). `[proposed]`"
+      },
+      {
+        "occurrence": 212,
+        "line": 1669,
+        "column": 32,
+        "surface": "claim",
+        "line_text": "Each trusted text has one such claim, which is what §13.2 trusts that text for, and its name gives it no other. For any other checker the claim is proved, or it stays $\\mathsf{unknown}$ and stands in the manifest as an assumption by name. `[decided]`"
+      },
+      {
+        "occurrence": 283,
+        "line": 3010,
+        "column": 42,
+        "surface": "claim",
+        "line_text": "- At the first reusable domain using the claim-status reading of §4.2, test inconsistent answers, distinct existential witnesses and disjoint assumptions. Distinguish conflict, spent budget and certified completion. (§20.17)"
+      }
+    ]
+  },
+  {
+    "head": "evidence",
+    "literal_hits": 231,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 9,
+        "column": 119,
+        "surface": "evidence",
+        "line_text": "A program, a theorem and a compiled artefact are terms in one store. A claim about any of them has a scope, a status, evidence and dependencies (§1.1). A program can admit several right answers. A compiler that selects one must account for the run that produced it, including outside requests, any value held on failure, and any resource stop. Every admitted runnable definition has a plain execution path. A faster path needs evidence that its replacement is valid at the use site (§§8–11)."
+      },
+      {
+        "occurrence": 58,
+        "line": 744,
+        "column": 7,
+        "surface": "evidence",
+        "line_text": "Case: evidence for $P$ licenses a plan, and evidence against $P$ arrives later. The hash of the first is unchanged, the old build still replays, and a new build reports the conflict. `[decided]`"
+      },
+      {
+        "occurrence": 116,
+        "line": 1091,
+        "column": 145,
+        "surface": "evidence",
+        "line_text": "Slice 1 does not yet run slice 2's reader of evidence at a site. Its direct reading still records each statement, the admitted evidence and the evidence manifest."
+      },
+      {
+        "occurrence": 173,
+        "line": 2211,
+        "column": 325,
+        "surface": "evidence",
+        "line_text": "Done when (1) both builds agree on generated runs, (2) the compiled programs agree with the reference run, (3) the use-once check agrees with the reference run's count of what each generated term consumes (§19.6), and (4) the root manifest gives the backend, the lowering and the reader of text by name, because nothing has evidence yet. Slice 1 needs no foundation, no derivation, no representation but the default, and no planner. `[decided]`"
+      },
+      {
+        "occurrence": 231,
+        "line": 3018,
+        "column": 84,
+        "surface": "evidence",
+        "line_text": "- At the first checked cross-version correction, name both versions, transport and evidence. At the first concrete precision client test overlapping removals and correction under a change of coordinates. (§20.26)"
+      }
+    ]
+  },
+  {
+    "head": "manifest",
+    "literal_hits": 191,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 60,
+        "column": 26,
+        "surface": "manifest",
+        "line_text": "| $\\mathcal{M}(t)$ | the manifest of a term |"
+      },
+      {
+        "occurrence": 48,
+        "line": 400,
+        "column": 53,
+        "surface": "manifest",
+        "line_text": "- The three positions in §1.58 account for meaning, manifest and representation. The theory determines permissible use, the representation its cost, and claims record what is known. A manifest entry describes an effect, assumption or trust (§1.45), so the manifest carries both effects and part of evidence."
+      },
+      {
+        "occurrence": 96,
+        "line": 1052,
+        "column": 202,
+        "surface": "manifest",
+        "line_text": "The build named is the evaluator build that ran, an entry of the manifest's third source, the manifests of evidence (§1.43). Code that runs a definition in the evaluator's place stands in the artefact manifest (§10.10). So no tool outside the evaluator stands in the meaning manifest of arithmetic. `[proposed]`"
+      },
+      {
+        "occurrence": 143,
+        "line": 1636,
+        "column": 329,
+        "surface": "manifest",
+        "line_text": "The elaborator, the planner, every proposer and solver, the passes, the assembler, the SRE, SkeinLab, the optimizer, and agents. The two theorems of §14.2 and §14.4 are results with manifests. Until they are proved, evidence for the one program serves: a derivation from slice 4 on, and before that the lowering is named in the manifest. `[decided]`"
+      },
+      {
+        "occurrence": 191,
+        "line": 2985,
+        "column": 55,
+        "surface": "manifest",
+        "line_text": "- For one stated term check invariance of its meaning manifest across representations, plans and guard removals. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "effect",
+    "literal_hits": 61,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 128,
+        "column": 774,
+        "surface": "effect",
+        "line_text": "**§1.3 Sort parameters.** A sort may be indexed by terms, as in a vector of length $n$. `[decided]` For the paper design and one review, the project owner chose that a reusable declaration names, in order, the sorts it takes. Milestone B keeps its existing scope. `[decided]` A reusable sort or operation signature may bind sort parameters. An application supplies one sort per sort place, separately from its term-index places. In `Vec<A;n>`, `A` is a sort and `n` a term. A field or result may use an enclosing sort parameter. Refuse a missing, extra or wrong-category argument. Two sorts given to `Vec` have the right count but put a sort in a term place. `[proposed]` For now the first build accepts plain indices only. An index may depend on earlier arguments, has no effect or open choice, makes or uses up no sequence or use-once value, and gives a result that may be copied. `[decided]` When, how often and at what cost an index runs remain open (§7.14). `[open]`"
+      },
+      {
+        "occurrence": 16,
+        "line": 261,
+        "column": 103,
+        "surface": "effect",
+        "line_text": "2. Under the syntax-only alternative (b) below, the operand does not run. Capture precedes turning an effect inside the operand into a continuation (§6.1), or `ignore_syntax(print(\"x\"))` would print. The supporting sources were checked and the example program was not rerun. A syntax-and-value interface runs the value part as an ordinary argument. `[proposed]`"
+      },
+      {
+        "occurrence": 31,
+        "line": 1029,
+        "column": 132,
+        "surface": "effect",
+        "line_text": "- with a test becomes a guard. A membership guard has no slower branch: where its test fails the run fails, and that failure is an effect in the meaning manifest;"
+      },
+      {
+        "occurrence": 46,
+        "line": 1801,
+        "column": 1275,
+        "surface": "effect",
+        "line_text": "*Conditions.* Every operation is total, gives one result and has no effect; every value may be copied and dropped, results and the values a function holds among them; no sort has an index. Then a representation may supply its relation at every function sort it needs. Its certificate shows that (a) application keeps the relations; (b) the combinators $\\mathsf{I}$, $\\mathsf{K}$ and $\\mathsf{S}$, in which every binder can be written, are related to themselves at each sort used; (c) each exported operation is related to its tracker. The combinators are the standard ones: their equations are $\\mathsf{I}\\,x=x$, $\\mathsf{K}\\,x\\,y=x$ and $\\mathsf{S}\\,f\\,g\\,x=f\\,x\\,(g\\,x)$, the admitted binders are in fact translated by them, and the certificate covers every sort at which that translation uses them. Any other primitive the code may use has its own entry. $\\mathsf{K}$ drops an argument and $\\mathsf{S}$ uses one twice, which is why every value must allow both. Functions are equal when they agree at every argument. Two such certificates compose, relation by relation, through the same middle operations. Without (b) the certificate can be empty: an empty relation at a function sort passes a check of application alone. This way gives nothing for a function that has an effect, holds state, or takes, returns or holds a use-once value. `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 61,
+        "line": 2911,
+        "column": 79,
+        "surface": "effect",
+        "line_text": "- Test an effectful operand against that rule, checking capture order against effect elaboration and ordinary evaluation. (§§1.38, 23.1)"
+      }
+    ]
+  },
+  {
+    "head": "observation",
+    "literal_hits": 27,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 245,
+        "column": 4,
+        "surface": "observation",
+        "line_text": "An observation $q$ with $q(t) = q(u)$ for all terms the whole evaluation makes equal, in a domain where every admitted term reaches a value, observes the value. Agreeing only on terms that some named laws make equal is weaker: a view of a sum by its leaves respects regrouping and still tells `1 + 2` from `3`. `[proposed]`"
+      },
+      {
+        "occurrence": 7,
+        "line": 1583,
+        "column": 416,
+        "surface": "observation",
+        "line_text": "The proposal gives five checks for this example. Emit the part at its first call. Decode and check its bytes before entering them. Name that build in the run record. Establish that this run agrees with the reference. Establish that the same program built wholly ahead of time also agrees with the reference. `[proposed]` A planted control stands beside them: the record is unchanged but another part is entered. An observation made apart from the record, binding the part that was in fact entered, must find it; the two parts may well behave alike. `[proposed]`"
+      },
+      {
+        "occurrence": 14,
+        "line": 2262,
+        "column": 139,
+        "surface": "observation",
+        "line_text": "At the first client comparison with forward tracking, compare a score-only caller with one whose helper serializes the name. Identify the observation that disqualifies the holding for the second caller and account for effects of producing the field. Bring the field-liveness proposer at the first optional slice 3 layout-proposer demonstration. `[proposed]` Before the uses result is fixed as trusted text, decide its field reporting (§20.12). `[decided]` At the slice 5 interfaces check use of the accepted replacement. At the first actual residual transfer between methods check coverage and reconstruction (§20.36). `[proposed]`"
+      },
+      {
+        "occurrence": 20,
+        "line": 2445,
+        "column": 47,
+        "surface": "observation",
+        "line_text": "At the first conditional rewrite that uses an observation algebra, compare selecting 0 before a requirement for 1 with applying the requirement to $\\{0, 1\\}$ before selection: the first has no accepted witness, the second has 1. Use the finite case to check the order of filtering and selection. `[proposed]`"
+      },
+      {
+        "occurrence": 27,
+        "line": 3020,
+        "column": 45,
+        "surface": "observation",
+        "line_text": "- At the first conditional rewrite using an observation algebra, compare selecting 0 before requiring 1 with filtering {0,1} first. Check which witness remains available. (§20.34)"
+      }
+    ]
+  },
+  {
+    "head": "run",
+    "literal_hits": 603,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 9,
+        "column": 245,
+        "surface": "run",
+        "line_text": "A program, a theorem and a compiled artefact are terms in one store. A claim about any of them has a scope, a status, evidence and dependencies (§1.1). A program can admit several right answers. A compiler that selects one must account for the run that produced it, including outside requests, any value held on failure, and any resource stop. Every admitted runnable definition has a plain execution path. A faster path needs evidence that its replacement is valid at the use site (§§8–11)."
+      },
+      {
+        "occurrence": 151,
+        "line": 651,
+        "column": 32,
+        "surface": "run",
+        "line_text": "Both are owed for the client's run and not per operation: every operation can return while the client's run on names never ends. In the backward form $\\mu$ falls as the matching value is sought backward from a given step, not along the run (read, not run). `[proposed]`"
+      },
+      {
+        "occurrence": 302,
+        "line": 1426,
+        "column": 189,
+        "surface": "run",
+        "line_text": "| Trusted programs that change | The use-once check: the five places, fields in the account, the rule on moving. The signature record and admission: a constructor may hold a function. The run record: requests and replies. Outcome B of §1.24 adds no take; outcome A would add it if chosen later. Slice 1’s use-once check reads one mark. If the later split is adopted, the check reads both marks (§§1.28–1.29). Also the costs §1.23 already brings: liveness in order of evaluation, what a possible failure holds in the manifest, held values in outcomes, a watch on the compiled run |"
+      },
+      {
+        "occurrence": 452,
+        "line": 2108,
+        "column": 243,
+        "surface": "run",
+        "line_text": "For the proposed pairs, the comparison itself has a fixed order: $(d, i) < (d', i')$ when $d$ is shorter than $d'$; or they have equal length and $d$ is smaller byte by byte; or $d = d'$ and $i < i'$. This order is independent of the current run. `[decided]`"
+      },
+      {
+        "occurrence": 603,
+        "line": 3009,
+        "column": 55,
+        "surface": "run",
+        "line_text": "- Before fixing the slice 3 sheet and coarsest query, run the experiment-table census with and without operations. Check whether an answer-only summary is reported as a finding and whether the report must refuse it. (§§20.14, 20.27)"
+      }
+    ]
+  },
+  {
+    "head": "outcome",
+    "literal_hits": 74,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 134,
+        "column": 835,
+        "surface": "outcome",
+        "line_text": "The multiplicity $m$ (\"one\", \"any\") of a bound argument $b$ is how many times the operation calls it. `[proposed]` The signature must state it; one that states none is refused, with no default: a default would change which programs pass the use-once check without changing the line a reader sees (the reason of §1.7). `[proposed]` $m$ counts calls in a run, not places in the text. $\\boldsymbol{\\omega}$ permits any number of calls, including zero. $\\mathbf{1}$: a duty to call $b$ once. No run calls $b$ twice. A returning scope has called it once, or passed the duty on at a permitted parameter declared $\\mathbf{1}$ (§1.16, §1.22), which neither erases the duty nor permits a second call. A run that does not end may keep $b$ uncalled for ever. A failed or stopped run keeps every outstanding duty and names the held values in its outcome (§1.23). None of this needs a proof that the run ends. In batch 17 the check on sites (§1.14, §1.16) includes the conditional-use refusal of §1.30. Without it a returning scope can skip the only site of its once-called argument. Agreement of the check with runs is tested under §19.6, and right terms it refuses are counted under §1.32. `[proposed]` Open: may a bound argument bind no variable ($j = 0$)? It is an open point of the record rules. `[open]` Open: is a third value, none, for a parameter never called, added? It goes to test (§1.32). `[open]`"
+      },
+      {
+        "occurrence": 19,
+        "line": 534,
+        "column": 14,
+        "surface": "outcome",
+        "line_text": "How often an outcome occurs is not carried by inclusion, and on an infinite carrier an equal law does not give inclusion either, so a program that draws owes both. `[proposed]`"
+      },
+      {
+        "occurrence": 37,
+        "line": 1234,
+        "column": 277,
+        "surface": "outcome",
+        "line_text": "2. Refusal. A $w$ that fails admission cannot resume the run. The run remains $\\mathsf{asked}(\\mathit{rq}, E)$, same request and continuation; the refused attempt is recorded; the host may answer again or end the run. Refusal neither consumes nor drops the values. It adds no outcome to §8.8 and no Loom-observed failure. `[decided]`"
+      },
+      {
+        "occurrence": 55,
+        "line": 1426,
+        "column": 256,
+        "surface": "outcome",
+        "line_text": "| Trusted programs that change | The use-once check: the five places, fields in the account, the rule on moving. The signature record and admission: a constructor may hold a function. The run record: requests and replies. Outcome B of §1.24 adds no take; outcome A would add it if chosen later. Slice 1’s use-once check reads one mark. If the later split is adopted, the check reads both marks (§§1.28–1.29). Also the costs §1.23 already brings: liveness in order of evaluation, what a possible failure holds in the manifest, held values in outcomes, a watch on the compiled run |"
+      },
+      {
+        "occurrence": 74,
+        "line": 3016,
+        "column": 54,
+        "surface": "outcome",
+        "line_text": "- At the first disagreement-selected probe, name the outcome that would change the explanation. Compare the probe with a budget-matched control under the same disclosure and lineage conditions. (§20.22)"
+      }
+    ]
+  },
+  {
+    "head": "continuation",
+    "literal_hits": 74,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 142,
+        "column": 75,
+        "surface": "continuation",
+        "line_text": "**§1.6 Effect.** An effect is an operation whose last argument is a bound continuation, so order is written into the term. Its multiplicity is owed by every interpretation of the effect: a handler is a rule, and clause (b) (§1.14) counts the continuation in it. `[proposed]` After the reader of text an effect stands with its continuation last, and no argument place of a call holds an effect directly: the reader has turned such text into continuations, left to right (§6.1). A pattern holds none, being built of constructors and variables (§8.2). A defined symbol whose rules perform an effect may stand wherever a term may, argument places included: the effect is in its manifest (§1.43), the definition is checked against its declared manifest bound (§1.46), and the effect happens when that argument runs, left to right (§8.2). So two such calls side by side make their requests in the order written, and no build chooses. Keeping effects to the tail of a rule, or helpers free of effects, would be an amendment and is not proposed. `[proposed]`"
+      },
+      {
+        "occurrence": 19,
+        "line": 348,
+        "column": 208,
+        "surface": "continuation",
+        "line_text": "Case (b): a step runs its continuation twice and joins the results; a pick from $\\{0, 1\\}$ before it gives $\\langle 0, 0 \\rangle$ or $\\langle 1, 1 \\rangle$, after it four outcomes. Case (c): a step runs its continuation once inside a resolver answering 0; a pick before the step gives 0 or 1, moved inside it gives 0."
+      },
+      {
+        "occurrence": 37,
+        "line": 1258,
+        "column": 126,
+        "surface": "continuation",
+        "line_text": "- Established mismatch: one checked violation of those requirements, or of the applicable stop requirements (§8.12), that no continuation of the unfinished runs could remove. One suffices, even when other parts remain unexamined."
+      },
+      {
+        "occurrence": 55,
+        "line": 2518,
+        "column": 173,
+        "surface": "continuation",
+        "line_text": "Effects. The reader makes no let for an effect: an effect's last argument is its bound continuation (§1.6), and text that binds the result of an effect is turned into that continuation (§6.1, stage 1). An effect written inside an initializer is read as one written inside an argument: its continuation is the rest of the scope the let stands in, that is the rest of the initializer and then the let with its body. The reader ends no continuation at a let. So under the narrower rule that form is refused wherever what follows the effect consumes a use-once value bound outside it, as the straight form of §1.30 is. Ending the continuation at the initializer would admit that use after an output in slice 1 and change the scope of a handler’s continuation. The proposal keeps the enclosing scope. The written form and charge of a let are open. `[proposed]`"
+      },
+      {
+        "occurrence": 74,
+        "line": 2966,
+        "column": 98,
+        "surface": "continuation",
+        "line_text": "- Check scope and activation before removing handler frames or retaining `step` unchanged. Cover continuation application, successor state, completion without a request, external callbacks, ambient/interacting stores, writes, recursion, nested same-operation handlers, failure, fairness and infinite schedules. (§§9.7, 9.14, 23.2)"
+      }
+    ]
+  },
+  {
+    "head": "activation",
+    "literal_hits": 42,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 248,
+        "column": 424,
+        "surface": "activation",
+        "line_text": "A theory may mark a law $\\ell$ as a look-back law: directed, $f(p) \\Rightarrow u$, the left side an operation applied to an argument written in a stated shape $p$. The optimizer may use $\\ell$ at a site only where (L1) $\\ell$ is $\\mathsf{yes}$ there (§4.5) and (L2) every condition of §8.6 holds for the runs it moves, repeats or leaves out, calls of a function handed to the operation included: bindings of arguments, the activation, how each claim was admitted, evidence read again where the term now stands, no effect, no open choice, no possible non-termination, no use-once consumption, no use-once result shared, run again or left unmade. The sequence restrictions of §8.6 apply to the term and its callees, including the restriction for now on moving or omitting a sequence-making term. Over parts that may have those, $\\ell$ is used only under a claim about the two runs (§8.1). The two runs then agree as §8.10 and §8.12 ask: the requests; the outcome with a failure's payload; what is consumed, value by value and activation by activation; who holds each fresh result; the values held at a failure. A stop for a resource is not agreement. Use changes nothing the reference run observes; time, memory and where a resource runs out may differ. The plain path uses none. Calling an operation a functor or natural transformation licenses nothing: its own law, with its scope, does (first set). `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 11,
+        "line": 1247,
+        "column": 94,
+        "surface": "activation",
+        "line_text": "3. Use: $r_c$ consumes each use-once value as $r_r$ does, value for value and activation for activation, except where a claim licenses a change (§1.17): with $u(x, \\alpha)$ the number of consumptions of value $x$ in activation $\\alpha$, $u_c(x, \\alpha) = u_r(x, \\alpha)$ for corresponding values and activations."
+      },
+      {
+        "occurrence": 21,
+        "line": 1292,
+        "column": 1012,
+        "surface": "activation",
+        "line_text": "Each event is raised by the runtime entry that does the act, and by nothing else. `[proposed]` Taking apart a use-once datum consumes it (§21.7). `[decided]` The proposed entries report consumption on destructuring and making on construction. The event for a promised-once function remains open. Entry placement is a proposed implementation constraint. The correspondence between an entry's actual acts and its reports must itself be checked: placement alone does not establish that each act is reported exactly once or that each report has an act. With it checked, two calls produce two reports and an omitted call produces none. A count of references is none of these events (§10.9). A comparison sets the log beside the reference run's makings and consumings, name for name and activation for activation, with the values held at an outcome, as §8.10 and §8.12 require. For the provisional batch 17 convention, raise one held event for each outstanding name at the failure, stop or fuel cut, with the logical activation where that outcome arises. At corresponding ends compare the held names and their raising activations under the run correspondence. Where the compiled run stops for a resource and the reference continues, check the ordered request prefix and the per-value bounds on consumption (§8.12); record a resource stop. `[proposed]` Every compiled program whose agreement is claimed carries the watch; one built without it has its use not checked. `[proposed]`"
+      },
+      {
+        "occurrence": 31,
+        "line": 2164,
+        "column": 455,
+        "surface": "activation",
+        "line_text": "Executing a fragment takes $\\tau$ to $\\tau \\cdot \\mathit{fragment}$. A suspended continuation adds its fragment when it is resumed and not before. The trail of a whole is the fragments of its parts in the order the reference run executes them. The trail, or the record it is part of, also holds: the final result, or the failure and what it held; which answer met which pick; which values used only once were consumed, value for value and activation for activation; and for each reply from outside its endpoint, version, state and manifest. `[decided]` The projections from these records to §8.10, §9.6 and §20.7 remain to be defined. `[open]`"
+      },
+      {
+        "occurrence": 42,
+        "line": 2966,
+        "column": 19,
+        "surface": "activation",
+        "line_text": "- Check scope and activation before removing handler frames or retaining `step` unchanged. Cover continuation application, successor state, completion without a request, external callbacks, ambient/interacting stores, writes, recursion, nested same-operation handlers, failure, fairness and infinite schedules. (§§9.7, 9.14, 23.2)"
+      }
+    ]
+  },
+  {
+    "head": "visit",
+    "literal_hits": 4,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 190,
+        "column": 619,
+        "surface": "visit",
+        "line_text": "**§1.21 Context, cost.** A node $t$ holding variables is checked in a context $\\Gamma$: each variable's sort and its use-once standing there, the standing being the multiplicity a bound parameter declares for its variable, or the use-once reading under which a parameter is checked again (§3.12). A pass under one standing never discharges a check under another. `[proposed]` A cache of the check is keyed by $(t, \\Gamma)$, for sort membership as for use-once. `[proposed]` For one use-once value, counting on the shared graph with the count capped at two visits each node once; the whole check is not shown to be one visit per node. `[proposed: working rule]`"
+      },
+      {
+        "occurrence": 2,
+        "line": 1946,
+        "column": 539,
+        "surface": "visit",
+        "line_text": "Record the program and entry, admitted input and starting state, the executing build, and the complete canonical, hash and meter descriptors. The paired record gives initial, committed and remaining $W,C$ and the result or stop. The committed pair of a run account is the componentwise sum of the debits of the events committed to that account so far, or $(0,0)$ if there are none. With no hold outstanding, that account's initial pair equals its committed pair plus its remaining pair. Name a reached event by definition, occurrence and visit, phase, and the effective boundary and limiting scope. Retain the committed request and trail prefix, state and held use-once account. Repeated source occurrences and repeated visits can have different first unpaid events. The record can refer to already bound evidence by identity. It does not require a permanent log of every debit. `[proposed]`"
+      },
+      {
+        "occurrence": 3,
+        "line": 2086,
+        "column": 82,
+        "surface": "visit",
+        "line_text": "Frames. One frame is held for each pair the procedure is inside, from the pair's visit until it is settled. The frame of a tuple, a case or a set stays held while each of its parts is visited, the last one too; a part's frame is given up before the next part is visited. Step 3 runs in the pair's own frame: comparing two lengths, sizes, case numbers or names holds no further frame, and neither does the search around the comparison."
+      },
+      {
+        "occurrence": 4,
+        "line": 2088,
+        "column": 93,
+        "surface": "visit",
+        "line_text": "Bound. Let $\\mathrm{ht}(v)$ be the height of $v$, counted as 1 for a value with no parts to visit and 1 more than its highest part otherwise, and $F(v, w)$ the most frames a comparison of $v$ and $w$ holds at once. Then $F(v, w) \\le \\min(\\mathrm{ht}(v), \\mathrm{ht}(w))$, so the meter's reservation for a search, $\\min(\\mathrm{ht}(v), \\mathrm{ht}(w)) + 1$, always has at least one frame to spare. Argument: the frames held at any moment belong to a chain of pairs, each a pair of matching parts of the pair before it (step 4), because a part's frame is given up before the next part is visited; a chain of $D$ pairs goes $D - 1$ levels down in both values, so $D \\le \\mathrm{ht}(v)$ and $D \\le \\mathrm{ht}(w)$."
+      }
+    ]
+  },
+  {
+    "head": "allowance",
+    "literal_hits": 32,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 64,
+        "column": 13,
+        "surface": "allowance",
+        "line_text": "| $k$ | the allowance passed to $\\mathrm{eval}(k,f,v)$. In the paired profile $k=(W,C)$, remaining reference work and cumulative construction credit. The historical milestone B profile takes one natural. |"
+      },
+      {
+        "occurrence": 8,
+        "line": 1044,
+        "column": 447,
+        "surface": "allowance",
+        "line_text": "What it adds to a manifest is read from its whole checked action, not from its body alone. The action has five parts, each with its own outcome: (1) the admission of the arguments; (2) the build that runs the definition; (3) the run of the body; (4) the check of the result; (5) the bounded run of any literal check the result check makes. A body total by its syntax settles only (3). A result its check refuses, and a check that runs out of its allowance, are outcomes of the action."
+      },
+      {
+        "occurrence": 16,
+        "line": 1869,
+        "column": 250,
+        "surface": "allowance",
+        "line_text": "**§15.3 Judgment.** Write $\\eta,\\sigma\\vdash e\\Downarrow^{k\\to k'}r\\dashv\\sigma'$. The environment, sequence state and run-local memo pass through the judgments in written order. In the paired profile $k=(W,C)$, $k'=(W',C')$, and $r$ is a value, an allowance cut with its reason and held account, or, where a reached call can fail (§10.1, §10.3), a failure with its payload and held account. The charges $q,c_{\\mathsf{var}},c_{\\mathsf{lit}},c_{\\mathsf{call}},c_{\\mathsf{turn}},c_{\\mathsf{tup}},c_{\\mathsf{con}}$ in these rules are pairs. A scalar work-only event fee $n$ abbreviates $(n,0)$. The fee for a loop turn may depend on the index of that turn (§15.4). Affordability $q\\le k$ means both component inequalities. Subtraction is componentwise and is defined for payment only when both hold. Failure of affordability is $\\neg(q\\le k)$, including incomparable pairs. The judgment is parameterized by the meter profile. In the scalar milestone B profile $k,k'\\in\\mathbb N$ are the fuel before and after and $r ::= v \\mid \\mathsf{oof}$ (out of fuel). Its charges are naturals of the meter. These abstract rules leave $c_{\\mathsf{var}}$, $c_{\\mathsf{lit}}$, $c_{\\mathsf{tup}}$ and $c_{\\mathsf{con}}$ to the applicable table. An unspecified charge cannot be read as zero. The provisional §15.6 table gives prices for the local read, literal and tuple in the partial first build. General case construction is outside that build. In the paired profile, $\\mathsf{oof}$ in these rules and elsewhere in the design names either allowance cut. `[proposed]`"
+      },
+      {
+        "occurrence": 24,
+        "line": 2224,
+        "column": 202,
+        "surface": "allowance",
+        "line_text": "The fixed bound has the permissions of §1.46: one output operation, possible non-termination, no pick, permitted memory stops and separately named stack stops under §8.10 and §8.12, the separate fixed allowance for the literal checks of §7.5, and the unmatched-call failure of §1.51. The one output sends bytes and receives an empty `done` reply per invocation. A bad reply is refused and may be retried, an unanswered request waits, and uncaught failure is reported (§8.9, §8.10, §3.16). `[decided]` Open: the guard-failure question of §1.51; qualifying the C route's guard for a clean stack stop (§10.11); the exact output symbol and signature; the separate depth policy; the complete scope of the bound; the numeric allowance and charging protocol; the remaining host and use-once interfaces. `[open]`"
+      },
+      {
+        "occurrence": 32,
+        "line": 3014,
+        "column": 96,
+        "surface": "allowance",
+        "line_text": "- At the first learned-policy comparison record warranted findings on fresh searches under one allowance. (§20.22)"
+      }
+    ]
+  },
+  {
+    "head": "reservation",
+    "literal_hits": 22,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 646,
+        "column": 30,
+        "surface": "reservation",
+        "line_text": "First compiled demo: put the reservation design first, or state that no clean stack stop is claimed. `[proposed]`"
+      },
+      {
+        "occurrence": 6,
+        "line": 1536,
+        "column": 458,
+        "surface": "reservation",
+        "line_text": "The stack is a resource of its own, named in the manifest on the same terms as memory in the first build. `[decided]` So a refused reservation is a stack resource stop, with the resource-stop prefix and held-value requirements, not a newly permitted semantic failure. The guard making this a clean stop on the C route is unqualified; an uncontrolled overflow or a broken reservation contract gives no permitted-stop evidence. `[proposed]` Open: the runtime reservation, root/prologue/helper/cleanup coverage and the matching manifest and bound entries, to be specified and reviewed. `[open]`"
+      },
+      {
+        "occurrence": 11,
+        "line": 1977,
+        "column": 821,
+        "surface": "reservation",
+        "line_text": "An established allowance cut is reported before requesting physical backing for the refused event. If the host interrupts during the bounded price calculation, record the physical cause and the last stage actually reached. After both prices are known and affordable, hold the full pair and all required private workspace, record capacity and ownership metadata before starting the operation. Held credit is unavailable to any other operation. Stage the result, state change, memo or trail change privately. `[proposed]` A successful event commits the exact pair, value or mutation and mandatory record together. `[decided]` Its construction debit includes even a reference intermediate that was consumed inside the event. In an interrupted event, partially materialized private buffers remain covered by the outstanding reservation until discarded. An effect that cannot be recalled is issued only once its record and ownership transition can be published at that same boundary. An inability to fund either axis releases any provisional hold and commits neither debit. A controlled host stop before commit records the outstanding reservation and the committed pair (§15.9). It discards unpublished staging, including tentative interner entries, and releases the private reservation. It records the phase reached even when price calculation ends before both reservations exist. After commit a later host stop retains the paired debit and visible prefix. A crash with an ambiguous external action is an incomplete execution record. This rule requires a qualified publication mechanism at effectful boundaries. `[proposed]`"
+      },
+      {
+        "occurrence": 16,
+        "line": 2088,
+        "column": 288,
+        "surface": "reservation",
+        "line_text": "Bound. Let $\\mathrm{ht}(v)$ be the height of $v$, counted as 1 for a value with no parts to visit and 1 more than its highest part otherwise, and $F(v, w)$ the most frames a comparison of $v$ and $w$ holds at once. Then $F(v, w) \\le \\min(\\mathrm{ht}(v), \\mathrm{ht}(w))$, so the meter's reservation for a search, $\\min(\\mathrm{ht}(v), \\mathrm{ht}(w)) + 1$, always has at least one frame to spare. Argument: the frames held at any moment belong to a chain of pairs, each a pair of matching parts of the pair before it (step 4), because a part's frame is given up before the next part is visited; a chain of $D$ pairs goes $D - 1$ levels down in both values, so $D \\le \\mathrm{ht}(v)$ and $D \\le \\mathrm{ht}(w)$."
+      },
+      {
+        "occurrence": 22,
+        "line": 2814,
+        "column": 8,
+        "surface": "reservation",
+        "line_text": "- What reservation and manifest/bound entries cover root entry, prologues, guards, helpers and emergency cleanup? (§§3.17, 4.14, 10.11)"
+      }
+    ]
+  },
+  {
+    "head": "commit",
+    "literal_hits": 8,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 1296,
+        "column": 368,
+        "surface": "commit",
+        "line_text": "Trying a rule's patterns is non-consuming. Inspecting constructor tags or fields to reject a candidate, a nested one included, neither consumes the inspected datums nor changes their names or held obligations. Only the selected rule's committed destructuring performs the consuming events; the lowering must bind them to that rule's logical activation. An inspection/commit interface is to be supplied and checked through runtime entries, with controls for first-rule failure followed by a later match, a catchall and no match. Until it is specified and qualified, no nested-pattern watch qualification is claimed. The making event's \"what made it\" is the maker-provenance projection that §21.8 requires; until that is defined and checked, the making-order comparison is recorded as unchecked. `[proposed]`"
+      },
+      {
+        "occurrence": 2,
+        "line": 1915,
+        "column": 752,
+        "surface": "commit",
+        "line_text": "Here $\\alpha$ prices the arguments, $\\beta_R$ is a safe result bound, $\\beta_T$ a safe bound on the primitive's temporary workspace, and $\\gamma$ pays the scheduled work, including any additional pass required to determine exact construction. Before construction, those four contributions are set aside in full in the event’s private work reservation. They can overlap in what they measure with $C$. A reservation and an exact construction answer different questions. Slack in a primitive's result bound and reusable private scratch do not consume cumulative construction credit. A logical intermediate explicitly built by the reference event does consume it, even if discarded before return. The row enumerates such constructions. At the final event commit its exact $c$ and its $w$ are final together (§15.12). `[proposed]`"
+      },
+      {
+        "occurrence": 4,
+        "line": 1973,
+        "column": 810,
+        "surface": "commit",
+        "line_text": "**§15.12 Pricing and committing one event.** First obtain the operands and the applicable row from the reference state, including any completed semantic memo entry. Obtain digit counts, byte lengths and arities from validated size metadata prepared at admission or at the paid construction of the operand. Accumulate the argument contribution of a variable-arity row as each paid operand is obtained, using bounded frame fields. The completed tuple quote then reads the arity and that sum. Account for this bookkeeping in admission, the event tariff and §15.13. Compute the work invoice with exact or capped arithmetic on those admitted sizes. A capped calculation compares with the offered grant and retains a witness of excess. `[proposed]` Check work first, then measure the exact size of the result, then commit everything together. If both limits fall short, report work as the primary reason and retain the construction shortfall in the record. `[decided]` Where the header supplies the exact size, the row can read it directly. Where an affordable work invoice covers a size pass, use the exact size to decide construction affordability. A row may first compare a cheap lower bound. On a work refusal, record which construction checks ran and what they establish. `[proposed]` Both builds use the same prescribed stages and stopping rule. Each accepted event is paid and at most one terminal price attempt can follow the committed prefix of one uninterrupted evaluation. Once a cut ends that evaluation its caller cannot resume the unpaid event repeatedly against the same grant. A new run starts a new account. `[proposed]` For new prices only, a quote depends solely on validated sizes and on fields already recorded by paid events, with any pass over a value needed to determine the quote priced as a separate event before the dependent quote and installed price rows retaining their terms. `[decided]` (Owner record `owner-record-2026-11-29-math3-leans-take-all.json`, item (b).)"
+      },
+      {
+        "occurrence": 6,
+        "line": 1977,
+        "column": 1384,
+        "surface": "commit",
+        "line_text": "An established allowance cut is reported before requesting physical backing for the refused event. If the host interrupts during the bounded price calculation, record the physical cause and the last stage actually reached. After both prices are known and affordable, hold the full pair and all required private workspace, record capacity and ownership metadata before starting the operation. Held credit is unavailable to any other operation. Stage the result, state change, memo or trail change privately. `[proposed]` A successful event commits the exact pair, value or mutation and mandatory record together. `[decided]` Its construction debit includes even a reference intermediate that was consumed inside the event. In an interrupted event, partially materialized private buffers remain covered by the outstanding reservation until discarded. An effect that cannot be recalled is issued only once its record and ownership transition can be published at that same boundary. An inability to fund either axis releases any provisional hold and commits neither debit. A controlled host stop before commit records the outstanding reservation and the committed pair (§15.9). It discards unpublished staging, including tentative interner entries, and releases the private reservation. It records the phase reached even when price calculation ends before both reservations exist. After commit a later host stop retains the paired debit and visible prefix. A crash with an ambiguous external action is an incomplete execution record. This rule requires a qualified publication mechanism at effectful boundaries. `[proposed]`"
+      },
+      {
+        "occurrence": 8,
+        "line": 2166,
+        "column": 226,
+        "surface": "commit",
+        "line_text": "Before committing a request, reply, visible write, ownership change or other recorded action, secure the bounded capacity for its required record and jointly funded value constructions. Publish the evidence and action at one commit boundary. A cut before publication leaves both absent. A cut after it retains both. The trail can keep a payload live after all local references have gone. Logs, buffered bytes, old and new values, and held accounts must be included in the ceiling of §15.13 wherever the supported run retains them. `[proposed]`"
+      }
+    ]
+  },
+  {
+    "head": "descriptor",
+    "literal_hits": 11,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 1944,
+        "column": 335,
+        "surface": "descriptor",
+        "line_text": "**§15.9 Fuel and the run record.** Fuel is the step bound of §4.1. Every run record holds the program, the input, the output, the fuel and the build; a run that uses sequences records more (§17.3). Interning, and how a program sees identity, are in §15.2. `[decided]` Run records also bind the complete hash, canonical-byte and meter descriptor, separately from the executing build; no complete wire form of a record is supplied. `[proposed]` The value encoding and hash reserve room for a later sequence kind. The run record reserves room for its starting state, makes and writes. Adding them changes no existing bytes. Content equality of values is kept behind one function. `[decided]`"
+      },
+      {
+        "occurrence": 3,
+        "line": 1948,
+        "column": 1590,
+        "surface": "descriptor",
+        "line_text": "At the first unpaid event, report requested work and construction, balances before the attempt, and the deficit in each known component, $\\max(0,w-W)$ or $\\max(0,c-C)$. `[proposed]` If both fall short, work is the primary reason and the construction shortfall is retained. `[decided]` If only construction falls short, report construction. No event prefix is paid on just one axis. Earlier committed events stand. A capped price calculation may prove that a component exceeds its remaining grant without forming the enormous number. Record the certified inequality, the row and its operands. When a size pass is not reached, record that phase, the mandatory cheap check used, its result and the exact symbolic construction deficit from the row and operand identities. Record any certified lower bound on the shortfall. A check that establishes only a lower bound leaves the full demand unknown until the prescribed size pass. `[proposed]` For the three natural arithmetic rows of this paired descriptor, use the width check in §15.12 whenever the work invoice is refused. Let $S$ be the widths permitted by that check and let $C$ be the effective construction balance at the reached event. Record the image $D=\\{\\max(0,s-C)\\mid s\\in S\\}$ in compact form. A singleton gives the exact deficit. Mark construction sufficient when $\\max D=0$, short when $\\min D>0$, and undetermined otherwise. Whenever the size pass is unreached on that work refusal, retain the expression $\\max(0,\\mathrm{bits}(f(x,y))-C)$, where $f$ is the row's operation and $x,y$ are the obtained operands. Bind it to the descriptor, row, reached event and ordered immutable operand identities recoverable from the event evidence. `[proposed]` When the sign is undetermined, that binding and the explicit undetermined status fulfill retention of the construction component (owner decision `_relay\\inputs\\owner-record-2026-11-25-design-r6-shortfall.json`). `[decided]` A later replay may establish the number. The refusal performs no operand scan and commits neither debit. Report work as primary, with its exact deficit or the descriptor's certified evidence of excess. The boundary determines which record fields a caller can observe. `[proposed]` For a tuple or case the header gives the exact demand, including on a work cut. The descriptor fixes the checks and their order so two builds report the same evidence. No invented zero, deficit or host-dependent arithmetic maximum belongs in this record. §15.12 fixes this order. If the reference profile itself cannot establish a required safe bound, report a work cut with reason “preflight bound unavailable”, before construction and without a numeric invoice for the unavailable part. The descriptor must give a total, reproducible predicate for this reason and its evidence on admitted operands. It cannot depend on the build's integer widths or on a discretionary timeout. A machine word overflow on a price the profile can establish is a build fault. A missing row rejects the profile for that operation before execution. `[proposed]`"
+      },
+      {
+        "occurrence": 6,
+        "line": 1948,
+        "column": 2710,
+        "surface": "descriptor",
+        "line_text": "At the first unpaid event, report requested work and construction, balances before the attempt, and the deficit in each known component, $\\max(0,w-W)$ or $\\max(0,c-C)$. `[proposed]` If both fall short, work is the primary reason and the construction shortfall is retained. `[decided]` If only construction falls short, report construction. No event prefix is paid on just one axis. Earlier committed events stand. A capped price calculation may prove that a component exceeds its remaining grant without forming the enormous number. Record the certified inequality, the row and its operands. When a size pass is not reached, record that phase, the mandatory cheap check used, its result and the exact symbolic construction deficit from the row and operand identities. Record any certified lower bound on the shortfall. A check that establishes only a lower bound leaves the full demand unknown until the prescribed size pass. `[proposed]` For the three natural arithmetic rows of this paired descriptor, use the width check in §15.12 whenever the work invoice is refused. Let $S$ be the widths permitted by that check and let $C$ be the effective construction balance at the reached event. Record the image $D=\\{\\max(0,s-C)\\mid s\\in S\\}$ in compact form. A singleton gives the exact deficit. Mark construction sufficient when $\\max D=0$, short when $\\min D>0$, and undetermined otherwise. Whenever the size pass is unreached on that work refusal, retain the expression $\\max(0,\\mathrm{bits}(f(x,y))-C)$, where $f$ is the row's operation and $x,y$ are the obtained operands. Bind it to the descriptor, row, reached event and ordered immutable operand identities recoverable from the event evidence. `[proposed]` When the sign is undetermined, that binding and the explicit undetermined status fulfill retention of the construction component (owner decision `_relay\\inputs\\owner-record-2026-11-25-design-r6-shortfall.json`). `[decided]` A later replay may establish the number. The refusal performs no operand scan and commits neither debit. Report work as primary, with its exact deficit or the descriptor's certified evidence of excess. The boundary determines which record fields a caller can observe. `[proposed]` For a tuple or case the header gives the exact demand, including on a work cut. The descriptor fixes the checks and their order so two builds report the same evidence. No invented zero, deficit or host-dependent arithmetic maximum belongs in this record. §15.12 fixes this order. If the reference profile itself cannot establish a required safe bound, report a work cut with reason “preflight bound unavailable”, before construction and without a numeric invoice for the unavailable part. The descriptor must give a total, reproducible predicate for this reason and its evidence on admitted operands. It cannot depend on the build's integer widths or on a discretionary timeout. A machine word overflow on a price the profile can establish is a build fault. A missing row rejects the profile for that operation before execution. `[proposed]`"
+      },
+      {
+        "occurrence": 8,
+        "line": 1952,
+        "column": 80,
+        "surface": "descriptor",
+        "line_text": "Use a distinct, named descriptor for paired records and qualify replay by that descriptor. Existing scalar records keep their original meaning. `[proposed]`"
+      },
+      {
+        "occurrence": 11,
+        "line": 2836,
+        "column": 70,
+        "surface": "descriptor",
+        "line_text": "- Which run-record bytes bind the complete canonical, hash and meter descriptor independently of the executing build? (§§15.9, 17.3)"
+      }
+    ]
+  },
+  {
+    "head": "interned",
+    "literal_hits": 5,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 41,
+        "column": 367,
+        "surface": "interned",
+        "line_text": "The partial first build (milestone B) is a reader, a checker, an evaluator with a fuel meter and a file driver. It reads and checks first-order definitions whose expressions are natural literals, a reference to the definition's parameter, tuple construction, calls of named definitions and the three natural primitives `add`, `sub` and `mul`. It has exact naturals, interned immutable values, a meter that works out and pays each charge before the event, and left-to-right evaluation once per written occurrence. It distinguishes a returned value, execution-fuel exhaustion, a refusal before execution and a host or tool fault. Its development prices are provisional. See §15 for the abstract accounting and the concrete implementation profile. `[built: milestone B, partial]` The full comparison with compiled programs in slice 1 remains due (§19)."
+      },
+      {
+        "occurrence": 2,
+        "line": 500,
+        "column": 93,
+        "surface": "interned",
+        "line_text": "**§2.5 Identity.** A node is a value of the evaluator: the store's graph is the evaluator's interned values, and node identity is `same`. A sort's declarations are in its signature; a bound argument's multiplicity is in its operation's signature. By default the id of a declared symbol is its theory's id with its position in the theory; names are metadata. `[decided]` Open: identity across versions of a theory. `[open]`"
+      },
+      {
+        "occurrence": 3,
+        "line": 1919,
+        "column": 202,
+        "surface": "interned",
+        "line_text": "**The partial milestone B profile.** The provisional OCaml file driver reads and checks a first-order program before starting a named unary definition on a natural input. It implements exact naturals, interned immutable tuples, the built-in wrong-kind result `none`, and the three binary natural primitives below. Each written argument is evaluated in order, including repetitions; calls to resolved definition indices may be forward, self or mutual. Reports distinguish a returned value, execution-fuel exhaustion, a pre-run refusal and a host/tool fault. Reading, resolution, checking, interning the input and literals before execution, and reporting are outside execution fuel. Reaching a literal *in* execution is charged. The file-size cap is a tool limit. A development record can identify the source, executing build, profile, initial and remaining fuel, and first unpaid event. `[built: milestone B, partial]`"
+      },
+      {
+        "occurrence": 4,
+        "line": 1967,
+        "column": 170,
+        "surface": "interned",
+        "line_text": "`[proposed]` The row determines whether it constructs or selects an existing value. `[proposed]` A construction pays on every occurrence, even if its content is already interned, happens to equal an operand, or dies at once. `[decided]` A variable, admitted literal, returned reference, memo hit, selected tuple field or already admitted constant such as the bare wrong-kind answer selects a value at $c=0$. Computing an arithmetic result constructs a natural even if zero is in the pool. The tuple in an expression pays for every slot, including two references to the same child. Its children paid at their own construction events. A copy of a byte slice pays for its whole logical payload even when a host can use a view. A primitive with several new nodes lists each one, e.g. two newly produced naturals and the result tuple for ordinary divmod. On the specified zero-divisor branch which forms a tuple from the admitted zero and the obtained dividend, only the tuple is new. No traversal of the unfolding of an already held DAG is needed to price a parent. `[proposed]`"
+      },
+      {
+        "occurrence": 5,
+        "line": 2825,
+        "column": 61,
+        "surface": "interned",
+        "line_text": "- How does an externally written evaluator value map to its interned node? (§15.2)"
+      }
+    ]
+  },
+  {
+    "head": "evaluator",
+    "literal_hits": 94,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 41,
+        "column": 66,
+        "surface": "evaluator",
+        "line_text": "The partial first build (milestone B) is a reader, a checker, an evaluator with a fuel meter and a file driver. It reads and checks first-order definitions whose expressions are natural literals, a reference to the definition's parameter, tuple construction, calls of named definitions and the three natural primitives `add`, `sub` and `mul`. It has exact naturals, interned immutable values, a meter that works out and pays each charge before the event, and left-to-right evaluation once per written occurrence. It distinguishes a returned value, execution-fuel exhaustion, a refusal before execution and a host or tool fault. Its development prices are provisional. See §15 for the abstract accounting and the concrete implementation profile. `[built: milestone B, partial]` The full comparison with compiled programs in slice 1 remains due (§19)."
+      },
+      {
+        "occurrence": 24,
+        "line": 1066,
+        "column": 177,
+        "surface": "evaluator",
+        "line_text": "Charging. The guarded call accounts for the test work that actually runs, on the existing meter for its invocation and work; being a guard has no extra price. In the reference evaluator this work uses execution fuel, after the call's arguments and before its operation, for membership guards and condition tests alike."
+      },
+      {
+        "occurrence": 47,
+        "line": 1611,
+        "column": 56,
+        "surface": "evaluator",
+        "line_text": "The project owner chose Maude as an independent second evaluator for development only. Maude stays a separate development tool and is never shipped. Downloading it requires separate owner approval. `[decided]` We propose using it for the second build in §13.1, running the Maude definition in a separate process and comparing it with the first build. `[proposed]`"
+      },
+      {
+        "occurrence": 70,
+        "line": 1917,
+        "column": 41,
+        "surface": "evaluator",
+        "line_text": "The full table belongs to the reference evaluator. Two conforming builds use the same rows, event order, size unit, treatment of edges and schedule of the price check. They may use different layouts. §15.12 gives a concrete proposed fragment. The following historically measured table describes the existing single-balance driver only. `[proposed]`"
+      },
+      {
+        "occurrence": 94,
+        "line": 2995,
+        "column": 51,
+        "surface": "Evaluator",
+        "line_text": "**Evaluator, exploration and research trials** · [Evaluator](#ch-15) · [Values](#ch-16) · [Sequences](#ch-17) · [Explorer and optimizer](#ch-20)"
+      }
+    ]
+  },
+  {
+    "head": "checker",
+    "literal_hits": 86,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 37,
+        "column": 945,
+        "surface": "checker",
+        "line_text": "- **The backend.** For now, generated C is the route to qualify for the first compiled demonstration. `[decided]` For the long-term native Windows x64 checked path, prefer a simple emitter from the checked low-level form (§10.5). Require independent per-build validation of the final executable bytes against that form, under explicit machine, loader, ABI, runtime and resource contracts. An alternative producer may satisfy the same check. Claim only the covered form-to-machine step. The targets come in this order: x86-64 first, Arm next on the same scheme, and GPUs later, for bounded kernels only. `[decided]` Return the choice to the project owner if qualification of the C route fails at a stage, if a build during a run, at the end of slice 3, proves too costly under C, or when the second target of slice 5 is planned. Revisit the producer choice if a restricted existing backend meets the same contract at lower total cost, or if the checker or runtime boundary cannot be kept reviewable. `[decided]`"
+      },
+      {
+        "occurrence": 22,
+        "line": 809,
+        "column": 59,
+        "surface": "checker",
+        "line_text": "Rows 1 and 4 are approved for the distinction between the checker’s answer and the statement checked. `[decided]` Illustration of rows 1 and 4: a checker that always returns yes establishes, even on a false $P$, the row 1 fact that it returned yes; $P$ itself needs the checker's soundness."
+      },
+      {
+        "occurrence": 43,
+        "line": 1529,
+        "column": 969,
+        "surface": "checker",
+        "line_text": "A compiled program runs an evaluated symbol by lowering its definition like any other. The evaluator's own primitives, in which such a definition ends, are run by runtime entries: code written apart from the evaluator, sharing none with the build used as the reference. Both are other code than the evaluator and each owes that it agrees with it (§7.7). In slice 1 that claim has no proof: runs on generated inputs give a $\\mathsf{yes}$ for those inputs by name (§4.16), and the runtime stands in the artefact manifest by name, under the lowering. Nothing native enters the meaning manifest. §7.7 points to §13.6 for the claim of agreement. Of its five things the runtime's code brings the three fitting code that runs a definition: the definition as a program for the evaluator; the claim that the code agrees with it, $\\mathsf{unknown}$ until proved; a recipe rebuilding it to the same hash. A statement of soundness and a corpus of damaged certificates belong to a checker. The distinction is the code's role, not its packaging: a runtime component acting as an unverified checker brings all five before it is named for that role; the three give no exception for checking. `[proposed]`"
+      },
+      {
+        "occurrence": 64,
+        "line": 1673,
+        "column": 156,
+        "surface": "checker",
+        "line_text": "When the planner first replaces a justification, review this proposed requirement. The replacement identifies the same claim, scope and use, and names its checker, what establishes the checker’s soundness for that scope and every dependency still used. `[proposed]`"
+      },
+      {
+        "occurrence": 86,
+        "line": 2998,
+        "column": 11,
+        "surface": "checker",
+        "line_text": "- Bring a checker or parser with mixed inputs and compare `none` on an outside subject with letting `else` accept it. (§16.3)"
+      }
+    ]
+  },
+  {
+    "head": "representation",
+    "literal_hits": 108,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 33,
+        "column": 33,
+        "surface": "Representation",
+        "line_text": "- **SRE** stands for Structural Representation Explorer (§20)."
+      },
+      {
+        "occurrence": 27,
+        "line": 400,
+        "column": 125,
+        "surface": "representation",
+        "line_text": "- The three positions in §1.58 account for meaning, manifest and representation. The theory determines permissible use, the representation its cost, and claims record what is known. A manifest entry describes an effect, assumption or trust (§1.45), so the manifest carries both effects and part of evidence."
+      },
+      {
+        "occurrence": 54,
+        "line": 1524,
+        "column": 16,
+        "surface": "representation",
+        "line_text": "In the default representation every value of every sort is a box reached by a handle: $\\mathrm{box} = (\\mathit{kind}, \\mathit{count}, \\mathit{size}, \\mathit{contents})$. Copying a handle raises $\\mathit{count}$, giving one up lowers it, the box is freed at 0 (a handle copied and both then given up: $1 \\to 2 \\to 1 \\to 0$), and each owned handle is given up exactly once on every exit. The count is memory management only: no observation, and not the consumption of §1.17 and §8.10. A use-once value is a box like any other; its consumption is a separate event raised by the consuming runtime entry (§8.13), and a failed or stopped run holds the use-once values made and not yet consumed. At an agreement conclusion, consumption meets §8.10 for the same values and activations. At a permitted resource stop, requests are an ordered prefix of the reference's and each value the compiled run consumed the reference consumes, no more often; the compiled run need not reach every consuming site the continuing reference reaches. These are the per-value comparison requirements of §8.12, not a step-by-step ownership trace. Held values and ownership handoff are reported apart from releasing local handles."
+      },
+      {
+        "occurrence": 81,
+        "line": 2258,
+        "column": 628,
+        "surface": "representation",
+        "line_text": "Contents: the first machine theory that holdings are made into, for words and memory, with the first holding; the obligation generator for the clauses of the tracking claim; relation, signature, trackers and clauses F1 to F3; total holdings into sums, such as a machine word or a big integer; guards settled at evaluation; ranges as a lax representation with resolution; the artefact manifest as a polynomial; the operational part of the lock; the harness for the three measurements. Its checks for representations are met when a sum over words runs with one guard per element, and with none where ranges are known, and when a representation exact only for what one client reaches is accepted for that client and refused for another. `[decided]` The last piece of slice 3 is the fixed first-call build with its finish line, and the slice is done when that is met too. `[decided]` The five proposed checks and the control are in §12.4. `[proposed]` The guards this slice brings are those a representation's tracking claim leaves to be settled at evaluation (§6.1, stage 4); a guard on a membership stands in slice 1 already (§7.6, §10.1). `[proposed]`"
+      },
+      {
+        "occurrence": 108,
+        "line": 2984,
+        "column": 18,
+        "surface": "representation",
+        "line_text": "- Try a coarsest-representation search on graphs of five vertices. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "tracker",
+    "literal_hits": 73,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 61,
+        "column": 108,
+        "surface": "tracker",
+        "line_text": "| $\\rho$ | a representation; $\\mathrm{names}(n, v)$: the name $n$ stands for the value $v$; $\\tilde f$ the tracker of $f$ |"
+      },
+      {
+        "occurrence": 19,
+        "line": 562,
+        "column": 423,
+        "surface": "tracker",
+        "line_text": "- F1, start. For each $c$ making a value of $S$ from observed arguments $a$: $\\mathrm{names}(\\tilde c(a), c(a))$. Where a start can give several results, F1 reads as F3 reads a step: every result of the start's tracker names some result of the start, $\\forall \\tilde n \\in \\mathrm{Out}(\\tilde c(a)).\\ \\exists v \\in \\mathrm{Out}(c(a)).\\ \\mathrm{names}(\\tilde n, v)$, with any observed results related as in C2. As with any tracker, one that settles the start's choice is a selection under §11.2."
+      },
+      {
+        "occurrence": 37,
+        "line": 1074,
+        "column": 84,
+        "surface": "tracker",
+        "line_text": "A test left at a call is a use that clause C3 of the tracking claim sees (§5.4); a tracker that takes the test inside owes the behaviour of the whole guarded call. That a condition is yes does not by itself let a plan remove what its test does: an effect, a choice or a possible run without end stays unless §8.6 and §3.15 let it go. A machine theory marks which conditions of its operations fall under §4.13, with what that item asks. (working rule: its test is still owed) `[proposed: working rule]` No sort is made by a condition: the argument keeps its sort, and the claim is about the call. `[decided]`"
+      },
+      {
+        "occurrence": 55,
+        "line": 1840,
+        "column": 23,
+        "surface": "tracker",
+        "line_text": "The question \"where a tracker must be defined\" is closed by §3.6. `[decided]`"
+      },
+      {
+        "occurrence": 73,
+        "line": 2949,
+        "column": 100,
+        "surface": "tracker",
+        "line_text": "- In two weeks implement a mutable hash map as a holding of a finite map. Count evidence lines per tracker line. Above about ten to one without a route to automation, keep holdings as named manifest entries. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "plan",
+    "literal_hits": 40,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 66,
+        "column": 13,
+        "surface": "plan",
+        "line_text": "| $\\pi$ | a plan: what the planner selected |"
+      },
+      {
+        "occurrence": 10,
+        "line": 886,
+        "column": 140,
+        "surface": "plan",
+        "line_text": "| Candidates for a term at a sort | Representations for which each clause, for that signature at that site, is yes, or has a test that the plan places as a guard, or is assumed within the bound. The answer says which, clause by clause | A kernel program over the above | Yes |"
+      },
+      {
+        "occurrence": 20,
+        "line": 1470,
+        "column": 466,
+        "surface": "plan",
+        "line_text": "A report identifies the refused subject and its causes. For a source violation give the rule and place. For an unsupported form give the form and slice. For an unknown obligation give the claim and missing evidence. For an exhausted search or check give the bound. Exhaustion leaves $\\mathsf{unknown}$ and preserves established results. Report $\\mathsf{no}$ as such. For a conflict, give both pieces of evidence without assigning fault (§4.2). A stage may refuse a plan, rewrite, representation or build check while the source remains valid. Causes can overlap or extend beyond this list. `[decided]` Exact fields, bytes and diagnostic or record placement remain open. `[open]`"
+      },
+      {
+        "occurrence": 30,
+        "line": 1598,
+        "column": 406,
+        "surface": "plan",
+        "line_text": "Illustration, one table of costs for three parts in a row that gives all three figures: ahead of time 1, 6, 6 and in the run 3, 2, 3. Part by part the least is $1 + 2 + 3 = 6$, a mixed plan. With $\\mathit{fee} = 8$ and no boundary charge, every plan with a part built in the run costs at least $6 + 8 = 14$, against $1 + 6 + 6 = 13$ for all ahead of time. With $\\mathit{edge} = 4$ and no fee, every mixed plan costs at least $6 + 4 = 10$, all ahead of time 13, and all in the run $3 + 2 + 3 = 8$."
+      },
+      {
+        "occurrence": 40,
+        "line": 2986,
+        "column": 20,
+        "surface": "plan",
+        "line_text": "- Compare the best plan found under one budget with three representations and with one. Require geometric-mean gain ≥1.2 and record exhaustive selections. (§14.10)"
+      }
+    ]
+  },
+  {
+    "head": "compiler",
+    "literal_hits": 29,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 1,
+        "column": 21,
+        "surface": "compiler",
+        "line_text": "# Loom language and compiler design"
+      },
+      {
+        "occurrence": 8,
+        "line": 392,
+        "column": 246,
+        "surface": "compiler",
+        "line_text": "A claim $\\kappa$ is a statement with a status and evidence; §4.1 gives its record. `[decided]` A theory stands in one of three positions to a term: the term is stated in it (its meaning), leans on it (its manifest), or is represented in it. The compiler may change one without disturbing the others. `[decided]` Whether a value may be copied or dropped belongs to its theory; what a permitted copy costs, to its representation. `[decided]`"
+      },
+      {
+        "occurrence": 15,
+        "line": 1607,
+        "column": 240,
+        "surface": "compiler",
+        "line_text": "The only trusted machine code is one evaluator, built twice by independent means. It is the total first-order fragment of Loom itself. Everything else a kernel does is a program for it, so a checker is an ordinary program and the ordinary compiler compiles it. `[decided]` Total is said of the evaluator: every run $\\mathrm{eval}(k, f, v)$ ends, because the fuel $k$ bounds its steps. It is not said of the programs it runs, which need not end; such a run stops as out of fuel, which is $\\mathsf{unknown}$ and never $\\mathsf{no}$ (§13.2, fuel). `[proposed]`"
+      },
+      {
+        "occurrence": 22,
+        "line": 2295,
+        "column": 190,
+        "surface": "compiler",
+        "line_text": "SRE is the Structural Representation Explorer, the part that builds and checks representations. It is shared infrastructure for two clients: SkeinLab, a metaprogram that is not part of the compiler, and the compiler's optional optimization paths, called the optimizer until the project owner names them. The plain path always runs without the optimizer. `[decided]`"
+      },
+      {
+        "occurrence": 29,
+        "line": 3007,
+        "column": 24,
+        "surface": "compiler",
+        "line_text": "- If pursued after the compiler is nearly finished and the SRE-based optimizer is partly built, measure whether fewer structure constants reduce storage cost. (§19.13)"
+      }
+    ]
+  },
+  {
+    "head": "backend",
+    "literal_hits": 28,
+    "samples": [
+      {
+        "occurrence": 1,
+        "line": 37,
+        "column": 9,
+        "surface": "backend",
+        "line_text": "- **The backend.** For now, generated C is the route to qualify for the first compiled demonstration. `[decided]` For the long-term native Windows x64 checked path, prefer a simple emitter from the checked low-level form (§10.5). Require independent per-build validation of the final executable bytes against that form, under explicit machine, loader, ABI, runtime and resource contracts. An alternative producer may satisfy the same check. Claim only the covered form-to-machine step. The targets come in this order: x86-64 first, Arm next on the same scheme, and GPUs later, for bounded kernels only. `[decided]` Return the choice to the project owner if qualification of the C route fails at a stage, if a build during a run, at the end of slice 3, proves too costly under C, or when the second target of slice 5 is planned. Revisit the producer choice if a restricted existing backend meets the same contract at lower total cost, or if the checker or runtime boundary cannot be kept reviewable. `[decided]`"
+      },
+      {
+        "occurrence": 7,
+        "line": 340,
+        "column": 350,
+        "surface": "backend",
+        "line_text": "A name is a name with the hash of the bytes that ran and a recipe rebuilding them to that hash, as §13.5 and §13.6 name an unverified checker. Named: the reader of text, with the hash the build records; the elaborator, by its own hash (§13.2); the evaluator build that ran, by source (iii), as each run record names it (§13.7); the lowering and the backend, since the default representation's tracking claim is settled never. Under the lowering: its two steps, the checker of the low-level form, the runtime (§10.8). Under the backend: outside C compiler, assembler, linker. The machine theory, with its decoder, is a declaration the build takes as true (§10.6). Which compiler is named waits on its choice (§19.2); the bytes a hash covers are not yet given. Also named: the assembly-text parser, operand resolver and binary/data comparator of §10.7, or the bound component whose bytes contain each. Actual unverified checking roles retain §13.6. Declaring the machine theory does not prove an implementation of these checks agrees with its account. `[proposed]`"
+      },
+      {
+        "occurrence": 14,
+        "line": 1504,
+        "column": 124,
+        "surface": "backend",
+        "line_text": "A theory of the target processor's instructions, not of C: its decoder reads executable bytes (§6.2) and it stays when the backend changes. The build takes it as true (§13.2). In slice 1 it says which bytes are which instruction, with operands, for the instruction forms the named C compiler emits for the printed subset under the recorded options, and for the rewrites a linker may make. It need not yet say what an instruction does: slice 1's tracking claim is settled never (§1.44); the first holding made into a machine theory is slice 3's (§19.9). Its decoder is a definition $\\mathrm{dec}$ from a range of bytes to a finite sequence of instructions or $\\mathsf{refuse}$; bytes outside its cover are refused, never passed. In slice 1 the build runs $\\mathrm{dec}$ and the parsing and comparing of §10.7 on the evaluator; a compiled copy of any would owe agreement with its definition (§7.7). The runtime's entries are operations of a second declared part of the machine model, the theory of boxes the default representation is into (§10.9); their conditions are marked there, and §4.13 holds of them as of an instruction's (§7.9). `[proposed]` The project owner chose the order of targets for the long-term route of §0.3: x86-64 first, then Arm on the same scheme. `[decided]` On that route this theory is the machine contract under which each build's final executable bytes are checked against the checked low-level form, and it must also say what each covered instruction does. `[proposed]`"
+      },
+      {
+        "occurrence": 21,
+        "line": 2211,
+        "column": 251,
+        "surface": "backend",
+        "line_text": "Done when (1) both builds agree on generated runs, (2) the compiled programs agree with the reference run, (3) the use-once check agrees with the reference run's count of what each generated term consumes (§19.6), and (4) the root manifest gives the backend, the lowering and the reader of text by name, because nothing has evidence yet. Slice 1 needs no foundation, no derivation, no representation but the default, and no planner. `[decided]`"
+      },
+      {
+        "occurrence": 28,
+        "line": 2978,
+        "column": 114,
+        "surface": "backend",
+        "line_text": "- At full slice 1 comparison and replay, check observations, requests, ownership evidence and named lowering and backend. Keep the plain path runnable, visible choices distinct from plans and reference charges separate from physical cost. The root manifest separately names the reader. (§§19.2, 19.4)"
+      }
+    ]
+  }
+]

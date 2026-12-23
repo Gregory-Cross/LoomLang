@@ -1,0 +1,10 @@
+# 0254 sampling freeze
+
+Selection rule (PROPOSED): choose exactly forty high-friction names used in DESIGN.md that a first mathematical reader needs for mathematical meaning, written expressions, admissibility and evidence, execution, accounting, or compilation; prefer a blend of Loom-specific and computing vocabulary over exhaustive coverage.
+
+The ordered heads, fixed before retrieving sample sites, are:
+sort, carrier, theory, model, term, value, occurrence, binder, scope, reference, environment, literal, tuple, constructor, pattern, rule, guard, admission, claim, evidence, manifest, effect, observation, run, outcome, continuation, activation, visit, allowance, reservation, commit, descriptor, interned, evaluator, checker, representation, tracker, plan, compiler, backend.
+
+For each literal head, enumerate case-insensitive full word occurrences in the immutable DESIGN text using Python re boundaries `(?<![A-Za-z0-9_])HEAD(?![A-Za-z0-9_])`; include headings, tables, quotations, mathematical prose, and hyphenated constituents; exclude plurals and other changed spellings unless literally the same. Count each literal occurrence including repeats on one line. Choose occurrence indices (zero-based) floor(j*(n-1)/4) for j=0,1,2,3,4 if n>=5, otherwise all n. Record 1-based occurrence ordinal, line and Unicode code-point column; same line may contain multiple distinct sampled occurrences. Review context, note genuine multiple senses or overly narrow gloss, distinguish wording in examples from a normative rule. No skipped/replaced samples. Do not claim complete semantic coverage of other occurrences.
+
+Definitions are proposed reading aids, not changes to DESIGN. Each is at most 30 whitespace-delimited words; named specialist dependencies must have earlier entries, while standard mathematical vocabulary (set, relation, function, order, sequence, natural number, etc.) and ordinary English are assumed. Source lines referenced by literal 1-based physical line numbers at the pinned commit, not section numbers.
