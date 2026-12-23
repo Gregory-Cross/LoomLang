@@ -38,7 +38,10 @@ def worker(first, count, part, out):
                 guard = b'"projection"' in got["out"][-600:] and lab.ending(got["out"]).get("cause") == "stack guard"
                 right = None
                 if guard or len(got["out"]) and os.environ["LOOM_SIDE"] == "new" and name.startswith(("chain", "pairs", "both", "subject")):
-                    right = hashlib.sha256(lab.reference(data, observer)["out"]).hexdigest()
+                    try:
+                        right = hashlib.sha256(lab.reference(data, observer, timeout=30)["out"]).hexdigest()
+                    except subprocess.TimeoutExpired:
+                        right = "out of time"
                 row.append([got["exit"], hashlib.sha256(got["out"]).hexdigest(), got["err"].decode(errors="replace")[:200], lab.closed(got["live"]) if got["out"] else None, meta["stack"]["D"], guard, right])
             print(json.dumps(row), file=rows, flush=True)
 
@@ -62,7 +65,7 @@ if __name__ == "__main__":
                     elif not x[5]:
                         what = "the same: " + ("exit %d" % x[0]) if x[:4] == y[:4] else "WRONG record"
                     else:
-                        what = "the old one stopped, the new one gives the evaluator's record" if y[1] == x[6] else "the old one stopped, the new one stops deeper" if y[5] and y[4] > x[4] else "WRONG after the old stop"
+                        what = "the old one stopped, the new one gives the evaluator's record" if y[1] == x[6] else "the old one stopped, the new one stops deeper" if y[5] and y[4] > x[4] else "the old one stopped, and the evaluator has no answer in 30 s" if x[6] == "out of time" else "WRONG after the old stop"
                     if y[0] != "refused":
                         depths["64" if y[4] == 64 else "%d00 to %d99" % (y[4] // 500 * 5, y[4] // 500 * 5 + 4)] += 1
                     count[what] += 1
