@@ -1,0 +1,2 @@
+# Exact publication packaging
+Root compressed only large UTF-8 files for publication after worker seal. PUBLICATION-ARCHIVES.json records original path, size and SHA, compressed bytes and digest, ordered chunks and their hashes. Decode each base64 chunk, concatenate in order, verify compressed SHA, gunzip, verify exact original length/hash and restore to fresh replay scratch at path. No semantic record or input changed. Worker manifest original SHA included; final OUTPUT_BINDINGS.json seals these transport files.
