@@ -455,6 +455,8 @@ def check(root, limit, selected):
     if (m2["M1_RUNTIME_DIGEST"] != literals(profile)["RUNTIME_DIGEST"]
             or (m2["MAPPING"], m2["ARCHIVE"]) != (twins["MAP_SHA"], twins["ZIP_SHA"])):
         raise ValueError("M2 runtime or archive editions disagree")
+    tests = c / "m2/editions/E3/tests/run.py"
+    pin(tests, "SEAL", literals(tests)["SEAL"], tests.with_name("set.json"))
     pin(g2, "RUNTIME_DIGEST", m2["RUNTIME_DIGEST"], Path(os.environ["SystemRoot"]) / "System32" / m2["RUNTIME_MODULE"])
     for file, keys, reason in (
         (run, ("REGULAR_SOURCES", "PROBE_SOURCES", "REFERENCE_IMAGES", "REFERENCE_RECORDS",

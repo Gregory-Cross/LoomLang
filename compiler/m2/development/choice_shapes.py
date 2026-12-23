@@ -243,7 +243,7 @@ def frozen():
     for path in sorted(REFERENCE.glob("b*-program-starts.json")):
         for item in json.loads(path.read_bytes()):
             yield item["batch"] + "/" + item["start"], item
-    for path in sorted(E3.glob("*/*.json")):
+    for path in sorted(p for p in E3.glob("*/*.json") if p.parent.name != "tests"):  # the sealed test set has its own runner
         item = json.loads(path.read_bytes())
         yield item["batch"] + "/" + item["start"], item
 

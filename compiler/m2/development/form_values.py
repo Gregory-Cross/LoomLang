@@ -242,7 +242,7 @@ def frozen():
 if __name__ == "__main__":
     programs = frozen()
     assert set(EXPECTED) - c.E3_PROFILES <= set(programs), "the frozen starts"
-    for path in sorted((HERE.parent / "editions/E3").glob("*/*.json")):
+    for path in sorted(p for p in (HERE.parent / "editions/E3").glob("*/*.json") if p.parent.name != "tests"):  # the sealed test set has its own runner
         d = json.loads(path.read_bytes())
         programs.setdefault(d["context"]["descriptors"]["profile"], []).append((d["program"], d["declarations"]))
     for profile in EXPECTED:

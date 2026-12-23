@@ -553,7 +553,7 @@ def editions():
     pins = {name: hashlib.sha256((root / name / "descriptor.json").read_bytes()).hexdigest() for name in ("E1", "E2", "E3")}
     rows = [dict(case="the edition of " + str(profile), ok=a2_subject.edition_name(profile) == name and a1_emit.edition(profile) == pins[name])
             for profile, name in ((None, "E1"), ("a1-add-pair", "E1"), ("a2-pair", "E2"), ("a2-tuple-pair", "E2"), ("a3a-pair", "E3"), ("a3b-pair", "E3"))]
-    found = [s for p in sorted((root / "E3").rglob("*.json")) for s in starts_in(json.loads(p.read_bytes()))]
+    found = [s for p in sorted((root / "E3").rglob("*.json")) if p.relative_to(root).parts[1] != "tests" for s in starts_in(json.loads(p.read_bytes()))]
     digests = "\n".join(sorted(map(subject, found)))
     rows.append(dict(case="the frozen starts of E3", ok=len(found) == 238 and hashlib.sha256(digests.encode()).hexdigest() == FROZEN_E3, starts=len(found)))
     # A small program that the A-1 route and the E2 route could both print. So only its profile can stop it.
