@@ -1,0 +1,13 @@
+# Freeze — before model checks
+
+PROPOSED. Fix B = 2^32, R = 10^9, S = 2^96, Q = 23850053418134191015272426711 exactly as in the sealed 0258 mathematical proof. A little-endian word list denotes the natural sum of its words times powers of B. A structural, padded quotient pass is equivalent in value to trimming high zero words; the proof separately covers zero as one printed digit.
+
+The proof will use core Nat, List, and elementary arithmetic only. No real logarithm package is needed: certify the two symbolic inequalities 2^S ≤ 10^Q and 10^(Q−1) ≤ 2^S by two fixed binary exponentiation interval traces. Each mantissa is reduced to at most 256 bits by floor (lower) or ceiling (upper); powers of two removed by this rounding are recorded in an exponent, never expanded into an enormous integer. Predict both endpoint comparisons succeed using only ordinary small integer inequalities. Every row will be presented as a uniform, independently checkable Lean implication with closed small premises. Predict U = floor(b Q / S)+1 is correct with slack at most one for 1≤b<2^64, including zero with width 1; the claim is conditional on exact width. No search for a new constant, precision, or test set after reveal. If the 256-bit certificate fails, keep that negative finding.
+
+Model panel:
+- Ten named decimal conversions: 0, 1, 9, 10, 999999999, 1000000000, 1000000001, 4294967295, 4294967296, 1000000000000000001. Predict their canonical digit lists by ordinary integer notation. Includes power of ten and both neighbours.
+- Exhaustive all word lists of length 0..4 over [0,1,9,10,999999999,1000000000,4294967295], including redundant high zeros. 1+7+49+343+2401 = 2801 lists. Predict exact quotient/remainder, quotient word bounds and unchanged length, canonical text equal to Python's decimal integer text, exact digit-length bound and at-most-one slack for true bit width.
+- 64-bit width arithmetic probes at 1, 2, 3, 32, 33, 64, 65, 2^32−1, 2^32, 2^63−1, 2^63, 2^64−2, 2^64−1. For huge width probes check only symbolic bound arithmetic and allocation calculation; never instantiate the huge integer or an allocation of that size.
+- Reject weakened alternatives in model: no padding of each lower group and trimming inner zero digits. Predict 10^9 and 10^9+1 distinguish omitted lower padding; 10^18+1 distinguishes deleting an inner zero group.
+
+Checks are serial, 1 GiB virtual memory cap; record process exit and whether the bound was encountered. No Lean or C run, no native or installed wire. A Python pass is evidence about the small model and arithmetic row checks only, not a Lean compilation.
