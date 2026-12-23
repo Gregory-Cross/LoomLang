@@ -153,7 +153,7 @@ The eight members of the document's `context`, and beside them eight more: `admi
 |---|---|---|---|
 | `activation` |  | number | the callee's, also in `substitution` and `discarded_bindings` |
 | `argument_origin` | the argument is a bare none | [origin](#t-origin) |  |
-| `argument_paid_event` |  | [paid_event](#t-paid_event) |  |
+| `argument_paid_event` |  | [paid_event](#t-paid_event) | for a bare none as in `prepayment` |
 | `argument_reference` |  | reference |  |
 | `binder` |  | text | definition, `.r`, rule from 0, a dot, the variable |
 | `bound_at_prefix` |  | number | commits when the rule was tried, the call's included |

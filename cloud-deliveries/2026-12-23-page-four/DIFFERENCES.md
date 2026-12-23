@@ -10,7 +10,7 @@ For a reviewer with an hour. The draft is dot/0430's page with `page/PAGE.patch`
 - Edition 3's page is frozen and bound here by its digest. It can't move under this one.
 - A copy would put 70,000 bytes before a reviewer in which nothing may differ, and two places for each rule for ever.
 - A reader wants one place for what he needs, and most of it was already whole: MEMBERS has every member of every line, also the old ones. The reader's rules, the names and the interruptions now stand here in full. From edition 3 come the old prices, the grounds, calls and rules.
-- The two blind readers worked so and made no mistake in 24 answers. Their complaint was edition 3's long paragraphs, which a copy would keep.
+- Three blind readers worked so and made no mistake in 28 answers. Their complaint was edition 3's long paragraphs, which a copy would keep.
 
 So nothing of edition 3 is copied. The page quotes 14 passages of it, each quote stands there exactly once (`checks/check.py`), and no sentence of 60 letters or more is in both. Not everything is new, though: "What the reader takes" says some rules of E3-a and of the input page in other words. That is the place where a slip could hide.
 
@@ -41,6 +41,7 @@ So nothing of edition 3 is copied. The page quotes 14 passages of it, each quote
 | E4-e | The limit of 8,000,000 digits isn't mentioned any more | It is one evaluator's own (A29, D7) |
 | E4-e | No room for the buffer: "incomplete", with the words of the paragraph above it | same rule |
 | E4-f | "FREEZE.md names the frozen starts" | the draft said "outside this page" |
+| E4-e | The buffer of a division can come before a refusal for construction and a stop at `hold` | R. It follows from the time at which an image asks |
 | E4-g | The conditions for the freeze moved to FREEZE.md; which program a build refuses that lacks a row | they are no rule of the edition. D5 |
 | E4-h | "Nothing has to be looked up here" | C6. The six pages hold for a4-pair in nothing |
 | E4-i | Example: one start, its division, the fragments of one certified stop | R, and page-and-design had asked for one. Made by the evaluator |
@@ -58,6 +59,7 @@ No member was added or taken away, and no value changed. `checks/members.py` com
 | `digit_ranges` of `order_witness` | two ranges | A26 |
 | `primitive`, `position_check` | when they are there | A25 |
 | `expected`, `observed` | [choice, count, alternative] | R |
+| `argument_paid_event` | for a bare none | R |
 | "none" as a result | "the admitted none" | R |
 | "How some objects are nested" | taken out | It repeated the tables, with members in another order than the record and names without quotes |
 

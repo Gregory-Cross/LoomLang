@@ -59,6 +59,7 @@ if __name__=='__main__':
     t('binary lowest first',0,base(x=["natural",3,"011"],y=5),f=lambda L:L[-1]["projection"]["result"]==30)
     t('binary with a zero on top',2,base(x=["natural",3,"110"],y=5))
     t('zero in binary',0,base(x=["natural",1,"0"],y=5),f=lambda L:L[-1]["projection"]["result"]==0)
+    t('zero with three digits',2,base(x=["natural",3,"000"],y=5))
     t('digits as a list',2,base(x=["natural",3,[0,1,1]],y=5))
     # names: what counts as used
     def unused(d): D(d)["g"]={"parameters":["q"],"root":"l","sites":{"l":["literal","e"]}}; d["pool"]["e"]=["tuple",[]]; D(d)["d"]["sites"]["b"]=["tuple",[]]

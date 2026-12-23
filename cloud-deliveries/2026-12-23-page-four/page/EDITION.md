@@ -4,16 +4,17 @@
 
 **PROPOSED · Three answers of the owner are still missing.** The page is written as if each were yes. (Q1) `and`, `or` and `xor` pay R+1 steps: table E4-b. (Q2) A division gives its numbers in the order quotient, remainder, tuple: E4-c. (Q3) A division without room for its buffer ends as an incomplete run: E4-e.
 
-**Words.** This page uses the words of E3's page: *site*, *visit*, *activation*, *binder*, *handle*, *pool*, *offered*. These come besides, or are needed before their place:
+**Words.** *Site*, *visit* and *activation* are explained at the head of E3. These come besides:
 
+- The *pool* is the map of the values that a start writes, each under its *label*. A *handle* is a name that `admissions` maps to a label. The *offered* one gives the argument of the entry. A *binder* is a name that a local reads. The *grant* is what a run gets of the two allowances. An *observer* is one of the texts `ordinary` and `linked-exact`. The *projection* is the last line of a record.
 - An *event* is one reached priced site: the entry, a read, a call, or an operation. Here `tuple`, `case`, `length` and `get` are operations too. A *row* is a name with a price or a rule, such as `mul.natural`; tables E3-b and E4-b have them all. The rows that E3-b calls structural or pre-entry have no event.
 - *Work* and *construction* are the two allowances. A pair is always [work, construction]. W and C are what is left of them when an event is reached, not the grant. w and c are what the event asks for.
 - *Quote*, *check*, *hold*, *Stage* and *Commit* are phases of an event (E4-b). A hold reserves without paying. A Commit publishes payment and result together.
 - The *width* of a number is the count of its binary digits: bits(x), with bits(0) = 1. Digit i stands for 2^i, so digit 0 is the lowest. h(v) is the width of a number and 1 for a tuple or a case.
 - The *header* of a value is what is stored about it beside its contents: for a number its kind, its width and, at width 1, a *zero mark* that tells 0 from 1. For a tuple it is the arity, for a case its choice, count and alternative.
 - The *name* of a value is how the record calls it (E4-c). The *standing zero* is the name `["canonical","natural-zero"]`. The *admitted none* is the value option.0(⟨⟩) that every start has (E4-c). A *bare none* is that value as an analysis returns it, without a payment of its own. A *wrong kind* is an event with an operand that its operation doesn't take.
-- A *pass* goes over digits. The *size pass* finds the width of the result, the *emission* writes the result. A *step schedule* is the list of steps that a price counts. The *schedule of a start* is something else: the member `context.schedule`, which can stop a run.
-- A *document error* and a *ground* both keep a start from its entry. The first gives exit 2 and no line. Table E3-d lists the grounds: exactly one gives a report and exit 0, several give exit 2.
+- A *pass* goes over digits. The *size pass* finds the width of the result, the *emission* writes the result. A *step schedule* is the list of steps that a price counts. Only that of a funded division is written out (DIVISION); for the other rows γ and the ranges of E4-b are the whole rule. The *schedule of a start* is something else: the member `context.schedule`, which can stop a run.
+- A *document error* and a *ground* both keep a start from its entry. The first gives exit 2 and no line. Table E3-d lists the grounds: exactly one gives a report and exit 0, several give exit 2. The *screen* of E4-d comes last: exit 2 and no line.
 - A *run* carries out one start for one observer. An *evaluator* or an *image*, which is a compiled program, does it. Both are called a *build* here.
 
 ## E4-a · The files, the document and E3's page
@@ -23,7 +24,7 @@
 | Name here | File | SHA-256 | What it gives |
 |---|---|---|---|
 | E3 | [`compiler/m2/editions/E3/EDITION.md`](../E3/EDITION.md) | `08ea4aaf486853b8a4e36a6cd7ae3368d024aecf5dc5c1cbd48d43ba14ce98fc` | every rule that this page doesn't change. Frozen |
-| MEMBERS | [`compiler/m2/editions/E4/MEMBERS.md`](MEMBERS.md) | `edcaa6a94f4acf368955a066a681df3b36ef538c81879ac340cd572e1b5e1e36` | every member of every line of a record, with its value |
+| MEMBERS | [`compiler/m2/editions/E4/MEMBERS.md`](MEMBERS.md) | `edddb1c5423a84eace96c8c65759d303eca656361767e549704be83f8b16047c` | every member of every line of a record, with its value |
 | DIVISION | [`compiler/m2/editions/E4/DIVISION-PRICE.md`](DIVISION-PRICE.md) | `72ba392fae227912e031bce4096226ce65ea1c014369b8ec67e3a81f141461af` | the steps of a division, and the proof that its price covers them |
 | INPUT | [`reference/ocaml/PROGRAM-INPUT.md`](../../../../reference/ocaml/PROGRAM-INPUT.md) | `628b74ef5163017e1dfdd6280a6304c9cb4bbc42dadf46cc1159d7c34cf4e4d3` | only which byte a refusal of a wrong text names. The file goes on changing; these bytes were frozen with E3 |
 | descriptor | [`compiler/m2/editions/E4/descriptor.json`](descriptor.json) | `7108c8e0490a9eef4dd70c14b568f3be012a1584d4a8d77c34ce02b455d409d4` | the 41 rows as data |
@@ -42,7 +43,7 @@ If two of them differ, this page holds before the others, and E4's files before 
 | E3-a | "Apply PI 15’s reader rules and preserve written member order." | "What the reader takes", below, stands in place of PI 15, PI 19–31, PI 53 and PI’s name restrictions, here and wherever E3-a names them |
 | E3-a | "["prim",op,[left,right]] for add, sub and compare" | also for the seven. Left is the number to be shifted or the dividend, right is the amount or the divisor |
 | E3-b | "Binary Add, Sub and Compare wait until both values and the before-quote boundary have passed" | the seven do so too |
-| E3-b | "SOURCE · Natural arithmetic alone measures after work funding" | all nine sized rows of E4-b do. Their sets S are in E4-b |
+| E3-b | "SOURCE · Natural arithmetic alone measures after work funding" | all nine sized rows of E4-b do, but `shr.natural` far has c from its headers. Their sets S are in E4-b |
 | E3-b | "For formation, arithmetic, Compare, get and length prepare the complete stop line" | the seven do so too |
 | E3-c | "A formation is a committed event of add.natural, sub.natural, length.tuple, tuple.form, case.form, compare.same-width or compare.different-width." | also of the nine rows of E4-b that aren't of a wrong kind |
 | E3-c | "It makes one value and takes the next number of one counter, which starts at 1." | `divmod.short` and `divmod.funded` make three values and take three numbers (E4-c) |
@@ -59,7 +60,7 @@ No other member of an old operation changes. All 25 old rows keep their price, w
 - *Text.* A document is one JSON object in strict UTF-8, without a byte order mark, of at most 8,000,000 bytes, white space included. It is made of objects, arrays, strings, natural numbers and `null` alone. A number is written in decimal without a sign, a fraction, an exponent or a leading zero. A string has no backslash and no byte below 0x20. No object has a member twice, at any depth. At most 64 arrays and objects are open at one place. So `true` and `false` never occur.
 - *White space.* Spaces, tabs, LF and CR may stand before the document, between its tokens and after it. No other byte may. How an image gets its input is another matter: E3-a gives that framing, and whoever starts an image supplies it.
 - *Members.* The top object has exactly `batch`, `start`, `context`, `pool`, `admissions`, `offered`, `builtin_pool`, `grant`, `declarations`, `program`, `selection`. The context has exactly `admission`, `admission_map`, `build`, `descriptors`, `export`, `program`, `schedule`, `scope`. The descriptors have exactly `canonical`, `hash`, `profile`. The program has exactly `entry` and `definitions`. A definition has `parameters`, `sites` and either `root` or `rules`, a rule `patterns` and `body`. The grant has `W`, `C`, both or none; if one is missing, that is a ground (E3-d). A schedule that is an object has exactly `selection`, `after`, `cause` (E4-e). Any other member and any that is missing is a document error.
-- *Values of these members.* `batch`, `start`, the strings of the context and `entry` are strings: `export` is `"b"`, `scope` is `"serial-root"`, `canonical` is `"K0"`, `hash` is `"H0"`. `pool` maps each label to a value: a number in decimal, `["natural",w,s]`, `["tuple",[labels]]` or `["case",choice,count,alternative,label]`. s is one text of w binary digits, the lowest first, and the highest is 1 unless the number is 0: `["natural",3,"011"]` is 6. No two labels hold equal contents, in whatever spelling, and no value contains itself. `admissions` maps handles to labels. `offered` is a list of one handle. `declarations` is an object from choice name to count, or a list of pairs [name, count]. `selection` is [definition, occurrence, visit].
+- *Values of these members.* `batch`, `start`, the strings of the context and `entry` are strings: `export` is `"b"`, `scope` is `"serial-root"`, `canonical` is `"K0"`, `hash` is `"H0"`. `pool` maps each label to a value: a number in decimal, `["natural",w,s]`, `["tuple",[labels]]` or `["case",choice,count,alternative,label]`. s is one text of w binary digits, the lowest first, and the highest is 1: `["natural",3,"011"]` is 6. The number 0 is `["natural",1,"0"]` and nothing else. No two labels hold equal contents, in whatever spelling, and no value contains itself. `admissions` maps handles to labels. `offered` is a list of one handle. `declarations` is an object from choice name to count, or a list of pairs [name, count]. `selection` is [definition, occurrence, visit].
 - *Names.* The name of a definition, a site, a parameter or a pattern variable isn't empty and has no dot. No site and no parameter is called `entry`. **A definition and a pattern variable may be called `entry`.** The parameters of one definition differ from each other and from the names of its sites. The name of a choice, a label, a handle, `batch` and `start` may be any string, the empty one too, but a declared choice name has none of the marks that E3-a lists.
 - *Trees.* The sites of a definition form a tree under its root, or one tree under each rule's body. Each site has one parent, with one exception: the two operands of one `prim` may be the same site. A local names exactly one binder in whose scope it stands. A let's binder is in scope in the let's body, a branch's in that branch, a rule's variables in that rule's body, and a parameter in the tree under the root. A call names a definition with as many parameters as it has arguments, at least one. A literal names a label of the pool.
 
@@ -180,7 +181,7 @@ A build may read whole words. The width and the number that it gives must not de
 
 | Value | Name |
 |---|---|
-| the number zero of the pool, used or not, under whatever label, also inside other values | `["canonical","natural-zero"]` |
+| the number zero of the pool, used or not, under whatever label, also inside other values; and the zero in the ⟨0, x⟩ of a division by zero, also if the pool has none | `["canonical","natural-zero"]` |
 | any other value of the pool | its label, a text |
 | the empty tuple, if the start uses no empty tuple of the pool | `["builtin","empty-tuple"]` |
 | the admitted none, if the start uses no option.0(⟨⟩) of the pool | `["builtin","none"]`. It is option.0, and its payload is the empty tuple by its name in this start |
@@ -212,7 +213,7 @@ The lines and their members are in MEMBERS. What E3-e says of bytes, of the proj
 
 | `after` | When | Lines |
 |---|---|---|
-| `before-quote` | the operands are obtained | the event's line has no phase; its `phase` is HostStop, `fragments` is `[]`, and `requested`, `deficits` and `attempted_debit` are `null`. There is no `primitive` |
+| `before-quote` | the operands are obtained | no phase is reached, so `fragments` is `[]`. The member `phase` is `HostStop`, and `requested`, `deficits` and `attempted_debit` are `null`. There is no `primitive` |
 | `hold` | after FullHold | the phases up to FullHold, then HostStop, then Release of the full pair. No Stage, no Commit |
 | `commit` | after Commit | the whole paid event, with `stop` beside `commit` in `terminal`. The names are taken and the pair is paid |
 
@@ -220,9 +221,9 @@ If the event is refused before the chosen `hold` or `commit`, the refusal ends t
 
 After the line of the stopped event come the `analysis-subject-cut` lines of the open analyses, then the projection. Only the `rule-selection` line of a call refused for work stands before them. In the projection the member `stop` has only the cause for an interruption and only the axis for a refusal. **Exit:** 0 for every run that has a projection, whether it ends with a result, an unmatched call, a refusal or an interruption.
 
-**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. They are no rule of the edition. A run that meets one is *incomplete*: it writes no line for the event at which it stands, no further line and no projection. It says outside the record which limit it met, at which site and visit. Its exit is neither 0 nor 2. No comparison counts an incomplete run, neither as agreement nor as a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction.
+**Limits of a build.** How long a number, how high a price and how long a record may be is the choice of the build, and a build names its limits. They are no rule of the edition. A run that meets one is *incomplete*: it writes neither the line that it can't make nor any later one, so there is no whole projection. Lines written before stay. It says outside the record which limit it met, and at which site and visit if it stands at an event. Its exit is neither 0 nor 2. No comparison counts an incomplete run, neither as agreement nor as a difference. A limit on the length of a result comes after every refusal and after a stop before the quote or at `hold` of the same event, and before a stop at its `commit`. A limit is never told as a refusal for work or construction.
 
-**No room for the buffer** (Q3). A funded division needs B digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b.
+**No room for the buffer** (Q3). A funded division needs B digits beside its result. An image asks for them after the WorkHold, when c isn't known yet. If there is no room, the hold is released and the run is incomplete, as at any lack of storage in E3-b. So this can come before a refusal for construction and before a stop at `hold` of the same event. The order given above is for the length of a result alone.
 
 ## E4-f · How to judge the files
 
@@ -230,7 +231,7 @@ Expected records are made without the build that they judge, and frozen before i
 
 ## E4-g · Boundary
 
-The starts and records of all earlier editions stay as they are. A build that lacks one of the 41 rows refuses each program that asks for it, before the run and without a line. This page claims no compiled run and no qualification.
+The starts and records of all earlier editions stay as they are. A build that lacks some of the 41 rows doesn't start a program with an operation that needs one of them. It writes no line, and its exit isn't 0. This page claims no compiled run and no qualification.
 
 ## E4-h · Where the rules come from
 

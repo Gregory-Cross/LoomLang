@@ -25,7 +25,7 @@
 | seven-in-todays-evaluator | "A result is formed on every occurrence" and three more false sentences | they were mended in the draft already. Looked for again: none left |
 | seven-in-compiled-programs | Five ways for a division without room | Q3 as leaned; the ways are named in `owner/OWNER.md` |
 | review-of-prices | R+1; and halve the steps of the short division | Q1; the second is an unanswered question, `owner/OWNER.md` |
-| wrong-documents-compiled | Its rules for documents (T01–T11, S01–S29) | used as a list to test "What the reader takes": 48 starts, `checks/probe.py` |
+| wrong-documents-compiled | Its rules for documents (T01–T11, S01–S29) | used as a list to test "What the reader takes": 51 starts, `checks/probe.py` |
 | pull-request-3 | Stop at a hold that never becomes full | E4-e: the refusal ends the run |
 | dot/0486 | The one disagreement of its reader was a definition called `entry` | the same as K3 |
 
@@ -56,4 +56,29 @@
 
 ## 4. The blind readers
 
-@@READERS@@
+Three subagents, each with the page and the files that it names, and nothing else. That they looked at nothing else rests on their word. A and B read the first version (`readers/PAGE-1.md`), C the second (`readers/PAGE-2.md`). MEMBERS had small changes of wording between them. The third and last version, in `page/`, has had no reader.
+
+| Reader | Starts | Whole records | Equal to the evaluator |
+|---|---|---|---|
+| A | 01 to 12, amounts, phases, names, endings | 01 to 04 | all 12, and all 4 records byte for byte |
+| B | the same twelve | 05, 06, 08, 09 | all 12, and all 4 records byte for byte |
+| C | 21 to 24 | all four; 23 has no line | all 4 byte for byte |
+
+So no mistake had to be explained. Their doubts are in `readers/*/DOUBTS.md`. Those that changed the page:
+
+| Doubt | Who | On the page now |
+|---|---|---|
+| "live site" is explained in no file that counts for it | A, B | E4-d says it |
+| S goes by "headers", and the zero mark is in the header | B | S goes by the widths, without the zero mark |
+| "if the start uses none" | B, A | "uses no option.0(⟨⟩) of the pool"; what a use is |
+| Exit 0 of a result stands only in E3-e | A, B | E4-e, for every ending |
+| Who adds the last LF for an image | A, B | whoever starts the image; E3-a has that framing |
+| K defined twice; what a row is; which kind of difference the far shift has | A, B | one definition; a row is a name; "its record has the form …" |
+| No example where D stays in two pieces | A, B | the example has C = 1 |
+| **The zero with three digits, `["natural",3,"000"]`, seemed allowed** | C | a slip of mine in the second version: refused, as in E3-a. Tried on the evaluator |
+| The buffer comes before a refusal for construction, a limit on the result after it | C | E4-e says both |
+| A limit met in the projection has no event | C | E4-e |
+| Pool, handle, observer, grant, projection unexplained; the screen isn't a ground | C | the paragraph "Words" |
+| Which step schedule, if only a division has one written out | C | "Words" |
+
+Left as they are: words of edition 3 that concern storage (ticket, O9, S1), and that a reader has to find passages in its long paragraphs.
