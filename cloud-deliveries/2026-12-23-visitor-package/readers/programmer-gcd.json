@@ -1,0 +1,55 @@
+{
+  "batch": "mine",
+  "start": "gcd",
+  "context": {
+    "admission": "A0", "admission_map": "M0", "build": "B0",
+    "descriptors": {"canonical": "K0", "hash": "H0", "profile": "a3b-pair"},
+    "export": "b", "program": "P0", "schedule": "no-external-interruption", "scope": "serial-root"
+  },
+  "pool": {"six": 6, "four": 4, "zero": 0, "one": 1, "pair": ["tuple", ["six", "four"]]},
+  "admissions": {"input": "pair"},
+  "offered": ["input"],
+  "grant": {"W": 1000, "C": 100},
+  "declarations": [],
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": ["p"],
+        "root": "go",
+        "sites": {
+          "go": ["call", "gcd", ["first", "second"]],
+          "first": ["get", "p1", "i0"],
+          "p1": ["local", "main.p"],
+          "i0": ["literal", "zero"],
+          "second": ["get", "p2", "i1"],
+          "p2": ["local", "main.p"],
+          "i1": ["literal", "one"]
+        }
+      },
+      "gcd": {
+        "parameters": ["a", "b"],
+        "root": "look",
+        "sites": {
+          "look": ["case_of", "test", "order", [[0, "less"], [1, "same"]], "more"],
+          "test": ["prim", "compare", ["a1", "b1"]],
+          "a1": ["local", "gcd.a"],
+          "b1": ["local", "gcd.b"],
+          "same": ["local", "gcd.a"],
+          "less": ["call", "gcd", ["a2", "b_minus_a"]],
+          "a2": ["local", "gcd.a"],
+          "b_minus_a": ["prim", "sub", ["b3", "a3"]],
+          "b3": ["local", "gcd.b"],
+          "a3": ["local", "gcd.a"],
+          "more": ["call", "gcd", ["a_minus_b", "b2"]],
+          "a_minus_b": ["prim", "sub", ["a4", "b4"]],
+          "a4": ["local", "gcd.a"],
+          "b4": ["local", "gcd.b"],
+          "b2": ["local", "gcd.b"]
+        }
+      }
+    }
+  },
+  "selection": ["main", "go", 1],
+  "builtin_pool": []
+}
