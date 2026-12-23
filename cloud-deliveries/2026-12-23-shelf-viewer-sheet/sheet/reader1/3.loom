@@ -1,0 +1,50 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  t1 = read x
+  t2 = read x
+  n = length(t2)
+  z1 = literal zero
+  z2 = literal zero
+  r = call scan(t1,n,z1,z2)
+end
+def scan(t,n,cur,best) root top
+  n1 = read n
+  z1 = literal zero
+  c = compare(n1,z1)
+  b1 = read best
+  n2 = read n
+  o1 = literal one
+  dec = sub(n2,o1)
+  t1 = read t
+  i1 = read i
+  item = get(t1,i1)
+  c1 = read cur
+  v1 = read v
+  z2 = literal zero
+  p = get(v1,z2)
+  up = add(c1,p)
+  v2 = read v
+  o2 = literal one
+  q = get(v2,o2)
+  now = sub(up,q)
+  s1 = read s
+  b2 = read best
+  d = compare(s1,b2)
+  t2 = read t
+  i2 = read i
+  s2 = read s
+  s3 = read s
+  better = call scan(t2,i2,s2,s3)
+  t3 = read t
+  i3 = read i
+  s4 = read s
+  b3 = read best
+  keep = call scan(t3,i3,s4,b3)
+  pick = choose(d,order,2:better,else:keep)
+  s = let(now,pick)
+  v = let(item,s)
+  i = let(dec,v)
+  top = choose(c,order,1:b1,else:i)
+end

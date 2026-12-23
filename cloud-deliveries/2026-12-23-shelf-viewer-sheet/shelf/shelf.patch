@@ -1,0 +1,152 @@
+--- a/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/08-prime-proof-tree/README.md
++++ b/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/08-prime-proof-tree/README.md
+@@ -9,8 +9,8 @@
+ The leaf is prime 2. For 7, 3^6≡1, 3^3≡6, 3^2≡2 modulo 7.
+ The stored t is 3 and 2 respectively, not the resulting residue.
+ For 3, g=2 and the single q=2 has exponent 1.
+-Each tested proper factor of n−1 fails to give order 1; hence the order
+-of g is n−1. All nonzero residues are units, so n is prime.
++g^(n−1)≡1, and g^((n−1)/q) is not 1 for any prime q dividing n−1; hence the
++order of g is n−1. All nonzero residues are units, so n is prime.
+ 
+ Input 2 changes the first exponent t from 3 to 2; its witness is invalid.
+ The accept in input 1 and reject in input 2 are about the exact n and tree.
+--- a/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/12-irreducible-polynomial/README.md
++++ b/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/12-irreducible-polynomial/README.md
+@@ -12,11 +12,12 @@
+ Modulo 3, (x²+1)² has degrees 2,2. A proper factor of a monic quartic can
+ be chosen of degree 1 or 2; no such degree is possible in both rows.
+ The program checks each factor and product, not just their degrees.
+-This is the genuine two-prime example; the earlier 1+5x²+3x³+x⁴
+-has a single-prime proof modulo 7, so is not the example claimed here.
++This polynomial factors modulo every prime (its discriminant is 183²),
++so no single prime can do.
+ 
+ Change constant 2 to 4 in the first input: Eisenstein at 2 fails
+-because 4 divides the constant. The polynomial need not factor.
++because 4 divides the constant, and the answer is 0 (NOT_SHOWN). x²+4 is
++irreducible all the same.
+ 
+ Frozen examples (answer, paid [W,C]):
+ - [input-1.json](input-1.json): `{"result":"answer.1(⟨⟩)"}`, [2897, 234].
+--- a/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/13-code-distance/README.md
++++ b/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/13-code-distance/README.md
+@@ -6,7 +6,8 @@
+ G=[[1,1,1]] generates two words, 000 and 111. The minimum weight among
+ nonzero words is 3; binary linear-code distances are weights of differences.
+ witness contains generator coefficients [1] and resulting word [1,1,1].
+-lower is the complete table of all XOR combinations in coefficient order.
++lower is the complete table of all XOR combinations. The first coefficient
++changes fastest: for two rows a, b the order is 0, a, b, a+b.
+ The checker compares each, skipping zero for minimum distance, and
+ also checks that the claimed distance is attained by the witness.
+ This is the plain exhaustive arm, not the stronger syndrome bound
+@@ -14,7 +15,8 @@
+ 
+ Input 2 claims d=4 with the same witness; weight 3 contradicts it.
+ A changed G bit would require updated witness and enumeration. Try
+-changing the first G bit to 0 while keeping the old certificate: reject.
++changing the first G bit to 0 while keeping the old certificate: the
++answer is option.0(empty), which also shows nothing.
+ 
+ Frozen examples (answer, paid [W,C]):
+ - [input-1.json](input-1.json): `{"result":"code.0(⟨⟩)"}`, [4115, 256].
+--- a/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/README.md
++++ b/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/README.md
+@@ -16,14 +16,13 @@
+ ## Run
+ 
+ Use Python **3.12** and an already-built regular reference evaluator.
+-See the repository's [build route](../README.md#try-it). You must know
+-which binary you trust. The historical Linux workshop binary was built
+-with OCaml 4.14.1, Zarith 1.13, GMP 6.3.0 and m4 1.4.19. Its image SHA-256
+-is the driver's default. It is not a claim about today's build.
+-For a different trusted build, supply its exact image SHA-256 from its
+-build receipt as `--sha256 HASH`; do not just hash an untrusted program.
+-A mismatch stops before execution. The source examples have historical Linux evidence; this new shelf
+-has desk-checked inputs/record extraction only, not a new evaluator run.
++See the repository's [build route](../README.md#try-it) (Windows), or
++[build_reference.py](../playground/test/build_reference.py) for another
++system. The latter needs an OCaml whose List has find_index and filter_mapi;
++4.14 has neither. You must know which binary you trust: the driver runs what
++you give it and prints its SHA-256. With `--sha256 HASH`, the digest in your
++build receipt, it refuses any other image. All 26 inputs gave the listed
++answers and prices on Linux with the evaluator of commit f2d9b04.
+ 
+ If the image is unavailable, use the non-executing input check
+ `python -B examples/run.py all --prepare`. It prints PREPARED_NOT_RUN
+@@ -44,7 +43,7 @@
+ The Linux child has a 1 GiB address-space limit. On Windows use your
+ own memory supervisor; this script cannot enforce that memory limit there.
+ Both use five-second child and 64 MiB stdout/1 MiB stderr stream bounds.
+-One child at a time; set `--lock` to the team's shared slot if appropriate.
++One child at a time.
+ Optionally `--records new-folder` stores the exact starts and streams;
+ the folder must not already exist.
+ 
+@@ -70,12 +69,13 @@
+ old answer, and it doesn't certify your new claim unless the exact
+ checker returns its positive conclusion for the stated question.
+ SHOWN means that certificate was accepted; NOT_SHOWN means the witness
+-was rejected, not that the property is false. An allowance stop is not
++was rejected, or has the wrong shape, not that the property is false. An allowance stop is not
+ a negative answer. Unknown/capped/refused starts give no claimed result.
+ Input changes can change the price, result, or admission and may stop.
+ Don't edit a frozen input or program and expect the old check to pass.
+ These small examples are not general solvers. Bigger inputs may hit
+-physical or logical bounds.
++physical or logical bounds: the second input of 12 already writes a record of
++53 MiB, near the 64 MiB limit.
+ 
+ ## Start here
+ 1. [Addition and its budget](01-add-and-budget/)
+--- a/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/run.py
++++ b/dot-deliveries/2026-12-23-DOT-0408-A-SHELF-OF-PROGRAMS/examples/run.py
+@@ -13,7 +13,6 @@
+ import time
+ 
+ ROOT = Path(__file__).resolve().parent
+-OLD_SHA = 'c2712bb7b6997cb68345c4a4b0e1208b360543e348b70e640f46e50d9c57ffad'
+ CAT_SHA = '12620157e4c3affe53e5c4794fcea1843e222c6aa597543bcfdc287a1c62e439'
+ MAX_INPUT = 8_000_000
+ MAX_STDOUT = 64 * 1024 * 1024
+@@ -335,7 +334,8 @@
+     if 'result' not in end:return 'UNKNOWN' if claim else 'NO_RETURN'
+     if claim is None:return 'RETURNED'
+     if raw(end['result'])==raw(claim):return 'SHOWN'
+-    if end['result']=='truth.0(⟨⟩)':return 'NOT_SHOWN'
++    # Program 12 rejects with 0, and 13 answers option.0 to a table of the wrong shape.
++    if end['result'] in ('truth.0(⟨⟩)','option.0(⟨⟩)',0):return 'NOT_SHOWN'
+     return 'UNKNOWN'
+ 
+ 
+@@ -375,13 +375,13 @@
+     p.add_argument('example',help='all or a shelf directory name')
+     p.add_argument('--evaluator',type=Path)
+     p.add_argument('--prepare',action='store_true',help='construct starts only; do not execute or compare')
+-    p.add_argument('--sha256',default=OLD_SHA,help='trusted exact evaluator image SHA-256; default historical Linux image')
++    p.add_argument('--sha256',help='refuse any other evaluator image; without it the image is taken as given and its SHA-256 printed')
+     p.add_argument('--lock',type=Path,default=Path(tempfile.gettempdir())/'loom-examples.lock')
+     p.add_argument('--input',type=Path,help='one edited input; no frozen comparison')
+     p.add_argument('--records',type=Path,help='create a new directory of exact starts and captured streams')
+     a=p.parse_args()
+     try:
+-        require(re.fullmatch('[0-9a-f]{64}',a.sha256) is not None,'invalid SHA-256')
++        require(a.sha256 is None or re.fullmatch('[0-9a-f]{64}',a.sha256) is not None,'invalid SHA-256')
+         rows,_=read(ROOT/'catalogue.json',CAT_SHA)
+         chosen=[r for r in rows if a.example=='all' or r['name']==a.example]
+         require(chosen,'unknown example')
+@@ -400,9 +400,11 @@
+             return 0
+         require(a.evaluator is not None,'--evaluator is required unless --prepare')
+         a.evaluator=a.evaluator.resolve()
+-        require(sha(bounded_read(a.evaluator,64*1024*1024))==a.sha256,'evaluator image mismatch')
++        image=sha(bounded_read(a.evaluator,64*1024*1024))
++        if a.sha256 is None:a.sha256=image;print('NOTE: evaluator image '+image+' taken as given.',file=sys.stderr)
++        require(image==a.sha256,'evaluator image mismatch')
+         if not sys.platform.startswith('linux'):
+-            print('NOTE: no in-process memory limit on this OS; use an external memory supervisor. Windows NOT RUN by Dot.',file=sys.stderr)
++            print('NOTE: no in-process memory limit on this OS; use an external memory supervisor. Not tried on Windows.',file=sys.stderr)
+         if a.records:a.records.mkdir()
+         ok=True
+         for row in chosen:

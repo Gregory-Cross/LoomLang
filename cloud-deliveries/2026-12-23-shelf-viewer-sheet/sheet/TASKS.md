@@ -1,0 +1,6 @@
+# Four tasks
+Write four independent programs 1.loom, 2.loom, 3.loom, 4.loom in the notation of the sheet, each with a unary main. The harness supplies the input and the grant [W,C], and tests each file on hidden inputs of the stated shape. [..] is an ordered tuple, [] the empty one. All numbers are naturals. A run that exceeds its grant counts as wrong.
+1. PRODUCT. Input [a,b], two naturals, each may be as large as 2^64. Return a*b. Grant W 200000, C 40000 for every input.
+2. MAJORITY. Input a flat tuple of 0 to 150 naturals. If one value stands at more than half of the positions, return option.1(value), otherwise option.0([]). Grant W 160000, C 13000 for every input.
+3. BEST-RUN. Input a flat tuple of 0 to 120 pairs [p,q] of naturals; a pair stands for the integer p-q, which may be negative. Return the greatest sum of a contiguous stretch of these integers; the empty stretch counts and has sum 0. So the answer is a natural. Grant W 100000, C 9000 for every input.
+4. DEEP-SUM. Input a value built from naturals and tuples only, nested in any way and to any depth, for example 5, [], [1,[2,[]],[[3]]]. Return the sum of all naturals in it (0 if there are none). Grant W 60000, C 6000 for every input.

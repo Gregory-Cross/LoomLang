@@ -1,0 +1,50 @@
+entry main
+const zero 0
+const one 1
+def main(x) root res
+  x1 = read x
+  x2 = read x
+  n = length(x2)
+  c0 = literal zero
+  b0 = literal zero
+  res = call run(x1,n,c0,b0)
+end
+def run(xs,i,cur,best) root top
+  i1 = read i
+  z1 = literal zero
+  cmp = compare(i1,z1)
+  done = read best
+  i2 = read i
+  o1 = literal one
+  dec = sub(i2,o1)
+  xs1 = read xs
+  j1 = read j
+  item = get(xs1,j1)
+  cur1 = read cur
+  p1 = read pair
+  z2 = literal zero
+  p = get(p1,z2)
+  up = add(cur1,p)
+  p2 = read pair
+  o2 = literal one
+  q = get(p2,o2)
+  net = sub(up,q)
+  w1 = read w
+  best1 = read best
+  cmpb = compare(w1,best1)
+  xs2 = read xs
+  j2 = read j
+  w2 = read w
+  w3 = read w
+  better = call run(xs2,j2,w2,w3)
+  xs3 = read xs
+  j3 = read j
+  w4 = read w
+  best2 = read best
+  keep = call run(xs3,j3,w4,best2)
+  step = choose(cmpb,order,2:better,else:keep)
+  w = let(net,step)
+  pair = let(item,w)
+  j = let(dec,pair)
+  top = choose(cmp,order,1:done,else:j)
+end

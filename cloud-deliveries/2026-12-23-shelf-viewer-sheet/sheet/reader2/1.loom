@@ -1,0 +1,51 @@
+entry main
+const zero 0
+const one 1
+def main(x) root res
+  xa = read x
+  ia = literal zero
+  ga = get(xa,ia)
+  da = literal one
+  xb = read x
+  ib = literal one
+  gb = get(xb,ib)
+  out = call up(ga,da,gb)
+  ir = literal one
+  res = get(out,ir)
+end
+def up(a,d,m) root top
+  a1 = read a
+  d1 = read d
+  cmp = compare(a1,d1)
+  a2 = read a
+  z1 = literal zero
+  stop = tuple(a2,z1)
+  a3 = read a
+  d2 = read d
+  d3 = read d
+  dd = add(d2,d3)
+  m1 = read m
+  m2 = read m
+  mm = add(m1,m2)
+  rec = call up(a3,dd,mm)
+  s1 = read st
+  i0 = literal zero
+  g0 = get(s1,i0)
+  r1 = read rem
+  d4 = read d
+  cmp2 = compare(r1,d4)
+  same = read st
+  r2 = read rem
+  d5 = read d
+  nrem = sub(r2,d5)
+  s2 = read st
+  i1 = literal one
+  g1 = get(s2,i1)
+  m3 = read m
+  nacc = add(g1,m3)
+  took = tuple(nrem,nacc)
+  pick = choose(cmp2,order,0:same,else:took)
+  rem = let(g0,pick)
+  st = let(rec,rem)
+  top = choose(cmp,order,0:stop,else:st)
+end

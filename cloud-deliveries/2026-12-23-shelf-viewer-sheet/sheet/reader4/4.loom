@@ -1,0 +1,46 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  a = read x
+  b = literal zero
+  r = call item(a,b)
+end
+def item(v,acc) root r
+  a = read v
+  k = call kind(a)
+  b = read v
+  c = literal zero
+  d = read acc
+  t = call walk(b,c,d)
+  e = read acc
+  f = read v
+  n = add(e,f)
+  r = choose(k,option,0:t,1:n,else:-)
+end
+def kind(v) root r
+  a = read v
+  m = length(a)
+  p = literal one
+  y = make(option,1,p)
+  z = literal zero
+  r = choose(m,option,0:y,1:z,else:-)
+end
+def walk(v,i,acc) root r
+  a = read i
+  b = read v
+  m = length(b)
+  c = compare(a,m)
+  d = read v
+  e = read i
+  f = literal one
+  j = add(e,f)
+  g = read v
+  h = read i
+  u = get(g,h)
+  w = read acc
+  s = call item(u,w)
+  t = call walk(d,j,s)
+  q = read acc
+  r = choose(c,order,0:t,else:q)
+end

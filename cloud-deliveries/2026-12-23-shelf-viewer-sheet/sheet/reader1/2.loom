@@ -1,0 +1,112 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  t1 = read x
+  t2 = read x
+  n = length(t2)
+  r = call fresh(t1,n)
+end
+def fresh(t,n) root top
+  n1 = read n
+  z1 = literal zero
+  c = compare(n1,z1)
+  e = tuple()
+  none = make(option,0,e)
+  n2 = read n
+  o1 = literal one
+  dec = sub(n2,o1)
+  t1 = read t
+  i1 = read i
+  t2 = read t
+  i2 = read i
+  v = get(t2,i2)
+  o2 = literal one
+  go = call step(t1,i1,v,o2)
+  i = let(dec,go)
+  top = choose(c,order,1:none,else:i)
+end
+def step(t,n,w,k) root top
+  n1 = read n
+  z1 = literal zero
+  c = compare(n1,z1)
+  t1 = read t
+  t2 = read t
+  len = length(t2)
+  w1 = read w
+  z2 = literal zero
+  fin = call check(t1,len,w1,z2)
+  n2 = read n
+  o1 = literal one
+  dec = sub(n2,o1)
+  t3 = read t
+  i1 = read i
+  v = get(t3,i1)
+  w2 = read w
+  d = compare(v,w2)
+  t4 = read t
+  i2 = read i
+  w3 = read w
+  k1 = read k
+  o2 = literal one
+  up = add(k1,o2)
+  same = call step(t4,i2,w3,up)
+  k2 = read k
+  o3 = literal one
+  down = sub(k2,o3)
+  j1 = read j
+  z3 = literal zero
+  f = compare(j1,z3)
+  t5 = read t
+  i3 = read i
+  again = call fresh(t5,i3)
+  t6 = read t
+  i4 = read i
+  w4 = read w
+  j2 = read j
+  keep = call step(t6,i4,w4,j2)
+  h = choose(f,order,1:again,else:keep)
+  j = let(down,h)
+  body = choose(d,order,1:same,else:j)
+  i = let(dec,body)
+  top = choose(c,order,1:fin,else:i)
+end
+def check(t,n,w,k) root top
+  n1 = read n
+  z1 = literal zero
+  c = compare(n1,z1)
+  t1 = read t
+  len = length(t1)
+  k1 = read k
+  k2 = read k
+  dbl = add(k1,k2)
+  m = compare(len,dbl)
+  w1 = read w
+  some = make(option,1,w1)
+  e = tuple()
+  none = make(option,0,e)
+  fin = choose(m,order,0:some,else:none)
+  n2 = read n
+  o1 = literal one
+  dec = sub(n2,o1)
+  t2 = read t
+  i1 = read i
+  v = get(t2,i1)
+  w2 = read w
+  d = compare(v,w2)
+  t3 = read t
+  i2 = read i
+  w3 = read w
+  k3 = read k
+  o2 = literal one
+  up = add(k3,o2)
+  same = call check(t3,i2,w3,up)
+  t4 = read t
+  i3 = read i
+  w4 = read w
+  k4 = read k
+  diff = call check(t4,i3,w4,k4)
+  body = choose(d,order,1:same,else:diff)
+  i = let(dec,body)
+  top = choose(c,order,1:fin,else:i)
+end

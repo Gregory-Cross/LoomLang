@@ -1,0 +1,37 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  x1 = read x
+  z = literal zero
+  r = call total(x1,z)
+end
+def total(x,acc) root top
+  x1 = read x
+  len = length(x1)
+  a1 = read acc
+  x2 = read x
+  leaf = add(a1,x2)
+  x3 = read x
+  z = literal zero
+  a2 = read acc
+  node = call walk(x3,z,a2)
+  top = choose(len,option,0:leaf,else:node)
+end
+def walk(t,i,acc) root v
+  t1 = read t
+  i1 = read i
+  item = get(t1,i1)
+  v1 = read v
+  a1 = read acc
+  t2 = read t
+  i2 = read i
+  o = literal one
+  next = add(i2,o)
+  v2 = read v
+  a2 = read acc
+  sum = call total(v2,a2)
+  more = call walk(t2,next,sum)
+  pick = choose(v1,option,0:a1,else:more)
+  v = let(item,pick)
+end

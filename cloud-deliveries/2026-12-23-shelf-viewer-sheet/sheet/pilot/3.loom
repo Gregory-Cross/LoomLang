@@ -1,0 +1,51 @@
+entry main
+const zero 0
+const one 1
+def main(t) root r
+ a = read t
+ b = read t
+ n = length(b)
+ z = literal zero
+ z1 = literal zero
+ z2 = literal zero
+ r = call go(a,n,z,z1,z2)
+end
+def go(t,n,i,c,m) root r
+ i1 = read i
+ n1 = read n
+ q = compare(i1,n1)
+ r = choose(q,order,0:step,else:done)
+ done = read m
+ step = let(row,s2)
+ row = get(t1,i2)
+ t1 = read t
+ i2 = read i
+ s2 = let(cur,s3)
+ cur = sub(up,dn)
+ up = add(c1,p)
+ c1 = read c
+ p = get(r1,z)
+ r1 = read step
+ z = literal zero
+ dn = get(r2,o)
+ r2 = read step
+ o = literal one
+ s3 = call go(t2,n2,i3,c2,m2)
+ t2 = read t
+ n2 = read n
+ i3 = add(i4,o2)
+ i4 = read i
+ o2 = literal one
+ c2 = read s2
+ m2 = call max(c3,m1)
+ c3 = read s2
+ m1 = read m
+end
+def max(a,b) root r
+ a1 = read a
+ b1 = read b
+ c = compare(a1,b1)
+ r = choose(c,order,0:y,else:x)
+ y = read b
+ x = read a
+end

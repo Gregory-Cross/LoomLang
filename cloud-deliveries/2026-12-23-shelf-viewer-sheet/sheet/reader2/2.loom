@@ -1,0 +1,101 @@
+entry main
+const zero 0
+const one 1
+def main(x) root cand
+  x1 = read x
+  x2 = read x
+  n1 = length(x2)
+  c0 = literal zero
+  k0 = literal zero
+  found = call scan(x1,n1,c0,k0)
+  x3 = read x
+  x4 = read x
+  n2 = length(x4)
+  v1 = read cand
+  t0 = literal zero
+  tally = call count(x3,n2,v1,t0)
+  k1 = read num
+  k2 = read num
+  twice = add(k1,k2)
+  x5 = read x
+  n3 = length(x5)
+  cmp = compare(twice,n3)
+  v2 = read cand
+  yes = make(option,1,v2)
+  emp = tuple()
+  no = make(option,0,emp)
+  ans = choose(cmp,order,2:yes,else:no)
+  num = let(tally,ans)
+  cand = let(found,num)
+end
+def scan(xs,i,c,k) root top
+  i1 = read i
+  z1 = literal zero
+  cmp = compare(i1,z1)
+  done = read c
+  i2 = read i
+  o1 = literal one
+  dec = sub(i2,o1)
+  xs1 = read xs
+  j1 = read j
+  item = get(xs1,j1)
+  k1 = read k
+  z2 = literal zero
+  cmpk = compare(k1,z2)
+  xs2 = read xs
+  j2 = read j
+  v1 = read v
+  o2 = literal one
+  fresh = call scan(xs2,j2,v1,o2)
+  v2 = read v
+  c1 = read c
+  cmpv = compare(v2,c1)
+  xs3 = read xs
+  j3 = read j
+  c2 = read c
+  k2 = read k
+  o3 = literal one
+  kup = add(k2,o3)
+  more = call scan(xs3,j3,c2,kup)
+  xs4 = read xs
+  j4 = read j
+  c3 = read c
+  k3 = read k
+  o4 = literal one
+  kdn = sub(k3,o4)
+  less = call scan(xs4,j4,c3,kdn)
+  vote = choose(cmpv,order,1:more,else:less)
+  step = choose(cmpk,order,1:fresh,else:vote)
+  v = let(item,step)
+  j = let(dec,v)
+  top = choose(cmp,order,1:done,else:j)
+end
+def count(xs,i,c,k) root top
+  i1 = read i
+  z1 = literal zero
+  cmp = compare(i1,z1)
+  done = read k
+  i2 = read i
+  o1 = literal one
+  dec = sub(i2,o1)
+  xs1 = read xs
+  j1 = read j
+  item = get(xs1,j1)
+  c1 = read c
+  cmpv = compare(item,c1)
+  xs2 = read xs
+  j2 = read j
+  c2 = read c
+  k1 = read k
+  o2 = literal one
+  kup = add(k1,o2)
+  hit = call count(xs2,j2,c2,kup)
+  xs3 = read xs
+  j3 = read j
+  c3 = read c
+  k2 = read k
+  miss = call count(xs3,j3,c3,k2)
+  step = choose(cmpv,order,1:hit,else:miss)
+  j = let(dec,step)
+  top = choose(cmp,order,1:done,else:j)
+end

@@ -1,0 +1,55 @@
+entry main
+const zero 0
+const one 1
+def main(x) root n
+  xl = read x
+  len = length(xl)
+  n = let(len,go)
+  xa = read x
+  na = read n
+  i0 = literal zero
+  c0 = literal zero
+  b0 = literal zero
+  go = call run(xa,na,i0,c0,b0)
+end
+def run(t,n,i,cur,best) root top
+  iv = read i
+  nv = read n
+  c = compare(iv,nv)
+  top = choose(c,order,0:pr,else:done)
+  done = read best
+  tg = read t
+  ig = read i
+  e = get(tg,ig)
+  pr = let(e,nx)
+  cu = read cur
+  e1 = read pr
+  k0 = literal zero
+  p = get(e1,k0)
+  s = add(cu,p)
+  e2 = read pr
+  k1 = literal one
+  q = get(e2,k1)
+  d = sub(s,q)
+  nx = let(d,pick)
+  v = read nx
+  bv = read best
+  c2 = compare(v,bv)
+  pick = choose(c2,order,2:up,else:same)
+  ut = read t
+  un = read n
+  ui = read i
+  u1 = literal one
+  uj = add(ui,u1)
+  uc = read nx
+  ub = read nx
+  up = call run(ut,un,uj,uc,ub)
+  st = read t
+  sn = read n
+  si = read i
+  s1 = literal one
+  sj = add(si,s1)
+  sc = read nx
+  sb = read best
+  same = call run(st,sn,sj,sc,sb)
+end

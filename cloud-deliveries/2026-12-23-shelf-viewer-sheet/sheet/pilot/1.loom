@@ -1,0 +1,71 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+ t1 = read x
+ i0 = literal zero
+ a = get(t1,i0)
+ t2 = read x
+ i1 = literal one
+ b = get(t2,i1)
+ one1 = literal one
+ s = call up(a,one1,b)
+ z = literal zero
+ r = get(s,z)
+end
+# up(d,p,n) = [d*(n div p) , n mod p] , d = a*p
+def up(d,p,n) root r
+ p1 = read p
+ n1 = read n
+ c = compare(p1,n1)
+ lo = call go(d1,p2,n2)
+ d1 = read d
+ p2 = read p
+ n2 = read n
+ eq = tuple(d3,z3)
+ d3 = read d
+ z3 = literal zero
+ hi = tuple(z4,n4)
+ z4 = literal zero
+ n4 = read n
+ r = choose(c,order,0:lo,1:eq,2:hi,else:-)
+end
+def go(d,p,n) root s
+ da = read d
+ db = read d
+ dd = add(da,db)
+ pa = read p
+ pb = read p
+ pp = add(pa,pb)
+ n1 = read n
+ sub = call up(dd,pp,n1)
+ body = choose(c,order,0:keep,1:take,2:take2,else:-)
+ pc = read p
+ s1 = read s
+ i1 = literal one
+ rem = get(s1,i1)
+ c = compare(rem,pc)
+ keep = read s
+ take = call tk(s2,d2,p2)
+ s2 = read s
+ d2 = read d
+ p2 = read p
+ take2 = call tk(s3,d3,p3)
+ s3 = read s
+ d3 = read d
+ p3 = read p
+ s = let(sub,body)
+end
+def tk(s,d,p) root r
+ s1 = read s
+ i1 = literal zero
+ q = get(s1,i1)
+ d1 = read d
+ qq = add(q,d1)
+ s2 = read s
+ i2 = literal one
+ m = get(s2,i2)
+ p1 = read p
+ mm = sub(m,p1)
+ r = tuple(qq,mm)
+end

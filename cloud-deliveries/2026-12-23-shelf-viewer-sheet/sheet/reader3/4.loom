@@ -1,0 +1,33 @@
+entry main
+const zero 0
+const one 1
+def main(v) root l
+  va = read v
+  len = length(va)
+  l = let(len,ch)
+  lr = read l
+  ch = choose(lr,option,0:leaf,else:node)
+  leaf = read v
+  vb = read v
+  nn = read l
+  i0 = literal zero
+  node = call items(vb,nn,i0)
+end
+def items(v,n,i) root top
+  iv = read i
+  nv = read n
+  c = compare(iv,nv)
+  top = choose(c,order,0:more,else:none)
+  none = literal zero
+  vg = read v
+  ig = read i
+  e = get(vg,ig)
+  h = call main(e)
+  vr = read v
+  nr = read n
+  ir = read i
+  k = literal one
+  j = add(ir,k)
+  r = call items(vr,nr,j)
+  more = add(h,r)
+end

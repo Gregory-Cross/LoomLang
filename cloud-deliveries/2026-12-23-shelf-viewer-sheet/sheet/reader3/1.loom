@@ -1,0 +1,51 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+  xa = read x
+  ka = literal zero
+  a = get(xa,ka)
+  p = literal one
+  xb = read x
+  kb = literal one
+  b = get(xb,kb)
+  m = call mul(a,p,b)
+  k = literal zero
+  r = get(m,k)
+end
+def mul(a,p,q) root top
+  av = read a
+  pv = read p
+  c = compare(av,pv)
+  top = choose(c,order,0:stop,else:step)
+  z = literal zero
+  ar = read a
+  stop = tuple(z,ar)
+  a2 = read a
+  p1 = read p
+  p2 = read p
+  dp = add(p1,p2)
+  q1 = read q
+  q2 = read q
+  dq = add(q1,q2)
+  rec = call mul(a2,dp,dq)
+  step = let(rec,body)
+  h1 = read step
+  k1 = literal one
+  rm = get(h1,k1)
+  pc = read p
+  c2 = compare(rm,pc)
+  body = choose(c2,order,0:keep,else:take)
+  keep = read step
+  h2 = read step
+  k0 = literal zero
+  acc = get(h2,k0)
+  qa = read q
+  na = add(acc,qa)
+  h3 = read step
+  k1b = literal one
+  rm2 = get(h3,k1b)
+  ps = read p
+  nr = sub(rm2,ps)
+  take = tuple(na,nr)
+end

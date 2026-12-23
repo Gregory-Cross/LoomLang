@@ -1,0 +1,41 @@
+entry main
+const zero 0
+const one 1
+def main(x) root res
+  x1 = read x
+  z = literal zero
+  res = call total(x1,z)
+end
+def total(v,acc) root size
+  v1 = read v
+  len = length(v1)
+  s1 = read size
+  a1 = read acc
+  v2 = read v
+  leaf = add(a1,v2)
+  v3 = read v
+  s2 = read size
+  a2 = read acc
+  node = call items(v3,s2,a2)
+  pick = choose(s1,option,0:leaf,else:node)
+  size = let(len,pick)
+end
+def items(xs,i,acc) root top
+  i1 = read i
+  z1 = literal zero
+  cmp = compare(i1,z1)
+  done = read acc
+  i2 = read i
+  o1 = literal one
+  dec = sub(i2,o1)
+  xs1 = read xs
+  j1 = read j
+  xs2 = read xs
+  j2 = read j
+  child = get(xs2,j2)
+  a1 = read acc
+  sum = call total(child,a1)
+  rest = call items(xs1,j1,sum)
+  j = let(dec,rest)
+  top = choose(cmp,order,1:done,else:j)
+end

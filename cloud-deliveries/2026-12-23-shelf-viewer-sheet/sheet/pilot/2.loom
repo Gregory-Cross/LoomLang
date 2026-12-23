@@ -1,0 +1,107 @@
+entry main
+const zero 0
+const one 1
+def main(t) root cand
+ a = read t
+ l = length(b)
+ b = read t
+ z = literal zero
+ z1 = literal zero
+ z2 = literal zero
+ v = call vote(a,l,z,z1,z2)
+ e = call count(a2,l2,c2,z3,z4)
+ a2 = read t
+ l2 = length(b2)
+ b2 = read t
+ c2 = read cand
+ z3 = literal zero
+ z4 = literal zero
+ cand = let(v,e)
+end
+def vote(t,n,i,c,k) root r
+ i1 = read i
+ n1 = read n
+ q = compare(i1,n1)
+ r = choose(q,order,0:step,else:done)
+ done = read c
+ step = let(g,body)
+ g = get(t1,i2)
+ t1 = read t
+ i2 = read i
+ body = choose(kc,order,1:fresh,else:old)
+ kc = compare(k1,z1)
+ k1 = read k
+ z1 = literal zero
+ fresh = call vote(t2,n2,i3,g1,o1)
+ t2 = read t
+ n2 = read n
+ i3 = add(i4,o2)
+ i4 = read i
+ o2 = literal one
+ g1 = read step
+ o1 = literal one
+ old = choose(cc,order,1:same,else:diff)
+ cc = compare(g2,c1)
+ g2 = read step
+ c1 = read c
+ same = call vote(t3,n3,i5,c3,k3)
+ t3 = read t
+ n3 = read n
+ i5 = add(i6,o3)
+ i6 = read i
+ o3 = literal one
+ c3 = read c
+ k3 = add(k4,o4)
+ k4 = read k
+ o4 = literal one
+ diff = call vote(t5,n5,i7,c5,k5)
+ t5 = read t
+ n5 = read n
+ i7 = add(i8,o5)
+ i8 = read i
+ o5 = literal one
+ c5 = read c
+ k5 = sub(k6,o6)
+ k6 = read k
+ o6 = literal one
+end
+def count(t,n,c,i,k) root r
+ i1 = read i
+ n1 = read n
+ q = compare(i1,n1)
+ r = choose(q,order,0:step,else:done)
+ done = choose(f,order,2:yes,else:no)
+ f = compare(kk,n2)
+ kk = add(k1,k2)
+ k1 = read k
+ k2 = read k
+ n2 = read n
+ yes = make(option,1,c1)
+ c1 = read c
+ no = make(option,0,e)
+ e = tuple()
+ step = choose(m,order,1:hit,else:miss)
+ m = compare(g,c2)
+ g = get(t1,i2)
+ t1 = read t
+ i2 = read i
+ c2 = read c
+ hit = call count(t3,n3,c3,i3,k3)
+ t3 = read t
+ n3 = read n
+ c3 = read c
+ i3 = add(i4,o1)
+ i4 = read i
+ o1 = literal one
+ k3 = add(k4,o2)
+ k4 = read k
+ o2 = literal one
+ miss = call count(t5,n5,c5,i5,k5)
+ t5 = read t
+ n5 = read n
+ c5 = read c
+ i5 = add(i6,o3)
+ i6 = read i
+ o3 = literal one
+ k5 = read k
+end

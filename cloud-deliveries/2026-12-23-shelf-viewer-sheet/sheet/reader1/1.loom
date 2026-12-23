@@ -1,0 +1,59 @@
+entry main
+const zero 0
+const one 1
+def main(x) root res
+  xb = read x
+  ib = literal one
+  gb = get(xb,ib)
+  start = literal one
+  xa = read x
+  ia = literal zero
+  ga = get(xa,ia)
+  pr = call go(gb,start,ga)
+  ir = literal one
+  res = get(pr,ir)
+end
+def go(b,p,a) root top
+  b1 = read b
+  p1 = read p
+  cmp = compare(b1,p1)
+  b2 = read b
+  z1 = literal zero
+  small = tuple(b2,z1)
+  b3 = read b
+  p2 = read p
+  p3 = read p
+  dbl = add(p2,p3)
+  a1 = read a
+  deep = call go(b3,dbl,a1)
+  r1 = read rest
+  i1 = literal one
+  h1 = get(r1,i1)
+  r2 = read rest
+  i2 = literal one
+  h2 = get(r2,i2)
+  twice = add(h1,h2)
+  r3 = read rest
+  i3 = literal zero
+  m1 = get(r3,i3)
+  p4 = read p
+  bit = compare(m1,p4)
+  r4 = read rest
+  i4 = literal zero
+  m2 = get(r4,i4)
+  k1 = read acc
+  off = tuple(m2,k1)
+  r5 = read rest
+  i5 = literal zero
+  m3 = get(r5,i5)
+  p5 = read p
+  less = sub(m3,p5)
+  k2 = read acc
+  a2 = read a
+  plus = add(k2,a2)
+  on = tuple(less,plus)
+  pick = choose(bit,order,0:off,else:on)
+  acc = let(twice,pick)
+  rest = let(deep,acc)
+  top = choose(cmp,order,0:small,else:rest)
+end

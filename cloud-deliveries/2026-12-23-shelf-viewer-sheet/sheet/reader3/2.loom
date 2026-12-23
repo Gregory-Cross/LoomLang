@@ -1,0 +1,114 @@
+entry main
+const zero 0
+const one 1
+def main(x) root n
+  xl = read x
+  len = length(xl)
+  n = let(len,res)
+  x2 = read x
+  n2 = read n
+  i0 = literal zero
+  cd = literal zero
+  ct = literal zero
+  m = call vote(x2,n2,i0,cd,ct)
+  x1 = read x
+  n1 = read n
+  res = call judge(x1,n1,m)
+end
+def vote(t,n,i,c,k) root top
+  iv = read i
+  nv = read n
+  c0 = compare(iv,nv)
+  top = choose(c0,order,0:go,else:done)
+  done = read c
+  tg = read t
+  ig = read i
+  e = get(tg,ig)
+  go = let(e,body)
+  kv = read k
+  z = literal zero
+  c1 = compare(kv,z)
+  body = choose(c1,order,1:fresh,else:held)
+  ft = read t
+  fn = read n
+  fi = read i
+  f1 = literal one
+  fj = add(fi,f1)
+  fe = read go
+  fk = literal one
+  fresh = call vote(ft,fn,fj,fe,fk)
+  he = read go
+  hc = read c
+  c2 = compare(he,hc)
+  held = choose(c2,order,1:same,else:diff)
+  st = read t
+  sn = read n
+  si = read i
+  s1 = literal one
+  sj = add(si,s1)
+  sc = read c
+  sk = read k
+  s2 = literal one
+  su = add(sk,s2)
+  same = call vote(st,sn,sj,sc,su)
+  dt = read t
+  dn = read n
+  di = read i
+  d1 = literal one
+  dj = add(di,d1)
+  dc = read c
+  dk = read k
+  d2 = literal one
+  dd = sub(dk,d2)
+  diff = call vote(dt,dn,dj,dc,dd)
+end
+def judge(t,n,c) root h
+  ta = read t
+  na = read n
+  i0 = literal zero
+  ca = read c
+  a0 = literal zero
+  cnt = call count(ta,na,i0,ca,a0)
+  h = let(cnt,pick)
+  h1 = read h
+  h2 = read h
+  dbl = add(h1,h2)
+  nb = read n
+  cm = compare(dbl,nb)
+  pick = choose(cm,order,2:yes,else:no)
+  cy = read c
+  yes = make(option,1,cy)
+  em = tuple()
+  no = make(option,0,em)
+end
+def count(t,n,i,c,a) root top
+  iv = read i
+  nv = read n
+  c0 = compare(iv,nv)
+  top = choose(c0,order,0:go,else:done)
+  done = read a
+  tg = read t
+  ig = read i
+  e = get(tg,ig)
+  cv = read c
+  c1 = compare(e,cv)
+  go = choose(c1,order,1:hit,else:miss)
+  ht = read t
+  hn = read n
+  hi = read i
+  h1 = literal one
+  hj = add(hi,h1)
+  hc = read c
+  ha = read a
+  h2 = literal one
+  hb = add(ha,h2)
+  hit = call count(ht,hn,hj,hc,hb)
+  mt = read t
+  mn = read n
+  mi = read i
+  m1 = literal one
+  mj = add(mi,m1)
+  mc = read c
+  ma = read a
+  miss = call count(mt,mn,mj,mc,ma)
+end

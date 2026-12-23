@@ -1,0 +1,46 @@
+entry main
+const zero 0
+const one 1
+def main(x) root r
+ x1 = read x
+ r = call s(x1)
+end
+def s(v) root r
+ v1 = read v
+ z = literal zero
+ k = compare(v1,z)
+ w = choose(k,order,0:a,1:b,2:c,else:-)
+ a = make(option,1,va)
+ va = read v
+ b = make(option,1,vb)
+ vb = read v
+ c = make(option,1,vc)
+ vc = read v
+ r = choose(w,option,0:tup,1:nat,else:-)
+ nat = read r.b1
+ tup = call walk(t,n,i,acc)
+ t = read v
+ n = length(t2)
+ t2 = read v
+ i = literal zero
+ acc = literal zero
+end
+def walk(t,n,i,acc) root r
+ i1 = read i
+ n1 = read n
+ q = compare(i1,n1)
+ r = choose(q,order,0:step,else:done)
+ done = read acc
+ step = call walk(t2,n2,i2,a2)
+ t2 = read t
+ n2 = read n
+ i2 = add(i3,o)
+ i3 = read i
+ o = literal one
+ a2 = add(a3,sv)
+ a3 = read acc
+ sv = call s(g)
+ g = get(t4,i4)
+ t4 = read t
+ i4 = read i
+end
