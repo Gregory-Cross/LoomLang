@@ -44,6 +44,7 @@ Standing rules:
 | `compare/edition.py` | test 1 |
 | `compare/generate.py`, `compare/random_programs.py` | test 2 and the counts of test 3 |
 | `compare/refusals.py` | documents with faults in them (more than was asked) |
+| `compare/small_cases.py` | the bounds of the walks and the unclear rules, one small document each |
 | `compare/planted_bugs.py` | the planted bugs of test 3, in temporary copies |
 
 To run: `cargo build --release`, `cargo test --release`, then
@@ -59,6 +60,7 @@ To run: `cargo build --release`, `cargo test --release`, then
 | Test 2 | passes: 1,500 accepted programs for a3a-pair and 1,495 for a3b-pair, no difference |
 | Test 3 | outcomes are counted; 20 of 20 planted bugs are found, none without a bug |
 | Refusals | 12,000 documents with both observers, no difference, all 21 causes seen alone |
+| Small cases | 46 of 46: both evaluators give the answer worked out from the rules |
 | Test 4, speed, `REPORT.md` | not done |
 | Push | refused by GitHub with 403: the Claude GitHub App has no write access. Commits are local |
 
@@ -94,22 +96,27 @@ The last column says whether the comparison has shown the reference to agree.
 | Question | Reading chosen | Reference |
 |---|---|---|
 | A declaration that redeclares a built-in and also repeats an earlier name | Two grounds. E3-d counts "each built-in redeclaration and each declaration repeating an earlier name separately". `PROGRAM-INPUT.md` line 62 reads more like one | agrees (my first draft counted one) |
-| A label twice in `builtin_pool` | Allowed. Its grounds count once per occurrence | to check alone |
+| A label twice in `builtin_pool` | Allowed. Its grounds count once per occurrence | agrees |
 | A definition without parameters that nothing calls | Allowed | agrees |
 | When a visit is counted | At the event, after its operands | agrees |
 | White space and byte order mark in the JSON | Space, tab, LF and CR between tokens. A mark is refused | agrees |
 | The limits of 64 open containers and 8,000,000 bytes | Limits of the reference's reader, not of the language. Not applied here | differs on purpose |
 | A stop at the hold when construction does not fit | The run is cut. There is no hold to stop at | agrees |
 | Profile names other than the two of edition 3 | Refused as a document error, since other editions are out of scope | not compared for older profiles |
-| A definition or a pattern variable named `entry` | Allowed. Only sites and parameters are excluded | variable agrees, definition to check |
-| Whether a natural counts as a visit in the walk over the roots | Yes | to check at the bound |
+| A definition or a pattern variable named `entry` | Allowed. Only sites and parameters are excluded | agrees |
+| Whether a natural counts as a visit in the walk over the roots | Yes | agrees |
 | A result whose text is enormous because parts are shared | Prices and end are printed, the result is left out, exit 3 | not compared |
 | The predicted number of events in `checks.json` | Not printed here. The reference gives all 20 predicted numbers | - |
 
+## Pitfalls
+
+- The reference takes minutes to check a definition with 100,000 sites, and its records grow with
+  the number of waiting operands. Keep compared programs small, or give them a grant of zero.
+- The reference wants the document's batch and start on its command line.
+- A planted bug can make a loop endless, so the scripts give up on a run after a while.
+
 ## What is left
 
-1. The bounds of the walks: 100,000 visits, reserved labels and grounds, at the bound and one over.
-2. One small document for each unclear rule above, on both evaluators.
-3. Test 4: JSON nested over 64 levels and deep values (Rust only, not compared), long loops, speed.
-4. `REPORT.md`, with the output of one last run of every script.
-5. Push, once GitHub access is repaired.
+1. Test 4: JSON nested over 64 levels and deep values (Rust only, not compared), long loops, speed.
+2. `REPORT.md`, with the output of one last run of every script.
+3. Push, once GitHub access is repaired.
