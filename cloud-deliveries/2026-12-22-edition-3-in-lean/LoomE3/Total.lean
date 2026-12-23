@@ -178,11 +178,11 @@ theorem step_down {P : Program} {σ : Schedule} {c c' : Config} (h : step P σ c
 
 /-- The run from a state, computed step by step. Lean accepts the definition because of `step_down`. -/
 def run (P : Program) (σ : Schedule) (c : Config) : Outcome :=
-  match h : step P σ c with
+  match _h : step P σ c with
   | .stop o => o
   | .go c' => run P σ c'
 termination_by (c.bal.W, measureOf P c.control c.stack)
-decreasing_by exact step_down h
+decreasing_by exact step_down (by assumption)
 
 theorem run_stop {P σ c o} (h : step P σ c = .stop o) : run P σ c = o := by
   rw [run]; split
@@ -213,7 +213,7 @@ theorem ends_run (P : Program) (σ : Schedule) (c : Config) : Ends P σ c (run P
     rw [run_go h]
     exact ⟨d, .step h hr, hs⟩
 termination_by (c.bal.W, measureOf P c.control c.stack)
-decreasing_by exact step_down h
+decreasing_by exact step_down (by assumption)
 
 theorem ends_iff {P σ c o} : Ends P σ c o ↔ run P σ c = o := by
   constructor
