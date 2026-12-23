@@ -366,6 +366,15 @@ doc("report-writes-names-literally", "L110.4 L77.4 L88", {"d(p)": "x; x=case é 
 doc("names-of-a-length-the-document-has", "L59.9 L36", {"d(p)": "x; x=tuple a b; a=length a1; a1=local p; b=length b1; b1=local p"}, {"t": ["tuple", ["two", "two"]], "two": 2})
 doc("two-grounds-below-a-number-out-of-range", "L104.6 L104.5", pool={"o": ["case", "a", 2, 2, "c"], "c": ["case", "a", 2, 5, "n"], "n": 1}, decl=A2, expect="2 grounds")
 doc("a-bare-none-argument-names-its-subjects-payment", "L65.3 L65.5 L65.10", {"d(p)": "x; x=call f a b; a=of a1 truth else a2; a1=local p; a2=lit n; b=lit n", "f(q,r)": "x; x=local q"})
+# ---- 7. Written after the smallest set was first chosen: gaps that the frozen faults don't show ----
+SCREEN = "u=local p; v=lit n"
+doc("operand-of-compare-is-an-analysis", "L112.4", {"d(p)": "x; x=compare y z; y=of u truth else v; z=lit n; " + SCREEN}, expect="analysis as operand")
+doc("second-operand-of-compare-is-an-analysis", "L112.4", {"d(p)": "x; x=compare z y; y=of u truth else v; z=lit n; " + SCREEN}, expect="analysis as operand")
+doc("first-operand-of-add-is-an-analysis", "L112.4", {"d(p)": "x; x=add y z; y=of u truth else v; z=lit n; " + SCREEN}, expect="analysis as operand")
+doc("tuple-of-get-is-an-analysis", "L112.4", {"d(p)": "x; x=get y z; y=of u truth else v; z=lit n; " + SCREEN}, expect="analysis as operand")
+doc("index-of-get-is-an-analysis", "L112.4", {"d(p)": "x; x=get z y; y=of u truth else v; z=lit n; " + SCREEN}, expect="analysis as operand")
+doc("contents-that-differ-in-one-point", "L13.4", pool={"n": 1, "wide": 2**33 + 1, "wider": 2**64 + 1, "high": 2**33, "zero": 0, "e": ["tuple", []], "t": ["tuple", ["n"]], "tt": ["tuple", ["n", "n"]], "tz": ["tuple", ["n", "zero"]], "zt": ["tuple", ["zero", "n"]],
+    "a": ["case", "a", 2, 0, "n"], "b": ["case", "b", 2, 0, "n"], "count": ["case", "a", 3, 0, "n"], "number": ["case", "a", 2, 1, "n"], "payload": ["case", "a", 2, 0, "zero"]}, W=2, C=0)
 def main():
     import model
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

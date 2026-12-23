@@ -10,7 +10,7 @@ def edited(root, edits):
     for f, old, new in edits:
         t = texts.get(f) or (root / f).read_bytes().decode()
         assert t.count(old) == 1, "%s: %d times: %r" % (f, t.count(old), old[:70])
-        assert old != new
+        assert old != new, "the edit changes nothing"
         texts[f] = t.replace(old, new)
     return texts
 def evaluator(row, repo, built, out):
@@ -43,7 +43,7 @@ def main():
     repo, built, faults, out = (Path(a).resolve() for a in sys.argv[1:5]); rows = [json.loads(l) for l in open(faults, encoding="utf-8") if l.strip()]
     def one(r):
         try: (evaluator if r["id"][0] == "E" else compiled)(r, repo, built, out); return r["id"], None
-        except Exception as e: return r["id"], str(e)
+        except Exception as e: return r["id"], str(e) or repr(e) or repr(e)
     with cf.ThreadPoolExecutor(os.cpu_count()) as pool: bad = [x for x in pool.map(one, rows) if x[1]]
     print(len(rows), "faults,", len(bad), "not planted"); [print(*b) for b in bad]
     return bool(bad)

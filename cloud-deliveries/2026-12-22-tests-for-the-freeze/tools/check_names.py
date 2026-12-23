@@ -29,7 +29,7 @@ def main():
         if code or json.loads(out.splitlines()[0])["kind"] == "pre-entry": count["no run"] += 1
         else: todo.append((n, raw, out))
     with tempfile.NamedTemporaryFile("wb", suffix=".jsonl") as f:
-        f.write(b"".join(r + b"\n" for _, r, _ in todo)); f.flush(); answers = subprocess.run([lean, f.name], capture_output=True, check=True).stdout.decode().splitlines()
+        f.write(b"".join(r + b"\n" for _, r, _ in todo)); f.flush(); answers = subprocess.run([lean, f.name], capture_output=True, check=True).stdout.decode().split("\n")[:-1]
     assert len(answers) == len(todo)
     for (n, raw, out), a in zip(todo, answers):
         a = json.loads(a); ds = list(json.loads(raw)["program"]["definitions"])
