@@ -1,0 +1,27 @@
+== FullProof
+  entries Lean.Meta.instanceExtension 4 in Construct
+  entries Lean.Meta.simpExtension 10 in Construct
+modules 148; constants 927; [(inductive, 1), (definition, 115), (theorem, 529), (constructor, 5), (recursor, 1)]; unsafe (compiled code), left out 276
+outside the namespaces: []
+axioms reached, by my own walk: [Classical.choice, Quot.sound, propext]; constants reached 2970
+exit 0
+== Own
+  entries Lean.Meta.instanceExtension 4 in Construct
+  entries Lean.Meta.simpExtension 10 in Construct
+  entries Lean.Meta.instanceExtension 1 in Own
+modules 149; constants 983; [(inductive, 1), (definition, 127), (theorem, 550), (constructor, 5), (recursor, 1)]; unsafe (compiled code), left out 299
+outside the namespaces: []
+axioms reached, by my own walk: [Classical.choice, Quot.sound, propext]; constants reached 3033
+exit 0
+== planted fault Fake (#print axioms alone sees nothing: 'Construct.fake' does not depend on any axioms)
+axiom Construct.hidden
+modules 1; constants 2; [(axiom, 1), (theorem, 1)]; unsafe (compiled code), left out 0
+outside the namespaces: []
+axioms reached, by my own walk: []; constants reached 1
+exit 1
+uncaught exception: (kernel) declaration type mismatch, 'Construct.fake' has type
+  True
+but it is expected to have type
+  Eq 0 1
+exit 1
+== modules replayed one by one, FullProof's 155 and Own: 156 accepted: 156
