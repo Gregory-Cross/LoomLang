@@ -1,6 +1,6 @@
 # The twelve, three ways
 
-Mine ([MINE.md](MINE.md)) were committed before anything else on the branch was opened. The blind reader saw only PAGE.md and [PROGRAMS.md](PROGRAMS.md). Then the evaluator with the author's two patches, and later the merge, ran them.
+Mine ([MINE.md](MINE.md)) were committed before anything else on the branch was opened. The blind reader ([BLIND.md](BLIND.md)) saw only PAGE.md and [PROGRAMS.md](PROGRAMS.md). Then the evaluator with the author's two patches, and later the merge, ran them.
 
 **All agree: 13 runs, every check, every `largest_alive`, every end** (13, 15, 9, 9, 15, 11, 12, 18, 13, 12 and 11, 21, 15). The blind reader also gave the lists of blocks of 2, 5, 6 and 11; they are the image's.
 
