@@ -1,0 +1,10 @@
+--- a/certify.py
++++ b/certify.py
+@@ -287,6 +287,7 @@
+         self.site[i] = name, occ, op
+         self.children[i] = [number(x) for x in args]
+         need(all(0 < c < i for c in self.children[i]), "a child after its parent")
++        need(not self.children[i] or self.children[i][-1] == i-1, "last child is not the preceding row")
+         self.copies.setdefault((name, occ), []).append(i)
+         self.steps += 1
+         need(self.steps < LIMIT, "too large for this check")

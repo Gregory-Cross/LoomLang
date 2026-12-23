@@ -1,0 +1,12 @@
+--- a/certify.py
++++ b/certify.py
+@@ -541,6 +541,9 @@
+                 self.release(steps.pop(0)[1])
+             self.take(steps, "jump", i)
+             need(self.loops and not steps and self.cells == {self.dest(a): ("node", a) for a in below} and [s for s, _ in self.sets] == [i] and not self.subjects, "jump")
++            # Runtime copies argument to formal j then clears the source.
++            # Old formal cells must be empty, including all argument sources.
++            need(not set(self.cells) & set(self.formals), "jump destination is held")
+             self.sets.pop()
+             return False
+         self.take(steps, "step", i)

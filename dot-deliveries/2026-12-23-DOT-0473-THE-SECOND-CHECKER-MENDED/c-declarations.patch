@@ -1,0 +1,119 @@
+--- a/certify.py
++++ b/certify.py
+@@ -100,11 +100,12 @@
+         self.lines, self.at = raw.decode().split("\n")[:-1], 0
+         self.size, self.array, self.nodes, self.bodies, self.image = {}, {}, [], {}, None
+         need(self.next() == '#include "a1.h"', "first line")
+-        given = set()
++        given, prototypes = set(), set()
+         while self.at < len(self.lines):
+             line = self.next()
+             if m := re.fullmatch(rf"(\w+) (loom_a1_\w+)\[{NUMBER}\]=\{{0\}};", line):
+                 need(TABLES.get(m[2]) == m[1] and m[2] not in self.size, "table " + line)
++                need(int(m[3]) > 0, "zero-size declared table")
+                 self.size[m[2]] = int(m[3])
+             elif m := re.fullmatch(r"static const ((?:struct )?\w+ (?:\*const )?)(\w+?)(?:_(\d+))?\[\]=\{(.+)\};", line):
+                 name = (m[2], int(m[3])) if m[3] else m[2]
+@@ -124,13 +125,13 @@
+                 given.add("fill")
+             elif line in GIVEN and line not in given:
+                 given.add(line)
+-            elif re.fullmatch(rf"static bool definition_{NUMBER}\(run \*,activation \*,size_t,cell \*\);", line):
+-                pass
++            elif m := re.fullmatch(rf"static bool definition_{NUMBER}\(run \*,activation \*,size_t,cell \*\);", line):
++                n = int(m[1])
++                need(n not in prototypes, "duplicate prototype")
++                prototypes.add(n)
+             elif line in NAMING and line not in given:
+                 given.add(line)
+-                while (inside := self.next()) not in NAMING[line]:
+-                    need(inside in PLAIN and "a1_cell" in line or any(re.fullmatch(w, inside) for w in WORDS) and all(re.fullmatch(STRING, s) for s in re.findall(r'"[^"]*"', inside)),
+-                         "naming " + inside[:60])
++                self.naming(line)
+             elif line == ROOT and "root" not in self.bodies:
+                 self.bodies["root"] = self.body(True)
+             elif (m := re.match(r"static .* bool definition_(\d+)\(", line)) and line == HEAD % int(m[1]) and int(m[1]) not in self.bodies:
+@@ -138,6 +139,47 @@
+             else:
+                 raise Refused("line " + line[:80])
+         need(len(given) == 4 + len(NAMING) and self.image and self.nodes and "root" in self.bodies, "a part is missing")
++        need(prototypes == set(self.bodies)-{"root"}, "prototype/body correspondence")
++        # Every array must be referenced by the image or a row; tags belong to heads.
++        names = {"written", "declared", "choices", "spoiled"}
++        for optional in ("first", "ruled"):
++            if optional in self.image: names.add(optional)
++        for r in self.nodes:
++            for column in (13,14,18,19):
++                if r[column] == "NULL": continue
++                m = re.fullmatch(r"(args|formals|arms|heads)_([0-9]+)", r[column])
++                need(m, "array reference")
++                kind, n = m[1], int(m[2]); names.add((kind,n))
++                if kind == "heads": names.add(("tags",n))
++        need(set(self.array) == names, "unused or missing array")
++        tables = {"loom_a1_tickets","loom_a1_visits"}
++        tables.update(x for x in TABLES if x in self.image)
++        need(set(self.size) == tables, "unused or missing backing table")
++
++    def naming(self, head):
++        switched = "a1_cell" in head
++        isread = "bool read" in head
++        word = WORDS[0 if isread else 1]
++        if switched:
++            need(self.next() == ("if(i==SIZE_MAX) return a1_empty(i,read);" if isread else "if(i==SIZE_MAX) return a1_full(i);"), "diagnostic projection")
++            need(self.next() == "switch(call) {", "diagnostic switch")
++        cases, indices = set(), set()
++        in_group = False
++        while (inside := self.next()) not in NAMING[head]:
++            if switched and (m := re.fullmatch(rf"case {NUMBER}:", inside)):
++                n = int(m[1])
++                need(n not in cases and (not in_group or not indices), "diagnostic case order")
++                cases.add(n); in_group = True
++            elif switched and inside == "break;":
++                need(in_group, "diagnostic break")
++                in_group = False; indices = set()
++            else:
++                need((not switched or in_group) and re.fullmatch(word, inside), "diagnostic grammar")
++                need(all(re.fullmatch(STRING, s) for s in re.findall(r'"[^"]*"', inside)), "diagnostic string")
++                m = re.match(r"if\(i==(\d+)\)", inside); n = int(m[1])
++                need(n not in indices, "duplicate diagnostic index")
++                indices.add(n)
++        need(not in_group, "unterminated diagnostic case")
+ 
+     def next(self):
+         need(self.at < len(self.lines), "end of the text")
+@@ -152,6 +194,12 @@
+         need(m and int(m[1]), "frame " + line)
+         need(top or self.next() == FRAME, "activation")
+         steps = self.block(top, bad, {"stop:"})
++        # A declaration in a nested block cannot establish the outer b.
++        declared = [s for s in steps if s[0] == "declare_b"]
++        def chooses(xs):
++            return any(s[0] in ("select","match") for s in xs)
++        need(len(declared) == int(chooses(steps)), "int b declaration/usage")
++        need(not declared or steps[0] == ("declare_b",), "int b outside prologue")
+         for line in (f"if(r->fault) return {bad};", f"for(size_t i={m[1]};i-->0;) if(!a1_release(r,&f,i,true)) return {bad};", "a1_abandon(r,&f);",
+                      *(("if(r->transport_stop || r->resource) { if(!a1_release(r,&f,SIZE_MAX,true)) return M1_INVALID; return M1_INCOMPLETE; }", *ROOT_END)
+                        if top else ("return false;", "}"))):
+@@ -163,8 +211,11 @@
+         while (line := self.next()) not in ends:
+             if line == "body:":
+                 steps.append(("body",))
+-            elif line in ("int b;", "(void)pass;"):
+-                need(all(s[0] == "nothing" for s in steps), "declaration")
++            elif line == "int b;":
++                need(not steps and ends == {"stop:"}, "int b outside function prologue")
++                steps.append(("declare_b",))
++            elif line == "(void)pass;":
++                need(not top and not steps and ends == {"stop:"}, "pass declaration")
+                 steps.append(("nothing",))
+             elif line == "a1_close(r,&f);" and not top:
+                 steps.append(("close",))
+@@ -421,7 +472,7 @@
+         self.cells, self.sets, self.subjects, self.peaks, self.calls = {}, [], 0, [(0, 0, 0, 0)], []
+         root, n = tree.root[name], len(tree.definitions[name]["parameters"])
+         self.formals = {j: ("param", j) for j in range(n)}
+-        steps = [s for s in steps if s[0] != "nothing"]
++        steps = [s for s in steps if s[0] not in ("nothing","declare_b")]
+         if top:
+             self.take(steps, "step", 0)
+             self.put(0, ("param", 0))

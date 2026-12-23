@@ -1,0 +1,1072 @@
+[
+  {
+    "id": "self-01",
+    "base": "self",
+    "category": "tail",
+    "expected_reason": "tail jump precedes clearing old parameter slots",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "455e6f716a1d12b7938781af80a7afc3411ad628e46b02f2606e9c019740774d",
+    "mutant": "self-01.c",
+    "edits": [
+      {
+        "line": 47,
+        "old": "if(!a1_release(r,&f,1,false)) return M1_INVALID;",
+        "new": "if(!a1_jump(r,&f,5)) goto stop;"
+      },
+      {
+        "line": 49,
+        "old": "if(!a1_jump(r,&f,5)) goto stop;",
+        "new": "if(!a1_release(r,&f,1,false)) return M1_INVALID;"
+      }
+    ]
+  },
+  {
+    "id": "self-02",
+    "base": "self",
+    "category": "tail",
+    "expected_reason": "tail preparation occurs before argument production",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "6a75d475cf578c2f68a61cf6e13e3db980849aba2b44bcbb00fc690f6628e338",
+    "mutant": "self-02.c",
+    "edits": [
+      {
+        "line": 45,
+        "old": "if(!a1_step(r,&f,4)) goto stop;",
+        "new": "if(!a1_tail(r,&f,5)) goto stop;"
+      },
+      {
+        "line": 46,
+        "old": "if(!a1_tail(r,&f,5)) goto stop;",
+        "new": "if(!a1_step(r,&f,4)) goto stop;"
+      }
+    ]
+  },
+  {
+    "id": "self-03",
+    "base": "self",
+    "category": "tail",
+    "expected_reason": "recursive argument is incorrectly the comparison zero occurrence, not k",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "7c8dc9bf71bd880a5b8bcc030fa9adcc529cb0b5728a2d945ea14e11b611c8f7",
+    "mutant": "self-03.c",
+    "edits": [
+      {
+        "line": 10,
+        "old": "{4}",
+        "new": "{2}"
+      }
+    ]
+  },
+  {
+    "id": "self-04",
+    "base": "self",
+    "category": "tail",
+    "expected_reason": "recursive formal metadata names unrelated f.n",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "12825019a89e3cd99a3bf0289f0ab6c3faf75fbe690c3d4a1e581dcad4ffe6d2",
+    "mutant": "self-04.c",
+    "edits": [
+      {
+        "line": 8,
+        "old": "\"d.p\"",
+        "new": "\"f.n\""
+      }
+    ]
+  },
+  {
+    "id": "self-05",
+    "base": "self",
+    "category": "row-order",
+    "expected_reason": "zero occurrence and local occurrence table rows swapped",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "57a5eced2976998d23e1cee62eeccd1ef801caff6f911c628763e0b0c7713426",
+    "mutant": "self-05.c",
+    "edits": [
+      {
+        "line": 19,
+        "old": "{\"x\",\"d.x\",NULL,LOCAL,0,0,3,1,\"d\",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},",
+        "new": "{\"zero\",\"d.zero\",\"zero\",LITERAL,0,0,3,2,\"d\",NULL,0,0,3,NULL,NULL,0,0,0,NULL,NULL},"
+      },
+      {
+        "line": 20,
+        "old": "{\"zero\",\"d.zero\",\"zero\",LITERAL,0,0,3,2,\"d\",NULL,0,0,3,NULL,NULL,0,0,0,NULL,NULL},",
+        "new": "{\"x\",\"d.x\",NULL,LOCAL,0,0,3,1,\"d\",NULL,0,0,2,NULL,NULL,0,0,0,NULL,NULL},"
+      }
+    ]
+  },
+  {
+    "id": "self-06",
+    "base": "self",
+    "category": "row-order",
+    "expected_reason": "comparison operands obtained in reverse order",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "35958c8dd5b838e8aee2d50ffbbfcdbcc48f57b25b7cf43e703aed67eea79118",
+    "mutant": "self-06.c",
+    "edits": [
+      {
+        "line": 37,
+        "old": "&f,1",
+        "new": "&f,2"
+      },
+      {
+        "line": 38,
+        "old": "&f,2",
+        "new": "&f,1"
+      }
+    ]
+  },
+  {
+    "id": "self-07",
+    "base": "self",
+    "category": "tail",
+    "expected_reason": "k literal wrong; recursive call now uses one rather than zero",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "a63160463da9b5bae7d3bcb320d105369c8f9eb8e6df29eb1a89e3a31790054e",
+    "mutant": "self-07.c",
+    "edits": [
+      {
+        "line": 22,
+        "old": "\"zero\"",
+        "new": "\"one\""
+      }
+    ]
+  },
+  {
+    "id": "self-08",
+    "base": "self",
+    "category": "row-order",
+    "expected_reason": "case arm recognizes tag 1 instead of 2",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "670d21ec66823fbd9bffac2101c860bcf54dde38c1443b236a8a2e4935fa73f8",
+    "mutant": "self-08.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "{{2,1,",
+        "new": "{{1,1,"
+      }
+    ]
+  },
+  {
+    "id": "self-09",
+    "base": "self",
+    "category": "digest",
+    "expected_reason": "digest first digit wrong",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "f6ab68c62b662b210bb5441c6cc218ebce1b5801ac0cdc3cbfa03c49eb19c0c2",
+    "mutant": "self-09.c",
+    "edits": [
+      {
+        "line": 27,
+        "old": "\"6a9f",
+        "new": "\"7a9f"
+      }
+    ]
+  },
+  {
+    "id": "self-10",
+    "base": "self",
+    "category": "size-bound",
+    "expected_reason": "ticket storage declaration differs from specified image bound",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "5007ec2fe06e2cc8841db5e1d0d6a7827951c43394dd414920d229a345b2860e",
+    "mutant": "self-10.c",
+    "edits": [
+      {
+        "line": 2,
+        "old": "[7]",
+        "new": "[8]"
+      }
+    ]
+  },
+  {
+    "id": "self-11",
+    "base": "self",
+    "category": "declaration",
+    "expected_reason": "unexpected declared choice despite empty start declarations",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "bf5717d3d8e10a5f41efb1947a461eafb5a6afa0e0152e41b58074b4a91f27de",
+    "mutant": "self-11.c",
+    "edits": [
+      {
+        "line": 14,
+        "old": "{{NULL,NULL}}",
+        "new": "{{\"tag\",\"2\"},{NULL,NULL}}"
+      }
+    ]
+  },
+  {
+    "id": "self-12",
+    "base": "self",
+    "category": "unused-table",
+    "expected_reason": "extraneous unused static table not emitted for start",
+    "baseline_sha256": "b7f9616273792f855c5000d4ef577a05246423a680eddb666ab841c6ee7258c0",
+    "start_sha256": "8a45fde1bca9f951f154243b7792a2ee6837b0d51b3a74953203b9d688ebf4c1",
+    "mutant_sha256": "e250605f1edfe32396455dd7bb62680867e43c5cb4c412671a40734efa2b7b31",
+    "mutant": "self-12.c",
+    "edits": [
+      {
+        "line": 16,
+        "old": "static const char *const spoiled[]={NULL};",
+        "new": "static const char *const spoiled[]={NULL};\nstatic const size_t unused_probe[]={2,0};"
+      }
+    ]
+  },
+  {
+    "id": "cross-01",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "root argument order reversed in crossing pass vector",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "0fdc58e6c6f4d3e254098fdc8fe60fccbab018cdc41cfa1d0829f2684b9cd6db",
+    "mutant": "cross-01.c",
+    "edits": [
+      {
+        "line": 82,
+        "old": "{frame[1],frame[2]}",
+        "new": "{frame[2],frame[1]}"
+      }
+    ]
+  },
+  {
+    "id": "cross-02",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "callee receives x and y in reversed order while index mapping remains crossed",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "ee97b1930ae2cf93373cc765a0ca461ea377f51ddee8a66b1647f477e6a12b0c",
+    "mutant": "cross-02.c",
+    "edits": [
+      {
+        "line": 41,
+        "old": "&f,0,pass+0",
+        "new": "&f,0,pass+1"
+      },
+      {
+        "line": 42,
+        "old": "&f,1,pass+1",
+        "new": "&f,1,pass+0"
+      }
+    ]
+  },
+  {
+    "id": "cross-03",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "callee receive evaluation order reversed",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "f0b109344cad89f9644398de4995c8768c39d2b8eb2a8ec5b03e4a2a8a8f33b4",
+    "mutant": "cross-03.c",
+    "edits": [
+      {
+        "line": 41,
+        "old": "&f,0,pass+0",
+        "new": "&f,1,pass+1"
+      },
+      {
+        "line": 42,
+        "old": "&f,1,pass+1",
+        "new": "&f,0,pass+0"
+      }
+    ]
+  },
+  {
+    "id": "cross-04",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "tail arg index metadata reverses requested (y,x) order",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "f39ab2efbe874334cd649542976e0f917dee1955ff8d04f55469afe21de7645a",
+    "mutant": "cross-04.c",
+    "edits": [
+      {
+        "line": 11,
+        "old": "{7,8}",
+        "new": "{8,7}"
+      }
+    ]
+  },
+  {
+    "id": "cross-05",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "m reads x in place of y",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "506052b1e7936c821740fef25c7c87050e1d6a314f349afa529bf28b8049a696",
+    "mutant": "cross-05.c",
+    "edits": [
+      {
+        "line": 26,
+        "old": "\"f\",NULL,0,1,3",
+        "new": "\"f\",NULL,0,0,3"
+      }
+    ]
+  },
+  {
+    "id": "cross-06",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "n reads y in place of x",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "2eb9028d8cfd2f4a3e721ebcd2df6bbe69c1e35a500507cd2684cecc4655088a",
+    "mutant": "cross-06.c",
+    "edits": [
+      {
+        "line": 27,
+        "old": "\"f\",NULL,0,0,4",
+        "new": "\"f\",NULL,0,1,4"
+      }
+    ]
+  },
+  {
+    "id": "cross-07",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "formal vector order reversed",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "02341ecac149ad30cffb0538b31e4e5dc19fd4df6c51fcfa6e5c899917c64220",
+    "mutant": "cross-07.c",
+    "edits": [
+      {
+        "line": 8,
+        "old": "{\"f.x\",\"f.y\"}",
+        "new": "{\"f.y\",\"f.x\"}"
+      }
+    ]
+  },
+  {
+    "id": "cross-08",
+    "base": "cross",
+    "category": "tail-cross",
+    "expected_reason": "tail open staged after first argument instead of before",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "c2ae94d4fb485af3143e911a67460a0dae920e06ebb12e295477473191de82f9",
+    "mutant": "cross-08.c",
+    "edits": [
+      {
+        "line": 53,
+        "old": "if(!a1_open(r,&f,9)) goto stop;",
+        "new": "if(!a1_step(r,&f,7)) goto stop;"
+      },
+      {
+        "line": 54,
+        "old": "if(!a1_step(r,&f,7)) goto stop;",
+        "new": "if(!a1_open(r,&f,9)) goto stop;"
+      }
+    ]
+  },
+  {
+    "id": "cross-09",
+    "base": "cross",
+    "category": "row-order",
+    "expected_reason": "compare step operands in reversed order",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "b807cf4726be752cc6c5c4127a29c5c67193e01b8e4a4128e9105e29720f14db",
+    "mutant": "cross-09.c",
+    "edits": [
+      {
+        "line": 46,
+        "old": "&f,4",
+        "new": "&f,5"
+      },
+      {
+        "line": 47,
+        "old": "&f,5",
+        "new": "&f,4"
+      }
+    ]
+  },
+  {
+    "id": "cross-10",
+    "base": "cross",
+    "category": "digest",
+    "expected_reason": "digest wrong first digit",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "67e50ff3b3af599a5f4a8f97b15252ce6e17b9c145add8706bdc311870d0e786",
+    "mutant": "cross-10.c",
+    "edits": [
+      {
+        "line": 32,
+        "old": "\"016b",
+        "new": "\"116b"
+      }
+    ]
+  },
+  {
+    "id": "cross-11",
+    "base": "cross",
+    "category": "size-bound",
+    "expected_reason": "sets array allocated at wrong declared bound, image unchanged",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "6c645865db47cc2ae36e61499a54cf0a01106e178e81081d68e7bf453c9e8a99",
+    "mutant": "cross-11.c",
+    "edits": [
+      {
+        "line": 5,
+        "old": "[2]",
+        "new": "[3]"
+      }
+    ]
+  },
+  {
+    "id": "cross-12",
+    "base": "cross",
+    "category": "unused-table",
+    "expected_reason": "unrequested unused formal-index metadata",
+    "baseline_sha256": "e4a48cd5a8a272eac2aafd69c8549c679c12f4637b44e34104b7b6c211646b03",
+    "start_sha256": "41a9ccf3716dc5e099226780cb2311ed2485485e649fff8097f4b3d20dac6999",
+    "mutant_sha256": "c26a2c1e4ec139e40e510ded6641a30dd912dc8ce70e969bc31ba03104ed7440",
+    "mutant": "cross-12.c",
+    "edits": [
+      {
+        "line": 17,
+        "old": "static const char *const spoiled[]={NULL};",
+        "new": "static const char *const spoiled[]={NULL};\nstatic const size_t unused_formal[]={1,0};"
+      }
+    ]
+  },
+  {
+    "id": "deep-01",
+    "base": "deep",
+    "category": "tail-cross",
+    "expected_reason": "callee activation bound loses current prefix",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "88a08f06464d5f696f7d07c124403aa00692ead2ee1d59daabb5e9a96a5f9473",
+    "mutant": "deep-01.c",
+    "edits": [
+      {
+        "line": 43,
+        "old": ".bound=r->prefix",
+        "new": ".bound=0"
+      }
+    ]
+  },
+  {
+    "id": "deep-02",
+    "base": "deep",
+    "category": "tail-cross",
+    "expected_reason": "callee activation origin visit made constant rather than current call visit",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "7f4482e9b8787e7797368ccd9eaf147ff9dff9791fefdd0f8af989c550abbaca",
+    "mutant": "deep-02.c",
+    "edits": [
+      {
+        "line": 43,
+        "old": "r->im->visits[call]",
+        "new": "1"
+      }
+    ]
+  },
+  {
+    "id": "deep-03",
+    "base": "deep",
+    "category": "tail-cross",
+    "expected_reason": "child depth recorded as caller depth rather than next level",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "122fc211fc580e7bbcb869260289356151fd6352e68616ede804441a47a5c128",
+    "mutant": "deep-03.c",
+    "edits": [
+      {
+        "line": 43,
+        "old": "caller->level+1",
+        "new": "caller->level"
+      }
+    ]
+  },
+  {
+    "id": "deep-04",
+    "base": "deep",
+    "category": "tail-cross",
+    "expected_reason": "recursion argument refers to literal one instead of subtraction result",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "394bb9069c40d63bded9e99bffa04283dd275bac91e5277182ddaf726d65a98a",
+    "mutant": "deep-04.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "{9}",
+        "new": "{8}"
+      }
+    ]
+  },
+  {
+    "id": "deep-05",
+    "base": "deep",
+    "category": "row-order",
+    "expected_reason": "subtraction operand order reversed",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "f6635a15aeabbbc8506bf189cd181ecb5c673f49330ad6701f450b6867ff8bcd",
+    "mutant": "deep-05.c",
+    "edits": [
+      {
+        "line": 11,
+        "old": "{7,8}",
+        "new": "{8,7}"
+      }
+    ]
+  },
+  {
+    "id": "deep-06",
+    "base": "deep",
+    "category": "row-order",
+    "expected_reason": "sum replaces add with subtraction",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "f5bd9e8b79e9e17f704be32033f826f8e47bdf7c67f6f82fae63a467ef4cdbda",
+    "mutant": "deep-06.c",
+    "edits": [
+      {
+        "line": 32,
+        "old": "NULL,ADD,",
+        "new": "NULL,SUB,"
+      }
+    ]
+  },
+  {
+    "id": "deep-07",
+    "base": "deep",
+    "category": "row-order",
+    "expected_reason": "base-case literal returns one instead of zero",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "42782ad25d1af0483f874aed63f1ea327ed2af23e9e92a17bcb77d0d8348d551",
+    "mutant": "deep-07.c",
+    "edits": [
+      {
+        "line": 33,
+        "old": "\"f.z\",\"zero\"",
+        "new": "\"f.z\",\"one\""
+      }
+    ]
+  },
+  {
+    "id": "deep-08",
+    "base": "deep",
+    "category": "row-order",
+    "expected_reason": "analysis selects wrong order tag",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "79ba6dbb42223d8b4d71e7c722b5b23c9d854c33a99ffdc019153bd58df69104",
+    "mutant": "deep-08.c",
+    "edits": [
+      {
+        "line": 15,
+        "old": "{{2,1,",
+        "new": "{{1,1,"
+      }
+    ]
+  },
+  {
+    "id": "deep-09",
+    "base": "deep",
+    "category": "digest",
+    "expected_reason": "digest wrong final digit",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "8be2fc5cb2f4fe154ec448d7529402c944b491c7757ae3457cdfad9cdf1771bb",
+    "mutant": "deep-09.c",
+    "edits": [
+      {
+        "line": 36,
+        "old": "0c1c9\"",
+        "new": "0c1c8\""
+      }
+    ]
+  },
+  {
+    "id": "deep-10",
+    "base": "deep",
+    "category": "size-bound",
+    "expected_reason": "actual subject array differs from bound in image",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "ef22ccb107123aeca4fa13c661a8d71fe08c9ba565aad0011c63e071b0902ec9",
+    "mutant": "deep-10.c",
+    "edits": [
+      {
+        "line": 7,
+        "old": "[63]",
+        "new": "[64]"
+      }
+    ]
+  },
+  {
+    "id": "deep-11",
+    "base": "deep",
+    "category": "declaration",
+    "expected_reason": "unrequested declared local choice entry",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "5e760d78a96e62bc1bfa395460718f174314fae95b63f4f546fa774b195e0425",
+    "mutant": "deep-11.c",
+    "edits": [
+      {
+        "line": 17,
+        "old": "{{NULL,NULL}}",
+        "new": "{{\"tag\",\"2\"},{NULL,NULL}}"
+      }
+    ]
+  },
+  {
+    "id": "deep-12",
+    "base": "deep",
+    "category": "unused-table",
+    "expected_reason": "extraneous unused written-occurrence list",
+    "baseline_sha256": "90a365b85d61c3eeabc1e4d30eeb875db5f83f6224c8568a9955efb19517bee2",
+    "start_sha256": "b0ffdb3eb6862f4f8c702223f9413ee74761d87e52573f475cecdf6f5775cb9b",
+    "mutant_sha256": "31cd5506a74eca970a191b6dbdb1db173c8e2dd364fb1ca5431f9f57e1c37dbd",
+    "mutant": "deep-12.c",
+    "edits": [
+      {
+        "line": 19,
+        "old": "static const char *const spoiled[]={NULL};",
+        "new": "static const char *const spoiled[]={NULL};\nstatic const size_t unused_written[]={4,8,12,0};"
+      }
+    ]
+  },
+  {
+    "id": "shared-01",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "duplicate local occurrence mapped to own index instead of shared first occurrence",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "b5c3813236a7646d38aa89cdba8c7045c5292402e3c2f9cae856178912393c84",
+    "mutant": "shared-01.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "{0,1,2,3,4,4,6,7}",
+        "new": "{0,1,2,3,4,5,6,7}"
+      }
+    ]
+  },
+  {
+    "id": "shared-02",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "first shared occurrence mapped to second occurrence instead of first",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "a1e2b791bb37eb1f8b358c5a3309fa6e459476abf5832f233689d6526f3868a3",
+    "mutant": "shared-02.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "{0,1,2,3,4,4,6,7}",
+        "new": "{0,1,2,3,5,4,6,7}"
+      }
+    ]
+  },
+  {
+    "id": "shared-03",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "shared occurrence name differs for second edge despite same source site",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "45a7b61d3369ebb9ceaac2ab71e3347141219e0f8268d4432fad7ddee54b7631",
+    "mutant": "shared-03.c",
+    "edits": [
+      {
+        "line": 19,
+        "old": "\"s\",\"d.s\"",
+        "new": "\"s2\",\"d.s2\""
+      }
+    ]
+  },
+  {
+    "id": "shared-04",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "second local read occurrence bound to original parameter instead of let",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "a65a20f3c45f7e569fbe240a71b85391219c7ef5afce34c5b746d03aebc6afc6",
+    "mutant": "shared-04.c",
+    "edits": [
+      {
+        "line": 19,
+        "old": "\"d\",NULL,0,1,6",
+        "new": "\"d\",NULL,0,0,6"
+      }
+    ]
+  },
+  {
+    "id": "shared-05",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "repeated occurrence acquisition order reversed even with equal numeric values",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "752d7d4c83e8a934beb3f9253d2e72c3253824f15076ccd56bea3e3c1ffbcb32",
+    "mutant": "shared-05.c",
+    "edits": [
+      {
+        "line": 36,
+        "old": "&f,4",
+        "new": "&f,5"
+      },
+      {
+        "line": 37,
+        "old": "&f,5",
+        "new": "&f,4"
+      }
+    ]
+  },
+  {
+    "id": "shared-06",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "first add operand position order reversed despite commutative result",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "42e390e25d424d416d178fb64f987262ba4db720d5ce4b63574b1a9ed62e9803",
+    "mutant": "shared-06.c",
+    "edits": [
+      {
+        "line": 5,
+        "old": "{1,2}",
+        "new": "{2,1}"
+      }
+    ]
+  },
+  {
+    "id": "shared-07",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "second add references first repeated site twice and loses second edge",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "76624ace4d1ef5baa955d2140f4d3424ef993f2f9ab6de8c04f94567dcd53bab",
+    "mutant": "shared-07.c",
+    "edits": [
+      {
+        "line": 6,
+        "old": "{4,5}",
+        "new": "{4,4}"
+      }
+    ]
+  },
+  {
+    "id": "shared-08",
+    "base": "shared",
+    "category": "row-order",
+    "expected_reason": "let body changes second add to subtract",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "06662536cfdaec4f1218520a0c3fb052a7e909d656a78676bb36b1c3dd8f5029",
+    "mutant": "shared-08.c",
+    "edits": [
+      {
+        "line": 20,
+        "old": "NULL,ADD,",
+        "new": "NULL,SUB,"
+      }
+    ]
+  },
+  {
+    "id": "shared-09",
+    "base": "shared",
+    "category": "digest",
+    "expected_reason": "digest wrong initial digit",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "b7c800741ff481f3ae0193b6ffa914a9f0809da5699798b7f96f45e0b133886f",
+    "mutant": "shared-09.c",
+    "edits": [
+      {
+        "line": 23,
+        "old": "\"3d2b",
+        "new": "\"4d2b"
+      }
+    ]
+  },
+  {
+    "id": "shared-10",
+    "base": "shared",
+    "category": "size-bound",
+    "expected_reason": "ticket array declaration increases bound but image remains fixed",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "7400be36a5770b4ede11778dc79419590f22ba7897161e0aa1dd24992908d6c3",
+    "mutant": "shared-10.c",
+    "edits": [
+      {
+        "line": 2,
+        "old": "[9]",
+        "new": "[10]"
+      }
+    ]
+  },
+  {
+    "id": "shared-11",
+    "base": "shared",
+    "category": "declaration",
+    "expected_reason": "extraneous declaration contradicts empty declaration list",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "5439b83b35a32aaa1e0cb5efba0c3b7f56e6a27f75caf4b2af026415b5255835",
+    "mutant": "shared-11.c",
+    "edits": [
+      {
+        "line": 9,
+        "old": "{{NULL,NULL}}",
+        "new": "{{\"tag\",\"2\"},{NULL,NULL}}"
+      }
+    ]
+  },
+  {
+    "id": "shared-12",
+    "base": "shared",
+    "category": "unused-table",
+    "expected_reason": "adds unrelated unused shared-first table",
+    "baseline_sha256": "d4783d63cc0d16e7fe301ade46278b61e6f7bead8841376add8fb18237ebcc4c",
+    "start_sha256": "5e27414fd7812d6ab81f45f67c98dec1445704c00284c81a8f411479c8dd25a1",
+    "mutant_sha256": "773f90ac3e4d8e8eb5c9459cbbce323374a9d28652c63fef1cf968fa27017fff",
+    "mutant": "shared-12.c",
+    "edits": [
+      {
+        "line": 11,
+        "old": "static const char *const spoiled[]={NULL};",
+        "new": "static const char *const spoiled[]={NULL};\nstatic const size_t unused_first[]={0,1,2};"
+      }
+    ]
+  },
+  {
+    "id": "rules-01",
+    "base": "rules",
+    "category": "declaration",
+    "expected_reason": "declared tag arity changed from 2 to 3",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "6aa6c96800f79b228a0be039a32c10811dedde3068089df3b38bc8628fb25f08",
+    "mutant": "rules-01.c",
+    "edits": [
+      {
+        "line": 14,
+        "old": "{\"tag\",\"2\"}",
+        "new": "{\"tag\",\"3\"}"
+      }
+    ]
+  },
+  {
+    "id": "rules-02",
+    "base": "rules",
+    "category": "declaration",
+    "expected_reason": "effective choice table tag arity disagrees with declaration",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "13419178b9fd29024b283b451b72d2e1a771f3120bc9c58d960edd2d40bce7a0",
+    "mutant": "rules-02.c",
+    "edits": [
+      {
+        "line": 15,
+        "old": "{\"tag\",\"2\"}",
+        "new": "{\"tag\",\"3\"}"
+      }
+    ]
+  },
+  {
+    "id": "rules-03",
+    "base": "rules",
+    "category": "declaration",
+    "expected_reason": "effective choice table renames declared tag",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "7efe1702eff3279e028709a535f27ce5c2e90202fa3187f4d068cf711650df9b",
+    "mutant": "rules-03.c",
+    "edits": [
+      {
+        "line": 15,
+        "old": "{\"tag\",\"2\"}",
+        "new": "{\"wrong\",\"2\"}"
+      }
+    ]
+  },
+  {
+    "id": "rules-04",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "wrong constructor case tag for first rule head (0 changed to 1)",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "66668d6b0a473c65b9fe21f5819e502c36beaca0ce9973e783b948385dccf812",
+    "mutant": "rules-04.c",
+    "edits": [
+      {
+        "line": 11,
+        "old": "{{3,0},{0,0}}",
+        "new": "{{3,1},{0,0}}"
+      }
+    ]
+  },
+  {
+    "id": "rules-05",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "rule head order swapped; catch-all precedes constructor row",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "90ee30a4edbf2cefa6ec790c834abafe2e53db4ec93f0231f0f183a735b1f96e",
+    "mutant": "rules-05.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "{tags_6+0,1,1,\"f.r0.x\"},{tags_6+1,0,1,\"f.r1.x\"}",
+        "new": "{tags_6+1,0,1,\"f.r1.x\"},{tags_6+0,1,1,\"f.r0.x\"}"
+      }
+    ]
+  },
+  {
+    "id": "rules-06",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "rule body mapping reverses rule priority association",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "a3b07a9fa47da81ff99019ea4da6d3d3fb211ba0cb4e2aa8ae993195dd82ea11",
+    "mutant": "rules-06.c",
+    "edits": [
+      {
+        "line": 10,
+        "old": "{4,5}",
+        "new": "{5,4}"
+      }
+    ]
+  },
+  {
+    "id": "rules-07",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "generated first and second branch body execution swapped",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "4f4703780d6c8c116d0dec434bb905be8f6049ed566aad394ae02c67e87145df",
+    "mutant": "rules-07.c",
+    "edits": [
+      {
+        "line": 40,
+        "old": "&f,4",
+        "new": "&f,5"
+      },
+      {
+        "line": 43,
+        "old": "&f,5",
+        "new": "&f,4"
+      }
+    ]
+  },
+  {
+    "id": "rules-08",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "first constructor binder has wrong declared identity",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "72c6d42178806211b5770656dd2f10f3ec40136f6b48518a65f80b2f5448cc0c",
+    "mutant": "rules-08.c",
+    "edits": [
+      {
+        "line": 12,
+        "old": "\"f.r0.x\"",
+        "new": "\"f.r1.x\""
+      }
+    ]
+  },
+  {
+    "id": "rules-09",
+    "base": "rules",
+    "category": "row-order",
+    "expected_reason": "constructed argument case changes tag 1 to 0 against input",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "a48cfe60543f6dcdcf22196b398625f551cd03b6485d0212e997285e71b738b9",
+    "mutant": "rules-09.c",
+    "edits": [
+      {
+        "line": 21,
+        "old": "NULL,0,3,1,NULL,NULL",
+        "new": "NULL,0,3,0,NULL,NULL"
+      }
+    ]
+  },
+  {
+    "id": "rules-10",
+    "base": "rules",
+    "category": "digest",
+    "expected_reason": "digest wrong first digit",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "c443afe5dae6e5e42b367a917251bba28a638bfaacbe9dc2afa0f5ca415b9e1a",
+    "mutant": "rules-10.c",
+    "edits": [
+      {
+        "line": 27,
+        "old": "\"caf4",
+        "new": "\"daf4"
+      }
+    ]
+  },
+  {
+    "id": "rules-11",
+    "base": "rules",
+    "category": "size-bound",
+    "expected_reason": "ticket bound increased but image count unchanged",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "6a7f8b9f5235beeba44c40b738de1a9ca7051f5c36ec28778b161d9a49c92201",
+    "mutant": "rules-11.c",
+    "edits": [
+      {
+        "line": 2,
+        "old": "[8]",
+        "new": "[9]"
+      }
+    ]
+  },
+  {
+    "id": "rules-12",
+    "base": "rules",
+    "category": "unused-table",
+    "expected_reason": "extraneous unused ruled table with identical row",
+    "baseline_sha256": "9673d0cc6885dec58b9b4744013f3c5f36452e3416c4bd4f314562266af1b05d",
+    "start_sha256": "f869eaebb88de9381cce92cc95bbeb8d155575a4056792c18b1eeb1da9e50847",
+    "mutant_sha256": "fefbe5514690688b0387a481265b2f41b05c98fae50359de17146b83084de9d5",
+    "mutant": "rules-12.c",
+    "edits": [
+      {
+        "line": 17,
+        "old": "static const size_t ruled[]={6};",
+        "new": "static const size_t ruled[]={6};\nstatic const size_t unused_ruled[]={6};"
+      }
+    ]
+  }
+]

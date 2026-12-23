@@ -1,0 +1,1 @@
+Prior exact 60 diagnostic suffix edits archive not available; rerun same R2 recipe on five frozen new synthetic baseline texts ×12 suffixes. Predicted accepted by both old/new; static only, no claim same prior inputs or native equivalence.

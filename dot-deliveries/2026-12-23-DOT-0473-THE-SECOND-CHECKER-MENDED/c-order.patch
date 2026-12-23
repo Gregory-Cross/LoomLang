@@ -1,0 +1,45 @@
+--- a/certify.py
++++ b/certify.py
+@@ -104,10 +104,11 @@
+         while self.at < len(self.lines):
+             line = self.next()
+             if m := re.fullmatch(rf"(\w+) (loom_a1_\w+)\[{NUMBER}\]=\{{0\}};", line):
+-                need(TABLES.get(m[2]) == m[1] and m[2] not in self.size, "table " + line)
++                need(TABLES.get(m[2]) == m[1] and m[2] not in self.size and self.image is None, "table " + line)
+                 need(int(m[3]) > 0, "zero-size declared table")
+                 self.size[m[2]] = int(m[3])
+             elif m := re.fullmatch(r"static const ((?:struct )?\w+ (?:\*const )?)(\w+?)(?:_(\d+))?\[\]=\{(.+)\};", line):
++                need(not self.nodes, "metadata declaration after node rows")
+                 name = (m[2], int(m[3])) if m[3] else m[2]
+                 need((KINDS if m[3] else SINGLE).get(m[2]) == m[1] and name not in self.array and str(name[1]) == m[3] if m[3] else SINGLE.get(m[2]) == m[1]
+                      and name not in self.array, "array " + line[:60])
+@@ -118,23 +119,27 @@
+                     self.nodes.append(atoms(line[1:-2]))
+                     need(len(self.nodes[-1]) == 20, "node columns")
+             elif line.startswith("static const image program={") and self.image is None:
+-                need(line.endswith("};") and line.count("{NULL,NULL}") == 1, "image row")
++                need(self.nodes and "cell loom_a1_projection={0};" in given and line.endswith("};") and line.count("{NULL,NULL}") == 1, "image row")
+                 self.image = atoms(line[28:-2].replace("{NULL,NULL}", "NULL"))
+             elif line == FILL[0] and "fill" not in given:
+                 need(self.next() == FILL[1], "fill")
+                 given.add("fill")
+             elif line in GIVEN and line not in given:
++                if line.startswith("const image"): need(self.image is not None, "image accessor before image")
++                if line.startswith("m1_status"): need("root" in self.bodies, "root wrapper before body")
+                 given.add(line)
+             elif m := re.fullmatch(rf"static bool definition_{NUMBER}\(run \*,activation \*,size_t,cell \*\);", line):
+                 n = int(m[1])
+-                need(n not in prototypes, "duplicate prototype")
++                need(n not in prototypes and not self.bodies, "duplicate or late prototype")
+                 prototypes.add(n)
+             elif line in NAMING and line not in given:
+                 given.add(line)
+                 self.naming(line)
+             elif line == ROOT and "root" not in self.bodies:
++                need(self.image is not None and "fill" in given, "body before image or fill")
+                 self.bodies["root"] = self.body(True)
+             elif (m := re.match(r"static .* bool definition_(\d+)\(", line)) and line == HEAD % int(m[1]) and int(m[1]) not in self.bodies:
++                need(self.image is not None and "fill" in given and int(m[1]) in prototypes, "body before its declaration")
+                 self.bodies[int(m[1])] = self.body(False)
+             else:
+                 raise Refused("line " + line[:80])

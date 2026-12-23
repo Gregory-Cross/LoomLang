@@ -1,0 +1,15 @@
+--- a/certify.py
++++ b/certify.py
+@@ -651,7 +651,11 @@
+         if not waiting:  # a function that nothing calls must be right too. Its first step at a site tells whose it is
+             waiting = [(g, tree.site.get(next((s[1] for s in steps if s[0] in SITED), 0), (None,))[0]) for g, (_, steps) in text.bodies.items() if g not in body][:1]
+     need(body.keys() == text.bodies.keys(), "a function was not read")
+-    # The most at one time, over at most DEPTH live frames. While a callee takes its arguments, the caller's set is open and its cells are empty.
++    # Entry commit gives root level 1; maximum 64 frames, 63 entered calls.
++    # Runtime checks before each push/acquisition, so count the post-insertion
++    # simultaneous occupancy (not occupancy plus an additional spare).
++    # While a callee receives arguments the caller set is open and argument
++    # cells empty. The blocked depth-64 call can still open and stage arguments.
+     own = {f: [max(p[k] for p in b.peaks) for k in range(4)] for f, b in body.items()}
+     most = {f: list(v) for f, v in own.items()}
+     for _ in range(DEPTH - 1):

@@ -1,0 +1,31 @@
+--- a/certify.py
++++ b/certify.py
+@@ -637,7 +637,7 @@
+     """Refused, or the least sizes of the four tables."""
+     text = Text(raw)
+     digest = string(text.image[0]) or b""
+-    need(re.fullmatch(rb"[0-9a-f]{64}", digest) and subject in (None, digest.decode()), "subject")
++    need(isinstance(subject,str) and re.fullmatch(rb"[0-9a-f]{64}", digest) and subject == digest.decode(), "subject")
+     tree = Tree(start, text)
+     body, waiting = {}, [("root", tree.entry)]
+     while waiting:
+@@ -668,6 +668,8 @@
+ 
+ def check(start, raw, subject=None):
+     """(accepted, why)"""
++    if subject is None:
++        return False, "UNBOUND: no independently supplied subject digest"
+     sys.setrecursionlimit(20000)
+     try:
+         return True, certify(start, raw, subject)
+@@ -688,6 +690,7 @@
+             document = json.loads(a.read(), object_pairs_hook=once)
+         except (Refused, ValueError) as fault:
+             sys.exit(f"REFUSED, the start: {fault}")
+-        accepted, why = check(document, b.read())
+-    print("ACCEPTED, least sizes" if accepted else "REFUSED", why)
+-    sys.exit(not accepted)
++        subject = sys.argv[3] if len(sys.argv) == 4 else None
++    accepted, why = check(document, b.read(), subject)
++    print("CERTIFIED, capacity bound" if accepted else "UNBOUND" if subject is None else "REFUSED", why)
++    sys.exit(0 if accepted else 2 if subject is None else 1)
