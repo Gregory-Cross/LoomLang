@@ -83,6 +83,18 @@ def lines(record):
     return [json.loads(x) for x in record.split("\n")[:-1]]
 
 
+def read_ending(record):
+    """The same from the last event and the last line only, for the many runs whose first run was read whole."""
+    end = record.rfind("\n", 0, -1) + 1
+    p = json.loads(record[end:])
+    if p["kind"] == "pre-entry":
+        return read_record(record)
+    at = record.rfind('"kind":"private-event"')
+    event = json.loads(record[record.rfind("\n", 0, at) + 1 : record.index("\n", at)])
+    p = p["projection"]
+    return "run", end_of(p)[0], *event["committed_pair"], end_of(p)[1], (p["selected_debit"], p["available"]) if "available" in p else None
+
+
 def read_record(record):
     """What a record of the reference says about the end, the result and the amounts. The amounts are added up here from the single
     events and compared with the sum that the record itself gives."""
@@ -112,7 +124,7 @@ def read_words(words):
     return "refused", "walk" if "walk" in words else "document", None
 
 
-def reference(text, observer="ordinary", records=False):
+def reference(text, observer="ordinary", records=False, read=read_record):
     try:
         d = json.loads(text)
         key = d["batch"] + "/" + d["start"]
@@ -122,7 +134,7 @@ def reference(text, observer="ordinary", records=False):
         key = "x/x"
     code, out, err = call([REF, key, observer, "program-stdin", str(len(text))], text)
     if code == 0 and not err:
-        a = read_record(out.decode())
+        a = read(out.decode())
     elif code == 2 and not out:
         a = read_words(err.decode("utf-8", "backslashreplace"))
     else:

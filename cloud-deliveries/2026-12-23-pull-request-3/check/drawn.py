@@ -91,7 +91,7 @@ class Draw:
             return self.site(["literal", self.value(want, 2)])
         ways = ["let", "leaf"]
         calls = [f for f, (_, k) in self.sig.items() if k == want]
-        ways += ["call"] * (4 if calls else 0) + ["analysis"] * (4 if self.b and not op else 0)
+        ways += ["call"] * (7 if calls else 0) + ["analysis"] * (4 if self.b and not op else 0)
         ways += ["num"] * 5 if want == N else ["get", "tuple", "tuple", "tuple"] if want == T else ["make"] * 3 + ["get"]
         if want == "order":
             ways += ["compare"] * 5
@@ -109,7 +109,7 @@ class Draw:
             f = r.choice(calls)
             return self.site(["call", f, [self.ex(k, scope, d) for k in self.sig[f][0]]])
         if w == "num":
-            w = r.choice(["add", "add", "sub", "sub", "length", "get"])
+            w = r.choice(["add", "add", "sub", "sub", "length", "length", "length", "get"])
         if w in ("add", "sub", "compare"):
             a = self.ex(N, scope, d, True)
             return self.site(["prim", w, [a, a if r.random() < .12 else self.ex(N, scope, d, True)]])
@@ -159,11 +159,11 @@ class Draw:
     def random_def(self, name, kinds, want, top=False):
         r = self.r
         scope = self.begin(name, kinds)
-        if self.b and not top and r.random() < .55:
+        if self.b and not top and r.random() < .75:
             rules = []
-            for i in range(r.randrange(1, 6)):
+            for i in range(r.choice([1, 1, 2, 3, 5])):
                 names, inner = ["b0", "b1", "x", "y", "entry", "p", "o", "m"], []
-                sure = r.random() < .2
+                sure = r.random() < .12
                 heads = [self.pattern(k, 0 if sure else 5, i, names, inner) for k in kinds]
                 rules.append({"patterns": heads, "body": self.ex(want, inner, r.randrange(3))})
             self.end(rules=rules)
@@ -208,7 +208,7 @@ class Draw:
         v = self.case(ch, j, self.empty())
         if way == "list":
             for _ in range(r.randrange(14)):
-                v = self.case(ch, k, self.put(("t", (self.nat(self.number()), v)), ["tuple", [self.nat(self.number()), v]]) if False else self.pair(v))
+                v = self.case(ch, k, self.pair(v))
             self.begin(name, [ch, N])
             x, a = "%s.r1.x" % name, "%s.r1.a" % name
             part = lambda i: self.site(["get", self.loc(x), self.lit(i)])
@@ -301,7 +301,7 @@ def judge(seed):
 
     def both(title, d, observer, due=None):
         t = c.pack(d)
-        theirs, record = c.reference(t, observer, True)
+        theirs, record = c.reference(t, observer, True, c.read_record if title == "wide" else c.read_ending)
         ours = c.rust(t, observer)
         seen["%s: %s" % (title, " ".join(map(str, theirs[:2 if theirs[0] != "report" else 1])) if theirs[0] != "none" else "NOT COMPARED")] += 1
         if theirs[0] != "none" and json.dumps(ours) != json.dumps(theirs) or due and theirs[1:5] != due:
