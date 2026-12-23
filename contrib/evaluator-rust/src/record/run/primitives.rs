@@ -1,7 +1,7 @@
 //! The events of the primitives.
 
 use super::{position, Frame, Run};
-use crate::document::Content;
+use crate::document::{Content, Primitive};
 use crate::nat::Nat;
 use crate::output::{list, Out};
 use crate::prices;
@@ -10,22 +10,31 @@ use std::io::Write;
 use std::rc::Rc;
 
 impl<'t> Run<'_, 't> {
-    pub(super) fn add(&mut self, frame: &Frame) -> (Event<'t>, usize) {
+    pub(super) fn add_or_sub(&mut self, frame: &Frame, kind: Primitive) -> (Event<'t>, usize) {
+        let is_add = kind == Primitive::Add;
         let Some([x, y]) = self.naturals(frame) else {
-            return self.wrong_kind(frame, "wrong_kind_add_price");
+            let price = if is_add { "wrong_kind_add_price" } else { "wrong_kind_sub_price" };
+            return self.wrong_kind(frame, price);
         };
         let (a, b) = (x.bits(), y.bits());
-        let (m, p, work) = (a.max(b), prices::p(a, b), prices::add(a, b));
+        let (m, p) = (a.max(b), prices::p(a, b));
+        let (names, work, result_width, result) = if is_add {
+            let names = ["natural_add_price", "natural-add", "constructed-sum"];
+            (names, prices::add(a, b), m + 1, x.add(&y))
+        } else {
+            let names = ["natural_sub_price", "natural-sub", "constructed-difference"];
+            (names, prices::sub(a, b), a, x.monus(&y))
+        };
+        let [price_name, route, source_kind] = names;
         let price = vec![
             ("left_width", number(a)),
             ("right_width", number(b)),
             ("m", number(m)),
             ("p", number(p)),
             ("T", number(4 * p)),
-            ("R", number(m + 1)),
+            ("R", number(result_width)),
             ("work", Out::Number(work.into())),
         ];
-        let result = x.add(&y);
         let construction = result.bits();
         let value = self.values.form(Content::Natural(result.clone()));
         let reference = self.values.name(value);
@@ -42,7 +51,7 @@ impl<'t> Run<'_, 't> {
             source: vec![("operands", self.completed(frame))],
             quote: vec![
                 ("operand_headers", self.operand_headers(frame)),
-                ("natural_add_price", Out::Object(price)),
+                (price_name, Out::Object(price)),
             ],
             size_reads: Some(self.size_reads(frame, [x, y])),
             stage: vec![
@@ -52,7 +61,7 @@ impl<'t> Run<'_, 't> {
                 ("reference", reference.clone()),
                 ("accesses", Out::List(payloads.collect())),
             ],
-            primitive: Some(primitive("natural-add", "constructed-sum", reference)),
+            primitive: Some(primitive(route, source_kind, reference)),
             ..Event::default()
         };
         (event, value)

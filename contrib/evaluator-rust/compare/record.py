@@ -38,7 +38,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add")
+WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add", "sub")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -81,6 +81,11 @@ BUGS = [
      'members.push(("contribution_reads", self.contributions(frame)));', ""),
     ("record/run/primitives.rs", "the right digit is read before the left one",
      "[(index, 0), (index, 1)]", "[(index, 1), (index, 0)]"),
+    ("record/run/primitives.rs", "the price of a difference has the width of a sum",
+     "(names, prices::sub(a, b), a, x.monus(&y))", "(names, prices::sub(a, b), m, x.monus(&y))"),
+    ("record/run/primitives.rs", "both digits are read only while both exist",
+     "let longest = operands[0].bits().max(operands[1].bits());",
+     "let longest = operands[0].bits().min(operands[1].bits());"),
     ("record/ledger.rs", "the hold of the work already holds the construction",
      "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
      "let unreserved = pair(&self.available);"),
@@ -206,9 +211,6 @@ class Plain(Generator):
     def __init__(self, seed, profile):
         super().__init__(seed, profile)
         self.branching = False
-
-    def arithmetic(self, kind, scope, depth, operand):
-        return self.primitive("add", scope, depth)
 
 
 def compared(job):

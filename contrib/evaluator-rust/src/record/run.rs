@@ -167,7 +167,9 @@ impl<'a, 't> Run<'a, 't> {
                 let (count, number) = (self.choices.count(choice).clone(), number.clone());
                 self.form(&frame, price, Content::Case { choice, count, number, payload })
             }
-            Form::Primitive(Primitive::Add, _) => self.add(&frame),
+            Form::Primitive(primitive @ (Primitive::Add | Primitive::Sub), _) => {
+                self.add_or_sub(&frame, *primitive)
+            }
             _ => {
                 let (definition, occurrence) = self.start.names(frame.site);
                 return missing(format!("the event of the site {definition}.{occurrence}"));
