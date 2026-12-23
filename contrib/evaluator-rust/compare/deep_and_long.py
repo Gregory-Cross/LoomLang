@@ -15,7 +15,7 @@ import time
 from multiprocessing import Pool
 
 from evaluators import REFERENCE, RUST, canonical, key, reference, rust
-from small_cases import plain, refused, ruled, start
+from small_cases import plain, ruled, start
 
 # The prices, as [work, construction].
 
@@ -267,19 +267,12 @@ def deep_program(n):
     return document({"d": plain(["p"], "l0", **sites)}, 2), returned("⟨" * n + "2" + "⟩" * n), paid, 2 * n + 2
 
 
-def nested_patterns(n):
-    """A pattern of n constructors, which nests the JSON of the document about 2n levels deep."""
-    pattern = ["var", "x"]
-    pool = {"v": 5}
-    for i in range(n):
-        pattern = ["con", "a", 0, [pattern]]
-        pool[f"v{i + 1}"] = ["case", "a", 1, 0, f"v{i}" if i else "v"]
-    definitions = {
-        "d": plain(["p"], "c", c=["call", "f", ["a"]], a=["local", "d.p"]),
-        "f": ruled(["n"], [([pattern], "x")], x=["local", "f.r0.x"]),
-    }
-    deep = start(definitions, pool, offered=f"v{n}", grant=(FAR, FAR), declarations=[["a", 1]])
-    return deep, returned(5), total(ENTRY, READ, CALL, READ), 4
+def deep_input(n):
+    """The document writes a value of n cases inside each other, each under a label of its own. The
+    JSON text is not deep: a reader may refuse more than 64 open arrays and objects."""
+    pool = {"v0": 5} | {f"v{i + 1}": ["case", "a", 1, 0, f"v{i}"] for i in range(n)}
+    made = start(None, pool, offered=f"v{n}", grant=(FAR, FAR), declarations=[["a", 1]])
+    return made, returned("a.0(" * n + "5" + ")" * n), total(ENTRY, READ), 2
 
 
 FAMILIES = [
@@ -295,7 +288,7 @@ FAMILIES = [
     (doubling, 200, 100_000),
     (large_number, 200, 1_000_000),
     (deep_program, 200, 100_000),
-    (nested_patterns, 28, 99_999),
+    (deep_input, 200, 99_999),
 ]
 
 
@@ -319,32 +312,6 @@ def measured(text, *options, stack=256):
     return int(code), run.stdout, float(seconds), float(peak)
 
 
-def spelled(value):
-    """JSON text of a value of any depth. The json module of Python recurses, so patterns that
-    are too deep for it are written here."""
-    try:
-        return canonical(value)
-    except RecursionError:
-        rules = value["program"]["definitions"]["f"]["rules"]
-        depth, pattern = 0, rules[0]["patterns"][0]
-        while pattern[0] == "con":
-            depth, pattern = depth + 1, pattern[3][0]
-        rules[0]["patterns"] = ["DEEP"]
-        deep = '["con","a",0,[' * depth + '["var","x"]' + "]]" * depth
-        return canonical(value).replace(b'"DEEP"', deep.encode())
-
-
-def levels(text):
-    """The most brackets of a JSON text that are open at once."""
-    # What stands outside the quotes. A string here has no escapes.
-    marks = b"".join(text.split(b'"')[::2])
-    depth = most = 0
-    for mark in marks:
-        depth += (mark in b"[{") - (mark in b"]}")
-        most = max(most, depth)
-    return most
-
-
 def answer(end, paid):
     return canonical({**end, "paid": {"work": paid[0], "construction": paid[1]}}) + b"\n"
 
@@ -358,7 +325,7 @@ def small(number):
 
 def large(family, size, stack=256):
     made, end, paid, events = family(size)
-    text = spelled(made)
+    text = canonical(made)
     code, out, seconds, peak = measured(text, stack=stack)
     return code == 0 and out == answer(end, paid), events, seconds, peak, len(text), out[:200]
 
@@ -384,15 +351,6 @@ def main():
     for family in REPEATED:
         good, *_, out = large(family, 200_000, stack=1024)
         print(f"  {verdict(good)}  {family.__name__} 200,000 with a stack of 1 MiB" + ("" if good else f"\n{out!r}"))
-
-    print("The reference refuses JSON nested over 64 levels, so the last document is NOT COMPARED:")
-    for size, accepts in ((28, True), (29, False)):
-        text = canonical(nested_patterns(size)[0])
-        good = rust(text)["result"] == 5 and (reference(text)[0] == refused("document")) != accepts
-        what = "both accept" if accepts else "only this evaluator accepts"
-        print(f"  {verdict(good)}  {what} {size} constructors, nested {levels(text)} levels deep")
-    size = FAMILIES[-1][-1]
-    print(f"        {size} constructors are nested {levels(spelled(nested_patterns(size)[0]))} levels deep")
 
     print("Speed of the long loop, three runs, and one of a loop that is ten times as long:")
     for size in (10_000_000, 10_000_000, 10_000_000, 100_000_000):

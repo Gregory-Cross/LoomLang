@@ -33,7 +33,7 @@ Standing rules:
 
 | File | Contents |
 |---|---|
-| `src/json.rs` | the JSON reader, any depth |
+| `src/json.rs` | the JSON reader, at most 64 open arrays and objects |
 | `src/document.rs` | document rules, names, scopes, slots |
 | `src/admission.rs` | grounds, reports, walk bounds, the B14 screen |
 | `src/prices.rs` | every price |

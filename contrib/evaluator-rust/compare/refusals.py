@@ -355,6 +355,16 @@ class Faults:
         else:
             self.d["builtin_pool"] = [self.pick(self.d["pool"]) for _ in range(4)]
 
+    def nesting(self):
+        """An unused pattern that opens up to 80 arrays and objects at once. More than 64 are an error."""
+        pattern = self.r.choice([["var", "x"], ["con", "order", 0, []]])
+        for _ in range(self.r.choice([26, 27, 28, 29, 36])):
+            pattern = ["con", "order", 1, [pattern]]
+        self.definitions["deep"] = {
+            "parameters": ["p"], "sites": {"n": ["literal", self.pick(self.d["pool"])]},
+            "rules": [{"patterns": [pattern], "body": "n"}],
+        }
+
     def choice_name(self):
         self.d["declarations"].append([self.r.choice(["a.b", "(", ")", ",", "⟨", "x⟩", "ok"]), 2])
 
@@ -364,7 +374,7 @@ GROUNDS = ["grant", "offered", "selection", "declare", "declare_again", "undecla
            "unused_rules", "profile", "operand", "operand_in_a_rule"]
 ERRORS = ["remove_member", "extra_member", "other_shape", "bad_name", "rename_site", "pool_reference",
           "pool_twice", "natural", "reference", "share", "idle_site", *["binder"] * 5, "call", "other_form",
-          "schedule", "entry", "fixed_text", "handles", "choice_name"]
+          "schedule", "entry", "fixed_text", "handles", "choice_name", "nesting"]
 
 
 def damage(text, r):

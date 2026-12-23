@@ -188,6 +188,17 @@ for visit, debit in ((1, [24, 1]), (2, [28, 2]), (3, [29, 3]), (10**30, [0, 0]))
 case("a grant of 1000 digits", start(grant=(10**1000, 10**1000)),
      returned(1, 2, selected_debit=[1, 0], available=[10**1000 - 1, 10**1000]), linked=True)
 
+# The reader: 64 arrays and objects may be open at once. Each constructor of a pattern opens two, and
+# seven are open around the pattern.
+for constructors, child, levels in ((28, [["var", "x"]], 64), (29, [], 65), (29, [["var", "x"]], 66)):
+    pattern = ["con", "a", 0, child]
+    for _ in range(constructors - 1):
+        pattern = ["con", "a", 0, [pattern]]
+    case(f"an unused pattern that opens {levels} arrays and objects at once",
+         start({"d": plain(["p"], "n", n=["local", "d.p"]),
+                "f": ruled(["q"], [([pattern], "m"), ([pattern], "o")], m=["literal", "v"], o=["literal", "v"])},
+               declarations=[["a", 1]]), returned(1, 2) if levels == 64 else refused("document"))
+
 # The bytes.
 case("white space between the tokens, and a line feed at the end", start(), returned(1, 2),
      spelled=lambda d: canonical(d).replace(b":", b" \t:\r\n ") + b"\n")

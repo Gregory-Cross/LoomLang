@@ -2,14 +2,17 @@
 //!
 //! It accepts objects, arrays, strings without escape sequences, naturals written as canonical
 //! decimal numerals, and null. An object keeps the written order of its members and may not
-//! repeat a name. The parsed document is one flat list, so nesting of any depth is read, walked
-//! and dropped without recursion.
+//! repeat a name. At most 64 arrays and objects may be open at once. The parsed document is one
+//! flat list.
 
 use crate::nat::Nat;
 use std::collections::HashSet;
 use std::ops::Range;
 
 type Bytes = Range<usize>;
+
+/// How many arrays and objects may be open at once. Empty ones count too.
+const MOST_OPEN: usize = 64;
 
 #[derive(Debug, PartialEq)]
 pub struct ReadError {
@@ -153,6 +156,9 @@ impl<'t> Reader<'t> {
             // A value starts here.
             let mut shape = match self.peek() {
                 Some(opener @ (b'{' | b'[')) => {
+                    if self.open.len() == MOST_OPEN {
+                        return self.fail("more than 64 arrays and objects are open");
+                    }
                     self.at += 1;
                     let object = opener == b'{';
                     self.open.push(Open { object, name, first: self.pending.len() });
@@ -348,15 +354,19 @@ mod tests {
     }
 
     #[test]
-    fn depth_has_no_limit() {
-        let depth = 1_000_000;
-        let text = "[".repeat(depth) + &"]".repeat(depth);
-        let document = Document::read(text.as_bytes()).unwrap();
-        let mut node = document.root();
-        for _ in 1..depth {
-            [node] = node.items().unwrap();
+    fn sixty_four_containers_may_be_open() {
+        for (open, close, empty) in [("[", "]", "[]"), ("{\"a\":", "}", "{}")] {
+            let around =
+                |levels, inside: &str| open.repeat(levels) + inside + &close.repeat(levels);
+            // A scalar opens nothing. An empty container opens one, also when it is closed at once.
+            assert_eq!(fault(&around(64, "1")), None);
+            assert_eq!(fault(&around(63, empty)), None);
+            for inside in [empty, "[1]", "[", "{"] {
+                let first = 64 * open.len();
+                assert_eq!(fault(&around(64, inside)).map(|f| f.0), Some(first), "{open} {inside}");
+            }
         }
-        assert_eq!(node.list().unwrap().len(), 0);
-        assert!(fault(&"[".repeat(depth)).is_some());
+        // Closed containers no longer count.
+        assert_eq!(fault(&("[".repeat(63) + &"[],".repeat(100) + "[]" + &"]".repeat(63))), None);
     }
 }

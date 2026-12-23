@@ -69,6 +69,8 @@ BUGS = [
      "self.open[site - self.first] = None;", ""),
     ("document.rs", "the pool may hold a content twice",
      "if !contents.insert(&entry.content) {", "if !contents.insert(&entry.content) && false {"),
+    ("json.rs", "65 arrays and objects may be open at once",
+     "self.open.len() == MOST_OPEN", "self.open.len() > MOST_OPEN"),
     ("json.rs", "an object may repeat a member name",
      "names.insert(&self.text[c.name.clone()])", "names.insert(&self.text[c.name.clone()]) || true"),
 ]
