@@ -2,7 +2,7 @@
 new: profile a4-pair with the seven operations; every event's name, price and formed value, and the ending, against the small model here
 (written from E3-b, E3-c and the table of dot/0430; R+1 for and, or, xor). old: a3a-pair and a3b-pair without the seven operations, but
 with the seven words as names of definitions, choices, sites, parameters and pool labels; here also the bytes of OTHER_EVALUATOR."""
-import collections, json, random, subprocess, sys
+import collections, json, random, resource, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 sys.setrecursionlimit(100000)
 SEVEN = ["mul", "divmod", "shl", "shr", "and", "or", "xor"]
@@ -85,6 +85,11 @@ def model(d):
     except Fail as s: end = ("failure", s.args[0])
     return ev, end, [W - bal[0], C - bal[1]]
 def text(v): return str(v) if isinstance(v, int) else "⟨" + ",".join(map(text, v[1:])) + "⟩" if v[0] == "t" else "%s.%d(%s)" % (v[1], v[3], text(v[4]))
+def size(v, memo):
+    """length of the text of v, shared parts counted each time, without writing it"""
+    if isinstance(v, int): return 1
+    if id(v) not in memo: memo[id(v)] = 1 + sum(size(x, memo) for x in (v[1:] if v[0] == "t" else v[4:]))
+    return memo[id(v)]
 def shown(v): return v if isinstance(v, int) else text(v)
 def make(rnd, n, old):
     prof = rnd.choice(["a3b-pair", "a3b-pair", "a3a-pair"]) if old else "a4-pair"; plain = prof == "a3a-pair"
@@ -138,6 +143,7 @@ def make(rnd, n, old):
     d = dict(batch="X", start="n%d" % n, context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=prof), export="b", program="P", schedule=sch, scope="serial-root"), pool=pool,
       admissions={"h": rnd.choice(labels)}, offered=["h"], grant=dict(W=6000, C=600), declarations=[[ch, 3]], program=dict(entry=en, definitions=defs), selection=sel, builtin_pool=[])
     ev, end, used = model(d); g = rnd.random()
+    if end[0] != "stop" and size(end[1] if end[0] == "result" else ("t", *end[1]), {}) > 20000: raise IndexError   # its text would be too long
     if g < .25: d["grant"] = dict(W=max(0, rnd.randrange(used[0] + 1)), C=600)
     elif g < .4: d["grant"] = dict(W=6000, C=rnd.randrange(used[1] + 1))
     elif g < .5: d["grant"] = dict(W=used[0], C=used[1])
@@ -146,7 +152,9 @@ def make(rnd, n, old):
         d["context"]["schedule"] = dict(selection=[*rnd.choice(priced), rnd.choice([1, 1, 1, 2])], after=rnd.choice(["before-quote", "hold", "commit"]), cause="k")
     return d
 def ask(ev, d, obs):
-    b = json.dumps(d, ensure_ascii=False).encode(); p = subprocess.run([ev, d["batch"] + "/" + d["start"], obs, "program-stdin", str(len(b))], input=b, capture_output=True, timeout=30)
+    b = json.dumps(d, ensure_ascii=False).encode(); 
+    try: p = subprocess.run([ev, d["batch"] + "/" + d["start"], obs, "program-stdin", str(len(b))], input=b, capture_output=True, timeout=10, preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_AS, (10 ** 9, 10 ** 9)))
+    except subprocess.TimeoutExpired: return 99, b"", b"no end within 10 s"
     return p.returncode, p.stdout, p.stderr
 def one(a):
     n, seed, old, ev, other = a; rnd = random.Random("%s/%d" % (seed, n))
