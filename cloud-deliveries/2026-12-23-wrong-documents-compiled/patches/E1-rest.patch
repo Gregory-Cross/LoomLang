@@ -1,0 +1,97 @@
+diff --git a/compiler/m2/integration/child.c b/compiler/m2/integration/child.c
+index 05544b6..4119b02 100644
+--- a/compiler/m2/integration/child.c
++++ b/compiler/m2/integration/child.c
+@@ -112,14 +112,17 @@ static bool token(wire *w, int byte)
+     blanks(w);
+     return take(w, byte);
+ }
+-#define ESCAPES false /* its strings are written without escapes */
+ #define KEYED 0
+ #else
+ #define blanks(w) ((void)0)
+ #define token take
+-#define ESCAPES true
+ #define KEYED 0x7000 /* fixture_key, reading and statement */
+ #endif
++#ifdef LOOM_A1
++#define ESCAPES false /* the reference reader takes no string with an escape, in any edition */
++#else
++#define ESCAPES true
++#endif
+ 
+ static bool digit(int byte)
+ {
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index f671a6c..7e67126 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -110,13 +110,11 @@ def nesting(x):
+     return deepest
+ 
+ def start(raw):
+-    """The decoded start. One of edition E2 or E3 has exactly its edition's members, plain strings and canonical naturals.
++    """The decoded start. It has plain strings and canonical naturals. One of edition E2 or E3 has exactly its edition's members.
+ 
+     This is the envelope only. The program and the pool are for the reader."""
+     d=decode(raw)
+     name=edition_name(d["context"]["descriptors"]["profile"])
+-    if name=="E1":
+-        return d
+     require(b"\\" not in raw,name+" escaped string")
+     def canonical(digits):
+         require(re.fullmatch("0|[1-9][0-9]*",digits),name+" numeral")
+@@ -124,6 +122,8 @@ def start(raw):
+     def outside(text):
+         raise ValueError(name+" number "+text)
+     d=json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_int=canonical,parse_float=outside,parse_constant=outside)
++    if name=="E1":
++        return d
+     require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")
+     c,declared,stop=d["context"],d["declarations"],d["context"]["schedule"]
+     if name=="E3":
+@@ -186,10 +186,12 @@ def check_names(parameters, sites):
+ 
+ def read(d):
+     g=d["program"]
++    require(set(g)<={"entry","definitions"},"Read program members")
+     entry=identifier(g["entry"])
+     require(list(g["definitions"])==[entry],"Read definition")
+     fn=g["definitions"][entry]
+-    require(len(fn["parameters"])==1,"Read parameter")
++    require(set(fn)<={"parameters","root","sites"},"Read definition members")
++    require(type(fn["parameters"]) is list and len(fn["parameters"])==1,"Read parameter")
+     sites=fn["sites"]
+     check_names(fn["parameters"], sites)
+     require(0<len(sites)<=8000000,"CAPPED site count")
+diff --git a/compiler/m2/machine/calls.py b/compiler/m2/machine/calls.py
+index 8473549..85ce6c6 100644
+--- a/compiler/m2/machine/calls.py
++++ b/compiler/m2/machine/calls.py
+@@ -144,8 +144,7 @@ def _read(data, p2_graph, trace):
+     require(isinstance(definitions, dict) and entry in definitions, "Read entry definition")
+     profile = data["context"]["descriptors"]["profile"]
+     # A member that nothing reads would be in no record, so a start with one could pass for the start without it.
+-    strict = profile in E2_PROFILES
+-    require(not strict or set(program) <= {"entry", "definitions"}, "Read program members")
++    require(set(program) <= {"entry", "definitions"}, "Read program members")
+     if p2_graph:
+         require(profile in P2_GRAPH_PROFILES, "Read P2 graph profile")
+     e2 = not p2_graph and profile in E2_PROFILES
+@@ -154,7 +153,7 @@ def _read(data, p2_graph, trace):
+     for name in (entry, *sorted(set(definitions) - {entry})):
+         identifier(name)
+         definition = definitions[name]
+-        require(not strict or set(definition) <= {"parameters", "root", "sites"}, "Read definition members")
++        require(set(definition) <= {"parameters", "root", "sites"}, "Read definition members")
+         parameters = definition["parameters"]
+         require(isinstance(parameters, list) and (p2_graph or e2 or bool(parameters)),
+                 "Read zero arity outside A-1")
+@@ -428,6 +427,7 @@ def check_profile(data):
+     reading = data.get("reading")
+     require(reading in (None, "metered"), "reading")
+     if reading is not None:
++        require(all(len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")
+         return  # The runtime reports unresolvable profiles first.
+     require(profile not in UNARY_PROFILES, f"reading required for {profile}")
+     outside = REFERENCE_ROWS.get(profile, frozenset()) - prices(profile)

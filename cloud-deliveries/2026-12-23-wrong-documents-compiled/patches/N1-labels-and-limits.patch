@@ -1,0 +1,28 @@
+diff --git a/compiler/m2/OPEN-ITEM.md b/compiler/m2/OPEN-ITEM.md
+index 4e7ebc2..8ebb2d7 100644
+--- a/compiler/m2/OPEN-ITEM.md
++++ b/compiler/m2/OPEN-ITEM.md
+@@ -153,7 +153,9 @@ PROPOSED, from ERRATUM-24: *The strict check refuses an A-1 image whose planned
+ |---|---|---|---|
+ | **F4** | No program runs under b4-pair or b8-pair, which edition 1's table doesn't have. The reference runs both. | The writer of the offer refuses the two by name, and an image of either refuses every offer (exit 2, `image or offer`). It does so also for a start that the reference answers with a report before the entry, which the image could print correctly. Under b4-pair a call or a let, and under b8-pair a let, is still refused earlier, when the image is built (P2REV2: 784 cases). Before this refusal, the event lines of a plain program lacked the member `choices` of `start_context`, which the reference prints for each profile with a price for `case`. The eight frozen rows `gate-b4` and `gate-b8` keep their words, because their offers fail before the profile is looked at. `development/profile_names.py` has a row for each profile name. | whoever wants to run these profiles: print the member, take the two refusals away, and give both profiles a place in the edition's table |
+ | **Names** | In editions E1 and E2, a name of a definition, a parameter or a site is an ASCII letter or underscore, then ASCII letters, digits, underscores or hyphens. So is a label that a literal reads. Any other is refused when the image is built. The reference takes every name that is not empty and has no dot, and every label ([PROGRAM-INPUT.md](../../reference/ocaml/PROGRAM-INPUT.md)). Edition E3 follows the reference. All refuse a parameter or a site named `entry`, and a parameter named like a site of its definition. | A named limit: no image gives a wrong answer (P1REV). | nothing planned |
+-| **No parameter** | A definition or a call without arguments is refused at Read. | The reference refuses batch A's MR-nullary too, a call without arguments. | nothing planned |
++| **No parameter** | In edition E1 a definition or a call without arguments is refused at Read. | The reference refuses the call, too. It runs a program of b2-pair or b3-pair with such a definition that nothing calls. | nothing planned |
++| **Labels** | In editions E1 and E2 the labels `canonical` and `hash` must be K0 and H0. The writer of the offer refuses others by name, and so does every image. | The reference takes any text there. Only in edition E3 does it want these two. | an owner decision: this limit, or the same rule in the reference |
++| **Report only** | In edition E1 a program with a tuple or a case is refused at Read. | The reference answers a b2-pair or b3-pair start with one such site by the report `missing-operation-row`. | nothing planned |
+ | **N1, a limit of `ref()`** | It marks a null block as a failed line and cannot name the fault itself. With no earlier refusal the run would end as a storage stop. | By reading, no path does that: an earlier check refuses first (P2R2, P2REV3). | the next change to a1_records.c, if one is wanted |
+ | **Unwind table** | The strict check does not compare the unwind table with the instructions that move the stack pointer. | Claude Rev2's own reader found the two equal in all 259 images it read (B4AREV). | nothing planned |
+ | **F6** | as in A-1a's section | unchanged | nothing planned |
+diff --git a/compiler/m2/machine/a1_emit.py b/compiler/m2/machine/a1_emit.py
+index 7e67126..57c9ac0 100644
+--- a/compiler/m2/machine/a1_emit.py
++++ b/compiler/m2/machine/a1_emit.py
+@@ -144,6 +144,8 @@ def prepare(raw,observer,mixed=False):
+     d=start(raw)
+     require(observer in ("ordinary","linked-exact"),"observer")
+     profile=d["context"]["descriptors"]["profile"]
++    # The evaluator asks for these two texts in edition 3 alone, and every image wants them (OPEN-ITEM.md, Labels).
++    require([d["context"]["descriptors"].get(k) for k in ("canonical","hash")]==["K0","H0"],"descriptor labels other than K0 and H0")
+     if edition_name(profile)!="E1":
+         # The members keep their order. The program goes out, and three members follow in this order.
+         subject=a2_subject.record(d)

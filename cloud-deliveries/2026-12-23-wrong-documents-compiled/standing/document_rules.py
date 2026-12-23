@@ -248,7 +248,7 @@ TWINS = [
     ("writer", "the members of a program, one definition", "machine/a1_emit.py", '    require(set(g)<={"entry","definitions"},"Read program members")\n', "", "a1one", "S21"),
     ("writer", "the members of a definition", "machine/calls.py", '        require(set(definition) <= {"parameters", "root", "sites"}, "Read definition members")\n', "", "b3", "S22"),
     ("writer", "a reading makes definitions unary", "machine/calls.py", '        require(all(len(d["parameters"]) == 1 for d in data["program"]["definitions"].values()), "Read unary definition")\n', "", "b3met", "G08"),
-    ("writer", "one parameter of the entry", "machine/calls.py", "        if name == entry or profile in UNARY_PROFILES:\n", "        if profile in UNARY_PROFILES:\n", "b3", "G23"),
+    ("writer", "the members of a start", "machine/a1_emit.py", '    require(set(d)==(E3_MEMBERS if name=="E3" else E2_MEMBERS),name+" members")\n', "", "a2", "S02"),
     ("writer", "a mark in a choice's name", "machine/choices.py", "        require(not any(mark in name for mark in MARKS),", "        require(True,", "a3a", "G21"),
     ("writer", "a literal without an entry", "machine/a1_emit.py", 'require(site[0]!="literal" or site[1] in d["pool"],', "require(True,", "b13", "G32"),
     ("gate", "a mapping without an entry", "integration/p2_receive.py", '        _check(mapping[handle] in pool, "a mapping without an entry", "admissions", handle)\n', "        pass\n", "a2tuple", "G17"),
@@ -408,9 +408,11 @@ def main():
         import a1_offer
         options.folder.mkdir()
         build, subjects, count = a1_offer.workshop(options.folder)[0], {}, Counter()
-        with ProcessPoolExecutor(options.jobs) as stations, ThreadPoolExecutor(2) as builders:
+        with ProcessPoolExecutor(options.jobs) as pool:  # all of it before the first thread, since a process that has threads must not fork
+            stations = list(pool.map(station_letters, names))
+        with ThreadPoolExecutor(3) as builders:
             images = {(n, m): builders.submit(build, n, documents.RIGHT[n], m, []) for n in names for m in MODES}
-            for n, letters, digest, subject in stations.map(station_letters, names):
+            for n, letters, digest, subject in stations:
                 subjects[n], row = subject, table["starts"][n]
                 if digest != row["sha256"] or len(letters) != row["documents"]:
                     report.append(dict(case="the documents of " + n, differ="others than the table's. Ask the evaluator again: --reference, --renew"))
