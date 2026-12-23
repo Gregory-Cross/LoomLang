@@ -13,3 +13,5 @@ Read so far: AGENTS.md, EDITION.md at the bound commit, the author's REPORT.md, 
 
 A pass will count only where a planted fault has been seen to fail.
 2026-12-23T08:39:06Z
+
+Rule for the 30 documents of part 1 (chosen before any record was opened): sort the 163 names by the SHA-256 of 'review|' + name, take the first 30: 1-records/chosen30.txt.
