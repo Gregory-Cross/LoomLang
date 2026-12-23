@@ -6,28 +6,55 @@ use crate::nat::Nat;
 use crate::output::{Members, Out};
 use std::io::{self, Write};
 
-/// A value is known by its place: first the pool, then what the run forms, in the order of the
-/// Commits. Nothing leaves the list, because the line of a formation is far longer than its value.
+/// A value is known by its place: first the pool, then the built-in empty tuple and none, then what
+/// the run forms, in the order of the Commits. Nothing leaves the list, because the line of a
+/// formation is far longer than its value.
 pub struct Values<'a, 't> {
     pool: &'a [Entry<'t>],
-    formed: Vec<Content<'t>>,
+    more: Vec<Content<'t>>,
+    /// The none that a wrong kind gives.
+    pub none: usize,
 }
 
 impl<'a, 't> Values<'a, 't> {
     pub fn new(start: &'a Start<'t>) -> Values<'a, 't> {
-        Values { pool: &start.pool, formed: Vec::new() }
+        let pool = &start.pool;
+        // An equal entry of the pool stands in for a built-in constant if a root reaches it.
+        let rooted = start.reached(start.roots().chain(start.reserved.iter().copied()));
+        let entry = |equal: &dyn Fn(&Content) -> bool| {
+            (0..pool.len()).find(|entry| rooted[*entry] && equal(&pool[*entry].content))
+        };
+        let is_empty = |content: &Content| matches!(content, Content::Tuple(f) if f.is_empty());
+        let is_none = |content: &Content| match content {
+            Content::Case { choice: "option", number: Nat::Small(0), payload, .. } => {
+                is_empty(&pool[*payload].content)
+            }
+            _ => false,
+        };
+        let empty = entry(&is_empty).unwrap_or(pool.len());
+        let none = Content::Case {
+            choice: "option",
+            count: Nat::Small(2),
+            number: Nat::ZERO,
+            payload: empty,
+        };
+        Values {
+            pool,
+            more: vec![Content::Tuple(vec![]), none],
+            none: entry(&is_none).unwrap_or(pool.len() + 1),
+        }
     }
 
     /// Adds what the next Commit forms.
     pub fn form(&mut self, content: Content<'t>) -> usize {
-        self.formed.push(content);
-        self.pool.len() + self.formed.len() - 1
+        self.more.push(content);
+        self.pool.len() + self.more.len() - 1
     }
 
     pub fn content(&self, value: usize) -> &Content<'t> {
         match self.pool.get(value) {
             Some(entry) => &entry.content,
-            None => &self.formed[value - self.pool.len()],
+            None => &self.more[value - self.pool.len()],
         }
     }
 
@@ -44,16 +71,16 @@ impl<'a, 't> Values<'a, 't> {
     }
 
     pub fn name(&self, value: usize) -> Out<'t> {
-        match self.pool.get(value) {
-            None => {
-                let ordinal = value - self.pool.len() + 1;
-                Out::List(vec![Out::Text("formed"), Out::Number(ordinal.into())])
-            }
-            Some(_) if self.is_zero(value) => {
-                Out::List(vec![Out::Text("canonical"), Out::Text("natural-zero")])
-            }
-            Some(entry) => Out::Text(entry.label),
-        }
+        let (kind, which) = match self.pool.get(value) {
+            Some(_) if self.is_zero(value) => ("canonical", Out::Text("natural-zero")),
+            Some(entry) => return Out::Text(entry.label),
+            None => match value - self.pool.len() {
+                0 => ("builtin", Out::Text("empty-tuple")),
+                1 => ("builtin", Out::Text("none")),
+                i => ("formed", Out::Number((i - 1).into())),
+            },
+        };
+        Out::List(vec![Out::Text(kind), which])
     }
 
     /// What a Stage says of a new tuple or case.
@@ -67,15 +94,20 @@ impl<'a, 't> Values<'a, 't> {
     }
 
     fn header(&self, value: usize) -> Members<'t> {
-        let (kind, arity) = match self.content(value) {
-            Content::Natural(_) => ("natural", None),
-            Content::Tuple(fields) => ("tuple", Some(("arity", Out::Number(fields.len().into())))),
-            Content::Case { .. } => ("case", None),
-        };
         let mut header = self.tag(value);
-        header.push(("kind", Out::Text(kind)));
-        header.extend(arity);
+        header.push(("kind", Out::Text(self.kind(value))));
+        if let Content::Tuple(fields) = self.content(value) {
+            header.push(("arity", Out::Number(fields.len().into())));
+        }
         header
+    }
+
+    pub fn kind(&self, value: usize) -> &'static str {
+        match self.content(value) {
+            Content::Natural(_) => "natural",
+            Content::Tuple(_) => "tuple",
+            Content::Case { .. } => "case",
+        }
     }
 
     /// What tells a case from others, and nothing for a natural or a tuple.

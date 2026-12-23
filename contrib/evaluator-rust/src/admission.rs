@@ -280,17 +280,7 @@ fn judge_roots<'t>(start: &Start<'t>, choices: &Choices, grounds: &mut Grounds<'
 
     // The reserved labels have their own walk. It visits each label once and gives the grounds
     // below it once per path.
-    let mut reached = vec![false; start.pool.len()];
-    for &root in &start.reserved {
-        reached[root] = true;
-    }
-    for &entry in start.pool_order.iter().rev() {
-        if reached[entry] {
-            for &part in start.pool[entry].content.parts() {
-                reached[part] = true;
-            }
-        }
-    }
+    let reached = start.reached(start.reserved.iter().copied());
     if reached.iter().filter(|reached| **reached).count() > WALK_LIMIT {
         return Err(Refusal::Walk("over 100000 labels from builtin_pool"));
     }

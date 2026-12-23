@@ -220,20 +220,7 @@ impl<'t> Code<'t> {
         });
         let definitions = definitions.collect();
 
-        let mut needed = vec![false; start.pool.len()];
-        needed[input] = true;
-        for site in &start.sites {
-            if let Form::Literal(entry) = site.form {
-                needed[entry] = true;
-            }
-        }
-        for &entry in start.pool_order.iter().rev() {
-            if needed[entry] {
-                for &part in start.pool[entry].content.parts() {
-                    needed[part] = true;
-                }
-            }
-        }
+        let needed = start.reached(start.roots());
         let mut constants: Vec<Option<Value>> = vec![None; start.pool.len()];
         for &entry in &start.pool_order {
             if needed[entry] {

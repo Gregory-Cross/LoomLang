@@ -258,6 +258,31 @@ impl<'t> Start<'t> {
         }
     }
 
+    /// The entries of the pool that the run is given: every literal and the input.
+    pub fn roots(&self) -> impl Iterator<Item = usize> + '_ {
+        let literals = self.sites.iter().filter_map(|site| match site.form {
+            Form::Literal(entry) => Some(entry),
+            _ => None,
+        });
+        literals.chain(self.input)
+    }
+
+    /// Marks these entries of the pool and everything in them.
+    pub fn reached(&self, roots: impl Iterator<Item = usize>) -> Vec<bool> {
+        let mut reached = vec![false; self.pool.len()];
+        for root in roots {
+            reached[root] = true;
+        }
+        for &entry in self.pool_order.iter().rev() {
+            if reached[entry] {
+                for &part in self.pool[entry].content.parts() {
+                    reached[part] = true;
+                }
+            }
+        }
+        reached
+    }
+
     pub fn find(&self, definition: &str, occurrence: &str) -> Named {
         let Some(&definition) = self.definition_names.get(definition) else {
             return Named::Unknown;

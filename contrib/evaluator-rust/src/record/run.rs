@@ -4,6 +4,8 @@
 //! The run keeps its own list of what is waiting, so neither the depth of the program nor the
 //! depth of its calls uses the process stack.
 
+mod primitives;
+
 use super::ledger::{number, site_object, Check, Event, Ledger, Paid};
 use super::values::Values;
 use super::{missing, Missing};
@@ -81,6 +83,7 @@ fn event_name(form: &Form) -> &'static str {
     }
 }
 
+/// The member that says which operand it is, from one.
 fn position(index: usize) -> (&'static str, Out<'static>) {
     ("position", Out::Number((index + 1).into()))
 }
@@ -164,6 +167,7 @@ impl<'a, 't> Run<'a, 't> {
                 let (count, number) = (self.choices.count(choice).clone(), number.clone());
                 self.form(&frame, price, Content::Case { choice, count, number, payload })
             }
+            Form::Primitive(Primitive::Add, _) => self.add(&frame),
             _ => {
                 let (definition, occurrence) = self.start.names(frame.site);
                 return missing(format!("the event of the site {definition}.{occurrence}"));
@@ -204,6 +208,7 @@ impl<'a, 't> Run<'a, 't> {
                 ("contribution_reads", self.contributions(frame)),
             ],
             stage: self.values.made(value),
+            ..Event::default()
         };
         (event, value)
     }
@@ -307,7 +312,7 @@ impl<'a, 't> Run<'a, 't> {
 
     /// The lists of the open frames, from the outermost to the innermost.
     fn pending(&self) -> Members<'t> {
-        let (mut arguments, mut construction) = (Vec::new(), Vec::new());
+        let (mut arguments, mut primitives, mut construction) = (vec![], vec![], vec![]);
         for waiting in &self.waiting {
             let Waiting::Operand(frame) = waiting else { continue };
             let form = &self.start.sites[frame.site].form;
@@ -322,15 +327,23 @@ impl<'a, 't> Run<'a, 't> {
             if let Form::Call { target, .. } = form {
                 members.push(("target", Out::Text(self.start.definitions[*target].name)));
                 arguments.push(Out::Object(members));
-            } else {
-                members.push(("event", Out::Text(event_name(form))));
+                continue;
+            }
+            members.push(("event", Out::Text(event_name(form))));
+            if let Form::Tuple(_) | Form::Case { .. } = form {
                 members.push(("contribution_reads", self.contributions(frame)));
                 construction.push(Out::Object(members));
+            } else {
+                primitives.push(Out::Object(members));
             }
         }
         let mut lists = vec![("pending_arguments", Out::List(arguments))];
-        if !construction.is_empty() {
-            lists.push(("pending_construction", Out::List(construction)));
+        for (name, frames) in
+            [("pending_primitives", primitives), ("pending_construction", construction)]
+        {
+            if !frames.is_empty() {
+                lists.push((name, Out::List(frames)));
+            }
         }
         lists
     }

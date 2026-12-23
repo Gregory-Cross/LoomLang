@@ -47,6 +47,16 @@ impl Nat {
         }
     }
 
+    /// Whether the binary digit at this index is one. The lowest digit has index 0.
+    pub fn digit(&self, index: u64) -> bool {
+        self.limbs()[(index / 64) as usize] >> (index % 64) & 1 == 1
+    }
+
+    /// The binary digits, the highest first.
+    pub fn to_binary(&self) -> String {
+        (0..self.bits()).rev().map(|index| if self.digit(index) { '1' } else { '0' }).collect()
+    }
+
     pub fn as_u64(&self) -> Option<u64> {
         match self {
             Nat::Small(x) => Some(*x),

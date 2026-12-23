@@ -26,6 +26,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from itertools import product
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -37,7 +38,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call", "tuple", "case")
+WRITTEN = ("entry", "local", "literal", "call", "tuple", "case", "add")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -78,8 +79,19 @@ BUGS = [
      "if !matches!(form, Form::Call { .. }) {", "if true {"),
     ("record/run.rs", "an open tuple does not say what it has read",
      'members.push(("contribution_reads", self.contributions(frame)));', ""),
+    ("record/run/primitives.rs", "the right digit is read before the left one",
+     "[(index, 0), (index, 1)]", "[(index, 1), (index, 0)]"),
+    ("record/ledger.rs", "the hold of the work already holds the construction",
+     "let unreserved = pair(&(self.available.0.clone(), before.1.clone()));",
+     "let unreserved = pair(&self.available);"),
+    ("record/ledger.rs", "the quote of a sum knows its construction",
+     "requested = Out::List(vec![work, Out::Null]);", "let _ = (work, &mut requested);"),
+    ("record/values.rs", "a wrong kind always gives the built-in none",
+     "none: entry(&is_none).unwrap_or(pool.len() + 1),", "none: entry(&is_none).map_or(pool.len() + 1, |_| pool.len() + 1),"),
+    ("record/values.rs", "a constant of the pool is used without a root",
+     "rooted[*entry] && equal(", "(rooted[*entry] || true) && equal("),
     ("record/values.rs", "formed values are counted from zero",
-     "value - self.pool.len() + 1;", "value - self.pool.len();"),
+     '("formed", Out::Number((i - 1).into()))', '("formed", Out::Number((i - 2).into()))'),
     ("record/run.rs", "a case has the count of the first choice of the document",
      "self.choices.count(choice).clone()", 'self.choices.count("option").clone()'),
     ("record/run.rs", "an open case is not listed",
@@ -188,12 +200,15 @@ class Plain(Generator):
     """Makes programs without let, analysis and rules, and without the events still to come. Then a
     recursion has no end, so there is none."""
 
-    without = ("let", "arithmetic", "compare", "length", "get")
+    without = ("let", "compare", "length", "get")
     recursive = False
 
     def __init__(self, seed, profile):
         super().__init__(seed, profile)
         self.branching = False
+
+    def arithmetic(self, kind, scope, depth, operand):
+        return self.primitive("add", scope, depth)
 
 
 def compared(job):
@@ -219,7 +234,8 @@ def compared(job):
 
 
 def special():
-    """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values."""
+    """A start that reads its parameter, with right and wrong numbers of bytes, and with deep values.
+    Then a wrong kind, with other constants of the pool in reach of the roots each time."""
     document = (TESTS / "documents/a-choice-name-may-be-empty.json").read_bytes()[:-1]
     n = len(document)
     for size in (n, n - 1, n + 1, f"0{n}", f"+{n}", f"{n} ", f"{n}.0", "", "x", -n, 0, n + 2**64):
@@ -229,6 +245,21 @@ def special():
     for wrap in (lambda inner: ["tuple", [inner]], lambda inner: ["case", "option", 2, 1, inner]):
         start["pool"] = {"v0": 0} | {f"v{i}": wrap(f"v{i - 1}") for i in range(1, 99_999)}
         yield "99,999 levels", canonical(start), "linked-exact", None
+
+    start["pool"] = {"seven": 7, "empty": ["tuple", []], "none": ["case", "option", 2, 0, "empty"],
+                     "around": ["tuple", ["none"]], "no none": ["case", "option", 2, 0, "seven"]}
+    start["grant"] = {"W": 100, "C": 100}
+    sites = {"n0": ["prim", "add", ["n1", "n2"]], "n1": ["local", "d.p"], "n2": ["tuple", []]}
+    unused = {"parameters": ["q"], "root": "n0", "sites": {}}
+    start["program"]["definitions"] = {
+        "d": {"parameters": ["p"], "root": "n0", "sites": sites}, "unused": unused}
+    start["program"]["entry"] = "d"
+    start["selection"] = ["d", "n0", 1]
+    for offered, literal, reserved in product(start["pool"], start["pool"], [None, *start["pool"]]):
+        start["admissions"] = {"h": offered}
+        unused["sites"]["n0"] = ["literal", literal]
+        start["builtin_pool"] = [reserved] if reserved else []
+        yield "constants in reach", canonical(start), "linked-exact", None
 
 
 def answered(case):

@@ -7,7 +7,7 @@ use crate::nat::bits;
 use std::cmp::Ordering;
 
 /// p, the width of the largest count that the arithmetic of a quote needs.
-fn p(a: u64, b: u64) -> u64 {
+pub fn p(a: u64, b: u64) -> u64 {
     bits(2 * (a + b + 2))
 }
 

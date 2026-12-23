@@ -50,8 +50,12 @@ pub struct Event<'a> {
     pub source: Members<'a>,
     /// What its Quote has beside the request.
     pub quote: Members<'a>,
+    /// The digits read to measure the construction, if the quote does not know it.
+    pub size_reads: Option<Out<'a>>,
     /// What its Stage has, and so its publication.
     pub stage: Members<'a>,
+    /// The member `primitive` of its line.
+    pub primitive: Option<Out<'a>>,
 }
 
 /// What is tested before the hold: the work alone, or both parts of the price.
@@ -63,8 +67,15 @@ pub enum Check {
 impl Default for Event<'_> {
     /// An event that costs one work.
     fn default() -> Self {
-        let none = Vec::new;
-        Event { price: (1, 0), check: Check::Work, source: none(), quote: none(), stage: none() }
+        Event {
+            price: (1, 0),
+            check: Check::Work,
+            source: vec![],
+            quote: vec![],
+            size_reads: None,
+            stage: vec![],
+            primitive: None,
+        }
     }
 }
 
@@ -154,20 +165,33 @@ impl<'a, 't> Ledger<'a, 't> {
             }
         };
         let mut quote = event.quote;
-        quote.push(("requested", pair(&debit)));
-        let hold = vec![("pair", pair(&debit)), ("unreserved", pair(&self.available))];
+        let mut requested = pair(&debit);
+        let mut hold = vec![("pair", pair(&debit)), ("unreserved", pair(&self.available))];
+        let mut holds = vec![pair(&debit)];
+        let mut sizing = vec![];
+        if let Some(reads) = event.size_reads {
+            let [work, construction] = [&debit.0, &debit.1].map(|part| Out::Number(part.clone()));
+            requested = Out::List(vec![work, Out::Null]);
+            let first = pair(&(debit.0.clone(), Nat::ZERO));
+            let unreserved = pair(&(self.available.0.clone(), before.1.clone()));
+            hold.push(("replaces", first.clone()));
+            holds.insert(0, first.clone());
+            let first = vec![("pair", first), ("unreserved", unreserved)];
+            sizing.push(fragment("WorkHold", first));
+            let size = vec![("construction", construction), ("digit_reads", reads)];
+            sizing.push(fragment("SizePass", size));
+        }
+        quote.push(("requested", requested));
         let commit = vec![
             ("debit", pair(&debit)),
             ("paid_event", paid.to_out(self.start)),
             ("publication", Out::Object(event.stage.clone())),
         ];
-        let fragments = vec![
-            fragment("Quote", quote),
-            check,
-            fragment("FullHold", hold),
-            fragment("Stage", event.stage),
-            fragment("Commit", commit),
-        ];
+        let mut fragments = vec![fragment("Quote", quote), check];
+        fragments.extend(sizing);
+        fragments.push(fragment("FullHold", hold));
+        fragments.push(fragment("Stage", event.stage));
+        fragments.push(fragment("Commit", commit));
 
         let nothing = || Out::List(vec![]);
         let zero = || pair(&(Nat::ZERO, Nat::ZERO));
@@ -191,7 +215,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("committed_prefix_after", number(self.commits)),
             ("committed_pair", pair(&self.paid)),
             ("fragments", Out::List(fragments)),
-            ("holds_reached", Out::List(vec![pair(&debit)])),
+            ("holds_reached", Out::List(holds)),
             ("holds_released", nothing()),
             ("holds_consumed", Out::List(vec![pair(&debit)])),
             ("outstanding", zero()),
@@ -202,6 +226,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("terminal", Out::Object(vec![("commit", paid.to_out(self.start))])),
         ]);
         members.extend(pending);
+        members.extend(event.primitive.map(|primitive| ("primitive", primitive)));
         self.lines.add("private-event", members)?;
         Ok(paid)
     }
