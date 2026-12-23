@@ -1,0 +1,11 @@
+--- a/reference/ocaml/src/core.ml
++++ b/reference/ocaml/src/core.ml
+@@ -207,7 +207,7 @@
+         remaining = (Nat.sub_trunc grant_w next_w, Nat.sub_trunc grant_c next_c);
+         total = (next_w, next_c);
+         latest = (w, c);
+-        reversed_entries = (site, record) :: before.ledger.reversed_entries
++        reversed_entries = if a.strict_stop then [site, record] else (site, record) :: before.ledger.reversed_entries
+       } in
+       { ledger; publication; status = Idle }
+     with exn ->

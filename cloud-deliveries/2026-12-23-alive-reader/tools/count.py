@@ -93,7 +93,7 @@ class Run:
                     if all(fits(p, v) for p, v in zip(rule['patterns'], args)): break
                 else: s.args = args; s.kinds['no rule'] += 1; raise End('failure')
                 env = {'%s.r%d.%s' % (d, r, n): v for n, v in got}; s.names[-1] = {n: len(places) + i for i, n in enumerate(env)}; places += [v for _, v in got]; root = rule['body']
-                if s.last: places[:len(args)] = [None] * len(args)
+                if s.last in (True, 'rules'): places[:len(args)] = [None] * len(args)
             s.prune(s.reads(d, root)); out = s.ev(d, root, env, True, frozenset())
             if isinstance(out, V): s.calls.pop(); s.names.pop(); return out
             s.kinds['jump'] += 1; args = out[1]
@@ -104,8 +104,9 @@ class Run:
         if (d, site) not in s.memo:
             n = s.defs[d]['sites'][site]; s.memo[d, site] = frozenset([n[1]]) if n[0] == 'local' else frozenset().union(*[s.reads(d, x) for x in s.kids(n)])
         return s.memo[d, site]
-    def prune(s, needed):
-        if s.last:
+    def prune(s, needed, tail=False):
+        "last: True is Q2's last read. 'tail': only a call in last place lets go of all names. 'rules': only unreadable parameters end"
+        if s.last is True or tail:
             for n in [n for n in s.names[-1] if n not in needed]: s.calls[-1][s.names[-1].pop(n)] = None
     def name(s, n): s.names[-1][n] = len(s.calls[-1]) - 1
     def ev(s, d, site, env, last=False, after=frozenset()):
@@ -141,6 +142,7 @@ class Run:
             s.pay(d, site, k if inside else 'wrong get', 2 + bits(i.body) if inside else head(t) + head(i) + 1); return formed(t.body[i.body] if inside else NONE)
         if k == 'call':
             args = [child(x) for x in n[2]]; jump = last and n[1] == d
+            if s.last == 'tail' and last and not jump: s.prune((), True)
             s.pay(d, site, 'jump call' if jump else k, 1, 0, 0 if jump else 1 + sum(v is not None for v in places[:base]))
             if s.fault == 'args' and not jump: return s.body(n[1], args)
             del places[base:]
