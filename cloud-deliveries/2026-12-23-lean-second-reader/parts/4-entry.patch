@@ -1,0 +1,63 @@
+diff --git a/reference/lean/E3/LoomE3/Rules.lean b/reference/lean/E3/LoomE3/Rules.lean
+index 212db22..d58666a 100644
+--- a/reference/lean/E3/LoomE3/Rules.lean
++++ b/reference/lean/E3/LoomE3/Rules.lean
+@@ -352,6 +352,31 @@ theorem program_fails {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {
+   obtain rfl := runs_unique ho h'
+   exact ⟨by rw [hr', hr₀], by rw [ht', ht₀]⟩
+ 
++/-! ## From the run back to the entry's body -/
++
++/-- The state in which the body of the entry begins: the input alone is bound, nothing waits, one unit of work is paid and the
++event of the entry is the only one. -/
++def bodyStart (P : Program) (x : Value) (e : Expr) (k : Pair) : Config :=
++  ⟨.eval [x] e, [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩
++
++/-- With a unit of work the run of a program is the run of its entry's body from `bodyStart`, whatever its end is. -/
++theorem runs_iff_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (hk : 1 ≤ k.W) :
++    Runs P none x k o ↔ Ends P none (bodyStart P x e k) o := by
++  have h₁ : step P none (start x k) = .go ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ := by
++    simp [step, start, plan, pay, visitOf, Schedule.hits, entryQuote, Quote.known, Nat.not_lt.2 hk]
++  have h₂ : step P none ⟨.transfer P.entry [x], [], ⟨k.W - 1, k.C⟩, [⟨P.entrySite, 1, .topEntry, 1, 0⟩]⟩ =
++      .go (bodyStart P x e k) := by simp [bodyStart, step, plan, hd, hb]
++  rw [Runs, ends_iff, ends_iff, run_go h₁, run_go h₂]
++
++/-- A run that finished has paid the entry and gone into its body. So what a program returns, or how it fails, is decided there.
++This is only the first step back from a run to the rules above; that they suffice for every finished run isn't proved. -/
++theorem finished_enters_body {P : Program} {x : Value} {d : Def} {e : Expr} {k : Pair} {o : Outcome}
++    (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e) (h : Runs P none x k o) (hf : o.result.finished = true) :
++    1 ≤ k.W ∧ Ends P none (bodyStart P x e k) o := by
++  have hk := Nat.le_trans (price_work_pos ⟨k, o, h, hf, rfl⟩) ((finishes_iff_covers ⟨k, o, h, hf, rfl⟩ k).1 ⟨o, h, hf⟩).1
++  exact ⟨hk, (runs_iff_body hd hb hk).1 h⟩
++
+ /-! ## The whole behaviour of a program that returns -/
+ 
+ /-- On the input x the program returns v at the price p; `Behaves` says what that means for every allowance. No
+diff --git a/reference/lean/E3/THEOREMS.md b/reference/lean/E3/THEOREMS.md
+index 21e95b3..9a50a8b 100644
+--- a/reference/lean/E3/THEOREMS.md
++++ b/reference/lean/E3/THEOREMS.md
+@@ -65,6 +65,8 @@ Words. A *node* is a natural, a tuple or a case. A *name* is what a record write
+ | whole program | `program_returns`, `program_fails` | From the entry's body to the run: the price is the body's and (1,0) for the entry, and every allowance that covers it gives this result. |
+ | whole program, every allowance | `program_returns_whole`, `program_fails_whole` | The same with what happens below the price. `Returns P x v p` is `Behaves` with the value v as end and no interruption. |
+ 
++**From the run back to the body** (`runs_iff_body`, `finished_enters_body`, `LoomE3/Rules.lean`). Let the entry have a body without rules, as every admitted entry does. With at least one unit of work the run of the program is the run of that body, with the input bound, nothing waiting, one unit of work paid and the entry's event written; and a run that finished has had this unit. This is the converse of the last step of `program_returns` and no more: that each finished run of a body can be put together from the rules isn't proved.
++
+ **Single runs** (`returns_of_computed`, `not_returns_of_cut`, `LoomE3/Rules.lean`; `runFor`, `LoomE3/Total.lean`). One run that Lean computes shows the value and the price on that input, so it refutes a statement that claims others (`Returns.unique`). One computed run that is refused with an allowance of p or more shows that p is not the price.
+ 
+ **All inputs at once** (`Solves`, `LoomE3/Rules.lean`). `Solves P enc f p` says: there is an input, and for each member a of a given set the edition lets P in with the input `enc a` (`Program.enters`, all checks before entry of `Admission.lean`), and P returns `f a` at the price `p a` in the sense of `Returns`. It says nothing about inputs that are not of the form `enc a`. The definition can't see whether f and p are described independently of the program, nor whether `enc` already carries the answer; that is to be looked at in each use.
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index eac424f..fd35206 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -13,7 +13,8 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
+   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+   `LoomE3.TupleSum.solves, `LoomE3.Sum.solves, `LoomE3.Gcd.solves, `LoomE3.Search.solves, `LoomE3.Search.fails_whole,
+   `LoomE3.ParityWrong.dear_fails, `LoomE3.TupleSumWrong.noStep_fails,
+-  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok,
++  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok, `LoomE3.runs_iff_body,
++  `LoomE3.finished_enters_body,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,

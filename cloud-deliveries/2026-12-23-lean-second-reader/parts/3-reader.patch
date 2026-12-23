@@ -1,0 +1,217 @@
+diff --git a/reference/lean/E3/CHOICES.md b/reference/lean/E3/CHOICES.md
+index 1f36e6d..d7b8b31 100644
+--- a/reference/lean/E3/CHOICES.md
++++ b/reference/lean/E3/CHOICES.md
+@@ -100,9 +100,8 @@ SOURCE compiler/m2/editions/E3/EDITION.md: "Only its number may still stand in a
+ 
+ **17 · Limits of the reader and of `e3run`.** The three walk bounds are kept; the text reads as many bytes as it gets.
+ SOURCE compiler/m2/editions/E3/EDITION.md: "The bounds stand in contract 36: 100,000 visits for the offered and literal roots together, with repetitions, and for the reserved roots 100,000 labels, each counted once, and separately 100,000 grounds."
+-`e3run` differs from the reference as a tool in three ways, and none is a difference of definitions:
++`e3run` differs from the reference as a tool in two ways, and none is a difference of definitions:
+ - It takes one document per line, so a document written over several lines must first be put on one, and an empty line is skipped.
+-- A file with bytes that are not UTF-8 stops it as a whole, instead of being refused as one document.
+ - Values are trees, and a value shared n times is walked n times. So a small document with 40 nested pairs of one shared value, which the pages allow and the reference runs at once, gets no answer in useful time. A store of names would mend it; that is due when a start of the fixed file needs it.
+ 
+ **20 · Unpublished sources, and the descriptor.**
+diff --git a/reference/lean/E3/LoomE3/Decode.lean b/reference/lean/E3/LoomE3/Decode.lean
+index 37ffa79..622f1b5 100644
+--- a/reference/lean/E3/LoomE3/Decode.lean
++++ b/reference/lean/E3/LoomE3/Decode.lean
+@@ -3,7 +3,7 @@ import LoomE3.Names.Named
+ /-
+ From a start document (JSON text) to a program, its input, the allowance, the schedule, the selection and the
+ names of its values. The format is in compiler/m2/editions/E3/EDITION.md (E3-a, E3-d) and
+-reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator, nothing about it is proved.
++reference/ocaml/PROGRAM-INPUT.md. This file is compared with the reference evaluator; of it only `documentOfBytes_ok` is proved.
+ 
+ A document error ends the reading with a text that says what was wrong; the place in the text is not given. The
+ grounds of a refusal before entry are collected by their causes, without category, locus and extras (CHOICE 5).
+@@ -515,4 +515,25 @@ def document (text : String) : R Document := do
+     return ⟨P, input, ⟨W, C⟩, σ, catalogue cx label reserved⟩
+   return ⟨name, selection, st.grounds, linked, start⟩
+ 
++/-- The document that these bytes write. What the reader promises: it reads the very bytes of the document. If they are not
++the UTF-8 form of a text, they are refused as a document error, wherever the fault stands: a form longer than needed, a
++surrogate, a number above U+10FFFF, a byte that begins nothing or continues nothing, a character cut short. No byte is replaced
++or left out. So bytes must come here as they are in the file, not through a function that makes a `String` of any bytes.
++SOURCE reference/ocaml/PROGRAM-INPUT.md: "Each must be strict UTF-8 encoding Unicode scalar values. Valid bytes are preserved exactly, including distinct spellings with different normalization." -/
++def documentOfBytes (bytes : ByteArray) : R Document :=
++  match String.fromUTF8? bytes with
++  | some text => document text
++  | none => bad "not UTF-8"
++
++/-- What is read is a text whose UTF-8 form is these bytes. -/
++theorem documentOfBytes_ok {bytes : ByteArray} {d : Document} (h : documentOfBytes bytes = .ok d) :
++    ∃ text : String, text.toUTF8 = bytes ∧ document text = .ok d := by
++  unfold documentOfBytes String.fromUTF8? at h
++  split at h
++  · rename_i text ht
++    split at ht
++    · cases ht; exact ⟨_, rfl, h⟩
++    · cases ht
++  · cases h
++
+ end LoomE3.Decode
+diff --git a/reference/lean/E3/Main.lean b/reference/lean/E3/Main.lean
+index 065a2ec..2e07a8d 100644
+--- a/reference/lean/E3/Main.lean
++++ b/reference/lean/E3/Main.lean
+@@ -141,8 +141,8 @@ def groundsJson : List String → String
+   | l => object [("grounds", toString l.length)]
+ 
+ /-- The two answers to a document. -/
+-def answers (text : String) (earlier : Bool) : String × String × String :=
+-  match Decode.document text with
++def answers (bytes : ByteArray) (earlier : Bool) : String × String × String :=
++  match Decode.documentOfBytes bytes with
+   | .error why => let r := object [("refused", quoted (why.replace "\"" "'"))]; ("", r, r)
+   | .ok d =>
+     let run : String × String := match d.start with
+@@ -164,13 +164,24 @@ def answers (text : String) (earlier : Bool) : String × String × String :=
+     (d.name, if d.grounds.isEmpty then run.1 else groundsJson d.grounds,
+       if d.grounds.isEmpty && d.linkedGrounds.isEmpty then run.2 else groundsJson (d.grounds ++ d.linkedGrounds))
+ 
++/-- The lines of a file, as `IO.FS.lines` cuts them (LF or CR LF ends one), but in bytes: that function puts U+FFFD in the
++place of bytes that are not UTF-8, and the reader wouldn't see them. -/
++def byteLines (b : ByteArray) : Array ByteArray := Id.run do
++  let mut lines := #[]
++  let mut start := 0
++  for i in [0:b.size] do
++    if b[i]! = 10 then
++      lines := lines.push (b.extract start (if start < i ∧ b[i - 1]! = 13 then i - 1 else i))
++      start := i + 1
++  return lines.push (b.extract start b.size)
++
+ def main (args : List String) : IO UInt32 := do
+   let (file, earlier) ← match args with
+     | [file] => pure (file, false)
+     | ["--earlier", file] => pure (file, true)
+     | _ => do IO.eprintln "usage: e3run [--earlier] FILE (one start document per line)"; return 2
+-  for line in ← IO.FS.lines file do
+-    if line ≠ "" then
++  for line in byteLines (← IO.FS.readBinFile file) do
++    if !line.isEmpty then
+       let (start, ordinary, linked) := answers line earlier
+       IO.println (object [("start", quoted start), ("ordinary", ordinary), ("linked-exact", linked)])
+   return 0
+diff --git a/reference/lean/E3/README.md b/reference/lean/E3/README.md
+index fbf1b49..7522ff4 100644
+--- a/reference/lean/E3/README.md
++++ b/reference/lean/E3/README.md
+@@ -39,7 +39,7 @@ For all programs of these definitions, admitted or not, unless it says otherwise
+ 
+ ## What is only compared
+ 
+-That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The reader and the printing are not proved. `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
++That the definitions say what the pages say is no theorem. It rests on the quotations, on `CHOICES.md`, and on check 4: on 132 documents `e3run` gives the answers of the reference evaluator, put into the new names, for events, rows, prices, balances, operands, names, ends, samples, and for refusals the cause or the number of grounds. The check also puts wrong and right forms of UTF-8 into a document. The reader and the printing are not proved, but that a document is read from its very bytes is (`documentOfBytes_ok`). `e3run` also checks for each start that its names are in order, which `one_name_one_value` assumes. The audit in check 3 reads the five programs as documents (`checks/programs.jsonl`) and finds the programs of the theorems.
+ 
+ ## What is left out
+ 
+diff --git a/reference/lean/E3/checks/Audit.lean b/reference/lean/E3/checks/Audit.lean
+index f1df6c6..eac424f 100644
+--- a/reference/lean/E3/checks/Audit.lean
++++ b/reference/lean/E3/checks/Audit.lean
+@@ -13,7 +13,7 @@ def named : List Name := [`LoomE3.run_exactly_one, `LoomE3.price_independent, `L
+   `LoomE3.cut_iff_short, `LoomE3.cut_axis, `LoomE3.behaves_iff, `LoomE3.behaves_of_finished, `LoomE3.Parity.solves,
+   `LoomE3.TupleSum.solves, `LoomE3.Sum.solves, `LoomE3.Gcd.solves, `LoomE3.Search.solves, `LoomE3.Search.fails_whole,
+   `LoomE3.ParityWrong.dear_fails, `LoomE3.TupleSumWrong.noStep_fails,
+-  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff,
++  `LoomE3.Solves.any_run, `LoomE3.exists_solves_iff, `LoomE3.Decode.documentOfBytes_ok,
+   `LoomE3.program_returns, `LoomE3.program_fails, `LoomE3.Sum.correct, `LoomE3.Gcd.correct, `LoomE3.Search.correct,
+   `LoomE3.Names.run_erase, `LoomE3.Names.kth_forming_event, `LoomE3.Names.counter_counts,
+   `LoomE3.Names.one_name_one_value, `LoomE3.Names.made_number_paid, `LoomE3.Names.held_cost_paid,
+diff --git a/reference/lean/E3/checks/compare.py b/reference/lean/E3/checks/compare.py
+index 1bb4759..0b25076 100644
+--- a/reference/lean/E3/checks/compare.py
++++ b/reference/lean/E3/checks/compare.py
+@@ -8,8 +8,10 @@ under the rule for names that Lean defines, cut down by `cut` below to what Lean
+ compared with these answers. With it the program (command line of reference/ocaml) is run on every document as well
+ and Lean is compared with what it says now: if its records still have the member `interned`, with the run
+ under the earlier rule for names. --starts takes other documents than the fixed file and needs --evaluator.
++Then the first of these documents is taken with other bytes in one of its texts (`TEXTS`): every wrong form of UTF-8 must be
++refused, and every right one must change nothing. The evaluator is asked too, if there is one.
+ Exit 1 on any difference, if an answer is cut off or names another start, if nothing was compared, and if some row, kind of end or kind of refusal never occurs in the fixed file."""
+-import argparse, collections, hashlib, json, os, subprocess, sys
++import argparse, collections, hashlib, json, os, subprocess, sys, tempfile
+ from concurrent.futures import ThreadPoolExecutor
+ from pathlib import Path
+ 
+@@ -20,6 +22,11 @@ if hasattr(sys, "set_int_max_str_digits"):
+ ROWS = """add.natural add.wrong-kind call.ordinary case.form compare.different-width compare.same-width
+ compare.wrong-kind get.inside get.outside get.wrong-kind length.tuple length.wrong-kind literal.read
+ local.read sub.natural sub.wrong-kind top.entry tuple.form""".split()
++# Bytes in a text of a document, and whether they are UTF-8. The right ones stand at the edges of its ranges; U+FFFD is among them,
++# since a reader that puts it in the place of wrong bytes can't tell the two apart afterwards.
++TEXTS = [(True, "c280 dfbf e0a080 ed9fbf ee8080 efbfbd efbfbf f0908080 f48fbfbf 7f"),
++         (False, "80 bf c0af c1bf c2 c241 e080af e09fbf e0a0 e0a041 eda080 edbfbf edafbfedb080 ef f08080af f08fbfbf f0908041 f09080 "
++                 "f4908080 f5808080 f888808080 fc8480808080 fe ff")]
+ NEED = ROWS + ["return", "failure", "cut work", "cut construction", "interruption before-quote", "interruption hold",
+                "interruption commit", "refused", "grounds", "report"]
+ 
+@@ -147,8 +154,8 @@ def both(ordinary, linked):
+ 
+ 
+ def ask(program, line):
+-    """Both answers of the reference evaluator to one document."""
+-    raw, got = line.encode(), []
++    """Both answers of the reference evaluator to one document, a text or bytes."""
++    raw, got = line if isinstance(line, bytes) else line.encode(), []
+     try:
+         d = json.loads(line)
+         key = f'{d["batch"]}/{d["start"]}'
+@@ -198,6 +205,27 @@ def lean(program, starts, lines, earlier):
+     return out
+ 
+ 
++def texts(program, line, expected, evaluator):
++    """The faults with other bytes in the text `build` of this document."""
++    before, mark, rest = line.encode().partition(b'"build":"')
++    assert mark and "run" in expected["ordinary"], "the first document must run and have the text"
++    cases = [(good, form, before + mark + bytes.fromhex(form) + rest) for good, forms in TEXTS for form in forms.split()]
++    with tempfile.TemporaryDirectory() as tmp:
++        file = Path(tmp) / "texts"
++        file.write_bytes(b"\n".join(raw for _, _, raw in cases))
++        p = subprocess.run([program, str(file)], capture_output=True, check=True)
++    out, faults = lines_of(p.stdout), []
++    assert len(out) == len(cases), "not one answer for each text"
++    for (good, form, raw), o in zip(cases, out):
++        sides = [("Lean", {x: {"refused": True} if "refused" in o[x] else o[x] for x in OBSERVERS})]
++        if evaluator:
++            sides.append(("the evaluator", ask(evaluator, raw)))
++        want = {x: expected[x] if good else {"refused": True} for x in OBSERVERS}
++        faults += [f"  the bytes {form} in a text: {who} {'refuses them' if good else 'takes them'}" for who, got in sides if got != want]
++    print(f"bytes in a text: {len(cases)} forms, {sum(g for g, _, _ in cases)} of them UTF-8, {len(faults)} wrong answers")
++    return faults
++
++
+ def kinds(a):
+     """What occurs in an answer, for the count of what the file covers."""
+     if "run" not in a:
+@@ -263,6 +291,11 @@ def main():
+         if len(apart) == len(lines):
+             print("  so nothing was compared")
+             bad += 1
++    if not a.starts:
++        now_too = a.evaluator if a.evaluator and not earlier_rule(now) else None
++        faults = texts(a.lean, lines[0], {o: rows[0][o] for o in OBSERVERS}, now_too)
++        print("\n".join(faults[:8]), end="\n" if faults else "")
++        bad += len(faults)
+     missing = [k for k in NEED if not seen[k]]
+     print(f"rows, ends and refusals that occur: {len(NEED) - len(missing)} of {len(NEED)}" + (f", missing {missing}" if missing else ""))
+     return 1 if bad or (missing and not a.starts) else 0
+diff --git a/reference/lean/E3/checks/faults.py b/reference/lean/E3/checks/faults.py
+index 986a84c..b31fa32 100644
+--- a/reference/lean/E3/checks/faults.py
++++ b/reference/lean/E3/checks/faults.py
+@@ -53,6 +53,11 @@ FAULTS = [                                                     # check, title, f
+      "LoomE3/Programs/TupleSumWrong.lean", '(.loc (at_ "i3") 2)', '(.loc (at_ "i2") 2)'),
+     ("build", "a claim gets a hypothesis that nothing meets", HERE, "LoomE3/Programs/TupleSum.lean", "(hx : ∀ vs, x ≠ .tuple vs) :", "(hx : ∀ vs, x ≠ .tuple vs) (_ : False) :"),
+     ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
++    ("compare", "wrong bytes in a text are replaced, not refused", HERE, "Main.lean", "match Decode.documentOfBytes bytes with",
++     "match Decode.document (String.ofList ((String.fromUTF8? bytes).map String.toList |>.getD (bytes.toList.map fun b => if b < 128 then Char.ofNat b.toNat else '\uFFFD'))) with"),
++    ("compare", "a right text with U+FFFD is refused", HERE, "LoomE3/Decode.lean", "  | some text => document text\n",
++     "  | some text => if text.contains '\uFFFD' then bad \"not UTF-8\" else document text\n",
++     "LoomE3/Decode.lean", "    · cases ht; exact ⟨_, rfl, h⟩\n", "    · split at h\n      · cases h\n      · cases ht; exact ⟨_, rfl, h⟩\n"),
+     ("compare", "less and greater are exchanged", HERE, "LoomE3/Price.lean", ".case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".case order (if x < y then 2 else if x = y then 1 else 0)", "LoomE3/Names/Run.lean", ".form (.case order (if x < y then 0 else if x = y then 1 else 2)",
+      ".form (.case order (if x < y then 2 else if x = y then 1 else 0)"),
