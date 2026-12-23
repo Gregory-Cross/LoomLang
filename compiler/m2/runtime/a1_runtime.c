@@ -861,6 +861,12 @@ void a1_close(run *r,activation *f) {
 void a1_abandon(run *r,activation *f) {
     while (r->depth && r->im->sets[r->depth-1].number==f->number) pop_set(r,true);
 }
+/* The node that has the visit counter and the literal of node i's site. */
+#ifdef LOOM_A3
+#define FIRST(im,i) ((im)->first?(im)->first[i]:(i))
+#else
+#define FIRST(im,i) (i)
+#endif
 #ifdef LOOM_A3
 #include "a1_case.h"
 #include "a1_analysis.h"
@@ -1117,6 +1123,23 @@ static void commit(run *r,activation *f,event *e,cell *dst,size_t i,key *k,line 
     }
 }
 
+#ifdef LOOM_A3
+/* Does the schedule stop the run at this visit, and at this boundary: before-quote, hold or commit? */
+static bool due(const run *r,size_t i,const char *after) {
+    const m1_offer *o=r->o;
+    const node *s=r->im->nodes+i;
+    return !o->schedule && !strcmp(o->stop_after,after) && !strcmp(o->stop_definition,s->definition) &&
+        !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];
+}
+#define scheduled(r,i) due(r,i,"before-quote")
+#define HOLDS(r,i) due(r,i,"hold")
+/* After prepare_stop: the schedule stops this event under its full hold, so no Stage begins. */
+#define STOPPED(e) ((e)->state==HOST)
+#else
+#define HOLDS(r,i) false
+#define STOPPED(e) false
+#endif
+/* The line of a stop under the full hold, ready before the hold is taken. If the schedule asks for that stop, the event ends with it. */
 static bool prepare_stop(run *r,activation *f,event *e) {
     r->fallback.length=0;
 #ifdef A1_FAIL_KIND
@@ -1124,6 +1147,10 @@ static bool prepare_stop(run *r,activation *f,event *e) {
 #endif
     A1_WATCH(&r->fallback,r,1);
     e->state=HOST;
+#ifdef LOOM_A3
+    bool here=!e->before && HOLDS(r,e->i);
+    if (here) e->cause=r->o->stop_cause;
+#endif
     a1_record(r,f,e,&r->fallback);
     if (r->fault) return false;
 #ifdef LOOM_A2
@@ -1131,15 +1158,20 @@ static bool prepare_stop(run *r,activation *f,event *e) {
     e->lined=!r->fallback.failed;
 #endif
     if (r->fallback.failed) { r->resource="stop record storage"; return false; }
+#ifdef LOOM_A3
+    if (here) { r->controlled=true; return true; }
+#endif
     e->state=PAID;
     return true;
 }
+#ifndef LOOM_A3
 static bool scheduled(const run *r,size_t i) {
     const m1_offer *o=r->o;
     const node *s=r->im->nodes+i;
     return !o->schedule && !strcmp(o->stop_definition,s->definition) &&
         !strcmp(o->stop_occurrence,s->occ) && clamped(o->stop_visit)==r->im->visits[i];
 }
+#endif
 #ifdef LOOM_A2
 static size_t bits(size_t n) { size_t k=1; while (n>>=1) ++k; return k; }
 /* The operands have a wrong kind (S2 O11 to O13), or an index is out of range. The headers fix the price, all of it work, and no payload
@@ -1152,6 +1184,7 @@ static bool retain_none(run *r,activation *f,event *e,size_t work) {
     e->deficit.w=a1_short(r->o->work,r->spent.w+work);
     if (e->deficit.w) { e->state=WORK; return true; }
     if (!prepare_stop(r,f,e)) return false;
+    if (STOPPED(e)) return true;
     e->box=r->none;
     return true;
 }
@@ -1222,6 +1255,7 @@ static bool arith(run *r,activation *f,event *e,key **reservation) {
     /* Every operand and balance in the emergency line is now known.
        Retain its buffer until close, including on a failed growth. */
     if (!prepare_stop(r,f,e)) return false;
+    if (STOPPED(e)) return true;
     /* The full hold replaces the work hold. */
 #ifdef A1_PLANT_G34_after_hold
     if (scheduled(r,e->i)) { e->state=HOST; r->controlled=true; return true; }
@@ -1301,6 +1335,7 @@ static bool form(run *r,activation *f,event *e) {
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;
+    if (STOPPED(e)) return true;
     block *b=e->box=allocate_block(n);
     if (!b) { e->state=HOST; return true; }
     b->kind=A1_TUPLE; b->width=1;
@@ -1329,7 +1364,7 @@ static bool choose(run *r,activation *f,event *e) {
     if (x->kind!=A1_TUPLE || y->kind!=A1_NATURAL) return retain_none(r,f,e,work);
     if (!retain_none(r,f,e,work)) return false;
     e->route=OUT_OF_RANGE;
-    if (e->state==WORK) return true;
+    if (e->state==WORK || STOPPED(e)) return true;
     e->read=x->arity && y->width<=bits(x->arity);
     if (!e->read) return true;
     for (size_t i=y->n.count;i--;) e->index=e->index<<32|y->n.limbs[i];
@@ -1356,6 +1391,7 @@ static bool measure(run *r,activation *f,event *e,key **reservation) {
     e->deficit=(pair_t){a1_short(r->o->work,r->spent.w+e->request.w),a1_short(r->o->construction,r->spent.c+e->request.c)};
     if (e->deficit.w || e->deficit.c) { e->state=e->deficit.w?WORK:CONSTRUCTION; return true; }
     if (!prepare_stop(r,f,e)) return false;
+    if (STOPPED(e)) return true;
     block *b=e->box=allocate_block(0);
     if (!b || !a1_reserve(&b->n,width)) { e->state=HOST; return true; }
     b->width=width;
@@ -1402,9 +1438,12 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
         A1_OBS(r,A1_CONTROL,!f->cells[s->binding].box);
     }
 #endif
-    uint64_t *v=r->im->visits+i;
+    uint64_t *v=r->im->visits+FIRST(r->im,i);
     if (*v==A1_LIMIT) return fail(r,"site visit");
     ++*v;
+#ifdef LOOM_A3
+    r->im->visits[i]=*v; /* so that every later reader finds this visit's number at its own node */
+#endif
 #ifdef A1_OBSERVE
     r->current=i;
 #endif
@@ -1418,7 +1457,7 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
     if (!primitive) {
         if (s->op==LITERAL) {
 #ifdef LOOM_A2
-            e.box=r->literals[i];
+            e.box=r->literals[FIRST(r->im,i)];
 #else
             for (size_t j=0;j<r->o->pool_count;++j)
                 if (!strcmp(s->literal,r->o->pool[j].key)) e.box=r->pool[j];
@@ -1456,8 +1495,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
                every stop after the hold. The limit itself acts after the hold. */
             bool deep=s->op==CALL && !tail && f->level==A1_DEPTH;
             if (deep) e.cause=stack_guard;
-            if (s->op==CALL && !prepare_stop(r,f,&e)) goto cancel;
+            if ((s->op==CALL || HOLDS(r,i)) && !prepare_stop(r,f,&e)) goto cancel;
             if (deep) { e.state=HOST; r->controlled=true; } else
+            if (STOPPED(&e)) {} else
 #ifdef A1_PLANT_DC2_twin
             if (s->op==CALL && f->level==50) {
                 e.state=HOST;
@@ -1478,6 +1518,10 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             }
         }
     }
+#ifdef LOOM_A3
+    /* The record of the payment says it too. If there is no room for that record, the ready line of the memory guard goes out instead. */
+    if (e.state==PAID && due(r,i,"commit")) { e.state=AFTER; e.cause=r->o->stop_cause; }
+#endif
     if (e.state!=HOST) {
 #ifdef A1_PLANT_G17_visit
         if (e.state==WORK) --*v;
@@ -1505,6 +1549,9 @@ static bool event_step(run *r,activation *f,size_t i,bool tail) {
             }
 #endif
             e.state=HOST;
+#ifdef LOOM_A3
+            e.cause=memory_guard;
+#endif
         }
     }
     if (e.state==PAID || e.state==AFTER) {
@@ -1592,22 +1639,43 @@ static size_t children(const node *p) {
     return p->op==LENGTH || p->op==CASE;
 }
 #endif
+#ifdef LOOM_A3
+/* Two nodes can be one site: the copies of a shared operand. The first copy has the lower number and is its own first. */
+static bool valid_copies(const image *im) {
+    if (!im->first) return true;
+    if (im->choice_faults) return false;
+    for (size_t i=0;i<im->count;++i) {
+        size_t k=im->first[i];
+        const node *p=im->nodes+i;
+        if (k>i || im->first[k]!=k) return false;
+        const node *q=im->nodes+k;
+        if (p->op!=q->op || p->arity!=q->arity || strcmp(p->site,q->site) || (p->literal && strcmp(p->literal,q->literal)) ||
+            (p->callee && strcmp(p->callee,q->callee)) || p->choice!=q->choice || p->alternative!=q->alternative) return false;
+        for (size_t j=0;p->arms && j<p->alternative;++j)
+            if (p->arms[j].number!=q->arms[j].number || strcmp(p->arms[j].name,q->arms[j].name)) return false;
+    }
+    return true;
+}
+#endif
 /* G1 unary entry, G2 closed leaves, G3 ordered binary roles, G4 tree per definition. */
 static bool valid(const image *im) {
-    if (!im || !im->nodes || !im->profile || !im->definition || !im->binder ||
+    if (!im || !im->nodes || !im->subject || !im->profile || !im->definition || !im->binder ||
         im->count<2 || im->count>8000001 || !im->capacity) return false;
+    /* All names first, since a site is compared with the next one and with its parent. */
+    for (size_t i=0;i<im->count;++i)
+        if (!im->nodes[i].occ || !im->nodes[i].site || !im->nodes[i].definition) return false;
     const node *entry=im->nodes;
     if (entry->op!=ENTRY || entry->parent || entry->position || entry->left ||
-        entry->right || entry->literal || !entry->occ || strcmp(entry->occ,"entry")) return false;
+        entry->right || entry->literal || strcmp(entry->occ,"entry")) return false;
     for (size_t i=1;i<im->count;++i) {
         const node *p=im->nodes+i;
 #ifdef LOOM_A3
         if (im->choice_faults) { /* only a list of the sites */
-            if (!p->site || !p->occ || !p->definition || p->op<LOCAL || p->op>ANALYSIS || (p->literal!=NULL)!=(p->op==LITERAL)) return false;
+            if (p->op<LOCAL || p->op>ANALYSIS || (p->literal!=NULL)!=(p->op==LITERAL)) return false;
             continue;
         }
 #endif
-        if (!p->site || !p->occ || p->op<LOCAL ||
+        if (p->op<LOCAL ||
 #ifdef LOOM_A2
 #ifdef LOOM_A3
             p->op>ANALYSIS ||
@@ -1661,6 +1729,9 @@ static bool valid(const image *im) {
 #ifdef LOOM_A2
     size_t literals=0;
     for (size_t i=1;i<im->count;++i) literals+=im->nodes[i].op==LITERAL;
+#ifdef LOOM_A3
+    for (size_t i=1;im->first && i<im->count;++i) literals-=im->nodes[i].op==LITERAL && im->first[i]!=i;
+#endif
     if (!im->written || im->written_count!=literals || im->edition<2 || im->edition>3) return false;
     for (size_t i=0;i<literals;++i)
         if (im->written[i]>=im->count || im->nodes[im->written[i]].op!=LITERAL) return false;
@@ -1670,6 +1741,7 @@ static bool valid(const image *im) {
     if (!im->subjects!=!im->subject_count) return false;
     for (size_t i=0;i<im->count;++i)
         if (!valid_tag(im,im->nodes+i) || (!im->choice_faults && !valid_analysis(im,im->nodes+i))) return false;
+    if (!valid_copies(im)) return false;
 #endif
     return true;
 }
@@ -1706,9 +1778,10 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
 #endif
 m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     const image *im=a1_image();
-    run r={.im=im,.o=o,.result=im->projection,.sink=sink};
+    run r={.im=im,.o=o,.sink=sink};
     m1_status status=M1_INVALID;
     if (!valid(im)) { *why="Admission shape"; return M1_INVALID; }
+    r.result=im->projection;
     if (_setmode(_fileno(sink),_O_BINARY)<0 ||
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
@@ -1766,7 +1839,6 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
     if (r.root_faults) { grounds+=r.root_faults; cause=r.found.cause; }
     /* The edition refuses this program without a record, whatever the grant is and whatever the value would be. */
     if (!grounds && im->screened) { free_catalogue(&entries); fail(&r,im->screened); goto done; }
-    if (!grounds && !o->schedule) { free_catalogue(&entries); fail(&r,"a scheduled stop in E3 is not supported yet"); goto done; }
 #else
     bool whole=!strcmp(o->profile,"a2-pair"); /* else the profile has only the row of a tuple beyond A-1's plain ones */
     for (size_t i=1;i<im->count;++i) {

@@ -8,6 +8,9 @@ the same record, and the full cells of every frame must be the names in scope an
 value too long can show only there. After a cut or the end nothing may be left. The lines of lets and analyses, which have no payment,
 are compared too: where they stand, what they bind or give, and after a cut the subjects that are still open.
 
+In E3 a prim can have one site at both positions. The program is read as it is written: that site runs twice. The plan has two
+nodes for it, and takes the visit and the literal from the node that the printed table `first` names, as the runtime does.
+
 Both ask `price`, so its numbers and the order of the events are held against two outside sources: the frozen streams of E1
 and E2, and the desk predictions of edition E3 in its checks.json, which no implementation has made.
 
@@ -49,6 +52,7 @@ FORMS = {"b2-pair": LEAVES, "b3-pair": E1, "b4-pair": LEAVES, "b8-pair": LEAVES,
          "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING}
 FREE = {"let", "case_of"}  # no payment and no place in a list of unfinished forms
 OPERATORS = ("add", "sub", "compare", "get", "length")
+SHARING = ("add", "sub", "compare")  # in E3, one site can stand at both positions
 
 GUARD = "stack guard"
 
@@ -163,24 +167,26 @@ class Account:
         """A line without a payment. It stands after the payments so far. `more` holds values and not only names: equal ones are one object."""
         self.lines.append((len(self.events), kind, site, activation, *more))
 
-    def enter(self, site, activation):
-        self.visits[site] += 1
-        self.subjects.append((site, activation, self.visits[site]))
-        self.line("enter", site, activation, self.visits[site])
+    def enter(self, site, activation, counter=None):
+        """`counter`: what counts the visits, if not the site."""
+        counter = site if counter is None else counter
+        self.visits[counter] += 1
+        self.subjects.append((site, activation, self.visits[counter]))
+        self.line("enter", site, activation, self.visits[counter])
 
     def select(self, site, activation, path, value):
-        """path: the number of the arm, "else" or "none". value: what the arm's variable gets, or none."""
-        self.line("select", site, activation, self.visits[site], path, value)
-        self.subjects.pop()
+        """path: the number of the arm, "else" or "none". value: what the arm's variable gets, or none. The visit is that of the open subject."""
+        self.line("select", site, activation, self.subjects.pop()[2], path, value)
 
-    def pay(self, op, site, activation, operands, value, guarded, pending, tag=None):
-        """operands: pairs (value, payment). Returns the new pair, or raises Cut. `value` is that of a read."""
+    def pay(self, op, site, activation, operands, value, guarded, pending, tag=None, counter=None):
+        """operands: pairs (value, payment). Returns the new pair, or raises Cut. `value` is that of a read. `counter`: as in `enter`."""
         if len(self.events) >= self.limit:
             raise TooLong
-        self.visits[site] += 1
+        counter = site if counter is None else counter
+        self.visits[counter] += 1
         w, k, result = price(op, [x[0] for x in operands], tag)
         self.axis = ("work" if w > self.work else "construction" if k > self.construction else GUARD if guarded else None)
-        self.events.append(dict(site=site, event=op, visit=self.visits[site], activation=activation, before=[self.work, self.construction],
+        self.events.append(dict(site=site, event=op, visit=self.visits[counter], activation=activation, before=[self.work, self.construction],
                                 prefix=self.prefix, request=[w, k], none=op in OPERATORS and result is NONE, stop=self.axis, origins=[x[1] for x in operands], **pending))
         self.owed.append(self.live())
         if self.axis:
@@ -331,7 +337,7 @@ LINES = [(kind, re.compile(pattern)) for kind, pattern in (
 # The printer for a single tree of E1 has these two steps in one line.
 JOINED = re.compile(r"if\(!a1_move\(r,&f,(\d+)\) \|\| !a1_release\(r,&f,(\d+),false\)\) return M1_INVALID;")
 FUNCTION = re.compile(r"\nstatic __attribute__\(\((?:noinline\)\) m1_status (root)|noinline,unused\)\) bool definition_(\d+))\([^\n]*\) \{\n(.*?)\n\}(?=\n(?:static|m1_status|const) )", re.S)
-Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms")
+Row = namedtuple("Row", "occ site literal op parent position callee arity binding cell children tag arms first")
 
 
 def read_line(line):
@@ -369,7 +375,9 @@ def read_plan(source):
     texts = lambda found: [x.split(",") for x in re.findall(r"\{([^{}]*)\}", found[1])] if found else []
     choices = [c_text(x[0]) for x in texts(re.search(r"static const m1_choice choices\[\]=\{(.*)\};", text))]
     listed = {found[1]: tuple((int(x[0]), int(x[1])) for x in texts(re.match(r"(.*)", found[2]))) for found in re.finditer(r"static const arm (arms_\d+)\[\]=\{(.*)\};", text)}
-    rows = []
+    rows, first = [], re.search(r"static const size_t first\[\]=\{([0-9,]+)\};", text)
+    c.require(bool(first) == (re.search(r"\nstatic const image program=\{.*,first,(?:NULL|loom_a1_subjects),", text) is not None), "a table of first copies that the image doesn't name")
+    first = [int(x) for x in first[1].split(",")] if first else None
     for line in re.search(r"static const node nodes\[\]=\{\n(.*?)\n\};", text, re.S)[1].split("\n"):
         columns = line[1:-2].split(",")
         c.require(line[0] == "{" and line[-2:] == "}," and len(columns) in (16, 19), "unknown row " + line)
@@ -381,7 +389,7 @@ def read_plan(source):
             tag = choices[int(columns[16])], int(columns[17].rstrip("u"))
             branches = listed[columns[18]] if columns[18] != "NULL" else ()
             c.require(op == "case" or len(branches) == tag[1], "unknown arms " + line)
-        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches))
+        rows.append(Row(*map(c_text, columns[:3]), op, parent, position, c_text(columns[9]), arity, binding, cell, children, tag, branches, first[len(rows)] if first else len(rows)))
     bodies = {found[1] or int(found[2]): [step for line in found[3].split("\n") for step in read_line(line)] for found in FUNCTION.finditer(text)}
     size = lambda name: int((re.search(rf"^{name} loom_a1_\w+\[(\d+)\]", text, re.M) or [0, 0])[1])
     c.require("root" in bodies and len(bodies) - 1 == len(set(re.findall(r"definition_(\d+)\(run \*r", text))), "unknown function")
@@ -394,6 +402,11 @@ class Plan(Account):
     def __init__(self, plan, document, grant, limit=400, steps=None):
         super().__init__(document, grant, limit)
         self.rows, self.bodies, self.sizes = plan
+        for i, row in enumerate(self.rows):  # as valid_copies in the runtime, with every child in its place
+            other = self.rows[row.first]
+            said = lambda x: (x.op, x.site, x.literal, x.callee, x.arity, x.tag, [number for number, _ in x.arms])
+            if other.first != row.first or row.first > i or said(row) != said(other):
+                raise Fault("copies that differ")
         self.steps = Counter() if steps is None else steps
         self.walked = set()  # the steps by body and place, and the rows
         self.frames, self.sets, self.holders, self.activation, self.projection, self.result = [], [], 0, 0, None, None
@@ -447,7 +460,7 @@ class Plan(Account):
         if form.op == "entry":
             value = self.given
         elif form.op == "literal":
-            value = self.pool[form.literal]
+            value = self.pool[self.rows[form.first].literal]
         elif form.op == "local":
             value = self.look(frame, form.binding, "read")[0]
         elif form.op == "call":
@@ -458,7 +471,7 @@ class Plan(Account):
         elif form.op in ("let", "analysis"):
             raise Fault(form.op + " has no event")
         value, payment = self.pay(form.op, form.site, frame["activation"], operands, value,
-                                  form.op == "call" and not tail and len(self.frames) == c.DEPTH, pending(self.opened()), form.tag)
+                                  form.op == "call" and not tail and len(self.frames) == c.DEPTH, pending(self.opened()), form.tag, form.first)
         if form.op == "entry":
             self.activation = frame["activation"] = 1
         if form.op == "call":
@@ -474,7 +487,7 @@ class Plan(Account):
     def choose(self, frame, i):
         """The step after the subject. The new holder comes first and the subject goes after it, so for a moment both have a ticket."""
         form = self.rows[i]
-        if self.subjects[-1:] != [(form.site, frame["activation"], self.visits[form.site])]:
+        if [x[:2] for x in self.subjects[-1:]] != [(form.site, frame["activation"])]:
             raise Fault("the selection of another analysis")
         cell = self.rows[form.children[0]].cell
         value, paid = self.look(frame, cell, "subject")[:2]
@@ -524,7 +537,7 @@ class Plan(Account):
                 if len(self.sets) > self.sizes[1] or sum(x[2] for x in self.sets) > self.sizes[2]:
                     raise Fault("more argument sets than planned")
             elif kind == "enter":
-                self.enter(self.rows[i].site, frame["activation"])
+                self.enter(self.rows[i].site, frame["activation"], self.rows[i].first)
                 if len(self.subjects) > self.sizes[3]:
                     raise Fault("more open subjects than planned")
             elif kind == "select":
@@ -663,7 +676,7 @@ def against_stream(meaning, stream):
 
 class Reached:
     def __init__(self):
-        self.programs, self.outcomes, self.places, self.steps, self.lines = set(), set(), set(), Counter(), Counter()
+        self.programs, self.outcomes, self.places, self.steps, self.lines, self.shared = set(), set(), set(), Counter(), Counter(), set()
 
     def document(self, document):
         """Count a program by its text and the order of its sites, not by its start."""
@@ -672,6 +685,7 @@ class Reached:
             named = lambda op, children: ("case_of" if op == arms.OP else op, children)
             sites = {occ: named(*arms.said(item)[:2]) for occ, item in definition["sites"].items()}
             self.places.update((op, min(position, 3), sites[child][0]) for op, children in sites.values() for position, child in enumerate(children, 1))
+            self.shared.update((op, sites[children[0]][0]) for op, children in sites.values() if op in SHARING and children[0] == children[1])
 
     def run(self, profile, meaning):
         edition = c.a2_subject.edition_name(profile)
@@ -698,6 +712,7 @@ def never(reached):
     every = {op: arity for table in forms.values() for op, arity in table.items()}
     lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
               for child in every if (op, position, child) not in reached.places]
+    lines += [f"{child} at both positions of {op}" for op in SHARING for child in LATER if (op, child) not in reached.shared]
     lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
     lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
     return lines
@@ -863,7 +878,7 @@ def written(rng, profile, single):
                 item = [op, [below() for _ in range(rng.choice([0, 1, 2, 2, 3]))]]
             else:
                 c.require(op in ("add", "sub", "compare", "get", "length"), "no program with " + op)
-                children = [below(True) for _ in range(forms[op])]
+                children = [below(True)] * 2 if edition == "E3" and op in SHARING and rng.random() < .35 else [below(True) for _ in range(forms[op])]
                 item = ["prim", op, children] if op == "compare" or edition != "E2" and op in ("add", "sub") else [op, *children]
             sites[occ] = item
             return occ
@@ -1107,7 +1122,8 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
         "children reversed": member("children", lambda rows, row: [row.children[::-1]]),
         "another choice or number": member("tag", lambda rows, row: [(x, j) for x, n in CHOICES for j in ([row.tag[1]] if row.op == "analysis" else range(n))], {"case", "analysis"}),
         "arms in another order": member("arms", lambda rows, row: [row.arms[1:] + row.arms[:1]], {"analysis"}),
-        "arms with each other's cell": member("arms", lambda rows, row: [tuple((x[0], y[1]) for x, y in zip(row.arms, row.arms[1:] + row.arms[:1]))], {"analysis"})}
+        "arms with each other's cell": member("arms", lambda rows, row: [tuple((x[0], y[1]) for x, y in zip(row.arms, row.arms[1:] + row.arms[:1]))], {"analysis"}),
+        "a counter of its own": lambda plan, i, rng: ([*plan[0][:i], plan[0][i]._replace(first=i), *plan[0][i + 1:]], *plan[1:])}
 
 
 def texts():
@@ -1127,7 +1143,7 @@ def texts():
                     body, at = rng.choice(steps)
                     wrong, what = plant(plan, body, at, rng), plan[1][body][at:at + (1 if plant is dropped else 2)]
                 else:
-                    fit = [i for i in rows if not plant.ops or plan[0][i].op in plant.ops]
+                    fit = [i for i in rows if (plan[0][i].first != i if name == "a counter of its own" else not plant.ops or plan[0][i].op in plant.ops)]
                     at = rng.choice(fit) if fit else 0
                     wrong, what = plant(plan, at, rng) if at else None, [plan[0][at].op]
                 if wrong is None or wrong == plan:
@@ -1149,22 +1165,22 @@ def texts():
 SEEN = {
     "frozen": {"equal": 400, "left out: interrupted from outside": 1, "left out: longer than 20,000 bytes": 12,
         "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
-    "examples": {"equal": 161, "only reports": 2, "refused by its image": 2, "refused: rules not supported yet": 3,
-        "refused: shared operand not supported yet": 12},
-    "random": {"ends: construction": 1672, "ends: result": 941, "ends: stack guard": 4, "ends: work": 5895,
-        "equal": 8512, "events": 157157},
-    "a step left out": {"cells": 14, "fault": 302, "nothing": 64, "record": 20},
-    "two steps exchanged": {"cells": 26, "fault": 149, "nothing": 206, "record": 5},
-    "a release one step late": {"cells": 43},
-    "another operation": {"fault": 275, "nothing": 1, "record": 72},
-    "another literal": {"cells": 126, "nothing": 1, "record": 94},
-    "another binder": {"cells": 28, "fault": 177, "nothing": 15, "record": 3},
-    "another cell": {"fault": 286, "nothing": 72, "record": 1},
-    "children reversed": {"fault": 59},
-    "another choice or number": {"cells": 51, "nothing": 1, "record": 22},
-    "arms in another order": {"fault": 13, "nothing": 3},
-    "arms with each other's cell": {"fault": 9, "nothing": 4},
-    "programs": 1589,
+    "examples": {"equal": 173, "only reports": 2, "refused by its image": 2, "refused: rules not supported yet": 3},
+    "random": {"ends: construction": 1683, "ends: result": 961, "ends: stack guard": 4, "ends: work": 5869, "equal": 8517,
+        "events": 152608},
+    "a step left out": {"cells": 6, "fault": 316, "nothing": 61, "record": 17},
+    "two steps exchanged": {"cells": 28, "fault": 158, "nothing": 188, "record": 9},
+    "a release one step late": {"cells": 35},
+    "another operation": {"fault": 269, "nothing": 1, "record": 67},
+    "another literal": {"cells": 112, "fault": 19, "nothing": 2, "record": 68},
+    "another binder": {"cells": 27, "fault": 211, "nothing": 10, "record": 7},
+    "another cell": {"fault": 277, "nothing": 82},
+    "children reversed": {"fault": 72},
+    "another choice or number": {"cells": 37, "fault": 9, "nothing": 4, "record": 33},
+    "arms in another order": {"fault": 19, "nothing": 4},
+    "arms with each other's cell": {"fault": 20, "nothing": 4},
+    "a counter of its own": {"record": 56},
+    "programs": 1598,
 }
 # The edition refuses an analysis as an operand (S3 B14).
 NEVER = [f"case_of as child {k} of {op}" for op, k in (("sub", 1), ("sub", 2), ("add", 1), ("add", 2), ("get", 1), ("get", 2), ("length", 1), ("compare", 1), ("compare", 2))]

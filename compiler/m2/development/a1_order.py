@@ -2,7 +2,7 @@
 
 Hold the shared build and run slots and the memory cap. a1_order.json has the starts, as documents of a3a-pair, and for each observer, as
 `reference`, the SHA-256 of the evaluator's whole stream. An image must print just that stream. (`expected` is older: it is for a run without the
-reader of E3.) The runtime doesn't run a scheduled stop in E3 yet, so the images of the two starts that have one lack that refusal.
+reader of E3.)
 A run here is no pass of a frozen row.
 The twins are images whose runtime has an edited text. What they must print is made here from a stream that has passed.
 """
@@ -25,22 +25,44 @@ OBSERVERS = ("ordinary", "linked-exact")
 ORDER, RUNTIME, RECORDS = "a1_order.h", "m1_runtime.c", "m1_records.c"
 
 
+def below(value):
+    """The labels in the slots of a pool entry."""
+    return {"tuple": lambda: value[1], "case": lambda: value[4:]}.get(value[0], list)() if type(value) is list else []
+
+
 def counts(start, records):
     """The live record of a run that gave everything back, from the pool and the paid events. A pool block has one hold and one for each slot.
-    The profile's own two constants are blocks too, unless the program reaches an empty tuple of the pool."""
+    Entries of one content are one block, and the profile's own two constants are blocks too."""
     pool = start["pool"]
-    waiting = [*start["admissions"].values()]
+    waiting = [start["admissions"][h] for h in start.get("offered", start["admissions"])] + start.get("builtin_pool", [])
     waiting += [s[1] for f in start["program"]["definitions"].values() for s in f["sites"].values() if s[0] == "literal"]
     reached = set()
     while waiting:
         label = waiting.pop()
         if label not in reached:
             reached.add(label)
-            waiting += pool[label][1] if type(pool[label]) is list else []
-    slots = sum(len(pool[k][1]) for k in reached if type(pool[k]) is list) + 1
-    blocks = len(reached) + 1 + (["tuple", []] not in [pool[k] for k in reached])
+            waiting += below(pool[label])
+    numbers, content = {}, {}  # each content once, a value after those in its slots
+
+    def number(kind, parts):
+        return numbers.setdefault((kind, *parts), len(numbers))
+    number("case", ("option", 0, number("tuple", ())))
+    todo = sorted(reached)
+    while todo:
+        label, value = todo[-1], pool[todo[-1]]
+        missing = [k for k in below(value) if k not in content]
+        if missing:
+            todo += missing
+            continue
+        todo.pop()
+        inner = [content[k] for k in below(value)]
+        content[label] = (number("tuple", inner) if type(value) is list and value[0] == "tuple" else number("case", (value[1], value[3], *inner))
+                          if type(value) is list and value[0] == "case" else number("natural", (int(value[2][::-1], 2) if type(value) is list else value,)))
+    slots = sum(len(k) - 1 if k[0] == "tuple" else k[0] == "case" for k in numbers)
+    blocks = len(numbers)
     owners = made = 0
     for r in records:
+        owners += r.get("transition") == "analysis-select" and r["selection"]["kind"] != "else"  # an arm's variable, or the none of the analysis itself
         if r["kind"] != "private-event" or r["phase"] != "Commit":
             continue
         shown = r["fragments"][-1]["publication"]
@@ -54,11 +76,9 @@ def lines(text):
     return [json.loads(x) for x in text.splitlines()]
 
 
-# The boundary before the quote, by the start's own schedule. The patch that runs the stops of E3 takes this edit away.
-BEFORE = [(RUNTIME, '    if (!grounds && !o->schedule) { free_catalogue(&entries); fail(&r,"a scheduled stop in E3 is not supported yet"); goto done; }\n', "")]
 TOLD = (RECORDS, "    if (e->before) P(\"null\"); else amount(l,e->request,e->unknown_c);",
         "    if (e->before) N(destination(r,f,p->args[0])->box->width); else amount(l,e->request,e->unknown_c);")
-HELD = "    if (!prepare_stop(r,f,e)) return false;\n    size_t number"
+HELD = "    if (STOPPED(e)) return true;\n    size_t number"
 TRACE = [(ORDER, HELD, HELD.replace("    size_t", '    fprintf(stderr,"hold\\n");\n    size_t')),
          (ORDER, "    a1_bit(e,position,i,v);\n", '    fprintf(stderr,"%u %zu\\n",position,i);\n    a1_bit(e,position,i,v);\n')]
 WRONG = "    if (x->kind!=A1_NATURAL || y->kind!=A1_NATURAL) return retain_none(r,f,e,x->width+y->width+1);\n"
@@ -76,7 +96,7 @@ TWINS = [
     ("traced: no digit at other widths", TRACE, "cmp-1-2-F", 0, "hold\n", SAME),
     ("traced: no digit if work is short", TRACE, "cmp-4-7-W", 0, "", SAME),
     ("traced: no digit if only the construction is short", TRACE, "cmp-4-7-C", 0, "", SAME),
-    ("traced: no digit before the quote", [*TRACE, *BEFORE], "before-wide", 0, "", SAME),
+    ("traced: no digit before the quote", TRACE, "before-wide", 0, "", SAME),
     *(("traced: no digit at a wrong kind, " + n, TRACE, "wrong-%s-F" % n, 0, "", SAME) for n in ("tuple-nat", "nat-tuple", "tuple-tuple", "empty-nat")),
     ("a digit before the hold", [*TRACE, (ORDER, QUOTED, "    (void)order_digit(e,1,0);\n" + QUOTED)], "cmp-4-7-W", 0, "1 0\n", SAME),
     ("a digit at a wrong kind", [*TRACE, (ORDER, WRONG, "    if (x->kind!=y->kind) (void)order_digit(e,x->kind==A1_NATURAL?1:2,0);\n" + WRONG)],
@@ -116,7 +136,7 @@ def main():
     out.mkdir()
     began = time.perf_counter()
     build = a1_offer.workshop(out)[0]
-    plans = {("", name, mode): BEFORE if name.startswith("before") else []
+    plans = {("", name, mode): []
              for name, row in ROWS.items() for mode in ("development", "production")
              if mode == "development" or name.endswith("-F") or "-" not in name}
     plans.update({(twin, name, "development"): edits for twin, edits, name, *_ in TWINS})
@@ -178,7 +198,7 @@ def main():
         # What a record before the quote may not show: with it, the two starts would print two streams.
         texts = {}
         for name in ("before-narrow", "before-wide"):
-            program = build("told " + name, ROWS[name]["start"], "development", [*BEFORE, TOLD])
+            program = build("told " + name, ROWS[name]["start"], "development", [TOLD])
             texts[name] = a1_offer.child(program, a1_emit.prepare(a1_offer.raw(ROWS[name]["start"]), "ordinary")[1])[1]
         pair = {right.get((n, "ordinary")) for n in texts}
         report.append(dict(case="before the quote the widths don't show", differ={} if len(pair) == 1 and None not in pair and len(set(texts.values())) == 2 else dict(streams=len(pair))))

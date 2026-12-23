@@ -192,7 +192,7 @@ WIDE = lambda n: doc(fn("s", dict(s=["case", "a", n, "u"], u=P)), declare=[["a",
 case("the largest number of a written case", WIDE(2**64 - 1), ["enter", "a.18446744073709551615(0)"])
 case("a written case beyond a machine word", WIDE(2**64), ["later", "a case number beyond a machine word"])  # the evaluator runs it
 case("rules, a3b", doc(READ0, f=UNUSED, profile="a3b-pair"), ["later", "rules"])
-case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["later", "shared operand"])
+case("one site for both operands", doc(fn("s", dict(s=["prim", "add", ["a", "a"]], a=P))), ["enter", 0])
 ADD = fn("s", dict(s=["prim", "add", ["a", "b"]], a=P, b=L("v")))
 both("a sum", doc(ADD, dict(z=0, v=9), offer="v"), ["enter", 18])
 both("a sum of the wrong kind", doc(ADD, dict(z=0, v=9, o=["case", "a", 2, 1, "z"]), offer="o"), ["enter", "option.0(⟨⟩)"])
@@ -211,13 +211,15 @@ both("a call without work", doc(CALL, f=ID, grant=dict(W=2, C=0)), ["enter", Non
 case("names that C can't write bare", doc(fn("s,}", {"s,}": ["call", "f g{", ["é??/"]], "é??/": ["local", "d.p%s"]}, "p%s"), select=("d", "é??/", 1), **{"f g{": fn("t'", {"t'": ["local", "f g{.q=1"]}, "q=1")}), ["enter", 0], "linked-exact")
 case("empty and odd labels", dict(doc(fn("s", dict(s=L("a,b}"))), {"": 1, "a,b}": 0, "é": ["tuple", [""]]}, builtin=["é", ""]), admissions={"": "é"}, offered=[""]), ["enter", 0])
 case("a definition that nothing calls, without parameters", doc(f=dict(parameters=[], root="t", sites=dict(t=["tuple", []]))), ["enter", 0])
-# Scheduled stops: the target is checked, the stop itself is not in C1.
+# Scheduled stops: the target is checked. e3_stops.py has the stops themselves.
 stop = lambda t, after="hold", **more: dict(dict(selection=list(t), after=after, cause="timer"), **more)
-for name, s, answer in (("a stop", stop(("d", "s", 1)), ["later", "scheduled stop"]), ("a stop at the entry", stop(("d", "entry", 1), "commit"), ["later", "scheduled stop"]), ("a stop at another entry", stop(("f", "entry", 1)), ["error"]),
+for name, s, answer in (("a stop", stop(("d", "s", 1)), ["enter", None]), ("a stop at the entry", stop(("d", "entry", 1), "commit"), ["enter", None]), ("a stop at another entry", stop(("f", "entry", 1)), ["error"]),
                         ("a stop at no site", stop(("d", "x", 1)), ["error"]), ("a stop at visit zero", stop(("d", "s", 0)), ["error"]), ("a stop after nothing", stop(("d", "s", 1), "after-commit"), ["error"]),
                         ("a stop with more", stop(("d", "s", 1), more=1), ["error"]), ("a stop without a cause", {k: v for k, v in stop(("d", "s", 1)).items() if k != "cause"}, ["error"]), ("a schedule of another word", "other", ["error"])):
     case(name, doc(f=ID, schedule=s), answer)
 case("a stop beside a ground", doc(schedule=stop(("d", "s", 1)), grant={}), GRANT("ordinary"))
+case("a stop at a let", doc(LET, schedule=stop(("d", "s", 1))), ["error"])
+case("a stop at an analysis", doc(ANALYSIS, O, profile="a3b-pair", schedule=stop(("d", "s", 1))), ["error"])
 case("a stop at a let beside a ground", doc(LET, schedule=stop(("d", "s", 1)), declare=[["option", 2]]), ["error"])
 # One change in a program: the reader refuses each, since the record would not show some of them.
 X = fn("s", dict(s=["tuple", ["a", "b", "c", "e", "g", "m"]], a=["case", "a", 1, "a1"], a1=P, b=["case_of", "b1", "option", [[1, "b2"]], "b3"], b1=P, b2=["local", "d.b.b0"], b3=P,
@@ -278,18 +280,18 @@ case("one spelling, one binder in scope", doc(READ0, f=rules([([["var", "b0"]], 
 
 
 # The faults that lie in the offer alone. The emitter need not see them, and the image must.
-ENVELOPE, OFFER, SCHEDULE = "invalid M1-offer-1 envelope", "image or offer", "a scheduled stop in E3 is not supported yet"
+ENVELOPE, OFFER = "invalid M1-offer-1 envelope", "image or offer"
 IMAGE = {"a high zero": ENVELOPE, "two zeros": ENVELOPE, "gate-malformed-selection": ENVELOPE, "gate-malformed-selection, a text": ENVELOPE,
          "one natural in two spellings": "catalogue: two entries hold one value", "zero in two spellings": "catalogue: two entries hold one value",
          "gate-bad-reserved-label": "catalogue: a reserved label names no entry", "a mapping to no entry": "catalogue: a handle names no entry",
          "a stop at another entry": OFFER, "a stop at no site": OFFER, "a stop at visit zero": OFFER, "a stop after nothing": OFFER,
-         "a stop at a let beside a ground": OFFER}
+         "a stop at a let": OFFER, "a stop at an analysis": OFFER, "a stop at a let beside a ground": OFFER}
 BOUND = "the walk of the admitted roots reached its bound of 100000 entries"
 
 
 # SHA-256 over one line "CASE, OBSERVER DIGEST" for each case of a3a-pair that enters and whose value is known, in the order of CASES. Each
 # digest is that of the reference evaluator's own standard output for the start, not of ours.
-REFERENCE_STREAMS = "4964d01faeb2fceaa0de2dae828d67ca75f9dbbe68663d5ddb114bd1a927c8b7"
+REFERENCE_STREAMS = "97f4eeca9f282e92d3f8b0516eef726c024e226ea69925b5b44868bb0701b6f5"
 
 
 def streamed(name, start, answer):
@@ -367,7 +369,7 @@ def emitter():
     rows = []
     for name, start, observer, answer in CASES:
         made, why = emitted(start)
-        if answer[0] == "later" and answer[1] != "scheduled stop":
+        if answer[0] == "later":
             ok = why and why.endswith(" not supported yet") and answer[1] in (None, why.removesuffix(" not supported yet"))
         elif answer[0] == "error" and name not in IMAGE:
             # What a changed program is refused for is the reader's to say. The writer of the record refuses some of them too.
@@ -396,7 +398,7 @@ def judge(name, answer, got):
             differ.append([code, err[-300:], out[-500:]])
         return differ
     text = {"count": f"the start has {answer[-1]} pre-entry faults; the pages fix no order among them, so no report is defined", "bound": BOUND,
-            "later": SCHEDULE, "refused": answer[-1], "limit": answer[-1]}.get(kind, IMAGE.get(name))
+            "refused": answer[-1], "limit": answer[-1]}.get(kind, IMAGE.get(name))
     if (code, out) != (3 if kind == "limit" else 2, "") or not err.startswith("m1 child: ") or text is not None and err != "m1 child: " + text + "\n":
         differ.append([code, err[-300:], out[-300:]])
     return differ

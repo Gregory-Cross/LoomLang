@@ -376,6 +376,7 @@ def jumps(report):
             ("a loop without a call or a jump", ask("definition_1", put(plain, "?a1_step 5", ".L2:", "jmp .L2"), ([], planned[1])), "other way back"),
             ("a release that comes again", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", ".L2:", "?a1_release 4", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
             ("a step that comes again past a release without a number", ask("definition_1", put(plain, "?a1_step 5", ".L2:", "?a1_step 5", "movq %rbx, %r8", "call a1_release", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
+            ("a release that comes again past one without a number", ask("definition_1", put(plain, "?a1_step 5", "?a1_step 5", ".L2:", "?a1_release 4", "movq %rbx, %r8", "call a1_release", "testl %ebx, %ebx", "jne .L2"), ([], planned[1])), "other way back"),
             ("a cleanup that gives up in its loop", ask("definition_1", put(put(plain, "call a1_abandon"), "jne .L7", "call a1_abandon", "jne .L7"), ([], planned[1])), "other way back"),
             ("a cleanup without an end", ask("definition_1", put(plain, "jne .L7", "jmp .L7"), ([], planned[1])), "way without an end"),
             ("a small frame, cleared by a loop at the entry", ask("definition_1", [".L2:", "movups %xmm0, 48(%rbp,%rdx)", "cmpl %r9d, %edx", "jb .L2", *one], planned), None),

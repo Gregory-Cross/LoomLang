@@ -165,6 +165,7 @@ typedef struct {
     const m1_choice *choices; size_t choice_count;    /* by number: option, order, truth, then the program's own by their bytes */
     const char *const *spoiled; size_t spoiled_count; /* by their bytes: names with more than one declaration, so without a count */
     const char *report[2];                            /* of a sole ground: the text before the program's name, and after it */
+    const size_t *first; /* by node, or NULL if no operand is shared: the first of the nodes of one site. It has the site's counter and literal */
     open_subject *subjects; size_t subject_count;     /* for as many as can be open at once */
     const char *screened;                             /* an analysis that is an operand of a primitive, where a run could reach it (S3 B14) */
 #endif
