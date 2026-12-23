@@ -1,0 +1,82 @@
+== frozen
+frozen: {'equal': 400, 'left out: interrupted from outside': 1, 'left out: longer than 20,000 bytes': 12, 'left out: more than 1,000 events': 1, 'left out: no frozen run': 135} 2.6 s
+plan runs: pass
+== examples
+examples: {'equal': 173, 'only reports': 2, 'refused by its image': 2, 'refused: a definition by rules that may not match not supported yet': 3} 1.3 s
+plan runs: pass
+== kept
+kept: {'equal': 60, 'left out: interrupted from outside': 27, 'prices equal': 79} 0.4 s
+plan runs: pass
+== random
+random: {'ends: construction': 1698, 'ends: result': 962, 'ends: stack guard': 4, 'ends: work': 5854, 'equal': 8518, 'events': 153436} 17.2 s
+plan runs: pass
+== random-e4
+random-e4: {'ends: construction': 2089, 'ends: result': 757, 'ends: stack guard': 1, 'ends: work': 4713, 'equal': 7560, 'events': 117809} 19.6 s
+plan runs: pass
+== trees
+tree: a1-add-pair, add for sub: Source operation | without the check: record: event 4 d.s event: plan add, program sub
+tree: a1-add-pair, two operands exchanged: Source children | without the check: record: event 1 d.v site: plan d.k, program d.v
+tree: a1-add-pair, two operands exchanged in the row only: Source children | without the check: refused: Price child
+tree: a1-add-pair, another literal: Source literal, callee or choice | without the check: record: event 4 d.s request: plan [37, 1], program [32, 3]
+tree: a1-add-pair, another callee: Source literal, callee or choice | without the check: record: event 6 f.t site: plan g.t, program f.t
+tree: a1-add-pair, two definitions with each other's name: Source definitions | without the check: record: event 6 f.t site: plan g.t, program f.t
+tree: a2-pair, add for sub: Source operation | without the check: record: event 4 d.s event: plan add, program sub
+tree: a2-pair, two operands exchanged: Source children | without the check: record: event 1 d.v site: plan d.k, program d.v
+tree: a2-pair, two operands exchanged in the row only: Source children | without the check: refused: Price child
+tree: a2-pair, another literal: Source literal, callee or choice | without the check: refused: Print written literals order
+tree: a2-pair, another callee: Source literal, callee or choice | without the check: record: event 7 f.t site: plan g.t, program f.t
+tree: a2-pair, two definitions with each other's name: Source definitions | without the check: refused: Print written literals order
+tree: a3a-pair, add for sub: Source operation | without the check: record: event 3 d.s event: plan add, program sub
+tree: a3a-pair, two operands exchanged: Source children | without the check: record: event 1 d.l site: plan d.k, program d.l
+tree: a3a-pair, two operands exchanged in the row only: Source children | without the check: refused: Price child
+tree: a3a-pair, another literal: Source literal, callee or choice | without the check: refused: Print written literals order
+tree: a3a-pair, another callee: Source literal, callee or choice | without the check: record: event 6 f.t site: plan g.t, program f.t
+tree: a3a-pair, two definitions with each other's name: Source definitions | without the check: refused: Print written literals order
+tree: a4-pair, shr for shl: Source operation | without the check: record: event 3 d.s event: plan shr, program shl
+tree: a4-pair, two operands exchanged: Source children | without the check: record: event 1 d.l site: plan d.k, program d.l
+tree: a4-pair, two operands exchanged in the row only: Source children | without the check: refused: Price child
+tree: a4-pair, another literal: Source literal, callee or choice | without the check: refused: Print written literals order
+tree: a4-pair, another callee: Source literal, callee or choice | without the check: record: event 6 f.t site: plan g.t, program f.t
+tree: a4-pair, two definitions with each other's name: Source definitions | without the check: refused: Print written literals order
+tree: a single tree of E1, add for sub: Source tree | without the check: record: event 3 d.s event: plan add, program sub
+tree: a single tree of E1, two operands exchanged: Source tree | without the check: record: event 1 d.l site: plan d.k, program d.l
+tree: a single tree of E1, another literal: Source tree | without the check: record: event 3 d.s request: plan [37, 1], program [32, 3]
+tree: a case with another choice: Source literal, callee or choice
+tree: a case with another number: Source literal, callee or choice
+tree: a case with no choice: Source literal, callee or choice
+plan runs: pass
+== texts
+text: a step left out: {'cells': 16, 'fault': 297, 'nothing': 67, 'record': 20}
+text: two steps exchanged: {'cells': 30, 'fault': 149, 'nothing': 194, 'record': 11}
+text: a release one step late: {'cells': 35}
+text: another operation: {'fault': 271, 'nothing': 1, 'record': 69}
+text: another literal: {'cells': 135, 'fault': 10, 'nothing': 1, 'record': 59}
+text: another binder: {'cells': 21, 'fault': 164, 'nothing': 7, 'record': 12}
+text: another cell: {'fault': 282, 'nothing': 74}
+text: children reversed: {'fault': 57}
+text: another choice or number: {'cells': 33, 'nothing': 2, 'record': 23}
+text: arms in another order: {'nothing': 1, 'record': 17}
+text: the arms' variables in another cell: {'fault': 15, 'nothing': 7}
+text: heads in another order: {'cells': 4, 'fault': 12, 'record': 28}
+text: a head's place asks for something else: {'cells': 4, 'fault': 13, 'nothing': 29, 'record': 14}
+text: a head's variable in another cell: {'fault': 31, 'nothing': 18}
+text: a counter of its own: {'record': 36}
+  nobody sees: a head's place asks for something else, rules (29); a head's variable in another cell, rules (18); a step left out, abandon (7); a step left out, body (1); a step left out, close (5); a step left out, nothing (49); a step left out, open (4); a s
+text: E4: a step left out: {'cells': 2, 'fault': 328, 'nothing': 55, 'record': 15}
+text: E4: two steps exchanged: {'cells': 30, 'fault': 174, 'nothing': 166, 'record': 10}
+text: E4: a release one step late: {'cells': 68}
+text: E4: another operation: {'fault': 278, 'nothing': 2, 'record': 70}
+text: E4: another literal: {'cells': 68, 'fault': 109, 'nothing': 4, 'record': 74}
+text: E4: another binder: {'cells': 12, 'fault': 207, 'nothing': 5, 'record': 15}
+text: E4: another cell: {'fault': 324, 'nothing': 44, 'record': 1}
+text: E4: children reversed: {'fault': 101}
+text: E4: another choice or number: {'cells': 51, 'fault': 92, 'nothing': 19, 'record': 95}
+text: E4: arms in another order: {'fault': 14, 'nothing': 24, 'record': 47}
+text: E4: the arms' variables in another cell: {'fault': 73, 'nothing': 54}
+text: E4: heads in another order: {'fault': 4}
+text: E4: a head's place asks for something else: {'cells': 2, 'fault': 14, 'nothing': 6, 'record': 2}
+text: E4: a head's variable in another cell: {'fault': 15, 'nothing': 6}
+text: E4: a counter of its own: {'record': 236}
+  nobody sees: a head's place asks for something else, rules (6); a head's variable in another cell, rules (6); a step left out, abandon (9); a step left out, close (1); a step left out, nothing (36); a step left out, path (5); a step left out, paths end (4); 
+texts 16.9 s
+plan runs: pass

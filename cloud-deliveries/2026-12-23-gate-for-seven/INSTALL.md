@@ -1,6 +1,6 @@
-# Installing the seven operations, on main 93fdc265
+# Installing the seven operations
 
-PROPOSED. Nothing here is installed. The owner's three open choices (REPORT.md, "Still open") come first: another price for `and`, `or`, `xor` changes patches of the evaluator, the descriptor and stored digests.
+PROPOSED. Nothing here is installed. The base is main 93fdc265. Main moved to 67de2b18 during this work, in the design and the Lean text only, and everything applies there too: the rehearsal ran on it. The owner's three open choices (REPORT.md, "Still open") come first: another price for `and`, `or`, `xor` changes patches of the evaluator, the descriptor and stored digests.
 
 - Every command is for the root of the repository, in Git Bash. `P` is a new folder outside the repository.
 - Each block ends with what must be seen. If something else is seen, stop, and take back the block with `git restore --staged --worktree .` and `git clean -n` (look first, then remove only the files of that patch).
@@ -10,7 +10,7 @@ PROPOSED. Nothing here is installed. The owner's three open choices (REPORT.md, 
 ## 0. The patches, outside the repository
 
 ```sh
-git rev-parse HEAD                 # 93fdc265e41a1e910689d3c11165d84f41b45463
+git rev-parse HEAD                 # 67de2b18f442b4b3a6d169d07b1292d47c31fd29, or 93fdc265...
 git status --porcelain             # nothing
 B=origin/claude/cloud-2026-12-23; D=cloud-deliveries/2026-12-23
 mkdir -p "$P"

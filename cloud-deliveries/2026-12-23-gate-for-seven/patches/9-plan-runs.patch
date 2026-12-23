@@ -1,5 +1,5 @@
 diff --git a/compiler/m2/development/plan_runs.py b/compiler/m2/development/plan_runs.py
-index ccd0d73..39dc437 100644
+index ccd0d73..86f9cb1 100644
 --- a/compiler/m2/development/plan_runs.py
 +++ b/compiler/m2/development/plan_runs.py
 @@ -1,6 +1,6 @@
@@ -39,12 +39,11 @@ index ccd0d73..39dc437 100644
  FROZEN = HERE.parent / "frozen/A1"
  E3 = HERE.parent / "editions/E3"
  SEED, PROGRAMS = 12, 100  # programs for each profile and shape
-@@ -48,11 +50,14 @@ E1 = {**LEAVES, "call": None, "let": 2}
+@@ -48,11 +50,13 @@ E1 = {**LEAVES, "call": None, "let": 2}
  E2 = {**E1, "tuple": None, "add": 2, "sub": 2, "get": 2, "length": 1}
  LATER = {**E2, "compare": 2, "case": 1}
  CHOOSING = {**LATER, "case_of": None}  # its children: the subject, the bodies of the arms, and the else
-+BITWISE = ("and", "or", "xor")
-+OF_E4 = ("mul", "divmod", "shl", "shr", *BITWISE)
++OF_E4 = ("mul", "divmod", "shl", "shr", "and", "or", "xor")
  FORMS = {"b2-pair": LEAVES, "b3-pair": E1, "b4-pair": LEAVES, "b8-pair": LEAVES, "b13-pair": {**E1, "sub": 2},
 -         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING}
 +         "a1-add-pair": {**E1, "sub": 2, "add": 2}, "a2-tuple-pair": {**E1, "tuple": None}, "a2-pair": E2, "a3a-pair": LATER, "a3b-pair": CHOOSING,
@@ -57,7 +56,7 @@ index ccd0d73..39dc437 100644
  
  GUARD = "stack guard"
  
-@@ -109,8 +114,14 @@ def shown(v):
+@@ -109,8 +113,14 @@ def shown(v):
      return f"⟨{parts}⟩" if is_tuple(v) else f"{v.head[0]}.{v.head[1]}({parts})"
  
  
@@ -73,7 +72,7 @@ index ccd0d73..39dc437 100644
      naturals = all(type(x) is int for x in v)
      if op in ("entry", "local", "literal", "call"):
          return 1, 0, None
-@@ -130,7 +141,27 @@ def price(op, v, tag):
+@@ -130,7 +140,27 @@ def price(op, v, tag):
              return a + b + 3 + p + 1 + 2 * m * (a == b), 2, made(("order", (v[0] > v[1]) - (v[0] < v[1]) + 1), EMPTY)
          value = v[0] + v[1] if op == "add" else max(v[0] - v[1], 0)
          return a + b + (m + 1 if op == "add" else a) + p + 2 * (m + 1), bits(value), value
@@ -102,7 +101,7 @@ index ccd0d73..39dc437 100644
      return sum(map(header, v)) + 1, 0, NONE
  
  
-@@ -192,6 +223,7 @@ class Account:
+@@ -192,6 +222,7 @@ class Account:
          if self.axis:
              raise Cut
          self.work, self.construction, self.prefix = self.work - w, self.construction - k, self.prefix + 1
@@ -110,7 +109,7 @@ index ccd0d73..39dc437 100644
          return result if value is None else value, self.prefix
  
  
-@@ -813,7 +845,7 @@ def never(reached):
+@@ -813,7 +844,7 @@ def never(reached):
      every = {op: arity for table in forms.values() for op, arity in table.items()}
      lines += [f"{child} as child {position} of {op}" for op, arity in every.items() for position in range(1, (3 if arity is None else arity) + 1)
                for child in every if (op, position, child) not in reached.places]
@@ -119,7 +118,7 @@ index ccd0d73..39dc437 100644
      lines += [f"line {kind}" for kind in ("let", "enter", "select arm", "select else", "select none", "rule 0", "rule later", "cut with 1 open", "cut with 2 open") if not reached.lines[kind]]
      lines += [f"step {kind}" for kind in ("step", "tail", "open", "bind", "return", "jump", "jump out of an arm", "jump out of a rule", "enter", *dict.fromkeys(k for k, _ in LINES if k != "do")) if not reached.steps[kind]]
      return lines
-@@ -908,12 +940,82 @@ def examples(reached):
+@@ -908,12 +939,82 @@ def examples(reached):
      return count, wrong
  
  
@@ -203,7 +202,7 @@ index ccd0d73..39dc437 100644
  
  
  def written(rng, profile, single):
-@@ -921,14 +1023,17 @@ def written(rng, profile, single):
+@@ -921,14 +1022,17 @@ def written(rng, profile, single):
      forms, edition = FORMS[profile], c.a2_subject.edition_name(profile)
      unary = profile in ("b13-pair", "a1-add-pair")
      names = {"d": 1} if single else {"d": 1, "f": 1 if unary else rng.randint(1, 3), "g": 1 if unary else 2}
@@ -224,7 +223,7 @@ index ccd0d73..39dc437 100644
          values.update({label(f"c{k}"): ["case", choice, count, j, rng.choice(list(values))] for k, (choice, count, j) in
                         enumerate([(DECLARED, 3, 0), (DECLARED, 3, 2), ("option", 2, 1), ("order", 3, 1)])})
      usable = [op for op in forms if not (single and op in ("call", "let"))]
-@@ -1001,11 +1106,15 @@ def written(rng, profile, single):
+@@ -1001,11 +1105,15 @@ def written(rng, profile, single):
                  head = rng.choice(heads[target]) if target in heads and rng.random() < .7 else None  # arguments drawn at random rarely fit a tag
                  item = ["call", target, [matching(scope, depth, x) for x in head] if head else [below() for _ in range(names[target])]]
              elif op == "tuple":
@@ -244,7 +243,7 @@ index ccd0d73..39dc437 100644
              sites[occ] = item
              return occ
          def rule(k, patterns):
-@@ -1027,8 +1136,8 @@ def document(profile, entry, definitions, values, given):
+@@ -1027,8 +1135,8 @@ def document(profile, entry, definitions, values, given):
      edition = c.a2_subject.edition_name(profile)
      data = dict(batch="PLAN", start="S", context=dict(admission="A", admission_map="M", build="B", descriptors=dict(canonical="K0", hash="H0", profile=profile),
                  export="b", program="P", schedule="no-external-interruption", scope="serial-root"), pool=values, admissions=dict(h=given), offered=["h"],
@@ -255,7 +254,7 @@ index ccd0d73..39dc437 100644
          data["builtin_pool"] = []
      if profile in ("b13-pair", "a1-add-pair"):
          data["reading"] = "metered"
-@@ -1051,9 +1160,11 @@ def grants(rng, meaning, budget):
+@@ -1051,9 +1159,11 @@ def grants(rng, meaning, budget):
  
  
  BUDGET = (10 ** 9, 10 ** 9)
@@ -268,7 +267,7 @@ index ccd0d73..39dc437 100644
      """The run on a large grant, or its first events if it is longer."""
      class Short(Meaning):
          def pay(self, *arguments):
-@@ -1061,20 +1172,20 @@ def first_events(data, limit):
+@@ -1061,20 +1171,20 @@ def first_events(data, limit):
                  self.axis = "long"
                  raise Cut
              return super().pay(*arguments)
@@ -295,7 +294,7 @@ index ccd0d73..39dc437 100644
                      meaning = Meaning(data, grant)
                      found = judged(source, data, grant, meaning, reached.steps)
                      reached.run(profile, meaning)
-@@ -1084,9 +1195,9 @@ def randoms(reached):
+@@ -1084,9 +1194,9 @@ def randoms(reached):
                      if found:
                          wrong.append((profile, grant, found))
      # 64 live frames, which no short run reaches. In the last program each of them has an open subject.
@@ -307,7 +306,7 @@ index ccd0d73..39dc437 100644
              body = dict(r=["case_of", "x", "option", [], "z"], x=["call", "d", ["y"]], y=["local", "d.p"], z=["local", "d.p"])
          data = document(profile, "d", dict(d=dict(parameters=["p"], root="r", sites=body), g=dict(parameters=["q"], root="z", sites=dict(z=["local", "g.q"]))),
                          dict(v=7), "v")
-@@ -1094,7 +1205,7 @@ def randoms(reached):
+@@ -1094,7 +1204,7 @@ def randoms(reached):
          found = judged(emitted(data), data, (9999, 9999), meaning, reached.steps)
          reached.document(data)
          reached.run(profile, meaning)
@@ -316,7 +315,7 @@ index ccd0d73..39dc437 100644
          count["equal" if found is None and meaning.axis == GUARD else "DIFFERENT"] += 1
          count["ends: " + str(meaning.axis)] += 1
          if found:
-@@ -1102,13 +1213,17 @@ def randoms(reached):
+@@ -1102,13 +1212,17 @@ def randoms(reached):
      return count, wrong
  
  
@@ -337,7 +336,7 @@ index ccd0d73..39dc437 100644
                   **(dict(l=["local", "d.p"]) if e3 else dict(l=["let", "v", "a"], v=["local", "d.p"], a=["local", "d.l"])),
                   **({} if unary else dict(p2=["local", "d.p"])))
      one = lambda name, read: dict(parameters=["q"] if unary else ["q", "r"], root="t", sites=dict(t=["literal", "two"] if read is None else ["local", f"{name}.{read}"]))
-@@ -1143,6 +1258,7 @@ TREES = {
+@@ -1143,6 +1257,7 @@ TREES = {
      "another callee": (change("r", callee=lambda n: 3 - n.callee), "Source literal, callee or choice"),
      "two definitions with each other's name": (renamed, "Source definitions"),
  }
@@ -345,7 +344,7 @@ index ccd0d73..39dc437 100644
  
  
  def trees():
-@@ -1150,11 +1266,11 @@ def trees():
+@@ -1150,11 +1265,11 @@ def trees():
      the emitter, which knows only the graph, refuses the graph as unsound."""
      rows = []
      right, check = c._resolve, arms.check_source
@@ -359,7 +358,7 @@ index ccd0d73..39dc437 100644
              exchanged.profile = profile
              faulty = []
  
-@@ -1262,17 +1378,17 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
+@@ -1262,17 +1377,17 @@ ROWS = {"another operation": member("op", lambda rows, row: sorted({x.op for x i
          "a counter of its own": lambda plan, i, rng: ([*plan[0][:i], plan[0][i]._replace(first=i), *plan[0][i + 1:]], *plan[1:])}
  
  
@@ -382,7 +381,7 @@ index ccd0d73..39dc437 100644
          walked = set().union(*(Plan(plan, data, grant).walked for grant, _ in runs))
          rows, steps = sorted(x for x in walked if type(x) is int and x), sorted((x for x in walked if type(x) is tuple), key=str)
          for name, plant in (*STEPS.items(), *ROWS.items()) if k < 100 else [x for x in ROWS.items() if getattr(x[1], "ops", None) == {"rules"}]:
-@@ -1305,8 +1421,10 @@ SEEN = {
+@@ -1305,8 +1420,10 @@ SEEN = {
          "left out: more than 1,000 events": 1, "left out: no frozen run": 135},
      "examples": {"equal": 173, "only reports": 2, "refused by its image": 2,
          "refused: a definition by rules that may not match not supported yet": 3},
@@ -393,7 +392,7 @@ index ccd0d73..39dc437 100644
      "a step left out": {"cells": 16, "fault": 297, "nothing": 67, "record": 20},
      "two steps exchanged": {"cells": 30, "fault": 149, "nothing": 194, "record": 11},
      "a release one step late": {"cells": 35},
-@@ -1322,18 +1440,33 @@ SEEN = {
+@@ -1322,18 +1439,33 @@ SEEN = {
      "a head's place asks for something else": {"cells": 4, "fault": 13, "nothing": 29, "record": 14},
      "a head's variable in another cell": {"fault": 31, "nothing": 18},
      "a counter of its own": {"record": 36},
@@ -432,7 +431,7 @@ index ccd0d73..39dc437 100644
          if parts and name not in parts:
              continue
          began = time.perf_counter()
-@@ -1347,11 +1480,11 @@ def main(parts):
+@@ -1347,11 +1479,11 @@ def main(parts):
              print("tree:", row)
      if not parts or "texts" in parts:
          began = time.perf_counter()
