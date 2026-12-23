@@ -1,0 +1,67 @@
+--- a/README.md	2026-12-23 10:26:25.682402679 +0000
++++ b/README.md	2026-12-23 10:26:32.162668725 +0000
+@@ -9,8 +9,8 @@
+ python3 -B run.py compiled REPOSITORY DIGEST decided         compiled programs, built here with gcc on Linux
+ python3 -B run.py evaluator PROGRAM DIGEST decided renamed   the same with fresh batch and start names (also for compiled)
+ python3 -B run.py check                                      whether the set is whole; the SHA-256 of run.py
+-python3 -B cases.py                                          the tests of the runner itself
+-python3 -B sentences.py EDITION.md                           which sentences of a page have no test
++python3 -B cases.py                                          the tests of the runner itself (some minutes)
++python3 -B sentences.py ../EDITION.md                        which sentences of a page have no test
+ ~~~
+ 
+ Names of documents at the end of `evaluator` or `compiled` run only those. Such a run ends with exit 3 at best.
+@@ -29,7 +29,7 @@
+ PROGRAM KEY OBSERVER program-stdin BYTES
+ ~~~
+ 
+-and writes the document to its standard input: exactly BYTES bytes, then the end of the input. OBSERVER is `ordinary` or `linked-exact`. KEY is the document's `batch/start`, or `x/x` when the document can't be read, and may be ignored. The form of a document is in `reference/ocaml/PROGRAM-INPUT.md`, and edition 3 is in `EDITION.md`.
++and writes the document to its standard input: exactly BYTES bytes, then the end of the input. OBSERVER is `ordinary` or `linked-exact`. KEY is the document's `batch/start`, or `x/x` when the runner can't take the two names from it, and may be ignored. The form of a document is in `reference/ocaml/PROGRAM-INPUT.md`, and edition 3 is in `EDITION.md`.
+ 
+ | Your answer | Exit | Standard output | Standard error |
+ |---|---|---|---|
+@@ -38,9 +38,20 @@
+ 
+ An answer has 20 seconds. Several are asked for at once, one for each processor.
+ 
+-**Words of a refusal.** The stored words are the reference evaluator's. Without `--own-words` any others fail. With it the runner prints each of your refusals under READ, beside the stored words and sentences it tests, and a person must judge whether they give the same reason. It compares by itself only what the edition fixes in a message: the number of grounds, and the byte at which the reader refuses. Write these as digits. Such a run never ends with PASS: exit 3 and no refusal left in doubt is the best an evaluator with its own words can reach.
++**The form of a record.** The page fixes the prices, the names and the order of the lines. It doesn't name every member of a line: about 50 member names and 20 fixed words stand only in the stored records. Read those before you write yours. Documents with short records: `cut-of-work-at-a-local`, `cut-of-construction-in-a-tuple`, `stop-hold-at-an-add`, `prices-of-length`.
+ 
+-**DIGEST** is the SHA-256 of the program that is meant to be judged, taken when it was built or published, so that no other one is judged in its place. For your own trials, take it from `run.py digest PROGRAM`, or write `-`. It covers that one file: with a script (`#!`) the run can't pass for that reason, and you name the digests of the other files yourself. The runner gives the program an empty environment, and it checks the digest again at the end.
++**A first run, and an evaluator that isn't finished.** An evaluator that can do nothing gives about 1,700 lines, so send the output to a file. The documents come in the order of their names, not from easy to hard. Choose by the words in the names, or by what the documents contain:
++
++~~~
++python3 -B run.py evaluator PROGRAM - decided --own-words $(ls documents | grep '^cut-' | sed 's/.json$//')
++python3 -B run.py evaluator PROGRAM - decided --own-words $(grep -L -e '"case_of"' -e '"rules"' documents/*.json | xargs -n1 basename -s .json)
++~~~
++
++The second leaves out analysis and rules: 196 documents remain. An order that works: `cut-of-`, `prices-of-`, `stop-`, `report-`, `reader-`, then the rest. One mistake can fail a hundred documents, and a document shows only its first difference. So correct one and run again.
++
++**Words of a refusal.** The stored words are the reference evaluator's. Without `--own-words` any others fail. With it the runner prints each of your refusals under READ, beside the stored words and sentences it tests, and a person must judge whether they give the same reason. There are 123 such documents. Stored words begin with `program:`, and what follows the last ` at ` is the place in the document. A few name another reason than the page does: the words for `reading` and `statement` speak of older editions, where this one just doesn't admit the member, and those of `reserved-grounds-have-a-bound` speak of entries, where the bound is that of the grounds. It compares by itself only what the edition fixes in a message: the number of grounds, and the byte at which the reader refuses. Write these as digits. Such a run never ends with PASS: exit 3 and no refusal left in doubt is the best an evaluator with its own words can reach.
++
++**DIGEST** is the SHA-256 of the program that is meant to be judged, taken when it was built or published, so that no other one is judged in its place. For your own trials, take it from `run.py digest PROGRAM`, or write `-`. It covers that one file: with a script (`#!`) the run can't pass for that reason, and you name the digests of the other files yourself. Do that for a compiled wrapper too: the runner can't see that it starts another program. The runner gives the program an empty environment, and it checks the digest again at the end.
+ 
+ ## Read the result
+ 
+@@ -57,10 +68,10 @@
+ 
+ ~~~
+ FAILED prices-of-compare, ordinary
+-    line 4 (compare at d.a): /fragments/0/requested/0: expected 24, found 25
++    line 4 (compare at d.a): /attempted_debit/0: expected 24, found 25
+ ~~~
+ 
+-So in the fourth line of the record, the event `compare` at site `a` of definition `d`, the work asked for is 25 instead of 24. `requested` is a pair, work and construction. To see everything about one document:
++So in the fourth line of the record, the event `compare` at site `a` of definition `d`, the work paid is 25 instead of 24. `attempted_debit` is a pair, work and construction. Members are compared in the order of their names, so the first difference is often a consequence: here the wrong price itself is in `fragments`, at the phase `Quote`. To see everything about one document:
+ 
+ ~~~
+ python3 -m json.tool --no-ensure-ascii documents/NAME.json
+@@ -69,7 +80,7 @@
+ grep '"NAME"' sentences.jsonl
+ ~~~
+ 
+-The second prints the stored record, or for a refusal its words (leave out the part after `|` then). The last prints sentences that the document tests. A sentence names at most six documents and counts the others in `and_more`, so the list can be incomplete.
++The first can't show six documents that aren't JSON, such as `reader-no-control-byte`: look at the file itself. The second prints the stored record, or for a refusal its words (leave out the part after `|` then). The last prints sentences that the document tests. Most sentences name at most six documents and count the others in `and_more`, so the list can be incomplete.
+ 
+ Compiled programs end with exit 3 as long as `compiled.json` lists documents they can't run. When one of them runs after all, the run fails until the list is corrected.
+ 
