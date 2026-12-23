@@ -1,0 +1,8 @@
+== delivered
+main(p) = let l = 0 in l | JSON: [('after-read', ['root', 1], ['main.s0'])]
+main(p) = let l = p in 0 | JSON: [('begin', ['root'], ['main.s0']), ('after-read', ['root', 0], ['main.p'])]
+main(p) = case p of 0 => p; 1 => 0 | JSON: [('begin', ['root', 1], ['main.s0.b0']), ('after-read', ['root', 1], ['main.p']), ('select', ['root', 2], ['main.p']), ('begin', ['root', 2], ['main.s0.b1']), ('else', ['root', 3], ['main.p']), ('outside', ['root'], ['main.p'])]
+== patched
+main(p) = let l = 0 in l | JSON: [('begin', ['root'], ['main.p']), ('after-read', ['root', 1], ['main.s0'])]
+main(p) = let l = p in 0 | JSON: [('after-read', ['root', 0], ['main.p']), ('let-begin', ['root'], ['main.s0'])]
+main(p) = case p of 0 => p; 1 => 0 | JSON: [('begin', ['root', 1], ['main.s0.b0']), ('after-read', ['root', 1], ['main.p']), ('select', ['root', 2], ['main.p']), ('begin', ['root', 2], ['main.s0.b1']), ('outside', ['root'], ['main.p'])]

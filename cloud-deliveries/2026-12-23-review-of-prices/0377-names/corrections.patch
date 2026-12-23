@@ -1,0 +1,87 @@
+--- a/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/mark.py	2026-12-23 12:54:55.659143377 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/mark.py	2026-12-23 12:54:55.684206598 +0000
+@@ -20,7 +20,7 @@
+ 
+ LEGEND = '''# PROPOSED lifetime marks, not physical memory death or adopted E3.
+ # Path root/0/1 indexes child positions from zero; rule/0 starts first rule.
+-# begin + name = holder acquisition; path-specific begin = unused name ends immediately.
++# begin + name = holder acquisition; path-specific begin or let-begin = unused name ends immediately.
+ # scope end = body/activation result acquired, or paid jump replacement if continued.
+ # after-read = Commit/result acquired; else = chosen fallback; outside = wrong subject kind/choice.
+ # select = chosen arm after payload acquired; parameters-end = match complete and variable holders acquired.
+@@ -46,9 +46,10 @@
+   key=(d,path,phase)
+   self.points[key]=frozenset(drop);self.point_site[key]=site
+   self.by_site.setdefault((d,site),[]).append({'path':list(path),'phase':phase,'last_ends':sorted(drop)})
+- def bind(self,d,name,site,path,scope,body,live):
++ def bind(self,d,name,site,path,scope,body,live,phase='begin'):
++  # A let that is a root, rule body or branch body has the path of that scope: its own phase keeps both marks.
+   self.names.append({'definition':d,'name':name,'begin_site':site,'begin_path':list(path),'scope_end':scope,'readable':True})
+-  self.point(d,path,site,'begin', {name}-live)
++  self.point(d,path,site,phase, {name}-live)
+  def walk(self,d,s,path,visible,future):
+   a=self.g['definitions'][d]['sites'][s];t=a[0]
+   live=visible&(self.reads(d,s)|future)
+@@ -59,7 +60,7 @@
+   if t=='let':
+    i,b=a[1:];name=d+'.'+s
+    self.walk(d,i,path+(0,),visible,future|self.reads(d,b))
+-   self.bind(d,name,s,path,'return from body or jump',b,self.reads(d,b))
++   self.bind(d,name,s,path,'return from body or jump',b,self.reads(d,b),'let-begin')
+    self.walk(d,b,path+(1,),visible|{name},future);return
+   if t=='case_of':
+    sub,ch,arms,other=a[1:]
+@@ -70,9 +71,10 @@
+     self.point(d,p,s,'select',all_reads-self.reads(d,b)-future)
+     self.bind(d,name,s,p,'return from branch or jump',b,self.reads(d,b))
+     self.walk(d,b,p,visible|{name},future)
+-   p=path+(len(arms)+1,);rd=set() if other is None else self.reads(d,other)
+-   self.point(d,p,s,'else',all_reads-rd-future)
+-   if other is not None:self.walk(d,other,p,visible,future)
++   if other is not None:
++    p=path+(len(arms)+1,)
++    self.point(d,p,s,'else',all_reads-self.reads(d,other)-future)
++    self.walk(d,other,p,visible,future)
+    self.point(d,path,s,'outside',all_reads-future);return
+   cs=children(a)
+   for j,c in enumerate(cs):
+--- a/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/marked_model.py	2026-12-23 12:54:55.659210019 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/marked_model.py	2026-12-23 12:54:55.684356394 +0000
+@@ -70,7 +70,7 @@
+   if t=='literal':return self.event(d,s,t,1,0,0,[],alias=self.doc(a[1]))
+   if t=='let':
+    h=self.eval(d,a[1],env,False,path+(0,));b=dict(env);self.bind(b,d+'.'+s,h)
+-   self.end_at(d,path,'begin',b)
++   self.end_at(d,path,'let-begin',b)
+    try:return self.eval(d,a[2],b,tail,path+(1,))
+    finally:self.release(h,'let-scope')
+   if t=='case_of':
+--- a/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/REPORT.md	2026-12-23 12:54:55.659254060 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/REPORT.md	2026-12-23 12:54:55.684527219 +0000
+@@ -34,7 +34,9 @@
+ ## 5. Own checkers
+ SOURCE three actual bound 0374 positive starts, change only profile and ample L. Annotated text/JSON in archive. Original group model reached 2,000 event cap with no complete result. Separately frozen 10,000 event model-only cap, unchanged physical native caps, all three completed. No omitted initial limit. All six supplemental native comparisons matched (prime/shortest also initially matched).
+ 
+-| Checker | static binders | possible release marks (name×point) | executed early ends | W/C both | events | peak scope→last |
++Correction: the counts of marks and of executed early ends below were made while mark.py stored one `begin` per path. When a parameter, rule variable or branch payload nobody reads begins at a path whose site is itself a let, the let's entry replaced its mark in the JSON and in the marked model (not in the annotated text). The annotated texts have 1239, 1307 and 1411 marks. 283, 327 and 355 of them stand at an `else` that the analysis doesn't have. The executed counts are lower bounds. Peaks were compared with the native runs and stand.
++
++| Checker | static binders | release marks in the JSON (name×point) | executed early ends (lower bound) | W/C both | events | peak scope→last |
+ |---|---:|---:|---:|---:|---:|---:|
+ | prime | 368 | 1227 | 18 |189/15|39|47→47|
+ | shortest |280|1294|397|3678/222|874|122→121|
+--- a/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/PROOF.md	2026-12-23 12:54:55.659283842 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0377-WHERE-EACH-NAME-ENDS/PROOF.md	2026-12-23 12:54:55.684667424 +0000
+@@ -8,11 +8,11 @@
+ - **Local read:** F={x}; x exists, pay, acquire a distinct result holder, then end x iff x∉N. A cut at Commit precedes further releases, so an end after Commit means only if execution proceeds. Literal adds no read or binder; N is unchanged. It has no new formed value.
+ - **Children in order:** child i has continuation N ∪ F(child i+1) ∪ … . The after-set from i equals the before-set of i+1. For tuple, case, get, length, add, sub and compare the same equation applies; the operation itself retains its completed operands until its result holder is available. No binding ends at the operation simply because an operand ends. A repeated primitive child receives the first copy's N augmented with the second copy's free reads; hence external binders needed inside survive its first copy. Inside binders are subtracted from free reads and have distinct dynamic instances: they end in each copy. The final copy has the outer N. This is a textual possibility, not prediction of the chosen branch.
+ - **Let:** N(init)=N∪F(body) with the new binder removed from visible outer names. After initializer return acquire new binder; if body does not read it, end immediately. Body gets N, and its own binder cannot occur in N because it does not escape scope. Scope ends after body returns and result is held; if jump, replacement is the scope end. A name never read therefore ends at its beginning under last-read.
+-- **Analysis:** before subject, union of all branches' free outer reads and else with N; cannot assume a branch before selection. On selection, after payload holder acquired, release outer names retained only by untaken branches. A newly selected unread payload ends immediately, else has no payload, outside subject gives none and drops all branch-only names. Actual branch receives N. Scope releases its payload at end. Unselected branches never bind their payload.
++- **Analysis:** before subject, union of all branches' free outer reads and else with N; cannot assume a branch before selection. On selection, after payload holder acquired, release outer names retained only by untaken branches. A newly selected unread payload ends immediately, else has no payload, outside subject gives none and drops all branch-only names. Actual branch receives N. If the analysis has no else, there is no `else` point. Scope releases its payload at end. Unselected branches never bind their payload.
+ - **Rule selection:** hidden parameter holders are kept through matching. At first complete rule, all selected variable holders are acquired before hidden parameters end under last-read; unread variables then end. An unmatched head has no acquired variables. If no rule matches incoming parameters survive to terminal cleanup. Scope retains them through rule return or jump. Each selected variable body starts with N=∅. Ordered rule matching is not a priced local read.
+ - **Call:** argument children follow the ordered equation. A callee cannot read caller bindings; only their residual continuation can retain them while waiting. If a call is whole-result, N=∅ and all caller bindings end before the call's event under last-read. A self-call in whole-result position is a jump; operands are acquired first, then the paid replacement keeps the same room, scope releases remaining old holders, and new activation parameters get fresh instances. A cut at Commit before replacement has not yet ended scope's old names. Other calls open a new room even if at last place in the caller. The last result holder may remain after the activation and its names end.
+  
+-Hence the point marks can be derived without dynamic values. The JSON entry-live rows denote F∪N intersect visible, not release points. Every other last_ends row is conditional on reaching its path/phase. For each name, the longest retention points are the latest possible read and earlier outstanding branch alternatives or waiting continuation; the path records show these without assuming source-line order. A longest dynamic time, charged event count, or chosen branch requires a run. For a no-run/unmatched path or an interruption the conditional release need not occur; marks do not assert later execution.
++Hence the point marks can be derived without dynamic values. A point is a path together with a phase and, for a beginning, the binder's kind: a let that is a root, rule body or branch body has the same path as the scope it stands in, and both can have an unread name. The JSON entry-live rows denote F∪N intersect visible, not release points. Every other last_ends row is conditional on reaching its path/phase. For each name, the longest retention points are the latest possible read and earlier outstanding branch alternatives or waiting continuation; the path records show these without assuming source-line order. A longest dynamic time, charged event count, or chosen branch requires a run. For a no-run/unmatched path or an interruption the conditional release need not occur; marks do not assert later execution.
+  
+ Peer L-b defines V as the cost of the union of distinct formed values reachable via holders including field/payload edges. A name ending removes only one holder, not all aliases. R is sum of fixed open rooms, same both rules. At a positive growth event, maximal height is V+R+g if committed; refused attempts do not grow it. Between events transfers preserve reachable objects or delete them. Last-read held set is subset of scope's at aligned events; every other holder, price, control choice and room equal when grants suffice. Nonnegative formed costs imply V_last≤V_scope and the peak cannot rise. This is logical height rather than host memory or an allocator optimization.
+  
