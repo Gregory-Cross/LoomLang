@@ -1,0 +1,67 @@
+rows whose first run failed in a native test were run again alone, with twice()
+0 | line 9: type(v) is dict and set(v) == set(keys.split()) | author: NOT NOTICED | own: MISS 01-prime {'more': 1} | want NOT_A_QUESTION | got SHOWN
+1 | line 10: type(x) is int | author: NOT NOTICED | own: MISS 02-distance {'edges': [[1, 2, True]]} | want NOT_A_QUESTION | got NOT_SHOWN
+2 | line 11: type(x) is int and x >= 0 | author: NOT NOTICED | own: MISS 01-prime {'n': 2.0} | want NOT_A_QUESTION | got SHOWN
+3 | line 12: type(x) is list | author: NOT NOTICED | own: MISS 02-distance {'edges': {}} | want NOT_A_QUESTION | got NOT_SHOWN
+4 | line 15: len(y) == m and all((len(r) == n for r in y)) | author: NOT NOTICED | own: MISS 04-smith {'m': 2} | want NOT_A_QUESTION | got NOT_SHOWN
+5 | line 34: n >= 2 and k in ('prime', 'composite') | author: NOT NOTICED | own: MISS 01-prime {'n': 0} | want NOT_A_QUESTION | got NOT_SHOWN
+6 | line 37: 1 <= s <= n and 1 <= t <= n and (k in ('distance', 'no-path', 'unbounded')) | author: NOT NOTICED | own: MISS 02-distance {'s': 0} | want NOT_A_QUESTION | got NOT_SHOWN
+7 | line 38: 1 <= u <= n and 1 <= v <= n | author: NOT NOTICED | own: MISS 02-distance {'edges': [[1, 3, 2]]} | want NOT_A_QUESTION | got NOT_SHOWN
+8 | line 43: d >= 2 and k in ('plus', 'minus', 'no-minus') | author: NOT NOTICED | own: NOT NOTICED
+9 | line 45: math.isqrt(d) ** 2 != d | author: NOT NOTICED | own: MISS 03-pell {'d': 4} | want NOT_A_QUESTION | got NOT_SHOWN
+10 | line 46: nat(q['x']) > 0 and nat(q['y']) > 0 | author: NOT NOTICED | own: MISS 03-pell {'x': 0} | want NOT_A_QUESTION | got NOT_SHOWN
+11 | line 49: k in ('smith', 'infeasible') | author: NOT NOTICED | own: MISS 04-obstruction {'claim': 'x'} | want NOT_A_QUESTION | got SHOWN
+12 | line 51: len(vec(q['b'], integer)) == m | author: NOT NOTICED | own: MISS 04-obstruction {'b': []} | want NOT_A_QUESTION | got NOT_SHOWN
+13 | line 54: k in ('planar', 'K5', 'K33') | author: NOT NOTICED | own: NOT NOTICED
+14 | line 55: u < n and v < n | author: NOT NOTICED | own: MISS 05-planar {'edges': [[0, 1], [1, 2], [2, 3]]} | want NOT_A_QUESTION | got NOT_SHOWN
+15 | line 58: len(f) >= 2 and f[-1] == 1 and (k in ('factor', 'eisenstein', 'mod')) | author: NOT NOTICED | own: MISS 06-eisenstein {'coefficients': [2, 0, 2]} | want NOT_A_QUESTION | got NOT_SHOWN
+16 | line 61: all((len(r) == n and all((b in (0, 1) for b in r)) for r in G)) | author: NOT NOTICED | own: MISS 07-code {'G': [[1, 1]]} | want NOT_A_QUESTION | got NOT_SHOWN
+17 | line 62: k in ('plain', 'too-large', 'strong', 'zero', 'extension') and (d == 0 if k == 'zero' else d > 0) | author: NOT NOTICED | own: MISS 07-code {'d': 0} | want NOT_A_QUESTION | got NOT_SHOWN
+18 | line 66: n > 0 and len(B) == n and all((len(r) == n and all((x < n for x in r)) for r in A + B)) | author: NOT NOTICED | own: MISS 08-group {'A': [], 'B': []} | want NOT_A_QUESTION | got NOT_SHOWN
+19 | line 67: q['method'] in ('full', 'generators') and k in ('iso', 'noniso') | author: NOT NOTICED | own: MISS 08-group {'method': 'fast'} | want NOT_A_QUESTION | got SHOWN
+20 | line 112: k not in d | author: controls (match false) | own: MISS member twice is let through
+21 | line 115: len(b) <= 8000000 | author: NOT NOTICED | own: MISS 8 MB is let through
+22 | line 121: sha(cat) == CAT_SHA | author: NOT NOTICED | own: MISS catalogue hash | want UNKNOWN | got SHOWN
+23 | line 123: sha(tb) == row['sha256'] | author: NOT NOTICED | own: MISS template hash | want UNKNOWN | got SHOWN
+24 | line 136: k not in pool | author: NOT NOTICED | own: NOT NOTICED
+25 | line 144: data.endswith(b'\n') | author: controls (match false) | own: MISS record: no last line feed | want refused | got SHOWN
+26 | line 146: rows and all((type(r) is dict and (r.get('batch'), r.get('start'), r.get('observer')) == (doc['batch'], doc['s | author: controls (match false) | own: MISS record: other start in one line | want refused | got SHOWN
+27 | line 147: len(rows) > 1 and rows[-1].get('kind') == 'public-projection' | author: NOT NOTICED | own: NOT NOTICED
+28 | line 148: type(p) is dict and sum((k in p for k in ('result', 'stop', 'failure'))) == 1 | author: NOT NOTICED | own: MISS record: failure beside result | want refused | got UNKNOWN
+29 | line 149: 'available' not in p and 'selected_debit' not in p | author: NOT NOTICED | own: MISS record: selected_debit | want refused | got SHOWN
+30 | line 150: p.get('public_actions') == [] and p.get('later_readable_state') == {} | author: NOT NOTICED | own: MISS record: public action | want refused | got SHOWN
+31 | line 153: r['kind'] in ('private-event', 'private-structure') | author: NOT NOTICED | own: MISS record: unknown kind | want refused | got SHOWN
+32 | line 157: c['program'] == doc['context']['program'] and c['grant'] == doc['grant'] and (c['entry'] == doc['program']['en | author: NOT NOTICED | own: MISS record: context everywhere: program | want refused | got SHOWN
+33 | line 158: c == ctx | author: NOT NOTICED | own: MISS record: context changed in one line | want refused | got SHOWN
+34 | line 160: r['available'] == left and r['committed_prefix'] == prefix | author: NOT NOTICED | own: MISS record: structure balance | want refused | got SHOWN
+35 | line 161: not stopped | author: NOT NOTICED | own: NOT NOTICED
+36 | line 163: not stopped and r['initial'] == initial and (r['balances_before'] == left) and (r['committed_prefix_before'] = | author: NOT NOTICED | own: MISS record: event initial | want refused | got SHOWN
+37 | line 164: type(d) is list and len(d) == 2 and all((type(v) is int and v >= 0 for v in d)) | author: NOT NOTICED | own: MISS record: debit of kind truth value | want refused | got SHOWN
+38 | line 165: type(term) is dict and set(term) in ({'commit'}, {'stop'}, {'commit', 'stop'}) | author: NOT NOTICED | own: NOT NOTICED
+39 | line 166: len(commits) == int(paid) | author: NOT NOTICED | own: MISS record: two commits | want refused | got SHOWN
+40 | line 168: d[0] > 0 and r['requested'] == d and (commits[0]['debit'] == d) and (commits[0]['paid_event'] == term['commit' | author: NOT NOTICED | own: MISS record: event requested | want refused | got SHOWN
+41 | line 171: type(last_ref[1]) is int and last_ref[1] == len(formed) + 1 | author: NOT NOTICED | own: MISS record: formation name | want refused | got SHOWN
+42 | line 172: d == [0, 0] | author: NOT NOTICED | own: NOT NOTICED
+43 | line 175: min(left) >= 0 and r['settled'] == left and (r['committed_prefix_after'] == prefix) and (r['committed_pair'] = | author: controls (match false) | own: MISS record: event settled | want refused | got SHOWN
+44 | line 176: stopped == ('stop' in p) | author: NOT NOTICED | own: MISS record: last event also stop | want refused | got SHOWN
+45 | line 178: prefix > 0 and rows[0]['event'] == 'entry' | author: NOT NOTICED | own: MISS record: first event not entry | want refused | got SHOWN
+46 | line 184: accesses and last_ref == accesses[0]['reference'] | author: NOT NOTICED | own: MISS record: no accesses | want refused | got SHOWN
+47 | line 187: k not in active | author: NOT NOTICED | own: NOT NOTICED
+48 | line 195: v[0] == 'case' | author: NOT NOTICED | own: NOT NOTICED
+49 | line 197: isinstance(ref, list) and len(ref) == 2 and (ref[0] == 'formed') | author: NOT NOTICED | own: NOT NOTICED
+50 | line 202: h['kind'] == 'case' and len(slots) == 1 | author: NOT NOTICED | own: NOT NOTICED
+51 | line 204: render(last_ref) == expected | author: controls (match false) | own: MISS record: false run, text made positive | want refused | got SHOWN
+52 | line 212: type(d) is dict and set(d) <= {'question', 'evidence'} and ('question' in d) | author: NOT NOTICED | own: MISS envelope {'question': {'n': 2, 'claim': 'prime'}, | want NOT_A_QUESTION | got UNKNOWN
+53 | line 219: sha(pathlib.Path(evaluator).read_bytes()) == EV_SHA | author: NOT NOTICED | own: MISS evaluator with one more byte | want UNKNOWN | got SHOWN
+54 | line 220: len(b) <= 8000000 | author: NOT NOTICED | own: NOT NOTICED
+55 | leaf must be true, not 1 | author: NOT NOTICED | own: MISS 01-prime evidence {'proof': {'leaf': 1}} | want NOT_SHOWN | got SHOWN
+56 | stop or failure is UNKNOWN | author: NOT NOTICED | own: NOT NOTICED
+57 | exit code and error stream | author: NOT NOTICED | own: NOT NOTICED
+58 | NaN refused | author: NOT NOTICED | own: MISS NaN is let through
+59 | missing evidence | author: NOT NOTICED | own: NOT NOTICED
+60 | caps of memory and file size | author: NOT NOTICED | own: NOT NOTICED
+61 | time limit | author: NOT NOTICED | own: NOT NOTICED
+62 | result must equal the asked one | author: test_gallery (match false) | own: NOT NOTICED
+63 | any other value is UNKNOWN | author: controls (match false) | own: MISS distance 2 shown, 3 asked | want UNKNOWN | got SHOWN
+64 | lock | author: NOT NOTICED | own: NOT NOTICED
+65 | exit code of the tool | author: NOT NOTICED | own: NOT NOTICED

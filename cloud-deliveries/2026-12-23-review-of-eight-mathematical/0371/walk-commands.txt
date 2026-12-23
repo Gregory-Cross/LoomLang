@@ -1,0 +1,2 @@
+cd COPY-OF-THE-GALLERY
+for f in walk-claims/*.json; do b=$(basename $f .json); echo "== $b"; python3 -B gallery.py ${b%%-*} $f --evaluator $LOOM_EVAL --lock LOCK; echo "exit $?"; done

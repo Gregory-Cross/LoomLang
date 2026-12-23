@@ -1,0 +1,134 @@
+BOX prime: n 2..60; leaf; every g 0..n+1 with the true factors, with one composite row, with rows dropped, doubled, wrong k or t 18.3s ok
+    FALSE SHOWN 0
+    honest 18
+    false claim -> False 24105
+    true claim -> False 9075
+    true claim -> True 191
+BOX composite: n 2..30, all factor lists of length 0..2 from 0..n+1, length 3 from 0..4 0.8s ok
+    FALSE SHOWN 0
+    honest 52
+    false claim -> False 4362
+    true claim -> False 11188
+    true claim -> True 52
+BOX pell: d 2..7 not square, every a0 0..3 and every period of 1 row from 0..5 and of 2 rows from 0..4; each claim with solutions and near misses 11.2s ok
+    FALSE SHOWN 0
+    honest 4
+    false claim -> False 77319
+    true claim -> False 31182
+    true claim -> True 4
+BOX pell: d 2..200 not square, least y below 20000; true period, doubled, cut, one entry changed; least pair, its square, the other sign 7.6s ok
+    FALSE SHOWN 0
+    honest 314
+    skipped d, least pair above bound 29
+    false claim -> False 8792
+    true claim -> False 2198
+    true claim -> True 314
+BOX smith 1 by 1: A, D, B in -2..2, U,Ui,V,Vi in -1..2 9.9s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 25600
+    true claim -> False 6388
+    true claim -> True 12
+BOX smith: 5000 random D of size 0..3 by 0..3 (with honest and with bad diagonals), A = Ui D Vi; bad ones keep all products right 5.7s ok
+    FALSE SHOWN 0
+    honest 3746
+    false claim -> False 1016
+    true claim -> False 238
+    true claim -> True 3746
+BOX infeasible 1 by 1: A,b -2..2; y,q,t -2..2; g -2..3; r -1..3 10.6s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 63750
+    true claim -> False 29972
+    true claim -> True 28
+BOX infeasible: 12000 random systems m 0..2, n 0..2, entries -3..3, random y with g the gcd of yA or a neighbour; truth by Smith coordinates of (A) and (A|b) 2.2s ok
+    FALSE SHOWN 0
+    honest 3458
+    false claim -> False 6527
+    true claim -> False 2015
+    true claim -> True 3458
+BOX groups: all tables of order 1..2, order 3 (all with zero as identity, 1 in 12 of the others), all reduced Latin squares of order 4 and 5; A = B, certificate the identity; full and with every generator set of up to 2 5.3s ok
+    FALSE SHOWN 0
+    HONEST NOT SHOWN 34
+    honest 246
+    tables that are groups 13
+    tables that are not 1747
+    false claim -> False 25268
+    true claim -> False 94
+    true claim -> True 212
+    honest, not shown: [{"A": [[0]], "B": [[0]], "claim": "iso", "method": "generators"}, {"A": {"inverse": [0], "generators": [0, 0], "words": [[0, 0, 0]]}, "B": {"inverse": [0], "generators": [0, 0], "words": [[0, 0, 0]]}, "certificate": [0]}, false]
+    honest, not shown: [{"A": [[0, 1], [1, 0]], "B": [[0, 1], [1, 0]], "claim": "iso", "method": "generators"}, {"A": {"inverse": [0, 1], "generators": [1, 1], "words": [[0, 0, 0], [1, 0, 0]]}, "B": {"inverse": [0, 1], "generators": [1, 1], "words": [[0, 0, 0], [1, 0, 0]]}, "certificate": [0, 1]}, false]
+    honest, not shown: [{"A": [[0, 1, 2], [1, 2, 0], [2, 0, 1]], "B": [[0, 1, 2], [1, 2, 0], [2, 0, 1]], "claim": "iso", "method": "generators"}, {"A": {"inverse": [0, 2, 1], "generators": [1, 1], "words": [[0, 0, 0], [1, 0, 0], [2, 1, 0]]}, "B": {"inverse": [0, 2, 1], "generators": [1, 1], "words": [[0, 0, 0], [1, 0, 0], [2, 1, 0]]}, "certificate": [0, 1, 2]}, false]
+BOX two groups of order 1..5 (all tables with zero as identity) and all pairs; every bijection or map (order up to 3: every map); noniso with every k 0..n+1 and counts 0..n 5.5s ok
+    FALSE SHOWN 0
+    honest 116
+    false claim -> False 789
+    true claim -> False 837
+    true claim -> True 116
+BOX noniso claimed where A is a loop of order 5 that is no group, B the group (the claim speaks of groups, so it counts as false) 0.2s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 600
+BOX factor: monic f of degree 1..3, coefficients -2..2; a and b of length 0..3 entries -2..2 (sampled 1 in 4), and the true products 2.8s ok
+    FALSE SHOWN 0
+    honest 74
+    false claim -> False 10088
+    true claim -> False 5073
+    true claim -> True 74
+BOX eisenstein: monic f of degree 1..4, coefficients -4..4 (degree 4: 1 in 6), prime 0..9, shift 0..3 1.7s ok
+    FALSE SHOWN 0
+    honest 242
+    false claim -> False 2086
+    true claim -> False 5135
+    true claim -> True 242
+BOX mod: reducible f of degree 2..6 as products, with every way to write f mod p as 1..3 monic factors (p 2 and 3), p 0..9 with f itself as the only factor, one or two rows; and irreducible f of degree 1..4 23.5s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 20111
+    true claim -> False 2077
+    true claim -> True 748
+BOX code: n 0..4, 0..2 generators (every G; n=4 with two: 1 in 3), d 0..5; plain with true table and tables changed in one bit, one row less, one more; too-large; zero; every witness coefficient, true word or another word 41.4s ok
+    FALSE SHOWN 0
+    honest 2043
+    false claim -> False 72195
+    false claim -> nq 19084
+    true claim -> False 21389
+    true claim -> True 2043
+BOX strong and extension: the same G with n 1..3 and n=4 (1 in 8); every H of 0..2 rows (n up to 3) or 1 in 12; q 0..5, t 0..2 with d=2t+q 41.4s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 66394
+    true claim -> False 9857
+    true claim -> True 1950
+BOX planar: all multigraphs with n 1..3 and 0..3 edges, loops allowed, every rotation system; accepted exactly when Euler holds in each component 1.4s ok
+    FALSE SHOWN 0
+    honest 1054
+    true claim -> False 728
+    true claim -> True 1054
+BOX planar claimed of K33 and K5 (every rotation system) and of K33 with one more vertex; honest faces, then a face cut open, two faces joined, a false root 20.6s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 11248
+BOX K5 and K33 claimed: K5, K33 honest and with edges subdivided; the same with one edge missing, that path replaced by every walk of up to 3 edges or by a forged one 1.1s ok
+    FALSE SHOWN 0
+    honest 6
+    false claim -> False 2877
+    true claim -> True 6
+BOX shortest: n 1..2, up to 2 edges with weights -1..1, all s,t; distance: all S,T, P(s) 0..1, P(other) -2..2, paths up to 2 edges, d -2..2 30.8s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 52659
+    true claim -> False 22269
+    true claim -> True 1956
+BOX no-path and unbounded: the same graphs, n 1..2; every S; every v, prefix and suffix up to 1, cycle up to 2 30.8s ok
+    FALSE SHOWN 0
+    honest 0
+    false claim -> False 87874
+    true claim -> False 15531
+    true claim -> True 563
+BOX shortest: 6000 random graphs n 1..5, up to 8 edges, weights -3..4; honest evidence and evidence changed in one place 51.7s ok
+    FALSE SHOWN 0
+    honest 4682
+    false claim -> False 86070
+    true claim -> False 36716
+    true claim -> True 24032
