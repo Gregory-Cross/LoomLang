@@ -1,0 +1,9 @@
+# Model only; one process at a time, 1GiB cap, 120s maximum each.
+(ulimit -v 1048576; timeout 120 python -B trials.py . examples)
+(ulimit -v 1048576; timeout 120 python -B trials.py . basic)
+for f in equal-copies equal-shared distinct depth wide-chain; do
+ (ulimit -v 1048576; timeout 120 python -B trials.py . stress "$f") || break
+done
+(ulimit -v 1048576; timeout 120 python -B supplement.py .)
+# Check 117-line program, 24-line proposed edition text.
+wc -l answer.py EDITION-PROPOSAL.md
