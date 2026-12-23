@@ -1,0 +1,62 @@
+# value numbers (sheet 7-9)
+computed zero, none in the pool: 1; 10: 2; pair: 3             exit 0  {"result": "⟨0,10⟩", "selected_debit": [8, 3], "available": [912, 992]}  names [[["formed", 1], false], [["formed", 2], false], [["formed", 3], false]]
+computed zero, zero in the pool: hit; 10: 1; pair: 2           exit 0  {"result": "⟨0,10⟩", "selected_debit": [8, 3], "available": [912, 992]}  names [[["canonical", "natural-zero"], true], [["formed", 1], false], [["formed", 2], false]]
+both computed values in the pool: hits; pair: 1                exit 0  {"result": "⟨0,10⟩", "selected_debit": [8, 3], "available": [912, 992]}  names [[["canonical", "natural-zero"], true], ["t", true], [["formed", 1], false]]
+empty tuple formed, no such constant in the pool               exit 0  {"result": "⟨⟨⟩⟩", "selected_debit": [3, 2], "available": [995, 997]}  names [[["builtin", "empty-tuple"], true], [["formed", 1], false]]
+same tuple formed twice: 1, hit; outer: 2                      exit 0  {"result": "⟨⟨0⟩,⟨0⟩⟩", "selected_debit": [5, 3], "available": [986, 993]}  names [[["formed", 1], false], [["formed", 1], true], [["formed", 2], false]]
+# labels (59)
+descriptors canonical='K0' hash='H0'                           exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+descriptors canonical='K1' hash='H0'                           exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+descriptors canonical='K0' hash='H9'                           exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+descriptors canonical='' hash=''                               exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+# document (2-18, 55)
+pool number as a number, 12 bits                               exit 0  {"result": 4095, "selected_debit": [1, 0], "available": [998, 1000]}
+pool number as [natural,w,s] low bit first, 0011 = 12          exit 0  {"result": 12, "selected_debit": [1, 0], "available": [998, 1000]}
+two labels with equal content                                  exit 2  "program: two pool references hold one natural: the pool is interned by content at /pool/z"
+declarations []                                                exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+declarations [[a,2]] unused                                    exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+built-in redeclared (2 grounds: also repeated?)                exit 0  "report built-in-choice-redeclared"
+site on no path                                                exit 2  "program: unreachable site in d at /program/definitions/d/sites/q"
+pool value never used, declared a.1                            exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+definition without parameters, never called                    exit 0  {"result": 0, "selected_debit": [1, 0], "available": [998, 1000]}
+the same called with []                                        exit 2  "program: nullary call at d.r is outside the priced trial at /program/definitions/d/sites/r/2"
+prim names one child twice                                     exit 0  {"result": 6, "selected_debit": [29, 3], "available": [968, 997]}
+tuple names one child twice                                    exit 2  "program: site d.a has two parents at /program/definitions/d/sites/a"
+get names one child twice                                      exit 2  "program: site d.a has two parents at /program/definitions/d/sites/a"
+no W                                                           exit 0  "report missing-required-grant"
+grant {}: one ground or two?                                   exit 0  "report missing-required-grant"
+two grounds (no grant, unadmitted handle)                      exit 2  "program: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined"
+start names no usual B0/A0                                     exit 0  "report unknown-occurrence"
+the same, ordinary                                             exit 0  {"result": 0}
+visit 0                                                        exit 0  "report visit-zero"
+selection of a let                                             exit 0  "report structural-selection"
+case_of in a3a                                                 exit 2  "program: the start has 2 pre-entry faults; the pages fix no order among them, so no report is defined"
+# analysis (41,42)
+mapped ordinal                                                 exit 0  {"result": 8, "selected_debit": [1, 0], "available": [998, 1000]}
+unmapped ordinal: else                                         exit 0  {"result": 7, "selected_debit": [1, 0], "available": [998, 1000]}
+other choice: none, else skipped                               exit 0  {"result": "option.0(⟨⟩)", "selected_debit": [1, 0], "available": [998, 1000]}
+natural: none, else skipped                                    exit 0  {"result": "option.0(⟨⟩)", "selected_debit": [1, 0], "available": [998, 1000]}
+one of two branches, else null                                 exit 0  "report incomplete-case-coverage"
+# rules (43-47,54)
+bare variable name                                             exit 0  {"result": 0, "selected_debit": [1, 0], "available": [997, 1000]}
+con without child, payload empty                               exit 0  {"result": 7, "selected_debit": [1, 0], "available": [997, 1000]}
+con without child, payload 7: unmatched                        exit 0  {"failure": {"held": [], "payload": {"arguments": ["option.1(7)"], "definition": "f"}}, "selected_debit": [1, 0], "available": [997, 1000]}
+no rule matches: failure                                       exit 0  {"failure": {"held": [], "payload": {"arguments": ["option.0(⟨⟩)"], "definition": "f"}}, "selected_debit": [1, 0], "available": [997, 1000]}
+parameter read in a ruled body                                 exit 2  "program: unbound local f.n at f.b at /program/definitions/f/sites/b/1"
+# B14 (56)
+analysis directly under length                                 exit 2  "program: analysis as a live primitive operand at /program/definitions/d/sites/a"
+behind a let                                                   exit 2  "program: analysis as a live primitive operand at /program/definitions/d/sites/a"
+behind a call                                                  exit 0  {"result": "option.0(⟨⟩)", "selected_debit": [2, 0], "available": [993, 1000]}
+analysis under a tuple                                         exit 0  {"result": "⟨0⟩", "selected_debit": [3, 2], "available": [994, 998]}
+# get/length order, schedule (33,51-53), rendering (57)
+schedule after=before-quote                                    exit 0  {"stop": {"cause": "stop"}, "selected_debit": [0, 0], "available": [999, 1000]}
+schedule after=hold                                            exit 0  {"stop": {"cause": "stop"}, "selected_debit": [0, 0], "available": [999, 1000]}
+schedule after=commit                                          exit 0  {"stop": {"cause": "stop"}, "selected_debit": [1, 0], "available": [998, 1000]}
+schedule target visit 0                                        exit 2  "program: a scheduled visit is positive at /context/schedule/selection/2"
+nested text                                                    exit 0  {"result": "⟨6,option.0(⟨⟩)⟩", "selected_debit": [7, 3], "available": [990, 997]}
+# work-short sets and wanted sizes (49,50)
+  add 3 2 at W=1 left, C=0: requested [29, 3] deficits [28, 3]
+  add 1 1 at W=1 left, C=0: requested [24, None] deficits [23, None]
+  sub 4 3 at W=1 left, C=0: requested [32, None] deficits [31, None]
+  sub 3 4 at W=1 left, C=0: requested [31, 1] deficits [30, 1]
+  sub 3 3 at W=1 left, C=0: requested [28, 1] deficits [27, 1]
