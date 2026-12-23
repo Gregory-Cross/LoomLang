@@ -1,0 +1,992 @@
+entry check
+def addmod(a,b,n) root
+  @s0~let(
+    @s1!add(@s2!read(addmod.a), @s3!read(addmod.b)),
+    @s4~choose(
+      order,
+      @s5!compare(@s6!read(addmod.s0), @s7!read(addmod.n)),
+      0:@s8!read(addmod.s0),
+      1:@s9!lit(zero),
+      2:@s10!sub(@s11!read(addmod.s0), @s12!read(addmod.n)),
+      else:-
+    )
+  )
+end
+def check(input) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!length(@s4!read(check.input)), @s5!lit(two)),
+      0:@s6!lit(false),
+      1:@s7!lit(true),
+      2:@s8!lit(false),
+      else:-
+    ),
+    0:@s9!lit(false),
+    1:@s10~let(
+      @s11!get(@s12!read(check.input), @s13!lit(zero)),
+      @s14~let(
+        @s15!get(@s16!read(check.input), @s17!lit(one)),
+        @s18~choose(
+          truth,
+          @s19~choose(
+            order,
+            @s20!compare(@s21!read(check.s10), @s22!lit(zero)),
+            0:@s23!lit(false),
+            1:@s24!lit(true),
+            2:@s25!lit(true),
+            else:-
+          ),
+          0:@s26!lit(false),
+          1:@s27~choose(
+            claim,
+            @s28!read(check.s14),
+            0:@s29~choose(
+              truth,
+              @s30!call(prime, @s31!read(check.s10), @s32!read(check.s27.b0)),
+              0:@s33!lit(false),
+              1:@s34!lit(prime),
+              else:-
+            ),
+            1:@s35~choose(
+              truth,
+              @s36~choose(
+                order,
+                @s37!compare(@s38!read(check.s10), @s39!lit(one)),
+                0:@s40!lit(false),
+                1:@s41!lit(false),
+                2:@s42!lit(true),
+                else:-
+              ),
+              0:@s43!lit(false),
+              1:@s44~choose(
+                truth,
+                @s45~choose(
+                  order,
+                  @s46!compare(@s47!length(@s48!read(check.s27.b1)), @s49!lit(two)),
+                  0:@s50!lit(false),
+                  1:@s51!lit(true),
+                  2:@s52!lit(false),
+                  else:-
+                ),
+                0:@s53!lit(false),
+                1:@s54~let(
+                  @s55!get(@s56!read(check.s27.b1), @s57!lit(zero)),
+                  @s58~let(
+                    @s59!get(@s60!read(check.s27.b1), @s61!lit(one)),
+                    @s62~choose(
+                      truth,
+                      @s63~choose(
+                        order,
+                        @s64!compare(@s65!read(check.s54), @s66!lit(zero)),
+                        0:@s67!lit(false),
+                        1:@s68!lit(true),
+                        2:@s69!lit(true),
+                        else:-
+                      ),
+                      0:@s70!lit(false),
+                      1:@s71~choose(
+                        truth,
+                        @s72~choose(
+                          order,
+                          @s73!compare(@s74!read(check.s58), @s75!lit(zero)),
+                          0:@s76!lit(false),
+                          1:@s77!lit(true),
+                          2:@s78!lit(true),
+                          else:-
+                        ),
+                        0:@s79!lit(false),
+                        1:@s80~choose(
+                          truth,
+                          @s81~choose(
+                            order,
+                            @s82!compare(@s83!read(check.s54), @s84!lit(one)),
+                            0:@s85!lit(false),
+                            1:@s86!lit(false),
+                            2:@s87!lit(true),
+                            else:-
+                          ),
+                          0:@s88!lit(false),
+                          1:@s89~choose(
+                            truth,
+                            @s90~choose(
+                              order,
+                              @s91!compare(@s92!read(check.s58), @s93!lit(one)),
+                              0:@s94!lit(false),
+                              1:@s95!lit(false),
+                              2:@s96!lit(true),
+                              else:-
+                            ),
+                            0:@s97!lit(false),
+                            1:@s98~choose(
+                              truth,
+                              @s99~choose(
+                                order,
+                                @s100!compare(@s101!read(check.s54), @s102!read(check.s10)),
+                                0:@s103!lit(true),
+                                1:@s104!lit(false),
+                                2:@s105!lit(false),
+                                else:-
+                              ),
+                              0:@s106!lit(false),
+                              1:@s107~choose(
+                                truth,
+                                @s108~choose(
+                                  order,
+                                  @s109!compare(@s110!read(check.s58), @s111!read(check.s10)),
+                                  0:@s112!lit(true),
+                                  1:@s113!lit(false),
+                                  2:@s114!lit(false),
+                                  else:-
+                                ),
+                                0:@s115!lit(false),
+                                1:@s116~choose(
+                                  truth,
+                                  @s117~choose(
+                                    order,
+                                    @s118!compare(
+                                      @s119!call(mul, @s120!read(check.s54), @s121!read(check.s58)),
+                                      @s122!read(check.s10)
+                                    ),
+                                    0:@s123!lit(false),
+                                    1:@s124!lit(true),
+                                    2:@s125!lit(false),
+                                    else:-
+                                  ),
+                                  0:@s126!lit(false),
+                                  1:@s127!lit(composite),
+                                  else:-
+                                ),
+                                else:-
+                              ),
+                              else:-
+                            ),
+                            else:-
+                          ),
+                          else:-
+                        ),
+                        else:-
+                      ),
+                      else:-
+                    )
+                  )
+                ),
+                else:-
+              ),
+              else:-
+            ),
+            2:@s128~choose(
+              truth,
+              @s129~choose(
+                order,
+                @s130!compare(@s131!length(@s132!read(check.s27.b2)), @s133!lit(zero)),
+                0:@s134!lit(false),
+                1:@s135!lit(true),
+                2:@s136!lit(false),
+                else:-
+              ),
+              0:@s137!lit(false),
+              1:@s138!lit(unknown),
+              else:-
+            ),
+            else:-
+          ),
+          else:-
+        )
+      )
+    ),
+    else:-
+  )
+end
+def mmstep(x,y,p,n) root
+  @s0~let(
+    @s1!add(@s2!read(mmstep.p), @s3!read(mmstep.p)),
+    @s4~choose(
+      truth,
+      @s5~choose(
+        order,
+        @s6!compare(@s7!read(mmstep.s0), @s8!read(mmstep.y)),
+        0:@s9!lit(false),
+        1:@s10!lit(false),
+        2:@s11!lit(true),
+        else:-
+      ),
+      0:@s12~let(
+        @s13!call(
+          mmstep,
+          @s14!call(addmod, @s15!read(mmstep.x), @s16!read(mmstep.x), @s17!read(mmstep.n)),
+          @s18!read(mmstep.y),
+          @s19!read(mmstep.s0),
+          @s20!read(mmstep.n)
+        ),
+        @s21~let(
+          @s22!get(@s23!read(mmstep.s12), @s24!lit(zero)),
+          @s25~choose(
+            truth,
+            @s26~choose(
+              order,
+              @s27!compare(@s28!read(mmstep.s21), @s29!read(mmstep.p)),
+              0:@s30!lit(true),
+              1:@s31!lit(false),
+              2:@s32!lit(false),
+              else:-
+            ),
+            0:@s33!tuple(
+              @s34!sub(@s35!read(mmstep.s21), @s36!read(mmstep.p)),
+              @s37!call(
+                addmod,
+                @s38!get(@s39!read(mmstep.s12), @s40!lit(one)),
+                @s41!read(mmstep.x),
+                @s42!read(mmstep.n)
+              )
+            ),
+            1:@s43!read(mmstep.s12),
+            else:-
+          )
+        )
+      ),
+      1:@s44!tuple(@s45!sub(@s46!read(mmstep.y), @s47!read(mmstep.p)), @s48!read(mmstep.x)),
+      else:-
+    )
+  )
+end
+def mmul(a,b,n) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!read(mmul.a), @s4!lit(zero)),
+      0:@s5!lit(false),
+      1:@s6!lit(true),
+      2:@s7!lit(false),
+      else:-
+    ),
+    0:@s8~choose(
+      truth,
+      @s9~choose(
+        order,
+        @s10!compare(@s11!read(mmul.b), @s12!lit(zero)),
+        0:@s13!lit(false),
+        1:@s14!lit(true),
+        2:@s15!lit(false),
+        else:-
+      ),
+      0:@s16~choose(
+        truth,
+        @s17~choose(
+          order,
+          @s18!compare(@s19!read(mmul.a), @s20!lit(one)),
+          0:@s21!lit(false),
+          1:@s22!lit(true),
+          2:@s23!lit(false),
+          else:-
+        ),
+        0:@s24~choose(
+          truth,
+          @s25~choose(
+            order,
+            @s26!compare(@s27!read(mmul.b), @s28!lit(one)),
+            0:@s29!lit(false),
+            1:@s30!lit(true),
+            2:@s31!lit(false),
+            else:-
+          ),
+          0:@s32~choose(
+            order,
+            @s33!compare(@s34!read(mmul.a), @s35!read(mmul.b)),
+            0:@s36!get(
+              @s37!call(mmstep, @s38!read(mmul.b), @s39!read(mmul.a), @s40!lit(one), @s41!read(mmul.n)),
+              @s42!lit(one)
+            ),
+            1:@s43!get(
+              @s44!call(mmstep, @s45!read(mmul.a), @s46!read(mmul.b), @s47!lit(one), @s48!read(mmul.n)),
+              @s49!lit(one)
+            ),
+            2:@s50!get(
+              @s51!call(mmstep, @s52!read(mmul.a), @s53!read(mmul.b), @s54!lit(one), @s55!read(mmul.n)),
+              @s56!lit(one)
+            ),
+            else:-
+          ),
+          1:@s57!read(mmul.a),
+          else:-
+        ),
+        1:@s58!read(mmul.b),
+        else:-
+      ),
+      1:@s59!lit(zero),
+      else:-
+    ),
+    1:@s60!lit(zero),
+    else:-
+  )
+end
+def mul(a,b) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!read(mul.a), @s4!lit(zero)),
+      0:@s5!lit(false),
+      1:@s6!lit(true),
+      2:@s7!lit(false),
+      else:-
+    ),
+    0:@s8~choose(
+      truth,
+      @s9~choose(
+        order,
+        @s10!compare(@s11!read(mul.b), @s12!lit(zero)),
+        0:@s13!lit(false),
+        1:@s14!lit(true),
+        2:@s15!lit(false),
+        else:-
+      ),
+      0:@s16~choose(
+        truth,
+        @s17~choose(
+          order,
+          @s18!compare(@s19!read(mul.a), @s20!lit(one)),
+          0:@s21!lit(false),
+          1:@s22!lit(true),
+          2:@s23!lit(false),
+          else:-
+        ),
+        0:@s24~choose(
+          truth,
+          @s25~choose(
+            order,
+            @s26!compare(@s27!read(mul.b), @s28!lit(one)),
+            0:@s29!lit(false),
+            1:@s30!lit(true),
+            2:@s31!lit(false),
+            else:-
+          ),
+          0:@s32~choose(
+            order,
+            @s33!compare(@s34!read(mul.a), @s35!read(mul.b)),
+            0:@s36!get(@s37!call(mulstep, @s38!read(mul.b), @s39!read(mul.a), @s40!lit(one)), @s41!lit(one)),
+            1:@s42!get(@s43!call(mulstep, @s44!read(mul.a), @s45!read(mul.b), @s46!lit(one)), @s47!lit(one)),
+            2:@s48!get(@s49!call(mulstep, @s50!read(mul.a), @s51!read(mul.b), @s52!lit(one)), @s53!lit(one)),
+            else:-
+          ),
+          1:@s54!read(mul.a),
+          else:-
+        ),
+        1:@s55!read(mul.b),
+        else:-
+      ),
+      1:@s56!lit(zero),
+      else:-
+    ),
+    1:@s57!lit(zero),
+    else:-
+  )
+end
+def mulstep(x,y,p) root
+  @s0~let(
+    @s1!add(@s2!read(mulstep.p), @s3!read(mulstep.p)),
+    @s4~choose(
+      truth,
+      @s5~choose(
+        order,
+        @s6!compare(@s7!read(mulstep.s0), @s8!read(mulstep.y)),
+        0:@s9!lit(false),
+        1:@s10!lit(false),
+        2:@s11!lit(true),
+        else:-
+      ),
+      0:@s12~let(
+        @s13!call(
+          mulstep,
+          @s14!add(@s15!read(mulstep.x), @s16!read(mulstep.x)),
+          @s17!read(mulstep.y),
+          @s18!read(mulstep.s0)
+        ),
+        @s19~let(
+          @s20!get(@s21!read(mulstep.s12), @s22!lit(zero)),
+          @s23~choose(
+            truth,
+            @s24~choose(
+              order,
+              @s25!compare(@s26!read(mulstep.s19), @s27!read(mulstep.p)),
+              0:@s28!lit(true),
+              1:@s29!lit(false),
+              2:@s30!lit(false),
+              else:-
+            ),
+            0:@s31!tuple(
+              @s32!sub(@s33!read(mulstep.s19), @s34!read(mulstep.p)),
+              @s35!add(@s36!get(@s37!read(mulstep.s12), @s38!lit(one)), @s39!read(mulstep.x))
+            ),
+            1:@s40!read(mulstep.s12),
+            else:-
+          )
+        )
+      ),
+      1:@s41!tuple(@s42!sub(@s43!read(mulstep.y), @s44!read(mulstep.p)), @s45!read(mulstep.x)),
+      else:-
+    )
+  )
+end
+def pow(g,e,n) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!read(pow.e), @s4!lit(zero)),
+      0:@s5!lit(false),
+      1:@s6!lit(true),
+      2:@s7!lit(false),
+      else:-
+    ),
+    0:@s8~choose(
+      truth,
+      @s9~choose(
+        order,
+        @s10!compare(@s11!read(pow.e), @s12!lit(one)),
+        0:@s13!lit(false),
+        1:@s14!lit(true),
+        2:@s15!lit(false),
+        else:-
+      ),
+      0:@s16~choose(
+        truth,
+        @s17~choose(
+          order,
+          @s18!compare(@s19!read(pow.e), @s20!lit(two)),
+          0:@s21!lit(false),
+          1:@s22!lit(true),
+          2:@s23!lit(false),
+          else:-
+        ),
+        0:@s24!get(
+          @s25!call(powstep, @s26!read(pow.g), @s27!read(pow.e), @s28!lit(one), @s29!read(pow.n)),
+          @s30!lit(one)
+        ),
+        1:@s31!call(mmul, @s32!read(pow.g), @s33!read(pow.g), @s34!read(pow.n)),
+        else:-
+      ),
+      1:@s35!read(pow.g),
+      else:-
+    ),
+    1:@s36!lit(one),
+    else:-
+  )
+end
+def power_demo(input) root
+  @s0~let(
+    @s1!get(@s2!read(power_demo.input), @s3!lit(zero)),
+    @s4~let(
+      @s5!get(@s6!read(power_demo.input), @s7!lit(one)),
+      @s8~let(
+        @s9!get(@s10!read(power_demo.input), @s11!lit(two)),
+        @s12!call(pow, @s13!read(power_demo.s0), @s14!read(power_demo.s4), @s15!read(power_demo.s8))
+      )
+    )
+  )
+end
+def powstep(g,e,p,n) root
+  @s0~let(
+    @s1!add(@s2!read(powstep.p), @s3!read(powstep.p)),
+    @s4~choose(
+      truth,
+      @s5~choose(
+        order,
+        @s6!compare(@s7!read(powstep.s0), @s8!read(powstep.e)),
+        0:@s9!lit(false),
+        1:@s10!lit(false),
+        2:@s11!lit(true),
+        else:-
+      ),
+      0:@s12~let(
+        @s13!call(
+          powstep,
+          @s14!call(mmul, @s15!read(powstep.g), @s16!read(powstep.g), @s17!read(powstep.n)),
+          @s18!read(powstep.e),
+          @s19!read(powstep.s0),
+          @s20!read(powstep.n)
+        ),
+        @s21~let(
+          @s22!get(@s23!read(powstep.s12), @s24!lit(zero)),
+          @s25~choose(
+            truth,
+            @s26~choose(
+              order,
+              @s27!compare(@s28!read(powstep.s21), @s29!read(powstep.p)),
+              0:@s30!lit(true),
+              1:@s31!lit(false),
+              2:@s32!lit(false),
+              else:-
+            ),
+            0:@s33!tuple(
+              @s34!sub(@s35!read(powstep.s21), @s36!read(powstep.p)),
+              @s37!call(
+                mmul,
+                @s38!get(@s39!read(powstep.s12), @s40!lit(one)),
+                @s41!read(powstep.g),
+                @s42!read(powstep.n)
+              )
+            ),
+            1:@s43!read(powstep.s12),
+            else:-
+          )
+        )
+      ),
+      1:@s44!tuple(@s45!sub(@s46!read(powstep.e), @s47!read(powstep.p)), @s48!read(powstep.g)),
+      else:-
+    )
+  )
+end
+def prime(n,cert) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!read(prime.n), @s4!lit(zero)),
+      0:@s5!lit(false),
+      1:@s6!lit(true),
+      2:@s7!lit(true),
+      else:-
+    ),
+    0:@s8!lit(false),
+    1:@s9~choose(
+      truth,
+      @s10~choose(
+        order,
+        @s11!compare(@s12!read(prime.n), @s13!lit(one)),
+        0:@s14!lit(false),
+        1:@s15!lit(false),
+        2:@s16!lit(true),
+        else:-
+      ),
+      0:@s17!lit(false),
+      1:@s18~choose(
+        pcert,
+        @s19!read(prime.cert),
+        0:@s20~choose(
+          truth,
+          @s21~choose(
+            order,
+            @s22!compare(@s23!read(prime.n), @s24!lit(two)),
+            0:@s25!lit(false),
+            1:@s26!lit(true),
+            2:@s27!lit(false),
+            else:-
+          ),
+          0:@s28!lit(false),
+          1:@s29~choose(
+            order,
+            @s30!compare(@s31!length(@s32!read(prime.s18.b0)), @s33!lit(zero)),
+            0:@s34!lit(false),
+            1:@s35!lit(true),
+            2:@s36!lit(false),
+            else:-
+          ),
+          else:-
+        ),
+        1:@s37~choose(
+          truth,
+          @s38~choose(
+            order,
+            @s39!compare(@s40!read(prime.n), @s41!lit(two)),
+            0:@s42!lit(false),
+            1:@s43!lit(false),
+            2:@s44!lit(true),
+            else:-
+          ),
+          0:@s45!lit(false),
+          1:@s46~choose(
+            truth,
+            @s47~choose(
+              order,
+              @s48!compare(@s49!length(@s50!read(prime.s18.b1)), @s51!lit(two)),
+              0:@s52!lit(false),
+              1:@s53!lit(true),
+              2:@s54!lit(false),
+              else:-
+            ),
+            0:@s55!lit(false),
+            1:@s56~let(
+              @s57!get(@s58!read(prime.s18.b1), @s59!lit(zero)),
+              @s60~let(
+                @s61!get(@s62!read(prime.s18.b1), @s63!lit(one)),
+                @s64~choose(
+                  truth,
+                  @s65~choose(
+                    order,
+                    @s66!compare(@s67!read(prime.s56), @s68!lit(zero)),
+                    0:@s69!lit(false),
+                    1:@s70!lit(true),
+                    2:@s71!lit(true),
+                    else:-
+                  ),
+                  0:@s72!lit(false),
+                  1:@s73~choose(
+                    truth,
+                    @s74~choose(
+                      order,
+                      @s75!compare(@s76!read(prime.s56), @s77!lit(one)),
+                      0:@s78!lit(false),
+                      1:@s79!lit(false),
+                      2:@s80!lit(true),
+                      else:-
+                    ),
+                    0:@s81!lit(false),
+                    1:@s82~choose(
+                      truth,
+                      @s83~choose(
+                        order,
+                        @s84!compare(@s85!read(prime.s56), @s86!read(prime.n)),
+                        0:@s87!lit(true),
+                        1:@s88!lit(false),
+                        2:@s89!lit(false),
+                        else:-
+                      ),
+                      0:@s90!lit(false),
+                      1:@s91~let(
+                        @s92!length(@s93!read(prime.s60)),
+                        @s94~choose(
+                          truth,
+                          @s95~choose(
+                            order,
+                            @s96!compare(@s97!read(prime.s91), @s98!lit(zero)),
+                            0:@s99!lit(false),
+                            1:@s100!lit(true),
+                            2:@s101!lit(true),
+                            else:-
+                          ),
+                          0:@s102!lit(false),
+                          1:@s103~choose(
+                            truth,
+                            @s104~choose(
+                              order,
+                              @s105!compare(@s106!read(prime.s91), @s107!lit(zero)),
+                              0:@s108!lit(false),
+                              1:@s109!lit(false),
+                              2:@s110!lit(true),
+                              else:-
+                            ),
+                            0:@s111!lit(false),
+                            1:@s112~let(
+                              @s113!sub(@s114!read(prime.n), @s115!lit(one)),
+                              @s116~choose(
+                                truth,
+                                @s117!call(
+                                  rows,
+                                  @s118!read(prime.n),
+                                  @s119!read(prime.s112),
+                                  @s120!read(prime.s56),
+                                  @s121!read(prime.s60),
+                                  @s122!lit(zero),
+                                  @s123!lit(one),
+                                  @s124!lit(one),
+                                  @s125!read(prime.s91)
+                                ),
+                                0:@s126!lit(false),
+                                1:@s127~choose(
+                                  order,
+                                  @s128!compare(
+                                    @s129!call(pow, @s130!read(prime.s56), @s131!read(prime.s112), @s132!read(prime.n)),
+                                    @s133!lit(one)
+                                  ),
+                                  0:@s134!lit(false),
+                                  1:@s135!lit(true),
+                                  2:@s136!lit(false),
+                                  else:-
+                                ),
+                                else:-
+                              )
+                            ),
+                            else:-
+                          ),
+                          else:-
+                        )
+                      ),
+                      else:-
+                    ),
+                    else:-
+                  ),
+                  else:-
+                )
+              )
+            ),
+            else:-
+          ),
+          else:-
+        ),
+        else:-
+      ),
+      else:-
+    ),
+    else:-
+  )
+end
+def prod(lim,acc,q,k) root
+  @s0~choose(
+    truth,
+    @s1~choose(
+      order,
+      @s2!compare(@s3!read(prod.k), @s4!lit(zero)),
+      0:@s5!lit(false),
+      1:@s6!lit(true),
+      2:@s7!lit(false),
+      else:-
+    ),
+    0:@s8~let(
+      @s9!call(mul, @s10!read(prod.acc), @s11!read(prod.q)),
+      @s12~choose(
+        truth,
+        @s13~choose(
+          order,
+          @s14!compare(@s15!read(prod.s8), @s16!read(prod.lim)),
+          0:@s17!lit(false),
+          1:@s18!lit(false),
+          2:@s19!lit(true),
+          else:-
+        ),
+        0:@s20!call(
+          prod,
+          @s21!read(prod.lim),
+          @s22!read(prod.s8),
+          @s23!read(prod.q),
+          @s24!sub(@s25!read(prod.k), @s26!lit(one))
+        ),
+        1:@s27!lit(zero),
+        else:-
+      )
+    ),
+    1:@s28!read(prod.acc),
+    else:-
+  )
+end
+def rows(n,lim,g,fs,i,prev,acc,len) root
+  @s0~choose(
+    order,
+    @s1!compare(@s2!read(rows.i), @s3!read(rows.len)),
+    0:@s4~let(
+      @s5!get(@s6!read(rows.fs), @s7!read(rows.i)),
+      @s8~choose(
+        truth,
+        @s9~choose(
+          order,
+          @s10!compare(@s11!length(@s12!read(rows.s4)), @s13!lit(four)),
+          0:@s14!lit(false),
+          1:@s15!lit(true),
+          2:@s16!lit(false),
+          else:-
+        ),
+        0:@s17!lit(false),
+        1:@s18~let(
+          @s19!get(@s20!read(rows.s4), @s21!lit(zero)),
+          @s22~let(
+            @s23!get(@s24!read(rows.s4), @s25!lit(one)),
+            @s26~let(
+              @s27!get(@s28!read(rows.s4), @s29!lit(two)),
+              @s30~let(
+                @s31!get(@s32!read(rows.s4), @s33!lit(three)),
+                @s34~choose(
+                  truth,
+                  @s35~choose(
+                    order,
+                    @s36!compare(@s37!read(rows.s18), @s38!lit(zero)),
+                    0:@s39!lit(false),
+                    1:@s40!lit(true),
+                    2:@s41!lit(true),
+                    else:-
+                  ),
+                  0:@s42!lit(false),
+                  1:@s43~choose(
+                    truth,
+                    @s44~choose(
+                      order,
+                      @s45!compare(@s46!read(rows.s22), @s47!lit(zero)),
+                      0:@s48!lit(false),
+                      1:@s49!lit(true),
+                      2:@s50!lit(true),
+                      else:-
+                    ),
+                    0:@s51!lit(false),
+                    1:@s52~choose(
+                      truth,
+                      @s53~choose(
+                        order,
+                        @s54!compare(@s55!read(rows.s26), @s56!lit(zero)),
+                        0:@s57!lit(false),
+                        1:@s58!lit(true),
+                        2:@s59!lit(true),
+                        else:-
+                      ),
+                      0:@s60!lit(false),
+                      1:@s61~choose(
+                        truth,
+                        @s62~choose(
+                          order,
+                          @s63!compare(@s64!read(rows.s18), @s65!read(rows.prev)),
+                          0:@s66!lit(false),
+                          1:@s67!lit(false),
+                          2:@s68!lit(true),
+                          else:-
+                        ),
+                        0:@s69!lit(false),
+                        1:@s70~choose(
+                          truth,
+                          @s71~choose(
+                            order,
+                            @s72!compare(@s73!read(rows.s18), @s74!read(rows.n)),
+                            0:@s75!lit(true),
+                            1:@s76!lit(false),
+                            2:@s77!lit(false),
+                            else:-
+                          ),
+                          0:@s78!lit(false),
+                          1:@s79~choose(
+                            truth,
+                            @s80~choose(
+                              order,
+                              @s81!compare(@s82!read(rows.s22), @s83!lit(zero)),
+                              0:@s84!lit(false),
+                              1:@s85!lit(false),
+                              2:@s86!lit(true),
+                              else:-
+                            ),
+                            0:@s87!lit(false),
+                            1:@s88~choose(
+                              truth,
+                              @s89~choose(
+                                order,
+                                @s90!compare(@s91!read(rows.s22), @s92!read(rows.lim)),
+                                0:@s93!lit(true),
+                                1:@s94!lit(true),
+                                2:@s95!lit(false),
+                                else:-
+                              ),
+                              0:@s96!lit(false),
+                              1:@s97~choose(
+                                truth,
+                                @s98~choose(
+                                  order,
+                                  @s99!compare(@s100!read(rows.s26), @s101!lit(zero)),
+                                  0:@s102!lit(false),
+                                  1:@s103!lit(false),
+                                  2:@s104!lit(true),
+                                  else:-
+                                ),
+                                0:@s105!lit(false),
+                                1:@s106~choose(
+                                  truth,
+                                  @s107~choose(
+                                    order,
+                                    @s108!compare(@s109!read(rows.s26), @s110!read(rows.lim)),
+                                    0:@s111!lit(true),
+                                    1:@s112!lit(true),
+                                    2:@s113!lit(false),
+                                    else:-
+                                  ),
+                                  0:@s114!lit(false),
+                                  1:@s115~choose(
+                                    truth,
+                                    @s116~choose(
+                                      order,
+                                      @s117!compare(@s118!call(mul, @s119!read(rows.s18), @s120!read(rows.s26)), @s121!read(rows.lim)),
+                                      0:@s122!lit(false),
+                                      1:@s123!lit(true),
+                                      2:@s124!lit(false),
+                                      else:-
+                                    ),
+                                    0:@s125!lit(false),
+                                    1:@s126~choose(
+                                      truth,
+                                      @s127!call(prime, @s128!read(rows.s18), @s129!read(rows.s30)),
+                                      0:@s130!lit(false),
+                                      1:@s131~choose(
+                                        truth,
+                                        @s132~choose(
+                                          order,
+                                          @s133!compare(
+                                            @s134!call(pow, @s135!read(rows.g), @s136!read(rows.s26), @s137!read(rows.n)),
+                                            @s138!lit(one)
+                                          ),
+                                          0:@s139!lit(true),
+                                          1:@s140!lit(false),
+                                          2:@s141!lit(true),
+                                          else:-
+                                        ),
+                                        0:@s142!lit(false),
+                                        1:@s143~let(
+                                          @s144!call(
+                                            prod,
+                                            @s145!read(rows.lim),
+                                            @s146!read(rows.acc),
+                                            @s147!read(rows.s18),
+                                            @s148!read(rows.s22)
+                                          ),
+                                          @s149~choose(
+                                            truth,
+                                            @s150~choose(
+                                              order,
+                                              @s151!compare(@s152!read(rows.s143), @s153!lit(zero)),
+                                              0:@s154!lit(false),
+                                              1:@s155!lit(false),
+                                              2:@s156!lit(true),
+                                              else:-
+                                            ),
+                                            0:@s157!lit(false),
+                                            1:@s158!call(
+                                              rows,
+                                              @s159!read(rows.n),
+                                              @s160!read(rows.lim),
+                                              @s161!read(rows.g),
+                                              @s162!read(rows.fs),
+                                              @s163!add(@s164!read(rows.i), @s165!lit(one)),
+                                              @s166!read(rows.s18),
+                                              @s167!read(rows.s143),
+                                              @s168!read(rows.len)
+                                            ),
+                                            else:-
+                                          )
+                                        ),
+                                        else:-
+                                      ),
+                                      else:-
+                                    ),
+                                    else:-
+                                  ),
+                                  else:-
+                                ),
+                                else:-
+                              ),
+                              else:-
+                            ),
+                            else:-
+                          ),
+                          else:-
+                        ),
+                        else:-
+                      ),
+                      else:-
+                    ),
+                    else:-
+                  ),
+                  else:-
+                )
+              )
+            )
+          )
+        ),
+        else:-
+      )
+    ),
+    1:@s169~choose(
+      order,
+      @s170!compare(@s171!read(rows.acc), @s172!read(rows.lim)),
+      0:@s173!lit(false),
+      1:@s174!lit(true),
+      2:@s175!lit(false),
+      else:-
+    ),
+    2:@s176!lit(false),
+    else:-
+  )
+end
