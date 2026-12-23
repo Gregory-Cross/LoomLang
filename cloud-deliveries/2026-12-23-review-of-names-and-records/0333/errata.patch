@@ -1,0 +1,25 @@
+diff -urN pa/a/dot-deliveries/2026-12-23-DOT-0333-TESTS-OF-RULE-SELECTION/ERRATA.md pa/b/dot-deliveries/2026-12-23-DOT-0333-TESTS-OF-RULE-SELECTION/ERRATA.md
+--- a/dot-deliveries/2026-12-23-DOT-0333-TESTS-OF-RULE-SELECTION/ERRATA.md	1970-01-01 00:00:00.000000000 +0000
++++ b/dot-deliveries/2026-12-23-DOT-0333-TESTS-OF-RULE-SELECTION/ERRATA.md	2026-12-23 08:12:45.964651367 +0000
+@@ -0,0 +1,21 @@
++# Errata to card 0333, from an independent review
++
++**1 · Names of R16.** SOURCE: the k-th value formed in a run is value k, also when an equal value stands in the document or was formed before, and the record has no member `interned`. The frozen forecast has older names for the six starts R16-N, -R, -B, -S, -C and -D. Read there:
++
++| Value | Frozen forecast | Now |
++|---|---|---|
++| the empty tuple formed at main.t | `["builtin","empty-tuple"]` | `["formed",1]` |
++| a.0(⟨⟩) formed at main.x1 | `["formed",1]` | `["formed",2]` |
++
++The forecasts of R16-N, -R and -D name these values, and so differ from a run (6 of 290). The captured records of all six starts differ, only by these two names and by `interned` (12 of 290). No other start forms a value. The documents need no change.
++
++**2 · OPEN-LINES.md, first bullet.** The rule is not open. The reading stops at the first failing position and no head after the first complete match is read:
++- `compiler/m2/editions/E3/descriptor.json`, `contract` key 80 (B05): "On the first mismatch record its reason and position and discard the whole tentative substitution. Try the next head from position 1."
++- the same, key 82: "For the first complete head […] send the completed selection by B13, then install all independent binder owners […] before body entry."
++- `docs/spec/evaluator/MATCH.md`, line 13: "Discard its tentative substitution on the first failure and try the next written rule."
++
++EDITION.md, line 9, counts a rule that the edition or its contract cites as its own.
++
++**3 · OPEN-LINES.md, fifth bullet.** The words "L63 hit keeps logical name" no longer hold (item 1). The members of a matcher line are not open either: EDITION.md, line 150, "What is not named here keeps the members that REF gives it". What is missing on every page is the spelling of the entries of `accesses` (`pattern-header`, `pattern-payload-reference`, `empty-payload-header`). It stands in `reference/ocaml/src/program.ml` only.
++
++**4 · What the 26 rows leave out.** Among others: a constructor of a built-in choice in a head, a head against a bare none, a payload that is a tuple or a case where the empty tuple should be, a dropped binding from below a constructor, a none returned by a ruled call, a self call that is not in result position, a failure inside a subject or an operand, a failure after a jump, a refused or interrupted call inside a subject, and the grounds empty-rule-definition, duplicate-pattern-variable and undeclared-pattern-choice.
