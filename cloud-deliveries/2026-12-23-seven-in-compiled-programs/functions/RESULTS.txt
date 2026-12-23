@@ -1,0 +1,152 @@
+Checks of a4_nat.c. Below the notes stands the real output of compare.py and plants.py.
+
+Checked files:
+c21e0652ea7843fa61ffc314fa509187e6318c5c7d16f49f182c67154ebf8e5c  a4_nat.c
+ee782163cfcb110f9791fed1ff96d668eabe505e1dd4a9fc9c0fef8a2cd20ec3  a4_nat.h
+a6de3490f6040078973c5273bfa9e133226c4a85eeeef144de55119f1b23af9c  driver.c
+cbfb7de00e00aef9b40be1c9ec4a1b623f248c3903bf3620855b0e030c1ceb19  compare.py
+4bfbfc3c9a8ed0672d46b1d83aa9669ab38ccc9b974c0b892ae22f98140b662b  plants.py
+gcc 13.3.0, Python 3.13
+
+SOURCE     An earlier version of a4_nat.c on the same day gave the sole width of `and` (a = b), `or` and `xor` (a != b) as A4_INTERVAL. Table E4-b
+           writes these as a set, and the file now gives A4_PAIR with lo = hi. The plants "form of ..." put the earlier version back, line by line.
+SOURCE     A second find, repaired in the file. nat_bits answered true for a destination that is too long: `and` of 0 and 0 with told c = 33 and
+           2 words. The reason: width(0) is 1, so a highest word 0 passed for width 33. It needs a caller who tells a wrong c with a
+           destination made to fit it. The plant "a highest word 0 beside others" takes the repair away.
+SOURCE     A c that is too small, with a destination to fit it, is accepted if the kept digits have just that width. The comment at nat_bits says
+           that this is found only by c. The header now says it too.
+INFERENCE  Every other wrong call that was tried is refused, and a refused shift reads and writes no word.
+SOURCE     Expected answers are Python's integers and compare.py's own reading of the tables. rows.py is the second source for prices, sets and
+           ranges, nat7.c with its patch the second computation of the numbers (in the -O2 build, where its digit loops are fast enough).
+NOT RUN    A size_t of 32 bits. Another compiler. Sanitizers and memory checkers. Faults that would leave a buffer. Results over 131072 digits
+           (for shl these are only sized). Shift amounts of 63 digits and more for shl have no price here, so they end at the quote.
+
+==== compare.py
+Built with -std=c11 -Wall -Wextra -Wconversion -Wshadow -Werror -fPIC in -O0, -O2, -O3: no warning. All answers as expected, but for the wrong calls listed at the end.
+
+-O0: capacity 6493, priced 14913, certified 6332, held against rows.py 12628, mul 8752, divmod 11872, shl 12750, shr 14700, and 8052, or 8052, xor 8052
+    calls told by hand (refused, accepted): shift 33293, 451, mul 1064, 169, divmod 25393, 231, bits 15906, 507, bits, both told wrong 2575, 248
+
+-O2: capacity 6493, priced 14913, certified 6332, held against rows.py 12628, mul 8752, also by nat7 67660, divmod 11872, shl 12750, shr 14700, and 8052, or 8052, xor 8052
+    calls told by hand (refused, accepted): shift 33293, 451, mul 1064, 169, divmod 25393, 231, bits 15906, 507, bits, both told wrong 2575, 248
+
+-O3: capacity 6493, priced 14913, certified 6332, held against rows.py 12628, mul 8752, divmod 11872, shl 12750, shr 14700, and 8052, or 8052, xor 8052
+    calls told by hand (refused, accepted): shift 33293, 451, mul 1064, 169, divmod 25393, 231, bits 15906, 507, bits, both told wrong 2575, 248
+
+With A4_BIT_STEPS = 2*(m+1), -O2, prices only: capacity 6493, priced 14913, certified 6332, held against rows.py 12628
+
+Division, counted in an instrumented copy (emissions only), equal to what Python's quotient digits ask for:
+  made pairs      divisor  rounds  less by f  added back   both  guess capped
+                        2    2038       1284         515    515           224
+                        3    2035       1094         842    650           283
+                        4    2034       1133         854    649           273
+                5 or more    4473       2422        1850   1375           554
+  random pairs    divisor  rounds  less by f  added back   both  guess capped
+                        2     312         58           4      4             0
+                        3     296         65           8      8             0
+                        4     175         29           5      5             0
+                5 or more    1108        249          36     36             0
+
+nat_bits with a told width c and a destination that fit each other but not the result, accepted with true:
+  too short: 248. Smallest: or of 0 and 4294967296, told c = 1 and 1 words, gives the words of 0
+
+All checks done in 8 s.
+
+==== plants.py
+seen     mul: carry over 2^64 of a column lost
+           mul   0x7fffffffffffffff   0xe12e7696a6cecc1b  : number 1 is 0x70973b4a5367660c9ed18969593133e5
+seen     mul: high part of the carry lost
+           mul   0x7fffffffffffffff   0xe12e7696a6cecc1b  : number 1 is 0x70973b4a5367660c9ed18969593133e5
+seen     mul: size one too small
+           mul   1   2  : widths [1, 1], expected [2]
+seen     mul: words beyond a short destination ignored
+           mul  2   0xffffffff  told row 0 words 1,1 width 1 amount 0 zero False scratch True : answer 1
+seen     mul: range of x whole though y is 0
+           mul   2   0  : ranges [(1, 0, 1, 'column'), (2, 0, 0, 'column'), (1, 0, 1, 'column'), (2, 0, 0, 'column')], expected [(1, 0, 1, 'column'), (2, 0, 0, 'column')] [(1, 0, 0, 'column'), (2, 0, 0, 'column')]
+seen     div: no first correction
+           divmod   0xa7cd949d1ee64b23cb12be435702cab2f31f99983bd4963f   0xc174e75aef9b6bf2  : number 1 is 0xde0d806c9784c0d7c2f4a8c3d882ec20
+seen     div: first correction also for r >= B
+           divmod   0x92378864b6b7803a49b2ddf36dc8779a24d96ef9ffffffff   0x92378865db269106  : widths [128, 63], expected [128, 64]
+seen     div: first test with >= for >
+           divmod  0x100000000   0x100000000  told row 3 words 1,1 width 1 amount 0 zero False scratch True : answer 0
+seen     div: third word taken as 0
+           divmod  0x100000009   0x100000009  told row 3 words 1,1 width 1 amount 0 zero False scratch True : answer 0
+seen     div: guess not capped
+           divmod   <4433 digits>   <2483 digits>  : widths [1950, 2480], expected [1950, 1950]
+seen     div: no adding back
+           divmod   0x10000000000000000   0x10000000000000001  : ranges [(1, 64, 0, 'dividend'), (2, 64, 0, 'compare'), (2, 0, 64, 'subtract'), (1, 64, 0, 'dividend'), (2, 64, 0, 'compare'), (2, 0, 64, 'subtract')], expected [(1, 64, 0, 'div
+seen     div: added back, digit not lowered
+           divmod   0x10000000000000000   0x10000000000000001  : ranges [(1, 64, 0, 'dividend'), (2, 64, 0, 'compare'), (2, 0, 64, 'subtract'), (1, 64, 0, 'dividend'), (2, 64, 0, 'compare'), (2, 0, 64, 'subtract')], expected [(1, 64, 0, 'div
+seen     div: carry lost while adding back
+           divmod   0x10000000000000000   0x10000000000000001  : widths [1, 64], expected [1, 65]
+seen     div: borrow lost
+           divmod  0x8000000000000000   0x100000009
+seen     div: width of the remainder without -k
+           divmod  0x100000009   0x100000000  told row 3 words 1,1 width 1 amount 0 zero False scratch True : answer 0
+seen     div: any row taken as funded
+           divmod  0   1  told row 0 words 1,1 width 1 amount 0 zero False scratch True : answer 1
+seen     div: words of the quotient not checked
+           divmod  0   1  told row 3 words 0,1 width 1 amount 0 zero False scratch True : answer 1
+seen     div: SUBTRACT told for quotient 0
+           divmod   0   1  : ranges [(1, 0, 0, 'dividend'), (2, 0, 0, 'compare'), (2, 0, 0, 'subtract'), (1, 0, 0, 'dividend'), (2, 0, 0, 'compare'), (2, 0, 0, 'subtract')], expected [(1, 0, 0, 'dividend'), (2, 0, 0, 'compare')] [(1, 0, 0, '
+seen     div: COMPARE range ends at 1
+           divmod   0   1  : ranges [(1, 0, 0, 'dividend'), (2, 0, 1, 'compare'), (1, 0, 0, 'dividend'), (2, 0, 1, 'compare')], expected [(1, 0, 0, 'dividend'), (2, 0, 0, 'compare')] [(1, 0, 0, 'dividend'), (2, 0, 0, 'compare')]
+seen     shl: mark not held against x
+           shl   0  told row 0 words 1,1 width 1 amount 0 zero False scratch True : answer 1
+seen     shl: width not held against a+n
+           shl   1  told row 0 words 1,1 width 2 amount 0 zero False scratch True : answer 1
+seen     shl: digits of the lower word lost
+           shl   2 told 31
+seen     shl: zero not noticed
+           shl   0   0  : shift [0, 0], expected 0 True
+seen     amount: only its lowest word
+           shl   0   0x100000000  : shift [0, 1], expected 4294967296 True
+seen     shr: mark not held against the amount
+           shr   0  told row 0 words 1,1 width 1 amount 0 zero True scratch True : answer 1
+seen     shr: smaller widths let through
+           shr   2  told row 0 words 1,1 width 1 amount 0 zero False scratch True : answer 1
+seen     shr: far row stores amount 0
+           shr   0   2  : shift [0, 1], expected 1 True
+seen     shr: far one width too early
+           shr   0   0  : shift [1, 1], expected 0 False
+seen     shr: digits of the upper word lost
+           shr   0x100000000 told 1
+seen     shr: COPY range one too long
+           shr   0   0  : ranges [(2, 0, 0, 'amount'), (1, 0, 1, 'copy')], expected [(2, 0, 0, 'amount')] [(1, 0, 0, 'copy')]
+NOT SEEN shr: upper word also taken for s = 0
+           changes nothing: for s = 0 the upper word is shifted out of the answer, padded() keeps the index in the
+           number, and such a word has only digits of x from n+32 on, which are in the reported range
+seen     bits: no range at own = c
+           and   0   0  : ranges [(1, 0, 0, 'column'), (2, 0, 0, 'column')], expected [(1, 0, 0, 'column'), (2, 0, 0, 'column')] [(1, 0, 0, 'column'), (2, 0, 0, 'column')]
+seen     bits: told width not checked
+           and   0   0  told row 0 words 1,1 width 2 amount 0 zero False scratch True : answer 1
+seen     bits: a highest word 0 beside others
+           bits accept a destination that is too long: and of 0 and 0, c = 33, 2 words
+seen     price: funded gamma one less
+           price of divmod 1 1 zero False grant 64: 0 [3, 1, 1, 1, 4, 5, 34, 22, 63, 0, 1, 5, 5], expected (0, (3, 1, 1, 1, 4, 5, 34, 23, 64, 0, 1, 5, 5))
+seen     price: bits gamma one less
+           price of and 1 1 zero False grant 64: 0 [0, 1, 1, 1, 4, 1, 16, 1, 20, 0, 0, 1, 1], expected (0, (0, 1, 1, 1, 4, 1, 16, 2, 21, 0, 0, 1, 1))
+seen     price: shr far border one off
+           price of shr 1 1 zero False grant 64: 0 [0, 1, 1, 1, 3, 1, 12, 1, 16, 0, 1, 1, 1], expected (0, (0, 1, 1, 1, 3, 1, 12, 2, 17, 0, 1, 1, 1))
+seen     price: S of mul without a+b-1
+           price of mul 2 2 zero False grant 64: 0 [0, 2, 2, 2, 4, 4, 32, 16, 56, 0, 0, 4, 4], expected (0, (0, 2, 2, 2, 4, 4, 32, 16, 56, 0, 0, 3, 4))
+seen     price: S of xor up to a
+           price of xor 2 2 zero False grant 64: 0 [0, 2, 2, 2, 4, 2, 16, 3, 25, 0, 1, 1, 2], expected (0, (0, 2, 2, 2, 4, 2, 16, 3, 25, 0, 1, 1, 1))
+seen     price: form of and, a = b
+           price of and 1 1 zero False grant 64: 0 [0, 1, 1, 1, 4, 1, 16, 2, 21, 0, 1, 1, 1], expected (0, (0, 1, 1, 1, 4, 1, 16, 2, 21, 0, 0, 1, 1))
+seen     price: form of or
+           price of or 1 1 zero False grant 64: 0 [0, 1, 1, 1, 4, 1, 16, 2, 21, 0, 1, 1, 1], expected (0, (0, 1, 1, 1, 4, 1, 16, 2, 21, 0, 0, 1, 1))
+seen     price: form of xor, a != b
+           price of xor 1 2 zero False grant 64: 0 [0, 1, 2, 2, 4, 2, 16, 3, 24, 0, 1, 2, 2], expected (0, (0, 1, 2, 2, 4, 2, 16, 3, 24, 0, 0, 2, 2))
+seen     price: certified one width late
+           price of shl 1 3 zero False grant 1: 0 [0, 1, 3, 3, 5, 8, 20, 12, 44, 0, 2, 5, 8], expected (1, (0, 1, 3, 3, 0, 0, 0, 0, 0, 0, 2, 0, 0))
+seen     price: limit of mul one off
+           price of mul 16 288230376151711742 zero False grant 64: 2 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], expected (0, (0, 16, 288230376151711742, 288230376151711742, 60, 288230376151711758, 480, 9799832789158199260, 10376293541461623256
+seen     price: limit of funded one off
+           price of divmod 3221225469 2147483647 zero False grant 64: 2 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], expected (0, (3, 3221225469, 2147483647, 3221225469, 34, 3221225473, 2147483920, 13835058053134680063, 13835058063872098572, 0, 
+seen     price: limit of shl one off
+           price of shl 1 62 zero False grant 64: 2 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], expected (0, (0, 1, 62, 62, 64, 4611686018427387904, 256, 4611686018427387967, 9223372036854776190, 0, 2, 2305843009213693953, 4611686018427387904))
+seen     price: limit M/64 one off
+           price of mul 1 288230376151711743 zero False grant 64: 2 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], expected (0, (0, 1, 288230376151711743, 288230376151711743, 60, 288230376151711744, 480, 1152921504606846974, 1729382256910270942, 0
+
+47 plants, 46 seen, 1 not seen.
