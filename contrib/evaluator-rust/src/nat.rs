@@ -400,6 +400,18 @@ mod tests {
     }
 
     #[test]
+    fn binary_digits() {
+        for (x, digits) in [("0", "0"), ("1", "1"), ("6", "110")] {
+            assert_eq!(nat(x).to_binary(), digits);
+        }
+        for n in [1, 63, 64, 65, 128] {
+            let ends = power(n).add(&Nat::Small(1));
+            assert_eq!(ends.to_binary(), format!("1{}1", "0".repeat(n - 1)));
+            assert_eq!(ends.digit(1), n == 1);
+        }
+    }
+
+    #[test]
     fn carries_and_borrows_cross_limbs() {
         for n in [1, 63, 64, 65, 127, 128, 129, 1000] {
             let below = power(n).monus(&Nat::Small(1));
