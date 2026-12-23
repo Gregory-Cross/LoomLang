@@ -1,0 +1,79 @@
+Definition	Visibility	Input	Output	Wrong input / refusal	Price bound class (PRICE.md)
+add	public	two signed rows	signed sum	option.0(empty) malformed	A
+check	public	four signed rows a,b,q,r	0/1 exact Euclidean relation	0 rejects malformed/false	L
+check_core	private	validated a,b,q,r	0/1 using ordered heads	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+checkneg	private	negative dividend magnitude, positive divisor, candidate q,r naturals	0/1 negative-dividend equation	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+checkpos	private	nonnegative dividend magnitude, positive divisor, candidate q,r naturals	0/1 positive-dividend equation	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+cmp	public	two signed rows	order tag	option.0(empty) malformed	A
+diff	private	naturals x,y	signed x−y	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+div	public	two signed rows	signed quotient/remainder, (0,a) at divisor0	option.0(empty) malformed	L
+divnn	private	natural quotient/remainder and positive divisor magnitude, both negative	signed adjusted quotient/remainder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+divnp	private	natural quotient/remainder and positive divisor magnitude, negative dividend	signed adjusted quotient/remainder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+divpn	private	natural quotient/remainder after nonnegative case with negative divisor	signed adjusted quotient/remainder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+divpp	private	natural quotient/remainder after nonnegative case	signed quotient/remainder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_add	public	two canonical fractions	qout reduced sum	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_addcore	private	canonical proven a,b	canonical sum	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_bezout	private	well-kinded c and signed u,v	0/1 Bezout identity	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_checkadd	public	canonical a,b, raw well-kinded c, signed u,v	0/1 exact sum + Bezout	0 rejects malformed/false	G
+frac_checkmul	public	canonical a,b, raw well-kinded c, signed u,v	0/1 exact product + Bezout	0 rejects malformed/false	G
+frac_cmp	public	two canonical fractions	qout order	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_cmpcore	private	canonical proven a,b	order tag via cross products	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_div	public	two canonical fractions	qout quotient or zero error	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_divcore	private	canonical proven a,b	qout quotient/zero error	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_eachwalk	private	positive k, natural n, canonical accumulator	canonical harmonic accumulation	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	HARM
+frac_eqcore	private	canonical proven fractions	0/1 equality	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_err	private	valid nonzero status code	qout.1 or .2	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_finalwalk	private	positive k, natural n, raw positive-denominator accumulator	canonical final harmonic	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	HARM
+frac_fromint	public	signed row	qout canonical integer/1	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	A
+frac_gcd	private	two naturals	gcd via Euclidean remainder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_gcdpublic	public	two naturals	natural gcd or qout.2	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_harmeach	public	natural n	qout harmonic reduced each step	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	HARM
+frac_harmfinal	public	natural n	qout harmonic reduced at end	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	HARM
+frac_inv	public	canonical fraction	qout reciprocal or zero error	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_invcore	private	canonical proven nonzero or zero fraction	qout inverse or zero error	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_isint	private	admitted value	0/1 signed kind	kind/status predicate itself checks admitted inputs	A
+frac_isnat	private	admitted value	0/1 natural kind	kind/status predicate itself checks admitted inputs	A
+frac_magpack	private	signed n and natural x	signed x carrying n sign, canonical zero	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_mul	public	two canonical fractions	qout reduced product	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_mulcore	private	canonical proven a,b	canonical product	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_nat_eq	private	admitted a,b	0/1 natural equal	kind/status predicate itself checks admitted inputs	A
+frac_neg	public	canonical fraction	qout negation	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_negcore	private	canonical proven fraction	fraction with negated numerator	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_normal	private	well-kinded positive-denominator pair	canonical fraction	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_quot	private	natural n, positive d	floor quotient	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_rawadd	private	well-kinded positive-denominator pairs	unreduced sum	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_rawmul	private	well-kinded positive-denominator pairs	unreduced product	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_rawstatus	private	admitted candidate fraction	status 0 valid raw/1 zero denominator/2 malformed	kind/status predicate itself checks admitted inputs	A
+frac_rawsub	private	well-kinded positive-denominator pairs	unreduced difference	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_read	public	raw signed pair and natural denominator	qout reduced fraction, error at denominator0	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_recipval	private	canonical nonzero fraction	canonical reciprocal	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_red	private	signed numerator, positive natural denominator	canonical fraction	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_rem	private	natural n, positive d	remainder by doubling	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_solve	public	six canonical fractions	qout (x,y,1) or singular error	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_solvevalid	private	six validated canonical fractions	qout verified solution or singular	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_status	private	admitted candidate fraction	status incl reduced gcd test	kind/status predicate itself checks admitted inputs	G
+frac_sub	public	two canonical fractions	qout reduced difference	qout.2 malformed/noncanonical; qout.1 zero where applicable; qout.3 singular solve	G
+frac_subcore	private	canonical proven a,b	canonical difference	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	G
+frac_z_add	private	validated signed rows	unguarded signed sum	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_z_cmp	private	validated signed rows	unguarded order	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_z_fromnat	private	validated natural	unguarded signed row	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_z_main	private	legacy fraction command envelope	dispatch public fraction result or refusal	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	HARM
+frac_z_mul	private	validated signed rows	unguarded product	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+frac_z_neg	private	validated signed row	unguarded negation	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_z_size	private	validated signed row	unguarded natural magnitude	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+frac_z_sub	private	validated signed rows	unguarded signed difference	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+fromnat	public	natural	signed nonnegative	option.0(empty) malformed	A
+ladder	private	natural n, positive step, natural weight	(weight·floor(n/step), remainder)	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+main	private	legacy integer command envelope	dispatch public integer result or refusal	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+mixed	private	naturals x,y representing x and −y−1	signed sum	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+mul	public	two signed rows	signed product	option.0(empty) malformed	L
+mulmix	private	natural x,y representing x and −y−1	signed product	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+neg	public	signed row	signed negation	option.0(empty) malformed	A
+nmul	private	two naturals	natural product via smaller factor ladder	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	L
+packneg	private	natural magnitude	signed negative (zero canonical)	private; outside domain no result or bound promised (may refuse/stop or plausible wrong value)	A
+size	public	signed row	absolute natural magnitude	option.0(empty) malformed	A
+sub	public	two signed rows	signed difference	option.0(empty) malformed	A
+z_isint	private	admitted value	0/1 signed row with natural payload	kind/status predicate itself checks admitted inputs	A
+z_isnat	private	admitted value	0/1 natural kind	kind/status predicate itself checks admitted inputs	A
+z_order_eq	private	admitted value	0/1 order equal with empty payload	kind/status predicate itself checks admitted inputs	A
+z_order_nat	private	admitted value	0/1 order equal or greater with empty payload	kind/status predicate itself checks admitted inputs	A

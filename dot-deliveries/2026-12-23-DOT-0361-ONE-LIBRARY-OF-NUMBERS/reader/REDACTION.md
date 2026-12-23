@@ -1,0 +1,1 @@
+RUN.log is exact reader log except internal scratch path replaced by <scratch>/ in three displayed launch lines. Original log SHA-256 52fb32eadc1b312a04401bd597c69a16a0f1d2986cf821552f2a00a987f069da. Results, raw captures, inputs and other text unchanged.
