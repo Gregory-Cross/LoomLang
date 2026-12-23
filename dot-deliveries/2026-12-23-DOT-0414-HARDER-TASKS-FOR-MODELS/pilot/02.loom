@@ -1,0 +1,38 @@
+entry main
+const n0 0
+const n1 1
+const n2 2
+def find(tree,k) root s0
+  s3 = read tree
+  s2 = length(s3)
+  s4 = literal n0
+  s1 = compare(s2,s4)
+  s5 = literal n0
+  s8 = read k
+  s10 = read tree
+  s11 = literal n0
+  s9 = get(s10,s11)
+  s7 = compare(s8,s9)
+  s14 = read tree
+  s15 = literal n1
+  s13 = get(s14,s15)
+  s16 = read k
+  s12 = call find(s13,s16)
+  s17 = literal n1
+  s20 = read tree
+  s21 = literal n2
+  s19 = get(s20,s21)
+  s22 = read k
+  s18 = call find(s19,s22)
+  s6 = choose(s7,order,0:s12,1:s17,2:s18,else:-)
+  s0 = choose(s1,order,1:s5,else:s6)
+end
+def main(x) root s0
+  s2 = read x
+  s3 = literal n0
+  s1 = get(s2,s3)
+  s5 = read x
+  s6 = literal n1
+  s4 = get(s5,s6)
+  s0 = call find(s1,s4)
+end

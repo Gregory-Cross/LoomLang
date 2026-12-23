@@ -1,0 +1,86 @@
+entry main
+const z 0
+const o 1
+const two 2
+def main(n) root r
+r = call sieve(i,nr)
+i = literal two
+nr = read n
+end
+def sieve(i,n) root r
+c = compare(ir,nr)
+ir = read i
+nr = read n
+r = choose(c,order,0:step,1:empty,2:empty2,else:-)
+empty = tuple()
+empty2 = tuple()
+step = call filter(ii,nn,p)
+ii = read i
+nn = read n
+p = call prime(iii,d)
+iii = read i
+d = literal two
+end
+def filter(i,n,p) root r
+c = compare(pr,zr)
+pr = read p
+zr = literal z
+r = choose(c,order,0:skip,1:skip2,2:take,else:-)
+skip = call sieve(j,n1)
+j = add(i1,o1)
+i1 = read i
+o1 = literal o
+n1 = read n
+skip2 = call sieve(j2,n2)
+j2 = add(i2,o2)
+i2 = read i
+o2 = literal o
+n2 = read n
+take = tuple(ih,tail)
+ih = read i
+tail = call sieve(j3,n3)
+j3 = add(i3,o3)
+i3 = read i
+o3 = literal o
+n3 = read n
+end
+def prime(n,d) root r
+c = compare(dr,nr)
+dr = read d
+nr = read n
+r = choose(c,order,0:step,1:yes,2:yes2,else:-)
+yes = literal o
+yes2 = literal o
+step = call divisible(nn,dd,m)
+nn = read n
+dd = read d
+m = call rem(n1,d1)
+n1 = read n
+d1 = read d
+end
+def divisible(n,d,m) root r
+c = compare(mr,zr)
+mr = read m
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call prime(nr,inc)
+nr = read n
+inc = add(dr,one)
+dr = read d
+one = literal o
+end
+def rem(n,d) root r
+c = compare(nr,dr)
+nr = read n
+dr = read d
+r = choose(c,order,0:done,1:zero,2:next,else:-)
+done = read n
+zero = literal z
+next = call rem(subn,dd)
+subn = sub(nn,ddd)
+nn = read n
+ddd = read d
+dd = read d
+end

@@ -1,0 +1,58 @@
+entry main
+const k0 0
+const k1 1
+def main(x) root z0
+  z2 = read x
+  z3 = literal k0
+  z1 = get(z2,z3)
+  z5 = read z0
+  z7 = read x
+  z8 = literal k1
+  z6 = get(z7,z8)
+  z9 = literal k0
+  z11 = read z0
+  z10 = length(z11)
+  z4 = call seek(z5,z6,z9,z10)
+  z0 = let(z1,z4)
+end
+def seek(a,b,i,n) root z0
+  z2 = read i
+  z3 = read n
+  z1 = compare(z2,z3)
+  z7 = read a
+  z8 = read i
+  z6 = get(z7,z8)
+  z10 = read b
+  z11 = read i
+  z9 = get(z10,z11)
+  z5 = compare(z6,z9)
+  z12 = read i
+  z14 = read a
+  z15 = read b
+  z17 = read i
+  z18 = literal k1
+  z16 = add(z17,z18)
+  z19 = read n
+  z13 = call seek(z14,z15,z16,z19)
+  z20 = read i
+  z4 = choose(z5,order,0:z12,1:z13,2:z20,else:-)
+  z21 = read i
+  z25 = read a
+  z26 = read i
+  z24 = get(z25,z26)
+  z28 = read b
+  z29 = read i
+  z27 = get(z28,z29)
+  z23 = compare(z24,z27)
+  z30 = read i
+  z32 = read a
+  z33 = read b
+  z35 = read i
+  z36 = literal k1
+  z34 = add(z35,z36)
+  z37 = read n
+  z31 = call seek(z32,z33,z34,z37)
+  z38 = read i
+  z22 = choose(z23,order,0:z30,1:z31,2:z38,else:-)
+  z0 = choose(z1,order,0:z4,1:z21,2:z22,else:-)
+end

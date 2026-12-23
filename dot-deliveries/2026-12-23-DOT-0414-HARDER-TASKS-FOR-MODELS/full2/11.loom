@@ -1,0 +1,167 @@
+entry main
+const z 0
+const o 1
+const tw 2
+const th 3
+def main(x) root r
+ a = read x
+ b = literal z
+ edges = get(a,b)
+ c = read x
+ d = literal o
+ ss = get(c,d)
+ e = read x
+ f = literal tw
+ tt = get(e,f)
+ g = read x
+ h = literal th
+ path = get(g,h)
+ r = call start(edges,ss,tt,path)
+end
+def start(e,s,t,p) root r
+ a = read p
+ n = length(a)
+ b = literal z
+ cmp = compare(n,b)
+ no1 = literal z
+ no2 = literal z
+ c = read p
+ d = literal z
+ first = get(c,d)
+ f = read s
+ cmp2 = compare(first,f)
+ no3 = literal z
+ no4 = literal z
+ ee = read e
+ tt = read t
+ pp = read p
+ ii = literal z
+ go = call walk(ee,tt,pp,ii)
+ next = choose(cmp2,order,0:no3,1:go,2:no4,else:-)
+ r = choose(cmp,order,0:no1,1:no2,2:next,else:-)
+end
+def walk(e,t,p,i) root saved
+ a = read p
+ b = read i
+ ui = get(a,b)
+ pp = read p
+ ii = read i
+ u0 = read saved
+ z1 = literal z
+ dup = call seen(pp,ii,u0,z1)
+ z2 = literal z
+ cmp = compare(dup,z2)
+ no1 = literal z
+ no2 = literal z
+ x = read i
+ one = literal o
+ next = add(x,one)
+ y = read p
+ n = length(y)
+ cmp2 = compare(next,n)
+ u1 = read saved
+ tt = read t
+ eq = compare(u1,tt)
+ no3 = literal z
+ yes = literal o
+ no4 = literal z
+ done = choose(eq,order,0:no3,1:yes,2:no4,else:-)
+ ee = read e
+ u2 = read saved
+ p0 = read p
+ i0 = read i
+ one2 = literal o
+ i1 = add(i0,one2)
+ v = get(p0,i1)
+ zz = literal z
+ edge = call exists(ee,u2,v,zz)
+ z3 = literal z
+ cmp3 = compare(edge,z3)
+ no5 = literal z
+ no6 = literal z
+ e1 = read e
+ t1 = read t
+ p1 = read p
+ i2 = read i
+ one3 = literal o
+ i3 = add(i2,one3)
+ rec = call walk(e1,t1,p1,i3)
+ more = choose(cmp3,order,0:no5,1:no6,2:rec,else:-)
+ no7 = literal z
+ cont = choose(cmp2,order,0:more,1:done,2:no7,else:-)
+ check = choose(cmp,order,0:no1,1:cont,2:no2,else:-)
+ saved = let(ui,check)
+end
+def seen(p,i,u,j) root r
+ a = read j
+ b = read i
+ cmp = compare(a,b)
+ no1 = literal z
+ no2 = literal z
+ c = read p
+ d = read j
+ val = get(c,d)
+ e = read u
+ eq = compare(val,e)
+ yes = literal o
+ pp = read p
+ ii = read i
+ uu = read u
+ jj = read j
+ one = literal o
+ next = add(jj,one)
+ rec1 = call seen(pp,ii,uu,next)
+ p0 = read p
+ i0 = read i
+ u0 = read u
+ j0 = read j
+ one2 = literal o
+ next2 = add(j0,one2)
+ rec2 = call seen(p0,i0,u0,next2)
+ go = choose(eq,order,0:rec1,1:yes,2:rec2,else:-)
+ r = choose(cmp,order,0:go,1:no1,2:no2,else:-)
+end
+def exists(e,u,v,i) root r
+ a = read e
+ n = length(a)
+ b = read i
+ cmp = compare(b,n)
+ no1 = literal z
+ no2 = literal z
+ c = read e
+ d = read i
+ edge = get(c,d)
+ x = read saved
+ j = literal z
+ k = get(x,j)
+ l = read u
+ eq1 = compare(k,l)
+ y = read saved
+ m = literal o
+ p = get(y,m)
+ q = read v
+ eq2 = compare(p,q)
+ yes = literal o
+ no3 = literal z
+ no4 = literal z
+ check2 = choose(eq2,order,0:no3,1:yes,2:no4,else:-)
+ no5 = literal z
+ no6 = literal z
+ check1 = choose(eq1,order,0:no5,1:check2,2:no6,else:-)
+ saved = let(edge,check1)
+ z1 = literal z
+ value = read outcome
+ cmp2 = compare(value,z1)
+ yes2 = literal o
+ no7 = literal z
+ ee = read e
+ uu = read u
+ vv = read v
+ ii = read i
+ one = literal o
+ next = add(ii,one)
+ rec = call exists(ee,uu,vv,next)
+ go = choose(cmp2,order,0:no7,1:rec,2:yes2,else:-)
+ outcome = let(saved,go)
+ r = choose(cmp,order,0:outcome,1:no1,2:no2,else:-)
+end

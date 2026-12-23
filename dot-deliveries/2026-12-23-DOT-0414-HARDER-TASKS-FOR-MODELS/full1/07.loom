@@ -1,0 +1,64 @@
+entry main
+const k0 0
+const k1 1
+def main(x) root z0
+  z1 = read x
+  z2 = literal k0
+  z3 = literal k0
+  z4 = literal k0
+  z0 = call loop(z1,z2,z3,z4)
+end
+def loop(x,i,sum,absent) root z0
+  z2 = read i
+  z4 = read x
+  z3 = length(z4)
+  z1 = compare(z2,z3)
+  z7 = read x
+  z8 = read i
+  z6 = get(z7,z8)
+  z10 = read x
+  z12 = read i
+  z13 = literal k1
+  z11 = add(z12,z13)
+  z14 = read sum
+  z16 = read absent
+  z17 = literal k1
+  z15 = add(z16,z17)
+  z9 = call loop(z10,z11,z14,z15)
+  z19 = read x
+  z21 = read i
+  z22 = literal k1
+  z20 = add(z21,z22)
+  z24 = read sum
+  z25 = read z5.b1
+  z23 = add(z24,z25)
+  z26 = read absent
+  z18 = call loop(z19,z20,z23,z26)
+  z5 = choose(z6,option,0:z9,1:z18,else:-)
+  z28 = read sum
+  z29 = read absent
+  z27 = tuple(z28,z29)
+  z32 = read x
+  z33 = read i
+  z31 = get(z32,z33)
+  z35 = read x
+  z37 = read i
+  z38 = literal k1
+  z36 = add(z37,z38)
+  z39 = read sum
+  z41 = read absent
+  z42 = literal k1
+  z40 = add(z41,z42)
+  z34 = call loop(z35,z36,z39,z40)
+  z44 = read x
+  z46 = read i
+  z47 = literal k1
+  z45 = add(z46,z47)
+  z49 = read sum
+  z50 = read z30.b1
+  z48 = add(z49,z50)
+  z51 = read absent
+  z43 = call loop(z44,z45,z48,z51)
+  z30 = choose(z31,option,0:z34,1:z43,else:-)
+  z0 = choose(z1,order,0:z5,1:z27,2:z30,else:-)
+end

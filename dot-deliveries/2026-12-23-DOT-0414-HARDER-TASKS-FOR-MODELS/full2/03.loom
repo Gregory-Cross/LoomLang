@@ -1,0 +1,31 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+ a = read x
+ r = call even(a)
+end
+def even(n) root r
+ a = read n
+ b = literal z
+ c = compare(a,b)
+ yes1 = literal o
+ yes2 = literal o
+ d = read n
+ e = literal o
+ f = sub(d,e)
+ hi = call odd(f)
+ r = choose(c,order,0:yes1,1:yes2,2:hi,else:-)
+end
+def odd(n) root r
+ a = read n
+ b = literal z
+ c = compare(a,b)
+ no1 = literal z
+ no2 = literal z
+ d = read n
+ e = literal o
+ f = sub(d,e)
+ hi = call even(f)
+ r = choose(c,order,0:no1,1:no2,2:hi,else:-)
+end

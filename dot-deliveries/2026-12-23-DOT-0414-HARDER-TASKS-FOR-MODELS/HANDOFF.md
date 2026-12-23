@@ -1,0 +1,3 @@
+Author bounded evidence only, no training or real human usability claim. Exact hidden tests and learner submissions, pilot and planted errors separated. Current evaluator NOT RUN due source-lock mismatch; old historical Linux reference explicitly labeled.
+Lessons: Logical budget can reject a correct asymptotic search if it compares twice; explicit sites and branch scopes are recurring cognitive burdens even when first attempts succeed.
+New ideas: A checked scoped notation with named payload binders and explicit source-meter mapping; price-constrained tasks and adversarial malformed certificate forms as harder future held-out panel.

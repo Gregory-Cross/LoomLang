@@ -1,0 +1,129 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+ a = read x
+ b = literal z
+ aa = get(a,b)
+ c = read x
+ d = literal o
+ bb = get(c,d)
+ r = call start(aa,bb)
+end
+def start(a,b) root savedA
+ x = read a
+ na = length(x)
+ y = read b
+ nb = length(y)
+ i = read savedA
+ z1 = literal z
+ cmp = compare(i,z1)
+ j = read savedB
+ z2 = literal z
+ cmp2 = compare(j,z2)
+ aa = read a
+ bb = read b
+ k = literal z
+ n1 = read savedA
+ n2 = read savedB
+ sum = add(n1,n2)
+ one = literal o
+ n = sub(sum,one)
+ go = call coefficients(aa,bb,k,n)
+ e1 = tuple()
+ e2 = tuple()
+ inner = choose(cmp2,order,0:e1,1:e2,2:go,else:-)
+ e3 = tuple()
+ e4 = tuple()
+ test = choose(cmp,order,0:e3,1:e4,2:inner,else:-)
+ savedB = let(nb,test)
+ savedA = let(na,savedB)
+end
+def coefficients(a,b,k,n) root r
+ x = read k
+ y = read n
+ cmp = compare(x,y)
+ e1 = tuple()
+ e2 = tuple()
+ aa = read a
+ bb = read b
+ kk = read k
+ i = literal z
+ coeff = call sumterms(aa,bb,kk,i)
+ a0 = read a
+ b0 = read b
+ k0 = read k
+ one = literal o
+ next = add(k0,one)
+ n0 = read n
+ rec = call coefficients(a0,b0,next,n0)
+ pair = tuple(coeff,rec)
+ r = choose(cmp,order,0:pair,1:e1,2:e2,else:-)
+end
+def sumterms(a,b,k,i) root r
+ x = read a
+ n = length(x)
+ y = read i
+ cmp = compare(y,n)
+ z1 = literal z
+ z2 = literal z
+ j = read i
+ l = read k
+ one = literal o
+ kp = add(l,one)
+ cmp2 = compare(j,kp)
+ z3 = literal z
+ z4 = literal z
+ aa = read a
+ bb = read b
+ kk = read k
+ ii = read i
+ go = call term(aa,bb,kk,ii)
+ test = choose(cmp2,order,0:go,1:z3,2:z4,else:-)
+ r = choose(cmp,order,0:test,1:z1,2:z2,else:-)
+end
+def term(a,b,k,i) root saved
+ x = read k
+ y = read i
+ jj = sub(x,y)
+ u = read saved
+ v = read b
+ n = length(v)
+ cmp = compare(u,n)
+ a0 = read a
+ b0 = read b
+ k0 = read k
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ rest = call sumterms(a0,b0,k0,next)
+ a1 = read a
+ i1 = read i
+ lhs = get(a1,i1)
+ b1 = read b
+ j1 = read saved
+ rhs = get(b1,j1)
+ p = call mul(lhs,rhs)
+ s = read tail
+ total = add(p,s)
+ out1 = read tail
+ out2 = read tail
+ choose0 = choose(cmp,order,0:total,1:out1,2:out2,else:-)
+ tail = let(rest,choose0)
+ saved = let(jj,tail)
+end
+def mul(a,b) root r
+ x = read a
+ y = literal z
+ cmp = compare(x,y)
+ z1 = literal z
+ z2 = literal z
+ d = read a
+ one = literal o
+ next = sub(d,one)
+ b0 = read b
+ rec = call mul(next,b0)
+ b1 = read b
+ s = add(rec,b1)
+ r = choose(cmp,order,0:z1,1:z2,2:s,else:-)
+end

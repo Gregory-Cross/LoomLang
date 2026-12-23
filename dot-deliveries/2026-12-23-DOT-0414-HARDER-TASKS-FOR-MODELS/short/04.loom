@@ -1,0 +1,177 @@
+entry main
+const z 0
+const o 1
+const two 2
+def main(t) root r
+c = compare(h,zr)
+h = call avl(tr,lo,hi)
+tr = read t
+lo = tuple()
+hi = tuple()
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:yes,else:-)
+no = literal z
+no2 = literal z
+yes = literal o
+end
+def avl(t,lo,hi) root r
+c = compare(l,zr)
+l = length(tr)
+tr = read t
+zr = literal z
+r = choose(c,order,0:empty,1:empty2,2:node,else:-)
+empty = literal o
+empty2 = literal o
+node = call nodecheck(tt,ll,hh,k)
+tt = read t
+ll = read lo
+hh = read hi
+k = get(tk,zero)
+tk = read t
+zero = literal z
+end
+def nodecheck(t,lo,hi,k) root r
+c = compare(l,zr)
+l = length(lr)
+lr = read lo
+zr = literal z
+r = choose(c,order,0:next,1:next2,2:lower,else:-)
+next = call uppercheck(t1,h1,k1,l1)
+t1 = read t
+h1 = read hi
+k1 = read k
+l1 = read lo
+next2 = call uppercheck(t2,h2,k2,l2)
+t2 = read t
+h2 = read hi
+k2 = read k
+l2 = read lo
+lower = call lowercheck(t3,h3,k3,b,l3)
+t3 = read t
+h3 = read hi
+k3 = read k
+l3 = read lo
+b = get(lo1,z1)
+lo1 = read lo
+z1 = literal z
+end
+def lowercheck(t,hi,k,b,lo) root r
+c = compare(kr,br)
+kr = read k
+br = read b
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call uppercheck(tr,hr,kk,ll)
+tr = read t
+hr = read hi
+kk = read k
+ll = read lo
+end
+def uppercheck(t,hi,k,lo) root r
+c = compare(l,zr)
+l = length(hr)
+hr = read hi
+zr = literal z
+r = choose(c,order,0:next,1:next2,2:upper,else:-)
+next = call children(t1,k1,h1,l1)
+t1 = read t
+k1 = read k
+h1 = read hi
+l1 = read lo
+next2 = call children(t2,k2,h2,l2)
+t2 = read t
+k2 = read k
+h2 = read hi
+l2 = read lo
+upper = call upperbound(t3,k3,h3,b,l3)
+t3 = read t
+k3 = read k
+h3 = read hi
+l3 = read lo
+b = get(hi1,z1)
+hi1 = read hi
+z1 = literal z
+end
+def upperbound(t,k,hi,b,lo) root r
+c = compare(kr,br)
+kr = read k
+br = read b
+r = choose(c,order,0:next,1:no,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call children(tr,kk,hr,ll)
+tr = read t
+kk = read k
+hr = read hi
+ll = read lo
+end
+def children(t,k,hi,lower) root r
+l = call avl(lt,lo,kh)
+lt = get(t1,i1)
+t1 = read t
+i1 = literal o
+lo = read lower
+kh = tuple(k1)
+k1 = read k
+rr = call avl(rt,kl,hr)
+rt = get(t2,i2)
+t2 = read t
+i2 = literal two
+kl = tuple(k2)
+k2 = read k
+hr = read hi
+r = call combine(l,rr)
+end
+def combine(a,b) root r
+c = compare(ar,zr)
+ar = read a
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call combine2(aa,bb)
+aa = read a
+bb = read b
+end
+def combine2(a,b) root r
+c = compare(br,zr)
+br = read b
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call height(aa,bb)
+aa = read a
+bb = read b
+end
+def height(a,b) root r
+c = compare(ar,br)
+ar = read a
+br = read b
+r = choose(c,order,0:upb,1:same,2:upa,else:-)
+upb = call close(bb,aa)
+bb = read b
+aa = read a
+same = add(as,one)
+as = read a
+one = literal o
+upa = call close(aaa,bbb)
+aaa = read a
+bbb = read b
+end
+def close(a,b) root r
+c = compare(d,one)
+d = sub(ar,br)
+ar = read a
+br = read b
+one = literal o
+r = choose(c,order,0:yes,1:yes2,2:no,else:-)
+yes = add(aa,o1)
+aa = read a
+o1 = literal o
+yes2 = add(ab,o2)
+ab = read a
+o2 = literal o
+no = literal z
+end

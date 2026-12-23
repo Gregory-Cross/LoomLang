@@ -1,0 +1,158 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+a = get(ax,az)
+ax = read x
+az = literal z
+b = get(bx,bo)
+bx = read x
+bo = literal o
+r = call start(a,b)
+end
+def start(a,b) root r
+c = compare(l,zr)
+l = length(ar)
+ar = read a
+zr = literal z
+r = choose(c,order,0:empty,1:empty2,2:next,else:-)
+empty = tuple()
+empty2 = tuple()
+next = call start2(aa,bb)
+aa = read a
+bb = read b
+end
+def start2(a,b) root r
+c = compare(l,zr)
+l = length(br)
+br = read b
+zr = literal z
+r = choose(c,order,0:empty,1:empty2,2:next,else:-)
+empty = tuple()
+empty2 = tuple()
+next = call degrees(aa,bb,i,n)
+aa = read a
+bb = read b
+i = literal z
+n = sub(sum,one)
+sum = add(la,lb)
+la = length(ar)
+ar = read a
+lb = length(brr)
+brr = read b
+one = literal o
+end
+def degrees(a,b,i,n) root r
+c = compare(ir,nr)
+ir = read i
+nr = read n
+r = choose(c,order,0:step,1:empty,2:empty2,else:-)
+empty = tuple()
+empty2 = tuple()
+step = tuple(coef,tail)
+coef = call coeff(aa,bb,ii,j,s)
+aa = read a
+bb = read b
+ii = read i
+j = literal z
+s = literal z
+tail = call degrees(a2,b2,inc,n2)
+a2 = read a
+b2 = read b
+inc = add(i2,one)
+i2 = read i
+one = literal o
+n2 = read n
+end
+def coeff(a,b,i,j,s) root r
+c = compare(jr,l)
+jr = read j
+l = length(ar)
+ar = read a
+r = choose(c,order,0:step,1:done,2:done2,else:-)
+done = read s
+done2 = read s
+step = call upto(aa,bb,ii,jj,ss)
+aa = read a
+bb = read b
+ii = read i
+jj = read j
+ss = read s
+end
+def upto(a,b,i,j,s) root r
+c = compare(jr,ir)
+jr = read j
+ir = read i
+r = choose(c,order,0:next,1:next2,2:done,else:-)
+done = read s
+next = call term(a0,b0,i0,j0,s0)
+a0 = read a
+b0 = read b
+i0 = read i
+j0 = read j
+s0 = read s
+next2 = call term(a1,b1,i1,j1,s1)
+a1 = read a
+b1 = read b
+i1 = read i
+j1 = read j
+s1 = read s
+end
+def term(a,b,i,j,s) root r
+c = compare(d,l)
+d = sub(ir,jr)
+ir = read i
+jr = read j
+l = length(br)
+br = read b
+r = choose(c,order,0:include,1:skip,2:skip2,else:-)
+include = call coeff(a0,b0,i0,j0,s0)
+a0 = read a
+b0 = read b
+i0 = read i
+j0 = add(jr0,o0)
+jr0 = read j
+o0 = literal o
+s0 = add(sr0,p)
+sr0 = read s
+p = call mul(av,bv)
+av = get(a3,j3)
+a3 = read a
+j3 = read j
+bv = get(b3,d3)
+b3 = read b
+d3 = sub(i3,j4)
+i3 = read i
+j4 = read j
+skip = call coeff(a1,b1,i1,j1,s1)
+a1 = read a
+b1 = read b
+i1 = read i
+j1 = add(jr1,o1)
+jr1 = read j
+o1 = literal o
+s1 = read s
+skip2 = call coeff(a2,b2,i2,j2,s2)
+a2 = read a
+b2 = read b
+i2 = read i
+j2 = add(jr2,o2)
+jr2 = read j
+o2 = literal o
+s2 = read s
+end
+def mul(a,b) root r
+c = compare(ar,zr)
+ar = read a
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:step,else:-)
+no = literal z
+no2 = literal z
+step = add(br,rec)
+br = read b
+rec = call mul(dec,bb)
+dec = sub(aa,one)
+aa = read a
+one = literal o
+bb = read b
+end

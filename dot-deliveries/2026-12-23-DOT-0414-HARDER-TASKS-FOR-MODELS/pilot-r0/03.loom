@@ -1,0 +1,29 @@
+entry main
+const n0 0
+const n1 1
+def even(n) root s0
+  s2 = read n
+  s3 = literal n0
+  s1 = compare(s2,s3)
+  s4 = literal n1
+  s7 = read n
+  s8 = literal n1
+  s6 = sub(s7,s8)
+  s5 = call odd(s6)
+  s0 = choose(s1,order,1:s4,else:s5)
+end
+def odd(n) root s0
+  s2 = read n
+  s3 = literal n0
+  s1 = compare(s2,s3)
+  s4 = literal n0
+  s7 = read n
+  s8 = literal n1
+  s6 = sub(s7,s8)
+  s5 = call even(s6)
+  s0 = choose(s1,order,1:s4,else:s5)
+end
+def main(x) root s0
+  s1 = read x
+  s0 = call even(s1)
+end

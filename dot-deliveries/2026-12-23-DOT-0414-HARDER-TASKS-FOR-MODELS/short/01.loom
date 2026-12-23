@@ -1,0 +1,176 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+a = get(ax,az)
+ax = read x
+az = literal z
+b = get(bx,bo)
+bx = read x
+bo = literal o
+g = get(gx,gt)
+gx = read x
+gt = add(go,go2)
+go = literal o
+go2 = literal o
+s = get(sx,si)
+sx = read x
+si = add(st,so)
+st = add(so2,so3)
+so2 = literal o
+so3 = literal o
+so = literal o
+i = literal z
+r = call scan(a,b,g,s,i)
+end
+def scan(a,b,g,s,i) root r
+c = compare(ir,len)
+ir = read i
+len = length(sr)
+sr = read s
+r = choose(c,order,0:step,1:finish,2:no,else:-)
+step = call row(ar,br,gr,ss,ii,item)
+ar = read a
+br = read b
+gr = read g
+ss = read s
+ii = read i
+item = get(srr,ix)
+srr = read s
+ix = read i
+finish = call eqend(aa,bb,gg)
+aa = read a
+bb = read b
+gg = read g
+no = literal z
+end
+def eqend(a,b,g) root r
+c = compare(br,bz)
+br = read b
+bz = literal z
+r = choose(c,order,0:no,1:yes,2:no2,else:-)
+no = literal z
+no2 = literal z
+yes = call eq(ar,gr)
+ar = read a
+gr = read g
+end
+def eq(a,b) root r
+c = compare(ar,br)
+ar = read a
+br = read b
+r = choose(c,order,0:no,1:yes,2:no2,else:-)
+no = literal z
+no2 = literal z
+yes = literal o
+end
+def row(a,b,g,s,i,item) root r
+u = get(x0,k0)
+x0 = read item
+k0 = literal z
+v = get(x1,k1)
+x1 = read item
+k1 = literal o
+q = get(x2,k2)
+x2 = read item
+k2 = add(k21,k22)
+k21 = literal o
+k22 = literal o
+rem = get(x3,k3)
+x3 = read item
+k3 = add(k31,k32)
+k31 = literal o
+k32 = add(k321,k322)
+k321 = literal o
+k322 = literal o
+r = call check(a1,b1,g1,s1,i1,u,v,q,rem)
+a1 = read a
+b1 = read b
+g1 = read g
+s1 = read s
+i1 = read i
+end
+def check(a,b,g,s,i,u,v,q,h) root r
+c = compare(ar,ur)
+ar = read a
+ur = read u
+r = choose(c,order,0:no,1:next,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call check2(br,gr,sr,ir,uu,vr,qr,hr)
+br = read b
+gr = read g
+sr = read s
+ir = read i
+uu = read u
+vr = read v
+qr = read q
+hr = read h
+end
+def check2(b,g,s,i,u,v,q,h) root r
+c = compare(br,vr)
+br = read b
+vr = read v
+r = choose(c,order,0:no,1:next,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call check3(gr,sr,ir,ur,vv,qr,hr)
+gr = read g
+sr = read s
+ir = read i
+ur = read u
+vv = read v
+qr = read q
+hr = read h
+end
+def check3(g,s,i,u,v,q,h) root r
+c = compare(hr,vr)
+hr = read h
+vr = read v
+r = choose(c,order,0:next,1:no,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call check4(gr,sr,ir,ur,vv,qr,hh)
+gr = read g
+sr = read s
+ir = read i
+ur = read u
+vv = read v
+qr = read q
+hh = read h
+end
+def check4(g,s,i,u,v,q,h) root r
+c = compare(ur,sum)
+ur = read u
+sum = add(mult,hr)
+mult = call mul(qr,vr)
+qr = read q
+vr = read v
+hr = read h
+r = choose(c,order,0:no,1:next,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call scan(vv,hh,gr,sr,inc)
+vv = read v
+hh = read h
+gr = read g
+sr = read s
+inc = add(ir,one)
+ir = read i
+one = literal o
+end
+def mul(a,b) root r
+c = compare(ar,zero)
+ar = read a
+zero = literal z
+r = choose(c,order,0:no,1:no2,2:yes,else:-)
+no = literal z
+no2 = literal z
+yes = add(br,rec)
+br = read b
+rec = call mul(dec,bb)
+dec = sub(aa,one)
+aa = read a
+one = literal o
+bb = read b
+end

@@ -1,0 +1,76 @@
+entry main
+const z 0
+const o 1
+const tw 2
+def main(n) root r
+ a = literal tw
+ b = read n
+ r = call sieve(a,b)
+end
+def sieve(i,n) root r
+ a = read i
+ b = read n
+ c = compare(a,b)
+ e1 = tuple()
+ e2 = tuple()
+ d = read i
+ k = literal tw
+ p = call prime(d,k)
+ zero = literal z
+ cmp = compare(p,zero)
+ h = read i
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ n0 = read n
+ rec = call sieve(next,n0)
+ yes = tuple(h,rec)
+ j = read i
+ one2 = literal o
+ next2 = add(j,one2)
+ n1 = read n
+ no = call sieve(next2,n1)
+ alt = tuple()
+ go = choose(cmp,order,0:alt,1:no,2:yes,else:-)
+ r = choose(c,order,0:go,1:e1,2:e2,else:-)
+end
+def prime(n,d) root r
+ a = read d
+ b = read n
+ c = compare(a,b)
+ yes1 = literal o
+ yes2 = literal o
+ m = read n
+ k = read d
+ rem = call remzero(m,k)
+ x = literal z
+ cmp = compare(rem,x)
+ no1 = literal z
+ no2 = literal z
+ n0 = read n
+ d0 = read d
+ one = literal o
+ next = add(d0,one)
+ rec = call prime(n0,next)
+ go = choose(cmp,order,0:no1,1:rec,2:no2,else:-)
+ r = choose(c,order,0:go,1:yes1,2:yes2,else:-)
+end
+def remzero(n,d) root r
+ a = read n
+ b = literal z
+ c = compare(a,b)
+ no1 = literal z
+ yes = literal o
+ x = read n
+ y = read d
+ cmp = compare(x,y)
+ no2 = literal z
+ yes2 = literal o
+ u = read n
+ v = read d
+ s = sub(u,v)
+ d0 = read d
+ rec = call remzero(s,d0)
+ go = choose(cmp,order,0:no2,1:yes2,2:rec,else:-)
+ r = choose(c,order,0:no1,1:yes,2:go,else:-)
+end

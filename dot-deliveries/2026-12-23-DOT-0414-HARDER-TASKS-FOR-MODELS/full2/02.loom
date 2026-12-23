@@ -1,0 +1,39 @@
+entry main
+const z 0
+const o 1
+const tw 2
+def main(x) root r
+ a = read x
+ b = literal z
+ t = get(a,b)
+ c = read x
+ d = literal o
+ k = get(c,d)
+ r = call search(t,k)
+end
+def search(t,k) root r
+ a = read t
+ n = length(a)
+ b = literal z
+ c = compare(n,b)
+ no1 = literal z
+ no2 = literal z
+ d = read t
+ e = literal z
+ key = get(d,e)
+ f = read k
+ cmp = compare(f,key)
+ yes = literal o
+ g = read t
+ h = literal o
+ left = get(g,h)
+ i = read k
+ lo = call search(left,i)
+ j = read t
+ l = literal tw
+ right = get(j,l)
+ m = read k
+ hi = call search(right,m)
+ go = choose(cmp,order,0:lo,1:yes,2:hi,else:-)
+ r = choose(c,order,0:no1,1:no2,2:go,else:-)
+end

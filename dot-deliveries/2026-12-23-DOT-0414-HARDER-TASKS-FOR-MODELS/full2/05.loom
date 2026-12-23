@@ -1,0 +1,38 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+ a = read x
+ b = literal z
+ aa = get(a,b)
+ c = read x
+ d = literal o
+ bb = get(c,d)
+ e = literal z
+ r = call mismatch(aa,bb,e)
+end
+def mismatch(a,b,i) root r
+ x = read a
+ n = length(x)
+ y = read i
+ c = compare(y,n)
+ eq1 = read i
+ eq2 = read i
+ aa = read a
+ ii = read i
+ u = get(aa,ii)
+ bb = read b
+ jj = read i
+ v = get(bb,jj)
+ cmp = compare(u,v)
+ lo = read i
+ hi = read i
+ a0 = read a
+ b0 = read b
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ rec = call mismatch(a0,b0,next)
+ go = choose(cmp,order,0:lo,1:rec,2:hi,else:-)
+ r = choose(c,order,0:go,1:eq1,2:eq2,else:-)
+end

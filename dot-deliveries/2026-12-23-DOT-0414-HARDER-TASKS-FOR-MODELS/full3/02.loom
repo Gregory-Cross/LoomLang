@@ -1,0 +1,55 @@
+entry main
+const k0 0
+const k1 1
+const k2 2
+def main(x) root s1
+  s3 = read x
+  s4 = literal k0
+  s2 = get(s3,s4)
+  s6 = read x
+  s7 = literal k1
+  s5 = get(s6,s7)
+  s1 = call search(s2,s5)
+end
+def search(t,key) root s1
+  s4 = read t
+  s3 = length(s4)
+  s5 = literal k0
+  s2 = compare(s3,s5)
+  s8 = read key
+  s10 = read t
+  s11 = literal k0
+  s9 = get(s10,s11)
+  s7 = compare(s8,s9)
+  s14 = read t
+  s15 = literal k1
+  s13 = get(s14,s15)
+  s16 = read key
+  s12 = call search(s13,s16)
+  s17 = literal k1
+  s20 = read t
+  s21 = literal k2
+  s19 = get(s20,s21)
+  s22 = read key
+  s18 = call search(s19,s22)
+  s6 = choose(s7,order,0:s12,1:s17,2:s18,else:-)
+  s23 = literal k0
+  s26 = read key
+  s28 = read t
+  s29 = literal k0
+  s27 = get(s28,s29)
+  s25 = compare(s26,s27)
+  s32 = read t
+  s33 = literal k1
+  s31 = get(s32,s33)
+  s34 = read key
+  s30 = call search(s31,s34)
+  s35 = literal k1
+  s38 = read t
+  s39 = literal k2
+  s37 = get(s38,s39)
+  s40 = read key
+  s36 = call search(s37,s40)
+  s24 = choose(s25,order,0:s30,1:s35,2:s36,else:-)
+  s1 = choose(s2,order,0:s6,1:s23,2:s24,else:-)
+end

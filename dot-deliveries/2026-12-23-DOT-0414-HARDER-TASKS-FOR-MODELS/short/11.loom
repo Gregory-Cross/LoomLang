@@ -1,0 +1,240 @@
+entry main
+const z 0
+const o 1
+const two 2
+const three 3
+def main(x) root r
+e = get(ex,ez)
+ex = read x
+ez = literal z
+s = get(sx,so)
+sx = read x
+so = literal o
+t = get(tx,tt)
+tx = read x
+tt = literal two
+p = get(px,pt)
+px = read x
+pt = literal three
+r = call start(e,s,t,p)
+end
+def start(e,s,t,p) root r
+c = compare(l,zr)
+l = length(pr)
+pr = read p
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call endpoints(er,sr,tr,pp)
+er = read e
+sr = read s
+tr = read t
+pp = read p
+end
+def endpoints(e,s,t,p) root r
+c = compare(sr,v)
+sr = read s
+v = get(pr,zr)
+pr = read p
+zr = literal z
+r = choose(c,order,0:no,1:next,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call last(er,tr,pp)
+er = read e
+tr = read t
+pp = read p
+end
+def last(e,t,p) root r
+c = compare(tr,v)
+tr = read t
+v = get(pr,i)
+pr = read p
+i = sub(l,o1)
+l = length(pp)
+pp = read p
+o1 = literal o
+r = choose(c,order,0:no,1:next,2:no2,else:-)
+no = literal z
+no2 = literal z
+next = call vertices(er,p2,zr)
+er = read e
+p2 = read p
+zr = literal z
+end
+def vertices(e,p,i) root r
+c = compare(ir,l)
+ir = read i
+l = length(pr)
+pr = read p
+r = choose(c,order,0:step,1:yes,2:no,else:-)
+yes = literal o
+no = literal z
+step = call uniquecheck(er,pp,ii,dup)
+er = read e
+pp = read p
+ii = read i
+dup = call prior(p2,i2,j,v)
+p2 = read p
+i2 = read i
+j = literal z
+v = get(p3,i3)
+p3 = read p
+i3 = read i
+end
+def prior(p,i,j,v) root r
+c = compare(jr,ir)
+jr = read j
+ir = read i
+r = choose(c,order,0:step,1:yes,2:yes2,else:-)
+yes = literal o
+yes2 = literal o
+step = call same(pp,ii,jj,vv,u)
+pp = read p
+ii = read i
+jj = read j
+vv = read v
+u = get(p2,j2)
+p2 = read p
+j2 = read j
+end
+def same(p,i,j,v,u) root r
+c = compare(vr,ur)
+vr = read v
+ur = read u
+r = choose(c,order,0:next,1:no,2:next2,else:-)
+no = literal z
+next = call prior(p1,i1,j1,v1)
+p1 = read p
+i1 = read i
+j1 = add(jr1,o1)
+jr1 = read j
+o1 = literal o
+v1 = read v
+next2 = call prior(p2,i2,j2,v2)
+p2 = read p
+i2 = read i
+j2 = add(jr2,o2)
+jr2 = read j
+o2 = literal o
+v2 = read v
+end
+def uniquecheck(e,p,i,b) root r
+c = compare(br,zr)
+br = read b
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call onward(er,pr,ir,n)
+er = read e
+pr = read p
+ir = read i
+n = add(ii,one)
+ii = read i
+one = literal o
+end
+def onward(e,p,i,n) root r
+c = compare(nr,l)
+nr = read n
+l = length(pr)
+pr = read p
+r = choose(c,order,0:step,1:yes,2:no,else:-)
+yes = literal o
+no = literal z
+step = call edgecheck(er,pp,nn,found)
+er = read e
+pp = read p
+nn = read n
+found = call edges(e1,j,u,v)
+e1 = read e
+j = literal z
+u = get(p1,i1)
+p1 = read p
+i1 = read i
+v = get(p2,n2)
+p2 = read p
+n2 = read n
+end
+def edgecheck(e,p,n,b) root r
+c = compare(br,zr)
+br = read b
+zr = literal z
+r = choose(c,order,0:no,1:no2,2:next,else:-)
+no = literal z
+no2 = literal z
+next = call vertices(er,pr,nr)
+er = read e
+pr = read p
+nr = read n
+end
+def edges(e,j,u,v) root r
+c = compare(jr,l)
+jr = read j
+l = length(er)
+er = read e
+r = choose(c,order,0:step,1:no,2:no2,else:-)
+no = literal z
+no2 = literal z
+step = call paircheck(ee,jj,uu,vv,p)
+ee = read e
+jj = read j
+uu = read u
+vv = read v
+p = get(e1,j1)
+e1 = read e
+j1 = read j
+end
+def paircheck(e,j,u,v,p) root r
+c = compare(ur,pu)
+ur = read u
+pu = get(pr,zr)
+pr = read p
+zr = literal z
+r = choose(c,order,0:next,1:checkv,2:next2,else:-)
+next = call advance(e1,j1,u1,v1)
+e1 = read e
+j1 = read j
+u1 = read u
+v1 = read v
+next2 = call advance(e2,j2,u2,v2)
+e2 = read e
+j2 = read j
+u2 = read u
+v2 = read v
+checkv = call endpoint(e3,j3,u3,v3,pv)
+e3 = read e
+j3 = read j
+u3 = read u
+v3 = read v
+pv = get(p3,o3)
+p3 = read p
+o3 = literal o
+end
+def endpoint(e,j,u,v,p) root r
+c = compare(vr,pr)
+vr = read v
+pr = read p
+r = choose(c,order,0:next,1:yes,2:next2,else:-)
+yes = literal o
+next = call advance(e1,j1,u1,v1)
+e1 = read e
+j1 = read j
+u1 = read u
+v1 = read v
+next2 = call advance(e2,j2,u2,v2)
+e2 = read e
+j2 = read j
+u2 = read u
+v2 = read v
+end
+def advance(e,j,u,v) root r
+r = call edges(er,inc,ur,vr)
+er = read e
+inc = add(jr,one)
+jr = read j
+one = literal o
+ur = read u
+vr = read v
+end

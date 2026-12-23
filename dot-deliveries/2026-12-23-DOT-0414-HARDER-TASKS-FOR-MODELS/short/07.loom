@@ -1,0 +1,51 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+r = call scan(a,i,s,m)
+a = read x
+i = literal z
+s = literal z
+m = literal z
+end
+def scan(a,i,s,m) root r
+c = compare(ir,l)
+ir = read i
+l = length(ar)
+ar = read a
+r = choose(c,order,0:advance,1:done,2:done2,else:-)
+done = tuple(s1,m1)
+s1 = read s
+m1 = read m
+done2 = tuple(s2,m2)
+s2 = read s
+m2 = read m
+advance = call item(aa,inc,ss,mm,v)
+aa = read a
+inc = add(ii,one)
+ii = read i
+one = literal o
+ss = read s
+mm = read m
+v = get(av,iv)
+av = read a
+iv = read i
+end
+def item(a,i,s,m,v) root r
+vr = read v
+r = choose(vr,option,0:no,1:yes,else:-)
+no = call scan(a0,i0,s0,m0)
+a0 = read a
+i0 = read i
+s0 = read s
+m0 = add(mr,one)
+mr = read m
+one = literal o
+yes = call scan(a1,i1,s1,m1)
+a1 = read a
+i1 = read i
+s1 = add(sr,p)
+sr = read s
+p = read r.b1
+m1 = read m
+end

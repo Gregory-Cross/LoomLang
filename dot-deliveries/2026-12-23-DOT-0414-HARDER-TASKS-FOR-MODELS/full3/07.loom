@@ -1,0 +1,69 @@
+entry main
+const k0 0
+const k1 1
+def main(x) root s1
+  s2 = read x
+  s3 = literal k0
+  s5 = read x
+  s4 = length(s5)
+  s6 = literal k0
+  s7 = literal k0
+  s1 = call opts(s2,s3,s4,s6,s7)
+end
+def opts(a,i,n,total,missing) root s1
+  s3 = read i
+  s4 = read n
+  s2 = compare(s3,s4)
+  s7 = read a
+  s8 = read i
+  s6 = get(s7,s8)
+  s10 = read a
+  s12 = read i
+  s13 = literal k1
+  s11 = add(s12,s13)
+  s14 = read n
+  s15 = read total
+  s17 = read missing
+  s18 = literal k1
+  s16 = add(s17,s18)
+  s9 = call opts(s10,s11,s14,s15,s16)
+  s20 = read a
+  s22 = read i
+  s23 = literal k1
+  s21 = add(s22,s23)
+  s24 = read n
+  s26 = read total
+  s27 = read s5.b1
+  s25 = add(s26,s27)
+  s28 = read missing
+  s19 = call opts(s20,s21,s24,s25,s28)
+  s5 = choose(s6,option,0:s9,1:s19,else:-)
+  s30 = read total
+  s31 = read missing
+  s29 = tuple(s30,s31)
+  s34 = read a
+  s35 = read i
+  s33 = get(s34,s35)
+  s37 = read a
+  s39 = read i
+  s40 = literal k1
+  s38 = add(s39,s40)
+  s41 = read n
+  s42 = read total
+  s44 = read missing
+  s45 = literal k1
+  s43 = add(s44,s45)
+  s36 = call opts(s37,s38,s41,s42,s43)
+  s47 = read a
+  s49 = read i
+  s50 = literal k1
+  s48 = add(s49,s50)
+  s51 = read n
+  s53 = read total
+  s54 = read s32.b1
+  s52 = add(s53,s54)
+  s55 = read missing
+  s46 = call opts(s47,s48,s51,s52,s55)
+  s32 = choose(s33,option,0:s36,1:s46,else:-)
+  s1 = choose(s2,order,0:s5,1:s29,2:s32,else:-)
+end

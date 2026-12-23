@@ -1,0 +1,37 @@
+entry main
+const k0 0
+const k1 1
+def main(n) root z0
+  z1 = read n
+  z0 = call even(z1)
+end
+def even(n) root z0
+  z2 = read n
+  z3 = literal k0
+  z1 = compare(z2,z3)
+  z6 = read n
+  z7 = literal k1
+  z5 = sub(z6,z7)
+  z4 = call odd(z5)
+  z8 = literal k1
+  z11 = read n
+  z12 = literal k1
+  z10 = sub(z11,z12)
+  z9 = call odd(z10)
+  z0 = choose(z1,order,0:z4,1:z8,2:z9,else:-)
+end
+def odd(n) root z0
+  z2 = read n
+  z3 = literal k0
+  z1 = compare(z2,z3)
+  z6 = read n
+  z7 = literal k1
+  z5 = sub(z6,z7)
+  z4 = call even(z5)
+  z8 = literal k0
+  z11 = read n
+  z12 = literal k1
+  z10 = sub(z11,z12)
+  z9 = call even(z10)
+  z0 = choose(z1,order,0:z4,1:z8,2:z9,else:-)
+end

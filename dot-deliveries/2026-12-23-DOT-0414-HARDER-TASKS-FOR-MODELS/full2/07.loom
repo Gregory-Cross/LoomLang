@@ -1,0 +1,45 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+ a = read x
+ b = literal z
+ c = literal z
+ d = literal z
+ r = call tally(a,b,c,d)
+end
+def tally(x,i,s,m) root r
+ a = read x
+ n = length(a)
+ b = read i
+ cmp = compare(b,n)
+ s0 = read s
+ m0 = read m
+ done = tuple(s0,m0)
+ s1 = read s
+ m1 = read m
+ alt = tuple(s1,m1)
+ t = read x
+ j = read i
+ val = get(t,j)
+ x0 = read x
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ ss = read s
+ mm = read m
+ one2 = literal o
+ absent = add(mm,one2)
+ no = call tally(x0,next,ss,absent)
+ x1 = read x
+ i1 = read i
+ one3 = literal o
+ next2 = add(i1,one3)
+ s2 = read s
+ present = read go.b1
+ sum = add(s2,present)
+ m2 = read m
+ yes = call tally(x1,next2,sum,m2)
+ go = choose(val,option,0:no,1:yes,else:-)
+ r = choose(cmp,order,0:go,1:done,2:alt,else:-)
+end

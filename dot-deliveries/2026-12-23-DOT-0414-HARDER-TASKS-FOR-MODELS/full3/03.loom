@@ -1,0 +1,37 @@
+entry main
+const k0 0
+const k1 1
+def main(x) root s1
+  s2 = read x
+  s1 = call even(s2)
+end
+def even(n) root s1
+  s3 = read n
+  s4 = literal k0
+  s2 = compare(s3,s4)
+  s7 = read n
+  s8 = literal k1
+  s6 = sub(s7,s8)
+  s5 = call odd(s6)
+  s9 = literal k1
+  s12 = read n
+  s13 = literal k1
+  s11 = sub(s12,s13)
+  s10 = call odd(s11)
+  s1 = choose(s2,order,0:s5,1:s9,2:s10,else:-)
+end
+def odd(n) root s1
+  s3 = read n
+  s4 = literal k0
+  s2 = compare(s3,s4)
+  s7 = read n
+  s8 = literal k1
+  s6 = sub(s7,s8)
+  s5 = call even(s6)
+  s9 = literal k0
+  s12 = read n
+  s13 = literal k1
+  s11 = sub(s12,s13)
+  s10 = call even(s11)
+  s1 = choose(s2,order,0:s5,1:s9,2:s10,else:-)
+end

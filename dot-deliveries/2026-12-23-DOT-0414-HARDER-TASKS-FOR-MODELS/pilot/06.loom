@@ -1,0 +1,65 @@
+entry main
+const n0 0
+const n1 1
+const n2 2
+def rem(a,b) root s0
+  s2 = read a
+  s3 = read b
+  s1 = compare(s2,s3)
+  s4 = read a
+  s7 = read a
+  s8 = read b
+  s6 = sub(s7,s8)
+  s9 = read b
+  s5 = call rem(s6,s9)
+  s0 = choose(s1,order,0:s4,else:s5)
+end
+def prime(n,k) root s0
+  s2 = read k
+  s3 = read n
+  s1 = compare(s2,s3)
+  s7 = read n
+  s8 = read k
+  s6 = call rem(s7,s8)
+  s9 = literal n0
+  s5 = compare(s6,s9)
+  s10 = literal n0
+  s12 = read n
+  s14 = read k
+  s15 = literal n1
+  s13 = add(s14,s15)
+  s11 = call prime(s12,s13)
+  s4 = choose(s5,order,1:s10,else:s11)
+  s16 = literal n1
+  s0 = choose(s1,order,0:s4,else:s16)
+end
+def scan(i,n) root s0
+  s2 = read i
+  s3 = read n
+  s1 = compare(s2,s3)
+  s7 = read i
+  s8 = literal n2
+  s6 = call prime(s7,s8)
+  s9 = literal n1
+  s5 = compare(s6,s9)
+  s11 = read i
+  s14 = read i
+  s15 = literal n1
+  s13 = add(s14,s15)
+  s16 = read n
+  s12 = call scan(s13,s16)
+  s10 = tuple(s11,s12)
+  s19 = read i
+  s20 = literal n1
+  s18 = add(s19,s20)
+  s21 = read n
+  s17 = call scan(s18,s21)
+  s4 = choose(s5,order,1:s10,else:s17)
+  s22 = tuple()
+  s0 = choose(s1,order,0:s4,else:s22)
+end
+def main(x) root s0
+  s1 = literal n2
+  s2 = read x
+  s0 = call scan(s1,s2)
+end

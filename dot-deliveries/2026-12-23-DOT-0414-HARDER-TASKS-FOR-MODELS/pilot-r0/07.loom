@@ -1,0 +1,45 @@
+entry main
+const n1 1
+const n0 0
+def scan(x,i,n,a,b) root s0
+  s2 = read i
+  s3 = read n
+  s1 = compare(s2,s3)
+  s6 = read x
+  s7 = read i
+  s5 = get(s6,s7)
+  s9 = read x
+  s11 = read i
+  s12 = literal n1
+  s10 = add(s11,s12)
+  s13 = read n
+  s14 = read a
+  s16 = read b
+  s17 = literal n1
+  s15 = add(s16,s17)
+  s8 = call scan(s9,s10,s13,s14,s15)
+  s19 = read x
+  s21 = read i
+  s22 = literal n1
+  s20 = add(s21,s22)
+  s23 = read n
+  s25 = read a
+  s26 = read s4.b1
+  s24 = add(s25,s26)
+  s27 = read b
+  s18 = call scan(s19,s20,s23,s24,s27)
+  s4 = choose(s5,option,0:s8,1:s18,else:-)
+  s29 = read a
+  s30 = read b
+  s28 = tuple(s29,s30)
+  s0 = choose(s1,order,0:s4,else:s28)
+end
+def main(x) root s0
+  s1 = read x
+  s2 = literal n0
+  s4 = read x
+  s3 = length(s4)
+  s5 = literal n0
+  s6 = literal n0
+  s0 = call scan(s1,s2,s3,s5,s6)
+end

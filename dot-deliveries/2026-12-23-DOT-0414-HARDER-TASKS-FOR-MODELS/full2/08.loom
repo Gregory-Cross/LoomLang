@@ -1,0 +1,59 @@
+entry main
+const z 0
+const o 1
+def main(x) root s
+ a = read x
+ b = literal z
+ pp = get(a,b)
+ c = read x
+ d = literal o
+ qq = get(c,d)
+ p = read s
+ pl = length(p)
+ q = read t
+ ql = length(q)
+ cmp = compare(pl,ql)
+ no1 = literal z
+ no2 = literal z
+ p0 = read s
+ q0 = read t
+ i = literal z
+ go = call check(p0,q0,i)
+ decision = choose(cmp,order,0:no1,1:go,2:no2,else:-)
+ t = let(qq,decision)
+ s = let(pp,t)
+end
+def check(p,q,i) root r
+ a = read p
+ n = length(a)
+ b = read i
+ cmp = compare(b,n)
+ yes = literal o
+ no = literal z
+ c = read p
+ d = read i
+ v = get(c,d)
+ vv = read saved
+ e = read p
+ nn = length(e)
+ range = compare(vv,nn)
+ no1 = literal z
+ no2 = literal z
+ f = read q
+ g = read saved
+ inverse = get(f,g)
+ h = read i
+ eq = compare(inverse,h)
+ no3 = literal z
+ no4 = literal z
+ p0 = read p
+ q0 = read q
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ rec = call check(p0,q0,next)
+ more = choose(eq,order,0:no3,1:rec,2:no4,else:-)
+ valid = choose(range,order,0:more,1:no1,2:no2,else:-)
+ saved = let(v,valid)
+ r = choose(cmp,order,0:saved,1:yes,2:no,else:-)
+end

@@ -1,0 +1,72 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+a = get(ax,az)
+ax = read x
+az = literal z
+b = get(bx,bo)
+bx = read x
+bo = literal o
+r = call lengths(a,b)
+end
+def lengths(a,b) root r
+c = compare(la,lb)
+la = length(ar)
+ar = read a
+lb = length(br)
+br = read b
+r = choose(c,order,0:no,1:yes,2:no2,else:-)
+no = literal z
+no2 = literal z
+yes = call scan(aa,bb,i)
+aa = read a
+bb = read b
+i = literal z
+end
+def scan(a,b,i) root r
+c = compare(ir,l)
+ir = read i
+l = length(ar)
+ar = read a
+r = choose(c,order,0:step,1:yes,2:no,else:-)
+yes = literal o
+no = literal z
+step = call bounds(aa,bb,ii,v)
+aa = read a
+bb = read b
+ii = read i
+v = get(a1,i1)
+a1 = read a
+i1 = read i
+end
+def bounds(a,b,i,v) root r
+c = compare(vr,l)
+vr = read v
+l = length(br)
+br = read b
+r = choose(c,order,0:step,1:no,2:no2,else:-)
+no = literal z
+no2 = literal z
+step = call inverse(aa,bb,ii,qv)
+aa = read a
+bb = read b
+ii = read i
+qv = get(b1,v1)
+b1 = read b
+v1 = read v
+end
+def inverse(a,b,i,v) root r
+c = compare(ir,vr)
+ir = read i
+vr = read v
+r = choose(c,order,0:no,1:step,2:no2,else:-)
+no = literal z
+no2 = literal z
+step = call scan(aa,bb,inc)
+aa = read a
+bb = read b
+inc = add(ii,one)
+ii = read i
+one = literal o
+end

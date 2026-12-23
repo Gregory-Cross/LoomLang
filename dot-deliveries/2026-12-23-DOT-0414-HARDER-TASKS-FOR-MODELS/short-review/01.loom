@@ -1,0 +1,174 @@
+entry main
+const zero 0
+const one 1
+const two 2
+const three 3
+
+def main(x) root out
+a0 = read x
+a1 = literal zero
+a = get(a0,a1)
+b0 = read x
+b1 = literal one
+b = get(b0,b1)
+g0 = read x
+g1 = literal two
+g = get(g0,g1)
+rs0 = read x
+rs1 = literal three
+rs = get(rs0,rs1)
+i = literal zero
+out = call scan(a,b,g,rs,i)
+end
+
+def scan(a,b,g,rows,i) root out
+ia = read i
+rs = read rows
+n = length(rs)
+c = compare(ia,n)
+aa = read a
+bb = read b
+gg = read g
+rr = read rows
+ii = read i
+rs2 = read rows
+ix = read i
+row = get(rs2,ix)
+more = call step(aa,bb,gg,rr,ii,row)
+ae = read a
+be = read b
+ge = read g
+done = call finish(ae,be,ge)
+bad = literal zero
+out = choose(c,order,0:more,1:done,2:bad,else:-)
+end
+
+def finish(a,b,g) root out
+bb = read b
+z = literal zero
+bc = compare(bb,z)
+aa = read a
+gg = read g
+ac = compare(aa,gg)
+noa = literal zero
+yesa = literal one
+nob = literal zero
+agree = choose(ac,order,0:noa,1:yesa,2:nob,else:-)
+badlo = literal zero
+badhi = literal zero
+out = choose(bc,order,0:badlo,1:agree,2:badhi,else:-)
+end
+
+def step(a,b,g,rows,i,row) root out
+ru = read row
+iu = literal zero
+u = get(ru,iu)
+rv = read row
+iv = literal one
+v = get(rv,iv)
+rq = read row
+iq = literal two
+q = get(rq,iq)
+rr = read row
+ir = literal three
+r = get(rr,ir)
+aa = read a
+bb = read b
+gg = read g
+rs = read rows
+ii = read i
+out = call check(aa,bb,gg,rs,ii,u,v,q,r)
+end
+
+def check(a,b,g,rows,i,u,v,q,r) root out
+uu = read u
+aa = read a
+cu = compare(uu,aa)
+vv = read v
+bb = read b
+cv = compare(vv,bb)
+v1 = read v
+z1 = literal zero
+cz = compare(v1,z1)
+r1 = read r
+v2 = read v
+cr = compare(r1,v2)
+q1 = read q
+v3 = read v
+product = call mul(q1,v3)
+r2 = read r
+total = add(product,r2)
+u1 = read u
+ce = compare(total,u1)
+v4 = read v
+r3 = read r
+gg = read g
+rs = read rows
+ix = read i
+onev = literal one
+next = add(ix,onev)
+advance = call scan(v4,r3,gg,rs,next)
+enlo = literal zero
+enhi = literal zero
+equation = choose(ce,order,0:enlo,1:advance,2:enhi,else:-)
+rn0 = literal zero
+rn1 = literal zero
+remainder = choose(cr,order,0:equation,1:rn0,2:rn1,else:-)
+zn0 = literal zero
+zn1 = literal zero
+positive = choose(cz,order,0:zn0,1:zn1,2:remainder,else:-)
+vlo = literal zero
+vhi = literal zero
+second = choose(cv,order,0:vlo,1:positive,2:vhi,else:-)
+ulo = literal zero
+uhi = literal zero
+out = choose(cu,order,0:ulo,1:second,2:uhi,else:-)
+end
+
+def mul(q,v) root out
+qq = read q
+z = literal zero
+c = compare(qq,z)
+q1 = read q
+v1 = read v
+k1 = literal one
+p1 = read v
+nonzero = call grow(q1,v1,k1,p1)
+lo = literal zero
+eq = literal zero
+out = choose(c,order,0:lo,1:eq,2:nonzero,else:-)
+end
+
+def grow(q,v,k,p) root out
+ka = read k
+kb = read k
+kk = add(ka,kb)
+qq = read q
+c = compare(kk,qq)
+ql = read q
+vl = read v
+kla = read k
+klb = read k
+kl = add(kla,klb)
+pla = read p
+plb = read p
+pl = add(pla,plb)
+lower = call grow(ql,vl,kl,pl)
+qe = read q
+ve = read v
+kea = read k
+keb = read k
+ke = add(kea,keb)
+pea = read p
+peb = read p
+pe = add(pea,peb)
+equal = call grow(qe,ve,ke,pe)
+qh = read q
+kh = read k
+rem = sub(qh,kh)
+vh = read v
+restprod = call mul(rem,vh)
+ph = read p
+higher = add(ph,restprod)
+out = choose(c,order,0:lower,1:equal,2:higher,else:-)
+end

@@ -1,0 +1,55 @@
+entry main
+const k0 0
+const k1 1
+const k2 2
+def main(x) root z0
+  z2 = read x
+  z3 = literal k0
+  z1 = get(z2,z3)
+  z5 = read x
+  z6 = literal k1
+  z4 = get(z5,z6)
+  z0 = call find(z1,z4)
+end
+def find(tree,target) root z0
+  z3 = read tree
+  z2 = length(z3)
+  z4 = literal k0
+  z1 = compare(z2,z4)
+  z7 = read target
+  z9 = read tree
+  z10 = literal k0
+  z8 = get(z9,z10)
+  z6 = compare(z7,z8)
+  z13 = read tree
+  z14 = literal k1
+  z12 = get(z13,z14)
+  z15 = read target
+  z11 = call find(z12,z15)
+  z16 = literal k1
+  z19 = read tree
+  z20 = literal k2
+  z18 = get(z19,z20)
+  z21 = read target
+  z17 = call find(z18,z21)
+  z5 = choose(z6,order,0:z11,1:z16,2:z17,else:-)
+  z22 = literal k0
+  z25 = read target
+  z27 = read tree
+  z28 = literal k0
+  z26 = get(z27,z28)
+  z24 = compare(z25,z26)
+  z31 = read tree
+  z32 = literal k1
+  z30 = get(z31,z32)
+  z33 = read target
+  z29 = call find(z30,z33)
+  z34 = literal k1
+  z37 = read tree
+  z38 = literal k2
+  z36 = get(z37,z38)
+  z39 = read target
+  z35 = call find(z36,z39)
+  z23 = choose(z24,order,0:z29,1:z34,2:z35,else:-)
+  z0 = choose(z1,order,0:z5,1:z22,2:z23,else:-)
+end

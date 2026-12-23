@@ -1,0 +1,95 @@
+entry main
+const k0 0
+const k1 1
+def main(x) root s1
+  s3 = read x
+  s2 = length(s3)
+  s6 = read s1
+  s7 = literal k0
+  s5 = compare(s6,s7)
+  s9 = read x
+  s10 = literal k0
+  s13 = read x
+  s14 = literal k0
+  s12 = get(s13,s14)
+  s11 = length(s12)
+  s15 = read s1
+  s8 = call cols(s9,s10,s11,s15)
+  s16 = tuple()
+  s18 = read x
+  s19 = literal k0
+  s22 = read x
+  s23 = literal k0
+  s21 = get(s22,s23)
+  s20 = length(s21)
+  s24 = read s1
+  s17 = call cols(s18,s19,s20,s24)
+  s4 = choose(s5,order,0:s8,1:s16,2:s17,else:-)
+  s1 = let(s2,s4)
+end
+def cols(a,j,m,n) root s1
+  s3 = read j
+  s4 = read m
+  s2 = compare(s3,s4)
+  s7 = read a
+  s8 = read j
+  s9 = literal k0
+  s10 = read n
+  s6 = call col(s7,s8,s9,s10)
+  s12 = read a
+  s14 = read j
+  s15 = literal k1
+  s13 = add(s14,s15)
+  s16 = read m
+  s17 = read n
+  s11 = call cols(s12,s13,s16,s17)
+  s5 = tuple(s6,s11)
+  s18 = tuple()
+  s21 = read a
+  s22 = read j
+  s23 = literal k0
+  s24 = read n
+  s20 = call col(s21,s22,s23,s24)
+  s26 = read a
+  s28 = read j
+  s29 = literal k1
+  s27 = add(s28,s29)
+  s30 = read m
+  s31 = read n
+  s25 = call cols(s26,s27,s30,s31)
+  s19 = tuple(s20,s25)
+  s1 = choose(s2,order,0:s5,1:s18,2:s19,else:-)
+end
+def col(a,j,i,n) root s1
+  s3 = read i
+  s4 = read n
+  s2 = compare(s3,s4)
+  s8 = read a
+  s9 = read i
+  s7 = get(s8,s9)
+  s10 = read j
+  s6 = get(s7,s10)
+  s12 = read a
+  s13 = read j
+  s15 = read i
+  s16 = literal k1
+  s14 = add(s15,s16)
+  s17 = read n
+  s11 = call col(s12,s13,s14,s17)
+  s5 = tuple(s6,s11)
+  s18 = tuple()
+  s22 = read a
+  s23 = read i
+  s21 = get(s22,s23)
+  s24 = read j
+  s20 = get(s21,s24)
+  s26 = read a
+  s27 = read j
+  s29 = read i
+  s30 = literal k1
+  s28 = add(s29,s30)
+  s31 = read n
+  s25 = call col(s26,s27,s28,s31)
+  s19 = tuple(s20,s25)
+  s1 = choose(s2,order,0:s5,1:s18,2:s19,else:-)
+end

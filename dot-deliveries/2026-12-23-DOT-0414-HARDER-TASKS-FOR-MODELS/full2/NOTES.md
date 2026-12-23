@@ -1,0 +1,5 @@
+# Full-sheet simulated reader 2
+Start UTC (command): 2026-12-23T14:50:38Z
+
+I used only TASKS.md and FULL-SHEET.md for language and task information and wrote these independent solutions without invoking a Loom evaluator or any test harness. I assumed the listed forms allow recursive calls, multi-argument calls, nested lets, and reading the result of a let in its body even if the bound expression was a choice. For 07 the present branch is the second written branch, hence go.b1. Task 08 checks q[p[i]]=i after the range test at each i; together with equal finite lengths this implies both permutations. Task 04 uses a three-field summary [height,min,max], with empty tuple denoting failure; height zero distinguishes the empty-tree summary. Tasks 01 and 10 use repeated addition directly and might be costly on large factors. Task 05/02 branch before performing additional recursive actions. I cannot confidently estimate exact work or construction costs from the sheet and have no test feedback; 12 mirrors the sheet's let reuse exactly. No program deliberately omitted.
+End UTC (command): 2026-12-23T14:52:27Z

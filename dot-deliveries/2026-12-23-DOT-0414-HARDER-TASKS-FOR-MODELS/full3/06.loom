@@ -1,0 +1,102 @@
+entry main
+const k0 0
+const k1 1
+const k2 2
+def main(x) root s1
+  s2 = literal k2
+  s3 = read x
+  s1 = call sieve(s2,s3)
+end
+def sieve(i,n) root s1
+  s3 = read i
+  s4 = read n
+  s2 = compare(s3,s4)
+  s8 = read i
+  s9 = literal k2
+  s7 = call prime(s8,s9)
+  s10 = literal k0
+  s6 = compare(s7,s10)
+  s13 = read i
+  s14 = literal k1
+  s12 = add(s13,s14)
+  s15 = read n
+  s11 = call sieve(s12,s15)
+  s18 = read i
+  s19 = literal k1
+  s17 = add(s18,s19)
+  s20 = read n
+  s16 = call sieve(s17,s20)
+  s22 = read i
+  s25 = read i
+  s26 = literal k1
+  s24 = add(s25,s26)
+  s27 = read n
+  s23 = call sieve(s24,s27)
+  s21 = tuple(s22,s23)
+  s5 = choose(s6,order,0:s11,1:s16,2:s21,else:-)
+  s28 = tuple()
+  s29 = tuple()
+  s1 = choose(s2,order,0:s5,1:s28,2:s29,else:-)
+end
+def prime(n,d) root s1
+  s3 = read d
+  s4 = read n
+  s2 = compare(s3,s4)
+  s8 = read n
+  s9 = read d
+  s7 = call divides(s8,s9)
+  s10 = literal k0
+  s6 = compare(s7,s10)
+  s12 = read n
+  s14 = read d
+  s15 = literal k1
+  s13 = add(s14,s15)
+  s11 = call prime(s12,s13)
+  s17 = read n
+  s19 = read d
+  s20 = literal k1
+  s18 = add(s19,s20)
+  s16 = call prime(s17,s18)
+  s21 = literal k0
+  s5 = choose(s6,order,0:s11,1:s16,2:s21,else:-)
+  s22 = literal k1
+  s23 = literal k1
+  s1 = choose(s2,order,0:s5,1:s22,2:s23,else:-)
+end
+def divides(n,d) root s1
+  s3 = read n
+  s4 = literal k0
+  s2 = compare(s3,s4)
+  s7 = read n
+  s8 = read d
+  s6 = compare(s7,s8)
+  s9 = literal k0
+  s12 = read n
+  s13 = read d
+  s11 = sub(s12,s13)
+  s14 = read d
+  s10 = call divides(s11,s14)
+  s17 = read n
+  s18 = read d
+  s16 = sub(s17,s18)
+  s19 = read d
+  s15 = call divides(s16,s19)
+  s5 = choose(s6,order,0:s9,1:s10,2:s15,else:-)
+  s20 = literal k1
+  s23 = read n
+  s24 = read d
+  s22 = compare(s23,s24)
+  s25 = literal k0
+  s28 = read n
+  s29 = read d
+  s27 = sub(s28,s29)
+  s30 = read d
+  s26 = call divides(s27,s30)
+  s33 = read n
+  s34 = read d
+  s32 = sub(s33,s34)
+  s35 = read d
+  s31 = call divides(s32,s35)
+  s21 = choose(s22,order,0:s25,1:s26,2:s31,else:-)
+  s1 = choose(s2,order,0:s5,1:s20,2:s21,else:-)
+end

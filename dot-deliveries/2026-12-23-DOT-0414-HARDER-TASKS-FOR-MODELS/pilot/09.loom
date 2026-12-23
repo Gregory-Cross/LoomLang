@@ -1,0 +1,60 @@
+entry main
+const n1 1
+const n0 0
+def col(x,i,j,n) root s0
+  s2 = read i
+  s3 = read n
+  s1 = compare(s2,s3)
+  s7 = read x
+  s8 = read i
+  s6 = get(s7,s8)
+  s9 = read j
+  s5 = get(s6,s9)
+  s11 = read x
+  s13 = read i
+  s14 = literal n1
+  s12 = add(s13,s14)
+  s15 = read j
+  s16 = read n
+  s10 = call col(s11,s12,s15,s16)
+  s4 = tuple(s5,s10)
+  s17 = tuple()
+  s0 = choose(s1,order,0:s4,else:s17)
+end
+def cols(x,j,m,n) root s0
+  s2 = read j
+  s3 = read m
+  s1 = compare(s2,s3)
+  s6 = read x
+  s7 = literal n0
+  s8 = read j
+  s9 = read n
+  s5 = call col(s6,s7,s8,s9)
+  s11 = read x
+  s13 = read j
+  s14 = literal n1
+  s12 = add(s13,s14)
+  s15 = read m
+  s16 = read n
+  s10 = call cols(s11,s12,s15,s16)
+  s4 = tuple(s5,s10)
+  s17 = tuple()
+  s0 = choose(s1,order,0:s4,else:s17)
+end
+def main(x) root s0
+  s3 = read x
+  s2 = length(s3)
+  s4 = literal n0
+  s1 = compare(s2,s4)
+  s5 = tuple()
+  s7 = read x
+  s8 = literal n0
+  s11 = read x
+  s12 = literal n0
+  s10 = get(s11,s12)
+  s9 = length(s10)
+  s14 = read x
+  s13 = length(s14)
+  s6 = call cols(s7,s8,s9,s13)
+  s0 = choose(s1,order,1:s5,else:s6)
+end

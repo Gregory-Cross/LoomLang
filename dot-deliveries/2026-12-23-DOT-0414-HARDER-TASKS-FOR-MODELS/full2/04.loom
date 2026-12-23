@@ -1,0 +1,194 @@
+entry main
+const z 0
+const o 1
+const tw 2
+def main(t) root r
+ a = read t
+ b = call inspect(a)
+ c = length(b)
+ d = literal z
+ cmp = compare(c,d)
+ no1 = literal z
+ no2 = literal z
+ yes = literal o
+ r = choose(cmp,order,0:no1,1:no2,2:yes,else:-)
+end
+def inspect(t) root r
+ a = read t
+ b = length(a)
+ c = literal z
+ cmp = compare(b,c)
+ e1 = literal z
+ e2 = literal z
+ e3 = literal z
+ empty = tuple(e1,e2,e3)
+ bad = tuple()
+ d = read t
+ e = literal z
+ key = get(d,e)
+ f = read t
+ g = literal o
+ lt = get(f,g)
+ ll = call inspect(lt)
+ h = read t
+ i = literal tw
+ rt = get(h,i)
+ rr = call inspect(rt)
+ combine0 = call combine(key,ll,rr)
+ r = choose(cmp,order,0:bad,1:empty,2:combine0,else:-)
+end
+def combine(k,l,r0) root r
+ a = read l
+ b = length(a)
+ c = literal z
+ cmp = compare(b,c)
+ d = read r0
+ e = length(d)
+ f = literal z
+ cmp2 = compare(e,f)
+ no1 = tuple()
+ no2 = tuple()
+ k0 = read k
+ l0 = read l
+ r1 = read r0
+ go = call validate(k0,l0,r1)
+ inner = choose(cmp2,order,0:no1,1:no2,2:go,else:-)
+ no3 = tuple()
+ no4 = tuple()
+ r = choose(cmp,order,0:no3,1:no4,2:inner,else:-)
+end
+def validate(k,l,r0) root lhs
+ a = read l
+ b = literal z
+ lh0 = get(a,b)
+ c = read r0
+ d = literal z
+ rh0 = get(c,d)
+ e = read lhs
+ f = read rhs
+ diff = sub(e,f)
+ one = literal tw
+ cmp = compare(diff,one)
+ g = read rhs
+ h = read lhs
+ diff2 = sub(g,h)
+ one2 = literal tw
+ cmp2 = compare(diff2,one2)
+ k1 = read k
+ l1 = read l
+ lg = call leftgood(k1,l1)
+ z1 = literal z
+ cmp3 = compare(lg,z1)
+ k2 = read k
+ r1 = read r0
+ rg = call rightgood(k2,r1)
+ z2 = literal z
+ cmp4 = compare(rg,z2)
+ k3 = read k
+ l2 = read l
+ r2 = read r0
+ h1 = read lhs
+ h2 = read rhs
+ go = call summary(k3,l2,r2,h1,h2)
+ bad1 = tuple()
+ bad2 = tuple()
+ rightok = choose(cmp4,order,0:bad1,1:bad2,2:go,else:-)
+ bad3 = tuple()
+ bad4 = tuple()
+ leftok = choose(cmp3,order,0:bad3,1:bad4,2:rightok,else:-)
+ bad5 = tuple()
+ bad6 = tuple()
+ bad7 = tuple()
+ gate2 = choose(cmp2,order,0:leftok,1:bad5,2:bad6,else:-)
+ gate1 = choose(cmp,order,0:gate2,1:bad7,2:bad8,else:-)
+ bad8 = tuple()
+ rhs = let(rh0,gate1)
+ lhs = let(lh0,rhs)
+end
+def leftgood(k,l) root r
+ a = read l
+ b = literal z
+ h = get(a,b)
+ c = literal z
+ cmp = compare(h,c)
+ yes1 = literal o
+ yes2 = literal o
+ d = read l
+ e = literal tw
+ mx = get(d,e)
+ f = read k
+ cmp2 = compare(mx,f)
+ yes3 = literal o
+ no1 = literal z
+ no2 = literal z
+ go = choose(cmp2,order,0:yes3,1:no1,2:no2,else:-)
+ r = choose(cmp,order,0:yes1,1:yes2,2:go,else:-)
+end
+def rightgood(k,l) root r
+ a = read l
+ b = literal z
+ h = get(a,b)
+ c = literal z
+ cmp = compare(h,c)
+ yes1 = literal o
+ yes2 = literal o
+ d = read l
+ e = literal o
+ mn = get(d,e)
+ f = read k
+ cmp2 = compare(f,mn)
+ yes3 = literal o
+ no1 = literal z
+ no2 = literal z
+ go = choose(cmp2,order,0:yes3,1:no1,2:no2,else:-)
+ r = choose(cmp,order,0:yes1,1:yes2,2:go,else:-)
+end
+def summary(k,l,r0,lh,rh) root r
+ a = read lh
+ b = read rh
+ mx = call maximum(a,b)
+ one = literal o
+ h = add(mx,one)
+ c = read k
+ d = read l
+ min = call minpart(c,d)
+ e = read k
+ f = read r0
+ max = call maxpart(e,f)
+ r = tuple(h,min,max)
+end
+def maximum(a,b) root r
+ x = read a
+ y = read b
+ cmp = compare(x,y)
+ lo = read b
+ eq = read a
+ hi = read a
+ r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end
+def minpart(k,l) root r
+ a = read l
+ b = literal z
+ h = get(a,b)
+ c = literal z
+ cmp = compare(h,c)
+ lo = read k
+ eq = read k
+ d = read l
+ e = literal o
+ hi = get(d,e)
+ r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end
+def maxpart(k,l) root r
+ a = read l
+ b = literal z
+ h = get(a,b)
+ c = literal z
+ cmp = compare(h,c)
+ lo = read k
+ eq = read k
+ d = read l
+ e = literal tw
+ hi = get(d,e)
+ r = choose(cmp,order,0:lo,1:eq,2:hi,else:-)
+end

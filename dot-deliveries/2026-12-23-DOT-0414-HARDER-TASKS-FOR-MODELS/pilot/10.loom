@@ -1,0 +1,115 @@
+entry main
+const n0 0
+const n1 1
+def mul(a,b) root s0
+  s2 = read b
+  s3 = literal n0
+  s1 = compare(s2,s3)
+  s4 = literal n0
+  s6 = read a
+  s8 = read a
+  s10 = read b
+  s11 = literal n1
+  s9 = sub(s10,s11)
+  s7 = call mul(s8,s9)
+  s5 = add(s6,s7)
+  s0 = choose(s1,order,1:s4,else:s5)
+end
+def prod(a,b,k,i) root s0
+  s2 = read i
+  s4 = read a
+  s3 = length(s4)
+  s1 = compare(s2,s3)
+  s7 = read k
+  s8 = read i
+  s6 = compare(s7,s8)
+  s9 = literal n0
+  s12 = read a
+  s13 = read b
+  s14 = read k
+  s15 = read i
+  s11 = call term(s12,s13,s14,s15)
+  s17 = read a
+  s18 = read b
+  s19 = read k
+  s21 = read i
+  s22 = literal n1
+  s20 = add(s21,s22)
+  s16 = call prod(s17,s18,s19,s20)
+  s10 = add(s11,s16)
+  s5 = choose(s6,order,0:s9,else:s10)
+  s23 = literal n0
+  s0 = choose(s1,order,0:s5,else:s23)
+end
+def term(a,b,k,i) root s0
+  s3 = read k
+  s4 = read i
+  s2 = sub(s3,s4)
+  s6 = read b
+  s5 = length(s6)
+  s1 = compare(s2,s5)
+  s9 = read a
+  s10 = read i
+  s8 = get(s9,s10)
+  s12 = read b
+  s14 = read k
+  s15 = read i
+  s13 = sub(s14,s15)
+  s11 = get(s12,s13)
+  s7 = call mul(s8,s11)
+  s16 = literal n0
+  s0 = choose(s1,order,0:s7,else:s16)
+end
+def scan(a,b,i,n) root s0
+  s2 = read i
+  s3 = read n
+  s1 = compare(s2,s3)
+  s6 = read a
+  s7 = read b
+  s8 = read i
+  s9 = literal n0
+  s5 = call prod(s6,s7,s8,s9)
+  s11 = read a
+  s12 = read b
+  s14 = read i
+  s15 = literal n1
+  s13 = add(s14,s15)
+  s16 = read n
+  s10 = call scan(s11,s12,s13,s16)
+  s4 = tuple(s5,s10)
+  s17 = tuple()
+  s0 = choose(s1,order,0:s4,else:s17)
+end
+def main(x) root s0
+  s2 = read x
+  s3 = literal n0
+  s1 = get(s2,s3)
+  s6 = read x
+  s7 = literal n1
+  s5 = get(s6,s7)
+  s11 = read s0
+  s10 = length(s11)
+  s12 = literal n0
+  s9 = compare(s10,s12)
+  s13 = tuple()
+  s17 = read s4
+  s16 = length(s17)
+  s18 = literal n0
+  s15 = compare(s16,s18)
+  s19 = tuple()
+  s21 = read s0
+  s22 = read s4
+  s23 = literal n0
+  s27 = read s0
+  s26 = length(s27)
+  s29 = read s4
+  s28 = length(s29)
+  s25 = add(s26,s28)
+  s30 = literal n1
+  s24 = sub(s25,s30)
+  s20 = call scan(s21,s22,s23,s24)
+  s14 = choose(s15,order,1:s19,else:s20)
+  s8 = choose(s9,order,1:s13,else:s14)
+  s4 = let(s5,s8)
+  s0 = let(s1,s4)
+end

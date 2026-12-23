@@ -1,0 +1,137 @@
+entry main
+const z 0
+const o 1
+const tw 2
+const th 3
+def main(x) root r
+ a = read x
+ i = literal z
+ u = get(a,i)
+ b = read x
+ j = literal o
+ v = get(b,j)
+ c = read x
+ k = literal tw
+ g = get(c,k)
+ d = read x
+ l = literal th
+ rows = get(d,l)
+ n = literal z
+ r = call check(u,v,g,rows,n)
+end
+def check(u,v,g,rows,i) root r
+ a = read rows
+ n = length(a)
+ b = read i
+ c = compare(b,n)
+ x = read u
+ y = read v
+ h = read g
+ done = call finish(x,y,h)
+ t = read rows
+ j = read i
+ row = get(t,j)
+ u0 = read u
+ v0 = read v
+ g0 = read g
+ rs = read rows
+ i0 = read i
+ more = call step(row,u0,v0,g0,rs,i0)
+ bad = literal z
+ r = choose(c,order,0:more,1:done,2:bad,else:-)
+end
+def finish(u,v,g) root r
+ a = read v
+ b = literal z
+ c = compare(a,b)
+ d = read u
+ e = read g
+ f = compare(d,e)
+ yes = literal o
+ no1 = literal z
+ no2 = literal z
+ good = choose(f,order,0:no1,1:yes,2:no2,else:-)
+ no3 = literal z
+ no4 = literal z
+ r = choose(c,order,0:no3,1:good,2:no4,else:-)
+end
+def step(row,u,v,g,rows,i) root r
+ a = read v
+ b = literal z
+ c = compare(a,b)
+ d = read row
+ j = literal z
+ k = get(d,j)
+ e = read u
+ f = compare(k,e)
+ h = read row
+ l = literal o
+ m = get(h,l)
+ n = read v
+ p = compare(m,n)
+ rr = read row
+ vv = read v
+ uu = read u
+ gg = read g
+ rs = read rows
+ ii = read i
+ go = call verify(rr,uu,vv,gg,rs,ii)
+ no1 = literal z
+ no2 = literal z
+ yes1 = choose(p,order,0:no1,1:go,2:no2,else:-)
+ no3 = literal z
+ no4 = literal z
+ yes2 = choose(f,order,0:no3,1:yes1,2:no4,else:-)
+ no5 = literal z
+ no6 = literal z
+ r = choose(c,order,0:no5,1:no6,2:yes2,else:-)
+end
+def verify(row,u,v,g,rows,i) root r
+ a = read row
+ b = literal th
+ rr0 = get(a,b)
+ x = read r
+ y = read v
+ c = compare(x,y)
+ d = read row
+ e = literal tw
+ q = get(d,e)
+ vv = read v
+ prod0 = call mul(q,vv)
+ t = read bind
+ s = read r
+ sum = add(t,s)
+ uu = read u
+ cmp = compare(sum,uu)
+ v0 = read v
+ r0 = read r
+ g0 = read g
+ rs = read rows
+ i0 = read i
+ one = literal o
+ next = add(i0,one)
+ recurse = call check(v0,r0,g0,rs,next)
+ no1 = literal z
+ no2 = literal z
+ good = choose(cmp,order,0:no1,1:recurse,2:no2,else:-)
+ bind = let(prod0,good)
+ no3 = literal z
+ no4 = literal z
+ decision = choose(c,order,0:bind,1:no3,2:no4,else:-)
+ r = let(rr0,decision)
+end
+def mul(q,v) root r
+ a = read q
+ b = literal z
+ c = compare(a,b)
+ no1 = literal z
+ no2 = literal z
+ d = read q
+ e = literal o
+ q1 = sub(d,e)
+ f = read v
+ rec = call mul(q1,f)
+ g = read v
+ sum = add(rec,g)
+ r = choose(c,order,0:no1,1:no2,2:sum,else:-)
+end

@@ -1,0 +1,59 @@
+entry main
+const z 0
+const o 1
+def main(x) root r
+ a = read x
+ b = length(a)
+ c = literal z
+ cmp = compare(b,c)
+ e1 = tuple()
+ e2 = tuple()
+ d = read x
+ k = literal z
+ row = get(d,k)
+ cols = length(row)
+ i = literal z
+ rows = read x
+ go = call transpose(rows,i,cols)
+ r = choose(cmp,order,0:e1,1:e2,2:go,else:-)
+end
+def transpose(x,j,n) root r
+ a = read j
+ b = read n
+ cmp = compare(a,b)
+ e1 = tuple()
+ e2 = tuple()
+ c = read x
+ d = literal z
+ e = read j
+ col = call column(c,d,e)
+ f = read x
+ g = read j
+ h = literal o
+ next = add(g,h)
+ i = read n
+ rec = call transpose(f,next,i)
+ pair = tuple(col,rec)
+ r = choose(cmp,order,0:pair,1:e1,2:e2,else:-)
+end
+def column(x,i,j) root r
+ a = read x
+ n = length(a)
+ b = read i
+ cmp = compare(b,n)
+ e1 = tuple()
+ e2 = tuple()
+ c = read x
+ d = read i
+ row = get(c,d)
+ e = read j
+ val = get(row,e)
+ f = read x
+ g = read i
+ h = literal o
+ next = add(g,h)
+ k = read j
+ rec = call column(f,next,k)
+ pair = tuple(val,rec)
+ r = choose(cmp,order,0:pair,1:e1,2:e2,else:-)
+end

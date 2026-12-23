@@ -1,0 +1,72 @@
+entry main
+const n1 1
+const n0 0
+def scan(p,q,i,n) root s0
+  s2 = read i
+  s3 = read n
+  s1 = compare(s2,s3)
+  s6 = read p
+  s7 = read i
+  s5 = get(s6,s7)
+  s10 = read q
+  s11 = read i
+  s9 = get(s10,s11)
+  s14 = read s4
+  s15 = read n
+  s13 = compare(s14,s15)
+  s18 = read s8
+  s19 = read n
+  s17 = compare(s18,s19)
+  s23 = read q
+  s24 = read s4
+  s22 = get(s23,s24)
+  s25 = read i
+  s21 = compare(s22,s25)
+  s29 = read p
+  s30 = read s8
+  s28 = get(s29,s30)
+  s31 = read i
+  s27 = compare(s28,s31)
+  s33 = read p
+  s34 = read q
+  s36 = read i
+  s37 = literal n1
+  s35 = add(s36,s37)
+  s38 = read n
+  s32 = call scan(s33,s34,s35,s38)
+  s39 = literal n0
+  s26 = choose(s27,order,1:s32,else:s39)
+  s40 = literal n0
+  s20 = choose(s21,order,1:s26,else:s40)
+  s41 = literal n0
+  s16 = choose(s17,order,0:s20,else:s41)
+  s42 = literal n0
+  s12 = choose(s13,order,0:s16,else:s42)
+  s8 = let(s9,s12)
+  s4 = let(s5,s8)
+  s43 = literal n1
+  s0 = choose(s1,order,0:s4,else:s43)
+end
+def main(x) root s0
+  s2 = read x
+  s3 = literal n0
+  s1 = get(s2,s3)
+  s6 = read x
+  s7 = literal n1
+  s5 = get(s6,s7)
+  s11 = read s0
+  s10 = length(s11)
+  s13 = read s4
+  s12 = length(s13)
+  s9 = compare(s10,s12)
+  s15 = read s0
+  s16 = read s4
+  s17 = literal n0
+  s19 = read s0
+  s18 = length(s19)
+  s14 = call scan(s15,s16,s17,s18)
+  s20 = literal n0
+  s8 = choose(s9,order,1:s14,else:s20)
+  s4 = let(s5,s8)
+  s0 = let(s1,s4)
+end

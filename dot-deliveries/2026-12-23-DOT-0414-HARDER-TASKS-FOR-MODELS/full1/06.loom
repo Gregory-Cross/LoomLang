@@ -1,0 +1,100 @@
+entry main
+const k0 0
+const k1 1
+const k2 2
+def main(n) root z0
+  z1 = literal k2
+  z2 = read n
+  z0 = call scan(z1,z2)
+end
+def divides(n,d) root z0
+  z2 = read n
+  z3 = read d
+  z1 = compare(z2,z3)
+  z6 = read n
+  z7 = literal k0
+  z5 = compare(z6,z7)
+  z8 = literal k0
+  z9 = literal k1
+  z10 = literal k0
+  z4 = choose(z5,order,0:z8,1:z9,2:z10,else:-)
+  z11 = literal k1
+  z14 = read n
+  z15 = read d
+  z13 = sub(z14,z15)
+  z16 = read d
+  z12 = call divides(z13,z16)
+  z0 = choose(z1,order,0:z4,1:z11,2:z12,else:-)
+end
+def prime(n,d) root z0
+  z2 = read n
+  z3 = read d
+  z1 = compare(z2,z3)
+  z7 = read n
+  z8 = read d
+  z6 = call divides(z7,z8)
+  z9 = literal k1
+  z5 = compare(z6,z9)
+  z11 = read n
+  z13 = read d
+  z14 = literal k1
+  z12 = add(z13,z14)
+  z10 = call prime(z11,z12)
+  z15 = literal k0
+  z17 = read n
+  z19 = read d
+  z20 = literal k1
+  z18 = add(z19,z20)
+  z16 = call prime(z17,z18)
+  z4 = choose(z5,order,0:z10,1:z15,2:z16,else:-)
+  z21 = literal k1
+  z25 = read n
+  z26 = read d
+  z24 = call divides(z25,z26)
+  z27 = literal k1
+  z23 = compare(z24,z27)
+  z29 = read n
+  z31 = read d
+  z32 = literal k1
+  z30 = add(z31,z32)
+  z28 = call prime(z29,z30)
+  z33 = literal k0
+  z35 = read n
+  z37 = read d
+  z38 = literal k1
+  z36 = add(z37,z38)
+  z34 = call prime(z35,z36)
+  z22 = choose(z23,order,0:z28,1:z33,2:z34,else:-)
+  z0 = choose(z1,order,0:z4,1:z21,2:z22,else:-)
+end
+def scan(i,n) root z0
+  z2 = read i
+  z3 = read n
+  z1 = compare(z2,z3)
+  z7 = read i
+  z8 = literal k2
+  z6 = call prime(z7,z8)
+  z9 = literal k1
+  z5 = compare(z6,z9)
+  z12 = read i
+  z13 = literal k1
+  z11 = add(z12,z13)
+  z14 = read n
+  z10 = call scan(z11,z14)
+  z16 = read i
+  z19 = read i
+  z20 = literal k1
+  z18 = add(z19,z20)
+  z21 = read n
+  z17 = call scan(z18,z21)
+  z15 = tuple(z16,z17)
+  z24 = read i
+  z25 = literal k1
+  z23 = add(z24,z25)
+  z26 = read n
+  z22 = call scan(z23,z26)
+  z4 = choose(z5,order,0:z10,1:z15,2:z22,else:-)
+  z27 = tuple()
+  z28 = tuple()
+  z0 = choose(z1,order,0:z4,1:z27,2:z28,else:-)
+end
