@@ -1,0 +1,23 @@
+diff --git a/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/MATHEMATICIAN.md b/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/MATHEMATICIAN.md
+index 82326bb..61aa3b1 100644
+--- a/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/MATHEMATICIAN.md
++++ b/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/MATHEMATICIAN.md
+@@ -1,5 +1,5 @@
+ # What can be checked — and what it means
+-Here are five exact finite certificates, not a new solving algorithm. A given 200-digit number has a recursively checkable prime proof using a sufficiently large known prime divisor of n−1. Two such proofs plus product equality certify a 150-digit prime factorization. The code checks a 64×64 matrix product by packing each row in a sufficiently large integer base; it checks a degree63 polynomial product by the same unique-digit argument. Bit masks establish a proper 3-coloring of a 60-vertex graph.
++Here are five exact finite certificates, not a new solving algorithm. A 200-digit number built for this purpose has a recursively checkable prime proof: n−1 has a prime divisor above sqrt(n), whose own proof has the same form, down to 2. Most primes have no proof of this form; the smallest are 5, 11 and 13. Two such proofs plus product equality certify a 150-digit prime factorization. The code checks a 64×64 matrix product by packing each row in a sufficiently large integer base; it checks a degree63 polynomial product by the same unique-digit argument. Bit masks establish a proper 3-coloring of a 60-vertex graph.
+  
+ All five rely on known mathematics. The new operation vocabulary permits a short mathematical checker without expressing all binary multiplication, division or mask operations through paid Add/Sub recursion. On this finite panel the proposed E4 charges are exact for the stated tariff model; the earlier E3 alternative sometimes exhausts a paid-event test budget. These are model calculations, not an installed E4 benchmark. Actual historical E3 runs confirm three smaller comparisons, but native E4 has not been executed in this card.
+  
+diff --git a/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/checker.py b/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/checker.py
+index bbbae1e..419bbb8 100644
+--- a/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/checker.py
++++ b/dot-deliveries/2026-12-23-DOT-0435-CERTIFICATES-WITH-SEVEN-OPERATIONS/checker.py
+@@ -60,6 +60,7 @@ class Program:
+   self.d('digits','row i n bound',Eq(i,n,L(1),Lt(G(row,i),bound,C('digits',row,Add(i,L(1)),n,bound),L(0))))
+   self.d('bounded','row n bound',All(Eq(Len(row),n),C('digits',row,L(0),n,bound)))
+  def matrix(self,N):
++  if not 0<N*255*255<2**22:raise ValueError('base 2^22 carries: N must be 1..64')
+   self.packs()
+   a,b,c,bp,i,n,z,row=map(V,['a','b','c','bp','i','n','z','row'])
+   self.d('verify_b','b bp i',Eq(i,L(N),L(1),Let('row',G(b,i),Eq(All(C('bounded',row,L(N),L(256)),Eq(C('pack',row),G(bp,i))),L(1),C('verify_b',b,bp,Add(i,L(1))),L(0)))))
