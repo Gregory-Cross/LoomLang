@@ -1,0 +1,68 @@
+printed commands end with exit 0: 10 as expected, 0 not
+shown output, byte for byte: 2 as expected, 5 not
+says where the record is: 1 as expected, 0 not
+sets and runs: 2 as expected, 0 not
+model and evaluator, step by step: 77 as expected, 0 not
+model and evaluator, ending and sum: 77 as expected, 0 not
+numbers on the pages: 17 as expected, 0 not
+members of line 4: 9 as expected, 0 not
+same start, same record: 1 as expected, 0 not
+changed record is noticed: 1 as expected, 0 not
+names: 1 as expected, 0 not
+refused starts: 4 as expected, 0 not
+a loop without end: 2 as expected, 0 not
+linked-exact, last line: 1 as expected, 0 not
+in all: 205 as expected, 5 not
+shown output, byte for byte: RUN: first.json
+--- page
+Result: 7
+Paid in all: 46 work and 3 construction.
+--- got
+Result: 7
+Paid in all: 36 work and 3 construction.
+
+shown output, byte for byte: RECORD: table
+--- page
+line  step         site                   paid           left
+   1  entry        main.entry           [1, 0]        [49, 5]
+   2  local        main.left            [1, 0]        [38, 5]
+   3  literal      main.right           [1, 0]        [37, 5]
+   4  add          main.sum            [33, 3]         [4, 2]
+last line: {"later_readable_state": {}, "public_actions": [], "result": 7}
+The sums agree.
+--- got
+line  step         site                   paid           left
+   1  entry        main.entry           [1, 0]        [39, 5]
+   2  local        main.left            [1, 0]        [38, 5]
+   3  literal      main.right           [1, 0]        [37, 5]
+   4  add          main.sum            [33, 3]         [4, 2]
+last line: {"later_readable_state": {}, "public_actions": [], "result": 7}
+The sums agree.
+
+shown output, byte for byte: ENDINGS python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/unmatched.json
+
+--- page
+No rule fits: {"held": [], "payload": {"arguments": [5], "definition": "unpack"}}
+Paid in all: 4 work and 0 construction.
+--- got
+No rule fits: {"held": [], "payload": {"arguments": [5], "definition": "unpack"}}
+Paid in all: 3 work and 0 construction.
+
+shown output, byte for byte: ENDINGS python3 reference/ocaml/linux-quickstart.py ../loom-linux run docs/start/interrupted.json
+
+--- page
+Ended: {"later_readable_state": {}, "public_actions": [], "stop": {"cause": "cut off on purpose"}}
+Paid in all: 46 work and 3 construction.
+--- got
+Ended: {"later_readable_state": {}, "public_actions": [], "stop": {"cause": "cut off on purpose"}}
+Paid in all: 36 work and 3 construction.
+
+shown output, byte for byte: WRITE: my.json
+--- page
+Result: 7
+Paid in all: 46 work and 3 construction.
+--- got
+Result: 7
+Paid in all: 36 work and 3 construction.
+
+exit 1
