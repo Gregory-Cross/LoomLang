@@ -15,7 +15,8 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
-from evaluators import EDITION, REPOSITORY, canonical, reference, rust, step
+from evaluators import EDITION, canonical, reference, rust, step
+from starts import LEAN, elsewhere
 
 tally = Counter()
 faults = []
@@ -84,16 +85,6 @@ def predicted(name, file, wanted):
         last_steps[name] = step(records[-1])
 
 
-def starts(value):
-    """The start documents of edition 3 inside a JSON value."""
-    if isinstance(value, dict) and "context" in value:
-        if value["context"]["descriptors"]["profile"] in ("a3a-pair", "a3b-pair"):
-            yield value
-    elif isinstance(value, (dict, list)):
-        for part in value.values() if isinstance(value, dict) else value:
-            yield from starts(part)
-
-
 def recorded(answer, record, grant):
     """Whether an answer is the one in a record of the Lean checks."""
     if "refused" in record:
@@ -117,33 +108,18 @@ def recorded(answer, record, grant):
     return answer["end"] == "interrupted" and answer["stop"] == {"cause": end["cause"]}
 
 
-# This start calls itself inside an argument, without end. The reference needs 40 seconds for a grant
-# of 5,000 and more than twice as long for each doubling, so here its grant is not 100,000 but this.
-LESS_WORK = {"deep": 1000}
-
-
 def two_answers(job):
     document, linked = job
     return rust(document, linked), reference(document, linked)[0]
 
 
-lean = REPOSITORY / "reference/lean/E3/checks"
-records = [json.loads(line) for line in (lean / "expected.jsonl").read_bytes().splitlines()]
-others = [("Lean checks", line) for line in (lean / "starts.jsonl").read_bytes().splitlines()]
-# The last of these files has the slowest start, so they are taken from the back.
-for file in [*sorted((REPOSITORY / "compiler/m2/development").glob("*.json"), reverse=True),
-             REPOSITORY / "reference/ocaml/a3b-program-starts.json"]:
-    for start in starts(json.loads(file.read_bytes())):
-        if start["start"] in LESS_WORK:
-            start["grant"]["W"] = LESS_WORK[start["start"]]
-        others.append((file.name, canonical(start)))
-example = [line for line in (EDITION / "EDITION.md").read_bytes().splitlines() if line.startswith(b'{"admissions"')]
-others += [("EDITION.md", line) for line in example]
+records = [json.loads(line) for line in (LEAN / "expected.jsonl").read_bytes().splitlines()]
+others = [*elsewhere()]
 kept = Counter(file for file, _ in others)
 # These run while the main process goes on with the examples.
 pool = Pool()
 jobs = [(document, linked) for _, document in others for linked in (False, True)]
-elsewhere = pool.imap(two_answers, jobs)
+answered = pool.imap(two_answers, jobs)
 
 checks = json.loads((EDITION / "checks.json").read_bytes())
 for name, wanted in checks["examples"].items():
@@ -177,7 +153,7 @@ for case in cases["interruptions"]:
     paid = case["terminal_stop"]["committed_pair"]
     expect(name, "the interruption", answer, {"end": "interrupted", "paid": paid, **wanted})
 
-for i, (ours, theirs) in enumerate(elsewhere):
+for i, (ours, theirs) in enumerate(answered):
     file, document = others[i // 2]
     start, observer = json.loads(document), ("ordinary", "linked-exact")[i % 2]
     name = f"{file}: {start['start']}, {observer}"

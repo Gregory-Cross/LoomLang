@@ -42,7 +42,8 @@ Standing rules:
 | `src/memory.rs` | a count of the memory in use, the only unsafe code |
 | `compare/build_reference.py` | builds the reference on Linux and checks it against its suites |
 | `compare/evaluators.py` | runs both evaluators, puts the answers in one form |
-| `compare/edition.py` | test 1 |
+| `compare/edition.py`, `compare/starts.py` | test 1, with the starts of edition 3 that stand elsewhere in the repository |
+| `compare/exact_grant.py` | runs with exactly the work and construction they need, and with one unit less |
 | `compare/generate.py`, `compare/random_programs.py` | test 2 and the counts of test 3 |
 | `compare/refusals.py` | documents with faults in them (more than was asked) |
 | `compare/reader.py` | texts that the JSON reader refuses: the byte and the pointer |
@@ -59,6 +60,7 @@ cargo test --release
 export LOOM_REFERENCE=<the executable that build_reference.py prints>
 python3 -B compare/edition.py
 python3 -B compare/small_cases.py
+python3 -B compare/exact_grant.py 1500 95000000
 python3 -B compare/deep_and_long.py
 python3 -B compare/random_programs.py 5000 0
 python3 -B compare/refusals.py 12000 0

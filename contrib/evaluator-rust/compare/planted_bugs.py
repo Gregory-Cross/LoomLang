@@ -39,6 +39,8 @@ BUGS = [
      "((1 + bits(j)).into(), bits(j))", "((1 + bits(j)).into(), 1)"),
     ("nat.rs", "zero has width zero",
      "u64::from(64 - x.leading_zeros()).max(1)", "u64::from(64 - x.leading_zeros())"),
+    ("nat.rs", "a balance that is equal to the price is not enough",
+     "u128::from(*x) >= amount", "u128::from(*x) > amount"),
     ("machine.rs", "construction is tested before work",
      "return Err(End::Cut(Axis::Work));",
      "let fits = self.construction.covers(build().0.into());\n"
