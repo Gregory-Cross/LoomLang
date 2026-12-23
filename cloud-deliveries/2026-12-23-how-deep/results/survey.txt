@@ -11,3 +11,529 @@ SOURCE below: measured by this script or read from the starts. INFERENCE is said
    0458 prime prefixprime5          level   20, stream equal to the evaluator's; with D=64: ends
    0458 nontail nontail62           level   64, stream equal to the evaluator's; with D=64: ends
    0458 nontail nontail63           level   65, stream equal to the evaluator's; with D=64: stack guard
+
+2. Every run: family | start | largest level (>= if the run did not end) | ending | grows with
+0408 01-add-and-budget                 | input-1                                |       1 | result 5                         | nothing: constant
+0408 01-add-and-budget                 | input-2                                |       1 | stop {"axis":"work"}             | nothing: constant
+0408 02-larger-number                  | input-1                                |       1 | result 6                         | nothing: constant
+0408 02-larger-number                  | input-2                                |       1 | result 9                         | nothing: constant
+0408 03-recursive-sum                  | input-1                                |       2 | result 0                         | the natural itself; could be a loop
+0408 03-recursive-sum                  | input-2                                |       5 | result 6                         | the natural itself; could be a loop
+0408 04-tuple-sum                      | input-1                                |       2 | result 0                         | length of the list; could be a loop
+0408 04-tuple-sum                      | input-2                                |       5 | result 9                         | length of the list; could be a loop
+0408 05-first-rule                     | input-1                                |       2 | result 7                         | nothing: constant
+0408 05-first-rule                     | input-2                                |       2 | result 0                         | nothing: constant
+0408 06-double-witness                 | input-1                                |       1 | result truth.1(⟨⟩)               | nothing: constant
+0408 06-double-witness                 | input-2                                |       1 | result truth.0(⟨⟩)               | nothing: constant
+0408 07-total-witness                  | input-1                                |       5 | result truth.1(⟨⟩)               | length of the list; could be a loop
+0408 07-total-witness                  | input-2                                |       5 | result truth.0(⟨⟩)               | length of the list; could be a loop
+0408 08-prime-proof-tree               | input-1                                |       8 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0408 08-prime-proof-tree               | input-2                                |       6 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0408 09-shortest-walk                  | input-1                                |       8 | result shortest.0(⟨2,0⟩)         | nothing: constant
+0408 09-shortest-walk                  | input-2                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0408 10-pell-least-solution            | input-1                                |       6 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0408 10-pell-least-solution            | input-2                                |       6 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0408 11-planar-triangle                | input-1                                |       7 | result planar.0(⟨⟩)              | nothing: constant
+0408 11-planar-triangle                | input-2                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0408 12-irreducible-polynomial         | input-1                                |       9 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0408 12-irreducible-polynomial         | input-2                                |      19 | result answer.2(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0408 13-code-distance                  | input-1                                |       8 | result code.0(⟨⟩)                | nothing: constant
+0408 13-code-distance                  | input-2                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 08-prime                          | 2                                      |       2 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 2-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 3                                      |       6 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 3-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 5                                      |       9 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 5-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 7                                      |       8 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 7-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 11                                     |      11 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 11-wrong                               |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime                          | 1009                                   |      22 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 2                                      |       2 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 2-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 3                                      |       6 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 3-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 5                                      |       9 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 5-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 7                                      |       8 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 7-wrong                                |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 11                                     |      11 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 08-prime-anf                      | 11-wrong                               |       2 | result truth.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+0456 09-shortest                       | 2                                      |       8 | result shortest.0(⟨1,0⟩)         | nothing: constant
+0456 09-shortest                       | 2-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest                       | 3                                      |       8 | result shortest.0(⟨2,0⟩)         | nothing: constant
+0456 09-shortest                       | 3-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest                       | 4                                      |       8 | result shortest.0(⟨3,0⟩)         | nothing: constant
+0456 09-shortest                       | 4-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest                       | 5                                      |       8 | result shortest.0(⟨4,0⟩)         | nothing: constant
+0456 09-shortest                       | 5-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest                       | 6                                      |       8 | result shortest.0(⟨5,0⟩)         | nothing: constant
+0456 09-shortest                       | 6-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest-anf                   | 2                                      |       8 | result shortest.0(⟨1,0⟩)         | nothing: constant
+0456 09-shortest-anf                   | 2-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest-anf                   | 3                                      |       8 | result shortest.0(⟨2,0⟩)         | nothing: constant
+0456 09-shortest-anf                   | 3-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest-anf                   | 4                                      |       8 | result shortest.0(⟨3,0⟩)         | nothing: constant
+0456 09-shortest-anf                   | 4-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest-anf                   | 5                                      |       8 | result shortest.0(⟨4,0⟩)         | nothing: constant
+0456 09-shortest-anf                   | 5-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 09-shortest-anf                   | 6                                      |       8 | result shortest.0(⟨5,0⟩)         | nothing: constant
+0456 09-shortest-anf                   | 6-wrong                                |       8 | result truth.0(⟨⟩)               | nothing: constant
+0456 10-pell                           | 1                                      |       6 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell                           | 1-wrong                                |       6 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell                           | 2                                      |       7 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell                           | 2-wrong                                |       7 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell                           | 3                                      |       7 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell                           | 3-wrong                                |       7 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell                           | 4                                      |       8 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell                           | 4-wrong                                |       8 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell                           | 5                                      |       8 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell                           | 5-wrong                                |       8 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 1                                      |       6 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 1-wrong                                |       6 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 2                                      |       7 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 2-wrong                                |       7 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 3                                      |       7 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 3-wrong                                |       7 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 4                                      |       8 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 4-wrong                                |       8 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 5                                      |       8 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+0456 10-pell-anf                       | 5-wrong                                |       8 | result truth.0(⟨⟩)               | log of the value, one per bit; could be a loop
+0456 11-planarity                      | 3                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity                      | 3-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity                      | 4                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity                      | 4-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity                      | 5                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity                      | 5-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity                      | 6                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity                      | 6-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity                      | 7                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity                      | 7-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity-anf                  | 3                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity-anf                  | 3-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity-anf                  | 4                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity-anf                  | 4-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity-anf                  | 5                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity-anf                  | 5-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity-anf                  | 6                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity-anf                  | 6-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 11-planarity-anf                  | 7                                      |       7 | result planar.0(⟨⟩)              | nothing: constant
+0456 11-planarity-anf                  | 7-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 12-polynomial                     | 2                                      |       9 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 2-wrong                                |       9 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 3                                      |      10 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 3-wrong                                |      10 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 4                                      |      11 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 4-wrong                                |      11 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 5                                      |      12 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 5-wrong                                |      12 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 6                                      |      13 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial                     | 6-wrong                                |      13 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 2                                      |       9 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 2-wrong                                |       9 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 3                                      |      10 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 3-wrong                                |      10 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 4                                      |      11 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 4-wrong                                |      11 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 5                                      |      12 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 5-wrong                                |      12 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 6                                      |      13 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 12-polynomial-anf                 | 6-wrong                                |      13 | result 0                         | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+0456 13-code                           | 3                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code                           | 3-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code                           | 4                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code                           | 4-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code                           | 5                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code                           | 5-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code                           | 6                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code                           | 6-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code                           | 7                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code                           | 7-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code-anf                       | 3                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code-anf                       | 3-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code-anf                       | 4                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code-anf                       | 4-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code-anf                       | 5                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code-anf                       | 5-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code-anf                       | 6                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code-anf                       | 6-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0456 13-code-anf                       | 7                                      |       8 | result code.0(⟨⟩)                | nothing: constant
+0456 13-code-anf                       | 7-wrong                                |       6 | result truth.0(⟨⟩)               | nothing: constant
+0435 color                             | color12                                |       2 | result 1                         | nothing: constant
+0435 color                             | color60                                |       2 | result 1                         | nothing: constant
+0435 color-a3b                         | color12                                |      16 | result 1                         | log of the value, one per bit (a set as a number: one per member); could be a loop
+0435 color-a3b                         | color60                                | >=   64 | the clock                        | log of the value, one per bit (a set as a number: one per member); could be a loop
+0435 color                             | color12-wrong                          |       1 | result 0                         | nothing: constant
+0435 color                             | color60-wrong                          |       1 | result 0                         | nothing: constant
+0435 color-a3b                         | color12-wrong                          |      15 | result 0                         | log of the value, one per bit (a set as a number: one per member); could be a loop
+0435 color-a3b                         | color60-wrong                          |      63 | result 0                         | log of the value, one per bit (a set as a number: one per member); could be a loop
+0435 factor                            | factor150                              |     336 | result 1                         | log of the value, one per bit; could be a loop
+0435 factor                            | factor150-wrong                        |       1 | result 0                         | log of the value, one per bit; could be a loop
+0435 matrix                            | matrix2                                |       4 | result 1                         | nothing: constant
+0435 matrix                            | matrix8                                |       4 | result 1                         | nothing: constant
+0435 matrix-a3b                        | matrix2                                |      31 | result 1                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 matrix                            | matrix32                               |       4 | result 1                         | nothing: constant
+0435 matrix                            | matrix64                               |       4 | result 1                         | nothing: constant
+0435 matrix-a3b                        | matrix8                                |     167 | result 1                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 matrix                            | matrix2-wrong                          |       4 | result 0                         | nothing: constant
+0435 matrix                            | matrix8-wrong                          |       4 | result 0                         | nothing: constant
+0435 matrix-a3b                        | matrix2-wrong                          |      31 | result 0                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 matrix                            | matrix32-wrong                         |       4 | result 0                         | nothing: constant
+0435 matrix                            | matrix64-wrong                         |       4 | result 0                         | nothing: constant
+0435 matrix-a3b                        | matrix8-wrong                          |     167 | result 0                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 poly                              | poly31                                 |       3 | result 1                         | nothing: constant
+0435 poly                              | poly63                                 |       3 | result 1                         | nothing: constant
+0435 poly-a3b                          | poly31                                 |     693 | result 1                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 poly                              | poly31-wrong                           |       3 | result 0                         | nothing: constant
+0435 poly                              | poly63-wrong                           |       3 | result 0                         | nothing: constant
+0435 poly-a3b                          | poly31-wrong                           |     693 | result 0                         | log of the value, one per bit; the value is a packed list, so linear in its length; could be a loop
+0435 prime                             | prime50                                |     170 | result 1                         | log of the value, one per bit; could be a loop
+0435 prime                             | prime100                               |     336 | result 1                         | log of the value, one per bit; could be a loop
+0435 prime                             | prime200                               |     666 | result 1                         | log of the value, one per bit; could be a loop
+0435 prime-a3b                         | prime50                                | >=  214 | the clock                        | log of the value, one per bit, for the power and again for each product under it; could be a loop
+0435 prime                             | prime50-wrong                          |     170 | result 0                         | log of the value, one per bit; could be a loop
+0435 prime                             | prime100-wrong                         |     336 | result 0                         | log of the value, one per bit; could be a loop
+0435 prime                             | prime200-wrong                         |     666 | result 0                         | log of the value, one per bit; could be a loop
+0435 prime-a3b                         | prime50-wrong                          | >=  214 | the clock                        | log of the value, one per bit, for the power and again for each product under it; could be a loop
+0444 check_phi                         | check_phi25                            |       3 | result ⟨1,577333819.. (149)      | nothing: constant
+0444 check_phi                         | check_phi50                            |       3 | result ⟨1,731857562.. (259)      | nothing: constant
+0444 check_phi                         | check_phi100                           |       3 | result ⟨1,117604976.. (481)      | nothing: constant
+0444 check_phi                         | check_phi200                           |       3 | result ⟨1,303685435.. (921)      | nothing: constant
+0444 check_sqrt2                       | check_sqrt23                           |       2 | result ⟨1,5792,5793.. (23)       | nothing: constant
+0444 check_sqrt2                       | check_sqrt225                          |       2 | result ⟨1,504608260.. (149)      | nothing: constant
+0444 check_sqrt2                       | check_sqrt250                          |       2 | result ⟨1,639666964.. (259)      | nothing: constant
+0444 check_sqrt2                       | check_sqrt2100                         |       2 | result ⟨1,102790518.. (481)      | nothing: constant
+0444 check_sqrt2                       | check_sqrt2200                         |       2 | result ⟨1,265430802.. (921)      | nothing: constant
+0444 check_sqrt2                       | check_sqrt23003                        |       2 | result ⟨0,5792,5796.. (23)       | nothing: constant
+0444 check_sqrt2                       | check_sqrt23004                        |       2 | result ⟨2,0,0,0,0⟩               | nothing: constant
+0444 e                                 | e25                                    |       3 | result ⟨1,969915366.. (149)      | nothing: constant
+0444 e                                 | e50                                    |       3 | result ⟨1,122951379.. (261)      | nothing: constant
+0444 e                                 | e100                                   |       3 | result ⟨1,197575249.. (481)      | nothing: constant
+0444 e                                 | e200                                   |       3 | result ⟨1,510188664.. (921)      | nothing: constant
+0444 library                           | library0                               |       3 | result ⟨⟨11,15⟩,⟨2,.. (64)       | nothing: constant
+0444 log2                              | log225                                 |       3 | result ⟨1,247323178.. (147)      | nothing: constant
+0444 log2                              | log250                                 |       3 | result ⟨1,313519375.. (257)      | nothing: constant
+0444 log2                              | log2100                                |       3 | result ⟨1,503806212.. (477)      | nothing: constant
+0444 log2                              | log2200                                |       3 | result ⟨1,130095353.. (919)      | nothing: constant
+0444 phi                               | phi25                                  |       3 | result ⟨1,577333819.. (149)      | nothing: constant
+0444 phi                               | phi50                                  |       3 | result ⟨1,731857562.. (259)      | nothing: constant
+0444 phi                               | phi100                                 |       3 | result ⟨1,117604976.. (481)      | nothing: constant
+0444 phi                               | phi200                                 |       3 | result ⟨1,303685435.. (921)      | nothing: constant
+0444 pi                                | pi25                                   |       4 | result ⟨1,112095771.. (151)      | nothing: constant
+0444 pi                                | pi50                                   |       4 | result ⟨1,142098272.. (261)      | nothing: constant
+0444 pi                                | pi100                                  |       4 | result ⟨1,228343119.. (481)      | nothing: constant
+0444 pi                                | pi200                                  |       4 | result ⟨1,589638992.. (921)      | nothing: constant
+0444 sqrt2                             | sqrt225                                |       3 | result ⟨1,504608260.. (149)      | nothing: constant
+0444 sqrt2                             | sqrt250                                |       3 | result ⟨1,639666964.. (259)      | nothing: constant
+0444 sqrt2                             | sqrt2100                               |       3 | result ⟨1,102790518.. (481)      | nothing: constant
+0444 sqrt2                             | sqrt2200                               |       3 | result ⟨1,265430802.. (921)      | nothing: constant
+0462 reader                            | readerA                                |       2 | result 5                         | nothing: constant
+0462 reader                            | readerB                                |       7 | result 5                         | the natural itself; could be a loop
+0462 reader                            | readerC                                |       3 | result 6                         | nothing: constant
+0462 reader                            | readerD                                |       7 | result 0                         | the natural itself; could be a loop
+0462 tree                              | tree0-old                              |       2 | result 1                         | depth of a tree; recursive by nature
+0462 tree                              | tree1-old                              |       3 | result 2                         | depth of a tree; recursive by nature
+0462 tree                              | tree2-old                              |       4 | result 4                         | depth of a tree; recursive by nature
+0462 tree                              | tree5-old                              |       7 | result 32                        | depth of a tree; recursive by nature
+0462 tree                              | tree7-old                              |       9 | result 128                       | depth of a tree; recursive by nature
+0462 prime                             | prime3-old                             |      14 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime                             | prime5-old                             |      20 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime                             | prime9-old                             |      33 | result 1                         | log of the value, one per bit; could be a loop
+0462 tree-tail                         | tree0-tail                             |       2 | result 1                         | nothing: constant
+0462 tree-tail                         | tree1-tail                             |       2 | result 2                         | nothing: constant
+0462 tree-tail                         | tree2-tail                             |       2 | result 4                         | nothing: constant
+0462 tree-tail                         | tree5-tail                             |       2 | result 32                        | nothing: constant
+0462 tree-tail                         | tree7-tail                             |       2 | result 128                       | nothing: constant
+0462 prime                             | prime17-old                            |      60 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime3-tail                            |       5 | result 1                         | nothing: constant
+0462 prime                             | prime33-old                            |     113 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime5-tail                            |       5 | result 1                         | nothing: constant
+0462 prime                             | prime50-old                            |     170 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime9-tail                            |       5 | result 1                         | nothing: constant
+0462 factor                            | factor34-old                           |      60 | result 1                         | log of the value, one per bit; could be a loop
+0462 factor                            | factor50-old                           |     113 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime                             | prime100-old                           |     336 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime17-tail                           |       5 | result 1                         | nothing: constant
+0462 prime                             | prime200-old                           |     666 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime                             | prime300-old                           | >=  998 | the clock                        | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime33-tail                           |       5 | result 1                         | nothing: constant
+0462 prime-tail                        | prime50-tail                           |       5 | result 1                         | nothing: constant
+0462 factor                            | factor150-old                          |     336 | result 1                         | log of the value, one per bit; could be a loop
+0462 factor                            | factor299-old                          |     666 | result 1                         | log of the value, one per bit; could be a loop
+0462 factor-tail                       | factor34-tail                          |       5 | result 1                         | nothing: constant
+0462 factor-tail                       | factor50-tail                          |       5 | result 1                         | nothing: constant
+0462 prime-tail                        | prime100-tail                          |       5 | result 1                         | nothing: constant
+0462 prime-tail                        | prime200-tail                          |       5 | result 1                         | nothing: constant
+0462 prime-tail                        | prime300-tail                          |       5 | result 1                         | nothing: constant
+0462 factor-tail                       | factor150-tail                         |       5 | result 1                         | nothing: constant
+0462 factor-tail                       | factor299-tail                         |       5 | result 1                         | nothing: constant
+0462 power                             | power0-0-2-old                         |       2 | result 1                         | log of the value, one per bit; could be a loop
+0462 power                             | power0-1-2-old                         |       3 | result 0                         | log of the value, one per bit; could be a loop
+0462 power                             | power2-0-3-old                         |       2 | result 1                         | log of the value, one per bit; could be a loop
+0462 power                             | power2-1-3-old                         |       3 | result 2                         | log of the value, one per bit; could be a loop
+0462 power                             | power2-2-3-old                         |       4 | result 1                         | log of the value, one per bit; could be a loop
+0462 power-tail                        | power0-0-2-tail                        |       3 | result 1                         | nothing: constant
+0462 power-tail                        | power0-1-2-tail                        |       3 | result 0                         | nothing: constant
+0462 power-tail                        | power2-0-3-tail                        |       3 | result 1                         | nothing: constant
+0462 power-tail                        | power2-1-3-tail                        |       3 | result 2                         | nothing: constant
+0462 power-tail                        | power2-2-3-tail                        |       3 | result 1                         | nothing: constant
+0462 power                             | power3-7-13-old                        |       5 | result 3                         | log of the value, one per bit; could be a loop
+0462 power-tail                        | power3-7-13-tail                       |       3 | result 3                         | nothing: constant
+0462 power                             | power17-61-33-old                      |       8 | result 17                        | log of the value, one per bit; could be a loop
+0462 prime                             | prime50-wrong-old                      |     170 | result 0                         | log of the value, one per bit; could be a loop
+0462 power-tail                        | power17-61-33-tail                     |       3 | result 17                        | nothing: constant
+0462 prime                             | prime1-one-row-old                     |       6 | result 1                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime50-wrong-tail                     |       5 | result 0                         | nothing: constant
+0462 prime-tail                        | prime1-one-row-tail                    |       5 | result 1                         | nothing: constant
+0462 prime                             | prime-small-wrong-old                  |       6 | result 0                         | log of the value, one per bit; could be a loop
+0462 prime-tail                        | prime-small-wrong-tail                 |       5 | result 0                         | nothing: constant
+0462 power                             | power-depth-4611686018427387903-old    |      64 | result 2                         | log of the value, one per bit; could be a loop
+0462 power                             | power-depth-4611686018427387904-old    |      65 | result 1                         | log of the value, one per bit; could be a loop
+0462 power-tail                        | power-depth-4611686018427387903-tail   |       3 | result 2                         | nothing: constant
+0462 power-tail                        | power-depth-4611686018427387904-tail   |       3 | result 1                         | nothing: constant
+0458 prime                             | prefixprime3                           |      14 | result 1                         | log of the value, one per bit; could be a loop
+0458 prime                             | prefixprime5                           |      20 | result 1                         | log of the value, one per bit; could be a loop
+0458 prime                             | prefixprime9                           |      33 | result 1                         | log of the value, one per bit; could be a loop
+0458 prime                             | prefixprime17                          |      60 | result 1                         | log of the value, one per bit; could be a loop
+0458 prime                             | prefixprime33                          |     113 | result 1                         | log of the value, one per bit; could be a loop
+0458 factor                            | factor34                               |      60 | result 1                         | log of the value, one per bit; could be a loop
+0458 factor                            | factor50                               |     113 | result 1                         | log of the value, one per bit; could be a loop
+0458 factor                            | factor299                              |     666 | result 1                         | log of the value, one per bit; could be a loop
+0458 matrix                            | matrix96                               |       4 | result 1                         | nothing: constant
+0458 matrix                            | matrix128                              |       4 | result 1                         | nothing: constant
+0458 poly                              | poly127                                |       3 | result 1                         | nothing: constant
+0458 poly                              | poly255                                |       3 | result 1                         | nothing: constant
+0458 color                             | color120                               |       2 | result 1                         | nothing: constant
+0458 color                             | color240                               |       2 | result 1                         | nothing: constant
+0458 color                             | color480                               |       2 | result 1                         | nothing: constant
+0458 check_sqrt2                       | check_sqrt2-500                        |       2 | result ⟨1,457031482.. (2243)     | nothing: constant
+0458 check_phi                         | check_phi-500                          |       3 | result ⟨1,522900142.. (2243)     | nothing: constant
+0458 check_sqrt2                       | check_sqrt2-1000                       |       2 | result ⟨1,524731874.. (4447)     | nothing: constant
+0458 check_phi                         | check_phi-1000                         |       3 | result ⟨1,600357704.. (4447)     | nothing: constant
+0458 check_sqrt2                       | check_sqrt2-2000                       |       2 | result ⟨1,691703704.. (8855)     | nothing: constant
+0458 check_phi                         | check_phi-2000                         |       3 | result ⟨1,791393982.. (8855)     | nothing: constant
+0458 nontail                           | nontail59                              |      61 | result 59                        | the natural itself; could be a loop
+0458 nontail                           | nontail60                              |      62 | result 60                        | the natural itself; could be a loop
+0458 nontail                           | nontail61                              |      63 | result 61                        | the natural itself; could be a loop
+0458 nontail                           | nontail62                              |      64 | result 62                        | the natural itself; could be a loop
+0458 nontail                           | nontail63                              |      65 | result 63                        | the natural itself; could be a loop
+0458 nontail                           | nontail64                              |      66 | result 64                        | the natural itself; could be a loop
+0458 nontail                           | nontail65                              |      67 | result 65                        | the natural itself; could be a loop
+0458 nontail-tail                      | tail65                                 |       2 | result 65                        | nothing: constant
+playground                             | first-run                              |       1 | result 5                         | nothing: constant
+playground                             | add                                    |       1 | result 7                         | nothing: constant
+playground                             | out-of-work                            |       1 | stop {"axis":"work"}             | nothing: constant
+playground                             | out-of-construction                    |       1 | stop {"axis":"construction"}     | nothing: constant
+playground                             | let                                    |       1 | result ⟨12,12⟩                   | nothing: constant
+playground                             | tuples                                 |       1 | result ⟨20,3⟩                    | nothing: constant
+playground                             | wrong-kind                             |       1 | result ⟨option.0(⟨⟩.. (27)       | nothing: constant
+playground                             | compare                                |       1 | result ⟨order.2(⟨⟩).. (25)       | nothing: constant
+playground                             | cases                                  |       1 | result parcel.1(42)              | nothing: constant
+playground                             | calls                                  |       2 | result 22                        | nothing: constant
+playground                             | same-value                             |       1 | result ⟨⟨7⟩,⟨7⟩⟩                 | nothing: constant
+playground                             | big-numbers                            |       1 | result ⟨10000000000.. (45)       | nothing: constant
+playground                             | refused                                |       1 | stop {}                          | nothing: constant
+playground                             | interrupted                            |       1 | stop the user pressed stop       | nothing: constant
+playground                             | countdown                              |       1 | result 0                         | nothing: constant
+playground                             | rules                                  |       - | NOT RUN ValueError a definition by rules that may not match not supported yet | nothing: constant
+playground                             | no-rule                                |       - | NOT RUN ValueError a definition by rules that may not match not supported yet | nothing: constant
+tests E3                               | DC-ordinary                            |     129 | result 0                         | test of the stop itself, or small
+tests a1_analysis                      | measure                                |       5 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_analysis                      | countdown-back                         |       5 | result 0                         | test of the stop itself, or small
+tests a1_analysis                      | DC-ordinary-short                      |      64 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | again-1770                             |       3 | result ⟨option.1(92.. (31)       | test of the stop itself, or small
+tests a1_compared                      | again-1794                             |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | again-1876                             |       3 | result option.1(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | again-2380                             |       3 | result s.1(s.0(⟨⟩))              | test of the stop itself, or small
+tests a1_compared                      | again-258                              |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | big-1136                               |       2 | result b_0.2(⟨18446.. (76)       | test of the stop itself, or small
+tests a1_compared                      | big-1832                               |       2 | result option.1(⟨⟨⟨.. (19)       | test of the stop itself, or small
+tests a1_compared                      | edge-10006                             |       2 | result a.1844674407.. (35)       | test of the stop itself, or small
+tests a1_compared                      | edge-10033                             |       3 | result c8.900719925.. (23)       | test of the stop itself, or small
+tests a1_compared                      | edge-10083                             |       3 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | edge-10203                             |       3 | result c.9223372036.. (35)       | test of the stop itself, or small
+tests a1_compared                      | many-1245                              |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | many-1701                              |       2 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | many-1947                              |       4 | result s.2(y.2(y.1(.. (32)       | test of the stop itself, or small
+tests a1_compared                      | many-1989                              |       2 | result 0x.1(9223372.. (25)       | test of the stop itself, or small
+tests a1_compared                      | many-291                               |       3 | stop {"axis":"construction"}     | test of the stop itself, or small
+tests a1_compared                      | many-795                               |       2 | result 999999999999.. (27)       | test of the stop itself, or small
+tests a1_compared                      | miss-1766                              |       2 | result v.2(18446744.. (25)       | test of the stop itself, or small
+tests a1_compared                      | miss-206                               |       3 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | none-1383                              |       5 | result option.1(256)             | test of the stop itself, or small
+tests a1_compared                      | none-2055                              |       3 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | none-2319                              |       3 | result B0.2(B0.3(⟨⟩))            | test of the stop itself, or small
+tests a1_compared                      | pair-253                               |       4 | result 4294967041                | test of the stop itself, or small
+tests a1_compared                      | plain-1945                             |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | plain-3                                |       2 | result a.0(8)                    | test of the stop itself, or small
+tests a1_compared                      | plain-6                                |       2 | result ⟨⟨7⟩,⟨⟩⟩                  | test of the stop itself, or small
+tests a1_compared                      | plain-8                                |       2 | result 63                        | test of the stop itself, or small
+tests a1_compared                      | plain-9                                |       2 | result ⟨b.0(3402823.. (46)       | test of the stop itself, or small
+tests a1_compared                      | shared-1902                            |       2 | result ⟨rule.2(⟨⟩)⟩              | test of the stop itself, or small
+tests a1_compared                      | subjects-1284                          |       4 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | wait-1535                              |      19 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | wait-311                               |       5 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_compared                      | wide-1137                              |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | wide-921                               |       2 | stop {"axis":"work"}             | test of the stop itself, or small
+tests a1_compared                      | zero-1018                              |       2 | result ⟨⟩                        | test of the stop itself, or small
+tests a1_jumps                         | M1-1                                   |       2 | result ⟨⟩                        | test of the stop itself, or small
+tests a1_jumps                         | M1-2                                   |       2 | result ⟨⟩                        | test of the stop itself, or small
+tests a1_jumps                         | M1-64                                  |       2 | result ⟨⟩                        | test of the stop itself, or small
+tests a1_jumps                         | subject                                |       3 | result ⟨0,2⟩                     | test of the stop itself, or small
+tests a1_jumps                         | subject-64                             |       3 | result ⟨0,64⟩                    | test of the stop itself, or small
+tests a1_jumps                         | subject-in-subject                     |       3 | result ⟨0,2⟩                     | test of the stop itself, or small
+tests a1_jumps                         | argument-waits                         |       3 | result ⟨1,a.1(0),a.1(0)⟩         | test of the stop itself, or small
+tests a1_jumps                         | forms-wait                             |       3 | result ⟨2,b.0(a.1(0)),2⟩         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-subject                     |       5 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-initializer                 |       5 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-field                       |       5 | result ⟨⟨⟨0⟩⟩⟩                   | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-payload                     |       5 | result a.0(a.0(a.0(0)))          | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-operand                     |       5 | result 3                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-right-operand               |       5 | result 5                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-length                      |       5 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-index                       |       5 | result 1                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-as-compared                    |       5 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | jump-around-a-call                     |       5 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-to-another                     |       5 | result 1                         | test of the stop itself, or small
+tests a1_jumps                         | no-jump-in-branch-of-subject           |       4 | result a.0(⟨⟨⟨7,a.1.. (48)       | test of the stop itself, or small
+tests a1_jumps                         | deep-then-loop                         |      64 | result 7                         | test of the stop itself, or small
+tests a1_jumps                         | too-deep-then-loop                     |      65 | result 7                         | test of the stop itself, or small
+tests a1_jumps                         | T04-let-join-2                         |       3 | result 3                         | test of the stop itself, or small
+tests a1_jumps                         | T04-let-join-64                        |      65 | result 65                        | test of the stop itself, or small
+tests a1_jumps                         | T05-subject-2                          |       3 | result hold.0(4)                 | test of the stop itself, or small
+tests a1_jumps                         | T05-subject-64                         |      65 | result hold.0(66)                | test of the stop itself, or small
+tests a1_jumps                         | T06-field-2                            |       3 | result ⟨⟨⟨⟩,1⟩,1⟩                | test of the stop itself, or small
+tests a1_jumps                         | T06-field-64                           |      65 | result ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨.. (258)      | test of the stop itself, or small
+tests a1_jumps                         | T07-payload-2                          |       3 | result hold.0(hold.0(0))         | test of the stop itself, or small
+tests a1_jumps                         | T07-payload-64                         |      65 | result hold.0(hold... (513)      | test of the stop itself, or small
+tests a1_jumps                         | T08-arguments-bridge-2                 |       4 | result 2                         | test of the stop itself, or small
+tests a1_jumps                         | T08-arguments-bridge-63                |      65 | result 63                        | test of the stop itself, or small
+tests a1_jumps                         | T08-arguments-direct-2                 |       4 | result 2                         | test of the stop itself, or small
+tests a1_jumps                         | T08-arguments-direct-63                |      65 | result 63                        | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-get-index-2               |       3 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-get-index-64              |      65 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-get-subject-2             |       3 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-get-subject-64            |      65 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-left-2                    |       3 | result 2                         | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-left-64                   |      65 | result 64                        | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-length-2                  |       3 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-length-64                 |      65 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-right-2                   |       3 | result 2                         | test of the stop itself, or small
+tests a1_jumps                         | T09-operands-right-64                  |      65 | result 64                        | test of the stop itself, or small
+tests a1_jumps                         | T10-other-2                            |       4 | result ⟨2⟩                       | test of the stop itself, or small
+tests a1_jumps                         | T10-other-63                           |      65 | result ⟨5⟩                       | test of the stop itself, or small
+tests a1_jumps                         | tail-argument                          |       5 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | tail-alternating                       |       5 | result 0                         | test of the stop itself, or small
+tests a1_jumps                         | helper-at-64-after-1                   |      64 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_jumps                         | helper-at-65-after-1                   |      65 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_jumps                         | helper-at-64-after-70                  |      64 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_jumps                         | helper-at-65-after-70                  |      65 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_rules                         | loop-back                              |       6 | result 4                         | test of the stop itself, or small
+tests a1_rules                         | loop-even-odd                          |       7 | result 0                         | test of the stop itself, or small
+tests a1_rules                         | loop-with-the-entry                    |       7 | result ⟨⟩                        | test of the stop itself, or small
+tests a1_rules                         | loop-in-subject                        |       3 | result ⟨0⟩                       | test of the stop itself, or small
+tests a1_rules                         | deep-62                                |      64 | result 7                         | test of the stop itself, or small
+tests a1_rules                         | deep-63-2                              |      65 | result 7                         | test of the stop itself, or small
+tests e3_shared                        | recursion-until-short                  |      50 | stop {"axis":"work"}             | test of the stop itself, or small
+tests e3_stops                         | subject-that-comes-again               |       3 | result option.0(⟨⟩)              | test of the stop itself, or small
+tests e3_stops                         | deep                                   | >= 2169 | the clock                        | test of the stop itself, or small
+tests e3_stops                         | deep-subjects                          | >= 2269 | the clock                        | test of the stop itself, or small
+tests e3_stops                         | rules-nest                             |       3 | result ⟨7⟩                       | test of the stop itself, or small
+larger sum 1..n                        | 100                                    |     102 | result 5050                      | the natural itself; could be a loop
+larger sum 1..n                        | 300                                    |     302 | result 45150                     | the natural itself; could be a loop
+larger sum 1..n                        | 1000                                   |    1002 | result 500500                    | the natural itself; could be a loop
+larger sum of a tuple                  | 100                                    |     102 | result 295                       | length of the list; could be a loop
+larger sum of a tuple                  | 300                                    |     302 | result 897                       | length of the list; could be a loop
+larger sum of a tuple                  | 1000                                   |    1002 | result 2997                      | length of the list; could be a loop
+larger list as nested pairs            | 100                                    |     102 | result 5050                      | length of the list; recursive by nature
+larger list as nested pairs            | 300                                    |     302 | result 45150                     | length of the list; recursive by nature
+larger list as nested pairs            | 1000                                   |    1002 | result 500500                    | length of the list; recursive by nature
+larger tree, balanced                  | 100 leaves                             |       9 | result 100                       | depth of a tree; recursive by nature
+larger tree, random splits             | 100 leaves                             |      16 | result 100                       | depth of a tree; recursive by nature
+larger tree, a path                    | 100 leaves                             |     101 | result 100                       | depth of a tree; recursive by nature
+larger tree, balanced                  | 1000 leaves                            |      12 | result 1000                      | depth of a tree; recursive by nature
+larger tree, random splits             | 1000 leaves                            |      24 | result 1000                      | depth of a tree; recursive by nature
+larger tree, a path                    | 1000 leaves                            |    1001 | result 1000                      | depth of a tree; recursive by nature
+larger 08-prime                        | 65537                                  |      37 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+larger 08-prime                        | 1000003                                |      43 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+larger 08-prime                        | 2147483647                             |      65 | result prime.0(⟨⟩)               | log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature
+larger 09-shortest                     | 20                                     |       8 | result shortest.0(⟨19,0⟩)        | nothing: constant
+larger 09-shortest                     | 60                                     |       8 | result shortest.0(⟨59,0⟩)        | nothing: constant
+larger 10-pell                         | 1000                                   |      15 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+larger 10-pell                         | 1e12                                   |      45 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+larger 10-pell                         | 1e30                                   |     105 | result pell.0(⟨⟩)                | log of the value, one per bit; could be a loop
+larger 11-planarity                    | 20                                     |       7 | result planar.0(⟨⟩)              | nothing: constant
+larger 12-polynomial                   | 12                                     |      19 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+larger 12-polynomial                   | 30                                     |      37 | result answer.1(⟨⟩)              | length of a list as nested pairs (the degree), one per item; recursive by nature where it builds a list
+larger 13-code                         | 20                                     |       8 | result code.0(⟨⟩)                | nothing: constant
+
+   Also 1043 distinct starts of the repository's tests in which no definition can open itself again. Their text bounds the level: at most 4. NOT RUN.
+
+   Runs that the clock ended, and where they would have ended (INFERENCE):
+      0435 prime-a3b prime50: came to 214, reckoned 329
+      0435 prime-a3b prime50-wrong: came to 214, reckoned 329
+      0462 prime prime300-old: came to 998, reckoned 998
+
+3. The smallest D that lets the given part of the runs end
+                                                              runs  50%   90%   95%   99%   all   stop at 64
+   all examples                                                323    6    63   170   666   998   29   (4 did not end: reckoned, or lower bounds)
+   without 0458's seven starts placed around 64                315    6    60   170   666   998   26   (4 did not end: reckoned, or lower bounds)
+   .. that can open a definition again (recursive)             133    9   329   666   693   998   26   (4 did not end: reckoned, or lower bounds)
+   .. by family, its deepest run                                59    7   336   666   998   998   10   (3 did not end: reckoned, or lower bounds)
+   .. families that are recursive                               25   19   666   693   998   998   10   (3 did not end: reckoned, or lower bounds)
+   recursive tests of the repository                           102    4    65    65  2169  2269   19   (2 did not end: reckoned, or lower bounds)
+   the larger inputs                                            27   45  1002  1002  1002  1002   13
+
+4. The deepest ten examples
+     998  0462 prime prime300-old
+     693  0435 poly-a3b poly31
+     693  0435 poly-a3b poly31-wrong
+     666  0435 prime prime200
+     666  0435 prime prime200-wrong
+     666  0462 prime prime200-old
+     666  0462 factor factor299-old
+     666  0458 factor factor299
+     336  0435 factor factor150
+     336  0435 prime prime100
+
+5. Families with a run beyond 64
+   0435 factor                            1 of 2
+   0435 matrix-a3b                        2 of 4
+   0435 poly-a3b                          2 of 2
+   0435 prime                             6 of 6
+   0435 prime-a3b                         2 of 2
+   0462 prime                             6 of 12
+   0462 factor                            3 of 4
+   0462 power                             1 of 9
+   0458 prime                             1 of 5
+   0458 factor                            2 of 3
+   0458 nontail                           3 of 7
+   tests E3                               1 of 1
+   tests a1_jumps                         15 of 52
+   tests a1_rules                         1 of 6
+   tests e3_stops                         2 of 4
+   larger sum 1..n                        3 of 3
+   larger sum of a tuple                  3 of 3
+   larger list as nested pairs            3 of 3
+   larger tree, a path                    2 of 2
+   larger 08-prime                        1 of 3
+   larger 10-pell                         1 of 3
+
+6. Two rules, and what depth costs
+   prime: level = bits(n)+4 in 17 of 17 whole runs; sum 1..n: level = n+2 in 3 of 3
+   prime100: recursive, level 336: 118 MB in 6.2 s; as a loop, level 5: 135 MB in 1.5 s
+   prime200: recursive, level 666: 230 MB in 21.9 s; as a loop, level 5: 265 MB in 2.1 s
+   prime300: recursive, level 998: 276 MB in 60.0 s, not at its end; as a loop, level 5: 445 MB in 3.2 s
+
+7. What grows how (SOURCE: the levels above; INFERENCE: the rules beyond the measured sizes)
+   constant                 loops of self tail calls: shortest walk, planarity, code distance, matrix, poly and color of edition 4, sqrt2, phi, pi, e, log2, every -tail text of 0462
+   log of the value         prime and factor: bits(n)+4. So 336 at 100 digits, 666 at 200, 998 at 300, and about 3330 at 1,000 (INFERENCE). Pell: bits(a)+5.
+                            Edition 3 has no product or division, so each product adds its own bits: poly31 needs 693 there and 3 in edition 4.
+                            Its prime50 did not end; the same recursions, reckoned by hand, give 329 (INFERENCE; that reckoning gave the measured 20, 31, 56 at 3, 5, 9 digits).
+   linear in the natural    1+..+n by a plain recursion: n+2
+   linear in a list         sum of a tuple, a list as nested pairs: length+2, so 1,002 for 1,000 items. Irreducible polynomial: degree+7.
+   depth of a tree          leaf count: height+2. 1,000 leaves: 12 balanced, 24 in the random trees above, 1,001 as a path (100 leaves gave 101).
+                            Shelf's prime proof tree: storeys of the tree and bits of the primes add up.
+   Could be a loop with an accumulator: the power, the products and quotients by doubling, the sums over a natural or a tuple. 0462 did it for the power: level 5 at every size.
+   By nature: trees, and lists as nested pairs that are built or mapped in order. A loop can do those too, but only with its own list of what is left to do.

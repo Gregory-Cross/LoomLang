@@ -1,0 +1,96 @@
+Before the patch, all profiles:
+1033 programs, 123 refused by the compiler: {'a3b-pair': 26, 'a2-tuple-pair': 3, 'unregistered': 1, 'a2-pair': 10, 'a1-add-pair': 1, 'b13-pair': 4, 'b4-pair': 65, 'b8-pair': 13}
+profile        system   mode         functions    count  least median   most  the largest is
+a1-add-pair    linux    development  all              9    192    240    336  NM2.json/:root (1, 8)
+a1-add-pair    linux    production   all              9    192    240    336  NM2.json/:root (1, 8)
+a1-add-pair    windows  development  all              9    192    256    352  NM2.json/:root (1, 8)
+a1-add-pair    windows  production   all              9    192    256    352  NM2.json/:root (1, 8)
+a2-pair        linux    development  all             96    192    256    432  ZLC1u.json/:root (1, 12)
+a2-pair        linux    production   all             96    192    256    432  ZLC1u.json/:root (1, 12)
+a2-pair        windows  development  all             96    192    256    448  ZLC1u.json/:root (1, 12)
+a2-pair        windows  production   all             96    192    256    448  ZLC1u.json/:root (1, 12)
+a2-tuple-pair  linux    development  all             38    192    240   3312  LC1u-long.json/:root (1, 132)
+a2-tuple-pair  linux    production   all             38    192    240   3312  LC1u-long.json/:root (1, 132)
+a2-tuple-pair  windows  development  all             38    192    256   3328  LC1u-long.json/:root (1, 132)
+a2-tuple-pair  windows  production   all             38    192    256   3328  LC1u-long.json/:root (1, 132)
+a3a-pair       linux    development  all            308     16    256   2784  a1_order.json/60/start:root (1, 110)
+a3a-pair       linux    development  on a cycle       2    288    288    336  e3_shared.json/27/start:definition_1 (1, 6)
+a3a-pair       linux    production   all            308     16    256   2784  a1_order.json/60/start:root (1, 110)
+a3a-pair       linux    production   on a cycle       2    288    288    336  e3_shared.json/27/start:definition_1 (1, 6)
+a3a-pair       windows  development  all            308     16    272   2800  a1_order.json/60/start:root (1, 110)
+a3a-pair       windows  development  on a cycle       2    384    384    432  e3_shared.json/27/start:definition_1 (1, 6)
+a3a-pair       windows  production   all            308     16    272   2800  a1_order.json/60/start:root (1, 110)
+a3a-pair       windows  production   on a cycle       2    384    384    432  e3_shared.json/27/start:definition_1 (1, 6)
+a3b-pair       linux    development  all            858     16    304   2144  a1_compared.json/6/start:root (1, 74)
+a3b-pair       linux    development  on a cycle     104    304    416    880  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       linux    production   all            858     16    304   2144  a1_compared.json/6/start:root (1, 74)
+a3b-pair       linux    production   on a cycle     104    304    416    880  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       windows  development  all            858     16    336   2160  a1_compared.json/6/start:root (1, 74)
+a3b-pair       windows  development  on a cycle     104    304    432    896  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       windows  production   all            858     16    336   2160  a1_compared.json/6/start:root (1, 74)
+a3b-pair       windows  production   on a cycle     104    304    432    896  a1_compared.json/2/start:definition_1 (4, 25)
+a4-pair        linux    development  all             16    336    384    912  a4_compared.json/75/start:root (1, 32)
+a4-pair        linux    production   all             16    336    384    912  a4_compared.json/75/start:root (1, 32)
+a4-pair        windows  development  all             16    352    400    928  a4_compared.json/75/start:root (1, 32)
+a4-pair        windows  production   all             16    352    400    928  a4_compared.json/75/start:root (1, 32)
+b13-pair       linux    development  all            185    192    304    432  IX0b.json/:root (1, 12)
+b13-pair       linux    development  on a cycle       1    352    352    352  DC7.json/:definition_0 (1, 7)
+b13-pair       linux    production   all            185    192    304    432  IX0b.json/:root (1, 12)
+b13-pair       linux    production   on a cycle       1    352    352    352  DC7.json/:definition_0 (1, 7)
+b13-pair       windows  development  all            185    192    336    448  IX0b.json/:root (1, 12)
+b13-pair       windows  development  on a cycle       1    384    384    384  DC7.json/:definition_0 (1, 7)
+b13-pair       windows  production   all            185    192    336    448  IX0b.json/:root (1, 12)
+b13-pair       windows  production   on a cycle       1    384    384    384  DC7.json/:definition_0 (1, 7)
+b2-pair        linux    development  all              5    192    192    240  WP1.json/:root (1, 4)
+b2-pair        linux    production   all              5    192    192    240  WP1.json/:root (1, 4)
+b2-pair        windows  development  all              5    192    192    256  WP1.json/:root (1, 4)
+b2-pair        windows  production   all              5    192    192    256  WP1.json/:root (1, 4)
+b3-pair        linux    development  all             42    192    256    352  G27.json/:root (1, 7)
+b3-pair        linux    development  on a cycle       4    256    256    256  G17.json/:definition_2 (1, 3)
+b3-pair        linux    production   all             42    192    256    352  G27.json/:root (1, 7)
+b3-pair        linux    production   on a cycle       4    256    256    256  G17.json/:definition_2 (1, 3)
+b3-pair        windows  development  all             42    192    272    544  G26.json/:root (1, 6)
+b3-pair        windows  development  on a cycle       4    272    272    272  G17.json/:definition_2 (1, 3)
+b3-pair        windows  production   all             42    192    272    544  G26.json/:root (1, 6)
+b3-pair        windows  production   on a cycle       4    272    272    272  G17.json/:definition_2 (1, 3)
+b4-pair        linux    development  all              1    192    192    192  gate-b4.json/:root (1, 2)
+b4-pair        linux    production   all              1    192    192    192  gate-b4.json/:root (1, 2)
+b4-pair        windows  development  all              1    192    192    192  gate-b4.json/:root (1, 2)
+b4-pair        windows  production   all              1    192    192    192  gate-b4.json/:root (1, 2)
+b8-pair        linux    development  all              1    192    192    192  gate-b8.json/:root (1, 2)
+b8-pair        linux    production   all              1    192    192    192  gate-b8.json/:root (1, 2)
+b8-pair        windows  development  all              1    192    192    192  gate-b8.json/:root (1, 2)
+b8-pair        windows  production   all              1    192    192    192  gate-b8.json/:root (1, 2)
+unknown-pair   linux    development  all              2    192    192    240  MR-unknown.json/:root (1, 4)
+unknown-pair   linux    production   all              2    192    192    240  MR-unknown.json/:root (1, 4)
+unknown-pair   windows  development  all              2    192    192    256  MR-unknown.json/:root (1, 4)
+unknown-pair   windows  production   all              2    192    192    256  MR-unknown.json/:root (1, 4)
+unregistered   linux    development  all              1    192    192    192  grounds-5b.json/:root (1, 2)
+unregistered   linux    production   all              1    192    192    192  grounds-5b.json/:root (1, 2)
+unregistered   windows  development  all              1    192    192    192  grounds-5b.json/:root (1, 2)
+unregistered   windows  production   all              1    192    192    192  grounds-5b.json/:root (1, 2)
+
+frame of a definition minus 24 bytes for each cell: least, median, most
+linux    development    652 functions   152   160   288
+linux    production     652 functions   152   160   288
+windows  development    652 functions   136   168   328
+windows  production     652 functions   136   168   328
+
+
+After the patch, edition 3 (the activation has one more pointer; no number here moved):
+462 programs, 26 refused by the compiler: {'a3b-pair': 26}
+profile        system   mode         functions    count  least median   most  the largest is
+a3b-pair       linux    development  all            858     16    304   2144  a1_compared.json/6/start:root (1, 74)
+a3b-pair       linux    development  on a cycle     104    304    416    880  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       linux    production   all            858     16    304   2144  a1_compared.json/6/start:root (1, 74)
+a3b-pair       linux    production   on a cycle     104    304    416    880  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       windows  development  all            858     16    336   2160  a1_compared.json/6/start:root (1, 74)
+a3b-pair       windows  development  on a cycle     104    304    432    896  a1_compared.json/2/start:definition_1 (4, 25)
+a3b-pair       windows  production   all            858     16    336   2160  a1_compared.json/6/start:root (1, 74)
+a3b-pair       windows  production   on a cycle     104    304    432    896  a1_compared.json/2/start:definition_1 (4, 25)
+
+frame of a definition minus 24 bytes for each cell: least, median, most
+linux    development    422 functions   152   160   288
+linux    production     422 functions   152   160   288
+windows  development    422 functions   136   168   328
+windows  production     422 functions   136   168   328
