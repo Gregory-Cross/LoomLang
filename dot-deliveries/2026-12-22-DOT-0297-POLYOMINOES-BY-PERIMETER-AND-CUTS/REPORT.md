@@ -1,0 +1,139 @@
+# 0297 · Fixed polyominoes by edge perimeter and cut cells
+
+**PARTIAL (author evidence).** No joint edge-perimeter/articulation-cell table through size 16 or beyond was found in the public literature searched; this is not a novelty theorem. The small mathematical census is complete and can be independently checked without repeating generation: both generators agree on every shape and every bin through n=9, the certificate lists contain 13,702 distinct verified shapes across these sizes, and their totals match the independently published exact totals. A single E3 candidate program, six start documents, an exact logical-price model through n=6, and a structural bound of eight simultaneous activations are delivered. The missing part is execution/admission/record and cleanup replay on a real E3 evaluator or compiled image; **NOT RUN**, not accepted, not installed, no native conclusion. Independent reviewer still needed. The n=7..14 program prices are estimates only; no large search was attempted. At 1 μs per paid event the cubic-scale estimate reaches n=12 within a day, not n=13; real record emission, replay, memory, compiler performance and physical execution are unknown.
+
+## 1. Source binding and literature gate
+
+SOURCE · All 20 inputs listed in INPUT_BINDINGS.json were obtained by the coordinator from the named public LoomLang Git objects. I rehashed their exact staged bytes against the manifest prior to use (20/20 matched). Base 7bae139e15a710fc57c1136afbb8a795c8b267cc; 0227 prior report comes instead from 71bbdec6afef74da47f736d8ad8ce100ea0d90b3, as explicitly permitted. No other repository file used. SOURCE · E3/EDITION.md and E3/REFERENCE.md are proposed edition material; this is not a claim concerning an installed compiler. All literature links were accessed 2026-12-23 UTC (public reading only).
+
+- SOURCE · D. Hugh Redelmeier, *Counting polyominoes: Yet another attack*, Discrete Mathematics 36 (1981), 191–203. [Article PDF](https://andres.jaimes.net/files/2008/06/counting-polyominoes-yet-another-attack.pdf), pp. 191, 196–198. The abstract says “All polyominoes containing up to 24 squares have been enumerated”; §4 says “below the x-axis or on it to the left of the origin”. His fixed-count depth-first sibling exclusion is the direct precedent of our generator A. This is total count and symmetry, not the requested joint statistic. Publisher page could not be opened; mirrored article itself was readable.
+- SOURCE · Iwan Jensen, *Enumerations of lattice animals and trees*, J. Stat. Phys. 102 (2001); [2000 author preprint](https://arxiv.org/abs/cond-mat/0007239), intro, §2 and Table II. “the calculation (up to translation) of the number of animals” is the scope. Improved finite lattice/transfer matrix computes totals up to n=46 and induced lattice-tree totals up to n=44; Table II independently supplies n=1..14 totals and n=1..9 tree totals. The intro reports earlier perimeter polynomial computations by Sykes and Glen through n=19; these count percolation-style perimeter, not articulation. The n=10/11 comparison numbers in the card agree with Table II.
+- SOURCE · Andrei Asinowski, Gill Barequet, Yufei Zheng, *Enumerating Polyominoes with Fixed Perimeter Defect*, Electronic Notes in Discrete Mathematics 61 (2017), 61–67, DOI 10.1016/j.endm.2017.06.021, [author institution abstract](https://cris.technion.ac.il/en/publications/enumerating-polyominoes-with-fixed-perimeter-defect-2/). “number of empty cells neighboring the polyomino” is the definition of perimeter there. They derive formulas for fixed deficit from maximum of that statistic. Related but not edge perimeter here, and no cut-cell refinement established. Full ScienceDirect page inaccessible; institutional abstract readable.
+- SOURCE · Matthew Kahle and Érika Roldán, *Polyominoes with maximally many holes*, 2018 preprint, Geombinatorics 29 (2019), [author-hosted full text](https://www.matthewkahle.org/sites/default/files/papers/polyominoes-Geombinatorics.pdf), §3.1 equation (5), 4n=p(A)+2b(A). They define p as all exposed edges and note “edge that forms part of a hole in the polyomino”. Their goal is holes rather than the number of articulation cells; the identity and tree/max-perimeter relationship apply to ours.
+- SOURCE · Gill Barequet and Gil Ben-Shachar, *Counting Polyominoes, Revisited*, ALENEX (2024), 133–143, [institutional author publication abstract](https://cris.technion.ac.il/en/publications/counting-polyominoes-revisited/). “extend significantly the count of polyominoes from 56 to 70 terms”. Their rotated bounding boxes improve Jensen's method, which is evidence that counting without listing has real value for the area marginal. The exact current long table is not needed here and no joint cut statistic is established from the abstract. Full proceedings not inspected.
+- SOURCE · OEIS A325111 and A370064 concern articulation counts in general connected graphs, not embedded fixed lattice animals or perimeter; A001168 is the area total. A391197 is a perimeter marginal, not an area-and-cut-cell table. These were search leads, not authorities for the joint statistic.
+
+INFERENCE · Literature gap is bounded: searched mathematical terms only, including:
+  * fixed polyomino enumeration joint perimeter articulation points cut cells count lattice animals
+  * polyominoes perimeter articulation points generating function cut vertices enumeration
+  * polyomino enumeration perimeter articulation squares Redelmeier Jensen
+  * polyomino “articulation points” enumerate lattice animals perimeter
+  * lattice animals “articulation” perimeter enumeration cut sites
+  * Iwan Jensen enumeration lattice animals trees perimeter polynomials bond perimeter site perimeter
+  * polyominoes cut squares number articulation points OEIS biconnected enumeration
+  * “polyominoes” “cut vertices” enumeration fixed
+  * “lattice animals” “articulation points” enumeration
+  * polyominoes joint area edge perimeter exact enumeration Jensen Burkhardt
+  * polyominoes biconnected cutpoints enumeration lattice animal articulation percolation polyomino
+  * “edge perimeter” “fixed polyominoes” table counts area perimeter OEIS
+  * “polyominoes” “perimeter” “articulation” cut cells counting graph
+  * lattice animals “articulation sites” statistics enumeration
+  * polyomino lattice animals articulation points biconnected enumeration “cut” points lattice animal
+  * Mertens lattice animals a fast enumeration algorithm and new perimeter polynomials 1990 square lattice
+  * fixed polyominoes number of edge perimeters area enumeration common edges
+  * Counting Polyominoes Revisited Barequet Ben-Shachar
+  * polyominoes “articulation points” “perimeter” enumeration cut squares.
+
+Search returns many uses of “no cut point” in the definition of edge connectivity, not graph vertex connectivity after deleting a square; read these cautiously. Other sources count empty neighbor sites rather than exposed edges. No verified source yielding our joint table at any n was located. No claim of exhaustive search, or that no one has computed it privately; abstracts alone cannot exclude results deeper in unopened texts. The gate does not reject the educational Loom example.
+
+## 2. Exact definition and quick-method gate
+
+INFERENCE · A fixed n-polyomino is a nonempty finite S subset of integer coordinate pairs, |S|=n, connected by four-neighbor moves. Quotient by translations alone, not rotations or reflections; include holes. p(S) is the number of directed pairs (occupied cell, adjacent empty position), hence all exposed unit edges including hole boundaries; c(S) is the number of v in S for which the induced graph S−v has more than one component (empty or singleton is not disconnected for this statistic).
+
+The gate was declared before programs and runs (FREEZE.md). For disjoint pieces A,B with e(A,B) touching edges, p(A union B)=p(A)+p(B)−2e(A,B); a line of four and a 2×2 square from two dominoes show why a scalar sum misses contacts. These same examples have 2 versus 0 articulation cells even though both pieces have zero. For a single bridge joining blocks at a,b, their articulation counts do add with corrections: add one at endpoint a iff |A|>1 and a was not already a cut vertex, similarly b. Removing any other vertex disconnects the union exactly when it disconnects its own component. Thus even this simple decomposition needs endpoint data, and multiple contacts invalidate the bridge hypothesis. If blocks B have articulation overlaps one may use p(G)=sum p(B)−4(b−1), b the number of blocks (edge sets partition and block-cut tree gives sum |B|=n+b−1); but distinct cut vertices must still be counted and valid geometric placements/other contacts must be accounted for. No independent convolution from block marginals follows.
+
+The order-8 lattice symmetry group acts on both statistics and leaves translation classes permuted. Each orbit contributes exactly 8/size(stabilizer) to its bin. It reduces enumeration by at most a constant 8, not by an exponential factor; division by 8 indiscriminately fails for the square and other symmetric shapes. A T tetromino and a four-cell line both have p=10 and different c=1 and 2, so p alone is insufficient. The maximum p=2n+2, since each occupied cell contributes four sides and every occupied adjacency consumes two. Equality iff the connected adjacency graph has n−1 edges, hence is a tree. On trees with n≥2 the cut statistic is n minus number of leaves, and the n=1 exception has zero cuts. This gives a useful partial shortcut but not the joint table.
+
+PROPOSED · The serious non-listing rival is an augmented frontier transfer matrix. Track ordinary connectivity and, separately, partition and sealed-component flags for each possible deleted occupied cell; when a vertex is forgotten, retain its deletion signature until the end. Multiple deletions whose signatures coincide could share a multiplicity. Edge perimeter updates by local contact count as each square is inserted. Completed disconnected components need an explicit flag even if their last frontier vertex vanishes; two such components, or one plus surviving material, witness a cut. This suggests a precise compression question, not an implemented algorithm: a proof must ensure all such tracked deletion signatures suffice to finish the joint count, including inactive deleted cell identities and newly inserted future deletions. Number of signatures could itself explode. Jensen's total-count result supports considering this rival; this study does not claim no faster exact method. Do not scale the deliberately simple program to large n until the independent review tries this gate.
+
+## 3. Enumeration and statistics, by hand
+
+INFERENCE · Method A (census.py) anchors at the unique cell of least y, then least x among ties, translating it to (0,0). The allowed domain is y>0 or y=0,x≥0. The state (S,U,F) holds the connected anchored cells S, a duplicate-free list U of all permitted adjacent cells not in S or forbidden set F, and previously excluded frontier candidates F. Initially S={(0,0)}, U=[(1,0),(0,1)], F empty. At a node take the next u from U; its inclusion branch changes S to S+u and extends the remaining U by new uncovered allowed neighbors of u not in S+u, U or F. The sibling branch instead leaves S alone, places u in F, and continues through the remaining U.
+
+Proof: additions preserve connectedness and the anchor, and the frontier invariant by inspection of all edges from the newly added cell. For any connected anchored target T extending S and avoiding F, if T≠S some allowed frontier edge lies in T−S, by following a path in T from S. At the first branch whose candidate lies in T choose inclusion, rejecting earlier candidates, all necessarily outside T. Induct on remaining target cells. If T=S, output when n reached rather than extending. Conversely every selected branch records disjoint obligations u in T or u not in T; different leaves first diverge on such a cell, so cannot produce the same T. The unique anchor means distinct leaves have distinct translation classes. A dimension bound follows from connectedness: any cell lies within n−1 edge steps of the root, hence the search is finite at fixed n; each exclusion removes a candidate and inclusion increases |S|. The candidate worklist in the E3 program is merely a depth-first simulation of these same branches; processing a sibling later does not change its frozen F.
+
+INFERENCE · Method B: all occupied coordinate sets in generation n are normalized by translating both minima to zero; insert every neighbor not already occupied, normalize, and store just one occurrence of each set in generation n+1. Every connected graph has a spanning tree. For n>1 delete a tree leaf; remaining tree still spans a connected (n−1)-cell set, so induction guarantees B reaches the target at next generation. Normalization is unique under translation, hence the deduplicated set counts each exactly once. Shape-by-shape equality of A and B was tested, not merely same totals.
+
+INFERENCE · Each pair of adjacent squares makes one interior edge counted twice in the 4n sides. A's p=4n−2m, B counts exposed directions independently. For each deletion, A flood fills from any surviving vertex, adding only surviving unvisited neighbors. Invariant: every reached vertex has a path from root without deleted cell; every remaining reachable vertex eventually joins because otherwise the first missing path edge leaves a processed vertex. Therefore deletion disconnects iff some surviving vertex remains unreached. For n=1 treat empty set as not increasing number of components. B independently merges singleton sets for every surviving adjacent unordered pair and counts final groups. Each merge preserves exact reachability classes for processed edges; after all processed, classes are connected components. Compare each shape's keys separately. The two generators share four-neighbor definition and normalization for equality checks; not independent of these conventions, for which hand domino and square controls suffice.
+
+## 4. One E3 program and depth
+
+PROPOSED · program.py expands a notation-only macro tree into 16 definitions and 484 sites, explicit local/literal, call, let, tuple, get, length, prim add/sub/compare and case_of. It produces six complete *candidate documents* start-1.json through start-6.json. Same program, only input natural/pool and context labels differ. For n=7..14 program.py's start(n) yields the same program, **NOT RUN**. Domain n integer 1..14; no claim for n=0 or >14. Every written site is a distinct site ID, with resolved lexical names and complete selected-arm branches (one mapped case plus else). No rule matcher, loop, nullary call, division, result map, admission_mode, guards or answer adapters. One plain unary main; a3b-pair; builtin_pool contains distinct empty and none roots; ordered arguments; no external interruption; grant {} (absent axis limits). Document bytes <16KB, JSON nesting depth 8. The length/compare emptiness test uses nil as empty tuple, cons(h,t) as 2-tuple. Every list cursor tests nil before using get; histogram rows are exactly triples. Only natural arithmetic and order cases arise. The reference descriptor is named by its hash in each start; actual image/receipt binding still needs independent admission/run.
+
+Encoding: use natural 2048+x+64y. For n<=14 all occupied cells satisfy |x|≤13 and 0≤y≤13, and neighbors one extra step remain nonnegative even if y=−1. Width 64 exceeds twice the horizontal excursion, so identifiers are injective, ±1 and ±64 implement exactly lattice neighbors without wrap or truncated underflow, and at y≥0, code≥2048 implements precisely the anchored half-plane. Repeated fields allowed (bounded by written tuple positions, not distinct values), every literal and local read pays anew.
+
+Functions:
+- member and lsize tail-scan cons lists; neighbors emits four distinct neighbor identifiers; offer and grow filter the half-plane frontier against S,U,F.
+- step maintains (n,k,S,U,F,pending,h). If U nonempty, push a sibling state (k,S,Urest,F+u) and proceed with S+u. At target size k+1=n, score the shape then self-jump with empty U, so next step restores sibling off pending. Otherwise grow U and self-jump directly. Empty U pops a pending sibling (still a self-jump); empty pending returns histogram. main handles n=1 separately.
+- exposed/perimeter sum four minus occupied neighbors for each cell. onecut picks any surviving root, flood uses push to inspect all four neighbors for each worklist item, marking newly seen vertices at enqueue and never revisiting one. The same reachability proof as §3 applies; lsize returns its reachability size and comparison to n−1 determines cut. cuts scans all deletions, accumulates count. n=1 branch returns 0 per deletion.
+- score calls bump(p,c,h,nil), which scans distinct histogram rows and increments an exact match once or inserts new row; restore reinserts prefix by self jumps. Invariant: h stores all reached keys with their multiplicity, no duplicate key; prefix and suffix disjoint by key. Returning a cons list of triples in unspecified discovery order is sufficient; model sorts only for comparison, not as a charged part of this output.
+
+SOURCE · E3-b: “Jump only to self in whole-result position through roots, let bodies and selected continuations with no residual action.” Consequently a first macro/model draft using mutually tail-calling pop and step did not prove the bound. The draft logs are retained separately and not the final price evidence. Correction frozen before rerun: replace pop by step's own empty-frontier branch, and treat every non-self call as an ordinary additional activation. The static checker now finds 17 written self calls, each at whole-result position; it rejects any cycle of non-self calls. Every non-self chain is in the acyclic graph logged in STATIC.log. Longest is main→step→score→cuts→onecut→flood→push→member: eight activation nodes, seven call edges (even counting the root as one, under 64). No hidden recursion in the construction of a single AST expression. This bounds *open calls*, not sizes of lists, retained values or frame/ticket counts. All iterative loops are self jumps; output helper non-self calls contribute at most the eight-node chain. E3-b requires activation replacement and binding release order, not simulated physical ownership in this model.
+
+SOURCE · E3-d B14 disallows case_of as direct Add/Sub/Compare/get/length operand (including peeling let bodies). static.py scans every site and peels let bodies on these operands; all pass. No rule heads, therefore MATCH.md/UNMATCHED.md failure patterns not used. CASE.md contribution-one rule applies to order cases; ANALYSIS.md selected case/else both structural and subject evaluated once; LET.md binds and threads grant, CALL.md transfer paid once, no repeated callee entry. RESULT.md checked result maps do not apply to these plain helper definitions; OUTCOME.md/OBSERVATION.md distinguish actual terminal and observer evidence, which this logical model does not claim.
+
+## 5. Exact joint tables (two methods)
+
+INFERENCE · nonzero (p,c):count bins, all other bins zero. TABLES.json contains full rows and logs. Both methods reached all declared sizes, no cap hit (13,702 A nodes <20,000, 115,320 B neighbor contacts <300,000). The sum at n=7,8,9 is the required 760, 2725, 9910. The card's n=10 and n=11 totals 36446 and 135268 are independently published in Jensen Table II; they were not enumerated at this card's bound.
+
+| n | Total | Bins (p,c):count |
+|---|---:|---|
+|1|1|(4,0):1|
+|2|2|(6,0):2|
+|3|6|(8,1):6|
+|4|19|(8,0):1; (10,1):4; (10,2):14|
+|5|63|(10,1):8; (12,1):1; (12,2):20; (12,3):34|
+|6|216|(10,0):2; (12,1):4; (12,2):36; (14,2):8; (14,3):84; (14,4):82|
+|7|760|(12,1):22; (14,2):32; (14,3):136; (16,3):64; (16,4):308; (16,5):198|
+|8|2725|(12,0):6; (14,1):8; (14,2):126; (16,0):1; (16,2):2; (16,3):200; (16,4):474; (18,3):16; (18,4):374; (18,5):1048; (18,6):470|
+|9|9910|(12,0):1; (14,1):72; (16,2):84; (16,3):572; (18,1):12; (18,3):64; (18,4):1072; (18,5):1560; (20,3):2; (20,4):180; (20,5):1857; (20,6):3312; (20,7):1122|
+
+INFERENCE · The earlier card 0227 exact six bins at n=6 carry over unchanged. Maximum-perimeter marginal is [1,2,6,18,55,174,570,1908,6473] exactly, agreeing with Jensen's independent lattice-tree totals for n=1..9. This matters because the maximum perimeter column is known without computing any articulation statistic. It catches some bin errors but does not certify every cut count.
+
+## 6. Exact price model, estimated scale
+
+SOURCE · E3/EDITION.md E3-b and its exact descriptor rows fix b(x)=max(1,binary width of x), m=max(a,b), t=b(2(a+b+2)). ADD.md, SUB.md, COMPARE.md, TUPLE.md, GET.md and LENGTH.md give corresponding charged transitions. Under funded ordinary evaluation the logical model reads and charges each actual written site reach. Top.entry, local.read, literal.read and call.ordinary each (1,0), add (a+b+3(m+1)+4t,b(x+y)), sub (a+b+a+4t+2(m+1),b(max(x−y,0))), compare (a+b+4+4t+[a=b]2m,2), tuple (s+j+1,j+1) with natural width or 1 for each tuple field, get inside (2+b(index),0), length tuple (1+b(j),b(j)). Analysis and let are structural. Correctness of charges independent of interning hit, because formation charges still apply on hits. All arithmetic model operands are naturals; all get indexes in range. Each written call argument supplies an earlier paid event ID, distinct across its positions and across the run as E3-b requires; model tracks this injectivity and only the caller-site event survives as the producer of a call expression. A genuine evaluator additionally checks tickets and cleanup, NOT RUN.
+
+INFERENCE · model.py parses the actual delivered JSON definitions, checks each scoped site tree and call arity, evaluates the written AST, and sums exact row charges. It does not call the combinatorial counting routines; output histograms were compared to TABLES.json from the two independent methods. It follows only chosen continuation, restores self calls as jumps only in allowed position, and counts every committed call. Final result and prices:
+
+|n|W|C|paid events|peak activations|
+|--:|--:|--:|--:|--:|
+|1|1681|163|260|5|
+|2|16482|1394|2373|8|
+|3|124540|9686|16827|8|
+|4|759904|56011|99680|8|
+|5|4296625|304611|553580|8|
+|6|23212037|1594927|2956567|8|
+
+Detailed row counts PRICES.json, MODEL.log. No 10,000,000-event cap reached. Exact for the funded author model, not a reference-engine/native observed number. The earlier MODEL-DRAFT.log reflects the corrected faulty mutual-tail construction and is not evidence for final price/depth. Provenance of the actual value, per-call activation identity, generation consistency, full EOS and captures need an independent actual evaluator run (NOT RUN). For such a run, exact grants can be set from this price table, with a separate one-short control; current starts deliberately use unrestricted axes.
+
+PROPOSED estimate, not run · With lists, each candidate membership O(n), one flood O(n²), n deletions O(n³). Histogram lookup O(n²) possible keys; frontier and forbidden lists at most O(n) along one connected prefix, since every forbidden cell has been an exposed neighbor of an included cell, persists at that prefix, and there are at most 4n exposed contacts. Score output stores only one row per key. DFS partial-prefix counts and constant factors vary; extrapolate each total quantity Q from n=6 by ceil(Q6 * A(n)/216 * (n/6)^3) using Jensen Table II total A(n). Treat width-sensitive W,C mean multiplier as approximately stable, but larger counters may grow in width. As sensitivity, n² scaling is shown for time only. Neither is a strict upper bound. One microsecond per paid event, not per W unit, gives these approximate times; there are 86,400,000,000 events in a day at this rate.
+
+| n | Published A(n) | W est | C est | events est | hours at 1 μs | hours n² |
+|--:|--:|--:|--:|--:|--:|--:|
+|7|760|129692083|8911300|16519160|0.00459|0.00393|
+|8|2725|694132245|47694663|88413115|0.02456|0.01842|
+|9|9910|3594238855|246964478|457805922|0.12717|0.08478|
+|10|36446|18132413849|1245899980|2309564491|0.64155|0.38493|
+|11|135268|89573362218|6154693528|11409151503|3.16921|1.72866|
+|12|505861|434891268477|29881902487|55393034785|15.38695|7.69348|
+|13|1903890|2081026744198|142989852293|265064845365|73.62912|33.98267|
+|14|7204874|9835948566674|675839864447|1252825891409|348.00719|149.14594|
+
+Even optimistic n² scaling predicts n13 exceeding a day. Actual record bytes, per-event serial replay time, maximum retained values, disk, compiler and physical CPU limits are not measured, so no operational capacity guarantee. More urgent than faster growth is replacing n separate floods with a single DFS articulation calculation if the E3 representation and proofs can be kept small; this is a future improvement, not a new-result claim.
+
+## 7. External verification without regenerating
+
+INFERENCE · Certificate list files CERT-n-shard.json contain the complete normalized witness set for each n=1..9, each row [perimeter, cut count, sorted list of encoded cells 10y+x]. Because shape diameter at most n−1≤8, this external (not program-internal) encoding is unambiguous. certificate.py neither runs the search nor calls model.py/census.py. It checks list cardinality, normalization (both minima zero), uniqueness, connectivity with pairwise component relabeling, perimeter by edge count and all deletion component counts directly, and reaccumulates bins. Shards contain at most 3000 rows. Given Jensen's independent total A(n), exactly A(n) distinct valid translation classes establish completeness: an omitted class would imply too few valid distinct witnesses. This is stronger than a hash or marginal alone, which could hide a wrong allocation. It is O(number of shapes × small polynomial n), not a sublinear proof; the reader need not explore candidates or execute the E3 program. The two-generator proof remains independent support if external total is not taken as an axiom. CERTIFICATE.log records all 13,702 witnesses verified, no cap hit. Without either completeness proof or published totals, list verification establishes only lower bounds for bins. For n=10+ no witness set exists here.
+
+## 8. Replay commands and boundaries
+
+In the delivery folder, Python standard library only; each command serialized against the coordinator's one check lock, virtual address memory ceiling 1024 MiB (`ulimit -v 1048576`). Example invocation (set SERIAL_LOCK to the shared lock used by the runner):
+```sh
+flock "$SERIAL_LOCK" bash -c 'ulimit -v 1048576; python -B census.py' 
+flock "$SERIAL_LOCK" bash -c 'ulimit -v 1048576; python -B program.py && python -B model.py'
+flock "$SERIAL_LOCK" bash -c 'ulimit -v 1048576; python -B static.py'
+flock "$SERIAL_LOCK" bash -c 'ulimit -v 1048576; python -B estimate.py'
+flock "$SERIAL_LOCK" bash -c 'ulimit -v 1048576; python -B certificate.py'
+```
+Actual final certificate-generation run invoked census.py again followed serially by certificate.py; no new experiment beyond n=9. All final commands completed without cap. CSV-like JSON and logs are authored evidence; no run on installed Windows compiler, Lean, OCaml, native emitted C or the reference executable. No library or tool installation. No byte-level E3 observation, runtime failure, or ordinary/linked exact captured evidence. A later independent reviewer should validate these starts against the sealed E3 descriptor, run n=1..3 first on actual reference and compare row and paired totals, check one-short axes and tail replacement accounting, then consider n=4..6 only under their limits. Stop rather than reinterpret a mismatch. The data and proof are reproducible without claiming that either the implementation or the mathematical result is accepted.
