@@ -1,0 +1,1 @@
+Fifth bounded supplement: first guard rows exit2 because fixture_key required. Add only qualified fixture key and matching start suffix; frozen expected outcome unchanged. If test fixture remains outside scope, report actual error, don't retry indefinitely.

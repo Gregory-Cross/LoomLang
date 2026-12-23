@@ -1,0 +1,1 @@
+Last B4 guarded control: B15 grammar 1323 excludes formation in guard body. Replace test construction by literal of admitted truth.1(empty); predict return 2 with 6 work units (entry, local, implicit test call, literal, written call, local), zero construction. One final run; no tuning.
