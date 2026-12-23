@@ -1,0 +1,4 @@
+PARTIAL — Not a qualification checker. Read REPORT.md first. Local checks accepted a deliberately wrong caller provenance; genuine failure propagation exposes two false refusals. All primary failures/survivors retained.
+Lessons: A genuine earlier Commit is not necessarily the actual producer; next-action derivation, not monotone accounting, licenses exact record equality.
+New ideas: Separate the cheap precheck and complete replay checker as different explicitly named verdicts. Make closure of pending analysis on unmatched failure a fixture, with no cut lines, and test exact creator provenance through nested calls. Compare capture authentication independently of semantic replay.
+Subagents: checker author with inherited reasoning effort; independent blind reader supplied the caller-ticket control and proof-domain caveats through coordinator; coordinator independently aggregated counts. Not independently accepted implementation.

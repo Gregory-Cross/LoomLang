@@ -1,0 +1,10 @@
+# One page for a new checker writer (PROPOSED)
+Read the exact start and observer. Verify the input binding, complete JSON grammar and admission; do not let context labels replace a hash. Use E3-a, d to independently derive context and pre-entry decision. An empty output with exit 2 is not a success.
+For a record-bearing start maintain a replay state:
+* program counter and ordered pending children, lexical bindings by resolved identity and activation, live reference contents, next activation/formation/visit numbers;
+* accumulated spent pair, remaining allowance, last debit, commit count, one selected sample;
+* open analyses and exact producers, used call argument tickets.
+Advance the state only by the page's rules, never by an unverified field from the record. Recompute next occurrence, source, frames, price, checks, held/free balances, exact operands, digit or slot accesses, Stage, publication, stop/return. If a child stops, no later child or enclosing quote. Match heads in order; compare full failure and substitution, not just chosen index. Tickets belong to actual written position producers; a genuine older ticket is not necessarily right. At stop unwind analyses inside-out. Recompute sample from selected Commit or zero plus final balances; render the result fully including every repeated path.
+Compare expected and supplied line as exact compact UTF8 JSON in byte-sorted key order, with one LF, no extra keys, no duplicate keys, exact natural spelling and only allowed string escapes. After final projection, demand EOF and independent complete successful-capture evidence. A physical storage/send failure is incomplete, never an invented projection.
+On first mismatch, give line, member, local rule, expected and observed data. No need to trust evaluator implementation or store all past output lines, but live values and continuation state may be large. Account-only local verification and sparse sampling are intentionally weaker. They do not suffice to certify an exact run.
+SOURCE: E3-a–e and E3-h; exact quoted requirements and conditional proof in RULES.md.
