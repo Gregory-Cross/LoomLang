@@ -1,0 +1,792 @@
+[
+  {
+    "id": "N01-preceding-get",
+    "sha256": "ff02e3c5b57c463cdcf6e7173f06ab33413c6abebce44d0c63b4c1970387c437",
+    "bytes": 683,
+    "outcome": "return",
+    "result": 1,
+    "paid": [
+      6,
+      0
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-b get index 1 picks distinct second field; entry and two reads pay 3, get 3."
+  },
+  {
+    "id": "N02-empty-content",
+    "sha256": "efc0adc4073999879cd987a2667b7f4ab9b13052293a0fecc0038ce7ae0316d9",
+    "bytes": 779,
+    "outcome": "return",
+    "result": 0,
+    "paid": [
+      4,
+      0
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-c head empty payload tests shape, even rooted named empty; four unit events."
+  },
+  {
+    "id": "N03-self-restart",
+    "sha256": "9cf44217254d20f974838e76284a038ecc9d382474a95bb9b0c918bd6f44e9c8",
+    "bytes": 882,
+    "outcome": "return",
+    "result": 1,
+    "paid": [
+      6,
+      0
+    ],
+    "paid_events": 6,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-c first invocation chooses rule1, then self call on a.0(empty) tests rule0 anew; six unit events."
+  },
+  {
+    "id": "N04-selection-definition",
+    "sha256": "4a0c432ee72c0a04d616ae4786c4bfe00e7e23c94e522d590f9cf72e57f3634e",
+    "bytes": 906,
+    "outcome": "return",
+    "result": 1,
+    "paid": [
+      6,
+      0
+    ],
+    "paid_events": 6,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Same occurrence name in distinct definitions; select d.again, event 3 not f.again event 5."
+  },
+  {
+    "id": "N05-selection-first-visit",
+    "sha256": "1107a3ac60fb42214077b618c7220bd7dace3c3e8b8d7d97ba0e54fea555aa70",
+    "bytes": 851,
+    "outcome": "return",
+    "result": 0,
+    "paid": [
+      12,
+      0
+    ],
+    "paid_events": 12,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "d.again first visit commits at prefix 5, remaining 7; second at prefix 9."
+  },
+  {
+    "id": "N06-inner-before-quote",
+    "sha256": "58df740604d6aa2ed22db507aaa67d331e3d5f334029aeab99be689d2163570e",
+    "bytes": 719,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      2,
+      0
+    ],
+    "paid_events": 2,
+    "linked": [
+      [
+        0,
+        0
+      ],
+      [
+        18,
+        10
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h interrupted inner case at selected phase; outer occurrence unreached."
+  },
+  {
+    "id": "N07-inner-hold",
+    "sha256": "9835963809937998bb55e35aeab8b60bd7797f875a9d78ddd01e963ee4bbd43f",
+    "bytes": 687,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      2,
+      0
+    ],
+    "paid_events": 2,
+    "linked": [
+      [
+        0,
+        0
+      ],
+      [
+        18,
+        10
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h interrupted inner case at selected phase; outer occurrence unreached."
+  },
+  {
+    "id": "N08-inner-commit",
+    "sha256": "100994978555da8d0765ec8fd440ce7485720655f422bce75d2d8e6c62c065f3",
+    "bytes": 695,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      6,
+      2
+    ],
+    "paid_events": 3,
+    "linked": [
+      [
+        0,
+        0
+      ],
+      [
+        14,
+        8
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h interrupted inner case at selected phase; outer occurrence unreached."
+  },
+  {
+    "id": "N09-visit2-before-quote",
+    "sha256": "b1be92012cd8dfeb9666c628ea61dfaa460826027a07ef48b9843ce95fdde205",
+    "bytes": 887,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      8,
+      0
+    ],
+    "paid_events": 8,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h second recursive call after the earlier selected sample; prior prefix 8 or paid ninth."
+  },
+  {
+    "id": "N10-visit2-hold",
+    "sha256": "e1c3c75b892960d6e888f029724068d28161641dcb8eea17611ec25e80d634c2",
+    "bytes": 855,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      8,
+      0
+    ],
+    "paid_events": 8,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h second recursive call after the earlier selected sample; prior prefix 8 or paid ninth."
+  },
+  {
+    "id": "N11-visit2-commit",
+    "sha256": "79bb5ea908b9b6bbc97779b42d3d686e327b2cdc22d1ee9d4d9134d8f8dd23ed",
+    "bytes": 863,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      9,
+      0
+    ],
+    "paid_events": 9,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        7,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "E3-h second recursive call after the earlier selected sample; prior prefix 8 or paid ninth."
+  },
+  {
+    "id": "N12-scheduled-definition",
+    "sha256": "87e262ca8905ee044d6a46b268d515217a8d404e8eba8d18abe708dace8cb8dc",
+    "bytes": 948,
+    "outcome": "host",
+    "result": null,
+    "paid": [
+      4,
+      0
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        3,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Target f.again not d.again; 4 prior unit payments; selected d.again retained."
+  },
+  {
+    "id": "N13-entry-sample",
+    "sha256": "f6f2c25416829bdf5a37d48837372d92aa3fb42056a09ce71f58fe31951af1db",
+    "bytes": 665,
+    "outcome": "return",
+    "result": "a.0(a.1(2))",
+    "paid": [
+      9,
+      4
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        1,
+        0
+      ],
+      [
+        19,
+        10
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Selected entry sample differs from all later events."
+  },
+  {
+    "id": "N14-empty-param",
+    "sha256": "5bb6191b01ee45654e103b1811974ceede16e8a95b8861916504f361452f8547",
+    "bytes": 597,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a parameter names nonempty"
+  },
+  {
+    "id": "N15-dot-param",
+    "sha256": "4c729542645b1b8eacc452f7e554026495ade89fda290603ad8c3bcbbc481fc0",
+    "bytes": 594,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "PI binder names contain no dot"
+  },
+  {
+    "id": "N16-entry-param",
+    "sha256": "7b9d32bd2e8d4c9150ba070fe163e07e8ba4e33f76e2f899bb49971d023b6d93",
+    "bytes": 602,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a reserves parameter name entry"
+  },
+  {
+    "id": "N17-entry-site",
+    "sha256": "aa951b095b1a32beed42b7558b67ac537bd29798b68f2c7ed3253c51b711576c",
+    "bytes": 599,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a reserves occurrence entry"
+  },
+  {
+    "id": "N18-disconnected",
+    "sha256": "814c5ebf45118e0a4b4d133cf39b272727f96b852014afc63c8baa9e402c718d",
+    "bytes": 626,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a resolve all written sites, disconnected invalid"
+  },
+  {
+    "id": "N19-duplicate-param",
+    "sha256": "3a1ce6e4c86fb7ca86cc75ed4d1797b2dc53821f0de1bc94e955eb92d84bef5c",
+    "bytes": 681,
+    "outcome": "tool-error",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a distinct parameters even uncalled"
+  },
+  {
+    "id": "N20-missing-C",
+    "sha256": "42070547f92f87f19a34cb7bde0c772c15c70c203da219a5aab1fb09365d608b",
+    "bytes": 586,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a missing construction grant produces configuration ground"
+  },
+  {
+    "id": "N21-builtin-redeclared",
+    "sha256": "e86580fd3fbc3545b0c26d36181d9976d4e3f5c7482a29e6144e00d0a01e1533",
+    "bytes": 631,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a built-in declaration is single ground"
+  },
+  {
+    "id": "N22-duplicate-choice",
+    "sha256": "7061dca52c1e94115b2b65414e1c60a3bc78c2d3f05219dd88dafae5b1994cb2",
+    "bytes": 628,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a duplicate declaration is single ground"
+  },
+  {
+    "id": "N23-unknown-constructor",
+    "sha256": "fbbf0ada307bfcb48efb81dffe9340765a29098f3ddb01b544013bccd2c54bfe",
+    "bytes": 656,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a undeclared written constructor"
+  },
+  {
+    "id": "N24-bad-ordinal",
+    "sha256": "47a454fe087a98067dd76fb961dffa857bdbfc828030f5ec1db365742e77a67f",
+    "bytes": 639,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a constructor ordinal equals count"
+  },
+  {
+    "id": "N25-head-arity",
+    "sha256": "09d6bcb6d2b536bb90f330eee21672346d4317b66107aeceb5456b814af40dc9",
+    "bytes": 688,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a head pattern vector count mismatch"
+  },
+  {
+    "id": "N26-duplicate-var",
+    "sha256": "a3a50c8fa39eee7c4c66139177446da80cdc4f7d646a909e45c18d03d5242133",
+    "bytes": 724,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a repeat variable in head"
+  },
+  {
+    "id": "N27-pattern-choice",
+    "sha256": "de86f9ae50b4d8f72799c5f4c8b2686c456cd6f4e52ceb4422ef49accd6abf90",
+    "bytes": 716,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a unknown pattern choice"
+  },
+  {
+    "id": "N28-pattern-ordinal",
+    "sha256": "1ee14d114f270c50f04ee48c9beae290f9854229007ea73aa74e2a9fa1e5a3a5",
+    "bytes": 726,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a invalid pattern alternative"
+  },
+  {
+    "id": "N29-nested-pattern",
+    "sha256": "4f50409f5d6b0170f528e37c4b7ce5c235584953b13bb7ee420e5ccf35be5e58",
+    "bytes": 739,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a recursively validate nested constructor even in uncalled f"
+  },
+  {
+    "id": "N30-empty-rule",
+    "sha256": "65f460c8a6a97ac9e98c21dca7216d55a09add719321b7b980a7a08cbb70c149",
+    "bytes": 642,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a empty ruled definition"
+  },
+  {
+    "id": "N31-selection-zero",
+    "sha256": "258bc970fdb46c9048f0397aba77d7c875e056276301108edcf92d6ab822e907",
+    "bytes": 607,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": {
+      "outcome": "return",
+      "result": 0,
+      "paid": [
+        2,
+        0
+      ],
+      "paid_events": 2
+    },
+    "reason": "Linked selection invalid; ordinary ignores observer selection."
+  },
+  {
+    "id": "N32-selection-missing",
+    "sha256": "9c36ec66cff4f30783d27244c69bb747e959ee197e2c78df1f0104730574a348",
+    "bytes": 619,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": {
+      "outcome": "return",
+      "result": 0,
+      "paid": [
+        2,
+        0
+      ],
+      "paid_events": 2
+    },
+    "reason": "Linked selection invalid; ordinary ignores observer selection."
+  },
+  {
+    "id": "N33-length-three",
+    "sha256": "67265ec9f11c92ac0435e9cd3c37bed3143d81160785f42067ba3296ef93c451",
+    "bytes": 653,
+    "outcome": "return",
+    "result": 3,
+    "paid": [
+      5,
+      2
+    ],
+    "paid_events": 3,
+    "linked": [
+      [
+        3,
+        2
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Length arity 3 needs 2 digits; entry/read 2 and length (3,2)."
+  },
+  {
+    "id": "N34-root-unknown",
+    "sha256": "7f3b300384d536f02dab50837ab975f06f36a380e2f88abe0268d5ded3810ce0",
+    "bytes": 627,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a rooted undeclared choice"
+  },
+  {
+    "id": "N35-root-count",
+    "sha256": "a4e3ab658c9451a1efa610371d807a22d956984bd8ea9d2e68dfc73fbdbaf886",
+    "bytes": 628,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a rooted descriptor count mismatch"
+  },
+  {
+    "id": "N36-root-ordinal",
+    "sha256": "1ddcd06daa7a3b7648276feb304363f0c17495314599b1b43cc9a5dd7f1eeb27",
+    "bytes": 634,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a rooted alternative equals count"
+  },
+  {
+    "id": "N37-analysis-coverage",
+    "sha256": "e1742b9a63bf1657257a425e51919377fb57db952fd0add6c8b4888f1eeb06fe",
+    "bytes": 690,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a incomplete coverage with no else"
+  },
+  {
+    "id": "N38-analysis-duplicate",
+    "sha256": "91c25b6ad71ae0df1b5873b077d750523847b4c6acf4291d1c83fee802cb23a8",
+    "bytes": 752,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a one duplicated branch number"
+  },
+  {
+    "id": "N39-analysis-range",
+    "sha256": "91e80649eec0f7fc9c4441427cadc557755ede037335b422fb71f9fb0e357779",
+    "bytes": 707,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a branch ordinal equals choice count"
+  },
+  {
+    "id": "N40-analysis-choice",
+    "sha256": "78df499a9f82b930140354bf1c4394bfd77b6cfe5d6c92fe1ba12fe7ddfa8459",
+    "bytes": 703,
+    "outcome": "pre-entry",
+    "result": null,
+    "paid": [
+      0,
+      0
+    ],
+    "paid_events": 0,
+    "linked": null,
+    "ordinary": null,
+    "reason": "E3-a analysis names unknown choice"
+  },
+  {
+    "id": "N41-distinct-tuple",
+    "sha256": "bf61287b8d3835fe515f08e9fcd74f07e10392bfc2032135681ce08fcfed1fdf",
+    "bytes": 659,
+    "outcome": "return",
+    "result": "⟨0,1⟩",
+    "paid": [
+      8,
+      3
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        5,
+        3
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Entry and two literal reads cost 3; tuple work 1+1+2+1=5, C=3."
+  },
+  {
+    "id": "N42-unreached-schedule",
+    "sha256": "f1dbeec7e95d51f0d91827047764501b575855daba769abb0aad2a3bd21930e7",
+    "bytes": 711,
+    "outcome": "return",
+    "result": "a.0(a.1(2))",
+    "paid": [
+      9,
+      4
+    ],
+    "paid_events": 4,
+    "linked": [
+      [
+        3,
+        2
+      ],
+      [
+        11,
+        6
+      ]
+    ],
+    "ordinary": null,
+    "reason": "Target second visit of singly reached inner constructor never occurs."
+  }
+]

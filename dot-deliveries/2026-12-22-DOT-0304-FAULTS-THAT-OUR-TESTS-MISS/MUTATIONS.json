@@ -1,0 +1,2287 @@
+[
+  {
+    "id": "M001",
+    "rule": "E3-a/scope",
+    "reason": "allow dot in identifier",
+    "edits": [
+      {
+        "line": 419,
+        "old": "x <> \"\" && not (String.contains x '.')",
+        "new": "x <> \"\""
+      }
+    ],
+    "source_sha256": "434f33498d3a79f508ff6928ba01a7895329a8569dfa7d1c6fb8081ef8d77493"
+  },
+  {
+    "id": "M002",
+    "rule": "E3-a/scope",
+    "reason": "allow empty definition/site/binder identifier",
+    "edits": [
+      {
+        "line": 419,
+        "old": "x <> \"\" && not (String.contains x '.')",
+        "new": "not (String.contains x '.')"
+      }
+    ],
+    "source_sha256": "af382deca7dca87d85cde69c704f8d8968198afa0362abda8afeb92d92b4f115"
+  },
+  {
+    "id": "M003",
+    "rule": "E3-a/admission",
+    "reason": "omit repeated parameter check",
+    "edits": [
+      {
+        "line": 1436,
+        "old": "not (distinct_at \"parameter-domain\" d.parameters)",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "736a37d4b21dc01b71e2019b7da5b26a2215e2320b1e4176c280a0ac880af2bb"
+  },
+  {
+    "id": "M004",
+    "rule": "E3-a/admission",
+    "reason": "allow reserved entry parameter",
+    "edits": [
+      {
+        "line": 1442,
+        "old": "p = \"entry\"",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "3479f7b27bafd7724cb9c7badcd0426b4c60f3f63bc378d6fb63d0aa915e2275"
+  },
+  {
+    "id": "M005",
+    "rule": "E3-a/admission",
+    "reason": "allow reserved entry occurrence",
+    "edits": [
+      {
+        "line": 1449,
+        "old": "occurrence = \"entry\"",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "f41bbf2832b7fe9ca5dd6aab816ba6ed16c928ed931d237697ec1f9f4f7a4c67"
+  },
+  {
+    "id": "M006",
+    "rule": "E3-a/admission",
+    "reason": "allow extra call arguments",
+    "edits": [
+      {
+        "line": 1506,
+        "old": "(((count) <> (expected)))",
+        "new": "(((count) < (expected)))"
+      }
+    ],
+    "source_sha256": "95561eb7935223a8f7aa26f6016dd89785ca288cb79e82e6cd69c2f5d30c35f7"
+  },
+  {
+    "id": "M007",
+    "rule": "E3-a/scope",
+    "reason": "forget let binder in body scope",
+    "edits": [
+      {
+        "line": 1513,
+        "old": "(Let_of (d.name, occurrence) :: scope)",
+        "new": "scope"
+      }
+    ],
+    "source_sha256": "18611d93edb27daa1a1dbd4c33d49f06f729bfad38ec3eb032035ced760c4cb7"
+  },
+  {
+    "id": "M008",
+    "rule": "E3-a/admission",
+    "reason": "reject repeated primitive child as a shared written site",
+    "edits": [
+      {
+        "line": 1515,
+        "old": "&& l = r",
+        "new": "&& false"
+      }
+    ],
+    "source_sha256": "c89a2984a31935addf6f546cda65db508da4953283b53903218e3bcd1878e24a"
+  },
+  {
+    "id": "M009",
+    "rule": "E3-a/scope",
+    "reason": "forget branch binder in branch",
+    "edits": [
+      {
+        "line": 1531,
+        "old": "Branch_of (d.name, occurrence, position) :: scope",
+        "new": "scope"
+      }
+    ],
+    "source_sha256": "eee13ab58f5f22487bacba757788a642dc4917fab2d9636b590c555bdcd5973a"
+  },
+  {
+    "id": "M010",
+    "rule": "E3-a/admission",
+    "reason": "admit two nested constructor patterns",
+    "edits": [
+      {
+        "line": 1548,
+        "old": "(((count) > (1)))",
+        "new": "(((count) > (2)))"
+      }
+    ],
+    "source_sha256": "bdf1375ac17133347b946e4a3416aa1da74e1b65347b9ed56db9a36f9b177930"
+  },
+  {
+    "id": "M011",
+    "rule": "E3-a/scope",
+    "reason": "resolve rule body using definition parameter names instead of head variables",
+    "edits": [
+      {
+        "line": 1556,
+        "old": "(List.concat_map pattern_variables rule.patterns)",
+        "new": "d.parameters"
+      }
+    ],
+    "source_sha256": "f5004a25043dc331f2e826e1273dd89c2e19f81142142007eef50c3f9ae3c633"
+  },
+  {
+    "id": "M012",
+    "rule": "E3-a/admission",
+    "reason": "skip disconnected written sites check",
+    "edits": [
+      {
+        "line": 1565,
+        "old": "(((count) <> (expected)))",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "434c1b833529b5a0add4b1c384440f144f22e3caa431b886ab6dc477c256b335"
+  },
+  {
+    "id": "M013",
+    "rule": "E3-a/selection",
+    "reason": "permit visit zero selection",
+    "edits": [
+      {
+        "line": 2103,
+        "old": "(((visit) = (Nat.zero)))",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "3f08bc0a5fdbba8438b3d4bb0a1be743ca5a211d46dc9036654115ed03ace403"
+  },
+  {
+    "id": "M014",
+    "rule": "E3-a/selection",
+    "reason": "treat unresolved written selection as valid",
+    "edits": [
+      {
+        "line": 2106,
+        "old": "unknown_occurrence ()",
+        "new": "occurrence_ok ()"
+      }
+    ],
+    "source_sha256": "0a1c9db7546e4e8ba50c5c8c8424e40c81f36cb76b98f8b87bba44cc7e5ef61c"
+  },
+  {
+    "id": "M015",
+    "rule": "E3-a/selection",
+    "reason": "treat structural selection as paid",
+    "edits": [
+      {
+        "line": 2107,
+        "old": "structural_occurrence ()",
+        "new": "occurrence_ok ()"
+      }
+    ],
+    "source_sha256": "fac1794427c872e1636db21a2e1027e0cdbdaac27c4cdddf4aa280874cf1ab4a"
+  },
+  {
+    "id": "M016",
+    "rule": "E3-a/selection",
+    "reason": "apply selection validation to ordinary observer",
+    "edits": [
+      {
+        "line": 2085,
+        "old": "observer = \"ordinary\"",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "f143c41ce9a82a41ec368f7eb11aafb5eccc53035f8dd49a57b8138209d22c42"
+  },
+  {
+    "id": "M017",
+    "rule": "E3-a/admission",
+    "reason": "ignore missing construction grant",
+    "edits": [
+      {
+        "line": 2250,
+        "old": "&& (has_key \"grant-presence\" \"C\" s.grant)",
+        "new": ""
+      }
+    ],
+    "source_sha256": "c67bb3943c44371f8e778c0b5544729b2c256c65210b7245a6e7235070b884fd"
+  },
+  {
+    "id": "M018",
+    "rule": "E3-a/admission",
+    "reason": "ignore built-in redeclaration",
+    "edits": [
+      {
+        "line": 2285,
+        "old": "has_key \"ground-declaration-builtin\" choice builtins",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "e68fc35c70fc969d2ac8e75e098b8e975ab186e072dfa8fd6519defef7f16daa"
+  },
+  {
+    "id": "M019",
+    "rule": "E3-a/admission",
+    "reason": "ignore duplicate declared choice",
+    "edits": [
+      {
+        "line": 2286,
+        "old": "has_key \"ground-declaration-duplicate\" choice earlier",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "7c5e1e9197414b5247e5ac9553113a6ec9165f3a6a6b2b4a69193ced261a6507"
+  },
+  {
+    "id": "M020",
+    "rule": "E3-a/admission",
+    "reason": "ignore undeclared rooted choice",
+    "edits": [
+      {
+        "line": 2350,
+        "old": "Undeclared -> true",
+        "new": "Undeclared -> false"
+      }
+    ],
+    "source_sha256": "209cc42b075f459a17c005d9996ef5c44166d11973f869a5285f5b7cc5d2a9b4"
+  },
+  {
+    "id": "M021",
+    "rule": "E3-a/admission",
+    "reason": "ignore rooted descriptor count mismatch",
+    "edits": [
+      {
+        "line": 2351,
+        "old": "not (Nat.equal c.c_count count)",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "935759212b29738e951d4ad302572d25303dbcd3cff409879d44faf923aa5255"
+  },
+  {
+    "id": "M022",
+    "rule": "E3-a/admission",
+    "reason": "accept rooted case ordinal equal to count",
+    "edits": [
+      {
+        "line": 2353,
+        "old": ">= 0",
+        "new": "> 0"
+      }
+    ],
+    "source_sha256": "e23fa6ff5f9f4164b65b0c669818f9e89b858bc459b27a724edf62efffe42ff9"
+  },
+  {
+    "id": "M023",
+    "rule": "E3-a/admission",
+    "reason": "ignore undeclared written constructor",
+    "edits": [
+      {
+        "line": 2506,
+        "old": "report \"undeclared-choice\" []",
+        "new": "None"
+      }
+    ],
+    "source_sha256": "58adfd523ac1756d31289fde0aa16aa12019b4fe020adeefc5a0ee77fc9cf84b"
+  },
+  {
+    "id": "M024",
+    "rule": "E3-a/admission",
+    "reason": "accept written constructor ordinal equal to count",
+    "edits": [
+      {
+        "line": 2507,
+        "old": ">= 0",
+        "new": "> 0"
+      }
+    ],
+    "source_sha256": "5afad8217791a8d2b21782dcf68a515504b587e3569f124c47ef67bbcd9986de"
+  },
+  {
+    "id": "M025",
+    "rule": "E3-a/admission",
+    "reason": "count branch as duplicate of itself",
+    "edits": [
+      {
+        "line": 2550,
+        "old": "< (_loom_ord4_121613_1)",
+        "new": "<= (_loom_ord4_121613_1)"
+      }
+    ],
+    "source_sha256": "c8eb4545f821d7dc05a682e5518a1ff1cbe1a5abdfa886f33b1daa7fed215270"
+  },
+  {
+    "id": "M026",
+    "rule": "E3-a/admission",
+    "reason": "forget repeated branch number",
+    "edits": [
+      {
+        "line": 2552,
+        "old": "Nat.equal (_loom_ord4_121629_0) (_loom_ord4_121629_1)",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "7f377d55ac9b1c6a1348af6b28d9bb9d5f62e8d5592769035651464442b5eb88"
+  },
+  {
+    "id": "M027",
+    "rule": "E3-a/admission",
+    "reason": "ignore unknown analysis choice",
+    "edits": [
+      {
+        "line": 2559,
+        "old": "located_only \"undeclared-analysis-choice\" (locus ()) [\"choice\",str written] :: repeated",
+        "new": "repeated"
+      }
+    ],
+    "source_sha256": "73cae9d9ec9919e67991f6033431390a83457c96bdd3aabf7afaaff1ca139c9b"
+  },
+  {
+    "id": "M028",
+    "rule": "E3-a/admission",
+    "reason": "accept branch ordinal equal to count",
+    "edits": [
+      {
+        "line": 2564,
+        "old": ">= 0",
+        "new": "> 0"
+      }
+    ],
+    "source_sha256": "d022cd37d1d43197a1720d6b36661d037c26a550138244dcffbda2802fbd3999"
+  },
+  {
+    "id": "M029",
+    "rule": "E3-a/admission",
+    "reason": "out-of-range branch contributes coverage",
+    "edits": [
+      {
+        "line": 2570,
+        "old": "< 0 then Some a",
+        "new": "<= 0 then Some a"
+      }
+    ],
+    "source_sha256": "e200849299f579b51a4a2c508dff2e0889235233a235f352f142f5e44b1e8e66"
+  },
+  {
+    "id": "M030",
+    "rule": "E3-a/admission",
+    "reason": "skip incomplete branch coverage",
+    "edits": [
+      {
+        "line": 2574,
+        "old": "otherwise = None",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "60b987db76907a743d6279b1bf60a1afdcb75b6335aa6174aea9f2ad1e24bff2"
+  },
+  {
+    "id": "M031",
+    "rule": "E3-a/admission",
+    "reason": "allow empty ruled definition",
+    "edits": [
+      {
+        "line": 2597,
+        "old": "[located_only \"empty-rule-definition\" [\"definition\", str d.name; \"kind\", str \"definition\"] []]",
+        "new": "[]"
+      }
+    ],
+    "source_sha256": "17e36656d3a790d135756ba86a35aa98c897c0cd86a65d6946c5df9f2d1bcfc5"
+  },
+  {
+    "id": "M032",
+    "rule": "E3-a/admission",
+    "reason": "skip rule head arity",
+    "edits": [
+      {
+        "line": 2608,
+        "old": "(((count) = (expected)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "a4ebb676476383983b2624153cbe007944750ffb735d1458681a3883a0a828bf"
+  },
+  {
+    "id": "M033",
+    "rule": "E3-a/admission",
+    "reason": "allow duplicate head variable",
+    "edits": [
+      {
+        "line": 2625,
+        "old": "List.mem (_loom_ord4_124806_0) (_loom_ord4_124806_1)",
+        "new": "false"
+      }
+    ],
+    "source_sha256": "1fa30454642b7c8cbdeb345413284697077d7285d396e1f6203ad59d064bbdb7"
+  },
+  {
+    "id": "M034",
+    "rule": "E3-a/admission",
+    "reason": "ignore undeclared pattern constructor",
+    "edits": [
+      {
+        "line": 2630,
+        "old": "[located_only \"undeclared-pattern-choice\" locus [\"choice\", str written]]",
+        "new": "[]"
+      }
+    ],
+    "source_sha256": "b7818b136b213006d9f6dddde796a1bb8b09f221bc79789b15b2ff4539f78d7f"
+  },
+  {
+    "id": "M035",
+    "rule": "E3-a/admission",
+    "reason": "accept pattern ordinal equal to count",
+    "edits": [
+      {
+        "line": 2631,
+        "old": ">= 0",
+        "new": "> 0"
+      }
+    ],
+    "source_sha256": "b3eadfcc44d66c585021a1547638cdcf83f56eebc85406f4460fae96280090f7"
+  },
+  {
+    "id": "M036",
+    "rule": "E3-a/admission",
+    "reason": "skip nested pattern validity",
+    "edits": [
+      {
+        "line": 2636,
+        "old": "List.map (check position (depth + 1)) subpatterns",
+        "new": "[]"
+      }
+    ],
+    "source_sha256": "f19eede375d46c1c3f8d0b3e2d8bdbf9de1a0d4c14b1bc01645b4e2a2d270ec1"
+  },
+  {
+    "id": "M037",
+    "rule": "E3-a/admission",
+    "reason": "ignore single established ground",
+    "edits": [
+      {
+        "line": 2008,
+        "old": "Refused ground",
+        "new": "Enter"
+      }
+    ],
+    "source_sha256": "41f12391591b0454a93c6efca1346321422261301b01848f2cf12bc39767a0c7"
+  },
+  {
+    "id": "M038",
+    "rule": "E3-a/admission",
+    "reason": "choose first among multiple grounds",
+    "edits": [
+      {
+        "line": 2009,
+        "old": "Several (List.length several)",
+        "new": "Refused (List.hd several)"
+      }
+    ],
+    "source_sha256": "fee27d321e85fec4ac009cc6d4351366d71d2fec40d18d9f58a590f6f7a90cce"
+  },
+  {
+    "id": "M039",
+    "rule": "E3-a/admission",
+    "reason": "collapse repeated root grounds",
+    "edits": [
+      {
+        "line": 2011,
+        "old": "List.length grounds + n",
+        "new": "List.length grounds + 1"
+      }
+    ],
+    "source_sha256": "b62a960ecd0202871d9e4adf0263ba5c18549e1ce722c0447e97df0996856830"
+  },
+  {
+    "id": "M040",
+    "rule": "E3-b/compare-price",
+    "reason": "double left instead of both contributions",
+    "edits": [
+      {
+        "line": 3190,
+        "old": "Nat.add (_loom_ord5_174754_0) (_loom_ord5_174754_1)",
+        "new": "Nat.add (_loom_ord5_174754_0) (_loom_ord5_174754_0)"
+      }
+    ],
+    "source_sha256": "ca5604889b734a609152c456df2f1c03d7973d60851da7a4df521fec5afbb343"
+  },
+  {
+    "id": "M041",
+    "rule": "E3-b/compare-price",
+    "reason": "omit result capacity term R",
+    "edits": [
+      {
+        "line": 3192,
+        "old": "Nat.add alpha (Nat.of_int bound)",
+        "new": "alpha"
+      }
+    ],
+    "source_sha256": "24d52b5a9c46385713fcf24d004b506f8ff1c0a1907c2684ad522d54c09b7218"
+  },
+  {
+    "id": "M042",
+    "rule": "E3-b/compare-price",
+    "reason": "charge one construction for wrong kind",
+    "edits": [
+      {
+        "line": 3196,
+        "old": "make Wrong_kind (Some 0) 0 Nat.zero Nat.one",
+        "new": "make Wrong_kind (Some 1) 0 Nat.zero Nat.one"
+      }
+    ],
+    "source_sha256": "2de2dfc6d68606729fe996d7c9d5c382740f897d4f97620c8b44d5cc53998914"
+  },
+  {
+    "id": "M043",
+    "rule": "E3-b/compare-price",
+    "reason": "omit wrong-kind header decision work",
+    "edits": [
+      {
+        "line": 3196,
+        "old": "0 Nat.zero Nat.one",
+        "new": "0 Nat.zero Nat.zero"
+      }
+    ],
+    "source_sha256": "9e6ecb2cf0c8b6a3b02ced20a46f8743367f3c87ceb0ef7d53c5e4c97c4ac458"
+  },
+  {
+    "id": "M044",
+    "rule": "E3-b/compare-price",
+    "reason": "one instead of two in p",
+    "edits": [
+      {
+        "line": 3200,
+        "old": "Nat.add alpha (Nat.of_int 2)",
+        "new": "Nat.add alpha Nat.one"
+      }
+    ],
+    "source_sha256": "6788fa83617f364f77e6f319bf7638fe1fb49e5c99a52710bec6aca2077e5055"
+  },
+  {
+    "id": "M045",
+    "rule": "E3-b/compare-price",
+    "reason": "omit factor two in p",
+    "edits": [
+      {
+        "line": 3200,
+        "old": "scale 2 (Nat.add",
+        "new": "scale 1 (Nat.add"
+      }
+    ],
+    "source_sha256": "01990bfcd4d04cd26302fdc82128b41f049e9ca22e6e72681bf0e16eea3cc8b9"
+  },
+  {
+    "id": "M046",
+    "rule": "E3-b/compare-price",
+    "reason": "digit budget on unequal rather than equal widths",
+    "edits": [
+      {
+        "line": 3206,
+        "old": "(((a) = (b)))",
+        "new": "(((a) < (b)))"
+      }
+    ],
+    "source_sha256": "e1f7715128e35bc47080e830303bd6b6ef0c10ccd6ffd84b9a07a4445fd77194"
+  },
+  {
+    "id": "M047",
+    "rule": "E3-b/compare-price",
+    "reason": "charge one bit per compared pair",
+    "edits": [
+      {
+        "line": 3207,
+        "old": "scale 2 (Nat.of_int a)",
+        "new": "Nat.of_int a"
+      }
+    ],
+    "source_sha256": "2f7505212d6250d590a9248a76cbafc002eb71c15094eb164117bcf4fed5227a"
+  },
+  {
+    "id": "M048",
+    "rule": "E3-b/compare-price",
+    "reason": "omit width-only decision",
+    "edits": [
+      {
+        "line": 3207,
+        "old": "else Nat.one",
+        "new": "else Nat.zero"
+      }
+    ],
+    "source_sha256": "cc36961ab2f134b2fa72aa709f9335655fc2df3e3670fbea7f3c543d915593ba"
+  },
+  {
+    "id": "M049",
+    "rule": "E3-b/compare-price",
+    "reason": "one cell instead of two for order case",
+    "edits": [
+      {
+        "line": 3208,
+        "old": "(Some 2)",
+        "new": "(Some 1)"
+      }
+    ],
+    "source_sha256": "628b97ede90eb12e70f4ba4224f5b5502bc3e1702c09994bb2598b86e659298f"
+  },
+  {
+    "id": "M050",
+    "rule": "E3-b/compare-price",
+    "reason": "three rather than four p temporary term",
+    "edits": [
+      {
+        "line": 3208,
+        "old": "3 (scale 4 p)",
+        "new": "3 (scale 3 p)"
+      }
+    ],
+    "source_sha256": "0e57ccf209286e6a3851f791e99dd03c9b07d752be6ce822f83f8af81089172b"
+  },
+  {
+    "id": "M051",
+    "rule": "E3-b/compare",
+    "reason": "select width method on equal lengths",
+    "edits": [
+      {
+        "line": 3285,
+        "old": "(((a) <> (b)))",
+        "new": "(((a) = (b)))"
+      }
+    ],
+    "source_sha256": "a44a085f3c619b7ea050166afb4e9e1c98e46970e1f170de8e86d24e27d2607f"
+  },
+  {
+    "id": "M052",
+    "rule": "E3-b/compare",
+    "reason": "reverse width ordering",
+    "edits": [
+      {
+        "line": 3286,
+        "old": "then 0 else 2",
+        "new": "then 2 else 0"
+      }
+    ],
+    "source_sha256": "6875093d6984dff4e159936d2ba732fa0ea62f2a06342f8f3cd87786bb407fbf"
+  },
+  {
+    "id": "M053",
+    "rule": "E3-b/compare",
+    "reason": "equal values give less",
+    "edits": [
+      {
+        "line": 3292,
+        "old": "then 1,Json.Null",
+        "new": "then 0,Json.Null"
+      }
+    ],
+    "source_sha256": "cb1ef3af182818ae032176f6251969018fa244049fa58a5c6d99b736fbb2bfa5"
+  },
+  {
+    "id": "M054",
+    "rule": "E3-b/compare",
+    "reason": "stop at first equal high pair",
+    "edits": [
+      {
+        "line": 3294,
+        "old": "then visit (j-1)",
+        "new": "then 1,Json.Null"
+      }
+    ],
+    "source_sha256": "a06f4e6b9adfbf14d940d704cf3566a25632c1c38727757668d590359b028b73"
+  },
+  {
+    "id": "M055",
+    "rule": "E3-b/compare",
+    "reason": "reverse digit ordering",
+    "edits": [
+      {
+        "line": 3295,
+        "old": "then 0 else 2",
+        "new": "then 2 else 0"
+      }
+    ],
+    "source_sha256": "be19032010b7eb165b5dafed412a71f84e6c0eeae99c97f6124cc350668b153f"
+  },
+  {
+    "id": "M056",
+    "rule": "E3-b/compare",
+    "reason": "begin equal-width comparison at least significant digit",
+    "edits": [
+      {
+        "line": 3298,
+        "old": "visit (a-1)",
+        "new": "visit 0"
+      }
+    ],
+    "source_sha256": "aa1966876710bb479b1e9076268a93d210e99174700affb5b911683dc974eab3"
+  },
+  {
+    "id": "M057",
+    "rule": "E3-b/add-sub-price",
+    "reason": "min instead of max operand width",
+    "edits": [
+      {
+        "line": 3308,
+        "old": "max a b",
+        "new": "min a b"
+      }
+    ],
+    "source_sha256": "252d169df72494432046a69edfa26ed372768e9d98440071571e931a0887a78b"
+  },
+  {
+    "id": "M058",
+    "rule": "E3-b/add-sub-price",
+    "reason": "one instead of two inside p",
+    "edits": [
+      {
+        "line": 3309,
+        "old": "2 * (a + b + 2)",
+        "new": "2 * (a + b + 1)"
+      }
+    ],
+    "source_sha256": "4f59c867fe0f022b94bed843cbfb0af04cfc5b6631e68588a89d420f2750dcb4"
+  },
+  {
+    "id": "M059",
+    "rule": "E3-b/add-sub-price",
+    "reason": "omit outer factor in p",
+    "edits": [
+      {
+        "line": 3309,
+        "old": "2 * (a + b + 2)",
+        "new": "(a + b + 2)"
+      }
+    ],
+    "source_sha256": "f550853545b81ad514c69048cc8d355970a132d84781b1b53510857d1daf3721"
+  },
+  {
+    "id": "M060",
+    "rule": "E3-b/add-sub-price",
+    "reason": "undercharge arithmetic temporary term",
+    "edits": [
+      {
+        "line": 3310,
+        "old": "B8.scale 4 p",
+        "new": "B8.scale 3 p"
+      }
+    ],
+    "source_sha256": "c1f402ec9ae05a99b74b11b98557ee0568d254eec6d7c33553affe89c6879d94"
+  },
+  {
+    "id": "M061",
+    "rule": "E3-b/add-sub-price",
+    "reason": "right contribution taken from left",
+    "edits": [
+      {
+        "line": 3311,
+        "old": "a + b + reservation",
+        "new": "a + a + reservation"
+      }
+    ],
+    "source_sha256": "b673fa58f7c87946b9ed5077308e6dc404852ec6d1a4f51e54d4c6aac9c8266f"
+  },
+  {
+    "id": "M062",
+    "rule": "E3-b/add-sub-price",
+    "reason": "charge only one arithmetic scan",
+    "edits": [
+      {
+        "line": 3311,
+        "old": "2 * (m + 1)",
+        "new": "(m + 1)"
+      }
+    ],
+    "source_sha256": "8a52b77fa120b1b93e12ba4c2034f4d21c5163ca41868426d53bb60a4b204796"
+  },
+  {
+    "id": "M063",
+    "rule": "E3-b/add-sub-price",
+    "reason": "omit one result position from each scan",
+    "edits": [
+      {
+        "line": 3311,
+        "old": "2 * (m + 1)",
+        "new": "2 * m"
+      }
+    ],
+    "source_sha256": "ccf18b3933899f4cdd7562a9f95d1320bcf8cfb31dfe91f5b568fb67a219e432"
+  },
+  {
+    "id": "M064",
+    "rule": "E3-b/sub-width",
+    "reason": "collapse equal widths to floor zero range",
+    "edits": [
+      {
+        "line": 3317,
+        "old": "(((a) < (b)))",
+        "new": "(((a) <= (b)))"
+      }
+    ],
+    "source_sha256": "ccd2f46a432e5a367cb0076c555458d98d8ddf4d1153d3cad984e7dc4d6d7b8b"
+  },
+  {
+    "id": "M065",
+    "rule": "E3-b/sub-width",
+    "reason": "too-wide equal-width subtraction interval",
+    "edits": [
+      {
+        "line": 3318,
+        "old": "max 1 (a - 1)",
+        "new": "a"
+      }
+    ],
+    "source_sha256": "00a3ea351624bae7f842dfc8ca349049a9d24424f8cf14a5a0535ce283fc67e8"
+  },
+  {
+    "id": "M066",
+    "rule": "E3-b/sub-width",
+    "reason": "adjacent widths test gap two",
+    "edits": [
+      {
+        "line": 3319,
+        "old": "(b + 1)",
+        "new": "(b + 2)"
+      }
+    ],
+    "source_sha256": "d472b43b8335781bec98e69bad844b815d64a78f6f72d11bf0dd715ce3a56b53"
+  },
+  {
+    "id": "M067",
+    "rule": "E3-b/sub-width",
+    "reason": "forget lower possibility at separated widths",
+    "edits": [
+      {
+        "line": 3320,
+        "old": "Either (a - 1, a)",
+        "new": "Either (a, a)"
+      }
+    ],
+    "source_sha256": "e8646f71ebf329fed5d3835c2a3efe9c51bb85c8d25a84fcfe99cf50899c9136"
+  },
+  {
+    "id": "M068",
+    "rule": "E3-b/sub-scan",
+    "reason": "wrong left operand bit",
+    "edits": [
+      {
+        "line": 3329,
+        "old": "read 1 index",
+        "new": "read 2 index"
+      }
+    ],
+    "source_sha256": "387f8cb50fcfc7e4c2a65302f399e68d2579d5b16c5ca41f0a8bc6c32546d2bb"
+  },
+  {
+    "id": "M069",
+    "rule": "E3-b/sub-scan",
+    "reason": "omit incoming borrow",
+    "edits": [
+      {
+        "line": 3331,
+        "old": "left - right - !borrow",
+        "new": "left - right"
+      }
+    ],
+    "source_sha256": "ef5d5e197e83f2584316b29a9bffff0b1e3ef917b4daf1e9850260c5f6003b48"
+  },
+  {
+    "id": "M070",
+    "rule": "E3-b/sub-scan",
+    "reason": "borrow when cell zero",
+    "edits": [
+      {
+        "line": 3332,
+        "old": "(((cell) < (0)))",
+        "new": "(((cell) <= (0)))"
+      }
+    ],
+    "source_sha256": "7c176aeb24a82c4f89f69912fea371699d3ff844756ba567e1e98452050d9909"
+  },
+  {
+    "id": "M071",
+    "rule": "E3-b/sub-scan",
+    "reason": "forget high nonzero result digit",
+    "edits": [
+      {
+        "line": 3335,
+        "old": "then highest := index",
+        "new": "then highest := 0"
+      }
+    ],
+    "source_sha256": "a60e44dabd2eba80d0e09b84dbfa2902a0294b30f608dcf1b5dbd49891e926e8"
+  },
+  {
+    "id": "M072",
+    "rule": "E3-b/sub-scan",
+    "reason": "negative difference not clamped to zero",
+    "edits": [
+      {
+        "line": 3338,
+        "old": "then 1, true",
+        "new": "then 1, false"
+      }
+    ],
+    "source_sha256": "14fdf6d157f4cb0a04c4bbbf285145e291944702f452a3bb3618c5ffda83c44f"
+  },
+  {
+    "id": "M073",
+    "rule": "E3-b/add-scan",
+    "reason": "omit incoming carry",
+    "edits": [
+      {
+        "line": 3350,
+        "old": "left + right + !carry",
+        "new": "left + right"
+      }
+    ],
+    "source_sha256": "1e91ed3a3b4ee626b66bd1a9981ee595224d99c8e676002cf3854d87e5f9392b"
+  },
+  {
+    "id": "M074",
+    "rule": "E3-b/add-scan",
+    "reason": "carry from low bit",
+    "edits": [
+      {
+        "line": 3351,
+        "old": "cell lsr 1",
+        "new": "cell land 1"
+      }
+    ],
+    "source_sha256": "544d97b221227027a985668415d28ee5a8766f0332927ee2886d468b9fd75a5f"
+  },
+  {
+    "id": "M075",
+    "rule": "E3-b/add-scan",
+    "reason": "complement result digit",
+    "edits": [
+      {
+        "line": 3352,
+        "old": "keep index (cell land 1)",
+        "new": "keep index (if cell land 1=1 then 0 else 1)"
+      }
+    ],
+    "source_sha256": "dc3eb2718be6a70b6be16a6a6ac92f241bf72a41f6cb7927cd6f0a76db7ee728"
+  },
+  {
+    "id": "M076",
+    "rule": "E3-b/add-scan",
+    "reason": "lose final carry digit",
+    "edits": [
+      {
+        "line": 3354,
+        "old": "then keep m 1",
+        "new": "then keep m 0"
+      }
+    ],
+    "source_sha256": "201b1c4e037d0e9436d440f5586ee11311a85bb7a193ed2e17880cc540090446"
+  },
+  {
+    "id": "M077",
+    "rule": "E3-b/add-scan",
+    "reason": "forget final carry in measured width",
+    "edits": [
+      {
+        "line": 3356,
+        "old": "m + !carry",
+        "new": "m"
+      }
+    ],
+    "source_sha256": "0e3ef6581c4361143ae6aeed43eebabf3b7bb73fa2164afc7a71b1f32758ef2e"
+  },
+  {
+    "id": "M078",
+    "rule": "E3-b/add-width",
+    "reason": "single-bit equal widths wrongly fixed",
+    "edits": [
+      {
+        "line": 3361,
+        "old": "(((a) >= (2)))",
+        "new": "(((a) >= (1)))"
+      }
+    ],
+    "source_sha256": "c98d4efa67c6fb5aca72fb3abe2d596152b103252358ed47878a2c792ee76840"
+  },
+  {
+    "id": "M079",
+    "rule": "E3-b/add-width",
+    "reason": "forget possible carry on work refusal",
+    "edits": [
+      {
+        "line": 3362,
+        "old": "else Either (m, m + 1)",
+        "new": "else Either (m, m)"
+      }
+    ],
+    "source_sha256": "cd8358e877bf25a775fd4b01bfc80b98f40216425595e1d645dd47569e03e03c"
+  },
+  {
+    "id": "M080",
+    "rule": "E3-b/add-price",
+    "reason": "R for add lacks carry position",
+    "edits": [
+      {
+        "line": 5042,
+        "old": "max left_width right_width + 1",
+        "new": "max left_width right_width"
+      }
+    ],
+    "source_sha256": "579dfefbf96c89427b87cba581a3259ef7be6f1ef68a394e5af0aba31d606f47"
+  },
+  {
+    "id": "M081",
+    "rule": "E3-b/sub-price",
+    "reason": "R measured from subtrahend",
+    "edits": [
+      {
+        "line": 5042,
+        "old": "else left_width",
+        "new": "else right_width"
+      }
+    ],
+    "source_sha256": "df5565f61c8e2450aa692da372dddec51e3f3ad44645ecaadb1cbce20441592c"
+  },
+  {
+    "id": "M082",
+    "rule": "E3-b/work-check",
+    "reason": "strict work affordability",
+    "edits": [
+      {
+        "line": 5105,
+        "old": "> 0",
+        "new": ">= 0"
+      }
+    ],
+    "source_sha256": "6fcd62674d1b40647d54c7f18cab5bc95f308465900bdb8402299b268e1ae723"
+  },
+  {
+    "id": "M083",
+    "rule": "E3-b/construction-check",
+    "reason": "strict construction affordability",
+    "edits": [
+      {
+        "line": 5163,
+        "old": "> 0",
+        "new": ">= 0"
+      }
+    ],
+    "source_sha256": "db44735271d4de1f244739f370f6b9943eee18e9ea138cf410312add0ffd4e8f"
+  },
+  {
+    "id": "M084",
+    "rule": "E3-b/arithmetic-price",
+    "reason": "measure charged width one too large",
+    "edits": [
+      {
+        "line": 5161,
+        "old": "Nat.of_int width",
+        "new": "Nat.of_int (width + 1)"
+      }
+    ],
+    "source_sha256": "5ef91ffe93710141396bbc6bcf9ad459e631c15e8eb0a6d1de7b4c90b04754f6"
+  },
+  {
+    "id": "M085",
+    "rule": "E3-b/arithmetic-size",
+    "reason": "size scan substitutes zero operands",
+    "edits": [
+      {
+        "line": 5160,
+        "old": "scan left_width right_width digit",
+        "new": "scan left_width right_width (fun _ _ -> 0)"
+      }
+    ],
+    "source_sha256": "d7019769ee36d5c351597f1594ba30adb28f8c1a71b9bf81a32ed3374bbd49c4"
+  },
+  {
+    "id": "M086",
+    "rule": "E3-b/arithmetic-stage",
+    "reason": "floor zero becomes one",
+    "edits": [
+      {
+        "line": 5194,
+        "old": "if is_zero then cells.(0) <- false",
+        "new": "if is_zero then cells.(0) <- true"
+      }
+    ],
+    "source_sha256": "39c384450073c1cfc3b0512f9eb5299259aaf743de31966a8292ea617dac4239"
+  },
+  {
+    "id": "M087",
+    "rule": "E3-c/natural-name",
+    "reason": "ignore existing equal natural content",
+    "edits": [
+      {
+        "line": 5199,
+        "old": "identify naturals key",
+        "new": "None"
+      }
+    ],
+    "source_sha256": "c2c4c123b22a200ddf5589a5b796a6ea57c7dfbaf54d9243ae93230a5614e398"
+  },
+  {
+    "id": "M088",
+    "rule": "E3-c/natural-width",
+    "reason": "store incorrect width for future price",
+    "edits": [
+      {
+        "line": 5211,
+        "old": "contribution = Some width",
+        "new": "contribution = Some (width + 1)"
+      }
+    ],
+    "source_sha256": "afb83e71d8cac4c2a96f0dcad12eb2607321e93163308385015a5e8078c57889"
+  },
+  {
+    "id": "M089",
+    "rule": "E3-b/pair-check",
+    "reason": "strict paired construction check",
+    "edits": [
+      {
+        "line": 4498,
+        "old": "<= 0",
+        "new": "< 0"
+      }
+    ],
+    "source_sha256": "fe4d5d84f5b285259ef688612e37f29d44ed0ad549ba7b2a61362fde710d3d5a"
+  },
+  {
+    "id": "M090",
+    "rule": "E3-b/pair-check",
+    "reason": "strict general work check",
+    "edits": [
+      {
+        "line": 4526,
+        "old": "<= 0",
+        "new": "< 0"
+      }
+    ],
+    "source_sha256": "4f963c457b00746335a4297c5352dc2381ff69c8535a8eb1d62a7a8c2355e0dd"
+  },
+  {
+    "id": "M091",
+    "rule": "E3-b/pair-check",
+    "reason": "wrong primary axis when only construction short",
+    "edits": [
+      {
+        "line": 4529,
+        "old": "refuse \"construction\"",
+        "new": "refuse \"work\""
+      }
+    ],
+    "source_sha256": "71cccdab35cf1f879398cd7ac2eab7312836eb4b920be6b11f2f116eb2fc0b9f"
+  },
+  {
+    "id": "M092",
+    "rule": "E3-b/pair-check",
+    "reason": "record work refusal as affordable",
+    "edits": [
+      {
+        "line": 4531,
+        "old": "prepare_check false",
+        "new": "prepare_check true"
+      }
+    ],
+    "source_sha256": "1fa0e5f7c06fb5d6a70e3de450dca5296e6d3b519a83a9ee68c56f42f1fbb2c2"
+  },
+  {
+    "id": "M093",
+    "rule": "E3-b/work-refusal",
+    "reason": "omit release/stop of work-refused view",
+    "edits": [
+      {
+        "line": 5142,
+        "old": "Core.stop view",
+        "new": "()"
+      }
+    ],
+    "source_sha256": "b972ebf661fefdf9a5002e9954e0f5674c8b42b050288f4141f5121fdca88fba"
+  },
+  {
+    "id": "M094",
+    "rule": "E3-b/construction-refusal",
+    "reason": "omit release of private work hold",
+    "edits": [
+      {
+        "line": 5167,
+        "old": "Core.stop view",
+        "new": "()"
+      }
+    ],
+    "source_sha256": "81e84e9c27fcda00ab1c3e979d28108856067564787db07caed80d4f9c3b48a4"
+  },
+  {
+    "id": "M095",
+    "rule": "E3-b/hold-record",
+    "reason": "omit released work hold in record",
+    "edits": [
+      {
+        "line": 5170,
+        "old": "~released:[released]",
+        "new": "~released:[]"
+      }
+    ],
+    "source_sha256": "adef0525bb94c7821cf4a0a19ba557f26a0e9cb6a734fcef86a6d827d183dd8d"
+  },
+  {
+    "id": "M096",
+    "rule": "E3-b/full-hold",
+    "reason": "reserve zero construction in arithmetic",
+    "edits": [
+      {
+        "line": 5183,
+        "old": "Core.reserve view hold construction",
+        "new": "Core.reserve view hold Nat.zero"
+      }
+    ],
+    "source_sha256": "d330d4bb6326179e52d95f26fa4d1843661e98a8330a61550eda20a7920b1c67"
+  },
+  {
+    "id": "M097",
+    "rule": "E3-b/full-hold",
+    "reason": "reserve zero construction in comparison",
+    "edits": [
+      {
+        "line": 4837,
+        "old": "Core.reserve view hold c",
+        "new": "Core.reserve view hold Nat.zero"
+      }
+    ],
+    "source_sha256": "dbf6fd1ecc886bec2b38c70c2641a7d5883d3f613649b9c70621a2f33740990b"
+  },
+  {
+    "id": "M098",
+    "rule": "E3-b/hold-record",
+    "reason": "label full arithmetic hold as work-only",
+    "edits": [
+      {
+        "line": 5186,
+        "old": "fragment \"FullHold\"",
+        "new": "fragment \"WorkHold\""
+      }
+    ],
+    "source_sha256": "ecba55557d5bcf6a6de35d04b8f3f6a054876065fd4efd7ece7125983713e810"
+  },
+  {
+    "id": "M099",
+    "rule": "E3-b/hold-record",
+    "reason": "label controlled cleanup as commit",
+    "edits": [
+      {
+        "line": 5177,
+        "old": "fragment \"Release\"",
+        "new": "fragment \"Commit\""
+      }
+    ],
+    "source_sha256": "4f42fb7715fa326f60a95b1ac903b459f293cd8486ae134a1230869cbc6aea3b"
+  },
+  {
+    "id": "M100",
+    "rule": "E3-c/record-prefix",
+    "reason": "record two commits for one event",
+    "edits": [
+      {
+        "line": 4441,
+        "old": "prefix_before + 1 else prefix_before",
+        "new": "prefix_before + 2 else prefix_before"
+      }
+    ],
+    "source_sha256": "4bc630c1f1d806d406f4ad41ebc0d44dc3ea24ac07682b150235c3dcdebeb06d"
+  },
+  {
+    "id": "M101",
+    "rule": "E3-b/pair-deficit",
+    "reason": "drop construction deficit on general pair refusal",
+    "edits": [
+      {
+        "line": 4444,
+        "old": "Nat.sub_trunc qc bc",
+        "new": "Nat.zero"
+      }
+    ],
+    "source_sha256": "0d31a4c770de505de6d39a75d13818548e6debaefc0ff3dd336a0612e6debef4"
+  },
+  {
+    "id": "M102",
+    "rule": "E3-c/record",
+    "reason": "lose previous debit on refusal",
+    "edits": [
+      {
+        "line": 4447,
+        "old": "if paid then q else Core.last a",
+        "new": "if paid then q else zero"
+      }
+    ],
+    "source_sha256": "02dbab4307387f53e29bbf8b0a2eefa93ee5b38468827fbe1927bba3a157b2d9"
+  },
+  {
+    "id": "M103",
+    "rule": "E3-c/compare-record",
+    "reason": "compare records two prefix increments",
+    "edits": [
+      {
+        "line": 4731,
+        "old": "prefix+1",
+        "new": "prefix+2"
+      }
+    ],
+    "source_sha256": "3d1cd93164a464e314f19364fa0eed603ec15146b439512366bb9a7492ad6271"
+  },
+  {
+    "id": "M104",
+    "rule": "E3-c/arithmetic-record",
+    "reason": "arithmetic records two prefix increments",
+    "edits": [
+      {
+        "line": 5070,
+        "old": "prefix+1",
+        "new": "prefix+2"
+      }
+    ],
+    "source_sha256": "ec7fa59deba0bf6703e970d8cf79ff33659365d9690b7be08dac335ff3f21be1"
+  },
+  {
+    "id": "M105",
+    "rule": "E3-b/width-evidence",
+    "reason": "misclassify sufficient construction",
+    "edits": [
+      {
+        "line": 5127,
+        "old": "then \"sufficient\"",
+        "new": "then \"short\""
+      }
+    ],
+    "source_sha256": "aa16fcb6e1e6b280ac69f65cbbb40da4af65469d66cdbc0013398c6b13a8a094"
+  },
+  {
+    "id": "M106",
+    "rule": "E3-b/width-evidence",
+    "reason": "misclassify uncertain construction",
+    "edits": [
+      {
+        "line": 5128,
+        "old": "then \"undetermined\"",
+        "new": "then \"short\""
+      }
+    ],
+    "source_sha256": "1df102d77a5394ee2ce4f0a2e5fdd1bf0a90ebd81b94c9752e0683042f03269f"
+  },
+  {
+    "id": "M107",
+    "rule": "E3-b/width-evidence",
+    "reason": "assert exact deficit from lower bound",
+    "edits": [
+      {
+        "line": 5124,
+        "old": "singleton least most",
+        "new": "Some least"
+      }
+    ],
+    "source_sha256": "4a6a49eaa4c6a79974241fccf2958b195e4a2fc0c2d44a9691b5c91da08a7441"
+  },
+  {
+    "id": "M108",
+    "rule": "E3-b/width-evidence",
+    "reason": "duplicate singleton width set member",
+    "edits": [
+      {
+        "line": 5118,
+        "old": "[Json.Num first]",
+        "new": "[Json.Num first;Json.Num first]"
+      }
+    ],
+    "source_sha256": "e4121d6488b96d0dc01785cd4ac430cc34326f8a14a1552b0c092edea5e887b2"
+  },
+  {
+    "id": "M109",
+    "rule": "E3-b/length-price",
+    "reason": "wrong-kind length omits decision work",
+    "edits": [
+      {
+        "line": 5400,
+        "old": "Nat.add (Nat.of_int amount) Nat.one",
+        "new": "Nat.of_int amount"
+      }
+    ],
+    "source_sha256": "1d0eabf6277cd3d92f855abb9588dc989b47429c2198a2cb27adc8e03d97b19a"
+  },
+  {
+    "id": "M110",
+    "rule": "E3-b/length-price",
+    "reason": "length charges arity rather than its bit width",
+    "edits": [
+      {
+        "line": 5402,
+        "old": "Nat.bits (Nat.of_int arity)",
+        "new": "Nat.of_int (max 1 arity)"
+      }
+    ],
+    "source_sha256": "0a707e23fae73d1c9ec11f1f06ed205d4d32d644812f89dd102143bac1dc9017"
+  },
+  {
+    "id": "M111",
+    "rule": "E3-b/length-price",
+    "reason": "length drops work unit",
+    "edits": [
+      {
+        "line": 5403,
+        "old": "Nat.add Nat.one size",
+        "new": "size"
+      }
+    ],
+    "source_sha256": "05975aba1ddc80b45bb4ca1e5fd85801eac94c35ce9d63f6edab014ec13f38d6"
+  },
+  {
+    "id": "M112",
+    "rule": "E3-b/length-price",
+    "reason": "always charge one construction digit",
+    "edits": [
+      {
+        "line": 5403,
+        "old": "size, size",
+        "new": "size, Nat.one"
+      }
+    ],
+    "source_sha256": "e04e37ae4f9e215de96038558ddc7cb9f34ff15c767cbd6751c775e2eba1030c"
+  },
+  {
+    "id": "M113",
+    "rule": "E3-b/length",
+    "reason": "return arity plus one",
+    "edits": [
+      {
+        "line": 5407,
+        "old": "string_of_int arity",
+        "new": "string_of_int (arity + 1)"
+      }
+    ],
+    "source_sha256": "283f2c4f4caecc65619e2cb4a20b4912a2925c88b68a7df365af2781f7cbf627"
+  },
+  {
+    "id": "M114",
+    "rule": "E3-b/get-price",
+    "reason": "omit get decision cost",
+    "edits": [
+      {
+        "line": 5424,
+        "old": "(Nat.of_int width)) Nat.one",
+        "new": "(Nat.of_int width)) Nat.zero"
+      }
+    ],
+    "source_sha256": "6e1568958a51e30c3ce5f9e7fc1eb2ee61910b17c43eca9f461779f33db3630a"
+  },
+  {
+    "id": "M115",
+    "rule": "E3-b/get-price",
+    "reason": "use index width twice",
+    "edits": [
+      {
+        "line": 5424,
+        "old": "Nat.of_int amount",
+        "new": "Nat.of_int width"
+      }
+    ],
+    "source_sha256": "041d3e36754c26a5ef03c89442e9410bdb7bdee7a1ae7d8379461b62eb9e84ba"
+  },
+  {
+    "id": "M116",
+    "rule": "E3-b/get-price",
+    "reason": "charge construction on selection",
+    "edits": [
+      {
+        "line": 5429,
+        "old": "(work,Nat.zero)",
+        "new": "(work,Nat.one)"
+      }
+    ],
+    "source_sha256": "ea78675e29c2edf31da48bd09780f6a0439eaa9f61609f6e2ff0c78dcb9a06c1"
+  },
+  {
+    "id": "M117",
+    "rule": "E3-b/get",
+    "reason": "skip index digits when widths equal",
+    "edits": [
+      {
+        "line": 5433,
+        "old": "> 0",
+        "new": ">= 0"
+      }
+    ],
+    "source_sha256": "eedb04b6a270f5ab60bcb65627b3889e9ba6b7c3f873849dee84210bcf147cb0"
+  },
+  {
+    "id": "M118",
+    "rule": "E3-b/get",
+    "reason": "decode index digits in reverse order",
+    "edits": [
+      {
+        "line": 5439,
+        "old": "width - 1 downto 0",
+        "new": "0 to width - 1"
+      }
+    ],
+    "source_sha256": "dac41c907fe55f47fa89816025a21e350a28e28ed7cf436f604d38110a1fe7cd"
+  },
+  {
+    "id": "M119",
+    "rule": "E3-b/get",
+    "reason": "accept out-of-range equal to arity",
+    "edits": [
+      {
+        "line": 5447,
+        "old": "n < arity",
+        "new": "n <= arity"
+      }
+    ],
+    "source_sha256": "e5fcbf048f4489f555d849d1dbb9e624488124435d04b9a06e59b7da2c440ed7"
+  },
+  {
+    "id": "M120",
+    "rule": "E3-b/get",
+    "reason": "preceding field instead of selected index",
+    "edits": [
+      {
+        "line": 5453,
+        "old": "Option.get index",
+        "new": "max 0 (Option.get index - 1)"
+      }
+    ],
+    "source_sha256": "f2c4169678535310a297a8cc5ad959fdb47e65b7c03e2bd5dcad12e5597dc797"
+  },
+  {
+    "id": "M121",
+    "rule": "E3-b/get-record",
+    "reason": "misreport out-of-range as inside",
+    "edits": [
+      {
+        "line": 5451,
+        "old": "\"out-of-range\"",
+        "new": "\"in-range\""
+      }
+    ],
+    "source_sha256": "ba615cf0940817d694a3059aeabf75620d99550d26a6d544b07e0f91c3272518"
+  },
+  {
+    "id": "M122",
+    "rule": "E3-b/evaluation-order",
+    "reason": "evaluate get index first instead of subject",
+    "edits": [
+      {
+        "line": 5481,
+        "old": "obtain 1 first",
+        "new": "obtain 1 (Option.value second ~default:first)"
+      }
+    ],
+    "source_sha256": "bbc2a59c6812a29c27975293601b1efe566e6a4c003421f457fd21eb3e57b49f"
+  },
+  {
+    "id": "M123",
+    "rule": "E3-b/get-record",
+    "reason": "reverse operand provenance order",
+    "edits": [
+      {
+        "line": 5491,
+        "old": "[origin;other]",
+        "new": "[other;origin]"
+      }
+    ],
+    "source_sha256": "beada6fd755e2ebf9f751a4c87736d1182912a391f12960794507c202c052b2a"
+  },
+  {
+    "id": "M124",
+    "rule": "E3-b/evaluation-order",
+    "reason": "evaluate compare right child in left position",
+    "edits": [
+      {
+        "line": 5504,
+        "old": "obtain 1 first",
+        "new": "obtain 1 second"
+      }
+    ],
+    "source_sha256": "f795c0e81b068da18a24acd502e6abf6cff693fda8c5dd5c54487e68f2d95e45"
+  },
+  {
+    "id": "M125",
+    "rule": "E3-b/evaluation-order",
+    "reason": "evaluate arithmetic left child twice",
+    "edits": [
+      {
+        "line": 5525,
+        "old": "obtain 2 second",
+        "new": "obtain 2 first"
+      }
+    ],
+    "source_sha256": "6d4886b937cb7b05e04fad8b6ba767c2c45d3412d85dc58128bffd1d8f5d850b"
+  },
+  {
+    "id": "M126",
+    "rule": "E3-b/sub-order",
+    "reason": "swap obtained arithmetic operands",
+    "edits": [
+      {
+        "line": 5528,
+        "old": "left.reference right.reference",
+        "new": "right.reference left.reference"
+      }
+    ],
+    "source_sha256": "91ac41fc31c1c3e12c2f4bc6d346b81a50b0e884769be0cfe84e39f119387e78"
+  },
+  {
+    "id": "M127",
+    "rule": "E3-c/let-record",
+    "reason": "lose definition in let-extension site",
+    "edits": [
+      {
+        "line": 5624,
+        "old": "str (site_id env.d.name occurrence)",
+        "new": "str occurrence"
+      }
+    ],
+    "source_sha256": "bcaee9d5b3f3e6eddae2ac11e30fd1236115e5f46f4902d31b8610711191321c"
+  },
+  {
+    "id": "M128",
+    "rule": "E3-c/let-release",
+    "reason": "do not release scoped let holder",
+    "edits": [
+      {
+        "line": 5633,
+        "old": "leave_scope 1",
+        "new": "leave_scope 0"
+      }
+    ],
+    "source_sha256": "83d76ddd494ea0b877cf7b364b3b9c2e44af704ad1c14af8e31336bfd8f94070"
+  },
+  {
+    "id": "M129",
+    "rule": "E3-b/call-order",
+    "reason": "reverse obtained call arguments",
+    "edits": [
+      {
+        "line": 6258,
+        "old": "List.rev done_",
+        "new": "done_"
+      }
+    ],
+    "source_sha256": "525afe5950b83bd13602ab1f432d2cbf5caa833d067dfd555af1e8401eeeb86f"
+  },
+  {
+    "id": "M130",
+    "rule": "E3-c/call-order",
+    "reason": "repeat argument position",
+    "edits": [
+      {
+        "line": 6272,
+        "old": "(position + 1)",
+        "new": "position"
+      }
+    ],
+    "source_sha256": "47f149db47bab176b7632f76916188224f83be095f91a739b31deafed8660f55"
+  },
+  {
+    "id": "M131",
+    "rule": "E3-c/formation-position",
+    "reason": "repeat field position",
+    "edits": [
+      {
+        "line": 6296,
+        "old": "(position + 1)",
+        "new": "position"
+      }
+    ],
+    "source_sha256": "3242d3eccb8668f229c0d129939210b78da8365e90f2c9bac84dec1fd3ae22cc"
+  },
+  {
+    "id": "M132",
+    "rule": "E3-b/formation-price",
+    "reason": "count each contribution one, ignoring width",
+    "edits": [
+      {
+        "line": 6297,
+        "old": "Nat.add total (Nat.of_int width)",
+        "new": "Nat.add total Nat.one"
+      }
+    ],
+    "source_sha256": "cf4283df1dc5fbda31fc2e4d4664f2001f8665fd649e5d3eefa83e3c1ce9da36"
+  },
+  {
+    "id": "M133",
+    "rule": "E3-b/tuple-price",
+    "reason": "omit tuple work header unit",
+    "edits": [
+      {
+        "line": 6301,
+        "old": "j + 1",
+        "new": "j"
+      }
+    ],
+    "source_sha256": "ef2bc1a13b5e2360b223d4edc4e2b1cee49e084ed037aedf4623d60bc3ec7589"
+  },
+  {
+    "id": "M134",
+    "rule": "E3-b/tuple-price",
+    "reason": "omit tuple construction header",
+    "edits": [
+      {
+        "line": 6302,
+        "old": "j + 1",
+        "new": "j"
+      }
+    ],
+    "source_sha256": "57840dd23bcb5be6308ffc75f0d8fc91b71ad2e12dede3d190ff4ec8363fe5b6"
+  },
+  {
+    "id": "M135",
+    "rule": "E3-b/case-price",
+    "reason": "omit one case work unit",
+    "edits": [
+      {
+        "line": 6304,
+        "old": "Nat.add total (Nat.of_int 2)",
+        "new": "Nat.add total Nat.one"
+      }
+    ],
+    "source_sha256": "fd06ede8d11a58fa379e9585972daea1ac9a65d0dc583b6767fedaaffbeb2f3b"
+  },
+  {
+    "id": "M136",
+    "rule": "E3-b/case-price",
+    "reason": "omit case construction slot",
+    "edits": [
+      {
+        "line": 6304,
+        "old": ", Nat.of_int 2",
+        "new": ", Nat.one"
+      }
+    ],
+    "source_sha256": "0abeb7e189255aed4e4b3b462659f3a31fb17ac257ac9a8d85314c55cd1726f9"
+  },
+  {
+    "id": "M137",
+    "rule": "E3-b/tuple-order",
+    "reason": "reverse ordered stored slots",
+    "edits": [
+      {
+        "line": 6314,
+        "old": "completed",
+        "new": "(List.rev completed)"
+      }
+    ],
+    "source_sha256": "53995d3abfe9a2cb1d19edc2e8dea5ad0af7999f34c151b8ad527f8e3da36535"
+  },
+  {
+    "id": "M138",
+    "rule": "E3-c/formation-name",
+    "reason": "write content on hit rather than miss",
+    "edits": [
+      {
+        "line": 6325,
+        "old": "if not interned then",
+        "new": "if interned then"
+      }
+    ],
+    "source_sha256": "cfe6295619312363e9b160c0919f41ea84e9306304d4c66791540431acc8ac19"
+  },
+  {
+    "id": "M139",
+    "rule": "E3-c/rules",
+    "reason": "self-call resumes previous selected rule instead of restarting at zero",
+    "edits": [
+      {
+        "line": 3945,
+        "old": "let analysis_counts",
+        "new": "let last_rule = Hashtbl.create 16 in let analysis_counts"
+      },
+      {
+        "line": 6246,
+        "old": "install ();",
+        "new": "Hashtbl.replace last_rule target index; install ();"
+      },
+      {
+        "line": 6253,
+        "old": "attempt 0 [] rules",
+        "new": "let start = if target=env.d.name then Option.value (Hashtbl.find_opt last_rule target) ~default:0 else 0 in let rec skip n xs = if n=0 then xs else match xs with []->[] | _::rest->skip (n-1) rest in attempt start [] (skip start rules)"
+      }
+    ],
+    "source_sha256": "508667413b616fae5eae73b9ada64e48e4d458f34df19dff9c6d03c542bd9eae"
+  },
+  {
+    "id": "M140",
+    "rule": "E3-c/rules",
+    "reason": "try heads in reverse written order",
+    "edits": [
+      {
+        "line": 6253,
+        "old": "attempt 0 [] rules",
+        "new": "attempt 0 [] (List.rev rules)"
+      }
+    ],
+    "source_sha256": "fd9e2d092c797dc337299e2522faa7d55cd0527f8d53699710dc83f6d501ebdb"
+  },
+  {
+    "id": "M141",
+    "rule": "E3-c/rules",
+    "reason": "match constructor choice without alternative",
+    "edits": [
+      {
+        "line": 6175,
+        "old": "tag.token = expected.token",
+        "new": "tag.choice_token = expected.choice_token"
+      }
+    ],
+    "source_sha256": "6e489aa5a087a77bef5b88461a90fd62a60bc448a1db68575a2744126966c4db"
+  },
+  {
+    "id": "M142",
+    "rule": "E3-c/rules",
+    "reason": "require builtin node identity rather than empty tuple",
+    "edits": [
+      {
+        "line": 6190,
+        "old": "Tuple_node 0 -> None",
+        "new": "Tuple_node 0 when payload = Builtin_empty -> None"
+      }
+    ],
+    "source_sha256": "b74ac81752c94d04dacc6780db62f9f7a1d47f0a60d5ed343a8ce4c3dc084905"
+  },
+  {
+    "id": "M143",
+    "rule": "E3-c/rules",
+    "reason": "empty payload pattern matches all tuples",
+    "edits": [
+      {
+        "line": 6190,
+        "old": "Tuple_node 0 -> None",
+        "new": "Tuple_node _ -> None"
+      }
+    ],
+    "source_sha256": "520493214295696e0e6fef65ccd9190a57d96de4a62ca2236ff10ddeb941b52a"
+  },
+  {
+    "id": "M144",
+    "rule": "E3-c/rules",
+    "reason": "skip one nested subpattern",
+    "edits": [
+      {
+        "line": 6192,
+        "old": "matches position (depth + 1) sub argument payload inside",
+        "new": "None"
+      }
+    ],
+    "source_sha256": "8036ffc5599bbd5ec5f9708800f12c680bf0c3595101914a8182d31fe10acccf"
+  },
+  {
+    "id": "M145",
+    "rule": "E3-c/rules",
+    "reason": "accept complete head after first successful position",
+    "edits": [
+      {
+        "line": 6205,
+        "old": "head (position + 1) later others rest",
+        "new": "None"
+      }
+    ],
+    "source_sha256": "5d1f0b8386f9e114f0ae4e43a87b6885b2540bdff1beb80c36417989778734c8"
+  },
+  {
+    "id": "M146",
+    "rule": "E3-c/rules",
+    "reason": "test head patterns in reverse parameter order",
+    "edits": [
+      {
+        "line": 6209,
+        "old": "head 1 rule.patterns arguments held_bodies",
+        "new": "head 1 (List.rev rule.patterns) arguments held_bodies"
+      }
+    ],
+    "source_sha256": "60339b5c0de1099defa67f4cf51fad45f30350cad3d6a60bd4f2e5d4804329ea"
+  },
+  {
+    "id": "M147",
+    "rule": "E3-c/rule-record",
+    "reason": "reverse pattern access evidence",
+    "edits": [
+      {
+        "line": 6211,
+        "old": "List.rev !accesses",
+        "new": "!accesses"
+      }
+    ],
+    "source_sha256": "787521bde41fb9a58c6ab130d7dea1944671afa4a3641c858290a06a0ea9501f"
+  },
+  {
+    "id": "M148",
+    "rule": "E3-c/rule-selection",
+    "reason": "forget written rule position after rejection",
+    "edits": [
+      {
+        "line": 6224,
+        "old": "(index + 1)",
+        "new": "index"
+      }
+    ],
+    "source_sha256": "ce90b2c6b50afb67ac714732baa1d53f2743532c20bd6434ab3af68fffc50827"
+  },
+  {
+    "id": "M149",
+    "rule": "E3-c/rule-record",
+    "reason": "lose attempted rejected rule record",
+    "edits": [
+      {
+        "line": 6224,
+        "old": "(candidate :: rejected)",
+        "new": "rejected"
+      }
+    ],
+    "source_sha256": "3959dd55b9a3bbf619e18c77acaf3efd3ce73e03ef6fb6dfbd89b22ac957d0e2"
+  },
+  {
+    "id": "M150",
+    "rule": "E3-c/rule-failure",
+    "reason": "reverse failure argument vector",
+    "edits": [
+      {
+        "line": 6123,
+        "old": "List.map (fun o -> o.reference) arguments",
+        "new": "List.map (fun o -> o.reference) (List.rev arguments)"
+      }
+    ],
+    "source_sha256": "4197bf643fd077b440baad895ce609c06b3733b1b3e439ffb864c5c6fa934849"
+  },
+  {
+    "id": "M151",
+    "rule": "E3-c/rule-record",
+    "reason": "wrong empty-payload depth",
+    "edits": [
+      {
+        "line": 6188,
+        "old": "(depth + 1)",
+        "new": "depth"
+      }
+    ],
+    "source_sha256": "8dcea02592590d132f736adc9c23147575eeb169ff365d7b3ebef9a2371c93af"
+  },
+  {
+    "id": "M152",
+    "rule": "E3-c/rule-release",
+    "reason": "forget scoped head variable releases",
+    "edits": [
+      {
+        "line": 6251,
+        "old": "leave_scope (List.length bound)",
+        "new": "leave_scope 0"
+      }
+    ],
+    "source_sha256": "0230d2399774de47d65f12358f27772c5789f182d67dce6a649ef275c726049e"
+  },
+  {
+    "id": "M153",
+    "rule": "E3-c/analysis",
+    "reason": "select mapped branch with wrong ordinal",
+    "edits": [
+      {
+        "line": 174,
+        "old": "Nat.equal number alternative",
+        "new": "not (Nat.equal number alternative)"
+      }
+    ],
+    "source_sha256": "7c7460ad1bf2de26540ff731b834af0a821a0045d2a8471ccc6d8c2f07f5b6a0"
+  },
+  {
+    "id": "M154",
+    "rule": "E3-c/analysis",
+    "reason": "ignore subject choice",
+    "edits": [
+      {
+        "line": 5756,
+        "old": "when tag.choice_token = choice.c_token",
+        "new": "when true"
+      }
+    ],
+    "source_sha256": "be49ed6f23279429b5fdabb3f86192a1ad13ab35d17caa2c0825630780e42a92"
+  },
+  {
+    "id": "M155",
+    "rule": "E3-c/analysis",
+    "reason": "always select ordinal zero",
+    "edits": [
+      {
+        "line": 5759,
+        "old": "tag.alternative",
+        "new": "Nat.zero"
+      }
+    ],
+    "source_sha256": "3a0e045d32f8ae2efba9f071f1a8b8e7edda60832c1012a19bf7964550f18a2c"
+  },
+  {
+    "id": "M156",
+    "rule": "E3-c/analysis-release",
+    "reason": "forget branch binder release",
+    "edits": [
+      {
+        "line": 5789,
+        "old": "leave_scope 1",
+        "new": "leave_scope 0"
+      }
+    ],
+    "source_sha256": "62092aadca3d45f86c7e14500874c2d15f81855f63c30fa3c381d2e84d47f8b9"
+  },
+  {
+    "id": "M157",
+    "rule": "E3-c/analysis",
+    "reason": "outside returns admitted empty tuple instead of admitted none",
+    "edits": [
+      {
+        "line": 5801,
+        "old": "Some c -> c.c_none",
+        "new": "Some c -> c.c_empty"
+      }
+    ],
+    "source_sha256": "94676e75d480372c75e685ecb4c927d1f16b47cbe214f31a8774d83ff648db8e"
+  },
+  {
+    "id": "M158",
+    "rule": "E3-c/analysis-origin",
+    "reason": "lose structural outside subject origin",
+    "edits": [
+      {
+        "line": 5811,
+        "old": "(if mixed then Some (paid_of o) else None)",
+        "new": "None"
+      }
+    ],
+    "source_sha256": "3e67805ed333c26c77d533101f3ded76c9fe29e55dd03662359075784a5486ff"
+  },
+  {
+    "id": "M159",
+    "rule": "E3-c/analysis-record",
+    "reason": "else incorrectly labelled branch",
+    "edits": [
+      {
+        "line": 5792,
+        "old": "\"else\"",
+        "new": "\"branch\""
+      }
+    ],
+    "source_sha256": "5ea5dea2558aec28e0ed24e39dca2e7e5fee53fd92d6383e9a96970ca713168a"
+  },
+  {
+    "id": "M160",
+    "rule": "E3-c/observer",
+    "reason": "ignore visit in selection",
+    "edits": [
+      {
+        "line": 4398,
+        "old": "Nat.equal selected_visit (Nat.of_int paid.p_visit)",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "f3a107195b463f44df8fd34442ed4d272b4c291442e843f0d1474c911878a514"
+  },
+  {
+    "id": "M161",
+    "rule": "E3-c/observer",
+    "reason": "ignore selected definition",
+    "edits": [
+      {
+        "line": 4397,
+        "old": "paid.p_definition=selected_definition",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "0aeeb13f5ec46b8f4e8b9d01d2466e387406d3e91bc213ed5194eb58285d8cf1"
+  },
+  {
+    "id": "M162",
+    "rule": "E3-c/observer",
+    "reason": "ignore selected occurrence",
+    "edits": [
+      {
+        "line": 4397,
+        "old": "paid.p_occurrence=selected_occurrence",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "ae6a3d855a6e4357968f567f93225f1721128cceae2a3d12f3bc669991ba43b1"
+  },
+  {
+    "id": "M163",
+    "rule": "E3-c/observer",
+    "reason": "sample original grant instead of available balance",
+    "edits": [
+      {
+        "line": 4399,
+        "old": "Some (q, Core.available a)",
+        "new": "Some (q, grant)"
+      }
+    ],
+    "source_sha256": "9ee03cc12127f8eba7ceb01fb042dc30c721d8d8ed9d0b7b3dc1dfe489b1d661"
+  },
+  {
+    "id": "M164",
+    "rule": "E3-c/visits",
+    "reason": "ordinary priced event visit always one",
+    "edits": [
+      {
+        "line": 4424,
+        "old": "1 + Option.value (Hashtbl.find_opt visits site) ~default:0",
+        "new": "1"
+      }
+    ],
+    "source_sha256": "9bf451f4fb56e73d6cf5c3ed6eca8ab313fc1085e020149965e53e38006d5384"
+  },
+  {
+    "id": "M165",
+    "rule": "E3-c/visits",
+    "reason": "compare visit always one",
+    "edits": [
+      {
+        "line": 4972,
+        "old": "1 + Option.value (Hashtbl.find_opt visits site) ~default:0",
+        "new": "1"
+      }
+    ],
+    "source_sha256": "0077f0cd30619152faf00f3f8ffe90a3e4843a8e56beddd1da2c1874b991db0a"
+  },
+  {
+    "id": "M166",
+    "rule": "E3-c/visits",
+    "reason": "arithmetic visit always one",
+    "edits": [
+      {
+        "line": 5007,
+        "old": "1 + Option.value (Hashtbl.find_opt visits site) ~default:0",
+        "new": "1"
+      }
+    ],
+    "source_sha256": "4c113f001795a8447c915e3f3c44b73d3f304a35baa96fd63f7a228721163795"
+  },
+  {
+    "id": "M167",
+    "rule": "E3-c/stops",
+    "reason": "ignore hold versus committed interruption stage",
+    "edits": [
+      {
+        "line": 4294,
+        "old": "(((timer.after_commit) = (after_commit)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "900bd50fb526be8b4b850018cf86c6fc557b15c8daf5f80c8ddd4a2e3fc61635"
+  },
+  {
+    "id": "M168",
+    "rule": "E3-c/stops",
+    "reason": "ignore scheduled definition",
+    "edits": [
+      {
+        "line": 4296,
+        "old": "(((d) = (definition)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "31219641811361fd0a0ee74f1eae1052b550770942f87671f3d9a2e1023523a9"
+  },
+  {
+    "id": "M169",
+    "rule": "E3-c/stops",
+    "reason": "ignore scheduled occurrence",
+    "edits": [
+      {
+        "line": 4297,
+        "old": "(((o) = (occurrence)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "2613029dcdb63fa29bcda433c458d51a90ff70883ab108448ae506b0e496f409"
+  },
+  {
+    "id": "M170",
+    "rule": "E3-c/stops",
+    "reason": "ignore scheduled visit",
+    "edits": [
+      {
+        "line": 4298,
+        "old": "(((v) = (Nat.of_int visit)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "6736202fcf04a005f369df320a31f2ef66b054c56c2bd25b5f4656ed249f0334"
+  },
+  {
+    "id": "M171",
+    "rule": "E3-c/stops",
+    "reason": "ignore visit of before-quote interruption",
+    "edits": [
+      {
+        "line": 4316,
+        "old": "(((v) = (Nat.of_int visit)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "34813e91a151a0ff86cb05a4a78389fba7436d20e6282ba26d4e48abbdb886fb"
+  },
+  {
+    "id": "M172",
+    "rule": "E3-c/stops",
+    "reason": "ignore occurrence of before-quote interruption",
+    "edits": [
+      {
+        "line": 4315,
+        "old": "(((o) = (occurrence)))",
+        "new": "true"
+      }
+    ],
+    "source_sha256": "827e43713311ffbde2a3edeadc55af0434d5c45a60bde2f73ae08f0ff53b631a"
+  },
+  {
+    "id": "M173",
+    "rule": "E3-c/public-ending",
+    "reason": "report every allowance stop as work",
+    "edits": [
+      {
+        "line": 6508,
+        "old": "obj [\"axis\", str axis]",
+        "new": "obj [\"axis\", str \"work\"]"
+      }
+    ],
+    "source_sha256": "74484e38f187fcf792ea5776e5f45397da69bd7206b6b9378422ccf3261a3f39"
+  },
+  {
+    "id": "M174",
+    "rule": "E3-c/observer",
+    "reason": "when no selected commit ignore actual ending balances",
+    "edits": [
+      {
+        "line": 6521,
+        "old": "None -> zero, Core.available a",
+        "new": "None -> zero, grant"
+      }
+    ],
+    "source_sha256": "d6ac88ca6b9db1a71e793efbac04979b1dd513ab8aa6aa74260b919d69b5e171"
+  },
+  {
+    "id": "M175",
+    "rule": "E3-c/public-render",
+    "reason": "drop separator between first and second tuple slots",
+    "edits": [
+      {
+        "line": 6490,
+        "old": "if pos > 1 then Buffer.add_char b ','",
+        "new": "if pos > 2 then Buffer.add_char b ','"
+      }
+    ],
+    "source_sha256": "a9a72d4d8a09e502bddd63a767b3867e34c12f73164303a9e7b75635f72b99cf"
+  }
+]

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "M176",
+    "rule": "E3-b/get",
+    "reason": "preceding actual slot and holder, original claimed index",
+    "edits": [
+      {
+        "line": 5454,
+        "old": "slot_of first (n+1)",
+        "new": "slot_of first (max 1 n)"
+      },
+      {
+        "line": 5459,
+        "old": ".children.(n)",
+        "new": ".children.(max 0 (n-1))"
+      }
+    ],
+    "source_sha256": "c86e2cf431d1e9c42c4f2e8cf53f045dc8f35c6f7eb0f938f5405742a74dde8e"
+  },
+  {
+    "id": "M177",
+    "rule": "E3-c/rules",
+    "reason": "empty payload must have admitted/no-created-body identity, not just shape",
+    "edits": [
+      {
+        "line": 6190,
+        "old": "Tuple_node 0 -> None",
+        "new": "Tuple_node 0 when inside=0 -> None"
+      }
+    ],
+    "source_sha256": "a0107238891248d05571227fa8206baf0a7b0a84078e3e711b074b251fde1b1a"
+  }
+]
