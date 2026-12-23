@@ -4,7 +4,8 @@ python3 -B draw.py EVALUATOR FIRST COUNT [STOP_AFTER]     a program is fixed by 
 
 Written without a look at the reader's own draw. Definitions of six kinds: plain, a long loop
 by a jump, a recursion that waits, a loop by rules, two definitions in turn, rules that may not fit.
-For each program: L large; L just enough and one short; exactly enough of all three; W short with L just enough; C short;
+For each program: L large; L just enough and one short; exactly enough of all three;
+W and C exactly enough at one operation, a division if there is one, and C one short there; W short with L just enough; C short;
 three planned stops, one at each boundary, and one of them again at L just enough and one short.
 """
 import collections, os, random, sys
@@ -74,7 +75,8 @@ class Draw:
     def any(self, env, k):
         r, c = self.r, self.r.random()
         if k <= 0 or c < .1: return self.put("local", r.choice(env)[0]) if r.random() < .8 else self.put("literal", r.choice(list(self.pool)))
-        if c < .3: return self.num(env, k)
+        if c < .24: return self.num(env, k)
+        if c < .3: return self.prim("divmod", env, k)
         if c < .42: return self.put("tuple", [self.any(env, k - 1) for _ in range(r.randint(0, 3))])
         if c < .5: return self.put("case", *r.choice([("option", 1), ("truth", 0), ("mark", 2)]), self.any(env, k - 1))
         if c < .6: return self.put("get", self.operand(env, k - 1), self.lit(r.randint(0, 2)))
@@ -219,6 +221,11 @@ def main(evaluator, first, count, stop_after=None, quiet=False):
         if "stop" not in a.end:                         # exactly enough of all three
             if one(seed, with_grant(doc, w, c, P)).end != a.end: bad.append((seed, "exactly enough"))
         one(seed, with_grant(doc, r.randint(0, w), big, P))
+        paid = [e for e in a.events if e["paid"] and e["check"] and e["event"] not in ("entry", "call")]
+        if paid:                                        # exactly enough at one operation, then the end of work or of construction
+            e = r.choice([e for e in paid if e["event"] == "divmod"] or paid)
+            one(seed, with_grant(doc, e["sum"][0], e["sum"][1], P))
+            one(seed, with_grant(doc, W, e["sum"][1] - 1, P))
         one(seed, with_grant(doc, W, r.randint(0, c), r.randint(P // 2, P)))
         if seed % 5 == 0: one(seed, with_grant(doc, W, big, P), "linked-exact")
         chosen = r.randrange(3)

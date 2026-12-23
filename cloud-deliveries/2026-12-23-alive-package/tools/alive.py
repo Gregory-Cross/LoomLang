@@ -137,7 +137,7 @@ class Run:
             self.largest = max(self.largest, asked)
         if stop == "hold": raise End({"stop": {"cause": self.stop[2]}})
         self.paid[0] += w; self.paid[1] += c; self.commits += 1
-        line["paid"] = True
+        line["paid"], line["sum"] = True, tuple(self.paid)
         if stop == "commit": raise End({"stop": {"cause": self.stop[2]}})
 
     # ---- evaluation ------------------------------------------------------

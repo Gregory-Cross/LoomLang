@@ -1,0 +1,57 @@
+diff --git a/compiler/m2/development/stream_reference.py b/compiler/m2/development/stream_reference.py
+index 194eac31377f16d458a3660aec021b506575b32c..7cd762494fe3384575cfc82eaebae382b2f168e9 100644
+--- a/compiler/m2/development/stream_reference.py
++++ b/compiler/m2/development/stream_reference.py
+@@ -7,7 +7,7 @@ from pathlib import Path
+ from types import ModuleType
+ 
+ 
+-RUNNER_SHA256 = "a5e65cf55bf1b76e157fa97d6e326d144f333e6b8bdeb95f52b8e3c3d92d9a9a"
++RUNNER_SHA256 = "4c41dba0a43c767433f55ce0cdd0f0c548cbe6dcede7213819332a56f782e13f"
+ 
+ 
+ def _runner(path):
+diff --git a/reference/ocaml/run.py b/reference/ocaml/run.py
+index d6c1a7de6bbb3f35c17121dbc7a858761b416610..1539de61fb09357a2ece9264266291b30fda82f3 100644
+--- a/reference/ocaml/run.py
++++ b/reference/ocaml/run.py
+@@ -261,7 +261,7 @@ bdbb254f4d14c5e4faa48dcf2ef91f9ecc5c5e8d1cd24c24f13f3c6054881dc1 81526 admission
+ 2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037 759 admission.mli
+ fb984ec71fcbb9d862eb00535c9ff78fdf544c4db6c4ebaa762f02ed7910f245 15515 arithmetic.ml
+ f68943c654a4e69916a3751cca825cf2aac01b2e2f15747f2ccf27fe76279fac 744 arithmetic.mli
+-3f6364fc65f7b330bb372536b5b0fa445bd70d442e74e1ac0706ea379b542430 13294 core.ml
++34f12edb5fa94cdd87cd1dd3e2b416fefcda5f2b0567dfa47e3e832c4b3b19a6 13336 core.ml
+ 54baeb92ed3c59575658d87676def62dbb12ca356c618178ab64ec5302e517d7 2194 core.mli
+ ba71a50eb8f81ec0649331df419b4085bb2eae3567411e99a0a119a53bc1d483 31327 driver.ml
+ 194631c80a482cdd4b2a64597a8984c98651349bea35963c94623e519a35a051 1806 json.ml
+@@ -299,7 +299,7 @@ REGULAR_SOURCES = {'admission.mli': (701, '55d63c0e99f2f9a965819223f9f2bc2562811
+  'admission.ml': (64896, '64e37d621fc55ecac49c916cfb5f70cc504b09d56e12af36504e461a2f86d99e'),
+  'arithmetic.ml': (12711, '44f3de685b4313948667c563a72091b2bd676df87f81cecc752e964e194506f7'),
+  'arithmetic.mli': (651, '1a1b418d46cbec64cb701f868e4aa604d17904cc09cf209489196cc279e5bbf0'),
+- 'core.ml': (10847, '3c26eb68b5c7667dcdd7ed9ef6d739be0af41d76afaf5f70a70efc5f7ca8b2d1'),
++ 'core.ml': (10889, 'd49a33ed9f8285e5e5380d4a18d4a26fd4dfe4a2c95381ebb34ddf7932280b77'),
+  'core.mli': (2011, '0c63e774c7c0bcaed068b15f0a946987f6954f32b34bb6f68e4ae630b7452282'),
+  'driver.ml': (19564, 'b8bfe80c13f78586f2d2d9ed303912eaf52dc31df6035abb7205ae6c99eac445'),
+  'json_in.ml': (5504, 'ee94f2e06f92b4e05f2292ee2b17c5cb6f7e75359fc8b73bac8395029320dae1'),
+@@ -645,7 +645,7 @@ SITE_TABLES = {'program': (224464, '67de43fbac63032e5d42a5457c568eda57c2256e1fd9
+ PROBE_SOURCES = {'admission.mli': (759, '2d15b68afa895a500b58e9746d2f42b8835ea8270900a4df96ee3e1203093037'),
+  'admission.ml': (91779, '3b14f3edd46b8c0ae6e4d6d5af19b7c505a7627e59cde6756883e2c29cebb5d3'),
+  'arithmetic.ml': (15559, '7d8a5963a3aaf5971602d3fba5afeaef671ef7711374868c527cdefe7b892abd'),
+- 'core.ml': (13512, '91ad426a0734e90d636cc0c004f7d1e98a91f22942b249414c122f4ce2813aff'),
++ 'core.ml': (13554, '6ea1ced2194bc96c7303eefd11d4e247036ad8f8336bc1bb8f03e5a079b6646e'),
+  'driver.ml': (32621, '0429f722139605cc5b2e8f7f71428ba249c92e9518d0f2cbc477c86639c08176'),
+  'program.ml': (579313, '262117f80bdd745b6deb41e05f7cbd1daea4f09c9bab6b66f9d7515b68e9d1b8'),
+  'resolved_graph.ml': (8630, '89f594ae0f972b9e902c9e494820d8f0c0cd2002a3d6ad53a58b187b8e7c5178')}
+diff --git a/reference/ocaml/src/core.ml b/reference/ocaml/src/core.ml
+index 8c92cad2ecd3a13cb152ac62f7a7557350f014eb..db0dca76482022aeb9b32ab1086212fc7f2eb276 100644
+--- a/reference/ocaml/src/core.ml
++++ b/reference/ocaml/src/core.ml
+@@ -207,7 +207,7 @@ let install v h site publication prepare =
+         remaining = (Nat.sub_trunc grant_w next_w, Nat.sub_trunc grant_c next_c);
+         total = (next_w, next_c);
+         latest = (w, c);
+-        reversed_entries = (site, record) :: before.ledger.reversed_entries
++        reversed_entries = if a.strict_stop then [site, record] else (site, record) :: before.ledger.reversed_entries
+       } in
+       { ledger; publication; status = Idle }
+     with exn ->

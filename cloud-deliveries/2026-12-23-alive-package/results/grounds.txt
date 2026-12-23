@@ -1,0 +1,16 @@
+ok  a4-live {'W': 100, 'C': 100, 'L': 100} -> [1, 3]
+ok  a4-live {'W': 100, 'C': 100, 'L': 0} -> [{'axis': 'live'}, 0]
+ok  a4-live {'W': 100, 'C': 100, 'L': 2} -> [{'axis': 'live'}, 1]
+ok  a4-live {'W': 100, 'C': 100, 'L': 10000000000000000000000000000000000000000} -> [1, 3]
+ok  a4-live {'W': 0, 'C': 0, 'L': 0} -> [{'axis': 'work'}, 0]
+ok  a4-live {'W': 100, 'C': 100} -> missing-required-grant
+ok  a4-live {'W': 100, 'L': 100} -> missing-required-grant
+ok  a4-live {'C': 100, 'L': 100} -> missing-required-grant
+ok  a4-live {'L': 100} -> missing-required-grant
+ok  a4-live {'W': 100} -> missing-required-grant
+ok  a4-live {} -> missing-required-grant
+ok  a4-pair {'W': 100, 'C': 100, 'L': 100} -> exit 2, 0 lines
+ok  a3b-pair {'W': 100, 'C': 100, 'L': 100} -> exit 2, 0 lines
+ok  a3a-pair {'W': 100, 'C': 100, 'L': 100} -> exit 2, 0 lines
+ok  a4-pair {'W': 100, 'C': 100} -> ['⟨7⟩', None]
+ok  a4-live {'W': 100, 'C': 100, 'L': None} -> exit 2, 0 lines
