@@ -1,15 +1,17 @@
 # Questions about the event record
 
-For Gregory. These are the places where the pages left me a choice while I wrote the first part of
-the event record. That part is the report of a start that is not entered, and the record of a run
-that has only the events entry, local and literal and returns. `compare/record.py` compares it with
-the stored records and with the reference.
+For Gregory. These are the places where the pages left me a choice while I wrote the event record.
+So far that is the report of a start that is not entered, and the record of a run that returns and
+meets no let, no analysis and no call of a definition with rules. `compare/record.py` compares it
+with the stored records and with the reference. New since the first part are question 5, the long
+lines in question 4, and the lines of PI in question 3.
 
 A *record* is the lines of JSON that an evaluator writes for one start and one observer. A *root* is
 the offered value, a literal of the program or a label of `builtin_pool`. E3 is
 `compiler/m2/editions/E3/EDITION.md`, PI is `reference/ocaml/PROGRAM-INPUT.md`, and the number is
 the line, at commit `8b383d7`. SOURCE: a page says it, or the stored records in
-`compiler/m2/editions/E3/tests` show it. PROPOSED: my suggestion for the missing sentence.
+`compiler/m2/editions/E3/tests` show it. INFERENCE: it follows from them. PROPOSED: my suggestion
+for the missing sentence.
 
 ## 1. What `admitted_input` is (E3 148)
 
@@ -36,8 +38,10 @@ PROPOSED: "Include canonical_zero if the pool has a natural zero, also if no roo
 ## 3. When `meaning_manifest` is there, and with which definitions (E3 130 and 148)
 
 The page has "meaning_manifest only for a3b-pair" and "head_coverage mapping ruled definitions". It
-does not say whether a program without ruled definitions has the member, or whether a ruled
-definition counts that no call reaches. E3 126, for one, looks only at reached definitions.
+does not say there whether a program without ruled definitions has the member, or whether a ruled
+definition counts that no call reaches. E3 126, for one, looks only at reached definitions. The
+answers are in PI 126, "`start_context` always has `meaning_manifest`", and in PI 147, which "gives
+each definition by rules its head coverage".
 
 SOURCE: yes to both. All 323 stored records of a3b-pair with a `start_context` have the member.
 In 267 of them the program has no ruled definition, and the member is
@@ -54,11 +58,33 @@ which exit, or whether lines of the record may stand on standard output by then.
 exits 3, 4 and 5 for the reference alone. The table in the README of the tests (lines 55 to 58) has
 only the exits 0 and 2.
 
-My choice, also for a start that needs an event which this evaluator can't write yet: exit 3, a
-reason on standard error, and nothing on standard output.
+The sentence speaks of the answer alone, but a line before it can be too long as well. An add, a sub
+or a comparison of two naturals lists each digit that it reads. INFERENCE: a document of less than
+8,000,000 bytes has room for a natural of 7,999,000 decimal digits, and the line of an add of this
+natural to itself has more than 2,700,000,000 bytes. For a line that can't be stored, the contract
+in `descriptor.json` has a fault (entries 50 and 72), and entry 72 calls such a run incomplete too.
+
+My choice for a record of more than 1,073,741,824 bytes, and for a start that needs something which
+this evaluator can't write yet: exit 3, a reason on standard error, and nothing on standard output.
 
 PROPOSED, below that table: "An evaluator that can't finish a record ends with another exit than 0
 and 2. What it has written by then counts for nothing."
+
+## 5. Which constants are rooted (E3 65)
+
+A wrong kind gives a none, and the order case of a comparison holds an empty tuple. For the names of
+these two constants the page has "Reuse equal rooted constants first". It does not say there what
+roots a constant. The answer is in three other places. E3 17 has the paths to check, PI 116 calls
+their starts "offered, literal and reserved roots", and entry 34 of the contract in
+`descriptor.json` adds "including unused definitions".
+
+SOURCE: these are the roots that count. 14 stored records of the observer ordinary use one of the
+constants while the pool has an equal entry. The line has the label of the entry also where only
+`builtin_pool` reaches it (10 records) or only a literal of a definition that no call reaches (1).
+It has the built-in name where no root reaches the entry (2).
+
+PROPOSED: "An entry of the pool is rooted if the offered value, a literal of any definition, called
+or not, or a label of builtin_pool is this entry or contains it."
 
 ## The guide beside E3
 
