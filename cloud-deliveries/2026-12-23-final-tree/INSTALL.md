@@ -59,7 +59,7 @@ py -3 -B compiler/check_pins.py                                      # exit 0
 git add reference/ocaml/run.py compiler/m2/development/stream_reference.py
 ```
 
-The four PASS lines are step 7 of the freeze of edition 3. If one is missing, this evaluator doesn't go in.
+Commands in this page that end in exit 1 on purpose are only the first two builds. The four PASS lines are step 7 of the freeze of edition 3. If one is missing, this evaluator doesn't go in.
 
 The source gate, against the probe build of main: exit 0 and no row in scope. The rows that it carries as an open item grow. Without the last changes the growth was 561; the new number is NOT RUN, and the owner accepts it or not.
 
@@ -136,6 +136,7 @@ Then, by hand, since each needs a plan of the PC:
 | `stream_compare.py` on one a4-pair division, and on one stop after its commit | agreement; incomplete |
 | one image of each older profile and mode | the same object code as before |
 | `gate_trial.py` | every case as expected |
+| `twins_anchors.py MAPPING.json build-evidence.zip` | exit 0. The two files are only on the PC; a search of my own found no planted line missing |
 
 **What must be made anew:** the two image digests and the digest of `run.py` (step 1, by `new_images.py`); every compiled image and every receipt that binds a runtime source or a file of the gate. Old receipts stay as evidence for the old bytes and are not counted with the new ones.
 
