@@ -256,7 +256,22 @@ static m1_status seed(run *r) {
         if (m1_nat_width(&value,&b->width)!=NAT_OK) return M1_INCOMPLETE;
         if (admitted) r->input=b;
     }
-    return (!input || r->input)?M1_OK:M1_INVALID;
+    if (input && !r->input) return M1_INVALID;
+    /* A literal without an entry is a fault of the document, also in a definition that nothing calls. No event may be printed before it. */
+    for (size_t j=1;j<r->im->count;++j) {
+        const node *p=&r->im->nodes[j];
+        if (p->op!=LITERAL) continue;
+        size_t i=0;
+        while (i<o->pool_count && strcmp(p->literal,o->pool[i].key)) ++i;
+        if (i==o->pool_count) return M1_INVALID;
+    }
+    /* So is a handle without one, also a handle that is not offered. */
+    for (size_t j=0;j<o->admission_count;++j) {
+        bool found=false;
+        for (size_t i=0;i<o->pool_count && !found;++i) found=!strcmp(o->admissions[j].reference,o->pool[i].key);
+        if (!found) return M1_INVALID;
+    }
+    return M1_OK;
 }
 #else
 /* The catalogue of an E2 offer. The checks look each label up, a slot's label
@@ -1786,13 +1801,24 @@ static bool valid_schedule(const image *im,const m1_offer *o) {
 }
 #else
 #define STRUCTURAL(op) ((op)==LET)
-/* The one scheduled stop of A-1, at a site that has an event. */
+#ifndef LOOM_A2
+/* A sum or a difference is a form of the starts with a reading, and b13-pair and a1-add-pair have no other starts. */
+static bool valid_reading(const image *im,const m1_offer *o) {
+    if (o->reading) return true;
+    if (!strcmp(o->profile,"b13-pair") || !strcmp(o->profile,"a1-add-pair")) return false;
+    for (size_t i=1;i<im->count;++i)
+        if (im->nodes[i].op==ADD || im->nodes[i].op==SUB) return false;
+    return true;
+}
+#endif
+/* The one scheduled stop of A-1, at a site that has an event. A sum has one only in a1-add-pair, the only profile with its row. */
 static bool valid_schedule(const image *im,const m1_offer *o) {
     if (o->schedule) return !strcmp(o->schedule,"no-external-interruption");
     if (!o->stop_after || !o->stop_cause || !o->stop_definition || !o->stop_occurrence || !o->stop_visit ||
         !o->reading || strcmp(o->stop_after,"before-quote") || !strcmp(o->stop_visit,"0")) return false;
     for (size_t i=0;i<im->count;++i)
-        if (im->nodes[i].op!=LET && !strcmp(im->nodes[i].definition,o->stop_definition) &&
+        if (im->nodes[i].op!=LET && (im->nodes[i].op!=ADD || !strcmp(o->profile,"a1-add-pair")) &&
+            !strcmp(im->nodes[i].definition,o->stop_definition) &&
             !strcmp(im->nodes[i].occ,o->stop_occurrence)) return true;
     return false;
 }
@@ -1807,10 +1833,13 @@ m1_status m1_program_run(const m1_offer *o,FILE *sink,const char **why) {
         strcmp(o->subject_sha256,im->subject) || strcmp(o->profile,im->profile) ||
         strcmp(o->canonical,"K0") || strcmp(o->hash,"H0") ||
         (strcmp(o->observer,"ordinary") && strcmp(o->observer,"linked-exact")) ||
+        strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
 #ifdef LOOM_A3
-        !same_declarations(im,o) || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
+        !same_declarations(im,o) ||
 #elif defined LOOM_A2
-        !o->schedule || strcmp(o->export_name,"b") || strcmp(o->scope,"serial-root") ||
+        !o->schedule ||
+#else
+        !valid_reading(im,o) ||
 #endif
         !valid_schedule(im,o)) {
         fail(&r,"image or offer"); goto done;

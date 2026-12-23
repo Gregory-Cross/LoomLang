@@ -79,4 +79,7 @@ m1_status m1_release(m1_run *run, m1_value *value); /* an empty acquisition is i
 m1_status m1_project(m1_run *run, const m1_value *result); /* NULL for a work cut */
 const char *m1_diagnostic(const m1_run *run);
 void m1_close(m1_run *run);
+
+/* The whole run of the program in this image. `diagnostic` gets a static text, or NULL. */
+m1_status m1_program_run(const m1_offer *offer, FILE *records, const char **diagnostic);
 #endif

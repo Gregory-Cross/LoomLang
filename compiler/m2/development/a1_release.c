@@ -279,8 +279,8 @@ int main(int argc,char **argv) {
     static const m1_natural_entry naturals[]={{"v0","0"},{"v1","1"}};
     static const m1_admission admissions[]={{"h0","v0"}};
     static const m1_offer offer={.subject_sha256="s",.batch="b",.start="s",.admission="a",.admission_map="m",.build="u",
-        .export_name="e",.program="p",.scope="c",.observer="ordinary",.canonical="K0",.hash="H0",.profile="b13-pair",
-        .schedule="no-external-interruption",.offered="h0",.select_definition="d",.select_occurrence="none",.select_visit="1",
+        .export_name="b",.program="p",.scope="serial-root",.observer="ordinary",.canonical="K0",.hash="H0",.profile="b13-pair",
+        .reading="metered",.schedule="no-external-interruption",.offered="h0",.select_definition="d",.select_occurrence="none",.select_visit="1",
         .work="9000000000",.construction="9000000000",.pool=naturals,.pool_count=2,.admissions=admissions,.admission_count=1};
     need(argc==5,"arguments");
     shape=argv[1]; fault=argv[2]; held=!strcmp(argv[3],"held"); turns=strtoull(argv[4],NULL,10);

@@ -155,6 +155,9 @@ def prepare(raw,observer,mixed=False):
     require(all(type(v) is int for v in d["pool"].values()),"pool value outside A-1")
     require(len(set(d["pool"].values()))==len(d["pool"]),"two pool references hold one natural")
     require(not {"format","subject","observer"}.intersection(d),"reserved")
+    for name,f in d["program"]["definitions"].items():
+        for occ,site in f["sites"].items():
+            require(site[0]!="literal" or site[1] in d["pool"],f"E1 {name}.{occ}: a literal without an entry")
     subject=encode(d.pop("program"))
     pin=edition()
     if (mixed or d["start"] in ("MIX3","MIX4","MR-example")) and profile in ("b13-pair","a1-add-pair"):

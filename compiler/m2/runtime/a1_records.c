@@ -764,6 +764,11 @@ static void root_report(line *l,run *r) {
 bool a1_report(run *r,const char *cause) {
     line out={0},*l=&out;
     const m1_offer *o=r->o;
+#ifdef LOOM_A2
+    /* A report is the only line of its run, so it may have all the bytes that the launcher takes, two records' worth. One of E3
+       can need more: it has a label up to three times, so it can be longer than its offer. */
+    l->limit=2*(size_t)A1_RECORD_BYTES; l->at_limit="record bytes";
+#endif
     A1_WATCH(l,r,10);
 #ifdef LOOM_A3
     if (r->im->choice_faults || r->root_faults) {

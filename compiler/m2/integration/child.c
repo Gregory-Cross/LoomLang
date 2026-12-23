@@ -10,9 +10,6 @@
 
 #include "live.h"
 
-extern m1_status m1_program_run(const m1_offer *offer, FILE *records,
-                                const char **diagnostic);
-
 /* Match the launcher's bound on the framed byte stream. */
 #define OFFER_BYTE_LIMIT 8000000u
 
