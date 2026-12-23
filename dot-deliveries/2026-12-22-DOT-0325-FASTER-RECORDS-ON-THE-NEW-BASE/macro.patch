@@ -1,0 +1,11 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -92,7 +92,7 @@
+     size_t j=0; while (j+1<length && t[j]=='0') ++j;
+     put(l,t+j); free(t);
+ }
+-#define P(x) put(l,(x))
++#define P(x) append(l,(x),strlen((x)))
+ #define S(x) string(l,(x))
+ #define N(x) integer(l,(x))
+ static void available(line *l,run *r,pair_t d) {
