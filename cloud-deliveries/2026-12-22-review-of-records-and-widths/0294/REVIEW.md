@@ -64,3 +64,7 @@ The author's scripts and their counts 1,891 and 842. NAME-SENSITIVITY.jsonl. 82 
     python3 -B writer.py REPOSITORY EVALUATOR AUTHOR_FOLDER [--all] [--plant N]
     python3 -B census.py REPOSITORY EVALUATOR AUTHOR_FOLDER PATHS.tsv ; python3 -B classify.py PATHS.tsv CENSUS.tsv
     python3 -B page_examples.py REPOSITORY EVALUATOR
+
+## Addendum: the blind test was made
+
+See `../blind-writer/README.md`. A reader without the source wrote the records from the pages and E3-h. Three sentences misled the reader (S-7, S-9 twice), a fourth place came up on more starts (S-4, against `/contract/68`). SILENCES.md has the corrected text. With it 7,850 streams with a record are equal byte for byte and none differs.
