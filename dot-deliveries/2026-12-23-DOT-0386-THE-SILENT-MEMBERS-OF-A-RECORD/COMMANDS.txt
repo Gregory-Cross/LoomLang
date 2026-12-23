@@ -1,0 +1,18 @@
+# With bound public input tree INPUTS_DIR, verified workshop evaluator EXE,
+# and shared native slot LOCK:
+python -B source_inventory.py "$INPUTS_DIR" source-inventory.json
+python -B tablemaker.py "$INPUTS_DIR" source-inventory.json table-v0.json
+python -B finalize_table.py table-v0.json source-inventory.json table
+# Above reconstructs initial calibrated candidate table. Shipped table files same.
+(ulimit -v 1048576; python -B run.py stored "$INPUTS_DIR" stored.jsonl)
+(ulimit -v 1048576; python -B run.py plan "$INPUTS_DIR" plan.xz)
+mkdir -p runs
+for ((i=0;i<3000;i+=200)); do
+ (flock -x 9; ulimit -v 1048576; python -B run.py draw "$INPUTS_DIR" runs "$EXE" plan.xz "$i" "$((i+200))") 9>"$LOCK" || break
+done
+(ulimit -v 1048576; python -B recheck.py runs recheck.json)
+(ulimit -v 1048576; python -B mutations.py runs mutations.json)
+# To reproduce V1 or V2 replay rather than V3, copy respective checker_v1.py
+# or checker_v2.py to checker.py in a separate scratch copy; table stays same.
+# Raw, V1 rows and plan/source-candidate archives:
+(ulimit -v 1048576; python -B unpack.py . unpacked)
