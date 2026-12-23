@@ -8,7 +8,7 @@ Loom is partway through its first slice. This page is for anyone who wants to co
 2. **Drop the memory-cap wrapper.** The commands in `compiler/m1/**/README.md` run under a local memory-cap script (`run_capped.py`), which is not in this repository either. Make it optional.
 3. **Publish the M1 input packet.** M1's five test programs (P1, P2, P4, P01 and P02) and their expected results come from a sealed packet that lives outside the repository (`compiler/m1/runtime/tests/make_inputs.py:24-28`). Without it, M1 cannot be rerun from a clone.
 4. **Readable expected outputs.** Expected results are bound by SHA-256 (`reference/ocaml/BASELINE.json`, `run.py`). A few human-readable expected outcomes next to the program starts would help newcomers.
-5. **Other platforms.** Everything assumes Windows x64 and MinGW. The reference evaluator is plain OCaml and is probably the easiest part to port. That has not been tried.
+5. **Other platforms.** The compiler assumes Windows x64 and MinGW. The reference evaluator [builds on Linux](../start/RUN.md#the-reference-evaluator-on-linux) and gives the recorded output of all 13 suites there, but its own runner, `run.py`, works only on Windows.
 6. **`compiler/README.md` is out of date.** It still describes only the bootstrap.
 
 ## What remains after the first native slice (M1)

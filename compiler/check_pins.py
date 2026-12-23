@@ -275,6 +275,9 @@ def check(root, limit, selected):
     for path, digest in verified_tools:
         pin(scanner, "TOOLS." + path.name, digest, path)
 
+    shelf = root / "examples/run.py"
+    pin(shelf, "CAT_SHA", literals(shelf)["CAT_SHA"], root / "examples/catalogue.json")
+
     data_py = c / "conformance_data.py"
     catalog = c / "fixtures/conformance/claims.json"
     contract = c / "CONFORMANCE.md"

@@ -14,6 +14,25 @@ Counted from the work folders on 2026-12-12:
 - **Coordinator decisions:** 149 written decisions by the coordinating agent. These were made under standing leave from the owner, who could override any of them.
 - **Repository:** 125 commits, about 384 files.
 
+## Before this version
+
+The last iteration before this one, written in Rust from July to November 2026, is published at [Gregory-Cross/LoomLang-previous](https://github.com/Gregory-Cross/LoomLang-previous). It tried to build a compiler in a mathematical way:
+- programs were assembled from a few standard building blocks, such as "do this, then that", "pair these" and "choose one of these" (a *categorical* intermediate form);
+- what a value means was kept separate from how it is laid out in memory;
+- each compiler stage could only be built from the fully checked output of the stage before;
+- ownership of memory was tracked explicitly.
+
+A research side, LoomLab, looked for structure in hard problems such as the travelling-salesman problem.
+
+That version grew to over half a million lines of Rust and more than 4,000 test functions. It generated native x86-64 code in tests, but it never became a complete compiler from source text to native program. Its own guide says the main pipeline stopped before native code, and it relied on just-in-time compilation alone. A review by a separate AI session in early November 2026 found its central idea only thinly present in the code, and much of the effort going off the main path.
+
+The owner restarted for three reasons:
+- the project was not close to a working compiler to show, let alone a polished one;
+- the JIT-only design was a dead end;
+- the owner is not a language-design expert, and judged that the newest AI models could guide many of its design choices better.
+
+The project then restarted from a clean slate, with a written design and specification first, and a small reference evaluator that every compiled run must match. No old code is copied wholesale: old work comes over only where the new design cites it.
+
 ## The team
 
 **The owner** (one person) set the goals and made the design and policy calls. The owner's main job was choosing between costed options that the agents wrote up.

@@ -1,107 +1,70 @@
 # Loom
 
-Loom is an unfinished research language and compiler. In Loom, programs, theorems and compiled output are all entries in one store. Every fact about them is a *claim* that carries its own evidence. Loom has no types. What other languages pack into "type" is split into five separate views, called **facets**: meaning, effects, usage, representation and evidence. Every definition has a plain way to run that always works. A faster way to run it is allowed only when it brings evidence that it gives the same answers where it is used.
+Loom is a small, unfinished language for exact computations. You give a run an allowance, and it pays for each operation from it. The prices stand in a fixed list; some steps are free, such as choosing between branches and naming a value. The run stops when what is left doesn't cover the next price. It leaves a record of what was done and what it cost. The aim is that others can check a run from its record; today you can check part of it.
 
-The longer-term aim, called **SkeinLab**, is to use the same representation machinery to fit hard problems to other structures, such as a geometry, and look for the mathematical signals and connections a fit reveals. A fit need not be cheaper to be worth finding. Exact reference semantics come first, the plain compiler second, and the optimizer last.
+Why prices? Under the rules, every run ends. Only calls can keep it going indefinitely, and each costs at least one unit of a finite work allowance. A run's cost follows from fixed rules, not from the speed of a computer, so it is the same on every one. And whoever gets a result also gets a list of what was done for it.
+
+It is a research project, not a tool for daily work. Neither the evaluator nor the compiler has been proved correct, the project hasn't passed its own final checks, and any rule may still change.
+
+## Run something now
+
+Download this repository (**Code**, then **Download ZIP**) or clone it, and open `playground/index.html` in a browser. There is nothing to install. It runs **edition 3**, the newest set of rules. Choose the example "2. Adding two numbers" and press **Forward**.
+
+You see this program compute x + 2, one priced step at a time. The example sets x to 5 and `two` to 2:
+
+```json
+"sum":   ["prim", "add", ["left", "right"]],
+"left":  ["local", "main.x"],
+"right": ["literal", "two"]
+```
+
+The result is 7. It costs 36 units of **work** (effort) and 3 of **construction** (what is newly built: here the three binary digits of 7). Of the work, 33 is for the addition, by a rule about the number of binary digits, and 1 each for entering the program, reading x and reading the 2. With 35 units of work allowed, the run stops before the addition and says why. That is a proper ending, not a crash.
+
+The browser shows the steps. The reference evaluator, which you can build on Linux, also writes them down as a [record](docs/start/RECORD.md).
+
+A more useful program [checks a claim about equations](docs/start/RUN.md#a-program-worth-running). Somebody says that three equations have no solution and gives three numbers as evidence. The program checks the evidence, and you needn't trust whoever found it.
+
+## Read on
+
+Eight short pages, in this order:
+
+1. [Run it](docs/start/RUN.md): in the browser, or with the reference evaluator on Linux. It ends with a program that checks a claim about equations.
+2. [Write a program](docs/start/WRITE.md) of your own.
+3. [Read a record](docs/start/RECORD.md): what a run leaves behind, and what you can check in it.
+4. [What the messages say](docs/start/MESSAGES.md), when a program is refused or stops.
+5. [How a run can end](docs/start/ENDINGS.md): with a result, with a stop, and in rarer ways, with examples.
+6. [Edition 3 on one page](docs/start/SHEET.md): all expressions and prices, to look things up in.
+7. [A shelf of small programs](examples/README.md): 13 of them, from an addition to a certificate that a number is prime, each with its answers and prices.
+8. [A page for a language model](docs/start/MODEL.md): give it to a model, and let it write the program.
+
+## Who made it
 
 Loom is the work of one person, Gregory Cross, directing AI agents. No human wrote this version's code or its specification. It has gone through several iterations: the earlier ones took about a year, and this one, a clean-slate redesign run by a team of agents (Claude Code coordinating OpenAI Codex agents), took about ten weeks. This repository is published so the ideas and the work can be read, reused or continued. See [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md) for the process, including what did not work.
 
-The folder [playground](playground/README.md) is the exception: it is an outside contribution, and the paragraph above does not speak for it.
+The folders [playground](playground/README.md) and [examples](examples/README.md) are the exceptions: they are outside contributions, and the paragraph above does not speak for them.
 
-## Status
+## What works today
 
 | Part | State |
 |---|---|
-| Design ([DESIGN.md](docs/design/DESIGN.md)) | Large and detailed. Every item is tagged `[decided]`, `[proposed]` or `[open]`. |
-| Specification ([docs/spec](docs/spec/README.md)) | Evaluator rules written batch by batch, with fixed test cases. Draft. |
-| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. Covers natural numbers, calls, let, tuples and cases, rules, guards, admission, and division and comparison. PARTIAL: its README says which edition and starts were independently reviewed and which suites are the author's evidence only. |
-| Native compiler, first slice ([compiler/m1](compiler/m1/README.md)) | Compiles five tiny test programs into Windows x64 programs, whose output matches the reference byte for byte. PARTIAL, with open items. |
-| Native compiler, milestone 2 ([compiler/m2 ledger](compiler/m2/OPEN-ITEM.md)) | A-1a adds metered addition, subtraction and reads; A-1b adds ordinary calls and let. Both exited at PARTIAL for their measured scope. The ledger records their inherited nonpasses and evidence limits. |
+| Reference evaluator ([reference/ocaml](reference/ocaml/README.md)) | Runs. It and the rules of the edition decide what a program means; where they differ, that is a fault to report. It has whole numbers from 0, groups of values (tuples), labelled values (cases), and functions that can call themselves. Edition 3 has no multiplication, no fractions and no text. An early version was reviewed by other AI agents of the team. That review doesn't cover what was added since, which has [its authors' tests](reference/ocaml/README.md#receipt-and-standing) and agrees with the playground on the runs that were compared. |
+| Compiler ([compiler](compiler/m2/OPEN-ITEM.md)) | Turns some small programs into Windows programs, whose runs are compared with the evaluator. Unfinished: the linked list of open items includes runs that still differ. It can't be built from a clone of this repository. |
 | Playground ([playground](playground/README.md)), by SpysyWeeb on GitHub | A page that steps through runs of edition 3 in the browser. It is a second evaluator, for looking and learning: the edition's pages and the reference evaluator decide. |
-| Surface syntax | **None chosen yet.** The reference evaluator reads programs as resolved JSON graphs, and the milestone B driver reads a small provisional notation. The syntax below is invented for illustration and has never run. |
-| Proofs | "Nothing is proved in Loom" (DESIGN.md §14). The two main theorems are still owed. |
+| Written syntax | None yet. Programs are JSON files. The code samples in the design documents are invented and have never run. |
+| Specification ([docs/spec](docs/spec/README.md)) and [edition 3](compiler/m2/editions/E3/EDITION.md) | Drafts. |
+| Proofs | "Nothing is proved in Loom" ([DESIGN.md](docs/design/DESIGN.md), §14). The two main theorems are still owed. A second text of edition 3, written in Lean, comes with proofs about that text ([reference/lean/E3](reference/lean/E3/README.md)). They say nothing about the code of the evaluator or the compiler. |
 
-PARTIAL is the project's intermediate milestone bar: the required measurements pass, an independent review finds no open bug in the stated scope, and the receipt says what it does not claim. Inherited nonpasses are kept. [The M2 ledger](compiler/m2/OPEN-ITEM.md#a-1a-metered-add-and-sub-and-reads-in-the-compiled-path) records an owner exception: A-1a exited with the launcher finding F5 open; A-1b records its repair. No part of Loom has full acceptance.
+**PARTIAL**, a word you will meet in many documents, marks a stage where some checks are done and the open ones are listed. It is not acceptance.
 
-## A taste
+## Where it wants to go
 
-This sample is from the design and uses **invented syntax that has never run**:
+The design is much larger than what runs. Programs, theorems and compiled output are to be entries in one store, and each fact about them a *claim* that carries its evidence. There are no types. Five separate views take their place: meaning, effects, usage, representation and evidence. A faster way to run a program is to be allowed only with evidence that it gives the same answers. A compiled program must agree with the evaluator; it may stop earlier only for a resource that it declares, such as memory.
 
-```
-theory Monoid
-  sort M
-  op   (·) : M, M → M
-  law  assoc : (a·b)·c = a·(b·c)
+The longer-term aim is called **SkeinLab**: to use the same machinery to describe hard problems in other mathematical structures, such as a geometry, and to look for the connections that such a description reveals.
 
-interpret Monoid in ℤ with M = ℤ, (·) = (+)          -- assoc: a claim at this instance
-
-represent ℤ in Machine.Word64 + Big as I64              -- cheaper names for integers
-  names   Small w, z where z = signed w
-  names   Big b, z   where z = b
-  reaches (+) = add_checked, (·) = mul_checked
-
-claim spectral_edges : ∀ g : Graph. edges g = − coeff (charpoly (adjacency g)) 2
-```
-
-A *theory* names sorts, operations and laws. An *interpretation* maps one theory into another, and each mapped law becomes a claim that needs evidence. A *representation* replaces values with cheaper names. It must say how each operation the client can reach works on those names.
-
-What actually runs today is smaller. Here is a real program in the evaluator's input form, `reference/ocaml/b3-program-starts.json`. Definition `d0(p0)` calls `d1(p0, 5)`, and `d1` returns its first argument:
-
-```json
-"program": {"entry": "d0", "definitions": {
-  "d0": {"parameters": ["p0"], "root": "n0",
-         "sites": {"n0": ["call", "d1", ["n1", "n2"]], "n1": ["local", "d0.p0"], "n2": ["literal", "v1"]}},
-  "d1": {"parameters": ["p0", "p1"], "root": "n0", "sites": {"n0": ["local", "d1.p0"]}}}}
-```
-
-Every step costs **work** from a budget the caller grants. With input 2, the evaluator gives:
-
-- with a work grant of 2: `{"stop": {"axis": "work"}}`, meaning it ran out of work partway through;
-- with a work grant of 5: `{"result": 2}`.
-
-Running out of budget is a defined outcome, not a crash. A compiled program must agree with the reference run. The design lets it stop earlier only for a resource it declares, such as memory, and never the other way round.
-
-## Try it
-
-Use Windows x64 and the recorded OCaml 5.5.2 / MinGW-w64 GCC 16.2.0 distribution. Matching version numbers alone will not do. Before compiling, the builder checks the byte counts and SHA-256 digests of 191 distribution entries and 25 link inputs. A missing or changed input can stop the build before any B3 run. Use Python 3.10 or later for the probe and source gate because they use `zip(strict=True)`. This minimum comes from the source. It does not guarantee compatibility with every later release. Set `LOOM_OCAML_TOOLCHAIN` to the distribution directory containing `ocaml/bin` and `msys64/mingw64/bin`.
-
-```powershell
-cd reference/ocaml
-python -B run.py build --toolchain $env:LOOM_OCAML_TOOLCHAIN --out C:\temp\loom\build
-python -B run.py run --build C:\temp\loom\build --suite b3 --out C:\temp\loom\b3
-```
-
-Before running a fixture, the runner checks the executable against both the recorded profile image and the build receipt. On an image mismatch it writes `capture.json` with an empty `runs` list and reports an error. On a completed run, look in `records.jsonl` for the results and `capture.json` for the comparison. On the authors' machine, on 2026-12-12, the build reproduced the recorded executable byte for byte, and all 56 runs of suite `b3` matched.
-
-The native compiler (`compiler/`, `compiler/m1/`) does not yet run from a fresh clone. It expects the authors' toolchain path, two small helper tools and a sealed input packet, none of which are in this repository. [Where to pick up](docs/about/WHERE-TO-PICK-UP.md) lists what would need to change.
-
-## History
-
-Loom has been through several iterations. The earlier ones took about a year. The last of them, written in Rust from July to November 2026, is published at [Gregory-Cross/LoomLang-previous](https://github.com/Gregory-Cross/LoomLang-previous). It tried to build a compiler in a mathematical way:
-- programs were assembled from a few standard building blocks, such as "do this, then that", "pair these" and "choose one of these" (a *categorical* intermediate form);
-- what a value means was kept separate from how it is laid out in memory;
-- each compiler stage could only be built from the fully checked output of the stage before;
-- ownership of memory was tracked explicitly.
-
-A research side, LoomLab, looked for structure in hard problems such as the travelling-salesman problem.
-
-That version grew to over half a million lines of Rust and more than 4,000 test functions. It generated native x86-64 code in tests, but it never became a complete compiler from source text to native program. Its own guide says the main pipeline stopped before native code, and it relied on just-in-time compilation alone. A review by a separate AI session in early November 2026 found its central idea only thinly present in the code, and much of the effort going off the main path.
-
-The owner restarted for three reasons:
-- the project was not close to a working compiler to show, let alone a polished one;
-- the JIT-only design was a dead end;
-- the owner is not a language-design expert, and judged that the newest AI models could guide many of its design choices better.
-
-The project then restarted from a clean slate, with a written design and specification first, and a small reference evaluator that every compiled run must match. No old code is copied wholesale: old work comes over only where the new design cites it.
-
-## Reading guide
-
-- [Ideas worth taking](docs/about/IDEAS.md): ten design ideas that stand on their own, explained in plain language with worked examples, plus a glossary of Loom's terms. **Start here if you're new.**
-- [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour of the whole design, the specification and the code that runs today, in plain language, with notes for experts.
-- [Front page](docs/design/FRONT-PAGE.md): a short worked introduction to representations ("gauge" and "loss").
-- [DESIGN.md](docs/design/DESIGN.md): the full design. Start with §0 (reading guide) and §1 (the constructs).
-- [docs/spec](docs/spec/README.md): the specification, draft evaluator rules with fixed test cases. [How we specify](docs/design/HOW-WE-SPECIFY.md) is one author's proposal for the method, never reviewed or adopted.
-- [How Loom was built](docs/about/HOW-IT-WAS-BUILT.md): the AI-agent process, with numbers and lessons.
+- [Ideas worth taking](docs/about/IDEAS.md): ten ideas of the design in plain language, with a glossary.
+- [Design and specification, explained](docs/about/DESIGN-EXPLAINED.md): a long guided tour.
+- [DESIGN.md](docs/design/DESIGN.md): the full design. Every item is tagged `[decided]`, `[proposed]` or `[open]`.
 - [Where to pick up](docs/about/WHERE-TO-PICK-UP.md): open items and next steps.
 - `AGENTS.md`, `.agents/`, `.claude/` and `.codex/`: the instructions the agents worked under.
 

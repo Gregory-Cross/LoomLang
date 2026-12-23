@@ -1155,7 +1155,7 @@ The document holds the program, the pool, an admission map from handles to pool 
 | Tuple of j fields | (s + j + 1, j + 1), s the sum of the fields' argument contributions | PairCheck |
 | Case | (a + 2, 2), a the payload's argument contribution | PairCheck |
 
-"A formation whose content already exists returns the existing reference and still pays in full. The first refusal ends the run; the stop names its own site and visit" (`:82`). These are trials: "These are the trial rules of the installed evaluator pages for batches 2, 3, 4, 6 and 14; this file adopts nothing" (`:106`).
+"A formation whose content already exists returns the existing reference and still pays in full, except on `a3a-pair` and `a3b-pair`, where every formation makes a new value. The first refusal ends the run; the stop names its own site and visit" (`:85`). These are trials: "For batches 2, 3, 4, 6 and 14 the rules above are the trial rules of the installed evaluator pages. This file adopts nothing" (`:159`).
 
 **Observers.** Each run is made for one *observer*, which decides what the caller may see. "The ordinary observer sees the return or stop" (`reference/ocaml/README.md:7`). The linked exact observer also sees the debit of the event named in `selection` and the balance just after it. "A valid selection without a commit gives (0, 0) and the pair available at the end" (`PROGRAM-INPUT.md:84`).
 
@@ -1163,7 +1163,7 @@ The document holds the program, the pool, an admission map from handles to pool 
 
 **Exit codes.** All of those outcomes exit 0, refusals and stops included (`PROGRAM-INPUT.md:65`; `run.py, run, lines 1227-1230`). A tool error is different. It covers a malformed document, a start with several established pre-entry faults, a start that a tool limit refuses, and a malformed truth value met during a run (`:65-70`; `src/program.mli:16-19`): "A **tool error** exits with code 2 and a diagnostic on stderr", and "Exit 2 voids the entire prefix. Consume a program purchase only after exit 0 and its complete projection or pre-entry report" (`:65`).
 
-**What it covers.** The [suite table](../../reference/ocaml/README.md#suites) lists all twelve suites. The 47-start `baseline` runs Add and Sub on small graphs. Other suites cover reads, calls, `let`, tuples, cases, rules, guards, admission reports and, in `b8`, division and comparison. [I5](../../reference/ocaml/README.md#text-first-i5-candidate) adds partial B13 coverage with author evidence only. Its 18 certificate purchases and 22 bounded program starts (27 reading variants under two observers) give 72 purchases. The 16 separate author controls add 32. Read the [loop status](../../reference/ocaml/PROGRAM-INPUT.md#b13-and-e1-fueled-runs) even on exit 0. Reading A can leave the answer undecided or hit the 4,004-event cap. Reading B refuses a missing turn price before entry.
+**What it covers.** The [suite table](../../reference/ocaml/README.md#suites) lists all thirteen suites. The 47-start `baseline` runs Add and Sub on small graphs. Other suites cover reads, calls, `let`, tuples, cases, rules, guards, admission reports and, in `b8`, division and comparison; `a3b` runs edition 3. [I5](../../reference/ocaml/README.md#text-first-i5-candidate) adds partial B13 coverage with author evidence only. Its 18 certificate purchases and 22 bounded program starts (27 reading variants under two observers) give 72 purchases. The 16 separate author controls add 32. Read the [loop status](../../reference/ocaml/PROGRAM-INPUT.md#b13-and-e1-fueled-runs) even on exit 0. Reading A can leave the answer undecided or hit the 4,004-event cap. Reading B refuses a missing turn price before entry.
 
 **Tool limits.** A document may have at most 64 open arrays or objects, a "provisional tool limit" (`PROGRAM-INPUT.md:15`). With no established pre-entry ground, the tool checks live sites of reached definitions. In `b4-pair` and `b8-pair` it excludes a direct analysis, including one reached by following let bodies, in a field, payload, written call argument or either operand of B8 compare or divmod. This applies even to a paid arm. An enclosing analysis may take the result as its subject. A separate check covers possible unmatched failure in primitive and arithmetic operands and loop bounds, seeds and bodies. No current profile can trigger that second refusal. In a subject, field or payload the original committed failure propagates (`PROGRAM-INPUT.md:67-70`).
 
@@ -1280,24 +1280,24 @@ The R17 source gate retained **10,704** of 10,870 candidates on the R12 stage (`
 
 **Milestone B** is `[built: milestone B, partial]` (D:1898), under a PROPOSED contract and unadopted prices (13.3).
 
-"Every Loom milestone so far is PARTIAL" (`docs/about/HOW-IT-WAS-BUILT.md:45`). Each PARTIAL covers what its receipt names and nothing more.
+"Every Loom milestone so far is PARTIAL" ([How Loom was built](HOW-IT-WAS-BUILT.md#how-work-moved)). Each PARTIAL covers what its receipt names and nothing more.
 
 ### 13.7 Can you run it yourself?
 
-Not easily; the recorded tooling runs only on Windows.
+The reference evaluator, yes: [Run it](../start/RUN.md) shows how, in a browser or on Linux. The authors' recorded build and the compiler, not easily, because that tooling runs only on Windows.
 
-- **Windows only.** `main` in `reference/ocaml/run.py` checks the platform at lines 1297-1298. "Everything assumes Windows x64 and MinGW" (`docs/about/WHERE-TO-PICK-UP.md:11`).
-- **A hash-locked toolchain.** Before compilation, `build` calls `verify_inputs` for 191 distribution entries and 25 link inputs (`run.py:415-424,908-909`). It also checks staged sources at lines 935-942. Use the recorded Windows x64 OCaml 5.5.2 and MinGW-w64 GCC 16.2.0 distribution.
-- **A byte-identical executable.** In `run`, a mismatch against either the reference profile or the build receipt produces `capture.json` with zero runs and an error before fixture execution (`run.py:1163-1187`).
-- **Hash-only expected outputs.** Each suite's expected output is a byte count and a SHA-256 (`run.py, REFERENCE_RECORDS, lines 315-332`), with no readable record beside the starts (`docs/about/WHERE-TO-PICK-UP.md:10`).
+- **Windows only.** `main` in `reference/ocaml/run.py` refuses to run on any other system.
+- **A hash-locked toolchain.** Before compilation, `build` calls `verify_inputs` for 191 distribution entries and 25 link inputs. It also checks the staged sources. Use the recorded Windows x64 OCaml 5.5.2 and MinGW-w64 GCC 16.2.0 distribution.
+- **A byte-identical executable.** In `run`, a mismatch against either the reference profile or the build receipt produces `capture.json` with zero runs and an error before fixture execution (`run.py`, `run`).
+- **Hash-only expected outputs.** Each suite's expected output is a byte count and a SHA-256 (`run.py`, `REFERENCE_RECORDS`), with no readable record beside the starts (`docs/about/WHERE-TO-PICK-UP.md:10`).
 - **Hard-coded paths.** `compiler/build.py:25-28` fixes the toolchain folder `C:\LoomBuild\toolchains\ocaml-check-20261117-1500`, a build root, and a build-lock script outside the repository. `compiler/m1/machine/production_profile.py:5` pins a toolchain file too.
 - **Missing helpers and inputs.** M1's commands run under a memory-cap script that is not in the repository (`compiler/m1/README.md:12`), and its five programs and expected results come from a sealed packet outside it: "Without it, M1 cannot be rerun from a clone" (`docs/about/WHERE-TO-PICK-UP.md:9`).
 
 What a reader can still do:
 
-- **Read the code.** The evaluator is plain OCaml in `reference/ocaml/src/`, linked in the order `reference/ocaml/README.md:22` gives, after a staging step in `run.py` (`run.py, stage_sources, lines 788-816`). It is "probably the easiest part to port. That has not been tried" (`docs/about/WHERE-TO-PICK-UP.md:11`).
+- **Read the code.** The evaluator is plain OCaml in `reference/ocaml/src/`, linked in the order `reference/ocaml/README.md:22` gives, after a staging step in `run.py` (`stage_sources`). It builds on Linux ([Run it](../start/RUN.md#the-reference-evaluator-on-linux)).
 - **Read the starts and expected outcomes.** The suite inputs are JSON files in `reference/ocaml/`. For case-page starts, look for readable tables like the one in 13.2. The separate `b13-author` controls have no case page.
-- **Run one start by hand.** The evaluator takes a start directly: `evaluator.exe <purchase-key> <observer> program <hexadecimal encoding of the document bytes in UTF-8>` (`reference/ocaml/PROGRAM-INPUT.md:6`). A build made another way must reproduce that staging: choose the regular `probe_switch`, strip the probe-only regions and rewrite the marked comparisons (`run.py, program_profile at 487, guard_profile at 691 and stage_sources at 788`); compiled as written, some natural comparisons would use OCaml's polymorphic order. Such a build fails `run.py`'s identity checks, but its projections can be compared by hand with the cases pages.
+- **Run one start by hand.** The evaluator takes a start directly: `evaluator.exe <purchase-key> <observer> program <hexadecimal encoding of the document bytes in UTF-8>` (`reference/ocaml/PROGRAM-INPUT.md:6`). A build made another way must reproduce that staging: choose the regular `probe_switch`, strip the probe-only regions and rewrite the marked comparisons (`run.py`, `program_profile`, `guard_profile` and `stage_sources`); compiled as written, some natural comparisons would use OCaml's polymorphic order. Such a build fails `run.py`'s identity checks, but its projections can be compared by hand with the cases pages.
 - **Check milestone B by eye.** Its fixtures hold readable expected reports (`compiler/fixtures/driver/cases.jsonl`), though its build commands load `compiler/build.py`, with its hard-coded paths, and pin that file by SHA-256 (`compiler/naturals_build.py:17-18,29-31`), so changing the paths also means rebinding the pin.
 
 ## 14. The plan: slices, the SRE, SkeinLab and the optimizer

@@ -1,0 +1,18 @@
+# The larger number
+
+For a number x the answer is the larger of x and 6.
+
+`compare` gives a case of `order`. Only `order.0`, less, takes the branch with the 6; the other branch reads x. The branch that isn't chosen isn't run and costs nothing.
+
+Try 6. The answer is still 6, but the price is another one: comparing two numbers with the same number of binary digits costs more.
+
+| Input | Ending | Paid |
+|---|---|---|
+| [input-1.json](input-1.json) | `Result: 6` | 29 work and 2 construction |
+| [input-2.json](input-2.json) | `Result: 9` | 35 work and 2 construction |
+
+```sh
+python3 examples/run.py 02-larger-number
+```
+
+Back to [the shelf](../README.md).

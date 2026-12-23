@@ -1,0 +1,159 @@
+{
+  "program": {
+    "entry": "main",
+    "definitions": {
+      "main": {
+        "parameters": [
+          "x"
+        ],
+        "root": "a",
+        "sites": {
+          "a": [
+            "let",
+            "a1",
+            "b"
+          ],
+          "a1": [
+            "get",
+            "p1",
+            "i0"
+          ],
+          "p1": [
+            "local",
+            "main.x"
+          ],
+          "i0": [
+            "literal",
+            "zero"
+          ],
+          "b": [
+            "let",
+            "b1",
+            "ask"
+          ],
+          "b1": [
+            "get",
+            "p2",
+            "i1"
+          ],
+          "p2": [
+            "local",
+            "main.x"
+          ],
+          "i1": [
+            "literal",
+            "one"
+          ],
+          "ask": [
+            "call",
+            "minus",
+            [
+              "test",
+              "a4",
+              "b4"
+            ]
+          ],
+          "test": [
+            "prim",
+            "compare",
+            [
+              "a3",
+              "b3"
+            ]
+          ],
+          "a3": [
+            "local",
+            "main.a"
+          ],
+          "b3": [
+            "local",
+            "main.b"
+          ],
+          "a4": [
+            "local",
+            "main.a"
+          ],
+          "b4": [
+            "local",
+            "main.b"
+          ]
+        }
+      },
+      "minus": {
+        "parameters": [
+          "order",
+          "a",
+          "b"
+        ],
+        "rules": [
+          {
+            "patterns": [
+              [
+                "con",
+                "order",
+                1,
+                []
+              ],
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "b"
+              ]
+            ],
+            "body": "same"
+          },
+          {
+            "patterns": [
+              [
+                "con",
+                "order",
+                2,
+                []
+              ],
+              [
+                "var",
+                "a"
+              ],
+              [
+                "var",
+                "b"
+              ]
+            ],
+            "body": "less"
+          }
+        ],
+        "sites": {
+          "same": [
+            "literal",
+            "zero"
+          ],
+          "less": [
+            "prim",
+            "sub",
+            [
+              "m",
+              "n"
+            ]
+          ],
+          "m": [
+            "local",
+            "minus.r1.a"
+          ],
+          "n": [
+            "local",
+            "minus.r1.b"
+          ]
+        }
+      }
+    }
+  },
+  "declarations": [],
+  "builtin_pool": [],
+  "pool": {
+    "zero": 0,
+    "one": 1
+  }
+}
