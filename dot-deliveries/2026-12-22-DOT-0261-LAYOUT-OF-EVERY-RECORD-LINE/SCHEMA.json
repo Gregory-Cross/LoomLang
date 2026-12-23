@@ -1,0 +1,2039 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "E3 desk layout catalogue (partial, not an installed wire contract)",
+  "$defs": {
+    "nat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "string": {
+      "type": "string"
+    },
+    "bool": {
+      "type": "boolean"
+    },
+    "array": {
+      "type": "array"
+    },
+    "object": {
+      "type": "object"
+    },
+    "null": {
+      "type": "null"
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "nullable_pair": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "nullable_nat": {
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "const": "formed"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "enum": [
+            [
+              "builtin",
+              "none"
+            ],
+            [
+              "builtin",
+              "empty-tuple"
+            ],
+            [
+              "canonical",
+              "natural-zero"
+            ]
+          ]
+        }
+      ]
+    },
+    "site": {
+      "type": "object",
+      "required": [
+        "definition",
+        "occurrence",
+        "site"
+      ],
+      "properties": {
+        "definition": {
+          "$ref": "#/$defs/string"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/string"
+        },
+        "site": {
+          "$ref": "#/$defs/string"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "definition",
+        "occurrence",
+        "site"
+      ]
+    },
+    "paid": {
+      "type": "object",
+      "required": [
+        "activation",
+        "commit_ordinal",
+        "definition",
+        "occurrence",
+        "site",
+        "visit"
+      ],
+      "properties": {
+        "activation": {
+          "$ref": "#/$defs/nat"
+        },
+        "commit_ordinal": {
+          "$ref": "#/$defs/nat"
+        },
+        "definition": {},
+        "occurrence": {},
+        "site": {},
+        "visit": {
+          "$ref": "#/$defs/nat"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "commit_ordinal",
+        "definition",
+        "occurrence",
+        "site",
+        "visit"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "required": [
+        "activation",
+        "definition",
+        "occurrence",
+        "origin",
+        "site",
+        "visit"
+      ],
+      "properties": {
+        "activation": {
+          "$ref": "#/$defs/nat"
+        },
+        "definition": {},
+        "occurrence": {},
+        "origin": {},
+        "site": {},
+        "visit": {
+          "$ref": "#/$defs/nat"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "definition",
+        "occurrence",
+        "origin",
+        "site",
+        "visit"
+      ]
+    },
+    "completed": {
+      "type": "object",
+      "required": [
+        "position",
+        "reference"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "paid_event": {
+          "$ref": "#/$defs/paid"
+        },
+        "position": {
+          "$ref": "#/$defs/nat"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "site": {
+          "$ref": "#/$defs/site"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "origin",
+        "paid_event",
+        "position",
+        "reference",
+        "site"
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "required": [
+        "binder",
+        "bound_by_commit",
+        "reference"
+      ],
+      "properties": {
+        "binder": {},
+        "bound_by_commit": {
+          "$ref": "#/$defs/nat"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "binder",
+        "bound_by_commit",
+        "reference"
+      ]
+    },
+    "descriptor": {
+      "type": "object",
+      "required": [
+        "canonical",
+        "hash",
+        "profile"
+      ],
+      "properties": {
+        "canonical": {},
+        "hash": {},
+        "profile": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "canonical",
+        "hash",
+        "profile"
+      ]
+    },
+    "schedule": {
+      "type": "object",
+      "required": [
+        "after",
+        "cause",
+        "selection"
+      ],
+      "properties": {
+        "after": {},
+        "cause": {},
+        "selection": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "after",
+        "cause",
+        "selection"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "required": [
+        "admission",
+        "admission_map",
+        "admitted_input",
+        "build",
+        "choices",
+        "descriptors",
+        "entry",
+        "export",
+        "grant",
+        "offered",
+        "program",
+        "schedule",
+        "scope",
+        "selection"
+      ],
+      "properties": {
+        "admission": {},
+        "admission_map": {},
+        "admitted_input": {
+          "$ref": "#/$defs/reference"
+        },
+        "build": {},
+        "canonical_zero": {
+          "$ref": "#/$defs/reference"
+        },
+        "choices": {
+          "$ref": "#/$defs/object"
+        },
+        "descriptors": {
+          "$ref": "#/$defs/descriptor"
+        },
+        "entry": {},
+        "export": {},
+        "grant": {
+          "$ref": "#/$defs/object"
+        },
+        "meaning_manifest": {
+          "$ref": "#/$defs/object"
+        },
+        "offered": {
+          "$ref": "#/$defs/array"
+        },
+        "program": {},
+        "schedule": {},
+        "scope": {},
+        "selection": {
+          "$ref": "#/$defs/array"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "admission",
+        "admission_map",
+        "admitted_input",
+        "build",
+        "canonical_zero",
+        "choices",
+        "descriptors",
+        "entry",
+        "export",
+        "grant",
+        "meaning_manifest",
+        "offered",
+        "program",
+        "schedule",
+        "scope",
+        "selection"
+      ]
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "activation",
+        "attempted_debit",
+        "balances_before",
+        "batch",
+        "committed_pair",
+        "committed_prefix_after",
+        "committed_prefix_before",
+        "debit_attempted",
+        "deficits",
+        "definition",
+        "event",
+        "event_debit",
+        "fragments",
+        "held_account",
+        "holds_consumed",
+        "holds_reached",
+        "holds_released",
+        "initial",
+        "kind",
+        "latest_debit",
+        "observer",
+        "occurrence",
+        "outstanding",
+        "pending_arguments",
+        "phase",
+        "request_prefix",
+        "requested",
+        "settled",
+        "site",
+        "source",
+        "start",
+        "start_context",
+        "terminal",
+        "trail_prefix",
+        "visit"
+      ],
+      "properties": {
+        "activation": {
+          "$ref": "#/$defs/nullable_nat"
+        },
+        "attempted_debit": {
+          "$ref": "#/$defs/nullable_pair"
+        },
+        "balances_before": {
+          "$ref": "#/$defs/pair"
+        },
+        "batch": {},
+        "committed_pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "committed_prefix_after": {
+          "$ref": "#/$defs/nat"
+        },
+        "committed_prefix_before": {
+          "$ref": "#/$defs/nat"
+        },
+        "debit_attempted": {
+          "$ref": "#/$defs/bool"
+        },
+        "deficits": {
+          "$ref": "#/$defs/nullable_pair"
+        },
+        "definition": {},
+        "event": {},
+        "event_debit": {
+          "$ref": "#/$defs/pair"
+        },
+        "fragments": {
+          "$ref": "#/$defs/array"
+        },
+        "held_account": {
+          "$ref": "#/$defs/array"
+        },
+        "holds_consumed": {
+          "$ref": "#/$defs/array"
+        },
+        "holds_reached": {
+          "$ref": "#/$defs/array"
+        },
+        "holds_released": {
+          "$ref": "#/$defs/array"
+        },
+        "initial": {
+          "$ref": "#/$defs/pair"
+        },
+        "kind": {},
+        "latest_debit": {
+          "$ref": "#/$defs/pair"
+        },
+        "observer": {},
+        "occurrence": {},
+        "outstanding": {
+          "$ref": "#/$defs/pair"
+        },
+        "pending_arguments": {
+          "$ref": "#/$defs/array"
+        },
+        "pending_construction": {
+          "$ref": "#/$defs/array"
+        },
+        "pending_loops": {
+          "$ref": "#/$defs/array"
+        },
+        "pending_primitives": {
+          "$ref": "#/$defs/array"
+        },
+        "phase": {},
+        "primitive": {
+          "$ref": "#/$defs/object"
+        },
+        "request_prefix": {
+          "$ref": "#/$defs/array"
+        },
+        "requested": {
+          "$ref": "#/$defs/nullable_pair"
+        },
+        "settled": {
+          "$ref": "#/$defs/pair"
+        },
+        "site": {},
+        "source": {
+          "$ref": "#/$defs/object"
+        },
+        "start": {},
+        "start_context": {
+          "$ref": "#/$defs/context"
+        },
+        "terminal": {
+          "$ref": "#/$defs/object"
+        },
+        "trail_prefix": {
+          "$ref": "#/$defs/array"
+        },
+        "visit": {
+          "$ref": "#/$defs/nat"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "attempted_debit",
+        "balances_before",
+        "batch",
+        "committed_pair",
+        "committed_prefix_after",
+        "committed_prefix_before",
+        "debit_attempted",
+        "deficits",
+        "definition",
+        "event",
+        "event_debit",
+        "fragments",
+        "held_account",
+        "holds_consumed",
+        "holds_reached",
+        "holds_released",
+        "initial",
+        "kind",
+        "latest_debit",
+        "observer",
+        "occurrence",
+        "outstanding",
+        "pending_arguments",
+        "pending_construction",
+        "pending_loops",
+        "pending_primitives",
+        "phase",
+        "primitive",
+        "request_prefix",
+        "requested",
+        "settled",
+        "site",
+        "source",
+        "start",
+        "start_context",
+        "terminal",
+        "trail_prefix",
+        "visit"
+      ]
+    },
+    "pre_entry": {
+      "type": "object",
+      "required": [
+        "batch",
+        "kind",
+        "observer",
+        "report",
+        "start"
+      ],
+      "properties": {
+        "batch": {},
+        "kind": {},
+        "observer": {},
+        "report": {
+          "$ref": "#/$defs/object"
+        },
+        "start": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "batch",
+        "kind",
+        "observer",
+        "report",
+        "start"
+      ]
+    },
+    "projection": {
+      "type": "object",
+      "required": [
+        "batch",
+        "kind",
+        "observer",
+        "private_projection_accesses",
+        "projection",
+        "start"
+      ],
+      "properties": {
+        "batch": {},
+        "kind": {},
+        "observer": {},
+        "private_projection_accesses": {
+          "$ref": "#/$defs/array"
+        },
+        "projection": {
+          "$ref": "#/$defs/object"
+        },
+        "start": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "batch",
+        "kind",
+        "observer",
+        "private_projection_accesses",
+        "projection",
+        "start"
+      ]
+    },
+    "public_result": {
+      "type": "object",
+      "required": [
+        "later_readable_state",
+        "public_actions"
+      ],
+      "properties": {
+        "available": {
+          "$ref": "#/$defs/pair"
+        },
+        "failure": {},
+        "later_readable_state": {
+          "$ref": "#/$defs/object"
+        },
+        "public_actions": {
+          "$ref": "#/$defs/array"
+        },
+        "result": {},
+        "selected_debit": {
+          "$ref": "#/$defs/pair"
+        },
+        "stop": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "available",
+        "failure",
+        "later_readable_state",
+        "public_actions",
+        "result",
+        "selected_debit",
+        "stop"
+      ]
+    },
+    "projection_access": {
+      "type": "object",
+      "required": [
+        "access",
+        "observer",
+        "phase",
+        "reference"
+      ],
+      "properties": {
+        "access": {},
+        "failure_argument": {
+          "$ref": "#/$defs/nat"
+        },
+        "observer": {},
+        "obtained_reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "phase": {},
+        "position": {
+          "$ref": "#/$defs/nat"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "access",
+        "failure_argument",
+        "observer",
+        "obtained_reference",
+        "phase",
+        "position",
+        "reference"
+      ]
+    },
+    "cut": {
+      "type": "object",
+      "required": [
+        "axis",
+        "definition",
+        "limiting_scope",
+        "occurrence",
+        "phase",
+        "site",
+        "visit"
+      ],
+      "properties": {
+        "axis": {},
+        "definition": {},
+        "limiting_scope": {},
+        "occurrence": {},
+        "phase": {},
+        "site": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "axis",
+        "definition",
+        "limiting_scope",
+        "occurrence",
+        "phase",
+        "site",
+        "visit"
+      ]
+    },
+    "host_stop": {
+      "type": "object",
+      "required": [
+        "after",
+        "cause",
+        "committed_pair",
+        "committed_prefix",
+        "definition",
+        "occurrence",
+        "outstanding_at_stop",
+        "phase",
+        "site",
+        "visit"
+      ],
+      "properties": {
+        "after": {},
+        "cause": {},
+        "committed_pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "committed_prefix": {},
+        "definition": {},
+        "occurrence": {},
+        "outstanding_at_stop": {
+          "$ref": "#/$defs/pair"
+        },
+        "phase": {},
+        "scheduled_stage": {},
+        "site": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "after",
+        "cause",
+        "committed_pair",
+        "committed_prefix",
+        "definition",
+        "occurrence",
+        "outstanding_at_stop",
+        "phase",
+        "scheduled_stage",
+        "site",
+        "visit"
+      ]
+    },
+    "terminal": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "commit": {
+          "$ref": "#/$defs/paid"
+        },
+        "stop": {
+          "$ref": "#/$defs/object"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "commit",
+        "stop"
+      ]
+    },
+    "entry_source": {
+      "type": "object",
+      "required": [
+        "binder",
+        "handle",
+        "reference"
+      ],
+      "properties": {
+        "binder": {},
+        "handle": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "binder",
+        "handle",
+        "reference"
+      ]
+    },
+    "parameter_source": {
+      "type": "object",
+      "required": [
+        "binder",
+        "bound_by_commit",
+        "reference"
+      ],
+      "properties": {
+        "binder": {},
+        "bound_by_commit": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "binder",
+        "bound_by_commit",
+        "reference"
+      ]
+    },
+    "literal_source": {
+      "type": "object",
+      "required": [
+        "literal",
+        "reference"
+      ],
+      "properties": {
+        "literal": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "literal",
+        "reference"
+      ]
+    },
+    "let_source": {
+      "type": "object",
+      "required": [
+        "activation",
+        "binder",
+        "bound_at_prefix",
+        "let_site",
+        "reference"
+      ],
+      "properties": {
+        "activation": {},
+        "binder": {},
+        "bound_at_prefix": {},
+        "initializer_origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "initializer_paid_event": {
+          "$ref": "#/$defs/paid"
+        },
+        "let_site": {
+          "$ref": "#/$defs/site"
+        },
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "binder",
+        "bound_at_prefix",
+        "initializer_origin",
+        "initializer_paid_event",
+        "let_site",
+        "reference"
+      ]
+    },
+    "arm_source": {
+      "type": "object",
+      "required": [
+        "activation",
+        "analysis_site",
+        "analysis_visit",
+        "binder",
+        "bound_at_prefix",
+        "branch_position",
+        "reference",
+        "subject_origin",
+        "subject_reference"
+      ],
+      "properties": {
+        "activation": {},
+        "analysis_site": {},
+        "analysis_visit": {},
+        "binder": {},
+        "bound_at_prefix": {},
+        "branch_position": {},
+        "reference": {},
+        "subject_origin": {},
+        "subject_reference": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "analysis_site",
+        "analysis_visit",
+        "binder",
+        "bound_at_prefix",
+        "branch_position",
+        "reference",
+        "subject_origin",
+        "subject_reference"
+      ]
+    },
+    "call_source": {
+      "type": "object",
+      "required": [
+        "child_sites",
+        "formals",
+        "target"
+      ],
+      "properties": {
+        "child_sites": {
+          "$ref": "#/$defs/array"
+        },
+        "formals": {
+          "$ref": "#/$defs/array"
+        },
+        "target": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "child_sites",
+        "formals",
+        "target"
+      ]
+    },
+    "operands_source": {
+      "type": "object",
+      "required": [
+        "operands"
+      ],
+      "properties": {
+        "alternative": {},
+        "choice": {},
+        "count": {},
+        "operands": {
+          "$ref": "#/$defs/array"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "alternative",
+        "choice",
+        "count",
+        "operands"
+      ]
+    },
+    "quote": {
+      "type": "object",
+      "required": [
+        "phase",
+        "requested"
+      ],
+      "properties": {
+        "arity": {},
+        "b8_price": {},
+        "contribution_reads": {},
+        "natural_add_price": {},
+        "natural_add_wrong_kind_price": {},
+        "natural_difference_price": {},
+        "natural_sub_price": {},
+        "natural_sub_wrong_kind_price": {},
+        "natural_sum_price": {},
+        "operand_headers": {},
+        "order_price": {},
+        "phase": {},
+        "prepayment": {},
+        "requested": {
+          "$ref": "#/$defs/nullable_pair"
+        },
+        "wrong_kind_price": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "arity",
+        "b8_price",
+        "contribution_reads",
+        "natural_add_price",
+        "natural_add_wrong_kind_price",
+        "natural_difference_price",
+        "natural_sub_price",
+        "natural_sub_wrong_kind_price",
+        "natural_sum_price",
+        "operand_headers",
+        "order_price",
+        "phase",
+        "prepayment",
+        "requested",
+        "wrong_kind_price"
+      ]
+    },
+    "natural_price": {
+      "type": "object",
+      "required": [
+        "R",
+        "T",
+        "left_width",
+        "m",
+        "p",
+        "right_width",
+        "work"
+      ],
+      "properties": {
+        "R": {},
+        "T": {},
+        "left_width": {},
+        "m": {},
+        "p": {},
+        "right_width": {},
+        "work": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "R",
+        "T",
+        "left_width",
+        "m",
+        "p",
+        "right_width",
+        "work"
+      ]
+    },
+    "contribution": {
+      "type": "object",
+      "required": [
+        "access",
+        "contribution",
+        "phase",
+        "position",
+        "reference"
+      ],
+      "properties": {
+        "access": {},
+        "contribution": {},
+        "phase": {},
+        "position": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "access",
+        "contribution",
+        "phase",
+        "position",
+        "reference"
+      ]
+    },
+    "operand_header": {
+      "type": "object",
+      "required": [
+        "access",
+        "contribution",
+        "kind",
+        "phase",
+        "position",
+        "reference"
+      ],
+      "properties": {
+        "access": {},
+        "arity": {},
+        "contribution": {},
+        "kind": {},
+        "phase": {},
+        "position": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "width": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "access",
+        "arity",
+        "contribution",
+        "kind",
+        "phase",
+        "position",
+        "reference",
+        "width"
+      ]
+    },
+    "work_check": {
+      "type": "object",
+      "required": [
+        "affordable",
+        "phase"
+      ],
+      "properties": {
+        "affordable": {
+          "$ref": "#/$defs/bool"
+        },
+        "phase": {},
+        "size_pass": {},
+        "width_evidence": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "affordable",
+        "phase",
+        "size_pass",
+        "width_evidence"
+      ]
+    },
+    "pair_check": {
+      "type": "object",
+      "required": [
+        "construction_affordable",
+        "phase",
+        "work_affordable"
+      ],
+      "properties": {
+        "construction_affordable": {
+          "$ref": "#/$defs/bool"
+        },
+        "phase": {},
+        "work_affordable": {
+          "$ref": "#/$defs/bool"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "construction_affordable",
+        "phase",
+        "work_affordable"
+      ]
+    },
+    "hold": {
+      "type": "object",
+      "required": [
+        "pair",
+        "phase",
+        "unreserved"
+      ],
+      "properties": {
+        "pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "phase": {},
+        "replaces": {
+          "$ref": "#/$defs/pair"
+        },
+        "unreserved": {
+          "$ref": "#/$defs/pair"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "pair",
+        "phase",
+        "replaces",
+        "unreserved"
+      ]
+    },
+    "size_pass": {
+      "type": "object",
+      "required": [
+        "construction",
+        "digit_reads",
+        "phase"
+      ],
+      "properties": {
+        "construction": {},
+        "digit_reads": {},
+        "phase": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "construction",
+        "digit_reads",
+        "phase"
+      ]
+    },
+    "digit_read": {
+      "type": "object",
+      "required": [
+        "digit",
+        "index",
+        "position",
+        "reference"
+      ],
+      "properties": {
+        "digit": {},
+        "index": {},
+        "position": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "sweep": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "digit",
+        "index",
+        "position",
+        "reference",
+        "sweep"
+      ]
+    },
+    "construction_check": {
+      "type": "object",
+      "required": [
+        "affordable",
+        "deficit",
+        "phase"
+      ],
+      "properties": {
+        "affordable": {},
+        "deficit": {},
+        "phase": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "affordable",
+        "deficit",
+        "phase"
+      ]
+    },
+    "release": {
+      "type": "object",
+      "required": [
+        "pair",
+        "phase"
+      ],
+      "properties": {
+        "pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "phase": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "pair",
+        "phase"
+      ]
+    },
+    "host_fragment": {
+      "type": "object",
+      "required": [
+        "after",
+        "cause",
+        "outstanding",
+        "phase"
+      ],
+      "properties": {
+        "after": {},
+        "cause": {},
+        "outstanding": {
+          "$ref": "#/$defs/pair"
+        },
+        "phase": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "after",
+        "cause",
+        "outstanding",
+        "phase"
+      ]
+    },
+    "commit": {
+      "type": "object",
+      "required": [
+        "debit",
+        "paid_event",
+        "phase",
+        "publication"
+      ],
+      "properties": {
+        "debit": {
+          "$ref": "#/$defs/pair"
+        },
+        "paid_event": {
+          "$ref": "#/$defs/paid"
+        },
+        "phase": {},
+        "publication": {
+          "$ref": "#/$defs/object"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "debit",
+        "paid_event",
+        "phase",
+        "publication"
+      ]
+    },
+    "width_evidence": {
+      "type": "object",
+      "required": [
+        "classification",
+        "deficit_image",
+        "exact_deficit",
+        "exact_width",
+        "minimum",
+        "possible_widths",
+        "symbolic_deficit"
+      ],
+      "properties": {
+        "classification": {},
+        "deficit_image": {},
+        "exact_deficit": {},
+        "exact_width": {},
+        "minimum": {},
+        "possible_widths": {},
+        "symbolic_deficit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "classification",
+        "deficit_image",
+        "exact_deficit",
+        "exact_width",
+        "minimum",
+        "possible_widths",
+        "symbolic_deficit"
+      ]
+    },
+    "symbolic_deficit": {
+      "type": "object",
+      "required": [
+        "C",
+        "definition",
+        "expression",
+        "occurrence",
+        "operands",
+        "price_row",
+        "profile",
+        "site",
+        "visit"
+      ],
+      "properties": {
+        "C": {},
+        "definition": {},
+        "expression": {},
+        "occurrence": {},
+        "operands": {},
+        "price_row": {},
+        "profile": {},
+        "site": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "C",
+        "definition",
+        "expression",
+        "occurrence",
+        "operands",
+        "price_row",
+        "profile",
+        "site",
+        "visit"
+      ]
+    },
+    "result_source": {
+      "type": "object",
+      "required": [
+        "kind",
+        "reference"
+      ],
+      "properties": {
+        "kind": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "kind",
+        "reference"
+      ]
+    },
+    "primitive": {
+      "type": "object",
+      "required": [
+        "result_source",
+        "route"
+      ],
+      "properties": {
+        "position_check": {},
+        "result_source": {},
+        "route": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "position_check",
+        "result_source",
+        "route"
+      ]
+    },
+    "read_publication": {
+      "type": "object",
+      "required": [
+        "reference"
+      ],
+      "properties": {
+        "phase": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "phase",
+        "reference"
+      ]
+    },
+    "activation_publication": {
+      "type": "object",
+      "required": [
+        "activation",
+        "bindings",
+        "definition"
+      ],
+      "properties": {
+        "activation": {},
+        "bindings": {
+          "$ref": "#/$defs/array"
+        },
+        "definition": {},
+        "phase": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "bindings",
+        "definition",
+        "phase"
+      ]
+    },
+    "tuple_publication": {
+      "type": "object",
+      "required": [
+        "header",
+        "interned",
+        "reference",
+        "slots"
+      ],
+      "properties": {
+        "header": {},
+        "interned": {},
+        "phase": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "slots": {
+          "$ref": "#/$defs/array"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "header",
+        "interned",
+        "phase",
+        "reference",
+        "slots"
+      ]
+    },
+    "natural_publication": {
+      "type": "object",
+      "required": [
+        "accesses",
+        "binary_digits",
+        "interned",
+        "natural",
+        "reference",
+        "width"
+      ],
+      "properties": {
+        "accesses": {},
+        "binary_digits": {},
+        "interned": {},
+        "natural": {
+          "$ref": "#/$defs/nat"
+        },
+        "phase": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        },
+        "width": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "accesses",
+        "binary_digits",
+        "interned",
+        "natural",
+        "phase",
+        "reference",
+        "width"
+      ]
+    },
+    "selection_publication": {
+      "type": "object",
+      "required": [
+        "accesses",
+        "reference",
+        "result_source",
+        "route"
+      ],
+      "properties": {
+        "accesses": {},
+        "arity": {},
+        "interned": {},
+        "phase": {},
+        "reference": {},
+        "result_source": {},
+        "route": {},
+        "width": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "accesses",
+        "arity",
+        "interned",
+        "phase",
+        "reference",
+        "result_source",
+        "route",
+        "width"
+      ]
+    },
+    "wrong_kind_publication": {
+      "type": "object",
+      "required": [
+        "construction",
+        "reference"
+      ],
+      "properties": {
+        "construction": {},
+        "phase": {},
+        "reference": {
+          "$ref": "#/$defs/reference"
+        }
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "construction",
+        "phase",
+        "reference"
+      ]
+    },
+    "position_check": {
+      "type": "object",
+      "required": [
+        "accesses",
+        "arity",
+        "in_range",
+        "index",
+        "phase",
+        "tuple"
+      ],
+      "properties": {
+        "accesses": {},
+        "arity": {},
+        "in_range": {},
+        "index": {},
+        "phase": {},
+        "tuple": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "accesses",
+        "arity",
+        "in_range",
+        "index",
+        "phase",
+        "tuple"
+      ]
+    },
+    "tuple_header": {
+      "type": "object",
+      "required": [
+        "arity",
+        "kind"
+      ],
+      "properties": {
+        "arity": {},
+        "kind": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "arity",
+        "kind"
+      ]
+    },
+    "case_header": {
+      "type": "object",
+      "required": [
+        "alternative",
+        "choice",
+        "count",
+        "kind"
+      ],
+      "properties": {
+        "alternative": {},
+        "choice": {},
+        "count": {},
+        "kind": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "alternative",
+        "choice",
+        "count",
+        "kind"
+      ]
+    },
+    "natural_header": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "kind"
+      ]
+    },
+    "located_report": {
+      "type": "object",
+      "required": [
+        "category",
+        "cause",
+        "detail",
+        "locus",
+        "phase",
+        "subject"
+      ],
+      "properties": {
+        "alternative": {},
+        "catalogue_reference": {},
+        "category": {},
+        "cause": {},
+        "choice": {},
+        "count": {},
+        "detail": {},
+        "expected": {},
+        "locus": {},
+        "observed": {},
+        "operation": {},
+        "operations": {},
+        "path": {},
+        "phase": {},
+        "position": {},
+        "profile": {},
+        "subject": {},
+        "variable": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "alternative",
+        "catalogue_reference",
+        "category",
+        "cause",
+        "choice",
+        "count",
+        "detail",
+        "expected",
+        "locus",
+        "observed",
+        "operation",
+        "operations",
+        "path",
+        "phase",
+        "position",
+        "profile",
+        "subject",
+        "variable"
+      ]
+    },
+    "let_extension": {
+      "type": "object",
+      "required": [
+        "activation",
+        "available",
+        "batch",
+        "binder",
+        "bound_at_prefix",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "let_site",
+        "observer",
+        "occurrence",
+        "reference",
+        "site",
+        "start",
+        "start_context",
+        "transition"
+      ],
+      "properties": {
+        "activation": {},
+        "available": {},
+        "batch": {},
+        "binder": {},
+        "bound_at_prefix": {},
+        "committed_prefix": {},
+        "definition": {},
+        "initializer_origin": {},
+        "initializer_paid_event": {},
+        "kind": {},
+        "let_site": {},
+        "observer": {},
+        "occurrence": {},
+        "reference": {},
+        "site": {},
+        "start": {},
+        "start_context": {},
+        "transition": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "available",
+        "batch",
+        "binder",
+        "bound_at_prefix",
+        "committed_prefix",
+        "definition",
+        "initializer_origin",
+        "initializer_paid_event",
+        "kind",
+        "let_site",
+        "observer",
+        "occurrence",
+        "reference",
+        "site",
+        "start",
+        "start_context",
+        "transition"
+      ]
+    },
+    "analysis_enter": {
+      "type": "object",
+      "required": [
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "site",
+        "start",
+        "start_context",
+        "subject_prefix_before",
+        "subject_site",
+        "transition",
+        "visit"
+      ],
+      "properties": {
+        "activation": {},
+        "available": {},
+        "batch": {},
+        "choice": {},
+        "committed_prefix": {},
+        "definition": {},
+        "kind": {},
+        "observer": {},
+        "occurrence": {},
+        "site": {},
+        "start": {},
+        "start_context": {},
+        "subject_prefix_before": {},
+        "subject_site": {},
+        "transition": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "site",
+        "start",
+        "start_context",
+        "subject_prefix_before",
+        "subject_site",
+        "transition",
+        "visit"
+      ]
+    },
+    "analysis_select": {
+      "type": "object",
+      "required": [
+        "accesses",
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "selection",
+        "site",
+        "start",
+        "start_context",
+        "subject_header",
+        "subject_origin",
+        "subject_prefix_before",
+        "subject_reference",
+        "subject_site",
+        "transition",
+        "visit"
+      ],
+      "properties": {
+        "accesses": {},
+        "activation": {},
+        "available": {},
+        "batch": {},
+        "choice": {},
+        "committed_prefix": {},
+        "definition": {},
+        "kind": {},
+        "observer": {},
+        "occurrence": {},
+        "selection": {},
+        "site": {},
+        "start": {},
+        "start_context": {},
+        "subject_header": {},
+        "subject_origin": {},
+        "subject_prefix_before": {},
+        "subject_reference": {},
+        "subject_site": {},
+        "transition": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "accesses",
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "selection",
+        "site",
+        "start",
+        "start_context",
+        "subject_header",
+        "subject_origin",
+        "subject_prefix_before",
+        "subject_reference",
+        "subject_site",
+        "transition",
+        "visit"
+      ]
+    },
+    "analysis_cut": {
+      "type": "object",
+      "required": [
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "site",
+        "start",
+        "start_context",
+        "subject_prefix_before",
+        "subject_site",
+        "transition",
+        "visit"
+      ],
+      "properties": {
+        "activation": {},
+        "available": {},
+        "batch": {},
+        "choice": {},
+        "committed_prefix": {},
+        "definition": {},
+        "failure": {},
+        "kind": {},
+        "observer": {},
+        "occurrence": {},
+        "site": {},
+        "start": {},
+        "start_context": {},
+        "stop": {},
+        "subject_prefix_before": {},
+        "subject_site": {},
+        "transition": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "available",
+        "batch",
+        "choice",
+        "committed_prefix",
+        "definition",
+        "failure",
+        "kind",
+        "observer",
+        "occurrence",
+        "site",
+        "start",
+        "start_context",
+        "stop",
+        "subject_prefix_before",
+        "subject_site",
+        "transition",
+        "visit"
+      ]
+    },
+    "rule_selection": {
+      "type": "object",
+      "required": [
+        "activation",
+        "available",
+        "batch",
+        "committed_prefix",
+        "definition",
+        "kind",
+        "observer",
+        "occurrence",
+        "phase",
+        "ready_arguments",
+        "selection",
+        "site",
+        "start",
+        "start_context",
+        "target",
+        "transition",
+        "visit"
+      ],
+      "properties": {
+        "activation": {},
+        "available": {},
+        "batch": {},
+        "call_commit_ordinal": {},
+        "callee_activation": {},
+        "committed_prefix": {},
+        "definition": {},
+        "failure": {},
+        "kind": {},
+        "observer": {},
+        "occurrence": {},
+        "phase": {},
+        "ready_arguments": {},
+        "rejected": {},
+        "selected": {},
+        "selection": {},
+        "site": {},
+        "start": {},
+        "start_context": {},
+        "target": {},
+        "transition": {},
+        "visit": {}
+      },
+      "additionalProperties": false,
+      "x-member-order": [
+        "activation",
+        "available",
+        "batch",
+        "call_commit_ordinal",
+        "callee_activation",
+        "committed_prefix",
+        "definition",
+        "failure",
+        "kind",
+        "observer",
+        "occurrence",
+        "phase",
+        "ready_arguments",
+        "rejected",
+        "selected",
+        "selection",
+        "site",
+        "start",
+        "start_context",
+        "target",
+        "transition",
+        "visit"
+      ],
+      "x-status": "inventory only; ruled route unavailable in E3 pin"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/event"
+    },
+    {
+      "$ref": "#/$defs/pre_entry"
+    },
+    {
+      "$ref": "#/$defs/projection"
+    },
+    {
+      "$ref": "#/$defs/let_extension"
+    },
+    {
+      "$ref": "#/$defs/analysis_enter"
+    },
+    {
+      "$ref": "#/$defs/analysis_select"
+    },
+    {
+      "$ref": "#/$defs/analysis_cut"
+    }
+  ],
+  "x-key-order": "UTF-8 byte lexicographic ascending recursively. JSON Schema alone does not test this.",
+  "x-conditions": "REPORT and CHECKER.md; some nested fields intentionally open",
+  "x-scope": "a3a source; a3b proposed/partial printer; no native observation"
+}
