@@ -1,0 +1,3865 @@
+[
+ {
+  "id": "private-event",
+  "title": "Line `private-event`",
+  "note": "One line for each reached event. All members are there on every path unless the second column says otherwise. *Commits*, *refused*, *stopped* are the endings of E4-b and E4-e.",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number or null",
+    "value": "the number of the running activation. The entry has 1, each call takes the next number when it commits. `null` in the entry's own line"
+   },
+   {
+    "name": "attempted_debit",
+    "when": "",
+    "form": "pair or null",
+    "value": "the pair paid, if the event commits; else `null`"
+   },
+   {
+    "name": "balances_before",
+    "when": "",
+    "form": "pair",
+    "value": "what is left of the grant when the event is reached, after its operands"
+   },
+   {
+    "name": "batch",
+    "when": "",
+    "form": "text",
+    "value": "of the document"
+   },
+   {
+    "name": "committed_pair",
+    "when": "",
+    "form": "pair",
+    "value": "sum of all debits, with this one if the event commits"
+   },
+   {
+    "name": "committed_prefix_after",
+    "when": "",
+    "form": "number",
+    "value": "number of commits, with this one if the event commits"
+   },
+   {
+    "name": "committed_prefix_before",
+    "when": "",
+    "form": "number",
+    "value": "number of commits before the event"
+   },
+   {
+    "name": "debit_attempted",
+    "when": "",
+    "form": "truth",
+    "value": "true if the event commits"
+   },
+   {
+    "name": "deficits",
+    "when": "",
+    "form": "@deficits or null",
+    "value": "see E4-b. `[0,0]` if both checks passed, also at a stop under the full hold. `null` at a stop before the quote"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": "of the site"
+   },
+   {
+    "name": "event",
+    "when": "",
+    "form": "text",
+    "value": "`entry`, `literal`, `local`, `call`, `tuple`, `case`, `length`, `get`, or the name of the binary operation"
+   },
+   {
+    "name": "event_debit",
+    "when": "",
+    "form": "pair",
+    "value": "the pair paid, `[0,0]` if the event does not commit"
+   },
+   {
+    "name": "fragments",
+    "when": "",
+    "form": "list of @fragment",
+    "value": "the phases reached, in order; `[]` at a stop before the quote. See the tables of the phases"
+   },
+   {
+    "name": "held_account",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "holds_consumed",
+    "when": "",
+    "form": "list of pair",
+    "value": "the pair paid, as the only item; `[]` if the event does not commit"
+   },
+   {
+    "name": "holds_reached",
+    "when": "",
+    "form": "list of pair",
+    "value": "`[w,0]` if WorkHold was reached, then `[w,c]` if FullHold was reached"
+   },
+   {
+    "name": "holds_released",
+    "when": "",
+    "form": "list of pair",
+    "value": "the pair of the Release phase, if there is one"
+   },
+   {
+    "name": "initial",
+    "when": "",
+    "form": "pair",
+    "value": "the grant"
+   },
+   {
+    "name": "kind",
+    "when": "",
+    "form": "=private-event",
+    "value": ""
+   },
+   {
+    "name": "latest_debit",
+    "when": "",
+    "form": "pair",
+    "value": "the pair paid, if the event commits; else the debit of the last commit before; `[0,0]` if there is none"
+   },
+   {
+    "name": "observer",
+    "when": "",
+    "form": "text",
+    "value": "`ordinary` or `linked-exact`"
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": "of the site; `entry` for the entry"
+   },
+   {
+    "name": "outstanding",
+    "when": "",
+    "form": "pair",
+    "value": "`[0,0]`: at the end of the event nothing is held"
+   },
+   {
+    "name": "pending_arguments",
+    "when": "",
+    "form": "list of @pending-argument",
+    "value": "the calls whose arguments are being evaluated, the outermost first. The event itself is never among them. Frames of callers stay in the list while a callee runs. The same holds for the next two and `pending_primitives`"
+   },
+   {
+    "name": "pending_construction",
+    "when": "there is at least one",
+    "form": "list of @pending-construction",
+    "value": "the tuples and cases whose children are being evaluated"
+   },
+   {
+    "name": "pending_loops",
+    "when": "the run stops before the quote",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "pending_primitives",
+    "when": "there is at least one, or the run stops before the quote",
+    "form": "list of @pending-primitive",
+    "value": "the operations, `length` and `get` whose operands are being evaluated"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "text",
+    "value": "the phase that ended the event: `Commit`, `WorkCheck`, `PairCheck`, `ConstructionCheck` or `HostStop`. An interruption after Commit keeps `Commit`"
+   },
+   {
+    "name": "primitive",
+    "when": "the event is a binary operation, and the run does not stop before the quote",
+    "form": "@primitive",
+    "value": "not for `length` and `get`"
+   },
+   {
+    "name": "request_prefix",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "requested",
+    "when": "",
+    "form": "@requested or null",
+    "value": "`[w,c]`. On a refused WorkCheck of a row with a size pass: `[w,s]` if S has the single number s, else `[w,null]`. `[null,null]` on a certified stop. `null` at a stop before the quote"
+   },
+   {
+    "name": "settled",
+    "when": "",
+    "form": "pair",
+    "value": "what is left after the event and after every release"
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": "definition, a dot, occurrence"
+   },
+   {
+    "name": "source",
+    "when": "",
+    "form": "@source",
+    "value": "where the event takes its values from"
+   },
+   {
+    "name": "start",
+    "when": "",
+    "form": "text",
+    "value": "of the document"
+   },
+   {
+    "name": "start_context",
+    "when": "",
+    "form": "@start_context",
+    "value": "the same in every line that has it"
+   },
+   {
+    "name": "terminal",
+    "when": "",
+    "form": "@terminal",
+    "value": "how the event ended"
+   },
+   {
+    "name": "trail_prefix",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "visit",
+    "when": "",
+    "form": "number",
+    "value": "how often this site has been reached in the run, this time included"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "start_context",
+  "title": "`start_context`",
+  "note": "The document's `context` with nine more members.",
+  "members": [
+   {
+    "name": "admission",
+    "when": "",
+    "form": "text",
+    "value": "of the context"
+   },
+   {
+    "name": "admission_map",
+    "when": "",
+    "form": "text",
+    "value": "of the context"
+   },
+   {
+    "name": "admitted_input",
+    "when": "",
+    "form": "reference",
+    "value": "the name of the offered value"
+   },
+   {
+    "name": "build",
+    "when": "",
+    "form": "text",
+    "value": "of the context"
+   },
+   {
+    "name": "canonical_zero",
+    "when": "the pool has the number zero, anywhere",
+    "form": "zero",
+    "value": "`[\"canonical\",\"natural-zero\"]`"
+   },
+   {
+    "name": "choices",
+    "when": "",
+    "form": "map",
+    "value": "the count of every choice: those declared and `option` 2, `order` 3, `truth` 2"
+   },
+   {
+    "name": "descriptors",
+    "when": "",
+    "form": "map",
+    "value": "of the context: `canonical`, `hash`, `profile`"
+   },
+   {
+    "name": "entry",
+    "when": "",
+    "form": "text",
+    "value": "the entry definition"
+   },
+   {
+    "name": "export",
+    "when": "",
+    "form": "text",
+    "value": "of the context"
+   },
+   {
+    "name": "grant",
+    "when": "",
+    "form": "map",
+    "value": "the grant object of the document"
+   },
+   {
+    "name": "meaning_manifest",
+    "when": "",
+    "form": "@meaning_manifest",
+    "value": "always, since a4-pair is read as a3b-pair"
+   },
+   {
+    "name": "offered",
+    "when": "",
+    "form": "list of text",
+    "value": "of the document"
+   },
+   {
+    "name": "program",
+    "when": "",
+    "form": "text",
+    "value": "of the context, the program's name"
+   },
+   {
+    "name": "schedule",
+    "when": "",
+    "form": "map or text",
+    "value": "of the context"
+   },
+   {
+    "name": "scope",
+    "when": "",
+    "form": "text",
+    "value": "of the context"
+   },
+   {
+    "name": "selection",
+    "when": "",
+    "form": "list of any",
+    "value": "of the document, under both observers"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "meaning_manifest",
+  "title": "`meaning_manifest`",
+  "note": "",
+  "members": [
+   {
+    "name": "head_coverage",
+    "when": "",
+    "form": "map",
+    "value": "for each definition with rules: `\"all-variable-head\"` if some head has only variables, else `\"coverage-unestablished\"`. `{}` if no definition has rules"
+   },
+   {
+    "name": "possible_effects",
+    "when": "",
+    "form": "list of text",
+    "value": "`[\"unmatched-call\"]` if any coverage is unestablished, else `[]`"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "source",
+  "title": "`source`, by the event",
+  "note": "",
+  "members": null,
+  "variants": {
+   "entry": [
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "definition, a dot, the parameter"
+    },
+    {
+     "name": "handle",
+     "when": "",
+     "form": "text",
+     "value": "the offered handle"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the offered value"
+    }
+   ],
+   "literal": [
+    {
+     "name": "literal",
+     "when": "",
+     "form": "text",
+     "value": "the pool label as written"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the value's name. They differ for the number zero"
+    }
+   ],
+   "local, of a parameter": [
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "definition, a dot, the parameter"
+    },
+    {
+     "name": "bound_by_commit",
+     "when": "",
+     "form": "number",
+     "value": "ordinal of the commit of the entry or of the call"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "local, of a let": [
+    {
+     "name": "activation",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "the site of the let"
+    },
+    {
+     "name": "bound_at_prefix",
+     "when": "",
+     "form": "number",
+     "value": "commits when the let was extended"
+    },
+    {
+     "name": "initializer_origin",
+     "when": "the initializer is a bare none",
+     "form": "@origin",
+     "value": ""
+    },
+    {
+     "name": "initializer_paid_event",
+     "when": "the initializer is no bare none",
+     "form": "@paid_event",
+     "value": "the payment that supplied it"
+    },
+    {
+     "name": "let_site",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "local, of a branch": [
+    {
+     "name": "activation",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "analysis_site",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "analysis_visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "site of the analysis, `.b`, position of the branch from 0"
+    },
+    {
+     "name": "bound_at_prefix",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "branch_position",
+     "when": "",
+     "form": "number",
+     "value": "from 0"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the payload"
+    },
+    {
+     "name": "subject_origin",
+     "when": "",
+     "form": "@supplier",
+     "value": ""
+    },
+    {
+     "name": "subject_reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "local, of a rule": [
+    {
+     "name": "activation",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "argument_origin",
+     "when": "the argument is a bare none",
+     "form": "@origin",
+     "value": ""
+    },
+    {
+     "name": "argument_paid_event",
+     "when": "",
+     "form": "@paid_event",
+     "value": ""
+    },
+    {
+     "name": "argument_reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    },
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "definition, `.r`, rule from 0, a dot, the variable"
+    },
+    {
+     "name": "bound_at_prefix",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "parameter_position",
+     "when": "",
+     "form": "number",
+     "value": "from 1"
+    },
+    {
+     "name": "payload_depth",
+     "when": "",
+     "form": "number",
+     "value": "from 0"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    },
+    {
+     "name": "rule",
+     "when": "",
+     "form": "number",
+     "value": "from 0"
+    }
+   ],
+   "call": [
+    {
+     "name": "child_sites",
+     "when": "",
+     "form": "list of text",
+     "value": "the occurrences of the arguments"
+    },
+    {
+     "name": "formals",
+     "when": "",
+     "form": "list of text",
+     "value": "the callee's parameters, each as a binder; also for a definition with rules"
+    },
+    {
+     "name": "target",
+     "when": "",
+     "form": "text",
+     "value": "the callee"
+    }
+   ],
+   "case": [
+    {
+     "name": "alternative",
+     "when": "",
+     "form": "number",
+     "value": "the written number"
+    },
+    {
+     "name": "choice",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "count",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "operands",
+     "when": "",
+     "form": "list of @operand",
+     "value": "the payload"
+    }
+   ],
+   "tuple, length, get and the binary operations": [
+    {
+     "name": "operands",
+     "when": "",
+     "form": "list of @operand",
+     "value": "the obtained children in written order; `[]` for an empty tuple"
+    }
+   ]
+  }
+ },
+ {
+  "id": "place",
+  "title": "A place: `site` inside an operand, `let_site`, `subject_site`, `analysis_site`, `body`",
+  "note": "",
+  "members": [
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": "definition, a dot, occurrence"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "paid_event",
+  "title": "`paid_event`: a payment",
+  "note": "",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number",
+    "value": "the activation in which the event ran. For the entry 1"
+   },
+   {
+    "name": "commit_ordinal",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "visit",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "origin",
+  "title": "`origin`: the analysis that returned a bare none",
+  "note": "*Bare none*: the none that an analysis returns when its subject is no case of its choice. A let whose body is bare is bare. A call pays, so its result never is, and neither is a value read through a local.",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "origin",
+    "when": "",
+    "form": "=Q-CaseNone",
+    "value": ""
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "visit",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "supplier",
+  "title": "`subject_origin`",
+  "note": "The members of `origin` if the subject is a bare none, else those of `paid_event`.",
+  "members": null,
+  "variants": null
+ },
+ {
+  "id": "operand",
+  "title": "An item of `operands`, of `completed` in `pending_construction` and `pending_primitives`",
+  "note": "Which payment supplied a value: its own event for a read or an operation; the call's own Commit for a call; the body's for a let; the chosen body's for an analysis.",
+  "members": [
+   {
+    "name": "origin",
+    "when": "the value is a bare none",
+    "form": "@origin",
+    "value": ""
+   },
+   {
+    "name": "paid_event",
+    "when": "the value is no bare none",
+    "form": "@paid_event",
+    "value": "the payment that supplied the value"
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "@place",
+    "value": "the written child"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "argument",
+  "title": "An item of `prepayment`, `ready_arguments`, and of `completed` in `pending_arguments`",
+  "note": "`completed` of `pending_arguments` follows the rule of an operand: a bare none has `origin` alone there. In `prepayment` and `ready_arguments` it has both.",
+  "members": [
+   {
+    "name": "origin",
+    "when": "the value is a bare none",
+    "form": "@origin",
+    "value": ""
+   },
+   {
+    "name": "paid_event",
+    "when": "always in `prepayment` and `ready_arguments`; in `completed` only if the value is no bare none",
+    "form": "@paid_event",
+    "value": "for a bare none the payment that supplied the subject of its analysis"
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "pending-argument",
+  "title": "An item of `pending_arguments`",
+  "note": "",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number",
+    "value": "in which the call is written"
+   },
+   {
+    "name": "child",
+    "when": "",
+    "form": "text",
+    "value": "the occurrence being evaluated"
+   },
+   {
+    "name": "completed",
+    "when": "",
+    "form": "list of @argument",
+    "value": "the children already obtained"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "of the child, from 1"
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "target",
+    "when": "",
+    "form": "text",
+    "value": "the callee"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "pending-primitive",
+  "title": "An item of `pending_primitives`",
+  "note": "",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "child",
+    "when": "",
+    "form": "text",
+    "value": "the occurrence being evaluated"
+   },
+   {
+    "name": "completed",
+    "when": "",
+    "form": "list of @operand",
+    "value": ""
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "event",
+    "when": "",
+    "form": "text",
+    "value": "name of the operation, `length` or `get`"
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "of the child, from 1"
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "pending-construction",
+  "title": "An item of `pending_construction`",
+  "note": "",
+  "members": [
+   {
+    "name": "activation",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "child",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "completed",
+    "when": "",
+    "form": "list of @operand",
+    "value": ""
+   },
+   {
+    "name": "contribution_reads",
+    "when": "",
+    "form": "list of @contribution",
+    "value": "one for each completed child"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "event",
+    "when": "",
+    "form": "text",
+    "value": "`tuple` or `case`"
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "contribution",
+  "title": "An item of `contribution_reads`",
+  "note": "",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "=argument-contribution",
+    "value": ""
+   },
+   {
+    "name": "contribution",
+    "when": "",
+    "form": "number",
+    "value": "h of the value"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=OperandObtained",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "fragment-quote",
+  "title": "Phase `Quote`, by the row",
+  "note": "",
+  "members": null,
+  "variants": {
+   "top.entry, literal.read, local.read": [
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[1,0]`"
+    }
+   ],
+   "call.ordinary": [
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "prepayment",
+     "when": "",
+     "form": "list of @argument",
+     "value": "the arguments"
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[1,0]`"
+    }
+   ],
+   "tuple.form, case.form": [
+    {
+     "name": "arity",
+     "when": "",
+     "form": "number",
+     "value": "number of children, 1 for a case"
+    },
+    {
+     "name": "contribution_reads",
+     "when": "",
+     "form": "list of @contribution",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,c]`"
+    }
+   ],
+   "length, get, all rows": [
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,c]`"
+    }
+   ],
+   "add.natural": [
+    {
+     "name": "natural_add_price",
+     "when": "",
+     "form": "@old_price",
+     "value": ""
+    },
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,null]`"
+    }
+   ],
+   "sub.natural": [
+    {
+     "name": "natural_sub_price",
+     "when": "",
+     "form": "@old_price",
+     "value": ""
+    },
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,null]`"
+    }
+   ],
+   "add.wrong-kind": [
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,0]`"
+    },
+    {
+     "name": "wrong_kind_add_price",
+     "when": "",
+     "form": "@wrong_price",
+     "value": "route `wrong-kind`"
+    }
+   ],
+   "sub.wrong-kind": [
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,0]`"
+    },
+    {
+     "name": "wrong_kind_sub_price",
+     "when": "",
+     "form": "@wrong_price",
+     "value": "route `wrong-kind`"
+    }
+   ],
+   "compare, all rows": [
+    {
+     "name": "b8_price",
+     "when": "",
+     "form": "@compare_price or @wrong_price",
+     "value": "the latter with route `wrong-kind`"
+    },
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,2]`, or `[w,0]` for a wrong kind"
+    }
+   ],
+   "the sixteen new rows": [
+    {
+     "name": "e4_price",
+     "when": "",
+     "form": "@e4_price or @wrong_price",
+     "value": "the latter for the `.wrong-kind` rows, with route the row's name"
+    },
+    {
+     "name": "header_size",
+     "when": "the row is `shr.natural` with b > bits(a)",
+     "form": "@header_size",
+     "value": ""
+    },
+    {
+     "name": "operand_headers",
+     "when": "",
+     "form": "list of @operand_header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Quote",
+     "value": ""
+    },
+    {
+     "name": "requested",
+     "when": "",
+     "form": "@requested",
+     "value": "`[w,null]` for a row with a size pass, also if S has one number and also for `shr.natural` with b > bits(a). `[w,c]` for `divmod.zero` and `divmod.short`, `[w,0]` for a wrong kind, `[null,null]` for a certified stop"
+    }
+   ]
+  }
+ },
+ {
+  "id": "operand_header",
+  "title": "An item of `operand_headers`",
+  "note": "One for each operand, in order.",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "=operand-header",
+    "value": ""
+   },
+   {
+    "name": "arity",
+    "when": "the event is `length` and the operand a tuple",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "contribution",
+    "when": "",
+    "form": "number",
+    "value": "h: the width of a number, else 1"
+   },
+   {
+    "name": "kind",
+    "when": "",
+    "form": "text",
+    "value": "`natural`, `tuple` or `case`"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=Quote",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   },
+   {
+    "name": "width",
+    "when": "the operand is a number",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "e4_price",
+  "title": "`e4_price` of a natural row",
+  "note": "Capital letters come before small ones. The letters are those of table E4-b.",
+  "members": [
+   {
+    "name": "K",
+    "when": "`divmod.short`, `divmod.funded`",
+    "form": "number",
+    "value": "max(1, a−b+1)"
+   },
+   {
+    "name": "L",
+    "when": "`divmod.short`, `divmod.funded`",
+    "form": "number",
+    "value": "min(a,b)"
+   },
+   {
+    "name": "R",
+    "when": "all but a certified stop",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "T",
+    "when": "all but a certified stop",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "a",
+    "when": "",
+    "form": "number",
+    "value": "width of the left operand"
+   },
+   {
+    "name": "alpha",
+    "when": "",
+    "form": "number",
+    "value": "a+b"
+   },
+   {
+    "name": "b",
+    "when": "",
+    "form": "number",
+    "value": "width of the right operand"
+   },
+   {
+    "name": "divisor_classification",
+    "when": "the operation is `divmod`",
+    "form": "@divisor_classification",
+    "value": ""
+   },
+   {
+    "name": "gamma",
+    "when": "all but a certified stop",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "p",
+    "when": "all but a certified stop, also `divmod.zero`",
+    "form": "number",
+    "value": "of the row; the shifts have their own"
+   },
+   {
+    "name": "route",
+    "when": "",
+    "form": "text",
+    "value": "the row's name"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "divisor_classification",
+  "title": "`divisor_classification`",
+  "note": "",
+  "members": [
+   {
+    "name": "classification",
+    "when": "",
+    "form": "text",
+    "value": "`zero` or `positive`"
+   },
+   {
+    "name": "method",
+    "when": "",
+    "form": "text",
+    "value": "`validated-width` if b ≥ 2, `zero-mark` if b = 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the divisor"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "header_size",
+  "title": "`header_size`",
+  "note": "",
+  "members": [
+   {
+    "name": "basis",
+    "when": "",
+    "form": "=headers",
+    "value": ""
+   },
+   {
+    "name": "construction",
+    "when": "",
+    "form": "number",
+    "value": "1"
+   },
+   {
+    "name": "size_pass",
+    "when": "",
+    "form": "=unreached",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "wrong_price",
+  "title": "The price of a wrong kind",
+  "note": "",
+  "members": [
+   {
+    "name": "R",
+    "when": "",
+    "form": "number",
+    "value": "0"
+   },
+   {
+    "name": "T",
+    "when": "",
+    "form": "number",
+    "value": "0"
+   },
+   {
+    "name": "alpha",
+    "when": "",
+    "form": "number",
+    "value": "sum of the contributions"
+   },
+   {
+    "name": "contributions",
+    "when": "",
+    "form": "list of number",
+    "value": "in order"
+   },
+   {
+    "name": "gamma",
+    "when": "",
+    "form": "number",
+    "value": "1"
+   },
+   {
+    "name": "route",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "old_price",
+  "title": "`natural_add_price`, `natural_sub_price`",
+  "note": "",
+  "members": [
+   {
+    "name": "R",
+    "when": "",
+    "form": "number",
+    "value": "add: m+1; sub: a"
+   },
+   {
+    "name": "T",
+    "when": "",
+    "form": "number",
+    "value": "4p"
+   },
+   {
+    "name": "left_width",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "m",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "p",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "right_width",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "work",
+    "when": "",
+    "form": "number",
+    "value": "w"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "compare_price",
+  "title": "`b8_price` of two numbers",
+  "note": "",
+  "members": [
+   {
+    "name": "R",
+    "when": "",
+    "form": "number",
+    "value": "3"
+   },
+   {
+    "name": "T",
+    "when": "",
+    "form": "number",
+    "value": "4p"
+   },
+   {
+    "name": "a",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "alpha",
+    "when": "",
+    "form": "number",
+    "value": "a+b"
+   },
+   {
+    "name": "b",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "gamma",
+    "when": "",
+    "form": "number",
+    "value": "1, and 1+2m if a = b"
+   },
+   {
+    "name": "m",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "p",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "route",
+    "when": "",
+    "form": "=natural-compare",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "fragment-check",
+  "title": "The checks and holds",
+  "note": "",
+  "members": null,
+  "variants": {
+   "PairCheck": [
+    {
+     "name": "construction_affordable",
+     "when": "",
+     "form": "truth",
+     "value": "c ≤ C, also if the work fails"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=PairCheck",
+     "value": ""
+    },
+    {
+     "name": "work_affordable",
+     "when": "",
+     "form": "truth",
+     "value": "w ≤ W"
+    }
+   ],
+   "WorkCheck, passed, and refused for a row without size pass": [
+    {
+     "name": "affordable",
+     "when": "",
+     "form": "truth",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=WorkCheck",
+     "value": ""
+    }
+   ],
+   "WorkCheck, refused, for a row with size pass": [
+    {
+     "name": "affordable",
+     "when": "",
+     "form": "truth",
+     "value": "false"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=WorkCheck",
+     "value": ""
+    },
+    {
+     "name": "size_pass",
+     "when": "",
+     "form": "=unreached",
+     "value": ""
+    },
+    {
+     "name": "width_evidence",
+     "when": "",
+     "form": "@width_evidence",
+     "value": ""
+    },
+    {
+     "name": "work_certificate",
+     "when": "the stop is certified",
+     "form": "@work_certificate",
+     "value": ""
+    }
+   ],
+   "WorkHold": [
+    {
+     "name": "pair",
+     "when": "",
+     "form": "pair",
+     "value": "`[w,0]`"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=WorkHold",
+     "value": ""
+    },
+    {
+     "name": "unreserved",
+     "when": "",
+     "form": "pair",
+     "value": "`[W−w,C]`"
+    }
+   ],
+   "ConstructionCheck, only if it refuses": [
+    {
+     "name": "affordable",
+     "when": "",
+     "form": "truth",
+     "value": "false"
+    },
+    {
+     "name": "deficit",
+     "when": "",
+     "form": "number",
+     "value": "c−C"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=ConstructionCheck",
+     "value": ""
+    }
+   ],
+   "FullHold": [
+    {
+     "name": "pair",
+     "when": "",
+     "form": "pair",
+     "value": "`[w,c]`"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=FullHold",
+     "value": ""
+    },
+    {
+     "name": "replaces",
+     "when": "there was a WorkHold",
+     "form": "pair",
+     "value": "`[w,0]`"
+    },
+    {
+     "name": "unreserved",
+     "when": "",
+     "form": "pair",
+     "value": "`[W−w,C−c]`"
+    }
+   ],
+   "PositionCheck, only `get.inside` and `get.outside`": [
+    {
+     "name": "accesses",
+     "when": "",
+     "form": "list of @index_access",
+     "value": "one item if j ≥ 1 and bits(i) ≤ bits(j), else `[]`"
+    },
+    {
+     "name": "arity",
+     "when": "",
+     "form": "number",
+     "value": "j"
+    },
+    {
+     "name": "in_range",
+     "when": "",
+     "form": "truth",
+     "value": "i < j"
+    },
+    {
+     "name": "index",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=PositionCheck",
+     "value": ""
+    },
+    {
+     "name": "tuple",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "HostStop, at the stop `hold`": [
+    {
+     "name": "after",
+     "when": "",
+     "form": "=hold",
+     "value": ""
+    },
+    {
+     "name": "cause",
+     "when": "",
+     "form": "text",
+     "value": "of the schedule"
+    },
+    {
+     "name": "outstanding",
+     "when": "",
+     "form": "pair",
+     "value": "`[w,c]`"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=HostStop",
+     "value": ""
+    }
+   ],
+   "Release": [
+    {
+     "name": "pair",
+     "when": "",
+     "form": "pair",
+     "value": "the hold that is given back: `[w,0]` after ConstructionCheck, `[w,c]` after HostStop"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=Release",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "index_access",
+  "title": "The access of PositionCheck",
+  "note": "",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "=index-value",
+    "value": ""
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=PositionCheck",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "2"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   },
+   {
+    "name": "value",
+    "when": "",
+    "form": "number",
+    "value": "i"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "width_evidence",
+  "title": "`width_evidence`",
+  "note": "S and D of E4-b.",
+  "members": [
+   {
+    "name": "classification",
+    "when": "",
+    "form": "text",
+    "value": "`sufficient`, `short` or `undetermined`"
+   },
+   {
+    "name": "deficit_image",
+    "when": "",
+    "form": "@numbers",
+    "value": "D"
+   },
+   {
+    "name": "exact_deficit",
+    "when": "",
+    "form": "number or null",
+    "value": "the number of D if it has only one, else `null`"
+   },
+   {
+    "name": "exact_width",
+    "when": "",
+    "form": "number or null",
+    "value": "the number of S if it has only one, else `null`"
+   },
+   {
+    "name": "minimum",
+    "when": "",
+    "form": "number or @power",
+    "value": "the least number of D"
+   },
+   {
+    "name": "possible_widths",
+    "when": "",
+    "form": "@numbers",
+    "value": "S"
+   },
+   {
+    "name": "symbolic_deficit",
+    "when": "",
+    "form": "@symbolic_deficit",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "numbers",
+  "title": "S and D as written",
+  "note": "",
+  "members": null,
+  "variants": {
+   "set": [
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=set",
+     "value": ""
+    },
+    {
+     "name": "members",
+     "when": "",
+     "form": "list of number",
+     "value": "increasing, each once"
+    }
+   ],
+   "interval": [
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=interval",
+     "value": ""
+    },
+    {
+     "name": "lower",
+     "when": "",
+     "form": "number or @power",
+     "value": ""
+    },
+    {
+     "name": "upper",
+     "when": "",
+     "form": "number or @power",
+     "value": "included"
+    }
+   ],
+   "point and interval": [
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=point-interval",
+     "value": ""
+    },
+    {
+     "name": "lower",
+     "when": "",
+     "form": "number or @power",
+     "value": ""
+    },
+    {
+     "name": "point",
+     "when": "",
+     "form": "number",
+     "value": "less than `lower`"
+    },
+    {
+     "name": "upper",
+     "when": "",
+     "form": "number or @power",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "power",
+  "title": "A number that is not written out",
+  "note": "It means 2^power + plus − minus. Only in a certified stop.",
+  "members": [
+   {
+    "name": "minus",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "plus",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "power",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "symbolic_deficit",
+  "title": "`symbolic_deficit` in `width_evidence`",
+  "note": "",
+  "members": [
+   {
+    "name": "C",
+    "when": "",
+    "form": "number",
+    "value": "what is left of the construction"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "expression",
+    "when": "",
+    "form": "text",
+    "value": "`max(0,E-C)` with E of the operation, below"
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "operands",
+    "when": "",
+    "form": "list of reference",
+    "value": "both, in order"
+   },
+   {
+    "name": "price_row",
+    "when": "",
+    "form": "text",
+    "value": "the row's name; for the two old operations `add` and `sub`"
+   },
+   {
+    "name": "profile",
+    "when": "",
+    "form": "text",
+    "value": "`a4-pair`"
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "visit",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "work_certificate",
+  "title": "`work_certificate`",
+  "note": "",
+  "members": [
+   {
+    "name": "available",
+    "when": "",
+    "form": "number",
+    "value": "W"
+   },
+   {
+    "name": "power",
+    "when": "",
+    "form": "number",
+    "value": "b−1: the price is above 2^(b−1), and that is above W"
+   },
+   {
+    "name": "row",
+    "when": "",
+    "form": "=shl.natural",
+    "value": ""
+   },
+   {
+    "name": "symbolic_deficit",
+    "when": "",
+    "form": "@symbolic_work",
+    "value": ""
+   },
+   {
+    "name": "width",
+    "when": "",
+    "form": "number",
+    "value": "b"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "symbolic_work",
+  "title": "`symbolic_deficit` in `work_certificate`",
+  "note": "",
+  "members": [
+   {
+    "name": "W",
+    "when": "",
+    "form": "number",
+    "value": "what is left of the work"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "expression",
+    "when": "",
+    "form": "=a+b+R+T+gamma-W",
+    "value": ""
+   },
+   {
+    "name": "occurrence",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "operands",
+    "when": "",
+    "form": "list of reference",
+    "value": ""
+   },
+   {
+    "name": "price_row",
+    "when": "",
+    "form": "=shl.natural",
+    "value": ""
+   },
+   {
+    "name": "profile",
+    "when": "",
+    "form": "text",
+    "value": "`a4-pair`"
+   },
+   {
+    "name": "site",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "visit",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "fragment-size",
+  "title": "Phase `SizePass`",
+  "note": "Not for `shr.natural` with b > bits(a).",
+  "members": [
+   {
+    "name": "construction",
+    "when": "",
+    "form": "number",
+    "value": "c"
+   },
+   {
+    "name": "digit_ranges",
+    "when": "",
+    "form": "list of @digit_range",
+    "value": "table E4-b, size pass"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=SizePass",
+    "value": ""
+   },
+   {
+    "name": "widths",
+    "when": "the row is `divmod.funded`",
+    "form": "@division_widths",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "division_widths",
+  "title": "`widths` of a division",
+  "note": "",
+  "members": [
+   {
+    "name": "quotient",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "remainder",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "digit_range",
+  "title": "An item of `digit_ranges`",
+  "note": "",
+  "members": [
+   {
+    "name": "first",
+    "when": "",
+    "form": "number",
+    "value": "the digit read first; digit 0 has the value 1"
+   },
+   {
+    "name": "last",
+    "when": "",
+    "form": "number",
+    "value": "the digit read last"
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "1 or 2, the operand"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the operand's name"
+   },
+   {
+    "name": "sweep",
+    "when": "",
+    "form": "text",
+    "value": "table E4-b"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "stage",
+  "title": "Phase `Stage`, and `publication` in `Commit`, by the row",
+  "note": "`Stage` has the member `phase` besides, with the value `\"Stage\"`, at its place in the order. `publication` has the same members and values without `phase`.",
+  "members": null,
+  "variants": {
+   "top.entry, call.ordinary": [
+    {
+     "name": "activation",
+     "when": "",
+     "form": "number",
+     "value": "the new activation"
+    },
+    {
+     "name": "bindings",
+     "when": "",
+     "form": "list of @binding",
+     "value": "one for each parameter"
+    },
+    {
+     "name": "definition",
+     "when": "",
+     "form": "text",
+     "value": "the entry or the callee"
+    }
+   ],
+   "literal.read, local.read": [
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "tuple.form, case.form": [
+    {
+     "name": "header",
+     "when": "",
+     "form": "@header",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name"
+    },
+    {
+     "name": "slots",
+     "when": "",
+     "form": "list of reference",
+     "value": "the children"
+    }
+   ],
+   "length.tuple": [
+    {
+     "name": "accesses",
+     "when": "",
+     "form": "[]",
+     "value": ""
+    },
+    {
+     "name": "arity",
+     "when": "",
+     "form": "number",
+     "value": "j"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name"
+    },
+    {
+     "name": "result_source",
+     "when": "",
+     "form": "@result_source",
+     "value": "kind `arity`"
+    },
+    {
+     "name": "route",
+     "when": "",
+     "form": "=tuple",
+     "value": ""
+    },
+    {
+     "name": "width",
+     "when": "",
+     "form": "number",
+     "value": "bits(j)"
+    }
+   ],
+   "length.wrong-kind, get, all rows": [
+    {
+     "name": "accesses",
+     "when": "",
+     "form": "list of @slot_access",
+     "value": "one item for `get.inside`, else `[]`"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the field, or none"
+    },
+    {
+     "name": "result_source",
+     "when": "",
+     "form": "@result_source",
+     "value": "kind `field-slot` for `get.inside`, else `admitted-none`"
+    },
+    {
+     "name": "route",
+     "when": "",
+     "form": "text",
+     "value": "`in-range`, `out-of-range` or `wrong-kind`"
+    }
+   ],
+   "add, sub and the seven, natural rows other than divmod": [
+    {
+     "name": "binary_digits",
+     "when": "",
+     "form": "text",
+     "value": "the result, highest digit first"
+    },
+    {
+     "name": "digit_ranges",
+     "when": "",
+     "form": "list of @digit_range",
+     "value": "table E4-b, emission"
+    },
+    {
+     "name": "natural",
+     "when": "",
+     "form": "number",
+     "value": "the result"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name"
+    },
+    {
+     "name": "width",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ],
+   "compare of two numbers": [
+    {
+     "name": "construction",
+     "when": "",
+     "form": "number",
+     "value": "2"
+    },
+    {
+     "name": "header",
+     "when": "",
+     "form": "@header",
+     "value": "choice `order`, count 3, alternative 0, 1, 2 for less, equal, greater"
+    },
+    {
+     "name": "order_witness",
+     "when": "",
+     "form": "@order_witness",
+     "value": ""
+    },
+    {
+     "name": "payload_source",
+     "when": "",
+     "form": "@payload_source",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name"
+    },
+    {
+     "name": "slots",
+     "when": "",
+     "form": "list of reference",
+     "value": "the empty tuple"
+    }
+   ],
+   "every wrong kind of a binary operation": [
+    {
+     "name": "construction",
+     "when": "",
+     "form": "number",
+     "value": "0"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "none"
+    }
+   ],
+   "divmod.zero": [
+    {
+     "name": "construction",
+     "when": "",
+     "form": "number",
+     "value": "3"
+    },
+    {
+     "name": "header",
+     "when": "",
+     "form": "@header",
+     "value": "tuple of arity 2"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name"
+    },
+    {
+     "name": "slot_origins",
+     "when": "",
+     "form": "list of @slot_origin",
+     "value": "two"
+    },
+    {
+     "name": "slots",
+     "when": "",
+     "form": "list of reference",
+     "value": "`[\"canonical\",\"natural-zero\"]` and the dividend's name"
+    }
+   ],
+   "divmod.short, divmod.funded": [
+    {
+     "name": "construction",
+     "when": "",
+     "form": "number",
+     "value": "c"
+    },
+    {
+     "name": "digit_ranges",
+     "when": "",
+     "form": "list of @digit_range",
+     "value": "table E4-b, emission"
+    },
+    {
+     "name": "header",
+     "when": "",
+     "form": "@header",
+     "value": "tuple of arity 2"
+    },
+    {
+     "name": "natural_stages",
+     "when": "",
+     "form": "list of @natural_stage",
+     "value": "quotient, then remainder"
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the new name of the tuple"
+    },
+    {
+     "name": "slots",
+     "when": "",
+     "form": "list of reference",
+     "value": "the new names of quotient and remainder"
+    },
+    {
+     "name": "widths",
+     "when": "",
+     "form": "@division_widths",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "header",
+  "title": "`header` of a formed value",
+  "note": "",
+  "members": null,
+  "variants": {
+   "tuple": [
+    {
+     "name": "arity",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=tuple",
+     "value": ""
+    }
+   ],
+   "case": [
+    {
+     "name": "alternative",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "choice",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "count",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=case",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "natural_stage",
+  "title": "An item of `natural_stages`",
+  "note": "",
+  "members": [
+   {
+    "name": "binary_digits",
+    "when": "",
+    "form": "text",
+    "value": "highest digit first"
+   },
+   {
+    "name": "natural",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the new name"
+   },
+   {
+    "name": "role",
+    "when": "",
+    "form": "text",
+    "value": "`quotient` or `remainder`"
+   },
+   {
+    "name": "width",
+    "when": "",
+    "form": "number",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "slot_origin",
+  "title": "An item of `slot_origins`",
+  "note": "",
+  "members": [
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   },
+   {
+    "name": "source",
+    "when": "",
+    "form": "text",
+    "value": "`descriptor-canonical-zero` first, `obtained-dividend` second"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "binding",
+  "title": "An item of `bindings`",
+  "note": "",
+  "members": [
+   {
+    "name": "binder",
+    "when": "",
+    "form": "text",
+    "value": "definition, a dot, the parameter"
+   },
+   {
+    "name": "bound_by_commit",
+    "when": "",
+    "form": "number",
+    "value": "ordinal of this commit"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "order_witness",
+  "title": "`order_witness`",
+  "note": "",
+  "members": null,
+  "variants": {
+   "a ≠ b": [
+    {
+     "name": "digit_ranges",
+     "when": "",
+     "form": "[]",
+     "value": ""
+    },
+    {
+     "name": "method",
+     "when": "",
+     "form": "=width",
+     "value": ""
+    },
+    {
+     "name": "widths",
+     "when": "",
+     "form": "list of number",
+     "value": "`[a,b]`"
+    }
+   ],
+   "a = b": [
+    {
+     "name": "digit_ranges",
+     "when": "",
+     "form": "list of @digit_range",
+     "value": "from a−1 down to the first difference, or to 0"
+    },
+    {
+     "name": "first_difference",
+     "when": "",
+     "form": "number or null",
+     "value": "the highest place at which the digits differ, `null` if the numbers are equal"
+    },
+    {
+     "name": "method",
+     "when": "",
+     "form": "=digits",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "payload_source",
+  "title": "`payload_source`",
+  "note": "",
+  "members": [
+   {
+    "name": "kind",
+    "when": "",
+    "form": "=admitted-empty-tuple",
+    "value": ""
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the empty tuple"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "result_source",
+  "title": "`result_source`",
+  "note": "In `primitive` the kind is `constructed-sum`, `constructed-difference`, `order-case`, `constructed-product` (`mul`), `formed-tuple` (`divmod`), `constructed-shift` (`shl`, `shr`), `constructed-bits` (`and`, `or`, `xor`) or, for a wrong kind, `admitted-none`.",
+  "members": [
+   {
+    "name": "kind",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the result"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "slot_access",
+  "title": "The access of `get.inside`",
+  "note": "",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "=field-slot",
+    "value": ""
+   },
+   {
+    "name": "index",
+    "when": "",
+    "form": "number",
+    "value": "i"
+   },
+   {
+    "name": "obtained_reference",
+    "when": "",
+    "form": "reference",
+    "value": "the field"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=Stage",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "",
+    "form": "number",
+    "value": "1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the tuple"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "fragment-commit",
+  "title": "Phase `Commit`",
+  "note": "",
+  "members": [
+   {
+    "name": "debit",
+    "when": "",
+    "form": "pair",
+    "value": "`[w,c]`"
+   },
+   {
+    "name": "paid_event",
+    "when": "",
+    "form": "@paid_event",
+    "value": "this event"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=Commit",
+    "value": ""
+   },
+   {
+    "name": "publication",
+    "when": "",
+    "form": "@publication",
+    "value": "the members of Stage without `phase`"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "primitive",
+  "title": "`primitive`",
+  "note": "All three are `\"unreached\"` if the event does not commit, with one exception taken over from E3: `add.natural` and `sub.natural` keep their route at a stop under the full hold.",
+  "members": [
+   {
+    "name": "position_check",
+    "when": "the event is not a committed comparison of two numbers",
+    "form": "=unreached",
+    "value": ""
+   },
+   {
+    "name": "result_source",
+    "when": "",
+    "form": "@result_source or =unreached",
+    "value": ""
+   },
+   {
+    "name": "route",
+    "when": "",
+    "form": "text",
+    "value": "for the seven the row's name. For the old operations `natural-add`, `natural-sub`, `natural-compare`, `wrong-kind`"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "terminal",
+  "title": "`terminal`",
+  "note": "",
+  "members": [
+   {
+    "name": "commit",
+    "when": "the event commits",
+    "form": "@paid_event",
+    "value": "this event"
+   },
+   {
+    "name": "stop",
+    "when": "the event is refused or interrupted",
+    "form": "@stop",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "stop",
+  "title": "`stop` in `terminal`",
+  "note": "",
+  "members": null,
+  "variants": {
+   "refused": [
+    {
+     "name": "axis",
+     "when": "",
+     "form": "text",
+     "value": "`work` or `construction`"
+    },
+    {
+     "name": "definition",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "limiting_scope",
+     "when": "",
+     "form": "=serial-root",
+     "value": ""
+    },
+    {
+     "name": "occurrence",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "text",
+     "value": "`WorkCheck`, `PairCheck` or `ConstructionCheck`"
+    },
+    {
+     "name": "site",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ],
+   "interrupted": [
+    {
+     "name": "after",
+     "when": "",
+     "form": "text",
+     "value": "of the schedule: `before-quote`, `hold` or `commit`"
+    },
+    {
+     "name": "cause",
+     "when": "",
+     "form": "text",
+     "value": "of the schedule"
+    },
+    {
+     "name": "committed_pair",
+     "when": "",
+     "form": "pair",
+     "value": "sum of the debits, with this event's after `commit`"
+    },
+    {
+     "name": "committed_prefix",
+     "when": "",
+     "form": "number",
+     "value": "commits, with this one after `commit`"
+    },
+    {
+     "name": "definition",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "occurrence",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "outstanding_at_stop",
+     "when": "",
+     "form": "pair",
+     "value": "`[w,c]` at `hold`, else `[0,0]`"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=HostStop",
+     "value": ""
+    },
+    {
+     "name": "scheduled_stage",
+     "when": "at `hold` and `commit`",
+     "form": "text",
+     "value": "`after_full_hold`, `after_commit`"
+    },
+    {
+     "name": "site",
+     "when": "",
+     "form": "text",
+     "value": ""
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ]
+  }
+ },
+ {
+  "id": "private-structure",
+  "title": "Line `private-structure`, by its `transition`",
+  "note": "Common to all: `activation` (the running one), `available` (what is left), `batch`, `committed_prefix` (commits so far), `definition`, `kind` (`\"private-structure\"`), `observer`, `occurrence`, `site`, `start`, `start_context`, `transition`. The tables show the other members; the record has all of them in one order.",
+  "members": null,
+  "variants": {
+   "analysis-enter": [
+    {
+     "name": "choice",
+     "when": "",
+     "form": "list of any",
+     "value": "name and count"
+    },
+    {
+     "name": "subject_prefix_before",
+     "when": "",
+     "form": "number",
+     "value": "commits when the analysis was entered"
+    },
+    {
+     "name": "subject_site",
+     "when": "",
+     "form": "@place",
+     "value": "the written subject"
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ],
+   "analysis-select": [
+    {
+     "name": "accesses",
+     "when": "",
+     "form": "list of @analysis_access",
+     "value": ""
+    },
+    {
+     "name": "choice",
+     "when": "",
+     "form": "list of any",
+     "value": ""
+    },
+    {
+     "name": "selection",
+     "when": "",
+     "form": "@selection",
+     "value": ""
+    },
+    {
+     "name": "subject_header",
+     "when": "",
+     "form": "@header or @natural_header",
+     "value": ""
+    },
+    {
+     "name": "subject_origin",
+     "when": "",
+     "form": "@supplier",
+     "value": ""
+    },
+    {
+     "name": "subject_prefix_before",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "subject_reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    },
+    {
+     "name": "subject_site",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ],
+   "analysis-subject-cut": [
+    {
+     "name": "choice",
+     "when": "",
+     "form": "list of any",
+     "value": ""
+    },
+    {
+     "name": "stop",
+     "when": "",
+     "form": "@stop",
+     "value": "the `stop` of the event that ended the run"
+    },
+    {
+     "name": "subject_prefix_before",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "subject_site",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": ""
+    }
+   ],
+   "let-extension": [
+    {
+     "name": "binder",
+     "when": "",
+     "form": "text",
+     "value": "the site of the let"
+    },
+    {
+     "name": "bound_at_prefix",
+     "when": "",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "initializer_origin",
+     "when": "the initializer is a bare none",
+     "form": "@origin",
+     "value": ""
+    },
+    {
+     "name": "initializer_paid_event",
+     "when": "the initializer is no bare none",
+     "form": "@paid_event",
+     "value": ""
+    },
+    {
+     "name": "let_site",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": ""
+    }
+   ],
+   "rule-selection": [
+    {
+     "name": "call_commit_ordinal",
+     "when": "the call was paid",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "callee_activation",
+     "when": "the call was paid",
+     "form": "number",
+     "value": ""
+    },
+    {
+     "name": "failure",
+     "when": "no rule matched",
+     "form": "@rule_failure",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "text",
+     "value": "`RuleSelection`, or `WorkCheck` if the call was refused"
+    },
+    {
+     "name": "ready_arguments",
+     "when": "",
+     "form": "list of @argument",
+     "value": ""
+    },
+    {
+     "name": "rejected",
+     "when": "the call was paid",
+     "form": "list of @rejected",
+     "value": "the rules tried before, in order"
+    },
+    {
+     "name": "selected",
+     "when": "a rule matched",
+     "form": "@selected",
+     "value": ""
+    },
+    {
+     "name": "selection",
+     "when": "",
+     "form": "text",
+     "value": "`matched`, `unmatched` or `unreached`"
+    },
+    {
+     "name": "target",
+     "when": "",
+     "form": "text",
+     "value": "the callee"
+    },
+    {
+     "name": "visit",
+     "when": "",
+     "form": "number",
+     "value": "of the call"
+    }
+   ]
+  }
+ },
+ {
+  "id": "natural_header",
+  "title": "The header of a number, in an analysis or a match",
+  "note": "",
+  "members": [
+   {
+    "name": "kind",
+    "when": "",
+    "form": "=natural",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "analysis_access",
+  "title": "An access of `analysis-select`",
+  "note": "The second one only if a branch is chosen.",
+  "members": null,
+  "variants": {
+   "first": [
+    {
+     "name": "access",
+     "when": "",
+     "form": "=subject-header",
+     "value": ""
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=AnalysisSelection",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the subject"
+    }
+   ],
+   "second": [
+    {
+     "name": "access",
+     "when": "",
+     "form": "=payload-reference",
+     "value": ""
+    },
+    {
+     "name": "obtained_reference",
+     "when": "",
+     "form": "reference",
+     "value": "the payload"
+    },
+    {
+     "name": "phase",
+     "when": "",
+     "form": "=AnalysisSelection",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "the subject"
+    }
+   ]
+  }
+ },
+ {
+  "id": "selection",
+  "title": "`selection` of `analysis-select`",
+  "note": "",
+  "members": null,
+  "variants": {
+   "a branch": [
+    {
+     "name": "binding",
+     "when": "",
+     "form": "@branch_binding",
+     "value": ""
+    },
+    {
+     "name": "body",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=branch",
+     "value": ""
+    },
+    {
+     "name": "position",
+     "when": "",
+     "form": "number",
+     "value": "from 0"
+    }
+   ],
+   "the else": [
+    {
+     "name": "body",
+     "when": "",
+     "form": "@place",
+     "value": ""
+    },
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=else",
+     "value": ""
+    }
+   ],
+   "the subject is no case of the choice": [
+    {
+     "name": "kind",
+     "when": "",
+     "form": "=Q-CaseNone",
+     "value": ""
+    },
+    {
+     "name": "reference",
+     "when": "",
+     "form": "reference",
+     "value": "none"
+    }
+   ]
+  }
+ },
+ {
+  "id": "branch_binding",
+  "title": "`binding`",
+  "note": "The members of `source` for a local of a branch.",
+  "members": null,
+  "variants": null
+ },
+ {
+  "id": "selected",
+  "title": "`selected`",
+  "note": "",
+  "members": [
+   {
+    "name": "accesses",
+    "when": "",
+    "form": "list of @match_access",
+    "value": ""
+   },
+   {
+    "name": "body",
+    "when": "",
+    "form": "@place",
+    "value": ""
+   },
+   {
+    "name": "rule",
+    "when": "",
+    "form": "number",
+    "value": "from 0"
+   },
+   {
+    "name": "substitution",
+    "when": "",
+    "form": "list of @rule_binding",
+    "value": "in the order of the heads"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "rejected",
+  "title": "An item of `rejected`",
+  "note": "",
+  "members": [
+   {
+    "name": "accesses",
+    "when": "",
+    "form": "list of @match_access",
+    "value": ""
+   },
+   {
+    "name": "discarded_bindings",
+    "when": "",
+    "form": "list of @rule_binding",
+    "value": "those found before the mismatch"
+   },
+   {
+    "name": "failing_position",
+    "when": "",
+    "form": "number",
+    "value": "parameter from 1"
+   },
+   {
+    "name": "failure",
+    "when": "",
+    "form": "@mismatch",
+    "value": ""
+   },
+   {
+    "name": "rule",
+    "when": "",
+    "form": "number",
+    "value": "from 0"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "rule_binding",
+  "title": "An item of `substitution` or `discarded_bindings`",
+  "note": "The members of `source` for a local of a rule.",
+  "members": null,
+  "variants": null
+ },
+ {
+  "id": "mismatch",
+  "title": "`failure` of a rejected rule",
+  "note": "",
+  "members": [
+   {
+    "name": "expected",
+    "when": "the reason is `different-tag`",
+    "form": "list of any",
+    "value": "choice, count, number"
+   },
+   {
+    "name": "observed",
+    "when": "the reason is `different-tag`",
+    "form": "list of any",
+    "value": ""
+   },
+   {
+    "name": "payload_depth",
+    "when": "",
+    "form": "number",
+    "value": ""
+   },
+   {
+    "name": "reason",
+    "when": "",
+    "form": "text",
+    "value": "`non-case`, `different-tag` or `non-empty-payload`"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "match_access",
+  "title": "An access of a match",
+  "note": "A constructor pattern reads the header, then the payload's reference, and with no child pattern the payload's header, one depth further.",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "text",
+    "value": "`pattern-header`, `pattern-payload-reference` or `empty-payload-header`"
+   },
+   {
+    "name": "header",
+    "when": "not for `pattern-payload-reference`",
+    "form": "@header or @natural_header",
+    "value": ""
+   },
+   {
+    "name": "obtained_reference",
+    "when": "only for `pattern-payload-reference`",
+    "form": "reference",
+    "value": ""
+   },
+   {
+    "name": "parameter_position",
+    "when": "",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "payload_depth",
+    "when": "",
+    "form": "number",
+    "value": "from 0"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=RuleSelection",
+    "value": ""
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the value read"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "rule_failure",
+  "title": "`failure` of an unmatched call",
+  "note": "",
+  "members": [
+   {
+    "name": "argument_references",
+    "when": "",
+    "form": "list of reference",
+    "value": ""
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "held",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "public-projection",
+  "title": "Line `public-projection`",
+  "note": "The last line of every run that entered.",
+  "members": [
+   {
+    "name": "batch",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "kind",
+    "when": "",
+    "form": "=public-projection",
+    "value": ""
+   },
+   {
+    "name": "observer",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "private_projection_accesses",
+    "when": "",
+    "form": "list of @projection_access",
+    "value": "`[]` for a stop"
+   },
+   {
+    "name": "projection",
+    "when": "",
+    "form": "@projection",
+    "value": ""
+   },
+   {
+    "name": "start",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "projection",
+  "title": "`projection`",
+  "note": "",
+  "members": [
+   {
+    "name": "available",
+    "when": "the observer is `linked-exact`",
+    "form": "pair",
+    "value": "what was left right after the selected event's Commit; if it never committed, what is left at the end"
+   },
+   {
+    "name": "failure",
+    "when": "a call was unmatched",
+    "form": "@projected_failure",
+    "value": ""
+   },
+   {
+    "name": "later_readable_state",
+    "when": "",
+    "form": "{}",
+    "value": ""
+   },
+   {
+    "name": "public_actions",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "result",
+    "when": "the run returned",
+    "form": "number or text",
+    "value": "a number as a number, anything else as its text"
+   },
+   {
+    "name": "selected_debit",
+    "when": "the observer is `linked-exact`",
+    "form": "pair",
+    "value": "the debit of the selected event, `[0,0]` if it never committed"
+   },
+   {
+    "name": "stop",
+    "when": "the run stopped",
+    "form": "@public_stop",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "public_stop",
+  "title": "`stop` in `projection`",
+  "note": "",
+  "members": null,
+  "variants": {
+   "refused": [
+    {
+     "name": "axis",
+     "when": "",
+     "form": "text",
+     "value": "`work` or `construction`"
+    }
+   ],
+   "interrupted": [
+    {
+     "name": "cause",
+     "when": "",
+     "form": "text",
+     "value": "of the schedule"
+    }
+   ]
+  }
+ },
+ {
+  "id": "projected_failure",
+  "title": "`failure` in `projection`",
+  "note": "",
+  "members": [
+   {
+    "name": "held",
+    "when": "",
+    "form": "[]",
+    "value": ""
+   },
+   {
+    "name": "payload",
+    "when": "",
+    "form": "@failure_payload",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "failure_payload",
+  "title": "`payload` in `failure`",
+  "note": "",
+  "members": [
+   {
+    "name": "arguments",
+    "when": "",
+    "form": "list of any",
+    "value": "each as a result is shown"
+   },
+   {
+    "name": "definition",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "projection_access",
+  "title": "An item of `private_projection_accesses`",
+  "note": "Read the shown value from the top. A number is one `natural-payload`. A tuple or case is one `construction-header`, then for each slot in order one `construction-slot` followed by everything of that child. Values met twice are read twice.",
+  "members": [
+   {
+    "name": "access",
+    "when": "",
+    "form": "text",
+    "value": "`natural-payload`, `construction-header` or `construction-slot`"
+   },
+   {
+    "name": "failure_argument",
+    "when": "the projection is a failure",
+    "form": "number",
+    "value": "which argument, from 1"
+   },
+   {
+    "name": "observer",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "obtained_reference",
+    "when": "only `construction-slot`",
+    "form": "reference",
+    "value": "the child"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=Projection",
+    "value": ""
+   },
+   {
+    "name": "position",
+    "when": "only `construction-slot`",
+    "form": "number",
+    "value": "from 1"
+   },
+   {
+    "name": "reference",
+    "when": "",
+    "form": "reference",
+    "value": "the value read; for a slot its parent"
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "pre-entry",
+  "title": "Line `pre-entry`",
+  "note": "The only line of a purchase with exactly one ground. The grounds, causes and loci are those of E3-d.",
+  "members": [
+   {
+    "name": "batch",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "kind",
+    "when": "",
+    "form": "=pre-entry",
+    "value": ""
+   },
+   {
+    "name": "observer",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "report",
+    "when": "",
+    "form": "@report",
+    "value": ""
+   },
+   {
+    "name": "start",
+    "when": "",
+    "form": "text",
+    "value": ""
+   }
+  ],
+  "variants": null
+ },
+ {
+  "id": "report",
+  "title": "`report`",
+  "note": "`category`, `cause`, `detail`, `locus`, `phase` and `subject` always; the extras of table E3-d by the cause.",
+  "members": [
+   {
+    "name": "category",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "cause",
+    "when": "",
+    "form": "text",
+    "value": ""
+   },
+   {
+    "name": "detail",
+    "when": "",
+    "form": "text",
+    "value": "equal to `cause`"
+   },
+   {
+    "name": "locus",
+    "when": "",
+    "form": "map",
+    "value": "its `kind` and the names of table E3-d"
+   },
+   {
+    "name": "phase",
+    "when": "",
+    "form": "=pre-entry",
+    "value": ""
+   },
+   {
+    "name": "subject",
+    "when": "",
+    "form": "map",
+    "value": "`{\"kind\":\"program\",\"program\":P}` with P the program's name"
+   }
+  ],
+  "variants": null
+ }
+]

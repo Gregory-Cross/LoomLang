@@ -1,0 +1,38 @@
+unchanged text: passed
+faults in the schedule, seen by the check of the counted runs:
+  load b digits, not b-1                   noticed: dividend place 1
+  load the digits one place too low        noticed: value 2 2 [0, 0]
+  load b-1 places instead of B             noticed: buffer place not set
+  load from the lowest place up            noticed: order 0 1
+  K-1 rounds                               noticed: widths 0 1 (0, 1)
+  K+1 rounds                               noticed: dividend place 1
+  shift from low to high                   noticed: order 0 1
+  compare over b places, not B             noticed: count 0 1 21 23
+  compare from low to high                 noticed: order 0 1
+  equal does not subtract                  noticed: remainder not below the divisor
+  no reserve for a subtraction not made    noticed: count 0 1 19 23
+  subtract over b places, not B            noticed: count 1 1 21 23
+  borrow forgotten                         noticed: remainder not below the divisor
+  no quotient action                       noticed: count 0 1 21 23
+  remainder from low to high               noticed: order 2 2
+  zero quotient measured as width 0        noticed: widths 0 1 (0, 1)
+  tuple cells in both passes               noticed: cells 0 1 8
+faults in the price or the bounds, seen by the check of the counted runs:
+  N without its 1                          noticed: count 0 1 23 22
+  N with 2B, not 4B                        noticed: count 0 1 23 19
+  N with a, not K                          noticed: count 2 2 33 53
+  p one too small                          noticed: field control 8
+  p from 2(a+b), without the 2             noticed: field control 8
+  T without the buffer                     noticed: ratio to reserved actions 0 1
+  R one too small                          noticed: cells 0 1 5
+  bound 64/23 a little lower               noticed: ratio to reserved actions 0 1
+  bound 64/19 a little lower               noticed: ratio to actions done 0 1
+faults in the price or the bounds, seen by the check of the formulas alone:
+  N without its 1                          noticed: two forms of N 1 1
+  N with 2B, not 4B                        noticed: two forms of N 1 1
+  N with a, not K                          noticed: two forms of N 2 2
+  p one too small                          noticed: p 1 1
+  p from 2(a+b), without the 2             noticed: p 1 1
+  T without the buffer                     noticed: w 1 1
+  R one too small                          noticed: R 1 1
+33 faults planted, 0 not noticed
