@@ -1,0 +1,3 @@
+PARTIAL — semantic build and theorem audit PASS; reader RETURN (four invalid UTF8 documents wrongly accepted); 316/320 trial, 2000/2000 projected draw (45 coarse observer refusal statuses), fixed 132/132, 1151 theorem axiom audit, new proved entry inversion. Agent: highest-inherited-effort author; separate independent root page-only reader and strict raw-UTF8 check. Start 2026-12-23 15:48 UTC (hash verification/build command), end 2026-12-23 15:52:44 UTC.
+Lessons: Lean's IO text layer is not a byte-validation proof; reduced thread stack makes actual kernel audit feasible without loosening the memory cap.
+New ideas: validate original bytes before forming strings, and prove body-context/trace locality before claiming completeness of the paper rules.
