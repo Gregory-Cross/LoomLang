@@ -45,13 +45,13 @@ def call(argv, **more):
     return done.stderr.decode(errors="replace")
 
 
-# With LOOM_TIGHT=1 every array that the reader and the printer grow by doubling has its exact size (a record only up to 4,000 bytes, for time), so that a sanitizer sees a read
+# With LOOM_TIGHT=1 every array that the reader and the printer grow by doubling has its exact size (up to 2,000 items and records of 4,000 bytes, for time), so that a sanitizer sees a read
 # past its last item. (file, old text, new text). The slack of one item in the runtime's own tables of the catalogue stays.
 TIGHT = [] if not os.environ.get("LOOM_TIGHT") else [
-    ("child.c", "size_t next = *capacity ? *capacity * 2 : 16;", "size_t next = item_size > 1 ? *capacity + 1 : *capacity ? *capacity * 2 : 16;"),
+    ("child.c", "size_t next = *capacity ? *capacity * 2 : 16;", "size_t next = item_size > 1 && *capacity < 2000 ? *capacity + 1 : *capacity ? *capacity * 2 : 16;"),
     ("child.c", "    unsigned char *text = malloc(length + 1);", "    { unsigned char *exact = malloc(length); if (exact) { memcpy(exact, bytes, length); free(bytes); bytes = exact; } }\n    unsigned char *text = malloc(length + 1);"),
     ("m1_records.c", "if (cap < need) cap = need;", "if (cap < need || need < 4000) cap = need;"),
-    ("m1_records.c", "size_t more=capacity?2*capacity:16;", "size_t more=capacity+1;")]
+    ("m1_records.c", "size_t more=capacity?2*capacity:16;", "size_t more=capacity<2000?capacity+1:2*capacity;")]
 
 
 def units_of(raw, mode="production", plant=None, edits=()):

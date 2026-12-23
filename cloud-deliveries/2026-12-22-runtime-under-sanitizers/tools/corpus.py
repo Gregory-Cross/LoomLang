@@ -87,7 +87,9 @@ def main():
     for b in bad[:25]:
         print(b)
     print(a.config, a.mode, a.part, a.shard, dict(kinds), f"{time.time()-t0:.0f} s")
-    sys.exit(any(b[0] == "FAULT" for b in bad))
+    # Two starts are known to differ: a profile that no edition has, and a start that only the launcher refuses.
+    known = ("grounds-5b", "MR-schedule")
+    sys.exit(any(b[0] == "FAULT" or not any(k in str(b[1]) for k in known) for b in bad))
 
 
 if __name__ == "__main__":

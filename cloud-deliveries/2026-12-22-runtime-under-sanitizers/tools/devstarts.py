@@ -71,6 +71,7 @@ def main():
     for b in bad[:12]:
         print(b)
     print(a.config, a.mode, a.shard, dict(kinds), f"{time.time()-t0:.0f} s")
+    sys.exit(any(b[0] in ("FAULT", "stream differs", "exit differs") for b in bad))
 
 
 if __name__ == "__main__":
