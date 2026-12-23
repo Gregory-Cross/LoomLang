@@ -4,11 +4,12 @@
 //! The run keeps its own list of what is waiting, so neither the depth of the program nor the
 //! depth of its calls uses the process stack.
 
-use super::ledger::{number, site_object, Event, Ledger, Paid};
+use super::ledger::{number, site_object, Check, Event, Ledger, Paid};
 use super::values::Values;
 use super::{missing, Missing};
-use crate::document::{Body, Form, Start};
+use crate::document::{Body, Content, Form, Primitive, Start};
 use crate::output::{list, Members, Out};
+use crate::prices;
 use std::io::Write;
 use std::rc::Rc;
 
@@ -59,6 +60,27 @@ enum Next {
     Site(usize),
     /// This is the value of the last site.
     Value(Supplied),
+}
+
+/// The name of the event of a site.
+fn event_name(form: &Form) -> &'static str {
+    match form {
+        Form::Local { .. } => "local",
+        Form::Literal(_) => "literal",
+        Form::Call { .. } => "call",
+        Form::Tuple(_) => "tuple",
+        Form::Case { .. } => "case",
+        Form::Primitive(Primitive::Add, _) => "add",
+        Form::Primitive(Primitive::Sub, _) => "sub",
+        Form::Primitive(Primitive::Compare, _) => "compare",
+        Form::Primitive(Primitive::Get, _) => "get",
+        Form::Length(_) => "length",
+        Form::Let { .. } | Form::Analysis { .. } => unreachable!("they have no event"),
+    }
+}
+
+fn position(index: usize) -> (&'static str, Out<'static>) {
+    ("position", Out::Number((index + 1).into()))
 }
 
 impl<'a, 't> Run<'a, 't> {
@@ -112,18 +134,18 @@ impl<'a, 't> Run<'a, 't> {
     fn perform(&mut self, frame: Frame) -> Result<Next, Missing> {
         let (event, value) = match &self.start.sites[frame.site].form {
             Form::Local { binder, slot } => {
-                let value = self.activation.parameters[*slot];
                 let source = vec![
                     ("binder", Out::Text(binder)),
                     ("bound_by_commit", number(self.activation.bound_by_commit)),
                 ];
-                (self.read("local", source, value), value)
+                self.read(source, self.activation.parameters[*slot])
             }
             Form::Literal(value) => {
-                let source = vec![("literal", Out::Text(self.start.pool[*value].label))];
-                (self.read("literal", source, *value), *value)
+                let label = Out::Text(self.start.pool[*value].label);
+                self.read(vec![("literal", label)], *value)
             }
             Form::Call { target, .. } => return self.call(frame, *target),
+            Form::Tuple(_) => self.tuple(&frame),
             _ => {
                 let (definition, occurrence) = self.start.names(frame.site);
                 return missing(format!("the event of the site {definition}.{occurrence}"));
@@ -134,33 +156,51 @@ impl<'a, 't> Run<'a, 't> {
     }
 
     fn pay(&mut self, frame: &Frame, event: Event) -> Result<Paid, Missing> {
+        let name = event_name(&self.start.sites[frame.site].form);
         let pending = self.pending();
-        self.ledger.pay(frame.site, Some(frame.activation), event, pending)
+        self.ledger.pay(name, frame.site, Some(frame.activation), event, pending)
     }
 
-    /// The read of a parameter or of a literal.
-    fn read(&self, name: &'static str, mut source: Members<'t>, value: usize) -> Event<'t> {
+    fn read(&self, mut source: Members<'t>, value: usize) -> (Event<'t>, usize) {
         let reference = ("reference", self.values.name(value));
         source.push(reference.clone());
-        Event { name, source, quote: vec![], stage: vec![reference] }
+        (Event { source, stage: vec![reference], ..Event::default() }, value)
+    }
+
+    fn tuple(&mut self, frame: &Frame) -> (Event<'t>, usize) {
+        let fields: Vec<usize> = frame.completed.iter().map(|field| field.value).collect();
+        let sum = fields.iter().map(|field| u128::from(self.values.contribution(*field))).sum();
+        let price = prices::tuple(sum, fields.len() as u64);
+        let value = self.values.form(Content::Tuple(fields));
+        let event = Event {
+            price,
+            check: Check::Pair,
+            source: vec![("operands", self.completed(frame))],
+            quote: vec![
+                ("arity", Out::Number(frame.completed.len().into())),
+                ("contribution_reads", self.contributions(frame)),
+            ],
+            stage: self.values.made(value),
+        };
+        (event, value)
     }
 
     /// The top entry. Gives the root of its definition.
     fn entry(&mut self, input: usize) -> Result<usize, Missing> {
         let entry = &self.start.definitions[self.start.entry];
+        let Body::Root(root) = entry.body else {
+            unreachable!("the entry is not defined by rules")
+        };
         let source = vec![
             ("binder", Out::Name(format!("{}.{}", entry.name, entry.parameters[0]))),
             ("handle", Out::Text(self.start.handle)),
             ("reference", self.values.name(input)),
         ];
         let (activation, stage) = self.activate(self.start.entry, vec![input]);
-        let event = Event { name: "entry", source, quote: vec![], stage };
+        let event = Event { source, stage, ..Event::default() };
         let pending = self.pending();
-        self.ledger.pay(self.start.top_entry(), None, event, pending)?;
+        self.ledger.pay("entry", self.start.top_entry(), None, event, pending)?;
         self.activation = activation;
-        let Body::Root(root) = entry.body else {
-            unreachable!("the entry is not defined by rules")
-        };
         Ok(root)
     }
 
@@ -170,18 +210,16 @@ impl<'a, 't> Run<'a, 't> {
             return missing(format!("a call of {}, which has rules", definition.name));
         };
         let sites = self.start.sites[frame.site].form.operands().iter();
+        let sites = sites.map(|site| Out::Text(self.start.names(*site).1));
         let source = vec![
             ("target", Out::Text(definition.name)),
-            (
-                "child_sites",
-                Out::List(sites.map(|site| Out::Text(self.start.names(*site).1)).collect()),
-            ),
+            ("child_sites", Out::List(sites.collect())),
             ("formals", Out::List(self.binders(target).map(Out::Name).collect())),
         ];
-        let quote = vec![("prepayment", self.arguments(&frame))];
+        let quote = vec![("prepayment", self.completed(&frame))];
         let parameters = frame.completed.iter().map(|argument| argument.value).collect();
         let (activation, stage) = self.activate(target, parameters);
-        let paid = self.pay(&frame, Event { name: "call", source, quote, stage })?;
+        let paid = self.pay(&frame, Event { source, quote, stage, ..Event::default() })?;
         let caller = std::mem::replace(&mut self.activation, activation);
         self.waiting.push(Waiting::Caller { caller, paid });
         Ok(Next::Site(root))
@@ -212,35 +250,65 @@ impl<'a, 't> Run<'a, 't> {
         (Activation { number: self.activations, bound_by_commit, parameters }, stage)
     }
 
-    /// The arguments of a call that have returned.
-    fn arguments(&self, frame: &Frame) -> Out<'t> {
-        let arguments = frame.completed.iter().enumerate().map(|(i, argument)| {
+    /// The operands of a site that have returned. Those of a call stand without their sites.
+    fn completed(&self, frame: &Frame) -> Out<'t> {
+        let form = &self.start.sites[frame.site].form;
+        let operands = frame.completed.iter().zip(form.operands()).enumerate();
+        let operands = operands.map(|(i, (operand, site))| {
+            let mut members = vec![
+                position(i),
+                ("reference", self.values.name(operand.value)),
+                ("paid_event", operand.paid.to_out(self.start)),
+            ];
+            if !matches!(form, Form::Call { .. }) {
+                members.push(("site", Out::Object(site_object(self.start, *site))));
+            }
+            Out::Object(members)
+        });
+        Out::List(operands.collect())
+    }
+
+    /// What a tuple or a case has read of its operands. It reads each one when it returns.
+    fn contributions(&self, frame: &Frame) -> Out<'t> {
+        let reads = frame.completed.iter().enumerate().map(|(i, operand)| {
             Out::Object(vec![
-                ("position", Out::Number((i + 1).into())),
-                ("reference", self.values.name(argument.value)),
-                ("paid_event", argument.paid.to_out(self.start)),
+                ("access", Out::Text("argument-contribution")),
+                ("phase", Out::Text("OperandObtained")),
+                position(i),
+                ("reference", self.values.name(operand.value)),
+                ("contribution", number(self.values.contribution(operand.value))),
             ])
         });
-        Out::List(arguments.collect())
+        Out::List(reads.collect())
     }
 
     /// The lists of the open frames, from the outermost to the innermost.
     fn pending(&self) -> Members<'t> {
-        let mut arguments = Vec::new();
+        let (mut arguments, mut construction) = (Vec::new(), Vec::new());
         for waiting in &self.waiting {
             let Waiting::Operand(frame) = waiting else { continue };
             let form = &self.start.sites[frame.site].form;
             let done = frame.completed.len();
             let mut members = site_object(self.start, frame.site);
-            members.push(("activation", number(frame.activation)));
-            members.push(("position", Out::Number((done + 1).into())));
-            members.push(("child", Out::Text(self.start.names(form.operands()[done]).1)));
+            members.extend([
+                ("activation", number(frame.activation)),
+                position(done),
+                ("child", Out::Text(self.start.names(form.operands()[done]).1)),
+                ("completed", self.completed(frame)),
+            ]);
             if let Form::Call { target, .. } = form {
                 members.push(("target", Out::Text(self.start.definitions[*target].name)));
-                members.push(("completed", self.arguments(frame)));
                 arguments.push(Out::Object(members));
+            } else {
+                members.push(("event", Out::Text(event_name(form))));
+                members.push(("contribution_reads", self.contributions(frame)));
+                construction.push(Out::Object(members));
             }
         }
-        vec![("pending_arguments", Out::List(arguments))]
+        let mut lists = vec![("pending_arguments", Out::List(arguments))];
+        if !construction.is_empty() {
+            lists.push(("pending_construction", Out::List(construction)));
+        }
+        lists
     }
 }

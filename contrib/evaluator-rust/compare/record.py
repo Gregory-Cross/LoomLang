@@ -37,7 +37,7 @@ from random_programs import make
 from starts import elsewhere
 
 TESTS = EDITION / "tests"
-WRITTEN = ("entry", "local", "literal", "call")
+WRITTEN = ("entry", "local", "literal", "call", "tuple")
 OBSERVERS = ("ordinary", "linked-exact")
 RIGHT_END = (3, "NOT A PASS: nothing that ran differs, but see NOT RUN and NOT BOUND above")
 # UTF-16 has the second and the third in the other order.
@@ -71,10 +71,20 @@ BUGS = [
     ("record/run.rs", "after a call the activation of the callee goes on",
      "self.activation = caller;", "let _ = caller;"),
     ("record/run.rs", "an open frame stands in the activation that runs now",
-     'members.push(("activation", number(frame.activation)));',
-     'members.push(("activation", number(self.activation.number)));'),
+     '("activation", number(frame.activation)),', '("activation", number(self.activation.number)),'),
     ("record/run.rs", "the source of a literal names a zero as its value",
      "Out::Text(self.start.pool[*value].label)", "self.values.name(*value)"),
+    ("record/run.rs", "an argument of a call has its site too",
+     "if !matches!(form, Form::Call { .. }) {", "if true {"),
+    ("record/run.rs", "an open tuple does not say what it has read",
+     'members.push(("contribution_reads", self.contributions(frame)));', ""),
+    ("record/values.rs", "formed values are counted from zero",
+     "value - self.pool.len() + 1;", "value - self.pool.len();"),
+    ("record/values.rs", "the contribution of a tuple is its arity",
+     "Content::Tuple(_) | Content::Case { .. } => 1,",
+     "Content::Tuple(fields) => fields.len() as u64,\nContent::Case { .. } => 1,"),
+    ("record/ledger.rs", "what is left names the pair before the hold",
+     '("unreserved", pair(&self.available))', '("unreserved", pair(&before))'),
     ("record/values.rs", "slots are counted from zero",
      "Out::Number(position.into())", "Out::Number((position - 1).into())"),
     ("record/values.rs", "a part that stands twice in a tuple is read once",
@@ -174,7 +184,7 @@ class Plain(Generator):
     """Makes programs without let, analysis and rules, and without the events still to come. Then a
     recursion has no end, so there is none."""
 
-    without = ("let", "build_tuple", "construct", "arithmetic", "compare", "length", "get")
+    without = ("let", "construct", "arithmetic", "compare", "length", "get")
     recursive = False
 
     def __init__(self, seed, profile):

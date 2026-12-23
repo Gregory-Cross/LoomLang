@@ -44,12 +44,28 @@ impl Paid {
 
 /// What an event has of its own. The rest of its line follows from the account.
 pub struct Event<'a> {
-    pub name: &'static str,
+    /// Work and construction.
+    pub price: (u128, u64),
+    pub check: Check,
     pub source: Members<'a>,
     /// What its Quote has beside the request.
     pub quote: Members<'a>,
     /// What its Stage has, and so its publication.
     pub stage: Members<'a>,
+}
+
+/// What is tested before the hold: the work alone, or both parts of the price.
+pub enum Check {
+    Work,
+    Pair,
+}
+
+impl Default for Event<'_> {
+    /// An event that costs one work.
+    fn default() -> Self {
+        let none = Vec::new;
+        Event { price: (1, 0), check: Check::Work, source: none(), quote: none(), stage: none() }
+    }
 }
 
 pub struct Ledger<'a, 't> {
@@ -101,6 +117,7 @@ impl<'a, 't> Ledger<'a, 't> {
     /// activation, and the entry comes before all of them. `pending` are the open frames.
     pub fn pay(
         &mut self,
+        name: &'static str,
         site: usize,
         activation: Option<u64>,
         event: Event,
@@ -112,13 +129,15 @@ impl<'a, 't> Ledger<'a, 't> {
         if self.start.interruption.as_ref().is_some_and(|i| reached(&i.target)) {
             return missing("the schedule stops this run");
         }
-        if !self.available.0.covers(1) {
+        let (work, construction) = (event.price.0, u128::from(event.price.1));
+        if !self.available.0.covers(work) || !self.available.1.covers(construction) {
             return missing("the grant cuts this run");
         }
-        let debit = (Nat::Small(1), Nat::ZERO);
+        let debit = (Nat::from(work), Nat::from(construction));
         let before = self.available.clone();
-        self.available.0.take(1);
-        self.paid.0 = self.paid.0.add(&debit.0);
+        self.available.0.take(work);
+        self.available.1.take(construction);
+        self.paid = (self.paid.0.add(&debit.0), self.paid.1.add(&debit.1));
         self.commits += 1;
         if self.selected.as_ref().is_some_and(reached) {
             self.sample = Some((debit.clone(), self.available.clone()));
@@ -127,6 +146,13 @@ impl<'a, 't> Ledger<'a, 't> {
         // The Commit of the entry makes activation 1.
         let paid =
             Paid { event: site, visit, activation: activation.unwrap_or(1), commit: self.commits };
+        let check = match event.check {
+            Check::Work => fragment("WorkCheck", vec![("affordable", Out::Truth(true))]),
+            Check::Pair => {
+                let yes = [("work_affordable", true), ("construction_affordable", true)];
+                fragment("PairCheck", yes.map(|(name, yes)| (name, Out::Truth(yes))).to_vec())
+            }
+        };
         let mut quote = event.quote;
         quote.push(("requested", pair(&debit)));
         let hold = vec![("pair", pair(&debit)), ("unreserved", pair(&self.available))];
@@ -137,7 +163,7 @@ impl<'a, 't> Ledger<'a, 't> {
         ];
         let fragments = vec![
             fragment("Quote", quote),
-            fragment("WorkCheck", vec![("affordable", Out::Truth(true))]),
+            check,
             fragment("FullHold", hold),
             fragment("Stage", event.stage),
             fragment("Commit", commit),
@@ -150,7 +176,7 @@ impl<'a, 't> Ledger<'a, 't> {
             ("start_context", Out::Written(&self.context)),
             ("visit", number(visit)),
             ("activation", activation.map_or(Out::Null, number)),
-            ("event", Out::Text(event.name)),
+            ("event", Out::Text(name)),
             ("source", Out::Object(event.source)),
             ("initial", pair(&self.grant)),
             ("balances_before", pair(&before)),

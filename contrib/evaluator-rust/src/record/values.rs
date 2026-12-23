@@ -3,31 +3,81 @@
 use super::Observer;
 use crate::document::{Content, Entry, Start};
 use crate::nat::Nat;
-use crate::output::Out;
+use crate::output::{Members, Out};
 use std::io::{self, Write};
 
-/// A value is known by its place in the pool.
+/// A value is known by its place: first the pool, then what the run forms, in the order of the
+/// Commits. Nothing leaves the list, because the line of a formation is far longer than its value.
 pub struct Values<'a, 't> {
     pool: &'a [Entry<'t>],
+    formed: Vec<Content<'t>>,
 }
 
 impl<'a, 't> Values<'a, 't> {
     pub fn new(start: &'a Start<'t>) -> Values<'a, 't> {
-        Values { pool: &start.pool }
+        Values { pool: &start.pool, formed: Vec::new() }
     }
 
-    fn content(&self, value: usize) -> &Content<'t> {
-        &self.pool[value].content
+    /// Adds what the next Commit forms.
+    pub fn form(&mut self, content: Content<'t>) -> usize {
+        self.formed.push(content);
+        self.pool.len() + self.formed.len() - 1
+    }
+
+    pub fn content(&self, value: usize) -> &Content<'t> {
+        match self.pool.get(value) {
+            Some(entry) => &entry.content,
+            None => &self.formed[value - self.pool.len()],
+        }
     }
 
     pub fn is_zero(&self, value: usize) -> bool {
         matches!(self.content(value), Content::Natural(Nat::Small(0)))
     }
 
+    /// h: the width of a natural, and one for every tuple and every case.
+    pub fn contribution(&self, value: usize) -> u64 {
+        match self.content(value) {
+            Content::Natural(number) => number.bits(),
+            Content::Tuple(_) | Content::Case { .. } => 1,
+        }
+    }
+
     pub fn name(&self, value: usize) -> Out<'t> {
-        match self.is_zero(value) {
-            true => Out::List(vec![Out::Text("canonical"), Out::Text("natural-zero")]),
-            false => Out::Text(self.pool[value].label),
+        match self.pool.get(value) {
+            None => {
+                let ordinal = value - self.pool.len() + 1;
+                Out::List(vec![Out::Text("formed"), Out::Number(ordinal.into())])
+            }
+            Some(_) if self.is_zero(value) => {
+                Out::List(vec![Out::Text("canonical"), Out::Text("natural-zero")])
+            }
+            Some(entry) => Out::Text(entry.label),
+        }
+    }
+
+    /// What a Stage says of a new tuple or case.
+    pub fn made(&self, value: usize) -> Members<'t> {
+        let parts = self.content(value).parts().iter().map(|part| self.name(*part));
+        vec![
+            ("header", Out::Object(self.header(value))),
+            ("slots", Out::List(parts.collect())),
+            ("reference", self.name(value)),
+        ]
+    }
+
+    fn header(&self, value: usize) -> Members<'t> {
+        match self.content(value) {
+            Content::Natural(_) => vec![("kind", Out::Text("natural"))],
+            Content::Tuple(fields) => {
+                vec![("kind", Out::Text("tuple")), ("arity", Out::Number(fields.len().into()))]
+            }
+            Content::Case { choice, count, number, .. } => vec![
+                ("kind", Out::Text("case")),
+                ("choice", Out::Text(choice)),
+                ("count", Out::Number(count.clone())),
+                ("alternative", Out::Number(number.clone())),
+            ],
         }
     }
 
