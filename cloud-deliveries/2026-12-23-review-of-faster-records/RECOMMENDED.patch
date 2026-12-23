@@ -1,0 +1,45 @@
+--- a/compiler/m2/runtime/a1_records.c
++++ b/compiler/m2/runtime/a1_records.c
+@@ -37,10 +37,15 @@
+     memcpy(l->data + l->length, s, n); l->length = need;
+ }
+ static void put(line *l, const char *s) { append(l, s, strlen(s)); }
++/* A JSON string. The bytes between two escapes go in as one piece. Only a byte below 32, a quote and a backslash are escaped. */
+ static void string(line *l, const char *s) {
+     static const char hex[] = "0123456789abcdef";
+     put(l, "\"");
+-    for (const unsigned char *p = (const unsigned char *)s; *p; ++p) {
++    for (const unsigned char *p = (const unsigned char *)s; ; ++p) {
++        size_t n = 0;
++        while (p[n] >= 32 && p[n] != '"' && p[n] != '\\') ++n;
++        append(l, (const char *)p, n); p += n;
++        if (!*p) break;
+         switch (*p) {
+         case '"': put(l, "\\\""); break;
+         case '\\': put(l, "\\\\"); break;
+@@ -49,11 +54,10 @@
+         case '\n': put(l, "\\n"); break;
+         case '\r': put(l, "\\r"); break;
+         case '\t': put(l, "\\t"); break;
+-        default:
+-            if (*p < 32) {
+-                char escape[] = {'\\','u','0','0',hex[*p >> 4],hex[*p & 15]};
+-                append(l, escape, sizeof escape);
+-            } else append(l, (const char *)p, 1);
++        default: {
++            char escape[] = {'\\','u','0','0',hex[*p >> 4],hex[*p & 15]};
++            append(l, escape, sizeof escape);
++        }
+         }
+     }
+     put(l, "\"");
+@@ -92,7 +96,8 @@
+     size_t j=0; while (j+1<length && t[j]=='0') ++j;
+     put(l,t+j); free(t);
+ }
+-#define P(x) put(l,(x))
++/* Reads x twice, so x is a text or a choice between texts, never a call or a step. The compiler counts a fixed text itself. */
++#define P(x) append(l,(x),strlen((x)))
+ #define S(x) string(l,(x))
+ #define N(x) integer(l,(x))
+ static void available(line *l,run *r,pair_t d) {
