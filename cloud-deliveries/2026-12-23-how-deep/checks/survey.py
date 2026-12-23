@@ -5,7 +5,7 @@ data, and of their Python only the parts that write documents run here (0408 exa
 
 A level: the root is 1, every paid call that is not a self tail call opens the next one. The images are built for DEPTH = 2000, and for 20000 if a run stops there (the compiler's own time grows with DEPTH). They say each new largest level
 on stderr, so a run that the clock ends still gives a lower bound (">="). Nothing else in the image changes: the checks compare whole streams with the evaluator's.
-LOOM_LIMIT: seconds for one run (default 60). `--quick`: checks only."""
+LOOM_LIMIT: seconds for one run (default 60, 5 to 8 minutes in all; 10 leaves more lower bounds). `--quick`: the checks only."""
 import base64, collections, fcntl, glob, gzip, importlib.util, json, math, multiprocessing, os, random, subprocess, sys, threading, time
 sys.dont_write_bytecode = True
 import lab
@@ -40,21 +40,22 @@ def measured(d, limit=None):
         p = subprocess.Popen([str(program)], stdin=i, stdout=subprocess.PIPE, stderr=e, env=env, pass_fds=(rw, lw), preexec_fn=wide)
         os.close(rw); os.close(lw)
         fcntl.fcntl(p.stdout, fcntl.F_SETPIPE_SZ, 1 << 20)
-        timer = threading.Timer(limit or LIMIT, p.kill); timer.start()
+        late = []
+        timer = threading.Timer(limit or LIMIT, lambda: (late.append(1), p.kill())); timer.start()
         while block := os.read(p.stdout.fileno(), 1 << 20):
             size += len(block); tail = (tail + block)[-(1 << 22):]
-        p.stdout.close(); p.wait(); timer.cancel()
+        p.stdout.close(); _, status, use = os.wait4(p.pid, 0); timer.cancel(); p.returncode = os.waitstatus_to_exitcode(status)
         os.close(rr); os.close(lr)
         e.seek(0); err = e.read().split(b"\n")
     level = max([int(x[6:]) for x in err if x.startswith(b"level ")], default=1)
     other = [x for x in err if x and not x.startswith(b"level ")]
-    if p.returncode == -9:
+    if late:
         end = "clock"
     elif p.returncode or other:
         end = "exit %d %s" % (p.returncode, b" ".join(other)[:60].decode(errors="replace"))
     else:
         end = lab.ending(tail)
-    return dict(level=level, whole=p.returncode == 0, ending=said(end), seconds=time.perf_counter() - at, bytes=size)
+    return dict(level=level, whole=p.returncode == 0, ending=said(end), seconds=time.perf_counter() - at, bytes=size, rss=use.ru_maxrss)
 
 
 def said(end):
@@ -295,8 +296,8 @@ def job(row):
             if "stack guard" not in r["ending"]:
                 break
     except (ValueError, RuntimeError, OSError) as x:
-        r = dict(level=0, whole=False, ending="NOT RUN " + type(x).__name__ + " " + str(x)[:60].replace("\n", " "), seconds=0, bytes=0)
-    print(f"{r["seconds"]:6.1f} s {r["bytes"]:12} {family} {name}", file=sys.stderr, flush=True)
+        r = dict(level=0, whole=False, ending="NOT RUN " + type(x).__name__ + " " + str(x)[:60].replace("\n", " "), seconds=0, bytes=0, rss=0)
+    print(f"{r["seconds"]:6.1f} s {r["bytes"]:12} {r["rss"] >> 10:6} MiB  {family} {name}", file=sys.stderr, flush=True)
     return group, family, name, bool(cycles(d["program"])), r
 
 
@@ -324,15 +325,25 @@ def main():
     flat = [d for _, d in tests if not cycles(d["program"])]
     rows += [("tests", "tests " + f, d["start"], d) for f, d in tests if cycles(d["program"])]
     rows += [("larger", *x) for x in larger()]
+    first = sorted(range(len(rows)), key=lambda i: not any(k in rows[i][2] for k in ("deep", "300", "200", "299", "1000", "matrix", "prime50", "color60")))  # the long ones, so that they overlap
     with multiprocessing.get_context("fork").Pool(WORKERS) as pool:
-        got = pool.map(job, rows, chunksize=1)
+        done = dict(zip(first, pool.map(job, [rows[i] for i in first], chunksize=1)))
+    got = [done[i] for i in range(len(rows))]
 
     print("\n2. Every run: family | start | largest level (>= if the run did not end) | ending | grows with")
     for group, family, name, again, r in got:
-        print(f"{family:38} | {name:38} | {'  ' if r['whole'] else '>='}{r['level']:5} | {r['ending']:32} | {growth(family, again)}")
+        print(f"{family:38} | {name:38} | {'      -' if not r['level'] else ('  ' if r['whole'] else '>=') + '%5d' % r['level']} | {r['ending']:32} | {growth(family, again)}")
     print(f"\n   Also {len(flat)} distinct starts of the repository's tests in which no definition can open itself again. Their text bounds the level: at most {max(longest(d['program']) for d in flat)}. NOT RUN.")
 
-    table = [(g, f, n, a, r) for g, f, n, a, r in got if r["level"]]
+    # INFERENCE: how far the runs that the clock ended would have gone, by the rules of section 6 and 7. How far they came depends on the machine.
+    print("\n   Runs that the clock ended, and where they would have ended (INFERENCE):")
+    table = []
+    for g, f, n, a, r in got:
+        if r["ending"] == "the clock" and (f.split(" ", 1)[1], n) in RECKONED:
+            print(f"      {f} {n}: came to {r['level']}, reckoned {RECKONED[f.split(' ', 1)[1], n]}")
+            r = dict(r, level=max(r["level"], RECKONED[f.split(" ", 1)[1], n]))
+        if r["level"]:
+            table.append((g, f, n, a, r))
     examples = [x for x in table if x[0] == "examples"]
     plain = [x for x in examples if "nontail" not in x[1]]
     print("\n3. The smallest D that lets the given part of the runs end")
@@ -346,7 +357,7 @@ def main():
         levels = sorted(x[4]["level"] for x in some)
         at = lambda q: levels[math.ceil(q * len(levels)) - 1]
         cut = sum(not x[4]["whole"] for x in some)
-        print(f"   {title:58} {len(levels):4} {at(.5):4} {at(.9):5} {at(.95):5} {at(.99):5} {levels[-1]:5}   {sum(x > TODAY for x in levels)}" + (f"   ({cut} did not end: lower bounds)" if cut else ""))
+        print(f"   {title:58} {len(levels):4} {at(.5):4} {at(.9):5} {at(.95):5} {at(.99):5} {levels[-1]:5}   {sum(x > TODAY for x in levels)}" + (f"   ({cut} did not end: reckoned, or lower bounds)" if cut else ""))
     print("\n4. The deepest ten examples")
     for g, f, n, a, r in sorted(examples, key=lambda x: -x[4]["level"])[:10]:
         print(f"   {r['level']:5}  {f} {n}")
@@ -354,7 +365,16 @@ def main():
     beyond = collections.Counter(x[1] for x in table if x[4]["level"] > TODAY); of = collections.Counter(x[1] for x in table)
     for f, k in beyond.items():
         print(f"   {f:38} {k} of {of[f]}")
-    print("\n6. " + READING)
+    print("\n6. Two rules, and what depth costs")
+    of = lambda key, extra, value: [value(d) + extra == r["level"] for (g, f, n, d), (*_, r) in zip(rows, got) if f in key and r["whole"] and "-wrong" not in n]
+    most = lambda d: max(x for x in d["pool"].values() if type(x) is int)
+    a = of(("0435 prime", "0458 prime", "0462 prime"), 4, lambda d: most(d).bit_length())
+    b = of(("larger sum 1..n",), 2, lambda d: d["pool"][d["admissions"]["input"]])
+    print(f"   prime: level = bits(n)+4 in {sum(a)} of {len(a)} whole runs; sum 1..n: level = n+2 in {sum(b)} of {len(b)}")
+    for name in ("prime100", "prime200", "prime300"):
+        x, y = (next(r for g, f, n, a, r in got if n == name + s) for s in ("-old", "-tail"))
+        print(f"   {name}: recursive, level {x['level']}: {x['bytes'] / 1e6:.0f} MB in {x['seconds']:.1f} s{'' if x['whole'] else ', not at its end'}; as a loop, level {y['level']}: {y['bytes'] / 1e6:.0f} MB in {y['seconds']:.1f} s")
+    print("\n7. " + READING)
     return 0
 
 
@@ -367,8 +387,31 @@ def growth(family, again):
     return "a cycle: see the start"
 
 
-GROWTH = []
-READING = ""
+RECKONED = {("prime", "prime300-old"): 998, ("prime-a3b", "prime50"): 329, ("prime-a3b", "prime50-wrong"): 329, ("tree, a path", "1000 leaves"): 1001, ("list as nested pairs", "1000"): 1002,
+            ("sum 1..n", "1000"): 1002, ("sum of a tuple", "1000"): 1002, ("factor", "factor299"): 666, ("factor", "factor299-old"): 666, ("prime", "prime200-old"): 666}
+LOOP, NATURE = "; could be a loop", "; recursive by nature"
+GROWTH = [  # read from the definitions' cycles, and the sizes in the table agree
+    ("tests", "test of the stop itself, or small"),
+    ("matrix-a3b", "log of the value, one per bit; the value is a packed list, so linear in its length" + LOOP), ("poly-a3b", "log of the value, one per bit; the value is a packed list, so linear in its length" + LOOP),
+    ("color-a3b", "log of the value, one per bit (a set as a number: one per member)" + LOOP), ("prime-a3b", "log of the value, one per bit, for the power and again for each product under it" + LOOP),
+    ("08-prime", "log of the value (power and products), plus two per storey of the proof tree; the power could be a loop, the tree is recursive by nature"),
+    ("10-pell", "log of the value, one per bit" + LOOP), ("12-", "length of a list as nested pairs (the degree), one per item" + NATURE + " where it builds a list"),
+    ("prime", "log of the value, one per bit" + LOOP), ("factor", "log of the value, one per bit" + LOOP), ("power", "log of the value, one per bit" + LOOP),
+    ("path", "depth of a tree" + NATURE), ("tree", "depth of a tree" + NATURE),
+    ("list as nested pairs", "length of the list" + NATURE), ("tuple", "length of the list" + LOOP), ("total-witness", "length of the list" + LOOP),
+    ("sum", "the natural itself" + LOOP), ("nontail", "the natural itself" + LOOP), ("reader", "the natural itself" + LOOP)]
+READING = """What grows how (SOURCE: the levels above; INFERENCE: the rules beyond the measured sizes)
+   constant                 loops of self tail calls: shortest walk, planarity, code distance, matrix, poly and color of edition 4, sqrt2, phi, pi, e, log2, every -tail text of 0462
+   log of the value         prime and factor: bits(n)+4. So 336 at 100 digits, 666 at 200, 998 at 300, and about 3330 at 1,000 (INFERENCE). Pell: bits(a)+5.
+                            Edition 3 has no product or division, so each product adds its own bits: poly31 needs 693 there and 3 in edition 4.
+                            Its prime50 did not end; the same recursions, reckoned by hand, give 329 (INFERENCE; that reckoning gave the measured 20, 31, 56 at 3, 5, 9 digits).
+   linear in the natural    1+..+n by a plain recursion: n+2
+   linear in a list         sum of a tuple, a list as nested pairs: length+2, so 1,002 for 1,000 items. Irreducible polynomial: degree+7.
+   depth of a tree          leaf count: height+2. 1,000 leaves: 12 balanced, 24 in the random trees above, 1,001 as a path (100 leaves gave 101).
+                            Shelf's prime proof tree: storeys of the tree and bits of the primes add up.
+   Could be a loop with an accumulator: the power, the products and quotients by doubling, the sums over a natural or a tuple. 0462 did it for the power: level 5 at every size.
+   By nature: trees, and lists as nested pairs that are built or mapped in order. A loop can do those too, but only with its own list of what is left to do."""
+
 
 if __name__ == "__main__":
     sys.exit(main())

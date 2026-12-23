@@ -69,8 +69,9 @@ def edited(units, edits):
     return units
 
 
-def image(data, mode="production", edits=(), full=False, defines=(), level=None):
-    """The image of a start. ValueError: the compiler refuses it. `full`: the two steps of the repository, sizing and finish, and also its manifest."""
+def image(data, mode="production", edits=(), full=False, defines=(), level=None, depth=None):
+    """The image of a start. ValueError: the compiler refuses it. `full`: the two steps of the repository, sizing and finish, and also its manifest.
+    `depth`: another limit of open frames than the one of a sizing bundle."""
     flags = [*CC, *defines]
     if level:
         flags[flags.index(LEVEL)] = level
@@ -87,21 +88,27 @@ def image(data, mode="production", edits=(), full=False, defines=(), level=None)
             frames, fill = now, new
         units, meta = a1_bundle.finish(data, mode, None, frames, fill if mode == "development" else 0)
     else:
-        units, _ = a1_bundle.bundle(data, mode, None, 1 if mode == "development" else 0)
+        units, _ = a1_bundle.bundle(data, mode, None, 1 if mode == "development" else 0, **(dict(depth=depth) if depth else {}))
     units = edited(units, edits)
     shared = {n: re.sub(rb"#define A1_FILL \d+\n", b"#define A1_FILL 0\n", b) for n, b in units.items() if n != "program.c"}  # program.c alone reads it
-    key = hashlib.sha256(repr((flags, sorted(shared.items()))).encode()).hexdigest()[:16]
+    headers = [(n, b) for n, b in sorted(shared.items()) if n.endswith(".h")]
+    bases = []
+    for n in [n for n in sorted(shared) if n.endswith(".c")] + ["shim.c"]:
+        text = shared.get(n) or (HERE / "shim/shim.c").read_bytes()
+        if text.count(b"A1_DEPTH") == 1:  # only its own #define: this unit doesn't read it, so all limits share the object
+            text = re.sub(rb"#define A1_DEPTH \d+\n", b"", text)
 
-    def objects(at):
-        for n, b in shared.items():
-            (at / n).write_bytes(b)
-        for c in [at / n for n in shared if n.endswith(".c")] + [HERE / "shim/shim.c"]:
-            cc([*flags, "-I", at, "-I", HERE / "shim", "-c", c, "-o", at / (c.stem + ".o")])
-    base = once(WORK / "objects" / key, objects)
+        def compiled_unit(at, n=n, text=text):
+            for h, b in headers:
+                (at / h).write_bytes(b)
+            (at / n).write_bytes(text)
+            cc([*flags, "-I", at, "-I", HERE / "shim", "-c", at / n, "-o", at / (n[:-2] + ".o")])
+        bases.append(once(WORK / "objects" / hashlib.sha256(repr((flags, headers, n, text)).encode()).hexdigest()[:20], compiled_unit) / (n[:-2] + ".o"))
+    base, key = bases[0].parent, repr(bases)
 
     def link(at):
         (at / "program.c").write_bytes(units["program.c"])
-        cc([*flags, "-I", base, "-I", HERE / "shim", at / "program.c", *sorted(base.glob("*.o")), "-lpthread", "-o", at / "image"])
+        cc([*flags, "-I", base, "-I", HERE / "shim", at / "program.c", *bases, "-lpthread", "-o", at / "image"])
         (at / "program.c").unlink()
     program = once(WORK / "images" / hashlib.sha256(units["program.c"] + key.encode()).hexdigest()[:20], link) / "image"
     return (program, meta) if full else program
@@ -150,8 +157,10 @@ def reference(d, observer="ordinary", timeout=300):
 
 
 def closed(live):
-    """The run's own account: every block and every owner is given back."""
-    return bool(live) and live["evidence"] == "ok" and live["blocks_allocated"] == live["blocks_freed"] and live["final_acquired"] == live["final_released"]
+    """The run's own account. Before the teardown nothing is held, by count and by walk, so the teardown gives nothing back for the program. After it
+    every block and every owner is gone, and each line was sent."""
+    return bool(live) and live["evidence"] == "ok" and live["held_before_close"] == live["held_by_walk"] == live["backstop_releases"] == 0 and \
+        live["blocks_allocated"] == live["blocks_freed"] and live["final_acquired"] == live["final_released"] and live["stdout_transport"] == "ok"
 
 
 def ending(out):

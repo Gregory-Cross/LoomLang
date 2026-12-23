@@ -42,7 +42,7 @@ def measure(row):
         for mode in lab.MODES:
             units, _ = lab.a1_bundle.bundle(data, mode, None, 1 if mode == "development" else 0)
             for system, tool in (("linux", lab.CC), ("windows", lab.WIN)):
-                got = lab.sizes(units, tool); got.pop("fill", None)
+                got = lab.sizes({n: re.sub(rb"\bfar\b", b"far_", b) for n, b in units.items()}, tool); got.pop("fill", None)  # see windows.py
                 # The frames that can stand on a cycle of calls: only they can be open without end.
                 reach = lambda f, met: met if f in met else set().union({*met, f}, *(reach(g, met | {f}) for g in calls.get(f, []))) if len(met) < 12 else met
                 round_ = [f for f in got if any(f in reach(g, set()) for g in calls.get(f, []))]
