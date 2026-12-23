@@ -1,0 +1,8 @@
+# PARTIAL — physical scale stream cap; mathematical and primary requirements complete
+
+Start UTC 2026-12-23T08:30:42Z; end UTC 2026-12-23T08:41:26.387393Z. All 167 inputs hashed. 292/292 actual Linux primary/negative/reader-variant exact matches (10 primary,276 invalid including 167 false claims,6 reader variants), independent reader separate10 actual expected terminal records and root independent min-plus truth-label audit. Exact checker/program unchanged since reader. Model frontier n1965 W9,995,631, n1966 first required prefix10,000,036; actual largest completed n32, six scale stream caps at 128MiB, unknown paid on cap, no retries at raised limits. Primary exact proofs/price bound, 37-line page, raw samples/reader exact inputs and logs supplied. No Git or owner-PC writes.
+
+Private main author at coordinator-requested high effort; fresh independent reader froze graph and nonshortest/failure cases before reading checker and ran ten actual Linux inputs; root independently computed graph truth. Contributor efforts assigned by coordinator, not guessed. No external machine/Windows acceptance.
+
+Lessons: reachable negative cycle alone does not show unbounded source-to-target cost; need return/exit route to target as well. Two closed sets let finite potentials coexist with irrelevant negative cycles. Exact edge identity is indispensable for parallel lengths; record volume can dominate logical work.
+New ideas: reuse forward/backward closure intersection as checked relevance certificate in other graph proof tasks; verified streaming evidence transport could extend actual physical frontier without changing the checker or omitting required records.

@@ -1,0 +1,3 @@
+# Independent min-plus length-DP cross-check
+
+SOURCE: original independent checker SHA f924dea64b4c64e8e659bc0bc208a1fbdfcbe776927da8f48a2813518b5c4399; portable path-only adaptation in root-truth-check.py. Imports no author proposer or E3 model. 10 primary, 6 reader truth labels agree; 266 well-formed wrong-certificate graph truth labels and 167 false claims agree. Nine graph/root malformed controls rejected; wrong-276 has valid graph finite5 and intentionally empty cert, truth None by altered-whole-input convention, not mathematical mismatch. Additional independent author-side oracle, not external review.
