@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Plant faults in copies of this folder and its pages; the check that is named for each must notice it.
+
+    faults.py [WORD...]        only the faults for a check of that name, or with the word in the title
+
+Build first: the copies start from this folder's .lake, so only what a fault touches is built again. A fault for check 4
+must build, so that the comparison finds it and not Lean. The control has no fault and must pass all four checks.
+Exit 1 if a fault is not noticed or the control fails."""
+import os, re, shutil, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from queue import Queue
+
+HERE = Path(__file__).resolve().parent.parent
+ROOT = HERE.parents[2]
+E3 = "compiler/m2/editions/E3/"
+FAULTS = [                                                     # check, title, file, text, instead
+    ("quotes", "a sentence of the page changes", ROOT, E3 + "EDITION.md", "Failure pays nothing.", "Failure pays the work."),
+    ("quotes", "a quotation is wrong by one word", HERE, "LoomE3/Price.lean", '"Quote w from headers."', '"Quote w from the headers."'),
+    ("pins", "a space is added to the edition", ROOT, E3 + "EDITION.md", "Failure pays nothing.", "Failure pays nothing. "),
+    ("pins", "a price changes in the descriptor", ROOT, E3 + "descriptor.json", '"bits(x+y)"', '"bits(x)"'),
+    ("build", "a proof is missing", HERE, "LoomE3/Names/Memory.lean", "Name.doc d ≠ Name.formed m := by simp", "Name.doc d ≠ Name.formed m := by admit"),
+    ("build", "an axiom is added", HERE, "LoomE3/Names/Paid.lean", "/-! ## The theorems -/", "axiom anything : ∀ n : Nat, n = 0"),
+    ("build", "a proof trusts the compiler", HERE, "LoomE3/Names/Old.lean", "Name.formed 2 ∈ held (new 4 23) := by decide", "Name.formed 2 ∈ held (new 4 23) := by decide +native"),
+    ("build", "a refused event is paid", HERE, "LoomE3/Run.lean",
+     ".stop ⟨.cut ⟨s, v, q.row.ifRefused, .work, q.work, q.lo, q.hi, b, q.operands⟩, b, t⟩",
+     ".stop ⟨.cut ⟨s, v, q.row.ifRefused, .work, q.work, q.lo, q.hi, b, q.operands⟩, b', t⟩"),
+    ("build", "a refused get tells its route", HERE, "LoomE3/Price.lean", "  | .getInside | .getOutside => [.getInside, .getOutside]\n", ""),
+    ("build", "two values get one number", HERE, "LoomE3/Names/Named.lean", "form n _ := (.formed n, n + 1)", "form n _ := (.formed (n / 2 + 1), n + 1)"),
+    ("build", "a formed zero keeps the name of the document's zero", HERE, "LoomE3/Names/Named.lean",
+     "form n _ := (.formed n, n + 1)", "form n k := if k = .nat 0 then (.doc .zero, n) else (.formed n, n + 1)"),
+    ("build", "a rule reads a name: con0 wants the admitted empty tuple", HERE, "LoomE3/Names/Run.lean",
+     "| .con0 c j, .case _ c' j' (.tuple _ []) => if", "| .con0 c j, .case _ c' j' (.tuple (.doc _) []) => if"),
+    ("build", "the interval of a sum is too narrow", HERE, "LoomE3/Price.lean", "def addHi (a b : Nat) : Nat := max a b + 1", "def addHi (a b : Nat) : Nat := max a b"),
+    ("build", "a constructor pattern ignores its case number", HERE, "LoomE3/Run.lean",
+     "| .con1 c j p, .case c' j' v => if c = c' ∧ j = j' then", "| .con1 c j p, .case c' j' v => if c = c' ∧ j' = j' then"),
+    ("compare", "a sum costs less scratch work", HERE, "LoomE3/Price.lean", "work := a + b + (m + 1) + 4 * pw a b", "work := a + b + (m + 1) + 3 * pw a b"),
+    ("compare", "less and greater are exchanged", HERE, "LoomE3/Price.lean", ".case order (if x < y then 0 else if x = y then 1 else 2)",
+     ".case order (if x < y then 2 else if x = y then 1 else 0)", "LoomE3/Names/Run.lean", ".form (.case order (if x < y then 0 else if x = y then 1 else 2)",
+     ".form (.case order (if x < y then 2 else if x = y then 1 else 0)"),
+    ("compare", "a case contributes two", HERE, "LoomE3/Value.lean", "  | .case _ _ _ => 1", "  | .case _ _ _ => 2"),
+    ("compare", "the label of the hash is not looked at", HERE, "LoomE3/Decode.lean", '[("canonical", "K0"), ("hash", "H0")]', '[("canonical", "K0")]'),
+    ("compare", "a ground counts once for a shared reserved label", HERE, "LoomE3/Decode.lean", "then return known", "then return known.take 0"),
+    ("compare", "a second option is one ground less", HERE, "LoomE3/Decode.lean", 'if before.contains c.name then ground', 'if before.contains c.name && c.name != "option" then ground'),
+    ("compare", "the document's zero keeps its label", HERE, "LoomE3/Decode.lean", "if v = .nat 0 then Names.DocName.zero else .label r", "Names.DocName.label r"),
+    ("compare", "else sees the binder of the arm", HERE, "LoomE3/Decode.lean", "else some <$> expr cx d scope els", 'else some <$> expr cx d (s!"{own}.b0" :: scope) els'),
+    ("compare", "linked-exact shows the balance at the end", HERE, "Main.lean", "| some (e, after) => (⟨e.work, e.cons⟩, after)", "| some (e, _) => (⟨e.work, e.cons⟩, final)"),
+]
+
+
+def copy(place):
+    """The pages that the checks read, and this folder with its build."""
+    folder = place / HERE.relative_to(ROOT)
+    shutil.copytree(HERE, folder, ignore=shutil.ignore_patterns("__pycache__"))
+    pages = {p for f in [*HERE.glob("*.lean"), *HERE.glob("*.md"), *HERE.glob("LoomE3/**/*.lean")]
+             for p in re.findall(r"SOURCE ([\w./-]+\.\w+):", f.read_text(encoding="utf-8"))}
+    for p in pages | {E3 + "EDITION.md", E3 + "descriptor.json"}:
+        (place / p).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / p, place / p)
+    return folder
+
+
+def main():
+    words, processors = sys.argv[1:], Queue()
+    for c in sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else [None]:
+        processors.put(c)
+    todo = [("control", "no fault", None)] + [f for f in FAULTS]
+    todo = [f for f in todo if not words or any(w == f[0] or w in f[1] for w in words)]
+
+    for check, title, where, *edits in todo:                    # before anything is built
+        for file, old, _ in zip(edits[::3], edits[1::3], edits[2::3]):
+            n = (where / file).read_text(encoding="utf-8").count(old)
+            assert n == 1, f"{title}: the text to replace occurs {n} times in {file}"
+
+    def plant(fault):
+        check, title, where, *edits = fault
+        cpu, began = processors.get(), time.time()
+        def run(args, cwd):
+            p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding="utf-8", env={**os.environ, "LEAN_NUM_THREADS": "1"},
+                               preexec_fn=(lambda: os.sched_setaffinity(0, {cpu})) if cpu is not None else None)
+            return p.returncode, (p.stdout + p.stderr).strip()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                folder = copy(Path(tmp))
+                for file, old, new in zip(edits[::3], edits[1::3], edits[2::3]):
+                    path = (folder if where == HERE else Path(tmp)) / file
+                    text = path.read_text(encoding="utf-8")
+                    path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+                call = lambda name: run([sys.executable, "-B", f"checks/{name}.py"], folder)
+                if check == "control":
+                    done = [(n, *call(n)) for n in ("quotes", "pins", "build", "compare")]
+                    good, said = all(c == 0 for _, c, _ in done), "; ".join(f"{n} exit {c}" for n, c, _ in done)
+                else:
+                    code, out = run(["lake", "build", "e3run"], folder) if check == "compare" else (0, "")
+                    if code:
+                        good, said = False, "does not build: " + out[-300:]
+                    else:
+                        code, out = call(check)
+                        lines = out.split("\n")
+                        said = next((l.strip() for l in lines if re.search("error|warning:", l)), None) or \
+                            next((l.strip() for l in lines if l.startswith("  ")), lines[0])
+                        good = code == 1
+                return good, check, title, said[:230], time.time() - began
+        finally:
+            processors.put(cpu)
+
+    with ThreadPoolExecutor(processors.qsize()) as pool:
+        rows = list(pool.map(plant, todo))
+    for good, check, title, said, seconds in rows:
+        print(f"{'ok ' if good else 'BAD'} {check:8} {title} ({seconds:.0f} s)\n      {said}")
+    print(f"faults: {sum(r[0] for r in rows if r[1] != 'control')} noticed of {sum(r[1] != 'control' for r in rows)}")
+    return 0 if rows and all(r[0] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -171,9 +171,9 @@ def lean(program, starts, earlier):
     out = [json.loads(l) for l in p.stdout.decode().split("\n") if l]
     for o in out:
         for x in OBSERVERS:
-            if "refused" in o[x]:
-                assert not o[x]["refused"].startswith("internal"), o[x]
-                o[x]["refused"] = True      # the words are not compared
+            # the words of a refusal are not compared, but for Lean's own two checks that contradict each other
+            if "refused" in o[x] and not o[x]["refused"].startswith("internal"):
+                o[x]["refused"] = True
     return out
 
 
