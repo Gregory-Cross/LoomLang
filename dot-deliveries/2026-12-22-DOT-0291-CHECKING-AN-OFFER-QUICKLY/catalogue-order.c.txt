@@ -1,0 +1,184 @@
+/* PROPOSED / NOT COMPILED: catalogue-only replacement fragments for the
+ * LOOM_A3 branch of a1_runtime.c at the bound base. Do not use as an edit
+ * to a runtime until independently reviewed and integrated. See report.
+ * Retain all other profiles and all run-time formation indexes unchanged.
+ * Preconditions: validated image/offer shape and normalized naturals;
+ * children of a candidate content have all finished CHECKED. */
+#include <limits.h>  /* CHAR_BIT */
+
+/* One-indexed input row identifiers: zero is the empty link.
+ * An array is reserved once, before any catalogue check publishes a result. */
+typedef struct {
+    size_t child[2];
+    size_t height;
+} check_link;
+typedef struct {
+    size_t root, count;
+    check_link *link;
+} check_index;
+typedef int (*check_cmp)(const void *,size_t,size_t);
+typedef enum { CHECK_ADDED,CHECK_EQUAL,CHECK_INTERNAL } check_added;
+
+static bool check_open(check_index *x,size_t count) {
+    if (count>=PTRDIFF_MAX/sizeof *x->link) return false;
+    x->link=calloc(count+1,sizeof *x->link);
+    x->count=count; x->root=0;
+    return x->link!=NULL;
+}
+static void check_close(check_index *x) {
+    free(x->link); *x=(check_index){0};
+}
+static size_t check_height(const check_index *x,size_t i) {
+    return x->link[i].height; /* sentinel's height is always zero */
+}
+static void check_fix(check_index *x,size_t i) {
+    check_link *p=x->link+i;
+    size_t a=check_height(x,p->child[0]),b=check_height(x,p->child[1]);
+    p->height=1+(a>b?a:b);
+}
+/* Rotate toward side d, using the nonempty opposite child. */
+static size_t check_rotate(check_index *x,size_t i,unsigned d) {
+    check_link *p=x->link+i;
+    size_t j=p->child[1-d];
+    check_link *q=x->link+j;
+    p->child[1-d]=q->child[d];
+    q->child[d]=i;
+    check_fix(x,i); check_fix(x,j);
+    return j;
+}
+static size_t check_balance(check_index *x,size_t i) {
+    check_link *p=x->link+i;
+    check_fix(x,i);
+    size_t a=check_height(x,p->child[0]),b=check_height(x,p->child[1]);
+    if (a>b && a-b>1) {
+        size_t j=p->child[0];
+        if (check_height(x,x->link[j].child[1])>check_height(x,x->link[j].child[0]))
+            p->child[0]=check_rotate(x,j,0);
+        return check_rotate(x,i,1);
+    }
+    if (b>a && b-a>1) {
+        size_t j=p->child[1];
+        if (check_height(x,x->link[j].child[0])>check_height(x,x->link[j].child[1]))
+            p->child[1]=check_rotate(x,j,1);
+        return check_rotate(x,i,0);
+    }
+    return i;
+}
+/* Under the AVL invariant even the maximal representable count fits the
+ * bounded path. No allocating, freeing or key comparison after insertion.
+ * Internal rejection is not a document-duplicate diagnosis. */
+static check_added check_put(check_index *x,size_t i,const void *ctx,check_cmp cmp) {
+    size_t *path[2*sizeof(size_t)*CHAR_BIT+3],depth=0;
+    size_t *p=&x->root;
+    if (i>=x->count || x->link[i+1].height) return CHECK_INTERNAL;
+    while (*p) {
+        if (depth==sizeof path/sizeof path[0] || *p>x->count) return CHECK_INTERNAL;
+        int d=cmp(ctx,i,*p-1);
+        if (!d) return CHECK_EQUAL;
+        path[depth++]=p;
+        p=&x->link[*p].child[d>0];
+    }
+    x->link[i+1].height=1; *p=i+1;
+    while (depth) {
+        p=path[--depth];
+        *p=check_balance(x,*p);
+    }
+    return CHECK_ADDED;
+}
+/* E3 replacement text_index in catalogue; replace the existing A3
+ * text_index type and open_index/enter_text/find_text functions. */
+typedef struct { const char **text; check_index order; } ordered_text;
+static bool open_ordered_text(ordered_text *x,size_t count) {
+    if (count>=PTRDIFF_MAX/sizeof *x->text) return false;
+    x->text=calloc(count+1,sizeof *x->text);
+    return x->text && check_open(&x->order,count);
+}
+static void close_ordered_text(ordered_text *x) {
+    free(x->text); check_close(&x->order); x->text=NULL;
+}
+static int check_text_cmp(const void *ctx,size_t i,size_t j) {
+    const ordered_text *x=ctx;
+    return strcmp(x->text[i],x->text[j]);
+}
+static check_added enter_ordered_text(ordered_text *x,size_t i,const char *s) {
+    if (i>=x->order.count || x->order.link[i+1].height) return CHECK_INTERNAL;
+    x->text[i]=s;
+    return check_put(&x->order,i,x,check_text_cmp);
+}
+static bool find_ordered_text(const ordered_text *x,const char *s,size_t *i) {
+    for (size_t at=x->order.root;at;) {
+        int d=strcmp(s,x->text[at-1]);
+        if (!d) { *i=at-1; return true; }
+        at=x->order.link[at].child[d>0];
+    }
+    return false;
+}
+
+/* Replace E3 catalogue's keys/handles fields by ordered_text and its
+ * contents field by check_index: the per-run r->contents hash index is
+ * separate and must not be replaced by this change. */
+typedef struct { const run *r; const catalogue *c; } check_content_context;
+static unsigned check_kind(const m1_natural_entry *a) {
+    return is_natural(a)?0:a->choice?2:1;
+}
+static int check_number(size_t a,size_t b) {
+    return a==b?0:a<b?-1:1;
+}
+static int check_content_cmp(const void *data,size_t i,size_t j) {
+    const check_content_context *x=data;
+    const catalogue *c=x->c;
+    const m1_natural_entry *a=x->r->o->pool+i,*b=x->r->o->pool+j;
+    unsigned k=check_kind(a),l=check_kind(b);
+    if (k!=l) return k<l?-1:1;
+    if (k==0) return nat_compare(c->value+i,c->value+j);
+    if (k==2) {
+        int d=strcmp(a->choice,b->choice);
+        if (d) return d;
+        d=strcmp(a->count,b->count);
+        if (d) return d;
+        d=strcmp(a->number,b->number);
+        if (d) return d;
+    }
+    size_t n=a->arity<b->arity?a->arity:b->arity;
+    for (size_t k2=0;k2<n;++k2) {
+        int d=check_number(c->entry[a->first+k2],c->entry[b->first+k2]);
+        if (d) return d;
+    }
+    return check_number(a->arity,b->arity);
+}
+static bool check_insert_result(run *r,check_added outcome,const char *diagnostic) {
+    if (outcome==CHECK_ADDED) return true;
+    if (outcome==CHECK_EQUAL) return fail(r,diagnostic);
+    r->resource="catalogue index internal limit"; return false;
+}
+static bool enter_ordered_content(run *r,catalogue *c,size_t i) {
+    check_content_context x={r,c};
+    return check_insert_result(r,check_put(&c->contents,i,&x,check_content_cmp),
+                               "catalogue: two entries hold one value");
+}
+
+/* Integration sketch (not a native patch): retain original ordering.
+ * check_catalogue:
+ *   - Remove E3 c->contents array allocation and allocation predicate.
+ *     Instead check_open(&c->contents,n) in the existing preallocation
+ *     phase; similarly open_ordered_text on keys and handles. All failures
+ *     in that phase remain r->resource="memory guard", return false.
+ *   - Preserve r->contents allocation/mask and all other arrays.
+ *   - Preserve read_values and its position.
+ *   - Replace enter_text calls by check_insert_result:
+ *     if (!check_insert_result(r,enter_ordered_text(&c->keys,i,o->pool[i].key),
+ *           "catalogue: a label occurs twice")) return false;
+ *     likewise handles with "catalogue: a handle occurs twice".
+ *   - Replace find_text calls using those catalogue indexes, including
+ *     those inside descend, by find_ordered_text. Keep every traversal,
+ *     state transition, slot check, fault and lookup order exactly.
+ *   - In descend, on the existing CHECKED finish arm use
+ *     enter_ordered_content(r,c,i) instead of enter_content(r,c,i).
+ *     The MADE arm is untouched. Remove old E3 content_hash/same_content/
+ *     enter_content definitions only after integration confirms exclusivity.
+ * free_catalogue: close_ordered_text(keys), close_ordered_text(handles),
+ *     check_close(contents) in place of the five corresponding frees;
+ *     preserve every other cleanup. A partially allocated index is safe to
+ *     close exactly once. No added allocation after initialization.
+ * E2/A1 paths, installed names and live formed-content index are unchanged.
+ */
