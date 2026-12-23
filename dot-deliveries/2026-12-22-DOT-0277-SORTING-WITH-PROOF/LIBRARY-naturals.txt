@@ -1,0 +1,29 @@
+rev(s,a) = case_of s as L { 0(z) => a | 1(p) => let x=get(p,0) in let t=get(p,1) in rev(t,L.1(tuple(x,a))) }
+
+insR(x,s) = case_of s as L { 0(z) => L.1(tuple(x,s)) | 1(p) => let y=get(p,0) in let t=get(p,1) in case_of compare(x,y) as order { 0(z) => L.1(tuple(x,s)) | 1(z) => L.1(tuple(x,s)) | 2(z) => L.1(tuple(y,insR(x,t))) } }
+
+sortR(s) = case_of s as L { 0(z) => s | 1(p) => let x=get(p,0) in let t=get(p,1) in let r=sortR(t) in insR(x,r) }
+
+insT(x,s,pfx) = case_of s as L { 0(z) => let r=L.1(tuple(x,s)) in rev(pfx,r) | 1(p) => let y=get(p,0) in let t=get(p,1) in case_of compare(x,y) as order { 0(z) => let r=L.1(tuple(x,s)) in rev(pfx,r) | 1(z) => insT(x,t,L.1(tuple(y,pfx))) | 2(z) => insT(x,t,L.1(tuple(y,pfx))) } }
+
+sortT(s,a) = case_of s as L { 0(z) => a | 1(p) => let x=get(p,0) in let t=get(p,1) in let r=insT(x,a,nil) in sortT(t,r) }
+
+split(slow,fast,pfx) = case_of fast as L { 0(z) => tuple(rev(pfx,nil),slow) | 1(fp) => let f1=get(fp,1) in case_of f1 as L { 0(z) => tuple(rev(pfx,nil),slow) | 1(fq) => let f2=get(fq,1) in case_of slow as L { 0(z) => tuple(nil,nil) | 1(sp) => let x=get(sp,0) in let t=get(sp,1) in split(t,f2,L.1(tuple(x,pfx))) } } }
+
+mergeR(x,y) = case_of x as L { 0(z) => y | 1(xp) => case_of y as L { 0(z) => x | 1(yp) => let xh=get(xp,0) in let xt=get(xp,1) in let yh=get(yp,0) in let yt=get(yp,1) in case_of compare(xh,yh) as order { 0(z) => L.1(tuple(xh,mergeR(xt,y))) | 1(z) => L.1(tuple(xh,mergeR(xt,y))) | 2(z) => L.1(tuple(yh,mergeR(x,yt))) } } }
+
+sortMR(s) = case_of s as L { 0(z) => s | 1(p) => let t=get(p,1) in case_of t as L { 0(z) => s | 1(q) => let half=split(s,s,nil) in let a=get(half,0) in let b=get(half,1) in let l=sortMR(a) in let r=sortMR(b) in mergeR(l,r) } }
+
+mergeT(x,y,acc) = case_of x as L { 0(z) => rev(acc,y) | 1(xp) => case_of y as L { 0(z) => rev(acc,x) | 1(yp) => let xh=get(xp,0) in let xt=get(xp,1) in let yh=get(yp,0) in let yt=get(yp,1) in case_of compare(xh,yh) as order { 0(z) => mergeT(xt,y,L.1(tuple(xh,acc))) | 1(z) => mergeT(xt,y,L.1(tuple(xh,acc))) | 2(z) => mergeT(x,yt,L.1(tuple(yh,acc))) } } }
+
+sortMT(s) = case_of s as L { 0(z) => s | 1(p) => let t=get(p,1) in case_of t as L { 0(z) => s | 1(q) => let half=split(s,s,nil) in let a=get(half,0) in let b=get(half,1) in let l=sortMT(a) in let r=sortMT(b) in mergeT(l,r,nil) } }
+
+uniqSorted(s) = case_of s as L { 0(z) => s | 1(p) => let x=get(p,0) in let t=get(p,1) in L.1(tuple(x,skip(x,t))) }
+
+skip(x,s) = case_of s as L { 0(z) => s | 1(p) => let y=get(p,0) in let t=get(p,1) in case_of compare(x,y) as order { 0(z) => uniqSorted(s) | 1(z) => skip(x,t) | 2(z) => uniqSorted(s) } }
+
+nub(s) = let r=sortMR(s) in uniqSorted(r)
+
+sameSorted(x,y) = case_of x as L { 0(z) => case_of y as L { 0(z) => 1 | 1(qp) => 0 } | 1(xp) => case_of y as L { 0(z) => 0 | 1(yp) => let xh=get(xp,0) in let xt=get(xp,1) in let yh=get(yp,0) in let yt=get(yp,1) in case_of compare(xh,yh) as order { 0(z) => 0 | 1(z) => sameSorted(xt,yt) | 2(z) => 0 } } }
+
+same(x,y) = let a=sortMR(x) in let b=sortMR(y) in sameSorted(a,b)
