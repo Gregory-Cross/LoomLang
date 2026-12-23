@@ -156,6 +156,21 @@ theorem computes_get {P env s e i v w p q} (h : Computes P env e v p) (hi : Comp
   obtain ⟨t', h'⟩ := obtains_event (s := s) (op := .get) (obtains_two h hi) rfl k b t
   exact ⟨t', reach_move rfl h'⟩
 
+/-- `get` inside a tuple gives the field. -/
+theorem computes_get_inside {P env s e i vs n v p q} (h : Computes P env e (.tuple vs) p)
+    (hi : Computes P env i (.nat n) q) (hv : vs[n]? = some v) :
+    Computes P env (.get s e i) v (p + q + Quote.price (.known .getInside (2 + bits n) 0)) := by
+  have := computes_get (s := s) h hi
+  simpa only [getEvent, hv] using this
+
+/-- `get` beyond the last field gives none. -/
+theorem computes_get_outside {P env s e i vs n p q} (h : Computes P env e (.tuple vs) p)
+    (hi : Computes P env i (.nat n) q) (hv : vs.length ≤ n) :
+    Computes P env (.get s e i) .none
+      (p + q + Quote.price (.known .getOutside ((Value.tuple vs).h + (Value.nat n).h + 1) 0)) := by
+  have := computes_get (s := s) h hi
+  simpa only [getEvent, List.getElem?_eq_none hv] using this
+
 /-- Case analysis: the subject, then what `analyse` selects: a branch or the else. -/
 theorem computes_caseOf {P env s e c arms els v env' e' w p q} (h : Computes P env e v p)
     (ha : analyse env c arms els v = some (.eval env' e')) (hb : Computes P env' e' w q) :
@@ -297,6 +312,33 @@ theorem program_returns {P : Program} {x v : Value} {d : Def} {e : Expr} {p : Pa
     obtain ⟨t₂, h₂⟩ := h [] ⟨0, 0⟩ t₁
     have hr : Runs P none x (⟨0, 0⟩ + p + entryQuote.price) ⟨.returned v, ⟨0, 0⟩, t₂⟩ :=
       ⟨_, h₁.trans (reach_move (by simp only [plan, hd, hb]) h₂), rfl⟩
+    refine ⟨_, hr, rfl, ?_⟩
+    have := account hr
+    exact Pair.ext' (by simp only [Pair.add_W] at *; omega) (by simp only [Pair.add_C] at *; omega)
+  obtain ⟨o₀, h₀, hr₀, ht₀⟩ := key
+  refine ⟨⟨_, o₀, h₀, by rw [hr₀]; rfl, ht₀⟩, ?_⟩
+  intro k o ho hk
+  obtain ⟨o', h', hr', ht'⟩ := larger_allowance h₀ (by rw [hr₀]; rfl) (k' := k)
+    ⟨by have := hk.1; simp only [Pair.add_W] at *; omega,
+     by have := hk.2; simp only [Pair.add_C] at *; omega⟩
+  obtain rfl := runs_unique ho h'
+  exact ⟨by rw [hr', hr₀], by rw [ht', ht₀]⟩
+
+/-- The same for failure: with every allowance that covers the price the run ends in this failure. -/
+theorem program_fails {P : Program} {x : Value} {d : Def} {e : Expr} {f : Nat} {args : List Value}
+    {p : Pair} (hd : P.defs[P.entry]? = some d) (hb : d.body = .plain e)
+    (h : Fails P [x] e f args p) :
+    Price P none x (entryQuote.price + p) ∧
+    ∀ k o, Runs P none x k o → entryQuote.price + p ≤ k →
+      o.result = .failed f args ∧ total o.trace = entryQuote.price + p := by
+  have key : ∃ o, Runs P none x (⟨0, 0⟩ + (entryQuote.price + p)) o ∧ o.result = .failed f args ∧
+      total o.trace = entryQuote.price + p := by
+    rw [Pair.split]
+    obtain ⟨t₁, h₁⟩ := reach_paid (P := P) (c := .enter x) (k := []) (b := ⟨0, 0⟩ + p) (t := [])
+      (s := P.entrySite) (q := entryQuote) (c' := .transfer P.entry [x]) (k' := []) rfl
+    obtain ⟨c, t₂, h₂, h₃⟩ := h [] ⟨0, 0⟩ t₁
+    have hr : Runs P none x (⟨0, 0⟩ + p + entryQuote.price) ⟨.failed f args, ⟨0, 0⟩, t₂⟩ :=
+      ⟨_, h₁.trans (reach_move (by simp only [plan, hd, hb]) h₂), h₃⟩
     refine ⟨_, hr, rfl, ?_⟩
     have := account hr
     exact Pair.ext' (by simp only [Pair.add_W] at *; omega) (by simp only [Pair.add_C] at *; omega)
