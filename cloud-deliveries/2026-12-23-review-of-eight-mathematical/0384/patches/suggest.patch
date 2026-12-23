@@ -1,0 +1,41 @@
+--- a/dot-deliveries/2026-12-23-DOT-0384-SAME-ANSWER-LOWER-PRICE/suggest.py
++++ b/dot-deliveries/2026-12-23-DOT-0384-SAME-ANSWER-LOWER-PRICE/suggest.py
+@@ -18,14 +18,27 @@
+  elif k in ('get','let'):a[1:]=[fn(x) for x in a[1:]]
+  elif k=='case_of':a[1]=fn(a[1]);a[3]=[[j,fn(x)] for j,x in a[3]];a[4]=None if a[4] is None else fn(a[4])
+  return a
++def end(sites,s):
++ while sites[s][0]=='let':s=sites[s][2]
++ return s
++def operands(sites):
++ "sites whose value is an operand of prim, length or get, also through let bodies"
++ out=set()
++ for a in sites.values():
++  for s in kids(a) if a[0] in ('prim','length','get') else ():
++   out.add(s)
++   while sites[s][0]=='let':s=sites[s][2];out.add(s)
++ return out
+ def suggestions(g):
++ "W is the saving at each reach of the site; admit the changed start again"
+  defs=g['definitions'];out=[]
+  for d,v in defs.items():
+-  sites=v['sites']
++  sites=v['sites'];ops=operands(sites)
+   for s,a in sites.items():
+    if a[0]=='let':
+     z=sites[a[1]]
+-    if sites[a[2]]==['local',d+'.'+s]:out.append({'def':d,'site':s,'rule':1,'W':1})
++    if sites[a[2]]==['local',d+'.'+s]:
++     if not (s in ops and sites[end(sites,a[1])][0]=='case_of'):out.append({'def':d,'site':s,'rule':1,'W':1})
+     elif z[0] in ('local','literal'):out.append({'def':d,'site':s,'rule':3,'W':1})
+    if a[0]!='call' or d==a[1] or not all(sites[x][0] in ('local','literal') for x in a[2]):continue
+    f=defs[a[1]]
+@@ -45,7 +58,7 @@
+    nonlocal counter
+    while True:
+     counter+=1;n='dot384_'+s+'_'+str(counter)
+-    if n not in sites:return n
++    if n not in sites and n not in defs[d]['parameters']:return n
+   def clone(t,dest=None):
+    dest=dest or fresh();v=f['sites'][t]
+    sites[dest]=copy.deepcopy(args[v[1]]) if v[0]=='local' else mapkids(v,lambda x:clone(x))

@@ -1,0 +1,67 @@
+$ examples.py AUTHOR_FOLDER
+-- rows
+ok  #23 x a tuple | x=⟨⟩ | old result ⟨option.0(⟨⟩),option.0(⟨⟩),option.0(⟨⟩)⟩ 23/4 | new result ⟨option.0(⟨⟩),option.0(⟨⟩),option.0(⟨⟩)⟩ 16/4 | saving (7, 0) | the row says (49, 4)
+ok  #23 x a number | x=0 | old result ⟨1,1,1⟩ 89/10 | new result ⟨1,1,1⟩ 40/6 | saving (49, 4) | the row says (49, 4)
+ok  #30 usual loop, 1 turns | x=0 | old result 0 118/8 | new result 0 120/8 | saving (-2, 0) | the row says (-1, 0)
+ok  #30 usual loop, 2 turns | x=0 | old result 0 207/14 | new result 0 203/12 | saving (4, 2) | the row says (5, 2)
+ok  #30 usual loop, 3 turns | x=0 | old result 0 296/21 | new result 0 286/17 | saving (10, 4) | the row says (11, 4)
+ok  #30 usual loop, 2 turns, e costs 4: no saving | x=0 | old result 0 199/10 | new result 0 199/10 | saving (0, 0) | the row says (1, 0)
+ok  #30 usual loop, 2 turns, argument add(x,0) bound first | x=0 | old result 0 232/15 | new result 0 229/13 | saving (3, 2) | the row says (5, 2)
+ok  #7 read on a branch not taken | x=0 | old result 5 30/2 | new result 5 3/0 | saving (27, 2) | the row says (2, 0)
+ok  #7 one written read, both operands | x=0 | old result 0 54/2 | new result 0 77/3 | saving (-23, -1) | the row says (2, 0)
+ok  #29 the read on a branch not taken | x=0 | old result 5 8/2 | new result 5 5/0 | saving (3, 2) | the row says (7, 2)
+ok  #29 f itself changed, a second caller left: refused | x=0 | old result ⟨0,0⟩ 29/8 | new refused: program: argument count at m.s4 at /program/definitions/m/sites/s4/2 | saving None
+ok  #29 one written read, both operands | x=0 | old result 0 40/3 | new result 0 29/1 | saving (11, 2) | the row says (7, 2)
+ok  #24 subject of another choice: no arm runs | x=0 | old result option.0(⟨⟩) 2/0 | new result option.0(⟨⟩) 28/2 | saving (-26, -2) | the row says (-1, 0)
+ok  #1 inside an operand | x=option.0(⟨⟩) | old result 3 33/2 | new refused: program: analysis as a live primitive operand at /program/definitions/m/sites/s1 | saving None | the row says (1, 0)
+ok  #4 inside an operand | x=option.0(⟨⟩) | old result 3 34/2 | new refused: program: analysis as a live primitive operand at /program/definitions/m/sites/s1 | saving None | the row says (2, 0)
+ok  #6 inside an operand | x=option.0(⟨⟩) | old result 3 34/2 | new refused: program: analysis as a live primitive operand at /program/definitions/m/sites/s3 | saving None | the row says (1, 0)
+ok  #26 inside an operand | x=option.0(⟨⟩) | old result 3 40/4 | new refused: program: analysis as a live primitive operand at /program/definitions/m/sites/s1 | saving None
+ok  #8 less work, more construction | x=0 | old result ⟨⟨⟩,⟨⟩⟩ 10/4 | new result ⟨⟨⟩,⟨⟩⟩ 8/5 | saving (2, -1) | the row says (2, -1)
+ok  #8 k = 0 | x=0 | old result 5 29/2 | new result 5 2/0 | saving (27, 2) | the row says (27, 2)
+ok  #2 e fails | x=0 | old failure  3/0 | new result 0 2/0 | saving None
+ok  #15 x fails | x=0 | old failure  4/0 | new result 0 2/0 | saving None
+ok  #25 a field fails | x=0 | old failure  3/0 | new result 1 2/0 | saving None
+ok  #28 payload never read | x=7 | old result 5 8/2 | new result 5 3/0 | saving (5, 2) | the row says (5, 2)
+ok  #28 payload read twice | x=7 | old result ⟨7,7⟩ 18/5 | new result ⟨7,7⟩ 13/3 | saving (5, 2) | the row says (5, 2)
+-- widths: less work and more construction in #18 and #19
+smallest sum x+y+z up to 299: {(19, 'W+'): ((1, 1, 0), (4, 1)), (18, 'W+'): ((2, 0, 0), (3, 1)), (18, 'W-C+'): ((8, 1, 2), (-1, 1)), (18, 'W+C-'): ((8, 2, 6), (2, -1))}
+#19, all widths up to 60 : 864000 cases, none with less work and more construction
+ok  #19 W+ 1,1,0 | x=0 | old result 2 56/4 | new result 2 52/3 | saving (4, 1) | the row says (4, 1)
+ok  #18 W+ 2,0,0 | x=0 | old result 2 58/4 | new result 2 55/3 | saving (3, 1) | the row says (3, 1)
+ok  #18 W-C+ 8,1,2 | x=0 | old result 5 71/6 | new result 5 72/5 | saving (-1, 1) | the row says (-1, 1)
+ok  #18 W+C- 8,2,6 | x=0 | old result 0 81/4 | new result 0 79/5 | saving (2, -1) | the row says (2, -1)
+ok  #18 8,2,6 under the old price as grant | x=0 | old result 0 81/4 | new stop-construction  37/4 | saving None
+-- the ten counterexamples
+ok  1 unused, never ends (W=1000) | x=0 | old stop-work  1000/0 | new result 0 2/0 | saving None
+ok  2 add(x,0) | x=⟨⟩ | old result option.0(⟨⟩) 6/0 | new result ⟨⟩ 2/0 | saving (4, 0)
+ok  3 sub(x,x) | x=⟨⟩ | old result option.0(⟨⟩) 6/0 | new result 0 2/0 | saving (4, 0)
+ok  4 add(sub(x,1),1) | x=0 | old result 1 51/2 | new result 0 2/0 | saving (49, 2)
+ok  5 compare(x,x) | x=⟨⟩ | old result option.0(⟨⟩) 6/0 | new result order.1(⟨⟩) 2/0 | saving (4, 0)
+ok  6 get(tuple(0,1),1) -> first | x=0 | old result 1 12/3 | new result 0 2/0 | saving (10, 3)
+ok  7 hoisted out of two arms | x=option.0(⟨⟩) | old result order.1(⟨⟩) 28/2 | new result order.1(⟨⟩) 29/2 | saving (-1, 0)
+ok  7 the same under the old price as grant | x=option.0(⟨⟩) | old result order.1(⟨⟩) 28/2 | new stop-work  28/2 | saving None
+ok  8 field 0 never ends (W=1000) | x=0 | old stop-work  1000/0 | new result 1 2/0 | saving None
+ok  9 analysis put into an operand | x=option.1(⟨⟩) | old result 1 30/1 | new refused: program: analysis as a live primitive operand at /program/definitions/m/sites/s1 | saving None
+ok  10 e = n+1 carried | x=0 | old result 1 219/13 | new result 3 143/8 | saving (76, 5)
+-- BORDERS.md
+ok  let x=0 in x | x=0 | old result 0 3/0 | new result 0 2/0 | saving (1, 0)
+ok  the same with W=2 | x=0 | old stop-work  2/0 | new result 0 2/0 | saving None
+ok  #19 1,1,0 | x=0 | old result 2 56/4 | new result 2 52/3 | saving (4, 1) | the row says (4, 1)
+ok  #18 0,0,0 | x=0 | old result 0 50/2 | new result 0 51/2 | saving (-1, 0) | the row says (-1, 0)
+A(1,1), A(2,1), S(1,1) = 24 28 23 (said: 24, 28, 23)
+ok  e of price 1 used twice, shared | x=0 | old result ⟨0,0⟩ 8/3 | new result ⟨0,0⟩ 9/3 | saving (-1, 0) | the row says (-1, 0)
+ok  e of price 2 used twice, shared | x=0 | old result ⟨0,0⟩ 10/3 | new result ⟨0,0⟩ 10/3 | saving (0, 0) | the row says (0, 0)
+ok  e of price 3 used twice, shared | x=0 | old result ⟨0,0⟩ 12/3 | new result ⟨0,0⟩ 11/3 | saving (1, 0) | the row says (1, 0)
+-- the tool: --emit gives a document that is refused
+ok  plain: applied 1 | old result 1 29/1 | new result 1 27/1
+ok  a parameter named dot384_s0_1: applied 1 | old result 1 29/1 | new refused: program: parameter name "dot384_s0_1" in m at /program/definitions/m/parameters/0
+ok  selection names the read that is taken away, report linked-exact: applied 1 | old result 1 29/1 | new pre-entry: unknown-occurrence
+ok  the same, ordinary report: applied 1 | old result 1 29/1 | new result 1 27/1
+ok  literal with 65535 paths in the helper: applied 1 | old result ⟨0,⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨0,0⟩,⟨0,0⟩⟩,⟨⟨0,0⟩,⟨0,0⟩⟩⟩,⟨⟨⟨0,0⟩,⟨0,0⟩⟩,⟨⟨0,0⟩,⟨0,0⟩⟩⟩⟩,⟨⟨⟨⟨0,0⟩,⟨0,0⟩⟩,⟨⟨0,0⟩,⟨0,0⟩⟩⟩,⟨⟨⟨0,0⟩,⟨0,0⟩⟩,⟨⟨0,0⟩,⟨0,0⟩⟩⟩⟩⟩,⟨⟨⟨⟨⟨0,0⟩,⟨0,0 | new refused: program: the walk of the
+94 runs, 0 not as expected
+
+$ examples.py AUTHOR_FOLDER --plant   (a wrong expectation for the two lines #28)
+BAD #28 payload never read | x=7 | old result 5 8/2 | new result 5 3/0 | saving (5, 2) | the row says (5, 2)
+BAD #28 payload read twice | x=7 | old result ⟨7,7⟩ 18/5 | new result ⟨7,7⟩ 13/3 | saving (5, 2) | the row says (5, 2)
+94 runs, 2 not as expected
