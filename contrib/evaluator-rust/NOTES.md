@@ -1,6 +1,6 @@
 # Notes for continuing this work
 
-These notes let a new session go on from here. The final account will be `REPORT.md`.
+These notes let a new session go on from here. The results are in `REPORT.md`.
 
 Words used below:
 
@@ -46,40 +46,54 @@ Standing rules:
 | `compare/refusals.py` | documents with faults in them (more than was asked) |
 | `compare/deep_and_long.py` | test 4 and the speed |
 | `compare/small_cases.py` | the bounds of the walks and the unclear rules, one small document each |
-| `compare/planted_bugs.py` | the planted bugs of test 3, in temporary copies |
+| `compare/planted_bugs.py` | the planted bugs of test 3, in temporary copies, and the edition's price controls |
+| `REPORT.md` | the results, the unclear rules, the speed |
 
-To run: `cargo build --release`, `cargo test --release`, then
-`LOOM_REFERENCE=<reference executable> python3 -B compare/<script>.py`.
+To run everything, with the arguments that `REPORT.md` is based on:
+
+```
+cargo build --release
+cargo test --release
+export LOOM_REFERENCE=<the executable that build_reference.py prints>
+python3 -B compare/edition.py
+python3 -B compare/small_cases.py
+python3 -B compare/deep_and_long.py
+python3 -B compare/random_programs.py 5000 0
+python3 -B compare/refusals.py 12000 0
+python3 -B compare/planted_bugs.py
+```
+
+Each script ends with exit code 0 only when all of it passes and nothing that it should count is
+missing.
 
 ## State
 
-| Part | State |
-|---|---|
-| Step 0, the reference on Linux | done: all 13 recorded suites, 904 runs, match byte for byte, with no change to its logic |
-| Evaluator | done for both profiles |
-| Test 1 | passes: 200 examples and predictions with both observers, 26 reports, 12 interruptions |
-| Test 2 | passes: 1,500 accepted programs for a3a-pair and 1,495 for a3b-pair, no difference |
-| Test 3 | outcomes are counted; 20 of 20 planted bugs are found, none without a bug |
-| Refusals | 12,000 documents with both observers, no difference, all 21 causes seen alone |
-| Small cases | 46 of 46: both evaluators give the answer worked out from the rules |
-| Test 4 | passes with a process stack of 256 KiB, against answers worked out in Python from E3-b |
-| `REPORT.md` | not done |
+Everything that was asked is done, committed and pushed: step 0, the evaluator, tests 1 to 4, and
+the report. No known difference from the reference is open.
 
 ## Rebuilding the reference
 
-1. OCaml 5.5.2 and GCC 16.2.0, the versions that the Windows build pins, came from the nixpkgs
-   channel `nixos-27.05pre1143916.23bf3288d87f`: unpack its `nixexprs.tar.xz`, then
-   `nix-build TREE -A ocaml-ng.ocamlPackages_5_5.ocaml` and `nix-build TREE -A stdenv.cc`.
-2. `python3 -B compare/build_reference.py --ocaml PREFIX --cc PREFIX --out NEW_FOLDER`. It copies
-   `reference/ocaml` out of the repository and imports the copy's `run.py`. It keeps that file's
-   preparation of the sources, hashes, compile flags, link order, suites and recorded hashes. It
-   replaces only the Windows toolchain and link locks, the Windows link flags, the check of the
-   Windows file format, and the comparison of the executable's own hash. With `--probe` it builds
-   the image with diagnostics, whose recorded diagnostics match too.
+It needs `nix`, which the cloud container has, and a folder outside the repository. OCaml 5.5.2 and
+GCC 16.2.0 are the versions that the Windows build pins.
+
+```
+NAME=nixos-27.05pre1143916.23bf3288d87f
+curl -sSL -o nixexprs.tar.xz https://releases.nixos.org/nixos/unstable/$NAME/nixexprs.tar.xz
+mkdir tree && tar -xJf nixexprs.tar.xz -C tree --strip-components=1
+nix-build tree -A ocaml-ng.ocamlPackages_5_5.ocaml -o ocaml
+nix-build tree -A stdenv.cc -o cc
+python3 -B <this folder>/compare/build_reference.py --ocaml $PWD/ocaml --cc $PWD/cc --out $PWD/reference
+```
+
+The archive has SHA-256 `843be4a22baeb71fda45ec93862ce05c074301eb61d21e93f0c36809f20abff1`.
+The last command takes about 5 seconds, checks all 13 recorded suites, and prints the path of the
+executable. With `--probe` it builds the image with diagnostics instead. `REPORT.md` says what it
+keeps from `run.py` and what it replaces.
 
 ## Decisions
 
-- Tail calls replace their activation, so a loop runs in constant memory. No code recurses.
+- Tail calls replace their activation, so a loop runs in constant memory. No function recurses over
+  a document, a program or a value.
 - An event counts its visit first, then: stop before the quote, test work, test construction,
   stop at the hold, pay, take the linked-exact sample, stop after commit.
 - Output is one JSON line with sorted names. Exit codes: 0 ended or reported, 1 usage or file
@@ -90,24 +104,11 @@ To run: `cargo build --release`, `cargo test --release`, then
   number of grounds are compared, not the wording.
 - The comparison calls a program accepted when the reference enters its run.
 
-## Unclear rules and the reading chosen
+## Unclear rules
 
-The last column says whether the comparison has shown the reference to agree.
-
-| Question | Reading chosen | Reference |
-|---|---|---|
-| A declaration that redeclares a built-in and also repeats an earlier name | Two grounds. E3-d counts "each built-in redeclaration and each declaration repeating an earlier name separately". `PROGRAM-INPUT.md` line 62 reads more like one | agrees (my first draft counted one) |
-| A label twice in `builtin_pool` | Allowed. Its grounds count once per occurrence | agrees |
-| A definition without parameters that nothing calls | Allowed | agrees |
-| When a visit is counted | At the event, after its operands | agrees |
-| White space and byte order mark in the JSON | Space, tab, LF and CR between tokens. A mark is refused | agrees |
-| The limits of 64 open containers and 8,000,000 bytes | Limits of the reference's reader, not of the language. Not applied here | differs on purpose |
-| A stop at the hold when construction does not fit | The run is cut. There is no hold to stop at | agrees |
-| Profile names other than the two of edition 3 | Refused as a document error, since other editions are out of scope | not compared for older profiles |
-| A definition or a pattern variable named `entry` | Allowed. Only sites and parameters are excluded | agrees |
-| Whether a natural counts as a visit in the walk over the roots | Yes | agrees |
-| A result whose text is enormous because parts are shared | Prices and end are printed, the result is left out, exit 3 | not compared |
-| The predicted number of events in `checks.json` | Not printed here. The reference gives all 20 predicted numbers | - |
+`REPORT.md` has the table: twelve places, what the rules say, the reading chosen, and whether the
+reference was seen to agree. `compare/small_cases.py` tests the first ten, and
+`compare/deep_and_long.py` the last two.
 
 ## Pitfalls
 
@@ -118,5 +119,9 @@ The last column says whether the comparison has shown the reference to agree.
 
 ## What is left
 
-1. A review of the source, then one last run of every script.
-2. `REPORT.md`, with the results of that run.
+Nothing that was asked. If the work goes on:
+
+1. The event record, once its new format is fixed. `src/machine.rs` has one function, `event`, that
+   every priced step goes through.
+2. A review by someone else. These are the author's own tests.
+3. A build and a run on another system than Linux x86-64.
