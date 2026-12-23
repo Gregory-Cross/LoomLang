@@ -1,0 +1,2 @@
+Initial independent recurrence wrote six rows then raised TypeError at first set row because instance list cmp shadowed method cmp. No evaluator run preceded this correction. Rename bookkeeping list comparisons, preserve six partial rows; rerun same predictions. Mathematical targets, algorithm source and tariff unchanged.
+First supplemental controls setup still used p.cmp[0] after list rename; failed before any control evaluator execution. Change to p.comparisons[0]. No controls removed, prices unchanged.

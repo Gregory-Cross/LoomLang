@@ -1,0 +1,2 @@
+Lessons: A sharing-sensitive tariff leaks hidden node identity through grants; an exact first-difference price cannot be read from root size alone. Semantic rational equality in prior math code is not structural content comparison.
+New ideas: Test a staged, sharing-invariant evidence comparator versus generated shape-specific routines; certify expanded-size metadata only if upfront bounds are valuable enough to pay formation/import costs. Offer total order as separate policy decision.
