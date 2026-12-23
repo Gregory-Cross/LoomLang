@@ -44,7 +44,7 @@ The first command prints the result and the price, the second the table of paid 
 
 - **Given:** your start from exercise 1 with its exact allowances.
 - **Task:** make three copies: `W` less by 1; `C` less by 1; both less by 1. For each, say before the run which allowance is named, what the addition asks for, how much is missing, and what is paid in all.
-- **Check:** work, construction, work. The addition is never paid, the steps before it are. The record's last line but one is the step that could not be paid: compare its members `requested` and `deficits`, outside `fragments`, with what you wrote. (The browser shows only the allowance that is named.) Then put the exact allowances back: 5 again.
+- **Check:** work, construction, work. The addition is never paid, the steps before it are. The record's last line but one is the step that could not be paid: compare its members `requested` and `deficits` (those of the line itself, not the ones inside its member `fragments`) with what you wrote. (The browser shows only the allowance that is named.) Then put the exact allowances back: 5 again.
 - **Hint:** `deficits` says what is missing, not what is paid. If both fall short, work is named, and both are in `deficits`.
 
 ## 6. The first rule that fits
@@ -86,7 +86,7 @@ The first command prints the result and the price, the second the table of paid 
 - **Given:** the program of exercise 8, with these priced steps and no others: entering; two fields (each: read the input, read the position, `get`); three reads of q and one of n; two additions; one comparison; one answer from the pool. Both numbers have at most b binary digits, b ≥ 1.
 - **Task:** give two formulas in b, for work and for construction, that cover every such input. Say why they do.
 - **Check:** everything but the additions and the comparison costs 16 work. For b = 3 no bound below 128 work and 11 construction can be right, since ⟨7,7⟩ costs that; 160 and 11 is good enough, and far more is careless. Run ⟨6,2⟩, ⟨7,2⟩ and ⟨7,7⟩ with your allowances for b = 3, and ⟨64,86⟩ with those for b = 7: no run stops. Why do four runs not prove the bound?
-- **Hint:** q + q has at most b + 1 digits, (q + q) + q at most b + 2. You may use b + 2 for every number.
+- **Hint:** q + q has at most b + 1 digits, (q + q) + q at most b + 2. For the work you may use b + 2 for every number.
 
 ## 10. A checker of your own
 

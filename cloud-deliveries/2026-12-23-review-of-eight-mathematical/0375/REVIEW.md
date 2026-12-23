@@ -81,3 +81,11 @@ Run: `LOOM_EVAL=… python3 prices.py FOLDER`, `box.py FOLDER`, `new_starts.py F
 - Corrected pages with a fresh reader. No human has tried either version.
 - The author's scripts, and the archives of the author's five simulated readers. Their times and counts are author evidence.
 - A machine-checked proof of any bound: beyond the boxes they rest on the argument by widths.
+
+## Addendum by the lead reviewer
+
+SOURCE. A third fresh reader did all ten from the *corrected* page, without the answers: every result and every predicted price right at the first try, no start refused (walks/C). Two sentences were still unclear, the hint of exercise 9 and the word `fragments` in exercise 5. Both are reworded in the page and in the patch, which still applies; nobody has read those two sentences since. Left to the newcomer pages: what `held` and `payload` mean in the message `No rule fits`.
+
+I reproduced finding 1 by turning the branch round in a fresh reader's program: ⟨6,3⟩ yes, ⟨6,2⟩ no, ⟨7,3⟩ no, and ⟨5,3⟩ yes, which is wrong.
+
+**Verdict of the lead reviewer: PASS WITH NITS**, in place of RETURN. No answer and no price is false, and the page itself says that a check isn't a proof. But the page should be published only with the patch.
