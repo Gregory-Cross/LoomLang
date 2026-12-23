@@ -1,0 +1,4 @@
+PARTIAL — rule, ten definitions, alternatives, 2,000 proposed-model comparisons, and independent reader complete. Current evaluator/compiler L implementation and real storage proof not executed.
+Lessons: Count owner positions separately from value identity; conservative reservations and actual physical usage are different measures. Never promise live-limit bytes without an independent layout and output/storage bound.
+New ideas: A static owner-peak bound plus separately priced or separately limited continuation stack may preserve portable stops while permitting cheap compiler slot allocation; explore dynamic owner-position policy only as a separately proposed edition.
+No repository edits or unbound source; all source hashes checked. Start/end UTC bound in delivery, explicit run cap and lock commands. Reader review by independent private agent; parent verified aggregates. No owner decision inferred.
