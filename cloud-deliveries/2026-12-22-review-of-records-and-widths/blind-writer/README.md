@@ -11,8 +11,10 @@ SOURCE (run), commit 724fd4f, both observers:
 | 3 | the same writer on more starts | 14 streams differ, one cause: who supplies a bare none that a call returns. `/contract/68` says "Retain the body's actual origin in its evidence"; EDITION 65 and `/contract/52` say the call supplies it. The evaluator and the compiled program follow the latter |
 | 4 | one sentence more in S-4 | **7,850 streams with a record equal, 56 without one equal, none differs** (WIDE.log). 24 not compared: over 4 MB, or the evaluator over 20 s or an argument refused by the test |
 
+A further 1,260 starts of `../0299/wider.py` with seeds of the main reader (770000 and 880000 with `--rules`: recursion, jumps, rules, widths over a word, late stops and samples): 2,510 streams equal, none differs, 10 over 4 MB not compared (WIDER.log).
+
 The 7,850 are all E3 starts of the repository, byte-cases.json with its reports, the `a3b` suite, development starts, the eight extra starts of review 0237 and 3,000 programs of 0299. An evaluator whose `compare` answers equal for a wider left operand is seen (PLANT.log). One that reads only the low 32 digits in `compare` isn't seen by the small set used there, since no start of that set has such digits.
 
 INFERENCE. So a reader can write the whole record from the pages plus E3-h in its present form (`../0294/SILENCES.md`), and cannot from the pages alone. Limits: one reader, a language model like its examiner; the reader does not check every document error; diagnostics on stderr are no part of this.
 
-`writer-first.py` and `writer-second.py` are the earlier states; the differences are eight changed lines in all. Run: `python3 -B compare_blind.py EVALUATOR documents.jsonl OUT`, `python3 -B wide.py EVALUATOR FILE...`.
+`writer-first.py` and `writer-second.py` are the earlier states; the differences are six changed lines in all. Run: `python3 -B writer.py START.json OBSERVER` for each document into OUT/NUMBER-OBSERVER.jsonl, then `python3 -B compare_blind.py EVALUATOR documents.jsonl OUT`, `python3 -B wide.py EVALUATOR FILE...`.
