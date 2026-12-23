@@ -85,7 +85,7 @@ doc("selection-has-three-parts", "L11.13", edit=put(["selection"], ["d", "x"]), 
 doc("selection-visit-is-a-natural", "L11.13", edit=put(["selection"], ["d", "x", "1"]), expect=E)
 doc("export-is-b", "L11.7", edit=put(["context", "export"], "c"), expect=E)
 doc("scope-is-serial-root", "L11.7", edit=put(["context", "scope"], "parallel"), expect=E)
-doc("one-offered-handle", "L11.7", edit=put(["offered"], ["h", "h"]), expect=E)
+doc("one-offered-handle", "L11.7", edit=lambda d: d.update(admissions={"h": "n", "k": "n"}, offered=["h", "k"]), expect=E)
 doc("grant-is-an-object", "L11.7", edit=put(["grant"], [99, 99]), expect=E)
 doc("grant-is-required", "L11.7", edit=drop("grant"), expect=E)
 doc("grant-holds-naturals", "L11.7", edit=put(["grant", "W"], "99"), expect=E)
@@ -227,7 +227,7 @@ doc("the-first-fitting-rule-wins", "L69.3 L41", {"d(p)": "x; x=call f y; y=local
 doc("a-self-call-tries-the-first-rule-again", "L69.3 L71.2", {"d(p)": "x; x=call f y; y=local p", "f(q)": "a.0(x) -> r | a.1(z) -> c; r=local r0.x; c=call f k; k=local r1.z"},
     {"o": ["case", "a", 2, 1, "i"], "i": ["case", "a", 2, 0, "n"], "n": 7}, decl=A2)
 doc("a-head-fits-only-as-a-whole", "L69.3 L69.4 L69.6 L41", {"d(p)": "x; x=call f y z; y=local p; z=lit m",
-    "f(q,r)": "b.0(u), v -> k | a.1(u), v -> k | a.0(b.0(b.0(u))), v -> k | a.0(u), a.0(v) -> k | a.0(b.0(u)), v -> t; k=lit n; t=tuple s w; s=local r4.u; w=local r4.v"},
+    "f(q,r)": "b.0(u), v -> k0 | a.1(u), v -> k1 | a.0(b.0(b.0(u))), v -> k2 | a.0(u), a.0(v) -> k3 | a.0(b.0(u)), v -> t; k0=lit n; k1=lit n; k2=lit n; k3=lit n; t=tuple s w; s=local r4.u; w=local r4.v"},
     {"o": ["case", "a", 2, 0, "i"], "i": ["case", "b", 2, 0, "n"], "n": 5, "m": 6}, decl=AB)
 doc("a-head-without-child-asks-for-the-empty-tuple", "L69.5 L15.8", {"d(p)": "x; x=tuple x1 x2 x3; x1=call f y1; y1=lit c1; x2=call f y2; y2=lit c2; x3=call f y3; y3=lit c3", "f(q)": "a.0() -> k | w -> r; k=lit n; r=local r1.w"},
     {"n": 1, "c1": ["case", "a", 2, 0, "n"], "c2": ["case", "a", 2, 0, "t"], "t": ["tuple", ["n"]], "c3": ["case", "a", 2, 0, "e"], **T0}, decl=A2)
@@ -238,6 +238,7 @@ doc("a-failure-ends-everything-without-a-cut", "L69.11 L69.12", {"d(p)": "x; x=o
 doc("a-refused-call-with-rules-tries-none", "L69.2 L122.11", {"d(p)": "x; x=call f y; y=local p", "f(q)": "u -> v; v=local r0.u"}, W=2)
 doc("rules-bind-parts-and-share-them", "L15.6 L41", {"d(p)": "x; x=call f y z; y=local p; z=lit m", "f(q,r)": "a.1(a.0(u)), v -> t; t=tuple s w s2; s=local r0.v; w=local r0.u; s2=local r0.v"},
     {"o": ["case", "a", 2, 1, "i"], "i": ["case", "a", 2, 0, "e"], **T0, "m": 2}, decl=A2)
+doc("two-rules-may-not-share-a-body", "L15.4 L15.13", {"d(p)": "x; x=local p", "f(q)": "a.0(u) -> k | w -> k; k=lit n"}, decl=A2, expect=E)
 # analyses
 doc("an-arm-is-found-by-number-and-bound-by-position", "L67.2 L15.6 L29", {"d(p)": "x; x=of y a 2:u 0:v else w; y=local p; u=tuple r s; r=local x.b0; s=local x.b0; v=lit n; w=lit n"}, {"o": ["case", "a", 3, 2, "n"], "n": 5}, decl=A3)
 doc("an-unmapped-number-runs-else", "L67.3", {"d(p)": "x; x=of y a 0:v else w; y=local p; v=local x.b0; w=lit m"}, {"o": ["case", "a", 3, 2, "n"], "n": 5, "m": 6}, decl=A3, W=3, C=0)
@@ -288,6 +289,10 @@ doc("names-of-values-in-the-document", "L59.2 L59.3 L59.5 L59.10 L11.25", {"d(p)
 doc("names-of-the-builtin-constants", "L59.4 L13.6 L11.25", {"d(p)": "x; x=tuple a b c; a=tuple; b=case option 0 b1; b1=tuple; c=length c1; c1=lit one"}, {"one": 1, "u": ["tuple", []]}, W=50)
 doc("an-off-root-tuple-lends-no-name", "L59.2 L59.3", {"d(p)": "x; x=tuple y; y=local p"}, {"one": 1, "t": ["tuple", ["one"]]}, W=6, C=2)
 doc("a-reserved-tuple-lends-its-name", "L11.15 L59.3 L11.17", {"d(p)": "x; x=tuple y; y=local p"}, {"one": 1, "t": ["tuple", ["one"]]}, W=6, C=2, builtin=["t", "t"])
+doc("names-in-a-get-of-formed-parts", "L59.7 L59.9", {"d(p)": "x; x=tuple g l; g=get t i; t=tuple a b; a=local p; b=lit one; i=sub i1 i1; i1=lit one; l=get l1 l2; l1=lit r; l2=sub l3 l3; l3=lit one"},
+    {"one": 1, "zero": 0, "r": ["tuple", ["one", "one"]]}, W=300)
+doc("names-of-formed-values-in-analysis-and-rules", "L59.7 L59.9 L59.8", {"d(p)": "x; x=call f y z; y=case a 0 y1; y1=tuple y2; y2=local p; z=of z1 a 0:z2 else z3; z1=case a 0 z4; z4=tuple z5; z5=lit one; z2=local z.b0; z3=lit one",
+    "f(q,r)": "a.1(u), v -> k | a.0(u), v -> c; k=lit one; c=call f c1 c2; c1=local r1.u; c2=local r1.v"}, {"one": 1, "r": ["case", "a", 2, 0, "t"], "t": ["tuple", ["one"]]}, decl=A2, builtin=["r"])
 # observation
 doc("selected-commit-is-sampled-at-once", "L116.5 L116.17", {"d(p)": "x; x=tuple a b; a=tuple c; c=local p; b=lit n"}, sel=("d", "a", 1), W=12, C=7)
 doc("selected-event-is-refused", "L116.5 L124.13", {"d(p)": "x; x=tuple a; a=local p"}, sel=("d", "x", 1), W=3, C=5)
